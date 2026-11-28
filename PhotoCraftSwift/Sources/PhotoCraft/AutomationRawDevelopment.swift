@@ -40,10 +40,11 @@ extension RawDevelopment {
       "lensCorrection":["type":["boolean","null"]],"highlightRecovery":["type":["boolean","null"]],"adjustments":CameraRawSettings.apiSchema]]
   }
   static var apiCapabilities: [String:Any] {
-    ["cropEditor":["orientationCodes":RawOrientation.allCases.map(\.rawValue),"editableCropAngle":true,"cropAngleUnits":"clockwise degrees","sourcePixelsRetained":true,
+    ["cropEditor":["orientationCodes":RawOrientation.allCases.map(\.rawValue),
+       "relativeOrientationCommand":RawOrientationAPI.name,"editableCropAngle":true,"cropAngleUnits":"clockwise degrees","sourcePixelsRetained":true,
        "framing":"Normalized source endpoints become the opposite crop corners after rotation.",
        "desktopGestures":["draw","move","resize","center","constrain","straighten","keyboardNudge"]],
-     "commands":["raw.inspect","raw.develop","raw.saveSourceSettings",RawSynchronizationAPI.name,RawBatchExportAPI.name,RawHDRMergeAPI.name,RawPanoramaAPI.name,RawPanoramaAPI.hdrName,RawMarkingAPI.name,CameraRawXMPAPI.name],"schema":apiSchema,"sourceMediaTypes":RawSourceIO.mediaTypes,
+     "commands":["raw.inspect","raw.develop","raw.saveSourceSettings",RawSynchronizationAPI.name,RawOrientationAPI.name,RawBatchExportAPI.name,RawHDRMergeAPI.name,RawPanoramaAPI.name,RawPanoramaAPI.hdrName,RawMarkingAPI.name,CameraRawXMPAPI.name],"schema":apiSchema,"sourceMediaTypes":RawSourceIO.mediaTypes,
      "maximumSourceBytes":DocumentIO.maximumUploadBytes,"maximumLocalSourceBytes":SmartObject.maximumCameraRawSourceBytes,
      "hdrMergeLimits":["maximumPixelsPerSource":RawHDRMerge.maximumPixels,"maximumTotalPixels":RawHDRMerge.maximumTotalPixels,
        "maximumDownloadBytes":SmartObject.maximumCameraRawSourceBytes],
@@ -209,5 +210,64 @@ extension AutomationService {
       result["sourceSettingsStorage"] = source.savesInsideDNG ? "embeddedDNG" : "sidecar"
     }
     return result
+  }
+}
+
+enum RawOrientationAPI {
+  static let name = "raw.orient"
+  static let maximumTargets = RawSynchronizationAPI.maximumTargets
+  static let operations: [String: CanvasTurn] = [
+    "rotateLeft": .counterclockwise, "rotateRight": .clockwise,
+    "flipHorizontal": .horizontal, "flipVertical": .vertical,
+  ]
+  static let definition = AutomationCommand.Definition(name: name, parameters: [
+    "layerIDs": "Distinct embedded RAW Smart Object layer UUIDs",
+    "operation": "Relative quarter-turn or reflection in each displayed photo's axes",
+  ], description: "Rotate or flip embedded RAW sources in one Undo step while preserving their original sensor data.")
+
+  static func schema(_ key: String) -> [String: Any] {
+    if key == "operation" { return ["type": "string", "enum": operations.keys.sorted()] }
+    return ["type": "array", "minItems": 1, "maxItems": maximumTargets, "uniqueItems": true,
+      "items": ["type": "string", "format": "uuid"]]
+  }
+
+  struct Request: Sendable {
+    let targets: [UUID]
+    let turn: CanvasTurn
+
+    init(_ command: AutomationCommand) throws {
+      guard let direction = operations[try command.string("operation")],
+        case .array(let values) = command.parameters["layerIDs"], (1...maximumTargets).contains(values.count) else {
+        throw AutomationFailure(status: 400, message: "Choose an orientation operation and one to 64 RAW layer UUIDs.")
+      }
+      turn = direction
+      targets = try values.map { value in
+        guard case .string(let text) = value, let id = UUID(uuidString: text) else {
+          throw AutomationFailure(status: 400, message: "Each RAW target must be a layer UUID.")
+        }
+        return id
+      }
+      guard Set(targets).count == targets.count else {
+        throw AutomationFailure(status: 400, message: "RAW target layer UUIDs must be unique.")
+      }
+    }
+
+    func prepare(in original: CraftDocument) throws -> Command {
+      let inputs = try targets.map { id in
+        guard let object = original.layers.first(where: { $0.id == id })?.smartObject,
+          let settings = object.rawDevelopment, !original.isImageLocked(id) else {
+          throw AutomationFailure(status: 422, message: "Choose unlocked embedded Camera Raw layers.")
+        }
+        return (id, object, settings)
+      }
+      var result = original
+      for (id, object, prior) in inputs {
+        try Task.checkCancellation()
+        let sensor = try RawSourceIO.inspect(object.data, decoderVersion: prior.decoderVersion)
+        let settings = try RawSourceIO.turning(turn, settings: prior, sensor: sensor)
+        try RawSourceIO.command(in: result, layerID: id, settings: settings, allInstances: false).apply(to: &result)
+      }
+      return .preparedAction(.init(source: original, result: result, title: "Rotate and Flip Camera Raw"))
+    }
   }
 }

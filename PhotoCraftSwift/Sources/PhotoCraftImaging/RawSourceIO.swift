@@ -714,6 +714,20 @@ public enum RawSourceIO {
     return SensorRaster(key: key, pixels: pixels, info: info)
   }
 
+  /// A relative turn composes with this photo's own presentation. Older
+  /// recipes with an implicit camera orientation stored their crop in display space.
+  package static func turning(_ turn: CanvasTurn, settings: RawDevelopment, sensor: Info,
+    displayedSensorSize: CGSize? = nil) throws -> RawDevelopment {
+    let source = sensor.sourceOrientation ?? .up
+    var result = settings
+    if settings.orientation == nil, let crop = settings.crop, source != .up {
+      let displayed = displayedSensorSize ?? source.size(CGSize(width: sensor.nativeWidth, height: sensor.nativeHeight))
+      result.crop = try source.inverse.converting(crop, in: displayed)
+    }
+    result.orientation = (settings.orientation ?? source).applying(turn)
+    return result
+  }
+
   public static func command(in document: CraftDocument,layerID: UUID,settings: RawDevelopment,allInstances: Bool = true) throws -> Command {
     try developmentCommand(in: document, layerID: layerID, settings: settings,
       allInstances: allInstances, reusing: nil).command

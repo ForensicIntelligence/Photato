@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **828** · The 10 most recent entries, newest first.
+Source build **829** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 829 — Rotate and flip selected Camera Raw photos
+
+Rotate or flip a selection in the Camera Raw filmstrip or Grid. Each photo turns relative to its own orientation and keeps its crop and adjustments. The selection changes in one Undo step, and thumbnails reflect the new orientation immediately.
+
+Adobe Camera Raw rotated an upright DNG from TIFF orientation 1 to 6 and a mirrored DNG from 2 to 7 in the same selection. The unselected DNG kept its original bytes and 12.50° crop. Photato matched both orientation changes and the exact native permutation across 1,013,760 Float32 RGBA words. The two DNG writes retained 515,128 original payload bytes.
+
+Adobe Camera Raw 18.1.1 supplied the three-photo reference. The native workspace verified selected-photo rotation and Undo. [Adobe Camera Raw keyboard shortcuts](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/default-keyboard-shortcuts.html).
+
+Xcode built the app. All 83 focused Debug tests passed. Both optimized architectures passed all 475 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+Crop preset interchange, full Adobe RAW color and resampling, uncommon legacy geometry and orientation combinations, and physical-platform qualification remain open.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-829) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_829.md).
 
 ## 2026-11-28 — Step 828 — Rotate and flip Camera Raw originals
 
@@ -129,17 +143,3 @@ Xcode built the app. All 70 focused checks passed, plus the large desktop and HT
 The full-size comparison covers one pair of owned sources. Adobe geometry, patch placement, color and compressed DNG bytes still differ. The advertised ceiling and physical Intel and macOS 14 operation need further qualification.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-820) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_820.md).
-
-## 2026-11-28 — Step 819 — Stitch full-resolution Camera Raw panoramas
-
-Camera Raw panorama registration keeps its reduced feature analysis while projection, stitching and Boundary Warp process the original samples in disk-backed bands. Panoramas preserve full-canvas transparency and editable Auto Crop in DNG.
-
-The native filmstrip merged two 4,320 × 4,224 exposures. Its 198,322,378-byte DNG matched the authenticated Photato download byte for byte. Reset Crop recovered the scene and sampled opacity. Both originals kept their hashes. Six small DNG controls matched the previous build across all three projections and both warp settings. A separate native engine probe fused four 18 MP exposures and reopened a 6,145 × 4,608 HDR panorama.
-
-Adobe Camera Raw 18.1.1 merged the same exposures using Perspective, Boundary Warp 35, Auto Crop and Apply Auto Settings. Adobe displayed a 6,129 × 4,005 crop. Photato produced 6,144 × 4,093. Adobe Camera Raw reopened the Photato DNG with editable settings. [Adobe Camera Raw panorama workflow](https://helpx.adobe.com/camera-raw/desktop/hdr-and-advanced-output/create-panoramas.html).
-
-Xcode built the app. All 69 focused checks passed, plus the large desktop and HTTP workflow. Both optimized architectures passed all 452 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
-
-The Camera Raw working limits are 96 MP per input and output and 384 MP across source positions. Fill Edges remains limited to 4 MP. The Adobe Fill Edges control reached 6,142 × 4,606. Adobe geometry, auto tone, compressed tiles, file equality and physical-platform performance remain open.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-819) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_819.md).

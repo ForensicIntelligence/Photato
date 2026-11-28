@@ -1,3 +1,17 @@
+## 2026-11-28 — Step 829 — Rotate and flip selected Camera Raw photos
+
+Rotate or flip a selection in the Camera Raw filmstrip or Grid. Each photo turns relative to its own orientation and keeps its crop and adjustments. The selection changes in one Undo step, and thumbnails reflect the new orientation immediately.
+
+Adobe Camera Raw rotated an upright DNG from TIFF orientation 1 to 6 and a mirrored DNG from 2 to 7 in the same selection. The unselected DNG kept its original bytes and 12.50° crop. Photato matched both orientation changes and the exact native permutation across 1,013,760 Float32 RGBA words. The two DNG writes retained 515,128 original payload bytes.
+
+Adobe Camera Raw 18.1.1 supplied the three-photo reference. The native workspace verified selected-photo rotation and Undo. [Adobe Camera Raw keyboard shortcuts](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/default-keyboard-shortcuts.html).
+
+Xcode built the app. All 83 focused Debug tests passed. Both optimized architectures passed all 475 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+Crop preset interchange, full Adobe RAW color and resampling, uncommon legacy geometry and orientation combinations, and physical-platform qualification remain open.
+
+[Development record](DEVLOG.md#dev-step-829) · [Qualification](SOURCE_PUBLICATION_829.md).
+
 ## 2026-11-28 — Step 828 — Rotate and flip Camera Raw originals
 
 Camera Raw can rotate a photo 90° left or right and flip it horizontally or vertically. The crop remains editable, including its Straighten angle. Undo restores the previous orientation.
@@ -3103,11 +3117,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:828 -->
+<!-- current-status-step:829 -->
 
-Camera Raw can rotate a photo 90° left or right and flip it horizontally or vertically. The crop remains editable, including its Straighten angle. Undo restores the previous orientation.
+Rotate or flip a selection in the Camera Raw filmstrip or Grid. Each photo turns relative to its own orientation and keeps its crop and adjustments. The selection changes in one Undo step, and thumbnails reflect the new orientation immediately.
 
-[Development record](DEVLOG.md#dev-step-828) · [Qualification](SOURCE_PUBLICATION_828.md).
+[Development record](DEVLOG.md#dev-step-829) · [Qualification](SOURCE_PUBLICATION_829.md).
 
 <!-- current-status:end -->
 
@@ -4142,6 +4156,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 826 | [Add automatic Camera Raw Upright modes](DEVLOG.md#dev-step-826) |
 | 2026-11-28 | 827 | [Add Camera Raw Crop and Straighten](DEVLOG.md#dev-step-827) |
 | 2026-11-28 | 828 | [Rotate and flip Camera Raw originals](DEVLOG.md#dev-step-828) |
+| 2026-11-28 | 829 | [Rotate and flip selected Camera Raw photos](DEVLOG.md#dev-step-829) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

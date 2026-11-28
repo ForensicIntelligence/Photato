@@ -168,7 +168,9 @@ struct CameraRawSheet: View {
         }
       }.padding(12)
     }
-    .background(RawSourceKeyMonitor(onTurn: performTurn))
+    .background {
+      if filmstrip == nil { RawSourceKeyMonitor(onTurn: performTurn) }
+    }
   }
 
   @ViewBuilder private var openSourceControls: some View {
@@ -279,8 +281,14 @@ struct CameraRawSheet: View {
       cropStraightening = false
       model.showCropEditor(selected == "Crop")
     }
-    .onChange(of: filmstrip?.activeSettings) { _, current in
-      if filmstrip?.activeID == filmstripPhoto, let current { model.changeSensor(current, remember: false) }
+    .onChange(of: filmstrip?.activeSettings) { previous, current in
+      guard filmstrip?.activeID == filmstripPhoto, let current else { return }
+      let source = model.sensorInfo?.sourceOrientation ?? .up
+      if cropAspect != .original, let previous,
+        (previous.orientation ?? source).swapsAxes != (current.orientation ?? source).swapsAxes {
+        cropAspectFlipped.toggle()
+      }
+      model.changeSensor(current, remember: false)
     }
     .onDisappear {
       imageExportTask?.cancel()
@@ -535,6 +543,7 @@ struct CameraRawSheet: View {
 
   private func performTurn(_ turn: CanvasTurn) -> Bool {
     guard model.sensorInfo != nil, !savingSource, !exportingImage else { return false }
+    if let filmstrip { return filmstrip.turn(turn) }
     if (turn == .clockwise || turn == .counterclockwise), cropAspect != .original {
       cropAspectFlipped.toggle()
     }
@@ -546,10 +555,10 @@ struct CameraRawSheet: View {
     HStack(spacing: 4) {
       Button { _ = performTurn(.counterclockwise) } label: { Label("Rotate Left", systemImage: "rotate.left") }
         .keyboardShortcut("l", modifiers: [])
-        .help("Rotate left 90° (L or Command-[)")
+        .help("Rotate left 90° (L, Command-[ or Shift-Command-Left Arrow)")
       Button { _ = performTurn(.clockwise) } label: { Label("Rotate Right", systemImage: "rotate.right") }
         .keyboardShortcut("r", modifiers: [])
-        .help("Rotate right 90° (R or Command-])")
+        .help("Rotate right 90° (R, Command-] or Shift-Command-Right Arrow)")
     }
     .labelStyle(.iconOnly)
     .disabled(model.sensorInfo == nil || savingSource || exportingImage)
@@ -589,9 +598,9 @@ struct CameraRawSheet: View {
     VStack(alignment: .leading, spacing: 8) {
       HStack(spacing: 4) {
         rotationButtons
-        Button { model.turn(.horizontal) } label: { Label("Flip Horizontal", systemImage: "arrow.left.and.right.righttriangle.left.righttriangle.right") }
+        Button { _ = performTurn(.horizontal) } label: { Label("Flip Horizontal", systemImage: "arrow.left.and.right.righttriangle.left.righttriangle.right") }
           .help("Flip the developed RAW image horizontally.")
-        Button { model.turn(.vertical) } label: { Label("Flip Vertical", systemImage: "arrow.up.and.down.righttriangle.up.righttriangle.down") }
+        Button { _ = performTurn(.vertical) } label: { Label("Flip Vertical", systemImage: "arrow.up.and.down.righttriangle.up.righttriangle.down") }
           .help("Flip the developed RAW image vertically.")
       }
       .labelStyle(.iconOnly)
@@ -936,10 +945,9 @@ struct RawFilmstripFinishControls: View {
 
 enum RawOrientationShortcuts {
   static func turn(_ key: String?, flags: NSEvent.ModifierFlags) -> CanvasTurn? {
-    guard flags == .command else { return nil }
-    switch key {
-    case "[": return .counterclockwise
-    case "]": return .clockwise
+    switch (key, flags) {
+    case ("[", .command), ("l", []), ("\u{F702}", [.command, .shift]): return .counterclockwise
+    case ("]", .command), ("r", []), ("\u{F703}", [.command, .shift]): return .clockwise
     default: return nil
     }
   }

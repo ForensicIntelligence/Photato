@@ -38,7 +38,8 @@ extension CraftDocumentController {
     window.center()
     keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak window, weak workspace] event in
       guard let window, let workspace, window.isKeyWindow, event.window === window,
-        workspace.handlePhotoMergeKey(event) || workspace.handlePresentationKey(event) || workspace.handleMarkingKey(event) else { return event }
+        workspace.handleOrientationKey(event) || workspace.handlePhotoMergeKey(event)
+          || workspace.handlePresentationKey(event) || workspace.handleMarkingKey(event) else { return event }
       return nil
     }
   }
@@ -107,6 +108,10 @@ private struct RawFilmstripView: View {
         Text("\(workspace.selection.count) of \(workspace.displayedPhotos.count) selected").monospacedDigit()
         Button("Select All") { workspace.selectAll() }.keyboardShortcut("a", modifiers: .command)
         Button("Deselect Others") { workspace.selectActive() }.keyboardShortcut("d", modifiers: .command)
+        Menu("Rotate and Flip", systemImage: "rotate.right") { orientationCommands() }
+          .labelStyle(.iconOnly)
+          .help("Rotate or flip the selected photos.")
+          .disabled(workspace.selection.isEmpty)
         Button("Synchronize…") { showingSync = true }
           .keyboardShortcut("s", modifiers: .option)
           .disabled(workspace.selection.count < 2)
@@ -310,12 +315,21 @@ private struct RawFilmstripView: View {
         Button("Open in Loupe") { workspace.openInLoupe(photo.id) }
         Divider()
       }
+      orientationCommands(for: photo.id)
+      Divider()
       markingCommands(for: photo.id)
       Divider()
       visibilityCommands(for: photo.id)
       Divider()
       mergeCommands(for: photo.id)
     }
+  }
+
+  @ViewBuilder private func orientationCommands(for photo: UUID? = nil) -> some View {
+    Button("Rotate Left") { workspace.turn(.counterclockwise, contextPhoto: photo) }
+    Button("Rotate Right") { workspace.turn(.clockwise, contextPhoto: photo) }
+    Button("Flip Horizontal") { workspace.turn(.horizontal, contextPhoto: photo) }
+    Button("Flip Vertical") { workspace.turn(.vertical, contextPhoto: photo) }
   }
 
   @ViewBuilder private func mergeCommands(for photo: UUID? = nil) -> some View {
@@ -357,8 +371,9 @@ private struct RawFilmstripView: View {
     return VStack(spacing: 3) {
       ZStack(alignment: .bottomTrailing) {
         Color(nsColor: .windowBackgroundColor)
-        if let image = workspace.thumbnail(for: photo) {
-          Image(decorative: image, scale: 1).resizable().scaledToFit()
+        if let thumbnail = workspace.thumbnail(for: photo) {
+          Image(decorative: thumbnail.image, scale: 1, orientation: thumbnail.orientation.imageOrientation)
+            .resizable().scaledToFit()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
           Image(systemName: "photo").foregroundStyle(.secondary)
@@ -474,5 +489,20 @@ private struct RawFilmstripView: View {
       }
     }
     .padding(15)
+  }
+}
+
+private extension RawOrientation {
+  var imageOrientation: Image.Orientation {
+    switch self {
+    case .up: .up
+    case .upMirrored: .upMirrored
+    case .down: .down
+    case .downMirrored: .downMirrored
+    case .leftMirrored: .leftMirrored
+    case .right: .right
+    case .rightMirrored: .rightMirrored
+    case .left: .left
+    }
   }
 }

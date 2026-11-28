@@ -39,7 +39,16 @@ public enum RawOrientation: Int, CaseIterable, Codable, Sendable {
 
   package func applying(_ turn: CanvasTurn) -> Self {
     let composed = turn.transform(width: 1, height: 1) * transform(width: 1, height: 1)
-    return Self.allCases.first { $0.transform(width: 1, height: 1) == composed } ?? self
+    return Self.forTransform(composed) ?? self
+  }
+
+  package func relative(to baseline: Self) -> Self {
+    let composed = transform(width: 1, height: 1) * baseline.inverse.transform(width: 1, height: 1)
+    return Self.forTransform(composed) ?? .up
+  }
+
+  private static func forTransform(_ transform: Transform2D) -> Self? {
+    allCases.first { $0.transform(width: 1, height: 1) == transform }
   }
 
   /// Map between the crop editor's oriented screen and the stored RAW frame.

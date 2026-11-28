@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 829.** Rotate and flip selected Camera Raw photos. [Qualification](docs/SOURCE_PUBLICATION_829.md).
+
 **Source checkpoint 828.** Rotate and flip Camera Raw originals. [Qualification](docs/SOURCE_PUBLICATION_828.md).
 
 **Source checkpoint 827.** Add Camera Raw Crop and Straighten. [Qualification](docs/SOURCE_PUBLICATION_827.md).

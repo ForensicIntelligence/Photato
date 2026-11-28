@@ -149,15 +149,13 @@ import PhotoCraftImaging
   }
 
   func turn(_ turn: CanvasTurn) {
-    guard var settings = sensorSettings, let info = sensorInfo else { return }
-    let source = info.sourceOrientation ?? .up
-    if settings.orientation == nil, let crop = settings.crop, let sensorRaster, source != .up {
-      let displayed = CGSize(width: sensorRaster.width, height: sensorRaster.height)
-      guard let converted = try? source.inverse.converting(crop, in: displayed) else { return }
-      settings.crop = converted
+    guard let settings = sensorSettings, let info = sensorInfo else { return }
+    let extent = sensorRaster.map { CGSize(width: $0.width, height: $0.height) }
+    do {
+      changeSensor(try RawSourceIO.turning(turn, settings: settings, sensor: info, displayedSensorSize: extent))
+    } catch {
+      self.error = error.localizedDescription
     }
-    settings.orientation = (settings.orientation ?? source).applying(turn)
-    changeSensor(settings)
   }
 
   func changeCrop(_ value: RawCropBounds?) {

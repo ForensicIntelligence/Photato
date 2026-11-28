@@ -219,11 +219,17 @@ import SwiftUI
     panoramaRequest = nil
   }
 
-  func thumbnail(for photo: Photo) -> CGImage? {
-    if let cached = developedThumbnails[photo.id], cached.settings == photo.settings {
-      return cached.image
+  func thumbnail(for photo: Photo) -> (image: CGImage, orientation: RawOrientation)? {
+    let source = photo.original.sensorInfo?.sourceOrientation ?? .up
+    let target = photo.settings.orientation ?? source
+    if let cached = developedThumbnails[photo.id] {
+      var aligned = cached.settings
+      aligned.orientation = photo.settings.orientation
+      if aligned == photo.settings {
+        return (cached.image, target.relative(to: cached.settings.orientation ?? source))
+      }
     }
-    return photo.thumbnail
+    return photo.thumbnail.map { ($0, target.relative(to: source)) }
   }
 
   func updateThumbnail(_ image: CGImage, settings: RawDevelopment, photoID: UUID) {
@@ -447,9 +453,43 @@ import SwiftUI
     }
   }
 
-  private var selectedEdit: Edit {
+  private var selectedEdit: Edit { snapshot(selection) }
+
+  private func snapshot(_ ids: Set<UUID>) -> Edit {
     Edit(values: Dictionary(uniqueKeysWithValues:
-      photos.filter { selection.contains($0.id) }.map { ($0.id, Draft($0)) }))
+      photos.filter { ids.contains($0.id) }.map { ($0.id, Draft($0)) }))
+  }
+
+  @discardableResult
+  func turn(_ turn: CanvasTurn, contextPhoto: UUID? = nil) -> Bool {
+    guard !busy, !closed, hdrMergeRequest == nil, panoramaRequest == nil else { return false }
+    let ids = visibilityTargets(contextPhoto: contextPhoto).intersection(displayedPhotos.map(\.id))
+    guard !ids.isEmpty else { return false }
+    let before = snapshot(ids)
+    do {
+      let updates = try photos.indices.filter { ids.contains(photos[$0].id) }.map { index in
+        let photo = photos[index]
+        guard let sensor = photo.original.sensorInfo else {
+          throw CraftError.invalid("Could not read the orientation of \(photo.name).")
+        }
+        return (index, try RawSourceIO.turning(turn, settings: photo.settings, sensor: sensor))
+      }
+      for (index, settings) in updates { photos[index].settings = settings }
+      record(before)
+      error = nil
+      return true
+    } catch {
+      self.error = error.localizedDescription
+      return false
+    }
+  }
+
+  func handleOrientationKey(_ event: NSEvent) -> Bool {
+    let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
+    if flags.isEmpty, event.window?.firstResponder is NSTextView { return false }
+    guard let direction = RawOrientationShortcuts.turn(event.charactersIgnoringModifiers?.lowercased(), flags: flags)
+      else { return false }
+    return event.isARepeat || turn(direction)
   }
 
   func slider(_ editing: Bool) {

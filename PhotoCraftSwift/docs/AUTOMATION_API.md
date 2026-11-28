@@ -1,3 +1,9 @@
+### Camera Raw selected-photo orientation (checkpoint 829)
+
+The new authenticated raw.orient operation turns up to 64 distinct embedded RAW layers in one Undo step. It validates all targets before committing. Original RAW bytes, independent crop state and untargeted instances remain intact.
+
+[Qualification](SOURCE_PUBLICATION_829.md).
+
 ### Camera Raw rotation and flips (checkpoint 828)
 
 The native workspace and authenticated raw.develop accept the eight TIFF orientations. raw.inspect and Camera Raw XMP include the current orientation. DNG sources retain their sensor payload after the updated orientation is stored in both the TIFF directory and XMP.
@@ -1733,6 +1739,14 @@ applies orientation after developing and cropping the original-frame coordinates
 matching TIFF directory entry and XMP orientation while retaining the sensor data. The published Adobe Photoshop
 v2 API has no corresponding RAW orientation setting. The optional Photato API accepts this setting through
 `raw.develop`, and `raw.inspect` and `cameraRaw.settings.convert` expose the saved value and portable XMP.
+
+Use `raw.orient` to rotate or flip specific embedded RAW layers together. Send a current document revision,
+one to 64 distinct `layerIDs`, and an `operation` of `rotateLeft`, `rotateRight`, `flipHorizontal` or
+`flipVertical`. Each operation is relative to its target's existing orientation, just like a turn in the native
+filmstrip or Grid. The request commits all changes in one Undo step. Untargeted Smart Object instances
+retain their previous presentation. Discover the operation in the normal command catalogue and in
+`rawDevelopment.cropEditor.relativeOrientationCommand`. The published Adobe Photoshop v2 API has no
+equivalent Camera Raw batch orientation operation.
 
 ## Camera Raw HDR merge
 

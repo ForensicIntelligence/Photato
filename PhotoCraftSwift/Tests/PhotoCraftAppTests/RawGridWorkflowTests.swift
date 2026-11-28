@@ -113,7 +113,7 @@ final class RawGridWorkflowTests: XCTestCase {
     XCTAssertEqual(first.width, 288)
     XCTAssertEqual(first.height, 216)
     let firstPhoto = try XCTUnwrap(workspace.photos.first)
-    XCTAssertTrue(workspace.thumbnail(for: firstPhoto) === first)
+    XCTAssertTrue(workspace.thumbnail(for: firstPhoto)?.image === first)
 
     var edited = try XCTUnwrap(workspace.activeSettings)
     edited.adjustments.exposure = 0.75
@@ -122,13 +122,13 @@ final class RawGridWorkflowTests: XCTestCase {
     let second = try XCTUnwrap(madeThumbnails.last)
     XCTAssertEqual(madeThumbnails.count, 2)
     let current = try XCTUnwrap(workspace.photos.first)
-    XCTAssertTrue(workspace.thumbnail(for: current) === second)
+    XCTAssertTrue(workspace.thumbnail(for: current)?.image === second)
     XCTAssertNotEqual(first.dataProvider?.data as Data?, second.dataProvider?.data as Data?)
 
     workspace.undoEdit()
     let restored = try XCTUnwrap(workspace.photos.first)
     XCTAssertEqual(restored.settings, firstPhoto.settings)
-    XCTAssertFalse(workspace.thumbnail(for: restored) === second)
+    XCTAssertFalse(workspace.thumbnail(for: restored)?.image === second)
     XCTAssertEqual(try Data(contentsOf: url), bytes)
   }
 

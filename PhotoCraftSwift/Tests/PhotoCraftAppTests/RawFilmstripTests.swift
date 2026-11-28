@@ -245,3 +245,129 @@ extension RawFilmstripTests {
     return files
   }
 }
+
+extension RawFilmstripTests {
+  @MainActor func testFilmstripTurnsSelectedPhotosRelativelyAndSavesOnlyEditedSources() async throws {
+    _ = NSApplication.shared
+    let raw = try fixture()
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let name = "Photato.OrientationTests.\(UUID())"
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+    defer { defaults.removePersistentDomain(forName: name) }
+    let controller = CraftDocumentController(workspaces: WorkspaceLibrary(),
+      cameraRawPreferences: CameraRawPreferences(defaults: defaults))
+    let crop = try RawCropBounds(left: 0.2, top: 0.2, right: 0.8, bottom: 0.7, angle: 9)
+    var mirrored = RawDevelopment()
+    mirrored.orientation = .upMirrored
+    mirrored.crop = crop
+    mirrored.adjustments.saturation = 18
+    var third = RawDevelopment()
+    third.orientation = .right
+    let originalBytes = [raw, try RawSourceIO.dngWithSettings(raw, settings: mirrored),
+      try RawSourceIO.dngWithSettings(raw, settings: third)]
+    let urls = try originalBytes.enumerated().map { index, bytes in
+      let file = folder.appendingPathComponent("Source-\(index + 1).dng")
+      try bytes.write(to: file)
+      return file
+    }
+    let workspace = RawFilmstripWorkspace(controller: controller)
+    defer { workspace.close() }
+    workspace.start(urls)
+    await workspace.waitUntilIdle()
+    XCTAssertNil(workspace.error)
+    let original = workspace.photos
+    XCTAssertEqual(original.count, 3)
+    guard original.count == 3 else { return }
+    let ids = original.map(\.id)
+    let image = try XCTUnwrap(CGContext(data: nil, width: 8, height: 6,
+      bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)?.makeImage())
+    workspace.updateThumbnail(image, settings: original[0].settings, photoID: ids[0])
+    workspace.select(ids[1], extending: true)
+    await workspace.waitUntilIdle()
+    let key = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [.command, .shift],
+      timestamp: 0, windowNumber: 0, context: nil, characters: "\u{F703}", charactersIgnoringModifiers: "\u{F703}",
+      isARepeat: false, keyCode: 124))
+    XCTAssertTrue(workspace.handleOrientationKey(key))
+    XCTAssertEqual(workspace.photos.map(\.settings.orientation), [.right, .rightMirrored, .right])
+    XCTAssertEqual(workspace.photos[1].settings.crop, crop)
+    XCTAssertEqual(workspace.photos[1].settings.adjustments.saturation, 18)
+    XCTAssertEqual(workspace.photos[2].settings, original[2].settings)
+    XCTAssertTrue(workspace.thumbnail(for: workspace.photos[0])?.image === image)
+    XCTAssertEqual(workspace.thumbnail(for: workspace.photos[0])?.orientation, .right)
+    XCTAssertEqual(workspace.selection, Set(ids.prefix(2)))
+    let active = workspace.activeID
+
+    XCTAssertTrue(workspace.turn(.horizontal, contextPhoto: ids[2]))
+    XCTAssertEqual(workspace.photos.map(\.settings.orientation), [.right, .rightMirrored, .leftMirrored])
+    XCTAssertEqual(workspace.activeID, active)
+    XCTAssertEqual(workspace.selection, Set(ids.prefix(2)))
+    workspace.undoEdit()
+    workspace.undoEdit()
+    XCTAssertEqual(workspace.photos.map(\.settings), original.map(\.settings))
+    XCTAssertFalse(workspace.canUndo)
+    workspace.redoEdit()
+    XCTAssertEqual(workspace.photos.map(\.settings.orientation), [.right, .rightMirrored, .right])
+
+    workspace.finish(nil)
+    await workspace.waitUntilIdle()
+    XCTAssertTrue(workspace.closed)
+    for (index, url) in urls.enumerated() {
+      let bytes = try Data(contentsOf: url)
+      if index == 2 { XCTAssertEqual(bytes, originalBytes[index]); continue }
+      XCTAssertEqual(bytes[8..<originalBytes[index].count], originalBytes[index][8...])
+      let reopened = try RawSourceIO.open(bytes, fileName: url.lastPathComponent)
+      XCTAssertEqual(reopened.layers.first?.smartObject?.rawDevelopment?.orientation, index == 0 ? .right : .rightMirrored)
+      XCTAssertEqual(reopened.layers.first?.smartObject?.rawDevelopment?.crop, original[index].settings.crop)
+    }
+  }
+
+  @MainActor func testAuthenticatedRelativeRAWOrientationValidatesTheWholeBatchAndUndoesOnce() async throws {
+    let raw = try fixture()
+    var settings = RawDevelopment()
+    settings.orientation = .upMirrored
+    settings.crop = try RawCropBounds(left: 0.2, top: 0.2, right: 0.8, bottom: 0.7, angle: 9)
+    var model = try RawSourceIO.open(raw, fileName: "First.dng")
+    let mirrored = try RawSourceIO.open(raw, fileName: "Mirror.dng", settings: settings)
+    let second = try XCTUnwrap(mirrored.layers.first)
+    model.layers.append(second)
+    let untreated = try XCTUnwrap(RawSourceIO.open(raw, fileName: "Untreated.dng").layers.first)
+    model.layers.append(untreated)
+    try model.validate()
+    let original = model
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      try service.share(shared)
+      let ids = original.layers.prefix(2).map { $0.id.uuidString }
+      let bad = try await helper.edit(service, shared, "raw.orient", [
+        "layerIDs": [ids[0], UUID().uuidString], "operation": "rotateRight",
+      ])
+      XCTAssertEqual(bad, 422)
+      let duplicate = try await helper.edit(service, shared, "raw.orient", [
+        "layerIDs": [ids[0], ids[0]], "operation": "rotateRight",
+      ])
+      XCTAssertEqual(duplicate, 400)
+      XCTAssertEqual(shared.store.document, original)
+      XCTAssertTrue(shared.store.session.undoStack.isEmpty)
+
+      let status = try await helper.edit(service, shared, "raw.orient", ["layerIDs": ids, "operation": "rotateRight"])
+      XCTAssertEqual(status, 200)
+      let result = shared.store.document
+      XCTAssertEqual(result.layers.map { $0.smartObject?.rawDevelopment?.orientation }, [.right, .rightMirrored, nil])
+      XCTAssertEqual(result.layers[1].smartObject?.rawDevelopment?.crop, settings.crop)
+      XCTAssertEqual(result.layers.last, untreated)
+      for (index, layer) in result.layers.prefix(2).enumerated() {
+        XCTAssertEqual(layer.smartObject?.data, raw)
+        guard case .raster(let before) = original.layers[index].content else { return XCTFail("Expected RAW pixels.") }
+        XCTAssertEqual(layer.content, .raster(try RawOrientation.right.applying(to: before)))
+      }
+      XCTAssertEqual(shared.store.session.undoStack.count, 1)
+      let undo = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undo, 200)
+      XCTAssertEqual(shared.store.document, original)
+    }
+  }
+}

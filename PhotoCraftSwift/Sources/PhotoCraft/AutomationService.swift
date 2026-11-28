@@ -1486,6 +1486,13 @@ import UniformTypeIdentifiers
         if let edit { try store.executeEditorCommand(edit) }
         return .json(state(share, document: document))
       }
+      if command.name == RawOrientationAPI.name {
+        let request = try RawOrientationAPI.Request(command)
+        try await executePreparedOperation(document: document, shareID: id, revision: command.revision) {
+          try request.prepare(in: $0)
+        }
+        return .json(state(share, document: document))
+      }
       if command.name == RawSynchronizationAPI.name {
         let request = try RawSynchronizationAPI.Request(command)
         try await executePreparedOperation(document: document, shareID: id, revision: command.revision) {
