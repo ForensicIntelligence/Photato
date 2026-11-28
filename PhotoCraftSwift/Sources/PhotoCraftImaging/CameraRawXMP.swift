@@ -84,9 +84,11 @@ public enum CameraRawXMP {
     names.formUnion(splits)
     names.formUnion(curves.map(\.0))
     names.formUnion(["WhiteBalance", "Temperature", "Tint", "PostCropVignetteStyle", "HasCrop",
-      "CropLeft", "CropTop", "CropRight", "CropBottom", "CropAngle", "CropConstrainToWarp"])
+      "CropLeft", "CropTop", "CropRight", "CropBottom", "CropAngle", "CropConstrainToWarp",
+      "CropWidth", "CropHeight", "CropUnit"])
     names.formUnion(RawGeometrySettings.controls.map(\.xmp))
     names.formUnion(uprightFields)
+    names.insert(RawLinearMaskXMP.field)
     for (field, _) in mixer { names.formUnion(colors.map { field + $0 }) }
     for (_, hue, saturation, luminance) in grading { names.formUnion([hue, saturation, luminance]) }
     return names
@@ -140,6 +142,7 @@ public enum CameraRawXMP {
     var result = base
     if let orientation = packet.orientation { result.orientation = orientation }
     result.adjustments = try read(packet, into: base.adjustments)
+    if let masks = packet.linearMasks { result.localMasks = masks }
     if packet.string("WhiteBalance") == "As Shot" {
       result.temperature = nil
       result.tint = nil
@@ -173,7 +176,11 @@ public enum CameraRawXMP {
     else if hasCrop == "true", let left = try packet.float("CropLeft"), let top = try packet.float("CropTop"),
       let right = try packet.float("CropRight"), let bottom = try packet.float("CropBottom") {
       let angle = -(try packet.float("CropAngle") ?? 0)
-      if let crop = try? RawCropBounds(left: left, top: top, right: right, bottom: bottom, angle: angle) {
+      let aspect: RawCropRatio?
+      if packet.string("CropUnit") == "3", let width = try packet.float("CropWidth"), let height = try packet.float("CropHeight") {
+        aspect = try? RawCropRatio(width: width, height: height)
+      } else { aspect = nil }
+      if let crop = try? RawCropBounds(left: left, top: top, right: right, bottom: bottom, angle: angle, aspectRatio: aspect) {
         result.crop = packet.automaticCrop?.matches(crop, geometry: geometry) == true ? nil : crop
       }
     }
@@ -474,6 +481,20 @@ public enum CameraRawXMP {
       let previousCrop = previous?.crop ?? original.flatMap { try? read($0, into: RawDevelopment()).crop }
       if previousCrop != nil || priorAutomaticCrop != nil { try set("HasCrop", "False" as CFString) }
     }
+    if let sensor {
+      if let aspect = sensor.crop?.aspectRatio {
+        try setNumber("CropWidth", aspect.width)
+        try setNumber("CropHeight", aspect.height)
+        try setNumber("CropUnit", 3)
+      } else if field("CropUnit") == "3" {
+        for name in ["CropWidth", "CropHeight", "CropUnit"] where field(name) != nil {
+          guard CGImageMetadataRemoveTagWithPath(metadata, nil, "\(prefix):\(name)" as CFString) else {
+            throw CraftError.invalid("Could not clear the saved Camera Raw crop aspect ratio.")
+          }
+        }
+      }
+      if sensor.crop != nil { try setNumber("CropConstrainToUnitSquare", 1) }
+    }
     if let automaticCrop { try setNative(automaticCropField, automaticCrop) }
     else if sensor != nil, priorAutomaticCrop != nil {
       CGImageMetadataRemoveTagWithPath(metadata, nil, "\(nativeAlias):\(automaticCropField)" as CFString)
@@ -521,10 +542,16 @@ public enum CameraRawXMP {
     if includeNativeDevelopment, let sensor {
       // Keep the portable controls in Adobe's namespace even though this
       // supplemental record also uses the native settings representation.
-      try setNative(nativeField, sensor)
+      var supplemental = sensor
+      supplemental.localMasks = nil
+      try setNative(nativeField, supplemental)
     }
     guard let data = CGImageMetadataCreateXMPData(metadata, nil) as Data?, data.count <= maximumBytes else {
       throw CraftError.invalid("Could not write the Camera Raw XMP settings.")
+    }
+    if let sensor, sensor.localMasks != nil || previous?.localMasks != nil || field(RawLinearMaskXMP.field) != nil
+      || tags(in: metadata).contains(where: { CGImageMetadataTagCopyName($0) as String? == RawLinearMaskXMP.field }) {
+      return try RawLinearMaskXMP.write(sensor.localMasks ?? [], into: data)
     }
     return data
   }
@@ -564,6 +591,7 @@ public enum CameraRawXMP {
     let nativeDevelopment: RawDevelopment?
     let automaticCrop: AutomaticGeometryCrop?
     let orientation: RawOrientation?
+    let linearMasks: [RawLinearMask]?
     var adaptiveValues: [String: Float] = [:]
 
     init(_ data: Data, readingPreset: Bool = false) throws {
@@ -586,6 +614,7 @@ public enum CameraRawXMP {
       }
       self.fields = fields
       self.orientation = orientation
+      linearMasks = fields[RawLinearMaskXMP.field] == nil ? nil : try RawLinearMaskXMP.read(data)
       automaticCrop = decodeAutomaticCrop(tags)
       let native = tags.first { tag in
         CGImageMetadataTagCopyNamespace(tag) as String? == nativeNamespace
@@ -624,7 +653,7 @@ public enum CameraRawXMP {
       }
       // Adobe writes one resource per ISO. Curves and categorical values do
       // not use the numeric interpolator; their top-level values still apply.
-      let numericFields = supportedFields.subtracting(curves.map(\.0)).subtracting(["WhiteBalance", "PostCropVignetteStyle", "CropConstrainToWarp"]).subtracting(uprightFields)
+      let numericFields = supportedFields.subtracting(curves.map(\.0)).subtracting(["WhiteBalance", "PostCropVignetteStyle", "CropConstrainToWarp", RawLinearMaskXMP.field]).subtracting(uprightFields)
       var speeds = Set<Double>()
       var series: [String: [ISOSettings.Point]] = [:]
       for entry in entries {

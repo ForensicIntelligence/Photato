@@ -6,9 +6,14 @@ extension RawDevelopment {
   static var apiSchema: [String:Any] {
     let nullableNumber: (Double,Double) -> [String:Any] = { a,b in ["anyOf":[["type":"null"],["type":"number","minimum":a,"maximum":b]]] }
     let coordinate: [String:Any] = ["type":"number","minimum":0,"maximum":1]
+    let dimension: [String: Any] = ["type": "number", "exclusiveMinimum": 0]
+    let aspect: [String: Any] = ["type": "object", "additionalProperties": false,
+      "required": ["width", "height"], "properties": ["width": dimension, "height": dimension]]
     let bounds: [String:Any] = ["type":"object","additionalProperties":false,"required":["left","top","right","bottom"],
       "properties":["left":coordinate,"top":coordinate,"right":coordinate,"bottom":coordinate,
-        "angle":["type":"number","minimum":-45,"maximum":45,"description":"Clockwise rotation in degrees, optional."]]]
+        "angle":["type":"number","minimum":-45,"maximum":45,"description":"Clockwise rotation in degrees, optional."],
+        "aspectRatio":["anyOf":[["type":"null"],aspect],
+          "description":"Optional locked ratio in sensor axes. Omit it for an unlocked crop."]]]
     var geometryFields = Dictionary(uniqueKeysWithValues: RawGeometrySettings.controls.map { control in
       (control.id, ["type": "number", "minimum": control.range.lowerBound, "maximum": control.range.upperBound] as [String:Any])
     })
@@ -33,6 +38,7 @@ extension RawDevelopment {
       "orientation":["type":["integer","null"],"minimum":1,"maximum":8,
         "description":"Absolute TIFF orientation applied after developing and cropping the sensor frame."],
       "geometry":["anyOf":[["type":"null"],geometry]],
+      "localMasks":RawLinearMaskAPI.schema,
       "decoderVersion":["type":["string","null"],"maxLength":64],
       "temperature":nullableNumber(2000,50000),"tint":nullableNumber(-150,150),
       "exposure":["type":"number","minimum":-5,"maximum":5],"boost":["type":"number","minimum":0,"maximum":1],
@@ -41,10 +47,13 @@ extension RawDevelopment {
   }
   static var apiCapabilities: [String:Any] {
     ["cropEditor":["orientationCodes":RawOrientation.allCases.map(\.rawValue),
-       "relativeOrientationCommand":RawOrientationAPI.name,"editableCropAngle":true,"cropAngleUnits":"clockwise degrees","sourcePixelsRetained":true,
+       "relativeOrientationCommand":RawOrientationAPI.name,"synchronization":RawSynchronizationAPI.capabilities,
+       "editableCropAngle":true,"editableCropAspectRatio":true,"cropAngleUnits":"clockwise degrees","sourcePixelsRetained":true,
        "framing":"Normalized source endpoints become the opposite crop corners after rotation.",
        "desktopGestures":["draw","move","resize","center","constrain","straighten","keyboardNudge"]],
-     "commands":["raw.inspect","raw.develop","raw.saveSourceSettings",RawSynchronizationAPI.name,RawOrientationAPI.name,RawBatchExportAPI.name,RawHDRMergeAPI.name,RawPanoramaAPI.name,RawPanoramaAPI.hdrName,RawMarkingAPI.name,CameraRawXMPAPI.name],"schema":apiSchema,"sourceMediaTypes":RawSourceIO.mediaTypes,
+     "settingsClipboard":RawSettingsCopyAPI.capabilities,
+     "localMasking":RawLinearMaskAPI.capabilities,
+     "commands":["raw.inspect","raw.develop","raw.saveSourceSettings",RawSettingsCopyAPI.name,RawSynchronizationAPI.name,RawOrientationAPI.name,RawBatchExportAPI.name,RawHDRMergeAPI.name,RawPanoramaAPI.name,RawPanoramaAPI.hdrName,RawMarkingAPI.name,CameraRawXMPAPI.name],"schema":apiSchema,"sourceMediaTypes":RawSourceIO.mediaTypes,
      "maximumSourceBytes":DocumentIO.maximumUploadBytes,"maximumLocalSourceBytes":SmartObject.maximumCameraRawSourceBytes,
      "hdrMergeLimits":["maximumPixelsPerSource":RawHDRMerge.maximumPixels,"maximumTotalPixels":RawHDRMerge.maximumTotalPixels,
        "maximumDownloadBytes":SmartObject.maximumCameraRawSourceBytes],
@@ -187,6 +196,30 @@ extension AutomationService {
     }
   }
 
+  func copyRawSettings(_ command: AutomationCommand, document: CraftNSDocument, shareID: UUID) async throws -> [String: Any] {
+    let expected = revision(document.store)
+    guard command.revision == expected else { throw AutomationFailure(status: 409, message: "Stale document revision.") }
+    let (_, object) = try command.rawTarget(document.store.document)
+    guard let settings = object.rawDevelopment else { throw AutomationFailure(status: 422, message: "Select a RAW Smart Object.") }
+    let groups = try command.parameters["groups"].map { try RawSynchronizationAPI.parseGroups($0) }
+      ?? RawSettingsGroup.filmstripDefaults
+    let tokenAtStart = token
+    let sensor: RawSourceIO.Info?
+    if groups.contains(.cropAndGeometry), settings.crop != nil {
+      let worker = Task.detached { try RawSourceIO.inspect(object.data, decoderVersion: settings.decoderVersion) }
+      sensor = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+    } else { sensor = nil }
+    try Task.checkCancellation()
+    guard isRunning, token == tokenAtStart, revision(document.store) == expected,
+      shares.contains(where: { $0.id == shareID && $0.document === document }) else {
+      throw AutomationFailure(status: 409, message: "RAW source changed or sharing ended.")
+    }
+    let recipe = try RawSettingsRecipe(from: settings, groups: groups, sensor: sensor)
+    let bytes = try JSONEncoder().encode(recipe)
+    let result = try JSONSerialization.jsonObject(with: bytes)
+    return ["revision": expected, "recipe": result]
+  }
+
   func inspectRaw(_ command: AutomationCommand,document: CraftNSDocument,shareID: UUID) async throws -> [String:Any] {
     let expected = revision(document.store)
     guard command.revision == expected else { throw AutomationFailure(status:409,message:"Stale document revision.") }
@@ -211,6 +244,52 @@ extension AutomationService {
     }
     return result
   }
+}
+
+enum RawLinearMaskAPI {
+  static var schema: [String: Any] {
+    let coordinate: [String: Any] = ["type": "number", "minimum": -2, "maximum": 3]
+    let point: [String: Any] = ["type": "object", "additionalProperties": false,
+      "required": ["x", "y"], "properties": ["x": coordinate, "y": coordinate]]
+    let id: [String: Any] = ["type": "string", "format": "uuid"]
+    let name: [String: Any] = ["type": "string", "minLength": 1, "maxLength": RawLinearMask.maximumNameBytes]
+    let adjustments = Dictionary(uniqueKeysWithValues: RawLinearMask.Adjustment.allCases.map { field in
+      (field.rawValue, ["type": "number", "minimum": field.range.lowerBound, "maximum": field.range.upperBound] as [String: Any])
+    })
+    let properties: [String: Any] = ["id": id, "gradientID": id, "name": name, "gradientName": name,
+      "full": point, "zero": point, "inverted": ["type": "boolean"], "enabled": ["type": "boolean"],
+      "amount": ["type": "number", "minimum": 0, "maximum": 2],
+      "adjustments": ["type": "object", "additionalProperties": false, "properties": adjustments]]
+    let mask: [String: Any] = ["type": "object", "additionalProperties": false,
+      "required": properties.keys.sorted(), "properties": properties]
+    return ["anyOf": [["type": "null"], ["type": "array", "items": mask, "maxItems": RawLinearMask.maximumCount]]]
+  }
+
+  static var capabilities: [String: Any] { [
+    "settingsKey": "localMasks", "maskType": "linearGradient", "command": "raw.develop",
+    "inspectCommand": "raw.inspect", "maximumMasks": RawLinearMask.maximumCount,
+    "coordinates": "Normalized original sensor axes, before crop and orientation.",
+    "interchange": "Adobe Camera Raw MaskGroupBasedCorrections with one editable linear gradient per mask.",
+    "adobePhotoshopV2": "The published LightroomEdits contract has no local gradient mask option.",
+  ] }
+}
+
+enum RawSettingsCopyAPI {
+  static let name = "raw.settings.copy"
+  static let definition = AutomationCommand.Definition(name: name,
+    parameters: ["layerID": "RAW Smart Object UUID", "groups": "Optional settings groups to include"],
+    description: "Copy a RAW layer’s selected settings into a portable recipe without changing the document.",
+    optionalParameters: ["groups"])
+
+  static func schema(_ key: String) -> [String: Any] {
+    key == "groups" ? RawSynchronizationAPI.schema("groups") : ["type": "string", "format": "uuid"]
+  }
+
+  static var capabilities: [String: Any] { [
+    "copyCommand": name, "pasteCommand": RawSynchronizationAPI.name,
+    "defaultGroups": RawSettingsGroup.allCases.filter(RawSettingsGroup.filmstripDefaults.contains).map(\.rawValue),
+    "copyMutatesDocument": false, "usesSystemClipboardOverHTTP": false,
+  ] }
 }
 
 enum RawOrientationAPI {

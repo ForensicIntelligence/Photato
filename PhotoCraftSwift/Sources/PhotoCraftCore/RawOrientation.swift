@@ -60,7 +60,9 @@ public enum RawOrientation: Int, CaseIterable, Codable, Sendable {
       tx: affine.tx, ty: affine.ty))
     let angle = affine.a * affine.d < affine.b * affine.c ? -crop.angleDegrees : crop.angleDegrees
     let destination = size(source)
-    return try RawCropBounds.fromLeveledFrame(mapped, width: destination.width, height: destination.height, angle: angle)
+    var result = try RawCropBounds.fromLeveledFrame(mapped, width: destination.width, height: destination.height, angle: angle)
+    result.aspectRatio = swapsAxes ? crop.aspectRatio?.swapped : crop.aspectRatio
+    return result
   }
 
   package func applying(to source: Surface) throws -> Surface {

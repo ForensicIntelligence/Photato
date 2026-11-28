@@ -46,6 +46,28 @@ public struct RawGuidedUpright: Codable, Equatable, Sendable {
     }
   }
 
+  /// Transfer the editable guides and their saved projection to the same
+  /// coordinate system. The projection uses the same homogeneous scale at
+  /// the frame center before and after the orientation change.
+  package func reoriented(by mapping: Transform2D) throws -> Self {
+    guard mapping != .identity else { return self }
+    let resultGuides = guides.map { guide in
+      let axis: RawUprightGuide.Axis = mapping.a != 0
+        ? guide.axis : (guide.axis == .horizontal ? .vertical : .horizontal)
+      return RawUprightGuide(axis: axis, start: guide.start.transformed(mapping),
+        end: guide.end.transformed(mapping))
+    }
+    let resultProjection = try projection.map { projection in
+      let transformed = try projection.preceded(by: mapping.inverted()).followed(by: mapping)
+      func centerWeight(_ matrix: ProjectiveTransform) -> Double {
+        (matrix.values[6] + matrix.values[7]) / 2 + matrix.values[8]
+      }
+      let scale = centerWeight(projection) / centerWeight(transformed)
+      return try ProjectiveTransform(transformed.values.map { $0 * scale })
+    }
+    return Self(guides: resultGuides, projection: resultProjection)
+  }
+
   static func decode(_ input: Any) throws -> Self {
     guard let fields = input as? [String: Any], Set(fields.keys).isSubset(of: ["guides", "projection"]),
       let list = fields["guides"] as? [[String: Any]], (1...maximumGuides).contains(list.count) else {

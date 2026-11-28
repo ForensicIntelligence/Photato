@@ -33,7 +33,7 @@
     "RGB histogram, before/after preview, zoom/scroll, local undo/redo/reset, bounded JSON settings import/export, Cancel/OK and document history.",
     "Nonneutral filters share RGB8/16/32 processing and preserve alpha; neutral filters preserve all original sample bits. Selection coverage and transparency locks retained.",
     "Editable Camera Raw Smart Filters persist in native21 archives; old archive documents retain their existing minimum version.",
-    "Factory Filter > Camera Raw Filter\u2026 and Shift-Command-A binding; unsupported channel processing rejects explicitly."
+    "Factory Filter > Camera Raw Filter… and Shift-Command-A binding; unsupported channel processing rejects explicitly."
   ],
   "native_archive": 21,
   "api": {
@@ -126,5 +126,37 @@
     "original_build_project_user_state_and_rust": "All four protected state hashes and 754 upstream Rust file hashes verified unchanged.",
     "runtime_qualification": "Native Debug/Release evidence and universal build metadata; physical Intel, macOS14/26 and live Photato/Photoshop qualification remain open."
   },
-  "later_sensor_development": "docs/RAW_DEVELOPMENT_REFERENCES.json"
+  "later_sensor_development": "docs/RAW_DEVELOPMENT_REFERENCES.json",
+  "latest_linear_gradient": {
+    "step": 834,
+    "documented_reference": "https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/masking-and-local-adjustments/masking.html",
+    "observed_adobe_camera_raw": "18.1.1",
+    "source_mask": {
+      "exposureEV": -1.25,
+      "opened_in_photato": true
+    },
+    "photato_mask": {
+      "dng": "Named-Gradient-834.dng",
+      "adobeReferenceSHA256": "c4ad7ea6eadc1a7cddc582ab2bee1492bc4fbb4f1e101dfd34727647bdfc11ff",
+      "cleanFixtureSHA256": "f0dac35698d9d14aab3402d664a1c23045c283636d3e54f7cc7da8d861148f29",
+      "savedDNGSHA256": "f784ad2fd78b4d753a34e4aff175820b631e81e273ebe755bae260a9232e39ca",
+      "preservedImageStripOrTileBytes": 253440,
+      "embeddedCorrectionName": "Photato 834 Gradient",
+      "embeddedExposureEV": -1.0,
+      "embeddedEndpoints": {
+        "FullX": 0.14932289117311143,
+        "FullY": 0.4111600587371512,
+        "ZeroX": 0.7738945994452602,
+        "ZeroY": 0.4405286343612334
+      }
+    },
+    "adobe_reopened_with_visible_gradient": true,
+    "adobe_mask_edit_and_export_byte_comparison_verified": false,
+    "scope": "Original-backed DNG or XMP with a supported single-component Linear Gradient.",
+    "photato_api": [
+      "raw.develop",
+      "raw.inspect",
+      "cameraRaw.settings.convert"
+    ]
+  }
 }

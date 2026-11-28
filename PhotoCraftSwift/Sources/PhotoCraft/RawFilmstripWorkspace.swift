@@ -58,6 +58,9 @@ import SwiftUI
   private var hiddenPhotos: Set<UUID> = []
   private(set) var activeID: UUID?
   private(set) var selection: Set<UUID> = []
+  var synchronizationGroups = RawSettingsGroup.filmstripDefaults
+  var showingSynchronization = false
+  var editingLocalMask = false
   private var anchor: UUID?
   private(set) var editor: Editor?
   private(set) var loadingPreview = false
@@ -503,37 +506,67 @@ import SwiftUI
   func apply(_ value: RawDevelopment, to id: UUID) {
     guard id == activeID, !busy, let before = activeSettings, before != value else { return }
     let snapshot = selectedEdit
-    let groups = Set(RawSettingsGroup.allCases)
-    for index in photos.indices where selection.contains(photos[index].id) {
-      if photos[index].id == id {
-        photos[index].settings = value
-      } else {
-        apply(value, at: index, groups: groups, before: before)
-      }
-    }
-    if sliderStart == nil { record(snapshot) }
+    if applyToSelection(value, groups: Set(RawSettingsGroup.filmstripGroups), before: before),
+      sliderStart == nil { record(snapshot) }
   }
 
   func resetRawCrop() {
-    guard let activeID, var settings = activeSettings, settings.crop != nil else { return }
+    guard let activeID, var settings = activeSettings,
+      settings.crop != nil || settings.geometry?.constrainCrop == true else { return }
     settings.crop = nil
+    settings.geometry?.constrainCrop = false
     apply(settings, to: activeID)
   }
 
   func synchronize(_ groups: Set<RawSettingsGroup>) {
     guard !groups.isEmpty, !busy, let source = activeSettings else { return }
     let snapshot = selectedEdit
-    for index in photos.indices where selection.contains(photos[index].id) && photos[index].id != activeID {
-      apply(source, at: index, groups: groups)
-    }
-    record(snapshot)
+    if applyToSelection(source, groups: groups) { record(snapshot) }
   }
 
-  private func apply(_ value: RawDevelopment, at index: Int, groups: Set<RawSettingsGroup>,
-    before: RawDevelopment? = nil) {
-    let photo = photos[index]
-    photos[index].settings = photo.settings.synchronizing(value, groups: groups,
-      sensor: photo.original.sensorInfo, changesFrom: before)
+  func handleSynchronizationKey(_ event: NSEvent) -> Bool {
+    let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
+    guard flags == .option || flags == [.option, .shift],
+      event.charactersIgnoringModifiers?.lowercased() == "s", !busy, selection.count > 1 else { return false }
+    if !event.isARepeat {
+      if flags == .option { showingSynchronization = true }
+      else { synchronize(synchronizationGroups) }
+    }
+    return true
+  }
+
+  func copySettings(_ groups: Set<RawSettingsGroup>) throws -> RawSettingsRecipe? {
+    guard canFinish, let photo = photos.first(where: { $0.id == activeID }) else { return nil }
+    return try RawSettingsRecipe(from: photo.settings, groups: groups, sensor: photo.original.sensorInfo)
+  }
+
+  func pasteSettings(_ recipe: RawSettingsRecipe) throws {
+    guard canFinish else { return }
+    let snapshot = selectedEdit
+    if applyToSelection(recipe.settings, groups: Set(recipe.groups), pasted: recipe) { record(snapshot) }
+  }
+
+  private func applyToSelection(_ value: RawDevelopment, groups: Set<RawSettingsGroup>,
+    before: RawDevelopment? = nil, pasted: RawSettingsRecipe? = nil) -> Bool {
+    let sourceFrame = photos.first { $0.id == activeID }?.original.sensorInfo.map(RawCropSyncFrame.init)
+    do {
+      let updates = try photos.indices.filter { selection.contains(photos[$0].id) }.map { index in
+        let photo = photos[index]
+        if let pasted {
+          return (index, try pasted.applying(to: photo.settings, sensor: photo.original.sensorInfo))
+        }
+        if photo.id == activeID { return (index, before == nil ? photo.settings : value) }
+        let settings = try photo.settings.synchronizing(value, groups: groups,
+          sensor: photo.original.sensorInfo, sourceFrame: sourceFrame, changesFrom: before)
+        return (index, settings)
+      }
+      for (index, settings) in updates where photos[index].settings != settings { photos[index].settings = settings }
+      error = nil
+      return true
+    } catch {
+      self.error = error.localizedDescription
+      return false
+    }
   }
 
   private func record(_ previous: Edit) {

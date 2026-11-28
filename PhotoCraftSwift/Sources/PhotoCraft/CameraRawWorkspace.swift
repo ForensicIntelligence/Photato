@@ -97,6 +97,33 @@ import PhotoCraftImaging
       change(value)
     }
   }
+  var clipboardGroups: [RawSettingsGroup] {
+    guard sensorSettings == nil else { return RawSettingsGroup.filmstripGroups }
+    return RawSettingsGroup.filmstripGroups.filter { $0 != .sensor && $0 != .cropAndGeometry }
+  }
+
+  func copySettings(_ groups: Set<RawSettingsGroup>) throws -> RawSettingsRecipe? {
+    guard !closed else { return nil }
+    var source = sensorSettings ?? RawDevelopment()
+    source.adjustments = settings
+    return try RawSettingsRecipe(from: source, groups: groups.intersection(clipboardGroups), sensor: sensorInfo)
+  }
+
+  func pasteSettings(_ recipe: RawSettingsRecipe) throws {
+    guard !closed else { return }
+    if let sensorSettings {
+      changeSensor(try recipe.applying(to: sensorSettings, sensor: sensorInfo))
+    } else {
+      let supported = Set(recipe.groups).intersection(clipboardGroups)
+      guard !supported.isEmpty else {
+        throw CraftError.invalid("These settings require an original RAW source.")
+      }
+      var target = RawDevelopment()
+      target.adjustments = settings
+      change(target.synchronizing(recipe.settings, groups: supported).adjustments)
+    }
+  }
+
   func settingsData(xmp: Bool) throws -> Data {
     if let sensorSettings {
       guard xmp else { return try JSONEncoder().encode(sensorSettings) }

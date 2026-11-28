@@ -11059,6 +11059,41 @@
       "link": "DEVLOG.md#dev-step-829",
       "section_sha256": "9106a775dfbdfca03321fbab64a42ada14dde2448ad6f1ecaa3121d09ae374e3",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-830",
+      "title": "2026-11-28 \u2014 Step 830 \u2014 Keep custom Camera Raw crop ratios in DNG and XMP",
+      "link": "DEVLOG.md#dev-step-830",
+      "section_sha256": "fe00030a7d5f7edb8204e0405efe1b25bd0732aa48543f8ca49f3f76481c4e0b",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-831",
+      "title": "2026-11-28 \u2014 Step 831 \u2014 Synchronize Camera Raw crop and geometry",
+      "link": "DEVLOG.md#dev-step-831",
+      "section_sha256": "be5f4ee96f3ee1a0fce48d85950b3b5a61ce39d99a5d8afd6c7d49d3849e3e7d",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-832",
+      "title": "2026-11-28 \u2014 Step 832 \u2014 Copy and paste Camera Raw edits",
+      "link": "DEVLOG.md#dev-step-832",
+      "section_sha256": "5b17168eb346993eef51b0447eacd339882be510a8f94d0a5df10af868122b93",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-833",
+      "title": "2026-11-28 \u2014 Step 833 \u2014 Transfer Guided Upright across RAW orientations",
+      "link": "DEVLOG.md#dev-step-833",
+      "section_sha256": "b0ee0493e9a0d696446abfdeeba18c8eac771a4f8d084a5af709989794da5a20",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-834",
+      "title": "2026-11-28 \u2014 Step 834 \u2014 Add editable Camera Raw Linear Gradient masks",
+      "link": "DEVLOG.md#dev-step-834",
+      "section_sha256": "0834050c0e39a00f567dec16fab53a8da0176839ff813cef12f9796a6204d148",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -13894,8 +13929,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "60b24fe4bbade37a355414650d00844de307f460968690062d209209a9abdd6c",
-      "bytes": 193783,
+      "sha256": "c27f913205ac008fb652e139f0f8062bd0799eccbc3b13ca55154c4cc3f553e3",
+      "bytes": 193907,
       "rolling_current_snapshot": false
     },
     {
@@ -15616,8 +15651,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "21269ff8d9727543fca6236cf28c316faeac52d6c2fef1cab33a19b2da6d9565",
-      "bytes": 781423,
+      "sha256": "d7f8622ede921de0d18a2a47dc99bf88976d7169d40ce98d525a531d8f1c16c6",
+      "bytes": 786917,
       "rolling_current_snapshot": false
     },
     {
@@ -15850,8 +15885,8 @@
     },
     {
       "path": "docs/CAMERA_RAW_REFERENCES.json",
-      "sha256": "06c4a5e3d7de624691b91c125d069cf8242e5bf7b15187bdd4da92d6bb547065",
-      "bytes": 7303,
+      "sha256": "6feb022d8ee5d6f87466361f9de0e38f634fd20b9a7ef03afd34ba125c1cfc53",
+      "bytes": 8614,
       "rolling_current_snapshot": false
     },
     {
@@ -16186,8 +16221,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "b1b29886039eb886321714725cffad41dc0025683b98c70a22c2a6b63ff410c8",
-      "bytes": 408853,
+      "sha256": "831ef62240073432b4b5094e611f67a79f1d324e74ea727279c0a2b481e5d1e3",
+      "bytes": 408996,
       "rolling_current_snapshot": false
     },
     {
@@ -16306,8 +16341,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "3cc8b59a864df50dc54f03eb73f84ea4aed4ed684facf85b68cd70f4888ee2d7",
-      "bytes": 238101,
+      "sha256": "03059de84e585d8272d2f7f00d6bf7586b6051fc740c1913cdd2f5047ef9be58",
+      "bytes": 238355,
       "rolling_current_snapshot": false
     },
     {
@@ -16384,14 +16419,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "76f55aad7d4042bd03595d9fbaedf76cb0d46226b301ccf8e80ffc407e0700fb",
-      "bytes": 1138957,
+      "sha256": "38a1ab02ccc410d3897e8cff4bb6d576896f3a8591a06e1b66d8fffeaeaacb24",
+      "bytes": 1144321,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "dd9944fa93351f990b898413eec63fc074275b79d4e6d40ccfa2614a2bf70b4a",
-      "bytes": 5305023,
+      "sha256": "0db2fbd1b1c26d8b24e2809221582c9de4eb836f9fa9341aecf4eb10dbc6c803",
+      "bytes": 5311251,
       "rolling_current_snapshot": false
     },
     {
@@ -24549,6 +24584,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_834.json",
+      "sha256": "9ebb1b02d2e1b81fece6953f292eae9c6c074a5876a6cb00992ae0c90e0e68c7",
+      "bytes": 23313,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_834.md",
+      "sha256": "bd4bc8a5cf7d4aab2dd6deb280e8fa6ab504975385be1b3b224261e1a669c6a9",
+      "bytes": 2675,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -25108,8 +25155,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "68e6ed8dd1ccc723f84673430317cf10953add87b88eaa9b6828b5e1114ba8cd",
-      "bytes": 535337,
+      "sha256": "12c26889b92a1f65af7a226e64664bd2038de338bc14435f1e081e23879ad78b",
+      "bytes": 535973,
       "rolling_current_snapshot": false
     },
     {
@@ -25258,8 +25305,8 @@
     },
     {
       "path": "docs/TOOL_CURSOR_REFERENCES.json",
-      "sha256": "96ad199cc1279e08e460106a1023a010b659250e27d75eb3ac9bd19f993b5474",
-      "bytes": 110104,
+      "sha256": "654c87f9ff66a86b43fb95b5752109e7fde183dec6c1996414511af769ee68c5",
+      "bytes": 110764,
       "rolling_current_snapshot": false
     },
     {
@@ -27622,8 +27669,8 @@
     }
   ],
   "counts": {
-    "milestones": 829,
-    "evidence_files": 2290,
+    "milestones": 834,
+    "evidence_files": 2292,
     "logs": 0,
     "missing_explicit_references": 704
   }

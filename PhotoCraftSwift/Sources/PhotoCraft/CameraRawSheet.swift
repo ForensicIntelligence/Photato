@@ -14,12 +14,16 @@ struct CameraRawSheet: View {
   @State private var group = "Light"
   @State private var drawingUprightGuides = false
   @State private var showUprightGuides = true
-  @State private var cropAspect: RawCropAspect = .free
   @State private var cropLockedRatio: Double?
-  @State private var cropAspectFlipped = false
-  @State private var cropCustomWidth = 3.0
-  @State private var cropCustomHeight = 2.0
+  @State private var showingCropRatio = false
+  @State private var cropCustomWidth = 4.0
+  @State private var cropCustomHeight = 3.0
   @State private var cropStraightening = false
+  @State private var maskSelection: UUID?
+  @State private var drawingLinearMask = false
+  @State private var showMaskOverlay = true
+  @State private var maskName = ""
+  @FocusState private var editingMaskName: Bool
   @State private var band = 0
   @State private var wheel = 0
   @State private var curveChannel = 0
@@ -40,11 +44,12 @@ struct CameraRawSheet: View {
   private var savingSource: Bool { sourceTask != nil }
   private var exportingImage: Bool { imageExportTask != nil || imageExportPanel != nil }
   @State private var sourceSaveError: String?
+  @State private var clipboardError: String?
   @State private var sidecarAccessPanel: NSOpenPanel?
   private static let xmpType = UTType(filenameExtension: "xmp", conformingTo: .data) ?? .xml
   private static let dngType = UTType("com.adobe.raw-image") ?? .data
   private var defaultOpenAsObject: Bool { filmstrip?.defaultOpenAsObject ?? store.documentController?.cameraRawPreferences.openAsSmartObject ?? false }
-  private var groups: [String] { (model.sensorSettings == nil ? [] : ["Sensor"]) + ["Light","Color","Effects","Curve","Color Mixer","Color Grading","Detail"] + (model.sensorSettings == nil ? [] : (gridInspectorOnly ? ["Geometry"] : ["Crop", "Geometry"])) }
+  private var groups: [String] { (model.sensorSettings == nil ? [] : ["Sensor"]) + ["Light","Color","Effects","Curve","Color Mixer","Color Grading","Detail"] + (model.sensorSettings == nil ? [] : (gridInspectorOnly ? ["Geometry"] : ["Crop", "Geometry", "Masking"])) }
   init(store: EditorStore, workspace: CameraRawWorkspace? = nil, placement: RawPlacementWorkspace? = nil,
     filmstrip: RawFilmstripWorkspace? = nil, filmstripPhoto: UUID? = nil, gridInspectorOnly: Bool = false) {
     self.store = store
@@ -74,6 +79,11 @@ struct CameraRawSheet: View {
         if model.sensorSettings != nil, !gridInspectorOnly {
           Button { group = "Crop"; model.preview = true } label: { Label("Crop", systemImage: "crop") }
             .keyboardShortcut("c", modifiers: [])
+          Button { group = "Masking"; model.preview = true } label: {
+            Label("Masking", systemImage: "circle.dashed")
+          }
+          .keyboardShortcut("m", modifiers: [])
+          .help("Masking (M)")
           if group != "Crop" { rotationButtons }
         }
         if savingSource {
@@ -113,6 +123,10 @@ struct CameraRawSheet: View {
               Image(decorative:image,scale:1).resizable().interpolation(.high)
                 .frame(width:CGFloat(image.width)*fit*model.zoom,height:CGFloat(image.height)*fit*model.zoom)
                 .overlay {
+                  if group == "Masking", model.preview, let layout = model.guideLayout {
+                    RawLinearMaskCanvas(layout: layout, selection: selectedMask, drawing: drawingLinearMask,
+                      showOverlay: showMaskOverlay, commit: commitLinearMask)
+                  }
                   if group == "Geometry", model.preview, let layout = model.guideLayout,
                     model.sensorSettings?.geometry?.upright == nil, showUprightGuides || drawingUprightGuides {
                     RawUprightGuideOverlay(layout: layout, guides: model.sensorSettings?.geometry?.guided?.guides ?? [],
@@ -128,7 +142,7 @@ struct CameraRawSheet: View {
         adjustmentPanel
       }
       Divider()
-      if let error = sourceSaveError ?? model.error {
+      if let error = sourceSaveError ?? clipboardError ?? model.error {
         Text(error).font(.caption).foregroundStyle(.red).padding(6)
       } else if let imageExportStatus {
         Text(imageExportStatus).font(.caption).foregroundStyle(.secondary).padding(6)
@@ -216,6 +230,10 @@ struct CameraRawSheet: View {
 
   private var settingsCommands: some View {
     HStack {
+      if filmstrip == nil {
+        RawSettingsClipboardControl(groups: model.clipboardGroups, enabled: model.ready && !exportingImage,
+          capture: model.copySettings, apply: model.pasteSettings, showError: { clipboardError = $0 })
+      }
       Button("Load Settings…") { importing = true }
         .help("Load Camera Raw XMP or Photato JSON settings.")
         .disabled(exportingImage)
@@ -237,7 +255,7 @@ struct CameraRawSheet: View {
     VStack(spacing: 10) {
       if gridInspectorOnly {
         settingsCommands.controlSize(.small)
-        if let error = sourceSaveError ?? model.error {
+        if let error = sourceSaveError ?? clipboardError ?? model.error {
           Text(error).font(.caption).foregroundStyle(.red)
         }
       }
@@ -280,17 +298,14 @@ struct CameraRawSheet: View {
     .onChange(of: group) { _, selected in
       cropStraightening = false
       model.showCropEditor(selected == "Crop")
+      filmstrip?.editingLocalMask = selected == "Masking"
+      if selected != "Masking" { drawingLinearMask = false }
     }
-    .onChange(of: filmstrip?.activeSettings) { previous, current in
-      guard filmstrip?.activeID == filmstripPhoto, let current else { return }
-      let source = model.sensorInfo?.sourceOrientation ?? .up
-      if cropAspect != .original, let previous,
-        (previous.orientation ?? source).swapsAxes != (current.orientation ?? source).swapsAxes {
-        cropAspectFlipped.toggle()
-      }
-      model.changeSensor(current, remember: false)
+    .onChange(of: filmstrip?.activeSettings) { _, current in
+      if filmstrip?.activeID == filmstripPhoto, let current { model.changeSensor(current, remember: false) }
     }
     .onDisappear {
+      filmstrip?.editingLocalMask = false
       imageExportTask?.cancel()
       imageExportTask = nil
       imageExportPanel?.cancel(nil)
@@ -518,6 +533,7 @@ struct CameraRawSheet: View {
       if group == "Sensor" { sensorControls }
       if group == "Geometry" { geometryControls }
       if group == "Crop" { cropControls }
+      if group == "Masking" { maskControls }
       if group == "Effects" {
         Picker("Vignette style",selection:Binding(get:{ model.settings.vignetteStyle },set:{ var v = model.settings; v.vignetteStyle = $0; model.change(v) })) {
           Text("Highlight Priority").tag("highlightPriority"); Text("Color Priority").tag("colorPriority"); Text("Paint Overlay").tag("paintOverlay")
@@ -528,6 +544,98 @@ struct CameraRawSheet: View {
       if group == "Curve" { curves }
     }
   }
+  private var linearMasks: [RawLinearMask] { model.sensorSettings?.localMasks ?? [] }
+
+  private var selectedMask: RawLinearMask? {
+    guard !drawingLinearMask else { return nil }
+    return linearMasks.first { $0.id == maskSelection } ?? linearMasks.last
+  }
+
+  private var maskControls: some View {
+    VStack(alignment: .leading, spacing: 9) {
+      Button("Linear Gradient", systemImage: "rectangle.lefthalf.inset.filled") {
+        drawingLinearMask = true
+        model.preview = true
+        showMaskOverlay = true
+      }
+      .keyboardShortcut("g", modifiers: [])
+      .disabled(linearMasks.count >= RawLinearMask.maximumCount || model.guideLayout == nil)
+      if drawingLinearMask {
+        Text("Drag from full effect to no effect.").font(.caption).foregroundStyle(.secondary)
+        Button("Cancel Gradient") { drawingLinearMask = false }
+      }
+      if !linearMasks.isEmpty, let mask = selectedMask {
+        Picker("Mask", selection: Binding(get: { selectedMask?.id }, set: { maskSelection = $0 })) {
+          ForEach(linearMasks) { Text($0.name).tag(Optional($0.id)) }
+        }
+        TextField("Mask Name", text: $maskName)
+          .textFieldStyle(.roundedBorder)
+          .focused($editingMaskName)
+          .onSubmit { renameMask(mask.id) }
+          .onChange(of: editingMaskName) { _, editing in
+            if !editing { renameMask(mask.id) }
+          }
+          .onChange(of: mask.id, initial: true) { _, _ in maskName = mask.name }
+          .onChange(of: mask.name) { _, name in maskName = name }
+        Toggle("Show Overlay", isOn: $showMaskOverlay)
+          .keyboardShortcut("y", modifiers: [])
+        Toggle("Enable Mask", isOn: Binding(get: { selectedMask?.enabled == true }, set: { value in
+          updateMask { $0.enabled = value }
+        }))
+        Toggle("Invert Gradient", isOn: Binding(get: { selectedMask?.inverted == true }, set: { value in
+          updateMask { $0.inverted = value }
+        })).keyboardShortcut("x", modifiers: [])
+        control("Amount", Binding(get: { Double(selectedMask?.amount ?? 1) * 100 }, set: { amount in
+          updateMask { $0.amount = Float(amount / 100) }
+        }), 0...200)
+        ForEach(RawLinearMask.Adjustment.allCases, id: \.self) { field in
+          control(field.title, Binding(get: { Double(selectedMask?[field] ?? 0) }, set: { value in
+            updateMask { $0[field] = Float(value) }
+          }), Double(field.range.lowerBound)...Double(field.range.upperBound))
+        }
+        Button("Delete Mask", role: .destructive) {
+          guard var settings = model.sensorSettings, let active = selectedMask else { return }
+          settings.localMasks = linearMasks.filter { $0.id != active.id }
+          maskSelection = settings.localMasks?.last?.id
+          model.changeSensor(settings)
+        }
+      }
+    }
+  }
+
+  private func renameMask(_ id: UUID) {
+    guard let mask = selectedMask, mask.id == id else { return }
+    let name = maskName.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !name.isEmpty else { maskName = mask.name; return }
+    guard name != mask.name else { return }
+    updateMask { $0.name = name }
+  }
+
+  private func updateMask(_ change: (inout RawLinearMask) -> Void) {
+    guard var mask = selectedMask else { return }
+    change(&mask)
+    commitLinearMask(mask)
+  }
+
+  private func commitLinearMask(_ incoming: RawLinearMask) {
+    guard var settings = model.sensorSettings else { return }
+    var masks = linearMasks
+    var mask = incoming
+    if let index = masks.firstIndex(where: { $0.id == mask.id }) {
+      masks[index] = mask
+    } else {
+      guard masks.count < RawLinearMask.maximumCount else { return }
+      let existing = Set(masks.map(\.name))
+      let next = (1...RawLinearMask.maximumCount + 1).first { !existing.contains("Mask \($0)") } ?? 1
+      mask.name = "Mask \(next)"
+      masks.append(mask)
+    }
+    settings.localMasks = masks
+    model.changeSensor(settings)
+    maskSelection = mask.id
+    drawingLinearMask = false
+  }
+
   private var displayedCrop: RawCropBounds? {
     guard let crop = model.sensorSettings?.crop else { return nil }
     let orientation = model.sensorSettings?.orientation ?? .up
@@ -536,17 +644,31 @@ struct CameraRawSheet: View {
     return try? orientation.converting(crop, in: size)
   }
 
+  private var displayedAspectRatio: RawCropRatio? {
+    let ratio = model.sensorSettings?.crop?.aspectRatio
+    return model.sensorSettings?.orientation?.swapsAxes == true ? ratio?.swapped : ratio
+  }
+
+  private var cropAspect: RawCropAspect {
+    if let ratio = displayedAspectRatio { return .matching(ratio, size: model.cropPreviewSize) }
+    if cropLockedRatio != nil { return .locked }
+    return model.sensorSettings?.crop == nil ? .full : .free
+  }
+
   private func changeDisplayedCrop(_ value: RawCropBounds) {
+    commitDisplayedCrop(value, aspect: displayedAspectRatio)
+  }
+
+  private func commitDisplayedCrop(_ value: RawCropBounds, aspect: RawCropRatio?) {
     let orientation = model.sensorSettings?.orientation ?? .up
-    if let stored = try? orientation.inverse.converting(value, in: model.cropPreviewSize) { model.changeCrop(stored) }
+    var edited = value
+    edited.aspectRatio = aspect
+    if let stored = try? orientation.inverse.converting(edited, in: model.cropPreviewSize) { model.changeCrop(stored) }
   }
 
   private func performTurn(_ turn: CanvasTurn) -> Bool {
     guard model.sensorInfo != nil, !savingSource, !exportingImage else { return false }
     if let filmstrip { return filmstrip.turn(turn) }
-    if (turn == .clockwise || turn == .counterclockwise), cropAspect != .original {
-      cropAspectFlipped.toggle()
-    }
     model.turn(turn)
     return true
   }
@@ -564,12 +686,12 @@ struct CameraRawSheet: View {
     .disabled(model.sensorInfo == nil || savingSource || exportingImage)
   }
 
+  private var cropAxesSwapped: Bool {
+    (model.sensorSettings?.orientation ?? model.sensorInfo?.sourceOrientation)?.swapsAxes == true
+  }
+
   private var selectedCropRatio: Double? {
-    let size = model.cropPreviewSize
-    guard size.width > 0, size.height > 0 else { return nil }
-    let customRatio = min(1000, max(1, cropCustomWidth)) / min(1000, max(1, cropCustomHeight))
-    guard let ratio = cropAspect == .locked ? cropLockedRatio : cropAspect.ratio(for: size, custom: customRatio) else { return nil }
-    return cropAspectFlipped ? 1 / ratio : ratio
+    displayedAspectRatio?.value ?? cropLockedRatio.map { cropAxesSwapped ? 1 / $0 : $0 }
   }
 
   private var cropFrame: RawCropFraming? {
@@ -604,39 +726,22 @@ struct CameraRawSheet: View {
           .help("Flip the developed RAW image vertically.")
       }
       .labelStyle(.iconOnly)
-      Picker("Preset", selection: $cropAspect) {
+      Picker("Preset", selection: Binding(get: { cropAspect }, set: selectCropAspect)) {
         ForEach(RawCropAspect.allCases, id: \.self) { Text($0.rawValue).tag($0) }
       }
-      .onChange(of: cropAspect) { _, aspect in
-        cropAspectFlipped = false
-        if aspect == .full {
-          model.changeCrop(nil)
-        } else if aspect == .locked, let cropFrame {
-          let frame = cropFrame.current(displayedCrop)
-          cropLockedRatio = frame.width / frame.height
-        } else if aspect != .free {
-          applyCropRatio()
-        }
-      }
-      if cropAspect == .custom {
-        HStack {
-          TextField("Ratio width", value: $cropCustomWidth, format: .number).accessibilityLabel("Ratio width")
-          Text("×")
-          TextField("Ratio height", value: $cropCustomHeight, format: .number).accessibilityLabel("Ratio height")
-        }
-        .textFieldStyle(.roundedBorder)
-        .onChange(of: cropCustomWidth) { _, _ in applyCropRatio() }
-        .onChange(of: cropCustomHeight) { _, _ in applyCropRatio() }
+      if cropAspect == .custom, let ratio = displayedAspectRatio {
+        Button("Edit \(ratio.width.formatted()) × \(ratio.height.formatted())…") { selectCropAspect(.custom) }
+          .accessibilityLabel("Edit custom crop ratio")
+          .accessibilityValue("\(ratio.width.formatted()) × \(ratio.height.formatted())")
       }
       HStack {
         Button(selectedCropRatio == nil ? "Lock Aspect Ratio" : "Unlock Aspect Ratio") {
-          cropAspect = selectedCropRatio == nil ? .locked : .free
+          selectCropAspect(selectedCropRatio == nil ? .locked : .free)
         }
         .keyboardShortcut("a", modifiers: .option)
-        Button {
-          cropAspectFlipped.toggle()
-          applyCropRatio()
-        } label: { Label("Swap crop orientation", systemImage: "arrow.left.arrow.right") }
+        Button(action: swapCropAspect) {
+          Label("Swap crop orientation", systemImage: "arrow.left.arrow.right")
+        }
         .labelStyle(.iconOnly)
         .help("Swap portrait and landscape crop proportions")
         .keyboardShortcut("x", modifiers: [])
@@ -668,15 +773,64 @@ struct CameraRawSheet: View {
           }
         }
       }
-      Button("Reset Crop") {
-        cropAspect = .free
-        cropAspectFlipped = false
-        model.changeCrop(nil)
-      }
+      Button("Reset Crop") { selectCropAspect(.full) }
       .keyboardShortcut("r", modifiers: [.command, .option])
       .disabled(model.sensorSettings?.crop == nil && model.sensorSettings?.geometry?.constrainCrop != true)
     }
     .disabled(cropFrame == nil)
+    .popover(isPresented: $showingCropRatio) { customCropRatioEditor }
+  }
+
+  private var customCropRatioEditor: some View {
+    let ratio = try? RawCropRatio(width: Float(cropCustomWidth), height: Float(cropCustomHeight))
+    return VStack(alignment: .leading, spacing: 12) {
+      Text("Crop Aspect Ratio").font(.headline)
+      TextField("Width", value: $cropCustomWidth, format: .number)
+      TextField("Height", value: $cropCustomHeight, format: .number)
+      HStack {
+        Spacer()
+        Button("Cancel") { showingCropRatio = false }.keyboardShortcut(.cancelAction)
+        Button("Apply") {
+          if let ratio { applyCropRatio(ratio) }
+          showingCropRatio = false
+        }
+        .keyboardShortcut(.defaultAction)
+        .disabled(ratio == nil)
+      }
+    }
+    .textFieldStyle(.roundedBorder)
+    .padding(16)
+    .frame(width: 250)
+  }
+
+  private func selectCropAspect(_ aspect: RawCropAspect) {
+    guard let cropFrame else { return }
+    let frame = cropFrame.current(displayedCrop)
+    switch aspect {
+    case .full:
+      cropLockedRatio = nil
+      model.changeCrop(nil)
+    case .free, .locked:
+      let sourceRatio = cropAxesSwapped ? frame.height / frame.width : frame.width / frame.height
+      cropLockedRatio = aspect == .locked ? sourceRatio : nil
+      if let crop = displayedCrop, crop.aspectRatio != nil { commitDisplayedCrop(crop, aspect: nil) }
+    case .custom:
+      cropCustomWidth = displayedAspectRatio.map { Double($0.width) } ?? frame.width.rounded()
+      cropCustomHeight = displayedAspectRatio.map { Double($0.height) } ?? frame.height.rounded()
+      showingCropRatio = true
+    default:
+      if let ratio = aspect.preset(for: cropFrame.size) { applyCropRatio(ratio) }
+    }
+  }
+
+  private func swapCropAspect() {
+    guard let cropFrame, selectedCropRatio != nil else { return }
+    let before = cropFrame.current(displayedCrop)
+    let proposal = CGRect(x: before.midX - before.height / 2, y: before.midY - before.width / 2,
+      width: before.height, height: before.width)
+    guard let crop = try? cropFrame.fitting(proposal) else { return }
+    if let locked = cropLockedRatio { cropLockedRatio = 1 / locked }
+    commitDisplayedCrop(crop, aspect: displayedAspectRatio?.swapped)
   }
 
   private func cropCoordinate(_ title: String, _ value: Double, span: Double,
@@ -695,9 +849,12 @@ struct CameraRawSheet: View {
     changeDisplayedCrop(crop)
   }
 
-  private func applyCropRatio() {
-    guard let cropFrame, let ratio = selectedCropRatio else { return }
-    setCropRect(RawCropFraming.aspect(ratio, in: cropFrame.current(displayedCrop)))
+  private func applyCropRatio(_ aspect: RawCropRatio) {
+    guard let cropFrame else { return }
+    let frame = RawCropFraming.aspect(aspect.value, in: cropFrame.current(displayedCrop))
+    guard let crop = try? cropFrame.fitting(frame) else { return }
+    cropLockedRatio = nil
+    commitDisplayedCrop(crop, aspect: aspect)
   }
 
   private func setCropAngle(_ angle: Float) {
@@ -953,11 +1110,12 @@ enum RawOrientationShortcuts {
   }
 }
 
-private struct RawSourceKeyMonitor: NSViewRepresentable {
+struct RawSourceKeyMonitor: NSViewRepresentable {
   var onFlags: ((NSEvent.ModifierFlags) -> Void)?
   var onOpen: ((NSEvent.ModifierFlags) -> Void)?
   var onSave: (() -> Void)?
   var onTurn: ((CanvasTurn) -> Bool)?
+  var onSettingsKey: ((NSEvent) -> Bool)?
 
   func makeNSView(context: Context) -> MonitorView { MonitorView() }
 
@@ -966,6 +1124,7 @@ private struct RawSourceKeyMonitor: NSViewRepresentable {
     view.onOpen = onOpen
     view.onSave = onSave
     view.onTurn = onTurn
+    view.onSettingsKey = onSettingsKey
   }
 
   final class MonitorView: NSView {
@@ -973,6 +1132,7 @@ private struct RawSourceKeyMonitor: NSViewRepresentable {
     var onOpen: ((NSEvent.ModifierFlags) -> Void)?
     var onSave: (() -> Void)?
     var onTurn: ((CanvasTurn) -> Bool)?
+    var onSettingsKey: ((NSEvent) -> Bool)?
     private var monitor: Any?
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
@@ -984,11 +1144,15 @@ private struct RawSourceKeyMonitor: NSViewRepresentable {
           let flags = event.modifierFlags.intersection(modifiers)
           if event.type == .flagsChanged {
             onFlags?(flags)
-          } else if flags.contains(.command), !flags.contains(.control) {
+          } else {
+            let commandShortcut = flags.contains(.command) && !flags.contains(.control)
+            if commandShortcut, onSettingsKey?(event) == true { return nil }
             let key = event.charactersIgnoringModifiers?.lowercased()
-            if !event.isARepeat, let turn = RawOrientationShortcuts.turn(key, flags: flags), onTurn?(turn) == true {
+            let typing = flags.isEmpty && window.firstResponder is NSTextView
+            if !typing, !event.isARepeat, let turn = RawOrientationShortcuts.turn(key, flags: flags), onTurn?(turn) == true {
               return nil
             }
+            guard commandShortcut else { return event }
             switch key {
             case "o" where onOpen != nil:
               if !event.isARepeat { onOpen?(flags) }

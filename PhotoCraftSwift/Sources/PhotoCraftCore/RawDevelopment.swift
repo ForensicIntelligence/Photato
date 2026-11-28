@@ -1,5 +1,31 @@
 import Foundation
 
+/// Ratio of the crop's width and height in the original sensor axes.
+public struct RawCropRatio: Codable, Equatable, Sendable {
+  public private(set) var width: Float
+  public private(set) var height: Float
+
+  public init(width: Float, height: Float) throws {
+    self.width = width
+    self.height = height
+    try validate()
+  }
+
+  fileprivate func validate() throws {
+    guard width.isFinite, height.isFinite, width > 0, height > 0 else {
+      throw CraftError.invalid("A RAW crop aspect ratio needs positive width and height.")
+    }
+  }
+
+  package var value: Double { Double(width) / Double(height) }
+
+  package var swapped: Self {
+    var result = self
+    (result.width, result.height) = (height, width)
+    return result
+  }
+}
+
 /// Normalized source positions of the crop's two opposite corners. A
 /// nonzero angle rotates those points into the final axis-aligned frame.
 public struct RawCropBounds: Codable, Equatable, Sendable {
@@ -8,13 +34,16 @@ public struct RawCropBounds: Codable, Equatable, Sendable {
   public let right: Float
   public let bottom: Float
   public let angle: Float?
+  public var aspectRatio: RawCropRatio?
 
-  public init(left: Float, top: Float, right: Float, bottom: Float, angle: Float? = nil) throws {
+  public init(left: Float, top: Float, right: Float, bottom: Float, angle: Float? = nil,
+    aspectRatio: RawCropRatio? = nil) throws {
     self.left = left
     self.top = top
     self.right = right
     self.bottom = bottom
     self.angle = angle == 0 ? nil : angle
+    self.aspectRatio = aspectRatio
     try validate()
   }
 
@@ -26,6 +55,7 @@ public struct RawCropBounds: Codable, Equatable, Sendable {
       angleDegrees == 0 ? left < right && top < bottom : left != right || top != bottom else {
       throw CraftError.invalid("Choose a nonempty RAW crop and an angle from −45° to 45°.")
     }
+    try aspectRatio?.validate()
   }
 
   package static func rotation(_ angle: Float, width: Double, height: Double) -> Transform2D {
@@ -73,6 +103,7 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
   public var orientation: RawOrientation?
   public var crop: RawCropBounds?
   public var geometry: RawGeometrySettings?
+  public var localMasks: [RawLinearMask]?
   public var adjustments = CameraRawSettings()
   public init() {}
   public func validate() throws {
@@ -82,11 +113,18 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
     if let decoderVersion { guard !decoderVersion.isEmpty,decoderVersion.utf8.count <= 64,decoderVersion.utf8.allSatisfy({ (32...126).contains($0) }) else { throw CraftError.invalid("Invalid RAW decoder version.") } }
     try crop?.validate()
     try geometry?.validate()
+    if let localMasks {
+      guard localMasks.count <= RawLinearMask.maximumCount, Set(localMasks.map(\.id)).count == localMasks.count,
+        Set(localMasks.map(\.gradientID)).count == localMasks.count else {
+        throw CraftError.invalid("Use unique identifiers for up to 32 editable RAW gradients.")
+      }
+      for mask in localMasks { try mask.validate() }
+    }
     try adjustments.validate()
   }
   public static func decodeJSON(_ data: Data, base: Self = .init()) throws -> Self {
     guard data.count <= 32768, let values = try JSONSerialization.jsonObject(with:data) as? [String:Any],
-      Set(values.keys).isSubset(of:["decoderVersion","temperature","tint","exposure","boost","shadowBoost","extendedRange","lensCorrection","highlightRecovery","orientation","crop","geometry","adjustments"]) else { throw CraftError.invalid("Invalid RAW development settings.") }
+      Set(values.keys).isSubset(of:["decoderVersion","temperature","tint","exposure","boost","shadowBoost","extendedRange","lensCorrection","highlightRecovery","orientation","crop","geometry","localMasks","adjustments"]) else { throw CraftError.invalid("Invalid RAW development settings.") }
     var result = base
     for (key,value) in values {
       switch key {
@@ -101,12 +139,27 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
           else { throw CraftError.invalid("RAW orientation must be a TIFF orientation from 1 to 8.") }
           result.orientation = orientation
         }
+      case "localMasks":
+        if value is NSNull { result.localMasks = nil }
+        else {
+          let allowed = Set(["id", "gradientID", "name", "gradientName", "full", "zero", "inverted", "enabled", "amount", "adjustments"])
+          guard let masks = value as? [[String: Any]], masks.count <= RawLinearMask.maximumCount,
+            masks.allSatisfy({ mask in
+              guard Set(mask.keys) == allowed, let full = mask["full"] as? [String: Any],
+                let zero = mask["zero"] as? [String: Any] else { return false }
+              return Set(full.keys) == ["x", "y"] && Set(zero.keys) == ["x", "y"]
+            }) else {
+            throw CraftError.invalid("Invalid Camera Raw linear gradient masks.")
+          }
+          result.localMasks = try JSONDecoder().decode([RawLinearMask].self,
+            from: JSONSerialization.data(withJSONObject: masks))
+        }
       case "crop":
         if value is NSNull { result.crop = nil }
         else {
           guard let fields = value as? [String:Any],
             let left = fields["left"], let top = fields["top"], let right = fields["right"], let bottom = fields["bottom"],
-            Set(fields.keys).isSubset(of: ["left", "top", "right", "bottom", "angle"]) else {
+            Set(fields.keys).isSubset(of: ["left", "top", "right", "bottom", "angle", "aspectRatio"]) else {
             throw CraftError.invalid("A RAW crop needs left, top, right and bottom coordinates.")
           }
           func number(_ value: Any) throws -> Float {
@@ -115,8 +168,16 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
             }
             return value.floatValue
           }
+          let aspectRatio: RawCropRatio?
+          if let rawRatio = fields["aspectRatio"], !(rawRatio is NSNull) {
+            guard let ratio = rawRatio as? [String: Any], Set(ratio.keys) == ["width", "height"],
+              let width = ratio["width"], let height = ratio["height"] else {
+              throw CraftError.invalid("A RAW crop aspect ratio needs width and height.")
+            }
+            aspectRatio = try RawCropRatio(width: number(width), height: number(height))
+          } else { aspectRatio = nil }
           result.crop = try RawCropBounds(left: number(left), top: number(top), right: number(right),
-            bottom: number(bottom), angle: fields["angle"].map(number))
+            bottom: number(bottom), angle: fields["angle"].map(number), aspectRatio: aspectRatio)
         }
       case "decoderVersion":
         if value is NSNull { result.decoderVersion = nil }

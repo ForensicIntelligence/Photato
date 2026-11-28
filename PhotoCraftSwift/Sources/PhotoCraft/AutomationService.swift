@@ -1476,6 +1476,9 @@ import UniformTypeIdentifiers
       if command.name == "document.contactSheet" {return try await executeContactSheet(command,anchorID:id)}
       if command.name == "document.imageStack" { return try await executeImageStack(command,anchorID:id) }
       if command.name == "document.hdrMerge" { return try await executeHDRMerge(command,anchorID:id) }
+      if command.name == RawSettingsCopyAPI.name {
+        return .json(try await copyRawSettings(command, document: document, shareID: id))
+      }
       if command.name == "raw.inspect" { return .json(try await inspectRaw(command,document:document,shareID:id)) }
       if command.name == RawBatchExportAPI.name { return try await exportRawBatch(command, document: document, shareID: id) }
       if command.name == RawHDRMergeAPI.name || command.name == RawPanoramaAPI.name || command.name == RawPanoramaAPI.hdrName {

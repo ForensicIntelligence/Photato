@@ -589,7 +589,9 @@ public enum RawSourceIO {
     settings = try resolvingAutomaticUpright(in: settings, source: sensor.pixels)
     let developed = try CameraRawEngine.develop(sensor.pixels, settings: settings.adjustments,
       maximumPixels: maximumPixels)
-    let pixels = try RawGeometryRenderer.develop(developed, geometry: settings.geometry, crop: settings.crop)
+    let locallyDeveloped = try RawLinearMaskRenderer.develop(developed, masks: settings.localMasks ?? [],
+      maximumPixels: maximumPixels)
+    let pixels = try RawGeometryRenderer.develop(locallyDeveloped, geometry: settings.geometry, crop: settings.crop)
     return (try (settings.orientation ?? .up).applying(to: pixels), settings, sensor)
   }
 
@@ -723,6 +725,15 @@ public enum RawSourceIO {
     if settings.orientation == nil, let crop = settings.crop, source != .up {
       let displayed = displayedSensorSize ?? source.size(CGSize(width: sensor.nativeWidth, height: sensor.nativeHeight))
       result.crop = try source.inverse.converting(crop, in: displayed)
+    }
+    if settings.orientation == nil, source != .up {
+      let transform = source.inverse.transform(width: 1, height: 1)
+      result.localMasks = settings.localMasks?.map { mask in
+        var value = mask
+        value.full = mask.full.transformed(transform)
+        value.zero = mask.zero.transformed(transform)
+        return value
+      }
     }
     result.orientation = (settings.orientation ?? source).applying(turn)
     return result

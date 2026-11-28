@@ -1,13 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## 2026-11-17 — Step 531: find the tiles a stroke changed
-
-An edit to one part of a large canvas used to sort tile keys for the whole image. The damage check now skips tiles that share the same pixel storage as the previous frame. In the 24-megapixel test, p95 for a single-tile damage check fell from 1.58 ms to 0.33 ms. The complete preview, reduced preview and working sample hashes matched build 530.
-
-All 90 selected tests pass in Debug, optimized Apple Silicon and translated Intel. The hosted AppKit tests time the application through drawing. Physical 60 fps and Photoshop comparisons remain open.
-
-[Detailed record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-531) · [Measurements](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_531.md).
-
 ## 2026-11-17 — Step 530: send ready previews straight to AppKit
 
 When a preview is ready, Photato now asks the attached AppKit canvas to draw. On the hosted Brush test, the median wait between the preview being ready and the draw beginning fell from 6.49 ms to 1.46 ms. In the same test, input-to-draw p95 fell from 14.36 ms to 9.86 ms.
@@ -243,11 +235,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:829 -->
+<!-- current-status-step:834 -->
 
-Rotate or flip a selection in the Camera Raw filmstrip or Grid. Each photo turns relative to its own orientation and keeps its crop and adjustments. The selection changes in one Undo step, and thumbnails reflect the new orientation immediately.
+Press M to open Masking on an original-backed RAW image. Draw and move a Linear Gradient, drag its handles, and adjust exposure or color inside its editable coverage. The name commits with Return or Tab. A DNG or XMP can carry the mask.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-829) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_829.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-834) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).
 
 <!-- current-status:end -->
 
@@ -1283,5 +1275,10 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 827 | [Add Camera Raw Crop and Straighten](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-827) |
 | 2026-11-28 | 828 | [Rotate and flip Camera Raw originals](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-828) |
 | 2026-11-28 | 829 | [Rotate and flip selected Camera Raw photos](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-829) |
+| 2026-11-28 | 830 | [Keep custom Camera Raw crop ratios in DNG and XMP](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-830) |
+| 2026-11-28 | 831 | [Synchronize Camera Raw crop and geometry](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-831) |
+| 2026-11-28 | 832 | [Copy and paste Camera Raw edits](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-832) |
+| 2026-11-28 | 833 | [Transfer Guided Upright across RAW orientations](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-833) |
+| 2026-11-28 | 834 | [Add editable Camera Raw Linear Gradient masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-834) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

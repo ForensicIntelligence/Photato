@@ -1,3 +1,5 @@
+**Camera Raw masking.** Extend the editable mask model to additional shapes and combinations. Measure selection coverage, local adjustment output and XMP round trips against owned Adobe Camera Raw fixtures. [Development record](DEVLOG.md#dev-step-834).
+
 **Camera Raw development.** Continue Camera Raw crop preset interchange and independent rendering comparisons. [Development record](DEVLOG.md#dev-step-829) · [Qualification](SOURCE_PUBLICATION_829.md).
 
 **Camera Raw development.** Continue Camera Raw crop preset and multi-photo interchange while keeping independent rendering comparisons open. [Development record](DEVLOG.md#dev-step-828) · [Qualification](SOURCE_PUBLICATION_828.md).

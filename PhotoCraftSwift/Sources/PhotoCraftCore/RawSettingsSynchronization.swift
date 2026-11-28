@@ -1,6 +1,6 @@
 import Foundation
 
-package enum RawSettingsGroup: String, CaseIterable, Sendable {
+package enum RawSettingsGroup: String, CaseIterable, Codable, Sendable {
   case sensor = "Sensor"
   case light = "Light"
   case color = "Color"
@@ -10,6 +10,10 @@ package enum RawSettingsGroup: String, CaseIterable, Sendable {
   case grading = "Color Grading"
   case detail = "Detail"
   case geometry = "Geometry"
+  case cropAndGeometry = "Crop & Geometry"
+
+  package static let filmstripGroups = allCases.filter { $0 != .geometry }
+  package static let filmstripDefaults = Set(filmstripGroups.filter { $0 != .cropAndGeometry })
 }
 
 extension RawDevelopment {
@@ -31,7 +35,10 @@ extension RawDevelopment {
       transfer(\.lensCorrection); transfer(\.highlightRecovery)
     }
 
-    if groups.contains(.geometry) {
+    if groups.contains(.cropAndGeometry), includes(source.crop, { $0.crop }) {
+      result.crop = source.crop
+    }
+    if groups.contains(.geometry) || groups.contains(.cropAndGeometry) {
       var geometry = result.geometry ?? .init()
       let incoming = source.geometry ?? .init()
       let original = before?.geometry ?? .init()
@@ -87,5 +94,27 @@ extension RawDevelopment {
     }
     result.adjustments = adjusted
     return result
+  }
+}
+
+extension RawCropBounds {
+  /// Match the crop's scale relative to the sensor diagonal. Preserve its
+  /// normalized center unless the frame must move or shrink to fit.
+  package func synchronized(from source: CGSize, to target: CGSize) throws -> Self {
+    guard source != target else { return self }
+    let scale = hypot(target.width, target.height) / hypot(source.width, source.height)
+    let spanX = (Double(right) - Double(left)) * source.width / target.width * scale
+    let spanY = (Double(bottom) - Double(top)) * source.height / target.height * scale
+    let fit = max(1, abs(spanX), abs(spanY))
+    func endpoints(_ start: Float, _ end: Float, span: Double) -> (Float, Float) {
+      let half = span / (2 * fit)
+      let extent = abs(half)
+      let center = min(1 - extent, max(extent, (Double(start) + Double(end)) / 2))
+      return (Float(center - half), Float(center + half))
+    }
+    let (left, right) = endpoints(left, right, span: spanX)
+    let (top, bottom) = endpoints(top, bottom, span: spanY)
+    return try Self(left: left, top: top, right: right, bottom: bottom,
+      angle: angle, aspectRatio: aspectRatio)
   }
 }

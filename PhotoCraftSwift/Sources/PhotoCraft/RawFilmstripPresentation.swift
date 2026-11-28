@@ -71,7 +71,7 @@ enum RawGridDetails: String, CaseIterable {
     guard !busy, !closed, !photos.isEmpty, !(event.window?.firstResponder is NSTextView),
       let key = event.charactersIgnoringModifiers else { return false }
     let flags = event.modifierFlags.intersection([.command, .option, .control, .shift])
-    if flags.isEmpty && key == "g" {
+    if flags.isEmpty && key == "g" && !editingLocalMask {
       presentation = .grid
       return true
     }

@@ -17,20 +17,30 @@ enum RawCropAspect: String, CaseIterable {
   case sixteenTen = "16 × 10"
   case custom = "Custom"
 
-  func ratio(for size: CGSize, custom: Double) -> Double? {
+  func preset(for size: CGSize) -> RawCropRatio? {
+    let dimensions: (Float, Float)
     switch self {
-    case .full, .free, .locked: nil
-    case .original: size.width / size.height
-    case .square: 1
-    case .fourFive: 4.0 / 5
-    case .letter: 8.5 / 11
-    case .fiveSeven: 5.0 / 7
-    case .twoThree: 2.0 / 3
-    case .fourThree: 4.0 / 3
-    case .sixteenNine: 16.0 / 9
-    case .sixteenTen: 16.0 / 10
-    case .custom: custom
+    case .full, .free, .locked, .custom: return nil
+    case .original: dimensions = (Float(size.width), Float(size.height))
+    case .square: dimensions = (1, 1)
+    case .fourFive: dimensions = (4, 5)
+    case .letter: dimensions = (8.5, 11)
+    case .fiveSeven: dimensions = (5, 7)
+    case .twoThree: dimensions = (2, 3)
+    case .fourThree: dimensions = (4, 3)
+    case .sixteenNine: dimensions = (16, 9)
+    case .sixteenTen: dimensions = (16, 10)
     }
+    return try? RawCropRatio(width: dimensions.0, height: dimensions.1)
+  }
+
+  static func matching(_ ratio: RawCropRatio, size: CGSize) -> Self {
+    if ratio == Self.original.preset(for: size) { return .original }
+    return allCases.first { preset in
+      guard preset != .original, let candidate = preset.preset(for: size) else { return false }
+      return abs(ratio.value - candidate.value) < 0.000_001
+        || abs(ratio.value - candidate.swapped.value) < 0.000_001
+    } ?? .custom
   }
 }
 

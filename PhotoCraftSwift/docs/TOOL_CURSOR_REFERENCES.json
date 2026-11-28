@@ -1,4 +1,11 @@
 {
+  "camera_raw_linear_gradient_834": {
+    "reference": "docs/SOURCE_PUBLICATION_834.md",
+    "native": "The shared ToolCursor region uses a crosshair to draw and adjust the endpoints, an open hand over the center, and a closed hand while moving the mask.",
+    "modifier_behavior": "The resolver uses the pointer and captured drag mode across the 16 modifier combinations.",
+    "qualification": "Source inspection verified the shared resolver. The live gradient drawing passed. Physical modifier and Adobe cursor comparisons remain open.",
+    "api": "The localMasking capabilities describe the persisted mask recipe and its draw in sensor coordinates."
+  },
   "camera_raw_crop_827": {
     "crop": "Shift constrains the framing ratio. Option draws or resizes about the center. Drag captures modifiers before updating the crop.",
     "move": "A captured crop-frame move uses the closed hand.",

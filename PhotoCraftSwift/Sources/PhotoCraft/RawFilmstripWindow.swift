@@ -39,7 +39,8 @@ extension CraftDocumentController {
     keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak window, weak workspace] event in
       guard let window, let workspace, window.isKeyWindow, event.window === window,
         workspace.handleOrientationKey(event) || workspace.handlePhotoMergeKey(event)
-          || workspace.handlePresentationKey(event) || workspace.handleMarkingKey(event) else { return event }
+          || workspace.handleSynchronizationKey(event) || workspace.handlePresentationKey(event)
+          || workspace.handleMarkingKey(event) else { return event }
       return nil
     }
   }
@@ -55,11 +56,10 @@ extension CraftDocumentController {
 private struct RawFilmstripView: View {
   let workspace: RawFilmstripWorkspace
   @State private var visible = true
-  @State private var showingSync = false
   @State private var showingFilters = false
   @State private var showingInformation = false
   @State private var showingWorkflow = false
-  @State private var groups = Set(RawSettingsGroup.allCases)
+  @State private var draftSyncGroups = RawSettingsGroup.filmstripDefaults
 
   var body: some View {
     VStack(spacing: 0) {
@@ -95,7 +95,8 @@ private struct RawFilmstripView: View {
           Divider()
           mergeCommands()
           Button("Reset Crop") { workspace.resetRawCrop() }
-            .disabled(workspace.activeSettings?.crop == nil || workspace.busy)
+            .disabled((workspace.activeSettings?.crop == nil
+              && workspace.activeSettings?.geometry?.constrainCrop != true) || workspace.busy)
         }
         Button("Photo Info", systemImage: "info.circle") { showingInformation.toggle() }
           .labelStyle(.iconOnly)
@@ -112,10 +113,15 @@ private struct RawFilmstripView: View {
           .labelStyle(.iconOnly)
           .help("Rotate or flip the selected photos.")
           .disabled(workspace.selection.isEmpty)
-        Button("Synchronize…") { showingSync = true }
+        RawSettingsClipboardControl(groups: RawSettingsGroup.filmstripGroups, enabled: workspace.canFinish,
+          capture: workspace.copySettings, apply: workspace.pasteSettings, showError: { workspace.error = $0 })
+        Button("Synchronize…") { workspace.showingSynchronization = true }
           .keyboardShortcut("s", modifiers: .option)
           .disabled(workspace.selection.count < 2)
-          .popover(isPresented: $showingSync) { synchronization }
+          .popover(isPresented: Bindable(workspace).showingSynchronization) { synchronization }
+          .onChange(of: workspace.showingSynchronization) { _, showing in
+            if showing { draftSyncGroups = workspace.synchronizationGroups }
+          }
       }
       .controlSize(.small)
       .disabled(workspace.busy)
@@ -473,19 +479,17 @@ private struct RawFilmstripView: View {
   private var synchronization: some View {
     VStack(alignment: .leading, spacing: 9) {
       Text("Synchronize Settings").font(.headline)
-      ForEach(RawSettingsGroup.allCases, id: \.self) { group in
-        Toggle(group.rawValue, isOn: Binding(get: { groups.contains(group) }, set: { selected in
-          if selected { groups.insert(group) } else { groups.remove(group) }
-        }))
-      }
+      RawSettingsGroupPicker(groups: RawSettingsGroup.filmstripGroups, selected: $draftSyncGroups)
+      Divider()
       HStack {
-        Button("Cancel") { showingSync = false }.keyboardShortcut(.cancelAction)
+        Button("Cancel") { workspace.showingSynchronization = false }.keyboardShortcut(.cancelAction)
         Button("Synchronize") {
-          workspace.synchronize(groups)
-          showingSync = false
+          workspace.synchronizationGroups = draftSyncGroups
+          workspace.synchronize(draftSyncGroups)
+          workspace.showingSynchronization = false
         }
         .keyboardShortcut(.defaultAction)
-        .disabled(groups.isEmpty)
+        .disabled(draftSyncGroups.isEmpty)
       }
     }
     .padding(15)

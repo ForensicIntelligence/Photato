@@ -405,4 +405,76 @@ final class RawGeometryWorkflowTests: XCTestCase {
       XCTAssertEqual(shared.store.document.layers.first?.content, layer.content)
     }
   }
+
+  @MainActor func testCropPresetSurvivesNativeHistoryAPIOrientationAndDNGDownload() async throws {
+    let url = try XCTUnwrap(Bundle.module.url(forResource: "synthetic-bayer", withExtension: "dng", subdirectory: "Fixtures/Raw"))
+    let bytes = try Data(contentsOf: url)
+    let document = try RawSourceIO.open(bytes, fileName: url.lastPathComponent)
+    let layer = try XCTUnwrap(document.layers.first)
+    let sensor = try XCTUnwrap(layer.smartObject?.rawDevelopment)
+    let ratio = try RawCropRatio(width: 7, height: 4)
+    let cropHeight = Double(document.width) * 4 / 7
+    let startY = (Double(document.height) - cropHeight) / 2
+    let endY = startY + cropHeight
+    let crop = try RawCropBounds(left: 0, top: Float(startY / Double(document.height)), right: 1,
+      bottom: Float(endY / Double(document.height)), aspectRatio: ratio)
+    let expectedExtent = [Int(endY.rounded()) - Int(startY.rounded()), document.width]
+    let size = CGSize(width: document.width, height: document.height)
+    XCTAssertEqual(RawCropAspect.matching(ratio, size: size), .custom)
+    XCTAssertEqual(RawCropAspect.matching(try RawCropRatio(width: 9, height: 16), size: size), .sixteenNine)
+
+    let workspace = CameraRawWorkspace()
+    defer { workspace.close() }
+    await workspace.prepare(document: document,
+      draft: FilterDraft(id: layer.id, filter: RasterFilter(.cameraRaw), rawDevelopment: sensor), retainRawOutput: true)
+    workspace.changeCrop(crop)
+    workspace.turn(.clockwise)
+    await workspace.task?.value
+    XCTAssertEqual(workspace.sensorSettings?.crop, crop)
+    XCTAssertEqual(workspace.sensorSettings?.orientation, .right)
+    let preview = try XCTUnwrap(workspace.developedRawPreview)
+    XCTAssertEqual([preview.width, preview.height], expectedExtent)
+    workspace.undo()
+    XCTAssertEqual(workspace.sensorSettings?.crop?.aspectRatio, ratio)
+    XCTAssertNil(workspace.sensorSettings?.orientation)
+    workspace.undo()
+    XCTAssertNil(workspace.sensorSettings?.crop)
+    workspace.redo()
+    workspace.redo()
+    await workspace.task?.value
+    let xmp = try workspace.settingsData(xmp: true)
+    XCTAssertEqual(try CameraRawXMP.read(xmp, into: RawDevelopment()).crop?.aspectRatio, ratio)
+
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: document)
+      try service.share(shared)
+      service.setDocumentTransfersEnabled(true)
+      let fields: [String: Any] = ["left": crop.left, "right": crop.right, "top": crop.top, "bottom": crop.bottom,
+        "aspectRatio": ["width": 7, "height": 4]]
+      let status = try await helper.edit(service, shared, "raw.develop", [
+        "layerID": layer.id.uuidString, "settings": ["crop": fields, "orientation": 6],
+      ])
+      XCTAssertEqual(status, 200)
+      XCTAssertEqual(shared.store.document.layers.first?.content, preview.layers.first?.content)
+      XCTAssertEqual(shared.store.document.layers.first?.smartObject?.rawDevelopment?.crop, crop)
+      let share = try XCTUnwrap(service.shares.first)
+      let path = "/v1/documents/\(share.id.uuidString)/smart-objects/\(layer.id.uuidString)/source.dng"
+      let (response, data) = try await helper.request(service, path: path)
+      XCTAssertEqual(response.statusCode, 200)
+      XCTAssertEqual(data[8..<bytes.count], bytes[8...])
+      let reopened = try RawSourceIO.open(data, fileName: "Custom.dng")
+      XCTAssertEqual([reopened.width, reopened.height], expectedExtent)
+      XCTAssertEqual(reopened.layers.first?.smartObject?.rawDevelopment?.crop?.aspectRatio, ratio)
+
+      let state = shared.store.document
+      var malformed = fields
+      malformed["aspectRatio"] = ["width": true, "height": 4]
+      let bad = try await helper.edit(service, shared, "raw.develop", [
+        "layerID": layer.id.uuidString, "settings": ["crop": malformed],
+      ])
+      XCTAssertEqual(bad, 400)
+      XCTAssertEqual(shared.store.document, state)
+    }
+  }
 }

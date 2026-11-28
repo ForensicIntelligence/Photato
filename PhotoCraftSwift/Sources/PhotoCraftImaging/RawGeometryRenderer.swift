@@ -96,6 +96,61 @@ package enum RawGeometryRenderer {
       bounds: bounds, width: width, height: height)
   }
 
+  /// Match a guided crop's level dimensions and place it as close as possible
+  /// to the transferred center. Corrected and original sensor edges are
+  /// expressed in the same leveled, square-pixel frame.
+  package static func synchronizeGuidedCrop(_ crop: RawCropBounds, from source: CGSize, to target: CGSize,
+    mapping: Transform2D, geometry: RawGeometrySettings) throws -> RawCropBounds {
+    let w = Double(target.width), h = Double(target.height)
+    let bounds = try crop.leveledFrame(width: source.width, height: source.height)
+    let scale = hypot(w, h) / hypot(source.width, source.height)
+    let halfWidth = Double(bounds.width) * scale / 2
+    let halfHeight = Double(bounds.height) * scale / 2
+    let angle = mapping.a * mapping.d < mapping.b * mapping.c ? -crop.angleDegrees : crop.angleDegrees
+    let rotation = RawCropBounds.rotation(angle, width: w, height: h)
+    let center = PathPoint((Double(crop.left) + Double(crop.right)) / 2,
+      (Double(crop.top) + Double(crop.bottom)) / 2).transformed(mapping)
+    let requested = PathPoint(center.x * w, center.y * h).transformed(rotation)
+    let corners = [PathPoint(0, 0), PathPoint(1, 0), PathPoint(1, 1), PathPoint(0, 1)]
+    var edges = CropEdge.boundaries(corners.map { PathPoint($0.x * w, $0.y * h).transformed(rotation) })
+    if geometry.constrainCrop {
+      var correction = geometry
+      correction.constrainCrop = false
+      let layout = try layout(width: Int(w), height: Int(h), geometry: correction, crop: nil)
+      let corrected = try corners.map { try layout.placement.point($0.x * w, $0.y * h).transformed(rotation) }
+      edges += CropEdge.boundaries(corrected)
+    }
+
+    func closest(_ scale: Double) -> PathPoint? {
+      let region = edges.map { $0.inset(halfWidth: halfWidth * scale, halfHeight: halfHeight * scale) }
+      return CropEdge.closest(to: requested, in: region)
+    }
+    var factor = 1.0
+    var fitted = closest(factor)
+    if fitted == nil {
+      // Some transfers need to reduce the frame before any position will fit.
+      var upper = factor
+      factor = 0
+      for _ in 0..<36 {
+        let middle = (factor + upper) / 2
+        if let position = closest(middle) {
+          fitted = position
+          factor = middle
+        } else {
+          upper = middle
+        }
+      }
+    }
+    guard let fitted, factor > 0 else {
+      throw CraftError.invalid("The transferred Guided Upright correction leaves no room for this crop.")
+    }
+    let frame = CGRect(x: fitted.x - halfWidth * factor, y: fitted.y - halfHeight * factor,
+      width: 2 * halfWidth * factor, height: 2 * halfHeight * factor)
+    var result = try RawCropBounds.fromLeveledFrame(frame, width: w, height: h, angle: angle)
+    result.aspectRatio = crop.aspectRatio
+    return result
+  }
+
   /// A centered homography combines keystone correction with the ordinary
   /// post-correction scale, aspect, rotation and translation.
   private static func placement(_ geometry: RawGeometrySettings, width: Int, height: Int) throws -> ProjectiveTransform {
@@ -177,5 +232,58 @@ package enum RawGeometryRenderer {
     }
     guard let best else { throw CraftError.invalid("The Geometry correction leaves no image inside the canvas.") }
     return best
+  }
+}
+
+/// A unit outward normal defines the allowed half-plane. Insetting by the
+/// rectangular footprint gives the region of valid crop centers.
+private struct CropEdge {
+  let x: Double
+  let y: Double
+  let limit: Double
+
+  static func boundaries(_ polygon: [PathPoint]) -> [Self] {
+    let mean = PathPoint(polygon.reduce(0) { $0 + $1.x } / Double(polygon.count),
+      polygon.reduce(0) { $0 + $1.y } / Double(polygon.count))
+    return zip(polygon, polygon.dropFirst() + [polygon[0]]).map { a, b in
+      let nx = b.y - a.y, ny = a.x - b.x
+      let direction = nx * (mean.x - a.x) + ny * (mean.y - a.y) > 0 ? -1.0 : 1.0
+      let scale = direction / hypot(nx, ny)
+      return Self(x: nx * scale, y: ny * scale, limit: (nx * a.x + ny * a.y) * scale)
+    }
+  }
+
+  func inset(halfWidth: Double, halfHeight: Double) -> Self {
+    Self(x: x, y: y, limit: limit - abs(x) * halfWidth - abs(y) * halfHeight)
+  }
+
+  func excess(_ point: PathPoint) -> Double { x * point.x + y * point.y - limit }
+
+  /// A nearest point on a convex region is inside the region, on a single
+  /// boundary, or at the intersection of two boundaries.
+  static func closest(to requested: PathPoint, in edges: [Self]) -> PathPoint? {
+    func contained(_ point: PathPoint) -> Bool { edges.allSatisfy { $0.excess(point) <= 1e-9 } }
+    if contained(requested) { return requested }
+    var nearest: PathPoint?
+    var distance = Double.infinity
+    func consider(_ point: PathPoint) {
+      let delta = hypot(point.x - requested.x, point.y - requested.y)
+      if delta < distance, contained(point) {
+        nearest = point
+        distance = delta
+      }
+    }
+    for (index, edge) in edges.enumerated() {
+      let excess = edge.excess(requested)
+      consider(PathPoint(requested.x - excess * edge.x, requested.y - excess * edge.y))
+      for other in edges.dropFirst(index + 1) {
+        let cross = edge.x * other.y - edge.y * other.x
+        if abs(cross) > 1e-12 {
+          consider(PathPoint((edge.limit * other.y - edge.y * other.limit) / cross,
+            (edge.x * other.limit - edge.limit * other.x) / cross))
+        }
+      }
+    }
+    return nearest
   }
 }

@@ -1,5 +1,69 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-28 — Step 834 — Add editable Camera Raw Linear Gradient masks
+
+Press M to open Masking on an original-backed RAW image. Draw and move a Linear Gradient, drag its handles, and adjust exposure or color inside its editable coverage. The name commits with Return or Tab. A DNG or XMP can carry the mask.
+
+Photato imported Adobe’s −1.25 EV mask. Adobe Camera Raw 18.1.1 reopened the Photato-written −1 EV DNG and displayed the gradient. The final native save retained 253,440 original sensor bytes and reopened with the name and endpoints intact. The Adobe fixture’s complete bytes stayed the same.
+
+97 focused Debug tests passed at this step.
+
+`raw.develop`, `raw.inspect` and `cameraRaw.settings.convert` share the typed mask recipe. The round trip currently covers supported single-component Linear Gradients. Compound, brush, radial and adaptive masks, Adobe-side editing and exported byte comparisons remain open.
+
+See [Adobe Camera Raw masking](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/masking-and-local-adjustments/masking.html) and [Adobe shortcuts](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/default-keyboard-shortcuts.html).
+
+Both optimized architectures passed all 489 selected tests, including the three new mask tests. Intel ran under Rosetta. Both Universal slices rendered offscreen and the extracted signature verified. The macOS 14+ ZIP contains 80,971,430 bytes with SHA-256 `ba4d80e4f8e6dc3b968b8d68b94b823180f91bb955cca7fb95ab95ac76ed4a9f`.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-834) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).
+
+## 2026-11-28 — Step 833 — Transfer Guided Upright across RAW orientations
+
+The filmstrip, clipboard and `raw.synchronize` transfer editable guides and projection into the target’s axes while retaining its TIFF orientation.
+
+Adobe references covered four orientations, two constrain states and a tilted crop. Eight Photato results retained 2,084,464 original payload bytes. The largest normalized crop-coordinate difference was 0.0000013. In Photato’s renderer, 906,036 of 1,540,088 Float32 words matched across the two sets.
+
+94 focused Debug tests passed at this step.
+
+Geometry-only transfer retains the target’s crop. Full Adobe rendering, manual geometry and lens combinations remain open.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-833) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).
+
+## 2026-11-28 — Step 832 — Copy and paste Camera Raw edits
+
+Command-C captures the default groups. Option-Command-C selects groups. Command-V applies the recipe to one photo or the filmstrip selection as one Undo step.
+
+The native clipboard transferred +0.85 EV and a separately selected 7 by 4 crop. Both donor files stayed byte-identical. The four saved targets retained 1,308,824 original payload bytes.
+
+91 focused Debug tests passed at this step.
+
+The optional `raw.settings.copy` operation returns the recipe, including original sensor dimensions when needed. Apply it using `raw.synchronize`. Interchange with Adobe’s clipboard remains open.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-832) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).
+
+## 2026-11-28 — Step 831 — Synchronize Camera Raw crop and geometry
+
+Option-S opens the filmstrip’s Synchronize controls. Option-Shift-S repeats the last choices. Crop & Geometry is unchecked by default, and a batch has one Undo step.
+
+The measured Adobe transfer kept each target’s orientation and scaled the crop by the ratio of sensor diagonals. Photato matched the recorded crop coordinates within one millionth of the frame and retained 654,412 original payload bytes.
+
+88 focused Debug tests passed at this step.
+
+`raw.synchronize` accepts Crop & Geometry and also retains Geometry-only compatibility. The tested sample geometry matched across differently sized sensors. Independent RGB development in Adobe remains open.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-831) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).
+
+## 2026-11-28 — Step 830 — Keep custom Camera Raw crop ratios in DNG and XMP
+
+Camera Raw stores the ratio in sensor axes, displays it in the photo’s current orientation, and keeps the four crop coordinates when the ratio is unlocked.
+
+Adobe Camera Raw 18.1.1 stored a 7 by 4 ratio using CropWidth, CropHeight and CropUnit 3. Photato reproduced the measured dimensions and the crop fields. Adobe showed the ratio after reopening Photato’s rotated DNG. The comparison retained 763,710 original payload bytes. Using the same Photato pipeline to reopen the tested output retained 741,468 Float32 RGBA words.
+
+85 focused Debug tests passed at this step.
+
+The optional API takes `settings.crop.aspectRatio` through `raw.develop`. Physical-size units and independent Adobe color and resampling remain open.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-830) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).
+
 ## 2026-11-28 — Step 829 — Rotate and flip selected Camera Raw photos
 
 Rotate or flip a selection in the Camera Raw filmstrip or Grid. Each photo turns relative to its own orientation and keeps its crop and adjustments. The selection changes in one Undo step, and thumbnails reflect the new orientation immediately.
@@ -251,5 +315,19 @@ Xcode built the app and all twenty-four focused application tests passed, includ
 The current installed Adobe Camera Raw predates these commands. Native controls were tested on owned files, with the Adobe documentation as the reference. Stacks and automatic grouping remain open.
 
 [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-812) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_812.md).
+
+## 2026-11-28 — Step 811 — Save deselected Camera Raw edits when closing with Done
+
+Done saves the changed photos across the Camera Raw session, including photos currently deselected or filtered out. Photato leaves files with unchanged settings and marks untouched.
+
+Adobe Camera Raw 18.1.1 wrote a four-star rating and a red label to an owned DNG after a different photo was selected. The selected, unedited original was byte-identical. A Photato test reproduced those XMP values when a filter left no visible selection and verified the original sensor payload and unedited file bytes.
+
+The live Adobe comparison tested Done and inspected both file hashes and XMP fields after closing the dialog. [Adobe Camera Raw save workflow](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/navigate-open-save-images-camera.html).
+
+Xcode built the app and all twenty-two focused application tests passed. Both optimized architectures passed all 399 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+Open Image and Open as Object have their existing selected-photo behavior. Adobe’s persistence rules for deselected photos when opening images, and the dedicated Hide Photo controls, still need separate qualification.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-811) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_811.md).
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)

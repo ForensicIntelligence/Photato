@@ -1726,6 +1726,38 @@ Pass `geometry` inside the `settings` object for `raw.develop`. It accepts `vert
 
 The Camera Raw Geometry panel uses the same render path, retains the original sensor data, and applies the existing crop rectangle after transforming. When Constrain Crop is enabled without an explicit crop, it selects an aspect-preserving rectangle inside the corrected image. Camera Raw XMP reads and writes the corresponding manual Perspective fields. Set `geometry.guided` to an object containing `guides`, with up to two horizontal and two vertical entries. Each guide has `axis`, `start`, and `end`. Endpoints contain `x` and `y` in normalized top-left source coordinates. Once two guides are present, development rectifies their directions. A resolved guide set can include a `projection.values` array of nine row-major normalized matrix coefficients. Set `guided` to null to clear the guides while retaining manual corrections. Guided XMP import retains the Adobe-saved lines and valid transform. XMP and editable DNG downloads write the projection context alongside Photato-authored guides. Saving older Photato guide metadata repairs missing context and retains the original sensor bytes. The native Save Settings command, source sidecars and editable DNG downloads write the computed Constrain Crop bounds when the source size is known. A Photato metadata field preserves automatic recalculation while the exported crop and Geometry settings are intact. After an external change to the crop or Geometry, the reader uses the portable crop. Existing explicit crops remain explicit. With `cameraRaw.settings.convert` in RAW export mode, include `sourceDimensions` as `{"width":360,"height":352}` using the full-resolution decoded source before Geometry. Without dimensions, a settings-only request exports the Geometry controls and any explicit crop. Set `geometry.upright` to an object with `mode` set to `auto`, `level`, `vertical` or `full`. Photato analyzes the source when a saved `projection` is omitted. Set `upright` to null to turn off automatic correction. A supplied normalized projection replays a previously saved transform. Guided and automatic transforms are mutually exclusive. The Geometry synchronization group analyzes each destination photo independently. Camera Raw XMP retains the selected automatic mode and its stored transform. The published Adobe Photoshop v2 edit schema does not expose Camera Raw geometry controls.
 
+### Camera Raw Linear Gradient masking
+
+Use `raw.develop` with `settings.localMasks` to replace the editable linear gradient masks on an original-backed RAW layer. Each mask carries two UUIDs, a mask and gradient name, normalized `full` and `zero` endpoints, `inverted`, `enabled`, `amount` from 0 to 2, and an `adjustments` object. The supported controls are exposure (−4 to +4 EV), contrast, highlights, shadows, whites, blacks, temperature, tint, and saturation. The latter controls range from −100 to +100. Omit `localMasks` to retain the current masks. Send an empty list or null to clear the editable gradients. The command shares one Undo step with the desktop renderer and `raw.inspect` returns the saved recipes.
+
+```json
+{"command":"raw.develop","revision":"CURRENT_REVISION","parameters":{"layerID":"RAW_LAYER_UUID","settings":{"localMasks":[{"id":"2E5DBFC5-ADFE-4325-9DFE-5D1E5F615069","gradientID":"B5F2AA89-6C3A-477D-BA75-F6A71CFA05CC","name":"Window light","gradientName":"Linear Gradient 1","full":{"x":0.25,"y":0.5},"zero":{"x":0.75,"y":0.5},"inverted":false,"enabled":true,"amount":1,"adjustments":{"exposure":-1.25,"saturation":-20}}]}}}
+```
+
+Edit up to 32 linear masks. Mask coverage is evaluated in original sensor axes before the geometry, crop and orientation output transforms. The native Camera Raw Masking pane supports drawing and moving a gradient, dragging its handles, a red coverage overlay, per-mask controls and Undo. Supported one-component linear masks read and write Adobe Camera Raw XMP in DNG files and sidecars. Other mask types and nonrepresented adjustment records are preserved when saving back to the original XMP. The Adobe Photoshop v2 LightroomEdits contract does not define a local gradient mask field.
+
+### Copy and paste Camera Raw settings
+
+Submit `raw.settings.copy` to `POST /v1/documents/{id}/commands` with a RAW Smart Object `layerID` and the current revision. Without `groups`, the command uses the same default groups as Copy Settings in the native Camera Raw window. Crop & Geometry is excluded by default. To copy a subset, send an explicit list of groups such as `["Light"]` or `["Crop & Geometry"]`.
+
+The response carries `revision` and a `recipe`. The recipe contains `settings`, `groups`, and `sourceSize` when a crop needs its original sensor dimensions. To apply it, pass the recipe's fields as parameters to `raw.synchronize`, add the destination `targetLayerIDs`, and use the destination's current revision. The copy does not change document history. Each paste commits as one Undo step. HTTP requests use a detached recipe and do not access the Mac clipboard.
+
+In the desktop app, Command-C copies the default edit groups, Option-Command-C opens Copy Selected Settings, and Command-V pastes into the current RAW photo or filmstrip selection. These shortcuts leave text editing to the focused field. The Adobe Photoshop v2 contract has no equivalent RAW settings clipboard command.
+
+### Synchronize Camera Raw Crop & Geometry
+
+Use `raw.synchronize` with `groups: ["Crop & Geometry"]` to copy the active crop, including its straighten angle and saved aspect ratio, together with Geometry corrections. Target layers keep their own TIFF orientation and adjustments from other groups. An uncropped source clears the selected targets' explicit crops, and neutral Geometry clears their active perspective corrections. The existing `"Geometry"` group remains available for clients that only want to copy perspective settings.
+
+Submit this command to `POST /v1/documents/{id}/commands` with the current revision and up to 64 distinct target layer IDs. Give either a `sourceLayerID` or explicit `settings`. With `sourceLayerID`, the engine reads the original sensor dimensions to preserve the crop's scale relative to the frame diagonal. With explicit settings, send `sourceSize` as the original frame's width and height in pixels to get the same scaling. Omit it to supply normalized crop coordinates for each target directly. A crop shifts or shrinks as needed to fit. The whole request shares one Undo step.
+
+```json
+{"command":"raw.synchronize","revision":"CURRENT_REVISION","parameters":{"sourceLayerID":"SOURCE_LAYER_UUID","targetLayerIDs":["TARGET_LAYER_UUID"],"groups":["Crop & Geometry"]}}
+```
+
+When source and target presentations differ, Guided Upright transfers editable guides and their saved projection into the target’s sensor axes. An explicit guided crop keeps its leveled size and follows the transferred center. Constrain Crop also fits it to the corrected image. Mirrors reverse its straighten angle. Capture the recipe using `raw.settings.copy` to carry the donor’s guide orientation through a later paste. The target’s TIFF orientation stays independent.
+
+The native filmstrip leaves Crop & Geometry unchecked by default. Press Option-S to choose groups or Option-Shift-S to reuse the last accepted groups for the open filmstrip. The published Adobe Photoshop v2 API has no equivalent batch Camera Raw settings command.
+
 ### Camera Raw Crop and Straighten
 
 Use `raw.develop` with `settings.crop` containing `left`, `top`, `right`, and `bottom` in normalized original-frame coordinates. The optional `angle` specifies clockwise preview rotation in degrees from −45 to 45. The endpoints become opposite corners of the level crop after rotation around the full-frame center. Existing settings without `angle` keep the original integer-aligned behavior. The Adobe XMP `CropAngle` stores the opposite sign.
@@ -1747,6 +1779,12 @@ filmstrip or Grid. The request commits all changes in one Undo step. Untargeted 
 retain their previous presentation. Discover the operation in the normal command catalogue and in
 `rawDevelopment.cropEditor.relativeOrientationCommand`. The published Adobe Photoshop v2 API has no
 equivalent Camera Raw batch orientation operation.
+
+A crop can also include `"aspectRatio":{"width":7,"height":4}`. The exact rectangle still comes
+from the crop coordinates. The ratio constrains subsequent editing in the native Crop pane. Put the ratio
+in sensor axes, just like the crop corners. A rotated photo shows the oriented ratio in the editor while
+retaining the stored pair. The Adobe XMP converter and DNG writer use `CropWidth`, `CropHeight` and
+`CropUnit: 3`. Omit `aspectRatio` or send it as null for an unlocked crop.
 
 ## Camera Raw HDR merge
 

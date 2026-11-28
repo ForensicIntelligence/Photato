@@ -2,7 +2,71 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **829** · The 10 most recent entries, newest first.
+Source build **834** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 834 — Add editable Camera Raw Linear Gradient masks
+
+Press M to open Masking on an original-backed RAW image. Draw and move a Linear Gradient, drag its handles, and adjust exposure or color inside its editable coverage. The name commits with Return or Tab. A DNG or XMP can carry the mask.
+
+Photato imported Adobe’s −1.25 EV mask. Adobe Camera Raw 18.1.1 reopened the Photato-written −1 EV DNG and displayed the gradient. The final native save retained 253,440 original sensor bytes and reopened with the name and endpoints intact. The Adobe fixture’s complete bytes stayed the same.
+
+97 focused Debug tests passed at this step.
+
+`raw.develop`, `raw.inspect` and `cameraRaw.settings.convert` share the typed mask recipe. The round trip currently covers supported single-component Linear Gradients. Compound, brush, radial and adaptive masks, Adobe-side editing and exported byte comparisons remain open.
+
+See [Adobe Camera Raw masking](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/masking-and-local-adjustments/masking.html) and [Adobe shortcuts](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/default-keyboard-shortcuts.html).
+
+Both optimized architectures passed all 489 selected tests, including the three new mask tests. Intel ran under Rosetta. Both Universal slices rendered offscreen and the extracted signature verified. The macOS 14+ ZIP contains 80,971,430 bytes with SHA-256 `ba4d80e4f8e6dc3b968b8d68b94b823180f91bb955cca7fb95ab95ac76ed4a9f`.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-834) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).
+
+## 2026-11-28 — Step 833 — Transfer Guided Upright across RAW orientations
+
+The filmstrip, clipboard and `raw.synchronize` transfer editable guides and projection into the target’s axes while retaining its TIFF orientation.
+
+Adobe references covered four orientations, two constrain states and a tilted crop. Eight Photato results retained 2,084,464 original payload bytes. The largest normalized crop-coordinate difference was 0.0000013. In Photato’s renderer, 906,036 of 1,540,088 Float32 words matched across the two sets.
+
+94 focused Debug tests passed at this step.
+
+Geometry-only transfer retains the target’s crop. Full Adobe rendering, manual geometry and lens combinations remain open.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-833) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).
+
+## 2026-11-28 — Step 832 — Copy and paste Camera Raw edits
+
+Command-C captures the default groups. Option-Command-C selects groups. Command-V applies the recipe to one photo or the filmstrip selection as one Undo step.
+
+The native clipboard transferred +0.85 EV and a separately selected 7 by 4 crop. Both donor files stayed byte-identical. The four saved targets retained 1,308,824 original payload bytes.
+
+91 focused Debug tests passed at this step.
+
+The optional `raw.settings.copy` operation returns the recipe, including original sensor dimensions when needed. Apply it using `raw.synchronize`. Interchange with Adobe’s clipboard remains open.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-832) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).
+
+## 2026-11-28 — Step 831 — Synchronize Camera Raw crop and geometry
+
+Option-S opens the filmstrip’s Synchronize controls. Option-Shift-S repeats the last choices. Crop & Geometry is unchecked by default, and a batch has one Undo step.
+
+The measured Adobe transfer kept each target’s orientation and scaled the crop by the ratio of sensor diagonals. Photato matched the recorded crop coordinates within one millionth of the frame and retained 654,412 original payload bytes.
+
+88 focused Debug tests passed at this step.
+
+`raw.synchronize` accepts Crop & Geometry and also retains Geometry-only compatibility. The tested sample geometry matched across differently sized sensors. Independent RGB development in Adobe remains open.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-831) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).
+
+## 2026-11-28 — Step 830 — Keep custom Camera Raw crop ratios in DNG and XMP
+
+Camera Raw stores the ratio in sensor axes, displays it in the photo’s current orientation, and keeps the four crop coordinates when the ratio is unlocked.
+
+Adobe Camera Raw 18.1.1 stored a 7 by 4 ratio using CropWidth, CropHeight and CropUnit 3. Photato reproduced the measured dimensions and the crop fields. Adobe showed the ratio after reopening Photato’s rotated DNG. The comparison retained 763,710 original payload bytes. Using the same Photato pipeline to reopen the tested output retained 741,468 Float32 RGBA words.
+
+85 focused Debug tests passed at this step.
+
+The optional API takes `settings.crop.aspectRatio` through `raw.develop`. Physical-size units and independent Adobe color and resampling remain open.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-830) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).
 
 ## 2026-11-28 — Step 829 — Rotate and flip selected Camera Raw photos
 
@@ -73,73 +137,3 @@ Xcode built the app. All 73 focused checks passed. Both optimized architectures 
 The measured crop round trip matches dimensions and saved bounds. Adobe pixel output still differs. Automatic Upright modes, guide loupe, rotated RAW crops, and physical hardware tests remain open.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-825) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_825.md).
-
-## 2026-11-28 — Step 824 — Preserve editable Photato guides in Adobe Camera Raw
-
-Photato-authored Guided Upright corrections now include the projection context in editable DNG and XMP. Saving older Photato guide metadata adds the missing fields. An unchanged imported correction retains its existing context.
-
-Adobe Camera Raw 18.1.1 reopened the four guides from the DNG produced by Photato’s build. Dragging one endpoint changed the projected preview. The attempted edit was cancelled, preserving the test export. The original Bayer payload remained unchanged and Photato rendered its separate Adobe reference exactly as in build 823.
-
-Twelve DNG variants isolated the evaluation context needed to apply the guide transform. The complete context worked alongside Photato’s original precise coefficients and XMP encoding. [Adobe Camera Raw Geometry controls](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/crop-rotate-and-geometry/automatic-perspective-correction-camera-raw.html).
-
-Xcode built the app. All 66 focused checks passed. Both optimized architectures passed all 462 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
-
-Adobe Camera Raw opened the Photato DNG with the guided projection and a full 360 × 352 frame. Photato’s automatic constrained crop was 299 × 292. A control with explicit bounds opened at 299 × 292 in Adobe and kept the same Photato raster. Automatic crop export, automatic Upright modes, guide loupe, exact Adobe pixel output and physical-platform tests remain open.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-824) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_824.md).
-
-## 2026-11-28 — Step 823 — Straighten RAW photos with Guided Upright
-
-Draw up to four horizontal or vertical guides on a Camera Raw photo. The preview applies a correction after the second guide. Drag endpoints or edit their values in Geometry, hide the overlays, and clear or undo the correction. The original sensor image remains editable.
-
-In the live app, two drawn guides straightened the sides of the test grid. Moving an endpoint updated its values. Clear Guides and Undo restored both guides, and Cancel preserved the source. The rendered TIFFs from the Adobe guide settings both measured 272 × 266. The mean absolute difference across 217,056 linear RGB components was 0.02449, with no uncovered Photato pixels.
-
-Camera Raw 18.1.1 saved four guides and a normalized projective transform on a project-owned Bayer fixture. The saved transform aligns both vertical and both horizontal reference lines. [Adobe Camera Raw Geometry controls](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/crop-rotate-and-geometry/automatic-perspective-correction-camera-raw.html).
-
-Xcode built the app. All 65 focused checks passed. Both optimized architectures passed all 461 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
-
-Adobe and Photato output pixels still differ. Automatic Upright modes, the guide loupe, Adobe reopening of Photato-authored guides, and physical-platform tests remain open.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-823) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_823.md).
-
-## 2026-11-28 — Step 822 — Add manual Camera Raw Geometry
-
-Camera Raw can correct Vertical and Horizontal perspective, Rotate, change Aspect and Scale, and move the photo with Offset X and Offset Y. Constrain Crop trims geometry borders within the photo aspect. The native workspace saves the original sensor data and can Undo the corrections.
-
-The native panel imported the seven Adobe XMP values. Editing Offset X to 11.25 and pressing Undo restored 7.5. Reset Geometry restored the neutral values. The Adobe and Photato TIFFs both measured 325 × 318. The mean absolute difference across 310,050 linear RGB components was 0.02608.
-
-Camera Raw 18.1.1 exported eleven controlled transformations of an owned Bayer photo. Its saved crop constrained the photo at its original aspect ratio. [Adobe Camera Raw Geometry controls](https://helpx.adobe.com/in/camera-raw/desktop/edit-and-enhance-images/crop-rotate-and-geometry/automatic-perspective-correction-camera-raw.html).
-
-Xcode built the app. All 62 focused checks and the separate authenticated interchange workflow passed. Both optimized architectures passed all 458 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
-
-The manual renderer uses a projective approximation. Adobe geometry and file bytes still differ. The automatic and Guided Upright tools, RAW Crop workspace and physical-platform checks remain open.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-822) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_822.md).
-
-## 2026-11-28 — Step 821 — Retain JPEG XL transparency in Camera Raw DNG imports
-
-Camera Raw restores transparent edges from tiled 8-bit JPEG XL masks in supported panorama DNGs. Image I/O decodes the original grayscale samples. The full mask uses mapped scratch storage.
-
-The desktop RAW engine reopened a 6,135 × 4,509 Adobe panorama. All 27,662,715 alpha samples matched the reconstructed transparency plane. An additional 735 × 402 test retained all 295,470 samples through both authenticated API interfaces.
-
-The large reference came from Camera Raw 18.1.1 and used thirty 1,024 × 912 JPEG XL mask tiles. The Photato build before this change read the five sampled points as opaque. The new DNG import preserves their stored alpha. [Adobe DNG specification](https://helpx.adobe.com/camera-raw/desktop/dng-and-file-formats/digital-negative.html).
-
-Xcode built the app. All 58 focused checks passed, plus the two-interface API workflow. Both optimized architectures passed all 454 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
-
-Image I/O cleared the trailing sample of some small odd-size fixtures. The current decoder rejects odd-size tiles below 65,536 pixels. The current evidence covers opacity. Adobe color, crop, RAW encoding and physical Intel and macOS 14 qualification remain open.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-821) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_821.md).
-
-## 2026-11-28 — Step 820 — Fill edges on full-resolution Camera Raw panoramas
-
-Camera Raw Fill Edges works on panoramas above the previous 4 MP limit, including results from HDR Panorama. Large scenes estimate donor patches from a bounded overview and sample the original detail into the gaps. The merge preview clears and disables Auto Crop while Fill Edges is on.
-
-The Camera Raw filmstrip merged two 4,320 × 4,224 exposures. It filled 1,406,976 transparent or partly transparent pixels and preserved 26,910,720 covered pixels at exact Float32 RGB values. The 170,001,420-byte desktop DNG matched the authenticated download byte for byte. Both originals kept their hashes. Six small Fill Edges DNGs matched the previous build.
-
-Adobe Camera Raw 18.1.1 cleared Auto Crop when Fill Edges was enabled and left it unchecked when the control became available again. Adobe merged the same sources at 6,142 × 4,606 and reopened the Photato DNG at 6,144 × 4,609. [Adobe Camera Raw panorama workflow](https://helpx.adobe.com/camera-raw/desktop/hdr-and-advanced-output/create-panoramas.html).
-
-Xcode built the app. All 70 focused checks passed, plus the large desktop and HTTP workflow. Both optimized architectures passed all 453 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
-
-The full-size comparison covers one pair of owned sources. Adobe geometry, patch placement, color and compressed DNG bytes still differ. The advertised ceiling and physical Intel and macOS 14 operation need further qualification.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-820) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_820.md).

@@ -1,0 +1,76 @@
+import PhotoCraftCore
+import XCTest
+@testable import PhotoCraftImaging
+
+final class RawLinearMaskTests: XCTestCase {
+  func testLinearMaskPreservesUnmaskedWordsAndFollowsSensorCoordinates() throws {
+    let source = try Surface(width: 12, height: 4, depth: .f32, fill: Pixel(0.2, 0.3, 0.4, 0.8),
+      colorEncoding: .linearRGB)
+    var mask = RawLinearMask(name: "Linear", full: PathPoint(0.25, 0.5), zero: PathPoint(0.75, 0.5),
+      adjustments: ["exposure": -1])
+    let developed = try RawLinearMaskRenderer.develop(source, masks: [mask], maximumPixels: 100)
+    var exposure = CameraRawSettings()
+    exposure.exposure = -1
+    let full = try CameraRawEngine.develop(source, settings: exposure, maximumPixels: 100)
+    XCTAssertEqual(developed.linearPixel(x: 0, y: 0), full.linearPixel(x: 0, y: 0))
+    XCTAssertEqual(developed.linearPixel(x: 11, y: 0), source.linearPixel(x: 11, y: 0))
+    XCTAssertEqual(developed.linearPixel(x: 6, y: 0).a.bitPattern, source.linearPixel(x: 6, y: 0).a.bitPattern)
+    XCTAssertLessThan(developed.linearPixel(x: 6, y: 0).r, source.linearPixel(x: 6, y: 0).r)
+    XCTAssertGreaterThan(developed.linearPixel(x: 6, y: 0).r, full.linearPixel(x: 6, y: 0).r)
+    mask.inverted = true
+    let inverse = try RawLinearMaskRenderer.develop(source, masks: [mask], maximumPixels: 100)
+    XCTAssertEqual(inverse.linearPixel(x: 0, y: 0), source.linearPixel(x: 0, y: 0))
+    XCTAssertEqual(inverse.linearPixel(x: 11, y: 0), full.linearPixel(x: 11, y: 0))
+    mask.enabled = false
+    XCTAssertEqual(try RawLinearMaskRenderer.develop(source, masks: [mask], maximumPixels: 100), source)
+    let diagonal = RawLinearMask(name: "Diagonal", full: PathPoint(0, 0), zero: PathPoint(1, 1))
+    XCTAssertEqual(diagonal.progress(at: PathPoint(0, 1), size: CGSize(width: 400, height: 200)), 0.2)
+  }
+
+  func testAdobeLinearMaskValuesSurviveEditsAndKeepOpaqueCorrections() throws {
+    let packet = Data("""
+      <x:xmpmeta xmlns:x="adobe:ns:meta/" xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/">
+        <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+          <rdf:Description rdf:about="">
+            <crs:MaskGroupBasedCorrections><rdf:Seq>
+              <rdf:li><rdf:Description crs:What="Correction" crs:CorrectionAmount="1" crs:CorrectionActive="true"
+                crs:CorrectionName="Mask 1" crs:CorrectionSyncID="1C02B811037447EEBB342FB62CFFD126"
+                crs:LocalExposure2012="-0.3125" crs:LocalContrast2012="0.15" crs:LocalSaturation="-0.2">
+                <crs:CorrectionMasks><rdf:Seq><rdf:li crs:What="Mask/Gradient" crs:MaskActive="true"
+                  crs:MaskName="Linear Gradient 1" crs:MaskBlendMode="0" crs:MaskInverted="false"
+                  crs:MaskSyncID="620F68E4C4304479AAFDD463047AC8B7" crs:MaskValue="1"
+                  crs:ZeroX="0.750706" crs:ZeroY="0.499499" crs:FullX="0.249583" crs:FullY="0.499499"/>
+                </rdf:Seq></crs:CorrectionMasks>
+              </rdf:Description></rdf:li>
+              <rdf:li><rdf:Description crs:What="Correction" crs:CorrectionName="Retain this other mask"
+                crs:CorrectionSyncID="B41A05370CF7474F81D3AD31156210E0" crs:LocalExposure2012="0.1">
+                <crs:CorrectionMasks><rdf:Seq><rdf:li crs:What="Mask/Paint"
+                  crs:MaskSyncID="AA4AA2DA07BE43428F7C52ECA5338958"/></rdf:Seq></crs:CorrectionMasks>
+              </rdf:Description></rdf:li>
+            </rdf:Seq></crs:MaskGroupBasedCorrections>
+          </rdf:Description>
+        </rdf:RDF>
+      </x:xmpmeta>
+      """.utf8)
+    var settings = try CameraRawXMP.read(packet, into: RawDevelopment())
+    XCTAssertEqual(settings.localMasks?.count, 1)
+    var painted = try XCTUnwrap(settings.localMasks?.first)
+    XCTAssertEqual(painted[.exposure], -1.25)
+    XCTAssertEqual(painted[.contrast], 15, accuracy: 0.00001)
+    XCTAssertEqual(painted[.saturation], -20)
+    XCTAssertEqual(painted.full, PathPoint(0.249583, 0.499499))
+    XCTAssertEqual(painted.zero, PathPoint(0.750706, 0.499499))
+    painted.name = "Lens & window < test"
+    painted.inverted = true
+    painted.amount = 0.75
+    settings.localMasks = [painted]
+    let generated = try CameraRawXMP.write(settings, replacing: packet)
+    XCTAssertTrue(String(decoding: generated, as: UTF8.self).contains("Retain this other mask"))
+    let reopened = try XCTUnwrap(CameraRawXMP.read(generated, into: RawDevelopment()).localMasks?.first)
+    XCTAssertEqual(reopened, painted)
+    settings.localMasks = []
+    let removed = try CameraRawXMP.write(settings, replacing: generated)
+    XCTAssertTrue(String(decoding: removed, as: UTF8.self).contains("Retain this other mask"))
+    XCTAssertEqual(try CameraRawXMP.read(removed, into: RawDevelopment()).localMasks, [])
+  }
+}

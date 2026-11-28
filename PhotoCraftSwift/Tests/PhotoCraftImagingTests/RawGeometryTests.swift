@@ -235,4 +235,52 @@ final class RawGeometryTests: XCTestCase {
       XCTAssertThrowsError(try RawDevelopment.decodeJSON(Data("{\"orientation\":\(invalid)}".utf8), base: requested))
     }
   }
+
+  func testAdobeCustomCropRatioUsesSensorAxesAndUnlockRemovesThePortableTags() throws {
+    let packet = Data("""
+      <x:xmpmeta xmlns:x="adobe:ns:meta/">
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+      <rdf:Description rdf:about="" xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+        xmlns:tiff="http://ns.adobe.com/tiff/1.0/" tiff:Orientation="6"
+        crs:HasSettings="False" crs:HasCrop="True" crs:CropTop="0.207792" crs:CropLeft="0"
+        crs:CropBottom="0.792208" crs:CropRight="1" crs:CropAngle="0" crs:CropConstrainToWarp="0"
+        crs:CropConstrainToUnitSquare="1" crs:CropWidth="7" crs:CropHeight="4" crs:CropUnit="3" />
+      </rdf:RDF></x:xmpmeta>
+      """.utf8)
+    let settings = try CameraRawXMP.read(packet, into: RawDevelopment())
+    let ratio = try RawCropRatio(width: 7, height: 4)
+    XCTAssertEqual(settings.orientation, .right)
+    XCTAssertEqual(settings.crop?.aspectRatio, ratio)
+    XCTAssertNil(settings.geometry)
+    let source = CGSize(width: 360, height: 352)
+    let crop = try XCTUnwrap(settings.crop)
+    let displayed = try RawOrientation.right.converting(crop, in: source)
+    XCTAssertEqual(displayed.aspectRatio, ratio.swapped)
+    XCTAssertEqual(try RawOrientation.left.converting(displayed, in: .init(width: 352, height: 360)).aspectRatio, ratio)
+    let rewritten = try CameraRawXMP.write(settings)
+    XCTAssertEqual(try CameraRawXMP.read(rewritten, into: RawDevelopment()), settings)
+    XCTAssertEqual(try RawDevelopment.decodeJSON(JSONEncoder().encode(settings)), settings)
+    let native = try JSONDecoder().decode(RawDevelopment.self, from: JSONEncoder().encode(settings))
+    XCTAssertEqual(native.crop?.aspectRatio, ratio)
+    XCTAssertThrowsError(try RawDevelopment.decodeJSON(Data(#"{"crop":{"left":0,"top":0,"right":1,"bottom":1,"aspectRatio":{"width":true,"height":4}}}"#.utf8)))
+    XCTAssertThrowsError(try RawDevelopment.decodeJSON(Data(#"{"crop":{"left":0,"top":0,"right":1,"bottom":1,"aspectRatio":{"width":7,"height":0}}}"#.utf8)))
+
+    var unlocked = settings
+    unlocked.crop?.aspectRatio = nil
+    let cleared = try CameraRawXMP.write(unlocked, replacing: packet)
+    let metadata = try XCTUnwrap(CGImageMetadataCreateFromXMPData(cleared as CFData))
+    for tag in ["CropWidth", "CropHeight", "CropUnit"] {
+      XCTAssertNil(CGImageMetadataCopyStringValueWithPath(metadata, nil, "crs:\(tag)" as CFString))
+    }
+    XCTAssertEqual(CGImageMetadataCopyStringValueWithPath(metadata, nil, "crs:CropConstrainToUnitSquare" as CFString) as String?, "1")
+    XCTAssertEqual(try CameraRawXMP.read(cleared, into: RawDevelopment()), unlocked)
+
+    let physicalSizePacket = Data(String(decoding: packet, as: UTF8.self)
+      .replacingOccurrences(of: "CropUnit=\"3\"", with: "CropUnit=\"1\"").utf8)
+    let physicalSize = try CameraRawXMP.read(physicalSizePacket, into: RawDevelopment())
+    XCTAssertNil(physicalSize.crop?.aspectRatio)
+    let retained = try CameraRawXMP.write(physicalSize, replacing: physicalSizePacket)
+    let physical = try XCTUnwrap(CGImageMetadataCreateFromXMPData(retained as CFData))
+    XCTAssertEqual(CGImageMetadataCopyStringValueWithPath(physical, nil, "crs:CropUnit" as CFString) as String?, "1")
+  }
 }

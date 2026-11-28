@@ -848,7 +848,90 @@ For a readable account of the project from the beginning, see [Photato developme
 | 827 | 2026-11-28 | [Add Camera Raw Crop and Straighten](#dev-step-827) |
 | 828 | 2026-11-28 | [Rotate and flip Camera Raw originals](#dev-step-828) |
 | 829 | 2026-11-28 | [Rotate and flip selected Camera Raw photos](#dev-step-829) |
+| 830 | 2026-11-28 | [Keep custom Camera Raw crop ratios in DNG and XMP](#dev-step-830) |
+| 831 | 2026-11-28 | [Synchronize Camera Raw crop and geometry](#dev-step-831) |
+| 832 | 2026-11-28 | [Copy and paste Camera Raw edits](#dev-step-832) |
+| 833 | 2026-11-28 | [Transfer Guided Upright across RAW orientations](#dev-step-833) |
+| 834 | 2026-11-28 | [Add editable Camera Raw Linear Gradient masks](#dev-step-834) |
 <!-- history-index:end -->
+
+<a id="dev-step-834"></a>
+
+## 2026-11-28 — Step 834 — Add editable Camera Raw Linear Gradient masks
+
+Press M to open Masking on an original-backed RAW image. Draw and move a Linear Gradient, drag its handles, and adjust exposure or color inside its editable coverage. The name commits with Return or Tab. A DNG or XMP can carry the mask.
+
+Photato imported Adobe’s −1.25 EV mask. Adobe Camera Raw 18.1.1 reopened the Photato-written −1 EV DNG and displayed the gradient. The final native save retained 253,440 original sensor bytes and reopened with the name and endpoints intact. The Adobe fixture’s complete bytes stayed the same.
+
+97 focused Debug tests passed at this step.
+
+`raw.develop`, `raw.inspect` and `cameraRaw.settings.convert` share the typed mask recipe. The round trip currently covers supported single-component Linear Gradients. Compound, brush, radial and adaptive masks, Adobe-side editing and exported byte comparisons remain open.
+
+See [Adobe Camera Raw masking](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/masking-and-local-adjustments/masking.html) and [Adobe shortcuts](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/default-keyboard-shortcuts.html).
+
+The first XMP import failed because namespace-qualified lookup missed the Camera Raw element. The fixed reader matches each element’s namespace. The original focused app run reached its timeout after suspension. A fresh run completed the unfinished suites. A native save then exposed the name lost on Tab. The corrected field passed the live rename and DNG reopen. The first rebuild used the default icon-script sandbox and failed to rename its temporary icon. The established local Debug build flags restored that step. An Apple Silicon optimized spot check on a 6,000 × 6,001 paged image matched all 36 selected Float32 RGBA words against the same native adjustment on dense samples. Coverage included the fully masked, tapered and untouched regions in the first, second and last bands.
+
+The Photato API carries this RAW recipe. The [Adobe Photoshop v2 endpoint reference](https://developer.adobe.com/firefly-services/docs/photoshop/api/photoshop-v2/) does not expose this Camera Raw mask operation.
+
+Both optimized architectures passed all 489 selected tests, including the three new mask tests. Intel ran under Rosetta. Both Universal slices rendered offscreen and the extracted signature verified. The macOS 14+ ZIP contains 80,971,430 bytes with SHA-256 `ba4d80e4f8e6dc3b968b8d68b94b823180f91bb955cca7fb95ab95ac76ed4a9f`.
+
+[Qualification](SOURCE_PUBLICATION_834.md).
+
+<a id="dev-step-833"></a>
+
+## 2026-11-28 — Step 833 — Transfer Guided Upright across RAW orientations
+
+The filmstrip, clipboard and `raw.synchronize` transfer editable guides and projection into the target’s axes while retaining its TIFF orientation.
+
+Adobe references covered four orientations, two constrain states and a tilted crop. Eight Photato results retained 2,084,464 original payload bytes. The largest normalized crop-coordinate difference was 0.0000013. In Photato’s renderer, 906,036 of 1,540,088 Float32 words matched across the two sets.
+
+94 focused Debug tests passed at this step.
+
+Geometry-only transfer retains the target’s crop. Full Adobe rendering, manual geometry and lens combinations remain open.
+
+[Qualification](SOURCE_PUBLICATION_834.md).
+
+<a id="dev-step-832"></a>
+
+## 2026-11-28 — Step 832 — Copy and paste Camera Raw edits
+
+Command-C captures the default groups. Option-Command-C selects groups. Command-V applies the recipe to one photo or the filmstrip selection as one Undo step.
+
+The native clipboard transferred +0.85 EV and a separately selected 7 by 4 crop. Both donor files stayed byte-identical. The four saved targets retained 1,308,824 original payload bytes.
+
+91 focused Debug tests passed at this step.
+
+The optional `raw.settings.copy` operation returns the recipe, including original sensor dimensions when needed. Apply it using `raw.synchronize`. Interchange with Adobe’s clipboard remains open.
+
+[Qualification](SOURCE_PUBLICATION_834.md).
+
+<a id="dev-step-831"></a>
+
+## 2026-11-28 — Step 831 — Synchronize Camera Raw crop and geometry
+
+Option-S opens the filmstrip’s Synchronize controls. Option-Shift-S repeats the last choices. Crop & Geometry is unchecked by default, and a batch has one Undo step.
+
+The measured Adobe transfer kept each target’s orientation and scaled the crop by the ratio of sensor diagonals. Photato matched the recorded crop coordinates within one millionth of the frame and retained 654,412 original payload bytes.
+
+88 focused Debug tests passed at this step.
+
+`raw.synchronize` accepts Crop & Geometry and also retains Geometry-only compatibility. The tested sample geometry matched across differently sized sensors. Independent RGB development in Adobe remains open.
+
+[Qualification](SOURCE_PUBLICATION_834.md).
+
+<a id="dev-step-830"></a>
+
+## 2026-11-28 — Step 830 — Keep custom Camera Raw crop ratios in DNG and XMP
+
+Camera Raw stores the ratio in sensor axes, displays it in the photo’s current orientation, and keeps the four crop coordinates when the ratio is unlocked.
+
+Adobe Camera Raw 18.1.1 stored a 7 by 4 ratio using CropWidth, CropHeight and CropUnit 3. Photato reproduced the measured dimensions and the crop fields. Adobe showed the ratio after reopening Photato’s rotated DNG. The comparison retained 763,710 original payload bytes. Using the same Photato pipeline to reopen the tested output retained 741,468 Float32 RGBA words.
+
+85 focused Debug tests passed at this step.
+
+The optional API takes `settings.crop.aspectRatio` through `raw.develop`. Physical-size units and independent Adobe color and resampling remain open.
+
+[Qualification](SOURCE_PUBLICATION_834.md).
 
 <a id="dev-step-829"></a>
 
