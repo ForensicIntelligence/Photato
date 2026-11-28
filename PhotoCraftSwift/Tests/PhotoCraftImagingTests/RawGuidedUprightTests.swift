@@ -1,4 +1,5 @@
 import Foundation
+import ImageIO
 import PhotoCraftCore
 import XCTest
 @testable import PhotoCraftImaging
@@ -62,5 +63,47 @@ final class RawGuidedUprightTests: XCTestCase {
     let cleared = try CameraRawXMP.read(CameraRawXMP.write(next, replacing: data), into: RawDevelopment())
     XCTAssertNil(cleared.geometry?.guided)
     XCTAssertEqual(cleared.geometry?.vertical, 10)
+  }
+
+  func testGuidedProjectionContextIsWrittenAndRepairsOlderXMP() throws {
+    let guides = [
+      RawUprightGuide(axis: .vertical, start: .init(0.25, 0.2), end: .init(0.18, 0.8)),
+      RawUprightGuide(axis: .vertical, start: .init(0.70, 0.2), end: .init(0.79, 0.8)),
+    ]
+    var guided = RawGuidedUpright(guides: guides)
+    guided.projection = try RawUprightProjection.normalized(guided, width: 360, height: 352)
+    var settings = RawDevelopment()
+    settings.geometry = RawGeometrySettings()
+    settings.geometry?.guided = guided
+
+    let packet = try CameraRawXMP.write(settings)
+    let metadata = try XCTUnwrap(CGImageMetadataCreateFromXMPData(packet as CFData))
+    let expected = [
+      "UprightVersion": "151388160", "UprightCenterMode": "0",
+      "UprightCenterNormX": "0.5", "UprightCenterNormY": "0.5",
+      "UprightFocalMode": "0", "UprightFocalLength35mm": "35", "UprightPreview": "False",
+    ]
+    let older = try XCTUnwrap(CGImageMetadataCreateMutableCopy(metadata))
+    for (name, value) in expected {
+      let path = "crs:\(name)" as CFString
+      XCTAssertEqual(CGImageMetadataCopyStringValueWithPath(metadata, nil, path) as String?, value)
+      XCTAssertTrue(CGImageMetadataRemoveTagWithPath(older, nil, path))
+    }
+    let legacyPacket = try XCTUnwrap(CGImageMetadataCreateXMPData(older, nil) as Data?)
+    XCTAssertEqual(try CameraRawXMP.read(legacyPacket, into: RawDevelopment()), settings)
+    let repaired = try CameraRawXMP.write(settings, replacing: legacyPacket)
+    let healedMetadata = try XCTUnwrap(CGImageMetadataCreateFromXMPData(repaired as CFData))
+    for (name, value) in expected {
+      XCTAssertEqual(CGImageMetadataCopyStringValueWithPath(healedMetadata, nil, "crs:\(name)" as CFString) as String?, value)
+    }
+    XCTAssertNil(CGImageMetadataCopyStringValueWithPath(healedMetadata, nil, "crs:UprightGuidedDependentDigest" as CFString))
+    XCTAssertEqual(try CameraRawXMP.read(repaired, into: RawDevelopment()), settings)
+
+    let focalPath = "crs:UprightFocalLength35mm" as CFString
+    XCTAssertTrue(CGImageMetadataSetValueWithPath(older, nil, focalPath, "55" as CFString))
+    let preset = try XCTUnwrap(CGImageMetadataCreateXMPData(older, nil) as Data?)
+    let updated = try CameraRawXMP.write(settings, replacing: preset)
+    let updatedMetadata = try XCTUnwrap(CGImageMetadataCreateFromXMPData(updated as CFData))
+    XCTAssertEqual(CGImageMetadataCopyStringValueWithPath(updatedMetadata, nil, focalPath) as String?, "55")
   }
 }

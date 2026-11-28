@@ -1,3 +1,17 @@
+## 2026-11-28 — Step 824 — Preserve editable Photato guides in Adobe Camera Raw
+
+Photato-authored Guided Upright corrections now include the projection context in editable DNG and XMP. Saving older Photato guide metadata adds the missing fields. An unchanged imported correction retains its existing context.
+
+Adobe Camera Raw 18.1.1 reopened the four guides from the DNG produced by Photato’s build. Dragging one endpoint changed the projected preview. The attempted edit was cancelled, preserving the test export. The original Bayer payload remained unchanged and Photato rendered its separate Adobe reference exactly as in build 823.
+
+Twelve DNG variants isolated the evaluation context needed to apply the guide transform. The complete context worked alongside Photato’s original precise coefficients and XMP encoding. [Adobe Camera Raw Geometry controls](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/crop-rotate-and-geometry/automatic-perspective-correction-camera-raw.html).
+
+Xcode built the app. All 66 focused checks passed. Both optimized architectures passed all 462 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+Adobe Camera Raw opened the Photato DNG with the guided projection and a full 360 × 352 frame. Photato’s automatic constrained crop was 299 × 292. A control with explicit bounds opened at 299 × 292 in Adobe and kept the same Photato raster. Automatic crop export, automatic Upright modes, guide loupe, exact Adobe pixel output and physical-platform tests remain open.
+
+[Development record](DEVLOG.md#dev-step-824) · [Qualification](SOURCE_PUBLICATION_824.md).
+
 ## 2026-11-28 — Step 823 — Straighten RAW photos with Guided Upright
 
 Draw up to four horizontal or vertical guides on a Camera Raw photo. The preview applies a correction after the second guide. Drag endpoints or edit their values in Geometry, hide the overlays, and clear or undo the correction. The original sensor image remains editable.
@@ -3033,11 +3047,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:823 -->
+<!-- current-status-step:824 -->
 
-Draw up to four horizontal or vertical guides on a Camera Raw photo. The preview applies a correction after the second guide. Drag endpoints or edit their values in Geometry, hide the overlays, and clear or undo the correction. The original sensor image remains editable.
+Photato-authored Guided Upright corrections now include the projection context in editable DNG and XMP. Saving older Photato guide metadata adds the missing fields. An unchanged imported correction retains its existing context.
 
-[Development record](DEVLOG.md#dev-step-823) · [Qualification](SOURCE_PUBLICATION_823.md).
+[Development record](DEVLOG.md#dev-step-824) · [Qualification](SOURCE_PUBLICATION_824.md).
 
 <!-- current-status:end -->
 
@@ -4067,6 +4081,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 821 | [Retain JPEG XL transparency in Camera Raw DNG imports](DEVLOG.md#dev-step-821) |
 | 2026-11-28 | 822 | [Add manual Camera Raw Geometry](DEVLOG.md#dev-step-822) |
 | 2026-11-28 | 823 | [Straighten RAW photos with Guided Upright](DEVLOG.md#dev-step-823) |
+| 2026-11-28 | 824 | [Preserve editable Photato guides in Adobe Camera Raw](DEVLOG.md#dev-step-824) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

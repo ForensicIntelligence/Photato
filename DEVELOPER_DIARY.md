@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **823** · The 10 most recent entries, newest first.
+Source build **824** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 824 — Preserve editable Photato guides in Adobe Camera Raw
+
+Photato-authored Guided Upright corrections now include the projection context in editable DNG and XMP. Saving older Photato guide metadata adds the missing fields. An unchanged imported correction retains its existing context.
+
+Adobe Camera Raw 18.1.1 reopened the four guides from the DNG produced by Photato’s build. Dragging one endpoint changed the projected preview. The attempted edit was cancelled, preserving the test export. The original Bayer payload remained unchanged and Photato rendered its separate Adobe reference exactly as in build 823.
+
+Twelve DNG variants isolated the evaluation context needed to apply the guide transform. The complete context worked alongside Photato’s original precise coefficients and XMP encoding. [Adobe Camera Raw Geometry controls](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/crop-rotate-and-geometry/automatic-perspective-correction-camera-raw.html).
+
+Xcode built the app. All 66 focused checks passed. Both optimized architectures passed all 462 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+Adobe Camera Raw opened the Photato DNG with the guided projection and a full 360 × 352 frame. Photato’s automatic constrained crop was 299 × 292. A control with explicit bounds opened at 299 × 292 in Adobe and kept the same Photato raster. Automatic crop export, automatic Upright modes, guide loupe, exact Adobe pixel output and physical-platform tests remain open.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-824) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_824.md).
 
 ## 2026-11-28 — Step 823 — Straighten RAW photos with Guided Upright
 
@@ -129,17 +143,3 @@ Xcode built the app and all 47 focused application and imaging checks passed, in
 On the withheld terrace scene, the seven slider values improved on average, and Exposure diverged by 0.77 stops where the previous Exposure was 0.06 stops off. These results measure XMP settings and sensor payload preservation. Adobe-rendered pixels, real-world scenes, larger brackets and deghosting remain open.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-815) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_815.md).
-
-## 2026-11-28 — Step 814 — Fuse scene-linear HDR exposure brackets
-
-Camera Raw merges linear sensor samples using shutter time, aperture and ISO. The middle exposure supplies the reference frame and white balance. Reliable samples recover highlight detail while the deghost mask can restore the reference where subjects move.
-
-On one stationary synthetic bracket, the mean decoded RGB difference from Adobe fell from 0.08634 to 0.04297. On a textured bracket with known translations and motion, it fell from 0.08420 to 0.06289, and the merge corrected both known translations. A separate test confirmed that alignment keeps the stationary bracket stationary.
-
-Adobe Camera Raw 18.1.1 produced the two reference DNGs from owned synthetic input. Decode comparison used the same Apple 8.dng decoder for both outputs. [Adobe Camera Raw HDR shortcuts](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/default-keyboard-shortcuts.html).
-
-Xcode and 43 focused application and imaging tests passed, including the existing HDR Pro cases and three new radiance, alignment and deghost cases. Both optimized architectures passed all 418 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
-
-The tested Adobe files and decoded pixels still differ. The shifted fixture tests translation rather than perspective changes. Adobe deghost masks, the full Auto Settings recipe and higher-capacity HDR merges remain open.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-814) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_814.md).

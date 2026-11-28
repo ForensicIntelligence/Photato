@@ -51,6 +51,16 @@ public enum CameraRawXMP {
   private static let guideCountField = "UprightFourSegmentsCount"
   private static let guideTransformField = "UprightTransform_5"
   private static let guideFields = (0..<RawGuidedUpright.maximumGuides).map { "UprightFourSegments_\($0)" }
+  // A centered normalized projection needs its evaluation context as well as the guide coordinates.
+  private static let guidedProjectionContext = [
+    ("UprightVersion", "151388160"),
+    ("UprightCenterMode", "0"),
+    ("UprightCenterNormX", "0.5"),
+    ("UprightCenterNormY", "0.5"),
+    ("UprightFocalMode", "0"),
+    ("UprightFocalLength35mm", "35"),
+    ("UprightPreview", "False"),
+  ]
   private static let uprightFields = Set(["PerspectiveUpright", guideCountField, guideTransformField] + guideFields)
   private static let supportedFields: Set<String> = {
     var names = Set(scalars.map(\.0))
@@ -326,31 +336,40 @@ public enum CameraRawXMP {
     }
     if let sensor {
       let originalGeometry = previous?.geometry ?? original.flatMap { try? read($0, into: RawDevelopment()).geometry }
+      let geometry = sensor.geometry ?? .init()
+      let guidesChanged = geometry.guided != originalGeometry?.guided
       if sensor.geometry != originalGeometry {
-        let geometry = sensor.geometry ?? .init()
         for control in RawGeometrySettings.controls {
           try setNumber(control.xmp, geometry[keyPath: control.key], previous: originalGeometry?[keyPath: control.key])
         }
         try setNumber("CropConstrainToWarp", geometry.constrainCrop ? 1 : 0)
         try setNumber("CropConstrainToUnitSquare", geometry.constrainCrop ? 1 : 0)
-        if geometry.guided != originalGeometry?.guided {
-          for name in guideFields + [guideTransformField, guideCountField, "UprightGuidedDependentDigest"] {
-            CGImageMetadataRemoveTagWithPath(metadata, nil, "\(prefix):\(name)" as CFString)
+      }
+      if guidesChanged {
+        for name in guideFields + [guideTransformField, guideCountField, "UprightGuidedDependentDigest"] {
+          CGImageMetadataRemoveTagWithPath(metadata, nil, "\(prefix):\(name)" as CFString)
+        }
+        if let guided = geometry.guided {
+          try setNumber("PerspectiveUpright", 5)
+          try setNumber(guideCountField, Float(guided.guides.count))
+          for (field, guide) in zip(guideFields, guided.guides) {
+            let values = [guide.start.x, guide.start.y, guide.end.x, guide.end.y]
+            let sequence = values.map { String($0) }.joined(separator: ",")
+            try set(field, sequence as CFString)
           }
-          if let guided = geometry.guided {
-            try setNumber("PerspectiveUpright", 5)
-            try setNumber(guideCountField, Float(guided.guides.count))
-            for (field, guide) in zip(guideFields, guided.guides) {
-              let values = [guide.start.x, guide.start.y, guide.end.x, guide.end.y]
-              let sequence = values.map { String($0) }.joined(separator: ",")
-              try set(field, sequence as CFString)
-            }
-            if let projection = guided.projection {
-              let matrix = projection.values.map { String($0) }.joined(separator: ",")
-              try set(guideTransformField, matrix as CFString)
-              try setNumber("UprightTransformCount", 6)
-            }
-          } else { try setNumber("PerspectiveUpright", 0) }
+          if let projection = guided.projection {
+            let matrix = projection.values.map { String($0) }.joined(separator: ",")
+            try set(guideTransformField, matrix as CFString)
+            try setNumber("UprightTransformCount", 6)
+          }
+        } else { try setNumber("PerspectiveUpright", 0) }
+      }
+      if geometry.guided?.projection != nil {
+        for (name, fallback) in guidedProjectionContext {
+          let path = "\(prefix):\(name)" as CFString
+          if guidesChanged || CGImageMetadataCopyStringValueWithPath(metadata, nil, path) == nil {
+            try set(name, fallback as CFString)
+          }
         }
       }
     }

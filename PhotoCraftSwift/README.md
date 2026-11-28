@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 824.** Preserve editable Photato guides in Adobe Camera Raw. [Qualification](docs/SOURCE_PUBLICATION_824.md).
+
 **Source checkpoint 823.** Straighten RAW photos with Guided Upright. [Qualification](docs/SOURCE_PUBLICATION_823.md).
 
 **Source checkpoint 822.** Add manual Camera Raw Geometry. [Qualification](docs/SOURCE_PUBLICATION_822.md).

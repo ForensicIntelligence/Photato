@@ -1,5 +1,19 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-28 — Step 824 — Preserve editable Photato guides in Adobe Camera Raw
+
+Photato-authored Guided Upright corrections now include the projection context in editable DNG and XMP. Saving older Photato guide metadata adds the missing fields. An unchanged imported correction retains its existing context.
+
+Adobe Camera Raw 18.1.1 reopened the four guides from the DNG produced by Photato’s build. Dragging one endpoint changed the projected preview. The attempted edit was cancelled, preserving the test export. The original Bayer payload remained unchanged and Photato rendered its separate Adobe reference exactly as in build 823.
+
+Twelve DNG variants isolated the evaluation context needed to apply the guide transform. The complete context worked alongside Photato’s original precise coefficients and XMP encoding. [Adobe Camera Raw Geometry controls](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/crop-rotate-and-geometry/automatic-perspective-correction-camera-raw.html).
+
+Xcode built the app. All 66 focused checks passed. Both optimized architectures passed all 462 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+Adobe Camera Raw opened the Photato DNG with the guided projection and a full 360 × 352 frame. Photato’s automatic constrained crop was 299 × 292. A control with explicit bounds opened at 299 × 292 in Adobe and kept the same Photato raster. Automatic crop export, automatic Upright modes, guide loupe, exact Adobe pixel output and physical-platform tests remain open.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-824) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_824.md).
+
 ## 2026-11-28 — Step 823 — Straighten RAW photos with Guided Upright
 
 Draw up to four horizontal or vertical guides on a Camera Raw photo. The preview applies a correction after the second guide. Drag endpoints or edit their values in Geometry, hide the overlays, and clear or undo the correction. The original sensor image remains editable.

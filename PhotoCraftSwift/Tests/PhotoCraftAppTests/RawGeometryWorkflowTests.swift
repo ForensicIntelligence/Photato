@@ -1,6 +1,7 @@
 import AppKit
+import ImageIO
 import PhotoCraftCore
-import PhotoCraftImaging
+@testable import PhotoCraftImaging
 import XCTest
 @testable import PhotoCraft
 
@@ -93,6 +94,21 @@ final class RawGeometryWorkflowTests: XCTestCase {
       XCTAssertEqual(corrected.layers.first?.smartObject?.data, bytes)
       let saved = try CameraRawXMP.read(CameraRawXMP.write(settings), into: RawDevelopment())
       XCTAssertEqual(saved.geometry, settings.geometry)
+
+      service.setDocumentTransfersEnabled(true)
+      let share = try XCTUnwrap(service.shares.first(where: { $0.document === shared }))
+      let destination = "/v1/documents/\(share.id.uuidString)/smart-objects/\(initial.id.uuidString)/source.dng"
+      let download = try await api.request(service, path: destination)
+      XCTAssertEqual(download.0.statusCode, 200)
+      XCTAssertGreaterThan(download.1.count, bytes.count)
+      XCTAssertEqual(Data(download.1.dropFirst(8).prefix(bytes.count - 8)), Data(bytes.dropFirst(8)))
+      let packet = try XCTUnwrap(RawSourceIO.embeddedDNGXMP(download.1))
+      let xmp = try XCTUnwrap(CGImageMetadataCreateFromXMPData(packet as CFData))
+      XCTAssertEqual(CGImageMetadataCopyStringValueWithPath(xmp, nil, "crs:UprightCenterNormX" as CFString) as String?, "0.5")
+      XCTAssertEqual(CGImageMetadataCopyStringValueWithPath(xmp, nil, "crs:UprightFocalLength35mm" as CFString) as String?, "35")
+      let reopened = try RawSourceIO.open(download.1, fileName: "Guide Copy.dng")
+      XCTAssertEqual(reopened.layers.first?.smartObject?.rawDevelopment?.geometry, settings.geometry)
+      XCTAssertEqual(shared.store.document, corrected)
 
       let cleared = try await api.edit(service, shared, "raw.develop", ["layerID": initial.id.uuidString,
         "settings": ["geometry": ["guided": NSNull()]]])

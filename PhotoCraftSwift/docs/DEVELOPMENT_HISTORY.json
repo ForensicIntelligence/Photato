@@ -11017,6 +11017,13 @@
       "link": "DEVLOG.md#dev-step-823",
       "section_sha256": "78f946c382b4d1c5701270d1cabca49612abb9e61c82645fa02680c68d2b04a4",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-824",
+      "title": "2026-11-28 \u2014 Step 824 \u2014 Preserve editable Photato guides in Adobe Camera Raw",
+      "link": "DEVLOG.md#dev-step-824",
+      "section_sha256": "86a0651cb73eb3100fab4841911ef0696f2ce92a5f7d2a6b2f4e5e09d162e018",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -13852,8 +13859,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "94cbd253cedb91668a652d8d1ed6cb08d6517df9f0a3396ead393a355e1298ac",
-      "bytes": 193061,
+      "sha256": "b8ba2fe29d26686989b9cfb1e64a50fe20111974c92bc19cc2aebd12165588ce",
+      "bytes": 193192,
       "rolling_current_snapshot": false
     },
     {
@@ -15574,8 +15581,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "576fceb99cf8c4f71397ff2bf79c239ab48e0420413bec54bdb940b95a4e9b5b",
-      "bytes": 775508,
+      "sha256": "a707c9833fc5b9f4e9283b01a600743b01b2ce3888d260b93805379f7449bc33",
+      "bytes": 776125,
       "rolling_current_snapshot": false
     },
     {
@@ -16144,8 +16151,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "7906dd1748ae7d3dc9afd41e5632b9526aa5e10bd4027f8bd1f7c101586f406a",
-      "bytes": 408142,
+      "sha256": "6a8259962fcface1e7593f092905015d9ed332f6d8df5c0ae9cf97a16abce5eb",
+      "bytes": 408251,
       "rolling_current_snapshot": false
     },
     {
@@ -16264,8 +16271,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "a297a38a8c5b484c1c1b600f0bfa8279a6eee56d2dc7fb94a6c3bb8e0fcc8695",
-      "bytes": 236771,
+      "sha256": "5579782236178483f59bd68e40bfd7a36ca2dfd31738038cd643a5050152b9fc",
+      "bytes": 237004,
       "rolling_current_snapshot": false
     },
     {
@@ -16342,14 +16349,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "ba539238df90bdda52efd183e520f749806708845af7661dc5a5f278935b411d",
-      "bytes": 1129293,
+      "sha256": "c1a4d0beb11845ed01957d3e95a0d1b9517362f1344e048802391cd620bcc370",
+      "bytes": 1131009,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "3129f75a149b383aca2cd28f04998051fcfe7082b9fb76ebaed0c6263973c742",
-      "bytes": 5290981,
+      "sha256": "7e0fab27dbfbb7f235a38856a70f327a7d4a7cfc6415a8544068106f3e63d4a0",
+      "bytes": 5293465,
       "rolling_current_snapshot": false
     },
     {
@@ -24435,6 +24442,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_824.json",
+      "sha256": "d7251d3025575c669deec7c484f83582bd81c5b689706fc24c19a40efa30b66b",
+      "bytes": 20113,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_824.md",
+      "sha256": "cdd4763f382e6bd3ec418841354c35feb8c192fb123bb076390b531d0a42b909",
+      "bytes": 2087,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -24994,8 +25013,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "f9276838c30c3ba7a93066c469df91ddb73d76c7550ee7cb64b5bf9e62d3c40a",
-      "bytes": 532321,
+      "sha256": "5ee36a0487decf1a014201e1e0f54e176424a532c2b368a4b109b9f9e6f39c8a",
+      "bytes": 532801,
       "rolling_current_snapshot": false
     },
     {
@@ -27508,8 +27527,8 @@
     }
   ],
   "counts": {
-    "milestones": 823,
-    "evidence_files": 2278,
+    "milestones": 824,
+    "evidence_files": 2280,
     "logs": 0,
     "missing_explicit_references": 704
   }
