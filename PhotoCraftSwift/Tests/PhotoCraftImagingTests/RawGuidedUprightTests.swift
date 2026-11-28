@@ -106,4 +106,88 @@ final class RawGuidedUprightTests: XCTestCase {
     let updatedMetadata = try XCTUnwrap(CGImageMetadataCreateFromXMPData(updated as CFData))
     XCTAssertEqual(CGImageMetadataCopyStringValueWithPath(updatedMetadata, nil, focalPath) as String?, "55")
   }
+
+  func testAutomaticUprightLevelsLongEdgesAndLeavesUniformImagesUntouched() throws {
+    let width = 380, height = 300
+    let skew = tan(7.0 * .pi / 180)
+    let raster = try Surface.linearPatch(width: width, height: height) { x, y in
+      let phase = (Double(y) - skew * Double(x)).truncatingRemainder(dividingBy: 40)
+      return phase >= 0 && phase < 5 ? Pixel(0.12,0.12,0.12,1) : Pixel(0.82,0.82,0.82,1)
+    }
+    let level = try RawAutomaticUprightSolver.projection(.level, source: raster)
+    let a = try level.point(0.1, 0.3)
+    let b = try level.point(0.9, 0.3 + 0.8 * Double(width) * skew / Double(height))
+    XCTAssertEqual(a.y, b.y, accuracy: 0.018)
+    XCTAssertNotEqual(level, .identity)
+
+    let blank = try Surface.linearPatch(width: 136, height: 144) { _, _ in Pixel(0.32,0.32,0.32,1) }
+    for mode in RawAutomaticUpright.Mode.allCases {
+      let noCorrection = try RawAutomaticUprightSolver.projection(mode, source: blank)
+      XCTAssertEqual(noCorrection, .identity)
+      var geometry = RawGeometrySettings()
+      geometry.upright = .init(mode: mode, projection: noCorrection)
+      geometry.constrainCrop = true
+      XCTAssertEqual(try RawGeometryRenderer.develop(blank, geometry: geometry, crop: nil), blank)
+    }
+  }
+
+  func testAutomaticUprightReadsStoredModesAndSwitchesBetweenSettings() throws {
+    let matrix = "1.063823482,-0.052107501,-0.005857990,0.071624579,1.063823481,-0.067724030,0,0,1"
+    let packet = Data("""
+      <x:xmpmeta xmlns:x="adobe:ns:meta/">
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+      <rdf:Description rdf:about="" xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+        crs:PerspectiveUpright="3" crs:UprightTransformCount="6" crs:UprightTransform_3="\(matrix)" />
+      </rdf:RDF></x:xmpmeta>
+      """.utf8)
+    let imported = try CameraRawXMP.read(packet, into: RawDevelopment())
+    XCTAssertEqual(imported.geometry?.upright?.mode, .level)
+    XCTAssertEqual(imported.geometry?.upright?.projection?.values, matrix.split(separator: ",").compactMap { Double($0) })
+    let source = try Surface.linearPatch(width: 68,height: 58) { x,y in Pixel(Float(x)/68,Float(y)/58,0.4,1) }
+    for mode in RawAutomaticUpright.Mode.allCases {
+      var settings = imported
+      settings.geometry?.upright?.mode = mode
+      let portable = try CameraRawXMP.write(settings)
+      XCTAssertEqual(try CameraRawXMP.read(portable, into: RawDevelopment()), settings)
+      let rendered = try RawGeometryRenderer.develop(source, geometry: settings.geometry, crop: nil)
+      XCTAssertNotEqual(rendered, source)
+    }
+
+    let guideJSON = Data(#"{"geometry":{"guided":{"guides":[{"axis":"vertical","start":{"x":0.25,"y":0.1},"end":{"x":0.2,"y":0.8}}]}}}"#.utf8)
+    let guided = try RawDevelopment.decodeJSON(guideJSON, base: imported)
+    XCTAssertNil(guided.geometry?.upright)
+    XCTAssertNotNil(guided.geometry?.guided)
+    let switched = try RawDevelopment.decodeJSON(Data(#"{"geometry":{"upright":{"mode":"full"}}}"#.utf8), base: guided)
+    XCTAssertNil(switched.geometry?.guided)
+    XCTAssertEqual(switched.geometry?.upright?.mode, .full)
+    XCTAssertNil(switched.geometry?.upright?.projection)
+  }
+
+  func testFullAutomaticUprightCorrectsBothPerspectiveFamilies() throws {
+    let width = 446, height = 352
+    let skew = try ProjectiveTransform([1, 0.035, 0.04, -0.06, 1, 0.06, 0.12, -0.14, 1])
+    let inverse = try skew.inverted().values
+    let raster = try Surface.linearPatch(width: width, height: height) { x, y in
+      let a = (Double(x) + 0.5) / Double(width)
+      let b = (Double(y) + 0.5) / Double(height)
+      let z = inverse[6] * a + inverse[7] * b + inverse[8]
+      let u = (inverse[0] * a + inverse[1] * b + inverse[2]) / z
+      let v = (inverse[3] * a + inverse[4] * b + inverse[5]) / z
+      let vertical = abs((u / 0.16).rounded() * 0.16 - u) < 0.005
+      let horizontal = abs((v / 0.16).rounded() * 0.16 - v) < 0.005
+      let inside = (0.15...0.81).contains(u) && (0.15...0.81).contains(v)
+      return inside && (vertical || horizontal) ? Pixel(0.08,0.08,0.08,1) : Pixel(0.9,0.9,0.9,1)
+    }
+    let correction = try RawAutomaticUprightSolver.projection(.full, source: raster)
+    let placement = try skew.followed(by: correction)
+    let a = try placement.point(0.16, 0.16)
+    let b = try placement.point(0.80, 0.16)
+    let c = try placement.point(0.80, 0.80)
+    let d = try placement.point(0.16, 0.80)
+    XCTAssertEqual(a.y, b.y, accuracy: 0.025)
+    XCTAssertEqual(c.y, d.y, accuracy: 0.025)
+    XCTAssertEqual(a.x, d.x, accuracy: 0.025)
+    XCTAssertEqual(b.x, c.x, accuracy: 0.025)
+    XCTAssertNotEqual(correction, try RawAutomaticUprightSolver.projection(.vertical, source: raster))
+  }
 }

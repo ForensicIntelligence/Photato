@@ -185,6 +185,7 @@ import PhotoCraftImaging
           let thumbnail = includesThumbnail ? Self.thumbnail(from: image) : nil
           return (image: image, thumbnail: thumbnail, guideLayout: guideLayout,
             original: before, histogram: bins, sensor: renderedSensor,
+            upright: edited.layers.first(where: { $0.id == request.id })?.smartObject?.rawDevelopment?.geometry?.upright,
             rawOutput: retainRawOutput && request.rawDevelopment != nil ? edited : nil)
         }
         let result = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
@@ -198,6 +199,11 @@ import PhotoCraftImaging
         histogram = result.histogram
         sensorRaster = result.sensor
         developedRawPreview = result.rawOutput
+        if let upright = result.upright, sensorSettings?.geometry?.upright?.projection == nil,
+          sensorSettings?.geometry?.upright?.mode == upright.mode {
+          sensorSettings?.geometry?.upright = upright
+          notify()
+        }
         if let sensor = result.sensor { sensorInfo = sensor.info }
         rendering = false
       } catch { guard !closed, token == generation else { return }; rendering = false; if !Task.isCancelled { self.error = error.localizedDescription } }

@@ -40,7 +40,8 @@ package enum RawGeometryRenderer {
   }
 
   static func develop(_ pixels: Surface, geometry: RawGeometrySettings?, crop: RawCropBounds?) throws -> Surface {
-    guard let geometry, !geometry.isIdentity else {
+    guard let geometry, geometry.hasManualTransform || (geometry.guided?.guides.count ?? 0) >= 2
+        || (geometry.upright?.projection ?? .identity) != .identity else {
       if let crop { return try pixels.cropped(to: crop.rectangle(width: pixels.width, height: pixels.height)) }
       return pixels
     }
@@ -57,8 +58,11 @@ package enum RawGeometryRenderer {
       return RawGeometryLayout(placement: .identity, inverse: .identity, bounds: bounds, width: width, height: height)
     }
     var placement = try placement(geometry, width: width, height: height)
+    let upright: ProjectiveTransform?
     if let guided = geometry.guided, guided.guides.count >= 2 {
-      let rectified = try RawUprightProjection.normalized(guided, width: width, height: height)
+      upright = try RawUprightProjection.normalized(guided, width: width, height: height)
+    } else { upright = geometry.upright?.projection }
+    if let rectified = upright, rectified != .identity {
       placement = try rectified.preceded(by: .scale(1 / Double(width), 1 / Double(height)))
         .followed(by: .scale(Double(width), Double(height))).followed(by: placement)
     }

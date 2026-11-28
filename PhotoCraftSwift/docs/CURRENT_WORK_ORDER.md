@@ -1,3 +1,5 @@
+**Camera Raw development.** Compare automatic Upright on broader owned scenes and continue RAW crop and rendering qualification. [Development record](DEVLOG.md#dev-step-826) · [Qualification](SOURCE_PUBLICATION_826.md).
+
 **Camera Raw development.** Continue Camera Raw Geometry with independent checks of automatic Upright modes and crop settings. [Development record](DEVLOG.md#dev-step-825) · [Qualification](SOURCE_PUBLICATION_825.md).
 
 **Camera Raw development.** Continue Camera Raw Geometry with portable constrained crops and independent checks of automatic Upright modes. [Development record](DEVLOG.md#dev-step-824) · [Qualification](SOURCE_PUBLICATION_824.md).

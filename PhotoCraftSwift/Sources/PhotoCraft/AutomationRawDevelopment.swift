@@ -23,6 +23,9 @@ extension RawDevelopment {
     geometryFields["guided"] = ["anyOf": [["type": "null"], ["type": "object", "additionalProperties": false,
       "required": ["guides"], "properties": ["guides": ["type": "array", "minItems": 1,
         "maxItems": RawGuidedUpright.maximumGuides, "items": guide], "projection": projection]]]]
+    geometryFields["upright"] = ["anyOf": [["type": "null"], ["type": "object", "additionalProperties": false,
+      "required": ["mode"], "properties": ["mode": ["type": "string",
+        "enum": RawAutomaticUpright.Mode.allCases.map(\.rawValue)], "projection": projection]]]]
     let geometry: [String:Any] = ["type": "object", "additionalProperties": false, "properties": geometryFields]
     return ["type":"object","additionalProperties":false,"properties":[
       "crop":["anyOf":[["type":"null"],bounds]],

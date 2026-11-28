@@ -11031,6 +11031,13 @@
       "link": "DEVLOG.md#dev-step-825",
       "section_sha256": "e220f69bd64fae9f08b59aa5ce5ab9c8cccbcaf6d3a342c78fd5197955045295",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-826",
+      "title": "2026-11-28 \u2014 Step 826 \u2014 Add automatic Camera Raw Upright modes",
+      "link": "DEVLOG.md#dev-step-826",
+      "section_sha256": "b196bcedf1e0e61798fe18aaa6d573d21723eb54f014a6ea4baabae943a2c76f",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -13866,8 +13873,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "dfbd86b4b29c7bf1444cee04601605bdc1a9bb7847b6697d674b259f99354449",
-      "bytes": 193317,
+      "sha256": "12f0fff4275f23b5bf017520843d6256ba9dc5192b1c8a7f55b0661e1282c779",
+      "bytes": 193434,
       "rolling_current_snapshot": false
     },
     {
@@ -15588,8 +15595,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "ef56620f56e9b8807822937b75249dcaa1ccaa1c57fee9dca2ddbfe63cc98986",
-      "bytes": 777112,
+      "sha256": "90439e3a7fb73fca9be1d2313a5ea9e2e3d8fc110000ed89bfb3c18f33d286e1",
+      "bytes": 778008,
       "rolling_current_snapshot": false
     },
     {
@@ -16158,8 +16165,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "449ae1a87e4f90260249d65711ea956064d9921541319e14dbb448fa416d0970",
-      "bytes": 408372,
+      "sha256": "a80a834c78a50e1f8aea3627429b618e6744ecb6b45bb93b1d79de4ab4b33579",
+      "bytes": 408498,
       "rolling_current_snapshot": false
     },
     {
@@ -16278,8 +16285,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "01fe51797c0fce7171ff059276552b0c8e7b152932dc80a8a00fe42f262943bd",
-      "bytes": 237224,
+      "sha256": "6ffcc3e8b1565083607d7dfb256ce8c07fcd36df1110d389523971fdd8bee722",
+      "bytes": 237446,
       "rolling_current_snapshot": false
     },
     {
@@ -16356,14 +16363,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "04ff8813d77fd924efc71651da9812d34d069cd0d854389c1c8d1e7163d24d47",
-      "bytes": 1132651,
+      "sha256": "85593298bc5e346baf6b610cac81e865ec8406da8ed4a754765e1015638e04f5",
+      "bytes": 1134326,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "f895df39bba2301f45eda5d75934e44c5cb698d9f762a0b75a2e04d5585be137",
-      "bytes": 5295794,
+      "sha256": "a860866258d2ac038fac2c312f1a6dc3ebd3c16f893eea564103d2b98e73d3d5",
+      "bytes": 5298192,
       "rolling_current_snapshot": false
     },
     {
@@ -24473,6 +24480,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_826.json",
+      "sha256": "b6ad348c5a4e2dac12445e145c15134a1e502d36ff501849c39c2b3bd0a0c097",
+      "bytes": 22080,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_826.md",
+      "sha256": "e5aabf3332f6d2bfdf4aec406e5441cf361e09be6ead136df1b69e027cf12a99",
+      "bytes": 2086,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -25032,8 +25051,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "7995dfedf97057eacdddf2184dca6f40c9d1da498a444c0e42e814f833df508b",
-      "bytes": 533339,
+      "sha256": "b428749c375bfe39c23ac8eb421bed0992668a977e744da2543e05cd52d8f60b",
+      "bytes": 533874,
       "rolling_current_snapshot": false
     },
     {
@@ -27546,8 +27565,8 @@
     }
   ],
   "counts": {
-    "milestones": 825,
-    "evidence_files": 2282,
+    "milestones": 826,
+    "evidence_files": 2284,
     "logs": 0,
     "missing_explicit_references": 704
   }

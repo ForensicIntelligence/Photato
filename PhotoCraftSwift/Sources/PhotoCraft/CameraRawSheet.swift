@@ -94,7 +94,7 @@ struct CameraRawSheet: View {
                 .frame(width:CGFloat(image.width)*fit*model.zoom,height:CGFloat(image.height)*fit*model.zoom)
                 .overlay {
                   if group == "Geometry", model.preview, let layout = model.guideLayout,
-                    showUprightGuides || drawingUprightGuides {
+                    model.sensorSettings?.geometry?.upright == nil, showUprightGuides || drawingUprightGuides {
                     RawUprightGuideOverlay(layout: layout, guides: model.sensorSettings?.geometry?.guided?.guides ?? [],
                       showGuides: showUprightGuides, editing: drawingUprightGuides && !model.rendering,
                       change: changeUprightGuides)
@@ -497,9 +497,29 @@ struct CameraRawSheet: View {
   private var geometryControls: some View {
     let geometry = model.sensorSettings?.geometry ?? .init()
     return VStack(alignment: .leading, spacing: 8) {
-      RawUprightGuideControls(guides: geometry.guided?.guides ?? [],
-        canDraw: !gridInspectorOnly && model.guideLayout != nil && model.preview,
-        drawing: $drawingUprightGuides, showGuides: $showUprightGuides, change: changeUprightGuides)
+      Picker("Upright", selection: Binding(get: {
+        if let mode = geometry.upright?.mode { return mode.rawValue }
+        return drawingUprightGuides || geometry.guided != nil ? "guided" : "off"
+      }, set: selectUpright)) {
+        Text("Off").tag("off")
+        ForEach(RawAutomaticUpright.Mode.allCases, id: \.self) { mode in
+          Text(mode.rawValue.capitalized).tag(mode.rawValue)
+        }
+        Text("Guided").tag("guided")
+      }
+      .disabled(model.rendering)
+      if geometry.upright?.projection == .identity {
+        Text("No Upright correction found.").font(.caption).foregroundStyle(.secondary)
+      }
+      if geometry.upright != nil {
+        Button("Recalculate Upright") { changeGeometry { $0.upright?.projection = nil } }
+          .disabled(model.rendering)
+      }
+      if geometry.upright == nil {
+        RawUprightGuideControls(guides: geometry.guided?.guides ?? [],
+          canDraw: !gridInspectorOnly && model.guideLayout != nil && model.preview,
+          drawing: $drawingUprightGuides, showGuides: $showUprightGuides, change: changeUprightGuides)
+      }
       Divider()
       ForEach(RawGeometrySettings.controls) { setting in
         control(setting.title, Binding(get: { Double(geometry[keyPath: setting.key]) }, set: { value in
@@ -509,8 +529,19 @@ struct CameraRawSheet: View {
       Toggle("Constrain Crop", isOn: Binding(get: { geometry.constrainCrop },
         set: { value in changeGeometry { $0.constrainCrop = value } }))
         .help("Trim transparent borders after the correction.")
-      Button("Reset Geometry") { changeGeometry { $0 = .init() } }
+      Button("Reset Geometry") {
+        drawingUprightGuides = false
+        changeGeometry { $0 = .init() }
+      }
         .disabled(model.sensorSettings?.geometry == nil)
+    }
+  }
+
+  private func selectUpright(_ value: String) {
+    drawingUprightGuides = value == "guided"
+    changeGeometry {
+      if value != "guided" { $0.guided = nil }
+      $0.upright = RawAutomaticUpright.Mode(rawValue: value).map { RawAutomaticUpright(mode: $0) }
     }
   }
 
@@ -526,7 +557,10 @@ struct CameraRawSheet: View {
         let height = model.guideLayout?.height ?? model.sensorInfo?.nativeHeight {
         settings.projection = try RawUprightProjection.normalized(settings, width: width, height: height)
       }
-      changeGeometry { $0.guided = settings }
+      changeGeometry {
+        $0.guided = settings
+        $0.upright = nil
+      }
     } catch { model.error = error.localizedDescription }
   }
 

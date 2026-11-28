@@ -583,6 +583,7 @@ public enum RawSourceIO {
     var settings = requested
     settings.decoderVersion = sensor.info.decoderVersion
     settings = try RawGeometryRenderer.resolvingGuides(in: settings, width: sensor.width, height: sensor.height)
+    settings = try resolvingAutomaticUpright(in: settings, source: sensor.pixels)
     let developed = try CameraRawEngine.develop(sensor.pixels, settings: settings.adjustments,
       maximumPixels: maximumPixels)
     let pixels = try RawGeometryRenderer.develop(developed, geometry: settings.geometry, crop: settings.crop)
@@ -624,6 +625,21 @@ public enum RawSourceIO {
     guard !bounds.isNull,!bounds.isInfinite,bounds.width.isFinite,bounds.height.isFinite,bounds.origin.x.isFinite,bounds.origin.y.isFinite,
       bounds.width >= 1,bounds.height >= 1,bounds.width <= CGFloat(maximumDimension),bounds.height <= CGFloat(maximumDimension),bounds.width*bounds.height <= CGFloat(maximumPixels),bounds.width.rounded() == bounds.width,bounds.height.rounded() == bounds.height else { throw CraftError.unsupported("RAW sensor output has invalid or oversized dimensions.") }
     return image
+  }
+
+  private static func resolvingAutomaticUpright(in settings: RawDevelopment, source: Surface) throws -> RawDevelopment {
+    guard var upright = settings.geometry?.upright, upright.projection == nil else { return settings }
+    upright.projection = try RawAutomaticUprightSolver.projection(upright.mode, source: source)
+    var resolved = settings
+    resolved.geometry?.upright = upright
+    return resolved
+  }
+
+  static func resolveUprightForExport(_ data: Data, settings: RawDevelopment) throws -> RawDevelopment {
+    guard let upright = settings.geometry?.upright, upright.projection == nil else { return settings }
+    try settings.validate()
+    let key = SensorKey(data: data, depth: .u16, settings: settings)
+    return try resolvingAutomaticUpright(in: settings, source: readSensor(key, settings: settings).pixels)
   }
 
   static func geometryExportDimensions(_ data: Data, settings: RawDevelopment) throws -> (width: Int, height: Int)? {

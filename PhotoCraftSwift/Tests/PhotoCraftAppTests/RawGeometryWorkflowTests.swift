@@ -189,4 +189,59 @@ final class RawGeometryWorkflowTests: XCTestCase {
       XCTAssertEqual(shared.store.document, expected)
     }
   }
+
+  @MainActor func testAutomaticUprightResolvesSameProjectionForNativePreviewAndHTTP() async throws {
+    let url = try XCTUnwrap(Bundle.module.url(forResource: "synthetic-bayer", withExtension: "dng", subdirectory: "Fixtures/Raw"))
+    let bytes = try Data(contentsOf: url)
+    let original = try RawSourceIO.open(bytes, fileName: url.lastPathComponent)
+    let layer = try XCTUnwrap(original.layers.first)
+    var requested = try XCTUnwrap(layer.smartObject?.rawDevelopment)
+    requested.geometry = RawGeometrySettings()
+    requested.geometry?.upright = .init(mode: .auto)
+    requested.geometry?.constrainCrop = true
+    let workspace = CameraRawWorkspace()
+    defer { workspace.close() }
+    var filter = RasterFilter(.cameraRaw)
+    filter.cameraRaw = requested.adjustments
+    await workspace.prepare(document: original,
+      draft: FilterDraft(id: layer.id, filter: filter, rawDevelopment: layer.smartObject?.rawDevelopment), retainRawOutput: true)
+    workspace.changeSensor(requested)
+    await workspace.task?.value
+    let correction = try XCTUnwrap(workspace.sensorSettings?.geometry?.upright)
+    XCTAssertNotNil(correction.projection)
+    let preview = try XCTUnwrap(workspace.developedRawPreview)
+    XCTAssertEqual(preview.layers.first?.smartObject?.data, bytes)
+    let xmp = try workspace.settingsData(xmp: true)
+    XCTAssertEqual(try CameraRawXMP.read(xmp, into: RawDevelopment()).geometry?.upright, correction)
+
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      try service.share(shared)
+      service.setDocumentTransfersEnabled(true)
+      let status = try await helper.edit(service, shared, "raw.develop", [
+        "layerID": layer.id.uuidString,
+        "settings": ["geometry": ["upright": ["mode": "auto"], "constrainCrop": true]],
+      ])
+      XCTAssertEqual(status, 200)
+      let corrected = shared.store.document
+      XCTAssertEqual(corrected.layers.first?.smartObject?.rawDevelopment?.geometry?.upright, correction)
+      XCTAssertEqual(corrected.layers.first?.smartObject?.data, bytes)
+      let share = try XCTUnwrap(service.shares.first)
+      let path = "/v1/documents/\(share.id.uuidString)/smart-objects/\(layer.id.uuidString)/source.dng"
+      let download = try await helper.request(service, path: path)
+      XCTAssertEqual(download.0.statusCode, 200)
+      let reopened = try RawSourceIO.open(download.1, fileName: "Upright.dng")
+      XCTAssertEqual(reopened.layers.first?.smartObject?.rawDevelopment?.geometry?.upright, correction)
+      XCTAssertEqual([reopened.width,reopened.height], [preview.width,preview.height])
+      let invalid = try await helper.edit(service, shared, "raw.develop", [
+        "layerID": layer.id.uuidString, "settings": ["geometry": ["upright": ["mode": "diagonal"]]],
+      ])
+      XCTAssertEqual(invalid, 400)
+      XCTAssertEqual(shared.store.document, corrected)
+      let undo = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undo, 200)
+      XCTAssertEqual(shared.store.document, original)
+    }
+  }
 }

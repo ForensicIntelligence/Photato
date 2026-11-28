@@ -59,6 +59,7 @@ public struct RawSidecarSource: Sendable {
     let sourceAccess = url.startAccessingSecurityScopedResource()
     defer { if sourceAccess { url.stopAccessingSecurityScopedResource() } }
 
+    let settings = try settings.map { try RawSourceIO.resolveUprightForExport(original, settings: $0) }
     let data: Data
     if let settings {
       let dimensions = try RawSourceIO.geometryExportDimensions(original, settings: settings)

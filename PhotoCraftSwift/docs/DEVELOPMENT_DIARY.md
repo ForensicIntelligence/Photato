@@ -1,3 +1,17 @@
+## 2026-11-28 — Step 826 — Add automatic Camera Raw Upright modes
+
+The Camera Raw Geometry panel offers Auto, Level, Vertical and Full. Photato estimates perspective from long edges in the sensor image. The corrected preview, manual Geometry controls and Constrain Crop share the same renderer. Choose Recalculate Upright to analyze the photo again.
+
+Adobe Camera Raw 18.1.1 stored four distinct mode settings. On the 360 × 352 grid the saved transforms were all identity. The larger architecture grid yielded Adobe corrections in every mode. Photato retained the imported matrices, while its independently computed projections differed. Each Photato DNG retained its original sensor samples and reopened with the same correction and raster. A second analytical fixture confirmed that Full can correct both axes independently of Vertical.
+
+Captured the installed Adobe panel and XMP results on two project-owned synthetic Bayer photos. [Adobe Camera Raw Geometry controls](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/crop-rotate-and-geometry/automatic-perspective-correction-camera-raw.html).
+
+Xcode built the app. All 77 focused checks passed. Both optimized architectures passed all 469 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+Adobe and Photato estimate different transforms on the measured reference. Broader scene analysis, exact rendered output, guide loupe, rotated RAW crops and physical-platform checks remain open.
+
+[Development record](DEVLOG.md#dev-step-826) · [Qualification](SOURCE_PUBLICATION_826.md).
+
 ## 2026-11-28 — Step 825 — Keep automatic Camera Raw crops in DNG and XMP
 
 The Camera Raw Save Settings command, DNG export and RAW sidecars save the crop calculated by Constrain Crop. A Photato export reopens with an automatic crop that updates when Geometry changes. External changes to the crop or geometry retain the portable crop when the file comes back.
@@ -3061,11 +3075,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:825 -->
+<!-- current-status-step:826 -->
 
-The Camera Raw Save Settings command, DNG export and RAW sidecars save the crop calculated by Constrain Crop. A Photato export reopens with an automatic crop that updates when Geometry changes. External changes to the crop or geometry retain the portable crop when the file comes back.
+The Camera Raw Geometry panel offers Auto, Level, Vertical and Full. Photato estimates perspective from long edges in the sensor image. The corrected preview, manual Geometry controls and Constrain Crop share the same renderer. Choose Recalculate Upright to analyze the photo again.
 
-[Development record](DEVLOG.md#dev-step-825) · [Qualification](SOURCE_PUBLICATION_825.md).
+[Development record](DEVLOG.md#dev-step-826) · [Qualification](SOURCE_PUBLICATION_826.md).
 
 <!-- current-status:end -->
 
@@ -4097,6 +4111,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 823 | [Straighten RAW photos with Guided Upright](DEVLOG.md#dev-step-823) |
 | 2026-11-28 | 824 | [Preserve editable Photato guides in Adobe Camera Raw](DEVLOG.md#dev-step-824) |
 | 2026-11-28 | 825 | [Keep automatic Camera Raw crops in DNG and XMP](DEVLOG.md#dev-step-825) |
+| 2026-11-28 | 826 | [Add automatic Camera Raw Upright modes](DEVLOG.md#dev-step-826) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

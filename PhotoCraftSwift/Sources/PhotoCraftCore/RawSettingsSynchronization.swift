@@ -42,7 +42,14 @@ extension RawDevelopment {
         }
       }
       if before == nil || incoming.constrainCrop != original.constrainCrop { geometry.constrainCrop = incoming.constrainCrop }
-      if before == nil || incoming.guided != original.guided { geometry.guided = incoming.guided }
+      if before == nil || incoming.guided != original.guided {
+        geometry.guided = incoming.guided
+        if incoming.guided != nil { geometry.upright = nil }
+      }
+      if before == nil || incoming.upright != original.upright {
+        geometry.upright = incoming.upright.map { RawAutomaticUpright(mode: $0.mode) }
+        if incoming.upright != nil { geometry.guided = nil }
+      }
       result.geometry = geometry.isIdentity && !geometry.constrainCrop ? nil : geometry
     }
 

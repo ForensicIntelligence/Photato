@@ -71,7 +71,8 @@ public enum CameraRawXMP {
     ("UprightFocalLength35mm", "35"),
     ("UprightPreview", "False"),
   ]
-  private static let uprightFields = Set(["PerspectiveUpright", guideCountField, guideTransformField] + guideFields)
+  private static let automaticFields = RawAutomaticUpright.Mode.allCases.map { "UprightTransform_\($0.xmpIndex)" }
+  private static let uprightFields = Set(["PerspectiveUpright", guideCountField, guideTransformField] + guideFields + automaticFields)
   private static let supportedFields: Set<String> = {
     var names = Set(scalars.map(\.0))
     names.formUnion(splits)
@@ -152,6 +153,12 @@ public enum CameraRawXMP {
     }
     if let mode = packet.string("PerspectiveUpright") {
       geometry.guided = mode == "5" ? try guidedUpright(packet) : nil
+      if let index = Int(mode), let automatic = RawAutomaticUpright.Mode.allCases.first(where: { $0.xmpIndex == index }) {
+        let projection = try packet.string("UprightTransform_\(index)").map {
+          try ProjectiveTransform(uprightValues($0, count: 9))
+        }
+        geometry.upright = RawAutomaticUpright(mode: automatic, projection: projection)
+      } else { geometry.upright = nil }
     }
     result.geometry = geometry.isIdentity && !geometry.constrainCrop ? nil : geometry
     let hasCrop = packet.string("HasCrop")?.lowercased()
@@ -166,21 +173,22 @@ public enum CameraRawXMP {
     return result
   }
 
+  private static func uprightValues(_ text: String, count: Int) throws -> [Double] {
+    let fields = text.split(separator: ",", omittingEmptySubsequences: false)
+    let numbers = fields.compactMap { Double($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+    guard fields.count == count, numbers.count == count, numbers.allSatisfy(\.isFinite) else {
+      throw CraftError.invalid("Invalid Upright XMP coordinates.")
+    }
+    return numbers
+  }
+
   private static func guidedUpright(_ packet: Packet) throws -> RawGuidedUpright? {
     guard let rawCount = packet.string(guideCountField),
       let count = Int(rawCount), (1...guideFields.count).contains(count) else { return nil }
-    func values(_ text: String, count: Int) throws -> [Double] {
-      let fields = text.split(separator: ",", omittingEmptySubsequences: false)
-      let numbers = fields.compactMap { Double($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
-      guard fields.count == count, numbers.count == count, numbers.allSatisfy(\.isFinite) else {
-        throw CraftError.invalid("Invalid Guided Upright XMP coordinates.")
-      }
-      return numbers
-    }
-    let projection = try packet.string(guideTransformField).map { try ProjectiveTransform(values($0, count: 9)) }
+    let projection = try packet.string(guideTransformField).map { try ProjectiveTransform(uprightValues($0, count: 9)) }
     let guides = try guideFields.prefix(count).map { field in
       guard let value = packet.string(field) else { throw CraftError.invalid("Missing Guided Upright XMP segment.") }
-      let coordinates = try values(value, count: 4)
+      let coordinates = try uprightValues(value, count: 4)
       let a = PathPoint(coordinates[0], coordinates[1]), b = PathPoint(coordinates[2], coordinates[3])
       let left = try projection?.point(a.x, a.y) ?? a
       let right = try projection?.point(b.x, b.y) ?? b
@@ -384,6 +392,7 @@ public enum CameraRawXMP {
       let originalGeometry = previous?.geometry ?? original.flatMap { try? read($0, into: RawDevelopment()).geometry }
       let geometry = sensor.geometry ?? .init()
       let guidesChanged = geometry.guided != originalGeometry?.guided
+      let automaticChanged = geometry.upright != originalGeometry?.upright
       if sensor.geometry != originalGeometry || automaticCrop != nil {
         for control in RawGeometrySettings.controls {
           try setNumber(control.xmp, geometry[keyPath: control.key], previous: originalGeometry?[keyPath: control.key])
@@ -408,12 +417,26 @@ public enum CameraRawXMP {
             try set(guideTransformField, matrix as CFString)
             try setNumber("UprightTransformCount", 6)
           }
-        } else { try setNumber("PerspectiveUpright", 0) }
+        } else if geometry.upright == nil { try setNumber("PerspectiveUpright", 0) }
       }
-      if geometry.guided?.projection != nil {
+      if automaticChanged {
+        CGImageMetadataRemoveTagWithPath(metadata, nil, "\(prefix):UprightDependentDigest" as CFString)
+        if let upright = geometry.upright {
+          let index = upright.mode.xmpIndex
+          try setNumber("PerspectiveUpright", Float(index))
+          let field = "UprightTransform_\(index)"
+          if let projection = upright.projection {
+            try set(field, projection.values.map { String($0) }.joined(separator: ",") as CFString)
+            try setNumber("UprightTransformCount", 6)
+          } else {
+            CGImageMetadataRemoveTagWithPath(metadata, nil, "\(prefix):\(field)" as CFString)
+          }
+        } else if geometry.guided == nil { try setNumber("PerspectiveUpright", 0) }
+      }
+      if geometry.guided?.projection != nil || geometry.upright?.projection != nil {
         for (name, fallback) in guidedProjectionContext {
           let path = "\(prefix):\(name)" as CFString
-          if guidesChanged || CGImageMetadataCopyStringValueWithPath(metadata, nil, path) == nil {
+          if guidesChanged || automaticChanged || CGImageMetadataCopyStringValueWithPath(metadata, nil, path) == nil {
             try set(name, fallback as CFString)
           }
         }

@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **825** · The 10 most recent entries, newest first.
+Source build **826** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 826 — Add automatic Camera Raw Upright modes
+
+The Camera Raw Geometry panel offers Auto, Level, Vertical and Full. Photato estimates perspective from long edges in the sensor image. The corrected preview, manual Geometry controls and Constrain Crop share the same renderer. Choose Recalculate Upright to analyze the photo again.
+
+Adobe Camera Raw 18.1.1 stored four distinct mode settings. On the 360 × 352 grid the saved transforms were all identity. The larger architecture grid yielded Adobe corrections in every mode. Photato retained the imported matrices, while its independently computed projections differed. Each Photato DNG retained its original sensor samples and reopened with the same correction and raster. A second analytical fixture confirmed that Full can correct both axes independently of Vertical.
+
+Captured the installed Adobe panel and XMP results on two project-owned synthetic Bayer photos. [Adobe Camera Raw Geometry controls](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/crop-rotate-and-geometry/automatic-perspective-correction-camera-raw.html).
+
+Xcode built the app. All 77 focused checks passed. Both optimized architectures passed all 469 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+Adobe and Photato estimate different transforms on the measured reference. Broader scene analysis, exact rendered output, guide loupe, rotated RAW crops and physical-platform checks remain open.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-826) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_826.md).
 
 ## 2026-11-28 — Step 825 — Keep automatic Camera Raw crops in DNG and XMP
 
@@ -129,17 +143,3 @@ Xcode built the app. All 54 focused application and imaging checks passed, inclu
 Larger brackets, real camera and moving-subject comparisons, and exact Adobe pixel and projection fidelity remain open. The working limits are 16 MP per exposure, 32 MP per bracket, 32 MP across the fused positions and 16 MP for the panorama.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-817) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_817.md).
-
-## 2026-11-28 — Step 816 — Stitch Camera Raw panoramas with an editable crop
-
-Select overlapping RAW photos and press Command-M to preview a Spherical, Cylindrical or Perspective panorama. Boundary Warp and Fill Edges refine the edges. Auto Crop records an editable setting and retains the full stitched scene and transparency. Command-Shift-M goes to the save step with the remembered options.
-
-Three owned RAW inputs registered with 173 matches. Adobe and Photato produced a 733 × 364 crop in the fixed-order perspective comparison. Both files were developed through the same Apple decoder for the comparison. Their mean absolute linear RGB difference was 0.0368. Photoshop Camera Raw also opened a separate Photato-saved DNG from the live workflow, with its 735 × 364 crop and the editable settings in place.
-
-The native filmstrip opened Command-M, applied Perspective with Command-3, saved a fourth photo from three originals, and verified Reset Crop and Undo. Adobe Camera Raw 18.1.1 reopened the saved DNG. [Adobe Camera Raw panorama workflow](https://helpx.adobe.com/camera-raw/desktop/hdr-and-advanced-output/create-panoramas.html).
-
-Xcode built the app and 51 focused application and imaging checks passed, including four added checks. Both optimized architectures passed all 426 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
-
-HDR Panorama, larger brackets and exact Adobe projection, edge synthesis and rendered samples remain open. Photo registration supports 16 MP per source, 32 MP combined and a 16 MP result. Fill Edges supports up to 4 MP. Photato reads its standard 8-bit uncompressed transparency plane. Adobe’s compressed transparency planes still need qualification.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-816) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_816.md).

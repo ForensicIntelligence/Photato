@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 826.** Add automatic Camera Raw Upright modes. [Qualification](docs/SOURCE_PUBLICATION_826.md).
+
 **Source checkpoint 825.** Keep automatic Camera Raw crops in DNG and XMP. [Qualification](docs/SOURCE_PUBLICATION_825.md).
 
 **Source checkpoint 824.** Preserve editable Photato guides in Adobe Camera Raw. [Qualification](docs/SOURCE_PUBLICATION_824.md).
