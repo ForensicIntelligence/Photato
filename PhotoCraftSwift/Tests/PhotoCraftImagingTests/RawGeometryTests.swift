@@ -188,4 +188,51 @@ final class RawGeometryTests: XCTestCase {
     XCTAssertThrowsError(try RawDevelopment.decodeJSON(Data(#"{"crop":{"left":0,"top":0,"right":1,"bottom":1,"angle":true}}"#.utf8), base: settings))
     XCTAssertThrowsError(try RawCropBounds(left: 0, top: 0, right: 1, bottom: 1, angle: 46))
   }
+
+  func testAllEightRawOrientationsPermuteLinearSamplesAndPreserveTheCropRecipe() throws {
+    let source = try Surface.linearPatch(width: 7, height: 5) { x, y in
+      Pixel(Float(x) / 3, Float(y) / 8, Float(x + y) / 128, Float(x + y + 1) / 16)
+    }
+    let placements: [(Int, Int) -> (Int, Int)] = [
+      { ($0, $1) }, { (6 - $0, $1) }, { (6 - $0, 4 - $1) }, { ($0, 4 - $1) },
+      { ($1, $0) }, { (4 - $1, $0) }, { (4 - $1, 6 - $0) }, { ($1, 6 - $0) },
+    ]
+    let dimensions = CGSize(width: 360, height: 352)
+    let crop = try RawCropBounds(left: 0.507256, top: 0.504727, right: 0.988889, bottom: 0.818535, angle: 12.5)
+    for (orientation, coordinate) in zip(RawOrientation.allCases, placements) {
+      let image = try orientation.applying(to: source)
+      XCTAssertEqual([image.width, image.height], orientation.rawValue < 5 ? [7, 5] : [5, 7])
+      for y in 0..<source.height {
+        for x in 0..<source.width {
+          let (outX, outY) = coordinate(x, y)
+          XCTAssertTrue(image.linearPixel(x: outX, y: outY).hasSameBits(as: source.linearPixel(x: x, y: y)))
+        }
+      }
+      let display = try orientation.converting(crop, in: dimensions)
+      let restored = try orientation.inverse.converting(display, in: orientation.size(dimensions))
+      XCTAssertEqual(restored.angle, crop.angle)
+      XCTAssertEqual(restored.left, crop.left, accuracy: 0.000_001)
+      XCTAssertEqual(restored.top, crop.top, accuracy: 0.000_001)
+      XCTAssertEqual(restored.right, crop.right, accuracy: 0.000_001)
+      XCTAssertEqual(restored.bottom, crop.bottom, accuracy: 0.000_001)
+      XCTAssertEqual(orientation.applying(.clockwise).applying(.counterclockwise), orientation)
+      XCTAssertEqual(orientation.applying(.horizontal).applying(.horizontal), orientation)
+      XCTAssertEqual(orientation.applying(.vertical).applying(.vertical), orientation)
+    }
+    XCTAssertEqual(RawOrientation.right.applying(.horizontal), .leftMirrored)
+    XCTAssertEqual(RawOrientation.right.applying(.vertical), .rightMirrored)
+
+    var requested = RawDevelopment()
+    requested.crop = crop
+    requested.orientation = .right
+    let encoded = try CameraRawXMP.write(requested)
+    let metadata = try XCTUnwrap(CGImageMetadataCreateFromXMPData(encoded as CFData))
+    XCTAssertEqual(CGImageMetadataCopyStringValueWithPath(metadata, nil, "tiff:Orientation" as CFString) as String?, "6")
+    XCTAssertEqual(try CameraRawXMP.read(encoded, into: RawDevelopment()), requested)
+    XCTAssertEqual(try RawDevelopment.decodeJSON(Data(#"{"orientation":2}"#.utf8), base: requested).orientation, .upMirrored)
+    XCTAssertNil(try RawDevelopment.decodeJSON(Data(#"{"orientation":null}"#.utf8), base: requested).orientation)
+    for invalid in ["true", "9", "1.5", "\"6\""] {
+      XCTAssertThrowsError(try RawDevelopment.decodeJSON(Data("{\"orientation\":\(invalid)}".utf8), base: requested))
+    }
+  }
 }

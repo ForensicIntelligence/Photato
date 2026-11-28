@@ -337,4 +337,72 @@ final class RawGeometryWorkflowTests: XCTestCase {
     XCTAssertNil(workspace.sensorSettings?.crop)
     XCTAssertEqual(workspace.developedRawPreview?.width, original.width)
   }
+
+  @MainActor func testRawOrientationAfterCropMatchesHTTPAndDNGWithoutRewritingSensorData() async throws {
+    let url = try XCTUnwrap(Bundle.module.url(forResource: "synthetic-bayer", withExtension: "dng", subdirectory: "Fixtures/Raw"))
+    let bytes = try Data(contentsOf: url)
+    var requested = RawDevelopment()
+    requested.crop = try RawCropBounds(left: 0.2, top: 0.2, right: 0.8, bottom: 0.7, angle: 9)
+    let original = try RawSourceIO.open(bytes, fileName: url.lastPathComponent, settings: requested)
+    let layer = try XCTUnwrap(original.layers.first)
+    let filter = RasterFilter(.cameraRaw)
+    let workspace = CameraRawWorkspace()
+    defer { workspace.close() }
+    await workspace.prepare(document: original,
+      draft: FilterDraft(id: layer.id, filter: filter, rawDevelopment: layer.smartObject?.rawDevelopment), retainRawOutput: true)
+    await workspace.task?.value
+    XCTAssertEqual(RawOrientationShortcuts.turn("[", flags: .command), .counterclockwise)
+    XCTAssertEqual(RawOrientationShortcuts.turn("]", flags: .command), .clockwise)
+    XCTAssertNil(RawOrientationShortcuts.turn("]", flags: [.command, .option]))
+    XCTAssertNil(RawOrientationShortcuts.turn("[", flags: []))
+    workspace.turn(.clockwise)
+    workspace.turn(.horizontal)
+    await workspace.task?.value
+    XCTAssertEqual(workspace.sensorSettings?.orientation, .leftMirrored)
+    XCTAssertEqual(workspace.sensorSettings?.crop, requested.crop)
+    let preview = try XCTUnwrap(workspace.developedRawPreview)
+    XCTAssertEqual([preview.width, preview.height], [original.height, original.width])
+    guard case .raster(let baseline) = layer.content else { return XCTFail("Expected developed RAW pixels.") }
+    XCTAssertEqual(preview.layers.first?.content, .raster(try RawOrientation.leftMirrored.applying(to: baseline)))
+    workspace.undo()
+    XCTAssertEqual(workspace.sensorSettings?.orientation, .right)
+    workspace.redo()
+    await workspace.task?.value
+
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      try service.share(shared)
+      service.setDocumentTransfersEnabled(true)
+      let status = try await helper.edit(service, shared, "raw.develop", [
+        "layerID": layer.id.uuidString, "settings": ["orientation": 5],
+      ])
+      XCTAssertEqual(status, 200)
+      let corrected = shared.store.document
+      XCTAssertEqual(corrected.layers.first?.smartObject?.rawDevelopment?.orientation, .leftMirrored)
+      XCTAssertEqual(corrected.layers.first?.smartObject?.data, bytes)
+      XCTAssertEqual(corrected.layers.first?.content, preview.layers.first?.content)
+      let share = try XCTUnwrap(service.shares.first)
+      let path = "/v1/documents/\(share.id.uuidString)/smart-objects/\(layer.id.uuidString)/source.dng"
+      let (response, data) = try await helper.request(service, path: path)
+      XCTAssertEqual(response.statusCode, 200)
+      XCTAssertEqual(data[8..<bytes.count], bytes[8..<bytes.count])
+      XCTAssertEqual(try RawSourceIO.inspect(data).sourceOrientation, .leftMirrored)
+      let reopened = try RawSourceIO.open(data, fileName: "Turned.dng")
+      XCTAssertEqual(reopened.layers.first?.smartObject?.rawDevelopment?.orientation, .leftMirrored)
+      XCTAssertEqual(reopened.layers.first?.smartObject?.rawDevelopment?.crop, requested.crop)
+      XCTAssertEqual(reopened.layers.first?.content, preview.layers.first?.content)
+      let invalid = try await helper.edit(service, shared, "raw.develop", [
+        "layerID": layer.id.uuidString, "settings": ["orientation": true],
+      ])
+      XCTAssertEqual(invalid, 400)
+      XCTAssertEqual(shared.store.document, corrected)
+      let reset = try await helper.edit(service, shared, "raw.develop", [
+        "layerID": layer.id.uuidString, "settings": ["orientation": NSNull()],
+      ])
+      XCTAssertEqual(reset, 200)
+      XCTAssertNil(shared.store.document.layers.first?.smartObject?.rawDevelopment?.orientation)
+      XCTAssertEqual(shared.store.document.layers.first?.content, layer.content)
+    }
+  }
 }

@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **827** · The 10 most recent entries, newest first.
+Source build **828** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 828 — Rotate and flip Camera Raw originals
+
+Camera Raw can rotate a photo 90° left or right and flip it horizontally or vertically. The crop remains editable, including its Straighten angle. Undo restores the previous orientation.
+
+Adobe Camera Raw stored horizontal flip as TIFF orientation 2 and clockwise rotation as 6. The latter retained the four crop coordinates and the separate 12.50° angle. Photato read both Adobe DNGs and wrote matching orientation metadata. Its native comparisons checked 590,980 exact Float32 RGBA words and 515,392 retained original payload bytes. Adobe reopened the Photato crop copy at 12.50°.
+
+R, L and both Command bracket shortcuts were verified in the native workspace. Both native flip controls were exercised on the owned Bayer photo. [Adobe Camera Raw keyboard shortcuts](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/default-keyboard-shortcuts.html).
+
+Xcode built the app. All 81 focused Debug tests passed. Both optimized architectures passed all 473 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+Complete Adobe RAW color and resampling equivalence, crop preset interchange, synchronized multi-photo orientation, legacy non-upright Geometry combinations, and supported physical platforms remain open.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-828) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_828.md).
 
 ## 2026-11-28 — Step 827 — Add Camera Raw Crop and Straighten
 
@@ -129,17 +143,3 @@ Xcode built the app. All 69 focused checks passed, plus the large desktop and HT
 The Camera Raw working limits are 96 MP per input and output and 384 MP across source positions. Fill Edges remains limited to 4 MP. The Adobe Fill Edges control reached 6,142 × 4,606. Adobe geometry, auto tone, compressed tiles, file equality and physical-platform performance remain open.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-819) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_819.md).
-
-## 2026-11-28 — Step 818 — Merge high-resolution Camera Raw HDR brackets
-
-Camera Raw HDR Merge now uses disk-backed raster bands for large brackets and processes deghost coverage in scratch storage. The authenticated command streams its DNG in bounded chunks. Opening the result in the filmstrip retains editable tone settings.
-
-The native filmstrip merged three 8,192 × 5,120 exposures with alignment and High deghosting. Its 251,753,964-byte DNG matched the authenticated Photato download byte for byte. All three originals kept their hashes. Four small DNG controls matched the previous engine byte for byte across the deghost settings.
-
-Adobe Camera Raw 18.1.1 merged the same three exposures using Align, Auto Settings and High deghosting. Both files retained 8,192 × 5,120 raw sample dimensions. Adobe stored a compressed tiled image and an 8,179 × 5,112 display crop. Adobe Camera Raw reopened Photato’s uncompressed full-size DNG and read its +0.52 Exposure adjustment. [Adobe Camera Raw limits](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/introduction-camera-raw.html).
-
-Xcode built the app. All 58 focused tests and one large native and HTTP workflow check passed. Both optimized architectures passed all 432 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
-
-The working limits are 96 MP per exposure and 384 MP across the bracket. The large test covered 41.94 MP per exposure. Larger RAW panoramas, resource limits on other Mac configurations, Adobe alignment and deghost fidelity, and Adobe file equality remain open.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-818) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_818.md).

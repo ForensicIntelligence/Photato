@@ -73,6 +73,12 @@ public enum CameraRawXMP {
   ]
   private static let automaticFields = RawAutomaticUpright.Mode.allCases.map { "UprightTransform_\($0.xmpIndex)" }
   private static let uprightFields = Set(["PerspectiveUpright", guideCountField, guideTransformField] + guideFields + automaticFields)
+  private static let tiffNamespace = "http://ns.adobe.com/tiff/1.0/"
+  private static func tiffOrientationTag(_ tags: [CGImageMetadataTag]) -> CGImageMetadataTag? {
+    tags.first { CGImageMetadataTagCopyNamespace($0) as String? == tiffNamespace
+      && CGImageMetadataTagCopyName($0) as String? == "Orientation" }
+  }
+
   private static let supportedFields: Set<String> = {
     var names = Set(scalars.map(\.0))
     names.formUnion(splits)
@@ -132,6 +138,7 @@ public enum CameraRawXMP {
 
   private static func readRaw(_ packet: Packet, into base: RawDevelopment) throws -> RawDevelopment {
     var result = base
+    if let orientation = packet.orientation { result.orientation = orientation }
     result.adjustments = try read(packet, into: base.adjustments)
     if packet.string("WhiteBalance") == "As Shot" {
       result.temperature = nil
@@ -334,6 +341,18 @@ public enum CameraRawXMP {
     let originalTags = tags(in: metadata)
     let nativeTag = originalTags.first { CGImageMetadataTagCopyNamespace($0) as String? == nativeNamespace }
     let nativeAlias = nativeTag.flatMap { CGImageMetadataTagCopyPrefix($0) as String? } ?? nativePrefix
+    let orientationTag = tiffOrientationTag(originalTags)
+    let tiffPrefix = orientationTag.flatMap { CGImageMetadataTagCopyPrefix($0) as String? } ?? "tiff"
+    let orientationPath = "\(tiffPrefix):Orientation" as CFString
+    if let orientation = sensor?.orientation, orientation != previous?.orientation {
+      guard CGImageMetadataSetValueWithPath(metadata, nil, orientationPath, String(orientation.rawValue) as CFString) else {
+        throw CraftError.invalid("Could not write the TIFF orientation in Camera Raw XMP.")
+      }
+    } else if let sensor, sensor.orientation == nil, previous?.orientation != nil, orientationTag != nil {
+      guard CGImageMetadataRemoveTagWithPath(metadata, nil, orientationPath) else {
+        throw CraftError.invalid("Could not reset the TIFF orientation in Camera Raw XMP.")
+      }
+    }
     let priorAutomaticCrop = decodeAutomaticCrop(originalTags)
     let cameraTag = originalTags.first { CGImageMetadataTagCopyNamespace($0) as String? == namespace }
     let prefix = cameraTag.flatMap { CGImageMetadataTagCopyPrefix($0) as String? } ?? Self.prefix
@@ -544,6 +563,7 @@ public enum CameraRawXMP {
     let fields: [String: CGImageMetadataTag]
     let nativeDevelopment: RawDevelopment?
     let automaticCrop: AutomaticGeometryCrop?
+    let orientation: RawOrientation?
     var adaptiveValues: [String: Float] = [:]
 
     init(_ data: Data, readingPreset: Bool = false) throws {
@@ -557,10 +577,15 @@ public enum CameraRawXMP {
         guard let name = CGImageMetadataTagCopyName(tag) as String? else { continue }
         fields[name] = tag
       }
+      let orientation = tiffOrientationTag(tags).flatMap { CGImageMetadataTagCopyValue($0) as? String }
+        .flatMap(Int.init).flatMap(RawOrientation.init(rawValue:))
+      // ImageIO synthesizes ordinary TIFF tags for unedited camera files.
+      // An orientation tag alone does not identify a saved Camera Raw recipe.
       guard !supportedFields.isDisjoint(with: fields.keys) || (readingPreset && fields["ISODependent"] != nil) else {
         throw CraftError.invalid("The XMP file has no supported Camera Raw adjustments.")
       }
       self.fields = fields
+      self.orientation = orientation
       automaticCrop = decodeAutomaticCrop(tags)
       let native = tags.first { tag in
         CGImageMetadataTagCopyNamespace(tag) as String? == nativeNamespace

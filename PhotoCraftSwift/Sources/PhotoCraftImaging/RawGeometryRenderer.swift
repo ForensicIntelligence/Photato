@@ -7,6 +7,15 @@ package struct RawGeometryLayout: Sendable {
   let bounds: IntRect
   package let width: Int
   package let height: Int
+  package var outputSize: CGSize { CGSize(width: bounds.width, height: bounds.height) }
+
+  package func oriented(_ orientation: RawOrientation?) throws -> Self {
+    guard let orientation, orientation != .up else { return self }
+    let affine = orientation.transform(width: Double(bounds.width), height: Double(bounds.height))
+    let transform = try placement.followed(by: affine * .translation(-Double(bounds.x), -Double(bounds.y)))
+    let output = try affine.bounds(width: bounds.width, height: bounds.height)
+    return Self(placement: transform, inverse: try transform.inverted(), bounds: output, width: width, height: height)
+  }
 
   package func output(_ source: PathPoint) throws -> PathPoint {
     let result = try placement.point(source.x * Double(width), source.y * Double(height))

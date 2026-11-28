@@ -30,6 +30,8 @@ extension RawDevelopment {
     let geometry: [String:Any] = ["type": "object", "additionalProperties": false, "properties": geometryFields]
     return ["type":"object","additionalProperties":false,"properties":[
       "crop":["anyOf":[["type":"null"],bounds]],
+      "orientation":["type":["integer","null"],"minimum":1,"maximum":8,
+        "description":"Absolute TIFF orientation applied after developing and cropping the sensor frame."],
       "geometry":["anyOf":[["type":"null"],geometry]],
       "decoderVersion":["type":["string","null"],"maxLength":64],
       "temperature":nullableNumber(2000,50000),"tint":nullableNumber(-150,150),
@@ -38,7 +40,7 @@ extension RawDevelopment {
       "lensCorrection":["type":["boolean","null"]],"highlightRecovery":["type":["boolean","null"]],"adjustments":CameraRawSettings.apiSchema]]
   }
   static var apiCapabilities: [String:Any] {
-    ["cropEditor":["editableCropAngle":true,"cropAngleUnits":"clockwise degrees","sourcePixelsRetained":true,
+    ["cropEditor":["orientationCodes":RawOrientation.allCases.map(\.rawValue),"editableCropAngle":true,"cropAngleUnits":"clockwise degrees","sourcePixelsRetained":true,
        "framing":"Normalized source endpoints become the opposite crop corners after rotation.",
        "desktopGestures":["draw","move","resize","center","constrain","straighten","keyboardNudge"]],
      "commands":["raw.inspect","raw.develop","raw.saveSourceSettings",RawSynchronizationAPI.name,RawBatchExportAPI.name,RawHDRMergeAPI.name,RawPanoramaAPI.name,RawPanoramaAPI.hdrName,RawMarkingAPI.name,CameraRawXMPAPI.name],"schema":apiSchema,"sourceMediaTypes":RawSourceIO.mediaTypes,

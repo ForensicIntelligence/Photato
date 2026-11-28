@@ -148,6 +148,18 @@ import PhotoCraftImaging
     }
   }
 
+  func turn(_ turn: CanvasTurn) {
+    guard var settings = sensorSettings, let info = sensorInfo else { return }
+    let source = info.sourceOrientation ?? .up
+    if settings.orientation == nil, let crop = settings.crop, let sensorRaster, source != .up {
+      let displayed = CGSize(width: sensorRaster.width, height: sensorRaster.height)
+      guard let converted = try? source.inverse.converting(crop, in: displayed) else { return }
+      settings.crop = converted
+    }
+    settings.orientation = (settings.orientation ?? source).applying(turn)
+    changeSensor(settings)
+  }
+
   func changeCrop(_ value: RawCropBounds?) {
     guard var settings = sensorSettings else { return }
     if value == nil, settings.geometry?.constrainCrop == true {
@@ -169,7 +181,7 @@ import PhotoCraftImaging
     // When the ordinary preview is already the full frame, reuse it.
     if settings == sensorSettings, !rendering, let image, let guideLayout {
       cropPreview = image
-      cropPreviewSize = CGSize(width: guideLayout.width, height: guideLayout.height)
+      cropPreviewSize = guideLayout.outputSize
       preparingCropPreview = false
       return
     }
@@ -269,7 +281,7 @@ import PhotoCraftImaging
             let width = renderedSensor?.width ?? inspectedSensor?.nativeWidth,
             let height = renderedSensor?.height ?? inspectedSensor?.nativeHeight {
             guideLayout = try RawGeometryRenderer.layout(width: width, height: height,
-              geometry: settings.geometry, crop: settings.crop)
+              geometry: settings.geometry, crop: settings.crop).oriented(settings.orientation)
           } else { guideLayout = nil }
           let thumbnail = includesThumbnail ? Self.thumbnail(from: image) : nil
           return (image: image, thumbnail: thumbnail, guideLayout: guideLayout,

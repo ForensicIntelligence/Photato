@@ -1,3 +1,5 @@
+**Camera Raw development.** Continue Camera Raw crop preset and multi-photo interchange while keeping independent rendering comparisons open. [Development record](DEVLOG.md#dev-step-828) · [Qualification](SOURCE_PUBLICATION_828.md).
+
 **Camera Raw development.** Continue the Camera Raw Crop workspace with Rotate, Flip and editable crop preset interchange. [Development record](DEVLOG.md#dev-step-827) · [Qualification](SOURCE_PUBLICATION_827.md).
 
 **Camera Raw development.** Compare automatic Upright on broader owned scenes and continue RAW crop and rendering qualification. [Development record](DEVLOG.md#dev-step-826) · [Qualification](SOURCE_PUBLICATION_826.md).

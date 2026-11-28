@@ -70,6 +70,7 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
   public var extendedRange: Float = 0
   public var lensCorrection: Bool?
   public var highlightRecovery: Bool?
+  public var orientation: RawOrientation?
   public var crop: RawCropBounds?
   public var geometry: RawGeometrySettings?
   public var adjustments = CameraRawSettings()
@@ -85,13 +86,21 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
   }
   public static func decodeJSON(_ data: Data, base: Self = .init()) throws -> Self {
     guard data.count <= 32768, let values = try JSONSerialization.jsonObject(with:data) as? [String:Any],
-      Set(values.keys).isSubset(of:["decoderVersion","temperature","tint","exposure","boost","shadowBoost","extendedRange","lensCorrection","highlightRecovery","crop","geometry","adjustments"]) else { throw CraftError.invalid("Invalid RAW development settings.") }
+      Set(values.keys).isSubset(of:["decoderVersion","temperature","tint","exposure","boost","shadowBoost","extendedRange","lensCorrection","highlightRecovery","orientation","crop","geometry","adjustments"]) else { throw CraftError.invalid("Invalid RAW development settings.") }
     var result = base
     for (key,value) in values {
       switch key {
       case "adjustments": result.adjustments = try CameraRawSettings.decodeJSON(JSONSerialization.data(withJSONObject:value,options:.fragmentsAllowed))
       case "geometry":
         result.geometry = value is NSNull ? nil : try RawGeometrySettings.decode(value, base: result.geometry ?? .init())
+      case "orientation":
+        if value is NSNull { result.orientation = nil }
+        else {
+          guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+            let code = Int(exactly: number.doubleValue), let orientation = RawOrientation(rawValue: code)
+          else { throw CraftError.invalid("RAW orientation must be a TIFF orientation from 1 to 8.") }
+          result.orientation = orientation
+        }
       case "crop":
         if value is NSNull { result.crop = nil }
         else {

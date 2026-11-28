@@ -1,5 +1,19 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-28 — Step 828 — Rotate and flip Camera Raw originals
+
+Camera Raw can rotate a photo 90° left or right and flip it horizontally or vertically. The crop remains editable, including its Straighten angle. Undo restores the previous orientation.
+
+Adobe Camera Raw stored horizontal flip as TIFF orientation 2 and clockwise rotation as 6. The latter retained the four crop coordinates and the separate 12.50° angle. Photato read both Adobe DNGs and wrote matching orientation metadata. Its native comparisons checked 590,980 exact Float32 RGBA words and 515,392 retained original payload bytes. Adobe reopened the Photato crop copy at 12.50°.
+
+R, L and both Command bracket shortcuts were verified in the native workspace. Both native flip controls were exercised on the owned Bayer photo. [Adobe Camera Raw keyboard shortcuts](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/default-keyboard-shortcuts.html).
+
+Xcode built the app. All 81 focused Debug tests passed. Both optimized architectures passed all 473 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+Complete Adobe RAW color and resampling equivalence, crop preset interchange, synchronized multi-photo orientation, legacy non-upright Geometry combinations, and supported physical platforms remain open.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-828) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_828.md).
+
 ## 2026-11-28 — Step 827 — Add Camera Raw Crop and Straighten
 
 Camera Raw can draw, move and resize an editable crop. The native pane includes aspect presets, a lock, Straighten, angle and position controls, arrow-key nudging and Reset Crop. The original sensor data stays available, and Undo restores the previous frame.

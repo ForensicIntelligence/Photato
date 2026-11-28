@@ -46,18 +46,19 @@ extension RawSourceIO {
     marking: RawPhotoMarking? = nil) throws -> Data {
     let settings = try resolveUprightForExport(data, settings: settings)
     let dimensions = try geometryExportDimensions(data, settings: settings)
-    return try replacingDNGXMP(data) { packet in
+    return try replacingDNGXMP(data, orientation: settings.orientation) { packet in
       try CameraRawXMP.writeStored(settings, replacing: packet, including: sidecar,
         marking: marking, sourceDimensions: dimensions)
     }
   }
 
-  static func replacingDNGXMP(_ data: Data, packet makePacket: (Data?) throws -> Data) throws -> Data {
+  static func replacingDNGXMP(_ data: Data, orientation: RawOrientation? = nil,
+    packet makePacket: (Data?) throws -> Data) throws -> Data {
     try Task.checkCancellation()
     guard data.count <= SmartObject.maximumCameraRawSourceBytes, TIFFContainer.isClassic(data) else {
       throw CraftError.unsupported("Choose a classic DNG file under 2 GiB.")
     }
-    let container = try TIFFContainer(data, metadata: false, additionalTags: [700, 50706], maximumBytes: SmartObject.maximumCameraRawSourceBytes)
+    let container = try TIFFContainer(data, metadata: false, additionalTags: [274, 700, 50706], maximumBytes: SmartObject.maximumCameraRawSourceBytes)
     guard let version = container.root.fields[50706], version.type == 1,
       version.count == 4, version.data.first == 1 else {
       throw CraftError.unsupported("Camera Raw settings can be embedded only in DNG sources.")
@@ -70,9 +71,12 @@ extension RawSourceIO {
       }
     }
     let packet = try makePacket(existing?.data)
-    if packet == existing?.data { return data }
-
+    let originalOrientation = container.root.fields[274]
     let order = container.order
+    if packet == existing?.data, orientation == nil ||
+      (originalOrientation?.type == 3 && originalOrientation?.count == 1
+        && originalOrientation.map { order.number($0.data, 0, 2) } == orientation?.rawValue) { return data }
+
     let original = Data(data)
     let directory = order.number(original, 4, 4)
     let count = order.number(original, directory, 2)
@@ -84,7 +88,9 @@ extension RawSourceIO {
       guard tags.insert(tag).inserted else {
         throw CraftError.invalid("The DNG contains a duplicate TIFF tag.")
       }
-      if tag != 700 { entries.append((tag, original.subdata(in: start..<start + 12))) }
+      if tag != 700, tag != 274 || orientation == nil {
+        entries.append((tag, original.subdata(in: start..<start + 12)))
+      }
     }
     let next = directory + 2 + count * 12
     let followingDirectory = original.subdata(in: next..<next + 4)
@@ -94,6 +100,14 @@ extension RawSourceIO {
     entry.append(order.bytes(packet.count, 4))
     entry.append(order.bytes(xmpOffset, 4))
     entries.append((700, entry))
+    if let orientation {
+      var field = order.bytes(274, 2)
+      field.append(order.bytes(3, 2))
+      field.append(order.bytes(1, 4))
+      field.append(order.bytes(orientation.rawValue, 2))
+      field.append(order.bytes(0, 2))
+      entries.append((274, field))
+    }
 
     let newDirectory = xmpOffset + packet.count + packet.count % 2
     let newLength = newDirectory + 2 + entries.count * 12 + 4

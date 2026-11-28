@@ -74,6 +74,7 @@ struct CameraRawSheet: View {
         if model.sensorSettings != nil, !gridInspectorOnly {
           Button { group = "Crop"; model.preview = true } label: { Label("Crop", systemImage: "crop") }
             .keyboardShortcut("c", modifiers: [])
+          if group != "Crop" { rotationButtons }
         }
         if savingSource {
           ProgressView().controlSize(.small).accessibilityLabel("Finishing Camera Raw")
@@ -167,6 +168,7 @@ struct CameraRawSheet: View {
         }
       }.padding(12)
     }
+    .background(RawSourceKeyMonitor(onTurn: performTurn))
   }
 
   @ViewBuilder private var openSourceControls: some View {
@@ -518,6 +520,41 @@ struct CameraRawSheet: View {
       if group == "Curve" { curves }
     }
   }
+  private var displayedCrop: RawCropBounds? {
+    guard let crop = model.sensorSettings?.crop else { return nil }
+    let orientation = model.sensorSettings?.orientation ?? .up
+    let size = orientation.inverse.size(model.cropPreviewSize)
+    guard size.width > 0, size.height > 0 else { return nil }
+    return try? orientation.converting(crop, in: size)
+  }
+
+  private func changeDisplayedCrop(_ value: RawCropBounds) {
+    let orientation = model.sensorSettings?.orientation ?? .up
+    if let stored = try? orientation.inverse.converting(value, in: model.cropPreviewSize) { model.changeCrop(stored) }
+  }
+
+  private func performTurn(_ turn: CanvasTurn) -> Bool {
+    guard model.sensorInfo != nil, !savingSource, !exportingImage else { return false }
+    if (turn == .clockwise || turn == .counterclockwise), cropAspect != .original {
+      cropAspectFlipped.toggle()
+    }
+    model.turn(turn)
+    return true
+  }
+
+  private var rotationButtons: some View {
+    HStack(spacing: 4) {
+      Button { _ = performTurn(.counterclockwise) } label: { Label("Rotate Left", systemImage: "rotate.left") }
+        .keyboardShortcut("l", modifiers: [])
+        .help("Rotate left 90° (L or Command-[)")
+      Button { _ = performTurn(.clockwise) } label: { Label("Rotate Right", systemImage: "rotate.right") }
+        .keyboardShortcut("r", modifiers: [])
+        .help("Rotate right 90° (R or Command-])")
+    }
+    .labelStyle(.iconOnly)
+    .disabled(model.sensorInfo == nil || savingSource || exportingImage)
+  }
+
   private var selectedCropRatio: Double? {
     let size = model.cropPreviewSize
     guard size.width > 0, size.height > 0 else { return nil }
@@ -529,20 +566,20 @@ struct CameraRawSheet: View {
   private var cropFrame: RawCropFraming? {
     let size = model.cropPreviewSize
     guard size.width > 0, size.height > 0 else { return nil }
-    return RawCropFraming(size: size, angle: model.sensorSettings?.crop?.angleDegrees ?? 0)
+    return RawCropFraming(size: size, angle: displayedCrop?.angleDegrees ?? 0)
   }
 
   private func cropPreview(_ image: CGImage, in available: CGSize) -> some View {
     let size = model.cropPreviewSize
     let fit = min(available.width / size.width, available.height / size.height) * model.zoom
-    let crop = model.sensorSettings?.crop
+    let crop = displayedCrop
     return Image(decorative: image, scale: 1).resizable().interpolation(.high)
       .frame(width: size.width * fit, height: size.height * fit)
       .rotationEffect(.degrees(Double(crop?.angleDegrees ?? 0)))
       .clipped()
       .overlay {
         RawCameraCropOverlay(sourceSize: size, crop: crop, ratio: selectedCropRatio,
-          straightening: cropStraightening, change: model.changeCrop, changeAngle: setCropAngle,
+          straightening: cropStraightening, change: changeDisplayedCrop, changeAngle: setCropAngle,
           endStraightening: { cropStraightening = false })
       }
       .frame(minWidth: available.width, minHeight: available.height)
@@ -550,6 +587,14 @@ struct CameraRawSheet: View {
 
   private var cropControls: some View {
     VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 4) {
+        rotationButtons
+        Button { model.turn(.horizontal) } label: { Label("Flip Horizontal", systemImage: "arrow.left.and.right.righttriangle.left.righttriangle.right") }
+          .help("Flip the developed RAW image horizontally.")
+        Button { model.turn(.vertical) } label: { Label("Flip Vertical", systemImage: "arrow.up.and.down.righttriangle.up.righttriangle.down") }
+          .help("Flip the developed RAW image vertically.")
+      }
+      .labelStyle(.iconOnly)
       Picker("Preset", selection: $cropAspect) {
         ForEach(RawCropAspect.allCases, id: \.self) { Text($0.rawValue).tag($0) }
       }
@@ -558,7 +603,7 @@ struct CameraRawSheet: View {
         if aspect == .full {
           model.changeCrop(nil)
         } else if aspect == .locked, let cropFrame {
-          let frame = cropFrame.current(model.sensorSettings?.crop)
+          let frame = cropFrame.current(displayedCrop)
           cropLockedRatio = frame.width / frame.height
         } else if aspect != .free {
           applyCropRatio()
@@ -588,12 +633,12 @@ struct CameraRawSheet: View {
         .keyboardShortcut("x", modifiers: [])
         .disabled(selectedCropRatio == nil)
       }
-      control("Angle", Binding(get: { Double(model.sensorSettings?.crop?.angleDegrees ?? 0) },
+      control("Angle", Binding(get: { Double(displayedCrop?.angleDegrees ?? 0) },
         set: { setCropAngle(Float($0)) }), -45...45)
       Toggle("Straighten", isOn: $cropStraightening)
         .help("Drag along an edge that should be level.")
       if let framing = cropFrame {
-        let rect = framing.current(model.sensorSettings?.crop)
+        let rect = framing.current(displayedCrop)
         let size = framing.size
         LabeledContent("Crop size", value: "\(Int(rect.width.rounded())) × \(Int(rect.height.rounded())) px")
           .font(.caption)
@@ -638,20 +683,20 @@ struct CameraRawSheet: View {
 
   private func setCropRect(_ frame: CGRect) {
     guard let cropFrame, let crop = try? cropFrame.fitting(frame) else { return }
-    model.changeCrop(crop)
+    changeDisplayedCrop(crop)
   }
 
   private func applyCropRatio() {
     guard let cropFrame, let ratio = selectedCropRatio else { return }
-    setCropRect(RawCropFraming.aspect(ratio, in: cropFrame.current(model.sensorSettings?.crop)))
+    setCropRect(RawCropFraming.aspect(ratio, in: cropFrame.current(displayedCrop)))
   }
 
   private func setCropAngle(_ angle: Float) {
     guard angle.isFinite, let cropFrame else { return }
     let selected = min(45, max(-45, angle))
-    let rect = cropFrame.current(model.sensorSettings?.crop)
+    let rect = cropFrame.current(displayedCrop)
     let framing = RawCropFraming(size: cropFrame.size, angle: selected)
-    if let crop = try? framing.fitting(rect) { model.changeCrop(crop) }
+    if let crop = try? framing.fitting(rect) { changeDisplayedCrop(crop) }
   }
 
   private var geometryControls: some View {
@@ -889,10 +934,22 @@ struct RawFilmstripFinishControls: View {
   }
 }
 
+enum RawOrientationShortcuts {
+  static func turn(_ key: String?, flags: NSEvent.ModifierFlags) -> CanvasTurn? {
+    guard flags == .command else { return nil }
+    switch key {
+    case "[": return .counterclockwise
+    case "]": return .clockwise
+    default: return nil
+    }
+  }
+}
+
 private struct RawSourceKeyMonitor: NSViewRepresentable {
-  var onFlags: (NSEvent.ModifierFlags) -> Void
-  var onOpen: (NSEvent.ModifierFlags) -> Void
-  var onSave: () -> Void
+  var onFlags: ((NSEvent.ModifierFlags) -> Void)?
+  var onOpen: ((NSEvent.ModifierFlags) -> Void)?
+  var onSave: (() -> Void)?
+  var onTurn: ((CanvasTurn) -> Bool)?
 
   func makeNSView(context: Context) -> MonitorView { MonitorView() }
 
@@ -900,12 +957,14 @@ private struct RawSourceKeyMonitor: NSViewRepresentable {
     view.onFlags = onFlags
     view.onOpen = onOpen
     view.onSave = onSave
+    view.onTurn = onTurn
   }
 
   final class MonitorView: NSView {
     var onFlags: ((NSEvent.ModifierFlags) -> Void)?
     var onOpen: ((NSEvent.ModifierFlags) -> Void)?
     var onSave: (() -> Void)?
+    var onTurn: ((CanvasTurn) -> Bool)?
     private var monitor: Any?
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
@@ -918,11 +977,15 @@ private struct RawSourceKeyMonitor: NSViewRepresentable {
           if event.type == .flagsChanged {
             onFlags?(flags)
           } else if flags.contains(.command), !flags.contains(.control) {
-            switch event.charactersIgnoringModifiers?.lowercased() {
-            case "o":
+            let key = event.charactersIgnoringModifiers?.lowercased()
+            if !event.isARepeat, let turn = RawOrientationShortcuts.turn(key, flags: flags), onTurn?(turn) == true {
+              return nil
+            }
+            switch key {
+            case "o" where onOpen != nil:
               if !event.isARepeat { onOpen?(flags) }
               return nil
-            case "s" where flags == .command:
+            case "s" where flags == .command && onSave != nil:
               if !event.isARepeat { onSave?() }
               return nil
             default:

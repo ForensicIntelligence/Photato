@@ -1,3 +1,9 @@
+### Camera Raw rotation and flips (checkpoint 828)
+
+The native workspace and authenticated raw.develop accept the eight TIFF orientations. raw.inspect and Camera Raw XMP include the current orientation. DNG sources retain their sensor payload after the updated orientation is stored in both the TIFF directory and XMP.
+
+[Qualification](SOURCE_PUBLICATION_828.md).
+
 ### Camera Raw Crop and Straighten (checkpoint 827)
 
 The native Crop pane and authenticated raw.develop share the non-destructive crop renderer and expose the optional clockwise angle through raw.inspect, XMP and DNG source downloads. Older angle-zero crops remain readable.
@@ -1719,6 +1725,14 @@ The Camera Raw Geometry panel uses the same render path, retains the original se
 Use `raw.develop` with `settings.crop` containing `left`, `top`, `right`, and `bottom` in normalized original-frame coordinates. The optional `angle` specifies clockwise preview rotation in degrees from −45 to 45. The endpoints become opposite corners of the level crop after rotation around the full-frame center. Existing settings without `angle` keep the original integer-aligned behavior. The Adobe XMP `CropAngle` stores the opposite sign.
 
 Camera Raw's native Crop pane uses those same settings for drawing, moving, resizing and straightening. Adjusting the frame does not rewrite the sensor data. Use `crop: null` with `geometry.constrainCrop: false` to clear both an explicit crop and automatic geometry cropping. The crop state is returned by `raw.inspect` and survives a DNG source download or XMP settings exchange. The published Adobe v2 API has no dedicated Camera Raw crop-angle operation.
+
+Pass `settings.orientation` to `raw.develop` to change the source presentation. It accepts TIFF orientation
+codes 1–8, including mirrored quarter-turns, or null to return to the orientation encoded in the source. Camera Raw's
+Rotate Left, Rotate Right, Flip Horizontal and Flip Vertical compose in the displayed image axes. The renderer
+applies orientation after developing and cropping the original-frame coordinates. DNG downloads write the
+matching TIFF directory entry and XMP orientation while retaining the sensor data. The published Adobe Photoshop
+v2 API has no corresponding RAW orientation setting. The optional Photato API accepts this setting through
+`raw.develop`, and `raw.inspect` and `cameraRaw.settings.convert` expose the saved value and portable XMP.
 
 ## Camera Raw HDR merge
 

@@ -226,6 +226,7 @@ public enum RawSourceIO {
   public static let contentType = UTType("public.camera-raw-image")!
   public struct Info: Codable, Equatable, Sendable {
     public let type: String, model: String
+    public let sourceOrientation: RawOrientation?
     public let nativeWidth: Int, nativeHeight: Int
     public let decoderVersion: String
     public let supportedDecoders: [String]
@@ -238,6 +239,7 @@ public enum RawSourceIO {
     let data: Data
     let depth: PixelDepth
     let decoderVersion: String?
+    let usesSensorOrientation: Bool
     let values: [UInt32?]
     let lensCorrection: Bool?
     let highlightRecovery: Bool?
@@ -246,6 +248,7 @@ public enum RawSourceIO {
       self.data = data
       self.depth = depth
       decoderVersion = settings.decoderVersion
+      usesSensorOrientation = settings.orientation != nil
       values = [settings.temperature?.bitPattern, settings.tint?.bitPattern,
         settings.exposure.bitPattern, settings.boost.bitPattern, settings.shadowBoost.bitPattern,
         settings.extendedRange.bitPattern]
@@ -349,7 +352,7 @@ public enum RawSourceIO {
     let model = (tiff?[kCGImagePropertyTIFFModel as String] as? String) ?? "Camera RAW"
     var highlightSupported = false, highlightEnabled = false
     if #available(macOS 26,*) { highlightSupported = raw.isHighlightRecoverySupported; highlightEnabled = raw.isHighlightRecoveryEnabled }
-    let info = Info(type:type,model:String(model.prefix(256)),nativeWidth:Int(size.width),nativeHeight:Int(size.height),decoderVersion:raw.decoderVersion.rawValue,supportedDecoders:versions,temperature:raw.neutralTemperature,tint:raw.neutralTint,iso:cameraISO(properties as? [CFString: Any]),lensCorrectionSupported:raw.isLensCorrectionSupported,highlightRecoverySupported:highlightSupported,lensCorrectionEnabled:raw.isLensCorrectionEnabled,highlightRecoveryEnabled:highlightEnabled)
+    let info = Info(type:type,model:String(model.prefix(256)),sourceOrientation:RawOrientation(rawValue: Int(raw.orientation.rawValue)),nativeWidth:Int(size.width),nativeHeight:Int(size.height),decoderVersion:raw.decoderVersion.rawValue,supportedDecoders:versions,temperature:raw.neutralTemperature,tint:raw.neutralTint,iso:cameraISO(properties as? [CFString: Any]),lensCorrectionSupported:raw.isLensCorrectionSupported,highlightRecoverySupported:highlightSupported,lensCorrectionEnabled:raw.isLensCorrectionEnabled,highlightRecoveryEnabled:highlightEnabled)
     return (raw,info)
   }
   public static func inspect(_ data: Data,decoderVersion: String? = nil) throws -> Info { try decoder(data,version:decoderVersion).1 }
@@ -587,7 +590,7 @@ public enum RawSourceIO {
     let developed = try CameraRawEngine.develop(sensor.pixels, settings: settings.adjustments,
       maximumPixels: maximumPixels)
     let pixels = try RawGeometryRenderer.develop(developed, geometry: settings.geometry, crop: settings.crop)
-    return (pixels, settings, sensor)
+    return (try (settings.orientation ?? .up).applying(to: pixels), settings, sensor)
   }
 
   static func hdrExposureFactor(_ data: Data, sourceType: String) -> Double? {
@@ -601,12 +604,14 @@ public enum RawSourceIO {
   static func renderSceneExposure(_ data: Data, settings: RawDevelopment, preferPaged: Bool = false) throws -> Surface {
     try settings.validate()
     let key = SensorKey(data: data, depth: .f32, settings: settings)
-    return try readSensor(key, settings: settings, disableToneMap: true, preferPaged: preferPaged).pixels
+    let pixels = try readSensor(key, settings: settings, disableToneMap: true, preferPaged: preferPaged).pixels
+    return try (settings.orientation ?? .up).applying(to: pixels)
   }
 
   /// The same configured sensor extent is used for rendering and editable export.
   private static func sensorImage(_ raw: CIRAWFilter, info: Info, settings: RawDevelopment,
     disableToneMap: Bool) throws -> CIImage {
+    if settings.orientation != nil { raw.orientation = .up }
     if let temperature = settings.temperature { raw.neutralTemperature = temperature }
     if let tint = settings.tint { raw.neutralTint = tint }
     raw.exposure = settings.exposure; raw.boostAmount = settings.boost; raw.boostShadowAmount = settings.shadowBoost

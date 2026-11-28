@@ -1,3 +1,17 @@
+## 2026-11-28 — Step 828 — Rotate and flip Camera Raw originals
+
+Camera Raw can rotate a photo 90° left or right and flip it horizontally or vertically. The crop remains editable, including its Straighten angle. Undo restores the previous orientation.
+
+Adobe Camera Raw stored horizontal flip as TIFF orientation 2 and clockwise rotation as 6. The latter retained the four crop coordinates and the separate 12.50° angle. Photato read both Adobe DNGs and wrote matching orientation metadata. Its native comparisons checked 590,980 exact Float32 RGBA words and 515,392 retained original payload bytes. Adobe reopened the Photato crop copy at 12.50°.
+
+R, L and both Command bracket shortcuts were verified in the native workspace. Both native flip controls were exercised on the owned Bayer photo. [Adobe Camera Raw keyboard shortcuts](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/default-keyboard-shortcuts.html).
+
+Xcode built the app. All 81 focused Debug tests passed. Both optimized architectures passed all 473 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+Complete Adobe RAW color and resampling equivalence, crop preset interchange, synchronized multi-photo orientation, legacy non-upright Geometry combinations, and supported physical platforms remain open.
+
+[Development record](DEVLOG.md#dev-step-828) · [Qualification](SOURCE_PUBLICATION_828.md).
+
 ## 2026-11-28 — Step 827 — Add Camera Raw Crop and Straighten
 
 Camera Raw can draw, move and resize an editable crop. The native pane includes aspect presets, a lock, Straighten, angle and position controls, arrow-key nudging and Reset Crop. The original sensor data stays available, and Undo restores the previous frame.
@@ -3089,11 +3103,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:827 -->
+<!-- current-status-step:828 -->
 
-Camera Raw can draw, move and resize an editable crop. The native pane includes aspect presets, a lock, Straighten, angle and position controls, arrow-key nudging and Reset Crop. The original sensor data stays available, and Undo restores the previous frame.
+Camera Raw can rotate a photo 90° left or right and flip it horizontally or vertically. The crop remains editable, including its Straighten angle. Undo restores the previous orientation.
 
-[Development record](DEVLOG.md#dev-step-827) · [Qualification](SOURCE_PUBLICATION_827.md).
+[Development record](DEVLOG.md#dev-step-828) · [Qualification](SOURCE_PUBLICATION_828.md).
 
 <!-- current-status:end -->
 
@@ -4127,6 +4141,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 825 | [Keep automatic Camera Raw crops in DNG and XMP](DEVLOG.md#dev-step-825) |
 | 2026-11-28 | 826 | [Add automatic Camera Raw Upright modes](DEVLOG.md#dev-step-826) |
 | 2026-11-28 | 827 | [Add Camera Raw Crop and Straighten](DEVLOG.md#dev-step-827) |
+| 2026-11-28 | 828 | [Rotate and flip Camera Raw originals](DEVLOG.md#dev-step-828) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

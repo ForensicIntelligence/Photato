@@ -11045,6 +11045,13 @@
       "link": "DEVLOG.md#dev-step-827",
       "section_sha256": "055e753425b198a82c14618a584e80328bebac9820fef429165efac8fdf67707",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-828",
+      "title": "2026-11-28 \u2014 Step 828 \u2014 Rotate and flip Camera Raw originals",
+      "link": "DEVLOG.md#dev-step-828",
+      "section_sha256": "c3c91464af9f539bf75402ce86345aa5a77773049c9dab4d902cf35912a5cb88",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -13880,8 +13887,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "84d6d0ffca6424961c64436d510844ad09a4fc3a6b200d63ee3b4b3336281709",
-      "bytes": 193547,
+      "sha256": "4801b4e1913e7339b0d0d3fdd590f45df3945d6aee6c55811f78af8bc95d1509",
+      "bytes": 193662,
       "rolling_current_snapshot": false
     },
     {
@@ -15602,8 +15609,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "45f64ca8e5aac842bf2bd50e3305454f69a61451616bab981ae7c15daef200de",
-      "bytes": 779272,
+      "sha256": "a13e75410f7d34bf58dac224d541a96b08860f885b644e30dd4c0c5f529c3c28",
+      "bytes": 780410,
       "rolling_current_snapshot": false
     },
     {
@@ -16172,8 +16179,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "d0c5635b2391821004af196ca42db90bc2f8199762dbb8232f73c3a5ede7270d",
-      "bytes": 408630,
+      "sha256": "b0cc3d5aeafe38fd18c58a480754f7e7550d9074dbe5293a1a0369883902d100",
+      "bytes": 408737,
       "rolling_current_snapshot": false
     },
     {
@@ -16292,8 +16299,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "255bce4da34b5b882ca3c2ef34dd91545d08d21348ec453427dbebb41bfb81b5",
-      "bytes": 237662,
+      "sha256": "78719f75d03b2fbd2b7df10a35cc8a6d07ec0ec6deaed741a40492f4dc72559e",
+      "bytes": 237897,
       "rolling_current_snapshot": false
     },
     {
@@ -16370,14 +16377,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "dd75cf825ba393853dae5746468ae7be5120d9778df2035068566f714fb17523",
-      "bytes": 1135970,
+      "sha256": "ddfa902ee3072f2f8800b3f565c24da5f38d12cfe23ff70713bd7a50c6a09d4e",
+      "bytes": 1137416,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "331c1c8504e92afb34c7fadaab41489bdb8be4511df80e0d4ffef88a31f6fb34",
-      "bytes": 5300623,
+      "sha256": "66a717970e1f95a4ca03592d9f8a90929970273f5db20043fab4d1ac082eef99",
+      "bytes": 5302905,
       "rolling_current_snapshot": false
     },
     {
@@ -24511,6 +24518,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_828.json",
+      "sha256": "e92ca57f5ac457b2762f5bcd867eace90a7b221aefb1fc5d6644717028f98e8f",
+      "bytes": 20420,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_828.md",
+      "sha256": "815fbab84c1e09f5336ba6d2b48fadad983b768db9dc77e7c8aca0d69ae4c1b0",
+      "bytes": 1894,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -25070,8 +25089,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "1a4cae00529a6ad0771687f75a9ce4502527a2993b7e665cdb1fa128226d85a0",
-      "bytes": 534390,
+      "sha256": "7b419c0bf836fa164165831799b011d5afdaf742cccc4efde8156310e6b1d68b",
+      "bytes": 534835,
       "rolling_current_snapshot": false
     },
     {
@@ -27584,8 +27603,8 @@
     }
   ],
   "counts": {
-    "milestones": 827,
-    "evidence_files": 2286,
+    "milestones": 828,
+    "evidence_files": 2288,
     "logs": 0,
     "missing_explicit_references": 704
   }
