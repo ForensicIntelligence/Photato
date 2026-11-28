@@ -841,7 +841,30 @@ For a readable account of the project from the beginning, see [Photato developme
 | 820 | 2026-11-28 | [Fill edges on full-resolution Camera Raw panoramas](#dev-step-820) |
 | 821 | 2026-11-28 | [Retain JPEG XL transparency in Camera Raw DNG imports](#dev-step-821) |
 | 822 | 2026-11-28 | [Add manual Camera Raw Geometry](#dev-step-822) |
+| 823 | 2026-11-28 | [Straighten RAW photos with Guided Upright](#dev-step-823) |
 <!-- history-index:end -->
+
+<a id="dev-step-823"></a>
+
+## 2026-11-28 — Step 823 — Straighten RAW photos with Guided Upright
+
+Draw up to four horizontal or vertical guides on a Camera Raw photo. The preview applies a correction after the second guide. Drag endpoints or edit their values in Geometry, hide the overlays, and clear or undo the correction. The original sensor image remains editable.
+
+Captured the editable guide records and verified the normalized Adobe matrix against them. Photato derives its own projection from newly drawn lines. The overlay maps edited endpoints from the current preview back to their source positions so edits remain tied to the sensor image.
+
+In the live app, two drawn guides straightened the sides of the test grid. Moving an endpoint updated its values. Clear Guides and Undo restored both guides, and Cancel preserved the source. The rendered TIFFs from the Adobe guide settings both measured 272 × 266. The mean absolute difference across 217,056 linear RGB components was 0.02449, with no uncovered Photato pixels.
+
+Camera Raw 18.1.1 saved four guides and a normalized projective transform on a project-owned Bayer fixture. The saved transform aligns both vertical and both horizontal reference lines. [Adobe Camera Raw Geometry controls](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/crop-rotate-and-geometry/automatic-perspective-correction-camera-raw.html).
+
+Photato RAW development and synchronization carry the normalized guides and projection. The authenticated workflow verified projection persistence, clearing guides while retaining Scale, and Undo. Photato can also apply the guide settings already stored in an input DNG.
+
+Xcode built the app. All 65 focused checks passed. Both optimized architectures passed all 461 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+Adobe and Photato output pixels still differ. Automatic Upright modes, the guide loupe, Adobe reopening of Photato-authored guides, and physical-platform tests remain open.
+
+The Universal ZIP targets macOS 14 and later. It contains 80,370,232 bytes with SHA-256 `aec87cd8c19ad814ccf20a2951021f2d9acb4f8a6c9bf5f42da9c41f7546465c`.
+
+[Qualification](SOURCE_PUBLICATION_823.md).
 
 <a id="dev-step-822"></a>
 

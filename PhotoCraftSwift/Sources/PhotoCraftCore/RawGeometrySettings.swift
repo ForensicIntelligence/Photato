@@ -10,6 +10,7 @@ public struct RawGeometrySettings: Codable, Equatable, Sendable {
   public var offsetX: Float = 0
   public var offsetY: Float = 0
   public var constrainCrop = false
+  public var guided: RawGuidedUpright?
 
   public init() {}
 
@@ -33,10 +34,11 @@ public struct RawGeometrySettings: Codable, Equatable, Sendable {
 
   package var isIdentity: Bool {
     let neutral = Self()
-    return Self.controls.allSatisfy { self[keyPath: $0.key] == neutral[keyPath: $0.key] }
+    return guided == nil && Self.controls.allSatisfy { self[keyPath: $0.key] == neutral[keyPath: $0.key] }
   }
 
   package func validate() throws {
+    try guided?.validate()
     for control in Self.controls {
       let value = self[keyPath: control.key]
       guard value.isFinite, control.range.contains(value) else {
@@ -47,7 +49,7 @@ public struct RawGeometrySettings: Codable, Equatable, Sendable {
 
   static func decode(_ value: Any, base: Self) throws -> Self {
     guard let fields = value as? [String: Any],
-      Set(fields.keys).isSubset(of: Set(controls.map(\.id) + ["constrainCrop"])) else {
+      Set(fields.keys).isSubset(of: Set(controls.map(\.id) + ["constrainCrop", "guided"])) else {
       throw CraftError.invalid("Invalid Camera Raw Geometry settings.")
     }
     var result = base
@@ -63,6 +65,9 @@ public struct RawGeometrySettings: Codable, Equatable, Sendable {
         throw CraftError.invalid("Camera Raw Constrain Crop must be a boolean.")
       }
       result.constrainCrop = number.boolValue
+    }
+    if let field = fields["guided"] {
+      result.guided = field is NSNull ? nil : try RawGuidedUpright.decode(field)
     }
     try result.validate()
     return result

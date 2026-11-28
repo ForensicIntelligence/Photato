@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **822** · The 10 most recent entries, newest first.
+Source build **823** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 823 — Straighten RAW photos with Guided Upright
+
+Draw up to four horizontal or vertical guides on a Camera Raw photo. The preview applies a correction after the second guide. Drag endpoints or edit their values in Geometry, hide the overlays, and clear or undo the correction. The original sensor image remains editable.
+
+In the live app, two drawn guides straightened the sides of the test grid. Moving an endpoint updated its values. Clear Guides and Undo restored both guides, and Cancel preserved the source. The rendered TIFFs from the Adobe guide settings both measured 272 × 266. The mean absolute difference across 217,056 linear RGB components was 0.02449, with no uncovered Photato pixels.
+
+Camera Raw 18.1.1 saved four guides and a normalized projective transform on a project-owned Bayer fixture. The saved transform aligns both vertical and both horizontal reference lines. [Adobe Camera Raw Geometry controls](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/crop-rotate-and-geometry/automatic-perspective-correction-camera-raw.html).
+
+Xcode built the app. All 65 focused checks passed. Both optimized architectures passed all 461 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+Adobe and Photato output pixels still differ. Automatic Upright modes, the guide loupe, Adobe reopening of Photato-authored guides, and physical-platform tests remain open.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-823) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_823.md).
 
 ## 2026-11-28 — Step 822 — Add manual Camera Raw Geometry
 
@@ -129,17 +143,3 @@ Xcode and 43 focused application and imaging tests passed, including the existin
 The tested Adobe files and decoded pixels still differ. The shifted fixture tests translation rather than perspective changes. Adobe deghost masks, the full Auto Settings recipe and higher-capacity HDR merges remain open.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-814) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_814.md).
-
-## 2026-11-28 — Step 813 — Merge Camera Raw exposures into editable HDR DNGs
-
-Select two or more RAW brackets and use Merge to HDR. The preview supports alignment, automatic exposure, three deghost strengths and an overlay. The result returns to the filmstrip as an editable DNG.
-
-Option–M opened the preview on three owned brackets, and Option–Shift–M opened the destination picker. The regular merge added a fourth photo and preserved all source bytes. Adobe Camera Raw rendered a Photato-generated linear DNG and allowed exposure edits. Native and authenticated API DNG downloads matched byte for byte with identical inputs and settings.
-
-Adobe Camera Raw 18.1.1 confirmed Align Images and Apply Auto Settings as initial defaults, with Deghost Off. [Adobe Camera Raw shortcuts](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/default-keyboard-shortcuts.html).
-
-Xcode and forty focused application and imaging tests passed, including the ten existing HDR merge workflow cases. Both optimized architectures passed all 415 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
-
-The merge kernel reuses Photato’s photographic HDR engine. Automatic settings currently embed a single calculated exposure adjustment. Adobe’s result used JPEG XL and multiple tone adjustments. The tested decoded RGB samples and complete file bytes differ from Adobe’s result. RAW-specific fusion, larger brackets and exact render parity remain open.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-813) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_813.md).

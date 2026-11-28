@@ -1,3 +1,9 @@
+### Guided Upright (checkpoint 823)
+
+Photato RAW development and synchronization carry the normalized guides and projection. The authenticated workflow verified projection persistence, clearing guides while retaining Scale, and Undo. Photato can also apply the guide settings already stored in an input DNG.
+
+[Qualification](SOURCE_PUBLICATION_823.md).
+
 ### Manual Camera Raw Geometry (checkpoint 822)
 
 Photato RAW development and synchronization expose the manual settings. Photato RAW import and the Adobe-compatible edit route also apply settings already stored on an input DNG.
@@ -1682,7 +1688,7 @@ The Adobe-compatible `POST /v2/edit` accepts supported RAW/DNG resources in the 
 
 Pass `geometry` inside the `settings` object for `raw.develop`. It accepts `vertical`, `horizontal`, `rotation`, `aspect`, `scale`, `offsetX`, `offsetY`, and `constrainCrop`. Missing keys keep their current values. Set `geometry` to null to reset the manual corrections. Geometry also appears in `raw.inspect` and in the supported synchronization groups.
 
-The Camera Raw Geometry panel uses the same render path, retains the original sensor data, and applies the existing crop rectangle after transforming. When Constrain Crop is enabled without an explicit crop, it selects an aspect-preserving rectangle inside the corrected image. Camera Raw XMP reads and writes the corresponding manual Perspective fields. The published Adobe Photoshop v2 edit schema does not expose Camera Raw geometry controls.
+The Camera Raw Geometry panel uses the same render path, retains the original sensor data, and applies the existing crop rectangle after transforming. When Constrain Crop is enabled without an explicit crop, it selects an aspect-preserving rectangle inside the corrected image. Camera Raw XMP reads and writes the corresponding manual Perspective fields. Set `geometry.guided` to an object containing `guides`, with up to two horizontal and two vertical entries. Each guide has `axis`, `start`, and `end`. Endpoints contain `x` and `y` in normalized top-left source coordinates. Once two guides are present, development rectifies their directions. A resolved guide set can include a `projection.values` array of nine row-major normalized matrix coefficients. Set `guided` to null to clear the guides while retaining manual corrections. Guided XMP import retains the Adobe-saved lines and valid transform. The published Adobe Photoshop v2 edit schema does not expose Camera Raw geometry controls.
 
 ## Camera Raw HDR merge
 

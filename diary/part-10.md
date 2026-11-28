@@ -1,5 +1,19 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-28 — Step 823 — Straighten RAW photos with Guided Upright
+
+Draw up to four horizontal or vertical guides on a Camera Raw photo. The preview applies a correction after the second guide. Drag endpoints or edit their values in Geometry, hide the overlays, and clear or undo the correction. The original sensor image remains editable.
+
+In the live app, two drawn guides straightened the sides of the test grid. Moving an endpoint updated its values. Clear Guides and Undo restored both guides, and Cancel preserved the source. The rendered TIFFs from the Adobe guide settings both measured 272 × 266. The mean absolute difference across 217,056 linear RGB components was 0.02449, with no uncovered Photato pixels.
+
+Camera Raw 18.1.1 saved four guides and a normalized projective transform on a project-owned Bayer fixture. The saved transform aligns both vertical and both horizontal reference lines. [Adobe Camera Raw Geometry controls](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/crop-rotate-and-geometry/automatic-perspective-correction-camera-raw.html).
+
+Xcode built the app. All 65 focused checks passed. Both optimized architectures passed all 461 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+Adobe and Photato output pixels still differ. Automatic Upright modes, the guide loupe, Adobe reopening of Photato-authored guides, and physical-platform tests remain open.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-823) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_823.md).
+
 ## 2026-11-28 — Step 822 — Add manual Camera Raw Geometry
 
 Camera Raw can correct Vertical and Horizontal perspective, Rotate, change Aspect and Scale, and move the photo with Offset X and Offset Y. Constrain Crop trims geometry borders within the photo aspect. The native workspace saves the original sensor data and can Undo the corrections.

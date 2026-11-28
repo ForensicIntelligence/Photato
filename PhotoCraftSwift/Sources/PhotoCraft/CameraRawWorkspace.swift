@@ -13,6 +13,7 @@ import PhotoCraftImaging
   private var snapshot: Snapshot { Snapshot(rgb:settings,sensor:sensorSettings) }
   var image: CGImage?
   var originalImage: CGImage?
+  private(set) var guideLayout: RawGeometryLayout?
   var histogram = [[Float]](repeating:[Float](repeating:0,count:256),count:3)
   var undoStates: [Snapshot] = []
   var redoStates: [Snapshot] = []
@@ -47,6 +48,7 @@ import PhotoCraftImaging
     developedRawPreview = nil
     image = nil
     originalImage = nil
+    guideLayout = nil
     if let object = document.layers.first(where: { $0.id == draft.id })?.smartObject,
       object.rawDevelopment != nil {
       do {
@@ -119,6 +121,7 @@ import PhotoCraftImaging
     draft.filter.cameraRaw = settings; draft.rawDevelopment = sensorSettings
     let request = draft, needsOriginal = originalImage == nil
     let cachedSensor = sensorRaster
+    let inspectedSensor = sensorInfo
     let retainRawOutput = self.retainRawOutput
     let includesThumbnail = onThumbnail != nil
     developedRawPreview = nil
@@ -167,14 +170,22 @@ import PhotoCraftImaging
           let maximum = max(1,bins.flatMap { $0 }.max() ?? 1)
           bins = bins.map { $0.map { $0/maximum } }
           let image = try display(pixels)
+          let guideLayout: RawGeometryLayout?
+          if retainRawOutput, let settings = edited.layers.first?.smartObject?.rawDevelopment,
+            let width = renderedSensor?.width ?? inspectedSensor?.nativeWidth,
+            let height = renderedSensor?.height ?? inspectedSensor?.nativeHeight {
+            guideLayout = try RawGeometryRenderer.layout(width: width, height: height,
+              geometry: settings.geometry, crop: settings.crop)
+          } else { guideLayout = nil }
           let thumbnail = includesThumbnail ? Self.thumbnail(from: image) : nil
-          return (image: image, thumbnail: thumbnail,
+          return (image: image, thumbnail: thumbnail, guideLayout: guideLayout,
             original: before, histogram: bins, sensor: renderedSensor,
             rawOutput: retainRawOutput && request.rawDevelopment != nil ? edited : nil)
         }
         let result = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
         try Task.checkCancellation(); guard !closed, token == generation else { return }
         image = result.image
+        guideLayout = result.guideLayout
         if let thumbnail = result.thumbnail, let settings = request.rawDevelopment {
           onThumbnail?(thumbnail, settings)
         }

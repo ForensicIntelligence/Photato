@@ -48,6 +48,10 @@ public enum CameraRawXMP {
   ]
   private static let identityCurve: [[Float]] = [[0, 0], [255, 255]]
   private static let vignetteStyles = ["highlightPriority", "colorPriority", "paintOverlay"]
+  private static let guideCountField = "UprightFourSegmentsCount"
+  private static let guideTransformField = "UprightTransform_5"
+  private static let guideFields = (0..<RawGuidedUpright.maximumGuides).map { "UprightFourSegments_\($0)" }
+  private static let uprightFields = Set(["PerspectiveUpright", guideCountField, guideTransformField] + guideFields)
   private static let supportedFields: Set<String> = {
     var names = Set(scalars.map(\.0))
     names.formUnion(splits)
@@ -55,6 +59,7 @@ public enum CameraRawXMP {
     names.formUnion(["WhiteBalance", "Temperature", "Tint", "PostCropVignetteStyle", "HasCrop",
       "CropLeft", "CropTop", "CropRight", "CropBottom", "CropAngle", "CropConstrainToWarp"])
     names.formUnion(RawGeometrySettings.controls.map(\.xmp))
+    names.formUnion(uprightFields)
     for (field, _) in mixer { names.formUnion(colors.map { field + $0 }) }
     for (_, hue, saturation, luminance) in grading { names.formUnion([hue, saturation, luminance]) }
     return names
@@ -125,6 +130,9 @@ public enum CameraRawXMP {
       default: throw CraftError.invalid("Invalid Camera Raw XMP Constrain Crop value.")
       }
     }
+    if let mode = packet.string("PerspectiveUpright") {
+      geometry.guided = mode == "5" ? try guidedUpright(packet) : nil
+    }
     result.geometry = geometry.isIdentity && !geometry.constrainCrop ? nil : geometry
     let hasCrop = packet.string("HasCrop")?.lowercased()
     if hasCrop == "false" { result.crop = nil }
@@ -134,6 +142,32 @@ public enum CameraRawXMP {
       let crop = try? RawCropBounds(left: left, top: top, right: right, bottom: bottom) {
       result.crop = crop
     }
+    try result.validate()
+    return result
+  }
+
+  private static func guidedUpright(_ packet: Packet) throws -> RawGuidedUpright? {
+    guard let rawCount = packet.string(guideCountField),
+      let count = Int(rawCount), (1...guideFields.count).contains(count) else { return nil }
+    func values(_ text: String, count: Int) throws -> [Double] {
+      let fields = text.split(separator: ",", omittingEmptySubsequences: false)
+      let numbers = fields.compactMap { Double($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+      guard fields.count == count, numbers.count == count, numbers.allSatisfy(\.isFinite) else {
+        throw CraftError.invalid("Invalid Guided Upright XMP coordinates.")
+      }
+      return numbers
+    }
+    let projection = try packet.string(guideTransformField).map { try ProjectiveTransform(values($0, count: 9)) }
+    let guides = try guideFields.prefix(count).map { field in
+      guard let value = packet.string(field) else { throw CraftError.invalid("Missing Guided Upright XMP segment.") }
+      let coordinates = try values(value, count: 4)
+      let a = PathPoint(coordinates[0], coordinates[1]), b = PathPoint(coordinates[2], coordinates[3])
+      let left = try projection?.point(a.x, a.y) ?? a
+      let right = try projection?.point(b.x, b.y) ?? b
+      let axis: RawUprightGuide.Axis = abs(right.x - left.x) >= abs(right.y - left.y) ? .horizontal : .vertical
+      return RawUprightGuide(axis: axis, start: a, end: b)
+    }
+    let result = RawGuidedUpright(guides: guides, projection: projection)
     try result.validate()
     return result
   }
@@ -299,6 +333,25 @@ public enum CameraRawXMP {
         }
         try setNumber("CropConstrainToWarp", geometry.constrainCrop ? 1 : 0)
         try setNumber("CropConstrainToUnitSquare", geometry.constrainCrop ? 1 : 0)
+        if geometry.guided != originalGeometry?.guided {
+          for name in guideFields + [guideTransformField, guideCountField, "UprightGuidedDependentDigest"] {
+            CGImageMetadataRemoveTagWithPath(metadata, nil, "\(prefix):\(name)" as CFString)
+          }
+          if let guided = geometry.guided {
+            try setNumber("PerspectiveUpright", 5)
+            try setNumber(guideCountField, Float(guided.guides.count))
+            for (field, guide) in zip(guideFields, guided.guides) {
+              let values = [guide.start.x, guide.start.y, guide.end.x, guide.end.y]
+              let sequence = values.map { String($0) }.joined(separator: ",")
+              try set(field, sequence as CFString)
+            }
+            if let projection = guided.projection {
+              let matrix = projection.values.map { String($0) }.joined(separator: ",")
+              try set(guideTransformField, matrix as CFString)
+              try setNumber("UprightTransformCount", 6)
+            }
+          } else { try setNumber("PerspectiveUpright", 0) }
+        }
       }
     }
     if let crop = sensor?.crop, crop != previous?.crop {
@@ -448,7 +501,7 @@ public enum CameraRawXMP {
       }
       // Adobe writes one resource per ISO. Curves and categorical values do
       // not use the numeric interpolator; their top-level values still apply.
-      let numericFields = supportedFields.subtracting(curves.map(\.0)).subtracting(["WhiteBalance", "PostCropVignetteStyle", "CropConstrainToWarp"])
+      let numericFields = supportedFields.subtracting(curves.map(\.0)).subtracting(["WhiteBalance", "PostCropVignetteStyle", "CropConstrainToWarp"]).subtracting(uprightFields)
       var speeds = Set<Double>()
       var series: [String: [ISOSettings.Point]] = [:]
       for entry in entries {

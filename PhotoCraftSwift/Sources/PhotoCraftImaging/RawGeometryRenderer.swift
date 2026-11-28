@@ -1,22 +1,54 @@
 import Foundation
 import PhotoCraftCore
 
-enum RawGeometryRenderer {
+package struct RawGeometryLayout: Sendable {
+  let placement: ProjectiveTransform
+  let inverse: ProjectiveTransform
+  let bounds: IntRect
+  package let width: Int
+  package let height: Int
+
+  package func output(_ source: PathPoint) throws -> PathPoint {
+    let result = try placement.point(source.x * Double(width), source.y * Double(height))
+    return PathPoint((result.x - Double(bounds.x)) / Double(bounds.width),
+      (result.y - Double(bounds.y)) / Double(bounds.height))
+  }
+
+  package func source(_ output: PathPoint) throws -> PathPoint {
+    let result = try inverse.point(output.x * Double(bounds.width) + Double(bounds.x),
+      output.y * Double(bounds.height) + Double(bounds.y))
+    return PathPoint(result.x / Double(width), result.y / Double(height))
+  }
+}
+
+package enum RawGeometryRenderer {
   static func develop(_ pixels: Surface, geometry: RawGeometrySettings?, crop: RawCropBounds?) throws -> Surface {
-    let width = pixels.width, height = pixels.height
-    let cropRect = crop?.rectangle(width: width, height: height)
     guard let geometry, !geometry.isIdentity else {
-      if let cropRect { return try pixels.cropped(to: cropRect) }
+      if let crop { return try pixels.cropped(to: crop.rectangle(width: pixels.width, height: pixels.height)) }
       return pixels
     }
-    var placement = try placement(geometry, width: width, height: height)
+    let layout = try layout(width: pixels.width, height: pixels.height, geometry: geometry, crop: crop)
+    return try ProjectiveRaster.renderPaged(pixels, placement: layout.placement, bounds: layout.bounds, method: .bicubic)
+  }
+
+  package static func layout(width: Int, height: Int, geometry: RawGeometrySettings?,
+    crop: RawCropBounds?) throws -> RawGeometryLayout {
+    let cropRect = crop?.rectangle(width: width, height: height)
     let canvas = IntRect(x: 0, y: 0, width: width, height: height)
     var bounds = cropRect ?? canvas
+    guard let geometry, !geometry.isIdentity else {
+      return RawGeometryLayout(placement: .identity, inverse: .identity, bounds: bounds, width: width, height: height)
+    }
+    var placement = try placement(geometry, width: width, height: height)
+    if let guided = geometry.guided, guided.guides.count >= 2 {
+      let rectified = try RawUprightProjection.normalized(guided, width: width, height: height)
+      placement = try rectified.preceded(by: .scale(1 / Double(width), 1 / Double(height)))
+        .followed(by: .scale(Double(width), Double(height))).followed(by: placement)
+    }
     if geometry.constrainCrop {
       let covered = try constrainedBounds(placement, source: canvas, in: bounds)
       if let cropRect, covered != cropRect {
-        // Keep the recorded framing and dimensions while preventing a clear
-        // edge if the recorded crop was made against another renderer.
+        // Preserve the recorded output dimensions when the projection leaves a clear edge.
         let fit = Transform2D.translation(Double(cropRect.x), Double(cropRect.y))
           * .scale(Double(cropRect.width) / Double(covered.width), Double(cropRect.height) / Double(covered.height))
           * .translation(-Double(covered.x), -Double(covered.y))
@@ -25,7 +57,8 @@ enum RawGeometryRenderer {
         bounds = covered
       }
     }
-    return try ProjectiveRaster.renderPaged(pixels, placement: placement, bounds: bounds, method: .bicubic)
+    return RawGeometryLayout(placement: placement, inverse: try placement.inverted(),
+      bounds: bounds, width: width, height: height)
   }
 
   /// A centered homography combines keystone correction with the ordinary

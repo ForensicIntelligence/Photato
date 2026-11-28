@@ -259,6 +259,8 @@ public enum RawSourceIO {
     fileprivate let key: SensorKey
     fileprivate let pixels: Surface
     package let info: Info
+    package var width: Int { pixels.width }
+    package var height: Int { pixels.height }
 
     fileprivate init(key: SensorKey, pixels: Surface, info: Info) {
       self.key = key
@@ -580,6 +582,10 @@ public enum RawSourceIO {
       residentPixelLimit: residentPixelLimit)
     var settings = requested
     settings.decoderVersion = sensor.info.decoderVersion
+    if var guided = settings.geometry?.guided, guided.projection == nil, guided.guides.count >= 2 {
+      guided.projection = try RawUprightProjection.normalized(guided, width: sensor.width, height: sensor.height)
+      settings.geometry?.guided = guided
+    }
     let developed = try CameraRawEngine.develop(sensor.pixels, settings: settings.adjustments,
       maximumPixels: maximumPixels)
     let pixels = try RawGeometryRenderer.develop(developed, geometry: settings.geometry, crop: settings.crop)

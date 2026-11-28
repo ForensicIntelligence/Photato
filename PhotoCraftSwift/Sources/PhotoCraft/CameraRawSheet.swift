@@ -12,6 +12,8 @@ struct CameraRawSheet: View {
   private let gridInspectorOnly: Bool
   @State private var model = CameraRawWorkspace()
   @State private var group = "Light"
+  @State private var drawingUprightGuides = false
+  @State private var showUprightGuides = true
   @State private var band = 0
   @State private var wheel = 0
   @State private var curveChannel = 0
@@ -90,6 +92,14 @@ struct CameraRawSheet: View {
               let fit = min(geo.size.width/CGFloat(image.width),geo.size.height/CGFloat(image.height))
               Image(decorative:image,scale:1).resizable().interpolation(.high)
                 .frame(width:CGFloat(image.width)*fit*model.zoom,height:CGFloat(image.height)*fit*model.zoom)
+                .overlay {
+                  if group == "Geometry", model.preview, let layout = model.guideLayout,
+                    showUprightGuides || drawingUprightGuides {
+                    RawUprightGuideOverlay(layout: layout, guides: model.sensorSettings?.geometry?.guided?.guides ?? [],
+                      showGuides: showUprightGuides, editing: drawingUprightGuides && !model.rendering,
+                      change: changeUprightGuides)
+                  }
+                }
                 .frame(minWidth:geo.size.width,minHeight:geo.size.height)
             }
           }.background(Color(white:0.12))
@@ -487,6 +497,10 @@ struct CameraRawSheet: View {
   private var geometryControls: some View {
     let geometry = model.sensorSettings?.geometry ?? .init()
     return VStack(alignment: .leading, spacing: 8) {
+      RawUprightGuideControls(guides: geometry.guided?.guides ?? [],
+        canDraw: !gridInspectorOnly && model.guideLayout != nil && model.preview,
+        drawing: $drawingUprightGuides, showGuides: $showUprightGuides, change: changeUprightGuides)
+      Divider()
       ForEach(RawGeometrySettings.controls) { setting in
         control(setting.title, Binding(get: { Double(geometry[keyPath: setting.key]) }, set: { value in
           changeGeometry { $0[keyPath: setting.key] = Float(value) }
@@ -498,6 +512,22 @@ struct CameraRawSheet: View {
       Button("Reset Geometry") { changeGeometry { $0 = .init() } }
         .disabled(model.sensorSettings?.geometry == nil)
     }
+  }
+
+  private func changeUprightGuides(_ guides: [RawUprightGuide]) {
+    if guides.isEmpty {
+      changeGeometry { $0.guided = nil }
+      return
+    }
+    var settings = RawGuidedUpright(guides: guides)
+    do {
+      try settings.validate()
+      if guides.count >= 2, let width = model.guideLayout?.width ?? model.sensorInfo?.nativeWidth,
+        let height = model.guideLayout?.height ?? model.sensorInfo?.nativeHeight {
+        settings.projection = try RawUprightProjection.normalized(settings, width: width, height: height)
+      }
+      changeGeometry { $0.guided = settings }
+    } catch { model.error = error.localizedDescription }
   }
 
   private func changeGeometry(_ edit: (inout RawGeometrySettings) -> Void) {

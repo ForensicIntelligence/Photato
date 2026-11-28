@@ -12,6 +12,17 @@ extension RawDevelopment {
       (control.id, ["type": "number", "minimum": control.range.lowerBound, "maximum": control.range.upperBound] as [String:Any])
     })
     geometryFields["constrainCrop"] = ["type": "boolean"]
+    let point: [String: Any] = ["type": "object", "additionalProperties": false,
+      "required": ["x", "y"], "properties": ["x": coordinate, "y": coordinate]]
+    let guide: [String: Any] = ["type": "object", "additionalProperties": false,
+      "required": ["axis", "start", "end"], "properties": ["axis": ["type": "string",
+        "enum": RawUprightGuide.Axis.allCases.map(\.rawValue)], "start": point, "end": point]]
+    let projection: [String: Any] = ["type": "object", "additionalProperties": false,
+      "required": ["values"], "properties": ["values": ["type": "array", "minItems": 9, "maxItems": 9,
+        "items": ["type": "number"]]]]
+    geometryFields["guided"] = ["anyOf": [["type": "null"], ["type": "object", "additionalProperties": false,
+      "required": ["guides"], "properties": ["guides": ["type": "array", "minItems": 1,
+        "maxItems": RawGuidedUpright.maximumGuides, "items": guide], "projection": projection]]]]
     let geometry: [String:Any] = ["type": "object", "additionalProperties": false, "properties": geometryFields]
     return ["type":"object","additionalProperties":false,"properties":[
       "crop":["anyOf":[["type":"null"],bounds]],

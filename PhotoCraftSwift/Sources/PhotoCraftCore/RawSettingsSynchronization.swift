@@ -42,6 +42,7 @@ extension RawDevelopment {
         }
       }
       if before == nil || incoming.constrainCrop != original.constrainCrop { geometry.constrainCrop = incoming.constrainCrop }
+      if before == nil || incoming.guided != original.guided { geometry.guided = incoming.guided }
       result.geometry = geometry.isIdentity && !geometry.constrainCrop ? nil : geometry
     }
 

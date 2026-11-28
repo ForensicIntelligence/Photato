@@ -62,4 +62,46 @@ final class RawGeometryWorkflowTests: XCTestCase {
       XCTAssertEqual(shared.store.document, original)
     }
   }
+
+  @MainActor func testGuidedUprightHTTPResolvesTheProjectionAndCanClearGuidesWithoutResettingGeometry() async throws {
+    let url = try XCTUnwrap(Bundle.module.url(forResource: "synthetic-bayer", withExtension: "dng", subdirectory: "Fixtures/Raw"))
+    let bytes = try Data(contentsOf: url)
+    let original = try RawSourceIO.open(bytes, fileName: url.lastPathComponent)
+    let initial = try XCTUnwrap(original.layers.first)
+    let guides: [[String: Any]] = [
+      ["axis": "vertical", "start": ["x": 0.25, "y": 0.2], "end": ["x": 0.18, "y": 0.8]],
+      ["axis": "vertical", "start": ["x": 0.7, "y": 0.2], "end": ["x": 0.79, "y": 0.8]],
+    ]
+    let api = AutomationTests()
+    try await api.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      try service.share(shared)
+      let parameters: [String: Any] = ["layerID": initial.id.uuidString,
+        "settings": ["geometry": ["guided": ["guides": guides], "scale": 102]]]
+      let status = try await api.edit(service, shared, "raw.develop", parameters)
+      XCTAssertEqual(status, 200)
+      let corrected = shared.store.document
+      let settings = try XCTUnwrap(corrected.layers.first?.smartObject?.rawDevelopment)
+      let guided = try XCTUnwrap(settings.geometry?.guided)
+      XCTAssertEqual(guided.guides.count, 2)
+      let projection = try XCTUnwrap(guided.projection)
+      for guide in guided.guides {
+        let start = try projection.point(guide.start.x, guide.start.y)
+        let end = try projection.point(guide.end.x, guide.end.y)
+        XCTAssertEqual(start.x, end.x, accuracy: 1e-10)
+      }
+      XCTAssertEqual(corrected.layers.first?.smartObject?.data, bytes)
+      let saved = try CameraRawXMP.read(CameraRawXMP.write(settings), into: RawDevelopment())
+      XCTAssertEqual(saved.geometry, settings.geometry)
+
+      let cleared = try await api.edit(service, shared, "raw.develop", ["layerID": initial.id.uuidString,
+        "settings": ["geometry": ["guided": NSNull()]]])
+      XCTAssertEqual(cleared, 200)
+      XCTAssertEqual(shared.store.document.layers.first?.smartObject?.rawDevelopment?.geometry?.scale, 102)
+      XCTAssertNil(shared.store.document.layers.first?.smartObject?.rawDevelopment?.geometry?.guided)
+      let undo = try await api.edit(service, shared, "history.undo")
+      XCTAssertEqual(undo, 200)
+      XCTAssertEqual(shared.store.document, corrected)
+    }
+  }
 }
