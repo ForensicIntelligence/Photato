@@ -23,7 +23,7 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 824.** Preserve editable Photato guides in Adobe Camera Raw. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_824.md).
+**Development alpha — source build 825.** Keep automatic Camera Raw crops in DNG and XMP. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_825.md).
 
 ## Project layout
 

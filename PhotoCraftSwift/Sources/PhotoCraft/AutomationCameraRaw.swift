@@ -31,14 +31,19 @@ extension CameraRawSettings {
 enum CameraRawXMPAPI {
   static let name = "cameraRaw.settings.convert"
   static let definition = AutomationCommand.Definition(name: name,
-    parameters: ["mode": "raw or rendered", "xmp": "Camera Raw XMP text", "settings": "Photato Camera Raw settings"],
+    parameters: ["mode": "raw or rendered", "xmp": "Camera Raw XMP text", "settings": "Photato Camera Raw settings",
+      "sourceDimensions": "Full-resolution RAW source width and height before Geometry"],
     description: "Convert Camera Raw XMP and Photato settings without changing the shared document.",
-    optionalParameters: ["xmp", "settings"])
+    optionalParameters: ["xmp", "settings", "sourceDimensions"])
 
   static func schema(_ key: String) -> [String: Any] {
     switch key {
     case "mode": return ["type": "string", "enum": ["raw", "rendered"]]
     case "xmp": return ["type": "string", "minLength": 1, "maxLength": CameraRawXMP.maximumBytes]
+    case "sourceDimensions":
+      let dimension: [String: Any] = ["type": "integer", "minimum": 1, "maximum": RawSourceIO.maximumDimension]
+      return ["type": "object", "additionalProperties": false, "required": ["width", "height"],
+        "properties": ["width": dimension, "height": dimension]]
     default: return ["anyOf": [RawDevelopment.apiSchema, CameraRawSettings.apiSchema]]
     }
   }
@@ -60,6 +65,16 @@ enum CameraRawXMPAPI {
     guard (xmp == nil) != (settings == nil) else {
       throw AutomationFailure(status: 400, message: "Supply either XMP text or a settings object.")
     }
+    let dimensions: (width: Int, height: Int)?
+    if let value = command.parameters["sourceDimensions"] {
+      guard mode == "raw", settings != nil, case .object(let fields) = value,
+        Set(fields.keys) == ["width", "height"],
+        case .number(let width) = fields["width"], case .number(let height) = fields["height"],
+        let w = Int(exactly: width), let h = Int(exactly: height) else {
+        throw AutomationFailure(status: 400, message: "Supply integer source dimensions only when exporting RAW settings.")
+      }
+      dimensions = (w, h)
+    } else { dimensions = nil }
     do {
       if xmp != nil {
         let data = try packet(xmp)
@@ -76,7 +91,7 @@ enum CameraRawXMPAPI {
       guard let settings else { throw CraftError.invalid("Missing Camera Raw settings.") }
       let data = try JSONSerialization.data(withJSONObject: settings.jsonValue, options: .fragmentsAllowed)
       let output = try mode == "raw"
-        ? CameraRawXMP.write(RawDevelopment.decodeJSON(data))
+        ? CameraRawXMP.write(RawDevelopment.decodeJSON(data), sourceDimensions: dimensions)
         : CameraRawXMP.write(CameraRawSettings.decodeJSON(data))
       return ["mode": mode, "xmp": String(decoding: output, as: UTF8.self)]
     } catch let failure as AutomationFailure { throw failure }

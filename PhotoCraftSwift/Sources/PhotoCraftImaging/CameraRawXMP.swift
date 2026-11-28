@@ -11,6 +11,16 @@ public enum CameraRawXMP {
   private static let nativeNamespace = "https://forensicintelligence.ca/photato/ns/raw/1.0/"
   private static let nativePrefix = "photatoRaw"
   private static let nativeField = "Development"
+  private static let automaticCropField = "AutomaticGeometryCrop"
+
+  private struct AutomaticGeometryCrop: Codable {
+    let bounds: RawCropBounds
+    let geometry: RawGeometrySettings
+
+    func matches(_ crop: RawCropBounds, geometry: RawGeometrySettings) -> Bool {
+      bounds == crop && self.geometry == geometry && geometry.constrainCrop
+    }
+  }
 
   private static let scalars: [(String, String)] = [
     ("Exposure2012", "exposure"), ("Contrast2012", "contrast"),
@@ -150,7 +160,7 @@ public enum CameraRawXMP {
       let left = try packet.float("CropLeft"), let top = try packet.float("CropTop"),
       let right = try packet.float("CropRight"), let bottom = try packet.float("CropBottom"),
       let crop = try? RawCropBounds(left: left, top: top, right: right, bottom: bottom) {
-      result.crop = crop
+      result.crop = packet.automaticCrop?.matches(crop, geometry: geometry) == true ? nil : crop
     }
     try result.validate()
     return result
@@ -220,23 +230,24 @@ public enum CameraRawXMP {
     try write(settings, sensor: nil)
   }
 
-  public static func write(_ settings: RawDevelopment, replacing original: Data? = nil) throws -> Data {
+  public static func write(_ settings: RawDevelopment, replacing original: Data? = nil,
+    sourceDimensions: (width: Int, height: Int)? = nil) throws -> Data {
     try settings.validate()
-    return try write(settings.adjustments, sensor: settings, replacing: original)
+    return try write(settings.adjustments, sensor: settings, replacing: original, sourceDimensions: sourceDimensions)
   }
 
   static func writeStored(_ settings: RawDevelopment, replacing original: Data?, including sidecar: Data?,
-    marking: RawPhotoMarking? = nil) throws -> Data {
+    marking: RawPhotoMarking? = nil, sourceDimensions: (width: Int, height: Int)? = nil) throws -> Data {
     try settings.validate()
     return try write(settings.adjustments, sensor: settings, replacing: original,
-      including: sidecar, includeNativeDevelopment: true, marking: marking)
+      including: sidecar, includeNativeDevelopment: true, marking: marking, sourceDimensions: sourceDimensions)
   }
 
   static func writeStoredSidecar(_ settings: RawDevelopment, replacing previous: RawSourceIO.RelatedXMP?,
-    marking: RawPhotoMarking? = nil) throws -> Data {
+    marking: RawPhotoMarking? = nil, sourceDimensions: (width: Int, height: Int)? = nil) throws -> Data {
     try settings.validate()
     return try write(settings.adjustments, sensor: settings, replacing: previous?.data,
-      includeNativeDevelopment: true, preserving: previous?.settings, marking: marking)
+      includeNativeDevelopment: true, preserving: previous?.settings, marking: marking, sourceDimensions: sourceDimensions)
   }
 
   private static func tags(in metadata: CGImageMetadata) -> [CGImageMetadataTag] {
@@ -250,7 +261,9 @@ public enum CameraRawXMP {
     }
     let copied = tags(in: source)
     if copied.contains(where: { CGImageMetadataTagCopyNamespace($0) as String? == namespace }) {
-      for tag in tags(in: metadata) where CGImageMetadataTagCopyNamespace(tag) as String? == namespace {
+      for tag in tags(in: metadata) where CGImageMetadataTagCopyNamespace(tag) as String? == namespace
+        || (CGImageMetadataTagCopyNamespace(tag) as String? == nativeNamespace
+          && CGImageMetadataTagCopyName(tag) as String? == automaticCropField) {
         guard let prefix = CGImageMetadataTagCopyPrefix(tag) as String?,
           let name = CGImageMetadataTagCopyName(tag) as String?,
           CGImageMetadataRemoveTagWithPath(metadata, nil, "\(prefix):\(name)" as CFString) else {
@@ -296,16 +309,40 @@ public enum CameraRawXMP {
     return metadata
   }
 
-  private static func write(_ settings: CameraRawSettings, sensor: RawDevelopment?,
+  private static func write(_ settings: CameraRawSettings, sensor requested: RawDevelopment?,
     replacing original: Data? = nil, including sidecar: Data? = nil,
     includeNativeDevelopment: Bool = false, preserving previous: RawDevelopment? = nil,
-    marking: RawPhotoMarking? = nil) throws -> Data {
+    marking: RawPhotoMarking? = nil, sourceDimensions: (width: Int, height: Int)? = nil) throws -> Data {
     try settings.validate()
+    let sensor: RawDevelopment?
+    if let requested, let (width, height) = sourceDimensions {
+      guard (1...RawSourceIO.maximumDimension).contains(width), (1...RawSourceIO.maximumDimension).contains(height),
+        width <= RawSourceIO.maximumPixels / height else { throw CraftError.invalid("Invalid RAW source dimensions for XMP.") }
+      sensor = try RawGeometryRenderer.resolvingGuides(in: requested, width: width, height: height)
+    } else { sensor = requested }
     let metadata = try writableMetadata(replacing: original, including: sidecar)
     if let marking { try marking.write(into: metadata) }
     let originalTags = tags(in: metadata)
+    let nativeTag = originalTags.first { CGImageMetadataTagCopyNamespace($0) as String? == nativeNamespace }
+    let nativeAlias = nativeTag.flatMap { CGImageMetadataTagCopyPrefix($0) as String? } ?? nativePrefix
+    let priorAutomaticCrop = decodeAutomaticCrop(originalTags)
     let cameraTag = originalTags.first { CGImageMetadataTagCopyNamespace($0) as String? == namespace }
     let prefix = cameraTag.flatMap { CGImageMetadataTagCopyPrefix($0) as String? } ?? Self.prefix
+    func field(_ name: String) -> String? {
+      CGImageMetadataCopyStringValueWithPath(metadata, nil, "\(prefix):\(name)" as CFString) as String?
+    }
+    let automaticCrop: AutomaticGeometryCrop?
+    if let sensor, sensor.crop == nil, let geometry = sensor.geometry, geometry.constrainCrop {
+      if let (width, height) = sourceDimensions {
+        let crop = try RawGeometryRenderer.portableCrop(for: geometry, width: width, height: height)
+        automaticCrop = AutomaticGeometryCrop(bounds: crop, geometry: geometry)
+      } else if let priorAutomaticCrop, priorAutomaticCrop.geometry == geometry,
+        field("HasCrop")?.lowercased() == "true", field("CropAngle").flatMap(Float.init) == 0 {
+        let fields = ["CropLeft", "CropTop", "CropRight", "CropBottom"].compactMap { field($0).flatMap(Float.init) }
+        let bounds = priorAutomaticCrop.bounds
+        automaticCrop = fields == [bounds.left, bounds.top, bounds.right, bounds.bottom] ? priorAutomaticCrop : nil
+      } else { automaticCrop = nil }
+    } else { automaticCrop = nil }
     guard CGImageMetadataRegisterNamespaceForPrefix(metadata, namespace as CFString, prefix as CFString, nil) else {
       throw CraftError.invalid("Could not register the Camera Raw XMP namespace.")
     }
@@ -313,6 +350,15 @@ public enum CameraRawXMP {
       guard let tag = CGImageMetadataTagCreate(namespace as CFString, prefix as CFString, name as CFString, type, value),
         CGImageMetadataSetTagWithPath(metadata, nil, "\(prefix):\(name)" as CFString, tag) else {
         throw CraftError.invalid("Could not write Camera Raw XMP field \(name).")
+      }
+    }
+    func setNative<Value: Encodable>(_ name: String, _ value: Value) throws {
+      let encoder = JSONEncoder()
+      encoder.outputFormatting = [.sortedKeys]
+      let encoded = try encoder.encode(value).base64EncodedString()
+      guard CGImageMetadataRegisterNamespaceForPrefix(metadata, nativeNamespace as CFString, nativeAlias as CFString, nil),
+        CGImageMetadataSetValueWithPath(metadata, nil, "\(nativeAlias):\(name)" as CFString, encoded as CFString) else {
+        throw CraftError.invalid("Could not retain Photato’s native RAW settings in the XMP packet.")
       }
     }
     func number(_ value: Float) -> String {
@@ -338,7 +384,7 @@ public enum CameraRawXMP {
       let originalGeometry = previous?.geometry ?? original.flatMap { try? read($0, into: RawDevelopment()).geometry }
       let geometry = sensor.geometry ?? .init()
       let guidesChanged = geometry.guided != originalGeometry?.guided
-      if sensor.geometry != originalGeometry {
+      if sensor.geometry != originalGeometry || automaticCrop != nil {
         for control in RawGeometrySettings.controls {
           try setNumber(control.xmp, geometry[keyPath: control.key], previous: originalGeometry?[keyPath: control.key])
         }
@@ -373,7 +419,7 @@ public enum CameraRawXMP {
         }
       }
     }
-    if let crop = sensor?.crop, crop != previous?.crop {
+    if let crop = sensor?.crop ?? automaticCrop?.bounds, automaticCrop != nil || crop != previous?.crop {
       try set("HasCrop", "True" as CFString)
       try setNumber("CropLeft", crop.left)
       try setNumber("CropTop", crop.top)
@@ -382,7 +428,11 @@ public enum CameraRawXMP {
       try setNumber("CropAngle", 0)
     } else if let sensor, sensor.crop == nil {
       let previousCrop = previous?.crop ?? original.flatMap { try? read($0, into: RawDevelopment()).crop }
-      if previousCrop != nil { try set("HasCrop", "False" as CFString) }
+      if previousCrop != nil || priorAutomaticCrop != nil { try set("HasCrop", "False" as CFString) }
+    }
+    if let automaticCrop { try setNative(automaticCropField, automaticCrop) }
+    else if sensor != nil, priorAutomaticCrop != nil {
+      CGImageMetadataRemoveTagWithPath(metadata, nil, "\(nativeAlias):\(automaticCropField)" as CFString)
     }
     let previousAdjustments = previous?.adjustments
     for (field, control) in scalars {
@@ -427,15 +477,7 @@ public enum CameraRawXMP {
     if includeNativeDevelopment, let sensor {
       // Keep the portable controls in Adobe's namespace even though this
       // supplemental record also uses the native settings representation.
-      let encoder = JSONEncoder()
-      encoder.outputFormatting = [.sortedKeys]
-      let value = try encoder.encode(sensor).base64EncodedString()
-      let tag = originalTags.first { CGImageMetadataTagCopyNamespace($0) as String? == nativeNamespace }
-      let alias = tag.flatMap { CGImageMetadataTagCopyPrefix($0) as String? } ?? nativePrefix
-      guard CGImageMetadataRegisterNamespaceForPrefix(metadata, nativeNamespace as CFString, alias as CFString, nil),
-        CGImageMetadataSetValueWithPath(metadata, nil, "\(alias):\(nativeField)" as CFString, value as CFString) else {
-        throw CraftError.invalid("Could not retain Photato’s native RAW settings in the XMP packet.")
-      }
+      try setNative(nativeField, sensor)
     }
     guard let data = CGImageMetadataCreateXMPData(metadata, nil) as Data?, data.count <= maximumBytes else {
       throw CraftError.invalid("Could not write the Camera Raw XMP settings.")
@@ -463,9 +505,20 @@ public enum CameraRawXMP {
     }
   }
 
+  private static func decodeAutomaticCrop(_ tags: [CGImageMetadataTag]) -> AutomaticGeometryCrop? {
+    let tag = tags.first {
+      CGImageMetadataTagCopyNamespace($0) as String? == nativeNamespace
+        && CGImageMetadataTagCopyName($0) as String? == automaticCropField
+    }
+    guard let tag, let value = CGImageMetadataTagCopyValue(tag) as? String,
+      value.utf8.count <= 4096, let data = Data(base64Encoded: value) else { return nil }
+    return try? JSONDecoder().decode(AutomaticGeometryCrop.self, from: data)
+  }
+
   private struct Packet {
     let fields: [String: CGImageMetadataTag]
     let nativeDevelopment: RawDevelopment?
+    let automaticCrop: AutomaticGeometryCrop?
     var adaptiveValues: [String: Float] = [:]
 
     init(_ data: Data, readingPreset: Bool = false) throws {
@@ -483,6 +536,7 @@ public enum CameraRawXMP {
         throw CraftError.invalid("The XMP file has no supported Camera Raw adjustments.")
       }
       self.fields = fields
+      automaticCrop = decodeAutomaticCrop(tags)
       let native = tags.first { tag in
         CGImageMetadataTagCopyNamespace(tag) as String? == nativeNamespace
           && CGImageMetadataTagCopyName(tag) as String? == nativeField

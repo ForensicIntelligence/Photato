@@ -1,3 +1,17 @@
+## 2026-11-28 — Step 825 — Keep automatic Camera Raw crops in DNG and XMP
+
+The Camera Raw Save Settings command, DNG export and RAW sidecars save the crop calculated by Constrain Crop. A Photato export reopens with an automatic crop that updates when Geometry changes. External changes to the crop or geometry retain the portable crop when the file comes back.
+
+The production DNG opened at 299 × 292 in Adobe Camera Raw with Constrain Crop selected. Photato reopened it at 299 × 292 with an identical raster and the original sensor payload. An Adobe edit on a disposable copy opened in Photato at 215 × 231 with all four guides. Its crop rectangle took precedence over the unchanged Photato marker.
+
+Camera Raw 18.1.1 read and edited the crop written by Photato. The file retained the portable control state through both opens. [Adobe Camera Raw Geometry controls](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/crop-rotate-and-geometry/automatic-perspective-correction-camera-raw.html).
+
+Xcode built the app. All 73 focused checks passed. Both optimized architectures passed all 465 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+The measured crop round trip matches dimensions and saved bounds. Adobe pixel output still differs. Automatic Upright modes, guide loupe, rotated RAW crops, and physical hardware tests remain open.
+
+[Development record](DEVLOG.md#dev-step-825) · [Qualification](SOURCE_PUBLICATION_825.md).
+
 ## 2026-11-28 — Step 824 — Preserve editable Photato guides in Adobe Camera Raw
 
 Photato-authored Guided Upright corrections now include the projection context in editable DNG and XMP. Saving older Photato guide metadata adds the missing fields. An unchanged imported correction retains its existing context.
@@ -3047,11 +3061,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:824 -->
+<!-- current-status-step:825 -->
 
-Photato-authored Guided Upright corrections now include the projection context in editable DNG and XMP. Saving older Photato guide metadata adds the missing fields. An unchanged imported correction retains its existing context.
+The Camera Raw Save Settings command, DNG export and RAW sidecars save the crop calculated by Constrain Crop. A Photato export reopens with an automatic crop that updates when Geometry changes. External changes to the crop or geometry retain the portable crop when the file comes back.
 
-[Development record](DEVLOG.md#dev-step-824) · [Qualification](SOURCE_PUBLICATION_824.md).
+[Development record](DEVLOG.md#dev-step-825) · [Qualification](SOURCE_PUBLICATION_825.md).
 
 <!-- current-status:end -->
 
@@ -4082,6 +4096,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 822 | [Add manual Camera Raw Geometry](DEVLOG.md#dev-step-822) |
 | 2026-11-28 | 823 | [Straighten RAW photos with Guided Upright](DEVLOG.md#dev-step-823) |
 | 2026-11-28 | 824 | [Preserve editable Photato guides in Adobe Camera Raw](DEVLOG.md#dev-step-824) |
+| 2026-11-28 | 825 | [Keep automatic Camera Raw crops in DNG and XMP](DEVLOG.md#dev-step-825) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

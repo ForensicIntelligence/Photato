@@ -1,4 +1,5 @@
 import Foundation
+import ImageIO
 import PhotoCraftCore
 import XCTest
 @testable import PhotoCraftImaging
@@ -86,5 +87,57 @@ final class RawGeometryTests: XCTestCase {
     let reset = try CameraRawXMP.write(cleared, replacing: packet)
     XCTAssertNil(try CameraRawXMP.read(reset, into: RawDevelopment()).geometry)
     XCTAssertEqual(try CameraRawXMP.read(reset, into: RawDevelopment()).crop, stored.crop)
+  }
+
+  func testPortableGeometryCropRemainsAutomaticUntilExternallyChanged() throws {
+    var settings = RawDevelopment()
+    var geometry = RawGeometrySettings()
+    geometry.constrainCrop = true
+    geometry.guided = RawGuidedUpright(guides: [
+      .init(axis: .vertical, start: .init(0.25, 0.15), end: .init(0.13, 0.82)),
+      .init(axis: .vertical, start: .init(0.70, 0.18), end: .init(0.87, 0.85)),
+    ])
+    settings.geometry = geometry
+    let dimensions = (width: 360, height: 352)
+    let packet = try CameraRawXMP.write(settings, sourceDimensions: dimensions)
+    let reopened = try CameraRawXMP.read(packet, into: RawDevelopment())
+    XCTAssertNil(reopened.crop)
+    XCTAssertNotNil(reopened.geometry?.guided?.projection)
+
+    let original = try XCTUnwrap(CGImageMetadataCreateFromXMPData(packet as CFData))
+    let originalBounds = try RawGeometryRenderer.portableCrop(for: geometry, width: 360, height: 352)
+    XCTAssertEqual(CGImageMetadataCopyStringValueWithPath(original, nil, "crs:HasCrop" as CFString) as String?, "True")
+    let cropped = try XCTUnwrap(CGImageMetadataCreateMutableCopy(original))
+    let marker = "photatoRaw:AutomaticGeometryCrop" as CFString
+    XCTAssertNotNil(CGImageMetadataCopyStringValueWithPath(cropped, nil, marker))
+    XCTAssertTrue(CGImageMetadataRemoveTagWithPath(cropped, nil, marker))
+    let thirdParty = try XCTUnwrap(CGImageMetadataCreateXMPData(cropped, nil) as Data?)
+    XCTAssertEqual(try CameraRawXMP.read(thirdParty, into: RawDevelopment()).crop, originalBounds)
+
+    let edited = try XCTUnwrap(CGImageMetadataCreateMutableCopy(original))
+    XCTAssertTrue(CGImageMetadataSetValueWithPath(edited, nil, "crs:CropLeft" as CFString, "0.25" as CFString))
+    let changedCrop = try XCTUnwrap(CGImageMetadataCreateXMPData(edited, nil) as Data?)
+    XCTAssertEqual(try CameraRawXMP.read(changedCrop, into: RawDevelopment()).crop?.left, 0.25)
+    let tilted = try XCTUnwrap(CGImageMetadataCreateMutableCopy(original))
+    XCTAssertTrue(CGImageMetadataSetValueWithPath(tilted, nil, "crs:PerspectiveRotate" as CFString, "7.5" as CFString))
+    let changedGeometry = try XCTUnwrap(CGImageMetadataCreateXMPData(tilted, nil) as Data?)
+    XCTAssertEqual(try CameraRawXMP.read(changedGeometry, into: RawDevelopment()).crop, originalBounds)
+
+    var next = reopened
+    var changedGuides = try XCTUnwrap(next.geometry?.guided)
+    changedGuides.guides[0].end = .init(0.27, 0.82)
+    changedGuides.projection = nil
+    next.geometry?.guided = changedGuides
+    let recalculated = try CameraRawXMP.write(next, replacing: packet, sourceDimensions: dimensions)
+    let nextMetadata = try XCTUnwrap(CGImageMetadataCreateFromXMPData(recalculated as CFData))
+    XCTAssertNotEqual(CGImageMetadataCopyStringValueWithPath(original, nil, "crs:CropLeft" as CFString) as String?,
+      CGImageMetadataCopyStringValueWithPath(nextMetadata, nil, "crs:CropLeft" as CFString) as String?)
+    XCTAssertNil(try CameraRawXMP.read(recalculated, into: RawDevelopment()).crop)
+
+    next.geometry?.constrainCrop = false
+    let cleared = try CameraRawXMP.write(next, replacing: recalculated, sourceDimensions: dimensions)
+    let clearedMetadata = try XCTUnwrap(CGImageMetadataCreateFromXMPData(cleared as CFData))
+    XCTAssertEqual(CGImageMetadataCopyStringValueWithPath(clearedMetadata, nil, "crs:HasCrop" as CFString) as String?, "False")
+    XCTAssertNil(CGImageMetadataCopyStringValueWithPath(clearedMetadata, nil, marker))
   }
 }

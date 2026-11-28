@@ -120,4 +120,73 @@ final class RawGeometryWorkflowTests: XCTestCase {
       XCTAssertEqual(shared.store.document, corrected)
     }
   }
+
+  @MainActor func testPortableConstrainCropMatchesNativeAndAuthenticatedDownloads() async throws {
+    let url = try XCTUnwrap(Bundle.module.url(forResource: "synthetic-bayer", withExtension: "dng", subdirectory: "Fixtures/Raw"))
+    let source = try Data(contentsOf: url)
+    let document = try RawSourceIO.open(source, fileName: url.lastPathComponent)
+    let layer = try XCTUnwrap(document.layers.first)
+    var requested = try XCTUnwrap(layer.smartObject?.rawDevelopment)
+    requested.geometry = RawGeometrySettings()
+    requested.geometry?.offsetX = 15
+    requested.geometry?.constrainCrop = true
+    let (raster, settings, info) = try RawSourceIO.render(source, settings: requested, depth: document.depth)
+    XCTAssertLessThan(raster.width, document.width)
+    let workspace = CameraRawWorkspace()
+    defer { workspace.close() }
+    var filter = RasterFilter(.cameraRaw)
+    filter.cameraRaw = settings.adjustments
+    await workspace.prepare(document: document,
+      draft: FilterDraft(id: layer.id, filter: filter, rawDevelopment: layer.smartObject?.rawDevelopment), retainRawOutput: true)
+    workspace.changeSensor(settings)
+    await workspace.task?.value
+    let native = try workspace.settingsData(xmp: true)
+
+    func cropFields(_ packet: Data) throws -> [String] {
+      let meta = try XCTUnwrap(CGImageMetadataCreateFromXMPData(packet as CFData))
+      return try ["HasCrop", "CropTop", "CropLeft", "CropBottom", "CropRight", "CropConstrainToWarp"].map { key in
+        try XCTUnwrap(CGImageMetadataCopyStringValueWithPath(meta, nil, "crs:\(key)" as CFString) as String?)
+      }
+    }
+
+    let fields = try cropFields(native)
+    XCTAssertEqual(fields.first, "True")
+    XCTAssertEqual(fields.last, "1")
+    XCTAssertNil(try CameraRawXMP.read(native, into: RawDevelopment()).crop)
+    XCTAssertEqual(workspace.developedRawPreview?.width, raster.width)
+    let test = AutomationTests()
+    try await test.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: document)
+      try service.share(shared)
+      service.setDocumentTransfersEnabled(true)
+      let id = try XCTUnwrap(service.shares.first?.id)
+      let documentPath = "/v1/documents/\(id.uuidString)"
+      let develop = try await test.edit(service, shared, "raw.develop",
+        ["layerID": layer.id.uuidString, "settings": ["geometry": ["offsetX": 15, "constrainCrop": true]]])
+      XCTAssertEqual(develop, 200)
+      let expected = shared.store.document
+      let download = try await test.request(service, path: documentPath + "/smart-objects/\(layer.id.uuidString)/source.dng")
+      XCTAssertEqual(download.0.statusCode, 200)
+      let packet = try XCTUnwrap(RawSourceIO.embeddedDNGXMP(download.1))
+      XCTAssertEqual(try cropFields(packet), fields)
+      let reopened = try RawSourceIO.open(download.1, fileName: "Reopened.dng")
+      XCTAssertEqual([reopened.width, reopened.height], [raster.width, raster.height])
+      XCTAssertNil(reopened.layers.first?.smartObject?.rawDevelopment?.crop)
+
+      let rawJSON = try JSONSerialization.jsonObject(with: JSONEncoder().encode(settings))
+      var parameters: [String: Any] = ["mode": "raw", "settings": rawJSON,
+        "sourceDimensions": ["width": info.nativeWidth, "height": info.nativeHeight]]
+      let response = try await test.request(service, path: documentPath + "/commands", body: [
+        "command": "cameraRaw.settings.convert", "revision": service.revision(shared.store), "parameters": parameters
+      ])
+      XCTAssertEqual(response.0.statusCode, 200)
+      let result = try XCTUnwrap(JSONSerialization.jsonObject(with: response.1) as? [String: Any])
+      let xmp = try XCTUnwrap(result["xmp"] as? String)
+      XCTAssertEqual(try cropFields(Data(xmp.utf8)), fields)
+      parameters["sourceDimensions"] = ["width": 65_000, "height": 65_000]
+      let invalid = try await test.edit(service, shared, "cameraRaw.settings.convert", parameters)
+      XCTAssertEqual(invalid, 400)
+      XCTAssertEqual(shared.store.document, expected)
+    }
+  }
 }

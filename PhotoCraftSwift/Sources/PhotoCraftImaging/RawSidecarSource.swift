@@ -61,7 +61,9 @@ public struct RawSidecarSource: Sendable {
 
     let data: Data
     if let settings {
-      data = try CameraRawXMP.writeStoredSidecar(settings, replacing: existing, marking: marking)
+      let dimensions = try RawSourceIO.geometryExportDimensions(original, settings: settings)
+      data = try CameraRawXMP.writeStoredSidecar(settings, replacing: existing, marking: marking,
+        sourceDimensions: dimensions)
     } else if let marking {
       data = try CameraRawXMP.writeMarking(marking, replacing: existing?.data)
     } else { return self }

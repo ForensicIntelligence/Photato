@@ -1,3 +1,5 @@
+**Camera Raw development.** Continue Camera Raw Geometry with independent checks of automatic Upright modes and crop settings. [Development record](DEVLOG.md#dev-step-825) · [Qualification](SOURCE_PUBLICATION_825.md).
+
 **Camera Raw development.** Continue Camera Raw Geometry with portable constrained crops and independent checks of automatic Upright modes. [Development record](DEVLOG.md#dev-step-824) · [Qualification](SOURCE_PUBLICATION_824.md).
 
 **Camera Raw development.** Continue Camera Raw Geometry with independent checks of Upright modes and edited guide interchange. [Development record](DEVLOG.md#dev-step-823) · [Qualification](SOURCE_PUBLICATION_823.md).

@@ -139,4 +139,23 @@ final class RawSidecarSourceTests: XCTestCase {
       XCTAssertEqual(try Data(contentsOf: raw), bytes)
     }
   }
+
+  func testVendorSidecarCarriesTheAutomaticCropWithoutChangingTheSensorFile() throws {
+    try withNEF { raw, xmp, bytes in
+      let source = RawSidecarSource(url: raw, original: bytes, existing: nil)
+      var settings = RawDevelopment()
+      settings.geometry = RawGeometrySettings()
+      settings.geometry?.vertical = 15
+      settings.geometry?.constrainCrop = true
+      _ = try source.save(settings: settings)
+      let packet = try Data(contentsOf: xmp)
+      let meta = try XCTUnwrap(CGImageMetadataCreateFromXMPData(packet as CFData))
+      XCTAssertEqual(CGImageMetadataCopyStringValueWithPath(meta, nil, "crs:HasCrop" as CFString) as String?, "True")
+      let text = try XCTUnwrap(CGImageMetadataCopyStringValueWithPath(meta, nil, "crs:CropRight" as CFString) as String?)
+      let expected = try RawGeometryRenderer.portableCrop(for: XCTUnwrap(settings.geometry), width: 3008, height: 2000)
+      XCTAssertEqual(Float(text), expected.right)
+      XCTAssertEqual(try RawSourceIO.relatedSettings(for: raw), settings)
+      XCTAssertEqual(try Data(contentsOf: raw), bytes)
+    }
+  }
 }

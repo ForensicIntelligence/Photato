@@ -582,10 +582,7 @@ public enum RawSourceIO {
       residentPixelLimit: residentPixelLimit)
     var settings = requested
     settings.decoderVersion = sensor.info.decoderVersion
-    if var guided = settings.geometry?.guided, guided.projection == nil, guided.guides.count >= 2 {
-      guided.projection = try RawUprightProjection.normalized(guided, width: sensor.width, height: sensor.height)
-      settings.geometry?.guided = guided
-    }
+    settings = try RawGeometryRenderer.resolvingGuides(in: settings, width: sensor.width, height: sensor.height)
     let developed = try CameraRawEngine.develop(sensor.pixels, settings: settings.adjustments,
       maximumPixels: maximumPixels)
     let pixels = try RawGeometryRenderer.develop(developed, geometry: settings.geometry, crop: settings.crop)
@@ -606,10 +603,9 @@ public enum RawSourceIO {
     return try readSensor(key, settings: settings, disableToneMap: true, preferPaged: preferPaged).pixels
   }
 
-  private static func readSensor(_ key: SensorKey, settings: RawDevelopment, disableToneMap: Bool = false,
-    preferPaged: Bool = false, residentPixelLimit: Int = Surface.maximumDensePixels) throws -> SensorRaster {
-    let (raw, info) = try decoder(key.data, version: key.decoderVersion)
-    let depth = key.depth
+  /// The same configured sensor extent is used for rendering and editable export.
+  private static func sensorImage(_ raw: CIRAWFilter, info: Info, settings: RawDevelopment,
+    disableToneMap: Bool) throws -> CIImage {
     if let temperature = settings.temperature { raw.neutralTemperature = temperature }
     if let tint = settings.tint { raw.neutralTint = tint }
     raw.exposure = settings.exposure; raw.boostAmount = settings.boost; raw.boostShadowAmount = settings.shadowBoost
@@ -627,6 +623,25 @@ public enum RawSourceIO {
     let bounds = image.extent
     guard !bounds.isNull,!bounds.isInfinite,bounds.width.isFinite,bounds.height.isFinite,bounds.origin.x.isFinite,bounds.origin.y.isFinite,
       bounds.width >= 1,bounds.height >= 1,bounds.width <= CGFloat(maximumDimension),bounds.height <= CGFloat(maximumDimension),bounds.width*bounds.height <= CGFloat(maximumPixels),bounds.width.rounded() == bounds.width,bounds.height.rounded() == bounds.height else { throw CraftError.unsupported("RAW sensor output has invalid or oversized dimensions.") }
+    return image
+  }
+
+  static func geometryExportDimensions(_ data: Data, settings: RawDevelopment) throws -> (width: Int, height: Int)? {
+    guard let geometry = settings.geometry,
+      (geometry.constrainCrop && settings.crop == nil)
+      || (geometry.guided?.projection == nil && (geometry.guided?.guides.count ?? 0) >= 2) else { return nil }
+    try settings.validate()
+    let (raw, info) = try decoder(data, version: settings.decoderVersion)
+    let bounds = try sensorImage(raw, info: info, settings: settings, disableToneMap: false).extent
+    return (Int(bounds.width), Int(bounds.height))
+  }
+
+  private static func readSensor(_ key: SensorKey, settings: RawDevelopment, disableToneMap: Bool = false,
+    preferPaged: Bool = false, residentPixelLimit: Int = Surface.maximumDensePixels) throws -> SensorRaster {
+    let (raw, info) = try decoder(key.data, version: key.decoderVersion)
+    let depth = key.depth
+    let image = try sensorImage(raw, info: info, settings: settings, disableToneMap: disableToneMap)
+    let bounds = image.extent
     let w = Int(bounds.width), h = Int(bounds.height)
     let transparency = info.type == "com.adobe.raw-image" ? try RawLinearDNG.transparencyMask(in: key.data, width: w, height: h) : nil
     let space = CGColorSpace(name:CGColorSpace.extendedLinearSRGB)!

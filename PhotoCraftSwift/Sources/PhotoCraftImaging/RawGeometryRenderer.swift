@@ -22,6 +22,23 @@ package struct RawGeometryLayout: Sendable {
 }
 
 package enum RawGeometryRenderer {
+  static func resolvingGuides(in settings: RawDevelopment, width: Int, height: Int) throws -> RawDevelopment {
+    guard var guided = settings.geometry?.guided, guided.projection == nil, guided.guides.count >= 2 else {
+      return settings
+    }
+    guided.projection = try RawUprightProjection.normalized(guided, width: width, height: height)
+    var resolved = settings
+    resolved.geometry?.guided = guided
+    return resolved
+  }
+
+  static func portableCrop(for geometry: RawGeometrySettings, width: Int, height: Int) throws -> RawCropBounds {
+    let projected = try layout(width: width, height: height, geometry: geometry, crop: nil)
+    let bounds = projected.bounds
+    return try RawCropBounds(left: Float(bounds.x) / Float(width), top: Float(bounds.y) / Float(height),
+      right: Float(bounds.x + bounds.width) / Float(width), bottom: Float(bounds.y + bounds.height) / Float(height))
+  }
+
   static func develop(_ pixels: Surface, geometry: RawGeometrySettings?, crop: RawCropBounds?) throws -> Surface {
     guard let geometry, !geometry.isIdentity else {
       if let crop { return try pixels.cropped(to: crop.rectangle(width: pixels.width, height: pixels.height)) }

@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **824** · The 10 most recent entries, newest first.
+Source build **825** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 825 — Keep automatic Camera Raw crops in DNG and XMP
+
+The Camera Raw Save Settings command, DNG export and RAW sidecars save the crop calculated by Constrain Crop. A Photato export reopens with an automatic crop that updates when Geometry changes. External changes to the crop or geometry retain the portable crop when the file comes back.
+
+The production DNG opened at 299 × 292 in Adobe Camera Raw with Constrain Crop selected. Photato reopened it at 299 × 292 with an identical raster and the original sensor payload. An Adobe edit on a disposable copy opened in Photato at 215 × 231 with all four guides. Its crop rectangle took precedence over the unchanged Photato marker.
+
+Camera Raw 18.1.1 read and edited the crop written by Photato. The file retained the portable control state through both opens. [Adobe Camera Raw Geometry controls](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/crop-rotate-and-geometry/automatic-perspective-correction-camera-raw.html).
+
+Xcode built the app. All 73 focused checks passed. Both optimized architectures passed all 465 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+The measured crop round trip matches dimensions and saved bounds. Adobe pixel output still differs. Automatic Upright modes, guide loupe, rotated RAW crops, and physical hardware tests remain open.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-825) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_825.md).
 
 ## 2026-11-28 — Step 824 — Preserve editable Photato guides in Adobe Camera Raw
 
@@ -129,17 +143,3 @@ Xcode built the app and 51 focused application and imaging checks passed, includ
 HDR Panorama, larger brackets and exact Adobe projection, edge synthesis and rendered samples remain open. Photo registration supports 16 MP per source, 32 MP combined and a 16 MP result. Fill Edges supports up to 4 MP. Photato reads its standard 8-bit uncompressed transparency plane. Adobe’s compressed transparency planes still need qualification.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-816) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_816.md).
-
-## 2026-11-28 — Step 815 — Apply editable HDR automatic tone and color
-
-Apply Auto Settings in Camera Raw HDR Merge now writes Exposure, Contrast, Highlights, Shadows, Whites, Blacks, Vibrance and Saturation into the output DNG as editable Camera Raw settings. The dialog preview uses the same settings.
-
-Across six owned scenes, mean Exposure error against Adobe fell from 0.73 to 0.26 stops. The other seven sliders averaged 10.5 points from Adobe, down from 31.5. The DNG sensor payload was byte-identical with Auto on and off in all six Photato scenes. Adobe also retained its compressed sensor payload with Auto on and off in the textured scene.
-
-Adobe Camera Raw 18.1.1 wrote recipes for six owned 512 × 384 DNG brackets, including a terrace scene withheld while designing the adjustments. The independently read XMP and encoded sensor hashes are linked below. [Adobe Camera Raw HDR shortcuts](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/default-keyboard-shortcuts.html).
-
-Xcode built the app and all 47 focused application and imaging checks passed, including four added checks. Both optimized architectures passed all 422 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
-
-On the withheld terrace scene, the seven slider values improved on average, and Exposure diverged by 0.77 stops where the previous Exposure was 0.06 stops off. These results measure XMP settings and sensor payload preservation. Adobe-rendered pixels, real-world scenes, larger brackets and deghosting remain open.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-815) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_815.md).

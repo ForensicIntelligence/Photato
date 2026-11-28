@@ -86,7 +86,12 @@ import PhotoCraftImaging
   }
   func settingsData(xmp: Bool) throws -> Data {
     if let sensorSettings {
-      return try xmp ? CameraRawXMP.write(sensorSettings) : JSONEncoder().encode(sensorSettings)
+      guard xmp else { return try JSONEncoder().encode(sensorSettings) }
+      let dimensions: (width: Int, height: Int)?
+      if let sensorRaster { dimensions = (sensorRaster.width, sensorRaster.height) }
+      else if let guideLayout { dimensions = (guideLayout.width, guideLayout.height) }
+      else { dimensions = sensorInfo.map { ($0.nativeWidth, $0.nativeHeight) } }
+      return try CameraRawXMP.write(sensorSettings, sourceDimensions: dimensions)
     }
     return try xmp ? CameraRawXMP.write(settings) : JSONEncoder().encode(settings)
   }

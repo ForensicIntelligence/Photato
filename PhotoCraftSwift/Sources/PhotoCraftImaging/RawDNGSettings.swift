@@ -44,8 +44,10 @@ extension RawSourceIO {
 
   static func dngWithSettings(_ data: Data, settings: RawDevelopment, including sidecar: Data?,
     marking: RawPhotoMarking? = nil) throws -> Data {
-    try replacingDNGXMP(data) { packet in
-      try CameraRawXMP.writeStored(settings, replacing: packet, including: sidecar, marking: marking)
+    let dimensions = try geometryExportDimensions(data, settings: settings)
+    return try replacingDNGXMP(data) { packet in
+      try CameraRawXMP.writeStored(settings, replacing: packet, including: sidecar,
+        marking: marking, sourceDimensions: dimensions)
     }
   }
 
