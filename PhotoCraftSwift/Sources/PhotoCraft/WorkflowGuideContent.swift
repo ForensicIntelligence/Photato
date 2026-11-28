@@ -208,8 +208,11 @@ enum WorkflowGuideContent {
   ]
 
   static func suggestions(for context: WorkflowGuideContext, state: WorkflowGuideSnapshot, maximum: Int) -> [WorkflowGuideLesson] {
-    Array((choices[context] ?? []).filter { lesson in
-      switch lesson.requirement {
+    Array((choices[context] ?? []).filter { isEligible($0, in: state) }.prefix(maximum))
+  }
+
+  static func isEligible(_ lesson: WorkflowGuideLesson, in state: WorkflowGuideSnapshot) -> Bool {
+    switch lesson.requirement {
       case .document: state.documentID != nil
       case .layer: state.layerID != nil
       case .selection: state.hasSelection
@@ -218,13 +221,16 @@ enum WorkflowGuideContent {
       case .transformable: state.canTransform
       case .opacity: state.canChangeOpacity
       case .unmaskedRaster: state.isRaster && !state.hasMask && !state.isBackground && !state.isLocked
-      }
-    }.prefix(maximum))
+    }
+  }
+
+  static var lessons: [WorkflowGuideLesson] {
+    let byID = Dictionary(choices.values.joined().map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    return byID.values.sorted { $0.id < $1.id }
   }
 
   static var capability: [String: Any] {
-    let byID = Dictionary(choices.values.joined().map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-    let catalogue: [[String: Any]] = byID.values.sorted { $0.id < $1.id }.map { lesson in
+    let catalogue: [[String: Any]] = lessons.map { lesson in
       var entry: [String: Any] = [
         "id": lesson.id, "title": lesson.title, "requirement": lesson.requirement.rawValue,
         "steps": lesson.steps.map { step -> [String: Any] in

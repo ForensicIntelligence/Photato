@@ -853,7 +853,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 832 | 2026-11-28 | [Copy and paste Camera Raw edits](#dev-step-832) |
 | 833 | 2026-11-28 | [Transfer Guided Upright across RAW orientations](#dev-step-833) |
 | 834 | 2026-11-28 | [Add editable Camera Raw Linear Gradient masks](#dev-step-834) |
+| 835 | 2026-11-28 | [Radial Gradient, Welcome Tour and searchable Help](#dev-step-835) |
 <!-- history-index:end -->
+
+<a id="dev-step-835"></a>
+
+## 2026-11-28 — Step 835 — Radial Gradient, Welcome Tour and searchable Help
+
+**Qualified source checkpoint.** The base is build 834 at `1e424d180da48b147d0f4fe1c92bf04bfe040e17`.
+
+Camera Raw adds J for Radial Gradient, start-from-center drawing, editable move and rotation, Feather and inversion. Linear and radial masks share the same ordered stack. The original endpoint fields still represent linear endpoints when `radial` is absent from the Photato API recipe. With a radial shape they hold opposite corners in sensor axes, plus angle and Feather. Supported one-component Adobe Camera Raw XMP and embedded DNG recipes round-trip in Photato. Three Adobe reference masks and two live Photato saves each preserved 253,440 original sensor bytes. Adobe Camera Raw 18.1.1 rendered the inverted Photato save. Adobe-side mask editing and rendered pixel equality remain open. [Adobe radial filter guidance](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/masking-and-local-adjustments/radial-filters-camera-raw.html)
+
+A live drag left a numeric editor active in the first candidate. The shared handoff now commits the draft before taking the drag, and the geometry transaction preserves the latest controls. A subsequent test kept Contrast 15 and −1 EV while X inverted the moved mask. XMP preserved both changes. Adobe's registered Feather 25 exports show exposure changes beyond the current approximation's radial edge. The comparison combines coverage and Adobe's exposure response. The first comparison excluded the cropped Feather 50 reference. Registering it separately at a 73-pixel vertical offset recovered an aligned comparison. Adobe's median normalized output delta at the ellipse boundary was 0.172 for Feather 25 and 0.172 for Feather 50. Photato's current coverage reaches zero there for the uninverted mask. The comparison measures the Adobe exposure response rather than independent mask coverage.
+
+The new first-run Welcome Tour asks whether the user comes from Photoshop. The three-page switching route covers workspace, shortcuts and PSD handoff. The five-page editing route opens a separate editable practice image and covers layers, cropping, tonal adjustments, saving and export. Skip Tour and Done persist only a local completion flag. Help › Hands-on Tutorials reopens the tour. Help › Photato Help replaces the old status alert with 25 linked articles, menu and tool entries drawn from the installed catalog, shortcut search and access to eligible Workflow Guide lessons. `GET /v1/capabilities` includes the read-only Help index. The Photoshop API v2 operations are unaffected by this presentation change.
+
+The first Help build exceeded Swift's type-check limit on a nested tool-reference mapping. The repaired expression uses the shared tool catalog and explicit local values. The next Xcode build succeeded. On macOS 27.2.1, the isolated Debug app showed the first-run question, all three switching steps, all five beginner steps, the editable Field Notes practice document, Command-F shortcut search, an empty-search state, clickable related topics and Back, and the first step of an eligible Workflow Guide lesson. A locked Background rejected the opacity lesson with guidance. Both new Help tests and all nine Workflow Guide tests passed after correcting the test import from the product name to the PhotoCraft module. Xcode built the app, and 101 focused Camera Raw Debug tests passed in the mask qualification. Both optimized builds passed all 504 selected tests on Apple Silicon and translated Intel, including six new tests. The ad-hoc signed Universal ZIP was extracted and verified, and the app rendered an offscreen smoke image on both architectures.
+
+**Development progress.** 23d 4h 16m 54s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-834"></a>
 

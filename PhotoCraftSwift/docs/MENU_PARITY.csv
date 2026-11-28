@@ -796,7 +796,7 @@ Window > Tools,command,unavailable,,0,disabled placeholder
 Window > Contextual Task Bar,command,unavailable,,0,disabled placeholder
 Help,submenu,submenuAction:,,0,structure only
 Help > Photato Help…,command,help,/,1179648,partial native operation
-Help > Hands-on Tutorials…,command,unavailable,,0,disabled placeholder
+Help > Hands-on Tutorials…,command,showWelcomeTour,,0,partial native operation
 Help > What's New…,command,unavailable,,0,disabled placeholder
 Help > System Info…,command,unavailable,,0,disabled placeholder
 Help > GPU Compatibility…,command,unavailable,,0,disabled placeholder
@@ -806,6 +806,6 @@ Help > Manage My Account…,command,unavailable,,0,disabled placeholder
 Help > Sign In…,command,unavailable,,0,disabled placeholder
 Help > Updates…,command,unavailable,,0,disabled placeholder
 Help > Workspace Feature Map…,command,featureMap,,0,partial native operation
-Help > Port Status & Shortcuts,command,help,,0,partial native operation
+Help > Port Status & Shortcuts,command,showPortStatusHelp,,0,partial native operation
 Help > Open Source & Credits…,command,about,,0,partial native operation
 Help > Photato Automation API…,command,showAutomation,,0,partial native operation

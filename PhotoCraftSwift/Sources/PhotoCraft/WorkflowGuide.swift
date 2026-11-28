@@ -190,10 +190,13 @@ struct WorkflowGuideSnapshot: Equatable {
     if caption != title { caption = title }
   }
 
-  func start(_ lesson: WorkflowGuideLesson) {
-    guard let documentID = snapshot.documentID, suggestions.contains(lesson), !lesson.steps.isEmpty else { return }
+  @discardableResult func start(_ lesson: WorkflowGuideLesson) -> Bool {
+    guard let documentID = snapshot.documentID, WorkflowGuideContent.lessons.contains(lesson),
+      WorkflowGuideContent.isEligible(lesson, in: snapshot), !lesson.steps.isEmpty
+    else { return false }
     walkthrough = Walkthrough(lesson: lesson, documentID: documentID, baseline: snapshot)
     showMe()
+    return true
   }
 
   func next() {

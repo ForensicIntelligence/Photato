@@ -1,3 +1,17 @@
+## 2026-11-28 — Step 835 — Radial Gradient, Welcome Tour and searchable Help
+
+Photato asks whether you’re coming from Photoshop the first time it opens. The switching tour shows the workspace, keyboard shortcuts and PSD handoff. The beginner tour opens a practice image and guides you from the first edit to export. Help › Hands-on Tutorials opens the tour again.
+
+Help › Photato Help has 25 linked task articles, keyboard shortcut and keyword search, and a reference for the installed menus and tools. Start an eligible Workflow Guide lesson from an article to see its first step in the editor.
+
+Camera Raw adds J for Radial Gradient. Draw, move, resize or rotate the ellipse, set Feather, and press X to invert. An edit saved to DNG kept 253,440 original sensor bytes and rendered in Adobe Camera Raw 18.1.1. Adobe's feather response extends beyond Photato's current approximation.
+
+Both tour paths and Help were checked live on Apple Silicon. Xcode built the app and 112 focused Debug checks passed across the Camera Raw, Help and Workflow Guide runs. Both optimized builds passed all 504 selected tests on Apple Silicon and translated Intel, including six new tests. The ad-hoc signed Universal ZIP was extracted and verified, and the app rendered an offscreen smoke image on both architectures.
+
+**Development progress.** 23d 4h 16m 54s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-835) · [Qualification](SOURCE_PUBLICATION_835.md).
+
 ## 2026-11-28 — Step 834 — Add editable Camera Raw Linear Gradient masks
 
 Press M to open Masking on an original-backed RAW image. Draw and move a Linear Gradient, drag its handles, and adjust exposure or color inside its editable coverage. The name commits with Return or Tab. A DNG or XMP can carry the mask.
@@ -3181,11 +3195,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:834 -->
+<!-- current-status-step:835 -->
 
-Press M to open Masking on an original-backed RAW image. Draw and move a Linear Gradient, drag its handles, and adjust exposure or color inside its editable coverage. The name commits with Return or Tab. A DNG or XMP can carry the mask.
+The Welcome Tour covers both Photoshop migration and a guided first edit. Search Photato Help for a task, tool, or keyboard shortcut. Camera Raw has editable Radial Gradient masks alongside Linear Gradients.
 
-[Development record](DEVLOG.md#dev-step-834) · [Qualification](SOURCE_PUBLICATION_834.md).
+[Development record](DEVLOG.md#dev-step-835) · [Qualification](SOURCE_PUBLICATION_835.md).
 
 <!-- current-status:end -->
 
@@ -4226,6 +4240,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 832 | [Copy and paste Camera Raw edits](DEVLOG.md#dev-step-832) |
 | 2026-11-28 | 833 | [Transfer Guided Upright across RAW orientations](DEVLOG.md#dev-step-833) |
 | 2026-11-28 | 834 | [Add editable Camera Raw Linear Gradient masks](DEVLOG.md#dev-step-834) |
+| 2026-11-28 | 835 | [Radial Gradient, Welcome Tour and searchable Help](DEVLOG.md#dev-step-835) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

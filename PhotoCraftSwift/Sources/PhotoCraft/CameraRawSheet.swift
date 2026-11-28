@@ -20,7 +20,9 @@ struct CameraRawSheet: View {
   @State private var cropCustomHeight = 3.0
   @State private var cropStraightening = false
   @State private var maskSelection: UUID?
-  @State private var drawingLinearMask = false
+  private enum GradientTool: Equatable { case linear, radial }
+  @State private var gradientTool: GradientTool?
+  @AppStorage("photato.cameraRaw.radialFeather") private var radialFeather = 50.0
   @State private var showMaskOverlay = true
   @State private var maskName = ""
   @FocusState private var editingMaskName: Bool
@@ -124,8 +126,14 @@ struct CameraRawSheet: View {
                 .frame(width:CGFloat(image.width)*fit*model.zoom,height:CGFloat(image.height)*fit*model.zoom)
                 .overlay {
                   if group == "Masking", model.preview, let layout = model.guideLayout {
-                    RawLinearMaskCanvas(layout: layout, selection: selectedMask, drawing: drawingLinearMask,
-                      showOverlay: showMaskOverlay, commit: commitLinearMask)
+                    if gradientTool == .radial || selectedMask?.radial != nil {
+                      RawRadialMaskCanvas(layout: layout, selection: selectedMask, drawing: gradientTool == .radial,
+                        showOverlay: showMaskOverlay, feather: radialFeather,
+                        focusCanvas: focusMaskCanvas, commit: commitGradientGeometry)
+                    } else {
+                      RawLinearMaskCanvas(layout: layout, selection: selectedMask, drawing: gradientTool == .linear,
+                        showOverlay: showMaskOverlay, focusCanvas: focusMaskCanvas, commit: commitGradientGeometry)
+                    }
                   }
                   if group == "Geometry", model.preview, let layout = model.guideLayout,
                     model.sensorSettings?.geometry?.upright == nil, showUprightGuides || drawingUprightGuides {
@@ -299,7 +307,7 @@ struct CameraRawSheet: View {
       cropStraightening = false
       model.showCropEditor(selected == "Crop")
       filmstrip?.editingLocalMask = selected == "Masking"
-      if selected != "Masking" { drawingLinearMask = false }
+      if selected != "Masking" { gradientTool = nil }
     }
     .onChange(of: filmstrip?.activeSettings) { _, current in
       if filmstrip?.activeID == filmstripPhoto, let current { model.changeSensor(current, remember: false) }
@@ -544,29 +552,30 @@ struct CameraRawSheet: View {
       if group == "Curve" { curves }
     }
   }
-  private var linearMasks: [RawLinearMask] { model.sensorSettings?.localMasks ?? [] }
+  private var gradientMasks: [RawLinearMask] { model.sensorSettings?.localMasks ?? [] }
 
   private var selectedMask: RawLinearMask? {
-    guard !drawingLinearMask else { return nil }
-    return linearMasks.first { $0.id == maskSelection } ?? linearMasks.last
+    guard gradientTool == nil else { return nil }
+    return gradientMasks.first { $0.id == maskSelection } ?? gradientMasks.last
   }
 
   private var maskControls: some View {
     VStack(alignment: .leading, spacing: 9) {
-      Button("Linear Gradient", systemImage: "rectangle.lefthalf.inset.filled") {
-        drawingLinearMask = true
-        model.preview = true
-        showMaskOverlay = true
+      HStack {
+        Button("Linear Gradient", systemImage: "rectangle.lefthalf.inset.filled") { beginGradient(.linear) }
+          .keyboardShortcut("g", modifiers: [])
+        Button("Radial Gradient", systemImage: "circle.dotted") { beginGradient(.radial) }
+          .keyboardShortcut("j", modifiers: [])
       }
-      .keyboardShortcut("g", modifiers: [])
-      .disabled(linearMasks.count >= RawLinearMask.maximumCount || model.guideLayout == nil)
-      if drawingLinearMask {
-        Text("Drag from full effect to no effect.").font(.caption).foregroundStyle(.secondary)
-        Button("Cancel Gradient") { drawingLinearMask = false }
+      .disabled(gradientMasks.count >= RawLocalMask.maximumCount || model.guideLayout == nil)
+      if let gradientTool {
+        Text(gradientTool == .radial ? "Drag from the center outward." : "Drag from full effect to no effect.")
+          .font(.caption).foregroundStyle(.secondary)
+        Button("Cancel Gradient") { self.gradientTool = nil }
       }
-      if !linearMasks.isEmpty, let mask = selectedMask {
+      if !gradientMasks.isEmpty, let mask = selectedMask {
         Picker("Mask", selection: Binding(get: { selectedMask?.id }, set: { maskSelection = $0 })) {
-          ForEach(linearMasks) { Text($0.name).tag(Optional($0.id)) }
+          ForEach(gradientMasks) { Text($0.name).tag(Optional($0.id)) }
         }
         TextField("Mask Name", text: $maskName)
           .textFieldStyle(.roundedBorder)
@@ -585,6 +594,12 @@ struct CameraRawSheet: View {
         Toggle("Invert Gradient", isOn: Binding(get: { selectedMask?.inverted == true }, set: { value in
           updateMask { $0.inverted = value }
         })).keyboardShortcut("x", modifiers: [])
+        if let radial = mask.radial {
+          control("Feather", Binding(get: { selectedMask?.radial?.feather ?? radial.feather }, set: { feather in
+            radialFeather = feather
+            updateMask { $0.radial?.feather = feather }
+          }), 0...100)
+        }
         control("Amount", Binding(get: { Double(selectedMask?.amount ?? 1) * 100 }, set: { amount in
           updateMask { $0.amount = Float(amount / 100) }
         }), 0...200)
@@ -595,12 +610,18 @@ struct CameraRawSheet: View {
         }
         Button("Delete Mask", role: .destructive) {
           guard var settings = model.sensorSettings, let active = selectedMask else { return }
-          settings.localMasks = linearMasks.filter { $0.id != active.id }
+          settings.localMasks = gradientMasks.filter { $0.id != active.id }
           maskSelection = settings.localMasks?.last?.id
           model.changeSensor(settings)
         }
       }
     }
+  }
+
+  private func beginGradient(_ tool: GradientTool) {
+    gradientTool = tool
+    model.preview = true
+    showMaskOverlay = true
   }
 
   private func renameMask(_ id: UUID) {
@@ -614,12 +635,31 @@ struct CameraRawSheet: View {
   private func updateMask(_ change: (inout RawLinearMask) -> Void) {
     guard var mask = selectedMask else { return }
     change(&mask)
-    commitLinearMask(mask)
+    commitGradientMask(mask)
   }
 
-  private func commitLinearMask(_ incoming: RawLinearMask) {
+  private func focusMaskCanvas() {
+    guard let window = NSApp.currentEvent?.window ?? NSApp.keyWindow, window.isKeyWindow,
+      let editor = window.firstResponder as? NSTextView, editor.isFieldEditor
+    else { return }
+    window.makeFirstResponder(nil)
+  }
+
+  private func commitGradientGeometry(_ incoming: RawLinearMask) {
+    guard var current = gradientMasks.first(where: { $0.id == incoming.id }) else {
+      commitGradientMask(incoming)
+      return
+    }
+    // Ending field editing at the beginning of a drag can commit the name or a local adjustment.
+    current.full = incoming.full
+    current.zero = incoming.zero
+    current.radial?.angleDegrees = incoming.radial?.angleDegrees ?? 0
+    commitGradientMask(current)
+  }
+
+  private func commitGradientMask(_ incoming: RawLinearMask) {
     guard var settings = model.sensorSettings else { return }
-    var masks = linearMasks
+    var masks = gradientMasks
     var mask = incoming
     if let index = masks.firstIndex(where: { $0.id == mask.id }) {
       masks[index] = mask
@@ -633,7 +673,7 @@ struct CameraRawSheet: View {
     settings.localMasks = masks
     model.changeSensor(settings)
     maskSelection = mask.id
-    drawingLinearMask = false
+    gradientTool = nil
   }
 
   private var displayedCrop: RawCropBounds? {

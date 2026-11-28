@@ -30,6 +30,8 @@ The maintainer requires documentation of every development step, starting with t
 
 From the repository root, run `python3 scripts/check-diary.py --write` to refresh the [public diary](../DEVELOPER_DIARY.md) and [archive](../diary/README.md). Run `python3 scripts/check-diary.py` before publishing. Commit the source entries, generated pages, and updated README build number with the same source checkpoint. The Development diary check runs on pushes and pull requests to `main`.
 
+Before every checkpoint commit, read the active project goal's elapsed work time and record the duration in the root README and the checkpoint's development diary entry. Record the current Photoshop 2026 desktop workflow parity estimate beside it, with the basis for any change. Use the goal timer's cumulative work time and label the parity figure as an estimate. The milestone banner advances when the evidence supports the next 10-percentage-point milestone.
+
 Include the matching Release-configured Universal preview at `downloads/Photato-universal.zip` in each source checkpoint commit. Verify the extracted app’s signature, `arm64` and `x86_64` slices, and macOS 14.0 deployment target. Record the ZIP SHA-256 under `preview.archiveSHA256` in the checkpoint’s `SOURCE_PUBLICATION_<build>.json` and run `python3 scripts/check-universal-download.py` from the repository root before committing. Keep the README download beside the Photoshop output verification note. App Store releases require separate manual approval.
 
 For every meaningful investigation, design decision, implementation change, experiment and validation step, record:

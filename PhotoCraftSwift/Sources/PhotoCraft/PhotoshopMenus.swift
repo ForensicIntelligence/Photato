@@ -321,8 +321,9 @@ import PhotoCraftCore
       "Window > Properties": #selector(propertiesPanel),
       "Window > Swatches": #selector(swatchesPanel),
       "Help > Photato Help…": #selector(help),
+      "Help > Hands-on Tutorials…": #selector(showWelcomeTour),
       "Help > Workspace Feature Map…": #selector(featureMap),
-      "Help > Port Status & Shortcuts": #selector(help),
+      "Help > Port Status & Shortcuts": #selector(showPortStatusHelp),
       "Help > Open Source & Credits…": #selector(about),
       "Help > Photato Automation API…": #selector(showAutomation),
     ]

@@ -74,3 +74,61 @@ final class RawLinearMaskTests: XCTestCase {
     XCTAssertEqual(try CameraRawXMP.read(removed, into: RawDevelopment()).localMasks, [])
   }
 }
+
+extension RawLinearMaskTests {
+  func testAdobeRadialGradientRetainsRotatedCornersFeatherAndPolarity() throws {
+    let packet = Data("""
+      <x:xmpmeta xmlns:x="adobe:ns:meta/" xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/">
+        <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+          <rdf:Description rdf:about=""><crs:MaskGroupBasedCorrections><rdf:Seq>
+            <rdf:li><rdf:Description crs:What="Correction" crs:CorrectionAmount="1" crs:CorrectionActive="true"
+                crs:CorrectionName="Mask 1" crs:CorrectionSyncID="A51E9D8067E0404B8CC40F2F5B51B701"
+                crs:LocalExposure2012="-0.25">
+              <crs:CorrectionMasks><rdf:Seq><rdf:li crs:What="Mask/CircularGradient" crs:MaskActive="true"
+                crs:MaskName="Radial Gradient 1" crs:MaskBlendMode="0" crs:MaskInverted="true"
+                crs:MaskSyncID="721DE09EBFB440268465FEE8EBFEEC7C" crs:MaskValue="1"
+                crs:Top="0.497449" crs:Left="0.069227" crs:Bottom="0.494608" crs:Right="0.923222"
+                crs:Angle="-31.147252" crs:Midpoint="50" crs:Roundness="0" crs:Feather="25"
+                crs:Flipped="false" crs:Version="2"/>
+              </rdf:Seq></crs:CorrectionMasks>
+            </rdf:Description></rdf:li>
+          </rdf:Seq></crs:MaskGroupBasedCorrections></rdf:Description>
+        </rdf:RDF>
+      </x:xmpmeta>
+      """.utf8)
+    var settings = try CameraRawXMP.read(packet, into: RawDevelopment())
+    var radial = try XCTUnwrap(settings.localMasks?.first)
+    XCTAssertEqual(radial[.exposure], -1)
+    XCTAssertEqual(radial.radial, RawRadialGradient(angleDegrees: -31.147252, feather: 25))
+    XCTAssertTrue(radial.inverted)
+    let shape = try XCTUnwrap(radial.radial)
+    let size = CGSize(width: 360, height: 352)
+    let geometry = try XCTUnwrap(shape.geometry(full: radial.full, zero: radial.zero, in: size))
+    XCTAssertEqual(geometry.radii.width, 131.81771, accuracy: 0.001)
+    XCTAssertEqual(geometry.radii.height, 79.08163, accuracy: 0.001)
+    XCTAssertEqual(radial.coverage(at: geometry.center, size: size), 0)
+    XCTAssertEqual(radial.coverage(at: geometry.point(x: 1.1, y: 0), size: size), 1)
+    radial.inverted = false
+    radial.radial?.feather = 50
+    let linear = RawLinearMask(name: "Window", full: PathPoint(0.2, 0.5), zero: PathPoint(0.8, 0.5))
+    settings.localMasks = [radial, linear]
+    let rewritten = try CameraRawXMP.write(settings, replacing: packet)
+    let reopened = try CameraRawXMP.read(rewritten, into: RawDevelopment())
+    XCTAssertEqual(reopened.localMasks, [radial, linear])
+    let data = try JSONEncoder().encode(settings)
+    XCTAssertEqual(try JSONDecoder().decode(RawDevelopment.self, from: data).localMasks, [radial, linear])
+  }
+
+  func testRadialMaskDevelopsInsideAndKeepsOutsideSamples() throws {
+    let source = try Surface(width: 40, height: 30, depth: .f32, fill: Pixel(0.2, 0.3, 0.4, 0.8),
+      colorEncoding: .linearRGB)
+    let mask = RawLocalMask(name: "Radial", full: PathPoint(0.2, 0.2), zero: PathPoint(0.8, 0.8),
+      adjustments: ["exposure": -1], radial: RawRadialGradient(feather: 50))
+    let result = try RawLinearMaskRenderer.develop(source, masks: [mask], maximumPixels: 1_200)
+    XCTAssertEqual(result.linearPixel(x: 0, y: 0), source.linearPixel(x: 0, y: 0))
+    XCTAssertLessThan(result.linearPixel(x: 20, y: 15).r, source.linearPixel(x: 20, y: 15).r)
+    XCTAssertEqual(result.linearPixel(x: 20, y: 15).a, source.linearPixel(x: 20, y: 15).a)
+    XCTAssertGreaterThan(result.linearPixel(x: 30, y: 15).r, result.linearPixel(x: 20, y: 15).r)
+    XCTAssertLessThan(result.linearPixel(x: 30, y: 15).r, source.linearPixel(x: 30, y: 15).r)
+  }
+}

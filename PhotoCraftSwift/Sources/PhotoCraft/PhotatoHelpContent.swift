@@ -1,0 +1,262 @@
+import AppKit
+import Foundation
+
+struct PhotatoHelpTopic: Identifiable, Equatable {
+  let id: String
+  let category: String
+  let title: String
+  let keywords: String
+  let steps: [String]
+  var related: [String] = []
+  var lesson: String? = nil
+  var target: String? = nil
+  var shortcut: String? = nil
+  var available: Bool? = nil
+
+  func matches(_ query: String) -> Bool {
+    let readableShortcut = (shortcut ?? "").replacingOccurrences(of: "⌘", with: " command cmd ")
+      .replacingOccurrences(of: "⇧", with: " shift ").replacingOccurrences(of: "⌥", with: " option alt ")
+      .replacingOccurrences(of: "⌃", with: " control ctrl ")
+    let fields = [title, category, keywords, target ?? "", shortcut ?? "", readableShortcut] + steps
+    let text = fields.joined(separator: " ")
+    return query.split(whereSeparator: \.isWhitespace).allSatisfy { text.localizedStandardContains(String($0)) }
+  }
+}
+
+enum PhotatoHelpContent {
+  static let topics: [PhotatoHelpTopic] = [
+    .init(id: "start", category: "Getting Started", title: "Edit your first image",
+      keywords: "beginner basics getting started first steps practice image",
+      steps: [
+        "Choose File › Open (⌘O) to open an image. Choose File › New (⌘N) for a blank canvas.",
+        "In Layers, duplicate the original layer before changing pixels. Click the copy so edits go to that layer.",
+        "Use Crop (C) to frame the image. Choose Brush (B) and paint on a separate pixel layer, or add an adjustment from the Adjustments panel.",
+        "Choose File › Save As (⇧⌘S) and save a .photato document to keep layers and masks. Export a PNG or JPEG when you’re ready to share."
+      ], related: ["workspace", "layers", "crop", "save"], lesson: "paint-with-brush", target: "File > Open…"),
+    .init(id: "switching", category: "Getting Started", title: "Switch from Photoshop",
+      keywords: "adobe migration comparison coming from photoshop PSD PSB compatibility keyboard shortcuts",
+      steps: [
+        "Tools are on the left, tool options are across the top, and Layers, Channels and Paths are in the right dock. Window opens panels and workspaces.",
+        "Use V for Move, M for Marquee, B for Brush, T for Type, ⌘T for Free Transform and ⌘0 to fit. The shortcut reference lists the commands in this build.",
+        "Open a copy of a sample PSD or PSB and check its layers, masks, color profile and effects before using it for production. Keep the original. Check the Workspace Feature Map for the commands and behaviors this build supports.",
+        "For Photato-specific workflows, turn on Window › Workflow Guide or learn about the optional local Automation API."
+      ], related: ["workspace", "save", "automation", "help-reference"], target: "Help > Workspace Feature Map…"),
+    .init(id: "workspace", category: "Getting Started", title: "Find tools, options and panels",
+      keywords: "toolbar options bar dock tabs fit zoom pan panels workspace shortcut",
+      steps: [
+        "Select a tool on the left, then use the options across the top. Right-click a tool to see related tools and their shortcuts.",
+        "Use the tabs above the canvas to switch documents. Press ⌘0 to fit the canvas or choose View › 100% to inspect pixels.",
+        "Open Layers, History or other panels from Window. Use Window › Workspace for saved layouts."
+      ], related: ["switching", "history", "help-reference"], lesson: "fit-and-inspect", target: "Window > Workspace"),
+    .init(id: "layers", category: "Editing", title: "Organize and blend layers",
+      keywords: "opacity fill duplicate layer blend mode groups transparency clipping group smart object panel",
+      steps: [
+        "Select a row in Layers to make it the editing target. Drag a row to change stack order. Use the eye to toggle visibility.",
+        "Use the Opacity pop-up or percentage field to blend the active layer with what’s underneath. Choose a blend mode from the menu beside it.",
+        "Choose Layer › Duplicate Layer to preserve the original before destructive changes. Use Layer › Group Layers (⌘G) to keep related layers together."
+      ], related: ["masks", "adjust", "smart"], lesson: "blend-opacity", target: "Window > Layers"),
+    .init(id: "selection", category: "Editing", title: "Select part of the canvas",
+      keywords: "marquee ellipse oval lasso rectangle magic wand object subject selection subtract feather",
+      steps: [
+        "Choose a Marquee or Lasso tool and draw on the canvas. Use the mode buttons in the options bar to replace, add, subtract or intersect.",
+        "Drag inside a marquee to reposition it. Choose Select › Inverse to switch selected and unselected pixels.",
+        "Use Select › Select and Mask to refine supported edges, or Select › Save Selection to store coverage for another edit."
+      ], related: ["masks", "channels", "crop"], lesson: "create-selection", target: "Select"),
+    .init(id: "masks", category: "Editing", title: "Reveal or hide pixels with a mask",
+      keywords: "layer mask black white grey alpha non destructive clipping invert feather",
+      steps: [
+        "Select an eligible layer and choose Layer › Layer Mask › Reveal All, or use the Add Mask button in Layers.",
+        "Click the mask thumbnail. Use Brush with black to hide pixels and white to reveal them.",
+        "Use Properties for supported mask controls such as Density and Feather. Click the image thumbnail to edit pixels again."
+      ], related: ["layers", "selection", "channels"], lesson: "add-layer-mask", target: "Layer > Layer Mask > Reveal All"),
+    .init(id: "paint", category: "Editing", title: "Paint or retouch on a separate layer",
+      keywords: "brush pencil eraser clone stamp heal spot healing gradient paint bucket size hardness opacity color",
+      steps: [
+        "Choose Layer › New › Layer to add a pixel layer and select Brush (B). Click the foreground swatch to choose a color.",
+        "Set size, hardness, opacity or flow in the tool options. Use the bracket keys to resize the brush with the canvas focused.",
+        "For a blemish, duplicate the image layer and use Spot Healing Brush. For Clone Stamp, hold Option while clicking to set the source before painting."
+      ], related: ["layers", "masks", "history"], lesson: "paint-with-brush", target: "Window > Brushes"),
+    .init(id: "crop", category: "Editing", title: "Crop, resize or transform",
+      keywords: "crop frame straighten ratio transform rotate resize image size canvas size zoom resample",
+      steps: [
+        "Choose Crop (C), drag the crop edges and inspect the result. Press Return to apply or Escape to cancel.",
+        "Choose Image › Image Size to change image dimensions or Image › Canvas Size to change the document boundary.",
+        "Choose Edit › Free Transform (⌘T) to move, scale or rotate the selected layer. Drag a handle and press Return to apply."
+      ], related: ["workspace", "selection", "save"], lesson: "crop-document", target: "Edit > Free Transform"),
+    .init(id: "type", category: "Editing", title: "Add editable type, shapes or paths",
+      keywords: "text font paragraph typography horizontal vertical rectangle pen Bézier vector shape",
+      steps: [
+        "Choose Type (T), click to place point text, and use the options bar or Character panel to set the font and size.",
+        "Choose a shape tool (U) and drag to create a shape. Change its fill and stroke in the options bar or Properties.",
+        "Use Pen (P) to make a path. Use the Paths panel to select and manage saved paths. Keep an editable copy before rasterizing."
+      ], related: ["layers", "crop", "save"], lesson: "add-type", target: "Window > Character"),
+    .init(id: "channels", category: "Editing", title: "Inspect color channels and save selections",
+      keywords: "channels RGB CMYK Lab grayscale spots alpha quick mask",
+      steps: [
+        "Open Window › Channels. Select a component channel to inspect or edit that component where supported. Select the composite row to return.",
+        "Choose Select › Save Selection to keep reusable coverage as an alpha channel. Use Select › Load Selection to restore it.",
+        "Press Q to enter or leave Quick Mask. Check the active editing target before painting or exporting."
+      ], related: ["selection", "masks", "color"], lesson: "save-selection", target: "Window > Channels"),
+    .init(id: "adjust", category: "Color & Effects", title: "Adjust color and tone",
+      keywords: "levels curves contrast color balance vibrance hue saturation adjustment layers color lookup LUT modern",
+      steps: [
+        "Use Adjustments to create an editable adjustment layer above the image. Select the adjustment and change values in Properties.",
+        "Use Levels to set tonal endpoints or Curves to adjust regions of the tonal range. Toggle the adjustment’s eye to compare.",
+        "Use the adjustment layer’s mask to limit the effect and save an editable file before flattening."
+      ], related: ["masks", "layers", "color", "raw"], target: "Window > Adjustments"),
+    .init(id: "color", category: "Color & Effects", title: "Manage color profiles and depth",
+      keywords: "ICC color management monitor proof gamut sRGB CMYK Lab mode 8-bit 16-bit 32-bit print soft proof",
+      steps: [
+        "Check the profile and color mode before you edit. Use Image › Mode for a deliberate mode or bit-depth change.",
+        "Assign Profile changes the interpretation of existing values. Convert to Profile transforms values to preserve appearance where supported. Keep a copy before either operation.",
+        "Choose View › Proof Setup and Proof Colors to preview represented print conditions. Confirm the profile and format before delivery."
+      ], related: ["adjust", "channels", "save"], target: "View > Proof Setup"),
+    .init(id: "smart", category: "Color & Effects", title: "Use Smart Objects and Smart Filters",
+      keywords: "non destructive embedded linked placement SmartObject filter mask effects rasterize",
+      steps: [
+        "Place an embedded asset or convert eligible layers to a Smart Object from the Layer menu. Double-click the thumbnail to edit supported embedded contents.",
+        "Apply an eligible filter to the Smart Object. Use the filter row to reopen its settings or the filter’s eye to compare.",
+        "Keep embedded or linked source artwork available. Check the target file format and reopen a copy to validate interchange."
+      ], related: ["layers", "masks", "save"], target: "Layer > Smart Objects"),
+    .init(id: "raw", category: "Color & Effects", title: "Develop RAW images",
+      keywords: "camera raw DNG XMP exposure highlight crop geometry upright masking radial linear HDR panorama filmstrip",
+      steps: [
+        "Open a supported RAW image to edit its sensor settings. Use Light and Color for global adjustments. Check the preview before committing.",
+        "Press M for Masking. Press G for a Linear Gradient or J for a Radial Gradient. The overlay shows the affected area. Use X to invert the selected gradient with the canvas focused.",
+        "Use Done to save eligible RAW settings or an XMP sidecar. Save Image exports developed pixels. The Camera Raw Filter works on already rendered raster data and offers a different set of controls."
+      ], related: ["adjust", "crop", "save"], target: "Filter > Camera Raw Filter…"),
+    .init(id: "filters", category: "Color & Effects", title: "Apply filters and compare results",
+      keywords: "filter gallery blur noise sharpen liquify vanishing point layer effect preview",
+      steps: [
+        "Select a pixel layer, or prepare a Smart Object when the intended filter can run as an editable Smart Filter.",
+        "Choose a filter such as Gaussian Blur from Filter. If the dialog offers Preview, compare the filtered and original image at the same zoom before applying.",
+        "Use Filter › Vanishing Point for supported perspective edits. For Liquify or another specialized workspace, check the preview and cancel to discard the preview changes."
+      ], related: ["smart", "paint", "history"], target: "Filter"),
+    .init(id: "repair", category: "Color & Effects", title: "Fill a selection or replace the sky",
+      keywords: "content aware fill sky replacement retouch repair inpainting patch background",
+      steps: [
+        "For a repair, select the area and open Edit › Content-Aware Fill. Review the proposed fill and available output options before applying.",
+        "To replace a sky, open Edit › Sky Replacement. Choose or import an image, preview the edge, and adjust edge, scale and lighting controls as needed.",
+        "Use separate layers where the workspace supports them, so you can hide the new result and compare the original."
+      ], related: ["selection", "paint", "ai"], target: "Edit > Content-Aware Fill…"),
+    .init(id: "combine", category: "Color & Effects", title: "Merge exposures or stitch a panorama",
+      keywords: "hdr merge photomerge panorama exposure bracket align geometry registration",
+      steps: [
+        "Use overlapping photographs for panorama stitching or different exposures of the same view for HDR. Keep the source files available.",
+        "Choose File › Automate › Photomerge or Merge to HDR Pro for the native document workflows. Inspect the alignment and preview before committing.",
+        "For supported RAW originals, select the photos in Camera Raw and use the merge menu. Save the new DNG as its own file so the originals remain available."
+      ], related: ["raw", "crop", "save"], target: "File > Automate > Photomerge…"),
+    .init(id: "history", category: "Working with Files", title: "Undo edits and recover work",
+      keywords: "undo redo history recovery autosave restore revert snapshot",
+      steps: [
+        "Use Edit › Undo (⌘Z) to go back or Edit › Redo (⇧⌘Z) to go forward. Open Window › History to inspect recent operations.",
+        "Save your editable document regularly. If the app offers a recovered document, review it, then save it under a distinct name before replacing anything.",
+        "When a file needs an earlier revision, preserve your current copy before using Revert or opening a backup."
+      ], related: ["workspace", "save"], lesson: "undo-and-redo", target: "Window > History"),
+    .init(id: "save", category: "Working with Files", title: "Save an editable document or export a copy",
+      keywords: "save as save a copy export jpeg jpg png tiff psd psb xmp photato file output print",
+      steps: [
+        "Save a .photato file when you need to retain Photato edits, layers and masks. Use Save As to start a separate file.",
+        "Export PNG for lossless web delivery, JPEG for smaller photo files, or TIFF for supported high-depth and print workflows.",
+        "For PSD or PSB interchange, save to a new file and reopen it in the destination editor. Verify represented layer types, profiles and masks before delivering."
+      ], related: ["history", "color", "automation"], lesson: "export-copy", target: "File > Export"),
+    .init(id: "print", category: "Working with Files", title: "Proof and print an image",
+      keywords: "printer paper layout margins crop labels print pdf separations spot plates proof gamut",
+      steps: [
+        "Check the source profile and proof setup, then choose File › Print. Select paper size and orientation and review the page preview.",
+        "Use the print controls for supported color handling, scale and output marks. Inspect the placement at the actual page size.",
+        "If you need separations or spot plates, verify that the source and output represent the intended inks. Proof a copy before sending a production job."
+      ], related: ["color", "channels", "save"], target: "File > Print…"),
+    .init(id: "artboards", category: "Working with Files", title: "Arrange and export artboards",
+      keywords: "artboard boards slices guides layout web assets multi page PDF",
+      steps: [
+        "Choose Artboard in the Move tool group. Create an artboard and organize the layers you want to keep inside it.",
+        "Name each artboard in Layers and check its edges and layer order before delivery.",
+        "Use File › Export › Artboards to Files or Artboards to PDF for represented output. Inspect the exported sizes and page order."
+      ], related: ["layers", "crop", "save"], target: "File > Export > Artboards to Files…"),
+    .init(id: "timeline", category: "Working with Files", title: "Work with frames and the timeline",
+      keywords: "timeline animation frames video keyframes playback audio gif movie",
+      steps: [
+        "Open Window › Timeline and choose an available frame or video workflow. Use the timeline controls to set the playhead and inspect timing.",
+        "In frame animation, review the layer visibility and duration for each frame. Preview playback before trying an export.",
+        "Save the editable document first. Confirm format, frame rate and playback in the exported copy because editing and export support vary by workflow."
+      ], related: ["layers", "history", "save"], target: "Window > Timeline"),
+    .init(id: "automation", category: "Photato", title: "Automate a workflow",
+      keywords: "workflow guide actions batch scripting API Photoshop Firefly HTTP tools network alpha",
+      steps: [
+        "Use Window › Actions for supported desktop recordings, or File › Automate and File › Scripts for represented batch workflows.",
+        "Open Help › Photato Automation API to review the optional local HTTP server and access preferences. The API publishes document commands and accepted parameters at GET /v1/capabilities.",
+        "For Firefly Photoshop API v2 clients, check the compatibility matrix for implemented endpoints. Use test copies before automating writes."
+      ], related: ["save", "switching", "help-reference"], target: "Help > Photato Automation API…"),
+    .init(id: "ai", category: "Photato", title: "Use optional AI tools",
+      keywords: "apple intelligence machine learning local model private cloud compute vision generative fill subject background",
+      steps: [
+        "Check Apple Intelligence and model availability on your Mac. The workspace exposes eligible options for the current OS and hardware.",
+        "Use Select Subject or Remove Background on supported source layers. Review the resulting selection or editable mask before saving.",
+        "Review the selected model or provider before sending a prompt. Keep the original layer and compare generated changes at 100%."
+      ], related: ["selection", "masks", "save"]),
+    .init(id: "help-reference", category: "Photato", title: "Find a command or a keyboard shortcut",
+      keywords: "help search shortcuts command keyboard menu tool available support reference",
+      steps: [
+        "Press ⌘F in this window and search a task, tool, menu name or shortcut. Select a result to read its instructions and related topics.",
+        "Menu and tool entries show the current build’s bindings and whether an action is implemented. Actions may also depend on the active document and layer.",
+        "Open Help › Hands-on Tutorials to replay onboarding. The Workflow Guide can display highlights for supported steps while you edit."
+      ], related: ["workspace", "switching"]),
+  ]
+
+  @MainActor static func reference(in menu: NSMenu?) -> [PhotatoHelpTopic] {
+    func visit(_ menu: NSMenu) -> [PhotatoHelpTopic] {
+      menu.items.flatMap { item -> [PhotatoHelpTopic] in
+        guard !item.isHidden, !item.isSeparatorItem else { return [] }
+        if let submenu = item.submenu, !submenu.items.isEmpty { return visit(submenu) }
+        guard let path = item.identifier?.rawValue, path.contains(" > ") else { return [] }
+        let key = shortcut(item.keyEquivalent, modifiers: item.keyEquivalentModifierMask)
+        let aliases = (PhotoshopMenuCatalog.alternativeShortcuts[path] ?? []).compactMap {
+          shortcut($0.key, modifiers: $0.modifiers)
+        }
+        let keys = ([key].compactMap { $0 } + aliases).joined(separator: " or ")
+        return [.init(id: "menu:" + path, category: "Menu Reference", title: item.title,
+          keywords: "shortcut keyboard " + (item.action == nil ? "unavailable" : "available"),
+          steps: [item.action == nil
+            ? "This menu item is listed for reference and is unavailable in this build."
+            : "Use this command from the listed menu. Availability can depend on the active document, tool or selection."],
+          related: ["help-reference"], target: path, shortcut: keys.isEmpty ? nil : keys, available: item.action != nil)]
+      }
+    }
+    let menus = menu.map(visit) ?? []
+    let tools: [PhotatoHelpTopic] = WorkspaceCatalog.tools.map { tool in
+      let available = tool.native != nil
+      let summary = available
+        ? "Select this tool in the left toolbar. Right-click its group to find related tools and use the options across the top to control it."
+        : "This tool is listed for reference and is unavailable in this build."
+      let keywords = available ? "toolbar shortcut available" : "toolbar shortcut unavailable"
+      let binding = tool.shortcut.isEmpty ? nil : tool.shortcut
+      return PhotatoHelpTopic(id: "tool:" + tool.id, category: "Tool Reference", title: tool.title,
+        keywords: keywords, steps: [summary], related: ["workspace"], shortcut: binding, available: available)
+    }
+    var seen = Set<String>()
+    return (menus + tools).filter { seen.insert($0.id).inserted }
+  }
+
+  private static func shortcut(_ key: String, modifiers: NSEvent.ModifierFlags) -> String? {
+    guard !key.isEmpty else { return nil }
+    let map: [String: String] = ["\u{1b}": "Esc", "\r": "Return", "\u{7f}": "Delete", " ": "Space",
+      "\u{f700}": "↑", "\u{f701}": "↓", "\u{f702}": "←", "\u{f703}": "→"]
+    let text = map[key] ?? key.unicodeScalars.first.map { scalar in
+      (0xf704...0xf726).contains(scalar.value) ? "F\(scalar.value - 0xf703)" : key.uppercased()
+    } ?? key
+    let symbols: [(NSEvent.ModifierFlags, String)] = [(.control, "⌃"), (.option, "⌥"), (.shift, "⇧"), (.command, "⌘")]
+    return symbols.filter { modifiers.contains($0.0) }.map(\.1).joined() + text
+  }
+
+  static var capabilities: [String: Any] {
+    ["menu": "Help > Photato Help…",
+     "tutorialMenu": "Help > Hands-on Tutorials…",
+     "onboardingPaths": ["Switch from Photoshop", "Learn image editing"],
+     "topics": topics.map { topic -> [String: Any] in
+       ["id": topic.id, "category": topic.category, "title": topic.title,
+        "steps": topic.steps, "related": topic.related]
+     },
+     "scope": "Read-only help topics. Desktop onboarding, search and highlighting run locally."]
+  }
+}

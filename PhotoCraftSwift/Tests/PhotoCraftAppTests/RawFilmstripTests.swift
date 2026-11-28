@@ -916,3 +916,64 @@ extension RawFilmstripTests {
     }
   }
 }
+
+extension RawFilmstripTests {
+  @MainActor func testAuthenticatedRadialMaskSharesNativeRecipeAndPixelOutput() async throws {
+    let raw = try fixture()
+    let original = try RawSourceIO.open(raw, fileName: "Radial-Gradient.dng", depth: .f32)
+    let layer = try XCTUnwrap(original.layers.first)
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      try service.share(shared)
+      let share = try XCTUnwrap(service.shares.last)
+      let mask = RawLocalMask(name: "Radial", gradientName: "Radial Gradient 1",
+        full: PathPoint(0.2, 0.2), zero: PathPoint(0.8, 0.8),
+        adjustments: ["exposure": -1], radial: RawRadialGradient(feather: 25))
+      var settings = RawDevelopment()
+      settings.localMasks = [mask]
+      var expected = original
+      try RawSourceIO.command(in: original, layerID: layer.id, settings: settings).apply(to: &expected)
+      let parameters: [String: Any] = ["layerID": layer.id.uuidString,
+        "settings": ["localMasks": try JSONSerialization.jsonObject(with: JSONEncoder().encode([mask]))]]
+      let status = try await helper.edit(service, shared, "raw.develop", parameters)
+      XCTAssertEqual(status, 200)
+      XCTAssertEqual(shared.store.document.layers.first?.content, expected.layers.first?.content)
+      XCTAssertEqual(shared.store.document.layers.first?.smartObject?.rawDevelopment?.localMasks, [mask])
+      service.setDocumentTransfersEnabled(true)
+      let downloaded = try await helper.request(service,
+        path: "/v1/documents/\(share.id)/smart-objects/\(layer.id)/source.dng")
+      XCTAssertEqual(downloaded.0.statusCode, 200)
+      guard downloaded.0.statusCode == 200, downloaded.1.count >= raw.count else {
+        return XCTFail("Expected a retained-sensor DNG.")
+      }
+      XCTAssertEqual(downloaded.1[8..<raw.count], raw[8...])
+      let reopened = try RawSourceIO.open(downloaded.1, fileName: "Radial-Export.dng", depth: .f32)
+      XCTAssertEqual(reopened.layers.first?.smartObject?.rawDevelopment?.localMasks, [mask])
+      XCTAssertEqual(reopened.layers.first?.content, expected.layers.first?.content)
+    }
+  }
+}
+
+extension RawFilmstripTests {
+  func testRadialCursorModifiersMatchTheCapturedDrag() {
+    typealias Drag = ToolCursor.RawRadialDrag
+    let modifiers: [NSEvent.ModifierFlags] = [.shift, .option, .control, .command]
+    for combination in 0..<16 {
+      let flags = NSEvent.ModifierFlags(rawValue: modifiers.enumerated().reduce(UInt(0)) { value, modifier in
+        value | (combination & (1 << modifier.offset) != 0 ? modifier.element.rawValue : 0)
+      })
+      let shift = combination & 1 != 0
+      let constrained = Drag.constrains(flags)
+      let badge: ToolCursor.Badge? = shift ? .constrain : nil
+      XCTAssertEqual(constrained, shift)
+      XCTAssertEqual(Drag.create.cursor(constrained: constrained, active: false),
+        shift ? .symbol("scope", badge) : .crosshair)
+      XCTAssertEqual(Drag.move.cursor(constrained: constrained, active: true),
+        shift ? .symbol("arrow.up.and.down.and.arrow.left.and.right", badge) : .closedHand)
+      XCTAssertEqual(Drag.resizeX.cursor(constrained: constrained, active: true), .symbol("arrow.left.and.right", badge))
+      XCTAssertEqual(Drag.resizeY.cursor(constrained: constrained, active: true), .symbol("arrow.up.and.down", badge))
+      XCTAssertEqual(Drag.rotate.cursor(constrained: constrained, active: true), .symbol("arrow.clockwise", badge))
+    }
+  }
+}

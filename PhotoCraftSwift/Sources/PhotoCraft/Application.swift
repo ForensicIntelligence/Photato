@@ -13,13 +13,15 @@ import SwiftUI
       workflowGuidePreferences: WorkflowGuidePreferences(defaults: .standard),
       printPreferences: PrintPreferences(defaults: .standard),
       artworkPlacementPreferences: ArtworkPlacementPreferences(defaults: .standard),
-      cameraRawPreferences: CameraRawPreferences(defaults: .standard))
+      cameraRawPreferences: CameraRawPreferences(defaults: .standard), welcomeTourDefaults: .standard)
   }
   init(workspaces: WorkspaceLibrary, recoveryPreferences: RecoveryPreferencesStore? = nil,
     recoveryIndex: RecoveryIndexStore? = nil, colorSettings: ColorSettingsStore? = nil, paintPalette: PaintPalette? = nil, eyedropperPreferences:EyedropperPreferences? = nil,
     liquifyMeshes: LiquifyMeshLibrary? = nil, lensDefaults: LensDefaultLibrary? = nil, scriptEvents: ScriptEventsStore? = nil,
     workflowGuidePreferences: WorkflowGuidePreferences? = nil, printPreferences: PrintPreferences? = nil,
-    artworkPlacementPreferences: ArtworkPlacementPreferences? = nil, cameraRawPreferences: CameraRawPreferences? = nil) {
+    artworkPlacementPreferences: ArtworkPlacementPreferences? = nil, cameraRawPreferences: CameraRawPreferences? = nil,
+    welcomeTourDefaults: UserDefaults? = nil) {
+    self.welcomeTourDefaults = welcomeTourDefaults
     controller = CraftDocumentController(
       workspaces: workspaces, recoveryPreferences: recoveryPreferences, recoveryIndex: recoveryIndex,
       colorSettings: colorSettings, paintPalette: paintPalette, eyedropperPreferences: eyedropperPreferences,
@@ -38,6 +40,9 @@ import SwiftUI
   var actionsWindow: NSWindowController?
   var workflowGuideWindow: WorkflowGuideWindow?
   var workflowGuidePreferencesWindow: NSWindowController?
+  let welcomeTourDefaults: UserDefaults?
+  var welcomeTourWindow: NSWindowController?
+  var helpWindow: NSWindowController?
   var generalPlacementPreferencesWindow: NSWindowController?
   var cameraRawPreferencesWindow: NSWindowController?
   var scriptEventsWindow: ScriptEventsWindow?
@@ -110,6 +115,7 @@ import SwiftUI
     controller.startIndexedRecovery()
     NSApp.activate(ignoringOtherApps: true)
     if controller.workflowGuidePreferences.opensAtLaunch { setWorkflowGuideVisible(true, takesFocus: false) }
+    Task { [weak self] in self?.showWelcomeTourIfNeeded() }
   }
   func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
   // Let AppKit finish recovery before deciding whether launch needs a new document.
@@ -496,7 +502,8 @@ import SwiftUI
     if item.action == #selector(fitImage) { return store?.canBeginFitImage == true }
     if item.action == #selector(rulers) { item.state = store?.showRulers == true ? .on : .off }
     if [
-      #selector(about), #selector(help), #selector(newFile), #selector(openFile), #selector(hide),
+      #selector(about), #selector(help), #selector(showWelcomeTour), #selector(showPortStatusHelp),
+      #selector(newFile), #selector(openFile), #selector(hide),
       #selector(quit), #selector(showAutomation),
       #selector(hideOthers),
       #selector(showAllApplications),
@@ -732,13 +739,6 @@ import SwiftUI
     }
     automationWindow?.showWindow(nil)
     automationWindow?.window?.makeKeyAndOrderFront(nil)
-  }
-  @objc func help() {
-    let a = NSAlert()
-    a.messageText = "Swift port in progress"
-    a.informativeText =
-      "Working: nested layer groups, clipping masks, 27 blend modes, mask painting, rectangular/elliptical/lasso selections, feathering, Free Transform, image/canvas size, brush, eraser, move, shapes, text, adjustments, blur, undo/redo, PNG/JPEG/TIFF, .photato documents.\n\nPSD supports RGB/8/16/32 pixel layers, nested groups, clipping and raster masks, raw/RLE/ZIP/prediction import, and ZIP export. Flattened RGB files also open. Mask density, feather, enable and link controls are available. Unsupported rich layers are rejected.\n\nAdditional native workflows include supported PhotoCraft project import, embedded Smart Objects and Smart Filters, text editing, layer styles, Liquify, Select and Mask, saved alpha channels, Quick Mask, Content-Aware Fill and Scale, and expanded/straightened cropping.\n\nStill incomplete: full PSD/PSB fidelity, RAW, professional color modes, remaining advanced workflows and plug-ins. Exact Photoshop results remain under qualification.\n\nV Move · M Marquee · L Lasso (⇧L cycles) · B Brush · E Eraser · U Shapes (⇧U cycles) · T Type · I Eyedropper · C Crop · H Hand · Z Zoom\n[ / ] brush size · Esc deselect · ⌘0 fit · ⌘G group · ⇧⌘G ungroup · ⌥⌘G clipping mask\n\nOptional prompt refinement runs on-device. Image Playground uses local models on macOS 26 and Apple's Private Cloud Compute on macOS 27 and later, subject to system availability. Generative Fill can fill a selection from surrounding pixels with an optional on-device LaMa512 model."
-    a.runModal()
   }
   func snapshot() {
     do {
@@ -1436,6 +1436,7 @@ import SwiftUI
       liquifyMeshes: isolatedSession ? LiquifyMeshLibrary() : .shared,
       lensDefaults: isolatedSession ? LensDefaultLibrary() : .shared,
       scriptEvents: isolatedSession ? ScriptEventsStore() : .shared,
-      workflowGuidePreferences: WorkflowGuidePreferences(defaults: isolatedSession ? nil : .standard))
+      workflowGuidePreferences: WorkflowGuidePreferences(defaults: isolatedSession ? nil : .standard),
+      welcomeTourDefaults: isolatedSession ? nil : .standard)
   }
 }

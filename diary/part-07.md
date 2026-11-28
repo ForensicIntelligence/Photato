@@ -235,11 +235,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:834 -->
+<!-- current-status-step:835 -->
 
-Press M to open Masking on an original-backed RAW image. Draw and move a Linear Gradient, drag its handles, and adjust exposure or color inside its editable coverage. The name commits with Return or Tab. A DNG or XMP can carry the mask.
+The Welcome Tour covers both Photoshop migration and a guided first edit. Search Photato Help for a task, tool, or keyboard shortcut. Camera Raw has editable Radial Gradient masks alongside Linear Gradients.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-834) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-835) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_835.md).
 
 <!-- current-status:end -->
 
@@ -1280,5 +1280,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 832 | [Copy and paste Camera Raw edits](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-832) |
 | 2026-11-28 | 833 | [Transfer Guided Upright across RAW orientations](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-833) |
 | 2026-11-28 | 834 | [Add editable Camera Raw Linear Gradient masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-834) |
+| 2026-11-28 | 835 | [Radial Gradient, Welcome Tour and searchable Help](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-835) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

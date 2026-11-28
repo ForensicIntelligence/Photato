@@ -732,6 +732,13 @@ public enum RawSourceIO {
         var value = mask
         value.full = mask.full.transformed(transform)
         value.zero = mask.zero.transformed(transform)
+        if var radial = mask.radial {
+          let angle = radial.angleDegrees * .pi / 180
+          let x = cos(angle), y = sin(angle)
+          radial.angleDegrees = atan2(transform.b * x + transform.d * y,
+            transform.a * x + transform.c * y) * 180 / .pi
+          value.radial = radial
+        }
         return value
       }
     }

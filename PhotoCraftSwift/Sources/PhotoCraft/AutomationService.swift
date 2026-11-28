@@ -2229,6 +2229,7 @@ import UniformTypeIdentifiers
       ],
       "documentTransfers": documentTransferCapabilities,
       "workflowGuide": WorkflowGuideContent.capability,
+      "help": PhotatoHelpContent.capabilities,
       "sourceAdjustments":SourceAdjustment.apiCapabilities,
       "classicAdjustments": ClassicAdjustment.apiCapabilities,
       "exposureAdjustments": AdobeExposureEdit.capabilities,

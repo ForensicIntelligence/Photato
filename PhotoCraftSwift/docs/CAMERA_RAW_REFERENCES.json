@@ -158,5 +158,120 @@
       "raw.inspect",
       "cameraRaw.settings.convert"
     ]
+  },
+  "latest_radial_gradient": {
+    "step": 835,
+    "documented_reference": "https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/masking-and-local-adjustments/radial-filters-camera-raw.html",
+    "observed_adobe_camera_raw": "18.1.1",
+    "interchange": [
+      {
+        "adobeReference": "Radial-835-Default.dng",
+        "photatoDNG": "Photato-Radial-835-Default.dng",
+        "photatoSHA256": "3a6f36827e9ff099a325c4b685638c59b38dc22a6a8d1405a02ed5f9537b229a",
+        "sensorBytes": 253440,
+        "identicalNumericFields": [
+          "Angle",
+          "Bottom",
+          "Feather",
+          "Left",
+          "Midpoint",
+          "Right",
+          "Roundness",
+          "Top",
+          "Version"
+        ],
+        "maskPolarityMatches": true
+      },
+      {
+        "adobeReference": "Radial-835-Feather25.dng",
+        "photatoDNG": "Photato-Radial-835-Feather25.dng",
+        "photatoSHA256": "0f7ecd7d42ef53f7045cafcfbdac71978a4eef789686cb73ae719a3378755910",
+        "sensorBytes": 253440,
+        "identicalNumericFields": [
+          "Angle",
+          "Bottom",
+          "Feather",
+          "Left",
+          "Midpoint",
+          "Right",
+          "Roundness",
+          "Top",
+          "Version"
+        ],
+        "maskPolarityMatches": true
+      },
+      {
+        "adobeReference": "Radial-835-Rotated-Invert.dng",
+        "photatoDNG": "Photato-Radial-835-Rotated-Invert.dng",
+        "photatoSHA256": "e2d40c851546708c950915485204dfc03d992d92a7b659c1424eefcb5280f39c",
+        "sensorBytes": 253440,
+        "identicalNumericFields": [
+          "Angle",
+          "Bottom",
+          "Feather",
+          "Left",
+          "Midpoint",
+          "Right",
+          "Roundness",
+          "Top",
+          "Version"
+        ],
+        "maskPolarityMatches": true
+      }
+    ],
+    "live_photato_saves": [
+      {
+        "kind": "Native",
+        "savedSHA256": "56a9e3c7152815f586c657555bd44426f73a981ca55d0bfe44ab94d00d2eabd9",
+        "preservedSensorBytes": 253440,
+        "fields": {
+          "MaskInverted": "true",
+          "Flipped": "false",
+          "LocalContrast2012": "0.0",
+          "Feather": "25.0",
+          "Angle": "-35.059426966886974",
+          "Top": "0.5543165021670999",
+          "Left": "0.18724970854579148",
+          "Bottom": "0.417783350990022",
+          "Right": "0.8723684999710953",
+          "LocalExposure2012": "-0.25"
+        }
+      },
+      {
+        "kind": "Focus",
+        "savedSHA256": "74ab161010057e45a18a1c8888b2d8382b495aca7511bf0bae9bb3f6cdbe144d",
+        "preservedSensorBytes": 253440,
+        "fields": {
+          "MaskInverted": "false",
+          "Flipped": "true",
+          "LocalContrast2012": "0.15",
+          "Feather": "25.0",
+          "Angle": "-35.059426966886974",
+          "Top": "0.5748745051039574",
+          "Left": "0.21165825806447325",
+          "Bottom": "0.4383413539268795",
+          "Right": "0.8967770494897771",
+          "LocalExposure2012": "-0.25"
+        }
+      }
+    ],
+    "adobe_reopened_with_visible_gradient": true,
+    "adobe_mask_edit_verified": false,
+    "render_reference": {
+      "format": "16-bit sRGB TIFF",
+      "default_crop_registration_vertical_px": 73,
+      "edge_response_as_fraction_of_inner_response_approximate": 0.172,
+      "measured_feather_values": [
+        25,
+        50
+      ],
+      "scope": "Adobe export response includes its local exposure operator. Exact mask coverage and rendered byte equality remain open."
+    },
+    "scope": "Original-backed DNG or XMP with a supported single-component Radial Gradient, including mixed stacks with Linear Gradients.",
+    "photato_api": [
+      "raw.develop",
+      "raw.inspect",
+      "cameraRaw.settings.convert"
+    ]
   }
 }

@@ -260,16 +260,22 @@ enum RawLinearMaskAPI {
       "full": point, "zero": point, "inverted": ["type": "boolean"], "enabled": ["type": "boolean"],
       "amount": ["type": "number", "minimum": 0, "maximum": 2],
       "adjustments": ["type": "object", "additionalProperties": false, "properties": adjustments]]
+    let radial: [String: Any] = ["type": "object", "additionalProperties": false,
+      "required": ["angleDegrees", "feather"], "properties": [
+        "angleDegrees": ["type": "number", "minimum": -360, "maximum": 360],
+        "feather": ["type": "number", "minimum": 0, "maximum": 100]]]
     let mask: [String: Any] = ["type": "object", "additionalProperties": false,
-      "required": properties.keys.sorted(), "properties": properties]
+      "required": properties.keys.sorted(), "properties": properties.merging(["radial": radial]) { _, new in new }]
     return ["anyOf": [["type": "null"], ["type": "array", "items": mask, "maxItems": RawLinearMask.maximumCount]]]
   }
 
   static var capabilities: [String: Any] { [
-    "settingsKey": "localMasks", "maskType": "linearGradient", "command": "raw.develop",
+    "settingsKey": "localMasks", "maskType": "linearGradient", "maskTypes": ["linearGradient", "radialGradient"],
+    "radialCoordinates": "full and zero contain opposite rotated corners; radial angle is in sensor-pixel space.",
+    "command": "raw.develop",
     "inspectCommand": "raw.inspect", "maximumMasks": RawLinearMask.maximumCount,
     "coordinates": "Normalized original sensor axes, before crop and orientation.",
-    "interchange": "Adobe Camera Raw MaskGroupBasedCorrections with one editable linear gradient per mask.",
+    "interchange": "Adobe Camera Raw MaskGroupBasedCorrections with one editable linear or radial gradient per mask.",
     "adobePhotoshopV2": "The published LightroomEdits contract has no local gradient mask option.",
   ] }
 }

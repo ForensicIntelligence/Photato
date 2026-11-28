@@ -1,3 +1,4 @@
+import AppKit
 import PhotoCraftCore
 import PhotoCraftImaging
 import SwiftUI
@@ -7,6 +8,7 @@ struct RawLinearMaskCanvas: View {
   let selection: RawLinearMask?
   let drawing: Bool
   let showOverlay: Bool
+  let focusCanvas: () -> Void
   let commit: (RawLinearMask) -> Void
 
   private enum EditMode: Equatable { case create, full, zero, move }
@@ -75,6 +77,7 @@ struct RawLinearMaskCanvas: View {
       guard let start = source(value.startLocation, in: size), let point = source(value.location, in: size) else { return }
       if edit == nil {
         if drawing {
+          focusCanvas()
           let initial = RawLinearMask(name: "Mask", full: start, zero: point)
           edit = Edit(mode: .create, start: start, initial: initial, current: initial)
         } else if let mask = selection, let full = display(mask.full, in: size), let zero = display(mask.zero, in: size) {
@@ -84,6 +87,7 @@ struct RawLinearMaskCanvas: View {
           else if hypot(zero.x - value.startLocation.x, zero.y - value.startLocation.y) <= 16 { mode = .zero }
           else if hypot(center.x - value.startLocation.x, center.y - value.startLocation.y) <= 18 { mode = .move }
           else { return }
+          focusCanvas()
           edit = Edit(mode: mode, start: start, initial: mask, current: mask)
         }
       }
@@ -164,5 +168,212 @@ struct RawLinearMaskCanvas: View {
       if (p <= 0) != (q <= 0) { result.append(a.interpolated(to: b, at: p / (p - q))) }
     }
     return result
+  }
+}
+
+struct RawRadialMaskCanvas: View {
+  let layout: RawGeometryLayout
+  let selection: RawLocalMask?
+  let drawing: Bool
+  let showOverlay: Bool
+  let feather: Double
+  let focusCanvas: () -> Void
+  let commit: (RawLocalMask) -> Void
+
+  private struct Edit {
+    let mode: ToolCursor.RawRadialDrag
+    let constrained: Bool
+    let start: PathPoint
+    let initial: RawLocalMask
+    var current: RawLocalMask
+  }
+
+  @State private var edit: Edit?
+  @State private var pointer = CGPoint(x: -100, y: -100)
+
+  private var sensor: CGSize { CGSize(width: layout.width, height: layout.height) }
+
+  var body: some View {
+    Canvas { context, size in
+      guard let mask = edit?.current ?? selection, let geometry = geometry(of: mask) else { return }
+      if showOverlay, mask.enabled { drawOverlay(mask, geometry: geometry, in: size, context: context) }
+      let outline = ellipse(geometry, radius: 1, in: size)
+      context.stroke(outline, with: .color(.black.opacity(0.8)), lineWidth: 3)
+      context.stroke(outline, with: .color(.white), lineWidth: 1)
+      let handles = handles(for: geometry, in: size)
+      if let bottom = display(geometry.point(x: 0, y: 1), in: size),
+        let rotation = handles.first(where: { $0.0 == .rotate })?.1 {
+        context.stroke(Path { $0.move(to: bottom); $0.addLine(to: rotation) }, with: .color(.white), lineWidth: 1)
+      }
+      for (_, point) in handles {
+        let circle = Path(ellipseIn: CGRect(x: point.x - 4, y: point.y - 4, width: 8, height: 8))
+        context.fill(circle, with: .color(.white))
+        context.stroke(circle, with: .color(.black), lineWidth: 1)
+      }
+    }
+    .accessibilityLabel("Radial Gradient on the RAW preview")
+    .contentShape(Rectangle())
+    .allowsHitTesting(drawing || selection != nil)
+    .overlay {
+      GeometryReader { proxy in
+        Color.clear.contentShape(Rectangle())
+          .gesture(drag(in: proxy.size))
+          .onContinuousHover { phase in
+            switch phase {
+            case .active(let point): pointer = point
+            case .ended: pointer = CGPoint(x: -100, y: -100)
+            }
+          }
+          .toolCursor { flags in
+            if let edit { return edit.mode.cursor(constrained: edit.constrained, active: true) }
+            return hit(pointer, in: proxy.size)?.cursor(constrained: ToolCursor.RawRadialDrag.constrains(flags), active: false) ?? .arrow
+          }
+      }
+    }
+    .clipped()
+    .onChange(of: drawing) { _, _ in edit = nil }
+    .onChange(of: selection?.id) { _, _ in edit = nil }
+  }
+
+  private func geometry(of mask: RawLocalMask) -> RawRadialGeometry? {
+    mask.radial?.geometry(full: mask.full, zero: mask.zero, in: sensor)
+  }
+
+  private func display(_ point: PathPoint, in size: CGSize) -> CGPoint? {
+    guard let normalized = try? layout.output(point) else { return nil }
+    return CGPoint(x: normalized.x * size.width, y: normalized.y * size.height)
+  }
+
+  private func source(_ point: CGPoint, in size: CGSize) -> PathPoint? {
+    guard size.width > 0, size.height > 0,
+      let normalized = try? layout.source(PathPoint(point.x / size.width, point.y / size.height)) else { return nil }
+    return PathPoint(min(3, max(-2, normalized.x)), min(3, max(-2, normalized.y)))
+  }
+
+  private func handles(for geometry: RawRadialGeometry, in size: CGSize) -> [(ToolCursor.RawRadialDrag, CGPoint)] {
+    let axes: [(ToolCursor.RawRadialDrag, Double, Double)] = [
+      (.resizeX, -1, 0), (.resizeX, 1, 0), (.resizeY, 0, -1), (.resizeY, 0, 1), (.move, 0, 0)
+    ]
+    var points = axes.compactMap { mode, x, y in display(geometry.point(x: x, y: y), in: size).map { (mode, $0) } }
+    if let center = display(geometry.center, in: size), let bottom = display(geometry.point(x: 0, y: 1), in: size) {
+      let dx = bottom.x - center.x, dy = bottom.y - center.y
+      let length = hypot(dx, dy)
+      if length > 0.001 {
+        points.append((.rotate, CGPoint(x: bottom.x + dx * 24 / length, y: bottom.y + dy * 24 / length)))
+      }
+    }
+    return points
+  }
+
+  private func hit(_ location: CGPoint, in size: CGSize) -> ToolCursor.RawRadialDrag? {
+    if drawing { return .create }
+    guard let selection, let geometry = geometry(of: selection) else { return nil }
+    return handles(for: geometry, in: size).first {
+      hypot($0.1.x - location.x, $0.1.y - location.y) <= 13
+    }?.0
+  }
+
+  private func drag(in size: CGSize) -> some Gesture {
+    DragGesture(minimumDistance: 3).onChanged { value in
+      guard let start = source(value.startLocation, in: size), let point = source(value.location, in: size) else { return }
+      if edit == nil {
+        guard let mode = hit(value.startLocation, in: size) else { return }
+        focusCanvas()
+        let initial = selection ?? RawLocalMask(name: "Mask", gradientName: "Radial Gradient 1",
+          full: start, zero: point, radial: RawRadialGradient(feather: feather))
+        edit = Edit(mode: mode, constrained: ToolCursor.RawRadialDrag.constrains(NSEvent.modifierFlags), start: start,
+          initial: initial, current: initial)
+      }
+      guard var edit else { return }
+      edit.current = editedMask(edit, to: point)
+      self.edit = edit
+    }.onEnded { _ in
+      guard let mask = edit?.current else { return }
+      edit = nil
+      if (try? mask.validate()) != nil, geometry(of: mask) != nil { commit(mask) }
+    }
+  }
+
+  private func editedMask(_ edit: Edit, to point: PathPoint) -> RawLocalMask {
+    if edit.mode == .create {
+      let dx = (point.x - edit.start.x) * sensor.width
+      let dy = (point.y - edit.start.y) * sensor.height
+      let radius = hypot(dx, dy)
+      let radii = edit.constrained ? CGSize(width: radius, height: radius) :
+        CGSize(width: max(0.5, abs(dx) * sqrt(2)), height: max(0.5, abs(dy) * sqrt(2)))
+      return mask(edit.initial, centeredAt: edit.start, radii: radii, angle: 0)
+    }
+
+    guard let geometry = geometry(of: edit.initial), let radial = edit.initial.radial else { return edit.initial }
+    var center = geometry.center
+    var radii = geometry.radii
+    var angle = radial.angleDegrees
+    switch edit.mode {
+    case .create: break
+    case .move:
+      var dx = point.x - edit.start.x
+      var dy = point.y - edit.start.y
+      if edit.constrained {
+        if abs(dx * sensor.width) >= abs(dy * sensor.height) { dy = 0 }
+        else { dx = 0 }
+      }
+      center = PathPoint(center.x + dx, center.y + dy)
+    case .resizeX, .resizeY:
+      let location = geometry.axes(at: point)
+      if edit.mode == .resizeX {
+        radii.width = max(0.5, abs(location.x))
+        if edit.constrained { radii.height = radii.width * geometry.radii.height / geometry.radii.width }
+      } else {
+        radii.height = max(0.5, abs(location.y))
+        if edit.constrained { radii.width = radii.height * geometry.radii.width / geometry.radii.height }
+      }
+    case .rotate:
+      func direction(_ location: PathPoint) -> Double {
+        atan2((location.y - center.y) * sensor.height, (location.x - center.x) * sensor.width)
+      }
+      angle += (direction(point) - direction(edit.start)) * 180 / .pi
+      if edit.constrained { angle = (angle / 15).rounded() * 15 }
+      angle = angle.remainder(dividingBy: 360)
+    }
+    return mask(edit.initial, centeredAt: center, radii: radii, angle: angle)
+  }
+
+  private func mask(_ initial: RawLocalMask, centeredAt center: PathPoint, radii: CGSize, angle: Double) -> RawLocalMask {
+    let geometry = RawRadialGeometry(center: center, radii: radii, size: sensor, angleDegrees: angle)
+    var result = initial
+    result.full = geometry.point(x: -1, y: -1)
+    result.zero = geometry.point(x: 1, y: 1)
+    result.radial?.angleDegrees = angle
+    return (try? result.validate()) != nil ? result : initial
+  }
+
+  private func ellipse(_ geometry: RawRadialGeometry, radius: Double, in size: CGSize) -> Path {
+    let vertices = (0..<64).compactMap { step in
+      let angle = Double(step) * .pi / 32
+      return display(geometry.point(x: radius * cos(angle), y: radius * sin(angle)), in: size)
+    }
+    return Path {
+      $0.addLines(vertices)
+      $0.closeSubpath()
+    }
+  }
+
+  private func drawOverlay(_ mask: RawLocalMask, geometry: RawRadialGeometry, in size: CGSize, context: GraphicsContext) {
+    let bands = 20
+    if mask.inverted {
+      var exterior = Path(CGRect(origin: .zero, size: size))
+      exterior.addPath(ellipse(geometry, radius: 1, in: size))
+      context.fill(exterior, with: .color(.red.opacity(0.38)), style: FillStyle(eoFill: true))
+    }
+    var previous = Path()
+    for band in 1...bands {
+      var region = ellipse(geometry, radius: Double(band) / Double(bands), in: size)
+      let current = region
+      region.addPath(previous)
+      previous = current
+      let sample = geometry.point(x: (Double(band) - 0.5) / Double(bands), y: 0)
+      let opacity = Double(mask.coverage(at: sample, size: sensor, radialGeometry: geometry)) * 0.38
+      if opacity > 0 { context.fill(region, with: .color(.red.opacity(opacity)), style: FillStyle(eoFill: true)) }
+    }
   }
 }

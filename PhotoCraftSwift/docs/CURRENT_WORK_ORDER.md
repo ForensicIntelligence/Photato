@@ -1,3 +1,5 @@
+**Camera Raw masking and output fidelity.** Measure the radial feather profile separately from the exposure transform, then extend the shared editable mask graph. Qualify additional selection types, supported combinations, UI gestures, and DNG/XMP interchange on owned Adobe examples. [Development record](DEVLOG.md#dev-step-835) · [Qualification](SOURCE_PUBLICATION_835.md).
+
 **Camera Raw masking.** Extend the editable mask model to additional shapes and combinations. Measure selection coverage, local adjustment output and XMP round trips against owned Adobe Camera Raw fixtures. [Development record](DEVLOG.md#dev-step-834).
 
 **Camera Raw development.** Continue Camera Raw crop preset interchange and independent rendering comparisons. [Development record](DEVLOG.md#dev-step-829) · [Qualification](SOURCE_PUBLICATION_829.md).

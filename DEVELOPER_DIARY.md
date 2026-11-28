@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **834** · The 10 most recent entries, newest first.
+Source build **835** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 835 — Radial Gradient, Welcome Tour and searchable Help
+
+Photato asks whether you’re coming from Photoshop the first time it opens. The switching tour shows the workspace, keyboard shortcuts and PSD handoff. The beginner tour opens a practice image and guides you from the first edit to export. Help › Hands-on Tutorials opens the tour again.
+
+Help › Photato Help has 25 linked task articles, keyboard shortcut and keyword search, and a reference for the installed menus and tools. Start an eligible Workflow Guide lesson from an article to see its first step in the editor.
+
+Camera Raw adds J for Radial Gradient. Draw, move, resize or rotate the ellipse, set Feather, and press X to invert. An edit saved to DNG kept 253,440 original sensor bytes and rendered in Adobe Camera Raw 18.1.1. Adobe's feather response extends beyond Photato's current approximation.
+
+Both tour paths and Help were checked live on Apple Silicon. Xcode built the app and 112 focused Debug checks passed across the Camera Raw, Help and Workflow Guide runs. Both optimized builds passed all 504 selected tests on Apple Silicon and translated Intel, including six new tests. The ad-hoc signed Universal ZIP was extracted and verified, and the app rendered an offscreen smoke image on both architectures.
+
+**Development progress.** 23d 4h 16m 54s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-835) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_835.md).
 
 ## 2026-11-28 — Step 834 — Add editable Camera Raw Linear Gradient masks
 
@@ -123,17 +137,3 @@ Xcode built the app. All 77 focused checks passed. Both optimized architectures 
 Adobe and Photato estimate different transforms on the measured reference. Broader scene analysis, exact rendered output, guide loupe, rotated RAW crops and physical-platform checks remain open.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-826) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_826.md).
-
-## 2026-11-28 — Step 825 — Keep automatic Camera Raw crops in DNG and XMP
-
-The Camera Raw Save Settings command, DNG export and RAW sidecars save the crop calculated by Constrain Crop. A Photato export reopens with an automatic crop that updates when Geometry changes. External changes to the crop or geometry retain the portable crop when the file comes back.
-
-The production DNG opened at 299 × 292 in Adobe Camera Raw with Constrain Crop selected. Photato reopened it at 299 × 292 with an identical raster and the original sensor payload. An Adobe edit on a disposable copy opened in Photato at 215 × 231 with all four guides. Its crop rectangle took precedence over the unchanged Photato marker.
-
-Camera Raw 18.1.1 read and edited the crop written by Photato. The file retained the portable control state through both opens. [Adobe Camera Raw Geometry controls](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/crop-rotate-and-geometry/automatic-perspective-correction-camera-raw.html).
-
-Xcode built the app. All 73 focused checks passed. Both optimized architectures passed all 465 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
-
-The measured crop round trip matches dimensions and saved bounds. Adobe pixel output still differs. Automatic Upright modes, guide loupe, rotated RAW crops, and physical hardware tests remain open.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-825) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_825.md).

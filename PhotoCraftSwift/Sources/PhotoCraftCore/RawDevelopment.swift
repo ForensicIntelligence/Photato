@@ -145,11 +145,15 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
           let allowed = Set(["id", "gradientID", "name", "gradientName", "full", "zero", "inverted", "enabled", "amount", "adjustments"])
           guard let masks = value as? [[String: Any]], masks.count <= RawLinearMask.maximumCount,
             masks.allSatisfy({ mask in
-              guard Set(mask.keys) == allowed, let full = mask["full"] as? [String: Any],
-                let zero = mask["zero"] as? [String: Any] else { return false }
-              return Set(full.keys) == ["x", "y"] && Set(zero.keys) == ["x", "y"]
+              let fields = Set(mask.keys)
+              guard allowed.isSubset(of: fields), fields.isSubset(of: allowed.union(["radial"])),
+                let full = mask["full"] as? [String: Any], let zero = mask["zero"] as? [String: Any],
+                Set(full.keys) == ["x", "y"], Set(zero.keys) == ["x", "y"] else { return false }
+              guard let radial = mask["radial"] else { return true }
+              guard let values = radial as? [String: Any] else { return false }
+              return Set(values.keys) == ["angleDegrees", "feather"]
             }) else {
-            throw CraftError.invalid("Invalid Camera Raw linear gradient masks.")
+            throw CraftError.invalid("Invalid Camera Raw gradient masks.")
           }
           result.localMasks = try JSONDecoder().decode([RawLinearMask].self,
             from: JSONSerialization.data(withJSONObject: masks))

@@ -1,7 +1,7 @@
 import Foundation
 
-/// One adjustable Camera Raw mask and its linear gradient in sensor coordinates.
-public struct RawLinearMask: Identifiable, Codable, Equatable, Sendable {
+/// One adjustable Camera Raw gradient mask in original sensor coordinates.
+public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
   public enum Adjustment: String, CaseIterable, Sendable {
     case exposure, contrast, highlights, shadows, whites, blacks, temperature, tint, saturation
 
@@ -15,6 +15,8 @@ public struct RawLinearMask: Identifiable, Codable, Equatable, Sendable {
   public var gradientName: String
   public var full: PathPoint
   public var zero: PathPoint
+  /// With a radial gradient, full and zero are its two opposite rotated corners.
+  public var radial: RawRadialGradient?
   public var inverted: Bool
   public var enabled: Bool
   public var amount: Float
@@ -22,13 +24,14 @@ public struct RawLinearMask: Identifiable, Codable, Equatable, Sendable {
 
   public init(id: UUID = UUID(), gradientID: UUID = UUID(), name: String, gradientName: String = "Linear Gradient 1",
     full: PathPoint, zero: PathPoint, inverted: Bool = false, enabled: Bool = true, amount: Float = 1,
-    adjustments: [String: Float] = [:]) {
+    adjustments: [String: Float] = [:], radial: RawRadialGradient? = nil) {
     self.id = id
     self.gradientID = gradientID
     self.name = name
     self.gradientName = gradientName
     self.full = full
     self.zero = zero
+    self.radial = radial
     self.inverted = inverted
     self.enabled = enabled
     self.amount = amount
@@ -54,9 +57,10 @@ public struct RawLinearMask: Identifiable, Codable, Equatable, Sendable {
       (0...2).contains(amount) else {
       throw CraftError.invalid("Choose a named RAW gradient with distinct endpoints and an amount from 0 to 200%.")
     }
+    if let radial { try radial.validate() }
     for (key, value) in adjustments {
       guard let control = Adjustment(rawValue: key), control.range.contains(value) else {
-        throw CraftError.invalid("Invalid Camera Raw linear gradient adjustment.")
+        throw CraftError.invalid("Invalid Camera Raw gradient adjustment.")
       }
     }
   }
@@ -86,10 +90,85 @@ public struct RawLinearMask: Identifiable, Codable, Equatable, Sendable {
     return ((point.x - full.x) * size.width * x + (point.y - full.y) * size.height * y) / lengthSquared
   }
 
-  package func coverage(at point: PathPoint, size: CGSize) -> Float {
-    let t = Float(min(1, max(0, progress(at: point, size: size))))
+  package func coverage(at point: PathPoint, size: CGSize, radialGeometry: RawRadialGeometry? = nil) -> Float {
+    let value: Double
+    if let radial {
+      guard let geometry = radialGeometry ?? radial.geometry(full: full, zero: zero, in: size) else { return 0 }
+      let distance = geometry.distance(from: point)
+      let feather = radial.feather / 100
+      value = feather > 0 ? (distance - (1 - feather)) / feather : (distance <= 1 ? 0 : 1)
+    } else {
+      value = progress(at: point, size: size)
+    }
+    let t = Float(min(1, max(0, value)))
     let eased = t * t * (3 - 2 * t)
     return inverted ? eased : 1 - eased
+  }
+}
+
+/// The original public spelling remains available for existing Swift clients.
+public typealias RawLinearMask = RawLocalMask
+
+public struct RawRadialGradient: Codable, Equatable, Sendable {
+  public var angleDegrees: Double
+  public var feather: Double
+
+  public init(angleDegrees: Double = 0, feather: Double = 50) {
+    self.angleDegrees = angleDegrees
+    self.feather = feather
+  }
+
+  package func validate() throws {
+    guard (-360...360).contains(angleDegrees), (0...100).contains(feather) else {
+      throw CraftError.invalid("Choose a valid RAW radial angle and a feather from 0 to 100.")
+    }
+  }
+
+  package func geometry(full: PathPoint, zero: PathPoint, in size: CGSize) -> RawRadialGeometry? {
+    let angle = angleDegrees * .pi / 180
+    let cosine = cos(angle)
+    let sine = sin(angle)
+    let x = (zero.x - full.x) * size.width / 2
+    let y = (zero.y - full.y) * size.height / 2
+    let radii = CGSize(width: abs(cosine * x + sine * y), height: abs(-sine * x + cosine * y))
+    guard size.width > 0, size.height > 0, radii.width > 0.000_001, radii.height > 0.000_001 else { return nil }
+    let center = PathPoint((full.x + zero.x) / 2, (full.y + zero.y) / 2)
+    return RawRadialGeometry(center: center, radii: radii, size: size, angleDegrees: angleDegrees)
+  }
+}
+
+package struct RawRadialGeometry {
+  package let center: PathPoint
+  package let radii: CGSize
+  private let size: CGSize
+  private let cosine: Double
+  private let sine: Double
+
+  package init(center: PathPoint, radii: CGSize, size: CGSize, angleDegrees: Double) {
+    self.center = center
+    self.radii = radii
+    self.size = size
+    let angle = angleDegrees * .pi / 180
+    cosine = cos(angle)
+    sine = sin(angle)
+  }
+
+  package func point(x: Double, y: Double) -> PathPoint {
+    let u = x * radii.width
+    let v = y * radii.height
+    return PathPoint(center.x + (cosine * u - sine * v) / size.width,
+      center.y + (sine * u + cosine * v) / size.height)
+  }
+
+  package func axes(at point: PathPoint) -> CGPoint {
+    let x = (point.x - center.x) * size.width
+    let y = (point.y - center.y) * size.height
+    return CGPoint(x: cosine * x + sine * y, y: -sine * x + cosine * y)
+  }
+
+  package func distance(from point: PathPoint) -> Double {
+    let location = axes(at: point)
+    return hypot(location.x / radii.width, location.y / radii.height)
   }
 }
 
@@ -112,6 +191,10 @@ package enum RawLinearMaskRenderer {
 
   private static func blend(_ source: Surface, corrected: Surface, mask: RawLinearMask) throws -> Surface {
     let size = CGSize(width: source.width, height: source.height)
+    let radialGeometry = mask.radial?.geometry(full: mask.full, zero: mask.zero, in: size)
+    if mask.radial != nil, radialGeometry == nil {
+      throw CraftError.invalid("The RAW radial gradient has an empty axis.")
+    }
     func mix(_ original: Surface, top: Int) throws -> Surface {
       var band = original
       let width = original.width
@@ -120,7 +203,7 @@ package enum RawLinearMaskRenderer {
         let y = top + row
         for x in 0..<width {
           let point = PathPoint((Double(x) + 0.5) / size.width, (Double(y) + 0.5) / size.height)
-          let weight = mask.coverage(at: point, size: size)
+          let weight = mask.coverage(at: point, size: size, radialGeometry: radialGeometry)
           guard weight > 0 else { continue }
           if weight == 1 {
             band.setPixel(x: x, y: row, corrected.pixel(x: x, y: y))

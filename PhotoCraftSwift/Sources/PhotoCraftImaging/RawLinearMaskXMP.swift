@@ -1,7 +1,7 @@
 import Foundation
 import PhotoCraftCore
 
-/// Interchange for Adobe's MaskGroupBasedCorrections with one linear component.
+/// Interchange for Adobe's MaskGroupBasedCorrections with one supported gradient.
 enum RawLinearMaskXMP {
   private static let crs = "http://ns.adobe.com/camera-raw-settings/1.0/"
   private static let rdf = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
@@ -118,18 +118,39 @@ enum RawLinearMaskXMP {
     let parts = elements(list, named: "li", uri: rdf)
     guard parts.count == 1, let element = parts.first else { return nil }
     let part = structure(element)
-    guard value("What", in: part) == "Mask/Gradient", (value("MaskBlendMode", in: part) ?? "0") == "0",
+    guard (value("MaskBlendMode", in: part) ?? "0") == "0",
       (value("MaskValue", in: part).flatMap(Double.init) ?? 1) == 1,
-      let partID = identifier(value("MaskSyncID", in: part)),
-      let fx = value("FullX", in: part).flatMap(Double.init), let fy = value("FullY", in: part).flatMap(Double.init),
-      let zx = value("ZeroX", in: part).flatMap(Double.init), let zy = value("ZeroY", in: part).flatMap(Double.init) else { return nil }
+      let partID = identifier(value("MaskSyncID", in: part)) else { return nil }
+    func number(_ key: String) -> Double? { value(key, in: part).flatMap(Double.init) }
+    let corners: (PathPoint, PathPoint)
+    let radial: RawRadialGradient?
+    let inverted: Bool
+    switch value("What", in: part) {
+    case "Mask/Gradient":
+      guard let fx = number("FullX"), let fy = number("FullY"),
+        let zx = number("ZeroX"), let zy = number("ZeroY") else { return nil }
+      corners = (PathPoint(fx, fy), PathPoint(zx, zy))
+      radial = nil
+      inverted = flag("MaskInverted", in: part, default: false)
+    case "Mask/CircularGradient":
+      guard number("Version") == 2, number("Midpoint") == 50, number("Roundness") == 0,
+        let left = number("Left"), let top = number("Top"), let right = number("Right"), let bottom = number("Bottom"),
+        let angle = number("Angle"), let feather = number("Feather") else { return nil }
+      let flipped = flag("Flipped", in: part, default: true)
+      inverted = flag("MaskInverted", in: part, default: !flipped)
+      guard flipped != inverted else { return nil }
+      corners = (PathPoint(left, top), PathPoint(right, bottom))
+      radial = RawRadialGradient(angleDegrees: angle, feather: feather)
+    default:
+      return nil
+    }
     let name = value("CorrectionName", in: correction) ?? "Mask"
-    let gradientName = value("MaskName", in: part) ?? "Linear Gradient"
+    let gradientName = value("MaskName", in: part) ?? (radial == nil ? "Linear Gradient" : "Radial Gradient")
     let amount = value("CorrectionAmount", in: correction).flatMap(Float.init) ?? 1
     var mask = RawLinearMask(id: id, gradientID: partID, name: name, gradientName: gradientName,
-      full: PathPoint(fx, fy), zero: PathPoint(zx, zy), inverted: flag("MaskInverted", in: part, default: false),
+      full: corners.0, zero: corners.1, inverted: inverted,
       enabled: flag("CorrectionActive", in: correction, default: true) && flag("MaskActive", in: part, default: true),
-      amount: amount)
+      amount: amount, radial: radial)
     for key in keys {
       if let scalar = value(adjustmentField(key), in: correction).flatMap(Float.init) {
         mask[key] = scalar * (key == .exposure ? 4 : 100)
@@ -180,9 +201,30 @@ enum RawLinearMaskXMP {
     if sequence.parent == nil { maskProperty.addChild(sequence) }
     let gradient = elements(sequence, named: "li", uri: rdf).first ?? XMLElement(name: "rdf:li", uri: rdf)
     if gradient.parent == nil { sequence.addChild(gradient) }
-    write(["What": "Mask/Gradient", "MaskActive": "true", "MaskName": mask.gradientName,
-      "MaskBlendMode": "0", "MaskInverted": String(mask.inverted), "MaskSyncID": key(mask.gradientID),
-      "MaskValue": "1", "FullX": String(mask.full.x), "FullY": String(mask.full.y),
-      "ZeroX": String(mask.zero.x), "ZeroY": String(mask.zero.y)], in: structure(gradient))
+    let component = structure(gradient)
+    var geometry: [String: String]
+    let discarded: [String]
+    if let radial = mask.radial {
+      discarded = ["FullX", "FullY", "ZeroX", "ZeroY"]
+      geometry = ["What": "Mask/CircularGradient", "Top": String(mask.full.y), "Left": String(mask.full.x),
+        "Bottom": String(mask.zero.y), "Right": String(mask.zero.x), "Angle": String(radial.angleDegrees),
+        "Midpoint": "50", "Roundness": "0", "Feather": String(radial.feather),
+        "Flipped": String(!mask.inverted), "Version": "2"]
+    } else {
+      discarded = ["Top", "Left", "Bottom", "Right", "Angle", "Midpoint", "Roundness", "Feather", "Flipped", "Version"]
+      geometry = ["What": "Mask/Gradient", "FullX": String(mask.full.x), "FullY": String(mask.full.y),
+        "ZeroX": String(mask.zero.x), "ZeroY": String(mask.zero.y)]
+    }
+    for field in discarded {
+      component.attributes?.first { $0.localName == field && $0.uri == crs }?.detach()
+      for element in elements(component, named: field, uri: crs) { element.detach() }
+    }
+    geometry["MaskActive"] = "true"
+    geometry["MaskName"] = mask.gradientName
+    geometry["MaskBlendMode"] = "0"
+    geometry["MaskInverted"] = String(mask.inverted)
+    geometry["MaskSyncID"] = key(mask.gradientID)
+    geometry["MaskValue"] = "1"
+    write(geometry, in: component)
   }
 }

@@ -26,6 +26,24 @@ enum ToolCursor: Hashable {
     let badge: Badge? = constrained ? (centered ? .constrainCenter : .constrain) : (centered ? .center : nil)
     return .symbol("crop", badge)
   }
+  enum RawRadialDrag: Equatable {
+    case create, move, resizeX, resizeY, rotate
+
+    static func constrains(_ flags: NSEvent.ModifierFlags) -> Bool { flags.contains(.shift) }
+
+    func cursor(constrained: Bool, active: Bool) -> ToolCursor {
+      let badge: Badge? = constrained ? .constrain : nil
+      switch self {
+      case .create: return constrained ? .symbol("scope", badge) : .crosshair
+      case .move:
+        if constrained { return .symbol("arrow.up.and.down.and.arrow.left.and.right", badge) }
+        return active ? .closedHand : .openHand
+      case .resizeX: return .symbol("arrow.left.and.right", badge)
+      case .resizeY: return .symbol("arrow.up.and.down", badge)
+      case .rotate: return .symbol("arrow.clockwise", badge)
+      }
+    }
+  }
   static func connectsBrushStroke(_ flags: NSEvent.ModifierFlags) -> Bool {
     flags.contains(.shift) && !flags.contains(.option)
   }

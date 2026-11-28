@@ -1860,5 +1860,12 @@
     "qualification": "AppKit input hits and drags a projected mesh control and preserves its local displacement.",
     "remaining": "Live Photoshop cursor glyphs and physical input cadence remain open.",
     "reference": "docs/SOURCE_PUBLICATION_676.json"
+  },
+  "camera_raw_radial_gradient_835": {
+    "reference": "docs/SOURCE_PUBLICATION_835.md",
+    "native": "The radial mask canvas resolves draw, move, width, height and rotation through the shared ToolCursor policy.",
+    "modifier_behavior": "The gesture captures the constraint modifier at drag start. Swift tests exercise all 16 combinations of Shift, Option, Command and Control.",
+    "qualification": "Live drawing, moving, resizing, rotation and field-focus handoff preserve the edited mask and allow X to invert it. Physical modifier cursor fidelity against Adobe remains open.",
+    "api": "The localMasking recipe exposes radial parameters. Cursor and field-focus behavior are desktop interactions."
   }
 }
