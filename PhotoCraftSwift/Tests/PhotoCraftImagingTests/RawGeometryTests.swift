@@ -140,4 +140,52 @@ final class RawGeometryTests: XCTestCase {
     XCTAssertEqual(CGImageMetadataCopyStringValueWithPath(clearedMetadata, nil, "crs:HasCrop" as CFString) as String?, "False")
     XCTAssertNil(CGImageMetadataCopyStringValueWithPath(clearedMetadata, nil, marker))
   }
+
+  func testAdobeCropAngleKeepsTheLevelFrameAndRendersTheCorrectSourceCoordinates() throws {
+    let packet = Data("""
+      <x:xmpmeta xmlns:x="adobe:ns:meta/">
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+      <rdf:Description rdf:about="" xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+        crs:HasSettings="False" crs:HasCrop="True" crs:CropTop="0.504727" crs:CropLeft="0.507256"
+        crs:CropBottom="0.818535" crs:CropRight="0.988889" crs:CropAngle="-12.5"
+        crs:CropConstrainToWarp="0" crs:CropConstrainToUnitSquare="1" crs:CropWidth="1"
+        crs:CropHeight="1" crs:CropUnit="3" />
+      </rdf:RDF></x:xmpmeta>
+      """.utf8)
+    let settings = try CameraRawXMP.read(packet, into: RawDevelopment())
+    let crop = try XCTUnwrap(settings.crop)
+    XCTAssertNil(settings.geometry)
+    XCTAssertEqual(crop.angleDegrees, 12.5)
+    let frame = try crop.leveledFrame(width: 360, height: 352)
+    XCTAssertEqual(frame.minX, 182.1901, accuracy: 0.0001)
+    XCTAssertEqual(frame.minY, 178.1898, accuracy: 0.0001)
+    XCTAssertEqual(frame.width, 145.3699, accuracy: 0.0001)
+    XCTAssertEqual(frame.height, 145.3701, accuracy: 0.0001)
+
+    let source = try Surface.linearPatch(width: 360, height: 352) { x, y in
+      Pixel(Float(x) / 360, Float(y) / 352, 1.25, 1)
+    }
+    let result = try RawGeometryRenderer.develop(source, geometry: nil, crop: crop)
+    XCTAssertEqual([result.width, result.height], [145, 145])
+    XCTAssertTrue(try result.allStoredSamplesSatisfy { abs($0.a - 1) < 0.0001 })
+    let center = result.linearPixel(x: 72, y: 72)
+    // Inverse-rotate the center of output pixel (72, 72) and subtract
+    // half a pixel to address the ramp's integer sample centers.
+    let radians = 12.5 * Double.pi / 180
+    let dx = 182.1901 + 72.5 - 180, dy = 178.1898 + 72.5 - 176
+    let red = (180 + dx * cos(radians) + dy * sin(radians) - 0.5) / 360
+    let green = (176 - dx * sin(radians) + dy * cos(radians) - 0.5) / 352
+    XCTAssertEqual(center.r, Float(red), accuracy: 0.0002)
+    XCTAssertEqual(center.g, Float(green), accuracy: 0.0002)
+    XCTAssertEqual(center.b, 1.25, accuracy: 0.0001)
+
+    let rewritten = try CameraRawXMP.write(settings)
+    XCTAssertEqual(try CameraRawXMP.read(rewritten, into: RawDevelopment()).crop, crop)
+    let metadata = try XCTUnwrap(CGImageMetadataCreateFromXMPData(rewritten as CFData))
+    XCTAssertEqual(CGImageMetadataCopyStringValueWithPath(metadata, nil, "crs:CropAngle" as CFString) as String?, "-12.5")
+    let old = try JSONDecoder().decode(RawCropBounds.self, from: Data(#"{"left":0,"top":0,"right":1,"bottom":1}"#.utf8))
+    XCTAssertNil(old.angle)
+    XCTAssertThrowsError(try RawDevelopment.decodeJSON(Data(#"{"crop":{"left":0,"top":0,"right":1,"bottom":1,"angle":true}}"#.utf8), base: settings))
+    XCTAssertThrowsError(try RawCropBounds(left: 0, top: 0, right: 1, bottom: 1, angle: 46))
+  }
 }

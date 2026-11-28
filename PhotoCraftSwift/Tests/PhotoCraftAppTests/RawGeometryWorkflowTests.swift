@@ -244,4 +244,97 @@ final class RawGeometryWorkflowTests: XCTestCase {
       XCTAssertEqual(shared.store.document, original)
     }
   }
+
+  @MainActor func testStraightenedCropUsesTheSameNativeWorkspaceAndHTTPRenderWithoutChangingOriginal() async throws {
+    let url = try XCTUnwrap(Bundle.module.url(forResource: "synthetic-bayer", withExtension: "dng", subdirectory: "Fixtures/Raw"))
+    let bytes = try Data(contentsOf: url)
+    let original = try RawSourceIO.open(bytes, fileName: url.lastPathComponent)
+    let layer = try XCTUnwrap(original.layers.first)
+    let sensor = try XCTUnwrap(layer.smartObject?.rawDevelopment)
+    let framing = RawCropFraming(size: CGSize(width: original.width, height: original.height), angle: 12.5)
+    let oversized = CGRect(x: -60, y: -40, width: 500, height: 500)
+    let fitted = try framing.fitting(oversized)
+    let fittedFrame = framing.current(fitted)
+    XCTAssertEqual(fittedFrame.width, fittedFrame.height, accuracy: 0.0001)
+    let inverse = try RawCropBounds.rotation(12.5, width: framing.size.width, height: framing.size.height).inverted()
+    for x in [fittedFrame.minX, fittedFrame.maxX] {
+      for y in [fittedFrame.minY, fittedFrame.maxY] {
+        let point = inverse.point(x, y)
+        XCTAssertTrue((-0.0001...(framing.size.width + 0.0001)).contains(point.x))
+        XCTAssertTrue((-0.0001...(framing.size.height + 0.0001)).contains(point.y))
+      }
+    }
+    for mask in 0..<16 {
+      let modifiers: [NSEvent.ModifierFlags] = [.shift, .option, .command, .control]
+      let flags = modifiers.enumerated().reduce(into: NSEvent.ModifierFlags()) { flags, entry in
+        if mask & (1 << entry.offset) != 0 { flags.insert(entry.element) }
+      }
+      let shift = mask & 1 != 0, option = mask & 2 != 0
+      let badge: ToolCursor.Badge? = shift ? (option ? .constrainCenter : .constrain) : (option ? .center : nil)
+      XCTAssertEqual(ToolCursor.rawCrop(flags, aspectLocked: false), .symbol("crop", badge))
+      XCTAssertEqual(ToolCursor.rawCrop(flags, aspectLocked: true), .symbol("crop", option ? .constrainCenter : .constrain))
+    }
+    let target = CGRect(x: 90, y: 95, width: 150, height: 150)
+    let crop = try framing.fitting(target)
+    XCTAssertEqual(framing.current(crop).width, target.width, accuracy: 0.0001)
+    XCTAssertEqual(try XCTUnwrap(RawCropFraming.straighten(.zero, CGPoint(x: 100, y: 20))), -11.30993, accuracy: 0.0001)
+
+    let workspace = CameraRawWorkspace()
+    defer { workspace.close() }
+    var filter = RasterFilter(.cameraRaw)
+    filter.cameraRaw = sensor.adjustments
+    await workspace.prepare(document: original, draft: FilterDraft(id: layer.id, filter: filter, rawDevelopment: sensor),
+      retainRawOutput: true)
+    await workspace.task?.value
+    workspace.showCropEditor(true)
+    let uncropped = try XCTUnwrap(workspace.cropPreview)
+    XCTAssertEqual(workspace.cropPreviewSize, framing.size)
+    workspace.changeCrop(crop)
+    await workspace.task?.value
+    let preview = try XCTUnwrap(workspace.developedRawPreview)
+    XCTAssertTrue(workspace.cropPreview === uncropped)
+    XCTAssertEqual([preview.width, preview.height], [150, 150])
+    XCTAssertEqual(preview.layers.first?.smartObject?.data, bytes)
+    workspace.undo()
+    XCTAssertNil(workspace.sensorSettings?.crop)
+    workspace.redo()
+    await workspace.task?.value
+    XCTAssertEqual(workspace.sensorSettings?.crop, crop)
+    let nativeXMP = try workspace.settingsData(xmp: true)
+    XCTAssertEqual(try CameraRawXMP.read(nativeXMP, into: RawDevelopment()).crop, crop)
+
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      try service.share(shared)
+      service.setDocumentTransfersEnabled(true)
+      var fields: [String: Any] = ["left": crop.left, "top": crop.top, "right": crop.right,
+        "bottom": crop.bottom, "angle": 12.5]
+      let status = try await helper.edit(service, shared, "raw.develop", [
+        "layerID": layer.id.uuidString, "settings": ["crop": fields],
+      ])
+      XCTAssertEqual(status, 200)
+      let corrected = shared.store.document
+      XCTAssertEqual(corrected.layers.first?.content, preview.layers.first?.content)
+      XCTAssertEqual(corrected.layers.first?.smartObject?.data, bytes)
+      let share = try XCTUnwrap(service.shares.first)
+      let path = "/v1/documents/\(share.id.uuidString)/smart-objects/\(layer.id.uuidString)/source.dng"
+      let (response, download) = try await helper.request(service, path: path)
+      XCTAssertEqual(response.statusCode, 200)
+      let reopened = try RawSourceIO.open(download, fileName: "Straightened.dng")
+      XCTAssertEqual(reopened.layers.first?.smartObject?.rawDevelopment?.crop, crop)
+      XCTAssertEqual(reopened.layers.first?.content, preview.layers.first?.content)
+      XCTAssertEqual(download[8..<bytes.count], bytes[8..<bytes.count])
+      fields["angle"] = true
+      let invalid = try await helper.edit(service, shared, "raw.develop", [
+        "layerID": layer.id.uuidString, "settings": ["crop": fields],
+      ])
+      XCTAssertEqual(invalid, 400)
+      XCTAssertEqual(shared.store.document, corrected)
+    }
+    workspace.changeCrop(nil)
+    await workspace.task?.value
+    XCTAssertNil(workspace.sensorSettings?.crop)
+    XCTAssertEqual(workspace.developedRawPreview?.width, original.width)
+  }
 }

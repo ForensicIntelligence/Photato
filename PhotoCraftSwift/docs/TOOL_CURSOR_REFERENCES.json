@@ -1,4 +1,10 @@
 {
+  "camera_raw_crop_827": {
+    "crop": "Shift constrains the framing ratio. Option draws or resizes about the center. Drag captures modifiers before updating the crop.",
+    "move": "A captured crop-frame move uses the closed hand.",
+    "straighten": "The ruler shows where to drag before the workspace levels an edge.",
+    "qualification": "Native crop, straighten, move, resize, keyboard nudge and reset checked on an owned Bayer photo. Effective modifiers covered by the focused native and API regression."
+  },
   "vanishing_point_measure_735": {
     "source": "Photoshop 27.2.0 Measure tool observed with R; Adobe documents endpoint modifiers.",
     "endpoint": "Command snaps to 15 degrees, Option retains direction, Shift retains length. Control has no alternate on macOS.",

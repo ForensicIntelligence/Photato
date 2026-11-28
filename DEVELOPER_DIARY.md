@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **826** · The 10 most recent entries, newest first.
+Source build **827** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 827 — Add Camera Raw Crop and Straighten
+
+Camera Raw can draw, move and resize an editable crop. The native pane includes aspect presets, a lock, Straighten, angle and position controls, arrow-key nudging and Reset Crop. The original sensor data stays available, and Undo restores the previous frame.
+
+Adobe Camera Raw 18.1.1 reopened the tested Photato DNG at 12.50° and 145 × 145 px. Photato also reopened Adobe’s crop at that size. Saving and reopening the Photato DNG preserved 254,570 original payload bytes and 84,100 native RGBA values. The independent Adobe and Photato 16-bit sRGB TIFFs measured 145 × 145 px, with 2,259 exact matches across 63,075 linear RGB components and a mean absolute difference of 0.01513.
+
+The native app accepted C, drawing, moving, resizing, nudging, aspect presets, straightening, Reset, Undo and Cancel on an owned Bayer photo. [Adobe Camera Raw crop controls](https://helpx.adobe.com/ca/camera-raw/desktop/edit-and-enhance-images/crop-rotate-and-geometry/rotate-crop-retouch-images-camera.html).
+
+Xcode built the app. All 79 focused Debug tests passed. Both optimized architectures passed all 471 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+Exact Adobe resampling and color output, crop preset interchange, 90° Rotate and Flip in the Crop workspace, interactions with Upright, the revised lock control’s final live recheck, and physical-platform and latency checks remain open.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-827) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_827.md).
 
 ## 2026-11-28 — Step 826 — Add automatic Camera Raw Upright modes
 
@@ -129,17 +143,3 @@ Xcode built the app. All 58 focused tests and one large native and HTTP workflow
 The working limits are 96 MP per exposure and 384 MP across the bracket. The large test covered 41.94 MP per exposure. Larger RAW panoramas, resource limits on other Mac configurations, Adobe alignment and deghost fidelity, and Adobe file equality remain open.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-818) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_818.md).
-
-## 2026-11-28 — Step 817 — Merge bracketed RAW photos into HDR panoramas
-
-Use Merge to HDR Panorama from the Camera Raw filmstrip. Photato finds complete brackets in capture order, fuses each position onto the same scene-linear exposure scale, then stitches the panorama. The editable DNG retains highlight values, transparency, crop and optional automatic tone settings.
-
-The nine-photo test grouped three exposures per position and preserved 444 pixels above reference white, reaching a peak scene sample of 1.956. In the fixed-order Perspective reference, Photato developed a 733 × 364 crop and Adobe produced 731 × 363. The mean absolute linear RGB difference was 0.0535 over their overlapping opaque crop with the same Apple decoder.
-
-Adobe Camera Raw 18.1.1 accepted three brackets with equal exposure offsets and different base exposures. The live Photato menu merged the same nine originals into a tenth filmstrip photo. Adobe reopened the saved Photato DNG and showed its editable exposure. All nine original files retained their hashes. [Adobe Camera Raw panorama workflow](https://helpx.adobe.com/camera-raw/desktop/hdr-and-advanced-output/create-panoramas.html).
-
-Xcode built the app. All 54 focused application and imaging checks passed, including three added tests. Both optimized architectures passed all 429 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
-
-Larger brackets, real camera and moving-subject comparisons, and exact Adobe pixel and projection fidelity remain open. The working limits are 16 MP per exposure, 32 MP per bracket, 32 MP across the fused positions and 16 MP for the panorama.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-817) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_817.md).

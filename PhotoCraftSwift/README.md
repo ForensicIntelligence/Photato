@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 827.** Add Camera Raw Crop and Straighten. [Qualification](docs/SOURCE_PUBLICATION_827.md).
+
 **Source checkpoint 826.** Add automatic Camera Raw Upright modes. [Qualification](docs/SOURCE_PUBLICATION_826.md).
 
 **Source checkpoint 825.** Keep automatic Camera Raw crops in DNG and XMP. [Qualification](docs/SOURCE_PUBLICATION_825.md).

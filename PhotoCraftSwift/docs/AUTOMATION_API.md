@@ -1,3 +1,9 @@
+### Camera Raw Crop and Straighten (checkpoint 827)
+
+The native Crop pane and authenticated raw.develop share the non-destructive crop renderer and expose the optional clockwise angle through raw.inspect, XMP and DNG source downloads. Older angle-zero crops remain readable.
+
+[Qualification](SOURCE_PUBLICATION_827.md).
+
 ### Automatic Upright modes (checkpoint 826)
 
 Authenticated raw.develop accepts the four automatic modes and optional previously resolved matrices. The native and HTTP paths resolve the same projection. The XMP writer and editable DNG save preserve the mode and matrix. Geometry synchronization analyzes each destination photo with its own source.
@@ -1707,6 +1713,12 @@ The Adobe-compatible `POST /v2/edit` accepts supported RAW/DNG resources in the 
 Pass `geometry` inside the `settings` object for `raw.develop`. It accepts `vertical`, `horizontal`, `rotation`, `aspect`, `scale`, `offsetX`, `offsetY`, and `constrainCrop`. Missing keys keep their current values. Set `geometry` to null to reset the manual corrections. Geometry also appears in `raw.inspect` and in the supported synchronization groups.
 
 The Camera Raw Geometry panel uses the same render path, retains the original sensor data, and applies the existing crop rectangle after transforming. When Constrain Crop is enabled without an explicit crop, it selects an aspect-preserving rectangle inside the corrected image. Camera Raw XMP reads and writes the corresponding manual Perspective fields. Set `geometry.guided` to an object containing `guides`, with up to two horizontal and two vertical entries. Each guide has `axis`, `start`, and `end`. Endpoints contain `x` and `y` in normalized top-left source coordinates. Once two guides are present, development rectifies their directions. A resolved guide set can include a `projection.values` array of nine row-major normalized matrix coefficients. Set `guided` to null to clear the guides while retaining manual corrections. Guided XMP import retains the Adobe-saved lines and valid transform. XMP and editable DNG downloads write the projection context alongside Photato-authored guides. Saving older Photato guide metadata repairs missing context and retains the original sensor bytes. The native Save Settings command, source sidecars and editable DNG downloads write the computed Constrain Crop bounds when the source size is known. A Photato metadata field preserves automatic recalculation while the exported crop and Geometry settings are intact. After an external change to the crop or Geometry, the reader uses the portable crop. Existing explicit crops remain explicit. With `cameraRaw.settings.convert` in RAW export mode, include `sourceDimensions` as `{"width":360,"height":352}` using the full-resolution decoded source before Geometry. Without dimensions, a settings-only request exports the Geometry controls and any explicit crop. Set `geometry.upright` to an object with `mode` set to `auto`, `level`, `vertical` or `full`. Photato analyzes the source when a saved `projection` is omitted. Set `upright` to null to turn off automatic correction. A supplied normalized projection replays a previously saved transform. Guided and automatic transforms are mutually exclusive. The Geometry synchronization group analyzes each destination photo independently. Camera Raw XMP retains the selected automatic mode and its stored transform. The published Adobe Photoshop v2 edit schema does not expose Camera Raw geometry controls.
+
+### Camera Raw Crop and Straighten
+
+Use `raw.develop` with `settings.crop` containing `left`, `top`, `right`, and `bottom` in normalized original-frame coordinates. The optional `angle` specifies clockwise preview rotation in degrees from −45 to 45. The endpoints become opposite corners of the level crop after rotation around the full-frame center. Existing settings without `angle` keep the original integer-aligned behavior. The Adobe XMP `CropAngle` stores the opposite sign.
+
+Camera Raw's native Crop pane uses those same settings for drawing, moving, resizing and straightening. Adjusting the frame does not rewrite the sensor data. Use `crop: null` with `geometry.constrainCrop: false` to clear both an explicit crop and automatic geometry cropping. The crop state is returned by `raw.inspect` and survives a DNG source download or XMP settings exchange. The published Adobe v2 API has no dedicated Camera Raw crop-angle operation.
 
 ## Camera Raw HDR merge
 

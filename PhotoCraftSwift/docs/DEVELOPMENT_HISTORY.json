@@ -11038,6 +11038,13 @@
       "link": "DEVLOG.md#dev-step-826",
       "section_sha256": "b196bcedf1e0e61798fe18aaa6d573d21723eb54f014a6ea4baabae943a2c76f",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-827",
+      "title": "2026-11-28 \u2014 Step 827 \u2014 Add Camera Raw Crop and Straighten",
+      "link": "DEVLOG.md#dev-step-827",
+      "section_sha256": "055e753425b198a82c14618a584e80328bebac9820fef429165efac8fdf67707",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -13873,8 +13880,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "12f0fff4275f23b5bf017520843d6256ba9dc5192b1c8a7f55b0661e1282c779",
-      "bytes": 193434,
+      "sha256": "84d6d0ffca6424961c64436d510844ad09a4fc3a6b200d63ee3b4b3336281709",
+      "bytes": 193547,
       "rolling_current_snapshot": false
     },
     {
@@ -15595,8 +15602,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "90439e3a7fb73fca9be1d2313a5ea9e2e3d8fc110000ed89bfb3c18f33d286e1",
-      "bytes": 778008,
+      "sha256": "45f64ca8e5aac842bf2bd50e3305454f69a61451616bab981ae7c15daef200de",
+      "bytes": 779272,
       "rolling_current_snapshot": false
     },
     {
@@ -16165,8 +16172,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "a80a834c78a50e1f8aea3627429b618e6744ecb6b45bb93b1d79de4ab4b33579",
-      "bytes": 408498,
+      "sha256": "d0c5635b2391821004af196ca42db90bc2f8199762dbb8232f73c3a5ede7270d",
+      "bytes": 408630,
       "rolling_current_snapshot": false
     },
     {
@@ -16285,8 +16292,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "6ffcc3e8b1565083607d7dfb256ce8c07fcd36df1110d389523971fdd8bee722",
-      "bytes": 237446,
+      "sha256": "255bce4da34b5b882ca3c2ef34dd91545d08d21348ec453427dbebb41bfb81b5",
+      "bytes": 237662,
       "rolling_current_snapshot": false
     },
     {
@@ -16363,14 +16370,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "85593298bc5e346baf6b610cac81e865ec8406da8ed4a754765e1015638e04f5",
-      "bytes": 1134326,
+      "sha256": "dd75cf825ba393853dae5746468ae7be5120d9778df2035068566f714fb17523",
+      "bytes": 1135970,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "a860866258d2ac038fac2c312f1a6dc3ebd3c16f893eea564103d2b98e73d3d5",
-      "bytes": 5298192,
+      "sha256": "331c1c8504e92afb34c7fadaab41489bdb8be4511df80e0d4ffef88a31f6fb34",
+      "bytes": 5300623,
       "rolling_current_snapshot": false
     },
     {
@@ -24492,6 +24499,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_827.json",
+      "sha256": "57ba8df2074e96ef259b352a3dbb04d37177b60a63369b4f6f9fb80b1d345873",
+      "bytes": 20021,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_827.md",
+      "sha256": "430c33d38d89763ee486f6b3240fc51ce6564b3f1f6c5ad73fe40578aafd88ab",
+      "bytes": 2004,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -25051,8 +25070,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "b428749c375bfe39c23ac8eb421bed0992668a977e744da2543e05cd52d8f60b",
-      "bytes": 533874,
+      "sha256": "1a4cae00529a6ad0771687f75a9ce4502527a2993b7e665cdb1fa128226d85a0",
+      "bytes": 534390,
       "rolling_current_snapshot": false
     },
     {
@@ -25201,8 +25220,8 @@
     },
     {
       "path": "docs/TOOL_CURSOR_REFERENCES.json",
-      "sha256": "6c65c8dd33770e24f19bdf014b97c7d44e0ae544d3709268f86cd28edbbf8ea6",
-      "bytes": 109587,
+      "sha256": "96ad199cc1279e08e460106a1023a010b659250e27d75eb3ac9bd19f993b5474",
+      "bytes": 110104,
       "rolling_current_snapshot": false
     },
     {
@@ -27565,8 +27584,8 @@
     }
   ],
   "counts": {
-    "milestones": 826,
-    "evidence_files": 2284,
+    "milestones": 827,
+    "evidence_files": 2286,
     "logs": 0,
     "missing_explicit_references": 704
   }

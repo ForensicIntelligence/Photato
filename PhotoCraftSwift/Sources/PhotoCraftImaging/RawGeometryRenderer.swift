@@ -40,8 +40,9 @@ package enum RawGeometryRenderer {
   }
 
   static func develop(_ pixels: Surface, geometry: RawGeometrySettings?, crop: RawCropBounds?) throws -> Surface {
-    guard let geometry, geometry.hasManualTransform || (geometry.guided?.guides.count ?? 0) >= 2
-        || (geometry.upright?.projection ?? .identity) != .identity else {
+    if (crop?.angleDegrees ?? 0) == 0,
+      geometry.map({ !$0.hasManualTransform && ($0.guided?.guides.count ?? 0) < 2
+        && ($0.upright?.projection ?? .identity) == .identity }) ?? true {
       if let crop { return try pixels.cropped(to: crop.rectangle(width: pixels.width, height: pixels.height)) }
       return pixels
     }
@@ -51,22 +52,26 @@ package enum RawGeometryRenderer {
 
   package static func layout(width: Int, height: Int, geometry: RawGeometrySettings?,
     crop: RawCropBounds?) throws -> RawGeometryLayout {
-    let cropRect = crop?.rectangle(width: width, height: height)
+    var cropRect = crop?.rectangle(width: width, height: height)
     let canvas = IntRect(x: 0, y: 0, width: width, height: height)
-    var bounds = cropRect ?? canvas
-    guard let geometry, !geometry.isIdentity else {
-      return RawGeometryLayout(placement: .identity, inverse: .identity, bounds: bounds, width: width, height: height)
-    }
-    var placement = try placement(geometry, width: width, height: height)
+    var placement = try geometry.map { try placement($0, width: width, height: height) } ?? .identity
     let upright: ProjectiveTransform?
-    if let guided = geometry.guided, guided.guides.count >= 2 {
+    if let guided = geometry?.guided, guided.guides.count >= 2 {
       upright = try RawUprightProjection.normalized(guided, width: width, height: height)
-    } else { upright = geometry.upright?.projection }
+    } else { upright = geometry?.upright?.projection }
     if let rectified = upright, rectified != .identity {
       placement = try rectified.preceded(by: .scale(1 / Double(width), 1 / Double(height)))
         .followed(by: .scale(Double(width), Double(height))).followed(by: placement)
     }
-    if geometry.constrainCrop {
+    if let crop, crop.angleDegrees != 0 {
+      let w = Double(width), h = Double(height)
+      let frame = try crop.leveledFrame(width: w, height: h)
+      let cropRotation = RawCropBounds.rotation(crop.angleDegrees, width: w, height: h)
+      placement = try placement.followed(by: .translation(-frame.minX, -frame.minY) * cropRotation)
+      cropRect = IntRect(x: 0, y: 0, width: max(1, Int(frame.width.rounded())), height: max(1, Int(frame.height.rounded())))
+    }
+    var bounds = cropRect ?? canvas
+    if geometry?.constrainCrop == true {
       let covered = try constrainedBounds(placement, source: canvas, in: bounds)
       if let cropRect, covered != cropRect {
         // Preserve the recorded output dimensions when the projection leaves a clear edge.

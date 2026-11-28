@@ -243,11 +243,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:826 -->
+<!-- current-status-step:827 -->
 
-The Camera Raw Geometry panel offers Auto, Level, Vertical and Full. Photato estimates perspective from long edges in the sensor image. The corrected preview, manual Geometry controls and Constrain Crop share the same renderer. Choose Recalculate Upright to analyze the photo again.
+Camera Raw can draw, move and resize an editable crop. The native pane includes aspect presets, a lock, Straighten, angle and position controls, arrow-key nudging and Reset Crop. The original sensor data stays available, and Undo restores the previous frame.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-826) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_826.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-827) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_827.md).
 
 <!-- current-status:end -->
 
@@ -1280,5 +1280,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 824 | [Preserve editable Photato guides in Adobe Camera Raw](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-824) |
 | 2026-11-28 | 825 | [Keep automatic Camera Raw crops in DNG and XMP](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-825) |
 | 2026-11-28 | 826 | [Add automatic Camera Raw Upright modes](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-826) |
+| 2026-11-28 | 827 | [Add Camera Raw Crop and Straighten](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-827) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

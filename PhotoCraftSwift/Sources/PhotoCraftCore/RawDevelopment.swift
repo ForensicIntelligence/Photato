@@ -1,24 +1,52 @@
 import Foundation
 
-/// Axis-aligned crop in normalized RAW image coordinates.
+/// Normalized source positions of the crop's two opposite corners. A
+/// nonzero angle rotates those points into the final axis-aligned frame.
 public struct RawCropBounds: Codable, Equatable, Sendable {
   public let left: Float
   public let top: Float
   public let right: Float
   public let bottom: Float
+  public let angle: Float?
 
-  public init(left: Float, top: Float, right: Float, bottom: Float) throws {
+  public init(left: Float, top: Float, right: Float, bottom: Float, angle: Float? = nil) throws {
     self.left = left
     self.top = top
     self.right = right
     self.bottom = bottom
+    self.angle = angle == 0 ? nil : angle
     try validate()
   }
 
+  package var angleDegrees: Float { angle ?? 0 }
+
   fileprivate func validate() throws {
-    guard left >= 0, left < right, right <= 1, top >= 0, top < bottom, bottom <= 1 else {
-      throw CraftError.invalid("Choose a nonempty RAW crop inside the image.")
+    guard [left, top, right, bottom].allSatisfy({ (0...1).contains($0) }),
+      (-45...45).contains(angleDegrees),
+      angleDegrees == 0 ? left < right && top < bottom : left != right || top != bottom else {
+      throw CraftError.invalid("Choose a nonempty RAW crop and an angle from −45° to 45°.")
     }
+  }
+
+  package static func rotation(_ angle: Float, width: Double, height: Double) -> Transform2D {
+    .translation(width / 2, height / 2) * .rotation(Double(angle)) * .translation(-width / 2, -height / 2)
+  }
+
+  package func leveledFrame(width: Double, height: Double) throws -> CGRect {
+    let rotation = Self.rotation(angleDegrees, width: width, height: height)
+    let a = rotation.point(Double(left) * width, Double(top) * height)
+    let b = rotation.point(Double(right) * width, Double(bottom) * height)
+    guard b.x > a.x, b.y > a.y else { throw CraftError.invalid("The rotated RAW crop has no area.") }
+    return CGRect(x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y)
+  }
+
+  package static func fromLeveledFrame(_ frame: CGRect, width: Double, height: Double, angle: Float) throws -> Self {
+    let inverse = try rotation(angle, width: width, height: height).inverted()
+    let a = inverse.point(frame.minX, frame.minY)
+    let b = inverse.point(frame.maxX, frame.maxY)
+    func coordinate(_ value: Double) -> Float { Float(min(1, max(0, value))) }
+    return try Self(left: coordinate(a.x / width), top: coordinate(a.y / height),
+      right: coordinate(b.x / width), bottom: coordinate(b.y / height), angle: angle)
   }
 
   package func rectangle(width: Int, height: Int) -> IntRect {
@@ -67,10 +95,19 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
       case "crop":
         if value is NSNull { result.crop = nil }
         else {
-          guard let fields = value as? [String:Any], Set(fields.keys) == ["left", "top", "right", "bottom"] else {
+          guard let fields = value as? [String:Any],
+            let left = fields["left"], let top = fields["top"], let right = fields["right"], let bottom = fields["bottom"],
+            Set(fields.keys).isSubset(of: ["left", "top", "right", "bottom", "angle"]) else {
             throw CraftError.invalid("A RAW crop needs left, top, right and bottom coordinates.")
           }
-          result.crop = try JSONDecoder().decode(RawCropBounds.self, from: JSONSerialization.data(withJSONObject: fields))
+          func number(_ value: Any) throws -> Float {
+            guard let value = value as? NSNumber, CFGetTypeID(value) != CFBooleanGetTypeID() else {
+              throw CraftError.invalid("RAW crop coordinates and angle must be numeric.")
+            }
+            return value.floatValue
+          }
+          result.crop = try RawCropBounds(left: number(left), top: number(top), right: number(right),
+            bottom: number(bottom), angle: fields["angle"].map(number))
         }
       case "decoderVersion":
         if value is NSNull { result.decoderVersion = nil }

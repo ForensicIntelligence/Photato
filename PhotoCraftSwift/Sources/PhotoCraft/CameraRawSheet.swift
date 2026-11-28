@@ -14,6 +14,12 @@ struct CameraRawSheet: View {
   @State private var group = "Light"
   @State private var drawingUprightGuides = false
   @State private var showUprightGuides = true
+  @State private var cropAspect: RawCropAspect = .free
+  @State private var cropLockedRatio: Double?
+  @State private var cropAspectFlipped = false
+  @State private var cropCustomWidth = 3.0
+  @State private var cropCustomHeight = 2.0
+  @State private var cropStraightening = false
   @State private var band = 0
   @State private var wheel = 0
   @State private var curveChannel = 0
@@ -38,7 +44,7 @@ struct CameraRawSheet: View {
   private static let xmpType = UTType(filenameExtension: "xmp", conformingTo: .data) ?? .xml
   private static let dngType = UTType("com.adobe.raw-image") ?? .data
   private var defaultOpenAsObject: Bool { filmstrip?.defaultOpenAsObject ?? store.documentController?.cameraRawPreferences.openAsSmartObject ?? false }
-  private var groups: [String] { (model.sensorSettings == nil ? [] : ["Sensor"]) + ["Light","Color","Effects","Curve","Color Mixer","Color Grading","Detail"] + (model.sensorSettings == nil ? [] : ["Geometry"]) }
+  private var groups: [String] { (model.sensorSettings == nil ? [] : ["Sensor"]) + ["Light","Color","Effects","Curve","Color Mixer","Color Grading","Detail"] + (model.sensorSettings == nil ? [] : (gridInspectorOnly ? ["Geometry"] : ["Crop", "Geometry"])) }
   init(store: EditorStore, workspace: CameraRawWorkspace? = nil, placement: RawPlacementWorkspace? = nil,
     filmstrip: RawFilmstripWorkspace? = nil, filmstripPhoto: UUID? = nil, gridInspectorOnly: Bool = false) {
     self.store = store
@@ -65,11 +71,15 @@ struct CameraRawSheet: View {
       HStack {
         Text(filmstrip?.activeName ?? (model.sensorSettings == nil ? "Camera Raw Filter" : "Camera Raw — Source")).font(.headline)
         Spacer()
+        if model.sensorSettings != nil, !gridInspectorOnly {
+          Button { group = "Crop"; model.preview = true } label: { Label("Crop", systemImage: "crop") }
+            .keyboardShortcut("c", modifiers: [])
+        }
         if savingSource {
           ProgressView().controlSize(.small).accessibilityLabel("Finishing Camera Raw")
         } else if imageExportTask != nil {
           ProgressView().controlSize(.small).accessibilityLabel("Preparing the developed image")
-        } else if model.rendering {
+        } else if model.rendering || model.preparingCropPreview {
           ProgressView().controlSize(.small).accessibilityLabel("Rendering Camera Raw preview")
         }
         if let filmstrip {
@@ -88,7 +98,16 @@ struct CameraRawSheet: View {
       HStack(spacing:0) {
         GeometryReader { geo in
           ScrollView([.horizontal,.vertical]) {
-            if let image = model.preview ? model.image : model.originalImage {
+            if group == "Crop", model.preview {
+              if let image = model.cropPreview {
+                cropPreview(image, in: geo.size)
+              } else if let error = model.cropPreviewError {
+                Text(error).font(.caption).frame(minWidth: geo.size.width, minHeight: geo.size.height)
+              } else {
+                ProgressView().accessibilityLabel("Preparing the full crop frame")
+                  .frame(minWidth: geo.size.width, minHeight: geo.size.height)
+              }
+            } else if let image = model.preview ? model.image : model.originalImage {
               let fit = min(geo.size.width/CGFloat(image.width),geo.size.height/CGFloat(image.height))
               Image(decorative:image,scale:1).resizable().interpolation(.high)
                 .frame(width:CGFloat(image.width)*fit*model.zoom,height:CGFloat(image.height)*fit*model.zoom)
@@ -102,7 +121,7 @@ struct CameraRawSheet: View {
                 }
                 .frame(minWidth:geo.size.width,minHeight:geo.size.height)
             }
-          }.background(Color(white:0.12))
+          }.background(Color(white:0.12)).clipped()
         }
         Divider()
         adjustmentPanel
@@ -253,6 +272,10 @@ struct CameraRawSheet: View {
       if draft.rawDevelopment != nil { group = "Sensor" }
       await model.prepare(document: store.document, draft: draft,
         retainRawOutput: store.initialRawDocument != nil || filmstrip != nil)
+    }
+    .onChange(of: group) { _, selected in
+      cropStraightening = false
+      model.showCropEditor(selected == "Crop")
     }
     .onChange(of: filmstrip?.activeSettings) { _, current in
       if filmstrip?.activeID == filmstripPhoto, let current { model.changeSensor(current, remember: false) }
@@ -484,6 +507,7 @@ struct CameraRawSheet: View {
       ForEach(CameraRawSettings.controls.filter { $0.group == group }) { c in control(c.title,binding(c.key),Double(c.minimum)...Double(c.maximum)) }
       if group == "Sensor" { sensorControls }
       if group == "Geometry" { geometryControls }
+      if group == "Crop" { cropControls }
       if group == "Effects" {
         Picker("Vignette style",selection:Binding(get:{ model.settings.vignetteStyle },set:{ var v = model.settings; v.vignetteStyle = $0; model.change(v) })) {
           Text("Highlight Priority").tag("highlightPriority"); Text("Color Priority").tag("colorPriority"); Text("Paint Overlay").tag("paintOverlay")
@@ -494,6 +518,142 @@ struct CameraRawSheet: View {
       if group == "Curve" { curves }
     }
   }
+  private var selectedCropRatio: Double? {
+    let size = model.cropPreviewSize
+    guard size.width > 0, size.height > 0 else { return nil }
+    let customRatio = min(1000, max(1, cropCustomWidth)) / min(1000, max(1, cropCustomHeight))
+    guard let ratio = cropAspect == .locked ? cropLockedRatio : cropAspect.ratio(for: size, custom: customRatio) else { return nil }
+    return cropAspectFlipped ? 1 / ratio : ratio
+  }
+
+  private var cropFrame: RawCropFraming? {
+    let size = model.cropPreviewSize
+    guard size.width > 0, size.height > 0 else { return nil }
+    return RawCropFraming(size: size, angle: model.sensorSettings?.crop?.angleDegrees ?? 0)
+  }
+
+  private func cropPreview(_ image: CGImage, in available: CGSize) -> some View {
+    let size = model.cropPreviewSize
+    let fit = min(available.width / size.width, available.height / size.height) * model.zoom
+    let crop = model.sensorSettings?.crop
+    return Image(decorative: image, scale: 1).resizable().interpolation(.high)
+      .frame(width: size.width * fit, height: size.height * fit)
+      .rotationEffect(.degrees(Double(crop?.angleDegrees ?? 0)))
+      .clipped()
+      .overlay {
+        RawCameraCropOverlay(sourceSize: size, crop: crop, ratio: selectedCropRatio,
+          straightening: cropStraightening, change: model.changeCrop, changeAngle: setCropAngle,
+          endStraightening: { cropStraightening = false })
+      }
+      .frame(minWidth: available.width, minHeight: available.height)
+  }
+
+  private var cropControls: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Picker("Preset", selection: $cropAspect) {
+        ForEach(RawCropAspect.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+      }
+      .onChange(of: cropAspect) { _, aspect in
+        cropAspectFlipped = false
+        if aspect == .full {
+          model.changeCrop(nil)
+        } else if aspect == .locked, let cropFrame {
+          let frame = cropFrame.current(model.sensorSettings?.crop)
+          cropLockedRatio = frame.width / frame.height
+        } else if aspect != .free {
+          applyCropRatio()
+        }
+      }
+      if cropAspect == .custom {
+        HStack {
+          TextField("Ratio width", value: $cropCustomWidth, format: .number).accessibilityLabel("Ratio width")
+          Text("×")
+          TextField("Ratio height", value: $cropCustomHeight, format: .number).accessibilityLabel("Ratio height")
+        }
+        .textFieldStyle(.roundedBorder)
+        .onChange(of: cropCustomWidth) { _, _ in applyCropRatio() }
+        .onChange(of: cropCustomHeight) { _, _ in applyCropRatio() }
+      }
+      HStack {
+        Button(selectedCropRatio == nil ? "Lock Aspect Ratio" : "Unlock Aspect Ratio") {
+          cropAspect = selectedCropRatio == nil ? .locked : .free
+        }
+        .keyboardShortcut("a", modifiers: .option)
+        Button {
+          cropAspectFlipped.toggle()
+          applyCropRatio()
+        } label: { Label("Swap crop orientation", systemImage: "arrow.left.arrow.right") }
+        .labelStyle(.iconOnly)
+        .help("Swap portrait and landscape crop proportions")
+        .keyboardShortcut("x", modifiers: [])
+        .disabled(selectedCropRatio == nil)
+      }
+      control("Angle", Binding(get: { Double(model.sensorSettings?.crop?.angleDegrees ?? 0) },
+        set: { setCropAngle(Float($0)) }), -45...45)
+      Toggle("Straighten", isOn: $cropStraightening)
+        .help("Drag along an edge that should be level.")
+      if let framing = cropFrame {
+        let rect = framing.current(model.sensorSettings?.crop)
+        let size = framing.size
+        LabeledContent("Crop size", value: "\(Int(rect.width.rounded())) × \(Int(rect.height.rounded())) px")
+          .font(.caption)
+        Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 5) {
+          GridRow {
+            cropCoordinate("Left", rect.minX, span: size.width) { setCropRect(CGRect(x: $0, y: rect.minY, width: rect.width, height: rect.height)) }
+            cropCoordinate("Top", rect.minY, span: size.height) { setCropRect(CGRect(x: rect.minX, y: $0, width: rect.width, height: rect.height)) }
+          }
+          GridRow {
+            cropCoordinate("Width", rect.width, span: size.width) { width in
+              setCropRect(CGRect(x: rect.minX, y: rect.minY, width: width,
+                height: selectedCropRatio.map { width / $0 } ?? rect.height))
+            }
+            cropCoordinate("Height", rect.height, span: size.height) { height in
+              setCropRect(CGRect(x: rect.minX, y: rect.minY,
+                width: selectedCropRatio.map { height * $0 } ?? rect.width, height: height))
+            }
+          }
+        }
+      }
+      Button("Reset Crop") {
+        cropAspect = .free
+        cropAspectFlipped = false
+        model.changeCrop(nil)
+      }
+      .keyboardShortcut("r", modifiers: [.command, .option])
+      .disabled(model.sensorSettings?.crop == nil && model.sensorSettings?.geometry?.constrainCrop != true)
+    }
+    .disabled(cropFrame == nil)
+  }
+
+  private func cropCoordinate(_ title: String, _ value: Double, span: Double,
+    set: @escaping (Double) -> Void) -> some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(title).font(.caption)
+      TextField(title, value: Binding(get: { value / span * 100 }, set: { set($0 / 100 * span) }),
+        format: .number.precision(.fractionLength(0...2)))
+        .textFieldStyle(.roundedBorder)
+        .accessibilityLabel("\(title) in percent")
+    }
+  }
+
+  private func setCropRect(_ frame: CGRect) {
+    guard let cropFrame, let crop = try? cropFrame.fitting(frame) else { return }
+    model.changeCrop(crop)
+  }
+
+  private func applyCropRatio() {
+    guard let cropFrame, let ratio = selectedCropRatio else { return }
+    setCropRect(RawCropFraming.aspect(ratio, in: cropFrame.current(model.sensorSettings?.crop)))
+  }
+
+  private func setCropAngle(_ angle: Float) {
+    guard angle.isFinite, let cropFrame else { return }
+    let selected = min(45, max(-45, angle))
+    let rect = cropFrame.current(model.sensorSettings?.crop)
+    let framing = RawCropFraming(size: cropFrame.size, angle: selected)
+    if let crop = try? framing.fitting(rect) { model.changeCrop(crop) }
+  }
+
   private var geometryControls: some View {
     let geometry = model.sensorSettings?.geometry ?? .init()
     return VStack(alignment: .leading, spacing: 8) {

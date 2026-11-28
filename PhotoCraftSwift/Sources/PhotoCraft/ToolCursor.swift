@@ -19,6 +19,13 @@ enum ToolCursor: Hashable {
   static func geometry(_ flags: NSEvent.ModifierFlags) -> Badge? {
     flags.contains(.shift) ? (flags.contains(.option) ? .constrainCenter : .constrain) : flags.contains(.option) ? .center : nil
   }
+  static func rawCrop(_ flags: NSEvent.ModifierFlags, aspectLocked: Bool) -> Self {
+    rawCrop(constrained: aspectLocked || flags.contains(.shift), centered: flags.contains(.option))
+  }
+  static func rawCrop(constrained: Bool, centered: Bool) -> Self {
+    let badge: Badge? = constrained ? (centered ? .constrainCenter : .constrain) : (centered ? .center : nil)
+    return .symbol("crop", badge)
+  }
   static func connectsBrushStroke(_ flags: NSEvent.ModifierFlags) -> Bool {
     flags.contains(.shift) && !flags.contains(.option)
   }

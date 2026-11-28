@@ -163,11 +163,12 @@ public enum CameraRawXMP {
     result.geometry = geometry.isIdentity && !geometry.constrainCrop ? nil : geometry
     let hasCrop = packet.string("HasCrop")?.lowercased()
     if hasCrop == "false" { result.crop = nil }
-    else if hasCrop == "true", try (packet.float("CropAngle") ?? 0) == 0,
-      let left = try packet.float("CropLeft"), let top = try packet.float("CropTop"),
-      let right = try packet.float("CropRight"), let bottom = try packet.float("CropBottom"),
-      let crop = try? RawCropBounds(left: left, top: top, right: right, bottom: bottom) {
-      result.crop = packet.automaticCrop?.matches(crop, geometry: geometry) == true ? nil : crop
+    else if hasCrop == "true", let left = try packet.float("CropLeft"), let top = try packet.float("CropTop"),
+      let right = try packet.float("CropRight"), let bottom = try packet.float("CropBottom") {
+      let angle = -(try packet.float("CropAngle") ?? 0)
+      if let crop = try? RawCropBounds(left: left, top: top, right: right, bottom: bottom, angle: angle) {
+        result.crop = packet.automaticCrop?.matches(crop, geometry: geometry) == true ? nil : crop
+      }
     }
     try result.validate()
     return result
@@ -448,7 +449,8 @@ public enum CameraRawXMP {
       try setNumber("CropTop", crop.top)
       try setNumber("CropRight", crop.right)
       try setNumber("CropBottom", crop.bottom)
-      try setNumber("CropAngle", 0)
+      // Adobe saves the angle of the frame, opposite to the preview rotation.
+      try setNumber("CropAngle", -crop.angleDegrees)
     } else if let sensor, sensor.crop == nil {
       let previousCrop = previous?.crop ?? original.flatMap { try? read($0, into: RawDevelopment()).crop }
       if previousCrop != nil || priorAutomaticCrop != nil { try set("HasCrop", "False" as CFString) }

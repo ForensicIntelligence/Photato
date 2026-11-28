@@ -14,6 +14,13 @@ import PhotoCraftImaging
   var image: CGImage?
   var originalImage: CGImage?
   private(set) var guideLayout: RawGeometryLayout?
+  private(set) var cropPreview: CGImage?
+  private(set) var cropPreviewSize: CGSize = .zero
+  private(set) var preparingCropPreview = false
+  private(set) var cropPreviewError: String?
+  private var cropEditorVisible = false
+  @ObservationIgnored private var cropPreviewTask: Task<Void, Never>?
+  @ObservationIgnored private var cropPreviewSettings: RawDevelopment?
   var histogram = [[Float]](repeating:[Float](repeating:0,count:256),count:3)
   var undoStates: [Snapshot] = []
   var redoStates: [Snapshot] = []
@@ -49,6 +56,12 @@ import PhotoCraftImaging
     image = nil
     originalImage = nil
     guideLayout = nil
+    cropPreviewTask?.cancel()
+    cropPreviewSettings = nil
+    cropPreview = nil
+    cropPreviewSize = .zero
+    preparingCropPreview = false
+    cropPreviewError = nil
     if let object = document.layers.first(where: { $0.id == draft.id })?.smartObject,
       object.rawDevelopment != nil {
       do {
@@ -120,8 +133,84 @@ import PhotoCraftImaging
   private func restore(_ state: Snapshot) { settings = state.rgb; sensorSettings = state.sensor; error = nil; notify(); refresh() }
   func undo() { guard let value = undoStates.popLast() else { return }; redoStates.append(snapshot); restore(value) }
   func redo() { guard let value = redoStates.popLast() else { return }; undoStates.append(snapshot); restore(value) }
+  func showCropEditor(_ visible: Bool) {
+    guard cropEditorVisible != visible else { return }
+    cropEditorVisible = visible
+    if visible { refreshCropPreview() }
+    else {
+      cropPreviewTask?.cancel()
+      cropPreviewTask = nil
+      cropPreviewSettings = nil
+      cropPreview = nil
+      cropPreviewSize = .zero
+      preparingCropPreview = false
+      cropPreviewError = nil
+    }
+  }
+
+  func changeCrop(_ value: RawCropBounds?) {
+    guard var settings = sensorSettings else { return }
+    if value == nil, settings.geometry?.constrainCrop == true {
+      settings.geometry?.constrainCrop = false
+    }
+    settings.crop = value
+    changeSensor(settings)
+  }
+
+  private func refreshCropPreview() {
+    guard cropEditorVisible, !closed, let document, var draft, var settings = sensorSettings else { return }
+    settings.crop = nil
+    settings.geometry?.constrainCrop = false
+    guard cropPreviewSettings != settings else { return }
+    cropPreviewTask?.cancel()
+    cropPreviewSettings = settings
+    cropPreviewError = nil
+
+    // When the ordinary preview is already the full frame, reuse it.
+    if settings == sensorSettings, !rendering, let image, let guideLayout {
+      cropPreview = image
+      cropPreviewSize = CGSize(width: guideLayout.width, height: guideLayout.height)
+      preparingCropPreview = false
+      return
+    }
+
+    cropPreview = nil
+    preparingCropPreview = true
+    draft.rawDevelopment = settings
+    draft.filter.cameraRaw = settings.adjustments
+    let request = draft
+    let requestedSettings = settings
+    let sensor = sensorRaster
+    cropPreviewTask = Task {
+      do {
+        let worker = Task.detached(priority: .userInitiated) {
+          let prepared = try request.preparedCommand(in: document, reusing: sensor)
+          var updated = document
+          try prepared.command.apply(to: &updated)
+          guard let layer = updated.layers.first(where: { $0.id == request.id }),
+            case .raster(let pixels) = layer.content else { throw CraftError.invalid("The RAW crop preview is unavailable.") }
+          let overview = try RasterPreviewRequest.overview(width: pixels.width, height: pixels.height)
+          let preview = try ColorManagement.displayImage(overview.reducing(pixels), in: document)
+          return (image: preview, size: CGSize(width: pixels.width, height: pixels.height))
+        }
+        let result = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+        try Task.checkCancellation()
+        guard cropEditorVisible, !closed, cropPreviewSettings == requestedSettings else { return }
+        cropPreview = result.image
+        cropPreviewSize = result.size
+        preparingCropPreview = false
+      } catch {
+        guard !Task.isCancelled, cropEditorVisible, !closed, cropPreviewSettings == requestedSettings else { return }
+        cropPreviewSettings = nil
+        cropPreviewError = error.localizedDescription
+        preparingCropPreview = false
+      }
+    }
+  }
+
   func refresh() {
     guard !closed, let document, var draft else { return }
+    refreshCropPreview()
     task?.cancel(); generation += 1; let token = generation
     draft.filter.cameraRaw = settings; draft.rawDevelopment = sensorSettings
     let request = draft, needsOriginal = originalImage == nil
@@ -226,5 +315,9 @@ import PhotoCraftImaging
     ready && developedRawPreview != nil && document == current
   }
 
-  func close() { closed = true; generation += 1; task?.cancel(); task = nil; sensorRaster = nil; developedRawPreview = nil; rendering = false; onChange = nil; onSensorChange = nil; onThumbnail = nil }
+  func close() {
+    showCropEditor(false)
+    closed = true; generation += 1; task?.cancel(); task = nil; sensorRaster = nil; developedRawPreview = nil
+    rendering = false; onChange = nil; onSensorChange = nil; onThumbnail = nil
+  }
 }

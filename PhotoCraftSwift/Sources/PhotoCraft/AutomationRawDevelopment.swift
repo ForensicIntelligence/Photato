@@ -7,7 +7,8 @@ extension RawDevelopment {
     let nullableNumber: (Double,Double) -> [String:Any] = { a,b in ["anyOf":[["type":"null"],["type":"number","minimum":a,"maximum":b]]] }
     let coordinate: [String:Any] = ["type":"number","minimum":0,"maximum":1]
     let bounds: [String:Any] = ["type":"object","additionalProperties":false,"required":["left","top","right","bottom"],
-      "properties":["left":coordinate,"top":coordinate,"right":coordinate,"bottom":coordinate]]
+      "properties":["left":coordinate,"top":coordinate,"right":coordinate,"bottom":coordinate,
+        "angle":["type":"number","minimum":-45,"maximum":45,"description":"Clockwise rotation in degrees, optional."]]]
     var geometryFields = Dictionary(uniqueKeysWithValues: RawGeometrySettings.controls.map { control in
       (control.id, ["type": "number", "minimum": control.range.lowerBound, "maximum": control.range.upperBound] as [String:Any])
     })
@@ -37,7 +38,10 @@ extension RawDevelopment {
       "lensCorrection":["type":["boolean","null"]],"highlightRecovery":["type":["boolean","null"]],"adjustments":CameraRawSettings.apiSchema]]
   }
   static var apiCapabilities: [String:Any] {
-    ["commands":["raw.inspect","raw.develop","raw.saveSourceSettings",RawSynchronizationAPI.name,RawBatchExportAPI.name,RawHDRMergeAPI.name,RawPanoramaAPI.name,RawPanoramaAPI.hdrName,RawMarkingAPI.name,CameraRawXMPAPI.name],"schema":apiSchema,"sourceMediaTypes":RawSourceIO.mediaTypes,
+    ["cropEditor":["editableCropAngle":true,"cropAngleUnits":"clockwise degrees","sourcePixelsRetained":true,
+       "framing":"Normalized source endpoints become the opposite crop corners after rotation.",
+       "desktopGestures":["draw","move","resize","center","constrain","straighten","keyboardNudge"]],
+     "commands":["raw.inspect","raw.develop","raw.saveSourceSettings",RawSynchronizationAPI.name,RawBatchExportAPI.name,RawHDRMergeAPI.name,RawPanoramaAPI.name,RawPanoramaAPI.hdrName,RawMarkingAPI.name,CameraRawXMPAPI.name],"schema":apiSchema,"sourceMediaTypes":RawSourceIO.mediaTypes,
      "maximumSourceBytes":DocumentIO.maximumUploadBytes,"maximumLocalSourceBytes":SmartObject.maximumCameraRawSourceBytes,
      "hdrMergeLimits":["maximumPixelsPerSource":RawHDRMerge.maximumPixels,"maximumTotalPixels":RawHDRMerge.maximumTotalPixels,
        "maximumDownloadBytes":SmartObject.maximumCameraRawSourceBytes],
