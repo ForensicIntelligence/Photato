@@ -347,15 +347,7 @@ extension RawDevelopment {
     }
     var result = try action.inverts ? masks[index].invertingGroup() : masks[index]
     if action.duplicates {
-      let names = Set(masks.map(\.name))
-      var name = result.name
-      for copy in 1...RawLocalMask.maximumCount {
-        let suffix = copy == 1 ? " Copy" : " Copy \(copy)"
-        var stem = result.name
-        while stem.utf8.count + suffix.utf8.count > RawLocalMask.maximumNameBytes { stem.removeLast() }
-        name = stem + suffix
-        if !names.contains(name) { break }
-      }
+      let name = Self.maskCopyName(result.name, existing: Set(masks.map(\.name)))
       result = result.replacingComponents(result.primaryComponent, remaining: result.orderedComponents.dropFirst(),
         groupID: UUID(), groupName: name)
       masks.insert(result, at: index + 1)
@@ -364,5 +356,35 @@ extension RawDevelopment {
     }
     localMasks = masks
     return result.id
+  }
+
+  package mutating func duplicateMaskComponent(in maskID: UUID, componentID: UUID,
+    offset: (RawMaskComponent) throws -> PathPoint) throws -> UUID {
+    guard var masks = localMasks, let index = masks.firstIndex(where: { $0.id == maskID }) else {
+      throw CraftError.invalid("Select an existing RAW mask group.")
+    }
+    var components = masks[index].orderedComponents
+    guard let sourceIndex = components.firstIndex(where: { $0.id == componentID }) else {
+      throw CraftError.invalid("Select an existing RAW mask component.")
+    }
+    let original = components[sourceIndex]
+    let name = Self.maskCopyName(original.name, existing: Set(components.map(\.name)))
+    let copy = try original.duplicated(name: name, offset: offset(original))
+    components.insert(copy, at: sourceIndex + 1)
+    masks[index] = masks[index].replacingComponents(components[0], remaining: components.dropFirst())
+    localMasks = masks
+    return copy.id
+  }
+
+  private static func maskCopyName(_ name: String, existing: Set<String>) -> String {
+    var copy = 1
+    while true {
+      let suffix = copy == 1 ? " Copy" : " Copy \(copy)"
+      var stem = name
+      while stem.utf8.count + suffix.utf8.count > RawLocalMask.maximumNameBytes { stem.removeLast() }
+      let result = stem + suffix
+      if !existing.contains(result) { return result }
+      copy += 1
+    }
   }
 }

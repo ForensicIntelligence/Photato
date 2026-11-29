@@ -38,6 +38,20 @@ package struct RawGeometryLayout: Sendable {
       output.y * Double(bounds.height) + Double(bounds.y))
     return PathPoint(result.x / Double(width), result.y / Double(height))
   }
+
+  /// Translate a movable component by 56 preview points, working in original sensor coordinates.
+  package func componentCopyOffset(_ component: RawMaskComponent, displaySize: CGSize) throws -> PathPoint {
+    guard component.movesOnCopy else { return PathPoint(0, 0) }
+    guard min(displaySize.width, displaySize.height) > 0,
+      displaySize.width.isFinite, displaySize.height.isFinite else {
+      throw CraftError.invalid("Provide the displayed size of the RAW image.")
+    }
+    let bounds = component.copyBounds
+    let center = PathPoint(bounds.midX, bounds.midY)
+    let preview = try output(center)
+    let shifted = try source(PathPoint(preview.x + 56 / displaySize.width, preview.y + 56 / displaySize.height))
+    return PathPoint(shifted.x - center.x, shifted.y - center.y)
+  }
 }
 
 package enum RawGeometryRenderer {

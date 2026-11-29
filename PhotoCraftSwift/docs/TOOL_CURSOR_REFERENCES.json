@@ -1,4 +1,12 @@
 {
+  "camera_raw_mask_component_copy_855": {
+    "reference": "docs/SOURCE_PUBLICATION_855.md",
+    "native": "The copied component uses its existing brush or gradient guides and modifier-aware cursor.",
+    "modifier_behavior": "Duplicate Component uses the menu and retains the original tool modifiers.",
+    "qualification": "Live duplication moved the gradient handles 56 preview points and Undo removed the copy.",
+    "remaining": "Physical Adobe cursor comparison remains open.",
+    "api": "raw.develop exposes the component copy with its group and component IDs."
+  },
   "camera_raw_mask_group_actions_854": {
     "reference": "docs/SOURCE_PUBLICATION_854.md",
     "native": "Whole-group actions keep the existing active component cursor and geometry controls.",

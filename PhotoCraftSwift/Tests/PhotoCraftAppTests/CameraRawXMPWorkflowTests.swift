@@ -11,6 +11,116 @@ final class CameraRawXMPWorkflowTests: XCTestCase {
     try Data(contentsOf: fixtures.appendingPathComponent("camera-raw-\(mode)-settings.xmp"))
   }
 
+  func testAdobeMaskComponentCopiesMatchZoomAndEdgePlacement() throws {
+    func recipe(_ file: String) throws -> RawDevelopment {
+      let packet = try Data(contentsOf: fixtures.appendingPathComponent("camera-raw-\(file).xmp"))
+      return try CameraRawXMP.read(packet, into: RawDevelopment())
+    }
+    let layout = try RawGeometryRenderer.layout(width: 800, height: 1000, geometry: nil, crop: nil)
+    let source = try recipe("component-copies")
+    let groups = try XCTUnwrap(source.localMasks)
+    XCTAssertEqual(groups.count, 5)
+    let zooms = [0.5, 0.5, 1, 1, 1]
+    for (group, zoom) in zip(groups, zooms) {
+      let expected = try XCTUnwrap(group.additionalComponents?.first)
+      let original = group.primaryComponent
+      XCTAssertNotEqual(original.id, expected.id)
+      var settings = source
+      settings.localMasks = [group.replacingComponents(original, remaining: [])]
+      let displaySize = CGSize(width: 800 * zoom, height: 1000 * zoom)
+      let id = try settings.duplicateMaskComponent(in: group.id, componentID: original.id) {
+        try layout.componentCopyOffset($0, displaySize: displaySize)
+      }
+      let result = try XCTUnwrap(settings.localMasks?.first)
+      let copy = try XCTUnwrap(result.additionalComponents?.first)
+      XCTAssertEqual(result.primaryComponent, original)
+      XCTAssertEqual(copy.id, id)
+      XCTAssertNotEqual(id, original.id)
+      XCTAssertEqual(copy.name, expected.name)
+      XCTAssertEqual(copy.radial, expected.radial)
+      if let brush = copy.brush {
+        XCTAssertEqual(brush.strokes.map(\.id), expected.brush?.strokes.map(\.id))
+        guard let wanted = expected.brush else { XCTFail("Adobe Brush recipe was dropped."); continue }
+        for (actual, reference) in zip(brush.strokes, wanted.strokes) {
+          XCTAssertEqual(actual.radius, reference.radius)
+          XCTAssertEqual(actual.dabs.count, reference.dabs.count)
+          for (dab, reference) in zip(actual.dabs, reference.dabs) {
+            XCTAssertEqual(dab.point.x, reference.point.x, accuracy: 0.000_001)
+            XCTAssertEqual(dab.point.y, reference.point.y, accuracy: 0.000_001)
+            XCTAssertEqual(dab.samplesColor, reference.samplesColor)
+          }
+        }
+      } else {
+        for (actual, wanted) in [(copy.full, expected.full), (copy.zero, expected.zero)] {
+          XCTAssertEqual(actual.x, wanted.x, accuracy: 0.000_001)
+          XCTAssertEqual(actual.y, wanted.y, accuracy: 0.000_001)
+        }
+      }
+    }
+
+    let range = try XCTUnwrap(recipe("luminance-copy").localMasks?.first)
+    let luminanceCopy = try XCTUnwrap(range.additionalComponents?.first)
+    XCTAssertEqual(range.primaryComponent.luminance, luminanceCopy.luminance)
+    XCTAssertNotNil(luminanceCopy.luminance)
+    let rangeOffset = try layout.componentCopyOffset(range.primaryComponent, displaySize: CGSize(width: 800, height: 1000))
+    XCTAssertEqual(rangeOffset, PathPoint(0, 0))
+    XCTAssertEqual(try range.primaryComponent.duplicated(name: "Copy", offset: rangeOffset).luminance, luminanceCopy.luminance)
+
+    let gradient = try XCTUnwrap(groups.first?.primaryComponent)
+    let rotated = try layout.oriented(.right)
+    let displayed = CGSize(width: 500, height: 400)
+    let offset = try rotated.componentCopyOffset(gradient, displaySize: displayed)
+    let copy = try gradient.duplicated(name: "Rotated copy", offset: offset)
+    let before = try rotated.output(gradient.full)
+    let after = try rotated.output(copy.full)
+    XCTAssertEqual((after.x - before.x) * displayed.width, 56, accuracy: 0.000_001)
+    XCTAssertEqual((after.y - before.y) * displayed.height, 56, accuracy: 0.000_001)
+  }
+
+  @MainActor func testAuthenticatedMaskComponentCopyUsesDisplaySizeAndKeepsHistory() async throws {
+    let image = try Data(contentsOf: fixtures.appendingPathComponent("synthetic-bayer.dng"))
+    let original = try RawSourceIO.open(image, fileName: "Component copy.dng")
+    let layer = try XCTUnwrap(original.activeLayerID)
+    var settings = try XCTUnwrap(original.layers.first?.smartObject?.rawDevelopment)
+    let mask = RawLocalMask(name: "Portrait", full: PathPoint(0.12, 0.22), zero: PathPoint(0.6, 0.72),
+      adjustments: ["exposure": -0.5])
+    settings.localMasks = [mask]
+    var source = original
+    try RawSourceIO.command(in: original, layerID: layer, settings: settings).apply(to: &source)
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: source)
+      try service.share(shared)
+      let fields = ["maskID": mask.id.uuidString, "componentID": mask.gradientID.uuidString]
+      var invalid: [String: Any] = fields
+      invalid["displaySize"] = ["width": 560]
+      let rejected = try await helper.edit(service, shared, "raw.develop",
+        ["layerID": layer.uuidString, "maskComponentCopy": invalid])
+      XCTAssertEqual(rejected, 400)
+      XCTAssertEqual(shared.store.document, source)
+      let values: [String: Any] = ["maskID": mask.id.uuidString, "componentID": mask.gradientID.uuidString,
+        "displaySize": ["width": 560, "height": 280]]
+      let accepted = try await helper.edit(service, shared, "raw.develop",
+        ["layerID": layer.uuidString, "maskComponentCopy": values], timeout: 30)
+      XCTAssertEqual(accepted, 200)
+      let document = shared.store.document
+      let edited = try XCTUnwrap(document.layers.first?.smartObject)
+      let group = try XCTUnwrap(edited.rawDevelopment?.localMasks?.first)
+      let copy = try XCTUnwrap(group.additionalComponents?.first)
+      XCTAssertEqual(group.id, mask.id)
+      XCTAssertEqual(group.primaryComponent, mask.primaryComponent)
+      XCTAssertEqual(group.adjustments, mask.adjustments)
+      XCTAssertEqual(copy.full.x, mask.full.x + 0.1, accuracy: 0.000_001)
+      XCTAssertEqual(copy.full.y, mask.full.y + 0.2, accuracy: 0.000_001)
+      XCTAssertNotEqual(copy.id, mask.gradientID)
+      XCTAssertEqual(edited.data, image)
+      XCTAssertEqual(try NativeArchive.decode(NativeArchive.encode(document)), document)
+      let undo = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undo, 200)
+      XCTAssertEqual(shared.store.document, source)
+    }
+  }
+
   func testAdobeMaskGroupEditsKeepTheComponentsAndScopedIDs() throws {
     func groupSettings(_ name: String) throws -> RawDevelopment {
       try CameraRawXMP.read(Data(contentsOf: fixtures.appendingPathComponent("camera-raw-group-\(name).xmp")),

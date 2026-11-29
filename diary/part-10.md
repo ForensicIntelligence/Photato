@@ -1,5 +1,17 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-29 — Step 855 — Copy an editable component within its Camera Raw mask
+
+Choose Duplicate Component in Component Actions to copy a Brush, gradient, or range inside its current mask group. The copy has a fresh identifier, and Undo restores the original group. Photato's API exposes the same action.
+
+In Adobe Camera Raw 18.1.1, gradient and Brush duplicates moved 56 preview points right and down at both tested zoom levels. The luminance copy retained the same range. Photato's exported live gradient measured 56 points on both axes. The selected checks cover the observed off-photo placement, rotated preview geometry, editable XMP and the authenticated edit.
+
+Both optimized builds passed 621 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,879,450 bytes with SHA-256 `e3cc738110b4021ab142920aea0d160916ed2408a97ca8535c761b1dfb11566b`.
+
+**Development progress.** 23d 13h 54m 50s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-855) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_855.md).
+
 ## 2026-11-29 — Step 854 — Invert and duplicate editable Camera Raw mask groups
 
 Open Mask Actions to invert, duplicate, or duplicate and invert the selected group. Option-X inverts the whole group while X inverts its selected component. The Photato API applies the same group actions with revision checks and Undo.

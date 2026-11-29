@@ -103,8 +103,9 @@ extension AutomationCommand {
     let json = parameters["settings"]
     let xmp = parameters["xmp"]
     let groupEdit = parameters["maskGroupEdit"]
-    guard [json, xmp, groupEdit].compactMap({ $0 }).count == 1, parameters["automaticMask"] == nil else {
-      throw AutomationFailure(status: 400, message: "Supply one RAW settings object, XMP packet, automatic mask or mask group edit.")
+    let componentCopy = parameters["maskComponentCopy"]
+    guard [json, xmp, groupEdit, componentCopy].compactMap({ $0 }).count == 1, parameters["automaticMask"] == nil else {
+      throw AutomationFailure(status: 400, message: "Supply one RAW settings object, XMP packet, automatic mask, group edit or component copy.")
     }
     let base = object.rawDevelopment!
     var settings = base
@@ -116,6 +117,14 @@ extension AutomationCommand {
           throw AutomationFailure(status: 400, message: "Provide a mask UUID and a supported group action.")
         }
         _ = try settings.editMaskGroup(maskID, action: action)
+      } else if let componentCopy {
+        let copy = try RawLinearMaskAPI.componentCopyRequest(componentCopy)
+        let sensor = try RawSourceIO.inspect(object.data, decoderVersion: base.decoderVersion)
+        let layout = try RawGeometryRenderer.layout(width: sensor.nativeWidth, height: sensor.nativeHeight,
+          geometry: base.geometry, crop: base.crop).oriented(base.orientation)
+        _ = try settings.duplicateMaskComponent(in: copy.maskID, componentID: copy.componentID) {
+          try layout.componentCopyOffset($0, displaySize: copy.displaySize ?? layout.outputSize)
+        }
       } else if let json {
         settings = try RawDevelopment.decodeJSON(JSONSerialization.data(withJSONObject: json.jsonValue, options: .fragmentsAllowed), base: base)
       } else {
@@ -132,7 +141,8 @@ extension AutomationCommand {
   }
 
   func rawAutomaticMaskCommand(_ document: CraftDocument, detector: any ForegroundDetecting) async throws -> Command {
-    guard parameters["settings"] == nil, parameters["xmp"] == nil, parameters["maskGroupEdit"] == nil,
+    guard parameters["settings"] == nil, parameters["xmp"] == nil,
+      parameters["maskGroupEdit"] == nil, parameters["maskComponentCopy"] == nil,
       case .object(let fields) = parameters["automaticMask"],
       Set(fields.keys).isSubset(of: ["region", "targetMaskID", "operation", "objectGuide", "features", "separateMasks", "personIndex"]),
       case .string(let label) = fields["region"],
@@ -518,6 +528,31 @@ enum RawLinearMaskAPI {
       required: ["maskID", "action"])
   }
 
+  private static let maximumComponentDisplaySide = Double(RawSourceIO.maximumDimension) * 8
+
+  static var componentCopySchema: [String: Any] {
+    let dimension: [String: Any] = ["type": "number", "exclusiveMinimum": 0, "maximum": maximumComponentDisplaySide]
+    return BrushAPI.object(["maskID": VariablesAPI.uuid, "componentID": VariablesAPI.uuid,
+      "displaySize": BrushAPI.object(["width": dimension, "height": dimension], required: ["width", "height"])],
+      required: ["maskID", "componentID"])
+  }
+
+  static func componentCopyRequest(_ value: AutomationValue) throws
+    -> (maskID: UUID, componentID: UUID, displaySize: CGSize?) {
+    guard case .object(let fields) = value, Set(fields.keys).isSubset(of: ["maskID", "componentID", "displaySize"]),
+      case .string(let mask) = fields["maskID"], let maskID = UUID(uuidString: mask),
+      case .string(let component) = fields["componentID"], let componentID = UUID(uuidString: component) else {
+      throw AutomationFailure(status: 400, message: "Provide the mask and component UUIDs.")
+    }
+    guard let suppliedSize = fields["displaySize"] else { return (maskID, componentID, nil) }
+    guard case .object(let size) = suppliedSize, size.count == 2, case .number(let width) = size["width"],
+      case .number(let height) = size["height"], min(width, height) > 0,
+      max(width, height) <= maximumComponentDisplaySide, width.isFinite, height.isFinite else {
+      throw AutomationFailure(status: 400, message: "Provide the positive width and height of the displayed RAW image.")
+    }
+    return (maskID, componentID, CGSize(width: width, height: height))
+  }
+
   static var capabilities: [String: Any] { [
     "settingsKey": "localMasks", "maskType": "linearGradient", "maskTypes": ["linearGradient", "radialGradient", "luminanceRange", "colorRange", "brush", "automatic"],
     "radialCoordinates": "full and zero contain opposite rotated corners; radial angle is in sensor-pixel space.",
@@ -533,6 +568,9 @@ enum RawLinearMaskAPI {
       "preferencesPath": AutomationService.cameraRawPreferencesPath, "editingCommands": ["raw.develop", "raw.inspect"]],
     "groupEdit": ["shortcut": "Option-X", "request": groupEditSchema, "command": "raw.develop",
       "archiveVersionForSharedComponentIDs": RawDevelopment.scopedMaskComponentArchiveVersion],
+    "componentCopy": ["command": "raw.develop", "request": componentCopySchema,
+      "movableOffsetPreviewPoints": 56,
+      "displaySize": "Width and height of the displayed photo in points. Omission uses the developed image at 100%."],
     "componentOrder": "Apply additionalComponents in array order after the primary gradient.",
     "compoundNativeArchiveVersion": RawDevelopment.compoundMaskArchiveVersion,
     "luminanceNativeArchiveVersion": RawDevelopment.luminanceMaskArchiveVersion,

@@ -1,0 +1,79 @@
+{
+  "build": 855,
+  "status": "qualified",
+  "reference": "Adobe Camera Raw 18.1.1 in Photoshop 2026",
+  "source": "https://www.nasa.gov/people/jessica-watkins/",
+  "referencePacketsSHA256": {
+    "camera-raw-component-copies.xmp": "13b5969b4b940c32dda9ca01f78bd0dfebf1bb4501c7abe9df456ad902b356d7",
+    "camera-raw-luminance-copy.xmp": "5e4886589bb52b90a9f98f8ec0367e32247593373fbce45655ffeacf4d628b8a"
+  },
+  "adobe": {
+    "nativeImageSize": [
+      800,
+      1000
+    ],
+    "screenOffsetPoints": [
+      56,
+      56
+    ],
+    "linearZoomCases": [
+      50,
+      50,
+      100
+    ],
+    "outOfPhotoCopyZero": [
+      1.075,
+      1.046
+    ],
+    "radialZoom": 100,
+    "brushZoom": 100,
+    "luminanceCopyRetainedSampleAndRanges": true,
+    "componentCopyUsesFreshID": true
+  },
+  "native": {
+    "liveCopyKeptGroupAndSelectedNewComponent": true,
+    "liveUndoRestoredOriginalComponent": true,
+    "liveSourceUnchangedAfterCancel": true,
+    "liveNativeExportSHA256": "102fc4cc36be3bd17d31416278965525f4040ff61071d00dbf1ee479ae4a9c6a",
+    "liveNormalizedOffsets": {
+      "FullX": 0.10279001468428778,
+      "FullY": 0.08223201174743028,
+      "ZeroX": 0.10279001468428772,
+      "ZeroY": 0.08223201174743028
+    },
+    "liveMeasuredPreviewOffsets": {
+      "FullX": 55.999999999999986,
+      "FullY": 56.00000000000003,
+      "ZeroX": 55.99999999999996,
+      "ZeroY": 56.00000000000003
+    },
+    "debugPassed": [
+      "PhotoCraftAppTests.RawGeometryWorkflowTests/testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests/testRawRadialPreviewMatchesSampledFeatherWithoutContourBands",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests/testRawOrientationAfterCropMatchesHTTPAndDNGWithoutRewritingSensorData",
+      "PhotoCraftAppTests.CameraRawPreferencesTests/testAuthorizedCameraRawPreferencesControlFutureNativeAndAPISaves",
+      "PhotoCraftAppTests.CameraRawPreferencesTests/testCameraRawSettingsMenuAndPersistentStorageChoice",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAdobeMaskComponentCopiesMatchZoomAndEdgePlacement",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAuthenticatedMaskComponentCopyUsesDisplaySizeAndKeepsHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAdobeMaskGroupEditsKeepTheComponentsAndScopedIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAuthenticatedMaskGroupDuplicationAndInversionAreUndoable",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testCompoundGradientRawAPIKeepsGeometrySourceAndHistory",
+      "PhotoCraftAppTests.RawLinearMaskTests/testWholeGroupInversionComplementsSoftAddSubtractAndIntersection",
+      "PhotoCraftAppTests.RawLinearMaskTests/testAdobeLinearMaskValuesSurviveEditsAndKeepOpaqueCorrections",
+      "PhotoCraftAppTests.RawPeopleMaskTests/testPeoplePersistsSeparateCombinedAndIntersectionRecipes",
+      "PhotoCraftAppTests.RawPeopleMaskTests/testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson",
+      "PhotoCraftAppTests.RawPeopleMaskTests/testPeopleValidatesRegionAndMutuallyExclusiveFeatures",
+      "PhotoCraftAppTests.RawPeopleMaskTests/testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests/testFilmstripMaskSynchronizationMergeReplaceAndUndo"
+    ],
+    "optimizedStatus": {
+      "arm64": 621,
+      "x86_64": 621
+    }
+  },
+  "remaining": [
+    "Adobe coverage and copy placement under projective correction.",
+    "Color Range and detection copy comparison.",
+    "Preservation of Adobe\u2019s manual luminance sample marker in imported settings."
+  ]
+}

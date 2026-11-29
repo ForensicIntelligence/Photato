@@ -1,13 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## 2026-11-17 — Step 528: open JPEG XL still images
-
-Photato can open JPEG XL stills through File > Open and the optional API on systems with an ImageIO reader for the format. The two lossless fixtures, one RGB8 and one RGBA16, match all 280 authored sample values. The imported image remains separate from its original file and can be saved as a native document.
-
-ImageIO presented a two-frame test file as one image. Photato now checks the codestream before it decodes the file and rejects animations with an explicit message. JPEG XL export and wider color and HDR checks remain open. The installed Photoshop Open dialog was reached, but it did not open the fixture folder through automation.
-
-[Workflow](../PhotoCraftSwift/docs/JPEG_XL_IMPORT.md) · [Detailed record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-528).
-
 ## 2026-11-17 — Step 527: avoid repeat save format scans
 
 The Save As panel and API now reuse their writable-format decisions. JPEG and OpenEXR with transparency disabled use the existing exact opacity check. Once the raster is known to be opaque, another check can use that result until an alpha edit invalidates it.
@@ -219,11 +211,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:854 -->
+<!-- current-status-step:855 -->
 
-Camera Raw inverts and duplicates whole editable mask groups. Press Option-X to invert a whole group.
+Camera Raw duplicates individual editable components inside their existing groups. Component Actions opens the component copy command.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-854) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_854.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-855) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_855.md).
 
 <!-- current-status:end -->
 
@@ -1284,5 +1276,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 852 | [Synchronize People masks and repeat mask tools in Camera Raw](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-852) |
 | 2026-11-29 | 853 | [Inspect Camera Raw mask coverage separately from guides](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-853) |
 | 2026-11-29 | 854 | [Invert and duplicate editable Camera Raw mask groups](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-854) |
+| 2026-11-29 | 855 | [Copy an editable component within its Camera Raw mask](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-855) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

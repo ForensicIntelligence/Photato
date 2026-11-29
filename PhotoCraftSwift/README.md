@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 855.** Camera Raw component duplication. [Qualification](docs/SOURCE_PUBLICATION_855.md).
+
 **Source checkpoint 854.** Camera Raw mask-group inversion and duplication. [Qualification](docs/SOURCE_PUBLICATION_854.md).
 
 **Source checkpoint 853.** Camera Raw mask preview modes and independent guides. [Qualification](docs/SOURCE_PUBLICATION_853.md).

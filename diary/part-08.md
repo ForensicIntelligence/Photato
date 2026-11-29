@@ -1460,4 +1460,12 @@ A follow-up using an AppKit test window found that the Brush preview often waite
 
 [Detailed record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-529) · [Measurements](../PhotoCraftSwift/docs/CANVAS_PREVIEW_EXPERIMENT_529.json).
 
+## 2026-11-17 — Step 528: open JPEG XL still images
+
+Photato can open JPEG XL stills through File > Open and the optional API on systems with an ImageIO reader for the format. The two lossless fixtures, one RGB8 and one RGBA16, match all 280 authored sample values. The imported image remains separate from its original file and can be saved as a native document.
+
+ImageIO presented a two-frame test file as one image. Photato now checks the codestream before it decodes the file and rejects animations with an explicit message. JPEG XL export and wider color and HDR checks remain open. The installed Photoshop Open dialog was reached, but it did not open the fixture folder through automation.
+
+[Workflow](../PhotoCraftSwift/docs/JPEG_XL_IMPORT.md) · [Detailed record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-528).
+
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)

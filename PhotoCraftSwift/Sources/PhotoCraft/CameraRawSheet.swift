@@ -19,6 +19,8 @@ struct CameraRawSheet: View {
   @State private var cropCustomWidth = 4.0
   @State private var cropCustomHeight = 3.0
   @State private var cropStraightening = false
+  @State private var rawPreviewViewport = CGSize.zero
+  @State private var maskComponentError: String?
   @State private var maskSelection: UUID?
   @State private var componentSelection: UUID?
   @State private var newComponent: (group: UUID, operation: RawMaskOperation)?
@@ -184,9 +186,9 @@ struct CameraRawSheet: View {
                   .frame(minWidth: geo.size.width, minHeight: geo.size.height)
               }
             } else if let image = model.preview ? model.image : model.originalImage {
-              let fit = min(geo.size.width/CGFloat(image.width),geo.size.height/CGFloat(image.height))
+              let displaySize = rawPreviewSize(image, viewport: geo.size)
               Image(decorative:image,scale:1).resizable().interpolation(.high)
-                .frame(width:CGFloat(image.width)*fit*model.zoom,height:CGFloat(image.height)*fit*model.zoom)
+                .frame(width: displaySize.width, height: displaySize.height)
                 .overlay {
                   if group == "Masking", model.preview, let layout = model.guideLayout {
                     let combinedOverlay = selectedMask.map {
@@ -258,6 +260,7 @@ struct CameraRawSheet: View {
             }
           }.background(Color(white:0.12)).clipped()
         }
+        .onGeometryChange(for: CGSize.self, of: \.size) { rawPreviewViewport = $0 }
         Divider()
         adjustmentPanel
       }
@@ -798,6 +801,7 @@ struct CameraRawSheet: View {
         Picker("Mask", selection: Binding(get: { selectedMask?.id }, set: {
           maskSelection = $0
           componentSelection = nil
+          maskComponentError = nil
           samplingLuminance = false
           colorSampling = nil
           cancelBrush()
@@ -841,6 +845,7 @@ struct CameraRawSheet: View {
           if mask.orderedComponents.count > 1 || mask.primaryOperation != nil || mask.primaryEnabled != nil {
             Picker("Component", selection: Binding(get: { selectedMaskComponent?.id }, set: {
               componentSelection = $0
+              maskComponentError = nil
               samplingLuminance = false
               colorSampling = nil
               cancelBrush()
@@ -868,15 +873,22 @@ struct CameraRawSheet: View {
             Toggle("Enable Component", isOn: Binding(get: { selectedMaskComponent?.enabled == true }, set: { enabled in
               updateComponent { $0.enabled = enabled }
             }))
-            Menu("Arrange Component") {
+          }
+          Menu("Component Actions") {
+            Button("Duplicate Component", action: duplicateMaskComponent)
+            if mask.orderedComponents.count > 1 {
+              Divider()
               Button("Move Earlier") { moveComponent(-1) }
                 .disabled(mask.orderedComponents.first?.id == gradient.id)
               Button("Move Later") { moveComponent(1) }
                 .disabled(mask.orderedComponents.last?.id == gradient.id)
               Divider()
               Button("Delete Component", role: .destructive, action: deleteComponent)
-                .disabled(mask.orderedComponents.count < 2)
             }
+          }
+          .disabled(!model.ready)
+          if let maskComponentError {
+            Text(maskComponentError).font(.caption).foregroundStyle(.red)
           }
           let invertTitle = if let automatic = gradient.automatic { "Invert \(automatic.componentTitle)" }
             else if gradient.brush != nil { "Invert Brush" }
@@ -1389,6 +1401,29 @@ struct CameraRawSheet: View {
     let mask = group.replacingComponents(primary, remaining: components.dropFirst())
     commitGradientMask(mask)
     componentSelection = selection
+  }
+
+  private func rawPreviewSize(_ image: CGImage, viewport: CGSize) -> CGSize {
+    let fit = min(viewport.width / CGFloat(image.width), viewport.height / CGFloat(image.height))
+    return CGSize(width: CGFloat(image.width) * fit * model.zoom, height: CGFloat(image.height) * fit * model.zoom)
+  }
+
+  private func duplicateMaskComponent() {
+    guard model.ready, let mask = selectedMask, let component = selectedMaskComponent,
+      var settings = model.sensorSettings, let layout = model.guideLayout, let image = model.image else { return }
+    do {
+      let size = rawPreviewSize(image, viewport: rawPreviewViewport)
+      let copy = try settings.duplicateMaskComponent(in: mask.id, componentID: component.id) {
+        try layout.componentCopyOffset($0, displaySize: size)
+      }
+      cancelBrush()
+      cancelGradient()
+      componentSelection = copy
+      maskComponentError = nil
+      model.changeSensor(settings)
+    } catch {
+      maskComponentError = error.localizedDescription
+    }
   }
 
   @discardableResult private func editMaskGroup(_ action: RawMaskGroupAction) -> Bool {

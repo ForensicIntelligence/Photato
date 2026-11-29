@@ -63,6 +63,39 @@ public struct RawMaskComponent: Identifiable, Codable, Equatable, Sendable {
     try radial?.validate()
   }
 
+  package var movesOnCopy: Bool { luminance == nil && colorRange == nil && automatic == nil }
+
+  package var copyBounds: CGRect {
+    var minimumX = min(full.x, zero.x), maximumX = max(full.x, zero.x)
+    var minimumY = min(full.y, zero.y), maximumY = max(full.y, zero.y)
+    if let brush, let first = brush.strokes.first?.dabs.first?.point {
+      minimumX = first.x; maximumX = first.x
+      minimumY = first.y; maximumY = first.y
+      for stroke in brush.strokes {
+        for dab in stroke.dabs {
+          minimumX = min(minimumX, dab.point.x); maximumX = max(maximumX, dab.point.x)
+          minimumY = min(minimumY, dab.point.y); maximumY = max(maximumY, dab.point.y)
+        }
+      }
+    }
+    return CGRect(x: minimumX, y: minimumY, width: maximumX - minimumX, height: maximumY - minimumY)
+  }
+
+  package func duplicated(name: String, offset: PathPoint) throws -> Self {
+    let geometry: Self
+    if movesOnCopy && (offset.x != 0 || offset.y != 0) {
+      let bounds = copyBounds
+      let x = min(3 - bounds.maxX, max(-2 - bounds.minX, offset.x))
+      let y = min(3 - bounds.maxY, max(-2 - bounds.minY, offset.y))
+      geometry = try transformed(.translation(x, y), widthScale: 1)
+    } else {
+      geometry = self
+    }
+    return Self(name: name, full: geometry.full, zero: geometry.zero,
+      radial: radial, inverted: inverted, enabled: enabled, operation: operation,
+      luminance: geometry.luminance, colorRange: geometry.colorRange, brush: geometry.brush, automatic: geometry.automatic)
+  }
+
   package func transformed(_ transform: Transform2D, widthScale: Double) throws -> Self {
     var result = self
     if let automatic {

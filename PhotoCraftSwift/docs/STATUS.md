@@ -1,3 +1,5 @@
+> **Source checkpoint 855.** Camera Raw keeps Brush, gradient and range copies editable within their mask groups. [Qualification](SOURCE_PUBLICATION_855.md).
+
 > **Source checkpoint 854.** Camera Raw keeps components editable through whole-group inversion, duplication and undo. [Qualification](SOURCE_PUBLICATION_854.md).
 
 > **Source checkpoint 853.** Camera Raw shows mask coverage in six modes. Y and V control coverage and guides separately. [Qualification](SOURCE_PUBLICATION_853.md).

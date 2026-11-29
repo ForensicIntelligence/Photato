@@ -159,6 +159,7 @@ struct AutomationCommand: Sendable {
           if key == "settings" { properties[key] = RawDevelopment.apiSchema; continue }
           if key == "automaticMask" { properties[key] = RawLinearMaskAPI.automaticRequestSchema; continue }
           if key == "maskGroupEdit" { properties[key] = RawLinearMaskAPI.groupEditSchema; continue }
+          if key == "maskComponentCopy" { properties[key] = RawLinearMaskAPI.componentCopySchema; continue }
           if key == "xmp" { properties[key] = CameraRawXMPAPI.schema(key); continue }
         }
         if name == CameraRawXMPAPI.name { properties[key] = CameraRawXMPAPI.schema(key); continue }
@@ -260,7 +261,7 @@ struct AutomationCommand: Sendable {
         parameterSchema["oneOf"] = [["required": ["xmp"]], ["required": ["settings"]]]
       }
       if name == "raw.develop" {
-        parameterSchema["oneOf"] = ["xmp", "settings", "automaticMask", "maskGroupEdit"].map { ["required": [$0]] }
+        parameterSchema["oneOf"] = ["xmp", "settings", "automaticMask", "maskGroupEdit", "maskComponentCopy"].map { ["required": [$0]] }
       }
       if PixelPaintAPI.commands.contains(name) { parameterSchema["allOf"] = [PixelPaintAPI.inkCondition(for: name)] }
       if name == "retouch.patch" {
@@ -532,9 +533,10 @@ struct AutomationCommand: Sendable {
     .init(name: "raw.develop", parameters: ["layerID": "RAW Smart Object UUID", "settings": "Partial RAW settings object",
       "xmp": "Camera Raw XMP text", "automaticMask": "On-device Subject, Sky, Background, Landscape, Objects, or People mask request",
       "maskGroupEdit": "Invert, duplicate, or duplicate and invert an existing mask group",
+      "maskComponentCopy": "Copy one editable component inside its group",
       "allInstances": "Optional boolean, default true"],
       description: "Develop RAW settings, apply XMP, or edit masks through the shared native history.",
-      optionalParameters: ["settings", "xmp", "automaticMask", "maskGroupEdit", "allInstances"]),
+      optionalParameters: ["settings", "xmp", "automaticMask", "maskGroupEdit", "maskComponentCopy", "allInstances"]),
     .init(name: "liquify.faces", parameters: ["layerID": "Raster or Smart Object UUID", "filterID": "Optional existing filter UUID; detect on its input"], description: "Read on-device face geometry for Liquify. Returns revision,width,height,faces; no document mutation or history.", optionalParameters: ["filterID"]),
     .init(name: FilterRecallAPI.name, parameters: [:], description: "Repeat captured last-filter settings on the current native target in one Undo transaction; discover filterRecall state."),
     .init(name: "filter.apply", parameters: ["layerID": "uuid", "filter": "filter object: kind plus optional kind-specific parameters", "target":"pixels(default), layerMask or smartFilterMask"],
