@@ -122,7 +122,7 @@ enum PhotatoHelpContent {
       keywords: "camera raw DNG XMP exposure highlight crop geometry upright masking radial linear HDR panorama filmstrip",
       steps: [
         "Open a supported RAW image to edit its sensor settings. Use Light and Color for global adjustments. Check the preview before committing.",
-        "Press M for Masking. Press K for a Brush, L for a Linear Gradient or R for a Radial Gradient. The overlay shows the affected area. Use X to invert the selected gradient with the canvas focused.",
+        "Press M for Masking. Press K for a Brush, L for a Linear Gradient or R for a Radial Gradient. The overlay shows the affected area. Press N to start a new mask of the selected component type, or X to invert the selected component.",
         "Use Done to save eligible RAW settings or an XMP sidecar. Save Image exports developed pixels. The Camera Raw Filter works on already rendered raster data and offers a different set of controls."
       ], related: ["raw-subject", "raw-sky", "raw-landscape", "raw-people", "raw-object", "raw-brush", "raw-luminance", "raw-color-range", "adjust", "crop", "save"], target: "File > Open…"),
     .init(id: "raw-subject", category: "Color & Effects", title: "Mask the subject or background of a RAW photo",

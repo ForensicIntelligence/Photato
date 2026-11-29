@@ -802,6 +802,10 @@ struct CameraRawSheet: View {
         .controlSize(.small)
         .disabled(model.guideLayout == nil)
         if let gradient = selectedMaskComponent {
+          if gradient.automatic?.unavailableCoverage == true {
+            Label("No matching People coverage in this photo", systemImage: "person.crop.circle.badge.questionmark")
+              .font(.caption).foregroundStyle(.secondary)
+          }
           if mask.orderedComponents.count > 1 || mask.primaryOperation != nil || mask.primaryEnabled != nil {
             Picker("Component", selection: Binding(get: { selectedMaskComponent?.id }, set: {
               componentSelection = $0
@@ -902,7 +906,8 @@ struct CameraRawSheet: View {
       .fixedSize(horizontal: true, vertical: false)
   }
 
-  private func beginPeople(to mask: RawLocalMask? = nil, operation: RawMaskOperation = .add) {
+  private func beginPeople(to mask: RawLocalMask? = nil, operation: RawMaskOperation = .add,
+    repeating choiceID: Int? = nil) {
     guard model.ready else { return }
     if landscapeTarget != nil { cancelLandscape() }
     cancelGradient()
@@ -915,7 +920,12 @@ struct CameraRawSheet: View {
     group = "Masking"
     model.preview = true
     showMaskOverlay = true
-    model.analyzePeople()
+    model.analyzePeople { choices in
+      guard let choiceID else { return }
+      if let choice = choices.first(where: { $0.id == choiceID }) ?? (choices.count == 1 ? choices.first : nil) {
+        choosePerson(choice)
+      }
+    }
   }
 
   private func choosePerson(_ choice: RawPeopleChoice) {
@@ -1425,8 +1435,9 @@ struct CameraRawSheet: View {
     }
     guard let action = RawMaskingShortcut.action(
       event.charactersIgnoringModifiers?.lowercased(), flags: event.modifierFlags) else { return false }
-    if peopleTarget != nil { cancelPeople() }
+    if peopleTarget != nil, action != .repeatComponent { cancelPeople() }
     switch action {
+    case .repeatComponent: return beginMaskUsingSelectedComponent()
     case .linear, .radial:
       guard localMasks.count < RawLocalMask.maximumCount else { return false }
       beginGradient(action == .linear ? .linear : .radial)
@@ -1439,6 +1450,38 @@ struct CameraRawSheet: View {
     case .autoMask:
       guard group == "Masking", activeBrushTarget != nil else { return false }
       brushAutoMask.toggle()
+    }
+    return true
+  }
+
+  private func beginMaskUsingSelectedComponent() -> Bool {
+    guard group == "Masking", model.ready, localMasks.count < RawLocalMask.maximumCount,
+          let component = selectedMaskComponent else { return false }
+    if peopleTarget != nil { cancelPeople() }
+    if landscapeTarget != nil { cancelLandscape() }
+    cancelGradient()
+    cancelBrush()
+    if let automatic = component.automatic {
+      switch automatic.region {
+      case .object:
+        if let kind = automatic.objectGuide?.kind { objectGuideKind = kind }
+        beginObjectSelection()
+      case .landscape:
+        beginLandscape()
+      case .people:
+        let recipe = automatic.peopleRecipe
+        beginPeople(repeating: recipe?.matchedPersonIndex ?? recipe?.personIndex ?? 0)
+      case .subject, .sky, .background:
+        addAutomaticMask(automatic.region)
+      }
+    } else if component.brush != nil {
+      beginBrush(.newMask)
+    } else if component.colorRange != nil {
+      beginColorSampling(.newMask)
+    } else if component.luminance != nil {
+      addLuminanceRange()
+    } else {
+      beginGradient(component.radial == nil ? .linear : .radial)
     }
     return true
   }
@@ -2036,7 +2079,7 @@ enum RawOrientationShortcuts {
 }
 
 enum RawMaskingShortcut: Equatable {
-  case linear, radial, addLinear, luminance, autoMask
+  case linear, radial, addLinear, luminance, autoMask, repeatComponent
 
   static func action(_ key: String?, flags: NSEvent.ModifierFlags) -> Self? {
     switch (key, flags.intersection([.command, .shift, .option, .control])) {
@@ -2045,6 +2088,7 @@ enum RawMaskingShortcut: Equatable {
     case ("l", .shift): .addLinear
     case ("u", .shift): .luminance
     case ("w", []): .autoMask
+    case ("n", []): .repeatComponent
     default: nil
     }
   }

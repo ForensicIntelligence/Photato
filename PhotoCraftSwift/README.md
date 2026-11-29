@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 852.** Camera Raw People mask synchronization and the N shortcut. [Qualification](docs/SOURCE_PUBLICATION_852.md).
+
 **Source checkpoint 851.** Camera Raw People masks. [Qualification](docs/SOURCE_PUBLICATION_851.md).
 
 **Source checkpoint 850.** Camera Raw Landscape masks. [Qualification](docs/SOURCE_PUBLICATION_850.md).

@@ -1,0 +1,175 @@
+{
+  "build": 852,
+  "status": "qualified",
+  "referenceApplication": "Adobe Camera Raw 18.1.1 in Photoshop 2026",
+  "referenceDocumentation": {
+    "masking": "https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/masking-and-local-adjustments/masking.html",
+    "shortcuts": "https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/default-keyboard-shortcuts.html"
+  },
+  "photos": [
+    {
+      "source": "https://www.nasa.gov/people/jessica-watkins/",
+      "image": "https://www.nasa.gov/wp-content/uploads/2020/06/jsc2017e118354_0.jpg?w=1600",
+      "name": "NASA-Watkins",
+      "credit": "NASA",
+      "sha256": "d62d7c677e2cacd27efd94b2029a5f606bda2ddf01fa3b9f7a4849002017cb80"
+    },
+    {
+      "source": "https://www.nasa.gov/mission/expedition-70/",
+      "image": "https://www.nasa.gov/wp-content/uploads/2023/10/iss070-s-002.jpg?w=1600",
+      "name": "NASA-Expedition-70",
+      "credit": "NASA",
+      "sha256": "81739bed10e28f5800db80541b1a8b7e4af51396a949e2e184f5c626be5450ec"
+    },
+    {
+      "name": "coffee",
+      "image": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/coffee.png",
+      "sha256": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7"
+    }
+  ],
+  "controls": [
+    "A mirrored version and a 350\u00d7800 crop of NASA Expedition 70.",
+    "scikit-image coffee sample with no people, wrapped locally in a DNG."
+  ],
+  "adobe": {
+    "transferFirstVisibleFaceForGroupRecipients": true,
+    "checkedSamePositionButDifferentFace": true,
+    "mirroredRequestPerson": 2,
+    "croppedRequestPerson": 7,
+    "noPeopleRequestPerson": 7,
+    "noPeopleKeepsEditGroup": true,
+    "noPeopleAppliedMaskDigest": false,
+    "repeatGradientGivesSecondGroup": true,
+    "repeatPeopleDefaultsToEntirePerson": true,
+    "shortcutDNGNormalMetadata": {
+      "01-Linear-Shortcut.dng": [
+        {
+          "What": "Correction",
+          "CorrectionName": "Mask 1"
+        },
+        {
+          "What": "Mask/Gradient",
+          "MaskName": "Linear Gradient 1"
+        },
+        {
+          "What": "Correction",
+          "CorrectionName": "Mask 2"
+        },
+        {
+          "What": "Mask/Gradient",
+          "MaskName": "Linear Gradient 1"
+        }
+      ],
+      "02-People-Shortcut.dng": [
+        {
+          "What": "Correction",
+          "CorrectionName": "Person 1 - Lips"
+        },
+        {
+          "What": "Mask/Image",
+          "MaskName": "Lips",
+          "MaskSubCategoryID": "6",
+          "ReferencePoint": "0.529268 0.359375"
+        },
+        {
+          "What": "Correction",
+          "CorrectionName": "Mask 1"
+        },
+        {
+          "What": "Mask/Image",
+          "MaskName": "Person",
+          "MaskSubCategoryID": "20036",
+          "ReferencePoint": "0.534146 0.646484"
+        }
+      ]
+    }
+  },
+  "native": {
+    "liveNCreatesSecondLinearGradient": true,
+    "liveNReopensEntirePersonAfterLips": true,
+    "scope": "Independent recipient photos for multi-person donors. The sole-person donor continues to use All People.",
+    "matchedPersonByCase": {
+      "mirrored": 1,
+      "cropped": 2,
+      "no-people": null
+    },
+    "matchedIndexNote": "Displayed silhouette indices can include partial people without a visible face.",
+    "unavailableCoverageInvertsToEmpty": true,
+    "dngReplayMatchesEditedRGBInAllThreeCases": true,
+    "nativeArchiveVersionWhenNeeded": 109,
+    "legacyXMPProbeBuild": 851,
+    "legacyXMPProbeAppliesUnavailableMask": false,
+    "debugXCTestPassed": 22,
+    "debugXCTestFailures": 0,
+    "optimizedStatus": {
+      "arm64": 614,
+      "x86_64": 614
+    }
+  },
+  "comparison": {
+    "edit": "Facial Skin at \u22121 EV, as a change against a separate original render from each app.",
+    "exports": "16-bit sRGB TIFF. Affected means any RGB component changed by more than 256 codes. No Adobe mask payload decoded.",
+    "cases": {
+      "mirrored": {
+        "AdobePixels": 4395,
+        "nativePixels": 12876,
+        "AdobeCenterX": 0.1688373151308305,
+        "nativeCenterX": 0.14164297918608265,
+        "IoU": 0.3291519162690473,
+        "nativeEditExactlyUnchanged": false,
+        "AdobeAndNativeExactRGB": false,
+        "sha256": {
+          "01-Mirrored-Original-adobe-ref.tif": "1c0b4d13ed4b6a7ce434d451e12fc8dac0abbde9b54b3b7cda838ba14b33b1bb",
+          "02-Mirrored-Synced-adobe-ref.tif": "91389cda951151c67aa133846e980d89e85d01bac0b4a7c8989f2437817609f7",
+          "mirrored-base-native.tif": "cfe09e403d48fd06150a185e482f67ab1eb06abe863f2d5ecca97ecc34317f4f",
+          "mirrored-sync-native.tif": "5d39a54c6cc6c3ab045168ff13c04f76c10cb71ef63a8256a3ebdb05df8203dd"
+        },
+        "size": [
+          1000,
+          800
+        ],
+        "adobePeakDelta": 16598
+      },
+      "cropped": {
+        "AdobePixels": 5575,
+        "nativePixels": 9996,
+        "AdobeCenterX": 0.1375385009609225,
+        "nativeCenterX": 0.1742119705024867,
+        "IoU": 0.5319756001574183,
+        "nativeEditExactlyUnchanged": false,
+        "AdobeAndNativeExactRGB": false,
+        "sha256": {
+          "03-Cropped-Original-adobe-ref.tif": "f0811acc952e3a873bc230149dbe1d7fbda7b5c57cf0adadd01e37bd8bc38cfb",
+          "04-Cropped-Synced-adobe-ref.tif": "c5594dfb4ae167b0ff5192b5b159df192e7cc337173a7985a745c25baed3cb64",
+          "cropped-base-native.tif": "988b5df94acdea0e6775a84e88a1da186a5588fb782b64adc54cfdf81cc1853a",
+          "cropped-sync-native.tif": "d8e1f9d8ec6a5de747e4c1178d79bbd8f3ed18c79a6324acbbc69f89bbf6a8c8"
+        },
+        "size": [
+          350,
+          800
+        ],
+        "adobePeakDelta": 16226
+      },
+      "no-people": {
+        "AdobePixels": 0,
+        "nativePixels": 0,
+        "AdobeCenterX": null,
+        "nativeCenterX": null,
+        "IoU": null,
+        "nativeEditExactlyUnchanged": true,
+        "AdobeAndNativeExactRGB": false,
+        "sha256": {
+          "05-No-People-Original-adobe-ref.tif": "f508b4738b32a3293dc8e7912cbb400428dd4b43ae029f612140c46a4f6910b3",
+          "06-No-People-Synced-adobe-ref.tif": "ea08efcaaa36ac440ebe015cbd6f51bed655a913b7cd8c9d778d05104ee156ec",
+          "no-people-base-native.tif": "786e6bb0e6135cfecc36306053a10ff9d72dcf31dad76d10f0de376424bcdfa2",
+          "no-people-sync-native.tif": "786e6bb0e6135cfecc36306053a10ff9d72dcf31dad76d10f0de376424bcdfa2"
+        },
+        "size": [
+          600,
+          400
+        ],
+        "adobePeakDelta": 90
+      }
+    }
+  }
+}

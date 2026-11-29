@@ -3,6 +3,13 @@ import Foundation
 public enum RawPeopleFeature: String, CaseIterable, Codable, Identifiable, Sendable {
   case entirePerson, facialSkin, bodySkin, eyebrows, eyeSclera, irisAndPupil, lips, teeth, hair, clothes
 
+  package var requiresVisibleFace: Bool {
+    switch self {
+    case .entirePerson, .bodySkin, .hair, .clothes: false
+    default: true
+    }
+  }
+
   public var id: Self { self }
   public var title: String {
     switch self {
@@ -21,26 +28,38 @@ public struct RawPeopleMaskRecipe: Codable, Equatable, Hashable, Sendable {
   public let personIndex: Int?
   public let features: [RawPeopleFeature]
   public let synchronizeAll: Bool?
+  /// The detected recipient selection when it differs from the original request.
+  public let matchedPersonIndex: Int?
 
-  public init(personIndex: Int? = nil, features: Set<RawPeopleFeature>, synchronizeAll: Bool = false) throws {
+  public init(personIndex: Int? = nil, features: Set<RawPeopleFeature>, synchronizeAll: Bool = false,
+    matchedPersonIndex: Int? = nil) throws {
     self.personIndex = personIndex
     self.features = RawPeopleFeature.allCases.filter(features.contains)
     self.synchronizeAll = synchronizeAll ? true : nil
+    self.matchedPersonIndex = matchedPersonIndex
     try validate()
   }
 
   package var title: String {
-    let person = personIndex.map { "Person \($0)" } ?? "All People"
+    let person = (matchedPersonIndex ?? personIndex).map { "Person \($0)" } ?? "All People"
     return "\(person) · \(features.map(\.title).joined(separator: ", "))"
   }
 
-  package func recipientRecipe() throws -> Self {
-    guard synchronizeAll == true else { return self }
-    return try Self(features: Set(features))
+  package var groupTitle: String {
+    let person = (matchedPersonIndex ?? personIndex).map { "Person \($0)" } ?? "All People"
+    return "\(person) - \(features.map(\.title).joined(separator: ", "))"
+  }
+
+  package func recipientRecipe(matching match: Int?) throws -> Self {
+    guard synchronizeAll != true, let personIndex else { return try Self(features: Set(features)) }
+    return try Self(personIndex: personIndex, features: Set(features), matchedPersonIndex: match == personIndex ? nil : match)
   }
 
   package func validate() throws {
-    guard (synchronizeAll == nil || synchronizeAll == true && personIndex != nil), personIndex.map({ $0 > 0 }) != false, !features.isEmpty,
+    guard (synchronizeAll == nil || synchronizeAll == true && personIndex != nil),
+          (matchedPersonIndex == nil || (matchedPersonIndex ?? 0) > 0 && personIndex != nil
+            && matchedPersonIndex != personIndex && synchronizeAll == nil),
+          personIndex.map({ $0 > 0 }) != false, !features.isEmpty,
           features == RawPeopleFeature.allCases.filter(Set(features).contains),
           !features.contains(.entirePerson) || features.count == 1 else {
       throw CraftError.invalid("Choose a detected person and distinct features, or Entire Person.")
@@ -97,6 +116,10 @@ package struct RawPeopleMaskEdit: Sendable {
       let edit = RawAutomaticMaskEdit(region: .people, target: destination, operation: operation, peopleRecipe: component)
       let result = try edit.applying(coverage, to: draft)
       draft = result.settings
+      if destination == nil, separateMasks || recipes.count == 1, component.features != [.entirePerson],
+         let index = draft.localMasks?.firstIndex(where: { $0.id == result.group }) {
+        draft.localMasks?[index].name = component.groupTitle
+      }
       if first == nil { first = (result.group, result.component) }
       if !separateMasks && target == nil { destination = result.group }
     }

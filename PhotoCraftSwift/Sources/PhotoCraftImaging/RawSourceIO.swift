@@ -468,12 +468,8 @@ public enum RawSourceIO {
       }
       if !peopleRecipes.isEmpty {
         let analysis = try await RawPeopleAnalysis.analyze(input.image, presentation: input.presentation, labels: labels)
-        let requested = try peopleRecipes.map { try $0.recipientRecipe() }
-        var seen = Set<RawPeopleMaskRecipe>()
-        let unique = requested.filter { seen.insert($0).inserted }
-        let coverages = try await analysis.coverage(for: unique)
-        let byRecipe = Dictionary(uniqueKeysWithValues: zip(unique, coverages))
-        for (original, mapped) in zip(peopleRecipes, requested) { people[original] = byRecipe[mapped] }
+        let coverages = try await analysis.synchronizedCoverage(for: peopleRecipes)
+        people = Dictionary(uniqueKeysWithValues: zip(peopleRecipes, coverages))
       }
     }
     for mask in masks {

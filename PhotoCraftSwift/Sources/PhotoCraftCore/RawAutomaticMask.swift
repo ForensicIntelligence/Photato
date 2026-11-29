@@ -20,16 +20,21 @@ public struct RawAutomaticMask: Codable, Equatable, Sendable {
   public private(set) var objectGuide: RawObjectMaskGuide?
   public private(set) var landscapeFeatures: [RawLandscapeFeature]?
   public private(set) var peopleRecipe: RawPeopleMaskRecipe?
+  public private(set) var unavailableCoverage: Bool?
   private let samples: Data
 
   public init(region: Region, coverage: SelectionMask, orientation: RawOrientation = .up,
     objectGuide: RawObjectMaskGuide? = nil, landscapeFeatures: [RawLandscapeFeature]? = nil,
-    peopleRecipe: RawPeopleMaskRecipe? = nil) throws {
+    peopleRecipe: RawPeopleMaskRecipe? = nil, unavailableCoverage: Bool = false) throws {
     try Self.validate(region: region, objectGuide: objectGuide, landscapeFeatures: landscapeFeatures,
       peopleRecipe: peopleRecipe)
     self.objectGuide = objectGuide
     self.landscapeFeatures = landscapeFeatures
     self.peopleRecipe = peopleRecipe
+    guard !unavailableCoverage || region == .people && coverage.bounds == nil else {
+      throw CraftError.invalid("Only an empty People mask can have unavailable coverage.")
+    }
+    self.unavailableCoverage = unavailableCoverage ? true : nil
     let count = try Self.sampleCount(width: coverage.width, height: coverage.height)
     self.region = region
     width = coverage.width
@@ -91,7 +96,9 @@ public struct RawAutomaticMask: Codable, Equatable, Sendable {
       transform: orientation.inverse.transform(width: 1, height: 1), complement: region == .background)
   }
 
-  private enum CodingKeys: String, CodingKey { case region, width, height, orientation, deflatedCoverage, objectGuide, landscapeFeatures, peopleRecipe }
+  private enum CodingKeys: String, CodingKey {
+    case region, width, height, orientation, deflatedCoverage, objectGuide, landscapeFeatures, peopleRecipe, unavailableCoverage
+  }
 
   public init(from decoder: Decoder) throws {
     let values = try decoder.container(keyedBy: CodingKeys.self)
@@ -122,6 +129,10 @@ public struct RawAutomaticMask: Codable, Equatable, Sendable {
     guard status == Z_OK, length == count, consumed == encoded.count else {
       throw CraftError.invalid("Corrupt RAW automatic-mask coverage.")
     }
+    unavailableCoverage = try values.decodeIfPresent(Bool.self, forKey: .unavailableCoverage)
+    guard unavailableCoverage == nil || unavailableCoverage == true && region == .people && decoded.allSatisfy({ $0 == 0 }) else {
+      throw CraftError.invalid("Only an empty People mask can have unavailable coverage.")
+    }
     samples = decoded
   }
 
@@ -144,6 +155,7 @@ public struct RawAutomaticMask: Codable, Equatable, Sendable {
     try values.encodeIfPresent(objectGuide, forKey: .objectGuide)
     try values.encodeIfPresent(landscapeFeatures, forKey: .landscapeFeatures)
     try values.encodeIfPresent(peopleRecipe, forKey: .peopleRecipe)
+    try values.encodeIfPresent(unavailableCoverage, forKey: .unavailableCoverage)
     try values.encode(encoded.prefix(Int(length)), forKey: .deflatedCoverage)
   }
 }

@@ -99,12 +99,32 @@ package struct RawPeopleAnalysis: Sendable {
     return try resolved.applying(masks, to: settings)
   }
 
-  package func coverage(for recipes: [RawPeopleMaskRecipe]) async throws -> [RawAutomaticMask] {
+  func synchronizedCoverage(for recipes: [RawPeopleMaskRecipe]) async throws -> [RawAutomaticMask] {
+    let leadingFace = landmarks.min { $0.bounds.midX < $1.bounds.midX }?.personIndex
+    let selected = try recipes.map { recipe in
+      let canUseSilhouette = recipe.features.contains { !$0.requiresVisibleFace }
+      return try recipe.recipientRecipe(matching: leadingFace ?? (canUseSilhouette ? grid.people.first?.index : nil))
+    }
+    return try await coverage(for: selected, preservingUnavailable: true)
+  }
+
+  private func unavailableMask(for recipe: RawPeopleMaskRecipe) throws -> RawAutomaticMask {
+    try RawAutomaticMask(region: .people, coverage: SelectionMask.empty(width: 1, height: 1),
+      orientation: presentation.inverse, peopleRecipe: recipe, unavailableCoverage: true)
+  }
+
+  package func coverage(for recipes: [RawPeopleMaskRecipe], preservingUnavailable: Bool = false) async throws -> [RawAutomaticMask] {
     let worker = Task.detached(priority: .userInitiated) {
       var individuals: [Set<Int>: SelectionMask] = [:]
       return try recipes.map { recipe in
         try recipe.validate()
-        let selected = try indices(for: recipe.personIndex)
+        let personIndex = recipe.matchedPersonIndex ?? recipe.personIndex
+        if preservingUnavailable,
+           grid.people.isEmpty || (personIndex != nil && !grid.people.contains(where: { $0.index == personIndex })) {
+          return try unavailableMask(for: recipe)
+        }
+        let hasSelectedFace = personIndex == nil || landmarks.contains { $0.personIndex == personIndex }
+        let selected = try indices(for: recipe.matchedPersonIndex ?? recipe.personIndex)
         let whole: SelectionMask
         if let prior = individuals[selected] { whole = prior }
         else {
@@ -113,12 +133,17 @@ package struct RawPeopleAnalysis: Sendable {
         }
         var result: SelectionMask?
         for feature in recipe.features {
+          if preservingUnavailable, feature.requiresVisibleFace, !hasSelectedFace { continue }
           guard let featureMask = try mask(feature, indices: selected, image: image, whole: whole), featureMask.bounds != nil else {
+            if preservingUnavailable { continue }
             throw CraftError.invalid("\(feature.title) was not detected for the selected people.")
           }
           result = try featureMask.combined(with: result, mode: .add)
         }
-        guard let result else { throw CraftError.invalid("No People mask was found.") }
+        guard let result else {
+          if preservingUnavailable { return try unavailableMask(for: recipe) }
+          throw CraftError.invalid("No People mask was found.")
+        }
         return try RawAutomaticMask(region: .people, coverage: result, orientation: presentation.inverse, peopleRecipe: recipe)
       }
     }

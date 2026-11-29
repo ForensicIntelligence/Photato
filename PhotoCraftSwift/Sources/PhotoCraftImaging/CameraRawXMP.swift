@@ -13,6 +13,7 @@ public enum CameraRawXMP {
   private static let nativeField = "Development"
   private static let automaticCropField = "AutomaticGeometryCrop"
   private static let nativeMaskField = "ColorRangeGroups"
+  private static let nativePeopleFallbackField = "PeopleMaskFallbackGroups"
 
   private struct NativeMask: Codable {
     let position: Int
@@ -548,13 +549,16 @@ public enum CameraRawXMP {
     var portableMasks: [RawLocalMask] = []
     if let sensor {
       var nativeMasks: [NativeMask] = []
+      var fallbackMasks: [NativeMask] = []
       for (position, mask) in (sensor.localMasks ?? []).enumerated() {
         if RawLinearMaskXMP.canWrite(mask) { portableMasks.append(mask) }
+        else if mask.hasPeopleFallback { fallbackMasks.append(NativeMask(position: position, group: mask)) }
         else { nativeMasks.append(NativeMask(position: position, group: mask)) }
       }
-      if !nativeMasks.isEmpty { try setNative(nativeMaskField, nativeMasks) }
-      else {
-        CGImageMetadataRemoveTagWithPath(metadata, nil, "\(nativeAlias):\(nativeMaskField)" as CFString)
+      // Earlier Photato versions must not apply an unavailable component as an inverted full-frame mask.
+      for (field, masks) in [(nativeMaskField, nativeMasks), (nativePeopleFallbackField, fallbackMasks)] {
+        if !masks.isEmpty { try setNative(field, masks) }
+        else { CGImageMetadataRemoveTagWithPath(metadata, nil, "\(nativeAlias):\(field)" as CFString) }
       }
     }
     if includeNativeDevelopment, let sensor {
@@ -633,15 +637,21 @@ public enum CameraRawXMP {
       self.fields = fields
       self.orientation = orientation
       var masks = fields[RawLinearMaskXMP.field] == nil ? nil : try RawLinearMaskXMP.read(data)
-      if let tag = tags.first(where: {
-        CGImageMetadataTagCopyNamespace($0) as String? == nativeNamespace
-          && CGImageMetadataTagCopyName($0) as String? == nativeMaskField
-      }), let text = CGImageMetadataTagCopyValue(tag) as? String,
-        let bytes = Data(base64Encoded: text) {
-        let stored = try JSONDecoder().decode([NativeMask].self, from: bytes)
+      var stored: [NativeMask] = []
+      var foundNativeMasks = false
+      for field in [nativeMaskField, nativePeopleFallbackField] {
+        guard let tag = tags.first(where: {
+          CGImageMetadataTagCopyNamespace($0) as String? == nativeNamespace
+            && CGImageMetadataTagCopyName($0) as String? == field
+        }), let text = CGImageMetadataTagCopyValue(tag) as? String,
+          let bytes = Data(base64Encoded: text) else { continue }
+        stored += try JSONDecoder().decode([NativeMask].self, from: bytes)
+        foundNativeMasks = true
+      }
+      if foundNativeMasks {
         guard stored.count <= RawLocalMask.maximumCount,
           stored.allSatisfy({ (0..<RawLocalMask.maximumCount).contains($0.position) }) else {
-          throw CraftError.invalid("The XMP file contains an invalid native Color Range list.")
+          throw CraftError.invalid("The XMP file contains an invalid native mask list.")
         }
         var combined = masks ?? []
         let portableIDs = Set(combined.map(\.id))

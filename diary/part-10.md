@@ -1,5 +1,17 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-29 — Step 852 — Synchronize People masks and repeat mask tools in Camera Raw
+
+Copy a People mask across Camera Raw photos to detect the face on each recipient. A recipient with no detected person keeps the editable correction and leaves the image unchanged. Press N to make a new mask with the current tool. In People, N reopens the selected person’s options with Entire Person checked.
+
+Photato and Adobe adjusted the same visible face in two measured group transfers. The affected-pixel overlap was 0.32915 on the mirrored group and 0.53198 on the crop, measured by intersection over union at a 256-code threshold in 16-bit RGB exports. The native no-person transfer preserved exact RGB. All three edited DNGs reopened with the same Photato RGB as before saving. Adobe and Photato rendered different RGB.
+
+Both optimized builds passed 614 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,778,521 bytes with SHA-256 `b8f915fa03d3c72e55c8c336ac50205d7dfd360cdd9255d1ef463136262bb110`.
+
+**Development progress.** 23d 12h 52m 54s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-852) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_852.md).
+
 ## 2026-11-29 — Step 851 — Adjust people and facial features in Camera Raw
 
 Choose People in Camera Raw Masking, select a person or All People, then select the detected features. Combine regions into one mask or create separate masks. The Photato API lists people and creates the same editable components. Synchronizing a solo portrait mask onto a group photo detects the recipient again.

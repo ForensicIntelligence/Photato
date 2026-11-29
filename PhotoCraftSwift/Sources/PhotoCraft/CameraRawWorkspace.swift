@@ -322,7 +322,7 @@ import PhotoCraftImaging
     }
   }
 
-  func analyzePeople() {
+  func analyzePeople(didFind: (@MainActor ([RawPeopleChoice]) -> Void)? = nil) {
     guard ready, sliderStart == nil, let current = sensorSettings, let sensor = sensorRaster else { return }
     cancelAutomaticMask()
     let token = generation
@@ -337,6 +337,7 @@ import PhotoCraftImaging
         peopleChoices = analysis.choices
         automaticMaskRegion = nil
         automaticMaskTask = nil
+        didFind?(analysis.choices)
       } catch {
         guard !closed, generation == token, !Task.isCancelled else { return }
         cancelAutomaticMask()

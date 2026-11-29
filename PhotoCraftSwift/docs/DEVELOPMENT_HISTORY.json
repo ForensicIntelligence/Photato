@@ -11213,6 +11213,13 @@
       "link": "DEVLOG.md#dev-step-851",
       "section_sha256": "b06cf8f205e56718241b79df6a92e7966281ef263ba40514485f051afbde22f6",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-852",
+      "title": "2026-11-29 \u2014 Step 852 \u2014 Synchronize People masks and repeat mask tools in Camera Raw",
+      "link": "DEVLOG.md#dev-step-852",
+      "section_sha256": "571022dfb5ebf2de8fdd74e8938868373180f2c8cec5feaa133e329c7bfba357",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14048,8 +14055,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "f65a165026d38e03a1efe52ddc6a39396d0a655d73c1084cde466a00ea6d6cf9",
-      "bytes": 195940,
+      "sha256": "03349fc3ff101d330f182075e35418d2fe6ac0f6e4589c166e68d1a06e8e03c7",
+      "bytes": 196076,
       "rolling_current_snapshot": false
     },
     {
@@ -15770,8 +15777,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "2376d7872f0addba89b0e6d93e79488e2cb5fb51232b04eb855e70c76fe7833c",
-      "bytes": 800106,
+      "sha256": "deb4c0370a8855fa7aa7c125163586d035e181d88722427e7af6eeb9b7d0eb7a",
+      "bytes": 800781,
       "rolling_current_snapshot": false
     },
     {
@@ -16084,6 +16091,12 @@
       "path": "docs/CAMERA_RAW_PEOPLE_REFERENCE_851.json",
       "sha256": "ee964525fedd2a996a068e5be1e58b3d528d99f8e08c234866f6571384a3333d",
       "bytes": 5023,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/CAMERA_RAW_PEOPLE_SYNC_REFERENCE_852.json",
+      "sha256": "59d82eea6b7ae6092d2c3e8246db1c71861537a69c08806cdc08ec10b32c0961",
+      "bytes": 6460,
       "rolling_current_snapshot": false
     },
     {
@@ -16436,8 +16449,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "6884bd2bddd2c172252f970436d09bd5e0c2641cbad0525f17628670936a6b26",
-      "bytes": 409372,
+      "sha256": "ca0d6e3ef2544d1ee92164eb22d377a02293448a11a1d8c2c954197a751d7292",
+      "bytes": 409490,
       "rolling_current_snapshot": false
     },
     {
@@ -16556,8 +16569,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "e20ab7213798ec640fc5b9bc3d3b6b7b1ce8ae97c70a56177fba2c43bcf21e1f",
-      "bytes": 241750,
+      "sha256": "2a769a8688944dee391f8824ec06c90c67b5658409dde86afb1791ad9ef294cd",
+      "bytes": 241930,
       "rolling_current_snapshot": false
     },
     {
@@ -16634,14 +16647,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "5925d3d456531e0310fd0c4543bcbf625cc554d2f83f3b2599fc7e29a4c71c28",
-      "bytes": 1169410,
+      "sha256": "2125c01962358a64df68bd94c585ded7226c4e9a4b79d74f6663f91ca9ee217f",
+      "bytes": 1170876,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "bb18a37a4f94766d125847fa19863fe60776cde881339c0d094f3e18fdb6a683",
-      "bytes": 5348024,
+      "sha256": "7cb5ddeacd3ee2b7f6e662457ccc4af1fe0309c421a0e71c1c4cf859c7269cac",
+      "bytes": 5350470,
       "rolling_current_snapshot": false
     },
     {
@@ -25015,6 +25028,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_852.json",
+      "sha256": "948eac000007af6bd7d2036e4f46146fdd70377c01135912279ba3b80a90330e",
+      "bytes": 42846,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_852.md",
+      "sha256": "5ea69534ff475f25b71dde171497215868878c045f6b6c2ca3409572393ed680",
+      "bytes": 2551,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -25574,8 +25599,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "e2cf36d91a0c1bfb5751aeaf421db04386149a7cdf4f070d899863c0658b2e8d",
-      "bytes": 540126,
+      "sha256": "87a03ff4174f8a21f379592dd7b8401ae8f546a00bd70aae2137e3c0f546d4ce",
+      "bytes": 540340,
       "rolling_current_snapshot": false
     },
     {
@@ -25724,8 +25749,8 @@
     },
     {
       "path": "docs/TOOL_CURSOR_REFERENCES.json",
-      "sha256": "2cbadad452c8359fcfa2c77a4b3c93c573bbc223bdde8a1e9c590a1664f284e0",
-      "bytes": 112857,
+      "sha256": "73c10a990ae28a3d2368badb3b7a3203b70448d3a58c7c42ff38a5748564bb8d",
+      "bytes": 113472,
       "rolling_current_snapshot": false
     },
     {
@@ -28088,8 +28113,8 @@
     }
   ],
   "counts": {
-    "milestones": 851,
-    "evidence_files": 2342,
+    "milestones": 852,
+    "evidence_files": 2345,
     "logs": 0,
     "missing_explicit_references": 704
   }

@@ -116,6 +116,12 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
     orderedComponents.contains { $0.enabled && ($0.colorRange != nil || $0.brush?.requiresColorSamples == true) }
   }
 
+  package var hasPeopleFallback: Bool {
+    orderedComponents.contains { component in
+      component.automatic?.unavailableCoverage == true || component.automatic?.peopleRecipe?.matchedPersonIndex != nil
+    }
+  }
+
   package var isIdentity: Bool { !enabled || amount == 0 || adjustments.values.allSatisfy { $0 == 0 } }
 
   package var colorSettings: CameraRawSettings {
@@ -147,6 +153,7 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
 
   package func coverage(at point: PathPoint, size: CGSize, radialGeometry: RawRadialGeometry? = nil) -> Float {
     if let automatic {
+      guard automatic.unavailableCoverage != true else { return 0 }
       let value = automatic.sampler().coverage(at: point)
       return inverted ? 1 - value : value
     }

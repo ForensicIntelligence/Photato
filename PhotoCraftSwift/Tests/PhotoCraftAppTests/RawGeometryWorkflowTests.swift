@@ -362,6 +362,14 @@ final class RawGeometryWorkflowTests: XCTestCase {
     XCTAssertEqual(RawMaskingShortcut.action("l", flags: .shift), .addLinear)
     XCTAssertEqual(RawMaskingShortcut.action("u", flags: .shift), .luminance)
     XCTAssertEqual(RawMaskingShortcut.action("w", flags: []), .autoMask)
+    XCTAssertEqual(RawMaskingShortcut.action("n", flags: []), .repeatComponent)
+    let modifiers: [NSEvent.ModifierFlags] = [.command, .shift, .option, .control]
+    for combination in 1..<16 {
+      let flags = modifiers.enumerated().reduce(into: NSEvent.ModifierFlags()) { result, item in
+        if combination & (1 << item.offset) != 0 { result.insert(item.element) }
+      }
+      XCTAssertNil(RawMaskingShortcut.action("n", flags: flags))
+    }
     XCTAssertNil(RawMaskingShortcut.action("r", flags: .command))
     workspace.turn(.clockwise)
     workspace.turn(.horizontal)

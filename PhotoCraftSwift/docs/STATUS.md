@@ -1,3 +1,5 @@
+> **Source checkpoint 852.** Camera Raw transfers People masks to the first detected face in the tested group workflows and keeps editable corrections without coverage. [Qualification](SOURCE_PUBLICATION_852.md).
+
 > **Source checkpoint 851.** Camera Raw People masks with editable portrait features and per-photo detection. [Qualification](SOURCE_PUBLICATION_851.md).
 
 > **Source checkpoint 850.** Camera Raw Landscape masks with editable regions and per-photo detection. [Qualification](SOURCE_PUBLICATION_850.md).

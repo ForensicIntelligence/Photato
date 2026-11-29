@@ -1,3 +1,15 @@
+## 2026-11-29 — Step 852 — Synchronize People masks and repeat mask tools in Camera Raw
+
+Copy a People mask across Camera Raw photos to detect the face on each recipient. A recipient with no detected person keeps the editable correction and leaves the image unchanged. Press N to make a new mask with the current tool. In People, N reopens the selected person’s options with Entire Person checked.
+
+Photato and Adobe adjusted the same visible face in two measured group transfers. The affected-pixel overlap was 0.32915 on the mirrored group and 0.53198 on the crop, measured by intersection over union at a 256-code threshold in 16-bit RGB exports. The native no-person transfer preserved exact RGB. All three edited DNGs reopened with the same Photato RGB as before saving. Adobe and Photato rendered different RGB.
+
+Both optimized builds passed 614 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,778,521 bytes with SHA-256 `b8f915fa03d3c72e55c8c336ac50205d7dfd360cdd9255d1ef463136262bb110`.
+
+**Development progress.** 23d 12h 52m 54s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-852) · [Qualification](SOURCE_PUBLICATION_852.md).
+
 ## 2026-11-29 — Step 851 — Adjust people and facial features in Camera Raw
 
 Choose People in Camera Raw Masking, select a person or All People, then select the detected features. Combine regions into one mask or create separate masks. The Photato API lists people and creates the same editable components. Synchronizing a solo portrait mask onto a group photo detects the recipient again.
@@ -3401,11 +3413,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:851 -->
+<!-- current-status-step:852 -->
 
-Camera Raw can select individual people and portrait features for local adjustments. K starts a Brush mask, L starts a Linear Gradient and R starts a Radial Gradient.
+Camera Raw can transfer a People mask across photos and keep its correction when no person is detected. Press N to repeat the current mask tool.
 
-[Development record](DEVLOG.md#dev-step-851) · [Qualification](SOURCE_PUBLICATION_851.md).
+[Development record](DEVLOG.md#dev-step-852) · [Qualification](SOURCE_PUBLICATION_852.md).
 
 <!-- current-status:end -->
 
@@ -4463,6 +4475,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 849 | [Mask the sky in Camera Raw](DEVLOG.md#dev-step-849) |
 | 2026-11-29 | 850 | [Select Landscape features in Camera Raw](DEVLOG.md#dev-step-850) |
 | 2026-11-29 | 851 | [Adjust people and facial features in Camera Raw](DEVLOG.md#dev-step-851) |
+| 2026-11-29 | 852 | [Synchronize People masks and repeat mask tools in Camera Raw](DEVLOG.md#dev-step-852) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

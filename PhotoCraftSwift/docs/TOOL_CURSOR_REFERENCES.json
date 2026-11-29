@@ -1,4 +1,12 @@
 {
+  "camera_raw_repeat_mask_852": {
+    "reference": "docs/SOURCE_PUBLICATION_852.md",
+    "native": "N reuses the active mask tool and the same ToolCursor region.",
+    "modifier_behavior": "Only bare N starts a new mask. It is passed through while editing text.",
+    "qualification": "All 16 Control, Command, Option and Shift combinations checked. Two live cases cover gradients and People.",
+    "remaining": "Physical Adobe cursor comparison and live testing of the remaining repeat tools are open.",
+    "api": "RAW Masking capabilities expose the key and keep the existing drawing and People endpoints."
+  },
   "camera_raw_brush_844": {
     "reference": "docs/SOURCE_PUBLICATION_844.md",
     "native": "Source-space size and feather rings follow the brush. The cursor shows a crosshair for Paint and a minus for Erase.",

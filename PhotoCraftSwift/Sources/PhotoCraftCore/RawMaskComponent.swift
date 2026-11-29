@@ -142,7 +142,9 @@ package struct RawMaskCoverage {
     components.reduce(0) { current, item in
       let component = item.component
       let value: Float
-      if let automatic = item.automatic {
+      if component.automatic?.unavailableCoverage == true {
+        value = 0
+      } else if let automatic = item.automatic {
         let coverage = automatic.coverage(at: point)
         value = component.inverted ? 1 - coverage : coverage
       } else if let brush = item.brush {

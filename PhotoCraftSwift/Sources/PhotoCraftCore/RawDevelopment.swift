@@ -101,6 +101,11 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
   public static let landscapeMaskArchiveVersion = 107
 
   public static let peopleMaskArchiveVersion = 108
+  public static let peopleMaskFallbackArchiveVersion = 109
+
+  package var requiresPeopleMaskFallbackArchive: Bool {
+    localMasks?.contains(where: \.hasPeopleFallback) == true
+  }
 
   package var requiresPeopleMaskArchive: Bool {
     localMasks?.contains { mask in mask.orderedComponents.contains { $0.automatic?.region == .people } } == true
@@ -205,11 +210,11 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
               let required = Set(["region", "width", "height", "orientation", "deflatedCoverage"])
               let keys = Set(values.keys)
               guard required.isSubset(of: keys),
-                    keys.isSubset(of: required.union(["objectGuide", "landscapeFeatures", "peopleRecipe"]))
+                    keys.isSubset(of: required.union(["objectGuide", "landscapeFeatures", "peopleRecipe", "unavailableCoverage"]))
               else { return false }
               if let recipe = values["peopleRecipe"] {
                 guard let fields = recipe as? [String: Any], fields["features"] != nil,
-                      Set(fields.keys).isSubset(of: ["personIndex", "features", "synchronizeAll"]) else { return false }
+                      Set(fields.keys).isSubset(of: ["personIndex", "features", "synchronizeAll", "matchedPersonIndex"]) else { return false }
               }
               return true
             }

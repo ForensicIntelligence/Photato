@@ -1,3 +1,5 @@
+**Camera Raw People.** Improve measured facial region coverage and verify more varied group transfers and remaining Masking shortcuts. [Qualification](SOURCE_PUBLICATION_852.md).
+
 **Camera Raw People.** Improve the measured facial region coverage, verify single-person transfers from groups and complete the remaining Masking shortcuts. [Qualification](SOURCE_PUBLICATION_851.md).
 
 **Camera Raw Masking.** Continue People masking using the existing person detector and part maps. Carry forward Landscape coverage gaps and compare person and part selection with Adobe. [Qualification](SOURCE_PUBLICATION_850.md).

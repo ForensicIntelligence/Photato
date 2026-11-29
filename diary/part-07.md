@@ -219,11 +219,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:851 -->
+<!-- current-status-step:852 -->
 
-Camera Raw can select individual people and portrait features for local adjustments. K starts a Brush mask, L starts a Linear Gradient and R starts a Radial Gradient.
+Camera Raw can transfer a People mask across photos and keep its correction when no person is detected. Press N to repeat the current mask tool.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-851) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_851.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-852) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_852.md).
 
 <!-- current-status:end -->
 
@@ -1281,5 +1281,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 849 | [Mask the sky in Camera Raw](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-849) |
 | 2026-11-29 | 850 | [Select Landscape features in Camera Raw](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-850) |
 | 2026-11-29 | 851 | [Adjust people and facial features in Camera Raw](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-851) |
+| 2026-11-29 | 852 | [Synchronize People masks and repeat mask tools in Camera Raw](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-852) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
