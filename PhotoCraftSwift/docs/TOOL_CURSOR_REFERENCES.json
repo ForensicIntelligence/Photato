@@ -1,4 +1,11 @@
 {
+  "camera_raw_color_range_843": {
+    "reference": "docs/SOURCE_PUBLICATION_843.md",
+    "native": "The shared ToolCursor resolver switches between point or area sampling, Shift-add, and Option removal of a marked sample.",
+    "qualification": "Both optimized slices passed the sixteen modifier combinations at zero, one, and five samples. The Debug app accepted actual Shift-add and Option removal.",
+    "remaining": "The complete set of physical cursor appearances in Adobe Camera Raw remains unverified.",
+    "api": "RAW local masking lists Color Range coordinates, Refine, and native archive version 102."
+  },
   "camera_raw_linear_gradient_834": {
     "reference": "docs/SOURCE_PUBLICATION_834.md",
     "native": "The shared ToolCursor region uses a crosshair to draw and adjust the endpoints, an open hand over the center, and a closed hand while moving the mask.",

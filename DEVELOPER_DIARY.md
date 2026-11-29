@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **842** · The 10 most recent entries, newest first.
+Source build **843** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 843 — Sample colors with Camera Raw Color Range
+
+Color Range can sample points and areas on an original RAW photo. Shift adds samples, and Option-click removes a marked sample. Refine changes the width of the selected range. A range can be added, subtracted or intersected with another component. Native archives preserve the recipe in version 102, and the API uses the same coverage as the preview.
+
+The native test verified Shift-C, two samples, removal, Undo and an intersecting area. Cancel preserved the DNG checksum. The native archive and XMP retain editable samples. Photato writes its own XMP fields when newly created samples lack an Adobe color model.
+
+Adobe Camera Raw accepted the corrected Photato point, area, and two-point XMP records. Adobe-rendered differences against the matching Adobe-authored recipes averaged 0.37–0.64 channel codes. All twelve native 16-bit TIFFs still differ from Adobe pixel output. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_843.md).
+
+Both optimized builds passed 533 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 8h 6m 36s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-843) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_843.md).
 
 ## 2026-11-28 — Step 842 — Preview RAW Exposure while dragging
 
@@ -129,15 +143,3 @@ See [Adobe Camera Raw masking](https://helpx.adobe.com/camera-raw/desktop/edit-a
 Both optimized architectures passed all 489 selected tests, including the three new mask tests. Intel ran under Rosetta. Both Universal slices rendered offscreen and the extracted signature verified. The macOS 14+ ZIP contains 80,971,430 bytes with SHA-256 `ba4d80e4f8e6dc3b968b8d68b94b823180f91bb955cca7fb95ab95ac76ed4a9f`.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-834) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).
-
-## 2026-11-28 — Step 833 — Transfer Guided Upright across RAW orientations
-
-The filmstrip, clipboard and `raw.synchronize` transfer editable guides and projection into the target’s axes while retaining its TIFF orientation.
-
-Adobe references covered four orientations, two constrain states and a tilted crop. Eight Photato results retained 2,084,464 original payload bytes. The largest normalized crop-coordinate difference was 0.0000013. In Photato’s renderer, 906,036 of 1,540,088 Float32 words matched across the two sets.
-
-94 focused Debug tests passed at this step.
-
-Geometry-only transfer retains the target’s crop. Full Adobe rendering, manual geometry and lens combinations remain open.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-833) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).

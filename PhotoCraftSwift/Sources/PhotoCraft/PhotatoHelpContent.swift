@@ -124,7 +124,7 @@ enum PhotatoHelpContent {
         "Open a supported RAW image to edit its sensor settings. Use Light and Color for global adjustments. Check the preview before committing.",
         "Press M for Masking. Press G for a Linear Gradient or J for a Radial Gradient. The overlay shows the affected area. Use X to invert the selected gradient with the canvas focused.",
         "Use Done to save eligible RAW settings or an XMP sidecar. Save Image exports developed pixels. The Camera Raw Filter works on already rendered raster data and offers a different set of controls."
-      ], related: ["raw-luminance", "adjust", "crop", "save"], target: "File > Open…"),
+      ], related: ["raw-luminance", "raw-color-range", "adjust", "crop", "save"], target: "File > Open…"),
     .init(id: "raw-luminance", category: "Color & Effects", title: "Mask a RAW photo by brightness",
       keywords: "Camera Raw luminance range shadows midtones highlights eyedropper feather intersect XMP",
       steps: [
@@ -133,6 +133,14 @@ enum PhotatoHelpContent {
         "Turn on Show Luminance Map to see source brightness in grayscale with the affected area in red. Add, Subtract, or Intersect a component to combine the range with a gradient.",
         "Adjust Exposure or another supported mask control. Choose Save Settings to reuse the recipe or Done to save eligible settings to the source."
       ], related: ["raw", "masks", "adjust", "save"]),
+    .init(id: "raw-color-range", category: "Color & Effects", title: "Mask a RAW photo by color",
+      keywords: "Camera Raw color range refine eyedropper chroma samples Shift Option compound XMP",
+      steps: [
+        "Open a RAW photo and press M for Masking. Choose Color Range or press Shift-C.",
+        "Click a color or drag across an area. Hold Shift to add up to five samples, or Option-click a marker to remove its sample.",
+        "Use Refine to change how closely colors must match. Combine Color Range with another component with Add, Subtract, or Intersect.",
+        "Photato keeps samples editable in native documents and XMP. Newly created samples use Photato metadata when a Camera Raw color model is unavailable."
+      ], related: ["raw", "raw-luminance", "masks", "save"]),
     .init(id: "filters", category: "Color & Effects", title: "Apply filters and compare results",
       keywords: "filter gallery blur noise sharpen liquify vanishing point layer effect preview",
       steps: [

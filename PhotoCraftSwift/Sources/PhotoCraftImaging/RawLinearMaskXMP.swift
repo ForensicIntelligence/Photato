@@ -45,6 +45,9 @@ enum RawLinearMaskXMP {
       try readCorrection(element).map { (element, $0) }
     }
     if prior.map(\.1) == masks { return packet }
+    guard masks.allSatisfy(canWrite) else {
+      throw CraftError.unsupported("Saving this Camera Raw color sample to XMP requires a supported color model.")
+    }
     var remaining = Dictionary(uniqueKeysWithValues: masks.map { ($0.id, $0) })
     for (element, original) in prior {
       guard let replacement = remaining.removeValue(forKey: original.id) else {
@@ -126,7 +129,8 @@ enum RawLinearMaskXMP {
       full: primary.full, zero: primary.zero, inverted: primary.inverted, enabled: enabled, amount: amount,
       radial: primary.radial, primaryOperation: primary.operation == .add ? nil : primary.operation,
       primaryEnabled: compound && !primary.enabled ? false : nil,
-      additionalComponents: components.count > 1 ? Array(components.dropFirst()) : nil, luminance: primary.luminance)
+      additionalComponents: components.count > 1 ? Array(components.dropFirst()) : nil,
+      luminance: primary.luminance, colorRange: primary.colorRange)
     for key in keys {
       if let scalar = value(adjustmentField(key), in: correction).flatMap(Float.init) {
         mask[key] = scalar * (key == .exposure ? 4 : 100)
@@ -146,6 +150,7 @@ enum RawLinearMaskXMP {
     let corners: (PathPoint, PathPoint)
     let radial: RawRadialGradient?
     var luminance: RawLuminanceRange?
+    var colorRange: RawColorRange?
     let inverted: Bool
     switch value("What", in: part) {
     case "Mask/Gradient":
@@ -166,25 +171,13 @@ enum RawLinearMaskXMP {
     case "Mask/RangeMask":
       guard let property = elements(part, named: "CorrectionRangeMask", uri: crs).first else { return nil }
       let range = structure(property)
-      guard value("Type", in: range) == "2", value("Version", in: range) == "3",
-        let handles = value("LumRange", in: range)?.split(whereSeparator: \.isWhitespace), handles.count == 4,
-        let a = Float(handles[0]), let b = Float(handles[1]), let c = Float(handles[2]), let d = Float(handles[3])
-      else { return nil }
-      let samplePayload = value("LuminanceDepthSampleInfo", in: range)
-      let sampleType = value("SampleType", in: range) ?? (samplePayload == nil ? "0" : "1")
-      let points: [PathPoint]?
-      switch sampleType {
-      case "0": points = nil
-      case "1":
-        guard let parts = samplePayload?.split(whereSeparator: \.isWhitespace),
-          parts.first == "1", [3, 11].contains(parts.count) else { return nil }
-        let scalars = parts.dropFirst().compactMap { Double($0) }
-        guard scalars.count == parts.count - 1 else { return nil }
-        points = stride(from: 0, to: scalars.count, by: 2).map { PathPoint(scalars[$0], scalars[$0 + 1]) }
+      guard value("Version", in: range) == "3" else { return nil }
+      switch value("Type", in: range) {
+      case "1": colorRange = readColorRange(range)
+      case "2": luminance = readLuminanceRange(range)
       default: return nil
       }
-      luminance = try? RawLuminanceRange(lowerFeather: a, lowerFull: b, upperFull: c, upperFeather: d, samplePoints: points)
-      guard luminance != nil else { return nil }
+      guard luminance != nil || colorRange != nil else { return nil }
       inverted = flag("MaskInverted", in: part, default: flag("Invert", in: range, default: false))
       if value("Invert", in: range) != nil, flag("Invert", in: range, default: false) != inverted { return nil }
       corners = (PathPoint(0, 0), PathPoint(1, 1))
@@ -194,10 +187,84 @@ enum RawLinearMaskXMP {
     }
     let operation: RawMaskOperation = mode == "0" ? .add : (inverted ? .intersect : .subtract)
     return RawMaskComponent(id: partID,
-      name: value("MaskName", in: part) ?? (luminance != nil ? "Luminance Range" : radial == nil ? "Linear Gradient" : "Radial Gradient"),
+      name: value("MaskName", in: part) ?? (colorRange != nil ? "Color Range" :
+        luminance != nil ? "Luminance Range" : radial == nil ? "Linear Gradient" : "Radial Gradient"),
       full: corners.0, zero: corners.1, radial: radial,
       inverted: operation == .intersect ? false : inverted,
-      enabled: flag("MaskActive", in: part, default: true), operation: operation, luminance: luminance)
+      enabled: flag("MaskActive", in: part, default: true), operation: operation, luminance: luminance, colorRange: colorRange)
+  }
+
+  private static func readLuminanceRange(_ range: XMLElement) -> RawLuminanceRange? {
+    guard let handles = value("LumRange", in: range)?.split(whereSeparator: \.isWhitespace), handles.count == 4,
+      let a = Float(handles[0]), let b = Float(handles[1]), let c = Float(handles[2]), let d = Float(handles[3])
+    else { return nil }
+    let samplePayload = value("LuminanceDepthSampleInfo", in: range)
+    let sampleType = value("SampleType", in: range) ?? (samplePayload == nil ? "0" : "1")
+    let points: [PathPoint]?
+    switch sampleType {
+    case "0": points = nil
+    case "1":
+      guard let parts = samplePayload?.split(whereSeparator: \.isWhitespace),
+        parts.first == "1", [3, 11].contains(parts.count) else { return nil }
+      let scalars = parts.dropFirst().compactMap { Double($0) }
+      guard scalars.count == parts.count - 1 else { return nil }
+      points = stride(from: 0, to: scalars.count, by: 2).map { PathPoint(scalars[$0], scalars[$0 + 1]) }
+    default: return nil
+    }
+    return try? RawLuminanceRange(lowerFeather: a, lowerFull: b, upperFull: c, upperFeather: d, samplePoints: points)
+  }
+
+  private static func readColorRange(_ range: XMLElement) -> RawColorRange? {
+    guard let refine = value("ColorAmount", in: range).flatMap(Double.init) else { return nil }
+    func list(_ name: String, in node: XMLElement) -> [XMLElement]? {
+      guard let property = elements(node, named: name, uri: crs).first,
+        let sequence = elements(property, named: "Seq", uri: rdf).first else { return nil }
+      return elements(sequence, named: "li", uri: rdf)
+    }
+    func numbers(_ text: String?, count: Int) -> [Double]? {
+      guard let text else { return nil }
+      let terms = text.split(whereSeparator: \.isWhitespace)
+      guard terms.count == count else { return nil }
+      let scalars = terms.compactMap { Double($0) }
+      return scalars.count == count && scalars.allSatisfy(\.isFinite) ? scalars : nil
+    }
+    var ordered: [(index: Int, sample: RawColorRange.Sample)] = []
+    switch value("SampleType", in: range) {
+    case "0":
+      guard let points = list("PointModels", in: range), list("AreaModels", in: range) == nil,
+        (1...RawColorRange.maximumSamples).contains(points.count) else { return nil }
+      for item in points {
+        guard let row = numbers(item.stringValue, count: 6),
+          let index = Int(exactly: row[5]), (0..<RawColorRange.maximumSamples).contains(index),
+          let sample = try? RawColorRange.Sample(points: [PathPoint(row[3], row[4])],
+            interchangeModel: [Array(row[0..<3])]) else { return nil }
+        ordered.append((index, sample))
+      }
+    case "1":
+      guard let areas = list("AreaModels", in: range), list("PointModels", in: range) == nil,
+        (1...RawColorRange.maximumSamples).contains(areas.count) else { return nil }
+      for item in areas {
+        let area = structure(item)
+        guard let row = numbers(value("ColorRangeMaskAreaSampleInfo", in: area), count: 11),
+          let index = Int(exactly: row[10]), (0..<RawColorRange.maximumSamples).contains(index),
+          let components = list("AreaComponents", in: area), (1...64).contains(components.count) else { return nil }
+        let points = stride(from: 0, to: 10, by: 2).map { PathPoint(row[$0], row[$0 + 1]) }
+        let models = components.compactMap { numbers($0.stringValue, count: 4) }
+        guard models.count == components.count,
+          let sample = try? RawColorRange.Sample(points: points, interchangeModel: models) else { return nil }
+        ordered.append((index, sample))
+      }
+    default: return nil
+    }
+    guard Set(ordered.map(\.index)).count == ordered.count else { return nil }
+    return try? RawColorRange(refine: refine, samples: ordered.sorted { $0.index < $1.index }.map(\.sample))
+  }
+
+  static func canWrite(_ mask: RawLocalMask) -> Bool {
+    mask.orderedComponents.compactMap(\.colorRange).allSatisfy { range in
+      let arity = range.samples.first?.points.count
+      return range.samples.allSatisfy { $0.points.count == arity && $0.interchangeModel != nil }
+    }
   }
 
   private static func flag(_ key: String, in item: XMLElement, default fallback: Bool) -> Bool {
@@ -257,7 +324,11 @@ enum RawLinearMaskXMP {
     let linearFields = ["FullX", "FullY", "ZeroX", "ZeroY"]
     let radialFields = ["Top", "Left", "Bottom", "Right", "Angle", "Midpoint", "Roundness", "Feather", "Flipped", "Version"]
     let discarded: [String]
-    if let range = shape.luminance {
+    if let range = shape.colorRange {
+      discarded = linearFields + radialFields
+      geometry = ["What": "Mask/RangeMask"]
+      write(range, inverted: inverted, into: component)
+    } else if let range = shape.luminance {
       discarded = linearFields + radialFields
       geometry = ["What": "Mask/RangeMask"]
       write(range, inverted: inverted, into: component)
@@ -285,18 +356,82 @@ enum RawLinearMaskXMP {
     write(geometry, in: component)
   }
 
-  private static func write(_ range: RawLuminanceRange, inverted: Bool, into component: XMLElement) {
+  private static func rangeNode(in component: XMLElement) -> XMLElement {
     let property = elements(component, named: "CorrectionRangeMask", uri: crs).first
       ?? XMLElement(name: "crs:CorrectionRangeMask", uri: crs)
     if property.parent == nil { component.addChild(property) }
-    let node = structure(property)
+    if let description = elements(property, named: "Description", uri: rdf).first { return description }
+    // ImageIO may serialize the existing RangeMask as a parseType resource. A
+    // nested description can carry both scalar attributes and model sequences.
+    let description = XMLElement(name: "rdf:Description", uri: rdf)
+    let attributes = property.attributes ?? []
+    for attribute in attributes {
+      attribute.detach()
+      if attribute.uri == rdf, attribute.localName == "parseType" { continue }
+      description.addAttribute(attribute)
+    }
+    for child in property.children ?? [] {
+      child.detach()
+      description.addChild(child)
+    }
+    property.addChild(description)
+    return description
+  }
+
+  private static func write(_ range: RawColorRange, inverted: Bool, into component: XMLElement) {
+    let node = rangeNode(in: component)
+    let points = range.samples.first?.points.count == 1
+    writeRangeFields(["Type": "1", "Version": "3", "ColorAmount": String(range.refine),
+      "Invert": String(inverted), "SampleType": points ? "0" : "1"], in: node)
+    let sequence = XMLElement(name: "rdf:Seq", uri: rdf)
+    let property = XMLElement(name: points ? "crs:PointModels" : "crs:AreaModels", uri: crs)
+    property.addChild(sequence)
+    node.addChild(property)
+    for (index, sample) in range.samples.enumerated() {
+      guard let model = sample.interchangeModel, let first = model.first else { continue }
+      let item = XMLElement(name: "rdf:li", uri: rdf)
+      let positions = sample.points.flatMap { [$0.x, $0.y] }
+      if points {
+        item.stringValue = terms(first + positions, index: index)
+      } else {
+        let description = XMLElement(name: "rdf:Description", uri: rdf)
+        description.addAttribute(XMLNode.attribute(withName: "crs:ColorRangeMaskAreaSampleInfo", uri: crs,
+          stringValue: terms(positions, index: index)) as! XMLNode)
+        let components = XMLElement(name: "crs:AreaComponents", uri: crs)
+        let rows = XMLElement(name: "rdf:Seq", uri: rdf)
+        description.addChild(components)
+        components.addChild(rows)
+        for coefficients in model {
+          let row = XMLElement(name: "rdf:li", uri: rdf)
+          row.stringValue = terms(coefficients)
+          rows.addChild(row)
+        }
+        item.addChild(description)
+      }
+      sequence.addChild(item)
+    }
+  }
+
+  private static func terms(_ values: [Double], index: Int? = nil) -> String {
+    var strings = values.map { String($0) }
+    if let index { strings.append(String(index)) }
+    return strings.joined(separator: " ")
+  }
+
+  private static func write(_ range: RawLuminanceRange, inverted: Bool, into component: XMLElement) {
+    let node = rangeNode(in: component)
     let handles = [range.lowerFeather, range.lowerFull, range.upperFull, range.upperFeather]
     var fields = ["Version": "3", "Type": "2", "Invert": String(inverted),
       "SampleType": range.samplePoints == nil ? "0" : "1", "LumRange": handles.map { String($0) }.joined(separator: " ")]
     if let points = range.samplePoints {
       fields["LuminanceDepthSampleInfo"] = (["1"] + points.flatMap { [String($0.x), String($0.y)] }).joined(separator: " ")
     }
-    let knownFields = Set(fields.keys).union(["LuminanceDepthSampleInfo", "SampleType"])
+    writeRangeFields(fields, in: node)
+  }
+
+  private static func writeRangeFields(_ fields: [String: String], in node: XMLElement) {
+    let knownFields: Set<String> = ["Type", "Version", "Invert", "SampleType", "LumRange",
+      "LuminanceDepthSampleInfo", "ColorAmount", "PointModels", "AreaModels"]
     let retained = (node.attributes ?? []).filter { attribute in
       attribute.uri != crs || !knownFields.contains(attribute.localName ?? "")
     }

@@ -273,24 +273,35 @@ enum RawLinearMaskAPI {
       "anyOf": [["minItems": 1, "maxItems": 1], ["minItems": 5, "maxItems": 5]]]
     let luminance: [String: Any] = ["type": "object", "additionalProperties": false,
       "required": luminanceKeys, "properties": luminanceFields]
-    let shapes = ["radial": radial, "luminance": luminance]
+    let colorSample: [String: Any] = ["type": "object", "additionalProperties": false,
+      "required": ["points"], "properties": [
+        "points": ["type": "array", "items": sample,
+          "anyOf": [["minItems": 1, "maxItems": 1], ["minItems": 5, "maxItems": 5]]],
+        "interchangeModel": ["type": "array", "minItems": 1, "maxItems": 64,
+          "items": ["type": "array", "minItems": 3, "maxItems": 4, "items": ["type": "number"]]]]]
+    let colorRange: [String: Any] = ["type": "object", "additionalProperties": false,
+      "required": ["refine", "samples"], "properties": ["refine": light, "samples": ["type": "array",
+        "minItems": 1, "maxItems": RawColorRange.maximumSamples, "items": colorSample]]]
+    let shapes = ["radial": radial, "luminance": luminance, "colorRange": colorRange]
+    let conflictingShapes = ["anyOf": [["required": ["radial", "luminance"]],
+      ["required": ["radial", "colorRange"]], ["required": ["luminance", "colorRange"]]]]
     let operation: [String: Any] = ["type": "string", "enum": RawMaskOperation.allCases.map(\.rawValue)]
     let componentFields: [String: Any] = ["id": id, "name": name, "full": point, "zero": point,
       "inverted": ["type": "boolean"], "enabled": ["type": "boolean"], "operation": operation]
     let component: [String: Any] = ["type": "object", "additionalProperties": false,
       "required": componentFields.keys.sorted(), "properties": componentFields.merging(shapes) { _, new in new },
-      "not": ["required": ["radial", "luminance"]]]
-    let optional: [String: Any] = ["radial": radial, "luminance": luminance,
+      "not": conflictingShapes]
+    let optional: [String: Any] = ["radial": radial, "luminance": luminance, "colorRange": colorRange,
       "primaryEnabled": ["type": "boolean"], "primaryOperation": operation,
       "additionalComponents": ["type": "array", "items": component]]
     let mask: [String: Any] = ["type": "object", "additionalProperties": false,
       "required": properties.keys.sorted(), "properties": properties.merging(optional) { _, new in new },
-      "not": ["required": ["radial", "luminance"]]]
+      "not": conflictingShapes]
     return ["anyOf": [["type": "null"], ["type": "array", "items": mask, "maxItems": RawLinearMask.maximumCount]]]
   }
 
   static var capabilities: [String: Any] { [
-    "settingsKey": "localMasks", "maskType": "linearGradient", "maskTypes": ["linearGradient", "radialGradient", "luminanceRange"],
+    "settingsKey": "localMasks", "maskType": "linearGradient", "maskTypes": ["linearGradient", "radialGradient", "luminanceRange", "colorRange"],
     "radialCoordinates": "full and zero contain opposite rotated corners; radial angle is in sensor-pixel space.",
     "command": "raw.develop",
     "inspectCommand": "raw.inspect", "maximumMasks": RawLinearMask.maximumCount,
@@ -299,8 +310,10 @@ enum RawLinearMaskAPI {
     "componentOrder": "Apply additionalComponents in array order after the primary gradient.",
     "compoundNativeArchiveVersion": RawDevelopment.compoundMaskArchiveVersion,
     "luminanceNativeArchiveVersion": RawDevelopment.luminanceMaskArchiveVersion,
+    "colorRangeNativeArchiveVersion": RawDevelopment.colorRangeMaskArchiveVersion,
+    "colorRangeRefine": "Normalized 0–1. A sample has one point or a center and four corners in source coordinates.",
     "luminanceCoordinates": "Four ascending brightness limits in [0, 1], sampled from the exposure-neutral source.",
-    "interchange": "Adobe Camera Raw MaskGroupBasedCorrections with ordered editable gradients and Luminance Range.",
+    "interchange": "Adobe Camera Raw MaskGroupBasedCorrections with ordered editable gradients, Luminance Range, and supported Color Range models. Other Color Range groups retain an editable Photato XMP record.",
     "adobePhotoshopV2": "The published LightroomEdits contract has no local gradient mask option.",
   ] }
 }

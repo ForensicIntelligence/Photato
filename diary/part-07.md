@@ -227,11 +227,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:842 -->
+<!-- current-status-step:843 -->
 
-Camera Raw previews Exposure while dragging and develops the full RAW on release. Luminance Range remains documented in Photato Help. The Workflow Guide still opens from the workspace lightbulb. The Welcome Tour and searchable Photato Help are in the Help menu.
+Camera Raw supports point and area Color Range masks. Photato Help explains sampling and compound masks. The Workflow Guide still opens from the workspace lightbulb. The Welcome Tour and searchable Photato Help are in the Help menu.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-842) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_842.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-843) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_843.md).
 
 <!-- current-status:end -->
 
@@ -1280,5 +1280,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 840 | [Select brightness bands with Camera Raw Luminance Range](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-840) |
 | 2026-11-28 | 841 | [Apply global RAW Exposure before tone mapping](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-841) |
 | 2026-11-28 | 842 | [Preview RAW Exposure while dragging](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-842) |
+| 2026-11-28 | 843 | [Sample colors with Camera Raw Color Range](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-843) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

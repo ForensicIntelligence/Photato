@@ -861,7 +861,26 @@ For a readable account of the project from the beginning, see [Photato developme
 | 840 | 2026-11-28 | [Select brightness bands with Camera Raw Luminance Range](#dev-step-840) |
 | 841 | 2026-11-28 | [Apply global RAW Exposure before tone mapping](#dev-step-841) |
 | 842 | 2026-11-28 | [Preview RAW Exposure while dragging](#dev-step-842) |
+| 843 | 2026-11-28 | [Sample colors with Camera Raw Color Range](#dev-step-843) |
 <!-- history-index:end -->
+
+<a id="dev-step-843"></a>
+
+## 2026-11-28 — Step 843 — Sample colors with Camera Raw Color Range
+
+**Qualified source checkpoint.** The base is build 842 at `a94993126215500b6616838109e99c8ce1a195a4`.
+
+Color Range can sample points and areas on an original RAW photo. Shift adds samples, and Option-click removes a marked sample. Refine changes the width of the selected range. A range can be added, subtracted or intersected with another component. Native archives preserve the recipe in version 102, and the API uses the same coverage as the preview.
+
+The native test verified Shift-C, two samples, removal, Undo and an intersecting area. Cancel preserved the DNG checksum. The native archive and XMP retain editable samples. Photato writes its own XMP fields when newly created samples lack an Adobe color model.
+
+Adobe Camera Raw accepted the corrected Photato point, area, and two-point XMP records. Adobe-rendered differences against the matching Adobe-authored recipes averaged 0.37–0.64 channel codes. All twelve native 16-bit TIFFs still differ from Adobe pixel output. [Validation](SOURCE_PUBLICATION_843.md).
+
+The first AppKit gesture used the global modifier state and replaced the sampled color. Capturing the current event’s flags restored Shift and Option behavior. The first Adobe reopen stalled on a mixed RDF structure. Rewrote the RangeMask as a nested RDF description and exported the corrected recipes through Adobe.
+
+The first optimized test listing mixed SwiftPM warnings with test names and cut one Workflow Guide method in half. Re-listed with separate output streams and resumed with the same optimized binaries. All retained XCTest logs were checked against the repaired list. Both optimized builds passed 533 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 8h 6m 36s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-842"></a>
 

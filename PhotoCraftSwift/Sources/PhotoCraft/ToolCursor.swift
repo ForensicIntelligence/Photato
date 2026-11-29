@@ -26,6 +26,25 @@ enum ToolCursor: Hashable {
     let badge: Badge? = constrained ? (centered ? .constrainCenter : .constrain) : (centered ? .center : nil)
     return .symbol("crop", badge)
   }
+  enum RawColorSampleMode: Equatable {
+    case replace, add, remove, unavailable
+
+    init(_ flags: NSEvent.ModifierFlags, sampleCount: Int) {
+      if flags.contains(.option) { self = sampleCount > 0 ? .remove : .unavailable }
+      else if flags.contains(.shift) { self = sampleCount < RawColorRange.maximumSamples ? .add : .unavailable }
+      else { self = .replace }
+    }
+
+    var cursor: ToolCursor {
+      switch self {
+      case .replace: .symbol("eyedropper")
+      case .add: .symbol("eyedropper", .add)
+      case .remove: .symbol("eyedropper", .subtract)
+      case .unavailable: .unavailable
+      }
+    }
+  }
+
   enum RawRadialDrag: Equatable {
     case create, move, resizeX, resizeY, rotate
 

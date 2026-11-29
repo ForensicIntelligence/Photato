@@ -276,6 +276,25 @@ extension RawLinearMaskTests {
       try RawSourceIO.render(data, settings: equivalent, depth: .u16).0)
   }
 
+  func testColorAreaSamplesWithinTheFourMappedCorners() throws {
+    let width = 40, height = 40
+    let selected = SIMD3<Float>(0.6, -0.18, 0.15)
+    let outside = SIMD3<Float>(0.7, 0.35, -0.25)
+    let plane = try CameraRawScalarPlane(width: width * 3, height: height, values: { index in
+      let pixel = index / 3
+      let x = (Double(pixel % width) + 0.5) / Double(width)
+      let y = (Double(pixel / width) + 0.5) / Double(height)
+      let value = abs(x - 0.5) + abs(y - 0.5) <= 0.34 ? selected : outside
+      return value[index % 3]
+    })
+    let area = try RawColorRange.Sample(points: [PathPoint(0.5, 0.5), PathPoint(0.5, 0.2),
+      PathPoint(0.8, 0.5), PathPoint(0.2, 0.5), PathPoint(0.5, 0.8)])
+    let range = try RawColorRange(refine: 49 / 99, samples: [area])
+    let model = RawColorRangeCoverage(range: range, plane: try RawColorSamplePlane(samples: plane))
+    XCTAssertEqual(model.coverage(at: selected), 1)
+    XCTAssertEqual(model.coverage(at: outside), 0)
+  }
+
   func testSourceLuminanceKeepsNeutralCoverageAcrossExposureCropAndRotation() throws {
     let data = try bayerRamp()
     let limit = try RawLuminanceRange(lowerFeather: 0.27, lowerFull: 0.27, upperFull: 0.63, upperFeather: 0.63)

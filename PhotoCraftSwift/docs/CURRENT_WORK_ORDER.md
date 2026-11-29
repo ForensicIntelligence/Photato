@@ -1,3 +1,5 @@
+**Camera Raw Masking.** Continue Color Range portability and independent output comparisons. Advance Brush Mask capture and authoring. [Qualification](SOURCE_PUBLICATION_843.md).
+
 **Camera Raw Color Range.** Qualify point and area samples, modifier feedback, native and Adobe XMP interchange, and independent RAW rendering comparisons. [Qualification](SOURCE_PUBLICATION_842.md).
 
 **Camera Raw preview.** Qualify the provisional Exposure drag frame and the exact source render on release. Then expand editable Camera Raw masking and continue independent RAW rendering comparisons. [Qualification](SOURCE_PUBLICATION_841.md).

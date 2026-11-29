@@ -42,6 +42,29 @@ final class ToolCursorTests: XCTestCase {
     canvas.drawingEvents.end(); store.cancelBrush(); store.cancelClone(); store.renderTask?.cancel()
     window.contentView = nil; window.close()
   }
+  @MainActor func testRawColorRangeCursorMatchesSamplingModifiers() {
+    let modifiers: [NSEvent.ModifierFlags] = [.control, .command, .option, .shift]
+    let counts = [0, 1, RawColorRange.maximumSamples]
+    for bits in 0..<16 {
+      let flags = modifiers.enumerated().reduce(NSEvent.ModifierFlags()) { current, item in
+        bits & (1 << item.offset) == 0 ? current : current.union(item.element)
+      }
+      for count in counts {
+        let result = ToolCursor.RawColorSampleMode(flags, sampleCount: count)
+        if flags.contains(.option) {
+          XCTAssertEqual(result, count > 0 ? .remove : .unavailable)
+          XCTAssertEqual(result.cursor, count > 0 ? .symbol("eyedropper", .subtract) : .unavailable)
+        } else if flags.contains(.shift) {
+          XCTAssertEqual(result, count < RawColorRange.maximumSamples ? .add : .unavailable)
+          XCTAssertEqual(result.cursor, count < RawColorRange.maximumSamples ? .symbol("eyedropper", .add) : .unavailable)
+        } else {
+          XCTAssertEqual(result, .replace)
+          XCTAssertEqual(result.cursor, .symbol("eyedropper"))
+        }
+      }
+    }
+  }
+
   @MainActor func testVanishingPasteHandlesShowCurrentModifiers() {
     let modifiers: [NSEvent.ModifierFlags] = [.control,.command,.option,.shift]
     for bits in 0..<16 {

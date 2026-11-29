@@ -23,6 +23,10 @@ final class PhotatoHelpTests: XCTestCase {
     let range = try XCTUnwrap(topics.first { $0.id == "raw-luminance" })
     XCTAssertTrue(range.matches("luminance midtones"))
     XCTAssertTrue(range.matches("sample brightness feather"))
+    XCTAssertTrue(raw.related.contains("raw-color-range"))
+    let color = try XCTUnwrap(topics.first { $0.id == "raw-color-range" })
+    XCTAssertTrue(color.matches("color range refine"))
+    XCTAssertTrue(color.matches("sample option shift"))
     XCTAssertFalse(topics.contains { $0.matches("no matching phrase 77") })
     XCTAssertTrue(JSONSerialization.isValidJSONObject(PhotatoHelpContent.capabilities))
   }

@@ -93,6 +93,11 @@ public struct RawCropBounds: Codable, Equatable, Sendable {
 public struct RawDevelopment: Codable, Equatable, Sendable {
   public static let compoundMaskArchiveVersion = 100
   public static let luminanceMaskArchiveVersion = 101
+  public static let colorRangeMaskArchiveVersion = 102
+
+  package var requiresColorRangeMaskArchive: Bool {
+    localMasks?.contains { mask in mask.orderedComponents.contains { $0.colorRange != nil } } == true
+  }
 
   package var requiresLuminanceMaskArchive: Bool {
     localMasks?.contains { mask in mask.orderedComponents.contains { $0.luminance != nil } } == true
@@ -160,9 +165,20 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
           func hasGeometry(_ fields: [String: Any]) -> Bool {
             guard let full = fields["full"] as? [String: Any], let zero = fields["zero"] as? [String: Any],
               Set(full.keys) == ["x", "y"], Set(zero.keys) == ["x", "y"] else { return false }
+            let shapeKeys = ["radial", "luminance", "colorRange"]
+            guard shapeKeys.filter({ fields[$0] != nil }).count <= 1 else { return false }
+            if let colorRange = fields["colorRange"] {
+              guard let values = colorRange as? [String: Any], Set(values.keys) == ["refine", "samples"],
+                let samples = values["samples"] as? [[String: Any]] else { return false }
+              return samples.allSatisfy { sample in
+                guard Set(sample.keys).isSubset(of: ["points", "interchangeModel"]),
+                  let points = sample["points"] as? [[String: Any]] else { return false }
+                return points.allSatisfy { Set($0.keys) == ["x", "y"] }
+              }
+            }
             if let luminance = fields["luminance"] {
               let required = Set(["lowerFeather", "lowerFull", "upperFull", "upperFeather"])
-              guard fields["radial"] == nil, let values = luminance as? [String: Any],
+              guard let values = luminance as? [String: Any],
                 required.isSubset(of: Set(values.keys)), Set(values.keys).isSubset(of: required.union(["samplePoints"]))
               else { return false }
               guard let rawPoints = values["samplePoints"] else { return true }
@@ -177,12 +193,12 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
             masks.allSatisfy({ mask in
               let fields = Set(mask.keys)
               guard required.isSubset(of: fields), fields.isSubset(of: required.union([
-                "radial", "luminance", "primaryOperation", "primaryEnabled", "additionalComponents"])), hasGeometry(mask) else { return false }
+                "radial", "luminance", "colorRange", "primaryOperation", "primaryEnabled", "additionalComponents"])), hasGeometry(mask) else { return false }
               guard let additions = mask["additionalComponents"] else { return true }
               guard let components = additions as? [[String: Any]] else { return false }
               return components.allSatisfy { component in
                 let keys = Set(component.keys)
-                return componentFields.isSubset(of: keys) && keys.isSubset(of: componentFields.union(["radial", "luminance"]))
+                return componentFields.isSubset(of: keys) && keys.isSubset(of: componentFields.union(["radial", "luminance", "colorRange"]))
                   && hasGeometry(component)
               }
             }) else {

@@ -28,6 +28,8 @@ struct CameraRawSheet: View {
   @State private var showMaskOverlay = true
   @State private var showLuminanceMap = false
   @State private var samplingLuminance = false
+  private enum ColorSampling: Equatable { case newMask, component(UUID, RawMaskOperation), edit(UUID) }
+  @State private var colorSampling: ColorSampling?
   @State private var maskName = ""
   @FocusState private var editingMaskName: Bool
   @State private var componentName = ""
@@ -135,15 +137,21 @@ struct CameraRawSheet: View {
                 .overlay {
                   if group == "Masking", model.preview, let layout = model.guideLayout {
                     let combinedOverlay = selectedMask.map {
-                      $0.orderedComponents.count > 1 || $0.primaryOperation != nil || $0.requiresLuminance
+                      $0.orderedComponents.count > 1 || $0.primaryOperation != nil || $0.requiresLuminance || $0.requiresColorRange
                     } ?? false
                     let plane = model.sensorRaster?.luminance
                     let luminanceMap = showLuminanceMap && selectedMaskComponent?.luminance != nil
                     if let mask = selectedMask, (showMaskOverlay && combinedOverlay && mask.enabled) || luminanceMap {
                       RawCompoundMaskOverlay(layout: layout, mask: mask, luminance: plane,
+                        colorPlane: model.sensorRaster?.colorRangeSamples,
                         showCoverage: showMaskOverlay && mask.enabled, showLuminanceMap: luminanceMap)
                     }
-                    if samplingLuminance, let plane, selectedMaskComponent?.luminance != nil {
+                    if let colorSampling {
+                      let samples = if case .edit = colorSampling { selectedMaskComponent?.colorRange?.samples ?? [] }
+                        else { [] as [RawColorRange.Sample] }
+                      RawColorRangeCanvas(layout: layout, samples: samples, change: commitColorSample,
+                        cancel: { self.colorSampling = nil })
+                    } else if samplingLuminance, let plane, selectedMaskComponent?.luminance != nil {
                       RawLuminanceSampleCanvas(layout: layout, plane: plane, commit: commitLuminanceSample,
                         cancel: { samplingLuminance = false })
                     } else if gradientTool == .radial || (gradientTool == nil && selectedMaskComponent?.radial != nil) {
@@ -589,7 +597,7 @@ struct CameraRawSheet: View {
 
   private var gradientCanvasSelection: RawLocalMask? {
     guard gradientTool == nil, let mask = selectedMask, let gradient = selectedMaskComponent,
-      gradient.luminance == nil else { return nil }
+      gradient.luminance == nil, gradient.colorRange == nil else { return nil }
     return RawLocalMask(id: gradient.id, gradientID: gradient.id, name: mask.name, gradientName: gradient.name,
       full: gradient.full, zero: gradient.zero, inverted: gradient.inverted,
       enabled: mask.enabled && gradient.enabled, radial: gradient.radial)
@@ -602,8 +610,16 @@ struct CameraRawSheet: View {
         VStack(alignment: .leading, spacing: 5) { gradientButtons }
       }
       .disabled(localMasks.count >= RawLocalMask.maximumCount || model.guideLayout == nil)
-      Button("Luminance Range", systemImage: "circle.lefthalf.filled") { addLuminanceRange() }
-        .disabled(localMasks.count >= RawLocalMask.maximumCount || model.guideLayout == nil)
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 5) { rangeButtons }
+        VStack(alignment: .leading, spacing: 5) { rangeButtons }
+      }
+      .disabled(localMasks.count >= RawLocalMask.maximumCount || model.guideLayout == nil)
+      if colorSampling != nil {
+        Text("Click or drag to sample. Shift adds a sample. Option removes a sample.")
+          .font(.caption).foregroundStyle(.secondary)
+        Button("Stop Sampling") { colorSampling = nil }
+      }
       if let gradientTool {
         Text(gradientTool == .radial ? "Drag from the center outward." : "Drag from full effect to no effect.")
           .font(.caption).foregroundStyle(.secondary)
@@ -614,6 +630,7 @@ struct CameraRawSheet: View {
           maskSelection = $0
           componentSelection = nil
           samplingLuminance = false
+          colorSampling = nil
         })) {
           ForEach(localMasks) { Text($0.name).tag(Optional($0.id)) }
         }
@@ -642,6 +659,7 @@ struct CameraRawSheet: View {
             Picker("Component", selection: Binding(get: { selectedMaskComponent?.id }, set: {
               componentSelection = $0
               samplingLuminance = false
+              colorSampling = nil
             })) {
               ForEach(mask.orderedComponents) { component in
                 Text(component.name).tag(Optional(component.id))
@@ -676,12 +694,14 @@ struct CameraRawSheet: View {
                 .disabled(mask.orderedComponents.count < 2)
             }
           }
-          Toggle(gradient.luminance == nil ? "Invert Gradient" : "Invert Range", isOn: Binding(get: {
+          Toggle(gradient.luminance == nil && gradient.colorRange == nil ? "Invert Gradient" : "Invert Range", isOn: Binding(get: {
             selectedMaskComponent?.inverted == true
           }, set: { inverted in
             updateComponent { $0.inverted = inverted }
           })).keyboardShortcut("x", modifiers: [])
-          if let range = gradient.luminance {
+          if let range = gradient.colorRange {
+            colorControls(range, component: gradient.id)
+          } else if let range = gradient.luminance {
             luminanceControls(range)
           } else if let radial = gradient.radial {
             control("Feather", Binding(get: { selectedMaskComponent?.radial?.feather ?? radial.feather }, set: { feather in
@@ -698,13 +718,7 @@ struct CameraRawSheet: View {
             updateMask { $0[field] = Float(value) }
           }), Double(field.range.lowerBound)...Double(field.range.upperBound))
         }
-        Button("Delete Mask", role: .destructive) {
-          guard var settings = model.sensorSettings, let active = selectedMask else { return }
-          settings.localMasks = localMasks.filter { $0.id != active.id }
-          maskSelection = settings.localMasks?.last?.id
-          componentSelection = nil
-          model.changeSensor(settings)
-        }
+        Button("Delete Mask", role: .destructive, action: deleteMask)
       }
     }
   }
@@ -718,6 +732,14 @@ struct CameraRawSheet: View {
       .fixedSize(horizontal: true, vertical: false)
   }
 
+  @ViewBuilder private var rangeButtons: some View {
+    Button("Color Range", systemImage: "eyedropper") { beginColorSampling(.newMask) }
+      .keyboardShortcut("c", modifiers: .shift)
+      .fixedSize(horizontal: true, vertical: false)
+    Button("Luminance Range", systemImage: "circle.lefthalf.filled") { addLuminanceRange() }
+      .fixedSize(horizontal: true, vertical: false)
+  }
+
   @ViewBuilder private func componentMenus(for mask: RawLocalMask) -> some View {
     componentMenu("Add", operation: .add, mask: mask)
     componentMenu("Subtract", operation: .subtract, mask: mask)
@@ -728,16 +750,91 @@ struct CameraRawSheet: View {
     Menu(title) {
       Button("Linear Gradient") { beginGradient(.linear, for: (mask.id, operation)) }
       Button("Radial Gradient") { beginGradient(.radial, for: (mask.id, operation)) }
+      Button("Color Range") { beginColorSampling(.component(mask.id, operation)) }
       Button("Luminance Range") { addLuminanceRange(to: mask, operation: operation) }
     }
     .accessibilityLabel("\(title) Mask Component")
     .fixedSize(horizontal: true, vertical: false)
   }
 
+  private func colorControls(_ range: RawColorRange, component: UUID) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      if colorSampling == nil {
+        Button("Sample Colors", systemImage: "eyedropper") { beginColorSampling(.edit(component)) }
+          .help("Click a point or drag across an area. Hold Shift to add a sample or Option to remove one.")
+      }
+      LabeledContent("Samples", value: "\(range.samples.count) of \(RawColorRange.maximumSamples)")
+        .font(.caption)
+      control("Refine", Binding(get: { (selectedMaskComponent?.colorRange?.refine ?? range.refine) * 99 + 1 },
+        set: { value in
+          guard let current = selectedMaskComponent?.colorRange,
+            let updated = try? RawColorRange(refine: min(1, max(0, (value - 1) / 99)), samples: current.samples),
+            updated != current else { return }
+          updateComponent { $0.colorRange = updated }
+        }), 1...100)
+    }
+  }
+
+  private func beginColorSampling(_ target: ColorSampling) {
+    cancelGradient()
+    colorSampling = target
+    model.preview = true
+    showMaskOverlay = true
+    focusMaskCanvas()
+  }
+
+  private func commitColorSample(_ change: RawColorRangeCanvas.Change) {
+    guard let target = colorSampling else { return }
+    switch target {
+    case .edit(let id):
+      guard let component = selectedMaskComponent, component.id == id, let range = component.colorRange else { return }
+      var samples = range.samples
+      switch change {
+      case .replace(let sample): samples = [sample]
+      case .add(let sample):
+        guard samples.count < RawColorRange.maximumSamples else { return }
+        samples.append(sample)
+      case .remove(let index):
+        guard samples.indices.contains(index) else { return }
+        samples.remove(at: index)
+      }
+      if samples.isEmpty {
+        if selectedMask?.orderedComponents.count == 1 { deleteMask() }
+        else { deleteComponent() }
+        colorSampling = nil
+        return
+      }
+      guard let updated = try? RawColorRange(refine: range.refine, samples: samples), updated != range else { return }
+      updateComponent { $0.colorRange = updated }
+      colorSampling = .edit(id)
+    case .newMask, .component:
+      let sample: RawColorRange.Sample
+      switch change {
+      case .replace(let value), .add(let value): sample = value
+      case .remove: return
+      }
+      guard let range = try? RawColorRange(refine: 49 / 99, samples: [sample]) else { return }
+      let start = PathPoint(0, 0), end = PathPoint(1, 1)
+      if case let .component(groupID, operation) = target {
+        guard let group = localMasks.first(where: { $0.id == groupID }) else { return }
+        let component = RawMaskComponent(name: "Color Range \(group.orderedComponents.count + 1)",
+          full: start, zero: end, operation: operation, colorRange: range)
+        commitComponents(group.orderedComponents + [component], in: group, selection: component.id)
+        colorSampling = .edit(component.id)
+      } else {
+        let mask = RawLocalMask(name: "Mask", gradientName: "Color Range 1", full: start, zero: end, colorRange: range)
+        commitGradientMask(mask)
+        componentSelection = mask.gradientID
+        colorSampling = .edit(mask.gradientID)
+      }
+    }
+  }
+
   private func luminanceControls(_ range: RawLuminanceRange) -> some View {
     VStack(alignment: .leading, spacing: 8) {
       Toggle("Show Luminance Map", isOn: $showLuminanceMap)
       Button(samplingLuminance ? "Cancel Sampling" : "Sample Brightness", systemImage: "eyedropper") {
+        colorSampling = nil
         samplingLuminance.toggle()
       }
       .disabled(model.sensorRaster?.luminance == nil || model.rendering)
@@ -795,6 +892,7 @@ struct CameraRawSheet: View {
 
   private func beginGradient(_ tool: GradientTool, for component: (UUID, RawMaskOperation)? = nil) {
     samplingLuminance = false
+    colorSampling = nil
     newComponent = component
     gradientTool = tool
     model.preview = true
@@ -805,6 +903,7 @@ struct CameraRawSheet: View {
     gradientTool = nil
     newComponent = nil
     samplingLuminance = false
+    colorSampling = nil
   }
 
   private func updateComponent(_ change: (inout RawMaskComponent) -> Void) {
@@ -831,6 +930,15 @@ struct CameraRawSheet: View {
     commitComponents(shapes, in: mask, selection: gradient.id)
   }
 
+  private func deleteMask() {
+    guard var settings = model.sensorSettings, let active = selectedMask else { return }
+    settings.localMasks = localMasks.filter { $0.id != active.id }
+    maskSelection = settings.localMasks?.last?.id
+    componentSelection = nil
+    cancelGradient()
+    model.changeSensor(settings)
+  }
+
   private func deleteComponent() {
     guard let mask = selectedMask, let gradient = selectedMaskComponent, mask.orderedComponents.count > 1 else { return }
     let shapes = mask.orderedComponents.filter { $0.id != gradient.id }
@@ -843,7 +951,8 @@ struct CameraRawSheet: View {
       full: primary.full, zero: primary.zero, inverted: primary.inverted, enabled: group.enabled,
       amount: group.amount, adjustments: group.adjustments, radial: primary.radial,
       primaryOperation: primary.operation == .add ? nil : primary.operation, primaryEnabled: primary.enabled ? nil : false,
-      additionalComponents: components.count > 1 ? Array(components.dropFirst()) : nil, luminance: primary.luminance)
+      additionalComponents: components.count > 1 ? Array(components.dropFirst()) : nil,
+      luminance: primary.luminance, colorRange: primary.colorRange)
     commitGradientMask(mask)
     componentSelection = selection
   }

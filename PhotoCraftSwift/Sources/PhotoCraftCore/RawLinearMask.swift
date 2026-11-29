@@ -18,6 +18,7 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
   /// With a radial gradient, full and zero are its two opposite rotated corners.
   public var radial: RawRadialGradient?
   public var luminance: RawLuminanceRange?
+  public var colorRange: RawColorRange?
   public var primaryOperation: RawMaskOperation?
   public var primaryEnabled: Bool?
   public var additionalComponents: [RawMaskComponent]?
@@ -30,7 +31,8 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
     full: PathPoint, zero: PathPoint, inverted: Bool = false, enabled: Bool = true, amount: Float = 1,
     adjustments: [String: Float] = [:], radial: RawRadialGradient? = nil,
     primaryOperation: RawMaskOperation? = nil, primaryEnabled: Bool? = nil,
-    additionalComponents: [RawMaskComponent]? = nil, luminance: RawLuminanceRange? = nil) {
+    additionalComponents: [RawMaskComponent]? = nil, luminance: RawLuminanceRange? = nil,
+    colorRange: RawColorRange? = nil) {
     self.id = id
     self.gradientID = gradientID
     self.name = name
@@ -39,6 +41,7 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
     self.zero = zero
     self.radial = radial
     self.luminance = luminance
+    self.colorRange = colorRange
     self.primaryOperation = primaryOperation
     self.primaryEnabled = primaryEnabled
     self.additionalComponents = additionalComponents
@@ -74,7 +77,8 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
   package var primaryComponent: RawMaskComponent {
     get {
       RawMaskComponent(id: gradientID, name: gradientName, full: full, zero: zero, radial: radial,
-        inverted: inverted, enabled: primaryEnabled ?? true, operation: primaryOperation ?? .add, luminance: luminance)
+        inverted: inverted, enabled: primaryEnabled ?? true, operation: primaryOperation ?? .add,
+        luminance: luminance, colorRange: colorRange)
     }
     set {
       gradientName = newValue.name
@@ -82,6 +86,7 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
       zero = newValue.zero
       radial = newValue.radial
       luminance = newValue.luminance
+      colorRange = newValue.colorRange
       inverted = newValue.inverted
       primaryOperation = newValue.operation == .add ? nil : newValue.operation
       primaryEnabled = newValue.enabled ? nil : false
@@ -91,6 +96,8 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
   package var orderedComponents: [RawMaskComponent] { [primaryComponent] + (additionalComponents ?? []) }
 
   package var requiresLuminance: Bool { orderedComponents.contains { $0.enabled && $0.luminance != nil } }
+
+  package var requiresColorRange: Bool { orderedComponents.contains { $0.enabled && $0.colorRange != nil } }
 
   package var isIdentity: Bool { !enabled || amount == 0 || adjustments.values.allSatisfy { $0 == 0 } }
 
@@ -212,9 +219,12 @@ package struct RawRadialGeometry {
 
 package enum RawLinearMaskRenderer {
   package static func develop(_ source: Surface, masks: [RawLinearMask],
-    luminance: CameraRawScalarPlane? = nil, maximumPixels: Int) throws -> Surface {
+    luminance: CameraRawScalarPlane? = nil, colorPlane: RawColorSamplePlane? = nil, maximumPixels: Int) throws -> Surface {
     if let luminance, (luminance.width != source.width || luminance.height != source.height) {
       throw CraftError.invalid("Camera Raw luminance samples do not match the source dimensions.")
+    }
+    if let colorPlane, (colorPlane.width != source.width || colorPlane.height != source.height) {
+      throw CraftError.invalid("Camera Raw color samples do not match the source dimensions.")
     }
     var result = source
     for mask in masks where !mask.isIdentity {
@@ -226,15 +236,16 @@ package enum RawLinearMaskRenderer {
         exposure.exposure = extraExposure
         corrected = try CameraRawEngine.develop(corrected, settings: exposure, maximumPixels: maximumPixels)
       }
-      result = try blend(result, corrected: corrected, mask: mask, luminance: mask.requiresLuminance ? luminance : nil)
+      result = try blend(result, corrected: corrected, mask: mask, luminance: mask.requiresLuminance ? luminance : nil,
+        colorPlane: mask.requiresColorRange ? colorPlane : nil)
     }
     return result
   }
 
   private static func blend(_ source: Surface, corrected: Surface, mask: RawLinearMask,
-    luminance: CameraRawScalarPlane?) throws -> Surface {
+    luminance: CameraRawScalarPlane?, colorPlane: RawColorSamplePlane?) throws -> Surface {
     let size = CGSize(width: source.width, height: source.height)
-    let coverage = try RawMaskCoverage(mask: mask, size: size, includesLuminance: luminance != nil)
+    let coverage = try RawMaskCoverage(mask: mask, size: size, includesLuminance: luminance != nil, colorPlane: colorPlane)
     func mix(_ original: Surface, top: Int) throws -> Surface {
       var band = original
       let width = original.width
@@ -243,7 +254,8 @@ package enum RawLinearMaskRenderer {
         let y = top + row
         for x in 0..<width {
           let point = PathPoint((Double(x) + 0.5) / size.width, (Double(y) + 0.5) / size.height)
-          let weight = coverage.coverage(at: point, luminance: luminance?[y * width + x])
+          let index = y * width + x
+          let weight = coverage.coverage(at: point, luminance: luminance?[index], color: colorPlane?[index])
           guard weight > 0 else { continue }
           if weight == 1 {
             band.setPixel(x: x, y: row, corrected.pixel(x: x, y: y))

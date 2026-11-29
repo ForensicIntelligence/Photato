@@ -205,6 +205,68 @@ final class CameraRawXMPWorkflowTests: XCTestCase {
     }
   }
 
+  @MainActor func testColorRangeRawAPIRequiresCurrentArchiveAndIsUndoable() async throws {
+    let image = try Data(contentsOf: fixtures.appendingPathComponent("synthetic-bayer.dng"))
+    let original = try RawSourceIO.open(image, fileName: "Color source.dng")
+    let layer = try XCTUnwrap(original.activeLayerID)
+    let base = try XCTUnwrap(original.layers.first?.smartObject?.rawDevelopment)
+    let sample = try RawColorRange.Sample(points: [PathPoint(0.45, 0.55)])
+    let values = try RawColorRange(refine: 0.5, samples: [sample])
+    let range = RawMaskComponent(name: "Sampled color", full: PathPoint(0, 0), zero: PathPoint(1, 1),
+      operation: .intersect, colorRange: values)
+    let mask = RawLocalMask(name: "Dim matching colors", full: PathPoint(0.15, 0.4), zero: PathPoint(0.9, 0.4),
+      adjustments: ["exposure": -1], additionalComponents: [range])
+    var settings = base
+    settings.localMasks = [mask]
+    var expected = original
+    try RawSourceIO.command(in: original, layerID: layer, settings: settings).apply(to: &expected)
+    XCTAssertNotEqual(expected.layers[0].content, original.layers[0].content)
+    XCTAssertEqual(expected.minimumArchiveVersion, RawDevelopment.colorRangeMaskArchiveVersion)
+
+    let packet = try CameraRawXMP.write(settings)
+    XCTAssertEqual(try CameraRawXMP.read(packet, into: RawDevelopment()).localMasks, [mask])
+    let readyDNG = try RawSourceIO.dngWithSettings(image, settings: settings)
+    let reopened = try RawSourceIO.open(readyDNG, fileName: "Photato Color Range.dng")
+    XCTAssertEqual(reopened.layers.first?.smartObject?.rawDevelopment?.localMasks, [mask])
+    XCTAssertEqual(reopened.layers[0].content, expected.layers[0].content)
+
+    let portable = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(settings)) as? [String: Any])
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      service.setDocumentTransfersEnabled(true)
+      try service.share(shared)
+      let share = try XCTUnwrap(service.shares.first)
+      let path = "/v1/documents/\(share.id)"
+      var invalidMask = mask
+      invalidMask.additionalComponents?[0].radial = RawRadialGradient(feather: 50)
+      var invalidSettings = settings
+      invalidSettings.localMasks = [invalidMask]
+      let invalid = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(invalidSettings))
+        as? [String: Any])
+      let rejected = try await helper.edit(service, shared, "raw.develop",
+        ["layerID": layer.uuidString, "settings": invalid])
+      XCTAssertEqual(rejected, 400)
+      XCTAssertEqual(shared.store.document, original)
+      let edited = try await helper.edit(service, shared, "raw.develop",
+        ["layerID": layer.uuidString, "settings": portable], timeout: 30)
+      XCTAssertEqual(edited, 200)
+      XCTAssertEqual(shared.store.document, expected)
+      let previous = try await helper.request(service, path: path + "/file.photato",
+        headers: ["X-Photato-Archive-Version": String(RawDevelopment.luminanceMaskArchiveVersion)])
+      XCTAssertEqual(previous.0.statusCode, 422)
+      let archive = try await helper.request(service, path: path + "/file.photato",
+        headers: ["X-Photato-Archive-Version": String(RawDevelopment.colorRangeMaskArchiveVersion)])
+      XCTAssertEqual(archive.0.statusCode, 200)
+      XCTAssertEqual(try NativeArchive.decode(archive.1), expected)
+      let source = try await helper.request(service, path: path + "/smart-objects/\(layer)/source")
+      XCTAssertEqual(source.1, image)
+      let undo = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undo, 200)
+      XCTAssertEqual(shared.store.document, original)
+    }
+  }
+
   @MainActor func testCompoundGradientRawAPIKeepsGeometrySourceAndHistory() async throws {
     let image = try Data(contentsOf: fixtures.appendingPathComponent("synthetic-bayer.dng"))
     let original = try RawSourceIO.open(image, fileName: "Compound source.dng")

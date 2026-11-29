@@ -12,6 +12,12 @@ public enum CameraRawXMP {
   private static let nativePrefix = "photatoRaw"
   private static let nativeField = "Development"
   private static let automaticCropField = "AutomaticGeometryCrop"
+  private static let nativeMaskField = "ColorRangeGroups"
+
+  private struct NativeMask: Codable {
+    let position: Int
+    let group: RawLocalMask
+  }
 
   private struct AutomaticGeometryCrop: Codable {
     let bounds: RawCropBounds
@@ -539,6 +545,18 @@ public enum CameraRawXMP {
       let index = vignetteStyles.firstIndex(of: settings.vignetteStyle) {
       try setNumber("PostCropVignetteStyle", Float(index + 1))
     }
+    var portableMasks: [RawLocalMask] = []
+    if let sensor {
+      var nativeMasks: [NativeMask] = []
+      for (position, mask) in (sensor.localMasks ?? []).enumerated() {
+        if RawLinearMaskXMP.canWrite(mask) { portableMasks.append(mask) }
+        else { nativeMasks.append(NativeMask(position: position, group: mask)) }
+      }
+      if !nativeMasks.isEmpty { try setNative(nativeMaskField, nativeMasks) }
+      else {
+        CGImageMetadataRemoveTagWithPath(metadata, nil, "\(nativeAlias):\(nativeMaskField)" as CFString)
+      }
+    }
     if includeNativeDevelopment, let sensor {
       // Keep the portable controls in Adobe's namespace even though this
       // supplemental record also uses the native settings representation.
@@ -551,7 +569,7 @@ public enum CameraRawXMP {
     }
     if let sensor, sensor.localMasks != nil || previous?.localMasks != nil || field(RawLinearMaskXMP.field) != nil
       || tags(in: metadata).contains(where: { CGImageMetadataTagCopyName($0) as String? == RawLinearMaskXMP.field }) {
-      return try RawLinearMaskXMP.write(sensor.localMasks ?? [], into: data)
+      return try RawLinearMaskXMP.write(portableMasks, into: data)
     }
     return data
   }
@@ -614,7 +632,25 @@ public enum CameraRawXMP {
       }
       self.fields = fields
       self.orientation = orientation
-      linearMasks = fields[RawLinearMaskXMP.field] == nil ? nil : try RawLinearMaskXMP.read(data)
+      var masks = fields[RawLinearMaskXMP.field] == nil ? nil : try RawLinearMaskXMP.read(data)
+      if let tag = tags.first(where: {
+        CGImageMetadataTagCopyNamespace($0) as String? == nativeNamespace
+          && CGImageMetadataTagCopyName($0) as String? == nativeMaskField
+      }), let text = CGImageMetadataTagCopyValue(tag) as? String,
+        let bytes = Data(base64Encoded: text) {
+        let stored = try JSONDecoder().decode([NativeMask].self, from: bytes)
+        guard stored.count <= RawLocalMask.maximumCount,
+          stored.allSatisfy({ (0..<RawLocalMask.maximumCount).contains($0.position) }) else {
+          throw CraftError.invalid("The XMP file contains an invalid native Color Range list.")
+        }
+        var combined = masks ?? []
+        let portableIDs = Set(combined.map(\.id))
+        for mask in stored.sorted(by: { $0.position < $1.position }) where !portableIDs.contains(mask.group.id) {
+          combined.insert(mask.group, at: min(mask.position, combined.count))
+        }
+        masks = combined
+      }
+      linearMasks = masks
       automaticCrop = decodeAutomaticCrop(tags)
       let native = tags.first { tag in
         CGImageMetadataTagCopyNamespace(tag) as String? == nativeNamespace

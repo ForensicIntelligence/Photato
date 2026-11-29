@@ -7,6 +7,7 @@ struct RawCompoundMaskOverlay: View {
   let layout: RawGeometryLayout
   let mask: RawLocalMask
   let luminance: CameraRawScalarPlane?
+  let colorPlane: RawColorSamplePlane?
   let showCoverage: Bool
   let showLuminanceMap: Bool
 
@@ -14,7 +15,7 @@ struct RawCompoundMaskOverlay: View {
     Canvas(rendersAsynchronously: true) { context, size in
       let sensor = CGSize(width: layout.width, height: layout.height)
       guard size.width > 0, size.height > 0,
-        let coverage = try? RawMaskCoverage(mask: mask, size: sensor, includesLuminance: luminance != nil)
+        let coverage = try? RawMaskCoverage(mask: mask, size: sensor, includesLuminance: luminance != nil, colorPlane: colorPlane)
       else { return }
       let scale = (showLuminanceMap ? 512 : 192) / max(size.width, size.height)
       let width = max(1, Int(ceil(size.width * scale)))
@@ -26,7 +27,9 @@ struct RawCompoundMaskOverlay: View {
           let output = PathPoint((Double(x) + 0.5) / Double(width), (Double(y) + 0.5) / Double(height))
           let source = try? layout.source(output)
           let brightness = source.flatMap { luminance?.sample(at: $0) }
-          let weight = showCoverage ? source.map { coverage.coverage(at: $0, luminance: brightness) } ?? 0 : 0
+          let weight = showCoverage ? source.map { point in
+            coverage.coverage(at: point, luminance: brightness, color: colorPlane?.sample(at: point))
+          } ?? 0 : 0
           let opacity = UInt8((weight * 97).rounded())
           if showLuminanceMap {
             let gray = UInt8((SRGBTransfer.encoded(brightness ?? 0) * Float(255 - opacity)).rounded())

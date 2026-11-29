@@ -1,3 +1,17 @@
+## 2026-11-28 — Step 843 — Sample colors with Camera Raw Color Range
+
+Color Range can sample points and areas on an original RAW photo. Shift adds samples, and Option-click removes a marked sample. Refine changes the width of the selected range. A range can be added, subtracted or intersected with another component. Native archives preserve the recipe in version 102, and the API uses the same coverage as the preview.
+
+The native test verified Shift-C, two samples, removal, Undo and an intersecting area. Cancel preserved the DNG checksum. The native archive and XMP retain editable samples. Photato writes its own XMP fields when newly created samples lack an Adobe color model.
+
+Adobe Camera Raw accepted the corrected Photato point, area, and two-point XMP records. Adobe-rendered differences against the matching Adobe-authored recipes averaged 0.37–0.64 channel codes. All twelve native 16-bit TIFFs still differ from Adobe pixel output. [Validation](SOURCE_PUBLICATION_843.md).
+
+Both optimized builds passed 533 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 8h 6m 36s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-843) · [Qualification](SOURCE_PUBLICATION_843.md).
+
 ## 2026-11-28 — Step 842 — Preview RAW Exposure while dragging
 
 Camera Raw displays a provisional frame when dragging the Light panel’s Exposure slider on an original RAW. The workspace combines rapid slider updates and keeps the preview visible while it develops the full file. A drag records one Undo entry. Done and Open become available after the final render. The API uses the same exact full-source result as before.
@@ -3291,11 +3305,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:842 -->
+<!-- current-status-step:843 -->
 
-Camera Raw previews Exposure while dragging and develops the full RAW on release. Luminance Range remains documented in Photato Help. The Workflow Guide still opens from the workspace lightbulb. The Welcome Tour and searchable Photato Help are in the Help menu.
+Camera Raw supports point and area Color Range masks. Photato Help explains sampling and compound masks. The Workflow Guide still opens from the workspace lightbulb. The Welcome Tour and searchable Photato Help are in the Help menu.
 
-[Development record](DEVLOG.md#dev-step-842) · [Qualification](SOURCE_PUBLICATION_842.md).
+[Development record](DEVLOG.md#dev-step-843) · [Qualification](SOURCE_PUBLICATION_843.md).
 
 <!-- current-status:end -->
 
@@ -4344,6 +4358,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 840 | [Select brightness bands with Camera Raw Luminance Range](DEVLOG.md#dev-step-840) |
 | 2026-11-28 | 841 | [Apply global RAW Exposure before tone mapping](DEVLOG.md#dev-step-841) |
 | 2026-11-28 | 842 | [Preview RAW Exposure while dragging](DEVLOG.md#dev-step-842) |
+| 2026-11-28 | 843 | [Sample colors with Camera Raw Color Range](DEVLOG.md#dev-step-843) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

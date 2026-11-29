@@ -20,19 +20,22 @@ public struct RawMaskComponent: Identifiable, Codable, Equatable, Sendable {
   public var zero: PathPoint
   public var radial: RawRadialGradient?
   public var luminance: RawLuminanceRange?
+  public var colorRange: RawColorRange?
   public var inverted: Bool
   public var enabled: Bool
   public var operation: RawMaskOperation
 
   public init(id: UUID = UUID(), name: String, full: PathPoint, zero: PathPoint,
     radial: RawRadialGradient? = nil, inverted: Bool = false, enabled: Bool = true,
-    operation: RawMaskOperation = .add, luminance: RawLuminanceRange? = nil) {
+    operation: RawMaskOperation = .add, luminance: RawLuminanceRange? = nil,
+    colorRange: RawColorRange? = nil) {
     self.id = id
     self.name = name
     self.full = full
     self.zero = zero
     self.radial = radial
     self.luminance = luminance
+    self.colorRange = colorRange
     self.inverted = inverted
     self.enabled = enabled
     self.operation = operation
@@ -45,8 +48,10 @@ public struct RawMaskComponent: Identifiable, Codable, Equatable, Sendable {
     guard [full.x, full.y, zero.x, zero.y].allSatisfy({ (-2...3).contains($0) }) else {
       throw CraftError.invalid("The RAW mask coordinates fall outside the supported range.")
     }
-    if luminance != nil {
-      guard radial == nil else { throw CraftError.invalid("Choose a single RAW mask component type.") }
+    if luminance != nil || colorRange != nil {
+      guard radial == nil, luminance == nil || colorRange == nil else {
+        throw CraftError.invalid("Choose a single RAW mask component type.")
+      }
       return
     }
     guard hypot(full.x - zero.x, full.y - zero.y) >= 0.000_01 else {
@@ -57,6 +62,10 @@ public struct RawMaskComponent: Identifiable, Codable, Equatable, Sendable {
 
   package func transformed(_ transform: Transform2D) -> Self {
     var result = self
+    if let colorRange {
+      result.colorRange = (try? colorRange.transformed(transform)) ?? colorRange
+      return result
+    }
     if let range = luminance {
       if let points = range.samplePoints {
         result.luminance = (try? RawLuminanceRange(lowerFeather: range.lowerFeather, lowerFull: range.lowerFull,
@@ -83,14 +92,19 @@ package struct RawMaskCoverage {
   private struct Gradient {
     let component: RawMaskComponent
     let radial: RawRadialGeometry?
+    let color: RawColorRangeCoverage?
   }
 
   let size: CGSize
   private let gradients: [Gradient]
 
-  package init(mask: RawLocalMask, size: CGSize, includesLuminance: Bool = false) throws {
+  package init(mask: RawLocalMask, size: CGSize, includesLuminance: Bool = false,
+    colorPlane: RawColorSamplePlane? = nil) throws {
     guard includesLuminance || !mask.requiresLuminance else {
       throw CraftError.invalid("The RAW luminance mask needs an exposure-neutral source.")
+    }
+    guard colorPlane != nil || !mask.requiresColorRange else {
+      throw CraftError.invalid("The RAW color mask needs exposure-neutral source colors.")
     }
     self.size = size
     gradients = try mask.orderedComponents.filter(\.enabled).map { component in
@@ -98,19 +112,25 @@ package struct RawMaskCoverage {
       if component.radial != nil, radial == nil {
         throw CraftError.invalid("The RAW radial gradient has an empty axis.")
       }
-      return Gradient(component: component, radial: radial)
+      let color = component.colorRange.flatMap { range in
+        colorPlane.map { RawColorRangeCoverage(range: range, plane: $0) }
+      }
+      return Gradient(component: component, radial: radial, color: color)
     }
   }
 
-  package func coverage(at point: PathPoint, luminance: Float? = nil) -> Float {
+  package func coverage(at point: PathPoint, luminance: Float? = nil, color: SIMD3<Float>? = nil) -> Float {
     gradients.reduce(0) { current, item in
       let component = item.component
       let value: Float
-      if let range = component.luminance, let luminance {
+      if let model = item.color, let color {
+        let coverage = model.coverage(at: color)
+        value = component.inverted ? 1 - coverage : coverage
+      } else if let range = component.luminance, let luminance {
         let coverage = range.coverage(at: luminance)
         value = component.inverted ? 1 - coverage : coverage
       } else {
-        guard component.luminance == nil else { return current }
+        guard component.luminance == nil, component.colorRange == nil else { return current }
         value = RawLocalMask.sample(point, size: size, full: component.full,
           zero: component.zero, inverted: component.inverted, radialGeometry: item.radial)
       }

@@ -14,6 +14,28 @@ final class RawLuminanceInput: CIFilter {
   }
 
   static func pagedLuminance(_ image: CIImage) throws -> CameraRawScalarPlane {
+    try pagedValues(image, components: 1) { r, g, b, alpha in
+      let brightness = 0.2126 * r + 0.7152 * g + 0.0722 * b
+      let value = alpha > 0 ? brightness / alpha : 0
+      guard value.isFinite else { throw CraftError.invalid("The RAW decoder produced nonfinite luminance samples.") }
+      return SIMD3(min(1, max(0, value)), 0, 0)
+    }
+  }
+
+  static func pagedColor(_ image: CIImage) throws -> RawColorSamplePlane {
+    let samples = try pagedValues(image, components: 3) { r, g, b, alpha in
+      guard alpha > 0 else { return .zero }
+      let value = RawColorSamplePlane.perceptualColor(red: r / alpha, green: g / alpha, blue: b / alpha)
+      guard value.x.isFinite, value.y.isFinite, value.z.isFinite else {
+        throw CraftError.invalid("The RAW decoder produced nonfinite color samples.")
+      }
+      return value
+    }
+    return try RawColorSamplePlane(samples: samples)
+  }
+
+  private static func pagedValues(_ image: CIImage, components: Int,
+    project: (Float, Float, Float, Float) throws -> SIMD3<Float>) throws -> CameraRawScalarPlane {
     let extent = image.extent
     let width = Int(extent.width), height = Int(extent.height)
     let stride = MemoryLayout<Float>.stride
@@ -23,14 +45,14 @@ final class RawLuminanceInput: CIFilter {
     var top = 0
     var bottom = 0
     var band = [Float](repeating: 0, count: width * rowsPerBand * 4)
-    let storage = try FileBackedSource.retain(byteCount: width * height * stride) { offset, count in
+    let storage = try FileBackedSource.retain(byteCount: width * height * components * stride) { offset, count in
       try Task.checkCancellation()
       let start = offset / stride
       let limit = start + count / stride
       var current = start
       var samples = [Float](repeating: 0, count: limit - start)
       while current < limit {
-        let row = current / width
+        let row = current / (width * components)
         if !(top..<bottom).contains(row) {
           top = row
           bottom = min(height, top + rowsPerBand)
@@ -44,19 +66,20 @@ final class RawLuminanceInput: CIFilter {
             _ = try context.startTask(toRender: image, from: region, to: destination, at: .zero).waitUntilCompleted()
           }
         }
-        let end = min(limit, bottom * width)
+        let end = min(limit, bottom * width * components)
+        var projected = SIMD3<Float>.zero
         for index in current..<end {
-          let pixel = (index - top * width) * 4
-          let alpha = band[pixel + 3]
-          let brightness = 0.2126 * band[pixel] + 0.7152 * band[pixel + 1] + 0.0722 * band[pixel + 2]
-          let value = alpha > 0 ? brightness / alpha : 0
-          guard value.isFinite else { throw CraftError.invalid("The RAW decoder produced nonfinite luminance samples.") }
-          samples[index - start] = min(1, max(0, value))
+          let channel = index % components
+          if channel == 0 || index == current {
+            let pixel = (index / components - top * width) * 4
+            projected = try project(band[pixel], band[pixel + 1], band[pixel + 2], band[pixel + 3])
+          }
+          samples[index - start] = projected[channel]
         }
         current = end
       }
       return samples.withUnsafeBytes { Data($0) }
     }
-    return try CameraRawScalarPlane(width: width, height: height, storage: storage)
+    return try CameraRawScalarPlane(width: width * components, height: height, storage: storage)
   }
 }
