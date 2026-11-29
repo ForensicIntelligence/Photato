@@ -824,6 +824,9 @@ struct CameraRawSheet: View {
     Button("Subject", systemImage: "person.crop.rectangle") { addAutomaticMask(.subject) }
       .help("Find the subject on this Mac and create an editable mask.")
       .fixedSize(horizontal: true, vertical: false)
+    Button("Sky", systemImage: "cloud.sun") { addAutomaticMask(.sky) }
+      .help("Find the sky on this Mac and create an editable mask.")
+      .fixedSize(horizontal: true, vertical: false)
     Button("Background", systemImage: "rectangle.dashed") { addAutomaticMask(.background) }
       .help("Create an editable mask outside the detected subject.")
       .fixedSize(horizontal: true, vertical: false)
@@ -911,6 +914,7 @@ struct CameraRawSheet: View {
   private func componentMenu(_ title: String, operation: RawMaskOperation, mask: RawLocalMask) -> some View {
     Menu(title) {
       Button("Subject") { addAutomaticMask(.subject, to: mask, operation: operation) }.disabled(!model.ready)
+      Button("Sky") { addAutomaticMask(.sky, to: mask, operation: operation) }.disabled(!model.ready)
       Button("Background") { addAutomaticMask(.background, to: mask, operation: operation) }.disabled(!model.ready)
       Button("Objects") { beginObjectSelection(to: mask, operation: operation) }.disabled(!model.ready)
       Divider()

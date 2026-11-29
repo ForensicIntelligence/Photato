@@ -4,7 +4,9 @@ import zlib
 /// Saved detector coverage in the uncropped RAW frame, before geometry and crop.
 public struct RawAutomaticMask: Codable, Equatable, Sendable {
   public enum Region: String, CaseIterable, Codable, Sendable {
-    case subject, background, object
+    case subject, sky, background, object
+
+    package var usesSubjectCoverage: Bool { self == .subject || self == .background }
 
     public var title: String { rawValue.capitalized }
   }
@@ -55,7 +57,7 @@ public struct RawAutomaticMask: Codable, Equatable, Sendable {
   }
 
   package func selecting(_ region: Region) -> Self {
-    precondition(self.region != .object && region != .object)
+    precondition(self.region.usesSubjectCoverage && region.usesSubjectCoverage)
     var result = self
     result.region = region
     return result

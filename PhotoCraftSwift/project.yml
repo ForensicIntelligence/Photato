@@ -57,6 +57,7 @@ targets:
     sources:
       - path: Sources/PhotoCraftImaging
         type: syncedFolder
+        excludes: [Resources/SkySegSmall.mlpackage, Resources/SkySegSmall.provenance.json, Resources/LICENSE-SkySeg]
     dependencies:
       - target: PhotoCraftCore
         embed: false
@@ -140,6 +141,17 @@ targets:
         outputFiles:
           - $(DERIVED_FILE_DIR)/Photato.iconset
           - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Photato.icns
+      - name: Compile bundled sky mask model
+        script: '"$SRCROOT/scripts/copy-sky-model.sh" "$SRCROOT" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"'
+        inputFiles:
+          - $(SRCROOT)/scripts/copy-sky-model.sh
+          - $(SRCROOT)/Sources/PhotoCraftImaging/Resources/SkySegSmall.mlpackage/
+          - $(SRCROOT)/Sources/PhotoCraftImaging/Resources/SkySegSmall.provenance.json
+          - $(SRCROOT)/Sources/PhotoCraftImaging/Resources/LICENSE-SkySeg
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/SkySegSmall.mlmodelc
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/SkySegSmall.provenance.json
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/LICENSE-SkySeg
       - name: Copy optional person feature model
         script: '"$SRCROOT/scripts/copy-people-model.sh" "$SRCROOT" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"'
         basedOnDependencyAnalysis: false

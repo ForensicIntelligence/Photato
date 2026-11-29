@@ -1,3 +1,5 @@
+> **Source checkpoint 849.** Camera Raw Sky masking with local model inference and per-photo synchronization. [Qualification](SOURCE_PUBLICATION_849.md).
+
 > **Source checkpoint 848.** Camera Raw Objects masks support Brush, Rectangle Select and local edits. [Qualification](SOURCE_PUBLICATION_848.md).
 
 > **Source checkpoint 847.** Camera Raw synchronizes masks with Merge, Replace and one-step undo. Automatic coverage recalculates on each destination. [Qualification](SOURCE_PUBLICATION_847.md).

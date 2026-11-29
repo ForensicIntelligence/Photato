@@ -124,7 +124,7 @@ enum PhotatoHelpContent {
         "Open a supported RAW image to edit its sensor settings. Use Light and Color for global adjustments. Check the preview before committing.",
         "Press M for Masking. Press K for a Brush, L for a Linear Gradient or R for a Radial Gradient. The overlay shows the affected area. Use X to invert the selected gradient with the canvas focused.",
         "Use Done to save eligible RAW settings or an XMP sidecar. Save Image exports developed pixels. The Camera Raw Filter works on already rendered raster data and offers a different set of controls."
-      ], related: ["raw-subject", "raw-brush", "raw-luminance", "raw-color-range", "adjust", "crop", "save"], target: "File > Open…"),
+      ], related: ["raw-subject", "raw-sky", "raw-object", "raw-brush", "raw-luminance", "raw-color-range", "adjust", "crop", "save"], target: "File > Open…"),
     .init(id: "raw-subject", category: "Color & Effects", title: "Mask the subject or background of a RAW photo",
       keywords: "Camera Raw automatic mask subject background Apple Vision local select overlay exposure XMP",
       steps: [
@@ -132,6 +132,13 @@ enum PhotatoHelpContent {
         "Check Show Overlay and adjust Exposure, Color, or the other local controls. Use Invert to swap the selected area.",
         "Use Add, Subtract, or Intersect to refine the group with another mask. The selection stays attached to the photo as you crop."
       ], related: ["raw", "raw-object", "raw-brush", "raw-luminance", "raw-color-range", "save"]),
+    .init(id: "raw-sky", category: "Color & Effects", title: "Adjust the sky in a RAW photo",
+      keywords: "Camera Raw Sky local masking clouds sunset exposure overlay",
+      steps: [
+        "Open a RAW photo, press M for Masking, and choose Sky.",
+        "Check the overlay, then adjust the sky with Exposure, Color or another local control.",
+        "Use the group’s Add, Subtract or Intersect menu to refine the mask. When synchronizing Masking across photos, Photato detects the sky for each recipient."
+      ], related: ["raw", "raw-subject", "raw-object", "raw-brush", "save"]),
     .init(id: "raw-object", category: "Color & Effects", title: "Make an Objects mask on a RAW photo",
       keywords: "Camera Raw Objects Brush Rectangle Select foreground local masking",
       steps: [

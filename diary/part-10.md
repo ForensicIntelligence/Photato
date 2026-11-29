@@ -1,5 +1,17 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-28 — Step 849 — Mask the sky in Camera Raw
+
+Choose Sky in Camera Raw Masking to adjust the sky independently. Refine the mask with Add, Subtract or Intersect. Photato runs its bundled Core ML model locally. The authenticated API uses the same detector. When synchronizing masks, Photato recalculates the sky on each recipient.
+
+On two real photos, Adobe and Photato edit footprints overlapped at IoU 0.93870 for the sunset and 0.47895 for the annotated street scene. Adobe changed 6,828 pixels of the indoor coffee control. Photato reported no sky and made no edit. These comparisons use −1 EV and a 256-code threshold on 16-bit sRGB exports. The complete RGB samples differ. The model still misses much of a procedural warm sky and misidentifies a procedural indoor scene.
+
+Both optimized builds passed 600 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 84,123,778 bytes with SHA-256 `91f9e88e4141f85d4759d10d24254104c9db7653da45782a3044befb2d34e922`.
+
+**Development progress.** 23d 10h 58m 43s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-849) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_849.md).
+
 ## 2026-11-28 — Step 848 — Select objects in Camera Raw
 
 Brush over an area of interest or use Rectangle Select on one or more objects in Camera Raw. The Objects tool supports add, subtract, intersect and local adjustments. Undo revises the mask or the edit. The authenticated Photato API accepts the same normalized guides.

@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **848** · The 10 most recent entries, newest first.
+Source build **849** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 849 — Mask the sky in Camera Raw
+
+Choose Sky in Camera Raw Masking to adjust the sky independently. Refine the mask with Add, Subtract or Intersect. Photato runs its bundled Core ML model locally. The authenticated API uses the same detector. When synchronizing masks, Photato recalculates the sky on each recipient.
+
+On two real photos, Adobe and Photato edit footprints overlapped at IoU 0.93870 for the sunset and 0.47895 for the annotated street scene. Adobe changed 6,828 pixels of the indoor coffee control. Photato reported no sky and made no edit. These comparisons use −1 EV and a 256-code threshold on 16-bit sRGB exports. The complete RGB samples differ. The model still misses much of a procedural warm sky and misidentifies a procedural indoor scene.
+
+Both optimized builds passed 600 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 84,123,778 bytes with SHA-256 `91f9e88e4141f85d4759d10d24254104c9db7653da45782a3044befb2d34e922`.
+
+**Development progress.** 23d 10h 58m 43s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-849) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_849.md).
 
 ## 2026-11-28 — Step 848 — Select objects in Camera Raw
 
@@ -117,17 +129,3 @@ Both optimized builds passed 527 selected tests on Apple Silicon and translated 
 **Development progress.** 23d 6h 55m 27s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-840) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_840.md).
-
-## 2026-11-28 — Step 839 — Edit Camera Raw compound gradient masks
-
-Camera Raw can add, subtract, or intersect ordered Linear and Radial Gradients inside a mask. Each component can be edited, inverted, enabled, arranged, and removed. The preview and Photato API share the same coverage rules. Native archives use version 100 only when the document requires it, so older readers cannot silently lose a compound-mask recipe.
-
-Live checks drew a subtractive Linear Gradient over an imported radial mask and then added an intersecting Radial Gradient. Undo and Redo preserved the two-component state. The authenticated API check covered duplicate IDs, rotated and cropped source editing, archive download and reopen, and exact retention of the original DNG.
-
-Eight Adobe TIFF comparisons measured 19.16–172.64 mean absolute codes. Independent native and Adobe exposure controls explain most of the largest error on the test image. Exact Adobe pixels remain open. [Validation and measurements](PhotoCraftSwift/docs/SOURCE_PUBLICATION_839.md).
-
-Both optimized builds passed 524 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
-
-**Development progress.** 23d 6h 13m 18s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-839) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_839.md).

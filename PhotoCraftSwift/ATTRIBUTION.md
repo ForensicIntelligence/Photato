@@ -186,3 +186,9 @@ Photato's generated standard RGB8-to-gray selection table is numerical calibrati
 ## Optional local super-resolution
 
 Real-ESRGAN, copyright 2021 Xintao Wang, is BSD-3-Clause; see LICENSE-RealESRGAN. The optional realesr-general-x4v3 weights are obtained as a pinned Core ML conversion from hanxiao/real-esrgan-coreml release v1.0.0, conversion source 15ab3bf80a577cecb93bb2b7ed48711ba7d894d5. Model preparation records the source archive and compiled-file hashes. No upstream Python implementation runs in the shipped app. Ordinary builds can omit generated model files; prepare them with scripts/prepare-upscale-model.py. The local provider is independently identified and does not reproduce Adobe/Topaz models or guarantee their output.
+
+Photato includes the SkySegSmall model for local sky masking. The model is a
+Core ML conversion by Twist Labs of the U²-Net-small demo weights released by
+xiongzhu666. The MIT notice and pinned model provenance ship with the app.
+[Published Core ML package](https://huggingface.co/twistlabs/fotometis-sky/tree/97dfe50bf3fe4dc02badea287512afaf4ce857c2) ·
+[Original weights and license](https://github.com/xiongzhu666/Sky-Segmentation-and-Post-processing/tree/1f7811b32b64ddc957269defff84bc87a3f0b74f).

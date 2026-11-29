@@ -867,7 +867,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 846 | 2026-11-28 | [Add Subject and Background masks to Camera Raw](#dev-step-846) |
 | 847 | 2026-11-28 | [Synchronize Camera Raw masks across photos](#dev-step-847) |
 | 848 | 2026-11-28 | [Select objects in Camera Raw](#dev-step-848) |
+| 849 | 2026-11-28 | [Mask the sky in Camera Raw](#dev-step-849) |
 <!-- history-index:end -->
+
+<a id="dev-step-849"></a>
+
+## 2026-11-28 — Step 849 — Mask the sky in Camera Raw
+
+**Qualified source checkpoint.** Build 848 is `453fb43c501f146568df8924e4188437d35b5c75`.
+
+Choose Sky in Camera Raw Masking to adjust the sky independently. Refine the mask with Add, Subtract or Intersect. Photato runs its bundled Core ML model locally. The authenticated API uses the same detector. When synchronizing masks, Photato recalculates the sky on each recipient.
+
+Tested the original color-based detector, Apple’s image classifier and a pinned MIT-licensed Core ML model. The model improved coverage against both positive annotated outdoor fixtures. Bundled its original model package, license, pinned provenance and compiled runtime asset. Added separate sky detection to the RAW mask graph, portable Photato XMP and archive version 106. The running editor accepted and undid a local sky exposure edit, and left the indoor session untouched. Seven focused tests passed. Corrected the Intel half-float compilation error by reusing Photato’s portable decoder and reran the two release lanes.
+
+On two real photos, Adobe and Photato edit footprints overlapped at IoU 0.93870 for the sunset and 0.47895 for the annotated street scene. Adobe changed 6,828 pixels of the indoor coffee control. Photato reported no sky and made no edit. These comparisons use −1 EV and a 256-code threshold on 16-bit sRGB exports. The complete RGB samples differ. The model still misses much of a procedural warm sky and misidentifies a procedural indoor scene.
+
+Both optimized builds passed 600 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 84,123,778 bytes with SHA-256 `91f9e88e4141f85d4759d10d24254104c9db7653da45782a3044befb2d34e922`.
+
+**Development progress.** 23d 10h 58m 43s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-848"></a>
 

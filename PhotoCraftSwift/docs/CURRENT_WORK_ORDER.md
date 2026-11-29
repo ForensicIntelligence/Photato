@@ -1,3 +1,5 @@
+**Camera Raw Masking.** Evaluate Landscape mask categories, including how the desktop and API can add independent editable regions. Keep Sky fidelity and no-sky controls tracked. [Qualification](SOURCE_PUBLICATION_849.md).
+
 **Camera Raw Masking.** Continue Sky detection on blue, warm and indoor controls. Compare false positives and editable local adjustments. [Qualification](SOURCE_PUBLICATION_848.md).
 
 **Camera Raw Masking.** Continue Objects Brush and Rectangle Select. Measure part and multi-object coverage independently. [Qualification](SOURCE_PUBLICATION_847.md).

@@ -1,0 +1,365 @@
+{
+  "build": 849,
+  "status": "qualified",
+  "reference": {
+    "cameraRawVersion": "18.1.1",
+    "localExposureEV": -1,
+    "storedAdobeExposure2012": -0.25,
+    "channelBits": 16,
+    "colourSpace": "sRGB",
+    "footprintThresholdCodes": 256,
+    "sourceLinks": {
+      "Adobe Camera Raw Masking": "https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/masking-and-local-adjustments/masking.html",
+      "Annotated street scene": "https://github.com/CSAILVision/ADE20K/tree/df5ee67bfe143f3e0cbd5d3929aeeb817a256cbc",
+      "Sitka Sound sunset": "https://www.nps.gov/npgallery/AssetDetail/cc571041-1525-4648-b2d2-34e0f76238fe",
+      "Indoor coffee control": "https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coffee",
+      "Camera Raw keyboard shortcuts": "https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/default-keyboard-shortcuts.html"
+    }
+  },
+  "model": {
+    "model": "SkySegSmall",
+    "license": "MIT",
+    "source": "https://huggingface.co/twistlabs/fotometis-sky/tree/97dfe50bf3fe4dc02badea287512afaf4ce857c2",
+    "upstream": "https://github.com/xiongzhu666/Sky-Segmentation-and-Post-processing/tree/1f7811b32b64ddc957269defff84bc87a3f0b74f",
+    "sourceFilesSHA256": {
+      "Data/com.apple.CoreML/model.mlmodel": "f12a39fe104d0a5d2285820d322d9697de5a5011ee355132cbc01822e9d1a06f",
+      "Data/com.apple.CoreML/weights/weight.bin": "5df3feebcc15a77480fabb9896b96036e5acc38dc043af414f09dc5b1d296efb",
+      "Manifest.json": "2ef47fc3ea776f1f11b8870284fe15974e6d8be96515d071851df0d407791677"
+    },
+    "input": "384x384 RGB image named image",
+    "output": "384x384 Grayscale16Half probability image named sky",
+    "minimumMacOS": "14.0"
+  },
+  "photos": {
+    "ADE_train_00016869": {
+      "dimensions": [
+        1000,
+        750
+      ],
+      "TIFFSHA256": {
+        "base-adobe-ref": "bdddb8894c9396b355d35d8c2b6c8f6a276aa28545f41f99bbc354e7cef1ad0b",
+        "base-native": "6e001d88f55b6674051d92ce3fbbef0da67054162cb7132c51b813da2715a039",
+        "edit-adobe-ref": "d7c7071c3f7d14959462d4b2e704052cd843c79166e51533d75b3a73477bdd94",
+        "edit-native": "34a09f7aabb1c28233017ff61bbd8c0aed51070efc10c533d91d6ce997802773"
+      },
+      "iccSHA256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+      "adobeChangedPixelsAbove256": 212920,
+      "nativeChangedPixelsAbove256": 102075,
+      "footprintIoUAbove256": 0.47895391694250766,
+      "adobeMaxLocalComponentDelta": 8377,
+      "nativeMaxLocalComponentDelta": 15234,
+      "baselineMeanAbs16": 2203.9781195555556,
+      "editedMeanAbs16": 2685.647125777778,
+      "editDeltaMeanAbs16": 760.9047466666667,
+      "rgbSamplesIdentical": false
+    },
+    "nps-sunset-water": {
+      "dimensions": [
+        1000,
+        750
+      ],
+      "TIFFSHA256": {
+        "base-adobe-ref": "ba9a42fce9ef2a14bc9c22aff7d8bed23ca85a783facf8a4f876322c596e83b2",
+        "base-native": "5f66bea53173b85b6a3ea881a07da1363bc93606dfaacd32d3c77f9983018caa",
+        "edit-adobe-ref": "15a462d06a81c49d101764cd0a277d2f17bae8709aaeb39f874b384e3db4055c",
+        "edit-native": "b602153a8aebd5635229cc2fd44b46fe5cb7f008bfaa2aeadf28d864f06e982f"
+      },
+      "iccSHA256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+      "adobeChangedPixelsAbove256": 395733,
+      "nativeChangedPixelsAbove256": 374055,
+      "footprintIoUAbove256": 0.9387049410295092,
+      "adobeMaxLocalComponentDelta": 22598,
+      "nativeMaxLocalComponentDelta": 22534,
+      "baselineMeanAbs16": 4168.657179555556,
+      "editedMeanAbs16": 3992.0490666666665,
+      "editDeltaMeanAbs16": 744.1169555555556,
+      "rgbSamplesIdentical": false
+    },
+    "indoor-coffee": {
+      "dimensions": [
+        600,
+        400
+      ],
+      "TIFFSHA256": {
+        "base-adobe-ref": "9cc4492c85dd21452797de22df0b23083c81943338cfc8cfc6486387c329664e",
+        "base-native": "786e6bb0e6135cfecc36306053a10ff9d72dcf31dad76d10f0de376424bcdfa2",
+        "edit-adobe-ref": "7358773878d3aa71921399fd8632da542a6354d7781887261a2739ee821d32e6",
+        "edit-native": "786e6bb0e6135cfecc36306053a10ff9d72dcf31dad76d10f0de376424bcdfa2"
+      },
+      "iccSHA256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+      "adobeChangedPixelsAbove256": 6828,
+      "nativeChangedPixelsAbove256": 0,
+      "footprintIoUAbove256": 0.0,
+      "adobeMaxLocalComponentDelta": 7345,
+      "nativeMaxLocalComponentDelta": 0,
+      "baselineMeanAbs16": 3679.824625,
+      "editedMeanAbs16": 3662.3983430555554,
+      "editDeltaMeanAbs16": 65.87534027777778,
+      "rgbSamplesIdentical": false
+    }
+  },
+  "detectorStudy384": {
+    "30-Blue-Control-849": {
+      "referenceArea": 88640,
+      "classical": {
+        "area": 85968,
+        "referenceIoU": 0.96985559566787
+      },
+      "coreML": {
+        "area": 88476,
+        "referenceIoU": 0.997361150267832
+      },
+      "modelMaximum": 1.0
+    },
+    "40-Warm-Control-849": {
+      "referenceArea": 61736,
+      "classical": {
+        "area": 86623,
+        "referenceIoU": 0.5797325212428391
+      },
+      "coreML": {
+        "area": 9587,
+        "referenceIoU": 0.0013196872060537142
+      },
+      "modelMaximum": 0.9912109375
+    },
+    "50-Indoor-Control-849": {
+      "referenceArea": 0,
+      "classical": {
+        "area": 121089,
+        "referenceIoU": 0.0
+      },
+      "coreML": {
+        "area": 147456,
+        "referenceIoU": 0.0
+      },
+      "modelMaximum": 1.0
+    },
+    "ADE_train_00016869": {
+      "referenceArea": 20618,
+      "classical": {
+        "area": 17500,
+        "referenceIoU": 0.7660303928836175
+      },
+      "coreML": {
+        "area": 19045,
+        "referenceIoU": 0.8209907717735642
+      },
+      "modelMaximum": 1.0
+    },
+    "ADE_train_00016900": {
+      "referenceArea": 1279,
+      "classical": {
+        "area": 0,
+        "referenceIoU": 0.0
+      },
+      "coreML": {
+        "area": 1983,
+        "referenceIoU": 0.5115848007414272
+      },
+      "modelMaximum": 1.0
+    },
+    "ADE_train_00016964": {
+      "referenceArea": 0,
+      "classical": {
+        "area": 0,
+        "referenceIoU": null
+      },
+      "coreML": {
+        "area": 0,
+        "referenceIoU": null
+      },
+      "modelMaximum": 0.00507354736328125
+    },
+    "nps-milky-way": {
+      "referenceArea": null,
+      "classical": {
+        "area": 0,
+        "referenceIoU": null
+      },
+      "coreML": {
+        "area": 119686,
+        "referenceIoU": null
+      },
+      "modelMaximum": 1.0
+    },
+    "nps-sunset-ridge": {
+      "referenceArea": null,
+      "classical": {
+        "area": 19444,
+        "referenceIoU": null
+      },
+      "coreML": {
+        "area": 48831,
+        "referenceIoU": null
+      },
+      "modelMaximum": 1.0
+    },
+    "nps-sunset-water": {
+      "referenceArea": null,
+      "classical": {
+        "area": 24057,
+        "referenceIoU": null
+      },
+      "coreML": {
+        "area": 73232,
+        "referenceIoU": null
+      },
+      "modelMaximum": 1.0
+    },
+    "indoor-astronaut": {
+      "referenceArea": 0,
+      "classical": {
+        "area": 31827,
+        "referenceIoU": 0.0
+      },
+      "coreML": {
+        "area": 0,
+        "referenceIoU": null
+      },
+      "modelMaximum": 0.1014404296875
+    },
+    "indoor-cat": {
+      "referenceArea": 0,
+      "classical": {
+        "area": 0,
+        "referenceIoU": null
+      },
+      "coreML": {
+        "area": 0,
+        "referenceIoU": null
+      },
+      "modelMaximum": 0.0159149169921875
+    },
+    "indoor-coffee": {
+      "referenceArea": 0,
+      "classical": {
+        "area": 0,
+        "referenceIoU": null
+      },
+      "coreML": {
+        "area": 0,
+        "referenceIoU": null
+      },
+      "modelMaximum": 0.003345489501953125
+    }
+  },
+  "previousProceduralAdobeFootprints": {
+    "00-Blue-Ridge-849": {
+      "changedPixelsAbove256": 347569,
+      "pixelCount": 529920,
+      "maxAbsoluteChannelChange": 25977,
+      "meanMaximumChannelChange": 11093.708686216787,
+      "truthFootprintIoU": 0.9155746119934779,
+      "nativeMaskFootprintIoU": 0.8880741015531763,
+      "meanAbsoluteChannelChange": 6794.179672403382,
+      "iccProfileSHA256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+      "editedTIFFSHA256": "de8b22897d620d465558a8c206c6346370fa3bc2c46d275fc79ed5e0ec8d16ce",
+      "controlTIFFSHA256": "b4ee84b6a5bf4484e5a7ebb90152da9e4c7124901d722242d69a3ef98b620fb7"
+    },
+    "10-Warm-Arch-849": {
+      "changedPixelsAbove256": 318592,
+      "pixelCount": 529920,
+      "maxAbsoluteChannelChange": 14767,
+      "meanMaximumChannelChange": 7005.047429800725,
+      "truthFootprintIoU": 0.6966151064684613,
+      "nativeMaskFootprintIoU": 0.7558765403880621,
+      "meanAbsoluteChannelChange": 6456.935835597826,
+      "iccProfileSHA256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+      "editedTIFFSHA256": "032a5d5296aecbf3cb3a213e179022e566c44d6bddd3f75e1fa23f2853addafb",
+      "controlTIFFSHA256": "4a1efb5106f989cabb5a7ca221362325c7592b602b1d700c6c1b19a6b8d0d38e"
+    },
+    "20-No-Sky-849": {
+      "changedPixelsAbove256": 276168,
+      "pixelCount": 529920,
+      "maxAbsoluteChannelChange": 14050,
+      "meanMaximumChannelChange": 5798.795684254227,
+      "truthFootprintIoU": 0.0,
+      "nativeMaskFootprintIoU": 0.5087703297728835,
+      "meanAbsoluteChannelChange": 5693.587907608696,
+      "iccProfileSHA256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+      "editedTIFFSHA256": "c62d573589c3ec693e4134aca1acc0e7f0ce2de8ddf8ba19b5fbb9d1253e11fa",
+      "controlTIFFSHA256": "9ac18710635b8362567087e16ecd9eca6a0fe6c6615a22ae3e90869a6330912d"
+    }
+  },
+  "qualification": {
+    "focusedDebugTests": [
+      "testSkyCoveragePersistsAndRecalculatesOnEachRecipient",
+      "testAuthenticatedSkyMaskCommitsAndUndoes",
+      "testVisionObjectGuideChoosesEachOverlappingInstanceAndRejectsDistractors",
+      "testOrientedObjectMaskStoresARecalculableGuideAndOriginalData",
+      "testAuthenticatedBrushObjectGuideCommitsAndUndoes",
+      "testAutomaticRawAPIHistoryDNGAndArchiveRetainCoverage",
+      "testFilmstripMaskSynchronizationMergeReplaceAndUndo"
+    ],
+    "live": {
+      "sunsetCreatedEditableSkyMask": true,
+      "localExposureAndUndo": true,
+      "coffeeCreatedNoMask": true,
+      "cancelPreservedAllBaselineDNGs": true
+    },
+    "positiveDNGReplayMatchesNativeSamples": true,
+    "releaseExpectedPerArchitecture": 600,
+    "portableHalfFloatFix": {
+      "reason": "Swift Float16 output conversion did not compile on Intel.",
+      "fix": "Use the shared cross-architecture IEEE binary16 decoder.",
+      "focusedTestsAfterFix": 7,
+      "nativeTIFFSamplesBeforeAndAfterFixMatch": {
+        "ADE_train_00016869-base-native.tif": true,
+        "ADE_train_00016869-edit-native.tif": true,
+        "indoor-coffee-base-native.tif": true,
+        "indoor-coffee-edit-native.tif": true,
+        "nps-sunset-water-base-native.tif": true,
+        "nps-sunset-water-edit-native.tif": true
+      }
+    },
+    "rosettaRuntime": {
+      "swiftPMOptimizedIntel": true,
+      "nativeDNGReplayIdentical": true,
+      "indoorControlUnchanged": true,
+      "comparisonWithAppleSiliconDebug": {
+        "ADE_train_00016869-base-native.tif": {
+          "exact": false,
+          "maximumAbsoluteDifference": 1,
+          "meanAbsoluteDifference": 0.0010933333333333333
+        },
+        "ADE_train_00016869-edit-native.tif": {
+          "exact": false,
+          "maximumAbsoluteDifference": 982,
+          "meanAbsoluteDifference": 9.067853333333334
+        },
+        "indoor-coffee-base-native.tif": {
+          "exact": false,
+          "maximumAbsoluteDifference": 1,
+          "meanAbsoluteDifference": 0.0011958333333333333
+        },
+        "indoor-coffee-edit-native.tif": {
+          "exact": false,
+          "maximumAbsoluteDifference": 1,
+          "meanAbsoluteDifference": 0.0011958333333333333
+        },
+        "nps-sunset-water-base-native.tif": {
+          "exact": false,
+          "maximumAbsoluteDifference": 1,
+          "meanAbsoluteDifference": 0.0012213333333333334
+        },
+        "nps-sunset-water-edit-native.tif": {
+          "exact": false,
+          "maximumAbsoluteDifference": 106,
+          "meanAbsoluteDifference": 0.03537111111111111
+        }
+      }
+    },
+    "optimizedStatus": {
+      "arm64": 600,
+      "x86_64": 600
+    }
+  },
+  "knownGaps": [
+    "Pixel equality with Adobe's RAW rendering and detection.",
+    "Core ML misses most of the procedural warm sky and misclassifies the procedural indoor scene.",
+    "The street photo shows a material difference in affected area.",
+    "Adobe automatic-mask data interchange and physical Intel device validation.",
+    "Camera Raw\u2019s N shortcut for creating a mask using the selected component type."
+  ]
+}

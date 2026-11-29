@@ -11192,6 +11192,13 @@
       "link": "DEVLOG.md#dev-step-848",
       "section_sha256": "4af8cc57beafb0af9a4a766537285a0eadbcdfd11b78087c2cb81f6aae5dae95",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-849",
+      "title": "2026-11-28 \u2014 Step 849 \u2014 Mask the sky in Camera Raw",
+      "link": "DEVLOG.md#dev-step-849",
+      "section_sha256": "81d8100326135c0867360daa92333e5b652f1523ec6875aea727320afe38cd1e",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14027,8 +14034,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "52dd0e73b2202213cc57a99a068f69df481176ca630f1a7db5991006b4d8d9d3",
-      "bytes": 195632,
+      "sha256": "9110a67d19076916e59ef92735a9ee5f9165c1925f33b18a0388a5df7f246821",
+      "bytes": 195733,
       "rolling_current_snapshot": false
     },
     {
@@ -15749,8 +15756,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "a94070e5153d759f8796286a24b89ecbe3c7338609f000873fb7c16221bf17f5",
-      "bytes": 796412,
+      "sha256": "b9c1b89c5d0353ce31a3d2be75041eae53911fddf308a20e9a4fc826bd9c4bc0",
+      "bytes": 797020,
       "rolling_current_snapshot": false
     },
     {
@@ -16063,6 +16070,12 @@
       "path": "docs/CAMERA_RAW_REFERENCES.json",
       "sha256": "654ae59b692f49161efc191aa126330f9e4ba5ac18863f5d08efc05c71ff8811",
       "bytes": 13401,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/CAMERA_RAW_SKY_MASK_REFERENCE_849.json",
+      "sha256": "a9e6185f42e8450132a39b9ee23aae3b4182621557e3fa889388b23e15f53e41",
+      "bytes": 12842,
       "rolling_current_snapshot": false
     },
     {
@@ -16517,8 +16530,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "5dabf06da6da52de69c688630a7362a11cce18660e63ce7f3acec60ba84361e0",
-      "bytes": 241093,
+      "sha256": "b46c9b6bf2745eecbdec22b91a94541f873d46e4d0647b4964d87173b11f200b",
+      "bytes": 241317,
       "rolling_current_snapshot": false
     },
     {
@@ -16595,14 +16608,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "321eae033ba79806a4a73933cd4614cc43e8522fd4cdf9ba31c9c71bdd6c9a67",
-      "bytes": 1165198,
+      "sha256": "68c352b1b483d499d042e532b27b8d9eea4629086ac5b2b99469c228b2b80e8d",
+      "bytes": 1166607,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "a8be6aebad665070361db43f3658844a5ec272203c36b8e9d02fea0a6475c4eb",
-      "bytes": 5342048,
+      "sha256": "e075790a95504b2aaaf073369b75e28bce0c2b3f58d867fe07bd3a5ffdef7264",
+      "bytes": 5344116,
       "rolling_current_snapshot": false
     },
     {
@@ -24935,8 +24948,20 @@
     },
     {
       "path": "docs/SOURCE_PUBLICATION_848.md",
-      "sha256": "4302f9bff3c39c19cad85e6ab85affb30c446b13f4880dc346fbae5a25f89c42",
-      "bytes": 2208,
+      "sha256": "5818936c0614394775ebaaa06a7d7d5ffe227e9e7412c978937681ac1b78727d",
+      "bytes": 2342,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_849.json",
+      "sha256": "1d7f671dfbe1b5f495c1258f2645c1387629267c8718ff10ba23075bb1b8a248",
+      "bytes": 42747,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_849.md",
+      "sha256": "1e559b9ddb63f8a34f36b1242a554c86ead9df59229ef02394fb96610b3366b0",
+      "bytes": 2205,
       "rolling_current_snapshot": false
     },
     {
@@ -25499,8 +25524,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "e95f2ec701e8c197b57d722ef7cdf8d1dc855849e24cbc4c421a40a5c1d82eb0",
-      "bytes": 539668,
+      "sha256": "4791a233a526a8a07cfbf4711136a5402bb7502945ad47c08318947ca5b0da96",
+      "bytes": 539823,
       "rolling_current_snapshot": false
     },
     {
@@ -28013,8 +28038,8 @@
     }
   ],
   "counts": {
-    "milestones": 848,
-    "evidence_files": 2333,
+    "milestones": 849,
+    "evidence_files": 2336,
     "logs": 0,
     "missing_explicit_references": 704
   }

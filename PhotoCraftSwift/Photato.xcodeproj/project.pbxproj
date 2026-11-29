@@ -74,7 +74,6 @@
 		1A79595AEB2A757CAD1BABB0 /* project.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = project.yml; sourceTree = "<group>"; };
 		1E34AE4A1930913C93E85FA7 /* reconcile-inventories.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "reconcile-inventories.py"; sourceTree = "<group>"; };
 		21575FFED931A12E3776C713 /* inspect-rgb16-matte-reference.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "inspect-rgb16-matte-reference.py"; sourceTree = "<group>"; };
-		255C67F3C2A8A91E35C15E00 /* archive_validation.cpython-314.pyc */ = {isa = PBXFileReference; path = "archive_validation.cpython-314.pyc"; sourceTree = "<group>"; };
 		27FA682E467B5CED4EB2CF2B /* PhotatoIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = PhotatoIcon.png; sourceTree = "<group>"; };
 		2B4A00D08E4D2EB26ACFB2E6 /* fetch-adjustment-fixtures.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "fetch-adjustment-fixtures.py"; sourceTree = "<group>"; };
 		2F046021F4D65C5C30DE6925 /* generate-tonal-steps-oracle.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-tonal-steps-oracle.py"; sourceTree = "<group>"; };
@@ -87,11 +86,14 @@
 		405B129060151DD64114C76F /* generate-descriptor-oracle.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-descriptor-oracle.py"; sourceTree = "<group>"; };
 		4183A283F9C58AF9A57DEEB4 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		418E6153DA9F60A03195643D /* verify-upscale-model.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "verify-upscale-model.py"; sourceTree = "<group>"; };
+		420CE54B1AA4C3B2F234DC1C /* convert-related-elements.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "convert-related-elements.py"; sourceTree = "<group>"; };
 		42B7A810ACFF862380BAF321 /* libPhotoCraftImaging.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libPhotoCraftImaging.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		42C8DC381E5F563EC0120827 /* copy-sky-model.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "copy-sky-model.sh"; sourceTree = "<group>"; };
 		47F15F18808A340B326E5108 /* audit-development-history.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "audit-development-history.py"; sourceTree = "<group>"; };
 		4D898775B6838E036E12B87D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		4E7648FA0CE94E167A7321B2 /* inspect-smooth-gradient-probes.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "inspect-smooth-gradient-probes.py"; sourceTree = "<group>"; };
 		532A9722C66C67F3D926A090 /* generate-toning-oracle.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-toning-oracle.py"; sourceTree = "<group>"; };
+		548A9147AB6B8A42BA6BB9A1 /* convert-paint-by-example.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "convert-paint-by-example.py"; sourceTree = "<group>"; };
 		5822783F023AA39D6151FA45 /* libPhotoCraftAI.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libPhotoCraftAI.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		58BB0C86981C13FF38BF2C79 /* generate-gradient-map-coordinate-probes.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-gradient-map-coordinate-probes.py"; sourceTree = "<group>"; };
 		5981E87FEFCF6C338D813E20 /* generate-gradient-map-probe.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-gradient-map-probe.py"; sourceTree = "<group>"; };
@@ -112,6 +114,7 @@
 		81BD0D9F7B603E0A94F94B91 /* ci-archive.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "ci-archive.py"; sourceTree = "<group>"; };
 		8312A948D501F66B09C3D2FB /* LICENSE-MIT */ = {isa = PBXFileReference; path = "LICENSE-MIT"; sourceTree = "<group>"; };
 		858B2F3F6D8518263737E884 /* copy-imaging-resources.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "copy-imaging-resources.sh"; sourceTree = "<group>"; };
+		87F1614F39D07A8A10129C18 /* convert-distraction-detector.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "convert-distraction-detector.py"; sourceTree = "<group>"; };
 		886AE68819C3CDCE85490F1C /* Photato-PCC.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Photato-PCC.entitlements"; sourceTree = "<group>"; };
 		89B501547E10784817616B51 /* generate-grid-geometry-fixtures.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-grid-geometry-fixtures.py"; sourceTree = "<group>"; };
 		89CB3AD165C8AA501C30C4EB /* archive_validation.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = archive_validation.py; sourceTree = "<group>"; };
@@ -157,6 +160,23 @@
 		FA199405C53DF623B10604F9 /* copy-people-model.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "copy-people-model.sh"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		F0D0B3939F401A0B4AB2ADA6 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"Resources/LICENSE-SkySeg",
+				Resources/SkySegSmall.mlpackage/Data,
+				Resources/SkySegSmall.mlpackage/Data/com.apple.CoreML,
+				Resources/SkySegSmall.mlpackage/Data/com.apple.CoreML/model.mlmodel,
+				Resources/SkySegSmall.mlpackage/Data/com.apple.CoreML/weights,
+				Resources/SkySegSmall.mlpackage/Data/com.apple.CoreML/weights/weight.bin,
+				Resources/SkySegSmall.mlpackage/Manifest.json,
+				Resources/SkySegSmall.provenance.json,
+			);
+			target = 5D5F548C88B20B560E9378DA /* PhotoCraftImaging */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		26A7649588CD3229AB5699A4 /* PhotoCraftAI */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
@@ -170,6 +190,9 @@
 		};
 		8888B5271DEE31D456EED780 /* PhotoCraftImaging */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				F0D0B3939F401A0B4AB2ADA6 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+			);
 			explicitFileTypes = {
 			};
 			explicitFolders = (
@@ -234,8 +257,12 @@
 				CA9C5A152E60D96CA3BECCCB /* build-xcode-icon.sh */,
 				64D247F8BE40CE684222FFD5 /* check-stack-statistics.py */,
 				81BD0D9F7B603E0A94F94B91 /* ci-archive.py */,
+				87F1614F39D07A8A10129C18 /* convert-distraction-detector.py */,
+				548A9147AB6B8A42BA6BB9A1 /* convert-paint-by-example.py */,
+				420CE54B1AA4C3B2F234DC1C /* convert-related-elements.py */,
 				858B2F3F6D8518263737E884 /* copy-imaging-resources.sh */,
 				FA199405C53DF623B10604F9 /* copy-people-model.sh */,
+				42C8DC381E5F563EC0120827 /* copy-sky-model.sh */,
 				D8E7B40DB32E558718A61700 /* copy-upscale-model.sh */,
 				C510BA956776314ED9FBDBC4 /* ExportOptions-AppStore.plist */,
 				89FF409A821601B7BC92A921 /* ExportOptions-Validation.plist */,
@@ -306,7 +333,6 @@
 				F1E52008D0B0C8DA55558220 /* verify-rgb16-matte.py */,
 				418E6153DA9F60A03195643D /* verify-upscale-model.py */,
 				BDFBFD9D9590E99302825F2A /* verify-xcode-archive.py */,
-				A0F477110EF3BA601031688D /* __pycache__ */,
 				D72EC7707195EC664C12898B /* people-model */,
 				CCDC5D5A7D959C33186B4714 /* tests */,
 			);
@@ -330,14 +356,6 @@
 				77234E510D2AD4AEB5076478 /* LocalDiffusion-Licenses.txt */,
 			);
 			path = Vendor;
-			sourceTree = "<group>";
-		};
-		A0F477110EF3BA601031688D /* __pycache__ */ = {
-			isa = PBXGroup;
-			children = (
-				255C67F3C2A8A91E35C15E00 /* archive_validation.cpython-314.pyc */,
-			);
-			path = __pycache__;
 			sourceTree = "<group>";
 		};
 		AA1116B5C4D90447A2DF0EE4 = {
@@ -476,6 +494,7 @@
 				1D2D59B91B386724835060AF /* Resources */,
 				4768EFF765884782BFB00909 /* Frameworks */,
 				C4EE6E293E21FA55E015C393 /* Build Photato icon */,
+				D238C0DAFB6BCFC84C43EDBA /* Compile bundled sky mask model */,
 				0EA62C60183E290946B30961 /* Copy optional person feature model */,
 			);
 			buildRules = (
@@ -632,6 +651,31 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"$SRCROOT/scripts/build-xcode-icon.sh\"";
+		};
+		D238C0DAFB6BCFC84C43EDBA /* Compile bundled sky mask model */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/scripts/copy-sky-model.sh",
+				"$(SRCROOT)/Sources/PhotoCraftImaging/Resources/SkySegSmall.mlpackage/",
+				"$(SRCROOT)/Sources/PhotoCraftImaging/Resources/SkySegSmall.provenance.json",
+				"$(SRCROOT)/Sources/PhotoCraftImaging/Resources/LICENSE-SkySeg",
+			);
+			name = "Compile bundled sky mask model";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/SkySegSmall.mlmodelc",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/SkySegSmall.provenance.json",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/LICENSE-SkySeg",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/scripts/copy-sky-model.sh\" \"$SRCROOT\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"";
 		};
 /* End PBXShellScriptBuildPhase section */
 

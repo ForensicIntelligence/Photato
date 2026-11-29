@@ -1,3 +1,15 @@
+## 2026-11-28 — Step 849 — Mask the sky in Camera Raw
+
+Choose Sky in Camera Raw Masking to adjust the sky independently. Refine the mask with Add, Subtract or Intersect. Photato runs its bundled Core ML model locally. The authenticated API uses the same detector. When synchronizing masks, Photato recalculates the sky on each recipient.
+
+On two real photos, Adobe and Photato edit footprints overlapped at IoU 0.93870 for the sunset and 0.47895 for the annotated street scene. Adobe changed 6,828 pixels of the indoor coffee control. Photato reported no sky and made no edit. These comparisons use −1 EV and a 256-code threshold on 16-bit sRGB exports. The complete RGB samples differ. The model still misses much of a procedural warm sky and misidentifies a procedural indoor scene.
+
+Both optimized builds passed 600 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 84,123,778 bytes with SHA-256 `91f9e88e4141f85d4759d10d24254104c9db7653da45782a3044befb2d34e922`.
+
+**Development progress.** 23d 10h 58m 43s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-849) · [Qualification](SOURCE_PUBLICATION_849.md).
+
 ## 2026-11-28 — Step 848 — Select objects in Camera Raw
 
 Brush over an area of interest or use Rectangle Select on one or more objects in Camera Raw. The Objects tool supports add, subtract, intersect and local adjustments. Undo revises the mask or the edit. The authenticated Photato API accepts the same normalized guides.
@@ -3365,11 +3377,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:848 -->
+<!-- current-status-step:849 -->
 
-Camera Raw Objects can select with Brush or Rectangle Select. K starts a Brush mask, L starts a Linear Gradient and R starts a Radial Gradient.
+Camera Raw can mask the sky for local adjustments. K starts a Brush mask, L starts a Linear Gradient and R starts a Radial Gradient.
 
-[Development record](DEVLOG.md#dev-step-848) · [Qualification](SOURCE_PUBLICATION_848.md).
+[Development record](DEVLOG.md#dev-step-849) · [Qualification](SOURCE_PUBLICATION_849.md).
 
 <!-- current-status:end -->
 
@@ -4424,6 +4436,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 846 | [Add Subject and Background masks to Camera Raw](DEVLOG.md#dev-step-846) |
 | 2026-11-28 | 847 | [Synchronize Camera Raw masks across photos](DEVLOG.md#dev-step-847) |
 | 2026-11-28 | 848 | [Select objects in Camera Raw](DEVLOG.md#dev-step-848) |
+| 2026-11-28 | 849 | [Mask the sky in Camera Raw](DEVLOG.md#dev-step-849) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

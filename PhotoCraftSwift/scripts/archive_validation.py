@@ -184,6 +184,14 @@ def verify_archive(archive: Path, root: Path, *, mode: str = "signed",
         bundled = inside(archive, resources / reference.name)
         require("Exact bundled local diffusion licenses",
                 reference.is_file() and bundled.is_file() and digest(reference) == digest(bundled))
+    model_source = root / "Sources/PhotoCraftImaging/Resources"
+    sky = inside(archive, resources / "SkySegSmall.mlmodelc")
+    require("Native sky model included", (sky / "metadata.json").is_file()
+            and (sky / "weights/weight.bin").is_file())
+    for name in ["SkySegSmall.provenance.json", "LICENSE-SkySeg"]:
+        bundled = inside(archive, resources / name)
+        require("Exact bundled " + name, bundled.is_file()
+                and digest(model_source / name) == digest(bundled))
     require("App icon included", (resources / "Photato.icns").is_file())
     require("No test bundles or document fixtures", not any(
         path.name == "Tests" or path.name.endswith("Tests.bundle")

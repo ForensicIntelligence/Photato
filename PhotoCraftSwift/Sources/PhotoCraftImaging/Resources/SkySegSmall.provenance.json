@@ -1,0 +1,14 @@
+{
+  "model": "SkySegSmall",
+  "license": "MIT",
+  "source": "https://huggingface.co/twistlabs/fotometis-sky/tree/97dfe50bf3fe4dc02badea287512afaf4ce857c2",
+  "upstream": "https://github.com/xiongzhu666/Sky-Segmentation-and-Post-processing/tree/1f7811b32b64ddc957269defff84bc87a3f0b74f",
+  "sourceFilesSHA256": {
+    "Data/com.apple.CoreML/model.mlmodel": "f12a39fe104d0a5d2285820d322d9697de5a5011ee355132cbc01822e9d1a06f",
+    "Data/com.apple.CoreML/weights/weight.bin": "5df3feebcc15a77480fabb9896b96036e5acc38dc043af414f09dc5b1d296efb",
+    "Manifest.json": "2ef47fc3ea776f1f11b8870284fe15974e6d8be96515d071851df0d407791677"
+  },
+  "input": "384x384 RGB image named image",
+  "output": "384x384 Grayscale16Half probability image named sky",
+  "minimumMacOS": "14.0"
+}

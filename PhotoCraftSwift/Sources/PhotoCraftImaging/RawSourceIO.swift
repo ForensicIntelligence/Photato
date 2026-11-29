@@ -334,6 +334,8 @@ public enum RawSourceIO {
         let transform = presentation.transform(width: 1, height: 1)
         let oriented = try guide.transformed(transform, widthScale: widthScale)
         found = try await RawObjectMaskSelection.coverage(oriented, in: image, detector: objectDetector)
+      } else if region == .sky {
+        found = try await RawSkyMaskDetector.shared.mask(in: image)
       } else {
         found = try await detector.mask(for: image)
       }
@@ -387,9 +389,13 @@ public enum RawSourceIO {
       input = try await AutomaticMaskInput.prepare(sensor, orientation: target.orientation)
     }
     let detected: RawAutomaticMask?
-    if let input, automatic.contains(where: { $0.region != .object }) {
+    if let input, automatic.contains(where: { $0.region.usesSubjectCoverage }) {
       detected = try await input.coverage(.subject, detector: detector)
     } else { detected = nil }
+    let sky: RawAutomaticMask?
+    if let input, automatic.contains(where: { $0.region == .sky }) {
+      sky = try await input.coverage(.sky, detector: detector)
+    } else { sky = nil }
     for mask in masks {
       try Task.checkCancellation()
       var transformed = try mask.transformed(mapping, widthScale: widthScale)
@@ -397,10 +403,15 @@ public enum RawSourceIO {
         func replacingCoverage(_ component: RawMaskComponent) async throws -> RawMaskComponent {
           guard let original = component.automatic else { return component }
           var result = component
-          if original.region == .object {
+          switch original.region {
+          case .object:
             result.automatic = try await input.coverage(.object, guide: original.objectGuide,
               detector: detector, objectDetector: objectDetector)
-          } else { result.automatic = detected?.selecting(original.region) }
+          case .sky:
+            result.automatic = sky
+          case .subject, .background:
+            result.automatic = detected?.selecting(original.region)
+          }
           return result
         }
         transformed.primaryComponent = try await replacingCoverage(transformed.primaryComponent)

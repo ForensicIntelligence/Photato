@@ -97,6 +97,11 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
   public static let brushMaskArchiveVersion = 103
   public static let automaticMaskArchiveVersion = 104
   public static let objectMaskArchiveVersion = 105
+  public static let skyMaskArchiveVersion = 106
+
+  package var requiresSkyMaskArchive: Bool {
+    localMasks?.contains { mask in mask.orderedComponents.contains { $0.automatic?.region == .sky } } == true
+  }
 
   package var requiresObjectMaskArchive: Bool {
     localMasks?.contains { mask in mask.orderedComponents.contains { $0.automatic?.region == .object } } == true

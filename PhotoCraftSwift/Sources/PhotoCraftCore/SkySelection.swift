@@ -82,6 +82,33 @@ public enum SkySelection {
       func at(_ xx:Int,_ yy:Int)->Float {low[min(lh-1,max(0,yy))*lw+min(lw-1,max(0,xx))] ? 1:0}
       return (at(x0,y0)*(1-ax)+at(x0+1,y0)*ax)*(1-ay)+(at(x0,y0+1)*(1-ax)+at(x0+1,y0+1)*ax)*ay
     }
+    return try guidedCoverage(source, radius: radius, epsilon: epsilon, softness: k, coarse: coarse)
+  }
+
+  package static func refineModelMask(_ source: Surface, side: Int, probabilities: [Float]) throws -> SelectionMask? {
+    try SelectionSegmentation.check(source)
+    guard (2...1024).contains(side), probabilities.count == side * side,
+          probabilities.allSatisfy({ $0.isFinite && (0...1).contains($0) })
+    else { throw CraftError.invalid("The sky model returned invalid coverage.") }
+    let width = source.width, height = source.height
+    let radius = max(3, Int(ceil(2 * Double(max(width, height)) / Double(side))))
+    func coarse(_ x: Int, _ y: Int) -> Float {
+      let fx = min(Float(side - 1), max(0, (Float(x) + 0.5) * Float(side) / Float(width) - 0.5))
+      let fy = min(Float(side - 1), max(0, (Float(y) + 0.5) * Float(side) / Float(height) - 0.5))
+      let left = Int(fx), top = Int(fy)
+      let right = min(side - 1, left + 1), bottom = min(side - 1, top + 1)
+      let ax = fx - Float(left), ay = fy - Float(top)
+      func row(_ y: Int) -> Float {
+        probabilities[y * side + left] * (1 - ax) + probabilities[y * side + right] * ax
+      }
+      return row(top) * (1 - ay) + row(bottom) * ay
+    }
+    return try guidedCoverage(source, radius: radius, epsilon: 0.002, softness: 0.18, coarse: coarse)
+  }
+
+  private static func guidedCoverage(_ source: Surface, radius: Int, epsilon: Float, softness k: Float,
+    coarse: (Int, Int) -> Float) throws -> SelectionMask? {
+    let w = source.width, h = source.height
     var bytes=[UInt8](repeating:0,count:w*h)
     for ty in stride(from:0,to:h,by:256){for tx in stride(from:0,to:w,by:256){
       try Task.checkCancellation()
