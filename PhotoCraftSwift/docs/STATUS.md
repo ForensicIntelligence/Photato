@@ -1,3 +1,5 @@
+> **Source checkpoint 878.** Camera Raw masks support Texture, Clarity, and Dehaze on RAW and RGB layers. [Qualification](SOURCE_PUBLICATION_878.md).
+
 > **Source checkpoint 877.** Camera Raw's positive Dehaze output is closer to the measured Adobe RGB references. [Qualification](SOURCE_PUBLICATION_877.md).
 
 > **Source checkpoint 875.** Camera Raw's negative Dehaze output is closer to the measured Adobe RGB references. [Qualification](SOURCE_PUBLICATION_875.md).

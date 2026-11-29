@@ -1,3 +1,15 @@
+## 2026-11-29 — Step 878 — Add Texture, Clarity, and Dehaze to Camera Raw masks
+
+Texture, Clarity, and Dehaze now work inside an editable Camera Raw mask on an original-backed RAW photo or a rendered RGB layer. Photato's API uses the same rendering and Undo behavior. Supported Adobe XMP can carry the new settings. Native archives with those editable fields require version 114.
+
+A preset authored in Photoshop 2026 27.2.0 / Camera Raw 18.1.1 set Texture +24, Clarity −31 and Dehaze +47 on an owned gradient chart. Photato preserved all 82,944 RGB channel values outside the mask. The comparison found mean RGB8 differences of 9.01 levels in the fully covered band and 3.44 levels through the feather, with peaks of 26 and 95. Independent single-effect references and equivalent affected pixels remain open. Adobe Photoshop API v2 has no counterpart for this local mask payload.
+
+Xcode built the app and all 51 selected Debug methods passed. Both optimized builds passed 663 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,318,192 bytes with SHA-256 `61ef1b4d112a7882ce9abb0f9c813862636b984fdb7de8dcc6774311372c4cf0`.
+
+**Development progress.** 23d 20h 34m 32s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-878) · [Qualification](SOURCE_PUBLICATION_878.md).
+
 ## 2026-11-29 — Step 877 — Improve positive Camera Raw Dehaze
 
 Positive Dehaze now uses both estimated atmospheric color and the surrounding image color. The stronger settings retain more direct attenuation in channels with a weaker signal. The desktop and authenticated Photato API use the same filter command.
@@ -3673,11 +3685,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:877 -->
+<!-- current-status-step:878 -->
 
-Positive Camera Raw Dehaze uses a curve bounded by the estimated atmospheric color. The developer diary records ten positive Adobe comparisons and five negative continuity checks.
+Camera Raw masks can apply Texture, Clarity, and Dehaze. The owned Adobe comparison records the differences through the full and feathered portions of the mask.
 
-[Development record](DEVLOG.md#dev-step-877) · [Qualification](SOURCE_PUBLICATION_877.md).
+[Development record](DEVLOG.md#dev-step-878) · [Qualification](SOURCE_PUBLICATION_878.md).
 
 <!-- current-status:end -->
 
@@ -4761,6 +4773,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 875 | [Improve negative Camera Raw Dehaze](DEVLOG.md#dev-step-875) |
 | 2026-11-29 | 876 | [Test the first positive Dehaze response](DEVLOG.md#dev-step-876) |
 | 2026-11-29 | 877 | [Improve positive Camera Raw Dehaze](DEVLOG.md#dev-step-877) |
+| 2026-11-29 | 878 | [Add Texture, Clarity, and Dehaze to Camera Raw masks](DEVLOG.md#dev-step-878) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

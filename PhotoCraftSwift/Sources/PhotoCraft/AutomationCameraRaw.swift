@@ -24,6 +24,7 @@ extension CameraRawSettings {
   static var apiCapabilities: [String:Any] {
     ["schema":apiSchema,"commands":["filter.apply","smartFilter.set",CameraRawXMPAPI.name,CameraRawDetectorAPI.name] + CameraRawClipboardAPI.names,"nativeArchiveVersion":21,
      "maskArchiveVersion":CameraRawSettings.localMaskArchiveVersion,
+     "maskSpatialEffectsArchiveVersion":RawLocalMask.spatialEffectsArchiveVersion,
      "maskDetectionResultSchema":CameraRawDetectorAPI.resultSchema,
      "settingsClipboard":CameraRawClipboardAPI.capabilities,
      "portableDetectorXMPExport": true,

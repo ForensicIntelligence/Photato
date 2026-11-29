@@ -1,0 +1,200 @@
+{
+  "build": 878,
+  "status": "qualified",
+  "adobeReference": {
+    "app": "Photoshop 2026 27.2.0",
+    "cameraRaw": "18.1.1",
+    "process": "15.4",
+    "guide": "https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/masking-and-local-adjustments/masking.html",
+    "source": "Owned synthetic sRGB chart",
+    "imageSize": [
+      384,
+      256
+    ],
+    "mask": "Linear Gradient",
+    "full": [
+      0.492877,
+      0.333333
+    ],
+    "zero": [
+      0.492877,
+      0.707265
+    ],
+    "texture": 24,
+    "clarity": -31,
+    "dehaze": 47
+  },
+  "storedReferenceFiles": {
+    "reference/camera-raw-local-effects-878/Owned-Local-Effects.png": "003991960b23bed38fb765b20ca5f9e57adb3bfa40691b232b098d88d1b876b8",
+    "reference/camera-raw-local-effects-878/Adobe-Local-Effects.png": "950edeb45f99502032424757923df8ecb8e76b03009ed135c697c5c3cbffef5c",
+    "reference/camera-raw-local-effects-878/Adobe-Local-Effects-Identity.png": "a832e1a7f41c9215006ef55dac21edac08c9f44d63c53a6b04993debed0821cf",
+    "reference/camera-raw-local-effects-878/Adobe-Local-Effects.xmp": "6d1b657615885df95d35543fa66907a64bedcc2a48b09e75b4f2e376b40759d6"
+  },
+  "nativeRenderedRGBASHA256": "6734d2e5e68acce3c7b023e035f7e8f80e9d1bd6c12cc79119e808489b87a80b",
+  "measurements": {
+    "full": {
+      "startRow": 0,
+      "endRowExclusive": 85,
+      "nativeVersusAdobe": {
+        "channels": 97920,
+        "unequal": 95289,
+        "meanAbsolute": 9.010590277777778,
+        "percentile99": 21.0,
+        "peak": 26
+      },
+      "nativeVersusSource": {
+        "channels": 97920,
+        "unequal": 97902,
+        "meanAbsolute": 25.99172794117647,
+        "percentile99": 42.0,
+        "peak": 44
+      },
+      "adobeVersusZero": {
+        "channels": 97920,
+        "unequal": 97321,
+        "meanAbsolute": 28.64247344771242,
+        "percentile99": 61.0,
+        "peak": 65
+      },
+      "adobeZeroVersusSource": {
+        "channels": 97920,
+        "unequal": 676,
+        "meanAbsolute": 0.00690359477124183,
+        "percentile99": 0.0,
+        "peak": 1
+      }
+    },
+    "feather": {
+      "startRow": 86,
+      "endRowExclusive": 181,
+      "nativeVersusAdobe": {
+        "channels": 109440,
+        "unequal": 81787,
+        "meanAbsolute": 3.443201754385965,
+        "percentile99": 19.0,
+        "peak": 95
+      },
+      "nativeVersusSource": {
+        "channels": 109440,
+        "unequal": 98816,
+        "meanAbsolute": 11.619883040935672,
+        "percentile99": 39.0,
+        "peak": 50
+      },
+      "adobeVersusZero": {
+        "channels": 109440,
+        "unequal": 99884,
+        "meanAbsolute": 11.557401315789473,
+        "percentile99": 55.0,
+        "peak": 141
+      },
+      "adobeZeroVersusSource": {
+        "channels": 109440,
+        "unequal": 692,
+        "meanAbsolute": 0.006323099415204678,
+        "percentile99": 0.0,
+        "peak": 1
+      }
+    },
+    "uncovered": {
+      "startRow": 184,
+      "endRowExclusive": 256,
+      "nativeVersusAdobe": {
+        "channels": 82944,
+        "unequal": 931,
+        "meanAbsolute": 0.011224440586419753,
+        "percentile99": 1.0,
+        "peak": 1
+      },
+      "nativeVersusSource": {
+        "channels": 82944,
+        "unequal": 0,
+        "meanAbsolute": 0.0,
+        "percentile99": 0.0,
+        "peak": 0
+      },
+      "adobeVersusZero": {
+        "channels": 82944,
+        "unequal": 853,
+        "meanAbsolute": 0.010284047067901234,
+        "percentile99": 1.0,
+        "peak": 1
+      },
+      "adobeZeroVersusSource": {
+        "channels": 82944,
+        "unequal": 396,
+        "meanAbsolute": 0.004774305555555556,
+        "percentile99": 0.0,
+        "peak": 1
+      }
+    }
+  },
+  "supportedPaths": [
+    "Desktop Masking",
+    "raw.develop",
+    "filter.apply",
+    "smartFilter.set",
+    "Camera Raw XMP"
+  ],
+  "archiveVersion": 114,
+  "limitations": [
+    "The combined adjustment differs from Adobe in the fully covered and feathered bands.",
+    "Adobe controls show one-code rounding differences in the uncovered region.",
+    "Other local adjustments and independent single-effect pixel references remain open."
+  ],
+  "heldBlendExperiments": {
+    "disposition": "Retained the shipped linear blend because neither alternative improved both covered bands.",
+    "scenarios": {
+      "encoded-blend": [
+        {
+          "startRow": 0,
+          "endRowExclusive": 85,
+          "meanAbsolute": 9.009395,
+          "percentile99": 21.0,
+          "peak": 27
+        },
+        {
+          "startRow": 86,
+          "endRowExclusive": 181,
+          "meanAbsolute": 3.320952,
+          "percentile99": 18.0,
+          "peak": 94
+        },
+        {
+          "startRow": 184,
+          "endRowExclusive": 256,
+          "meanAbsolute": 0.011224,
+          "percentile99": 1.0,
+          "peak": 1
+        }
+      ],
+      "weighted-strength": [
+        {
+          "startRow": 0,
+          "endRowExclusive": 85,
+          "meanAbsolute": 9.009355,
+          "percentile99": 21.0,
+          "peak": 27
+        },
+        {
+          "startRow": 86,
+          "endRowExclusive": 181,
+          "meanAbsolute": 3.602632,
+          "percentile99": 19.0,
+          "peak": 96
+        },
+        {
+          "startRow": 184,
+          "endRowExclusive": 256,
+          "meanAbsolute": 0.011224,
+          "percentile99": 1.0,
+          "peak": 1
+        }
+      ]
+    }
+  },
+  "optimized878": {
+    "arm64": 663,
+    "x86_64": 663
+  }
+}

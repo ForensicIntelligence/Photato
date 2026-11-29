@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **877** · The 10 most recent entries, newest first.
+Source build **878** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 878 — Add Texture, Clarity, and Dehaze to Camera Raw masks
+
+Texture, Clarity, and Dehaze now work inside an editable Camera Raw mask on an original-backed RAW photo or a rendered RGB layer. Photato's API uses the same rendering and Undo behavior. Supported Adobe XMP can carry the new settings. Native archives with those editable fields require version 114.
+
+A preset authored in Photoshop 2026 27.2.0 / Camera Raw 18.1.1 set Texture +24, Clarity −31 and Dehaze +47 on an owned gradient chart. Photato preserved all 82,944 RGB channel values outside the mask. The comparison found mean RGB8 differences of 9.01 levels in the fully covered band and 3.44 levels through the feather, with peaks of 26 and 95. Independent single-effect references and equivalent affected pixels remain open. Adobe Photoshop API v2 has no counterpart for this local mask payload.
+
+Xcode built the app and all 51 selected Debug methods passed. Both optimized builds passed 663 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,318,192 bytes with SHA-256 `61ef1b4d112a7882ce9abb0f9c813862636b984fdb7de8dcc6774311372c4cf0`.
+
+**Development progress.** 23d 20h 34m 32s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-878) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_878.md).
 
 ## 2026-11-29 — Step 877 — Improve positive Camera Raw Dehaze
 
@@ -87,9 +99,3 @@ Both optimized builds passed 653 selected methods. The Intel slice ran under Ros
 **Development progress.** 23d 18h 52m 21s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-869) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_869.md).
-
-## 2026-11-29 — Step 868 — Prototype the Camera Raw Smart Filter overview
-
-The desktop Camera Raw window gained a bounded preview for large affine raster Smart Objects. The macOS QA app edited the middle of three filters on a 536,870,912-pixel fixture, applied Exposure 0.85, reopened it, and undid it to 0.15. The Debug timing probe showed a sparse-image slowdown, so build 868 was held.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-868).

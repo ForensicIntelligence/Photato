@@ -11,9 +11,9 @@ enum RawLinearMaskXMP {
 
   private static func adjustmentField(_ key: RawLinearMask.Adjustment) -> String {
     switch key {
-    case .exposure, .contrast, .highlights, .shadows, .whites, .blacks:
+    case .exposure, .contrast, .highlights, .shadows, .whites, .blacks, .clarity:
       "Local\(key.title)2012"
-    case .temperature, .tint, .saturation:
+    case .temperature, .tint, .saturation, .texture, .dehaze:
       "Local\(key.title)"
     }
   }

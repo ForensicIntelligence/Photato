@@ -4,6 +4,7 @@ import Foundation
 public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
   public enum Adjustment: String, CaseIterable, Sendable {
     case exposure, contrast, highlights, shadows, whites, blacks, temperature, tint, saturation
+    case texture, clarity, dehaze
 
     public var title: String { rawValue.capitalized }
     public var range: ClosedRange<Float> { self == .exposure ? -4...4 : -100...100 }
@@ -58,6 +59,13 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
 
   public static let maximumCount = 32
   public static let maximumNameBytes = 128
+  public static let spatialEffectsArchiveVersion = 114
+
+  var hasSpatialEffects: Bool {
+    adjustments[Adjustment.texture.rawValue] != nil
+      || adjustments[Adjustment.clarity.rawValue] != nil
+      || adjustments[Adjustment.dehaze.rawValue] != nil
+  }
 
   static func validateGroups(_ masks: [Self]?) throws {
     guard let masks else { return }

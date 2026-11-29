@@ -16,6 +16,151 @@ final class RenderedCameraRawMaskTests: XCTestCase {
     return pixels
   }
 
+  private func localEffectsReference(_ file: String) throws -> Data {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent()
+    return try Data(contentsOf: root.appendingPathComponent("docs/reference/camera-raw-local-effects-878")
+      .appendingPathComponent(file))
+  }
+
+  @MainActor func testAdobeLocalSpatialEffectsRenderInWorkspaceAndHTTP() async throws {
+    let input = try RasterIO.read(localEffectsReference("Owned-Local-Effects.png"))
+    let source = try raster(input)
+    let adobe = try raster(RasterIO.read(localEffectsReference("Adobe-Local-Effects.png")))
+    let adobeIdentity = try raster(RasterIO.read(localEffectsReference("Adobe-Local-Effects-Identity.png")))
+    let xmp = try localEffectsReference("Adobe-Local-Effects.xmp")
+    let settings = try CameraRawXMP.read(xmp)
+    let mask = try XCTUnwrap(settings.renderedMasks?.first)
+    XCTAssertEqual(settings.renderedMasks?.count, 1)
+    XCTAssertEqual(mask[.texture], 24, accuracy: 0.0001)
+    XCTAssertEqual(mask[.clarity], -31, accuracy: 0.0001)
+    XCTAssertEqual(mask[.dehaze], 47, accuracy: 0.0001)
+    XCTAssertEqual(mask.full, PathPoint(0.492877, 0.333333))
+    XCTAssertEqual(mask.zero, PathPoint(0.492877, 0.707265))
+    let opaque = String(decoding: xmp, as: UTF8.self)
+      .replacingOccurrences(of: "LocalGrain=\"0\"", with: "LocalGrain=\"0.5\"")
+    XCTAssertTrue(try CameraRawXMP.read(Data(opaque.utf8)).renderedMasks?.isEmpty ?? true)
+
+    let id = input.layers[0].id
+    let workspace = CameraRawWorkspace()
+    defer { workspace.close() }
+    await workspace.prepare(document: input, draft: FilterDraft(id: id, filter: RasterFilter(.cameraRaw)))
+    var recipe = workspace.maskRecipe
+    recipe.localMasks = [mask]
+    workspace.changeMaskRecipe(recipe)
+    await workspace.task?.value
+    XCTAssertTrue(workspace.ready)
+    XCTAssertEqual(workspace.settings.renderedMasks, [mask])
+    let preset = try CameraRawXMP.writeRenderedPreset(workspace.settings)
+    let reimported = try XCTUnwrap(CameraRawXMP.read(preset).renderedMasks?.first)
+    XCTAssertEqual(reimported.adjustments, mask.adjustments)
+    XCTAssertEqual(reimported.full, mask.full)
+    XCTAssertEqual(reimported.zero, mask.zero)
+
+    var filter = RasterFilter(.cameraRaw)
+    filter.cameraRaw = workspace.settings
+    var expected = input
+    try Command.applyFilter(id, filter).apply(to: &expected)
+    let edited = try raster(expected)
+    let untouched = IntRect(x: 0, y: 184, width: source.width, height: source.height - 184)
+    XCTAssertEqual(try edited.cropped(to: untouched), try source.cropped(to: untouched))
+    for rows in [0..<85, 86..<181, 184..<source.height] {
+      let nativeChange = codeError(edited, versus: source, scale: 255, rows: rows)
+      let adobeChange = codeError(adobe, versus: adobeIdentity, scale: 255, rows: rows)
+      let residual = codeError(edited, versus: adobe, scale: 255, rows: rows)
+      let count = Double(rows.count * source.width * 3)
+      print("Local effects rows \(rows): native ΔMAE \(Double(nativeChange.total) / count), Adobe ΔMAE \(Double(adobeChange.total) / count), difference MAE \(Double(residual.total) / count), peak \(residual.maximum), different \(residual.different)")
+      if rows.upperBound <= 181 {
+        XCTAssertGreaterThan(nativeChange.different, 0)
+        XCTAssertGreaterThan(adobeChange.different, 0)
+      } else {
+        XCTAssertEqual(nativeChange.different, 0)
+      }
+    }
+    for field in [RawLocalMask.Adjustment.texture, .clarity, .dehaze] {
+      var isolated = mask
+      isolated.adjustments = [field.rawValue: mask[field]]
+      var isolatedSettings = CameraRawSettings()
+      isolatedSettings.renderedMasks = [isolated]
+      let result = try CameraRawEngine.develop(source, settings: isolatedSettings)
+      XCTAssertGreaterThan(codeError(result, versus: source, scale: 255, rows: 0..<85).different, 0, field.title)
+    }
+
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: input)
+      try service.share(shared)
+      let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(workspace.settings))
+      let params: [String: Any] = ["layerID": id.uuidString, "filter": ["kind": "cameraRaw", "cameraRaw": json]]
+      let applied = try await helper.edit(service, shared, "filter.apply", params)
+      XCTAssertEqual(applied, 200)
+      XCTAssertEqual(shared.store.document, expected)
+      let undo = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undo, 200)
+      XCTAssertEqual(shared.store.document, input)
+    }
+
+    var smart = input
+    try SmartObjectIO.convert(in: smart, selected: [id]).apply(to: &smart)
+    try Command.applyFilter(try XCTUnwrap(smart.activeLayerID), filter).apply(to: &smart)
+    XCTAssertEqual(smart.layers.first?.smartFilters?.filters.first?.filter.cameraRaw?.renderedMasks, [mask])
+    XCTAssertEqual(smart.minimumArchiveVersion, RawLocalMask.spatialEffectsArchiveVersion)
+    XCTAssertEqual(try NativeArchive.decode(NativeArchive.encode(smart)), smart)
+  }
+
+  @MainActor func testRawLocalSpatialEffectsPreserveSensorAndNegotiateNativeArchive() async throws {
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/Raw/synthetic-bayer.dng")
+    let originalData = try Data(contentsOf: fixture)
+    let original = try RawSourceIO.open(originalData, fileName: "Owned sensor.dng")
+    let id = try XCTUnwrap(original.activeLayerID)
+    let base = try XCTUnwrap(original.layers.first?.smartObject?.rawDevelopment)
+    let settings = try CameraRawXMP.read(localEffectsReference("Adobe-Local-Effects.xmp"), into: base)
+    let masks = try XCTUnwrap(settings.localMasks)
+    XCTAssertEqual(masks.count, 1)
+    XCTAssertTrue(try XCTUnwrap(masks.first).adjustments.keys.contains("dehaze"))
+    XCTAssertEqual(try CameraRawXMP.read(CameraRawXMP.write(settings), into: base).localMasks, masks)
+
+    var expected = original
+    try RawSourceIO.command(in: original, layerID: id, settings: settings).apply(to: &expected)
+    XCTAssertNotEqual(expected.layers[0].content, original.layers[0].content)
+    XCTAssertEqual(expected.layers[0].smartObject?.data, originalData)
+    XCTAssertEqual(expected.minimumArchiveVersion, RawLocalMask.spatialEffectsArchiveVersion)
+    XCTAssertEqual(try NativeArchive.decode(NativeArchive.encode(expected)), expected)
+    let encodedMasks = try JSONSerialization.jsonObject(with: JSONEncoder().encode(masks))
+    var invalidMasks = try XCTUnwrap(encodedMasks as? [[String: Any]])
+    invalidMasks[0]["adjustments"] = ["dehaze": 101]
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      service.setDocumentTransfersEnabled(true)
+      try service.share(shared)
+      let shareID = try XCTUnwrap(service.shares.first?.id)
+      let filePath = "/v1/documents/\(shareID)/file.photato"
+      let rejected = try await helper.edit(service, shared, "raw.develop",
+        ["layerID": id.uuidString, "settings": ["localMasks": invalidMasks]])
+      XCTAssertEqual(rejected, 400)
+      XCTAssertEqual(shared.store.document, original)
+      let applied = try await helper.edit(service, shared, "raw.develop",
+        ["layerID": id.uuidString, "settings": ["localMasks": encodedMasks]], timeout: 20)
+      XCTAssertEqual(applied, 200)
+      XCTAssertEqual(shared.store.document, expected)
+      let oldVersion = try await helper.request(service, path: filePath,
+        headers: ["X-Photato-Archive-Version": String(RawDevelopment.automaticMaskFallbackArchiveVersion)])
+      XCTAssertEqual(oldVersion.0.statusCode, 422)
+      let supported = try await helper.request(service, path: filePath,
+        headers: ["X-Photato-Archive-Version": String(RawLocalMask.spatialEffectsArchiveVersion)])
+      XCTAssertEqual(supported.0.statusCode, 200)
+      XCTAssertEqual(try NativeArchive.decode(supported.1), expected)
+      let undo = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undo, 200)
+      XCTAssertEqual(shared.store.document, original)
+      let redo = try await helper.edit(service, shared, "history.redo")
+      XCTAssertEqual(redo, 200)
+      XCTAssertEqual(shared.store.document, expected)
+    }
+  }
+
   func testRenderedCameraRawReadsAdobeMasksAndPreservesPixelsOutsideCoverage() throws {
     let input = try RasterIO.read(reference("source.png"))
     let photoshop = try raster(RasterIO.read(reference("adobe.png")))

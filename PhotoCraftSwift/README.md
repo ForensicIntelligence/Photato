@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 878.** Camera Raw masks support Texture, Clarity, and Dehaze for RAW and RGB. [Qualification](docs/SOURCE_PUBLICATION_878.md).
+
 **Source checkpoint 877.** Positive Dehaze now uses surrounding color alongside the atmospheric estimate. [Qualification](docs/SOURCE_PUBLICATION_877.md).
 
 **Source checkpoint 875.** Negative Dehaze now uses estimated airlight to shape the tonal response. [Qualification](docs/SOURCE_PUBLICATION_875.md).
