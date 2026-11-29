@@ -135,11 +135,25 @@ import PhotoCraftImaging
     settings = value; sensorSettings?.adjustments = value; error = nil; notify()
     if !previewExposure(value) { refresh() }
   }
-  func loadSettings(_ data: Data, xmp: Bool) throws {
+  func loadSettings(_ data: Data, xmp: Bool,
+    detector: any ForegroundDetecting = VisionForegroundDetector()) throws {
     if let sensorSettings {
       let value = try xmp ? CameraRawXMP.read(data, into: sensorSettings) : RawDevelopment.decodeJSON(data)
       error = nil
       changeSensor(value)
+    } else if xmp, supportsRenderedMasking {
+      let recipe = try CameraRawXMP.renderedRecipe(data, into: settings)
+      error = nil
+      if recipe.requiresDetection {
+        guard ready, sliderStart == nil, let input = renderedMaskInput else {
+          throw CraftError.invalid("Finish the current Camera Raw edit before loading automatic masks.")
+        }
+        beginMaskPaste {
+          try await recipe.resolving(on: input, detector: detector)
+        } apply: { self.change($0) }
+      } else {
+        change(recipe.settings)
+      }
     } else {
       let value = try xmp ? CameraRawXMP.read(data, into: settings) : CameraRawSettings.decodeJSON(data)
       error = nil

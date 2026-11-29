@@ -1,0 +1,226 @@
+{
+  "status": "held and incorporated in build 863",
+  "referenceApp": "Photoshop 2026 Camera Raw Filter 18.1.1",
+  "documentation": "https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/camera-raw-settings.html",
+  "sourceImage": {
+    "name": "Rendered-Landscape-QA.jpg",
+    "mode": "RGB/8",
+    "sha256": "496137f349302da4475f8c50b8bd66da2de45e2adb92257f66de44b6f1c6401a"
+  },
+  "xmp": {
+    "name": "Adobe-RGB-Automatic-Detector-Recipes.xmp",
+    "bytes": 19123,
+    "sha256": "59304bc34cb548831073f6161a52b9a8afe895d65e122f100c68b9bc348179d4",
+    "mode": "Masking only",
+    "containsDetectorAlpha": false,
+    "mergeFlag": "1",
+    "deleteFlag": "0"
+  },
+  "observed": {
+    "version": "1",
+    "subject": {
+      "subtype": "1"
+    },
+    "sky": {
+      "subtype": "2"
+    },
+    "background": {
+      "subtype": "0",
+      "category": "22"
+    },
+    "landscapeSubtype": "0",
+    "landscapeCategories": {
+      "50001": "architecture",
+      "50002": "mountains",
+      "50004": "naturalGround",
+      "50005": "vegetation",
+      "50006": "sky",
+      "50007": "water",
+      "50008": "snow"
+    },
+    "object": {
+      "subtype": "0",
+      "gesture": "Mask/Polygon",
+      "vertices": [
+        [
+          0.04416,
+          0.505223
+        ],
+        [
+          0.311966,
+          0.505223
+        ],
+        [
+          0.04416,
+          0.664767
+        ],
+        [
+          0.311966,
+          0.664767
+        ]
+      ]
+    }
+  },
+  "standaloneParser": {
+    "pass": true,
+    "recognizedGroups": 11,
+    "legacyDetectorGroups": 0
+  },
+  "remaining": [
+    "Adobe merge flags in Load Settings",
+    "People and brush Objects recipes",
+    "Adobe-compatible detector export",
+    "Adobe model output and pixel equivalence"
+  ],
+  "debug": {
+    "passed": 37,
+    "methods": [
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedCameraRawReadsAdobeMasksAndPreservesPixelsOutsideCoverage",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedExposureImprovesSignedAndHeldOutRGB16Reference",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedExposureKeepsSixteenBitRoundingAcrossArchitectures",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedMaskFilterKeepsLayerCoordinatesHistoryAndSmartFilterRecipe",
+      "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testRenderedMaskDetectionUsesLayerCoordinatesAndKeepsTheRecipeEditable",
+      "PhotoCraftAppTests.RawLandscapeWorkflowTests testRenderedLandscapeCreatesSeparateArchitectureAndMountainMasks",
+      "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testChangingTheRawDraftCancelsLateAutomaticDetection",
+      "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testAutomaticRawAPIHistoryDNGAndArchiveRetainCoverage",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testAutomaticRawMaskOverlayChangesAtAdjustmentBoundaries",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRenderedGradientShortcutsMatchTheInstalledFilter",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawRadialPreviewMatchesSampledFeatherWithoutContourBands",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawOrientationAfterCropMatchesHTTPAndDNGWithoutRewritingSensorData",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testAuthorizedCameraRawPreferencesControlFutureNativeAndAPISaves",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testCameraRawSettingsMenuAndPersistentStorageChoice",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskPinsFollowThePreviewAndKeepScopedComponentIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedRawInspectionReportsProjectedMaskPins",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMixedMaskDeletionPreservesTheRemainingSubtractComponent",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeEmptyMaskXMPExplicitlyClearsPreviouslyAppliedMasks",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskDeletionPreservesEmptyGroupAndUndoHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskComponentCopiesMatchZoomAndEdgePlacement",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskComponentCopyUsesDisplaySizeAndKeepsHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskGroupEditsKeepTheComponentsAndScopedIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskGroupDuplicationAndInversionAreUndoable",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testCompoundGradientRawAPIKeepsGeometrySourceAndHistory",
+      "PhotoCraftAppTests.RawLinearMaskTests testWholeGroupInversionComplementsSoftAddSubtractAndIntersection",
+      "PhotoCraftAppTests.RawLinearMaskTests testAdobeLinearMaskValuesSurviveEditsAndKeepOpaqueCorrections",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeoplePersistsSeparateCombinedAndIntersectionRecipes",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleValidatesRegionAndMutuallyExclusiveFeatures",
+      "PhotoCraftAppTests.RawPeopleMaskTests testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testFilmstripMaskSynchronizationMergeReplaceAndUndo",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedSettingsPasteRecalculatesCoverageAndMergesOrReplacesInOneUndo",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testAuthenticatedRenderedClipboardRetainsUnavailableCoverageThroughSmartFilterArchive",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPRecognizesBoundDetectorRecipesAndSkipsUnknownCategories",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPWorkspaceAndAuthenticatedImportResolveTheSameMasks",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testAuthenticatedMaskSynchronizationRollsBackWhenARecipientCannotBeAnalyzed"
+    ],
+    "testAttempts": [
+      37,
+      37
+    ]
+  },
+  "nativeReaderProbe": {
+    "parsedGroups": 11,
+    "marker": "Native XMP reader imported all 11 recipes and the saved rectangle."
+  },
+  "actualModelProbe": {
+    "liveUI": false,
+    "preservedGroupOrderAndIdentity": true,
+    "detected": 7,
+    "unavailable": 4,
+    "groups": [
+      {
+        "groupAndComponent": "Mask 1 Sky",
+        "available": true,
+        "sampleSize": [
+          640,
+          480
+        ]
+      },
+      {
+        "groupAndComponent": "Mask 2 Subject",
+        "available": false,
+        "sampleSize": [
+          1,
+          1
+        ]
+      },
+      {
+        "groupAndComponent": "Mask 3 Background",
+        "available": false,
+        "sampleSize": [
+          1,
+          1
+        ]
+      },
+      {
+        "groupAndComponent": "Natural Ground Natural Ground",
+        "available": true,
+        "sampleSize": [
+          640,
+          480
+        ]
+      },
+      {
+        "groupAndComponent": "Snow Snow",
+        "available": false,
+        "sampleSize": [
+          1,
+          1
+        ]
+      },
+      {
+        "groupAndComponent": "Water Water",
+        "available": true,
+        "sampleSize": [
+          640,
+          480
+        ]
+      },
+      {
+        "groupAndComponent": "Vegetation Vegetation",
+        "available": true,
+        "sampleSize": [
+          640,
+          480
+        ]
+      },
+      {
+        "groupAndComponent": "Architecture Architecture",
+        "available": true,
+        "sampleSize": [
+          640,
+          480
+        ]
+      },
+      {
+        "groupAndComponent": "Mountains Mountains",
+        "available": true,
+        "sampleSize": [
+          640,
+          480
+        ]
+      },
+      {
+        "groupAndComponent": "Sky Sky",
+        "available": true,
+        "sampleSize": [
+          640,
+          480
+        ]
+      },
+      {
+        "groupAndComponent": "Mask 4 Object",
+        "available": false,
+        "sampleSize": [
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "optimizedCounts": {
+    "arm64": 638,
+    "x86_64": 638
+  },
+  "holdReason": "The desktop import replaced existing masks where Adobe merges them by default."
+}

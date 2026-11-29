@@ -215,14 +215,16 @@ enum CameraRawClipboardAPI {
       description: "Copy rendered Camera Raw settings into a portable recipe. The document is unchanged.",
       optionalParameters: ["filterID", "settings", "groups"]),
     .init(name: paste, parameters: layer.merging(["recipe": "Camera Raw settings recipe",
-      "maskMode": "Merge or replace the destination masks"]) { _, key in key },
+      "xmp": "Camera Raw XMP recipe text", "maskMode": "Override how incoming mask groups merge with or replace the destination masks"]) { _, key in key },
       description: "Prepare Camera Raw settings for an RGB layer and recalculate automatic masks on that layer.",
-      optionalParameters: ["filterID", "settings", "maskMode"]),
+      optionalParameters: ["filterID", "settings", "maskMode", "recipe", "xmp"]),
   ]
 
   static var capabilities: [String: Any] {
     ["copyCommand": copy, "pasteCommand": paste, "groups": RawSettingsRecipe.renderedGroups.map(\.rawValue),
       "recalculatesAutomaticMasksPerTarget": true, "usesSystemClipboardOverHTTP": false,
+      "xmpDetectorRecipes": ["subject", "sky", "background", "landscape", "objectRectangle"],
+      "xmpMaskPolicy": ["default": "merge", "mergeFlagZero": "keepExisting", "explicitDeleteFlag": "clear"],
       "recipeSchema": recipeSchema, "pasteResultSchema": BrushAPI.object([
         "revision": ["type": "string"], "layerID": VariablesAPI.uuid, "settings": CameraRawSettings.apiSchema,
       ], required: ["revision", "layerID", "settings"])]
@@ -234,7 +236,9 @@ enum CameraRawClipboardAPI {
       ["type": "array", "minItems": 1, "maxItems": RawSettingsRecipe.renderedGroups.count, "uniqueItems": true,
         "items": ["type": "string", "enum": RawSettingsRecipe.renderedGroups.map(\.rawValue)]]
     case "recipe": recipeSchema
-    case "maskMode": RawSynchronizationAPI.schema(key)
+    case "xmp": CameraRawXMPAPI.schema("xmp")
+    case "maskMode": ["type": "string", "enum": RawMaskSyncMode.allCases.map(\.rawValue),
+      "description": "Defaults to merge for Photato recipes and the embedded mask policy for XMP."]
     default: CameraRawDetectorAPI.schema(key)
     }
   }
@@ -287,16 +291,29 @@ extension AutomationService {
         "recipe": try JSONSerialization.jsonObject(with: data)]
     }
 
-    let recipe = try CameraRawClipboardAPI.decodeRecipe(command.parameters["recipe"])
-    let mode: RawMaskSyncMode
+    let recipeValue = command.parameters["recipe"]
+    let xmpValue = command.parameters["xmp"]
+    guard (recipeValue == nil) != (xmpValue == nil) else {
+      throw AutomationFailure(status: 400, message: "Supply either a Camera Raw settings recipe or XMP text.")
+    }
+    let recipe = try recipeValue.map { try CameraRawClipboardAPI.decodeRecipe($0) }
+    let xmp = try xmpValue.map { try CameraRawXMPAPI.packet($0) }
+    let mode: RawMaskSyncMode?
     if command.parameters["maskMode"] != nil {
       guard let value = RawMaskSyncMode(rawValue: try command.string("maskMode")) else {
         throw AutomationFailure(status: 400, message: "Choose merge or replace.")
       }
       mode = value
-    } else { mode = .merge }
+    } else { mode = nil }
     let (context, settings) = try await evaluateRenderedCameraRaw(command, document: document, shareID: shareID) { target, image, detector in
-      try await recipe.applying(toRendered: target.settings, input: image, mode: mode, detector: detector)
+      if let recipe {
+        return try await recipe.applying(toRendered: target.settings, input: image, mode: mode ?? .merge, detector: detector)
+      }
+      guard let xmp else { throw AutomationFailure(status: 400, message: "Missing Camera Raw XMP.") }
+      let imported: CameraRawXMP.RenderedRecipe
+      do { imported = try CameraRawXMP.renderedRecipe(xmp, into: target.settings, maskMode: mode) }
+      catch { throw AutomationFailure(status: 400, message: error.localizedDescription) }
+      return try await imported.resolving(on: image, detector: detector)
     }
     return ["revision": command.revision, "layerID": context.layerID.uuidString,
       "settings": try JSONSerialization.jsonObject(with: JSONEncoder().encode(settings))]

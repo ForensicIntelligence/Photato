@@ -1,3 +1,5 @@
+> **Source checkpoint 863.** Camera Raw XMP import recalculates supported detector masks and preserves the requested merge behavior. [Qualification](SOURCE_PUBLICATION_863.md).
+
 > **Source checkpoint 861.** The rendered Camera Raw Filter transfers editable masks through the clipboard and authenticated API. [Qualification](SOURCE_PUBLICATION_861.md).
 
 > **Source checkpoint 860.** Camera Raw exposes on-device detector masks in the rendered filter and returns editable mask settings through the authenticated API. [Qualification](SOURCE_PUBLICATION_860.md).

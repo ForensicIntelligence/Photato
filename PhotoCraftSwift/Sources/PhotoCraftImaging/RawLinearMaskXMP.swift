@@ -1,7 +1,7 @@
 import Foundation
 import PhotoCraftCore
 
-/// Interchange for Adobe's MaskGroupBasedCorrections with ordered editable gradient components.
+/// Interchange for Adobe's ordered Camera Raw mask groups.
 enum RawLinearMaskXMP {
   private static let crs = "http://ns.adobe.com/camera-raw-settings/1.0/"
   private static let rdf = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
@@ -18,10 +18,13 @@ enum RawLinearMaskXMP {
     }
   }
 
-  static func read(_ data: Data) throws -> [RawLinearMask]? {
+  static func read(_ data: Data, includingDetectorRecipes: Bool = false) throws -> [RawLinearMask]? {
     let document = try XMLDocument(data: data, options: [.nodeLoadExternalEntitiesNever])
     guard let list = try groupList(in: document) else { return nil }
-    return try elements(list, named: "li", uri: rdf).compactMap(readCorrection)
+    let entries = elements(list, named: "li", uri: rdf)
+    let masks = try entries.compactMap { try readCorrection($0, includingDetectorRecipes: includingDetectorRecipes) }
+    if includingDetectorRecipes && masks.isEmpty && !entries.isEmpty { return nil }
+    return masks
   }
 
   /// Keep unrepresented correction records from the input packet in place.
@@ -153,7 +156,8 @@ enum RawLinearMaskXMP {
     }
   }
 
-  private static func readCorrection(_ item: XMLElement) throws -> RawLinearMask? {
+  private static func readCorrection(_ item: XMLElement, includingDetectorRecipes: Bool = false) throws
+    -> RawLinearMask? {
     let correction = structure(item)
     let keys = RawLinearMask.Adjustment.allCases
     guard value("What", in: correction) == "Correction",
@@ -162,7 +166,7 @@ enum RawLinearMaskXMP {
       let property = elements(correction, named: "CorrectionMasks", uri: crs).first,
       let list = elements(property, named: "Seq", uri: rdf).first else { return nil }
     let parts = elements(list, named: "li", uri: rdf)
-    let components = parts.compactMap { readComponent(structure($0)) }
+    let components = parts.compactMap { readComponent(structure($0), includingDetectorRecipes: includingDetectorRecipes) }
     guard components.count == parts.count, let primary = components.first else { return nil }
     let name = value("CorrectionName", in: correction) ?? "Mask"
     let amount = value("CorrectionAmount", in: correction).flatMap(Float.init) ?? 1
@@ -173,7 +177,7 @@ enum RawLinearMaskXMP {
       radial: primary.radial, primaryOperation: primary.operation == .add ? nil : primary.operation,
       primaryEnabled: compound && !primary.enabled ? false : nil,
       additionalComponents: components.count > 1 ? Array(components.dropFirst()) : nil,
-      luminance: primary.luminance, colorRange: primary.colorRange, brush: primary.brush)
+      luminance: primary.luminance, colorRange: primary.colorRange, brush: primary.brush, automatic: primary.automatic)
     for key in keys {
       if let scalar = value(adjustmentField(key), in: correction).flatMap(Float.init) {
         mask[key] = scalar * (key == .exposure ? 4 : 100)
@@ -184,7 +188,7 @@ enum RawLinearMaskXMP {
     return mask
   }
 
-  private static func readComponent(_ part: XMLElement) -> RawMaskComponent? {
+  private static func readComponent(_ part: XMLElement, includingDetectorRecipes: Bool) -> RawMaskComponent? {
     let mode = value("MaskBlendMode", in: part) ?? "0"
     let valueField = value("MaskValue", in: part) ?? (mode == "1" ? "0" : "1")
     guard let maskValue = Double(valueField), mode == "0" || mode == "1",
@@ -196,6 +200,7 @@ enum RawLinearMaskXMP {
     var luminance: RawLuminanceRange?
     var colorRange: RawColorRange?
     var brush: RawBrushMask?
+    var automatic: RawAutomaticMask?
     let inverted: Bool
     switch value("What", in: part) {
     case "Mask/Gradient":
@@ -233,17 +238,77 @@ enum RawLinearMaskXMP {
       inverted = flag("MaskInverted", in: part, default: false)
       corners = (PathPoint(0, 0), PathPoint(1, 1))
       radial = nil
+    case "Mask/Image" where includingDetectorRecipes:
+      guard let recipe = readDetectorRecipe(part) else { return nil }
+      automatic = recipe
+      inverted = flag("MaskInverted", in: part, default: false)
+      corners = (PathPoint(0, 0), PathPoint(1, 1))
+      radial = nil
     default:
       return nil
     }
     let operation: RawMaskOperation = mode == "0" ? .add : (inverted ? .intersect : .subtract)
     return RawMaskComponent(id: partID,
-      name: value("MaskName", in: part) ?? (brush != nil ? "Brush" : colorRange != nil ? "Color Range" :
+      name: value("MaskName", in: part) ?? automatic?.componentTitle ?? (brush != nil ? "Brush" : colorRange != nil ? "Color Range" :
         luminance != nil ? "Luminance Range" : radial == nil ? "Linear Gradient" : "Radial Gradient"),
       full: corners.0, zero: corners.1, radial: radial,
       inverted: operation == .intersect ? false : inverted,
       enabled: flag("MaskActive", in: part, default: true), operation: operation, luminance: luminance,
-      colorRange: colorRange, brush: brush)
+      colorRange: colorRange, brush: brush, automatic: automatic)
+  }
+
+  private static let landscapeCategories: [String: RawLandscapeFeature] = [
+    "50001": .architecture, "50002": .mountains, "50004": .naturalGround,
+    "50005": .vegetation, "50006": .sky, "50007": .water, "50008": .snow,
+  ]
+
+  private static func readDetectorRecipe(_ part: XMLElement) -> RawAutomaticMask? {
+    guard value("MaskVersion", in: part) == "1" else { return nil }
+    let gestures = elements(part, named: "Gesture", uri: crs)
+    let region: RawAutomaticMask.Region
+    var feature: RawLandscapeFeature?
+    var guide: RawObjectMaskGuide?
+    switch (value("MaskSubType", in: part), value("MaskSubCategoryID", in: part)) {
+    case ("1", nil) where gestures.isEmpty: region = .subject
+    case ("2", nil) where gestures.isEmpty: region = .sky
+    case ("0", "22") where gestures.isEmpty: region = .background
+    case ("0", let category?) where gestures.isEmpty:
+      guard let landscape = landscapeCategories[category] else { return nil }
+      region = .landscape
+      feature = landscape
+    case ("0", nil) where gestures.count == 1:
+      guard let rectangle = readObjectRectangle(gestures[0]) else { return nil }
+      region = .object
+      guide = rectangle
+    default: return nil
+    }
+    return try? RawAutomaticMask(region: region, coverage: .empty(width: 1, height: 1),
+      objectGuide: guide, landscapeFeatures: feature.map { [$0] }, unavailableCoverage: true)
+  }
+
+  private static func readObjectRectangle(_ gesture: XMLElement) -> RawObjectMaskGuide? {
+    guard let list = elements(gesture, named: "Seq", uri: rdf).first else { return nil }
+    let entries = elements(list, named: "li", uri: rdf)
+    guard entries.count == 1 else { return nil }
+    let polygon = structure(entries[0])
+    guard value("What", in: polygon) == "Mask/Polygon",
+      flag("MaskActive", in: polygon, default: true), !flag("MaskInverted", in: polygon, default: false),
+      (value("MaskBlendMode", in: polygon) ?? "0") == "0", (value("MaskValue", in: polygon) ?? "1") == "1",
+      let points = elements(polygon, named: "Points", uri: crs).first,
+      let sequence = elements(points, named: "Seq", uri: rdf).first else { return nil }
+    let vertices = elements(sequence, named: "li", uri: rdf)
+    guard vertices.count == 4 else { return nil }
+    let corners = vertices.compactMap { element -> PathPoint? in
+      let point = structure(element)
+      guard let x = value("X", in: point).flatMap(Double.init),
+        let y = value("Y", in: point).flatMap(Double.init) else { return nil }
+      return PathPoint(x, y)
+    }
+    guard corners.count == 4,
+      corners[0].x == corners[2].x, corners[1].x == corners[3].x,
+      corners[0].y == corners[1].y, corners[2].y == corners[3].y else { return nil }
+    // Adobe stores rows of corners. The object guide expects perimeter order.
+    return try? RawObjectMaskGuide(kind: .rectangle, points: [corners[0], corners[1], corners[3], corners[2]])
   }
 
   private static func readBrush(_ aggregate: XMLElement) -> RawBrushMask? {

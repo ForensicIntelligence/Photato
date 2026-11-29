@@ -1,0 +1,127 @@
+{
+  "status": "qualified",
+  "referenceApp": "Photoshop 2026 Camera Raw Filter 18.1.1",
+  "documentation": "https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/camera-raw-settings.html",
+  "sourceImage": {
+    "filename": "Rendered-Landscape-QA.jpg",
+    "mode": "RGB/8",
+    "sha256": "496137f349302da4475f8c50b8bd66da2de45e2adb92257f66de44b6f1c6401a"
+  },
+  "variantMethod": "The flag-zero and omitted-flag fixtures modify only the merge attribute of the Adobe-authored Landscape preset. The clear fixture was authored in Adobe during step 856.",
+  "adobeLoadSettings": [
+    {
+      "flag": "1",
+      "fixture": "Landscape-MaskMergeOption-1.xmp",
+      "before": [
+        "Mask 1"
+      ],
+      "after": [
+        "Mountains",
+        "Architecture",
+        "Mask 1"
+      ],
+      "semantics": "merge",
+      "sha256": "e4f094af1ed0e141ec1c3438fe11b001e8eac05f57eccaced0bb79460db6eab8"
+    },
+    {
+      "flag": "0",
+      "fixture": "Landscape-MaskMergeOption-0.xmp",
+      "before": [
+        "Mask 1"
+      ],
+      "after": [
+        "Mask 1"
+      ],
+      "semantics": "ignore incoming masks",
+      "sha256": "25e2aaab1434f81bf00188c1f3f2a7a3de2ca60d4be1a25d497ad7a27beb5d5b"
+    },
+    {
+      "flag": null,
+      "fixture": "Landscape-No-MaskMergeOption.xmp",
+      "before": [
+        "Mask 1"
+      ],
+      "after": [
+        "Mountains",
+        "Architecture",
+        "Mask 1"
+      ],
+      "semantics": "merge",
+      "sha256": "c13bc09560b19e9d5a4021100b91007a282a225632329f46911bc9d3651f53f5"
+    },
+    {
+      "flag": "0",
+      "deleteFlag": "1",
+      "fixture": "camera-raw-last-component-deleted.xmp",
+      "before": [
+        "Mountains",
+        "Architecture",
+        "Mask 1"
+      ],
+      "after": [],
+      "semantics": "clear",
+      "sha256": "b2344efd7b98df9f61667df6869038211905c2c84350c62a17b7abff88e2a6da"
+    }
+  ],
+  "sameIDs": {
+    "fixture": "Landscape-MaskMergeOption-1.xmp",
+    "before": [
+      "Mountains",
+      "Architecture"
+    ],
+    "after": [
+      "Mountains",
+      "Architecture"
+    ],
+    "architectureExposureBeforeReload": 1.5,
+    "architectureExposureAfterReload": 0
+  },
+  "closedWithoutSaving": true,
+  "debug": {
+    "passed": 38,
+    "methods": [
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedCameraRawReadsAdobeMasksAndPreservesPixelsOutsideCoverage",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedExposureImprovesSignedAndHeldOutRGB16Reference",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedExposureKeepsSixteenBitRoundingAcrossArchitectures",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedMaskFilterKeepsLayerCoordinatesHistoryAndSmartFilterRecipe",
+      "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testRenderedMaskDetectionUsesLayerCoordinatesAndKeepsTheRecipeEditable",
+      "PhotoCraftAppTests.RawLandscapeWorkflowTests testRenderedLandscapeCreatesSeparateArchitectureAndMountainMasks",
+      "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testChangingTheRawDraftCancelsLateAutomaticDetection",
+      "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testAutomaticRawAPIHistoryDNGAndArchiveRetainCoverage",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testAutomaticRawMaskOverlayChangesAtAdjustmentBoundaries",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRenderedGradientShortcutsMatchTheInstalledFilter",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawRadialPreviewMatchesSampledFeatherWithoutContourBands",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawOrientationAfterCropMatchesHTTPAndDNGWithoutRewritingSensorData",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testAuthorizedCameraRawPreferencesControlFutureNativeAndAPISaves",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testCameraRawSettingsMenuAndPersistentStorageChoice",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskPinsFollowThePreviewAndKeepScopedComponentIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedRawInspectionReportsProjectedMaskPins",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMixedMaskDeletionPreservesTheRemainingSubtractComponent",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeEmptyMaskXMPExplicitlyClearsPreviouslyAppliedMasks",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskDeletionPreservesEmptyGroupAndUndoHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskComponentCopiesMatchZoomAndEdgePlacement",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskComponentCopyUsesDisplaySizeAndKeepsHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskGroupEditsKeepTheComponentsAndScopedIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskGroupDuplicationAndInversionAreUndoable",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testCompoundGradientRawAPIKeepsGeometrySourceAndHistory",
+      "PhotoCraftAppTests.RawLinearMaskTests testWholeGroupInversionComplementsSoftAddSubtractAndIntersection",
+      "PhotoCraftAppTests.RawLinearMaskTests testAdobeLinearMaskValuesSurviveEditsAndKeepOpaqueCorrections",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeoplePersistsSeparateCombinedAndIntersectionRecipes",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleValidatesRegionAndMutuallyExclusiveFeatures",
+      "PhotoCraftAppTests.RawPeopleMaskTests testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testFilmstripMaskSynchronizationMergeReplaceAndUndo",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedSettingsPasteRecalculatesCoverageAndMergesOrReplacesInOneUndo",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testAuthenticatedRenderedClipboardRetainsUnavailableCoverageThroughSmartFilterArchive",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPRecognizesBoundDetectorRecipesAndSkipsUnknownCategories",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPWorkspaceAndAuthenticatedImportResolveTheSameMasks",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPLoadHonorsMaskFlagsAndUpdatesMatchingGroups",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testAuthenticatedMaskSynchronizationRollsBackWhenARecipientCannotBeAnalyzed"
+    ]
+  },
+  "optimizedCounts": {
+    "arm64": 639,
+    "x86_64": 639
+  }
+}

@@ -1,13 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## 2026-11-17 — Step 527: avoid repeat save format scans
-
-The Save As panel and API now reuse their writable-format decisions. JPEG and OpenEXR with transparency disabled use the existing exact opacity check. Once the raster is known to be opaque, another check can use that result until an alpha edit invalidates it.
-
-All four new tests pass. Two broader runs hit an inherited channel-separation HTTP connection error, also reproduced on build 526. That test passed with the rest of its class in isolation on both builds. The timing evidence covers opacity checks on 24 and 36 megapixel images.
-
-[Detailed record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-527).
-
 ## Source update — 16 November 2026, builds 525–526
 
 Selections now retain their exact contour during ordinary painting previews. Rectangular and elliptical marquees can be moved with Space while being drawn, then resized again after Space is released. Polygon vertices no longer start a drag of the old selection.
@@ -211,11 +203,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:861 -->
+<!-- current-status-step:863 -->
 
-Camera Raw Filter can copy masks between ordinary RGB layers. The native workspace and authenticated API share transfer and re-detection.
+Camera Raw Filter reads Adobe detector masks and respects the preset’s merge and clear instructions. The native workspace and authenticated API recalculate them against the current layer.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-861) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_861.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-863) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_863.md).
 
 <!-- current-status:end -->
 
@@ -1283,5 +1275,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 859 | [Edit Camera Raw masks on RGB layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-859) |
 | 2026-11-29 | 860 | [Detect Camera Raw masks on rendered RGB layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-860) |
 | 2026-11-29 | 861 | [Copy editable Camera Raw masks between RGB layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-861) |
+| 2026-11-29 | 862 | [Decode detector recipes from Adobe Camera Raw XMP](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-862) |
+| 2026-11-29 | 863 | [Preserve existing masks when loading Adobe XMP presets](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-863) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

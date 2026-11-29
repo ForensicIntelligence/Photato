@@ -263,6 +263,9 @@ struct AutomationCommand: Sendable {
       if name == CameraRawXMPAPI.name {
         parameterSchema["oneOf"] = [["required": ["xmp"]], ["required": ["settings"]]]
       }
+      if name == CameraRawClipboardAPI.paste {
+        parameterSchema["oneOf"] = [["required": ["recipe"]], ["required": ["xmp"]]]
+      }
       if name == "raw.develop" {
         parameterSchema["oneOf"] = ["xmp", "settings", "automaticMask", "maskGroupEdit", "maskComponentCopy", "maskComponentDelete"].map { ["required": [$0]] }
       }

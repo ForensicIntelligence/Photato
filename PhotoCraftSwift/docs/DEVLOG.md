@@ -880,7 +880,33 @@ For a readable account of the project from the beginning, see [Photato developme
 | 859 | 2026-11-29 | [Edit Camera Raw masks on RGB layers](#dev-step-859) |
 | 860 | 2026-11-29 | [Detect Camera Raw masks on rendered RGB layers](#dev-step-860) |
 | 861 | 2026-11-29 | [Copy editable Camera Raw masks between RGB layers](#dev-step-861) |
+| 862 | 2026-11-29 | [Decode detector recipes from Adobe Camera Raw XMP](#dev-step-862) |
+| 863 | 2026-11-29 | [Preserve existing masks when loading Adobe XMP presets](#dev-step-863) |
 <!-- history-index:end -->
+
+<a id="dev-step-863"></a>
+
+## 2026-11-29 — Step 863 — Preserve existing masks when loading Adobe XMP presets
+
+**Qualified source checkpoint.** Build 861 is `58f46eaebc080a7816a78a4b8713f130b56b1083`.
+
+Camera Raw Filter loads supported Adobe detector masks from XMP and recalculates them on an RGB layer. It merges by default, keeps current masks when the file disables merging, and honors explicit clear presets. Reloading a matching mask updates it in place.
+
+Verified the preset cases in the installed Adobe Camera Raw Filter with an existing gradient and a changed Architecture Exposure adjustment. The native workspace and authenticated API now share the same policy. The API also accepts an explicit Merge or Replace override for incoming groups. One Undo restores the prior edit.
+
+Supported detector recipes cover Subject, Sky, Background, seven Landscape categories and rectangular Objects. People and brush Objects recipes, Adobe detector export and pixel fidelity remain open.
+
+Both optimized builds passed 639 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive was extracted and rendered offscreen on both slices. The archive contains 104,197,931 bytes with SHA-256 `6ce91d182d2d230450184a30316805506d895bd9fbf3e97976058dc6cfffb38e`.
+
+**Development progress.** 23d 17h 19m 39s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+<a id="dev-step-862"></a>
+
+## 2026-11-29 — Step 862 — Decode detector recipes from Adobe Camera Raw XMP
+
+The internal build read eleven Adobe mask recipes from the owned RGB landscape reference. The on-device probe recalculated seven masks and retained four named groups with unavailable coverage. Both optimized builds passed 638 selected methods. Publication was held when live Adobe testing showed that Load Settings merges existing masks. Build 863 includes the decoder and the corrected mask behavior.
+
+[Recipe evidence](CAMERA_RAW_RENDERED_XMP_REFERENCE_862.json).
 
 <a id="dev-step-861"></a>
 

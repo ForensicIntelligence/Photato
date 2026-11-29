@@ -109,6 +109,62 @@ public enum CameraRawXMP {
     return result
   }
 
+  /// A rendered XMP load can resolve Adobe detector coverage using the current layer.
+  package struct RenderedRecipe: Sendable {
+    package let settings: CameraRawSettings
+    fileprivate let pendingDetectorGroups: [RawLinearMask]
+
+    package var requiresDetection: Bool { !pendingDetectorGroups.isEmpty }
+
+    package func resolving(on input: Surface,
+      detector: any ForegroundDetecting = VisionForegroundDetector()) async throws -> CameraRawSettings {
+      guard requiresDetection else { return settings }
+      var donor = RawDevelopment()
+      donor.localMasks = pendingDetectorGroups
+      var target = RawDevelopment()
+      target.localMasks = settings.renderedMasks
+      let resolved = try await RawSourceIO.synchronizingMasks(from: donor, sourceSize: nil,
+        into: target, rendered: input, mode: .merge, detector: detector)
+      var result = settings
+      result.renderedMasks = resolved.localMasks
+      try result.validate()
+      return result
+    }
+  }
+
+  package static func renderedRecipe(_ data: Data, into base: CameraRawSettings,
+    maskMode: RawMaskSyncMode? = nil) throws -> RenderedRecipe {
+    let packet = try Packet(data, includingDetectorRecipes: true)
+    var result = try read(packet, into: base)
+    let mergeFlag = packet.string(RawLinearMaskXMP.mergeField)
+    let deleteFlag = packet.string(RawLinearMaskXMP.deleteField)
+    if deleteFlag == "1" {
+      let emptyGroups = packet.linearMasks ?? []
+      guard emptyGroups.allSatisfy({ $0.emptyGroup == true }) else {
+        throw CraftError.invalid("The Camera Raw XMP both clears and supplies mask groups.")
+      }
+      // Photato can retain named, empty groups as private metadata beside Adobe's clear flag.
+      result.renderedMasks = emptyGroups
+      try result.validate()
+      return RenderedRecipe(settings: result, pendingDetectorGroups: [])
+    }
+    // Adobe applies masks when the merge flag is absent or 1. Zero leaves current masks intact.
+    guard let masks = packet.linearMasks, maskMode != nil || mergeFlag != "0" else {
+      return RenderedRecipe(settings: result, pendingDetectorGroups: [])
+    }
+    if maskMode == nil, let mergeFlag, mergeFlag != "1" {
+      throw CraftError.invalid("The Camera Raw XMP has an unsupported mask merge option.")
+    }
+    if maskMode == .replace {
+      result.renderedMasks = masks
+    } else if !masks.isEmpty {
+      result.renderedMasks = try RawSourceIO.mergingMaskGroups(masks, into: base.renderedMasks ?? [])
+    }
+    try result.validate()
+    let pending = masks.filter { packet.detectorRecipeGroups.contains($0.id) }
+    return RenderedRecipe(settings: result, pendingDetectorGroups: pending)
+  }
+
   public static func read(_ data: Data, into base: RawDevelopment) throws -> RawDevelopment {
     try readRaw(Packet(data), into: base)
   }
@@ -625,9 +681,10 @@ public enum CameraRawXMP {
     let automaticCrop: AutomaticGeometryCrop?
     let orientation: RawOrientation?
     let linearMasks: [RawLinearMask]?
+    let detectorRecipeGroups: Set<UUID>
     var adaptiveValues: [String: Float] = [:]
 
-    init(_ data: Data, readingPreset: Bool = false) throws {
+    init(_ data: Data, readingPreset: Bool = false, includingDetectorRecipes: Bool = false) throws {
       guard !data.isEmpty, data.count <= maximumBytes,
         let metadata = CGImageMetadataCreateFromXMPData(data as CFData),
         let tags = CGImageMetadataCopyTags(metadata) as? [CGImageMetadataTag] else {
@@ -647,7 +704,9 @@ public enum CameraRawXMP {
       }
       self.fields = fields
       self.orientation = orientation
-      var masks = fields[RawLinearMaskXMP.field] == nil ? nil : try RawLinearMaskXMP.read(data)
+      var masks = fields[RawLinearMaskXMP.field] == nil ? nil
+        : try RawLinearMaskXMP.read(data, includingDetectorRecipes: includingDetectorRecipes)
+      var detectorGroups = Set((masks ?? []).filter { $0.orderedComponents.contains { $0.automatic != nil } }.map(\.id))
       var stored: [NativeMask] = []
       var foundNativeMasks = false
       for field in [nativeMaskField, nativePeopleFallbackField] {
@@ -664,7 +723,9 @@ public enum CameraRawXMP {
           stored.allSatisfy({ (0..<RawLocalMask.maximumCount).contains($0.position) }) else {
           throw CraftError.invalid("The XMP file contains an invalid native mask list.")
         }
-        var combined = masks ?? []
+        let savedDetectorIDs = detectorGroups.intersection(stored.map { $0.group.id })
+        detectorGroups.subtract(savedDetectorIDs)
+        var combined = (masks ?? []).filter { !savedDetectorIDs.contains($0.id) }
         let portableIDs = Set(combined.map(\.id))
         for mask in stored.sorted(by: { $0.position < $1.position }) where !portableIDs.contains(mask.group.id) {
           combined.insert(mask.group, at: min(mask.position, combined.count))
@@ -674,6 +735,7 @@ public enum CameraRawXMP {
       let deleteMaskFlag = fields[RawLinearMaskXMP.deleteField].flatMap { CGImageMetadataTagCopyValue($0) as? String }
       if masks == nil, deleteMaskFlag == "1" { masks = [] }
       linearMasks = masks
+      detectorRecipeGroups = detectorGroups
       automaticCrop = decodeAutomaticCrop(tags)
       let native = tags.first { tag in
         CGImageMetadataTagCopyNamespace(tag) as String? == nativeNamespace

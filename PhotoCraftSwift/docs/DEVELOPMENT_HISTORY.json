@@ -11283,6 +11283,20 @@
       "link": "DEVLOG.md#dev-step-861",
       "section_sha256": "57f87868993e292f9ca9831252a9a0848a9fc224d83d07f6ad3ec7ca65219c30",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-862",
+      "title": "2026-11-29 \u2014 Step 862 \u2014 Decode detector recipes from Adobe Camera Raw XMP",
+      "link": "DEVLOG.md#dev-step-862",
+      "section_sha256": "6a2f68088a4f98d4b0fa5a2f95530b412962028d840441eefc3d29a6c01a16d3",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-863",
+      "title": "2026-11-29 \u2014 Step 863 \u2014 Preserve existing masks when loading Adobe XMP presets",
+      "link": "DEVLOG.md#dev-step-863",
+      "section_sha256": "90f3e95b9adcb8a6a9a3ca979ea43f4ab04c5e9f0282f93f9de978324e77288d",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14118,8 +14132,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "b860b3a6f9fa20b6cdb416068a4609af0966540f9ca1a7379765468f0c667422",
-      "bytes": 197171,
+      "sha256": "f5f5e6d708fde674bd96eaa744b392a939b8674b79ef1a0465c4580189087073",
+      "bytes": 197302,
       "rolling_current_snapshot": false
     },
     {
@@ -15840,8 +15854,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "2cce94124b03ee88aa1420014a82cbe9ba3f5871444fd6af57660d39543c8fa3",
-      "bytes": 806967,
+      "sha256": "ea63e4621dbc15191257508b88f2bdcc7965a5e804911360578557442d0073b8",
+      "bytes": 807488,
       "rolling_current_snapshot": false
     },
     {
@@ -16217,6 +16231,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/CAMERA_RAW_RENDERED_MASK_FLAGS_REFERENCE_863.json",
+      "sha256": "9673fcaa6aa97f498a7e68b738711cf2e5d03ca228e4a63398bb507f244a4ee5",
+      "bytes": 6734,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/CAMERA_RAW_RENDERED_MASK_REFERENCE_859.json",
       "sha256": "9da985faf2f327b6c0f82cb956dfd4d3e6f1397209bc56fc9808e00643c3d8f6",
       "bytes": 13235,
@@ -16226,6 +16246,12 @@
       "path": "docs/CAMERA_RAW_RENDERED_MASK_TRANSFER_REFERENCE_861.json",
       "sha256": "b7a73e76024bcae8158a68b1cd39c04a0737b9563ae8824473b260896268f7a1",
       "bytes": 7483,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/CAMERA_RAW_RENDERED_XMP_REFERENCE_862.json",
+      "sha256": "305ac1b152497ab50e688c415818916dbd15b45a9d8f6ead7a213a651705561a",
+      "bytes": 8334,
       "rolling_current_snapshot": false
     },
     {
@@ -16566,8 +16592,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "c1969764f6a23d25889fe23ea86275f6f3a84456a0ca4720629230b036a3eeb6",
-      "bytes": 410427,
+      "sha256": "ba16c2f6bbc53335018a9483356682ecd162b653ccb740befcde0e5f76b1eb90",
+      "bytes": 410547,
       "rolling_current_snapshot": false
     },
     {
@@ -16686,8 +16712,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "93d70b4560130a8003abeee02800314f5998caab21e4c2cc8c0d00e464c9cbd2",
-      "bytes": 243611,
+      "sha256": "8849ace5049e26d8710fcc7863656c3d32df79e089a301a32de9959ee28aaf8a",
+      "bytes": 243828,
       "rolling_current_snapshot": false
     },
     {
@@ -16764,14 +16790,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "8ef117d365a0aa73e0895062b33955ec34eeae24c24c011ea95406af940057dd",
-      "bytes": 1182815,
+      "sha256": "0c44d1719a3ddfbf15777597bc8f00b5bc1c212e2ec55f7d7933d539de8f6f6b",
+      "bytes": 1184658,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "2266bcc3015606c03e0fb97a2b85edd2c1310c0e5735035246c21f3fd0dfd148",
-      "bytes": 5366193,
+      "sha256": "d57601e88be9be49a8219c8e8333fe75a1dc52ba4c7c7f2fade1be16d928caa6",
+      "bytes": 5368361,
       "rolling_current_snapshot": false
     },
     {
@@ -25265,6 +25291,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_863.json",
+      "sha256": "3266fe5591b2f117015a74d944a6113fe892f34c8cb9ff963253e731ffb0ee6a",
+      "bytes": 55086,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_863.md",
+      "sha256": "712aa818a3979e940f4c7953dd7b6b4279effedc247cda677ed6010a58d07d15",
+      "bytes": 1623,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -25824,8 +25862,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "6a829b631bfaa8c232321a67a68b25b0f7535ee71f0bb1f45e9906afd7a136a6",
-      "bytes": 541975,
+      "sha256": "0b77020e092367ce64799fdbad4dfe9aec5fd4f0b9744ae050975fc01f0388ed",
+      "bytes": 542153,
       "rolling_current_snapshot": false
     },
     {
@@ -28338,8 +28376,8 @@
     }
   ],
   "counts": {
-    "milestones": 861,
-    "evidence_files": 2372,
+    "milestones": 863,
+    "evidence_files": 2376,
     "logs": 0,
     "missing_explicit_references": 704
   }

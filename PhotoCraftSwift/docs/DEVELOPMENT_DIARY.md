@@ -1,3 +1,21 @@
+## 2026-11-29 — Step 863 — Preserve existing masks when loading Adobe XMP presets
+
+Camera Raw Filter loads supported Adobe detector masks from XMP and recalculates them on an RGB layer. It merges by default, keeps current masks when the file disables merging, and honors explicit clear presets. Reloading a matching mask updates it in place.
+
+Supported detector recipes cover Subject, Sky, Background, seven Landscape categories and rectangular Objects. People and brush Objects recipes, Adobe detector export and pixel fidelity remain open.
+
+Both optimized builds passed 639 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive was extracted and rendered offscreen on both slices. The archive contains 104,197,931 bytes with SHA-256 `6ce91d182d2d230450184a30316805506d895bd9fbf3e97976058dc6cfffb38e`.
+
+**Development progress.** 23d 17h 19m 39s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-863) · [Qualification](SOURCE_PUBLICATION_863.md).
+
+## 2026-11-29 — Step 862 — Decode detector recipes from Adobe Camera Raw XMP
+
+The internal build read eleven Adobe mask recipes from the owned RGB landscape reference. The on-device probe recalculated seven masks and retained four named groups with unavailable coverage. Both optimized builds passed 638 selected methods. Publication was held when live Adobe testing showed that Load Settings merges existing masks. Build 863 includes the decoder and the corrected mask behavior.
+
+[Development record](DEVLOG.md#dev-step-862).
+
 ## 2026-11-29 — Step 861 — Copy editable Camera Raw masks between RGB layers
 
 Copy Selected Edit Settings can carry Camera Raw masks from one RGB layer to another. Paste can merge or replace masks and recalculates automatic coverage on the recipient layer. A missing feature keeps its editable group and shows a warning. One Undo restores the previous settings.
@@ -3523,11 +3541,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:861 -->
+<!-- current-status-step:863 -->
 
-Camera Raw Filter can copy masks between ordinary RGB layers. The native workspace and authenticated API share transfer and re-detection.
+Camera Raw Filter reads Adobe detector masks and respects the preset’s merge and clear instructions. The native workspace and authenticated API recalculate them against the current layer.
 
-[Development record](DEVLOG.md#dev-step-861) · [Qualification](SOURCE_PUBLICATION_861.md).
+[Development record](DEVLOG.md#dev-step-863) · [Qualification](SOURCE_PUBLICATION_863.md).
 
 <!-- current-status:end -->
 
@@ -4595,6 +4613,8 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 859 | [Edit Camera Raw masks on RGB layers](DEVLOG.md#dev-step-859) |
 | 2026-11-29 | 860 | [Detect Camera Raw masks on rendered RGB layers](DEVLOG.md#dev-step-860) |
 | 2026-11-29 | 861 | [Copy editable Camera Raw masks between RGB layers](DEVLOG.md#dev-step-861) |
+| 2026-11-29 | 862 | [Decode detector recipes from Adobe Camera Raw XMP](DEVLOG.md#dev-step-862) |
+| 2026-11-29 | 863 | [Preserve existing masks when loading Adobe XMP presets](DEVLOG.md#dev-step-863) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

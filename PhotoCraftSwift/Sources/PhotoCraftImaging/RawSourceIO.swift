@@ -482,6 +482,18 @@ public enum RawSourceIO {
       }
   }
 
+  /// A matching sync identity updates its current slot. New masks follow those already present.
+  static func mergingMaskGroups(_ incoming: [RawLocalMask], into previous: [RawLocalMask]) throws -> [RawLocalMask] {
+    let incomingIDs = Set(incoming.map(\.id))
+    let previousIDs = Set(previous.map(\.id))
+    guard incomingIDs.count == incoming.count, previousIDs.count == previous.count,
+      previousIDs.union(incomingIDs).count <= RawLocalMask.maximumCount else {
+      throw CraftError.invalid("Choose unique groups within Camera Raw’s mask limit.")
+    }
+    let updates = Dictionary(uniqueKeysWithValues: incoming.map { ($0.id, $0) })
+    return previous.map { updates[$0.id] ?? $0 } + incoming.filter { !previousIDs.contains($0.id) }
+  }
+
   private static func synchronizingMasks(from donor: RawDevelopment, sourceSize: CGSize?,
     into target: RawDevelopment, mode: RawMaskSyncMode, detector: any ForegroundDetecting,
     objectDetector: any RegionObjectsDetecting, preservingUnavailable: Bool,
@@ -566,12 +578,7 @@ public enum RawSourceIO {
       }
       merged.append(transformed)
     }
-    // Existing masks keep their order. A group with the same sync identity is updated in place.
-    if mode == .merge {
-      let byID = Dictionary(uniqueKeysWithValues: merged.map { ($0.id, $0) })
-      let oldIDs = Set(old.map(\.id))
-      merged = old.compactMap { byID[$0.id] } + merged.filter { !oldIDs.contains($0.id) }
-    }
+    if mode == .merge { merged = try mergingMaskGroups(merged, into: old) }
     var result = target
     result.localMasks = merged.isEmpty ? nil : merged
     try result.validate()

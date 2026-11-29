@@ -164,6 +164,219 @@ final class RawMaskSynchronizationTests: XCTestCase {
     }
   }
 
+  private func detectorXMP(_ corrections: [(name: String, subtype: Int, category: Int?, gesture: String)],
+    maskMerge: Int? = nil) -> String {
+    let groups = corrections.enumerated().map { index, correction in
+      let groupID = String(format: "%032X", index + 1)
+      let componentID = String(format: "%032X", index + 32)
+      let category = correction.category.map { " crs:MaskSubCategoryID=\"\($0)\"" } ?? ""
+      return """
+        <rdf:li rdf:parseType="Resource" crs:What="Correction" crs:CorrectionSyncID="\(groupID)"
+          crs:CorrectionName="\(correction.name)" crs:LocalExposure2012="0.25">
+          <crs:CorrectionMasks><rdf:Seq>
+            <rdf:li rdf:parseType="Resource" crs:What="Mask/Image" crs:MaskVersion="1"
+              crs:MaskSubType="\(correction.subtype)"\(category) crs:MaskSyncID="\(componentID)">\(correction.gesture)</rdf:li>
+          </rdf:Seq></crs:CorrectionMasks>
+        </rdf:li>
+        """
+    }.joined()
+    let mergeAttribute = maskMerge.map { " crs:MaskMergeOption=\"\($0)\"" } ?? ""
+    return """
+      <x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+        <rdf:Description rdf:about="" xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"\(mergeAttribute)>
+          <crs:MaskGroupBasedCorrections><rdf:Seq>\(groups)</rdf:Seq></crs:MaskGroupBasedCorrections>
+        </rdf:Description>
+      </rdf:RDF></x:xmpmeta>
+      """
+  }
+
+  func testRenderedXMPRecognizesBoundDetectorRecipesAndSkipsUnknownCategories() throws {
+    let rectangle = """
+      <crs:Gesture><rdf:Seq><rdf:li><rdf:Description crs:What="Mask/Polygon">
+        <crs:Points><rdf:Seq>
+          <rdf:li crs:X="0.1" crs:Y="0.2"/><rdf:li crs:X="0.4" crs:Y="0.2"/>
+          <rdf:li crs:X="0.1" crs:Y="0.7"/><rdf:li crs:X="0.4" crs:Y="0.7"/>
+        </rdf:Seq></crs:Points>
+      </rdf:Description></rdf:li></rdf:Seq></crs:Gesture>
+      """
+    let packet = Data(detectorXMP([
+      ("Subject", 1, nil, ""), ("Sky", 2, nil, ""), ("Background", 0, 22, ""),
+      ("Architecture", 0, 50001, ""), ("Mountains", 0, 50002, ""),
+      ("Natural Ground", 0, 50004, ""), ("Vegetation", 0, 50005, ""),
+      ("Landscape Sky", 0, 50006, ""), ("Water", 0, 50007, ""), ("Snow", 0, 50008, ""),
+      ("Objects", 0, nil, rectangle), ("Unknown", 0, 50003, ""), ("Incomplete Object", 0, nil, ""),
+    ]).utf8)
+    XCTAssertTrue(try CameraRawXMP.read(packet).renderedMasks?.isEmpty == true)
+    let recipe = try CameraRawXMP.renderedRecipe(packet, into: .init())
+    let groups = try XCTUnwrap(recipe.settings.renderedMasks)
+    XCTAssertTrue(recipe.requiresDetection)
+    XCTAssertEqual(groups.map(\.name), ["Subject", "Sky", "Background", "Architecture", "Mountains",
+      "Natural Ground", "Vegetation", "Landscape Sky", "Water", "Snow", "Objects"])
+    XCTAssertEqual(groups.prefix(3).map { $0.automatic?.region }, [.subject, .sky, .background])
+    XCTAssertEqual(groups.dropFirst(3).dropLast().compactMap { $0.automatic?.landscapeFeatures?.first },
+      [.architecture, .mountains, .naturalGround, .vegetation, .sky, .water, .snow])
+    XCTAssertTrue(groups.allSatisfy { $0.automatic?.unavailableCoverage == true && $0[.exposure] == 1 })
+    let object = try XCTUnwrap(groups.last?.automatic?.objectGuide)
+    XCTAssertEqual(object.kind, .rectangle)
+    XCTAssertEqual(object.points, [.init(0.1, 0.2), .init(0.4, 0.2), .init(0.4, 0.7), .init(0.1, 0.7)])
+
+    var base = CameraRawSettings()
+    base.renderedMasks = recipient(.up).localMasks
+    let unknown = Data(detectorXMP([("Unknown", 0, 50003, "")]).utf8)
+    XCTAssertEqual(try CameraRawXMP.renderedRecipe(unknown, into: base).settings, base)
+
+    base.renderedMasks = try donor().localMasks
+    let native = try CameraRawXMP.renderedRecipe(CameraRawXMP.write(base), into: .init())
+    XCTAssertFalse(native.requiresDetection)
+    XCTAssertEqual(native.settings.renderedMasks, base.renderedMasks)
+  }
+
+  @MainActor func testRenderedXMPLoadHonorsMaskFlagsAndUpdatesMatchingGroups() async throws {
+    let corrections: [(String, Int, Int?, String)] = [("Subject", 1, nil, "")]
+    let merge = Data(detectorXMP(corrections, maskMerge: 1).utf8)
+    let imported = try XCTUnwrap(CameraRawXMP.renderedRecipe(merge, into: .init()).settings.renderedMasks?.first)
+    var edited = imported
+    edited[.exposure] = 3
+    var base = CameraRawSettings()
+    let gradient = try XCTUnwrap(recipient(.up).localMasks?.first)
+    base.renderedMasks = [gradient, edited]
+    let ignored = Data(detectorXMP(corrections, maskMerge: 0).utf8)
+    let invalid = Data(detectorXMP(corrections, maskMerge: 2).utf8)
+
+    let preserve = try CameraRawXMP.renderedRecipe(ignored, into: base)
+    XCTAssertFalse(preserve.requiresDetection)
+    XCTAssertEqual(preserve.settings, base)
+    XCTAssertThrowsError(try CameraRawXMP.renderedRecipe(invalid, into: base))
+    let explicit = try CameraRawXMP.renderedRecipe(ignored, into: base, maskMode: .replace)
+    XCTAssertTrue(explicit.requiresDetection)
+    XCTAssertEqual(explicit.settings.renderedMasks, [imported])
+    let withoutFlag = Data(detectorXMP(corrections).utf8)
+    for packet in [merge, withoutFlag] {
+      let prepared = try CameraRawXMP.renderedRecipe(packet, into: base)
+      XCTAssertTrue(prepared.requiresDetection)
+      XCTAssertEqual(prepared.settings.renderedMasks, [gradient, imported])
+    }
+
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/Raw")
+    let delete = try Data(contentsOf: fixtures.appendingPathComponent("camera-raw-last-component-deleted.xmp"))
+    let clear = try CameraRawXMP.renderedRecipe(delete, into: base)
+    XCTAssertFalse(clear.requiresDetection)
+    XCTAssertEqual(clear.settings.renderedMasks, [])
+    XCTAssertEqual(try CameraRawXMP.renderedRecipe(delete, into: base, maskMode: .merge).settings, clear.settings)
+    var native = CameraRawSettings()
+    native.renderedMasks = [gradient.removingAllComponents()]
+    let nativeEmpty = try CameraRawXMP.renderedRecipe(CameraRawXMP.write(native), into: base)
+    XCTAssertFalse(nativeEmpty.requiresDetection)
+    XCTAssertEqual(nativeEmpty.settings.renderedMasks, native.renderedMasks)
+
+    let original = try CraftDocument(width: 64, height: 48)
+    let id = try XCTUnwrap(original.activeLayerID)
+    var filter = RasterFilter(.cameraRaw)
+    filter.cameraRaw = base
+    let workspace = CameraRawWorkspace()
+    defer { workspace.close() }
+    await workspace.prepare(document: original, draft: FilterDraft(id: id, filter: filter))
+    let detector = Detector()
+    try workspace.loadSettings(ignored, xmp: true, detector: detector)
+    XCTAssertEqual(workspace.settings, base)
+    XCTAssertTrue(workspace.undoStates.isEmpty)
+    let ignoredCalls = await detector.sizes
+    XCTAssertTrue(ignoredCalls.isEmpty)
+    try workspace.loadSettings(merge, xmp: true, detector: detector)
+    try await waitForRenderedPaste(workspace)
+    XCTAssertEqual(workspace.settings.renderedMasks?.map(\.id), [gradient.id, imported.id])
+    XCTAssertEqual(workspace.settings.renderedMasks?.last?[.exposure], 1)
+    XCTAssertEqual(workspace.undoStates.count, 1)
+    try workspace.loadSettings(delete, xmp: true, detector: detector)
+    await workspace.task?.value
+    XCTAssertEqual(workspace.settings.renderedMasks, [])
+    XCTAssertEqual(workspace.undoStates.count, 2)
+    workspace.undo()
+    await workspace.task?.value
+    XCTAssertEqual(workspace.settings.renderedMasks?.map(\.id), [gradient.id, imported.id])
+    workspace.undo()
+    await workspace.task?.value
+    XCTAssertEqual(workspace.settings, base)
+  }
+
+  @MainActor func testRenderedXMPWorkspaceAndAuthenticatedImportResolveTheSameMasks() async throws {
+    let xmp = detectorXMP([("Subject", 1, nil, ""), ("Background", 0, 22, "")])
+    var original = try CraftDocument(width: 64, height: 48)
+    let id = try XCTUnwrap(original.activeLayerID)
+    original.layers[0].content = .raster(try Surface(width: 64, height: 48, fill: Pixel(0.4, 0.6, 0.25)))
+    var base = CameraRawSettings()
+    base.renderedMasks = recipient(.up).localMasks
+    var filter = RasterFilter(.cameraRaw)
+    filter.cameraRaw = base
+    let workspace = CameraRawWorkspace()
+    defer { workspace.close() }
+    await workspace.prepare(document: original, draft: FilterDraft(id: id, filter: filter))
+    let nativeDetector = Detector()
+    workspace.slider(true)
+    XCTAssertThrowsError(try workspace.loadSettings(Data(xmp.utf8), xmp: true, detector: nativeDetector))
+    XCTAssertEqual(workspace.settings, base)
+    workspace.slider(false)
+    try workspace.loadSettings(Data(xmp.utf8), xmp: true, detector: nativeDetector)
+    try await waitForRenderedPaste(workspace)
+    let expected = workspace.settings
+    let masks = try XCTUnwrap(expected.renderedMasks)
+    XCTAssertEqual(masks.map(\.name), ["Existing gradient", "Subject", "Background"])
+    XCTAssertEqual(masks[1].automatic?.sampler().coverage(at: .init(0.25, 0.5)), 1)
+    XCTAssertEqual(masks.last?.automatic?.sampler().coverage(at: .init(0.25, 0.5)), 0)
+    let nativeSizes = await nativeDetector.sizes
+    XCTAssertEqual(nativeSizes.count, 1)
+    XCTAssertEqual(workspace.undoStates.count, 1)
+    workspace.undo()
+    await workspace.task?.value
+    XCTAssertEqual(workspace.settings, base)
+
+    let supplied = try JSONSerialization.jsonObject(with: JSONEncoder().encode(base))
+    let tester = AutomationTests()
+    try await tester.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      shared.store.foregroundDetector = Detector()
+      try service.share(shared)
+      let share = try XCTUnwrap(service.shares.first?.id)
+      let revision = service.revision(shared.store)
+      let path = "/v1/documents/\(share)/commands"
+      let response = try await tester.request(service, path: path, body: [
+        "command": CameraRawClipboardAPI.paste, "revision": revision,
+        "parameters": ["layerID": id.uuidString, "settings": supplied, "xmp": xmp, "maskMode": "replace"],
+      ])
+      XCTAssertEqual(response.0.statusCode, 200, String(decoding: response.1, as: UTF8.self))
+      let prepared = try XCTUnwrap(JSONSerialization.jsonObject(with: response.1) as? [String: Any])
+      let actual = try CameraRawSettings.decodeJSON(JSONSerialization.data(
+        withJSONObject: try XCTUnwrap(prepared["settings"])))
+      XCTAssertEqual(actual.renderedMasks, Array(masks.dropFirst()))
+      shared.store.foregroundDetector = Detector()
+      let merge = try await tester.request(service, path: path, body: [
+        "command": CameraRawClipboardAPI.paste, "revision": revision,
+        "parameters": ["layerID": id.uuidString, "settings": supplied, "xmp": xmp],
+      ])
+      XCTAssertEqual(merge.0.statusCode, 200, String(decoding: merge.1, as: UTF8.self))
+      let merged = try XCTUnwrap(JSONSerialization.jsonObject(with: merge.1) as? [String: Any])
+      let mergedSettings = try CameraRawSettings.decodeJSON(JSONSerialization.data(
+        withJSONObject: try XCTUnwrap(merged["settings"])))
+      XCTAssertEqual(mergedSettings, expected)
+      let ignored = detectorXMP([("Subject", 1, nil, "")], maskMerge: 0)
+      let ignoredResponse = try await tester.request(service, path: path, body: [
+        "command": CameraRawClipboardAPI.paste, "revision": revision,
+        "parameters": ["layerID": id.uuidString, "settings": supplied, "xmp": ignored],
+      ])
+      XCTAssertEqual(ignoredResponse.0.statusCode, 200)
+      let ignoredResult = try XCTUnwrap(JSONSerialization.jsonObject(with: ignoredResponse.1) as? [String: Any])
+      XCTAssertEqual(try CameraRawSettings.decodeJSON(JSONSerialization.data(
+        withJSONObject: try XCTUnwrap(ignoredResult["settings"]))), base)
+      let ambiguous = try await tester.request(service, path: path, body: [
+        "command": CameraRawClipboardAPI.paste, "revision": revision,
+        "parameters": ["layerID": id.uuidString, "xmp": xmp, "recipe": [:] as [String: Any]],
+      ])
+      XCTAssertEqual(ambiguous.0.statusCode, 400)
+      XCTAssertEqual(service.revision(shared.store), revision)
+      XCTAssertEqual(shared.store.document, original)
+    }
+  }
+
   @MainActor private func waitForRenderedPaste(_ workspace: CameraRawWorkspace) async throws {
     let deadline = ContinuousClock.now + .seconds(5)
     while workspace.pastingMasks && ContinuousClock.now < deadline {

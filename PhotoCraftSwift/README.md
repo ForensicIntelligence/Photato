@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 863.** Camera Raw XMP import preserves mask preset behavior. [Qualification](docs/SOURCE_PUBLICATION_863.md).
+
 **Source checkpoint 861.** Copy and paste Camera Raw masks between RGB layers. [Qualification](docs/SOURCE_PUBLICATION_861.md).
 
 **Source checkpoint 860.** Automatic Camera Raw masks on rendered RGB layers. [Qualification](docs/SOURCE_PUBLICATION_860.md).
