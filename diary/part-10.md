@@ -1,5 +1,23 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-29 — Step 875 — Improve negative Camera Raw Dehaze
+
+Negative Dehaze now lifts lower channel values toward the estimated atmospheric color. The native editor and authenticated Photato API use the same filter command.
+
+Photoshop output differences remain. The comparisons cover global adjustments on synthetic sRGB images. Adobe RAW sensor output, local masking and physical frame pacing remain open.
+
+Both optimized builds passed 660 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,310,969 bytes with SHA-256 `e42db4815e02e389046be3cdc802fd1d2315937332c7c3ccb45fbdd94169e3ba`.
+
+**Development progress.** 23d 19h 55m 20s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-875) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_875.md).
+
+## 2026-11-29 — Step 874 — Test a neutral negative Dehaze curve
+
+The first negative Dehaze curve lifted the RGB channels toward white. Four references improved. On the new warm scene, the 99th-percentile error rose from 36 to 40 codes and the peak rose from 41 to 42. Build 874 stayed local.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-874).
+
 ## 2026-11-29 — Step 873 — Speed up spatial Camera Raw previews
 
 Dehaze uses a sliding minimum to compute scene transmission. The Swift renderer retains the original edge clipping and the first value in a tie. Camera Raw and the Photato API share the same renderer.

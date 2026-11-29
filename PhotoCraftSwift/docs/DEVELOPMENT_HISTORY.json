@@ -11367,6 +11367,20 @@
       "link": "DEVLOG.md#dev-step-873",
       "section_sha256": "3a47da41f637bf37508ad175ded5fb0d761ba631860fc837d36aead6360d5279",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-874",
+      "title": "2026-11-29 \u2014 Step 874 \u2014 Test a neutral negative Dehaze curve",
+      "link": "DEVLOG.md#dev-step-874",
+      "section_sha256": "48a0e556096962a2c7bfb8125af064f933e1bccf8604a2264142089962ae7d84",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-875",
+      "title": "2026-11-29 \u2014 Step 875 \u2014 Improve negative Camera Raw Dehaze",
+      "link": "DEVLOG.md#dev-step-875",
+      "section_sha256": "d03ec6a19110245a451a6b513253c05c3e5c79c4b0516c8d0c368e293d32ceec",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14202,8 +14216,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "a5d5f2184a22503679cb1b9992546fad89802f65a0d2db3b3c09ed555eca11a1",
-      "bytes": 198222,
+      "sha256": "e03be081968eab21d4160b87f3fd04c2de0f43b5a8747b8fdd41e1b508b6aaac",
+      "bytes": 198372,
       "rolling_current_snapshot": false
     },
     {
@@ -16277,6 +16291,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/CAMERA_RAW_NEGATIVE_DEHAZE_REFERENCE_875.json",
+      "sha256": "6091e7be91ff2e746047ff90e5c47efe3b4630f69fb7726638e2a39b8958b0bf",
+      "bytes": 23764,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/CAMERA_RAW_OBJECT_MASK_REFERENCE_848.json",
       "sha256": "9cb830b82234b5c030cf194be2ec98d053414b8e8319d2612d357ea2ed326c22",
       "bytes": 4859,
@@ -16704,8 +16724,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "e5764cdac7c7422e50a05736284028fe439494488f0ffc7986bb50d2e5b08f3d",
-      "bytes": 411283,
+      "sha256": "4d24a8ff9450d870dd72dd3cc7c6a1d0123aa891fa7e1b78b4287f078bae2edc",
+      "bytes": 411412,
       "rolling_current_snapshot": false
     },
     {
@@ -16824,8 +16844,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "f29ba7567c43adaaed61b8f0b910d831ef7e44f94fd990fc3367f2fe3c94a11a",
-      "bytes": 244916,
+      "sha256": "9e101ed8ed93b5f14585cfd2f916e0180242df0c854557da86c91c1f3e6012aa",
+      "bytes": 245138,
       "rolling_current_snapshot": false
     },
     {
@@ -16902,14 +16922,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "f66d8160e14580645cf0f2c0baaf5aca61aadce5902b84ba6ef2f2997456cbe4",
-      "bytes": 1193456,
+      "sha256": "7087cb675bf053fe5696ade77f48dc0cd7b44cdf4874da188bdafce04c0cce74",
+      "bytes": 1194834,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "3656fb1118a97158a166174aefaa60be412ea56050a5cc066e1fce30218de078",
-      "bytes": 5380050,
+      "sha256": "7017c73a74b4f7e9f3b19a6a2559585fc91c60d7645843797fe44786f92c99ed",
+      "bytes": 5381871,
       "rolling_current_snapshot": false
     },
     {
@@ -25493,6 +25513,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_875.json",
+      "sha256": "014253565d1e81b4ac7ada4746ebf83cb7711dcccd25b308798fc9fd38e7e8ff",
+      "bytes": 81508,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_875.md",
+      "sha256": "2146e2d320358ea7ff22c32e540c3bee309151a5e17ecee6f6804409be56ef25",
+      "bytes": 1368,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26052,8 +26084,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "7d64fc4b9290c2df47c6b308851a9870474b2010b80fe0a757588a58657365f6",
-      "bytes": 543199,
+      "sha256": "65943bbe431f036420029980e356f04a72c9dc08cbb6871a606b6cd888ef8254",
+      "bytes": 543357,
       "rolling_current_snapshot": false
     },
     {
@@ -28566,8 +28598,8 @@
     }
   ],
   "counts": {
-    "milestones": 873,
-    "evidence_files": 2396,
+    "milestones": 875,
+    "evidence_files": 2399,
     "logs": 0,
     "missing_explicit_references": 704
   }

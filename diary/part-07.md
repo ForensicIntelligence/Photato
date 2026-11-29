@@ -195,11 +195,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:873 -->
+<!-- current-status-step:875 -->
 
-Camera Raw uses a sliding minimum for Dehaze and shares local statistics for self-guided filters. The source notes include ten independently exported Adobe Dehaze comparisons.
+Negative Camera Raw Dehaze uses a curve bounded by the estimated atmospheric color. The developer diary records five negative Adobe comparisons and five positive continuity checks.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-873) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_873.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-875) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_875.md).
 
 <!-- current-status:end -->
 
@@ -1279,5 +1279,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 871 | [Speed up dense Camera Raw Smart Filter previews](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-871) |
 | 2026-11-29 | 872 | [Reuse self-guided Camera Raw statistics](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-872) |
 | 2026-11-29 | 873 | [Speed up spatial Camera Raw previews](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-873) |
+| 2026-11-29 | 874 | [Test a neutral negative Dehaze curve](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-874) |
+| 2026-11-29 | 875 | [Improve negative Camera Raw Dehaze](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-875) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

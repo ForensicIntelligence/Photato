@@ -125,7 +125,20 @@ extension CameraRawEngine {
       let t = min(1, max(0.1, M.sample(transmission, width, height,
         (Float(x) + 0.5) / scale - 0.5, (Float(y) + 0.5) / scale - 0.5)))
       if amount > 0 { return pixel + ((pixel - airlight) / t + airlight - pixel) * amount }
-      return pixel + (airlight - pixel) * (-amount) * 0.5 * (1 - t * 0.5)
+      guard amount < 0 else { return pixel }
+
+      // Negative Dehaze lifts low channel values toward the estimated airlight.
+      // The response was fitted to owned reference charts using the same
+      // transmission field as the positive correction.
+      let strength = -amount
+      let gain = exp(strength * (1.42 + 0.11 * strength + 0.48 * (1 - t)))
+      let lift = 0.186 * strength * strength * strength
+      let bounded = RGB(min(airlight.x, max(0, pixel.x)), min(airlight.y, max(0, pixel.y)),
+        min(airlight.z, max(0, pixel.z)))
+      let normalized = bounded / airlight
+      let curve = gain * normalized / (1 + (gain - 1) * normalized)
+      let adjusted = airlight * (curve + (1 - curve) * lift)
+      return pixel + (adjusted - bounded)
     }
   }
 

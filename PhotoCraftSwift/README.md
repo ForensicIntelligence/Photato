@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 875.** Negative Dehaze now uses estimated airlight to shape the tonal response. [Qualification](docs/SOURCE_PUBLICATION_875.md).
+
 **Source checkpoint 873.** Camera Raw Dehaze computes the same scene transmission using a sliding neighborhood minimum. [Qualification](docs/SOURCE_PUBLICATION_873.md).
 
 **Source checkpoint 871.** Camera Raw evaluates eligible pointwise Smart Filter stages in one pass over the overview. [Qualification](docs/SOURCE_PUBLICATION_871.md).

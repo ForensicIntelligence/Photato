@@ -69,6 +69,40 @@ final class RenderedCameraRawMaskTests: XCTestCase {
     }
   }
 
+  func testRenderedNegativeDehazeImprovesModerateAndStrongAdobeReferences() throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("docs/reference/camera-raw-dehaze-873", isDirectory: true)
+    let cases: [(source: String, reference: String, amount: Float, meanLimit: Double, peakLimit: Int)] = [
+      ("Owned-Dehaze-baseline.png", "Adobe-Dehaze-minus35.png", -35, 2.3, 11),
+      ("Owned-Dehaze-baseline.png", "Adobe-Dehaze-minus80.png", -80, 3.0, 24),
+      ("Owned-Dehaze-heldout-input.png", "Adobe-Dehaze-heldout-minus20.png", -20, 2.2, 8),
+      ("Owned-Dehaze-heldout-input.png", "Adobe-Dehaze-heldout-minus60.png", -60, 3.9, 20),
+      ("Owned-Dehaze-warm-heldout-input.png", "Adobe-Dehaze-warm-heldout-minus50.png", -50, 9.2, 21),
+    ]
+    for test in cases {
+      var document = try RasterIO.read(Data(contentsOf: fixtures.appendingPathComponent(test.source)))
+      let photoshop = try raster(RasterIO.read(Data(contentsOf: fixtures.appendingPathComponent(test.reference))))
+      let layer = try XCTUnwrap(document.activeLayerID)
+      let source = try raster(document)
+      XCTAssertEqual(source.depth, .u8)
+      XCTAssertEqual(photoshop.depth, .u8)
+      XCTAssertEqual(source.width, photoshop.width)
+      XCTAssertEqual(source.height, photoshop.height)
+
+      var settings = CameraRawSettings()
+      settings.dehaze = test.amount
+      var filter = RasterFilter(.cameraRaw)
+      filter.cameraRaw = settings
+      try RasterFilterEngine.apply(filter, to: layer, in: &document)
+      let edited = try raster(document)
+      let error = codeError(edited, versus: photoshop, scale: 255, rows: 0..<source.height)
+      let mean = Double(error.total) / Double(source.width * source.height * 3)
+      XCTAssertLessThanOrEqual(mean, test.meanLimit, test.reference)
+      XCTAssertLessThanOrEqual(error.maximum, test.peakLimit, test.reference)
+    }
+  }
+
   func testRenderedExposureKeepsSixteenBitRoundingAcrossArchitectures() {
     let cases: [(SIMD3<UInt16>, Float, Float, SIMD3<UInt16>)] = [
       (SIMD3(26586, 11796, 41287), -1, 230, SIMD3(17529, 6938, 28893)),

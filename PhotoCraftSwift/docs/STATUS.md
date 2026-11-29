@@ -1,3 +1,5 @@
+> **Source checkpoint 875.** Camera Raw's negative Dehaze output is closer to the measured Adobe RGB references. [Qualification](SOURCE_PUBLICATION_875.md).
+
 > **Source checkpoint 873.** Camera Raw Dehaze previews retain native channel values and complete more quickly. [Qualification](SOURCE_PUBLICATION_873.md).
 
 > **Source checkpoint 871.** Dense Camera Raw previews keep their prior channel values after parallel reduction and pointwise filter evaluation. [Qualification](SOURCE_PUBLICATION_871.md).

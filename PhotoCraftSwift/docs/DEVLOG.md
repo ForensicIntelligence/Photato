@@ -892,7 +892,33 @@ For a readable account of the project from the beginning, see [Photato developme
 | 871 | 2026-11-29 | [Speed up dense Camera Raw Smart Filter previews](#dev-step-871) |
 | 872 | 2026-11-29 | [Reuse self-guided Camera Raw statistics](#dev-step-872) |
 | 873 | 2026-11-29 | [Speed up spatial Camera Raw previews](#dev-step-873) |
+| 874 | 2026-11-29 | [Test a neutral negative Dehaze curve](#dev-step-874) |
+| 875 | 2026-11-29 | [Improve negative Camera Raw Dehaze](#dev-step-875) |
 <!-- history-index:end -->
+
+<a id="dev-step-875"></a>
+
+## 2026-11-29 — Step 875 — Improve negative Camera Raw Dehaze
+
+**Qualified source checkpoint.** Build 873 is `5f46c1aae4f836d6a7f42b8b046c28181ae9c022`.
+
+Negative Dehaze now lifts lower channel values toward the estimated atmospheric color. The native editor and authenticated Photato API use the same filter command.
+
+Across five negative settings on three sRGB charts, the mean absolute difference from the Photoshop 8-bit RGB output fell from 19.46 to 3.70 levels per channel. Each test also reduced peak error. On the warm −50 chart held out from numerical fitting, the mean fell from 20.11 to 8.57 and the peak from 41 to 19. The five positive-setting RGB comparisons matched build 873 byte for byte.
+
+Photoshop output differences remain. The comparisons cover global adjustments on synthetic sRGB images. Adobe RAW sensor output, local masking and physical frame pacing remain open.
+
+Both optimized builds passed 660 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,310,969 bytes with SHA-256 `e42db4815e02e389046be3cdc802fd1d2315937332c7c3ccb45fbdd94169e3ba`.
+
+**Development progress.** 23d 19h 55m 20s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+<a id="dev-step-874"></a>
+
+## 2026-11-29 — Step 874 — Test a neutral negative Dehaze curve
+
+The first negative Dehaze curve lifted the RGB channels toward white. Four references improved. On the new warm scene, the 99th-percentile error rose from 36 to 40 codes and the peak rose from 41 to 42. Build 874 stayed local.
+
+[Dehaze measurements](CAMERA_RAW_NEGATIVE_DEHAZE_REFERENCE_875.json).
 
 <a id="dev-step-873"></a>
 
