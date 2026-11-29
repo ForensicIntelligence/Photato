@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 857.** Camera Raw mask pins and selection. [Qualification](docs/SOURCE_PUBLICATION_857.md).
+
 **Source checkpoint 856.** Camera Raw component and group deletion. [Qualification](docs/SOURCE_PUBLICATION_856.md).
 
 **Source checkpoint 855.** Camera Raw component duplication. [Qualification](docs/SOURCE_PUBLICATION_855.md).

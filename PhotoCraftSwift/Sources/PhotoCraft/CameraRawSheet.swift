@@ -249,6 +249,7 @@ struct CameraRawSheet: View {
                         focusCanvas: focusMaskCanvas, commit: commitGradientGeometry)
                         .id(selectedMask?.id)
                     }
+                    maskPins(layout)
                   }
                   if group == "Geometry", model.preview, let layout = model.guideLayout,
                     model.sensorSettings?.geometry?.upright == nil, showUprightGuides || drawingUprightGuides {
@@ -802,12 +803,7 @@ struct CameraRawSheet: View {
       }
       if !localMasks.isEmpty, let mask = selectedMask {
         Picker("Mask", selection: Binding(get: { selectedMask?.id }, set: {
-          maskSelection = $0
-          componentSelection = nil
-          maskComponentError = nil
-          samplingLuminance = false
-          colorSampling = nil
-          cancelBrush()
+          if let id = $0 { selectMask(id) }
         })) {
           ForEach(localMasks) { Text($0.name).tag(Optional($0.id)) }
         }
@@ -846,11 +842,7 @@ struct CameraRawSheet: View {
           Text("This mask has no components.").font(.caption).foregroundStyle(.secondary)
         } else {
           Picker("Component", selection: Binding(get: { selectedMaskComponent?.id }, set: {
-            componentSelection = $0
-            maskComponentError = nil
-            samplingLuminance = false
-            colorSampling = nil
-            cancelBrush()
+            selectMask(mask.id, component: $0)
           })) {
             Text("Entire Mask").tag(nil as UUID?)
             ForEach(mask.orderedComponents) { component in
@@ -962,11 +954,35 @@ struct CameraRawSheet: View {
             .disabled(!maskOverlayAppearance.mode.usesTint)
           Toggle("Unaffected Areas", isOn: maskOverlaySettings.unaffected)
           Toggle("Show Pins and Tools", isOn: maskOverlaySettings.guides)
-            .help("Show or hide gradient handles and brush outlines (V).")
+            .help("Show or hide pins, gradient handles and brush outlines (V).")
+          Toggle("Show Unselected Mask Pins", isOn: maskOverlaySettings.unselectedPins)
+            .help("Show pins for components in other masks.")
+            .disabled(!showMaskGuides)
         }
         .padding(14)
         .frame(width: 285)
       }
+    }
+  }
+
+  @ViewBuilder private func maskPins(_ layout: RawGeometryLayout) -> some View {
+    if showMaskGuides, gradientTool == nil, objectTarget == nil, peopleTarget == nil, landscapeTarget == nil,
+      model.automaticMaskRegion == nil, colorSampling == nil, !samplingLuminance, brushDraft == nil,
+      !drawingNewBrushComponent {
+      let mask = selectedMask?.id
+      let component = selectedMaskComponent?.id
+      let pins = RawMaskPin.visible(in: localMasks, layout: layout, selectedMask: mask,
+        selectedComponent: component, includeUnselected: maskOverlayAppearance.unselectedPins)
+      RawMaskPins(pins: pins, selected: mask.flatMap { mask in component.map { .init(mask: mask, component: $0) } }) {
+        selectMask($0.mask, component: $0.component)
+      }
+    }
+  }
+
+  private var drawingNewBrushComponent: Bool {
+    switch activeBrushTarget {
+    case .newMask, .component: true
+    case nil, .edit: false
     }
   }
 
@@ -1463,6 +1479,20 @@ struct CameraRawSheet: View {
       let editor = window.firstResponder as? NSTextView, editor.isFieldEditor
     else { return }
     window.makeFirstResponder(nil)
+  }
+
+  private func selectMask(_ id: UUID, component: UUID? = nil) {
+    guard let mask = localMasks.first(where: { $0.id == id }) else { return }
+    if let component, !mask.orderedComponents.contains(where: { $0.id == component }) { return }
+    focusMaskCanvas()
+    if maskSelection == id, componentSelection == component { return }
+    cancelBrush()
+    samplingLuminance = false
+    colorSampling = nil
+    showLuminanceMap = false
+    maskComponentError = nil
+    maskSelection = id
+    componentSelection = component
   }
 
   private var activeBrushTarget: BrushTarget? {

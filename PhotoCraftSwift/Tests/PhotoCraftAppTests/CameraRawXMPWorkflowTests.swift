@@ -11,6 +11,118 @@ final class CameraRawXMPWorkflowTests: XCTestCase {
     try Data(contentsOf: fixtures.appendingPathComponent("camera-raw-\(mode)-settings.xmp"))
   }
 
+  func testAdobeMaskPinsFollowThePreviewAndKeepScopedComponentIDs() throws {
+    let packet = try Data(contentsOf: fixtures.appendingPathComponent("camera-raw-pin-layout.xmp"))
+    var settings = try CameraRawXMP.read(packet, into: RawDevelopment())
+    let masks = try XCTUnwrap(settings.localMasks)
+    let layout = try RawGeometryRenderer.layout(width: 800, height: 1000, geometry: nil, crop: nil)
+    let pins = RawMaskPin.projected(in: masks, layout: layout)
+    let observed: [(Double, Double)] = [(570, 330), (873, 760), (565, 290), (621, 346),
+      (505, 555), (900, 450), (685, 676)]
+    XCTAssertEqual(pins.count, observed.count)
+    XCTAssertEqual(pins.map(\.kind), [.linearGradient, .linearGradient, .linearGradient, .linearGradient,
+      .brush, .brush, .radialGradient])
+    for (index, sample) in zip(pins.indices, observed) {
+      // The multisample stroke uses the first saved dab. Its Adobe icon position has not been qualified.
+      if index == 4 { continue }
+      let pin = pins[index]
+      XCTAssertEqual(334 + 751 * pin.position.x, sample.0, accuracy: 1)
+      XCTAssertEqual(76 + 939 * pin.position.y, sample.1, accuracy: 1)
+    }
+    XCTAssertEqual(pins[4].position, masks[3].brush?.strokes.first?.dabs.first?.point)
+
+    let mask = masks[2]
+    let component = try XCTUnwrap(mask.additionalComponents?.first)
+    let sibling = RawMaskPin.visible(in: masks, layout: layout, selectedMask: mask.id,
+      selectedComponent: component.id, includeUnselected: false)
+    XCTAssertEqual(sibling.map(\.id), [.init(mask: mask.id, component: mask.gradientID)])
+    let withOthers = RawMaskPin.visible(in: masks, layout: layout, selectedMask: mask.id,
+      selectedComponent: component.id, includeUnselected: true)
+    XCTAssertEqual(withOthers.count, observed.count - 1)
+
+    let duplicate = try settings.editMaskGroup(mask.id, action: .duplicate)
+    let rotated = try layout.oriented(.right)
+    let all = RawMaskPin.visible(in: try XCTUnwrap(settings.localMasks), layout: rotated,
+      selectedMask: mask.id, selectedComponent: component.id, includeUnselected: true)
+    let copied = try XCTUnwrap(all.first { $0.id == .init(mask: duplicate, component: component.id) })
+    XCTAssertEqual(copied.position.x, 1 - pins[3].position.y, accuracy: 0.000_001)
+    XCTAssertEqual(copied.position.y, pins[3].position.x, accuracy: 0.000_001)
+    XCTAssertEqual(Set(all.map(\.id)).count, all.count)
+
+    let crop = try RawCropBounds(left: 0, top: 0, right: 0.65, bottom: 0.5)
+    let cropped = try RawGeometryRenderer.layout(width: 800, height: 1000, geometry: nil, crop: crop)
+    let remaining = RawMaskPin.projected(in: masks, layout: cropped)
+    XCTAssertFalse(remaining.contains { $0.id.mask == masks[1].id || $0.id.mask == masks[4].id })
+    XCTAssertTrue(remaining.contains { $0.id.mask == mask.id })
+
+    let sample = PathPoint(0.25, 0.75)
+    let color = try RawColorRange(refine: 0.5, samples: [RawColorRange.Sample(points: [sample])])
+    let sampledLight = try RawLuminanceRange(lowerFeather: 0, lowerFull: 0.1, upperFull: 0.6,
+      upperFeather: 1, samplePoints: [sample])
+    let manualLight = try RawLuminanceRange(lowerFeather: 0, lowerFull: 0.1, upperFull: 0.6, upperFeather: 1)
+    let ranged = [
+      RawLocalMask(name: "Color", full: .init(0, 0), zero: .init(1, 1), colorRange: color),
+      RawLocalMask(name: "Sampled luminance", full: .init(0, 0), zero: .init(1, 1), luminance: sampledLight),
+      RawLocalMask(name: "Luminance without a sample", full: .init(0, 0), zero: .init(1, 1), luminance: manualLight),
+    ]
+    let rangePins = RawMaskPin.projected(in: ranged, layout: layout)
+    XCTAssertEqual(rangePins.map(\.kind), [.colorRange, .luminanceRange])
+    XCTAssertEqual(rangePins.map(\.position), [sample, sample])
+  }
+
+  func testAdobeMixedMaskDeletionPreservesTheRemainingSubtractComponent() throws {
+    let before = try Data(contentsOf: fixtures.appendingPathComponent("camera-raw-mixed-mask-before-delete.xmp"))
+    let after = try Data(contentsOf: fixtures.appendingPathComponent("camera-raw-mixed-mask-after-delete.xmp"))
+    var settings = try CameraRawXMP.read(before, into: RawDevelopment())
+    let original = try XCTUnwrap(settings.localMasks?.first)
+    XCTAssertEqual(original.orderedComponents.map(\.operation), [.add, .subtract])
+    let surviving = try XCTUnwrap(original.additionalComponents?.first)
+    try settings.deleteMaskComponent(in: original.id, componentID: original.gradientID)
+    let expected = try CameraRawXMP.read(after, into: RawDevelopment())
+    XCTAssertEqual(settings.localMasks, expected.localMasks)
+    let updated = try XCTUnwrap(settings.localMasks?.first)
+    XCTAssertEqual(updated.orderedComponents, [surviving])
+    let sampler = try RawMaskCoverage(mask: updated, size: CGSize(width: 800, height: 1000))
+    for x in stride(from: 0.0, through: 1, by: 0.125) {
+      XCTAssertEqual(sampler.coverage(at: PathPoint(x, 0.4)), 0)
+    }
+    XCTAssertEqual(try CameraRawXMP.read(CameraRawXMP.write(settings), into: RawDevelopment()).localMasks, expected.localMasks)
+  }
+
+  @MainActor func testAuthenticatedRawInspectionReportsProjectedMaskPins() async throws {
+    let image = try Data(contentsOf: fixtures.appendingPathComponent("synthetic-bayer.dng"))
+    let original = try RawSourceIO.open(image, fileName: "Mask pins.dng")
+    let layer = try XCTUnwrap(original.activeLayerID)
+    var settings = try XCTUnwrap(original.layers.first?.smartObject?.rawDevelopment)
+    let mask = RawLocalMask(name: "Light", full: PathPoint(0.20, 0.30), zero: PathPoint(0.60, 0.50))
+    settings.localMasks = [mask, mask.removingAllComponents(groupID: UUID(), groupName: "Empty")]
+    settings.orientation = .right
+    var before = original
+    try RawSourceIO.command(in: original, layerID: layer, settings: settings).apply(to: &before)
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: before)
+      try service.share(shared)
+      let share = try XCTUnwrap(service.shares.first?.id)
+      let path = "/v1/documents/\(share)/commands"
+      let inspect = try await helper.request(service, path: path,
+        body: ["command": "raw.inspect", "revision": service.revision(shared.store),
+          "parameters": ["layerID": layer.uuidString]])
+      XCTAssertEqual(inspect.0.statusCode, 200)
+      let state = try XCTUnwrap(JSONSerialization.jsonObject(with: inspect.1) as? [String: Any])
+      let pins = try XCTUnwrap(state["maskPins"] as? [[String: Any]])
+      XCTAssertEqual(pins.count, 1)
+      let pin = try XCTUnwrap(pins.first)
+      XCTAssertEqual(pin["maskID"] as? String, mask.id.uuidString)
+      XCTAssertEqual(pin["componentID"] as? String, mask.gradientID.uuidString)
+      XCTAssertEqual(pin["kind"] as? String, RawMaskPin.Kind.linearGradient.rawValue)
+      let position = try XCTUnwrap(pin["position"] as? [String: Double])
+      XCTAssertEqual(try XCTUnwrap(position["x"]), 0.6, accuracy: 0.000_001)
+      XCTAssertEqual(try XCTUnwrap(position["y"]), 0.4, accuracy: 0.000_001)
+      XCTAssertEqual(shared.store.document, before)
+    }
+  }
+
   func testAdobeEmptyMaskXMPExplicitlyClearsPreviouslyAppliedMasks() throws {
     let photo = try Data(contentsOf: fixtures.appendingPathComponent("camera-raw-group-before.xmp"))
     let deletion = try Data(contentsOf: fixtures.appendingPathComponent("camera-raw-last-component-deleted.xmp"))

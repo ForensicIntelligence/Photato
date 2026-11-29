@@ -1,3 +1,5 @@
+> **Source checkpoint 857.** Camera Raw selects masked components directly on the photo and describes their available pins through the API. [Qualification](SOURCE_PUBLICATION_857.md).
+
 > **Source checkpoint 856.** Camera Raw removes selected mask components and groups and reads Adobe’s clear-masks XMP. [Qualification](SOURCE_PUBLICATION_856.md).
 
 > **Source checkpoint 855.** Camera Raw keeps Brush, gradient and range copies editable within their mask groups. [Qualification](SOURCE_PUBLICATION_855.md).

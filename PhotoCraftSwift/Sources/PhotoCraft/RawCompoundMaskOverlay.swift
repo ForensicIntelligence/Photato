@@ -26,6 +26,7 @@ struct RawMaskOverlayAppearance: Codable, Equatable, Sendable {
   var opacity = 0.38
   var unaffected = false
   var guides = true
+  var unselectedPins = false
 
   var isValid: Bool { (0...0xFFFFFF).contains(rgb) && (0...1).contains(opacity) }
 
@@ -76,6 +77,18 @@ struct RawMaskOverlayAppearance: Codable, Equatable, Sendable {
       context.fill(frame, with: .color(.black))
       coverage(context, .white, 1, unaffected)
     }
+  }
+}
+
+extension RawMaskOverlayAppearance {
+  init(from decoder: any Decoder) throws {
+    let values = try decoder.container(keyedBy: CodingKeys.self)
+    self.init(mode: try values.decode(RawMaskOverlayMode.self, forKey: .mode),
+      rgb: try values.decode(Int.self, forKey: .rgb),
+      opacity: try values.decode(Double.self, forKey: .opacity),
+      unaffected: try values.decode(Bool.self, forKey: .unaffected),
+      guides: try values.decode(Bool.self, forKey: .guides),
+      unselectedPins: try values.decodeIfPresent(Bool.self, forKey: .unselectedPins) ?? false)
   }
 }
 

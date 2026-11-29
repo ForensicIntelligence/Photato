@@ -127,6 +127,7 @@ enum PhotatoHelpContent {
         "To copy just one part of the mask, select it and choose Duplicate Component from Component Actions. Brush and gradient copies appear down and to the right. Range and detection copies retain their original coverage.",
         "Press Delete to remove the selected component. The group keeps its adjustments even after its last component is removed. Choose Entire Mask in the Component picker and press Delete to remove the whole group.",
         "Press Y to toggle the coverage overlay and V to toggle gradient handles and brush outlines. Open Mask Overlay Options to choose a different view, change the tint or opacity, or inspect the unaffected area.",
+        "Click a pin on the photo to select its component. Pins from the current mask appear alongside its handles. Turn on Show Unselected Mask Pins in Mask Overlay Options to include other masks.",
         "Use Done to save eligible RAW settings or an XMP sidecar. Save Image exports developed pixels. The Camera Raw Filter works on already rendered raster data and offers a different set of controls."
       ], related: ["raw-subject", "raw-sky", "raw-landscape", "raw-people", "raw-object", "raw-brush", "raw-luminance", "raw-color-range", "adjust", "crop", "save"], target: "File > Open…"),
     .init(id: "raw-subject", category: "Color & Effects", title: "Mask the subject or background of a RAW photo",

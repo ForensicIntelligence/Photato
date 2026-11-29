@@ -53,8 +53,10 @@ extension AutomationService {
     }
     let workflow = try fields["workflow"].map { try RawWorkflowOutput.apiValue($0.jsonValue) }
     let rawDefaults = try fields["rawDefaults"].map { try RawDefaults.apiValue($0.jsonValue) }
-    let maskOverlay = try fields["maskOverlay"].map { try RawMaskOverlayAppearance.apiValue($0.jsonValue) }
     let preferences = controller.cameraRawPreferences
+    let maskOverlay = try fields["maskOverlay"].map {
+      try RawMaskOverlayAppearance.apiValue($0.jsonValue, previousUnselectedPins: preferences.maskOverlay.unselectedPins)
+    }
     guard preferences.revision == revision else {
       throw AutomationFailure(status: 409, message: "Camera Raw preferences changed. Read their latest revision.")
     }
@@ -73,9 +75,10 @@ extension AutomationService {
       "openAsSmartObject": BrushAPI.flag,
       "workflow": RawWorkflowOutput.apiSchema,
       "rawDefaults": RawDefaults.apiSchema,
-      "maskOverlay": RawMaskOverlayAppearance.apiSchema,
+      "maskOverlay": RawMaskOverlayAppearance.apiSchema(requiresUnselectedPins: false),
     ]
     var stateFields = fields
+    stateFields["maskOverlay"] = RawMaskOverlayAppearance.apiSchema(requiresUnselectedPins: true)
     stateFields["canUpdate"] = BrushAPI.flag
     return [
       "path": cameraRawPreferencesPath,
@@ -96,26 +99,31 @@ extension AutomationService {
 
 extension RawMaskOverlayAppearance {
   var apiState: [String: Any] {
-    ["mode": mode.rawValue, "rgb": rgb, "opacity": opacity, "unaffected": unaffected, "guides": guides]
+    ["mode": mode.rawValue, "rgb": rgb, "opacity": opacity, "unaffected": unaffected, "guides": guides,
+      "unselectedPins": unselectedPins]
   }
 
-  static var apiSchema: [String: Any] {
+  static func apiSchema(requiresUnselectedPins: Bool) -> [String: Any] {
     let fields: [String: Any] = [
       "mode": BrushAPI.enumeration(RawMaskOverlayMode.allCases.map(\.rawValue)),
       "rgb": ["type": "integer", "minimum": 0, "maximum": 0xFFFFFF],
       "opacity": ["type": "number", "minimum": 0, "maximum": 1],
       "unaffected": BrushAPI.flag,
       "guides": BrushAPI.flag,
+      "unselectedPins": BrushAPI.flag,
     ]
-    return BrushAPI.object(fields, required: fields.keys.sorted())
+    let required = requiresUnselectedPins ? fields.keys.sorted() : fields.keys.filter { $0 != "unselectedPins" }.sorted()
+    return BrushAPI.object(fields, required: required)
   }
 
-  static func apiValue(_ raw: Any) throws -> RawMaskOverlayAppearance {
-    guard let fields = raw as? [String: Any], Set(fields.keys) == Set(Self().apiState.keys),
+  static func apiValue(_ raw: Any, previousUnselectedPins: Bool = false) throws -> RawMaskOverlayAppearance {
+    guard let fields = raw as? [String: Any], Set(fields.keys).isSubset(of: Set(Self().apiState.keys)),
+      !(fields["unselectedPins"] is NSNull),
       let data = try? JSONSerialization.data(withJSONObject: fields),
-      let appearance = try? JSONDecoder().decode(Self.self, from: data), appearance.isValid else {
+      var appearance = try? JSONDecoder().decode(Self.self, from: data), appearance.isValid else {
       throw AutomationFailure(status: 400, message: "Provide a supported mask overlay mode, 24-bit RGB tint, opacity from 0 to 1, and visibility flags.")
     }
+    if fields["unselectedPins"] == nil { appearance.unselectedPins = previousUnselectedPins }
     return appearance
   }
 }

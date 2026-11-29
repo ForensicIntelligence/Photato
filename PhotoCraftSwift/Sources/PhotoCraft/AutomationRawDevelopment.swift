@@ -373,7 +373,12 @@ extension AutomationService {
     try Task.checkCancellation()
     guard isRunning,shares.contains(where: { $0.id == shareID && $0.document === document }),revision(document.store) == expected else { throw AutomationFailure(status:409,message:"RAW source changed or sharing ended.") }
     var result = try JSONSerialization.jsonObject(with:JSONEncoder().encode(info)) as! [String:Any]
-    result["settings"] = try JSONSerialization.jsonObject(with:JSONEncoder().encode(object.rawDevelopment!))
+    let settings = object.rawDevelopment!
+    result["settings"] = try JSONSerialization.jsonObject(with:JSONEncoder().encode(settings))
+    if let layout = try? RawGeometryRenderer.layout(width: info.nativeWidth, height: info.nativeHeight,
+      geometry: settings.geometry, crop: settings.crop).oriented(settings.orientation) {
+      result["maskPins"] = RawMaskPin.projected(in: settings.localMasks ?? [], layout: layout).map(\.apiState)
+    }
     result["photoInformation"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(file))
     if let features { result["landscapeFeatures"] = features.map(\.rawValue) }
     if let people { result["people"] = people.map { ["personIndex": $0.0, "title": $0.1] } }
@@ -387,6 +392,21 @@ extension AutomationService {
       result["sourceSettingsStorage"] = source.savesInsideDNG ? "embeddedDNG" : "sidecar"
     }
     return result
+  }
+}
+
+extension RawMaskPin {
+  var apiState: [String: Any] {
+    ["maskID": id.mask.uuidString, "componentID": id.component.uuidString, "kind": kind.rawValue,
+      "position": ["x": position.x, "y": position.y], "enabled": enabled]
+  }
+
+  static var apiSchema: [String: Any] {
+    let coordinate: [String: Any] = ["type": "number", "minimum": 0, "maximum": 1]
+    return BrushAPI.object(["maskID": VariablesAPI.uuid, "componentID": VariablesAPI.uuid,
+      "kind": BrushAPI.enumeration(Kind.allCases.map(\.rawValue)), "enabled": BrushAPI.flag,
+      "position": BrushAPI.object(["x": coordinate, "y": coordinate], required: ["x", "y"])],
+      required: ["maskID", "componentID", "kind", "enabled", "position"])
   }
 }
 
@@ -579,7 +599,11 @@ enum RawLinearMaskAPI {
     "desktopMaskPreview": ["coverageKey": "Y", "toolGuidesKey": "V",
       "modes": RawMaskOverlayMode.allCases.map(\.rawValue), "tintOpacityAndUnaffectedAreas": true,
       "scope": "Local Camera Raw preview preferences. The localMasks settings and exported images omit this presentation.",
+      "unselectedPinsPreference": "maskOverlay.unselectedPins",
       "preferencesPath": AutomationService.cameraRawPreferencesPath, "editingCommands": ["raw.develop", "raw.inspect"]],
+    "inspectMaskPins": ["command": "raw.inspect", "field": "maskPins", "items": RawMaskPin.apiSchema,
+      "coordinates": "Normalized developed photo after crop, geometry and orientation. Omitted when the layout is unavailable.",
+      "visibility": "Includes projected available pins regardless of local preferences or current selection."],
     "groupEdit": ["shortcut": "Option-X", "request": groupEditSchema, "command": "raw.develop",
       "archiveVersionForSharedComponentIDs": RawDevelopment.scopedMaskComponentArchiveVersion],
     "componentCopy": ["command": "raw.develop", "request": componentCopySchema,

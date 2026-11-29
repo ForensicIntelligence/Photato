@@ -1,3 +1,15 @@
+## 2026-11-29 — Step 857 — Select Camera Raw mask components on the photo
+
+Click a pin in Camera Raw to switch to its editable mask component. The Show Unselected Mask Pins preference includes pins from other groups. V hides pins and handles while leaving the coverage overlay independent.
+
+Compared six Adobe gradient and single-dab Brush pin locations on a disposable Bayer DNG made from a public-domain NASA portrait. Verified native pin switching, preference persistence and Undo in the live app. A controlled mixed-mask deletion also matched the surviving Adobe Subtract component and its operation.
+
+Both optimized builds passed 626 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,947,447 bytes with SHA-256 `6d1bbe8a322f4d5b24f1aecda1429a561a975f385bd25aad661551dcb6dd3c59`.
+
+**Development progress.** 23d 14h 46m 01s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-857) · [Qualification](SOURCE_PUBLICATION_857.md).
+
 ## 2026-11-29 — Step 856 — Delete an editable Camera Raw mask component or group
 
 Press Delete in Camera Raw Masking to remove the selected component or group. The group keeps its adjustments after its last component is removed. Photato's API can perform either edit, and both edits support Undo.
@@ -3461,11 +3473,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:856 -->
+<!-- current-status-step:857 -->
 
-Camera Raw Delete removes the selected component or group. An empty mask group retains its local adjustments.
+Camera Raw pins select individual components on the photo. Show Unselected Mask Pins includes other mask groups.
 
-[Development record](DEVLOG.md#dev-step-856) · [Qualification](SOURCE_PUBLICATION_856.md).
+[Development record](DEVLOG.md#dev-step-857) · [Qualification](SOURCE_PUBLICATION_857.md).
 
 <!-- current-status:end -->
 
@@ -4528,6 +4540,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 854 | [Invert and duplicate editable Camera Raw mask groups](DEVLOG.md#dev-step-854) |
 | 2026-11-29 | 855 | [Copy an editable component within its Camera Raw mask](DEVLOG.md#dev-step-855) |
 | 2026-11-29 | 856 | [Delete an editable Camera Raw mask component or group](DEVLOG.md#dev-step-856) |
+| 2026-11-29 | 857 | [Select Camera Raw mask components on the photo](DEVLOG.md#dev-step-857) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

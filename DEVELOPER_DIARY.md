@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **856** · The 10 most recent entries, newest first.
+Source build **857** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 857 — Select Camera Raw mask components on the photo
+
+Click a pin in Camera Raw to switch to its editable mask component. The Show Unselected Mask Pins preference includes pins from other groups. V hides pins and handles while leaving the coverage overlay independent.
+
+Compared six Adobe gradient and single-dab Brush pin locations on a disposable Bayer DNG made from a public-domain NASA portrait. Verified native pin switching, preference persistence and Undo in the live app. A controlled mixed-mask deletion also matched the surviving Adobe Subtract component and its operation.
+
+Both optimized builds passed 626 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,947,447 bytes with SHA-256 `6d1bbe8a322f4d5b24f1aecda1429a561a975f385bd25aad661551dcb6dd3c59`.
+
+**Development progress.** 23d 14h 46m 01s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-857) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_857.md).
 
 ## 2026-11-29 — Step 856 — Delete an editable Camera Raw mask component or group
 
@@ -111,15 +123,3 @@ Both optimized builds passed 587 selected methods. The Intel build ran under Ros
 **Development progress.** 23d 10h 23m 56s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-848) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_848.md).
-
-## 2026-11-28 — Step 847 — Synchronize Camera Raw masks across photos
-
-Choose Masking in Camera Raw’s Synchronize Settings or Copy Selected Settings. Automatic Subject and Background selections recalculate on each recipient. Choose Merge to keep its other masks or Replace to use the donor’s masks. Undo restores the prior batch settings. The authenticated Photato API uses the same engine.
-
-On two identical mirrored recipients, Adobe recalculated the mask while retaining the donor component ID and local −1 EV setting. Photato also recalculated coverage. The normalized center shifted from 0.49062 to 0.50955 and both Photato recipients produced identical RGB. With the unmasked TIFF as a reference and a 256-code change threshold, Adobe and Photato edit footprints overlapped at IoU 0.97043. The whole TIFF RGB samples differ by 4,118.58 codes and the local edit delta by 1,261.73 codes on average.
-
-Both optimized builds passed 584 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 81,877,074 bytes with SHA-256 `e79ce96023848465f0ea179d6fb86a41af8c0574e72a18061afed83ac22508d7`.
-
-**Development progress.** 23d 10h 7m 33s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-847) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_847.md).

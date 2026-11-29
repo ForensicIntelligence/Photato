@@ -875,7 +875,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 854 | 2026-11-29 | [Invert and duplicate editable Camera Raw mask groups](#dev-step-854) |
 | 855 | 2026-11-29 | [Copy an editable component within its Camera Raw mask](#dev-step-855) |
 | 856 | 2026-11-29 | [Delete an editable Camera Raw mask component or group](#dev-step-856) |
+| 857 | 2026-11-29 | [Select Camera Raw mask components on the photo](#dev-step-857) |
 <!-- history-index:end -->
+
+<a id="dev-step-857"></a>
+
+## 2026-11-29 — Step 857 — Select Camera Raw mask components on the photo
+
+**Qualified source checkpoint.** Build 856 is `2224934ab0122a8b4addf4a41d116e4637616893`.
+
+Click a pin in Camera Raw to switch to its editable mask component. The Show Unselected Mask Pins preference includes pins from other groups. V hides pins and handles while leaving the coverage overlay independent.
+
+Shared the projection between the native preview and raw.inspect. Pins follow crop, projective geometry and orientation while preserving the pair of group and component UUIDs. The Camera Raw preferences API accepts the new visibility flag and retains it for older clients. Pin selection changes only the editor focus.
+
+Compared six Adobe gradient and single-dab Brush pin locations on a disposable Bayer DNG made from a public-domain NASA portrait. Verified native pin switching, preference persistence and Undo in the live app. A controlled mixed-mask deletion also matched the surviving Adobe Subtract component and its operation.
+
+Both optimized builds passed 626 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,947,447 bytes with SHA-256 `6d1bbe8a322f4d5b24f1aecda1429a561a975f385bd25aad661551dcb6dd3c59`.
+
+**Development progress.** 23d 14h 46m 01s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-856"></a>
 

@@ -1,0 +1,100 @@
+{
+  "status": "qualified",
+  "build": 857,
+  "adobe": {
+    "cameraRaw": "18.1.1",
+    "host": "Photoshop 2026",
+    "observations": [
+      "Clicking the original gradient pin while its copy was active selected the original.",
+      "V hid both the sibling pin and the selection handles. The coverage overlay stayed visible.",
+      "The current installation displayed component pins within the active mask and hid pins from other masks during the reference run."
+    ],
+    "pinPhotoInWindow": {
+      "x": 334,
+      "y": 76,
+      "width": 751,
+      "height": 939
+    },
+    "measuredPinsInWindow": {
+      "linearMask1": [
+        570,
+        330
+      ],
+      "linearMask2": [
+        873,
+        760
+      ],
+      "linearMask3": [
+        565,
+        290
+      ],
+      "linearCopyMask3": [
+        621,
+        346
+      ],
+      "singleDabBrushMask5": [
+        900,
+        450
+      ],
+      "radialMask6": [
+        685,
+        676
+      ]
+    }
+  },
+  "proof": {
+    "sourceSHA256": "4e9c270c1bf692cf34f74ea0c0f93d3c5edb3ebddffd50819f2bb46e6870eb97",
+    "fixtures": {
+      "camera-raw-pin-layout.xmp": "e15bf2d7716541b167623a6856d6f1e670e3e81e4433016d46db584bed8648c7",
+      "camera-raw-mixed-mask-before-delete.xmp": "40c89fdb2330e5a91cae7080ab465239dc3e87d92848712709eeab241540a08e",
+      "camera-raw-mixed-mask-after-delete.xmp": "e9e2cc238d134ff02656400e1fb7ab66b3218faeb77f174f2bd6a68bf45a20d2"
+    },
+    "mixedDeletion": {
+      "retainedUUID": "5FA6AF65-A24C-4A05-A905-1876720B85BA",
+      "operation": "subtract",
+      "adobeMenuAndKeyboardExportsByteIdentical": true
+    }
+  },
+  "native": {
+    "defaultPinsScopedToActiveMask": true,
+    "unselectedPreferencePersistedAcrossOpen": true,
+    "switchedGroupsAndSiblingByMouse": true,
+    "vKeptCoverage": true,
+    "pinSelectionLeftUndoOnImport": true,
+    "checkedRawSourceUnchanged": true,
+    "debugPassed": [
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawRadialPreviewMatchesSampledFeatherWithoutContourBands",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawOrientationAfterCropMatchesHTTPAndDNGWithoutRewritingSensorData",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testAuthorizedCameraRawPreferencesControlFutureNativeAndAPISaves",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testCameraRawSettingsMenuAndPersistentStorageChoice",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskPinsFollowThePreviewAndKeepScopedComponentIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedRawInspectionReportsProjectedMaskPins",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMixedMaskDeletionPreservesTheRemainingSubtractComponent",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeEmptyMaskXMPExplicitlyClearsPreviouslyAppliedMasks",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskDeletionPreservesEmptyGroupAndUndoHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskComponentCopiesMatchZoomAndEdgePlacement",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskComponentCopyUsesDisplaySizeAndKeepsHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskGroupEditsKeepTheComponentsAndScopedIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskGroupDuplicationAndInversionAreUndoable",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testCompoundGradientRawAPIKeepsGeometrySourceAndHistory",
+      "PhotoCraftAppTests.RawLinearMaskTests testWholeGroupInversionComplementsSoftAddSubtractAndIntersection",
+      "PhotoCraftAppTests.RawLinearMaskTests testAdobeLinearMaskValuesSurviveEditsAndKeepOpaqueCorrections",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeoplePersistsSeparateCombinedAndIntersectionRecipes",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleValidatesRegionAndMutuallyExclusiveFeatures",
+      "PhotoCraftAppTests.RawPeopleMaskTests testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testFilmstripMaskSynchronizationMergeReplaceAndUndo"
+    ],
+    "optimizedStatus": {
+      "arm64": 626,
+      "x86_64": 626
+    }
+  },
+  "remaining": [
+    "Brush pin placement across multiple dabs has not been matched to Adobe.",
+    "Color and Luminance Range positions are qualified against native point recipes.",
+    "Adobe positions for detector components and manually sampled luminance without a stored point remain open.",
+    "Bulk empty-mask actions and Adobe rendered pixel equivalence remain open."
+  ]
+}

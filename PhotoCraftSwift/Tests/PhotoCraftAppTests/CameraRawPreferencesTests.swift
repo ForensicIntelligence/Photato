@@ -16,7 +16,10 @@ final class CameraRawPreferencesTests: XCTestCase {
     preferences.dngStorage = .ignoreSidecarXMP
     XCTAssertNotEqual(preferences.revision, revision)
     XCTAssertEqual(CameraRawPreferences(defaults: defaults).dngStorage, .ignoreSidecarXMP)
-    let overlay = RawMaskOverlayAppearance(mode: .imageOnWhite, rgb: 0x224488, opacity: 0.25, unaffected: true, guides: false)
+    let legacy = #"{"mode":"color","rgb":16711680,"opacity":0.38,"unaffected":false,"guides":true}"#
+    XCTAssertEqual(try JSONDecoder().decode(RawMaskOverlayAppearance.self, from: Data(legacy.utf8)), .init())
+    let overlay = RawMaskOverlayAppearance(mode: .imageOnWhite, rgb: 0x224488, opacity: 0.25,
+      unaffected: true, guides: false, unselectedPins: true)
     let nextRevision = preferences.revision
     preferences.maskOverlay = overlay
     XCTAssertNotEqual(preferences.revision, nextRevision)
@@ -61,7 +64,7 @@ final class CameraRawPreferencesTests: XCTestCase {
       let defaultOverlay = try XCTUnwrap(values["maskOverlay"] as? [String: Any])
       XCTAssertEqual(try RawMaskOverlayAppearance.apiValue(defaultOverlay), .init())
       let appearance = RawMaskOverlayAppearance(mode: .whiteOnBlack, rgb: 0x002299, opacity: 0.62,
-        unaffected: true, guides: false)
+        unaffected: true, guides: false, unselectedPins: true)
       let change: [String: Any] = ["revision": revision, "dngStorage": "sidecarXMP", "maskOverlay": appearance.apiState]
 
       let denied = try await helper.request(service, path: route, body: change)
@@ -76,11 +79,22 @@ final class CameraRawPreferencesTests: XCTestCase {
       let reply = try XCTUnwrap(JSONSerialization.jsonObject(with: accepted.1) as? [String: Any])
       let storedOverlay = try XCTUnwrap(reply["maskOverlay"] as? [String: Any])
       XCTAssertEqual(try RawMaskOverlayAppearance.apiValue(storedOverlay), appearance)
+      var legacy = appearance.apiState
+      legacy.removeValue(forKey: "unselectedPins")
+      let oldClient = try await helper.request(service, path: route,
+        body: ["revision": preferences.revision.uuidString, "maskOverlay": legacy])
+      XCTAssertEqual(oldClient.0.statusCode, 200)
+      XCTAssertEqual(preferences.maskOverlay, appearance)
       var invalid = appearance.apiState
       invalid["opacity"] = 1.01
       let rejected = try await helper.request(service, path: route,
         body: ["revision": preferences.revision.uuidString, "dngStorage": "embedXMP", "maskOverlay": invalid])
       XCTAssertEqual(rejected.0.statusCode, 400)
+      var invalidPins = appearance.apiState
+      invalidPins["unselectedPins"] = NSNull()
+      let rejectedPins = try await helper.request(service, path: route,
+        body: ["revision": preferences.revision.uuidString, "maskOverlay": invalidPins])
+      XCTAssertEqual(rejectedPins.0.statusCode, 400)
       XCTAssertEqual(preferences.dngStorage, .sidecarXMP)
       XCTAssertEqual(preferences.maskOverlay, appearance)
 

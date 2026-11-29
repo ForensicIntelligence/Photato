@@ -1,4 +1,12 @@
 {
+  "camera_raw_mask_pins_857": {
+    "reference": "docs/SOURCE_PUBLICATION_857.md",
+    "native": "Pin buttons use the normal pointer while the active gradient handles retain their existing editing cursors.",
+    "modifier_behavior": "Modifier keys leave pin selection unchanged. V controls pin visibility independently of coverage.",
+    "qualification": "Verified image-space pin clicks and V in the native Camera Raw workspace.",
+    "remaining": "Multi-dab Brush and detector positions still need Adobe comparisons.",
+    "api": "raw.inspect describes projected pins and Camera Raw preferences control cross-mask visibility."
+  },
   "camera_raw_mask_deletion_856": {
     "reference": "docs/SOURCE_PUBLICATION_856.md",
     "native": "A preview click exits text editing. Delete removes the selected component or mask group.",
