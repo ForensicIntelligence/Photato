@@ -59,6 +59,14 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
   public static let maximumCount = 32
   public static let maximumNameBytes = 128
 
+  static func validateGroups(_ masks: [Self]?) throws {
+    guard let masks else { return }
+    guard masks.count <= maximumCount, Set(masks.map(\.id)).count == masks.count else {
+      throw CraftError.invalid("Use unique identifiers for the Camera Raw mask groups.")
+    }
+    for mask in masks { try mask.validate() }
+  }
+
   public subscript(adjustment: Adjustment) -> Float {
     get { adjustments[adjustment.rawValue] ?? 0 }
     set {
@@ -309,27 +317,51 @@ package struct RawRadialGeometry {
 
 package enum RawLinearMaskRenderer {
   package static func develop(_ source: Surface, masks: [RawLinearMask],
-    luminance: CameraRawScalarPlane? = nil, colorPlane: RawColorSamplePlane? = nil, maximumPixels: Int) throws -> Surface {
+    luminance: CameraRawScalarPlane? = nil, colorPlane: RawColorSamplePlane? = nil, maximumPixels: Int,
+    renderedRGB: Bool = false) throws -> Surface {
     if let luminance, (luminance.width != source.width || luminance.height != source.height) {
       throw CraftError.invalid("Camera Raw luminance samples do not match the source dimensions.")
     }
     if let colorPlane, (colorPlane.width != source.width || colorPlane.height != source.height) {
       throw CraftError.invalid("Camera Raw color samples do not match the source dimensions.")
     }
+    let calibratedExposure = renderedRGB && source.depth != .f32 && source.colorEncoding == .sRGB
     var result = source
     for mask in masks where !mask.isIdentity {
-      let settings = mask.colorSettings
-      let extraExposure = mask[.exposure] * mask.amount - settings.exposure
+      var settings = mask.colorSettings
+      let exposure = mask[.exposure] * mask.amount
+      let light = mask.requiresLuminance ? luminance : nil
+      let color = mask.requiresColorSamples ? colorPlane : nil
+      if calibratedExposure && exposure != 0 {
+        result = try renderExposure(result, stops: exposure, mask: mask, luminance: light, colorPlane: color)
+        settings.exposure = 0
+        if settings.isIdentity { continue }
+      }
+      let extraExposure = calibratedExposure ? 0 : exposure - settings.exposure
       var corrected = try CameraRawEngine.develop(result, settings: settings, maximumPixels: maximumPixels)
       if extraExposure != 0 {
         var exposure = CameraRawSettings()
         exposure.exposure = extraExposure
         corrected = try CameraRawEngine.develop(corrected, settings: exposure, maximumPixels: maximumPixels)
       }
-      result = try blend(result, corrected: corrected, mask: mask, luminance: mask.requiresLuminance ? luminance : nil,
-        colorPlane: mask.requiresColorSamples ? colorPlane : nil)
+      result = try blend(result, corrected: corrected, mask: mask, luminance: light, colorPlane: color)
     }
     return result
+  }
+
+  private static func renderExposure(_ source: Surface, stops: Float, mask: RawLinearMask,
+    luminance: CameraRawScalarPlane?, colorPlane: RawColorSamplePlane?) throws -> Surface {
+    let size = CGSize(width: source.width, height: source.height)
+    let coverage = try RawMaskCoverage(mask: mask, size: size, includesLuminance: luminance != nil, colorPlane: colorPlane)
+    let width = source.width
+    let bounds = IntRect(x: 0, y: 0, width: width, height: source.height)
+    return try source.compositingPixels(in: bounds) { x, y, pixel in
+      let point = PathPoint((Double(x) + 0.5) / size.width, (Double(y) + 0.5) / size.height)
+      let index = y * width + x
+      let weight = coverage.coverage(at: point, luminance: luminance?[index], color: colorPlane?[index])
+      guard weight > 0 else { return nil }
+      return RenderedCameraRawExposure.apply(pixel, stops: stops * weight)
+    }
   }
 
   private static func blend(_ source: Surface, corrected: Surface, mask: RawLinearMask,

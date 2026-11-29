@@ -1,4 +1,12 @@
 {
+  "camera_raw_rendered_masking_859": {
+    "reference": "docs/SOURCE_PUBLICATION_859.md",
+    "native": "Rendered RGB layers use the existing Camera Raw Brush, gradient and range cursor regions.",
+    "modifier_behavior": "Existing modifier policies carry over, including Brush mode capture and Color Range gestures.",
+    "qualification": "Verified live RGB/8 Gradient and imported Adobe mask, and retained RAW cursor checks in both qualification lanes.",
+    "remaining": "Rendered automatic detector creation and full Adobe mask behavior remain open.",
+    "api": "Camera Raw filter settings in filter.apply and editable Smart Filters carry renderedMasks."
+  },
   "camera_raw_automatic_overlay_858": {
     "reference": "docs/SOURCE_PUBLICATION_858.md",
     "native": "Coverage changes independently of pins, guides and the active tool cursor.",

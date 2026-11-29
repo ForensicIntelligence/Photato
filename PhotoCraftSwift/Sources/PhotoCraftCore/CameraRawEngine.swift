@@ -8,6 +8,16 @@ public enum CameraRawEngine {
     try s.validate(); try Task.checkCancellation()
     guard (1...Surface.maxPixels).contains(maximumPixels), source.width <= maximumPixels/source.height else { throw CraftError.unsupported("Camera Raw exceeds its pixel budget.") }
     if s.isIdentity { return source }
+    if let masks = s.renderedMasks, masks.contains(where: { !$0.isIdentity }) {
+      var global = s
+      global.renderedMasks = nil
+      let adjusted = try develop(source, settings: global, maximumPixels: maximumPixels)
+      let samples = try RenderedCameraRawMaskSamples(source,
+        needsLuminance: masks.contains { !$0.isIdentity && $0.requiresLuminance },
+        needsColor: masks.contains { !$0.isIdentity && $0.requiresColorSamples })
+      return try RawLinearMaskRenderer.develop(adjusted, masks: masks, luminance: samples.luminance,
+        colorPlane: samples.color, maximumPixels: maximumPixels, renderedRGB: true)
+    }
     if source.width * source.height > Surface.maximumDensePixels {
       return try developPaged(source, settings: s)
     }
@@ -197,5 +207,43 @@ public enum CameraRawEngine {
       }
       p[i] = c
     }
+  }
+}
+
+/// Samples from the rendered layer before Camera Raw changes its colors.
+package struct RenderedCameraRawMaskSamples: Sendable {
+  package let luminance: CameraRawScalarPlane?
+  package let color: RawColorSamplePlane?
+
+  package init(_ source: Surface, needsLuminance: Bool, needsColor: Bool) throws {
+    let width = source.width
+    let height = source.height
+    if needsLuminance {
+      luminance = try CameraRawScalarPlane(width: width, height: height, filling: { offset, output in
+        for i in output.indices {
+          let pixel = offset + i
+          if pixel % width == 0 { try Task.checkCancellation() }
+          let rgb = source.linearPixel(x: pixel % width, y: pixel / width).rgb
+          output[i] = min(1, max(0, CameraRawMath.luma(rgb)))
+        }
+      })
+    } else { luminance = nil }
+    if needsColor {
+      let plane = try CameraRawScalarPlane(width: width * 3, height: height, filling: { offset, output in
+        var previousPixel = -1
+        var color = SIMD3<Float>.zero
+        for i in output.indices {
+          let (pixel, channel) = (offset + i).quotientAndRemainder(dividingBy: 3)
+          if pixel != previousPixel {
+            if pixel % width == 0 { try Task.checkCancellation() }
+            let rgb = source.linearPixel(x: pixel % width, y: pixel / width).rgb
+            color = RawColorSamplePlane.perceptualColor(red: rgb.x, green: rgb.y, blue: rgb.z)
+            previousPixel = pixel
+          }
+          output[i] = color[channel]
+        }
+      })
+      color = try RawColorSamplePlane(samples: plane)
+    } else { color = nil }
   }
 }

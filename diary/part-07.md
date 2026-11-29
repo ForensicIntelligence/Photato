@@ -211,11 +211,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:858 -->
+<!-- current-status-step:859 -->
 
-Camera Raw shows neutral mask coverage automatically. Automatically Toggle Overlay is available in Mask Overlay Options.
+Camera Raw Filter edits masks on ordinary RGB layers. Smart Filters and Camera Raw settings retain the recipe.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-858) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_858.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-859) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_859.md).
 
 <!-- current-status:end -->
 
@@ -1280,5 +1280,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 856 | [Delete an editable Camera Raw mask component or group](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-856) |
 | 2026-11-29 | 857 | [Select Camera Raw mask components on the photo](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-857) |
 | 2026-11-29 | 858 | [Automatically show Camera Raw mask coverage before adjustments](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-858) |
+| 2026-11-29 | 859 | [Edit Camera Raw masks on RGB layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-859) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

@@ -3,7 +3,10 @@ import PhotoCraftCore
 import PhotoCraftImaging
 
 extension CameraRawSettings {
-  static var apiSchema: [String:Any] {
+  static var apiSchema: [String: Any] { makeAPISchema(includesRenderedMasks: true) }
+  static var adjustmentAPISchema: [String: Any] { makeAPISchema(includesRenderedMasks: false) }
+
+  private static func makeAPISchema(includesRenderedMasks: Bool) -> [String: Any] {
     var properties: [String:Any] = [:]
     for c in controls { properties[c.key] = ["type":"number","minimum":c.minimum,"maximum":c.maximum,"default":c.initial] }
     let unit: [String:Any] = ["type":"number","minimum":0,"maximum":255]
@@ -15,10 +18,13 @@ extension CameraRawSettings {
     properties["vignetteStyle"] = ["type":"string","enum":["highlightPriority","colorPriority","paintOverlay"]]
     properties["seed"] = ["type":"integer","minimum":0,"maximum":UInt32.max]
     properties["pixelScale"] = ["type":"number","minimum":0.01,"maximum":16]
+    if includesRenderedMasks { properties["renderedMasks"] = RawLinearMaskAPI.schema }
     return ["type":"object","additionalProperties":false,"properties":properties]
   }
   static var apiCapabilities: [String:Any] {
     ["schema":apiSchema,"commands":["filter.apply","smartFilter.set",CameraRawXMPAPI.name],"nativeArchiveVersion":21,
+     "maskArchiveVersion":CameraRawSettings.localMaskArchiveVersion,
+     "localMaskCoordinates":"Normalized pixels of the layer or Smart Filter input.",
      "preset":"Load or save standard Camera Raw XMP for supported controls. Photato JSON presets retain all native values. XMP conversion is available through cameraRaw.settings.convert.",
      "controls":controls.map { ["key":$0.key,"title":$0.title,"group":$0.group] },
      "workflow":"RGB Camera Raw Filter with editable Smart Filters; sensor RAW decoding is not provided by this filter.",

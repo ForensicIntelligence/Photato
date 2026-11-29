@@ -3,6 +3,7 @@ import Foundation
 /// Native Swift translation of PhotoCraft camera_raw.rs (MIT OR Apache-2.0).
 /// RGB development settings; sensor decoding and Adobe pixel equivalence are separate qualifications.
 public struct CameraRawSettings: Codable, Equatable, Sendable {
+  public static let localMaskArchiveVersion = 112
   public struct Control: Sendable, Identifiable {
     public let key: String, title: String, group: String
     public let minimum: Float, maximum: Float, initial: Float
@@ -54,6 +55,8 @@ public struct CameraRawSettings: Codable, Equatable, Sendable {
   public var vignetteStyle = "highlightPriority"
   public var seed: UInt32 = 0
   public var pixelScale: Float = 1
+  /// Editable masks on pixels already rendered into an RGB layer.
+  public var renderedMasks: [RawLocalMask]?
   public init() {}
   public static let controls: [Control] = [
     .init(key:"exposure",title:"Exposure",group:"Light",minimum:-5,maximum:5,initial:0),
@@ -171,6 +174,7 @@ public struct CameraRawSettings: Codable, Equatable, Sendable {
     } }
   }
   public func validate() throws {
+    try RawLocalMask.validateGroups(renderedMasks)
     for c in Self.controls {
       let v = self[c.key]
       guard v.isFinite, (c.minimum...c.maximum).contains(v) else { throw CraftError.invalid("Invalid Camera Raw \(c.title).") }
@@ -198,11 +202,18 @@ public struct CameraRawSettings: Codable, Equatable, Sendable {
     let active = [temperature,tint,exposure,contrast,highlights,shadows,whites,blacks,texture,clarity,dehaze,vibrance,saturation,curveHighlights,curveLights,curveDarks,curveShadows,sharpenAmount,noiseLuminance,noiseColor,grainAmount,vignetteAmount]
     return active.allSatisfy({ $0 == 0 }) && [hslHue,hslSat,hslLum].joined().allSatisfy({ $0 == 0 }) &&
       [pointCurve,pointCurveRed,pointCurveGreen,pointCurveBlue].allSatisfy({ $0.isEmpty || ($0.first == [0,0] && $0.last == [255,255] && $0.allSatisfy({ $0[0] == $0[1] })) }) &&
-      [gradeShadows,gradeMidtones,gradeHighlights,gradeGlobal].allSatisfy({ $0.sat == 0 && $0.lum == 0 })
+      [gradeShadows,gradeMidtones,gradeHighlights,gradeGlobal].allSatisfy({ $0.sat == 0 && $0.lum == 0 }) &&
+      (renderedMasks?.allSatisfy(\.isIdentity) ?? true)
   }
   /// Partial public settings merge defaults. Reject unknown keys and booleans in numeric fields.
   public static func decodeJSON(_ data: Data) throws -> Self {
-    guard data.count <= 32768, let values = try JSONSerialization.jsonObject(with:data) as? [String:Any] else { throw CraftError.invalid("Camera Raw settings must be a bounded object.") }
+    guard data.count <= RawDevelopment.maximumSettingsJSONBytes,
+      var values = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+      throw CraftError.invalid("Camera Raw settings must be a bounded object.")
+    }
+    let rawMasks = values.removeValue(forKey: "renderedMasks")
+    let scalarSettingsBytes = rawMasks == nil ? data.count : try JSONSerialization.data(withJSONObject: values).count
+    guard scalarSettingsBytes <= 32_768 else { throw CraftError.invalid("Camera Raw adjustment settings exceed 32 KiB.") }
     var defaults = try JSONSerialization.jsonObject(with:JSONEncoder().encode(Self())) as! [String:Any]
     func matches(_ value: Any,_ model: Any) -> Bool {
       if let template = model as? [String:Any] {
@@ -224,7 +235,11 @@ public struct CameraRawSettings: Codable, Equatable, Sendable {
       if var wheel = model as? [String:Any], let supplied = value as? [String:Any] { wheel.merge(supplied) { _,new in new }; defaults[key] = wheel }
       else { defaults[key] = value }
     }
-    let result = try JSONDecoder().decode(Self.self,from:JSONSerialization.data(withJSONObject:defaults))
+    var result = try JSONDecoder().decode(Self.self,from:JSONSerialization.data(withJSONObject:defaults))
+    if let rawMasks {
+      let recipe = try JSONSerialization.data(withJSONObject: ["localMasks": rawMasks])
+      result.renderedMasks = try RawDevelopment.decodeJSON(recipe).localMasks
+    }
     try result.validate(); return result
   }
 }

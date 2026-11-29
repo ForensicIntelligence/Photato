@@ -102,7 +102,11 @@ public enum CameraRawXMP {
   }()
 
   public static func read(_ data: Data, into base: CameraRawSettings = .init()) throws -> CameraRawSettings {
-    try read(Packet(data), into: base)
+    let packet = try Packet(data)
+    var result = try read(packet, into: base)
+    if let masks = packet.linearMasks { result.renderedMasks = masks }
+    try result.validate()
+    return result
   }
 
   public static func read(_ data: Data, into base: RawDevelopment) throws -> RawDevelopment {
@@ -546,16 +550,17 @@ public enum CameraRawXMP {
       let index = vignetteStyles.firstIndex(of: settings.vignetteStyle) {
       try setNumber("PostCropVignetteStyle", Float(index + 1))
     }
+    let localMasks = sensor == nil ? settings.renderedMasks : sensor?.localMasks
     var portableMasks: [RawLocalMask] = []
-    if let sensor {
+    if sensor != nil || localMasks != nil {
       var nativeMasks: [NativeMask] = []
       var fallbackMasks: [NativeMask] = []
-      for (position, mask) in (sensor.localMasks ?? []).enumerated() {
+      for (position, mask) in (localMasks ?? []).enumerated() {
         if RawLinearMaskXMP.canWrite(mask) { portableMasks.append(mask) }
         else if mask.hasPeopleFallback { fallbackMasks.append(NativeMask(position: position, group: mask)) }
         else { nativeMasks.append(NativeMask(position: position, group: mask)) }
       }
-      if sensor.localMasks?.contains(where: { $0.emptyGroup != true }) == true,
+      if localMasks?.contains(where: { $0.emptyGroup != true }) == true,
         field(RawLinearMaskXMP.deleteField) == "1" {
         try set(RawLinearMaskXMP.deleteField, "0" as CFString)
         try set(RawLinearMaskXMP.mergeField, "1" as CFString)
@@ -576,9 +581,9 @@ public enum CameraRawXMP {
     guard let data = CGImageMetadataCreateXMPData(metadata, nil) as Data?, data.count <= maximumBytes else {
       throw CraftError.invalid("Could not write the Camera Raw XMP settings.")
     }
-    if let sensor, sensor.localMasks != nil || previous?.localMasks != nil || field(RawLinearMaskXMP.field) != nil
-      || tags(in: metadata).contains(where: { CGImageMetadataTagCopyName($0) as String? == RawLinearMaskXMP.field }) {
-      let clearsMasks = sensor.localMasks?.allSatisfy { $0.emptyGroup == true } ?? true
+    if localMasks != nil || (sensor != nil && (previous?.localMasks != nil || field(RawLinearMaskXMP.field) != nil
+      || tags(in: metadata).contains(where: { CGImageMetadataTagCopyName($0) as String? == RawLinearMaskXMP.field }))) {
+      let clearsMasks = localMasks?.allSatisfy { $0.emptyGroup == true } ?? true
       return try RawLinearMaskXMP.write(portableMasks, into: data, clearsMasksWhenEmpty: clearsMasks)
     }
     return data

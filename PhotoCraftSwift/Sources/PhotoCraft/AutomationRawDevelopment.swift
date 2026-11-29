@@ -43,7 +43,7 @@ extension RawDevelopment {
       "temperature":nullableNumber(2000,50000),"tint":nullableNumber(-150,150),
       "exposure":["type":"number","minimum":-5,"maximum":5],"boost":["type":"number","minimum":0,"maximum":1],
       "shadowBoost":["type":"number","minimum":0,"maximum":2],"extendedRange":["type":"number","minimum":0,"maximum":2],
-      "lensCorrection":["type":["boolean","null"]],"highlightRecovery":["type":["boolean","null"]],"adjustments":CameraRawSettings.apiSchema]]
+      "lensCorrection":["type":["boolean","null"]],"highlightRecovery":["type":["boolean","null"]],"adjustments":CameraRawSettings.adjustmentAPISchema]]
   }
   static var apiCapabilities: [String:Any] {
     ["cropEditor":["orientationCodes":RawOrientation.allCases.map(\.rawValue),

@@ -1,3 +1,5 @@
+> **Source checkpoint 859.** Camera Raw Masking edits rendered RGB layers with layer-local coordinates, native preview, Smart Filter preservation and the authenticated filter route. [Qualification](SOURCE_PUBLICATION_859.md).
+
 > **Source checkpoint 858.** Camera Raw shows neutral mask coverage automatically and preserves manual previews during further adjustments. [Qualification](SOURCE_PUBLICATION_858.md).
 
 > **Source checkpoint 857.** Camera Raw selects masked components directly on the photo and describes their available pins through the API. [Qualification](SOURCE_PUBLICATION_857.md).

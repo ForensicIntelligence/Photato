@@ -32,6 +32,9 @@ import PhotoCraftImaging
   var task: Task<Void,Never>?
   var onChange: ((CameraRawSettings) -> Void)?
   @ObservationIgnored private(set) var sensorRaster: RawSourceIO.SensorRaster?
+  private(set) var supportsRenderedMasking = false
+  @ObservationIgnored private var renderedMaskInput: Surface?
+  @ObservationIgnored private var renderedMaskSamples: RenderedCameraRawMaskSamples?
   @ObservationIgnored private(set) var developedRawPreview: CraftDocument?
   private var document: CraftDocument?
   private var draft: FilterDraft?
@@ -52,6 +55,26 @@ import PhotoCraftImaging
   private(set) var peopleOptions: RawPeopleOptions?
   private(set) var pastingMasks = false
   var ready: Bool { !closed && image != nil && !rendering && error == nil && automaticMaskRegion == nil && !pastingMasks }
+  var supportsMasking: Bool { sensorSettings != nil || supportsRenderedMasking }
+  var maskLuminance: CameraRawScalarPlane? { sensorRaster?.luminance ?? renderedMaskSamples?.luminance }
+  var maskColors: RawColorSamplePlane? { sensorRaster?.colorRangeSamples ?? renderedMaskSamples?.color }
+
+  var maskRecipe: RawDevelopment {
+    if let sensorSettings { return sensorSettings }
+    var recipe = RawDevelopment()
+    recipe.localMasks = settings.renderedMasks
+    return recipe
+  }
+
+  func changeMaskRecipe(_ recipe: RawDevelopment) {
+    if sensorSettings != nil {
+      changeSensor(recipe)
+    } else if supportsRenderedMasking {
+      var rendered = settings
+      rendered.renderedMasks = recipe.localMasks
+      change(rendered)
+    }
+  }
 
   func prepare(document: CraftDocument, draft: FilterDraft, retainRawOutput: Bool = false) async {
     self.retainRawOutput = retainRawOutput
@@ -66,6 +89,10 @@ import PhotoCraftImaging
     closed = false
     settings = draft.filter.cameraRaw ?? .init()
     sensorSettings = draft.rawDevelopment
+    supportsRenderedMasking = draft.rawDevelopment == nil && document.colorMode == .rgb
+      && draft.channelTarget == nil && draft.maskTarget == nil && draft.modeComponents.isEmpty && draft.inkTargets.isEmpty
+    renderedMaskInput = nil
+    renderedMaskSamples = nil
     sensorInfo = nil
     sensorRaster = nil
     developedRawPreview = nil
@@ -98,6 +125,10 @@ import PhotoCraftImaging
   }
   func change(_ value: CameraRawSettings,remember: Bool = true) {
     do { try value.validate() } catch { self.error = error.localizedDescription; return }
+    guard value.renderedMasks?.isEmpty != false || supportsRenderedMasking else {
+      error = "Camera Raw masks require an RGB image layer."
+      return
+    }
     if value == settings { return }
     cancelAutomaticMask()
     if remember && sliderStart == nil { rememberUndo(snapshot) }
@@ -124,6 +155,7 @@ import PhotoCraftImaging
     guard !closed else { return nil }
     var source = sensorSettings ?? RawDevelopment()
     source.adjustments = settings
+    source.adjustments.renderedMasks = nil
     return try RawSettingsRecipe(from: source, groups: groups.intersection(clipboardGroups), sensor: sensorInfo)
   }
 
@@ -144,7 +176,10 @@ import PhotoCraftImaging
       }
       var target = RawDevelopment()
       target.adjustments = settings
-      change(target.synchronizing(recipe.settings, groups: supported).adjustments)
+      target.adjustments.renderedMasks = nil
+      var adjusted = target.synchronizing(recipe.settings, groups: supported).adjustments
+      adjusted.renderedMasks = settings.renderedMasks
+      change(adjusted)
     }
   }
 
@@ -502,6 +537,23 @@ import PhotoCraftImaging
     }
   }
 
+  private nonisolated static func renderedFilterLayerPreview(_ draft: FilterDraft,
+    in document: CraftDocument, edited: CraftDocument, enabled: Bool, cachedInput: Surface?)
+    throws -> (original: Surface, edited: Surface)? {
+    guard enabled, let target = edited.layers.first(where: { $0.id == draft.id }) else { return nil }
+    let input: Surface
+    if let cachedInput {
+      input = cachedInput
+    } else {
+      guard case .raster(let raster) = try draft.inputLayer(in: document).content else { return nil }
+      input = raster
+    }
+    let rendered = target.smartObject == nil ? target : try SmartObjectIO.renderedLayer(target, in: edited)
+    guard case .raster(let output) = rendered.content,
+      input.width == output.width, input.height == output.height else { return nil }
+    return (input, output)
+  }
+
   func refresh(keepingExposurePreview: Bool = false) {
     guard !closed, let document, var draft else { return }
     if !keepingExposurePreview { endExposurePreview() }
@@ -512,6 +564,9 @@ import PhotoCraftImaging
     let request = draft, needsOriginal = originalImage == nil
     let cachedSensor = sensorRaster
     let inspectedSensor = sensorInfo
+    let usesRenderedMaskPreview = supportsRenderedMasking
+    let cachedMaskInput = renderedMaskInput
+    let cachedMaskSamples = renderedMaskSamples
     let retainRawOutput = self.retainRawOutput
     let includesThumbnail = onThumbnail != nil
     developedRawPreview = nil
@@ -542,7 +597,9 @@ import PhotoCraftImaging
             }
             renderedSensor = prepared.sensor
           }
-          let pixels = try Renderer.composite(edited)
+          let layerPreview = try Self.renderedFilterLayerPreview(request, in: document, edited: edited,
+            enabled: usesRenderedMaskPreview, cachedInput: cachedMaskInput)
+          let pixels = try layerPreview?.edited ?? Renderer.composite(edited)
           func display(_ surface: Surface) throws -> CGImage {
             guard surface.width * surface.height > Surface.maximumDensePixels else {
               return try ColorManagement.displayImage(surface, in: document)
@@ -550,7 +607,8 @@ import PhotoCraftImaging
             let preview = try RasterPreviewRequest.overview(width: surface.width, height: surface.height)
             return try ColorManagement.displayImage(preview.reducing(surface), in: document)
           }
-          let before = needsOriginal ? try display(hasDevelopedOriginal ? pixels : Renderer.composite(document)) : nil
+          let before = needsOriginal
+            ? try display(layerPreview?.original ?? (hasDevelopedOriginal ? pixels : Renderer.composite(document))) : nil
           var bins = [[Float]](repeating:[Float](repeating:0,count:256),count:3)
           let step = max(1,Int(sqrt(Double(pixels.width*pixels.height)/262144)))
           for y in stride(from:0,to:pixels.height,by:step) { try Task.checkCancellation(); for x in stride(from:0,to:pixels.width,by:step) {
@@ -566,12 +624,26 @@ import PhotoCraftImaging
             let height = renderedSensor?.height ?? inspectedSensor?.nativeHeight {
             guideLayout = try RawGeometryRenderer.layout(width: width, height: height,
               geometry: settings.geometry, crop: settings.crop).oriented(settings.orientation)
+          } else if let layerPreview {
+            guideLayout = try RawGeometryRenderer.layout(width: layerPreview.original.width,
+              height: layerPreview.original.height, geometry: nil, crop: nil)
           } else { guideLayout = nil }
+          var maskSamples = cachedMaskSamples
+          if let input = layerPreview?.original, let masks = request.filter.cameraRaw?.renderedMasks {
+            let needsLight = masks.contains(where: \.requiresLuminance)
+            let needsColors = masks.contains(where: \.requiresColorSamples)
+            if (needsLight && maskSamples?.luminance == nil) || (needsColors && maskSamples?.color == nil) {
+              maskSamples = try RenderedCameraRawMaskSamples(input,
+                needsLuminance: needsLight || maskSamples?.luminance != nil,
+                needsColor: needsColors || maskSamples?.color != nil)
+            }
+          }
           let thumbnail = includesThumbnail ? Self.thumbnail(from: image) : nil
           return (image: image, thumbnail: thumbnail, guideLayout: guideLayout,
             original: before, histogram: bins, sensor: renderedSensor,
             upright: edited.layers.first(where: { $0.id == request.id })?.smartObject?.rawDevelopment?.geometry?.upright,
-            rawOutput: retainRawOutput && request.rawDevelopment != nil ? edited : nil)
+            rawOutput: retainRawOutput && request.rawDevelopment != nil ? edited : nil,
+            maskInput: layerPreview?.original, maskSamples: maskSamples)
         }
         let result = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
         try Task.checkCancellation(); guard !closed, token == generation else { return }
@@ -584,6 +656,8 @@ import PhotoCraftImaging
         if let before = result.original { originalImage = before }
         histogram = result.histogram
         sensorRaster = result.sensor
+        renderedMaskInput = result.maskInput
+        renderedMaskSamples = result.maskSamples
         developedRawPreview = result.rawOutput
         if let upright = result.upright, sensorSettings?.geometry?.upright?.projection == nil,
           sensorSettings?.geometry?.upright?.mode == upright.mode {
@@ -623,6 +697,8 @@ import PhotoCraftImaging
     sliderStart = nil
     showCropEditor(false)
     closed = true; generation += 1; task?.cancel(); task = nil; sensorRaster = nil; developedRawPreview = nil
+    renderedMaskInput = nil
+    renderedMaskSamples = nil
     rendering = false; onChange = nil; onSensorChange = nil; onThumbnail = nil
   }
 }

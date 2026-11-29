@@ -112,7 +112,11 @@ struct CameraRawSheet: View {
   private static let xmpType = UTType(filenameExtension: "xmp", conformingTo: .data) ?? .xml
   private static let dngType = UTType("com.adobe.raw-image") ?? .data
   private var defaultOpenAsObject: Bool { filmstrip?.defaultOpenAsObject ?? store.documentController?.cameraRawPreferences.openAsSmartObject ?? false }
-  private var groups: [String] { (model.sensorSettings == nil ? [] : ["Sensor"]) + ["Light","Color","Effects","Curve","Color Mixer","Color Grading","Detail"] + (model.sensorSettings == nil ? [] : (gridInspectorOnly ? ["Geometry"] : ["Crop", "Geometry", "Masking"])) }
+  private var groups: [String] {
+    let global = ["Light", "Color", "Effects", "Curve", "Color Mixer", "Color Grading", "Detail"]
+    if model.sensorSettings != nil { return ["Sensor"] + global + (gridInspectorOnly ? ["Geometry"] : ["Crop", "Geometry", "Masking"]) }
+    return model.supportsRenderedMasking ? global + ["Masking"] : global
+  }
   init(store: EditorStore, workspace: CameraRawWorkspace? = nil, placement: RawPlacementWorkspace? = nil,
     filmstrip: RawFilmstripWorkspace? = nil, filmstripPhoto: UUID? = nil, gridInspectorOnly: Bool = false) {
     self.store = store
@@ -144,6 +148,8 @@ struct CameraRawSheet: View {
         if model.sensorSettings != nil, !gridInspectorOnly {
           Button { group = "Crop"; model.preview = true } label: { Label("Crop", systemImage: "crop") }
             .keyboardShortcut("c", modifiers: [])
+        }
+        if model.supportsMasking, !gridInspectorOnly {
           Button { group = "Masking"; model.preview = true } label: {
             Label("Masking", systemImage: "circle.dashed")
           }
@@ -155,8 +161,8 @@ struct CameraRawSheet: View {
           .keyboardShortcut("k", modifiers: [])
           .help("New Brush Mask (K)")
           .disabled(localMasks.count >= RawLocalMask.maximumCount || model.guideLayout == nil)
-          if group != "Crop" { rotationButtons }
         }
+        if model.sensorSettings != nil, !gridInspectorOnly, group != "Crop" { rotationButtons }
         if savingSource {
           ProgressView().controlSize(.small).accessibilityLabel("Finishing Camera Raw")
         } else if imageExportTask != nil {
@@ -199,7 +205,7 @@ struct CameraRawSheet: View {
                       selectedMaskComponent == nil || $0.orderedComponents.count > 1 || $0.primaryOperation != nil || $0.requiresLuminance
                         || $0.requiresColorRange || $0.brush != nil || $0.automatic != nil
                     } ?? false
-                    let plane = model.sensorRaster?.luminance
+                    let plane = model.maskLuminance
                     let luminanceMap = showLuminanceMap && selectedMaskComponent?.luminance != nil
                     if peopleTarget != nil {
                       if let overlay = peopleOverlay, showMaskOverlay {
@@ -214,13 +220,13 @@ struct CameraRawSheet: View {
                     } else if let draft = brushDraft, let target = activeBrushTarget, showMaskOverlay,
                       let mask = paintedMask(draft, target: target), mask.enabled {
                       RawCompoundMaskOverlay(layout: layout, mask: mask, luminance: plane,
-                        colorPlane: model.sensorRaster?.colorRangeSamples,
+                        colorPlane: model.maskColors,
                         showCoverage: true, photo: image, appearance: maskOverlayAppearance,
                         showLuminanceMap: false, interactive: true)
                     } else if let mask = selectedMask, !mask.orderedComponents.isEmpty,
                       (showMaskOverlay && gradientTool == nil && combinedOverlay && mask.enabled) || luminanceMap {
                       RawCompoundMaskOverlay(layout: layout, mask: mask, luminance: plane,
-                        colorPlane: model.sensorRaster?.colorRangeSamples,
+                        colorPlane: model.maskColors,
                         showCoverage: showMaskOverlay && mask.enabled, photo: image, appearance: maskOverlayAppearance,
                         showLuminanceMap: luminanceMap)
                     }
@@ -488,7 +494,7 @@ struct CameraRawSheet: View {
         let file = try FileHandle(forReadingFrom: url)
         defer { try? file.close() }
         let xmp = url.pathExtension.lowercased() == "xmp"
-        let limit = xmp ? CameraRawXMP.maximumBytes : model.sensorSettings == nil ? 32_768 : RawDevelopment.maximumSettingsJSONBytes
+        let limit = xmp ? CameraRawXMP.maximumBytes : RawDevelopment.maximumSettingsJSONBytes
         let data = try file.read(upToCount: limit + 1) ?? Data()
         try model.loadSettings(data, xmp: xmp)
       } catch { model.error = error.localizedDescription }
@@ -708,7 +714,7 @@ struct CameraRawSheet: View {
       if group == "Curve" { curves }
     }
   }
-  private var localMasks: [RawLinearMask] { model.sensorSettings?.localMasks ?? [] }
+  private var localMasks: [RawLinearMask] { model.maskRecipe.localMasks ?? [] }
 
   private var selectedMask: RawLinearMask? {
     guard gradientTool == nil, brushTarget != .newMask else { return nil }
@@ -752,11 +758,13 @@ struct CameraRawSheet: View {
 
   private var standardMaskControls: some View {
     VStack(alignment: .leading, spacing: 9) {
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: 5) { automaticMaskButtons }
-        VStack(alignment: .leading, spacing: 5) { automaticMaskButtons }
+      if model.sensorSettings != nil {
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 5) { automaticMaskButtons }
+          VStack(alignment: .leading, spacing: 5) { automaticMaskButtons }
+        }
+        .disabled(localMasks.count >= RawLocalMask.maximumCount || model.guideLayout == nil || !model.ready)
       }
-      .disabled(localMasks.count >= RawLocalMask.maximumCount || model.guideLayout == nil || !model.ready)
       if objectTarget != nil {
         Picker("Object Selection", selection: $objectGuideKind) {
           Text("Brush").tag(RawObjectMaskGuide.Kind.brush)
@@ -1216,13 +1224,15 @@ struct CameraRawSheet: View {
 
   private func componentMenu(_ title: String, operation: RawMaskOperation, mask: RawLocalMask) -> some View {
     Menu(title) {
-      Button("Subject") { addAutomaticMask(.subject, to: mask, operation: operation) }.disabled(!model.ready)
-      Button("Sky") { addAutomaticMask(.sky, to: mask, operation: operation) }.disabled(!model.ready)
-      Button("Background") { addAutomaticMask(.background, to: mask, operation: operation) }.disabled(!model.ready)
-      Button("Landscape") { beginLandscape(to: mask, operation: operation) }.disabled(!model.ready)
-      Button("People") { beginPeople(to: mask, operation: operation) }.disabled(!model.ready)
-      Button("Objects") { beginObjectSelection(to: mask, operation: operation) }.disabled(!model.ready)
-      Divider()
+      if model.sensorSettings != nil {
+        Button("Subject") { addAutomaticMask(.subject, to: mask, operation: operation) }.disabled(!model.ready)
+        Button("Sky") { addAutomaticMask(.sky, to: mask, operation: operation) }.disabled(!model.ready)
+        Button("Background") { addAutomaticMask(.background, to: mask, operation: operation) }.disabled(!model.ready)
+        Button("Landscape") { beginLandscape(to: mask, operation: operation) }.disabled(!model.ready)
+        Button("People") { beginPeople(to: mask, operation: operation) }.disabled(!model.ready)
+        Button("Objects") { beginObjectSelection(to: mask, operation: operation) }.disabled(!model.ready)
+        Divider()
+      }
       Button("Brush") { beginBrush(.component(mask.id, operation)) }
       Button("Linear Gradient") { beginGradient(.linear, for: (mask.id, operation)) }
       Button("Radial Gradient") { beginGradient(.radial, for: (mask.id, operation)) }
@@ -1314,7 +1324,7 @@ struct CameraRawSheet: View {
         cancelBrush()
         samplingLuminance.toggle()
       }
-      .disabled(model.sensorRaster?.luminance == nil || model.rendering)
+      .disabled(model.maskLuminance == nil || model.rendering)
       .help("Click a point or drag across an area of the photo.")
       if samplingLuminance {
         Text("Click a point or drag across an area to sample brightness.").font(.caption).foregroundStyle(.secondary)
@@ -1416,15 +1426,15 @@ struct CameraRawSheet: View {
   }
 
   @discardableResult private func deleteComponent() -> Bool {
-    guard let mask = selectedMask, let component = selectedMaskComponent,
-      var settings = model.sensorSettings else { return false }
+    guard let mask = selectedMask, let component = selectedMaskComponent else { return false }
+    var settings = model.maskRecipe
     do { try settings.deleteMaskComponent(in: mask.id, componentID: component.id) }
     catch { maskComponentError = error.localizedDescription; return false }
     cancelBrush()
     cancelGradient()
     componentSelection = nil
     maskComponentError = nil
-    model.changeSensor(settings)
+    model.changeMaskRecipe(settings)
     return true
   }
 
@@ -1442,7 +1452,8 @@ struct CameraRawSheet: View {
 
   private func duplicateMaskComponent() {
     guard model.ready, let mask = selectedMask, let component = selectedMaskComponent,
-      var settings = model.sensorSettings, let layout = model.guideLayout, let image = model.image else { return }
+      let layout = model.guideLayout, let image = model.image else { return }
+    var settings = model.maskRecipe
     do {
       let size = rawPreviewSize(image, viewport: rawPreviewViewport)
       let copy = try settings.duplicateMaskComponent(in: mask.id, componentID: component.id) {
@@ -1452,7 +1463,7 @@ struct CameraRawSheet: View {
       cancelGradient()
       componentSelection = copy
       maskComponentError = nil
-      model.changeSensor(settings)
+      model.changeMaskRecipe(settings)
       focusMaskCanvas()
     } catch {
       maskComponentError = error.localizedDescription
@@ -1460,13 +1471,14 @@ struct CameraRawSheet: View {
   }
 
   @discardableResult private func editMaskGroup(_ action: RawMaskGroupAction) -> Bool {
-    guard model.ready, let mask = selectedMask, var settings = model.sensorSettings,
-      let id = try? settings.editMaskGroup(mask.id, action: action) else { return false }
+    guard model.ready, let mask = selectedMask else { return false }
+    var settings = model.maskRecipe
+    guard let id = try? settings.editMaskGroup(mask.id, action: action) else { return false }
     cancelBrush()
     cancelGradient()
     if action.duplicates || action == .delete { componentSelection = nil }
     maskSelection = action == .delete ? settings.localMasks?.last?.id : id
-    model.changeSensor(settings)
+    model.changeMaskRecipe(settings)
     return true
   }
 
@@ -1568,7 +1580,7 @@ struct CameraRawSheet: View {
   }
 
   private func handleMaskingShortcut(_ event: NSEvent) -> Bool {
-    guard model.sensorSettings != nil, model.guideLayout != nil,
+    guard model.supportsMasking, model.guideLayout != nil,
       !savingSource, !exportingImage, !importing, !exporting, !showingWorkflow, !event.isARepeat
     else { return false }
     if event.keyCode == 53 && peopleTarget != nil {
@@ -1635,6 +1647,7 @@ struct CameraRawSheet: View {
     cancelGradient()
     cancelBrush()
     if let automatic = component.automatic {
+      guard model.sensorSettings != nil else { return false }
       switch automatic.region {
       case .object:
         if let kind = automatic.objectGuide?.kind { objectGuideKind = kind }
@@ -1761,7 +1774,7 @@ struct CameraRawSheet: View {
   }
 
   private func commitGradientMask(_ incoming: RawLinearMask) {
-    guard var settings = model.sensorSettings else { return }
+    var settings = model.maskRecipe
     var masks = localMasks
     var mask = incoming
     if let index = masks.firstIndex(where: { $0.id == mask.id }) {
@@ -1774,7 +1787,7 @@ struct CameraRawSheet: View {
       masks.append(mask)
     }
     settings.localMasks = masks
-    model.changeSensor(settings)
+    model.changeMaskRecipe(settings)
     maskSelection = mask.id
     cancelGradient()
   }

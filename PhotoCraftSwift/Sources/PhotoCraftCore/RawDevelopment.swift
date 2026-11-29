@@ -175,11 +175,9 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
     if let decoderVersion { guard !decoderVersion.isEmpty,decoderVersion.utf8.count <= 64,decoderVersion.utf8.allSatisfy({ (32...126).contains($0) }) else { throw CraftError.invalid("Invalid RAW decoder version.") } }
     try crop?.validate()
     try geometry?.validate()
-    if let localMasks {
-      guard localMasks.count <= RawLinearMask.maximumCount, Set(localMasks.map(\.id)).count == localMasks.count else {
-        throw CraftError.invalid("Use unique identifiers for the RAW mask groups.")
-      }
-      for mask in localMasks { try mask.validate() }
+    try RawLinearMask.validateGroups(localMasks)
+    guard adjustments.renderedMasks == nil else {
+      throw CraftError.invalid("Place RAW source masks in the sensor recipe’s localMasks field.")
     }
     try adjustments.validate()
   }

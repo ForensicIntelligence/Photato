@@ -1,0 +1,346 @@
+{
+  "checkpoint": 859,
+  "status": "qualified",
+  "adobe": {
+    "application": "Photoshop 2026 / Camera Raw Filter 18.1.1",
+    "method": "Load each full-coverage mask XMP into Camera Raw Filter. Export separate 16-bit PNG with sRGB profile. Undo between recipes. Close without saving input.",
+    "sourceSHA256": "0b69eaf73e99fa7c72917dd169d3479ee166077ec0a728861f42754aef1976ea",
+    "profile": "sRGB IEC61966-2.1",
+    "calibrationEV": [
+      -4,
+      -2,
+      -1,
+      -0.5,
+      0.5,
+      1,
+      2,
+      4
+    ],
+    "heldOutEV": [
+      0.25
+    ],
+    "references": [
+      {
+        "ev": -4,
+        "file": "Adobe-Calibration-16-Minus-4.png",
+        "sha256": "d606daba3b297339ec5d521022ad3e036e362cd0d5fc5bb6f07aebcb1ebf939f",
+        "embeddedICC": true
+      },
+      {
+        "ev": -2,
+        "file": "Adobe-Calibration-16-Minus-2.png",
+        "sha256": "a90e701ac8bedb0e2b90113afdb0d066397cc4cc2fd1a45b8b24591f6371864e",
+        "embeddedICC": true
+      },
+      {
+        "ev": -1,
+        "file": "Adobe-Calibration-16-Minus-1.png",
+        "sha256": "a40413d788fb2d198042ca6c608d2c6da7f3b5699916cf6304d9eea6bec15f53",
+        "embeddedICC": true
+      },
+      {
+        "ev": -0.5,
+        "file": "Adobe-Calibration-16-Minus-Half.png",
+        "sha256": "0ec31032abb218b8870006a49f55b5ce6d948d29b0ab9d5d67072ec7db4b921f",
+        "embeddedICC": true
+      },
+      {
+        "ev": 0,
+        "file": "Adobe-Calibration-16-Neutral.png",
+        "sha256": "3b139528b49a5151a6e0bf29473afb9d8509e19af1b4ebc191a5b23dd1344d4c",
+        "embeddedICC": true
+      },
+      {
+        "ev": 0.5,
+        "file": "Adobe-Calibration-16-Plus-Half.png",
+        "sha256": "cd489d79dddabcc2df1a834719c0f52e8c92abd2702869719a902f1f60a7f348",
+        "embeddedICC": true
+      },
+      {
+        "ev": 1,
+        "file": "Adobe-Calibration-16-Plus-1.png",
+        "sha256": "475a4b56ddf185663bef633c46c3b491eebc62b812fcfd6f3a9c11efb056ba50",
+        "embeddedICC": true
+      },
+      {
+        "ev": 2,
+        "file": "Adobe-Calibration-16-Plus-2.png",
+        "sha256": "583513eb0396fca1a2176f451fd334281260e7dfdedad65e520432d3b59dc324",
+        "embeddedICC": true
+      },
+      {
+        "ev": 4,
+        "file": "Adobe-Calibration-16-Plus-4.png",
+        "sha256": "4907ab2356a8b1c88f849581e2c6089d8c94c076ce7ab68e13b1a9cb25c22213",
+        "embeddedICC": true
+      },
+      {
+        "ev": 0.25,
+        "file": "Adobe-Calibration-16-Plus-Quarter.png",
+        "sha256": "144ba9784da98ae75b580c14a3e8ce8b0a3a5c30dd3eccb7a188594548b84198",
+        "embeddedICC": true
+      }
+    ]
+  },
+  "model": {
+    "source": "Sources/PhotoCraftCore/RenderedCameraRawExposure.swift",
+    "workingRGB": "Linear Rec. 2020 with standard D65 primaries",
+    "workingRGBReference": "https://www.w3.org/TR/2026/CRD-css-color-4-20261123/#predefined-rec2020",
+    "tone": "36 neutral ramp control samples per nonzero exposure anchor, from exported PNG codes.",
+    "mask": "Evaluate signed exposure multiplied by continuous coverage and group Amount.",
+    "alpha": "Retain original alpha and pixels outside coverage.",
+    "zeroExposure": "Identity without dithering.",
+    "outsideCalibratedEV": "Extend the nearest endpoint in linear light. Group Amount can exceed the calibrated range."
+  },
+  "native": {
+    "directory": "Tests/PhotoCraftAppTests/Fixtures/Raw",
+    "fixtures": {
+      "camera-raw-filter-mask-adobe.png": "1af6680250272f34cd0f9d3c65e2939e377afd5472103f647ea0affa9032a2e2",
+      "camera-raw-filter-mask-calibration-16-Minus-1.png": "a40413d788fb2d198042ca6c608d2c6da7f3b5699916cf6304d9eea6bec15f53",
+      "camera-raw-filter-mask-calibration-16-Plus-1.png": "475a4b56ddf185663bef633c46c3b491eebc62b812fcfd6f3a9c11efb056ba50",
+      "camera-raw-filter-mask-calibration-16-Plus-Quarter.png": "144ba9784da98ae75b580c14a3e8ce8b0a3a5c30dd3eccb7a188594548b84198",
+      "camera-raw-filter-mask-calibration-16-full.xmp": "67a7b8f189a61f324bcf076190c11387281821e6ee0785da1d0619184b97ef42",
+      "camera-raw-filter-mask-calibration-16-source.png": "0b69eaf73e99fa7c72917dd169d3479ee166077ec0a728861f42754aef1976ea",
+      "camera-raw-filter-mask-gradient.xmp": "e4c00a267d7b33d191ef2c2e20cc94fbb53afbce1efad55534112cf0e88e6ac9",
+      "camera-raw-filter-mask-source.png": "d54c143136b50327d8e8e2934087fbf37febc602347cc49f4b2fe07769436957"
+    },
+    "comparison": "Compare quantized layer sample codes at source depth. Composite previews promote to Float32 and do not exercise the same rendering path.",
+    "unaffectedImageRows": [
+      128,
+      384
+    ],
+    "unaffectedPixelsEqualInput": true,
+    "error": [
+      {
+        "reference": "Partial 8",
+        "depth": "u8",
+        "rows": [
+          0,
+          128
+        ],
+        "samples": 196608,
+        "stock": {
+          "absoluteCodeError": 815817,
+          "maximum": 23
+        },
+        "new": {
+          "absoluteCodeError": 164855,
+          "maximum": 4,
+          "different": 102919
+        }
+      },
+      {
+        "reference": "Partial 8",
+        "depth": "u8",
+        "rows": [
+          128,
+          384
+        ],
+        "samples": 393216,
+        "stock": {
+          "absoluteCodeError": 2400,
+          "maximum": 1
+        },
+        "new": {
+          "absoluteCodeError": 2400,
+          "maximum": 1,
+          "different": 2400
+        }
+      },
+      {
+        "reference": "Minus-1",
+        "depth": "u16",
+        "rows": [
+          0,
+          128
+        ],
+        "samples": 393216,
+        "stock": {
+          "absoluteCodeError": 900004224,
+          "maximum": 11367
+        },
+        "new": {
+          "absoluteCodeError": 6004352,
+          "maximum": 303,
+          "different": 367360
+        }
+      },
+      {
+        "reference": "Minus-1",
+        "depth": "u16",
+        "rows": [
+          128,
+          384
+        ],
+        "samples": 786432,
+        "stock": {
+          "absoluteCodeError": 2401660800,
+          "maximum": 9174
+        },
+        "new": {
+          "absoluteCodeError": 403473536,
+          "maximum": 5396,
+          "different": 702208
+        }
+      },
+      {
+        "reference": "Plus-1",
+        "depth": "u16",
+        "rows": [
+          0,
+          128
+        ],
+        "samples": 393216,
+        "stock": {
+          "absoluteCodeError": 898040832,
+          "maximum": 6596
+        },
+        "new": {
+          "absoluteCodeError": 4851968,
+          "maximum": 95,
+          "different": 357504
+        }
+      },
+      {
+        "reference": "Plus-1",
+        "depth": "u16",
+        "rows": [
+          128,
+          384
+        ],
+        "samples": 786432,
+        "stock": {
+          "absoluteCodeError": 4578932480,
+          "maximum": 32476
+        },
+        "new": {
+          "absoluteCodeError": 1584222208,
+          "maximum": 14339,
+          "different": 726528
+        }
+      },
+      {
+        "reference": "Plus-Quarter",
+        "depth": "u16",
+        "rows": [
+          0,
+          128
+        ],
+        "samples": 393216,
+        "stock": {
+          "absoluteCodeError": 312187904,
+          "maximum": 2964
+        },
+        "new": {
+          "absoluteCodeError": 38936960,
+          "maximum": 459,
+          "different": 392064
+        }
+      },
+      {
+        "reference": "Plus-Quarter",
+        "depth": "u16",
+        "rows": [
+          128,
+          384
+        ],
+        "samples": 786432,
+        "stock": {
+          "absoluteCodeError": 1146668032,
+          "maximum": 14704
+        },
+        "new": {
+          "absoluteCodeError": 499766400,
+          "maximum": 7401,
+          "different": 774144
+        }
+      }
+    ],
+    "live": {
+      "build": 859,
+      "sourceSHA256": "d54c143136b50327d8e8e2934087fbf37febc602347cc49f4b2fe07769436957",
+      "adobePNG": "1af6680250272f34cd0f9d3c65e2939e377afd5472103f647ea0affa9032a2e2",
+      "photatoPNG": "d4d03f2ba80ec019cbb0e9dc905c254bcdaf09947f4d7ea00e450062d0eedabb",
+      "photatoPNGBytes": 6307,
+      "width": 512,
+      "height": 384,
+      "application": "Xcode Debug native Photato",
+      "native": "Opened disposable RGB/8 PNG, loaded Adobe XMP, inspected editable Exposure 1, applied the filter, exported PNG using File > Export > Quick Export as PNG, and undid the filter.",
+      "editedBand": {
+        "channelSamples": 196608,
+        "maximum": 4,
+        "total": 164855,
+        "different": 102919
+      },
+      "unmaskedBand": {
+        "channelSamples": 393216,
+        "equalToOriginal": true
+      }
+    },
+    "debug 859-03": {
+      "passed": 26,
+      "selectedScope": "Rendered masks, Camera Raw overlay, XMP, API, RAW geometry and sensor workflow regressions."
+    },
+    "debugMethods": [
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedCameraRawReadsAdobeMasksAndPreservesPixelsOutsideCoverage",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedExposureImprovesSignedAndHeldOutRGB16Reference",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedMaskFilterKeepsLayerCoordinatesHistoryAndSmartFilterRecipe",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testAutomaticRawMaskOverlayChangesAtAdjustmentBoundaries",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawRadialPreviewMatchesSampledFeatherWithoutContourBands",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawOrientationAfterCropMatchesHTTPAndDNGWithoutRewritingSensorData",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testAuthorizedCameraRawPreferencesControlFutureNativeAndAPISaves",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testCameraRawSettingsMenuAndPersistentStorageChoice",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskPinsFollowThePreviewAndKeepScopedComponentIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedRawInspectionReportsProjectedMaskPins",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMixedMaskDeletionPreservesTheRemainingSubtractComponent",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeEmptyMaskXMPExplicitlyClearsPreviouslyAppliedMasks",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskDeletionPreservesEmptyGroupAndUndoHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskComponentCopiesMatchZoomAndEdgePlacement",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskComponentCopyUsesDisplaySizeAndKeepsHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskGroupEditsKeepTheComponentsAndScopedIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskGroupDuplicationAndInversionAreUndoable",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testCompoundGradientRawAPIKeepsGeometrySourceAndHistory",
+      "PhotoCraftAppTests.RawLinearMaskTests testWholeGroupInversionComplementsSoftAddSubtractAndIntersection",
+      "PhotoCraftAppTests.RawLinearMaskTests testAdobeLinearMaskValuesSurviveEditsAndKeepOpaqueCorrections",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeoplePersistsSeparateCombinedAndIntersectionRecipes",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleValidatesRegionAndMutuallyExclusiveFeatures",
+      "PhotoCraftAppTests.RawPeopleMaskTests testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testFilmstripMaskSynchronizationMergeReplaceAndUndo"
+    ],
+    "optimizedCounts": {
+      "arm64": 630,
+      "x86_64": 630
+    }
+  },
+  "remaining": [
+    "Byte-identical Adobe output including output rounding in neutral and unmasked areas.",
+    "Saturated chroma and clipping dependent on source color.",
+    "Display P3, Adobe RGB and other color profiles, mixed adjustment ordering, high-boost Amount and HDR.",
+    "Creating detector masks and copying masks in the rendered Camera Raw Filter."
+  ],
+  "qualificationAttempt1": {
+    "status": "rejected",
+    "arm64": {
+      "selected": 630,
+      "passed": 616,
+      "new": 42
+    },
+    "x86_64": {
+      "selected": 630,
+      "passed": 616,
+      "new": 42
+    },
+    "diagnostic": "The filter schema held a Swift (Bool) -> [String: Any] function value at cameraRaw. Five nested command schemas failed JSON validation. Authenticated catalogue requests consequently returned an empty object and seven selected test groups aborted or failed.",
+    "debugger": "The isolated Rosetta Panorama test reproduced the abort. LLDB located it in XCTestCore error observation after the catalogue fault.",
+    "repair": {
+      "sources": [
+        "PhotoCraftSwift/Sources/PhotoCraft/AutomationCameraRaw.swift",
+        "PhotoCraftSwift/Sources/PhotoCraft/AutomationRawDevelopment.swift"
+      ],
+      "changes": "Use uniquely named rendered and adjustment schema properties backed by a private builder. Preserve post-repair optimized proof gates.",
+      "priorDebugScope": "The 26 Debug tests and native RGB export were run before the schema-only repair."
+    }
+  }
+}

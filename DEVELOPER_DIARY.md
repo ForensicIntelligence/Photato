@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **858** · The 10 most recent entries, newest first.
+Source build **859** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 859 — Edit Camera Raw masks on RGB layers
+
+Camera Raw Filter supports Brush, linear and radial gradient, Color Range and Luminance Range masks on rendered RGB layers. Masks use the layer’s coordinates and remain editable in Smart Filters and XMP settings. The authenticated filter command applies the same recipe.
+
+An Adobe gradient test image showed a lower pixel error with the new local Exposure renderer. Its largest error at the 8-bit layer depth fell from 23 to 4 code values. The exported PNG preserved every unmasked RGB sample from the input. The RGB/16 reference confirmed lower exposure error at signed one-stop settings and a held-out quarter stop.
+
+Adobe pixel equality remains open. Automatic detector creation, pasting masks in the filter and Amount field gating remain incomplete. Profile-aware HDR rendering, saturated-color response, mixed adjustment order and exposure outside the calibration range need separate matching.
+
+Both optimized builds passed 630 selected methods. The Intel slice ran under Rosetta. The live native test imported the Adobe XMP, applied the edit, exported a PNG and undid it without changing the original. The signed Universal macOS 14+ archive contains 104,023,819 bytes with SHA-256 `602dfb42cd72f19f16db3969922c8473cdb6aa0e5a69c268e81bfa985d758b6f`.
+
+**Development progress.** 23d 16h 6m 29s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-859) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_859.md).
 
 ## 2026-11-29 — Step 858 — Automatically show Camera Raw mask coverage before adjustments
 
@@ -111,15 +125,3 @@ Both optimized builds passed 603 selected methods. The Intel build ran under Ros
 **Development progress.** 23d 11h 38m 58s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-850) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_850.md).
-
-## 2026-11-28 — Step 849 — Mask the sky in Camera Raw
-
-Choose Sky in Camera Raw Masking to adjust the sky independently. Refine the mask with Add, Subtract or Intersect. Photato runs its bundled Core ML model locally. The authenticated API uses the same detector. When synchronizing masks, Photato recalculates the sky on each recipient.
-
-On two real photos, Adobe and Photato edit footprints overlapped at IoU 0.93870 for the sunset and 0.47895 for the annotated street scene. Adobe changed 6,828 pixels of the indoor coffee control. Photato reported no sky and made no edit. These comparisons use −1 EV and a 256-code threshold on 16-bit sRGB exports. The complete RGB samples differ. The model still misses much of a procedural warm sky and misidentifies a procedural indoor scene.
-
-Both optimized builds passed 600 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 84,123,778 bytes with SHA-256 `91f9e88e4141f85d4759d10d24254104c9db7653da45782a3044befb2d34e922`.
-
-**Development progress.** 23d 10h 58m 43s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-849) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_849.md).
