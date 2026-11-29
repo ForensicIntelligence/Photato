@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **849** · The 10 most recent entries, newest first.
+Source build **850** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 850 — Select Landscape features in Camera Raw
+
+Choose Landscape in Camera Raw Masking, select the regions found in the photo, and create separate masks or one mask with editable components. The Photato API can list the detected regions and create the same masks. Photato recalculates Landscape coverage when synchronizing to another photo.
+
+On the same sunset photo, a −1 EV separate Sky edit overlapped Adobe’s edit footprint at IoU 0.93870. The combined Sky and Water edit reached 0.78924. The comparison used a 256-code threshold in 16-bit sRGB exports. Both complete RGB arrays differ from Adobe’s. Water coverage and broader scene testing remain open.
+
+Both optimized builds passed 603 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,522,325 bytes with SHA-256 `998198bc9cdae39b6a4dfa3d96a0a3e415f066b24faa4932852119c1827434c6`.
+
+**Development progress.** 23d 11h 38m 58s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-850) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_850.md).
 
 ## 2026-11-28 — Step 849 — Mask the sky in Camera Raw
 
@@ -115,17 +127,3 @@ Both optimized builds passed 528 selected tests on Apple Silicon and translated 
 **Development progress.** 23d 7h 28m 50s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-841) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_841.md).
-
-## 2026-11-28 — Step 840 — Select brightness bands with Camera Raw Luminance Range
-
-Luminance Range now works as a standalone mask and as a component of a compound mask. The native workspace can sample a point or area, adjust the four brightness limits, invert the range, and display its luminance map. Camera Raw uses the same exposure-neutral samples for the preview, original RAW development, and Photato API.
-
-An owned Adobe-authored DNG reopened with its original brightness limits. The live test sampled a different band, exercised Undo and Redo, and intersected it with a Linear Gradient. Implied rotation and crop remain aligned with the scene. Native archives preserve the editable range and positions in version 101.
-
-Forty-eight Adobe TIFFs document the range response on grayscale and colored scenes. The native render confirms stable coverage while global exposure changes. Adobe output still differs. The largest difference on these inputs follows the global Exposure stage and is recorded separately from the luminance mask. [Validation and measurements](PhotoCraftSwift/docs/SOURCE_PUBLICATION_840.md).
-
-Both optimized builds passed 527 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
-
-**Development progress.** 23d 6h 55m 27s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-840) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_840.md).

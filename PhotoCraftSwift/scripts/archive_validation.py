@@ -192,6 +192,13 @@ def verify_archive(archive: Path, root: Path, *, mode: str = "signed",
         bundled = inside(archive, resources / name)
         require("Exact bundled " + name, bundled.is_file()
                 and digest(model_source / name) == digest(bundled))
+    landscape = inside(archive, resources / "LandscapeSmall.mlmodelc")
+    require("Native Landscape model included", (landscape / "metadata.json").is_file()
+            and (landscape / "weights/weight.bin").is_file())
+    for name in ["LandscapeSmall.provenance.json", "LICENSE-EoMT", "LICENSE-DINOv2"]:
+        bundled = inside(archive, resources / name)
+        require("Exact bundled " + name, bundled.is_file()
+                and digest(model_source / name) == digest(bundled))
     require("App icon included", (resources / "Photato.icns").is_file())
     require("No test bundles or document fixtures", not any(
         path.name == "Tests" or path.name.endswith("Tests.bundle")

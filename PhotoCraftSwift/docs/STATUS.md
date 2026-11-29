@@ -1,3 +1,5 @@
+> **Source checkpoint 850.** Camera Raw Landscape masks with editable regions and per-photo detection. [Qualification](SOURCE_PUBLICATION_850.md).
+
 > **Source checkpoint 849.** Camera Raw Sky masking with local model inference and per-photo synchronization. [Qualification](SOURCE_PUBLICATION_849.md).
 
 > **Source checkpoint 848.** Camera Raw Objects masks support Brush, Rectangle Select and local edits. [Qualification](SOURCE_PUBLICATION_848.md).

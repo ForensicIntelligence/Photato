@@ -126,7 +126,7 @@ extension AutomationCommand {
   func rawAutomaticMaskCommand(_ document: CraftDocument, detector: any ForegroundDetecting) async throws -> Command {
     guard parameters["settings"] == nil, parameters["xmp"] == nil,
       case .object(let fields) = parameters["automaticMask"],
-      Set(fields.keys).isSubset(of: ["region", "targetMaskID", "operation", "objectGuide"]),
+      Set(fields.keys).isSubset(of: ["region", "targetMaskID", "operation", "objectGuide", "features", "separateMasks"]),
       case .string(let label) = fields["region"],
       let region = RawAutomaticMask.Region(rawValue: label) else {
       throw AutomationFailure(status: 400, message: "Supply one automatic RAW mask request.")
@@ -145,6 +145,31 @@ extension AutomationCommand {
       }
       operation = parsed
     } else { operation = .add }
+    if region == .landscape {
+      guard fields["objectGuide"] == nil, case .array(let rawFeatures) = fields["features"],
+            (1...RawLandscapeFeature.allCases.count).contains(rawFeatures.count)
+      else { throw AutomationFailure(status: 400, message: "Supply one or more Landscape features.") }
+      let features = Set(rawFeatures.compactMap { value -> RawLandscapeFeature? in
+        guard case .string(let name) = value else { return nil }
+        return RawLandscapeFeature(rawValue: name)
+      })
+      guard features.count == rawFeatures.count else {
+        throw AutomationFailure(status: 400, message: "Landscape features must be valid and distinct.")
+      }
+      let separate: Bool
+      if let value = fields["separateMasks"] {
+        guard case .bool(let enabled) = value, target == nil else {
+          throw AutomationFailure(status: 400, message: "Choose separateMasks only when creating new masks.")
+        }
+        separate = enabled
+      } else { separate = target == nil }
+      let (layerID, _) = try rawTarget(document)
+      return try await RawSourceIO.landscapeMaskCommand(.init(features: features, separateMasks: separate,
+        target: target, operation: operation), in: document, layerID: layerID, allInstances: rawAllInstances())
+    }
+    guard fields["features"] == nil, fields["separateMasks"] == nil else {
+      throw AutomationFailure(status: 400, message: "Features and separateMasks belong to Landscape requests.")
+    }
     let guide: RawObjectMaskGuide?
     if let input = fields["objectGuide"] {
       guard region == .object, case .object(let parameters) = input,
@@ -273,16 +298,27 @@ extension AutomationService {
     let expected = revision(document.store)
     guard command.revision == expected else { throw AutomationFailure(status:409,message:"Stale document revision.") }
     let (layerID,object) = try command.rawTarget(document.store.document)
+    let detectLandscape: Bool
+    if let value = command.parameters["detectLandscape"] {
+      guard case .bool(let flag) = value else {
+        throw AutomationFailure(status: 400, message: "detectLandscape must be boolean.")
+      }
+      detectLandscape = flag
+    } else { detectLandscape = false }
+    let depth = document.store.document.depth
     let worker = Task.detached {
       let sensor = try RawSourceIO.inspect(object.data, decoderVersion: object.rawDevelopment?.decoderVersion)
       let file = try RawSourceIO.photoInformation(object.data, fileName: object.fileName, sensor: sensor)
-      return (sensor, file)
+      let features = detectLandscape ? try await RawSourceIO.inspectLandscape(object, depth: depth) : nil
+      return (sensor, file, features)
     }
-    let (info, file) = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+    let (info, file, features) = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+    try Task.checkCancellation()
     guard isRunning,shares.contains(where: { $0.id == shareID && $0.document === document }),revision(document.store) == expected else { throw AutomationFailure(status:409,message:"RAW source changed or sharing ended.") }
     var result = try JSONSerialization.jsonObject(with:JSONEncoder().encode(info)) as! [String:Any]
     result["settings"] = try JSONSerialization.jsonObject(with:JSONEncoder().encode(object.rawDevelopment!))
     result["photoInformation"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(file))
+    if let features { result["landscapeFeatures"] = features.map(\.rawValue) }
     result["revision"] = expected
     if RawMarkingAPI.isSingleOriginal(layerID, in: document.store.document) {
       result["photoMarking"] = try RawPhotoMarking.read(in: document.store.document).apiValue
@@ -393,10 +429,18 @@ enum RawLinearMaskAPI {
     ["type": "object", "additionalProperties": false, "required": ["region"],
       "properties": ["region": automaticRegionSchema, "targetMaskID": ["type": "string", "format": "uuid"],
         "operation": ["type": "string", "enum": RawMaskOperation.allCases.map(\.rawValue), "default": "add"],
-        "objectGuide": objectGuideSchema],
+        "objectGuide": objectGuideSchema,
+        "features": ["type": "array", "items": ["type": "string", "enum": RawLandscapeFeature.allCases.map(\.rawValue)],
+          "minItems": 1, "maxItems": RawLandscapeFeature.allCases.count, "uniqueItems": true],
+        "separateMasks": ["type": "boolean", "default": true]],
       "dependentRequired": ["operation": ["targetMaskID"]],
-      "if": ["properties": ["region": ["const": "object"]]], "then": ["required": ["objectGuide"]],
-      "else": ["not": ["required": ["objectGuide"]]]]
+      "allOf": [
+        ["if": ["properties": ["region": ["const": "object"]]], "then": ["required": ["objectGuide"]],
+          "else": ["not": ["required": ["objectGuide"]]]],
+        ["if": ["properties": ["region": ["const": "landscape"]]], "then": ["required": ["features"]],
+          "else": ["not": ["anyOf": [["required": ["features"]], ["required": ["separateMasks"]]]]]],
+        ["not": ["required": ["targetMaskID", "separateMasks"]]],
+      ]]
   }
 
   static var capabilities: [String: Any] { [
@@ -414,7 +458,9 @@ enum RawLinearMaskAPI {
     "automaticNativeArchiveVersion": RawDevelopment.automaticMaskArchiveVersion,
     "objectNativeArchiveVersion": RawDevelopment.objectMaskArchiveVersion,
     "skyNativeArchiveVersion": RawDevelopment.skyMaskArchiveVersion,
+    "landscapeNativeArchiveVersion": RawDevelopment.landscapeMaskArchiveVersion,
     "automaticRequest": automaticRequestSchema,
+    "landscape": "Use raw.inspect with detectLandscape to discover detected classes. One request creates separate masks or one mask with independently editable components.",
     "skyDetector": "Bundled Core ML model analyzes the original RAW frame locally. A photo without detected sky keeps its previous settings.",
     "objectGuides": "Object Brush follows local image edges and Rectangle Select chooses the Vision instances overlapping its guide.",
     "automaticCoverage": "Local Apple Vision subject coverage; Background uses its complement. The stored mask is scene-relative and the detection input is bounded to 2048 pixels per side.",

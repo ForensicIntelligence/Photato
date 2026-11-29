@@ -4958,3 +4958,26 @@ Photato runs its bundled Core ML model on the uncropped RAW frame. Pass a
 Sky requests without an Objects guide. Detection failure preserves the
 document and undo history. The native archive and Photato XMP retain
 sampled coverage. `raw.synchronize` recomputes it on each recipient.
+
+
+## Camera Raw Landscape masks
+
+To list the features detected in this photo, call `raw.inspect` with
+`detectLandscape: true` alongside its `layerID`. The response includes
+`landscapeFeatures` and leaves the document revision and history untouched.
+
+Send `automaticMask.region: "landscape"` with `features` containing one or more
+distinct category names. The available names are `sky`, `snow`,
+`architecture`, `vegetation`, `water`, `naturalGround`, `artificialGround`
+and `mountains`.
+
+```json
+{"command":"raw.develop","revision":"CURRENT_REVISION","parameters":{"layerID":"RAW_LAYER_UUID","automaticMask":{"region":"landscape","features":["sky","water"],"separateMasks":false}}}
+```
+
+By default, the request creates a separate mask per detected feature. Supply
+`separateMasks: false` to create one mask with separately editable components.
+To refine an existing mask, send its `targetMaskID` and an optional `operation`
+instead of `separateMasks`. Intersect uses the union of the requested features.
+An unavailable feature leaves the document and history intact. The native
+archive and Photato XMP retain the feature selections for synchronization.

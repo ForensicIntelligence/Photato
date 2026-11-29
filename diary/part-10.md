@@ -1,5 +1,17 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-29 — Step 850 — Select Landscape features in Camera Raw
+
+Choose Landscape in Camera Raw Masking, select the regions found in the photo, and create separate masks or one mask with editable components. The Photato API can list the detected regions and create the same masks. Photato recalculates Landscape coverage when synchronizing to another photo.
+
+On the same sunset photo, a −1 EV separate Sky edit overlapped Adobe’s edit footprint at IoU 0.93870. The combined Sky and Water edit reached 0.78924. The comparison used a 256-code threshold in 16-bit sRGB exports. Both complete RGB arrays differ from Adobe’s. Water coverage and broader scene testing remain open.
+
+Both optimized builds passed 603 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,522,325 bytes with SHA-256 `998198bc9cdae39b6a4dfa3d96a0a3e415f066b24faa4932852119c1827434c6`.
+
+**Development progress.** 23d 11h 38m 58s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-850) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_850.md).
+
 ## 2026-11-28 — Step 849 — Mask the sky in Camera Raw
 
 Choose Sky in Camera Raw Masking to adjust the sky independently. Refine the mask with Add, Subtract or Intersect. Photato runs its bundled Core ML model locally. The authenticated API uses the same detector. When synchronizing masks, Photato recalculates the sky on each recipient.

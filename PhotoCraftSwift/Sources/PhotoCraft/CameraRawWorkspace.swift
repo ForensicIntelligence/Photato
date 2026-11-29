@@ -45,6 +45,8 @@ import PhotoCraftImaging
   @ObservationIgnored private var automaticMaskTask: Task<Void, Never>?
   private(set) var automaticMaskRegion: RawAutomaticMask.Region?
   private(set) var automaticMaskError: String?
+  @ObservationIgnored private var landscapeAnalysis: RawLandscapeAnalysis?
+  private(set) var landscapeFeatures: Set<RawLandscapeFeature>?
   private(set) var pastingMasks = false
   var ready: Bool { !closed && image != nil && !rendering && error == nil && automaticMaskRegion == nil && !pastingMasks }
 
@@ -265,12 +267,66 @@ import PhotoCraftImaging
     }
   }
 
+  func analyzeLandscape() {
+    guard ready, sliderStart == nil, let current = sensorSettings, let sensor = sensorRaster else { return }
+    cancelAutomaticMask()
+    let token = generation
+    automaticMaskRegion = .landscape
+    automaticMaskTask = Task {
+      do {
+        let analysis = try await RawSourceIO.analyzeLandscape(in: sensor, orientation: current.orientation)
+        try Task.checkCancellation()
+        guard !closed, generation == token, sensorSettings == current else { return }
+        guard !analysis.features.isEmpty else { throw CraftError.invalid("No Landscape features were detected in this photo.") }
+        landscapeAnalysis = analysis
+        landscapeFeatures = analysis.features
+        automaticMaskRegion = nil
+        automaticMaskTask = nil
+      } catch {
+        guard !closed, generation == token, !Task.isCancelled else { return }
+        cancelAutomaticMask()
+        automaticMaskError = error.localizedDescription
+      }
+    }
+  }
+
+  func landscapePreview(_ features: Set<RawLandscapeFeature>) -> RawLocalMask? {
+    try? landscapeAnalysis?.preview(for: features)
+  }
+
+  func addLandscapeMask(_ edit: RawLandscapeMaskEdit, didAdd: @escaping @MainActor (UUID, UUID) -> Void) {
+    guard ready, let current = sensorSettings, let analysis = landscapeAnalysis else { return }
+    automaticMaskError = nil
+    let token = generation
+    automaticMaskRegion = .landscape
+    automaticMaskTask = Task {
+      do {
+        try edit.validate(in: current)
+        let masks = try await analysis.coverage(for: edit.componentFeatures)
+        try Task.checkCancellation()
+        guard !closed, generation == token, sensorSettings == current else { return }
+        let result = try edit.applying(masks, to: current)
+        automaticMaskTask = nil
+        automaticMaskRegion = nil
+        changeSensor(result.settings)
+        didAdd(result.group, result.component)
+      } catch {
+        guard !closed, generation == token, !Task.isCancelled else { return }
+        automaticMaskError = error.localizedDescription
+        automaticMaskRegion = nil
+        automaticMaskTask = nil
+      }
+    }
+  }
+
   func cancelAutomaticMask() {
     automaticMaskTask?.cancel()
     automaticMaskTask = nil
     automaticMaskRegion = nil
     pastingMasks = false
     automaticMaskError = nil
+    landscapeAnalysis = nil
+    landscapeFeatures = nil
   }
 
   func changeSensor(_ value: RawDevelopment,remember: Bool = true) {

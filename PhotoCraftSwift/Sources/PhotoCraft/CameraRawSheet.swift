@@ -23,6 +23,11 @@ struct CameraRawSheet: View {
   @State private var componentSelection: UUID?
   @State private var newComponent: (group: UUID, operation: RawMaskOperation)?
   @State private var objectTarget: (group: UUID?, operation: RawMaskOperation)?
+  @State private var landscapeTarget: (group: UUID?, operation: RawMaskOperation)?
+  @State private var landscapeSelection: Set<RawLandscapeFeature> = []
+  @State private var landscapeHover: RawLandscapeFeature?
+  @State private var landscapeSeparate = true
+  @State private var landscapeOverlay: RawLocalMask?
   @State private var objectGuideKind = RawObjectMaskGuide.Kind.brush
   @State private var objectDraft: RawBrushMask.Stroke?
   @AppStorage("photato.cameraRaw.objects.brushSize") private var objectBrushSize = 15.0
@@ -169,7 +174,12 @@ struct CameraRawSheet: View {
                     } ?? false
                     let plane = model.sensorRaster?.luminance
                     let luminanceMap = showLuminanceMap && selectedMaskComponent?.luminance != nil
-                    if let draft = brushDraft, let target = activeBrushTarget, showMaskOverlay,
+                    if landscapeTarget != nil, model.landscapeFeatures != nil {
+                      if let overlay = landscapeOverlay, showMaskOverlay {
+                        RawCompoundMaskOverlay(layout: layout, mask: overlay, luminance: nil, colorPlane: nil,
+                          showCoverage: true, showLuminanceMap: false)
+                      }
+                    } else if let draft = brushDraft, let target = activeBrushTarget, showMaskOverlay,
                       let mask = paintedMask(draft, target: target), mask.enabled {
                       RawCompoundMaskOverlay(layout: layout, mask: mask, luminance: plane,
                         colorPlane: model.sensorRaster?.colorRangeSamples,
@@ -381,7 +391,16 @@ struct CameraRawSheet: View {
       await model.prepare(document: store.document, draft: draft,
         retainRawOutput: store.initialRawDocument != nil || filmstrip != nil)
     }
+    .onChange(of: model.landscapeFeatures) { previous, current in
+      if previous != nil, current == nil {
+        landscapeTarget = nil
+        landscapeSelection = []
+        landscapeHover = nil
+        landscapeOverlay = nil
+      }
+    }
     .onChange(of: group) { _, selected in
+      if selected != "Masking", landscapeTarget != nil { cancelLandscape() }
       if selected != "Masking" { model.cancelAutomaticMask() }
       if selected != "Masking" { cancelBrush() }
       cropStraightening = false
@@ -654,7 +673,25 @@ struct CameraRawSheet: View {
       enabled: mask.enabled && gradient.enabled, radial: gradient.radial)
   }
 
-  private var maskControls: some View {
+  @ViewBuilder private var maskControls: some View {
+    if let features = model.landscapeFeatures, landscapeTarget != nil {
+      VStack(alignment: .leading, spacing: 9) {
+        landscapeOptions(features)
+        if model.automaticMaskRegion == .landscape {
+          HStack {
+            ProgressView().controlSize(.small)
+            Text("Preparing the Landscape mask…").font(.caption)
+            Button("Cancel", action: cancelLandscape)
+          }
+        }
+        if let error = model.automaticMaskError { Text(error).font(.caption).foregroundStyle(.red) }
+      }
+    } else {
+      standardMaskControls
+    }
+  }
+
+  private var standardMaskControls: some View {
     VStack(alignment: .leading, spacing: 9) {
       ViewThatFits(in: .horizontal) {
         HStack(spacing: 5) { automaticMaskButtons }
@@ -673,7 +710,9 @@ struct CameraRawSheet: View {
         HStack(spacing: 8) {
           ProgressView().controlSize(.small)
           Text("Detecting \(region.rawValue)…").font(.caption)
-          Button("Cancel Detection") { model.cancelAutomaticMask() }
+          Button("Cancel Detection") {
+            if region == .landscape { cancelLandscape() } else { model.cancelAutomaticMask() }
+          }
         }
       }
       if let error = model.automaticMaskError { Text(error).font(.caption).foregroundStyle(.red) }
@@ -781,7 +820,7 @@ struct CameraRawSheet: View {
                 .disabled(mask.orderedComponents.count < 2)
             }
           }
-          let invertTitle = if let automatic = gradient.automatic { "Invert \(automatic.region.title)" }
+          let invertTitle = if let automatic = gradient.automatic { "Invert \(automatic.componentTitle)" }
             else if gradient.brush != nil { "Invert Brush" }
             else if gradient.luminance != nil || gradient.colorRange != nil { "Invert Range" }
             else { "Invert Gradient" }
@@ -830,9 +869,73 @@ struct CameraRawSheet: View {
     Button("Background", systemImage: "rectangle.dashed") { addAutomaticMask(.background) }
       .help("Create an editable mask outside the detected subject.")
       .fixedSize(horizontal: true, vertical: false)
+    Button("Landscape", systemImage: "mountain.2") { beginLandscape() }
+      .help("Choose detected parts of the landscape.")
+      .fixedSize(horizontal: true, vertical: false)
     Button("Objects", systemImage: "viewfinder") { beginObjectSelection() }
       .help("Brush over an object or draw a rectangle around it.")
       .fixedSize(horizontal: true, vertical: false)
+  }
+
+  private func beginLandscape(to mask: RawLocalMask? = nil, operation: RawMaskOperation = .add) {
+    cancelGradient()
+    cancelBrush()
+    cancelObjectSelection()
+    samplingLuminance = false
+    colorSampling = nil
+    landscapeTarget = (mask?.id, operation)
+    landscapeSelection = []
+    landscapeHover = nil
+    landscapeOverlay = nil
+    landscapeSeparate = true
+    group = "Masking"
+    model.preview = true
+    model.analyzeLandscape()
+  }
+
+  private func cancelLandscape() {
+    landscapeTarget = nil
+    landscapeSelection = []
+    landscapeHover = nil
+    landscapeOverlay = nil
+    model.cancelAutomaticMask()
+  }
+
+  private func landscapeOptions(_ available: Set<RawLandscapeFeature>) -> some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text("Landscape Mask Options").font(.subheadline.weight(.semibold))
+      ForEach(RawLandscapeFeature.ordered(available)) { feature in
+        Toggle(feature.title, isOn: Binding(get: { landscapeSelection.contains(feature) }, set: { selected in
+          if selected { landscapeSelection.insert(feature) } else { landscapeSelection.remove(feature) }
+          landscapeOverlay = model.landscapePreview(landscapeSelection)
+        }))
+        .onHover { hovering in
+          landscapeHover = hovering ? feature : nil
+          landscapeOverlay = model.landscapePreview(landscapeHover.map { [$0] } ?? landscapeSelection)
+        }
+      }
+      if landscapeTarget?.group == nil, landscapeSelection.count > 1 {
+        Toggle("Create \(landscapeSelection.count) separate masks", isOn: $landscapeSeparate)
+      }
+      HStack {
+        Button("Cancel", action: cancelLandscape)
+        Spacer()
+        Button("Create") {
+          guard let target = landscapeTarget else { return }
+          model.addLandscapeMask(.init(features: landscapeSelection, separateMasks: landscapeSeparate,
+            target: target.group, operation: target.operation)) { group, component in
+            self.landscapeTarget = nil
+            landscapeOverlay = nil
+            maskSelection = group
+            componentSelection = component
+            showMaskOverlay = true
+            focusMaskCanvas()
+          }
+        }
+        .disabled(landscapeSelection.isEmpty || !model.ready)
+      }
+    }
+    .disabled(model.automaticMaskRegion != nil)
   }
 
   private func beginObjectSelection(to mask: RawLocalMask? = nil, operation: RawMaskOperation = .add) {
@@ -916,6 +1019,7 @@ struct CameraRawSheet: View {
       Button("Subject") { addAutomaticMask(.subject, to: mask, operation: operation) }.disabled(!model.ready)
       Button("Sky") { addAutomaticMask(.sky, to: mask, operation: operation) }.disabled(!model.ready)
       Button("Background") { addAutomaticMask(.background, to: mask, operation: operation) }.disabled(!model.ready)
+      Button("Landscape") { beginLandscape(to: mask, operation: operation) }.disabled(!model.ready)
       Button("Objects") { beginObjectSelection(to: mask, operation: operation) }.disabled(!model.ready)
       Divider()
       Button("Brush") { beginBrush(.component(mask.id, operation)) }
@@ -1223,6 +1327,10 @@ struct CameraRawSheet: View {
     guard model.sensorSettings != nil, model.guideLayout != nil,
       !savingSource, !exportingImage, !importing, !exporting, !showingWorkflow, !event.isARepeat
     else { return false }
+    if event.keyCode == 53 && landscapeTarget != nil {
+      cancelLandscape()
+      return true
+    }
     if event.keyCode == 53 && objectTarget != nil {
       cancelObjectSelection()
       return true

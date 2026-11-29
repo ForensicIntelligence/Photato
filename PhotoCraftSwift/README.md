@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 850.** Camera Raw Landscape masks. [Qualification](docs/SOURCE_PUBLICATION_850.md).
+
 **Source checkpoint 849.** Camera Raw Sky masking. [Qualification](docs/SOURCE_PUBLICATION_849.md).
 
 **Source checkpoint 848.** Camera Raw Objects masks. [Qualification](docs/SOURCE_PUBLICATION_848.md).

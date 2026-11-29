@@ -57,7 +57,14 @@ targets:
     sources:
       - path: Sources/PhotoCraftImaging
         type: syncedFolder
-        excludes: [Resources/SkySegSmall.mlpackage, Resources/SkySegSmall.provenance.json, Resources/LICENSE-SkySeg]
+        excludes:
+          - Resources/SkySegSmall.mlpackage
+          - Resources/SkySegSmall.provenance.json
+          - Resources/LICENSE-SkySeg
+          - Resources/LandscapeSmall.mlpackage
+          - Resources/LandscapeSmall.provenance.json
+          - Resources/LICENSE-EoMT
+          - Resources/LICENSE-DINOv2
     dependencies:
       - target: PhotoCraftCore
         embed: false
@@ -152,6 +159,19 @@ targets:
           - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/SkySegSmall.mlmodelc
           - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/SkySegSmall.provenance.json
           - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/LICENSE-SkySeg
+      - name: Compile bundled Landscape mask model
+        script: '"$SRCROOT/scripts/copy-landscape-model.sh" "$SRCROOT" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"'
+        inputFiles:
+          - $(SRCROOT)/scripts/copy-landscape-model.sh
+          - $(SRCROOT)/Sources/PhotoCraftImaging/Resources/LandscapeSmall.mlpackage/
+          - $(SRCROOT)/Sources/PhotoCraftImaging/Resources/LandscapeSmall.provenance.json
+          - $(SRCROOT)/Sources/PhotoCraftImaging/Resources/LICENSE-EoMT
+          - $(SRCROOT)/Sources/PhotoCraftImaging/Resources/LICENSE-DINOv2
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/LandscapeSmall.mlmodelc
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/LandscapeSmall.provenance.json
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/LICENSE-EoMT
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/LICENSE-DINOv2
       - name: Copy optional person feature model
         script: '"$SRCROOT/scripts/copy-people-model.sh" "$SRCROOT" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"'
         basedOnDependencyAnalysis: false

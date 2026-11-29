@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "latest_recorded_date": "2026-11-28",
+  "latest_recorded_date": "2026-11-29",
   "purpose": "Trace the surviving record from initial source inspection through the current milestone",
   "limits": [
     "This is an evidence inventory, not a complete keystroke, tool-call or commit history.",
@@ -11199,6 +11199,13 @@
       "link": "DEVLOG.md#dev-step-849",
       "section_sha256": "81d8100326135c0867360daa92333e5b652f1523ec6875aea727320afe38cd1e",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-850",
+      "title": "2026-11-29 \u2014 Step 850 \u2014 Select Landscape features in Camera Raw",
+      "link": "DEVLOG.md#dev-step-850",
+      "section_sha256": "1cb01abf58bb6af0216a60cec1417c51c8336bdf81dd2c8285bfbda694fce7ce",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14034,8 +14041,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "9110a67d19076916e59ef92735a9ee5f9165c1925f33b18a0388a5df7f246821",
-      "bytes": 195733,
+      "sha256": "3fdea492972ebc435e07136ba400112ec3e2eb4f96733fec2ed26e0b05c47589",
+      "bytes": 195838,
       "rolling_current_snapshot": false
     },
     {
@@ -15756,8 +15763,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "b9c1b89c5d0353ce31a3d2be75041eae53911fddf308a20e9a4fc826bd9c4bc0",
-      "bytes": 797020,
+      "sha256": "b67f2bc82a0c138db9a5368a83f47fdfea1f3dc001837c689f77587a9521f8f4",
+      "bytes": 798171,
       "rolling_current_snapshot": false
     },
     {
@@ -16040,6 +16047,12 @@
       "path": "docs/CAMERA_RAW_GLOBAL_EXPOSURE_REFERENCE_841.json",
       "sha256": "ca47e830aee3fd61d95e591e33af300f9688b4a88a4cb8b27e2b876560cdaf9c",
       "bytes": 4185,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/CAMERA_RAW_LANDSCAPE_REFERENCE_850.json",
+      "sha256": "d7f6df345bb18d133ff035c3134a380d322a08316bfdb063fde205cb913170f0",
+      "bytes": 12418,
       "rolling_current_snapshot": false
     },
     {
@@ -16530,8 +16543,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "b46c9b6bf2745eecbdec22b91a94541f873d46e4d0647b4964d87173b11f200b",
-      "bytes": 241317,
+      "sha256": "73faf186c614993318f9e76dd435299640034a16bbef64bc8e61f220c908bfd3",
+      "bytes": 241548,
       "rolling_current_snapshot": false
     },
     {
@@ -16608,14 +16621,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "68c352b1b483d499d042e532b27b8d9eea4629086ac5b2b99469c228b2b80e8d",
-      "bytes": 1166607,
+      "sha256": "aa8dbe031daee1e17190cc175bdb2ff5e2fced551f0440073dd09abce0698800",
+      "bytes": 1167950,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "e075790a95504b2aaaf073369b75e28bce0c2b3f58d867fe07bd3a5ffdef7264",
-      "bytes": 5344116,
+      "sha256": "16f99c712e025338b375c2fa9da31119ed2686ccae90ae4f5bea94f9f517d9f3",
+      "bytes": 5346019,
       "rolling_current_snapshot": false
     },
     {
@@ -24960,8 +24973,20 @@
     },
     {
       "path": "docs/SOURCE_PUBLICATION_849.md",
-      "sha256": "1e559b9ddb63f8a34f36b1242a554c86ead9df59229ef02394fb96610b3366b0",
-      "bytes": 2205,
+      "sha256": "23170fbe421b611abdc67e7adcbb855b58a525789dda919e9a570d7ea1acb5cb",
+      "bytes": 2339,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_850.json",
+      "sha256": "e95a2a9d8bbc89286c9c6d8a94686f8f739376dc35c3971b30b7ff45b5ffdd8d",
+      "bytes": 45761,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_850.md",
+      "sha256": "94e7f47938a27388b9b2764929bd3895d4955760b53dd9200e369f054dd8de29",
+      "bytes": 2018,
       "rolling_current_snapshot": false
     },
     {
@@ -25524,8 +25549,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "4791a233a526a8a07cfbf4711136a5402bb7502945ad47c08318947ca5b0da96",
-      "bytes": 539823,
+      "sha256": "fe745d04cd9f97b1e0990243dcaecbb0a15929848e2833a78b9c64b9ca2de6d6",
+      "bytes": 539971,
       "rolling_current_snapshot": false
     },
     {
@@ -28038,8 +28063,8 @@
     }
   ],
   "counts": {
-    "milestones": 849,
-    "evidence_files": 2336,
+    "milestones": 850,
+    "evidence_files": 2339,
     "logs": 0,
     "missing_explicit_references": 704
   }

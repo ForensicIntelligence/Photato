@@ -74,6 +74,7 @@
 		1A79595AEB2A757CAD1BABB0 /* project.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = project.yml; sourceTree = "<group>"; };
 		1E34AE4A1930913C93E85FA7 /* reconcile-inventories.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "reconcile-inventories.py"; sourceTree = "<group>"; };
 		21575FFED931A12E3776C713 /* inspect-rgb16-matte-reference.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "inspect-rgb16-matte-reference.py"; sourceTree = "<group>"; };
+		255C67F3C2A8A91E35C15E00 /* archive_validation.cpython-314.pyc */ = {isa = PBXFileReference; path = "archive_validation.cpython-314.pyc"; sourceTree = "<group>"; };
 		27FA682E467B5CED4EB2CF2B /* PhotatoIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = PhotatoIcon.png; sourceTree = "<group>"; };
 		2B4A00D08E4D2EB26ACFB2E6 /* fetch-adjustment-fixtures.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "fetch-adjustment-fixtures.py"; sourceTree = "<group>"; };
 		2F046021F4D65C5C30DE6925 /* generate-tonal-steps-oracle.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-tonal-steps-oracle.py"; sourceTree = "<group>"; };
@@ -114,6 +115,7 @@
 		81BD0D9F7B603E0A94F94B91 /* ci-archive.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "ci-archive.py"; sourceTree = "<group>"; };
 		8312A948D501F66B09C3D2FB /* LICENSE-MIT */ = {isa = PBXFileReference; path = "LICENSE-MIT"; sourceTree = "<group>"; };
 		858B2F3F6D8518263737E884 /* copy-imaging-resources.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "copy-imaging-resources.sh"; sourceTree = "<group>"; };
+		8632A914D29A55D2E5CD9CDC /* copy-landscape-model.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "copy-landscape-model.sh"; sourceTree = "<group>"; };
 		87F1614F39D07A8A10129C18 /* convert-distraction-detector.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "convert-distraction-detector.py"; sourceTree = "<group>"; };
 		886AE68819C3CDCE85490F1C /* Photato-PCC.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Photato-PCC.entitlements"; sourceTree = "<group>"; };
 		89B501547E10784817616B51 /* generate-grid-geometry-fixtures.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-grid-geometry-fixtures.py"; sourceTree = "<group>"; };
@@ -164,7 +166,16 @@
 		F0D0B3939F401A0B4AB2ADA6 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				"Resources/LICENSE-DINOv2",
+				"Resources/LICENSE-EoMT",
 				"Resources/LICENSE-SkySeg",
+				Resources/LandscapeSmall.mlpackage/Data,
+				Resources/LandscapeSmall.mlpackage/Data/com.apple.CoreML,
+				Resources/LandscapeSmall.mlpackage/Data/com.apple.CoreML/model.mlmodel,
+				Resources/LandscapeSmall.mlpackage/Data/com.apple.CoreML/weights,
+				Resources/LandscapeSmall.mlpackage/Data/com.apple.CoreML/weights/weight.bin,
+				Resources/LandscapeSmall.mlpackage/Manifest.json,
+				Resources/LandscapeSmall.provenance.json,
 				Resources/SkySegSmall.mlpackage/Data,
 				Resources/SkySegSmall.mlpackage/Data/com.apple.CoreML,
 				Resources/SkySegSmall.mlpackage/Data/com.apple.CoreML/model.mlmodel,
@@ -261,6 +272,7 @@
 				548A9147AB6B8A42BA6BB9A1 /* convert-paint-by-example.py */,
 				420CE54B1AA4C3B2F234DC1C /* convert-related-elements.py */,
 				858B2F3F6D8518263737E884 /* copy-imaging-resources.sh */,
+				8632A914D29A55D2E5CD9CDC /* copy-landscape-model.sh */,
 				FA199405C53DF623B10604F9 /* copy-people-model.sh */,
 				42C8DC381E5F563EC0120827 /* copy-sky-model.sh */,
 				D8E7B40DB32E558718A61700 /* copy-upscale-model.sh */,
@@ -333,6 +345,7 @@
 				F1E52008D0B0C8DA55558220 /* verify-rgb16-matte.py */,
 				418E6153DA9F60A03195643D /* verify-upscale-model.py */,
 				BDFBFD9D9590E99302825F2A /* verify-xcode-archive.py */,
+				A0F477110EF3BA601031688D /* __pycache__ */,
 				D72EC7707195EC664C12898B /* people-model */,
 				CCDC5D5A7D959C33186B4714 /* tests */,
 			);
@@ -356,6 +369,14 @@
 				77234E510D2AD4AEB5076478 /* LocalDiffusion-Licenses.txt */,
 			);
 			path = Vendor;
+			sourceTree = "<group>";
+		};
+		A0F477110EF3BA601031688D /* __pycache__ */ = {
+			isa = PBXGroup;
+			children = (
+				255C67F3C2A8A91E35C15E00 /* archive_validation.cpython-314.pyc */,
+			);
+			path = __pycache__;
 			sourceTree = "<group>";
 		};
 		AA1116B5C4D90447A2DF0EE4 = {
@@ -495,6 +516,7 @@
 				4768EFF765884782BFB00909 /* Frameworks */,
 				C4EE6E293E21FA55E015C393 /* Build Photato icon */,
 				D238C0DAFB6BCFC84C43EDBA /* Compile bundled sky mask model */,
+				6B08362A604E075D852458B6 /* Compile bundled Landscape mask model */,
 				0EA62C60183E290946B30961 /* Copy optional person feature model */,
 			);
 			buildRules = (
@@ -629,6 +651,33 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"$SRCROOT/scripts/copy-people-model.sh\" \"$SRCROOT\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"";
+		};
+		6B08362A604E075D852458B6 /* Compile bundled Landscape mask model */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/scripts/copy-landscape-model.sh",
+				"$(SRCROOT)/Sources/PhotoCraftImaging/Resources/LandscapeSmall.mlpackage/",
+				"$(SRCROOT)/Sources/PhotoCraftImaging/Resources/LandscapeSmall.provenance.json",
+				"$(SRCROOT)/Sources/PhotoCraftImaging/Resources/LICENSE-EoMT",
+				"$(SRCROOT)/Sources/PhotoCraftImaging/Resources/LICENSE-DINOv2",
+			);
+			name = "Compile bundled Landscape mask model";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/LandscapeSmall.mlmodelc",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/LandscapeSmall.provenance.json",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/LICENSE-EoMT",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/LICENSE-DINOv2",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"$SRCROOT/scripts/copy-landscape-model.sh\" \"$SRCROOT\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"";
 		};
 		C4EE6E293E21FA55E015C393 /* Build Photato icon */ = {
 			isa = PBXShellScriptBuildPhase;

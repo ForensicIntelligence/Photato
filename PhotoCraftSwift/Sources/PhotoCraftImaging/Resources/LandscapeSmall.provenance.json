@@ -1,0 +1,33 @@
+{
+  "model": "EoMT-S / COCO panoptic 640",
+  "upstream": "https://huggingface.co/tue-mps/coco_panoptic_eomt_small_640_2x/tree/10f5326794a8ce7e0e975791033ae1c13aec3767",
+  "safetensorsSHA256": "516b0b23acace639cc27739593881dda1c0010b3bec06aae138b615717fb8855",
+  "modelCode": "https://github.com/tue-mps/eomt/tree/aa017c34afbe023de9462b17ae6067b52fef9867",
+  "backboneCode": "https://github.com/facebookresearch/dinov2/tree/7764ea0f912e53c92e82eb78a2a1631e92725fc8",
+  "licenses": [
+    "MIT",
+    "Apache-2.0"
+  ],
+  "coreML": {
+    "target": "macOS 14",
+    "computePrecision": "float16",
+    "compression": {
+      "transformerMLPWeights": "6-bit per-tensor k-means palette",
+      "otherLargeWeights": "signed 8-bit per-channel symmetric quantization",
+      "smallWeights": "retain float16",
+      "compressionThreshold": 2048
+    }
+  },
+  "conversionEnvironment": {
+    "torch": "2.7.0",
+    "transformers": "5.0.0",
+    "coremltools": "9.0",
+    "scikit-learn": "1.8.0",
+    "scipy": "1.17.1"
+  },
+  "sourceFilesSHA256": {
+    "Data/com.apple.CoreML/model.mlmodel": "e6fd20bce86dd2334ffe9a5159c22f8f1cb9485dad736dd52dabd7baf9ca209b",
+    "Data/com.apple.CoreML/weights/weight.bin": "aecf8cb605b1af21e8e0b241e19af504a30223b3bf971f767435314fb3f5477e",
+    "Manifest.json": "c3d3340252f8eea101af8fd549302fb630b867e5fba1b935ef85b6c3043a8c80"
+  }
+}

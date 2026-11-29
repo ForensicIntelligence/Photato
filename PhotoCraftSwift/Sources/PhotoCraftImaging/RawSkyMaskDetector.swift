@@ -11,6 +11,13 @@ actor RawSkyMaskDetector {
   private var model: MLModel?
 
   func mask(in image: Surface) throws -> SelectionMask {
+    guard let coverage = try maskIfDetected(in: image) else {
+      throw CraftError.invalid("No sky was detected in this photo.")
+    }
+    return coverage
+  }
+
+  func maskIfDetected(in image: Surface) throws -> SelectionMask? {
     try Task.checkCancellation()
     let model = try loadedModel()
     let input = try Self.inputBuffer(RasterIO.displayImage(image))
@@ -21,13 +28,8 @@ actor RawSkyMaskDetector {
       throw CraftError.unavailable("The sky model did not return a mask.")
     }
     let probabilities = try Self.probabilities(in: buffer)
-    guard probabilities.contains(where: { $0 >= 0.5 }) else {
-      throw CraftError.invalid("No sky was detected in this photo.")
-    }
-    guard let coverage = try SkySelection.refineModelMask(image, side: Self.side, probabilities: probabilities) else {
-      throw CraftError.invalid("No sky was detected in this photo.")
-    }
-    return coverage
+    guard probabilities.contains(where: { $0 >= 0.5 }) else { return nil }
+    return try SkySelection.refineModelMask(image, side: Self.side, probabilities: probabilities)
   }
 
   private func loadedModel() throws -> MLModel {

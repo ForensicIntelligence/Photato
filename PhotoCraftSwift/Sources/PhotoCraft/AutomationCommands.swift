@@ -151,6 +151,10 @@ struct AutomationCommand: Sendable {
         if name == "document.imageStack",key == "settings" || key == "sources" { properties[key] = key == "settings" ? ImageStackSettings.apiSchema:PhotomergeSettings.sourcesSchema;continue }
         if name == SmartObjectLayerCompAPI.name { properties[key] = key == "compID" ? VariablesAPI.nullableUUID : VariablesAPI.uuid; continue }
         if name == "smartObject.stackMode",key == "mode" { properties[key] = ImageStackSettings.modeSchema;continue }
+        if name == "raw.inspect", key == "detectLandscape" {
+          properties[key] = ["type": "boolean", "default": false]
+          continue
+        }
         if name == "raw.develop" {
           if key == "settings" { properties[key] = RawDevelopment.apiSchema; continue }
           if key == "automaticMask" { properties[key] = RawLinearMaskAPI.automaticRequestSchema; continue }
@@ -517,12 +521,15 @@ struct AutomationCommand: Sendable {
     RawPanoramaAPI.definition,
     RawPanoramaAPI.hdrDefinition,
     RawMarkingAPI.definition,
-    .init(name:"raw.inspect",parameters:["layerID":"RAW Smart Object UUID"],description:"Read sensor/decoder capabilities and retained settings without mutation."),
+    .init(name: "raw.inspect", parameters: ["layerID": "RAW Smart Object UUID",
+      "detectLandscape": "Optional local Landscape analysis"],
+      description: "Read RAW capabilities and retained settings, with optional detected Landscape features.",
+      optionalParameters: ["detectLandscape"]),
     .init(name: "raw.saveSourceSettings", parameters: ["layerID": "Original local RAW layer UUID", "photoMarkingOnly": "Save only the rating and color label"],
       description: "Save the original layer’s Camera Raw settings in the local RAW file or its XMP sidecar. Requires local document saving.",
       optionalParameters: ["photoMarkingOnly"]),
     .init(name: "raw.develop", parameters: ["layerID": "RAW Smart Object UUID", "settings": "Partial RAW settings object",
-      "xmp": "Camera Raw XMP text", "automaticMask": "On-device Subject, Background, or Objects mask request",
+      "xmp": "Camera Raw XMP text", "automaticMask": "On-device Subject, Sky, Background, Landscape, or Objects mask request",
       "allInstances": "Optional boolean, default true"],
       description: "Develop RAW settings, apply XMP, or create an automatic mask through the shared native history.",
       optionalParameters: ["settings", "xmp", "automaticMask", "allInstances"]),

@@ -307,6 +307,34 @@ public enum RawSourceIO {
     return try await input.coverage(region, guide: objectGuide, detector: detector, objectDetector: objectDetector)
   }
 
+  package static func analyzeLandscape(in sensor: SensorRaster, orientation: RawOrientation?) async throws -> RawLandscapeAnalysis {
+    let input = try await AutomaticMaskInput.prepare(sensor, orientation: orientation)
+    return try await RawLandscapeAnalysis.analyze(input.image, presentation: input.presentation)
+  }
+
+  package static func inspectLandscape(_ source: SmartObject, depth: PixelDepth) async throws -> [RawLandscapeFeature] {
+    guard let settings = source.rawDevelopment else { throw CraftError.invalid("Select a RAW Smart Object.") }
+    let depth: PixelDepth = depth == .u8 ? .u16 : depth
+    let sensor = try readSensor(SensorKey(data: source.data, depth: depth, settings: settings), settings: settings)
+    let analysis = try await analyzeLandscape(in: sensor, orientation: settings.orientation)
+    return RawLandscapeFeature.ordered(analysis.features)
+  }
+
+  package static func landscapeMaskCommand(_ edit: RawLandscapeMaskEdit, in document: CraftDocument,
+    layerID: UUID, allInstances: Bool) async throws -> Command {
+    guard let source = document.layers.first(where: { $0.id == layerID })?.smartObject,
+          let settings = source.rawDevelopment
+    else { throw CraftError.invalid("Select a RAW Smart Object.") }
+    try edit.validate(in: settings)
+    let depth: PixelDepth = document.depth == .u8 ? .u16 : document.depth
+    let sensor = try readSensor(SensorKey(data: source.data, depth: depth, settings: settings), settings: settings)
+    let analysis = try await analyzeLandscape(in: sensor, orientation: settings.orientation)
+    let masks = try await analysis.coverage(for: edit.componentFeatures)
+    let result = try edit.applying(masks, to: settings)
+    return try developmentCommand(in: document, layerID: layerID, settings: result.settings,
+      allInstances: allInstances, reusing: sensor).command
+  }
+
   private struct AutomaticMaskInput: Sendable {
     let image: Surface
     let presentation: RawOrientation
@@ -336,6 +364,8 @@ public enum RawSourceIO {
         found = try await RawObjectMaskSelection.coverage(oriented, in: image, detector: objectDetector)
       } else if region == .sky {
         found = try await RawSkyMaskDetector.shared.mask(in: image)
+      } else if region == .landscape {
+        throw CraftError.invalid("Choose the Landscape features to detect.")
       } else {
         found = try await detector.mask(for: image)
       }
@@ -396,6 +426,16 @@ public enum RawSourceIO {
     if let input, automatic.contains(where: { $0.region == .sky }) {
       sky = try await input.coverage(.sky, detector: detector)
     } else { sky = nil }
+    let landscapeFeatures = Set(automatic.compactMap(\.landscapeFeatures))
+    var landscapes: [[RawLandscapeFeature]: RawAutomaticMask] = [:]
+    if let input, !landscapeFeatures.isEmpty {
+      let requests = landscapeFeatures.sorted {
+        $0.map(\.rawValue).lexicographicallyPrecedes($1.map(\.rawValue))
+      }
+      let analysis = try await RawLandscapeAnalysis.analyze(input.image, presentation: input.presentation)
+      let coverages = try await analysis.coverage(for: requests)
+      landscapes = Dictionary(uniqueKeysWithValues: zip(requests, coverages))
+    }
     for mask in masks {
       try Task.checkCancellation()
       var transformed = try mask.transformed(mapping, widthScale: widthScale)
@@ -409,6 +449,11 @@ public enum RawSourceIO {
               detector: detector, objectDetector: objectDetector)
           case .sky:
             result.automatic = sky
+          case .landscape:
+            guard let requested = original.landscapeFeatures, let coverage = landscapes[requested] else {
+              throw CraftError.invalid("The recipient is missing a Landscape feature.")
+            }
+            result.automatic = coverage
           case .subject, .background:
             result.automatic = detected?.selecting(original.region)
           }

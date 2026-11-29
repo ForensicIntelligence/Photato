@@ -15,7 +15,9 @@ let package = Package(
       name: "PhotoCraftImaging",
       dependencies: ["PhotoCraftCore", .product(name: "GuernikaKit", package: "GuernikaKit")],
       resources: [.copy("Resources/FactoryRGB8Gray20.zlib"), .copy("Resources/SkySegSmall.mlpackage"),
-                  .copy("Resources/SkySegSmall.provenance.json"), .copy("Resources/LICENSE-SkySeg")]),
+                  .copy("Resources/SkySegSmall.provenance.json"), .copy("Resources/LICENSE-SkySeg"),
+                  .copy("Resources/LandscapeSmall.mlpackage"), .copy("Resources/LandscapeSmall.provenance.json"),
+                  .copy("Resources/LICENSE-EoMT"), .copy("Resources/LICENSE-DINOv2")]),
     .target(name: "PhotoCraftAI"),
     .executableTarget(
       name: "PhotoCraft", dependencies: ["PhotoCraftCore", "PhotoCraftImaging", "PhotoCraftAI"]),

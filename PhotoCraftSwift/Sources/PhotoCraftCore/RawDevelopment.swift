@@ -98,6 +98,11 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
   public static let automaticMaskArchiveVersion = 104
   public static let objectMaskArchiveVersion = 105
   public static let skyMaskArchiveVersion = 106
+  public static let landscapeMaskArchiveVersion = 107
+
+  package var requiresLandscapeMaskArchive: Bool {
+    localMasks?.contains { mask in mask.orderedComponents.contains { $0.automatic?.region == .landscape } } == true
+  }
 
   package var requiresSkyMaskArchive: Bool {
     localMasks?.contains { mask in mask.orderedComponents.contains { $0.automatic?.region == .sky } } == true
@@ -193,7 +198,7 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
               guard let values = automatic as? [String: Any] else { return false }
               let required = Set(["region", "width", "height", "orientation", "deflatedCoverage"])
               let keys = Set(values.keys)
-              return required.isSubset(of: keys) && keys.isSubset(of: required.union(["objectGuide"]))
+              return required.isSubset(of: keys) && keys.isSubset(of: required.union(["objectGuide", "landscapeFeatures"]))
             }
             if let brush = fields["brush"] {
               guard let values = brush as? [String: Any], Set(values.keys) == ["strokes"],

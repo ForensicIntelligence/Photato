@@ -1,0 +1,411 @@
+{
+  "build": 850,
+  "status": "qualified",
+  "adobe": {
+    "cameraRawVersion": "18.1.1",
+    "separateDefault": true,
+    "sunsetCategories": [
+      "sky",
+      "vegetation",
+      "water",
+      "naturalGround"
+    ],
+    "savedModes": {
+      "sunset-base.dng": [],
+      "sunset-combined.dng": [
+        {
+          "name": "Mask 1",
+          "exposure2012": "-0.25",
+          "components": [
+            {
+              "MaskName": "Water",
+              "MaskSubType": "0",
+              "MaskDigest": "0D020BCED3BC48368B6254CC1972531F"
+            },
+            {
+              "MaskName": "Sky",
+              "MaskSubType": "0",
+              "MaskDigest": "1A2ADD72FFC3CEB6AACE8D855961B593"
+            }
+          ]
+        }
+      ],
+      "sunset-separate.dng": [
+        {
+          "name": "Water",
+          "exposure2012": "0",
+          "components": [
+            {
+              "MaskName": "Water",
+              "MaskSubType": "0",
+              "MaskDigest": "0D020BCED3BC48368B6254CC1972531F"
+            }
+          ]
+        },
+        {
+          "name": "Sky",
+          "exposure2012": "-0.25",
+          "components": [
+            {
+              "MaskName": "Sky",
+              "MaskSubType": "0",
+              "MaskDigest": "1A2ADD72FFC3CEB6AACE8D855961B593"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "referencePhotos": {
+    "iceberg-lake.jpg": "https://npgallery.nps.gov/AssetDetail/d349dce6-ceb6-4928-a9ad-ceb899873086",
+    "many-glacier-hotel.jpg": "https://npgallery.nps.gov/AssetDetail/4dab2453-a5ea-4bd1-867b-8a2f349b9097",
+    "wonder-lake.jpg": "https://npgallery.nps.gov/AssetDetail/1a01b79f-2d27-44f5-86c0-7190ac168ea8"
+  },
+  "mixedPrecisionStudy": {
+    "ADE_train_00016869": {
+      "float16": {
+        "labelAgreementWithFP16": 1.0,
+        "seconds": 0.25766795899835415,
+        "labels": {
+          "person": 2321,
+          "car": 3963,
+          "traffic light": 2536,
+          "road": 107355,
+          "tree-merged": 89477,
+          "sky-other-merged": 38293,
+          "pavement-merged": 7102,
+          "building-other-merged": 42494,
+          "void": 13659
+        }
+      },
+      "mixed": {
+        "labelAgreementWithFP16": 0.9908528645833333,
+        "seconds": 0.49676774999534246,
+        "labels": {
+          "person": 2433,
+          "car": 3937,
+          "traffic light": 2593,
+          "road": 107377,
+          "tree-merged": 89830,
+          "sky-other-merged": 38549,
+          "pavement-merged": 7158,
+          "building-other-merged": 42539,
+          "void": 12784
+        }
+      },
+      "linear8": {
+        "labelAgreementWithFP16": 0.995869140625,
+        "seconds": 0.2277478330070153,
+        "labels": {
+          "person": 2287,
+          "car": 3878,
+          "traffic light": 2599,
+          "road": 107376,
+          "tree-merged": 89462,
+          "sky-other-merged": 38301,
+          "pavement-merged": 7091,
+          "building-other-merged": 42609,
+          "void": 13597
+        }
+      }
+    },
+    "iceberg-lake": {
+      "float16": {
+        "labelAgreementWithFP16": 1.0,
+        "seconds": 0.14797754099708982,
+        "labels": {
+          "river": 115896,
+          "sky-other-merged": 20689,
+          "mountain-merged": 134330,
+          "void": 2365
+        }
+      },
+      "mixed": {
+        "labelAgreementWithFP16": 0.9973067915690866,
+        "seconds": 0.14183612499618903,
+        "labels": {
+          "river": 115650,
+          "sky-other-merged": 20687,
+          "mountain-merged": 134342,
+          "void": 2601
+        }
+      },
+      "linear8": {
+        "labelAgreementWithFP16": 0.9985948477751756,
+        "seconds": 0.1429862079967279,
+        "labels": {
+          "river": 115984,
+          "sky-other-merged": 20700,
+          "mountain-merged": 134322,
+          "void": 2274
+        }
+      }
+    },
+    "indoor-coffee": {
+      "float16": {
+        "labelAgreementWithFP16": 1.0,
+        "seconds": 0.14339724999445025,
+        "labels": {
+          "cup": 58033,
+          "spoon": 7614,
+          "dining table": 192518,
+          "table-merged": 4752,
+          "floor-other-merged": 9859,
+          "void": 504
+        }
+      },
+      "mixed": {
+        "labelAgreementWithFP16": 0.9977605386416862,
+        "seconds": 0.1399388749996433,
+        "labels": {
+          "cup": 58101,
+          "spoon": 7751,
+          "dining table": 192565,
+          "table-merged": 4604,
+          "floor-other-merged": 9845,
+          "void": 414
+        }
+      },
+      "linear8": {
+        "labelAgreementWithFP16": 0.9991473946135832,
+        "seconds": 0.15299649999360554,
+        "labels": {
+          "cup": 58055,
+          "spoon": 7544,
+          "dining table": 192573,
+          "table-merged": 4705,
+          "floor-other-merged": 9853,
+          "void": 550
+        }
+      }
+    },
+    "many-glacier-hotel": {
+      "float16": {
+        "labelAgreementWithFP16": 1.0,
+        "seconds": 0.16114895801001694,
+        "labels": {
+          "house": 38566,
+          "river": 6198,
+          "tree-merged": 38280,
+          "sky-other-merged": 79108,
+          "mountain-merged": 71811,
+          "grass-merged": 63909,
+          "dirt-merged": 7083,
+          "void": 2245
+        }
+      },
+      "mixed": {
+        "labelAgreementWithFP16": 0.9721061197916666,
+        "seconds": 0.1551229580072686,
+        "labels": {
+          "house": 38791,
+          "river": 6156,
+          "tree-merged": 38195,
+          "sky-other-merged": 79166,
+          "mountain-merged": 71736,
+          "grass-merged": 64140,
+          "void": 9016
+        }
+      },
+      "linear8": {
+        "labelAgreementWithFP16": 0.9986686197916667,
+        "seconds": 0.15913845799514093,
+        "labels": {
+          "house": 38559,
+          "river": 6194,
+          "tree-merged": 38263,
+          "sky-other-merged": 79112,
+          "mountain-merged": 71815,
+          "grass-merged": 63971,
+          "dirt-merged": 7092,
+          "void": 2194
+        }
+      }
+    },
+    "nps-sunset-water": {
+      "float16": {
+        "labelAgreementWithFP16": 1.0,
+        "seconds": 0.1511412499967264,
+        "labels": {
+          "bench": 5001,
+          "sea": 29247,
+          "tree-merged": 8285,
+          "sky-other-merged": 152942,
+          "grass-merged": 10722,
+          "void": 101003
+        }
+      },
+      "mixed": {
+        "labelAgreementWithFP16": 0.9933040364583333,
+        "seconds": 0.15889812500972766,
+        "labels": {
+          "bench": 5433,
+          "sea": 29702,
+          "tree-merged": 8173,
+          "sky-other-merged": 152965,
+          "grass-merged": 10165,
+          "void": 100762
+        }
+      },
+      "linear8": {
+        "labelAgreementWithFP16": 0.9973795572916667,
+        "seconds": 0.1515496250067372,
+        "labels": {
+          "bench": 5138,
+          "sea": 29164,
+          "tree-merged": 8324,
+          "sky-other-merged": 152950,
+          "grass-merged": 11125,
+          "void": 100499
+        }
+      }
+    },
+    "wonder-lake": {
+      "float16": {
+        "labelAgreementWithFP16": 1.0,
+        "seconds": 0.14520058300695382,
+        "labels": {
+          "river": 115058,
+          "sky-other-merged": 84904,
+          "mountain-merged": 59038,
+          "grass-merged": 10100,
+          "void": 4180
+        }
+      },
+      "mixed": {
+        "labelAgreementWithFP16": 0.995678425058548,
+        "seconds": 0.14320729199971538,
+        "labels": {
+          "river": 114653,
+          "sky-other-merged": 85262,
+          "mountain-merged": 58750,
+          "grass-merged": 10358,
+          "void": 4257
+        }
+      },
+      "linear8": {
+        "labelAgreementWithFP16": 0.9978337236533957,
+        "seconds": 0.14669383299769834,
+        "labels": {
+          "river": 114921,
+          "sky-other-merged": 85197,
+          "mountain-merged": 58781,
+          "grass-merged": 10268,
+          "void": 4113
+        }
+      }
+    }
+  },
+  "native": {
+    "model": {
+      "model": "EoMT-S / COCO panoptic 640",
+      "upstream": "https://huggingface.co/tue-mps/coco_panoptic_eomt_small_640_2x/tree/10f5326794a8ce7e0e975791033ae1c13aec3767",
+      "safetensorsSHA256": "516b0b23acace639cc27739593881dda1c0010b3bec06aae138b615717fb8855",
+      "modelCode": "https://github.com/tue-mps/eomt/tree/aa017c34afbe023de9462b17ae6067b52fef9867",
+      "backboneCode": "https://github.com/facebookresearch/dinov2/tree/7764ea0f912e53c92e82eb78a2a1631e92725fc8",
+      "licenses": [
+        "MIT",
+        "Apache-2.0"
+      ],
+      "coreML": {
+        "target": "macOS 14",
+        "computePrecision": "float16",
+        "compression": {
+          "transformerMLPWeights": "6-bit per-tensor k-means palette",
+          "otherLargeWeights": "signed 8-bit per-channel symmetric quantization",
+          "smallWeights": "retain float16",
+          "compressionThreshold": 2048
+        }
+      },
+      "conversionEnvironment": {
+        "torch": "2.7.0",
+        "transformers": "5.0.0",
+        "coremltools": "9.0",
+        "scikit-learn": "1.8.0",
+        "scipy": "1.17.1"
+      },
+      "sourceFilesSHA256": {
+        "Data/com.apple.CoreML/model.mlmodel": "e6fd20bce86dd2334ffe9a5159c22f8f1cb9485dad736dd52dabd7baf9ca209b",
+        "Data/com.apple.CoreML/weights/weight.bin": "aecf8cb605b1af21e8e0b241e19af504a30223b3bf971f767435314fb3f5477e",
+        "Manifest.json": "c3d3340252f8eea101af8fd549302fb630b867e5fba1b935ef85b6c3043a8c80"
+      }
+    },
+    "liveCombined": true,
+    "liveTwoEditableComponents": true,
+    "liveDefaultSeparate": true,
+    "liveExposureUndo": true,
+    "liveGroupUndo": true,
+    "liveSourcePreservation": true,
+    "dngReplayMatchesRGB": true,
+    "focusedTests": [
+      "testLandscapeLabelFamiliesKeepNonLandscapeObjectsOutside",
+      "testSeparateAndCombinedLandscapeMasksPreserveEditableComponents",
+      "testAuthenticatedLandscapeCreatesOneEditableGroupAndUndoRestoresSource",
+      "testSkyCoveragePersistsAndRecalculatesOnEachRecipient",
+      "testAuthenticatedSkyMaskCommitsAndUndoes",
+      "testVisionObjectGuideChoosesEachOverlappingInstanceAndRejectsDistractors",
+      "testOrientedObjectMaskStoresARecalculableGuideAndOriginalData",
+      "testAuthenticatedBrushObjectGuideCommitsAndUndoes",
+      "testAutomaticRawAPIHistoryDNGAndArchiveRetainCoverage",
+      "testFilmstripMaskSynchronizationMergeReplaceAndUndo"
+    ],
+    "availableCategories": [
+      "sky",
+      "snow",
+      "architecture",
+      "vegetation",
+      "water",
+      "naturalGround",
+      "artificialGround",
+      "mountains"
+    ],
+    "optimizedStatus": {
+      "arm64": 603,
+      "x86_64": 603
+    }
+  },
+  "comparison": {
+    "threshold16BitCodes": 256,
+    "sampleDimensions": [
+      1000,
+      750
+    ],
+    "sRGBICC": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+    "museumReference": "https://www.nps.gov/npgallery/AssetDetail/cc571041-1525-4648-b2d2-34e0f76238fe",
+    "adobeCameraRaw": "18.1.1",
+    "exposureEV": -1,
+    "modes": {
+      "separate": {
+        "adobeChangedPixels": 395733,
+        "nativeChangedPixels": 374055,
+        "footprintIoUAbove256": 0.9387049410295092,
+        "meanEditedRGBAbsoluteError16Bit": 3992.0490666666665,
+        "meanEditDeltaAbsoluteError16Bit": 744.1169555555556,
+        "exactRGB": false
+      },
+      "combined": {
+        "adobeChangedPixels": 567035,
+        "nativeChangedPixels": 450382,
+        "footprintIoUAbove256": 0.7892394188850063,
+        "meanEditedRGBAbsoluteError16Bit": 4412.5899973333335,
+        "meanEditDeltaAbsoluteError16Bit": 2662.383278222222,
+        "exactRGB": false
+      }
+    },
+    "tiffSHA256": {
+      "base-native": "5f66bea53173b85b6a3ea881a07da1363bc93606dfaacd32d3c77f9983018caa",
+      "base-adobe-ref": "40ce437409502f96289cef2c74ceae561405551cb46eaa7b33f7a246ae2d53f5",
+      "combined-native": "55275ea9e55590bafbe25763984c1fa2cb7bdb2c5a4e904142d7d110860ed775",
+      "combined-adobe-ref": "ec81534eb2887765897ebb6c1546831d5eb309e64fe142cebd979fcc0536ea5c",
+      "separate-native": "b602153a8aebd5635229cc2fd44b46fe5cb7f008bfaa2aeadf28d864f06e982f",
+      "separate-adobe-ref": "3f85c3e9926a145a6c5713a4d349771ae5f1ea59d2294f4cb7a9315f9b81a0e6"
+    }
+  },
+  "remaining": [
+    "Broader scene and category qualification",
+    "Water boundaries",
+    "Adobe output identity",
+    "Adobe automatic mask interchange",
+    "Physical Intel qualification"
+  ]
+}

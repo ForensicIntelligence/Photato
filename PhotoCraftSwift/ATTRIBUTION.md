@@ -192,3 +192,11 @@ Core ML conversion by Twist Labs of the U²-Net-small demo weights released by
 xiongzhu666. The MIT notice and pinned model provenance ship with the app.
 [Published Core ML package](https://huggingface.co/twistlabs/fotometis-sky/tree/97dfe50bf3fe4dc02badea287512afaf4ce857c2) ·
 [Original weights and license](https://github.com/xiongzhu666/Sky-Segmentation-and-Post-processing/tree/1f7811b32b64ddc957269defff84bc87a3f0b74f).
+
+
+Landscape masking uses EoMT-S COCO panoptic weights from the Mobile Perception
+Systems Lab at TU/e under the MIT license. The model uses Meta Platforms'
+DINOv2 backbone under Apache 2.0. Photato converts the published weights to
+Core ML and ships the license notices and model provenance.
+[Published EoMT checkpoint](https://huggingface.co/tue-mps/coco_panoptic_eomt_small_640_2x/tree/10f5326794a8ce7e0e975791033ae1c13aec3767) ·
+[DINOv2](https://github.com/facebookresearch/dinov2).
