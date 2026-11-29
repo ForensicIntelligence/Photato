@@ -1,3 +1,5 @@
+> **Source checkpoint 867.** The native and authenticated Camera Raw filter paths support eligible large RGB layers. [Qualification](SOURCE_PUBLICATION_867.md).
+
 > **Source checkpoint 865.** The native and authenticated Camera Raw renderer uses a calibrated positive local Exposure response. [Qualification](SOURCE_PUBLICATION_865.md).
 
 > **Source checkpoint 864.** The rendered filter and authenticated API export portable Adobe detector recipes. [Qualification](SOURCE_PUBLICATION_864.md).

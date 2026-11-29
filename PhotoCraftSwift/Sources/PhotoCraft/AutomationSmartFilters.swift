@@ -43,6 +43,8 @@ extension SmartFilterStack {
       "stackSchema": apiSchema, "layerStateSchema": apiStateSchema, "maximumFilters": maximumFilters,
       "largeRGBStacks":["kinds":RasterFilterEngine.pagedFilterKinds.map(\.rawValue),
         "maximumDimension":Surface.maxDimension,"logicalMaximumPixels":Surface.maxPixels,
+        "cameraRaw":["maximumDimension":CameraRawEngine.maximumRenderedDimension,
+          "maximumPixels":CameraRawEngine.maximumRenderedPixels],
         "maximumOutputPatchPixels":RasterGeometry.maximumPatchPixels,
         "behavior":"Affine placement, ordered editable filters, per-filter blend/opacity/visibility, selection and pixel masks share the native engine. Source bytes and original samples remain unchanged.",
         "limits":"Other filter families, non-RGB and Warp retain separate limits. Mask Feather affects the projected support of sparse RGB stacks. Embedded source64MiB and owned-content256MiB remain independent; dense capacity, RSS, throughput and Photoshop/platform parity remain open."],

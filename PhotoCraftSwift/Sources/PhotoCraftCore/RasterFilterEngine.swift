@@ -14,6 +14,14 @@ public enum RasterFilterEngine {
     else { throw CraftError.invalid("Filters require an unlocked pixel layer.") }
     if filter.relight?.isIdentity==true{return}
     if source.width > maximumPixels/source.height {
+      if let settings = filter.cameraRaw, document.colorMode == .rgb,
+        document.inkMode == nil, document.restrictedMode == nil {
+        guard CameraRawEngine.supportsLargeRenderedLayer(width: source.width, height: source.height) else {
+          throw CraftError.unsupported("Camera Raw supports layers up to 65,000 pixels on either axis and 536,870,912 pixels total.")
+        }
+        try applyCameraRaw(settings, source: source, index: index, document: &document, paged: true)
+        return
+      }
       guard pagedFilterKinds.contains(filter.kind),document.colorMode == .rgb,
         document.inkMode==nil,document.restrictedMode==nil else {
         throw CraftError.unsupported("This filter or mode retains its 8,388,608-pixel preparation limit.")
@@ -36,7 +44,7 @@ public enum RasterFilterEngine {
     if filter.kind == .perspectiveWarp { try PerspectiveEngine.apply(filter.perspective!,to:layerID,in:&document);return }
     if filter.kind == .puppetWarp { try PuppetEngine.apply(filter.puppet!,to:layerID,in:&document); return }
     if filter.kind == .cameraRaw {
-      try applyCameraRaw(filter.cameraRaw!, source: source, layerID: layerID, index: index, document: &document); return
+      try applyCameraRaw(filter.cameraRaw!, source: source, index: index, document: &document); return
     }
     if filter.kind == .lensCorrection, filter.lens!.isIdentity { return }
     if filter.kind == .blurGallery, filter.gallery!.isIdentity { return }
@@ -153,23 +161,82 @@ public enum RasterFilterEngine {
   }
 
 
-  static func applyCameraRaw(_ settings: CameraRawSettings, source: Surface, layerID: UUID, index: Int, document: inout CraftDocument) throws {
+  static func applyCameraRaw(_ settings: CameraRawSettings, source: Surface, index: Int,
+    document: inout CraftDocument, paged: Bool = false) throws {
     if settings.isIdentity { return }
-    let edited = try CameraRawEngine.develop(source,settings:settings)
-    let matrix = document.layers[index].coordinateTransform, protectAlpha = document.isTransparencyLocked(layerID)
-    let linear = document.depth == .f32
-    var result = source
-    for y in 0..<source.height { try Task.checkCancellation(); for x in 0..<source.width {
-      let q = matrix.point(Double(x)+0.5,Double(y)+0.5)
-      let coverage = document.selectionCoverage(x:Int(floor(q.x)),y:Int(floor(q.y)))
-      if coverage <= 0 { continue }
-      let before = linear ? source.linearPixel(x:x,y:y) : source.pixel(x:x,y:y)
-      if protectAlpha && before.a == 0 { continue }
-      let after = linear ? edited.linearPixel(x:x,y:y) : edited.pixel(x:x,y:y)
-      let value = coverage >= 1 ? after : before.mixing(after,coverage:coverage)
-      if linear { result.setLinearPixel(x:x,y:y,value) } else { result.setPixel(x:x,y:y,value) }
-    } }
+    let layer = document.layers[index]
+    let limit = paged ? CameraRawEngine.maximumRenderedPixels : maximumPixels
+    let crop = paged && CameraRawEngine.hasIndependentLightAdjustments(source, settings: settings)
+      ? cameraRawSelectionPatch(in: document, transform: layer.coordinateTransform, source: source) : nil
+    if let crop, crop.width == 0 || crop.height == 0 { return }
+    let input = try crop.map { try source.cropped(to: $0) } ?? source
+    let edited = try CameraRawEngine.develop(input, settings: settings, maximumPixels: limit)
+    let result = try composeCameraRaw(edited, over: source, layer: layer,
+      in: document, paged: paged, editedCrop: crop)
+    try Task.checkCancellation()
     document.layers[index].content = .raster(result)
+  }
+
+  package static func composeCameraRaw(_ edited: Surface, over source: Surface, layer: Layer,
+    in document: CraftDocument, sampleToLayer: Transform2D = .identity, paged: Bool = false,
+    editedCrop: IntRect? = nil) throws -> Surface {
+    let matrix = layer.coordinateTransform * sampleToLayer
+    let protectAlpha = document.isTransparencyLocked(layer.id)
+    let hasSelection = document.selection != nil || document.selectionMask != nil
+    func blend(_ before: Pixel, _ after: Pixel, x: Int, y: Int) -> Pixel? {
+      if protectAlpha && before.a == 0 { return nil }
+      let coverage: Float
+      if hasSelection {
+        let q = matrix.point(Double(x) + 0.5, Double(y) + 0.5)
+        coverage = document.selectionCoverage(x: Int(floor(q.x)), y: Int(floor(q.y)))
+      } else {
+        coverage = 1
+      }
+      if coverage <= 0 { return nil }
+      return coverage >= 1 ? after : before.mixing(after, coverage: coverage)
+    }
+    let linear = document.depth == .f32
+    if paged {
+      if !hasSelection && !protectAlpha { return edited }
+      if let patch = editedCrop ?? cameraRawSelectionPatch(in: document, transform: matrix, source: source) {
+        let originX = editedCrop?.x ?? 0, originY = editedCrop?.y ?? 0
+        return try source.compositingPixels(in: patch, sampleEncoding: linear ? .linearRGB : .sRGB) { x, y, before in
+          let after = linear ? edited.linearPixel(x: x - originX, y: y - originY)
+            : edited.pixel(x: x - originX, y: y - originY)
+          return blend(before, after, x: x, y: y)
+        }
+      }
+      return try PagedSmartFilterStorage.combine(source, edited, pointwise: !hasSelection) { a, b, x, y in
+        blend(a, b, x: x, y: y) ?? a
+      }
+    }
+    var result = source
+    for y in 0..<source.height {
+      try Task.checkCancellation()
+      for x in 0..<source.width {
+        let before = linear ? source.linearPixel(x: x, y: y) : source.pixel(x: x, y: y)
+        let after = linear ? edited.linearPixel(x: x, y: y) : edited.pixel(x: x, y: y)
+        guard let value = blend(before, after, x: x, y: y) else { continue }
+        if linear { result.setLinearPixel(x: x, y: y, value) }
+        else { result.setPixel(x: x, y: y, value) }
+      }
+    }
+    return result
+  }
+
+  private static func cameraRawSelectionPatch(in document: CraftDocument, transform: Transform2D,
+    source: Surface) -> IntRect? {
+    let selection = document.selectionMask == nil ? document.selection : document.selectionMask?.bounds
+    guard let selection, (1...Surface.maxDimension).contains(selection.width),
+      (1...Surface.maxDimension).contains(selection.height),
+      let inverse = try? transform.inverted() else { return nil }
+    let viewport = IntRect(x: 0, y: 0, width: source.width, height: source.height)
+    // Outset the bounds before projection. The shared blend still samples exact document-space coverage.
+    let projection = inverse * .translation(Double(selection.x) - 1, Double(selection.y) - 1)
+    guard let patch = try? projection.viewportBounds(width: selection.width + 2, height: selection.height + 2,
+      in: viewport), patch.width <= RasterGeometry.maximumPatchPixels / max(1, patch.height)
+    else { return nil }
+    return patch
   }
 
   static func gaussian(_ source: [Sample], _ w: Int, _ h: Int, _ sigma: Double) throws -> [Sample] {

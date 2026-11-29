@@ -884,7 +884,33 @@ For a readable account of the project from the beginning, see [Photato developme
 | 863 | 2026-11-29 | [Preserve existing masks when loading Adobe XMP presets](#dev-step-863) |
 | 864 | 2026-11-29 | [Export editable Adobe Camera Raw detector presets](#dev-step-864) |
 | 865 | 2026-11-29 | [Improve positive Camera Raw Exposure on RGB color](#dev-step-865) |
+| 866 | 2026-11-29 | [Develop a paged path for large Camera Raw Filter layers](#dev-step-866) |
+| 867 | 2026-11-29 | [Match the observed Camera Raw Filter size limit](#dev-step-867) |
 <!-- history-index:end -->
+
+<a id="dev-step-867"></a>
+
+## 2026-11-29 — Step 867 — Match the observed Camera Raw Filter size limit
+
+**Qualified source checkpoint.** Build 865 is `5496c4eb0fde99ff00fa92d281213775c059b07d`.
+
+Camera Raw Filter accepts eligible RGB layers up to 65,000 pixels per axis and 536,870,912 pixels total. Large pixel layers show a reduced overview, with full-resolution Apply. Smart Filters retain their editable recipe and original content. The authenticated Photato API uses the same limits and renderer.
+
+The installed Adobe Camera Raw Filter opened the 32,768 × 16,384 reference and rejected a fixture with one extra row. It opened a 65,000-pixel-wide reference and disabled the menu item at 65,001 pixels wide. A small feathered selection on a 65,000 × 130 RGB16 layer reduced Debug pointwise Apply from 11.78 seconds to 1.66 milliseconds. The full surface matched build 866 across 33,800,000 channel words. The Clarity comparison retained full input and also matched every word. Both optimized architectures applied Exposure and Temperature to a fully populated synthetic raster at the full limit. Each matched 6,417 RGBA samples against the corresponding native tile. Native and authenticated large-layer and Smart Filter tests cover undo, editable recipes and exact admission boundaries.
+
+Dense spatial-filter performance, natural-image workloads and large Smart Filter preview speed still need measurement. The sample equivalence tests compare Photato builds. Exact output against Adobe remains open.
+
+Both optimized builds passed 651 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,243,028 bytes with SHA-256 `e9f89e2953cbdfe826e41ba9477775f26bc0c84c97c9948b3478872c3388380d`.
+
+**Development progress.** 23d 18h 18m 38s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+<a id="dev-step-866"></a>
+
+## 2026-11-29 — Step 866 — Develop a paged path for large Camera Raw Filter layers
+
+The internal build lifted the shared 8,388,608-pixel restriction for RGB layers. Native and authenticated Apply, editable Smart Filters, undo and bounded overview display worked on sparse 512-million-pixel layers. Both optimized test runs passed 650 methods. A fully populated synthetic 512-million-pixel layer passed a global Exposure and Temperature probe on Apple Silicon. Adobe's live plug-in opened a larger document, so the larger-layer work was held for the measured limit in build 867.
+
+[Capacity reference](CAMERA_RAW_RENDERED_LAYER_CAPACITY_REFERENCE_867.json).
 
 <a id="dev-step-865"></a>
 

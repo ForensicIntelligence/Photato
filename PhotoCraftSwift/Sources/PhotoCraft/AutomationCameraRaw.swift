@@ -29,11 +29,14 @@ extension CameraRawSettings {
      "portableDetectorXMPExport": true,
      "renderedGradientShortcuts":["linear":"G","radial":"J"],
      "localMaskCoordinates":"Normalized pixels of the layer or Smart Filter input.",
+     "largeRGBLayers":["maximumDimension":CameraRawEngine.maximumRenderedDimension,
+       "maximumPixels":CameraRawEngine.maximumRenderedPixels,
+       "commands":["filter.apply","smartFilter.set"],"preview":"Bounded overview before full-resolution RGB raster application."],
      "preset":"Load or save standard Camera Raw XMP for supported controls. Photato JSON presets retain all native values. XMP conversion is available through cameraRaw.settings.convert.",
      "controls":controls.map { ["key":$0.key,"title":$0.title,"group":$0.group] },
      "workflow":"RGB Camera Raw Filter with editable Smart Filters; sensor RAW decoding is not provided by this filter.",
      "adobe":"Published /v2/edit light, color saturation/vibrance, effects, noiseReduction, sharpness and sharpen subsets share this engine. Other edits and Camera Raw action descriptors fail explicitly.",
-     "limits":"8,388,608 layer pixels, RGB image target; no Adobe pixel/model equivalence or PSD/PSB editable Camera Raw descriptor interchange."]
+      "limits":"Camera Raw supports RGB raster layers and compatible Smart Filters through 512 megapixels and 65,000 pixels per axis. Other modes retain their existing limits. Adobe pixel fidelity and PSD/PSB editable Camera Raw descriptors remain open."]
   }
 }
 

@@ -4,6 +4,14 @@ import Foundation
 public enum CameraRawEngine {
   typealias M = CameraRawMath
   typealias RGB = SIMD3<Float>
+  public static let maximumRenderedDimension = 65_000
+  public static let maximumRenderedPixels = 536_870_912
+
+  package static func supportsLargeRenderedLayer(width: Int, height: Int) -> Bool {
+    (1...maximumRenderedDimension).contains(width) && (1...maximumRenderedDimension).contains(height)
+      && width <= maximumRenderedPixels / height
+  }
+
   public static func develop(_ source: Surface, settings s: CameraRawSettings, maximumPixels: Int = RasterFilterEngine.maximumPixels) throws -> Surface {
     try s.validate(); try Task.checkCancellation()
     guard (1...Surface.maxPixels).contains(maximumPixels), source.width <= maximumPixels/source.height else { throw CraftError.unsupported("Camera Raw exceeds its pixel budget.") }
@@ -19,6 +27,13 @@ public enum CameraRawEngine {
         colorPlane: samples.color, maximumPixels: maximumPixels, renderedRGB: true)
     }
     if source.width * source.height > Surface.maximumDensePixels {
+      if source.tileCount == 0, hasIndependentLightAdjustments(source, settings: s),
+        s.temperature != 0 || s.tint != 0 || s.exposure != 0 {
+        let sample = try source.reframedImplicitValue(width: 1, height: 1)
+        let adjusted = try applyLightGains(sample, gains: lightGains(s))
+        return try source.reframedImplicitValue(width: source.width, height: source.height,
+          sample: adjusted.pixel(x: 0, y: 0), linear: false)
+      }
       return try developPaged(source, settings: s)
     }
     return try developBand(source, settings: s, canvasHeight: source.height, top: 0)
@@ -27,8 +42,7 @@ public enum CameraRawEngine {
   private static func developBand(_ source: Surface, settings s: CameraRawSettings,
     canvasHeight: Int, top: Int) throws -> Surface {
     let adjustsLightGains = s.temperature != 0 || s.tint != 0 || s.exposure != 0
-    if adjustsLightGains, source.colorEncoding == .sRGB, source.depth != .f32,
-      usesOnlyLightGains(s) {
+    if adjustsLightGains, hasIndependentLightAdjustments(source, settings: s) {
       return try applyLightGains(source, gains: lightGains(s))
     }
     var pixels = try prepareRGB(source, settings: s)
@@ -109,6 +123,10 @@ public enum CameraRawEngine {
       try paged.append(developed, atX: 0, atY: y)
     }
     return try paged.finish()
+  }
+
+  static func hasIndependentLightAdjustments(_ source: Surface, settings: CameraRawSettings) -> Bool {
+    source.colorEncoding == .sRGB && source.depth != .f32 && usesOnlyLightGains(settings)
   }
 
   private static func usesOnlyLightGains(_ settings: CameraRawSettings) -> Bool {

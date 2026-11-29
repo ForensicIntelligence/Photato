@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 867.** Camera Raw Filter supports larger pixel layers and Smart Objects. [Qualification](docs/SOURCE_PUBLICATION_867.md).
+
 **Source checkpoint 865.** Positive local Exposure improves rendered RGB color fidelity. [Qualification](docs/SOURCE_PUBLICATION_865.md).
 
 **Source checkpoint 864.** Export editable detector presets for Adobe Camera Raw. [Qualification](docs/SOURCE_PUBLICATION_864.md).

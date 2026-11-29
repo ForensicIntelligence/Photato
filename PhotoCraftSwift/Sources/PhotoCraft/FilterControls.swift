@@ -161,6 +161,19 @@ extension EditorStore {
     if kind == .lightingEffects || kind == .relight{return document.colorMode == .rgb && document.inkMode==nil && document.restrictedMode==nil && editingChannel==nil && effectiveComponentTargets.isEmpty && canBeginFilter}
     if document.inkMode != nil, editingChannel == nil { return canEditInkChannels && InkChannelCommand.filters.contains(kind) }
     if !effectiveComponentTargets.isEmpty { return canEditModeComponents && ModeComponentEdit.filters.contains(kind) }
+    if kind == .cameraRaw, document.colorMode == .rgb, document.restrictedMode == nil {
+      guard !editingComponent, !geometryBusy, transformDraft == nil, !hasToneDraft, !editingMask,
+        let layer = activeLayer, !document.isImageLocked(layer.id),
+        selectedLayerIDs.isEmpty || selectedLayerIDs == [layer.id], case .raster(let pixels) = layer.content
+      else { return false }
+      if layer.smartObject != nil {
+        guard let bounds = try? SmartFilterEngine.renderBounds(layer, in: document) else { return false }
+        return bounds.width <= RasterFilterEngine.maximumPixels / bounds.height
+          || CameraRawEngine.supportsLargeRenderedLayer(width: bounds.width, height: bounds.height)
+      }
+      return pixels.width <= RasterFilterEngine.maximumPixels / pixels.height
+        || CameraRawEngine.supportsLargeRenderedLayer(width: pixels.width, height: pixels.height)
+    }
     if RasterFilterEngine.pagedFilterKinds.contains(kind),document.colorMode == .rgb,
       editingChannel==nil,!editingComponent,!geometryBusy,transformDraft==nil,!hasToneDraft,!editingMask,
       let layer=activeLayer,!document.isImageLocked(layer.id),
@@ -184,6 +197,14 @@ extension EditorStore {
     if kind == .puppetWarp { return canBeginFilter && editingChannel == nil && activeLayer.map { (try? PuppetEngine.validateTarget(document,layerID:$0.id)) != nil } == true }
     return canBeginFilter && (editingChannel == nil || (kind != .cameraRaw && kind != .liquify))
   }
+  func cameraRawLayerNeedsDedicatedPreview(_ layer: Layer) -> Bool {
+    if layer.smartObject != nil, let bounds = try? SmartFilterEngine.renderBounds(layer, in: document) {
+      return bounds.width > RasterFilterEngine.maximumPixels / bounds.height
+    }
+    guard case .raster(let pixels) = layer.content else { return false }
+    return pixels.width > RasterFilterEngine.maximumPixels / pixels.height
+  }
+
   func beginFilter(_ kind: RasterFilter.Kind) {
     guard canBeginFilterKind(kind) else { return }
     if let target=currentMaskFilterTarget,let layer=activeLayer {
@@ -218,7 +239,8 @@ extension EditorStore {
     if kind == .filterGallery { filter.artistic?.effects[0].foreground = brush.color;filter.artistic?.effects[0].background = backgroundColor }
     if kind == .addNoise { filter.seed = UInt32.random(in: .min ... .max) }
     filterDraft = FilterDraft(id: layer.id, filter: filter, channelTarget:editingChannel, modeComponents:effectiveComponentTargets)
-    if kind == .lightingEffects || kind == .relight{filterDraft?.preview=false}
+    if kind == .lightingEffects || kind == .relight
+      || (kind == .cameraRaw && cameraRawLayerNeedsDedicatedPreview(layer)) { filterDraft?.preview = false }
     render()
   }
   func cancelFilter() {lightingWorkspace?.close();lightingWorkspace=nil;relightWorkspace?.close();relightWorkspace=nil;shadowWorkspace?.close();shadowWorkspace=nil;classicDetailWorkspace?.close();classicDetailWorkspace=nil;otherVideoWorkspace?.close();otherVideoWorkspace=nil;renderWorkspace?.close();renderWorkspace=nil;stylizeWorkspace?.close();stylizeWorkspace=nil; pixelateWorkspace?.close();pixelateWorkspace=nil; distortionWorkspace?.close();distortionWorkspace=nil; lensBlurWorkspace?.close();lensBlurWorkspace=nil; photoDetailWorkspace?.close();photoDetailWorkspace=nil; artisticGalleryWorkspace?.close();artisticGalleryWorkspace=nil; wideAngleWorkspace?.close();wideAngleWorkspace=nil; lensCorrectionWorkspace?.close();lensCorrectionWorkspace=nil; blurGalleryWorkspace?.close();blurGalleryWorkspace=nil; perspectiveWorkspace?.close();perspectiveWorkspace=nil;puppetWorkspace?.close();puppetWorkspace=nil;filterDraft = nil; render() }

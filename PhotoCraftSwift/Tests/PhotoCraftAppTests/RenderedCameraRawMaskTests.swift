@@ -113,6 +113,222 @@ final class RenderedCameraRawMaskTests: XCTestCase {
     }
   }
 
+  @MainActor func testMaximumRenderedCameraRawOverviewAndHTTPApplyRetainFullLayer() async throws {
+    let originalSize = CGSize(width: 32_768, height: 16_384)
+    var original = try CraftDocument(width: Int(originalSize.width), height: Int(originalSize.height))
+    let id = try XCTUnwrap(original.activeLayerID)
+    let fill = Pixel(0.31, 0.49, 0.62)
+    let pixels = try Surface(width: original.width, height: original.height, fill: fill)
+    original.layers[0].content = .raster(pixels)
+    XCTAssertEqual(CameraRawEngine.maximumRenderedPixels, 536_870_912)
+    XCTAssertEqual(original.width * original.height, CameraRawEngine.maximumRenderedPixels)
+    let workspace = CameraRawWorkspace()
+    let editor = EditorStore(document: original)
+    defer { workspace.close(); editor.renderTask?.cancel(); editor.geometryTask?.cancel() }
+    editor.updateViewport(size: CGSize(width: 600, height: 400), backingScale: 1)
+    XCTAssertTrue(editor.canBeginFilterKind(.cameraRaw))
+    editor.beginFilter(.cameraRaw)
+    var draft = try XCTUnwrap(editor.filterDraft)
+    XCTAssertFalse(draft.preview)
+    var settings = CameraRawSettings()
+    settings.exposure = 0.75
+    draft.filter.cameraRaw = settings
+    await workspace.prepare(document: original, draft: draft)
+    XCTAssertTrue(workspace.ready, workspace.error ?? "Camera Raw preview unavailable.")
+    XCTAssertTrue(workspace.usesReducedPreview)
+    XCTAssertEqual(workspace.image?.width, 1280)
+    XCTAssertEqual(workspace.image?.height, 640)
+    XCTAssertEqual(workspace.guideLayout?.width, original.width)
+    XCTAssertEqual(workspace.guideLayout?.height, original.height)
+    XCTAssertEqual(editor.document, original)
+    let before = try XCTUnwrap(workspace.originalImage)
+    XCTAssertEqual(before.width, 1280)
+    let copy = try XCTUnwrap(workspace.copySettings([.masking]))
+    XCTAssertEqual(copy.sourceSize?.width, original.width)
+    editor.filterDraft = draft
+    editor.commitFilter()
+    await editor.geometryTask?.value
+    XCTAssertNil(editor.error)
+    let applied = editor.document
+    let result = try raster(applied)
+    XCTAssertEqual(result.width * result.height, CameraRawEngine.maximumRenderedPixels)
+    XCTAssertEqual(result.tileCount, 0)
+    let reference = try CameraRawEngine.develop(Surface(width: 1, height: 1, fill: fill), settings: settings)
+    XCTAssertEqual(result.pixel(x: result.width - 1, y: result.height - 1), reference.pixel(x: 0, y: 0))
+    XCTAssertEqual(editor.session.undoStack.count, 1)
+    await editor.undo()
+    XCTAssertEqual(editor.document, original)
+
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      shared.store.updateViewport(size: CGSize(width: 600, height: 400), backingScale: 1)
+      try service.share(shared)
+      let payload = try JSONSerialization.jsonObject(with: JSONEncoder().encode(settings))
+      let status = try await helper.edit(service, shared, "filter.apply",
+        ["layerID": id.uuidString, "filter": ["kind": "cameraRaw", "cameraRaw": payload]])
+      XCTAssertEqual(status, 200)
+      XCTAssertEqual(shared.store.document, applied)
+      let undo = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undo, 200)
+      XCTAssertEqual(shared.store.document, original)
+    }
+  }
+
+  @MainActor func testLargeCameraRawSmartFiltersAndOutOfBoundsGuards() async throws {
+    var original = try CraftDocument(width: 32_768, height: 16_384)
+    let id = try XCTUnwrap(original.activeLayerID)
+    let fill = Pixel(0.25, 0.46, 0.72)
+    original.layers[0].content = .raster(try Surface(width: original.width, height: original.height, fill: fill))
+    try SmartObjectIO.convert(in: original, selected: [id]).apply(to: &original)
+    let layer = try XCTUnwrap(original.layers.first)
+    XCTAssertNotNil(layer.smartObject)
+    var settings = CameraRawSettings()
+    settings.exposure = 0.75
+    var filter = RasterFilter(.cameraRaw)
+    filter.cameraRaw = settings
+    var native = original
+    try Command.applyFilter(layer.id, filter).apply(to: &native)
+    let filtered = try XCTUnwrap(native.layers.first)
+    XCTAssertEqual(filtered.smartObject, layer.smartObject)
+    XCTAssertEqual(filtered.content, layer.content)
+    let rendered = try SmartObjectIO.renderedLayer(filtered, in: native)
+    guard case .raster(let output) = rendered.content else {
+      XCTFail("Expected an RGB Smart Filter result."); return
+    }
+    let reference = try CameraRawEngine.develop(Surface(width: 1, height: 1, fill: fill), settings: settings)
+    XCTAssertEqual(output.pixel(x: output.width - 1, y: output.height - 1), reference.pixel(x: 0, y: 0))
+    XCTAssertEqual(try NativeArchive.decodePaged(NativeArchive.encodeChunked(native)), native)
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      shared.store.updateViewport(size: CGSize(width: 600, height: 400), backingScale: 1)
+      try service.share(shared)
+      let stack = try XCTUnwrap(filtered.smartFilters)
+      var payload = stack.apiState
+      payload.removeValue(forKey: "hasMask")
+      payload.removeValue(forKey: "maskTransform")
+      let status = try await helper.edit(service, shared, "smartFilter.set",
+        ["layerID": layer.id.uuidString, "stack": payload])
+      XCTAssertEqual(status, 200)
+      let api = try XCTUnwrap(shared.store.document.layers.first)
+      XCTAssertEqual(api.smartObject, layer.smartObject)
+      XCTAssertEqual(api.smartFilters?.filters.first?.filter, filter)
+      XCTAssertEqual(try SmartObjectIO.renderedLayer(api, in: shared.store.document).content, rendered.content)
+      let undo = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undo, 200)
+      XCTAssertEqual(shared.store.document, original)
+    }
+
+    for (width, height) in [(65_001, 130), (32_768, 16_385)] {
+      var oversized = try CraftDocument(width: width, height: height)
+      let before = oversized
+      let target = try XCTUnwrap(oversized.activeLayerID)
+      let store = EditorStore(document: oversized)
+      defer { store.renderTask?.cancel() }
+      XCTAssertFalse(store.canBeginFilterKind(.cameraRaw))
+      XCTAssertThrowsError(try Command.applyFilter(target, filter).apply(to: &oversized))
+      XCTAssertEqual(oversized, before)
+    }
+  }
+
+  func testPagedCameraRawMaskExposureKeepsSamplesAcrossPatchEdges() throws {
+    let width = 63_500, height = 568
+    let fill = Pixel(0.31, 0.49, 0.62)
+    let source = try Surface(width: width, height: height, depth: .u16, fill: fill)
+    XCTAssertGreaterThan(width * height, Surface.maximumDensePixels)
+    var mask = RawLinearMask(name: "Right edge coverage",
+      full: PathPoint(63_490.0 / Double(width), 0.5), zero: PathPoint(63_485.0 / Double(width), 0.5))
+    mask[.exposure] = 0.75
+    var settings = CameraRawSettings()
+    settings.renderedMasks = [mask]
+    let result = try CameraRawEngine.develop(source, settings: settings,
+      maximumPixels: CameraRawEngine.maximumRenderedPixels)
+    XCTAssertEqual(result.depth, source.depth)
+    XCTAssertEqual(result.colorEncoding, source.colorEncoding)
+    XCTAssertEqual(result.width, width)
+    XCTAssertEqual(result.height, height)
+    XCTAssertGreaterThan(result.tileCount, 0)
+    XCTAssertLessThan(result.tileCount, 20)
+    let coverage = try RawMaskCoverage(mask: mask, size: CGSize(width: width, height: height),
+      includesLuminance: false, colorPlane: nil)
+    let base = source.pixel(x: 0, y: 0)
+    for y in [0, 63, 64, 511, 512, height - 1] {
+      XCTAssertEqual(result.pixel(x: 0, y: y), base)
+      for x in [63_484, 63_487, 63_488, 63_490, width - 1] {
+        let position = PathPoint((Double(x) + 0.5) / Double(width), (Double(y) + 0.5) / Double(height))
+        let weight = coverage.coverage(at: position, luminance: nil, color: nil)
+        let expected = weight == 0 ? base : RenderedCameraRawExposure.apply(base, stops: 0.75 * weight)
+        let packed = try Surface(width: 1, height: 1, depth: .u16, fill: expected)
+        XCTAssertEqual(result.pixel(x: x, y: y), packed.pixel(x: 0, y: 0), "Sample at \(x), \(y)")
+      }
+      XCTAssertGreaterThan(result.pixel(x: width - 1, y: y).r, base.r)
+    }
+  }
+
+  @MainActor func testMaximumCameraRawFeatheredSelectionPreservesSparseSamplesAndUndo() async throws {
+    let width = 32_768, height = 16_384
+    var original = try CraftDocument(width: width, height: height, depth: .u16)
+    let fill = Pixel(0.27, 0.48, 0.63)
+    let hidden = Pixel(0.91, 0.15, 0.82, 0)
+    var pixels = try Surface(width: width, height: height, depth: .u16, fill: fill)
+    pixels.setPixel(x: 2050, y: 64, hidden)
+    var layer = Layer(name: "RGB", content: .raster(pixels))
+    layer.x = 10
+    layer.y = 3
+    layer.affine = Transform2D(c: 0.5)
+    layer.protection = [.transparency]
+    original.layers = [layer]
+    original.activeLayerID = layer.id
+    let coverage = try SelectionMask.sampledCoverage(width: width, height: height,
+      regions: [IntRect(x: 2090, y: 66, width: 4, height: 2)]) { x, y in
+        guard (2090..<2094).contains(x), (66..<68).contains(y) else { return 0 }
+        return x < 2092 ? 255 : 128
+      }
+    original.setCoverageSelection(coverage)
+    try original.validate()
+    XCTAssertTrue(coverage.isPaged)
+    XCTAssertEqual(width * height, CameraRawEngine.maximumRenderedPixels)
+    var settings = CameraRawSettings()
+    settings.exposure = 0.75
+    settings.temperature = 12
+    var filter = RasterFilter(.cameraRaw)
+    filter.cameraRaw = settings
+    let pool = try Surface(width: 1, height: 1, depth: .u16, fill: fill)
+    let reference = try CameraRawEngine.develop(pool, settings: settings).pixel(x: 0, y: 0)
+    let base = pool.pixel(x: 0, y: 0)
+    let feathered = try Surface(width: 1, height: 1, depth: .u16,
+      fill: base.mixing(reference, coverage: Float(128) / 255)).pixel(x: 0, y: 0)
+
+    var expected = original
+    try Command.applyFilter(layer.id, filter).apply(to: &expected)
+    let output = try raster(expected)
+    XCTAssertEqual(output.width, width)
+    XCTAssertEqual(output.height, height)
+    XCTAssertEqual(output.depth, .u16)
+    XCTAssertLessThanOrEqual(output.tileCount, 4)
+    for (x, y, sample) in [(2047, 63, base), (2048, 63, reference), (2051, 63, feathered),
+      (2052, 63, base), (2048, 64, reference), (2050, 64, pixels.pixel(x: 2050, y: 64)),
+      (width - 1, height - 1, base)] {
+      XCTAssertEqual(output.pixel(x: x, y: y), sample, "Sample at \(x), \(y)")
+    }
+    XCTAssertTrue(expected.selectionMask?.sharesCoverageStorage(with: coverage) == true)
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      shared.store.updateViewport(size: CGSize(width: 600, height: 400), backingScale: 1)
+      try service.share(shared)
+      let payload = try JSONSerialization.jsonObject(with: JSONEncoder().encode(settings))
+      let status = try await helper.edit(service, shared, "filter.apply", ["layerID": layer.id.uuidString,
+        "filter": ["kind": "cameraRaw", "cameraRaw": payload]])
+      XCTAssertEqual(status, 200)
+      XCTAssertEqual(shared.store.document, expected)
+      let undo = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undo, 200)
+      XCTAssertEqual(shared.store.document, original)
+    }
+  }
+
   private func codeError(_ actual: Surface, versus reference: Surface, scale: Float, rows: Range<Int>)
     -> (total: Int, maximum: Int, different: Int) {
     var total = 0, maximum = 0, differing = 0

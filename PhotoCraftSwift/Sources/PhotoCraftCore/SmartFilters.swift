@@ -276,8 +276,11 @@ public enum SmartFilterEngine {
     _ = try Surface(width:bounds.width,height:bounds.height)
     if bounds.width > RasterFilterEngine.maximumPixels / bounds.height {
       guard layer.smartObject != nil,document.colorMode == .rgb,document.inkMode==nil,document.restrictedMode==nil,layer.warp==nil,
-        layer.smartFilters?.enabled != true || layer.smartFilters!.filters.allSatisfy({!$0.enabled || $0.opacity==0 || RasterFilterEngine.pagedFilterKinds.contains($0.filter.kind)}) else {
-        throw CraftError.unsupported("Large Smart Filters currently support the eight basic RGB filters without Warp; other families retain separate preparation limits.")
+        layer.smartFilters?.enabled != true || layer.smartFilters!.filters.allSatisfy({
+          !$0.enabled || $0.opacity == 0 || RasterFilterEngine.pagedFilterKinds.contains($0.filter.kind)
+            || ($0.filter.kind == .cameraRaw && CameraRawEngine.supportsLargeRenderedLayer(width: bounds.width, height: bounds.height))
+        }) else {
+        throw CraftError.unsupported("This Smart Filter stack exceeds the supported RGB preparation bounds.")
       }
     }
     return bounds

@@ -362,14 +362,28 @@ package enum RawLinearMaskRenderer {
     let size = CGSize(width: source.width, height: source.height)
     let coverage = try RawMaskCoverage(mask: mask, size: size, includesLuminance: luminance != nil, colorPlane: colorPlane)
     let width = source.width
-    let bounds = IntRect(x: 0, y: 0, width: width, height: source.height)
-    return try source.compositingPixels(in: bounds) { x, y, pixel in
-      let point = PathPoint((Double(x) + 0.5) / size.width, (Double(y) + 0.5) / size.height)
-      let index = y * width + x
-      let weight = coverage.coverage(at: point, luminance: luminance?[index], color: colorPlane?[index])
-      guard weight > 0 else { return nil }
-      return RenderedCameraRawExposure.apply(pixel, stops: stops * weight)
+    func render(_ patch: Surface, left: Int, top: Int) throws -> Surface {
+      let bounds = IntRect(x: 0, y: 0, width: patch.width, height: patch.height)
+      return try patch.compositingPixels(in: bounds) { px, py, pixel in
+        let x = left + px, y = top + py
+        let point = PathPoint((Double(x) + 0.5) / size.width, (Double(y) + 0.5) / size.height)
+        let index = y * width + x
+        let weight = coverage.coverage(at: point, luminance: luminance?[index], color: colorPlane?[index])
+        guard weight > 0 else { return nil }
+        return RenderedCameraRawExposure.apply(pixel, stops: stops * weight)
+      }
     }
+    guard width * source.height > Surface.maximumDensePixels else { return try render(source, left: 0, top: 0) }
+    let paged = try Surface.PagedBuilder(template: source.reframedImplicitValue(width: width, height: source.height))
+    for top in stride(from: 0, to: source.height, by: Surface.tileSide) {
+      for left in stride(from: 0, to: width, by: 2048) {
+        try Task.checkCancellation()
+        let patch = try source.cropped(to: .init(x: left, y: top, width: min(2048, width - left),
+          height: min(Surface.tileSide, source.height - top)))
+        try paged.append(render(patch, left: left, top: top), atX: left, atY: top)
+      }
+    }
+    return try paged.finish()
   }
 
   private static func blend(_ source: Surface, corrected: Surface, mask: RawLinearMask,

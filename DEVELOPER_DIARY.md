@@ -2,7 +2,25 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **865** · The 10 most recent entries, newest first.
+Source build **867** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 867 — Match the observed Camera Raw Filter size limit
+
+Camera Raw Filter accepts eligible RGB layers up to 65,000 pixels per axis and 536,870,912 pixels total. Large pixel layers show a reduced overview, with full-resolution Apply. Smart Filters retain their editable recipe and original content. The authenticated Photato API uses the same limits and renderer.
+
+Dense spatial-filter performance, natural-image workloads and large Smart Filter preview speed still need measurement. The sample equivalence tests compare Photato builds. Exact output against Adobe remains open.
+
+Both optimized builds passed 651 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,243,028 bytes with SHA-256 `e9f89e2953cbdfe826e41ba9477775f26bc0c84c97c9948b3478872c3388380d`.
+
+**Development progress.** 23d 18h 18m 38s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-867) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_867.md).
+
+## 2026-11-29 — Step 866 — Develop a paged path for large Camera Raw Filter layers
+
+The internal build lifted the shared 8,388,608-pixel restriction for RGB layers. Native and authenticated Apply, editable Smart Filters, undo and bounded overview display worked on sparse 512-million-pixel layers. Both optimized test runs passed 650 methods. A fully populated synthetic 512-million-pixel layer passed a global Exposure and Temperature probe on Apple Silicon. Adobe's live plug-in opened a larger document, so the larger-layer work was held for the measured limit in build 867.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-866).
 
 ## 2026-11-29 — Step 865 — Improve positive Camera Raw Exposure on RGB color
 
@@ -95,27 +113,3 @@ Both optimized builds passed 627 selected methods. The Intel build ran under Ros
 **Development progress.** 23d 15h 4m 07s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-858) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_858.md).
-
-## 2026-11-29 — Step 857 — Select Camera Raw mask components on the photo
-
-Click a pin in Camera Raw to switch to its editable mask component. The Show Unselected Mask Pins preference includes pins from other groups. V hides pins and handles while leaving the coverage overlay independent.
-
-Compared six Adobe gradient and single-dab Brush pin locations on a disposable Bayer DNG made from a public-domain NASA portrait. Verified native pin switching, preference persistence and Undo in the live app. A controlled mixed-mask deletion also matched the surviving Adobe Subtract component and its operation.
-
-Both optimized builds passed 626 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,947,447 bytes with SHA-256 `6d1bbe8a322f4d5b24f1aecda1429a561a975f385bd25aad661551dcb6dd3c59`.
-
-**Development progress.** 23d 14h 46m 01s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-857) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_857.md).
-
-## 2026-11-29 — Step 856 — Delete an editable Camera Raw mask component or group
-
-Press Delete in Camera Raw Masking to remove the selected component or group. The group keeps its adjustments after its last component is removed. Photato's API can perform either edit, and both edits support Undo.
-
-In Camera Raw 18.1.1, deleting the selected duplicate returned focus to its group. Deleting the final component left an empty group and exported a clear-masks flag. The native walkthrough verified both contextual Delete actions, both Undo steps, and ordinary Delete in the name field.
-
-Both optimized builds passed 623 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,895,241 bytes with SHA-256 `e2a4cb2f1e0a8af8ba027b089ec796960c08259f9c0980429070681fe9ef1f69`.
-
-**Development progress.** 23d 14h 25m 34s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-856) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_856.md).

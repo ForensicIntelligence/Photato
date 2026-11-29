@@ -44,7 +44,10 @@ extension EditorStore {
     guard let item = activeLayer?.smartFilters?.filters.first(where: { $0.id == filterID }),canBeginFilterKind(item.filter.kind) else { return }
     filterDraft = FilterDraft(id: layerID, filter: item.filter, filterID: item.id,
       opacity: item.opacity, blendMode: item.blendMode)
-    if item.filter.kind == .lightingEffects || item.filter.kind == .relight{filterDraft?.preview=false}
+    if item.filter.kind == .lightingEffects || item.filter.kind == .relight
+      || (item.filter.kind == .cameraRaw && activeLayer.map(cameraRawLayerNeedsDedicatedPreview) == true) {
+      filterDraft?.preview = false
+    }
     render()
   }
   func createSmartFilterMask(_ id: UUID, selection: Bool) {

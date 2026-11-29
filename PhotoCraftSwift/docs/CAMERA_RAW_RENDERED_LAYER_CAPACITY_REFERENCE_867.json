@@ -1,0 +1,339 @@
+{
+  "source": "Photoshop 2026 Camera Raw Filter 18.1.1",
+  "documentedSize": "https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/introduction-camera-raw.html",
+  "documentedMaximumDimension": 65000,
+  "observed": [
+    {
+      "filename": "Camera-Raw-Rendered-Width-65000.png",
+      "dimension": [
+        65000,
+        32
+      ],
+      "sha256": "90989c85ff38eb45f7f7aa787e0348ead9488a6124cf7cc4a0e796c0bd0c159d",
+      "photoshopOpened": true,
+      "cameraRawFilter": "opened Camera Raw 18.1.1",
+      "closedWithoutSaving": true
+    },
+    {
+      "filename": "Camera-Raw-Rendered-Width-65001.png",
+      "dimension": [
+        65001,
+        32
+      ],
+      "sha256": "a12d80c73ee40ed8bf3b7cbd8d17b2d6af7f346afb0112c0b48692cf3e40dcd9",
+      "photoshopOpened": true,
+      "cameraRawFilter": "disabled in the Filter menu",
+      "closedWithoutSaving": true
+    }
+  ],
+  "photatoPrior": {
+    "applicationGatePixels": 8388608,
+    "nativeAppLayerApply": "rejected the 65,000 by 130 input at the shared preparation gate",
+    "explicitEngineBudget": "processed 8,450,000 RGB layer pixels at 65,000 by 130",
+    "checkedWords": "Both opposite corners matched the small reference under global Exposure +1.0",
+    "debugRealSeconds": 4.06,
+    "maxResidentBytes": 263553024
+  },
+  "photato866": {
+    "status": "local capacity investigation; decimal approximation held from publication",
+    "checks": {
+      "testMaximumRenderedCameraRawOverviewAndHTTPApplyRetainFullLayer": {
+        "layerDimensions": [
+          32000,
+          16000
+        ],
+        "previewDimensions": [
+          1280,
+          640
+        ],
+        "evidence": "Sparse RGB layer, full-size guide and clipboard dimensions, implicit output, native Apply and authenticated HTTP apply equal, one undo.",
+        "debugElapsedSeconds": 1.883
+      },
+      "testLargeCameraRawSmartFiltersAndOutOfBoundsGuards": {
+        "layerDimensions": [
+          32000,
+          16000
+        ],
+        "rejectedDimensions": [
+          [
+            65001,
+            130
+          ],
+          [
+            32000,
+            16001
+          ]
+        ],
+        "evidence": "Sparse RGB Smart Object, original pixels and recipe retained, matching HTTP stack, native archive round trip and undo.",
+        "debugElapsedSeconds": 0.222
+      },
+      "testPagedCameraRawMaskExposureKeepsSamplesAcrossPatchEdges": {
+        "layerDimensions": [
+          63500,
+          568
+        ],
+        "pixels": 36068000,
+        "evidence": "RGB16 calibrated local Exposure checked at 30 sample locations across horizontal and vertical patch boundaries, with six unchanged distant samples.",
+        "debugElapsedSeconds": 19.278
+      }
+    },
+    "unmeasured": [
+      "Dense 512-megapixel native spatial filters and natural-image performance",
+      "Large Smart Filter preview performance",
+      "Byte equality with Adobe Camera Raw"
+    ],
+    "auxiliaryDebugProbe": {
+      "dimensions": [
+        65000,
+        130
+      ],
+      "pixels": 8450000,
+      "passed": true,
+      "exactSampleLocations": 7,
+      "scope": "Affine selection and alpha lock across both paging axes. Expected words come from the original layer and native one-pixel exposure.",
+      "elapsedSeconds": 12.11,
+      "maxResidentBytes": 275693568
+    },
+    "denseOptimizedProbe": {
+      "architecture": "arm64",
+      "dimensions": [
+        32000,
+        16000
+      ],
+      "pixels": 512000000,
+      "storedTiles": 125000,
+      "matchedRGBASamples": 6264,
+      "applySeconds": 35.793717583,
+      "maxResidentBytes": 266911744,
+      "depth": "RGB8",
+      "recipe": {
+        "exposure": 0.75,
+        "temperature": 12
+      },
+      "source": "Fully populated raster with two repeating synthetic texture tiles. Every destination tile was allocated and file-backed.",
+      "sampling": "Compare against the same Photato kernel applied to each individual 64 by 64 reference tile."
+    },
+    "optimizedCounts": {
+      "arm64": 650,
+      "x86_64": 650
+    }
+  },
+  "observedArea": [
+    {
+      "filename": "Owned-Camera-Raw-32000x16000.png",
+      "dimensions": [
+        32000,
+        16000
+      ],
+      "pixels": 512000000,
+      "sha256": "c6bb4cccd9037bd4df1b4a061d6e7f2a6407bb3af40d2751d2101ce30d335469",
+      "photoshopOpened": true,
+      "cameraRawFilter": "opened Camera Raw 18.1.1",
+      "closedWithoutSaving": true
+    },
+    {
+      "filename": "Owned-Camera-Raw-32000x16001.png",
+      "dimensions": [
+        32000,
+        16001
+      ],
+      "pixels": 512032000,
+      "sha256": "6b87db74c4c9464f7a7d63c67aa29828cc49566ab217a7ac96b48ed978764693",
+      "photoshopOpened": true,
+      "cameraRawFilter": "opened Camera Raw 18.1.1",
+      "closedWithoutSaving": true
+    },
+    {
+      "filename": "Owned-Camera-Raw-32768x16384.png",
+      "dimensions": [
+        32768,
+        16384
+      ],
+      "pixels": 536870912,
+      "sha256": "abeebb74af9c1025b40987f6ab98bf9bbbafbedc30ffd285c80ae6a8285c88da",
+      "photoshopOpened": true,
+      "closedWithoutSaving": true,
+      "cameraRawFilter": "opened Camera Raw 18.1.1"
+    },
+    {
+      "filename": "Owned-Camera-Raw-32768x16385.png",
+      "dimensions": [
+        32768,
+        16385
+      ],
+      "pixels": 536903680,
+      "sha256": "1f902942bab58287c3c5e3a9a9c4c7541ecd3b42f6ae338c4b6bfde44f62d465",
+      "photoshopOpened": true,
+      "closedWithoutSaving": true,
+      "cameraRawFilter": "menu item enabled; Photoshop Plugin dialog rejected the area",
+      "dialog": "The image size exceeds the maximum of 536.9 megapixels or 65000 pixels on the long side supported by Adobe Camera Raw."
+    }
+  ],
+  "observedAcceptedPixelCount": 536870912,
+  "observedRejectedPixelCount": 536903680,
+  "photato867": {
+    "status": "qualified",
+    "renderedPixelLimit": 536870912,
+    "selectedAreaProbes": {
+      "architecture": "arm64 Debug",
+      "dimensions": [
+        65000,
+        130
+      ],
+      "selectedShape": "translated and sheared with fractional coverage",
+      "comparisons": {
+        "light": {
+          "baseline-866": {
+            "applySeconds": 11.784666417,
+            "outputTiles": 3048,
+            "checkedWords": 33800000,
+            "changedPixels": 7,
+            "sampleSHA256": "63354f1b8081f8a699844337bccbfabf4ddaf19b364b989b5f5055fb083b332b",
+            "maximumResidentBytes": 434307072
+          },
+          "candidate-867": {
+            "applySeconds": 0.001594167,
+            "outputTiles": 2,
+            "checkedWords": 33800000,
+            "changedPixels": 7,
+            "sampleSHA256": "63354f1b8081f8a699844337bccbfabf4ddaf19b364b989b5f5055fb083b332b",
+            "maximumResidentBytes": 24264704
+          },
+          "candidate-867-corrected": {
+            "applySeconds": 0.001658833,
+            "outputTiles": 2,
+            "checkedWords": 33800000,
+            "changedPixels": 7,
+            "sampleSHA256": "63354f1b8081f8a699844337bccbfabf4ddaf19b364b989b5f5055fb083b332b",
+            "maximumResidentBytes": 24231936
+          }
+        },
+        "spatial": {
+          "baseline-866": {
+            "applySeconds": 160.159677584,
+            "outputTiles": 3048,
+            "checkedWords": 33800000,
+            "changedPixels": 7,
+            "sampleSHA256": "4e033b165d42710404ebeddd414b068c6f79c7a8e512269f29b05830d441742c",
+            "maximumResidentBytes": 941834240
+          },
+          "candidate-867": {
+            "applySeconds": 154.718018209,
+            "outputTiles": 4,
+            "checkedWords": 33800000,
+            "changedPixels": 7,
+            "sampleSHA256": "4e033b165d42710404ebeddd414b068c6f79c7a8e512269f29b05830d441742c",
+            "maximumResidentBytes": 781369344
+          },
+          "candidate-867-corrected": {
+            "applySeconds": 148.559773833,
+            "outputTiles": 4,
+            "checkedWords": 33800000,
+            "changedPixels": 7,
+            "sampleSHA256": "4e033b165d42710404ebeddd414b068c6f79c7a8e512269f29b05830d441742c",
+            "maximumResidentBytes": 781402112
+          }
+        }
+      }
+    },
+    "correctedLimitDebug": {
+      "allPassed": 45,
+      "dimensions": [
+        32768,
+        16384
+      ],
+      "totalPixels": 536870912,
+      "cases": {
+        "testMaximumRenderedCameraRawOverviewAndHTTPApplyRetainFullLayer": 1.911,
+        "testLargeCameraRawSmartFiltersAndOutOfBoundsGuards": 0.237,
+        "testMaximumCameraRawFeatheredSelectionPreservesSparseSamplesAndUndo": 0.062,
+        "testPagedCameraRawMaskExposureKeepsSamplesAcrossPatchEdges": 18.614
+      }
+    },
+    "denseOptimizedProbe": {
+      "dimensions": [
+        32768,
+        16384
+      ],
+      "pixels": 536870912,
+      "depth": "RGB8",
+      "recipe": {
+        "exposure": 0.75,
+        "temperature": 12
+      },
+      "architectures": {
+        "arm64": {
+          "applySeconds": 36.471860291,
+          "mappedTiles": 131072,
+          "matchedRGBASamples": 6417,
+          "maxResidentBytes": 257622016,
+          "viaRosetta": false
+        },
+        "x86_64": {
+          "applySeconds": 49.225866792,
+          "mappedTiles": 131072,
+          "matchedRGBASamples": 6417,
+          "maxResidentBytes": 598163456,
+          "viaRosetta": true
+        }
+      },
+      "source": "Fully populated raster built from two repeating synthetic texture tiles. Every file-backed destination tile was allocated.",
+      "sampling": "Compare positions with the same engine on individually rendered 64 by 64 tiles."
+    },
+    "debug": {
+      "passed": 45,
+      "methods": [
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testLargeCameraRawSmartFiltersAndOutOfBoundsGuards",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testMaximumCameraRawFeatheredSelectionPreservesSparseSamplesAndUndo",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testMaximumRenderedCameraRawOverviewAndHTTPApplyRetainFullLayer",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testPagedCameraRawMaskExposureKeepsSamplesAcrossPatchEdges",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedCameraRawReadsAdobeMasksAndPreservesPixelsOutsideCoverage",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedExposureImprovesSignedAndHeldOutRGB16Reference",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedExposureKeepsSixteenBitRoundingAcrossArchitectures",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedMaskFilterKeepsLayerCoordinatesHistoryAndSmartFilterRecipe",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedPositiveExposureKeepsIndependentColorChartsCloserToAdobe",
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testRenderedMaskDetectionUsesLayerCoordinatesAndKeepsTheRecipeEditable",
+        "PhotoCraftAppTests.RawLandscapeWorkflowTests testRenderedLandscapeCreatesSeparateArchitectureAndMountainMasks",
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testChangingTheRawDraftCancelsLateAutomaticDetection",
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testAutomaticRawAPIHistoryDNGAndArchiveRetainCoverage",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests testAutomaticRawMaskOverlayChangesAtAdjustmentBoundaries",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests testRenderedGradientShortcutsMatchTheInstalledFilter",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests testRawRadialPreviewMatchesSampledFeatherWithoutContourBands",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests testRawOrientationAfterCropMatchesHTTPAndDNGWithoutRewritingSensorData",
+        "PhotoCraftAppTests.CameraRawPreferencesTests testAuthorizedCameraRawPreferencesControlFutureNativeAndAPISaves",
+        "PhotoCraftAppTests.CameraRawPreferencesTests testCameraRawSettingsMenuAndPersistentStorageChoice",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskPinsFollowThePreviewAndKeepScopedComponentIDs",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedRawInspectionReportsProjectedMaskPins",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMixedMaskDeletionPreservesTheRemainingSubtractComponent",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeEmptyMaskXMPExplicitlyClearsPreviouslyAppliedMasks",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskDeletionPreservesEmptyGroupAndUndoHistory",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskComponentCopiesMatchZoomAndEdgePlacement",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskComponentCopyUsesDisplaySizeAndKeepsHistory",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskGroupEditsKeepTheComponentsAndScopedIDs",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskGroupDuplicationAndInversionAreUndoable",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testCompoundGradientRawAPIKeepsGeometrySourceAndHistory",
+        "PhotoCraftAppTests.RawLinearMaskTests testWholeGroupInversionComplementsSoftAddSubtractAndIntersection",
+        "PhotoCraftAppTests.RawLinearMaskTests testAdobeLinearMaskValuesSurviveEditsAndKeepOpaqueCorrections",
+        "PhotoCraftAppTests.RawPeopleMaskTests testPeoplePersistsSeparateCombinedAndIntersectionRecipes",
+        "PhotoCraftAppTests.RawPeopleMaskTests testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson",
+        "PhotoCraftAppTests.RawPeopleMaskTests testPeopleValidatesRegionAndMutuallyExclusiveFeatures",
+        "PhotoCraftAppTests.RawPeopleMaskTests testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests testFilmstripMaskSynchronizationMergeReplaceAndUndo",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedSettingsPasteRecalculatesCoverageAndMergesOrReplacesInOneUndo",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests testAuthenticatedRenderedClipboardRetainsUnavailableCoverageThroughSmartFilterArchive",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPRecognizesBoundDetectorRecipesAndSkipsUnknownCategories",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPWorkspaceAndAuthenticatedImportResolveTheSameMasks",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPLoadHonorsMaskFlagsAndUpdatesMatchingGroups",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests testPortableRenderedDetectorExportPreservesRecipesAcrossDesktopAndAPI",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests testPortableRenderedDetectorExportRejectsUnsupportedComponentsAndKeepsNativeExport",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests testAuthenticatedMaskSynchronizationRollsBackWhenARecipientCannotBeAnalyzed"
+      ]
+    },
+    "optimizedCounts": {
+      "arm64": 651,
+      "x86_64": 651
+    }
+  },
+  "documentedAreaWording": "up to 512 megapixels"
+}

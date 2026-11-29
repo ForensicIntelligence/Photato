@@ -1,3 +1,5 @@
+**Camera Raw capacity.** Test dense spatial edits and compare large Smart Filter preview behavior against the Adobe application. [Qualification](SOURCE_PUBLICATION_867.md).
+
 **Camera Raw capacity.** Carry large rendered RGB layers through the paged filter engine and retain bounded preview and editable settings. [Qualification](SOURCE_PUBLICATION_865.md).
 
 **Camera Raw Masking.** Compare positive local Exposure on independently rendered Adobe RGB16 references. [Qualification](SOURCE_PUBLICATION_864.md).
