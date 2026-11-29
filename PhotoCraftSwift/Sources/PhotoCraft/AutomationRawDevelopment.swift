@@ -126,7 +126,7 @@ extension AutomationCommand {
   func rawAutomaticMaskCommand(_ document: CraftDocument, detector: any ForegroundDetecting) async throws -> Command {
     guard parameters["settings"] == nil, parameters["xmp"] == nil,
       case .object(let fields) = parameters["automaticMask"],
-      Set(fields.keys).isSubset(of: ["region", "targetMaskID", "operation", "objectGuide", "features", "separateMasks"]),
+      Set(fields.keys).isSubset(of: ["region", "targetMaskID", "operation", "objectGuide", "features", "separateMasks", "personIndex"]),
       case .string(let label) = fields["region"],
       let region = RawAutomaticMask.Region(rawValue: label) else {
       throw AutomationFailure(status: 400, message: "Supply one automatic RAW mask request.")
@@ -145,16 +145,19 @@ extension AutomationCommand {
       }
       operation = parsed
     } else { operation = .add }
-    if region == .landscape {
-      guard fields["objectGuide"] == nil, case .array(let rawFeatures) = fields["features"],
-            (1...RawLandscapeFeature.allCases.count).contains(rawFeatures.count)
-      else { throw AutomationFailure(status: 400, message: "Supply one or more Landscape features.") }
-      let features = Set(rawFeatures.compactMap { value -> RawLandscapeFeature? in
-        guard case .string(let name) = value else { return nil }
-        return RawLandscapeFeature(rawValue: name)
-      })
-      guard features.count == rawFeatures.count else {
-        throw AutomationFailure(status: 400, message: "Landscape features must be valid and distinct.")
+    if region == .landscape || region == .people {
+      guard fields["objectGuide"] == nil, case .array(let values) = fields["features"], !values.isEmpty else {
+        throw AutomationFailure(status: 400, message: "Supply one or more \(region.title) features.")
+      }
+      func features<Feature: RawRepresentable & Hashable>(_: Feature.Type) throws -> Set<Feature> where Feature.RawValue == String {
+        let decoded = Set(values.compactMap { value -> Feature? in
+          guard case .string(let name) = value else { return nil }
+          return Feature(rawValue: name)
+        })
+        guard decoded.count == values.count else {
+          throw AutomationFailure(status: 400, message: "\(region.title) features must be valid and distinct.")
+        }
+        return decoded
       }
       let separate: Bool
       if let value = fields["separateMasks"] {
@@ -162,13 +165,33 @@ extension AutomationCommand {
           throw AutomationFailure(status: 400, message: "Choose separateMasks only when creating new masks.")
         }
         separate = enabled
-      } else { separate = target == nil }
+      } else { separate = region == .landscape && target == nil }
       let (layerID, _) = try rawTarget(document)
-      return try await RawSourceIO.landscapeMaskCommand(.init(features: features, separateMasks: separate,
+      if region == .landscape {
+        guard fields["personIndex"] == nil else {
+          throw AutomationFailure(status: 400, message: "personIndex only applies to People masks.")
+        }
+        return try await RawSourceIO.landscapeMaskCommand(.init(features: features(RawLandscapeFeature.self),
+          separateMasks: separate, target: target, operation: operation), in: document, layerID: layerID,
+          allInstances: rawAllInstances())
+      }
+      let personIndex: Int?
+      if let value = fields["personIndex"] {
+        guard case .number(let number) = value, let index = Int(exactly: number), index > 0 else {
+          throw AutomationFailure(status: 400, message: "personIndex must be a positive integer.")
+        }
+        personIndex = index
+      } else { personIndex = nil }
+      let selected = try features(RawPeopleFeature.self)
+      guard !selected.contains(.entirePerson) || selected.count == 1 else {
+        throw AutomationFailure(status: 400, message: "Entire Person cannot be combined with individual features.")
+      }
+      let recipe = try RawPeopleMaskRecipe(personIndex: personIndex, features: selected)
+      return try await RawSourceIO.peopleMaskCommand(.init(recipe: recipe, separateMasks: separate,
         target: target, operation: operation), in: document, layerID: layerID, allInstances: rawAllInstances())
     }
-    guard fields["features"] == nil, fields["separateMasks"] == nil else {
-      throw AutomationFailure(status: 400, message: "Features and separateMasks belong to Landscape requests.")
+    guard fields["features"] == nil, fields["separateMasks"] == nil, fields["personIndex"] == nil else {
+      throw AutomationFailure(status: 400, message: "Use feature selection or separateMasks with Landscape or People.")
     }
     let guide: RawObjectMaskGuide?
     if let input = fields["objectGuide"] {
@@ -298,27 +321,36 @@ extension AutomationService {
     let expected = revision(document.store)
     guard command.revision == expected else { throw AutomationFailure(status:409,message:"Stale document revision.") }
     let (layerID,object) = try command.rawTarget(document.store.document)
-    let detectLandscape: Bool
-    if let value = command.parameters["detectLandscape"] {
-      guard case .bool(let flag) = value else {
-        throw AutomationFailure(status: 400, message: "detectLandscape must be boolean.")
-      }
-      detectLandscape = flag
-    } else { detectLandscape = false }
+    func detectionEnabled(_ key: String) throws -> Bool {
+      guard let value = command.parameters[key] else { return false }
+      guard case .bool(let enabled) = value else { throw AutomationFailure(status: 400, message: "\(key) must be boolean.") }
+      return enabled
+    }
+    let detectLandscape = try detectionEnabled("detectLandscape")
+    let detectPeople = try detectionEnabled("detectPeople")
     let depth = document.store.document.depth
     let worker = Task.detached {
       let sensor = try RawSourceIO.inspect(object.data, decoderVersion: object.rawDevelopment?.decoderVersion)
       let file = try RawSourceIO.photoInformation(object.data, fileName: object.fileName, sensor: sensor)
       let features = detectLandscape ? try await RawSourceIO.inspectLandscape(object, depth: depth) : nil
-      return (sensor, file, features)
+      var people: [(Int, String)]?
+      var peopleFeatures: [RawPeopleFeature]?
+      if detectPeople {
+        let analysis = try await RawSourceIO.inspectPeople(object, depth: depth)
+        people = analysis.choices.compactMap { choice in choice.personIndex.map { ($0, choice.title) } }
+        peopleFeatures = people?.isEmpty == false ? try await analysis.options(personIndex: nil).features : []
+      }
+      return (sensor, file, features, people, peopleFeatures)
     }
-    let (info, file, features) = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+    let (info, file, features, people, peopleFeatures) = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
     try Task.checkCancellation()
     guard isRunning,shares.contains(where: { $0.id == shareID && $0.document === document }),revision(document.store) == expected else { throw AutomationFailure(status:409,message:"RAW source changed or sharing ended.") }
     var result = try JSONSerialization.jsonObject(with:JSONEncoder().encode(info)) as! [String:Any]
     result["settings"] = try JSONSerialization.jsonObject(with:JSONEncoder().encode(object.rawDevelopment!))
     result["photoInformation"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(file))
     if let features { result["landscapeFeatures"] = features.map(\.rawValue) }
+    if let people { result["people"] = people.map { ["personIndex": $0.0, "title": $0.1] } }
+    if let peopleFeatures { result["peopleFeatures"] = peopleFeatures.map(\.rawValue) }
     result["revision"] = expected
     if RawMarkingAPI.isSingleOriginal(layerID, in: document.store.document) {
       result["photoMarking"] = try RawPhotoMarking.read(in: document.store.document).apiValue
@@ -383,8 +415,14 @@ enum RawLinearMaskAPI {
       "required": ["region", "width", "height", "orientation", "deflatedCoverage"],
       "properties": ["region": automaticRegionSchema, "width": side, "height": side,
         "orientation": ["type": "integer", "minimum": 1, "maximum": 8],
-        "objectGuide": objectGuideSchema, "deflatedCoverage": ["type": "string", "contentEncoding": "base64",
-          "description": "A zlib stream containing one UInt8 alpha sample per pixel in top-left row order."]]]
+        "objectGuide": objectGuideSchema, "landscapeFeatures": landscapeFeatureSchema,
+        "peopleRecipe": ["type": "object", "additionalProperties": false, "required": ["features"],
+          "properties": ["personIndex": personIndexSchema, "features": peopleFeatureSchema, "synchronizeAll": ["const": true]],
+          "dependentRequired": ["synchronizeAll": ["personIndex"]]],
+        "deflatedCoverage": ["type": "string", "contentEncoding": "base64",
+          "description": "A zlib stream containing one UInt8 alpha sample per pixel in top-left row order."]],
+      "allOf": [requiresAutomaticField("objectGuide", for: "object"),
+        requiresAutomaticField("landscapeFeatures", for: "landscape"), requiresAutomaticField("peopleRecipe", for: "people")]]
     let shapes = ["radial": radial, "luminance": luminance, "colorRange": colorRange, "brush": brush,
       "automatic": automatic]
     let shapeKeys = shapes.keys.sorted()
@@ -425,19 +463,39 @@ enum RawLinearMaskAPI {
       guide(.rectangle, count: 4...4, needsRadius: false)]]
   }
 
+  private static var personIndexSchema: [String: Any] { ["type": "integer", "minimum": 1] }
+
+  private static var landscapeFeatureSchema: [String: Any] {
+    ["type": "array", "items": ["type": "string", "enum": RawLandscapeFeature.allCases.map(\.rawValue)],
+      "minItems": 1, "maxItems": RawLandscapeFeature.allCases.count, "uniqueItems": true]
+  }
+
+  private static var peopleFeatureSchema: [String: Any] {
+    ["type": "array", "items": ["type": "string", "enum": RawPeopleFeature.allCases.map(\.rawValue)],
+      "minItems": 1, "maxItems": RawPeopleFeature.allCases.count, "uniqueItems": true,
+      "not": ["minItems": 2, "contains": ["const": RawPeopleFeature.entirePerson.rawValue]]]
+  }
+
+  private static func requiresAutomaticField(_ field: String, for region: String) -> [String: Any] {
+    ["if": ["properties": ["region": ["const": region]]], "then": ["required": [field]],
+      "else": ["not": ["required": [field]]]]
+  }
+
   static var automaticRequestSchema: [String: Any] {
     ["type": "object", "additionalProperties": false, "required": ["region"],
       "properties": ["region": automaticRegionSchema, "targetMaskID": ["type": "string", "format": "uuid"],
         "operation": ["type": "string", "enum": RawMaskOperation.allCases.map(\.rawValue), "default": "add"],
-        "objectGuide": objectGuideSchema,
-        "features": ["type": "array", "items": ["type": "string", "enum": RawLandscapeFeature.allCases.map(\.rawValue)],
-          "minItems": 1, "maxItems": RawLandscapeFeature.allCases.count, "uniqueItems": true],
-        "separateMasks": ["type": "boolean", "default": true]],
+        "objectGuide": objectGuideSchema, "features": ["type": "array"], "personIndex": personIndexSchema,
+        "separateMasks": ["type": "boolean"]],
       "dependentRequired": ["operation": ["targetMaskID"]],
       "allOf": [
-        ["if": ["properties": ["region": ["const": "object"]]], "then": ["required": ["objectGuide"]],
-          "else": ["not": ["required": ["objectGuide"]]]],
-        ["if": ["properties": ["region": ["const": "landscape"]]], "then": ["required": ["features"]],
+        requiresAutomaticField("objectGuide", for: "object"),
+        ["if": ["properties": ["region": ["const": "landscape"]]],
+          "then": ["required": ["features"], "properties": ["features": landscapeFeatureSchema, "separateMasks": ["default": true]]]],
+        ["if": ["properties": ["region": ["const": "people"]]],
+          "then": ["required": ["features"], "properties": ["features": peopleFeatureSchema, "separateMasks": ["default": false]]],
+          "else": ["not": ["required": ["personIndex"]]]],
+        ["if": ["properties": ["region": ["enum": ["landscape", "people"]]]],
           "else": ["not": ["anyOf": [["required": ["features"]], ["required": ["separateMasks"]]]]]],
         ["not": ["required": ["targetMaskID", "separateMasks"]]],
       ]]
@@ -459,8 +517,10 @@ enum RawLinearMaskAPI {
     "objectNativeArchiveVersion": RawDevelopment.objectMaskArchiveVersion,
     "skyNativeArchiveVersion": RawDevelopment.skyMaskArchiveVersion,
     "landscapeNativeArchiveVersion": RawDevelopment.landscapeMaskArchiveVersion,
+    "peopleNativeArchiveVersion": RawDevelopment.peopleMaskArchiveVersion,
     "automaticRequest": automaticRequestSchema,
     "landscape": "Use raw.inspect with detectLandscape to discover detected classes. One request creates separate masks or one mask with independently editable components.",
+    "people": "Use raw.inspect with detectPeople to list indices and detected features. Omit personIndex for All People. Multiple features make editable components in one group unless separateMasks is true.",
     "skyDetector": "Bundled Core ML model analyzes the original RAW frame locally. A photo without detected sky keeps its previous settings.",
     "objectGuides": "Object Brush follows local image edges and Rectangle Select chooses the Vision instances overlapping its guide.",
     "automaticCoverage": "Local Apple Vision subject coverage; Background uses its complement. The stored mask is scene-relative and the detection input is bounded to 2048 pixels per side.",

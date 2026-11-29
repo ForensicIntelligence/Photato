@@ -869,7 +869,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 848 | 2026-11-28 | [Select objects in Camera Raw](#dev-step-848) |
 | 849 | 2026-11-28 | [Mask the sky in Camera Raw](#dev-step-849) |
 | 850 | 2026-11-29 | [Select Landscape features in Camera Raw](#dev-step-850) |
+| 851 | 2026-11-29 | [Adjust people and facial features in Camera Raw](#dev-step-851) |
 <!-- history-index:end -->
+
+<a id="dev-step-851"></a>
+
+## 2026-11-29 — Step 851 — Adjust people and facial features in Camera Raw
+
+**Qualified source checkpoint.** Build 850 is `e6560dac81ff454bdbae4151cca1d91e2f206189`.
+
+Choose People in Camera Raw Masking, select a person or All People, then select the detected features. Combine regions into one mask or create separate masks. The Photato API lists people and creates the same editable components. Synchronizing a solo portrait mask onto a group photo detects the recipient again.
+
+Reused the bundled Core ML scene model for individual person masks and the local parts model for skin, hair and clothes. Linked Vision’s brow, eye and mouth landmarks to the selected person. The live editor created independently editable Lips and Teeth, applied local exposure and undid the adjustment and the group. API tests exercised the same edit and native archive and DNG replay. Adobe’s single-person Teeth recipe switched to multiple faces on the crew photo, so Photato redetects all suitable people when transferring a sole-person mask.
+
+Adobe’s synchronized Teeth adjustment affected two crew faces at the measured threshold. The same Photato workflow also affected three additional faces. At a 256-code threshold in 16-bit RGB exports, the edit-footprint IoU was 0.35779 for the portrait and 0.20204 for the crew. Adobe and Photato differ in their RGB output. Native DNG reopening reproduced the original Photato edit exactly.
+
+Both optimized builds passed 611 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,764,656 bytes with SHA-256 `54fda9913a561610a9a172f167e199344b5a448c774e0132b81921d81767ac60`.
+
+**Development progress.** 23d 12h 23m 15s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-850"></a>
 

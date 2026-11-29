@@ -1,3 +1,5 @@
+> **Source checkpoint 851.** Camera Raw People masks with editable portrait features and per-photo detection. [Qualification](SOURCE_PUBLICATION_851.md).
+
 > **Source checkpoint 850.** Camera Raw Landscape masks with editable regions and per-photo detection. [Qualification](SOURCE_PUBLICATION_850.md).
 
 > **Source checkpoint 849.** Camera Raw Sky masking with local model inference and per-photo synchronization. [Qualification](SOURCE_PUBLICATION_849.md).

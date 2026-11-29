@@ -11206,6 +11206,13 @@
       "link": "DEVLOG.md#dev-step-850",
       "section_sha256": "1cb01abf58bb6af0216a60cec1417c51c8336bdf81dd2c8285bfbda694fce7ce",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-851",
+      "title": "2026-11-29 \u2014 Step 851 \u2014 Adjust people and facial features in Camera Raw",
+      "link": "DEVLOG.md#dev-step-851",
+      "section_sha256": "b06cf8f205e56718241b79df6a92e7966281ef263ba40514485f051afbde22f6",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14041,8 +14048,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "3fdea492972ebc435e07136ba400112ec3e2eb4f96733fec2ed26e0b05c47589",
-      "bytes": 195838,
+      "sha256": "f65a165026d38e03a1efe52ddc6a39396d0a655d73c1084cde466a00ea6d6cf9",
+      "bytes": 195940,
       "rolling_current_snapshot": false
     },
     {
@@ -15763,8 +15770,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "b67f2bc82a0c138db9a5368a83f47fdfea1f3dc001837c689f77587a9521f8f4",
-      "bytes": 798171,
+      "sha256": "2376d7872f0addba89b0e6d93e79488e2cb5fb51232b04eb855e70c76fe7833c",
+      "bytes": 800106,
       "rolling_current_snapshot": false
     },
     {
@@ -16071,6 +16078,12 @@
       "path": "docs/CAMERA_RAW_OBJECT_MASK_REFERENCE_848.json",
       "sha256": "9cb830b82234b5c030cf194be2ec98d053414b8e8319d2612d357ea2ed326c22",
       "bytes": 4859,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/CAMERA_RAW_PEOPLE_REFERENCE_851.json",
+      "sha256": "ee964525fedd2a996a068e5be1e58b3d528d99f8e08c234866f6571384a3333d",
+      "bytes": 5023,
       "rolling_current_snapshot": false
     },
     {
@@ -16543,8 +16556,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "73faf186c614993318f9e76dd435299640034a16bbef64bc8e61f220c908bfd3",
-      "bytes": 241548,
+      "sha256": "e20ab7213798ec640fc5b9bc3d3b6b7b1ce8ae97c70a56177fba2c43bcf21e1f",
+      "bytes": 241750,
       "rolling_current_snapshot": false
     },
     {
@@ -16621,14 +16634,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "aa8dbe031daee1e17190cc175bdb2ff5e2fced551f0440073dd09abce0698800",
-      "bytes": 1167950,
+      "sha256": "5925d3d456531e0310fd0c4543bcbf625cc554d2f83f3b2599fc7e29a4c71c28",
+      "bytes": 1169410,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "16f99c712e025338b375c2fa9da31119ed2686ccae90ae4f5bea94f9f517d9f3",
-      "bytes": 5346019,
+      "sha256": "bb18a37a4f94766d125847fa19863fe60776cde881339c0d094f3e18fdb6a683",
+      "bytes": 5348024,
       "rolling_current_snapshot": false
     },
     {
@@ -24985,8 +24998,20 @@
     },
     {
       "path": "docs/SOURCE_PUBLICATION_850.md",
-      "sha256": "94e7f47938a27388b9b2764929bd3895d4955760b53dd9200e369f054dd8de29",
-      "bytes": 2018,
+      "sha256": "745c48e68af01e35a49db77bc8ef95d961b3e050b4c46ffd0c5d06af3f3c9d64",
+      "bytes": 2243,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_851.json",
+      "sha256": "c47709ee8a307e4c75ea815647bbaf5bb53dc48dd520196fc276ce50e8dc5232",
+      "bytes": 41140,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_851.md",
+      "sha256": "f1fd03abdb260a7e4700f39ceb82ba2475e4a1dcc17e910e3e3c406456c3be68",
+      "bytes": 2331,
       "rolling_current_snapshot": false
     },
     {
@@ -25549,8 +25574,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "fe745d04cd9f97b1e0990243dcaecbb0a15929848e2833a78b9c64b9ca2de6d6",
-      "bytes": 539971,
+      "sha256": "e2cf36d91a0c1bfb5751aeaf421db04386149a7cdf4f070d899863c0658b2e8d",
+      "bytes": 540126,
       "rolling_current_snapshot": false
     },
     {
@@ -28063,8 +28088,8 @@
     }
   ],
   "counts": {
-    "milestones": 850,
-    "evidence_files": 2339,
+    "milestones": 851,
+    "evidence_files": 2342,
     "logs": 0,
     "missing_explicit_references": 704
   }

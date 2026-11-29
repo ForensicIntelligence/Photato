@@ -10,8 +10,10 @@ package struct RawLandscapeAnalysis: Sendable {
   private let sky: SelectionMask?
   package let features: Set<RawLandscapeFeature>
 
-  static func analyze(_ image: Surface, presentation: RawOrientation) async throws -> Self {
-    let labels = try await RawLandscapeDetector.shared.analyze(image)
+  static func analyze(_ image: Surface, presentation: RawOrientation, labels supplied: RawLandscapeLabels? = nil) async throws -> Self {
+    let labels: RawLandscapeLabels
+    if let supplied { labels = supplied }
+    else { labels = try await RawLandscapeDetector.shared.analyze(image) }
     var features = labels.features
     var sky: SelectionMask?
     if features.contains(.sky) {

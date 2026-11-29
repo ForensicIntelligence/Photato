@@ -124,7 +124,7 @@ enum PhotatoHelpContent {
         "Open a supported RAW image to edit its sensor settings. Use Light and Color for global adjustments. Check the preview before committing.",
         "Press M for Masking. Press K for a Brush, L for a Linear Gradient or R for a Radial Gradient. The overlay shows the affected area. Use X to invert the selected gradient with the canvas focused.",
         "Use Done to save eligible RAW settings or an XMP sidecar. Save Image exports developed pixels. The Camera Raw Filter works on already rendered raster data and offers a different set of controls."
-      ], related: ["raw-subject", "raw-sky", "raw-landscape", "raw-object", "raw-brush", "raw-luminance", "raw-color-range", "adjust", "crop", "save"], target: "File > Open…"),
+      ], related: ["raw-subject", "raw-sky", "raw-landscape", "raw-people", "raw-object", "raw-brush", "raw-luminance", "raw-color-range", "adjust", "crop", "save"], target: "File > Open…"),
     .init(id: "raw-subject", category: "Color & Effects", title: "Mask the subject or background of a RAW photo",
       keywords: "Camera Raw automatic mask subject background Apple Vision local select overlay exposure XMP",
       steps: [
@@ -146,6 +146,13 @@ enum PhotatoHelpContent {
         "Choose the detected features you want to edit. Leave Create Separate Masks selected to adjust each region independently. Turn it off to keep the regions in one mask.",
         "Apply local adjustments and use Add, Subtract or Intersect to refine the result."
       ], related: ["raw", "raw-sky", "raw-brush", "save"]),
+    .init(id: "raw-people", category: "Color & Effects", title: "Adjust a person or facial feature in a RAW photo",
+      keywords: "Camera Raw People mask portrait body skin hair clothing lips teeth eyes eyebrows",
+      steps: [
+        "Open a RAW photo, press M for Masking, and choose People. Select a thumbnail or All People.",
+        "Choose Entire Person or check the detected features you want to edit. Use Create Separate Masks to make separate adjustments.",
+        "Check the overlay and set the local adjustments. Refine the mask with Add, Subtract or Intersect."
+      ], related: ["raw", "raw-subject", "raw-brush", "save"]),
     .init(id: "raw-object", category: "Color & Effects", title: "Make an Objects mask on a RAW photo",
       keywords: "Camera Raw Objects Brush Rectangle Select foreground local masking",
       steps: [

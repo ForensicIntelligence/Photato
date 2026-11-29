@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **850** · The 10 most recent entries, newest first.
+Source build **851** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 851 — Adjust people and facial features in Camera Raw
+
+Choose People in Camera Raw Masking, select a person or All People, then select the detected features. Combine regions into one mask or create separate masks. The Photato API lists people and creates the same editable components. Synchronizing a solo portrait mask onto a group photo detects the recipient again.
+
+Adobe’s synchronized Teeth adjustment affected two crew faces at the measured threshold. The same Photato workflow also affected three additional faces. At a 256-code threshold in 16-bit RGB exports, the edit-footprint IoU was 0.35779 for the portrait and 0.20204 for the crew. Adobe and Photato differ in their RGB output. Native DNG reopening reproduced the original Photato edit exactly.
+
+Both optimized builds passed 611 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,764,656 bytes with SHA-256 `54fda9913a561610a9a172f167e199344b5a448c774e0132b81921d81767ac60`.
+
+**Development progress.** 23d 12h 23m 15s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-851) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_851.md).
 
 ## 2026-11-29 — Step 850 — Select Landscape features in Camera Raw
 
@@ -113,17 +125,3 @@ Both optimized builds passed 530 selected tests on Apple Silicon and translated 
 **Development progress.** 23d 7h 51m 52s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-842) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_842.md).
-
-## 2026-11-28 — Step 841 — Apply global RAW Exposure before tone mapping
-
-The Light panel’s global Exposure control now works in the RAW decoder’s linear stage. Global and local mask exposure share the same gain. When their combined EV reaches zero, the decoded samples are retained exactly. Older RAW recipes with a nonzero global Exposure can render differently when redeveloped. The separate Sensor Exposure control and the rendered Camera Raw Filter keep their existing behavior.
-
-Adobe Camera Raw exported twelve 16-bit TIFFs from owned gray and chromatic Bayer fixtures. The change reduced mean absolute channel error on all ten adjusted renders, from 1,670.04–6,575.33 to 405.63–1,516.38 codes. Both unedited Photato controls matched build 840 byte for byte. Adobe pixels still differ.
-
-In a live Camera Raw session, a drag to −1.01 EV darkened the preview and changed the histogram. One Undo restored the original exposure. The editable range kept its limits and no longer exposed an empty spatial overlay to assistive tools. A searchable Photato Help article covers Luminance Range.
-
-Both optimized builds passed 528 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
-
-**Development progress.** 23d 7h 28m 50s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-841) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_841.md).

@@ -47,6 +47,9 @@ import PhotoCraftImaging
   private(set) var automaticMaskError: String?
   @ObservationIgnored private var landscapeAnalysis: RawLandscapeAnalysis?
   private(set) var landscapeFeatures: Set<RawLandscapeFeature>?
+  @ObservationIgnored private var peopleAnalysis: RawPeopleAnalysis?
+  private(set) var peopleChoices: [RawPeopleChoice]?
+  private(set) var peopleOptions: RawPeopleOptions?
   private(set) var pastingMasks = false
   var ready: Bool { !closed && image != nil && !rendering && error == nil && automaticMaskRegion == nil && !pastingMasks }
 
@@ -319,6 +322,77 @@ import PhotoCraftImaging
     }
   }
 
+  func analyzePeople() {
+    guard ready, sliderStart == nil, let current = sensorSettings, let sensor = sensorRaster else { return }
+    cancelAutomaticMask()
+    let token = generation
+    automaticMaskRegion = .people
+    automaticMaskTask = Task {
+      do {
+        let analysis = try await RawSourceIO.analyzePeople(in: sensor, orientation: current.orientation)
+        try Task.checkCancellation()
+        guard !closed, generation == token, sensorSettings == current else { return }
+        guard !analysis.choices.isEmpty else { throw CraftError.invalid("No people were detected in this photo.") }
+        peopleAnalysis = analysis
+        peopleChoices = analysis.choices
+        automaticMaskRegion = nil
+        automaticMaskTask = nil
+      } catch {
+        guard !closed, generation == token, !Task.isCancelled else { return }
+        cancelAutomaticMask()
+        automaticMaskError = error.localizedDescription
+      }
+    }
+  }
+
+  func choosePeople(_ choice: RawPeopleChoice, didPrepare: @escaping @MainActor () -> Void) {
+    guard let current = sensorSettings, let analysis = peopleAnalysis, !closed, !rendering else { return }
+    automaticMaskTask?.cancel()
+    automaticMaskError = nil
+    peopleOptions = nil
+    let token = generation
+    automaticMaskRegion = .people
+    automaticMaskTask = Task {
+      do {
+        let options = try await analysis.options(personIndex: choice.personIndex)
+        try Task.checkCancellation()
+        guard !closed, generation == token, sensorSettings == current else { return }
+        peopleOptions = options
+        automaticMaskRegion = nil
+        automaticMaskTask = nil
+        didPrepare()
+      } catch {
+        guard !closed, generation == token, !Task.isCancelled else { return }
+        automaticMaskError = error.localizedDescription
+        automaticMaskRegion = nil
+        automaticMaskTask = nil
+      }
+    }
+  }
+
+  func addPeopleMask(_ edit: RawPeopleMaskEdit, didAdd: @escaping @MainActor (UUID, UUID) -> Void) {
+    guard ready, let current = sensorSettings, let analysis = peopleAnalysis else { return }
+    automaticMaskError = nil
+    let token = generation
+    automaticMaskRegion = .people
+    automaticMaskTask = Task {
+      do {
+        let result = try await analysis.apply(edit, to: current)
+        try Task.checkCancellation()
+        guard !closed, generation == token, sensorSettings == current else { return }
+        automaticMaskTask = nil
+        automaticMaskRegion = nil
+        changeSensor(result.settings)
+        didAdd(result.group, result.component)
+      } catch {
+        guard !closed, generation == token, !Task.isCancelled else { return }
+        automaticMaskError = error.localizedDescription
+        automaticMaskRegion = nil
+        automaticMaskTask = nil
+      }
+    }
+  }
+
   func cancelAutomaticMask() {
     automaticMaskTask?.cancel()
     automaticMaskTask = nil
@@ -327,6 +401,9 @@ import PhotoCraftImaging
     automaticMaskError = nil
     landscapeAnalysis = nil
     landscapeFeatures = nil
+    peopleAnalysis = nil
+    peopleChoices = nil
+    peopleOptions = nil
   }
 
   func changeSensor(_ value: RawDevelopment,remember: Bool = true) {

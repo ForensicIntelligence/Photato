@@ -85,7 +85,9 @@ public actor CoreMLPeopleFeaturesDetector: PeopleFeaturesDetecting {
   public static let sourceSHA256="c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0"
   private static let bundledProviders = BundledPeopleFeaturePool()
   public static var bundled: CoreMLPeopleFeaturesDetector? {
-    Bundle.main.url(forResource:"PeopleParts",withExtension:"mlmodelc").map { bundledProviders.provider(for: $0) }
+    let url = Bundle.main.url(forResource: "PeopleParts", withExtension: "mlmodelc")
+      ?? Bundle(for: CoreMLPeopleFeaturesDetector.self).url(forResource: "PeopleParts", withExtension: "mlmodelc")
+    return url.map { bundledProviders.provider(for: $0) }
   }
   private let modelURL: URL
   private var model: MLModel?

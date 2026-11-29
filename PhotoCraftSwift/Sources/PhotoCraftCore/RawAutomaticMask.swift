@@ -4,7 +4,7 @@ import zlib
 /// Saved detector coverage in the uncropped RAW frame, before geometry and crop.
 public struct RawAutomaticMask: Codable, Equatable, Sendable {
   public enum Region: String, CaseIterable, Codable, Sendable {
-    case subject, sky, background, landscape, object
+    case subject, sky, background, landscape, object, people
 
     package var usesSubjectCoverage: Bool { self == .subject || self == .background }
 
@@ -19,13 +19,17 @@ public struct RawAutomaticMask: Codable, Equatable, Sendable {
   public private(set) var orientation: RawOrientation
   public private(set) var objectGuide: RawObjectMaskGuide?
   public private(set) var landscapeFeatures: [RawLandscapeFeature]?
+  public private(set) var peopleRecipe: RawPeopleMaskRecipe?
   private let samples: Data
 
   public init(region: Region, coverage: SelectionMask, orientation: RawOrientation = .up,
-    objectGuide: RawObjectMaskGuide? = nil, landscapeFeatures: [RawLandscapeFeature]? = nil) throws {
-    try Self.validate(region: region, objectGuide: objectGuide, landscapeFeatures: landscapeFeatures)
+    objectGuide: RawObjectMaskGuide? = nil, landscapeFeatures: [RawLandscapeFeature]? = nil,
+    peopleRecipe: RawPeopleMaskRecipe? = nil) throws {
+    try Self.validate(region: region, objectGuide: objectGuide, landscapeFeatures: landscapeFeatures,
+      peopleRecipe: peopleRecipe)
     self.objectGuide = objectGuide
     self.landscapeFeatures = landscapeFeatures
+    self.peopleRecipe = peopleRecipe
     let count = try Self.sampleCount(width: coverage.width, height: coverage.height)
     self.region = region
     width = coverage.width
@@ -35,17 +39,21 @@ public struct RawAutomaticMask: Codable, Equatable, Sendable {
   }
 
   package var componentTitle: String {
-    landscapeFeatures?.map(\.title).joined(separator: ", ") ?? region.title
+    peopleRecipe?.title ?? landscapeFeatures?.map(\.title).joined(separator: ", ") ?? region.title
   }
 
   fileprivate static func validate(region: Region, objectGuide: RawObjectMaskGuide?,
-    landscapeFeatures: [RawLandscapeFeature]?) throws {
+    landscapeFeatures: [RawLandscapeFeature]?, peopleRecipe: RawPeopleMaskRecipe?) throws {
     guard (region == .object) == (objectGuide != nil) else {
       throw CraftError.invalid("Objects requires a Brush or Rectangle Select guide.")
     }
     guard (region == .landscape) == (landscapeFeatures != nil) else {
       throw CraftError.invalid("Landscape masks require classified features.")
     }
+    guard (region == .people) == (peopleRecipe != nil) else {
+      throw CraftError.invalid("People masks require a person and feature selection.")
+    }
+    try peopleRecipe?.validate()
     if let landscapeFeatures {
       guard !landscapeFeatures.isEmpty,
             landscapeFeatures == RawLandscapeFeature.ordered(Set(landscapeFeatures))
@@ -83,14 +91,16 @@ public struct RawAutomaticMask: Codable, Equatable, Sendable {
       transform: orientation.inverse.transform(width: 1, height: 1), complement: region == .background)
   }
 
-  private enum CodingKeys: String, CodingKey { case region, width, height, orientation, deflatedCoverage, objectGuide, landscapeFeatures }
+  private enum CodingKeys: String, CodingKey { case region, width, height, orientation, deflatedCoverage, objectGuide, landscapeFeatures, peopleRecipe }
 
   public init(from decoder: Decoder) throws {
     let values = try decoder.container(keyedBy: CodingKeys.self)
     region = try values.decode(Region.self, forKey: .region)
     objectGuide = try values.decodeIfPresent(RawObjectMaskGuide.self, forKey: .objectGuide)
     landscapeFeatures = try values.decodeIfPresent([RawLandscapeFeature].self, forKey: .landscapeFeatures)
-    try Self.validate(region: region, objectGuide: objectGuide, landscapeFeatures: landscapeFeatures)
+    peopleRecipe = try values.decodeIfPresent(RawPeopleMaskRecipe.self, forKey: .peopleRecipe)
+    try Self.validate(region: region, objectGuide: objectGuide, landscapeFeatures: landscapeFeatures,
+      peopleRecipe: peopleRecipe)
     width = try values.decode(Int.self, forKey: .width)
     height = try values.decode(Int.self, forKey: .height)
     orientation = try values.decode(RawOrientation.self, forKey: .orientation)
@@ -133,6 +143,7 @@ public struct RawAutomaticMask: Codable, Equatable, Sendable {
     try values.encode(orientation, forKey: .orientation)
     try values.encodeIfPresent(objectGuide, forKey: .objectGuide)
     try values.encodeIfPresent(landscapeFeatures, forKey: .landscapeFeatures)
+    try values.encodeIfPresent(peopleRecipe, forKey: .peopleRecipe)
     try values.encode(encoded.prefix(Int(length)), forKey: .deflatedCoverage)
   }
 }
@@ -171,18 +182,22 @@ package struct RawAutomaticMaskEdit: Sendable {
   package let operation: RawMaskOperation
   package let objectGuide: RawObjectMaskGuide?
   package let landscapeFeatures: [RawLandscapeFeature]?
+  package let peopleRecipe: RawPeopleMaskRecipe?
 
   package init(region: RawAutomaticMask.Region, target: UUID? = nil, operation: RawMaskOperation = .add,
-    objectGuide: RawObjectMaskGuide? = nil, landscapeFeatures: [RawLandscapeFeature]? = nil) {
+    objectGuide: RawObjectMaskGuide? = nil, landscapeFeatures: [RawLandscapeFeature]? = nil,
+    peopleRecipe: RawPeopleMaskRecipe? = nil) {
     self.region = region
     self.target = target
     self.operation = operation
     self.objectGuide = objectGuide
     self.landscapeFeatures = landscapeFeatures
+    self.peopleRecipe = peopleRecipe
   }
 
   package func validate(in settings: RawDevelopment) throws {
-    try RawAutomaticMask.validate(region: region, objectGuide: objectGuide, landscapeFeatures: landscapeFeatures)
+    try RawAutomaticMask.validate(region: region, objectGuide: objectGuide, landscapeFeatures: landscapeFeatures,
+      peopleRecipe: peopleRecipe)
     let masks = settings.localMasks ?? []
     if let target {
       guard masks.contains(where: { $0.id == target }) else { throw CraftError.invalid("The RAW mask no longer exists.") }
@@ -197,7 +212,7 @@ package struct RawAutomaticMaskEdit: Sendable {
     throws -> (settings: RawDevelopment, group: UUID, component: UUID) {
     try validate(in: settings)
     guard coverage.region == region, coverage.objectGuide == objectGuide,
-          coverage.landscapeFeatures == landscapeFeatures else {
+          coverage.landscapeFeatures == landscapeFeatures, coverage.peopleRecipe == peopleRecipe else {
       throw CraftError.invalid("The prepared RAW mask does not match its request.")
     }
     var masks = settings.localMasks ?? []
@@ -205,7 +220,7 @@ package struct RawAutomaticMaskEdit: Sendable {
     let group: UUID, component: UUID
     if let index = masks.firstIndex(where: { $0.id == target }) {
       let parts = masks[index].orderedComponents
-      let part = RawMaskComponent(name: landscapeFeatures == nil ? "\(coverage.componentTitle) \(parts.count + 1)" : coverage.componentTitle, full: origin, zero: end,
+      let part = RawMaskComponent(name: landscapeFeatures == nil && peopleRecipe == nil ? "\(coverage.componentTitle) \(parts.count + 1)" : coverage.componentTitle, full: origin, zero: end,
         operation: operation, automatic: coverage)
       masks[index].additionalComponents = Array(parts.dropFirst()) + [part]
       group = masks[index].id
@@ -213,7 +228,7 @@ package struct RawAutomaticMaskEdit: Sendable {
     } else {
       let existing = Set(masks.map(\.name))
       let number = (1...RawLocalMask.maximumCount).first { !existing.contains("Mask \($0)") } ?? masks.count + 1
-      let mask = RawLocalMask(name: "Mask \(number)", gradientName: landscapeFeatures == nil ? "\(coverage.componentTitle) 1" : coverage.componentTitle, full: origin,
+      let mask = RawLocalMask(name: "Mask \(number)", gradientName: landscapeFeatures == nil && peopleRecipe == nil ? "\(coverage.componentTitle) 1" : coverage.componentTitle, full: origin,
         zero: end, automatic: coverage)
       masks.append(mask)
       group = mask.id

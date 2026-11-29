@@ -1,0 +1,155 @@
+{
+  "build": 851,
+  "status": "qualified",
+  "referenceApplication": "Adobe Camera Raw 18.1.1 in Photoshop 2026",
+  "referenceDocumentation": "https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/masking-and-local-adjustments/masking.html",
+  "photos": [
+    {
+      "source": "https://www.nasa.gov/people/jessica-watkins/",
+      "image": "https://www.nasa.gov/wp-content/uploads/2020/06/jsc2017e118354_0.jpg?w=1600",
+      "name": "NASA-Watkins",
+      "credit": "NASA",
+      "sha256": "d62d7c677e2cacd27efd94b2029a5f606bda2ddf01fa3b9f7a4849002017cb80"
+    },
+    {
+      "source": "https://www.nasa.gov/mission/expedition-70/",
+      "image": "https://www.nasa.gov/wp-content/uploads/2023/10/iss070-s-002.jpg?w=1600",
+      "name": "NASA-Expedition-70",
+      "credit": "NASA",
+      "sha256": "81739bed10e28f5800db80541b1a8b7e4af51396a949e2e184f5c626be5450ec"
+    }
+  ],
+  "adobe": {
+    "peopleOnCrew": 7,
+    "peopleOnPortrait": 1,
+    "optionsDefault": "Entire Person",
+    "differentPartsDefault": "combined",
+    "soloToCrewTeethSyncChangedFaces": [
+      3,
+      5
+    ],
+    "usesNormalImageExports": true
+  },
+  "native": {
+    "peopleOnCrew": 7,
+    "peopleOnPortrait": 1,
+    "peopleOnCoffeeControl": 0,
+    "liveEligibleFeatures": [
+      "entirePerson",
+      "facialSkin",
+      "bodySkin",
+      "eyebrows",
+      "eyeSclera",
+      "irisAndPupil",
+      "lips",
+      "teeth",
+      "hair",
+      "clothes"
+    ],
+    "liveEditableLipsAndTeeth": true,
+    "liveCombinedByDefault": true,
+    "liveExposureUndo": true,
+    "liveGroupUndo": true,
+    "liveSourcePreservation": true,
+    "dngReplayMatchesEditedRGB": true,
+    "syncUsesAllPeopleForSinglePersonDonor": true,
+    "nativeArchiveVersion": 108,
+    "optimizedStatus": {
+      "arm64": 611,
+      "x86_64": 611
+    }
+  },
+  "comparison": {
+    "edits": "-1 EV Teeth alone, separately normalized against each app\u2019s original render",
+    "exports": "16-bit sRGB TIFF, compare RGB after reading, 256-code change threshold; no Adobe mask payload decoding",
+    "cases": {
+      "crew": {
+        "dimensions": [
+          1000,
+          800
+        ],
+        "adobeChanged": 375,
+        "nativeChanged": 333,
+        "intersection": 119,
+        "union": 589,
+        "footprintIoUAbove256": 0.20203735144312393,
+        "faces": [
+          {
+            "personIndex": 1,
+            "adobeChanged": 0,
+            "nativeChanged": 0
+          },
+          {
+            "personIndex": 2,
+            "adobeChanged": 0,
+            "nativeChanged": 92
+          },
+          {
+            "personIndex": 3,
+            "adobeChanged": 128,
+            "nativeChanged": 64
+          },
+          {
+            "personIndex": 4,
+            "adobeChanged": 0,
+            "nativeChanged": 0
+          },
+          {
+            "personIndex": 5,
+            "adobeChanged": 242,
+            "nativeChanged": 60
+          },
+          {
+            "personIndex": 6,
+            "adobeChanged": 0,
+            "nativeChanged": 44
+          },
+          {
+            "personIndex": 7,
+            "adobeChanged": 0,
+            "nativeChanged": 73
+          }
+        ],
+        "meanChannelAbsoluteError": 3235.4529758333333,
+        "exactRGB": false,
+        "tiffSHA256": {
+          "01-Crew-Original-adobe-ref.tif": "9f64fc327dc6fa0e2022da9afbad0e591472adda59ad9c9438d9058d6ae09807",
+          "02-Crew-Synchronized-adobe-ref.tif": "04dee9e8c2a3b9ba868fa8e5802b5bd27fa3aa6845d334d29a27a80937583cfa",
+          "crew-base-native.tif": "249a53a992201719cf02b5016f0065c9082bb1df59d54496be9705d359698953",
+          "crew-teeth-native.tif": "7bad90aaefd0d5e31c5bcee907753d4b84be01643f7fcd702b933c8b01985718"
+        }
+      },
+      "portrait": {
+        "dimensions": [
+          800,
+          1000
+        ],
+        "adobeChanged": 2538,
+        "nativeChanged": 1071,
+        "intersection": 951,
+        "union": 2658,
+        "footprintIoUAbove256": 0.3577878103837472,
+        "faces": [
+          {
+            "personIndex": 1,
+            "adobeChanged": 1800,
+            "nativeChanged": 1071
+          }
+        ],
+        "meanChannelAbsoluteError": 3646.6480120833335,
+        "exactRGB": false,
+        "tiffSHA256": {
+          "03-Portrait-Original-adobe-ref.tif": "42d2c8eff4a90ae64f99275428340006792bda687ed660842f600e51a3c52235",
+          "04-Portrait-Teeth-adobe-ref.tif": "400ac6fa06c417a23f8d612dc2981b4575c943a6dedef4e0dcb6eb04f22974dd",
+          "portrait-base-native.tif": "3c680ced72c387df4ef77153aeb6b81963b1f425cd50a2663bb2a3361753022a",
+          "portrait-teeth-native.tif": "3e1a477f11c3aaa9a98fbd7dc0a7598d1be6c779c3694f17376afd926fbb3640"
+        }
+      }
+    }
+  },
+  "remaining": [
+    "Refine independent facial detail masks and output matching, especially broad smiles and multiple subjects.",
+    "Verify individual-to-individual synchronization across changes in person order and Adobe mask interchange.",
+    "Verify physical Intel performance and wider portrait coverage."
+  ]
+}

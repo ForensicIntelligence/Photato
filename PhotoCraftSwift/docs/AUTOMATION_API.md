@@ -4981,3 +4981,17 @@ To refine an existing mask, send its `targetMaskID` and an optional `operation`
 instead of `separateMasks`. Intersect uses the union of the requested features.
 An unavailable feature leaves the document and history intact. The native
 archive and Photato XMP retain the feature selections for synchronization.
+
+### Camera Raw People masks
+
+Call `raw.inspect` with `detectPeople: true` and a RAW `layerID` to list the detected people and the available `peopleFeatures` across those people. The request preserves the document revision and Undo history. Each person result has a `personIndex` and a display `title`. Indices follow the positions in the oriented photo.
+
+Pass `automaticMask.region: "people"` to `raw.develop` and supply one or more distinct `features`. Supported values are `entirePerson`, `facialSkin`, `bodySkin`, `eyebrows`, `eyeSclera`, `irisAndPupil`, `lips`, `teeth`, `hair`, and `clothes`. Choose `entirePerson` on its own. Omit `personIndex` to target all detected people. Skin, hair, and clothing require the local PeopleParts model. For example, apply editable lip and teeth components to the first detected person in a single Undo step.
+
+```json
+{"command":"raw.develop","revision":"CURRENT_REVISION","parameters":{"layerID":"RAW_LAYER_UUID","automaticMask":{"region":"people","personIndex":1,"features":["lips","teeth"]}}}
+```
+
+Set `separateMasks: true` to create one group per selected feature. Combined is the default. Refine a group with `targetMaskID` and `operation` set to `add`, `subtract`, or `intersect`. An intersection uses the union of the selected features. Inspect `automatic.peopleRecipe` for the stored subject and feature selection. The archive schema is 108. Photato XMP and embedded DNG settings preserve the recipe and coverage within the packet budget.
+
+`raw.synchronize` runs local detection on the destination photo. A mask made for the only person in a photo synchronizes as All People, and its saved recipe carries `synchronizeAll: true`. Masks selecting one person from a group use the destination’s spatial index. If a required person or feature is absent, the edit fails before changing the recipient. The published Adobe Photoshop v2 contract has no People masking endpoint for Camera Raw.

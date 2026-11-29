@@ -1,3 +1,15 @@
+## 2026-11-29 — Step 851 — Adjust people and facial features in Camera Raw
+
+Choose People in Camera Raw Masking, select a person or All People, then select the detected features. Combine regions into one mask or create separate masks. The Photato API lists people and creates the same editable components. Synchronizing a solo portrait mask onto a group photo detects the recipient again.
+
+Adobe’s synchronized Teeth adjustment affected two crew faces at the measured threshold. The same Photato workflow also affected three additional faces. At a 256-code threshold in 16-bit RGB exports, the edit-footprint IoU was 0.35779 for the portrait and 0.20204 for the crew. Adobe and Photato differ in their RGB output. Native DNG reopening reproduced the original Photato edit exactly.
+
+Both optimized builds passed 611 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,764,656 bytes with SHA-256 `54fda9913a561610a9a172f167e199344b5a448c774e0132b81921d81767ac60`.
+
+**Development progress.** 23d 12h 23m 15s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-851) · [Qualification](SOURCE_PUBLICATION_851.md).
+
 ## 2026-11-29 — Step 850 — Select Landscape features in Camera Raw
 
 Choose Landscape in Camera Raw Masking, select the regions found in the photo, and create separate masks or one mask with editable components. The Photato API can list the detected regions and create the same masks. Photato recalculates Landscape coverage when synchronizing to another photo.
@@ -3389,11 +3401,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:850 -->
+<!-- current-status-step:851 -->
 
-Camera Raw can select Landscape regions for local adjustments. K starts a Brush mask, L starts a Linear Gradient and R starts a Radial Gradient.
+Camera Raw can select individual people and portrait features for local adjustments. K starts a Brush mask, L starts a Linear Gradient and R starts a Radial Gradient.
 
-[Development record](DEVLOG.md#dev-step-850) · [Qualification](SOURCE_PUBLICATION_850.md).
+[Development record](DEVLOG.md#dev-step-851) · [Qualification](SOURCE_PUBLICATION_851.md).
 
 <!-- current-status:end -->
 
@@ -4450,6 +4462,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 848 | [Select objects in Camera Raw](DEVLOG.md#dev-step-848) |
 | 2026-11-28 | 849 | [Mask the sky in Camera Raw](DEVLOG.md#dev-step-849) |
 | 2026-11-29 | 850 | [Select Landscape features in Camera Raw](DEVLOG.md#dev-step-850) |
+| 2026-11-29 | 851 | [Adjust people and facial features in Camera Raw](DEVLOG.md#dev-step-851) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

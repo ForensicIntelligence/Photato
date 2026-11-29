@@ -28,6 +28,11 @@ struct CameraRawSheet: View {
   @State private var landscapeHover: RawLandscapeFeature?
   @State private var landscapeSeparate = true
   @State private var landscapeOverlay: RawLocalMask?
+  @State private var peopleTarget: (group: UUID?, operation: RawMaskOperation)?
+  @State private var peopleSelection: Set<RawPeopleFeature> = []
+  @State private var peopleChoice: Int?
+  @State private var peopleSeparate = false
+  @State private var peopleOverlay: RawLocalMask?
   @State private var objectGuideKind = RawObjectMaskGuide.Kind.brush
   @State private var objectDraft: RawBrushMask.Stroke?
   @AppStorage("photato.cameraRaw.objects.brushSize") private var objectBrushSize = 15.0
@@ -174,7 +179,12 @@ struct CameraRawSheet: View {
                     } ?? false
                     let plane = model.sensorRaster?.luminance
                     let luminanceMap = showLuminanceMap && selectedMaskComponent?.luminance != nil
-                    if landscapeTarget != nil, model.landscapeFeatures != nil {
+                    if peopleTarget != nil {
+                      if let overlay = peopleOverlay, showMaskOverlay {
+                        RawCompoundMaskOverlay(layout: layout, mask: overlay, luminance: nil, colorPlane: nil,
+                          showCoverage: true, showLuminanceMap: false)
+                      }
+                    } else if landscapeTarget != nil, model.landscapeFeatures != nil {
                       if let overlay = landscapeOverlay, showMaskOverlay {
                         RawCompoundMaskOverlay(layout: layout, mask: overlay, luminance: nil, colorPlane: nil,
                           showCoverage: true, showLuminanceMap: false)
@@ -399,7 +409,11 @@ struct CameraRawSheet: View {
         landscapeOverlay = nil
       }
     }
+    .onChange(of: model.peopleChoices?.map(\.id)) { old, new in
+      if old != nil, new == nil { clearPeopleSelection() }
+    }
     .onChange(of: group) { _, selected in
+      if selected != "Masking", peopleTarget != nil { cancelPeople() }
       if selected != "Masking", landscapeTarget != nil { cancelLandscape() }
       if selected != "Masking" { model.cancelAutomaticMask() }
       if selected != "Masking" { cancelBrush() }
@@ -409,7 +423,10 @@ struct CameraRawSheet: View {
       if selected != "Masking" { cancelGradient() }
     }
     .onChange(of: filmstrip?.activeSettings) { _, current in
-      if filmstrip?.activeID == filmstripPhoto, let current { model.changeSensor(current, remember: false) }
+      if filmstrip?.activeID == filmstripPhoto, let current {
+        if peopleTarget != nil, current != model.sensorSettings { cancelPeople() }
+        model.changeSensor(current, remember: false)
+      }
     }
     .onDisappear {
       filmstrip?.editingLocalMask = false
@@ -674,7 +691,12 @@ struct CameraRawSheet: View {
   }
 
   @ViewBuilder private var maskControls: some View {
-    if let features = model.landscapeFeatures, landscapeTarget != nil {
+    if let target = peopleTarget {
+      RawPeopleMaskPanel(choices: model.peopleChoices ?? [], options: model.peopleOptions, selected: peopleChoice,
+        busy: !model.ready, refining: target.group != nil, error: model.automaticMaskError,
+        features: $peopleSelection, separateMasks: $peopleSeparate, choose: choosePerson,
+        preview: previewPeople, cancel: cancelPeople, create: createPeopleMask)
+    } else if let features = model.landscapeFeatures, landscapeTarget != nil {
       VStack(alignment: .leading, spacing: 9) {
         landscapeOptions(features)
         if model.automaticMaskRegion == .landscape {
@@ -875,6 +897,63 @@ struct CameraRawSheet: View {
     Button("Objects", systemImage: "viewfinder") { beginObjectSelection() }
       .help("Brush over an object or draw a rectangle around it.")
       .fixedSize(horizontal: true, vertical: false)
+    Button("People", systemImage: "person.2") { beginPeople() }
+      .help("Select a person, all people, or specific features for local adjustments.")
+      .fixedSize(horizontal: true, vertical: false)
+  }
+
+  private func beginPeople(to mask: RawLocalMask? = nil, operation: RawMaskOperation = .add) {
+    guard model.ready else { return }
+    if landscapeTarget != nil { cancelLandscape() }
+    cancelGradient()
+    cancelBrush()
+    cancelObjectSelection()
+    samplingLuminance = false
+    colorSampling = nil
+    clearPeopleSelection()
+    peopleTarget = (mask?.id, operation)
+    group = "Masking"
+    model.preview = true
+    showMaskOverlay = true
+    model.analyzePeople()
+  }
+
+  private func choosePerson(_ choice: RawPeopleChoice) {
+    peopleChoice = choice.id
+    peopleSelection = [.entirePerson]
+    peopleSeparate = false
+    peopleOverlay = nil
+    model.choosePeople(choice) { previewPeople(peopleSelection) }
+  }
+
+  private func previewPeople(_ selection: Set<RawPeopleFeature>) {
+    peopleOverlay = try? model.peopleOptions?.overlay(features: selection)
+  }
+
+  private func createPeopleMask() {
+    guard let target = peopleTarget, let options = model.peopleOptions,
+          let recipe = try? RawPeopleMaskRecipe(personIndex: options.personIndex, features: peopleSelection) else { return }
+    model.addPeopleMask(.init(recipe: recipe, separateMasks: peopleSeparate, target: target.group,
+      operation: target.operation)) { group, component in
+      clearPeopleSelection()
+      maskSelection = group
+      componentSelection = component
+      showMaskOverlay = true
+      focusMaskCanvas()
+    }
+  }
+
+  private func clearPeopleSelection() {
+    peopleTarget = nil
+    peopleChoice = nil
+    peopleSelection = []
+    peopleSeparate = false
+    peopleOverlay = nil
+  }
+
+  private func cancelPeople() {
+    clearPeopleSelection()
+    model.cancelAutomaticMask()
   }
 
   private func beginLandscape(to mask: RawLocalMask? = nil, operation: RawMaskOperation = .add) {
@@ -1020,6 +1099,7 @@ struct CameraRawSheet: View {
       Button("Sky") { addAutomaticMask(.sky, to: mask, operation: operation) }.disabled(!model.ready)
       Button("Background") { addAutomaticMask(.background, to: mask, operation: operation) }.disabled(!model.ready)
       Button("Landscape") { beginLandscape(to: mask, operation: operation) }.disabled(!model.ready)
+      Button("People") { beginPeople(to: mask, operation: operation) }.disabled(!model.ready)
       Button("Objects") { beginObjectSelection(to: mask, operation: operation) }.disabled(!model.ready)
       Divider()
       Button("Brush") { beginBrush(.component(mask.id, operation)) }
@@ -1327,6 +1407,10 @@ struct CameraRawSheet: View {
     guard model.sensorSettings != nil, model.guideLayout != nil,
       !savingSource, !exportingImage, !importing, !exporting, !showingWorkflow, !event.isARepeat
     else { return false }
+    if event.keyCode == 53 && peopleTarget != nil {
+      cancelPeople()
+      return true
+    }
     if event.keyCode == 53 && landscapeTarget != nil {
       cancelLandscape()
       return true
@@ -1341,6 +1425,7 @@ struct CameraRawSheet: View {
     }
     guard let action = RawMaskingShortcut.action(
       event.charactersIgnoringModifiers?.lowercased(), flags: event.modifierFlags) else { return false }
+    if peopleTarget != nil { cancelPeople() }
     switch action {
     case .linear, .radial:
       guard localMasks.count < RawLocalMask.maximumCount else { return false }

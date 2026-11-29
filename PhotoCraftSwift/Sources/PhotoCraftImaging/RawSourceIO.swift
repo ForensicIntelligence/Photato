@@ -335,6 +335,31 @@ public enum RawSourceIO {
       allInstances: allInstances, reusing: sensor).command
   }
 
+  package static func analyzePeople(in sensor: SensorRaster, orientation: RawOrientation?) async throws -> RawPeopleAnalysis {
+    let input = try await AutomaticMaskInput.prepare(sensor, orientation: orientation)
+    return try await RawPeopleAnalysis.analyze(input.image, presentation: input.presentation)
+  }
+
+  package static func inspectPeople(_ source: SmartObject, depth: PixelDepth) async throws -> RawPeopleAnalysis {
+    guard let settings = source.rawDevelopment else { throw CraftError.invalid("Select a RAW Smart Object.") }
+    let sensor = try readSensor(SensorKey(data: source.data, depth: depth == .u8 ? .u16 : depth, settings: settings),
+      settings: settings)
+    return try await analyzePeople(in: sensor, orientation: settings.orientation)
+  }
+
+  package static func peopleMaskCommand(_ edit: RawPeopleMaskEdit, in document: CraftDocument,
+    layerID: UUID, allInstances: Bool) async throws -> Command {
+    guard let source = document.layers.first(where: { $0.id == layerID })?.smartObject,
+          let settings = source.rawDevelopment else { throw CraftError.invalid("Select a RAW Smart Object.") }
+    try edit.validate(in: settings)
+    let depth: PixelDepth = document.depth == .u8 ? .u16 : document.depth
+    let sensor = try readSensor(SensorKey(data: source.data, depth: depth, settings: settings), settings: settings)
+    let analysis = try await analyzePeople(in: sensor, orientation: settings.orientation)
+    let result = try await analysis.apply(edit, to: settings)
+    return try developmentCommand(in: document, layerID: layerID, settings: result.settings,
+      allInstances: allInstances, reusing: sensor).command
+  }
+
   private struct AutomaticMaskInput: Sendable {
     let image: Surface
     let presentation: RawOrientation
@@ -364,8 +389,8 @@ public enum RawSourceIO {
         found = try await RawObjectMaskSelection.coverage(oriented, in: image, detector: objectDetector)
       } else if region == .sky {
         found = try await RawSkyMaskDetector.shared.mask(in: image)
-      } else if region == .landscape {
-        throw CraftError.invalid("Choose the Landscape features to detect.")
+      } else if region == .landscape || region == .people {
+        throw CraftError.invalid("Choose the \(region.title) features to detect.")
       } else {
         found = try await detector.mask(for: image)
       }
@@ -427,14 +452,29 @@ public enum RawSourceIO {
       sky = try await input.coverage(.sky, detector: detector)
     } else { sky = nil }
     let landscapeFeatures = Set(automatic.compactMap(\.landscapeFeatures))
+    var seenPeople = Set<RawPeopleMaskRecipe>()
+    let peopleRecipes = automatic.compactMap(\.peopleRecipe).filter { seenPeople.insert($0).inserted }
     var landscapes: [[RawLandscapeFeature]: RawAutomaticMask] = [:]
-    if let input, !landscapeFeatures.isEmpty {
-      let requests = landscapeFeatures.sorted {
-        $0.map(\.rawValue).lexicographicallyPrecedes($1.map(\.rawValue))
+    var people: [RawPeopleMaskRecipe: RawAutomaticMask] = [:]
+    if let input, !landscapeFeatures.isEmpty || !peopleRecipes.isEmpty {
+      let labels = try await RawLandscapeDetector.shared.analyze(input.image)
+      if !landscapeFeatures.isEmpty {
+        let requests = landscapeFeatures.sorted {
+          $0.map(\.rawValue).lexicographicallyPrecedes($1.map(\.rawValue))
+        }
+        let analysis = try await RawLandscapeAnalysis.analyze(input.image, presentation: input.presentation, labels: labels)
+        let coverages = try await analysis.coverage(for: requests)
+        landscapes = Dictionary(uniqueKeysWithValues: zip(requests, coverages))
       }
-      let analysis = try await RawLandscapeAnalysis.analyze(input.image, presentation: input.presentation)
-      let coverages = try await analysis.coverage(for: requests)
-      landscapes = Dictionary(uniqueKeysWithValues: zip(requests, coverages))
+      if !peopleRecipes.isEmpty {
+        let analysis = try await RawPeopleAnalysis.analyze(input.image, presentation: input.presentation, labels: labels)
+        let requested = try peopleRecipes.map { try $0.recipientRecipe() }
+        var seen = Set<RawPeopleMaskRecipe>()
+        let unique = requested.filter { seen.insert($0).inserted }
+        let coverages = try await analysis.coverage(for: unique)
+        let byRecipe = Dictionary(uniqueKeysWithValues: zip(unique, coverages))
+        for (original, mapped) in zip(peopleRecipes, requested) { people[original] = byRecipe[mapped] }
+      }
     }
     for mask in masks {
       try Task.checkCancellation()
@@ -453,6 +493,12 @@ public enum RawSourceIO {
             guard let requested = original.landscapeFeatures, let coverage = landscapes[requested] else {
               throw CraftError.invalid("The recipient is missing a Landscape feature.")
             }
+            result.automatic = coverage
+          case .people:
+            guard let recipe = original.peopleRecipe, let coverage = people[recipe] else {
+              throw CraftError.invalid("The recipient is missing a People mask feature.")
+            }
+            if component.name == recipe.title, let newRecipe = coverage.peopleRecipe { result.name = newRecipe.title }
             result.automatic = coverage
           case .subject, .background:
             result.automatic = detected?.selecting(original.region)

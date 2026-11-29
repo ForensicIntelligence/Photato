@@ -9,19 +9,22 @@ package struct RawLandscapeLabels: Sendable {
   package let width: Int
   package let height: Int
   fileprivate let values: [UInt8]
+  package let people: RawPersonInstanceGrid
   private static let modelLabels: [RawLandscapeFeature: [Int]] = [
     .sky: [119], .snow: [105], .architecture: [82, 91, 101, 109, 110, 129],
     .vegetation: [88, 116, 125], .water: [99, 103, 113], .naturalGround: [90, 102, 126, 130],
     .artificialGround: [96, 97, 98, 100, 106, 123], .mountains: [124],
   ]
 
-  package init(width: Int, height: Int, values: [UInt8]) throws {
+  package init(width: Int, height: Int, values: [UInt8], personIDs: [UInt8]? = nil) throws {
     guard (1...640).contains(width), (1...640).contains(height), values.count == width * height else {
       throw CraftError.invalid("The Landscape detector returned an invalid label grid.")
     }
     self.width = width
     self.height = height
     self.values = values
+    people = try RawPersonInstanceGrid(width: width, height: height,
+      values: personIDs ?? [UInt8](repeating: 0, count: values.count))
   }
 
   package var features: Set<RawLandscapeFeature> {
@@ -45,7 +48,10 @@ actor RawLandscapeDetector {
   private static let labelSide = 160
   private static let queryCount = 200
   private static let classCount = 134
+  private let modelURL: URL?
   private var model: MLModel?
+
+  init(modelURL: URL? = nil) { self.modelURL = modelURL }
 
   func analyze(_ source: Surface) throws -> RawLandscapeLabels {
     try Task.checkCancellation()
@@ -67,7 +73,7 @@ actor RawLandscapeDetector {
 
   private func loadedModel() throws -> MLModel {
     if let model { return model }
-    var url = Bundle.main.url(forResource: "LandscapeSmall", withExtension: "mlmodelc")
+    var url = modelURL ?? Bundle.main.url(forResource: "LandscapeSmall", withExtension: "mlmodelc")
       ?? Bundle(for: RawLandscapeDetector.self).url(forResource: "LandscapeSmall", withExtension: "mlmodelc")
     #if SWIFT_PACKAGE
     if url == nil, let source = Bundle.module.url(forResource: "LandscapeSmall", withExtension: "mlpackage") {
@@ -162,11 +168,13 @@ actor RawLandscapeDetector {
     for index in winners where index >= 0 { assigned[index] += 1 }
     let accepted = original.indices.map { original[$0] > 0 && Float(assigned[$0]) >= 0.8 * Float(original[$0]) }
     var labels = [UInt8](repeating: 255, count: winners.count)
+    var personIDs = [UInt8](repeating: 0, count: winners.count)
     for pixel in winners.indices {
       let index = winners[pixel]
       guard index >= 0, accepted[index], weighted[pixel] >= 0.5 * queries[index].score else { continue }
       labels[pixel] = queries[index].label
+      if queries[index].label == 0 { personIDs[pixel] = UInt8(queries[index].modelIndex + 1) }
     }
-    return try RawLandscapeLabels(width: width, height: height, values: labels)
+    return try RawLandscapeLabels(width: width, height: height, values: labels, personIDs: personIDs)
   }
 }
