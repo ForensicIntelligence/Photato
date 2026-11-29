@@ -1,5 +1,17 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-28 — Step 847 — Synchronize Camera Raw masks across photos
+
+Choose Masking in Camera Raw’s Synchronize Settings or Copy Selected Settings. Automatic Subject and Background selections recalculate on each recipient. Choose Merge to keep its other masks or Replace to use the donor’s masks. Undo restores the prior batch settings. The authenticated Photato API uses the same engine.
+
+On two identical mirrored recipients, Adobe recalculated the mask while retaining the donor component ID and local −1 EV setting. Photato also recalculated coverage. The normalized center shifted from 0.49062 to 0.50955 and both Photato recipients produced identical RGB. With the unmasked TIFF as a reference and a 256-code change threshold, Adobe and Photato edit footprints overlapped at IoU 0.97043. The whole TIFF RGB samples differ by 4,118.58 codes and the local edit delta by 1,261.73 codes on average.
+
+Both optimized builds passed 584 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 81,877,074 bytes with SHA-256 `e79ce96023848465f0ea179d6fb86a41af8c0574e72a18061afed83ac22508d7`.
+
+**Development progress.** 23d 10h 7m 33s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-847) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_847.md).
+
 ## 2026-11-28 — Step 846 — Add Subject and Background masks to Camera Raw
 
 Camera Raw can find a photo’s subject on the Mac. Choose Subject or Background in Masking and adjust Exposure, Color or the other local controls. Invert swaps the affected area. Add, Subtract and Intersect combine the result with existing components. The optional Photato API uses the same mask engine and history.
@@ -489,5 +501,19 @@ Xcode built the app and all twenty-two focused application tests passed. Both op
 Open Image and Open as Object have their existing selected-photo behavior. Adobe’s persistence rules for deselected photos when opening images, and the dedicated Hide Photo controls, still need separate qualification.
 
 [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-811) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_811.md).
+
+## 2026-11-28 — Step 810 — Refresh Camera Raw thumbnails from developed photos
+
+The filmstrip and Grid can show a thumbnail from the developed preview. Selecting a DNG with no usable embedded thumbnail fills both views after preview rendering. Thumbnails for the active draft update after an adjustment.
+
+A synthetic DNG whose red label was written in Adobe Camera Raw previously displayed a placeholder. The native Photato window now showed the image in both the filmstrip and Grid. Cancel left the original bytes intact.
+
+Camera Raw’s thumbnail browsing workflow is documented by Adobe. [Adobe Camera Raw Grid](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/navigate-open-save-images-camera.html).
+
+Xcode built the app and all twenty-one focused application tests passed. The new case checks bounded preview size, pixel change after an exposure edit, fallback after Undo and an exact source file. Both optimized architectures passed all 398 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+The current photo’s render refreshes its thumbnail. Other photos use their embedded thumbnail until viewed or edited as the active photo. Automatic refresh of every non-active photo in a batch remains open.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-810) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_810.md).
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)

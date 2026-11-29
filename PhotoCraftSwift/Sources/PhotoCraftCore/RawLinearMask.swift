@@ -99,6 +99,13 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
     }
   }
 
+  package func transformed(_ transform: Transform2D, widthScale: Double) throws -> Self {
+    var result = self
+    result.primaryComponent = try primaryComponent.transformed(transform, widthScale: widthScale)
+    result.additionalComponents = try additionalComponents?.map { try $0.transformed(transform, widthScale: widthScale) }
+    return result
+  }
+
   package var orderedComponents: [RawMaskComponent] { [primaryComponent] + (additionalComponents ?? []) }
 
   package var requiresLuminance: Bool { orderedComponents.contains { $0.enabled && $0.luminance != nil } }

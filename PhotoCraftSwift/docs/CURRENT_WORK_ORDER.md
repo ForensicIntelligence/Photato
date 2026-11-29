@@ -1,3 +1,5 @@
+**Camera Raw Masking.** Continue Objects Brush and Rectangle Select. Measure part and multi-object coverage independently. [Qualification](SOURCE_PUBLICATION_847.md).
+
 **Camera Raw Masking.** Continue multi-photo Masking synchronization and recalculate automatic selections in each target’s sensor frame. Compare Adobe Merge and Replace, both local paths and the authenticated API. [Qualification](SOURCE_PUBLICATION_846.md).
 
 **Camera Raw Masking.** Continue automatic Subject and Background masks and verify how Adobe saves and reapplies them. Auto Mask coverage and the whole TIFF results are measured separately. [Qualification](SOURCE_PUBLICATION_845.md).

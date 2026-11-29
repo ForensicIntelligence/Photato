@@ -21,7 +21,7 @@ struct RawCropSyncFrame: Sendable {
 extension RawDevelopment {
   func synchronizing(_ source: Self, groups: Set<RawSettingsGroup>, sensor: RawSourceIO.Info?,
     sourceFrame: RawCropSyncFrame? = nil, changesFrom baseline: Self? = nil) throws -> Self {
-    var result = synchronizing(source, groups: groups, changesFrom: baseline)
+    var result = synchronizing(source, groups: groups.subtracting([.masking]), changesFrom: baseline)
     if sensor?.lensCorrectionSupported == false { result.lensCorrection = lensCorrection }
     if sensor?.highlightRecoverySupported == false { result.highlightRecovery = highlightRecovery }
     let sourceOrientation = source.orientation ?? .up
@@ -70,12 +70,15 @@ enum RawSynchronizationAPI {
     "sourceSize": "Original sensor width and height for externally supplied crop settings",
     "targetLayerIDs": "RAW Smart Object layer UUIDs",
     "groups": "Settings groups to copy",
+    "maskMode": "Merge or replace masks. Applies only to the Masking group.",
   ], description: "Synchronize selected settings across RAW layers in one Undo step. Provide a source layer or explicit settings.",
-    optionalParameters: ["sourceLayerID", "settings", "sourceSize"])
+    optionalParameters: ["sourceLayerID", "settings", "sourceSize", "maskMode"])
 
   static var capabilities: [String: Any] { [
     "command": name, "cropAndGeometryGroup": RawSettingsGroup.cropAndGeometry.rawValue,
     "maximumTargets": maximumTargets, "preservesTargetOrientation": true,
+    "maskingGroup": RawSettingsGroup.masking.rawValue, "maskModes": RawMaskSyncMode.allCases.map(\.rawValue),
+    "defaultMaskMode": RawMaskSyncMode.merge.rawValue, "recalculatesAutomaticMasksPerTarget": true,
     "sizing": "Use the source and target sensor diagonals. Supply sourceSize with explicit settings for cross-sensor crops.",
     "guidedOrientation": "Remap editable guides and the saved projection. Preserve the level crop size across turns and constrain to corrected image coverage when enabled."
   ] }
@@ -84,6 +87,8 @@ enum RawSynchronizationAPI {
     switch key {
     case "sourceLayerID": return ["type": "string", "format": "uuid"]
     case "settings": return RawDevelopment.apiSchema
+    case "maskMode": return ["type": "string", "enum": RawMaskSyncMode.allCases.map(\.rawValue),
+      "default": RawMaskSyncMode.merge.rawValue]
     case "sourceSize":
       let dimension: [String: Any] = ["type": "integer", "minimum": 1, "maximum": RawSourceIO.maximumDimension]
       return ["type": "object", "additionalProperties": false, "required": ["width", "height"],
@@ -118,6 +123,7 @@ enum RawSynchronizationAPI {
     let suppliedFrame: RawCropSyncFrame?
     let targets: [UUID]
     let groups: Set<RawSettingsGroup>
+    let maskMode: RawMaskSyncMode
 
     init(_ command: AutomationCommand) throws {
       let inputSourceID = try command.parameters["sourceLayerID"].map { _ in try command.actionUUID("sourceLayerID") }
@@ -137,14 +143,22 @@ enum RawSynchronizationAPI {
         return id
       }
       groups = try parseGroups(command.parameters["groups"])
+      if let inputMode = command.parameters["maskMode"] {
+        guard groups.contains(.masking), case .string(let value) = inputMode,
+          let chosen = RawMaskSyncMode(rawValue: value) else {
+          throw AutomationFailure(status: 400, message: "Choose merge or replace with the Masking group.")
+        }
+        maskMode = chosen
+      } else { maskMode = .merge }
       if let value = command.parameters["sourceSize"] {
         let limit = Double(RawSourceIO.maximumDimension)
-        guard supplied != nil, groups.contains(.cropAndGeometry), case .object(let values) = value,
+        guard supplied != nil, groups.contains(.cropAndGeometry) || groups.contains(.masking),
+          case .object(let values) = value,
           values.count == 2, case .number(let width) = values["width"], case .number(let height) = values["height"],
           (1...limit).contains(width), (1...limit).contains(height),
           width.rounded() == width, height.rounded() == height,
           width * height <= Double(RawSourceIO.maximumPixels) else {
-          throw AutomationFailure(status: 400, message: "Provide valid RAW source dimensions with explicit Crop & Geometry settings.")
+          throw AutomationFailure(status: 400, message: "Provide valid RAW source dimensions with explicit Crop & Geometry or Masking settings.")
         }
         suppliedFrame = RawCropSyncFrame(size: CGSize(width: width, height: height))
       } else { suppliedFrame = nil }
@@ -153,7 +167,7 @@ enum RawSynchronizationAPI {
       }
     }
 
-    func prepare(in original: CraftDocument) throws -> Command {
+    func prepare(in original: CraftDocument, detector: any ForegroundDetecting) async throws -> Command {
       func object(_ id: UUID) throws -> SmartObject {
         guard let object = original.layers.first(where: { $0.id == id })?.smartObject, object.rawDevelopment != nil else {
           throw AutomationFailure(status: 422, message: "Choose an embedded Camera Raw layer.")
@@ -166,7 +180,8 @@ enum RawSynchronizationAPI {
       }
       let transfersCrop = groups.contains(.cropAndGeometry) && source.crop != nil
       var sourceFrame = suppliedFrame
-      if transfersCrop, let sourceObject {
+      let transfersMasks = groups.contains(.masking)
+      if transfersCrop || transfersMasks, let sourceObject {
         let sensor = try RawSourceIO.inspect(sourceObject.data, decoderVersion: source.decoderVersion)
         sourceFrame = RawCropSyncFrame(sensor)
       }
@@ -177,7 +192,12 @@ enum RawSynchronizationAPI {
         guard let previous = target.rawDevelopment else { continue }
         let sensor = groups.contains(.sensor) || transfersCrop
           ? try RawSourceIO.inspect(target.data, decoderVersion: previous.decoderVersion) : nil
-        let settings = try previous.synchronizing(source, groups: groups, sensor: sensor, sourceFrame: sourceFrame)
+        var settings = try previous.synchronizing(source, groups: groups, sensor: sensor, sourceFrame: sourceFrame)
+        if transfersMasks {
+          settings = try await RawSourceIO.synchronizingMasks(from: source,
+            sourceSize: sourceFrame?.geometrySize(for: source.orientation), into: settings,
+            data: target.data, depth: original.depth, mode: maskMode, detector: detector)
+        }
         if settings != previous {
           try RawSourceIO.command(in: result, layerID: id, settings: settings, allInstances: false).apply(to: &result)
         }

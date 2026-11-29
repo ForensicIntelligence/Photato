@@ -11178,6 +11178,13 @@
       "link": "DEVLOG.md#dev-step-846",
       "section_sha256": "6d02d86a4fed93c000c3fdc1b62d4a37173683be9e24905177e6e32e59bcb6d7",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-847",
+      "title": "2026-11-28 \u2014 Step 847 \u2014 Synchronize Camera Raw masks across photos",
+      "link": "DEVLOG.md#dev-step-847",
+      "section_sha256": "ed47c1f9d86ab6a46afe43a40ecbd78d80c1634150d0d4e6ad7bc6565bc9ad0b",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14013,8 +14020,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "10ec1050b8cfc2e455a2ff829282fadeea04dfd29e1864d2bf9be050ac9518d0",
-      "bytes": 195419,
+      "sha256": "66251790e151925acc320649e4fe117ab4b76ca3fa3b48589e5b6e7a63a69173",
+      "bytes": 195529,
       "rolling_current_snapshot": false
     },
     {
@@ -15735,8 +15742,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "7bd5ae754a4b574b679e9477b6c6c9e94faac231ef72eecf28f9d2ecd96c9128",
-      "bytes": 793902,
+      "sha256": "7ed2301ddcabd286411a67621462ded00a5dc115f867cac9643c6dbc88c44f69",
+      "bytes": 795346,
       "rolling_current_snapshot": false
     },
     {
@@ -16025,6 +16032,12 @@
       "path": "docs/CAMERA_RAW_LUMINANCE_REFERENCE_840.json",
       "sha256": "f432fba7e850387f9c92227e35cd54283a3a271c5ec6b965d81fe7a08bfa02f3",
       "bytes": 14417,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/CAMERA_RAW_MASK_SYNC_REFERENCE_847.json",
+      "sha256": "5a42c5510d79b2d97a5203e7bda000c7a80680af85d1605619774f8409c513b7",
+      "bytes": 2334,
       "rolling_current_snapshot": false
     },
     {
@@ -16491,8 +16504,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "607fc57d000089de0928ec9f8bf6923a45c811dc367a637853f39d8a3da8ef4a",
-      "bytes": 240742,
+      "sha256": "f2b8b135aeac78f559d6b564e41f17c729be02b62cbdc26a684bb17f983e08a1",
+      "bytes": 240910,
       "rolling_current_snapshot": false
     },
     {
@@ -16569,14 +16582,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "e0900eb3e4bb17abd26f330bf0a3e57a130e98e51b44eec0097c4abb1005b09a",
-      "bytes": 1162275,
+      "sha256": "de3cea8e2ad94d4697543d76c60ef88cba58f3c22a15092c10048408b56a081e",
+      "bytes": 1163831,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "38c9e165d8770bed8db2e94445376076a1f90f4f857b3c62b1b7b9674c53cf40",
-      "bytes": 5337634,
+      "sha256": "9f331190d313498151997d324aaa2f77574e223845d66c8e3e8e917a5edac859",
+      "bytes": 5339972,
       "rolling_current_snapshot": false
     },
     {
@@ -24890,6 +24903,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_847.json",
+      "sha256": "578cc74bc41d378d3958e5228cc14a28ac768e396baa246ee7d33beace775ef1",
+      "bytes": 27128,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_847.md",
+      "sha256": "f3254a8d349e660a564d40b75b5b327944f628ed6d01d4cebeee7907e1c8dcf1",
+      "bytes": 2435,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -25449,8 +25474,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "336fe6038ba488c4c6f62bb6727124f2f9657700f176b120872950b1ad62f5da",
-      "bytes": 539324,
+      "sha256": "2fcd3b0984694634b15285a7046fb1ed971f4edfd0cada1c06f20881ec2bf1a0",
+      "bytes": 539520,
       "rolling_current_snapshot": false
     },
     {
@@ -27963,8 +27988,8 @@
     }
   ],
   "counts": {
-    "milestones": 846,
-    "evidence_files": 2327,
+    "milestones": 847,
+    "evidence_files": 2330,
     "logs": 0,
     "missing_explicit_references": 704
   }

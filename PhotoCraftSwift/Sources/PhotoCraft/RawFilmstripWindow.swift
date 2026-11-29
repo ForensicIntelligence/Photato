@@ -114,7 +114,8 @@ private struct RawFilmstripView: View {
           .help("Rotate or flip the selected photos.")
           .disabled(workspace.selection.isEmpty)
         RawSettingsClipboardControl(groups: RawSettingsGroup.filmstripGroups, enabled: workspace.canFinish,
-          capture: workspace.copySettings, apply: workspace.pasteSettings, showError: { workspace.error = $0 })
+          capture: workspace.copySettings, apply: workspace.pasteSettings,
+          requiresMaskDecision: workspace.hasMaskPasteConflict, showError: { workspace.error = $0 })
         Button("Synchronize…") { workspace.showingSynchronization = true }
           .keyboardShortcut("s", modifiers: .option)
           .disabled(workspace.selection.count < 2)
@@ -198,8 +199,14 @@ private struct RawFilmstripView: View {
         .controlSize(.small)
         .padding(10)
       }
-      if let progress = workspace.progress, workspace.editor != nil {
-        ProgressView(progress).controlSize(.small).padding(.bottom, 8)
+      if let progress = workspace.progress, workspace.editor != nil || workspace.synchronizingMasks {
+        HStack {
+          ProgressView(progress).controlSize(.small)
+          if workspace.synchronizingMasks {
+            Button("Cancel Synchronization", action: workspace.cancelMaskSynchronization)
+          }
+        }
+        .padding(.bottom, 8)
       }
       if let error = workspace.error {
         Text(error).font(.caption).foregroundStyle(.red).lineLimit(4)
@@ -208,6 +215,13 @@ private struct RawFilmstripView: View {
         Text(status).font(.caption).foregroundStyle(.secondary).padding(8)
       }
     }
+    .alert("Mask Sync Options", isPresented: Binding(get: { workspace.pendingMaskSynchronization != nil },
+      set: { if !$0 { workspace.pendingMaskSynchronization = nil } }),
+      presenting: workspace.pendingMaskSynchronization) { groups in
+        Button("Merge") { workspace.synchronize(groups, maskMode: .merge) }
+        Button("Replace") { workspace.synchronize(groups, maskMode: .replace) }
+        Button("Cancel", role: .cancel) { workspace.pendingMaskSynchronization = nil }
+      } message: { _ in Text("One or more selected photos already have Camera Raw masks.") }
     .sheet(item: Bindable(workspace).hdrMergeRequest) { request in
       RawFilmstripHDRMergeView(workspace: workspace, request: request)
     }

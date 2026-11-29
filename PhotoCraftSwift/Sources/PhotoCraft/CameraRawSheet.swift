@@ -213,7 +213,7 @@ struct CameraRawSheet: View {
         adjustmentPanel
       }
       Divider()
-      if let error = sourceSaveError ?? clipboardError ?? model.error {
+      if let error = sourceSaveError ?? clipboardError ?? (model.pastingMasks ? nil : model.automaticMaskError) ?? model.error {
         Text(error).font(.caption).foregroundStyle(.red).padding(6)
       } else if let imageExportStatus {
         Text(imageExportStatus).font(.caption).foregroundStyle(.secondary).padding(6)
@@ -307,7 +307,12 @@ struct CameraRawSheet: View {
     HStack {
       if filmstrip == nil {
         RawSettingsClipboardControl(groups: model.clipboardGroups, enabled: model.ready && !exportingImage,
-          capture: model.copySettings, apply: model.pasteSettings, showError: { clipboardError = $0 })
+          capture: model.copySettings, apply: model.pasteSettings, requiresMaskDecision: model.hasMaskPasteConflict,
+          showError: { clipboardError = $0 })
+      }
+      if model.pastingMasks {
+        ProgressView().controlSize(.small).accessibilityLabel("Synchronizing masks")
+        Button("Cancel Synchronization", action: model.cancelAutomaticMask)
       }
       Button("Load Settings…") { importing = true }
         .help("Load Camera Raw XMP or Photato JSON settings.")

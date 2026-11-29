@@ -1791,6 +1791,18 @@ The response carries `revision` and a `recipe`. The recipe contains `settings`, 
 
 In the desktop app, Command-C copies the default edit groups, Option-Command-C opens Copy Selected Settings, and Command-V pastes into the current RAW photo or filmstrip selection. These shortcuts leave text editing to the focused field. The Adobe Photoshop v2 contract has no equivalent RAW settings clipboard command.
 
+### Synchronize Camera Raw masks
+
+Choose the `Masking` group in the filmstrip’s Synchronize Settings or Copy Selected Settings dialog. Automatic Subject and Background components use each recipient RAW’s own on-device detection. Manual components transfer in normalized image coordinates. Each recipient keeps its own rotation, crop and unrelated adjustments when you choose only Masking. Undo reverts the whole batch.
+
+Use the same group in the authenticated `raw.synchronize` command. `maskMode: "merge"` updates matching groups and retains the recipient’s other masks. `maskMode: "replace"` replaces the recipient’s mask list. The default API mode is Merge. When the filmstrip finds existing masks, it asks you to choose a mode or cancel.
+
+```json
+{"command":"raw.synchronize","revision":"CURRENT_REVISION","parameters":{"sourceLayerID":"DONOR_RAW_LAYER_UUID","targetLayerIDs":["RECIPIENT_RAW_LAYER_UUID"],"groups":["Masking"],"maskMode":"merge"}}
+```
+
+To apply across documents, supply the `settings`, `groups` and optional `sourceSize` returned by `raw.settings.copy`. Source dimensions preserve proportional brush size when the transfer swaps sensor axes. Automatic coverage is recalculated on every recipient. If a recipient cannot be analyzed, the request leaves all recipients and their transaction history unchanged. Adobe’s published Photoshop v2 LightroomEdits contract has no counterpart for local-mask synchronization.
+
 ### Synchronize Camera Raw Crop & Geometry
 
 Use `raw.synchronize` with `groups: ["Crop & Geometry"]` to copy the active crop, including its straighten angle and saved aspect ratio, together with Geometry corrections. Target layers keep their own TIFF orientation and adjustments from other groups. An uncropped source clears the selected targets' explicit crops, and neutral Geometry clears their active perspective corrections. The existing `"Geometry"` group remains available for clients that only want to copy perspective settings.

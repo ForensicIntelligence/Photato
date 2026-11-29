@@ -237,7 +237,7 @@ extension AutomationService {
       ?? RawSettingsGroup.filmstripDefaults
     let tokenAtStart = token
     let sensor: RawSourceIO.Info?
-    if groups.contains(.cropAndGeometry), settings.crop != nil {
+    if (groups.contains(.cropAndGeometry) && settings.crop != nil) || groups.contains(.masking) {
       let worker = Task.detached { try RawSourceIO.inspect(object.data, decoderVersion: settings.decoderVersion) }
       sensor = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
     } else { sensor = nil }
@@ -248,6 +248,7 @@ extension AutomationService {
     }
     let recipe = try RawSettingsRecipe(from: settings, groups: groups, sensor: sensor)
     let bytes = try JSONEncoder().encode(recipe)
+    try recipe.checkSize(bytes.count)
     let result = try JSONSerialization.jsonObject(with: bytes)
     return ["revision": expected, "recipe": result]
   }

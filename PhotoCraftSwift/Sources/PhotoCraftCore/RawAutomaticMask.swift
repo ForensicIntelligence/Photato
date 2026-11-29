@@ -10,7 +10,7 @@ public struct RawAutomaticMask: Codable, Equatable, Sendable {
   }
 
   public static let maximumSide = 2048
-  public let region: Region
+  public private(set) var region: Region
   public let width: Int
   public let height: Int
   /// Maps stored sample coordinates into the frame used by RAW local adjustments.
@@ -40,6 +40,12 @@ public struct RawAutomaticMask: Codable, Equatable, Sendable {
     }
     var result = self
     result.orientation = mapped
+    return result
+  }
+
+  package func selecting(_ region: Region) -> Self {
+    var result = self
+    result.region = region
     return result
   }
 

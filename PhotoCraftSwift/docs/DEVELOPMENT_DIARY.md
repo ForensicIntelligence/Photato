@@ -1,3 +1,15 @@
+## 2026-11-28 — Step 847 — Synchronize Camera Raw masks across photos
+
+Choose Masking in Camera Raw’s Synchronize Settings or Copy Selected Settings. Automatic Subject and Background selections recalculate on each recipient. Choose Merge to keep its other masks or Replace to use the donor’s masks. Undo restores the prior batch settings. The authenticated Photato API uses the same engine.
+
+On two identical mirrored recipients, Adobe recalculated the mask while retaining the donor component ID and local −1 EV setting. Photato also recalculated coverage. The normalized center shifted from 0.49062 to 0.50955 and both Photato recipients produced identical RGB. With the unmasked TIFF as a reference and a 256-code change threshold, Adobe and Photato edit footprints overlapped at IoU 0.97043. The whole TIFF RGB samples differ by 4,118.58 codes and the local edit delta by 1,261.73 codes on average.
+
+Both optimized builds passed 584 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 81,877,074 bytes with SHA-256 `e79ce96023848465f0ea179d6fb86a41af8c0574e72a18061afed83ac22508d7`.
+
+**Development progress.** 23d 10h 7m 33s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-847) · [Qualification](SOURCE_PUBLICATION_847.md).
+
 ## 2026-11-28 — Step 846 — Add Subject and Background masks to Camera Raw
 
 Camera Raw can find a photo’s subject on the Mac. Choose Subject or Background in Masking and adjust Exposure, Color or the other local controls. Invert swaps the affected area. Add, Subtract and Intersect combine the result with existing components. The optional Photato API uses the same mask engine and history.
@@ -3341,11 +3353,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:846 -->
+<!-- current-status-step:847 -->
 
-Camera Raw now has Subject and Background masks. K starts a Brush mask, L starts a Linear Gradient and R starts a Radial Gradient.
+Camera Raw can synchronize masks across photos. K starts a Brush mask, L starts a Linear Gradient and R starts a Radial Gradient.
 
-[Development record](DEVLOG.md#dev-step-846) · [Qualification](SOURCE_PUBLICATION_846.md).
+[Development record](DEVLOG.md#dev-step-847) · [Qualification](SOURCE_PUBLICATION_847.md).
 
 <!-- current-status:end -->
 
@@ -4398,6 +4410,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 844 | [Paint and erase Camera Raw masks](DEVLOG.md#dev-step-844) |
 | 2026-11-28 | 845 | [Align Camera Raw shortcuts and refine Auto Mask](DEVLOG.md#dev-step-845) |
 | 2026-11-28 | 846 | [Add Subject and Background masks to Camera Raw](DEVLOG.md#dev-step-846) |
+| 2026-11-28 | 847 | [Synchronize Camera Raw masks across photos](DEVLOG.md#dev-step-847) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

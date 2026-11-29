@@ -1498,8 +1498,9 @@ import UniformTypeIdentifiers
       }
       if command.name == RawSynchronizationAPI.name {
         let request = try RawSynchronizationAPI.Request(command)
+        let detector = store.foregroundDetector
         try await executePreparedOperation(document: document, shareID: id, revision: command.revision) {
-          try request.prepare(in: $0)
+          try await request.prepare(in: $0, detector: detector)
         }
         return .json(state(share, document: document))
       }

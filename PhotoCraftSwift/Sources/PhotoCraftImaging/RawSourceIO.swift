@@ -334,6 +334,55 @@ public enum RawSourceIO {
       allInstances: allInstances, reusing: sensor).command
   }
 
+  /// Transfer mask settings in display-relative coordinates and analyze the recipient's sensor only once.
+  package static func synchronizingMasks(from donor: RawDevelopment, sourceSize: CGSize?,
+    into target: RawDevelopment, data: Data, depth: PixelDepth, mode: RawMaskSyncMode,
+    detector: any ForegroundDetecting = VisionForegroundDetector()) async throws -> RawDevelopment {
+    let masks = donor.localMasks ?? []
+    let old = target.localMasks ?? []
+    let donorIDs = Set(masks.map(\.id))
+    var merged = mode == .merge ? old.filter { !donorIDs.contains($0.id) } : []
+    guard donorIDs.count == masks.count, merged.count + masks.count <= RawLocalMask.maximumCount else {
+      throw CraftError.invalid("Choose unique groups within Camera Raw’s mask limit.")
+    }
+    let mapping = (target.orientation ?? .up).inverse.transform(width: 1, height: 1)
+      * (donor.orientation ?? .up).transform(width: 1, height: 1)
+    let swapsAxes = RawOrientation.forTransform(mapping)?.swapsAxes == true
+    let widthScale = swapsAxes ? sourceSize.map { $0.width / $0.height } ?? 1 : 1
+    let hasAutomatic = masks.contains { mask in mask.orderedComponents.contains { $0.automatic != nil } }
+    let detected: RawAutomaticMask?
+    if hasAutomatic {
+      let key = SensorKey(data: data, depth: depth == .u8 ? .u16 : depth, settings: target)
+      let sensor = try readSensor(key, settings: target)
+      detected = try await automaticMask(.subject, in: sensor, orientation: target.orientation, detector: detector)
+    } else { detected = nil }
+    for mask in masks {
+      try Task.checkCancellation()
+      var transformed = try mask.transformed(mapping, widthScale: widthScale)
+      if let detected {
+        func replacingCoverage(_ component: RawMaskComponent) -> RawMaskComponent {
+          guard let region = component.automatic?.region else { return component }
+          var result = component
+          result.automatic = detected.selecting(region)
+          return result
+        }
+        transformed.primaryComponent = replacingCoverage(transformed.primaryComponent)
+        transformed.additionalComponents = transformed.additionalComponents?.map(replacingCoverage)
+      }
+      merged.append(transformed)
+    }
+    // Existing masks keep their order. A group with the same sync identity is updated in place.
+    if mode == .merge {
+      let byID = Dictionary(uniqueKeysWithValues: merged.map { ($0.id, $0) })
+      let oldIDs = Set(old.map(\.id))
+      merged = old.compactMap { byID[$0.id] } + merged.filter { !oldIDs.contains($0.id) }
+    }
+    var result = target
+    result.localMasks = merged.isEmpty ? nil : merged
+    try result.validate()
+    return result
+  }
+
   public static func type(_ data: Data) -> String? {
     guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
       let type = CGImageSourceGetType(source) as String? else { return nil }
@@ -464,6 +513,13 @@ public enum RawSourceIO {
 
     package func hdrMergeSource(settings: RawDevelopment) -> RawHDRMerge.Source {
       .init(bytes: bytes, fileName: url.lastPathComponent, settings: settings)
+    }
+
+    package func synchronizingMasks(from donor: RawDevelopment, sourceSize: CGSize?,
+      into target: RawDevelopment, mode: RawMaskSyncMode,
+      detector: any ForegroundDetecting = VisionForegroundDetector()) async throws -> RawDevelopment {
+      try await RawSourceIO.synchronizingMasks(from: donor, sourceSize: sourceSize, into: target,
+        data: bytes.data, depth: .u16, mode: mode, detector: detector)
     }
 
     package func thumbnail() -> CGImage? {
@@ -921,14 +977,7 @@ public enum RawSourceIO {
       }
       let transform = source.inverse.transform(width: 1, height: 1)
       let widthScale = displayed.width / source.inverse.size(displayed).width
-      result.localMasks = try settings.localMasks?.map { mask in
-        var value = mask
-        value.primaryComponent = try mask.primaryComponent.transformed(transform, widthScale: widthScale)
-        value.additionalComponents = try mask.additionalComponents?.map {
-          try $0.transformed(transform, widthScale: widthScale)
-        }
-        return value
-      }
+      result.localMasks = try settings.localMasks?.map { try $0.transformed(transform, widthScale: widthScale) }
     }
     result.orientation = (settings.orientation ?? source).applying(turn)
     return result

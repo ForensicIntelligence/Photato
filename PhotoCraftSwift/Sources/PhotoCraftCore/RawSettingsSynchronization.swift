@@ -11,9 +11,14 @@ package enum RawSettingsGroup: String, CaseIterable, Codable, Sendable {
   case detail = "Detail"
   case geometry = "Geometry"
   case cropAndGeometry = "Crop & Geometry"
+  case masking = "Masking"
 
   package static let filmstripGroups = allCases.filter { $0 != .geometry }
-  package static let filmstripDefaults = Set(filmstripGroups.filter { $0 != .cropAndGeometry })
+  package static let filmstripDefaults = Set(filmstripGroups.filter { $0 != .cropAndGeometry && $0 != .masking })
+}
+
+package enum RawMaskSyncMode: String, CaseIterable, Sendable {
+  case merge, replace
 }
 
 extension RawDevelopment {
@@ -25,6 +30,7 @@ extension RawDevelopment {
       before.map { original($0) != value } ?? true
     }
     var result = self
+    if groups.contains(.masking), before == nil { result.localMasks = source.localMasks }
     if groups.contains(.sensor) {
       func transfer<Value: Equatable>(_ key: WritableKeyPath<Self, Value>) {
         let value = source[keyPath: key]

@@ -1,0 +1,62 @@
+{
+  "build": 847,
+  "base": "00e24e54fed0fc14b3637a2ebe590092a467f9ee",
+  "status": "qualified",
+  "reference": {
+    "product": "Photoshop 2026, Camera Raw 18.1.1",
+    "workflow": "Synchronize Settings with Masking selected via Option-S",
+    "maskingDefaultSelected": false,
+    "donorMaskDigest": "D9F99F2B63FC0675D94D7E0D1D96FEBB",
+    "recipientMaskDigest": "F28D74DC93AA866BDDCAD2ECCAE3A6EB",
+    "donorAndRecipientComponentIdentityMatches": true,
+    "recipientExposureEV": -1,
+    "existingMaskMerge": [
+      "Background 1",
+      "Subject 1"
+    ],
+    "existingMaskReplace": [
+      "Subject 1"
+    ],
+    "setup": "Owned 768 \u00d7 768 linear DNG artwork and mirror, two duplicate recipients, sRGB 16-bit TIFF."
+  },
+  "native": {
+    "checksDebug": 6,
+    "newDebug": 2,
+    "optimizedStatus": {
+      "arm64": 584,
+      "x86_64": 584
+    },
+    "live": {
+      "bothRecipientsLocalExposureEV": -1,
+      "undoRedo": true,
+      "mergeReplaceCancelPrompt": true,
+      "cancelPreservedInputs": true
+    },
+    "visionCoverageWeightedX": {
+      "donor": 0.490623688810578,
+      "recipients": 0.5095526544146327
+    },
+    "matchingPhotatoXMPReplay": true
+  },
+  "comparison": {
+    "nativeMatchedRecipients": true,
+    "adobeMatchedRecipients": true,
+    "meanAbsoluteLocalChangeError16": 1261.7282274034287,
+    "meanAbsoluteImageError16": 4118.582924736871,
+    "footprintIoUAbove256": 0.9704279443340567,
+    "fileHashes": {
+      "10-Recipient-Mirrored-847-adobe-ref.tif": "fcbfcf2c66e0cdb32a1b049e745611c6ad4cf83908f9db878e1046761c833392",
+      "20-Recipient-Mirrored-847-adobe-ref.tif": "a9daf8baff966914a1f3447e047b9e0c4e7f63f9601699654ffd84e53fa5e679",
+      "10-Recipient-Mirrored-847-native.tif": "e3cd9326c93d4a9b066d6822295e129b6e2dc7c5fbb6e531e3683bf3a119db16",
+      "20-Recipient-Mirrored-847-native.tif": "e3cd9326c93d4a9b066d6822295e129b6e2dc7c5fbb6e531e3683bf3a119db16",
+      "Owned-Base-846-adobe-ref.tif": "2dcab53008778c6d169224774e27b4e4921c8b6f5b827ecabba677f5ec2a96f8",
+      "Recipient-Baseline-native.tif": "91558c66d1d8fab3fcc17ccb945e93e3e086918d128405677935e3b8a434f137"
+    }
+  },
+  "limitations": [
+    "Adobe whole-output byte identity",
+    "Intel Vision on physical hardware",
+    "Adobe automatic-mask payload interchange",
+    "Adobe coverage beyond the controlled fixture"
+  ]
+}

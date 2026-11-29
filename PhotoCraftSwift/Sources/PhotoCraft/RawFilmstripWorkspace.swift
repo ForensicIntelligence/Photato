@@ -60,6 +60,9 @@ import SwiftUI
   private(set) var selection: Set<UUID> = []
   var synchronizationGroups = RawSettingsGroup.filmstripDefaults
   var showingSynchronization = false
+  var pendingMaskSynchronization: Set<RawSettingsGroup>?
+  private(set) var synchronizingMasks = false
+  @ObservationIgnored var maskDetector: any ForegroundDetecting = VisionForegroundDetector()
   var editingLocalMask = false
   private var anchor: UUID?
   private(set) var editor: Editor?
@@ -518,10 +521,26 @@ import SwiftUI
     apply(settings, to: activeID)
   }
 
-  func synchronize(_ groups: Set<RawSettingsGroup>) {
-    guard !groups.isEmpty, !busy, let source = activeSettings else { return }
+  func synchronize(_ groups: Set<RawSettingsGroup>, maskMode: RawMaskSyncMode? = nil) {
+    guard !groups.isEmpty, canFinish, let source = activeSettings else { return }
+    if groups.contains(.masking) {
+      let recipients = photos.filter { $0.id != activeID && selection.contains($0.id) }
+      guard !recipients.isEmpty else { return }
+      if maskMode == nil, recipients.contains(where: { $0.settings.localMasks?.isEmpty == false }) {
+        pendingMaskSynchronization = groups
+        return
+      }
+      let sourceFrame = photos.first { $0.id == activeID }?.original.sensorInfo.map(RawCropSyncFrame.init)
+      transferMasks(source, groups: groups, sourceFrame: sourceFrame, to: recipients, mode: maskMode ?? .merge)
+      return
+    }
     let snapshot = selectedEdit
     if applyToSelection(source, groups: groups) { record(snapshot) }
+  }
+
+  func cancelMaskSynchronization() {
+    guard synchronizingMasks else { return }
+    operation?.cancel()
   }
 
   func handleSynchronizationKey(_ event: NSEvent) -> Bool {
@@ -540,10 +559,61 @@ import SwiftUI
     return try RawSettingsRecipe(from: photo.settings, groups: groups, sensor: photo.original.sensorInfo)
   }
 
-  func pasteSettings(_ recipe: RawSettingsRecipe) throws {
+  func hasMaskPasteConflict(_ recipe: RawSettingsRecipe) -> Bool {
+    recipe.groups.contains(.masking) && photos.contains { selection.contains($0.id) && $0.settings.localMasks?.isEmpty == false }
+  }
+
+  func pasteSettings(_ recipe: RawSettingsRecipe, maskMode: RawMaskSyncMode = .merge) throws {
     guard canFinish else { return }
+    if recipe.groups.contains(.masking) {
+      transferMasks(recipe.settings, groups: Set(recipe.groups), sourceFrame: recipe.sourceFrame,
+        to: photos.filter { selection.contains($0.id) }, mode: maskMode)
+      return
+    }
     let snapshot = selectedEdit
     if applyToSelection(recipe.settings, groups: Set(recipe.groups), pasted: recipe) { record(snapshot) }
+  }
+
+  private func transferMasks(_ donor: RawDevelopment, groups: Set<RawSettingsGroup>, sourceFrame: RawCropSyncFrame?,
+    to recipients: [Photo], mode: RawMaskSyncMode) {
+    guard !recipients.isEmpty, operation == nil else { return }
+    let snapshot = self.snapshot(Set(recipients.map(\.id)))
+    let sourceSize = sourceFrame?.geometrySize(for: donor.orientation)
+    let detector = maskDetector
+    busy = true
+    synchronizingMasks = true
+    error = nil
+    operation = Task { [weak self] in
+      guard let self else { return }
+      defer { busy = false; synchronizingMasks = false; operation = nil; progress = nil }
+      do {
+        var updates: [UUID: RawDevelopment] = [:]
+        for (index, photo) in recipients.enumerated() {
+          try Task.checkCancellation()
+          progress = "Synchronizing masks for photo \(index + 1) of \(recipients.count)…"
+          let worker = Task.detached(priority: .userInitiated) {
+            let settings = try photo.settings.synchronizing(donor, groups: groups,
+              sensor: photo.original.sensorInfo, sourceFrame: sourceFrame)
+            return try await photo.original.synchronizingMasks(from: donor, sourceSize: sourceSize,
+              into: settings, mode: mode, detector: detector)
+          }
+          do {
+            updates[photo.id] = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+          } catch {
+            try Task.checkCancellation()
+            throw CraftError.invalid("\(photo.name) — \(error.localizedDescription)")
+          }
+        }
+        try Task.checkCancellation()
+        guard !closed else { return }
+        for index in photos.indices {
+          if let value = updates[photos[index].id] { photos[index].settings = value }
+        }
+        record(snapshot)
+      } catch {
+        if !Task.isCancelled && !closed { self.error = error.localizedDescription }
+      }
+    }
   }
 
   private func applyToSelection(_ value: RawDevelopment, groups: Set<RawSettingsGroup>,

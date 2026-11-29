@@ -45,7 +45,8 @@ import PhotoCraftImaging
   @ObservationIgnored private var automaticMaskTask: Task<Void, Never>?
   private(set) var automaticMaskRegion: RawAutomaticMask.Region?
   private(set) var automaticMaskError: String?
-  var ready: Bool { !closed && image != nil && !rendering && error == nil && automaticMaskRegion == nil }
+  private(set) var pastingMasks = false
+  var ready: Bool { !closed && image != nil && !rendering && error == nil && automaticMaskRegion == nil && !pastingMasks }
 
   func prepare(document: CraftDocument, draft: FilterDraft, retainRawOutput: Bool = false) async {
     self.retainRawOutput = retainRawOutput
@@ -111,7 +112,7 @@ import PhotoCraftImaging
   }
   var clipboardGroups: [RawSettingsGroup] {
     guard sensorSettings == nil else { return RawSettingsGroup.filmstripGroups }
-    return RawSettingsGroup.filmstripGroups.filter { $0 != .sensor && $0 != .cropAndGeometry }
+    return RawSettingsGroup.filmstripGroups.filter { $0 != .sensor && $0 != .cropAndGeometry && $0 != .masking }
   }
 
   func copySettings(_ groups: Set<RawSettingsGroup>) throws -> RawSettingsRecipe? {
@@ -121,10 +122,16 @@ import PhotoCraftImaging
     return try RawSettingsRecipe(from: source, groups: groups.intersection(clipboardGroups), sensor: sensorInfo)
   }
 
-  func pasteSettings(_ recipe: RawSettingsRecipe) throws {
+  func hasMaskPasteConflict(_ recipe: RawSettingsRecipe) -> Bool {
+    recipe.groups.contains(.masking) && sensorSettings?.localMasks?.isEmpty == false
+  }
+
+  func pasteSettings(_ recipe: RawSettingsRecipe, maskMode: RawMaskSyncMode = .merge) throws {
     guard !closed else { return }
     if let sensorSettings {
-      changeSensor(try recipe.applying(to: sensorSettings, sensor: sensorInfo))
+      let target = try recipe.applying(to: sensorSettings, sensor: sensorInfo)
+      if recipe.groups.contains(.masking) { pasteMasks(recipe, into: target, mode: maskMode) }
+      else { changeSensor(target) }
     } else {
       let supported = Set(recipe.groups).intersection(clipboardGroups)
       guard !supported.isEmpty else {
@@ -133,6 +140,34 @@ import PhotoCraftImaging
       var target = RawDevelopment()
       target.adjustments = settings
       change(target.synchronizing(recipe.settings, groups: supported).adjustments)
+    }
+  }
+
+  private func pasteMasks(_ recipe: RawSettingsRecipe, into target: RawDevelopment, mode: RawMaskSyncMode) {
+    guard ready, sliderStart == nil, let document, let draft,
+      let source = document.layers.first(where: { $0.id == draft.id })?.smartObject else { return }
+    let token = generation
+    pastingMasks = true
+    automaticMaskError = nil
+    automaticMaskTask = Task {
+      let worker = Task.detached(priority: .userInitiated) {
+        try await RawSourceIO.synchronizingMasks(from: recipe.settings,
+          sourceSize: recipe.sourceFrame?.geometrySize(for: recipe.settings.orientation), into: target,
+          data: source.data, depth: document.depth, mode: mode)
+      }
+      do {
+        let result = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+        try Task.checkCancellation()
+        guard !closed, generation == token else { return }
+        automaticMaskTask = nil
+        pastingMasks = false
+        changeSensor(result)
+      } catch {
+        guard !closed, generation == token, !Task.isCancelled else { return }
+        automaticMaskError = error.localizedDescription
+        automaticMaskTask = nil
+        pastingMasks = false
+      }
     }
   }
 
@@ -234,6 +269,7 @@ import PhotoCraftImaging
     automaticMaskTask?.cancel()
     automaticMaskTask = nil
     automaticMaskRegion = nil
+    pastingMasks = false
     automaticMaskError = nil
   }
 
