@@ -1,5 +1,17 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-28 — Step 848 — Select objects in Camera Raw
+
+Brush over an area of interest or use Rectangle Select on one or more objects in Camera Raw. The Objects tool supports add, subtract, intersect and local adjustments. Undo revises the mask or the edit. The authenticated Photato API accepts the same normalized guides.
+
+On an owned two-object DNG, Adobe and Photato edit footprints had intersection-over-union of 0.73133 for Brush, 0.74679 for the partial rectangle and 0.96782 for the rectangle enclosing both objects. The comparison used −1 EV edits, each app’s unedited control and a 256-code threshold on 16-bit sRGB samples. Whole-image RGB differed by 5,856.45, 5,970.77 and 5,837.38 codes on average.
+
+Both optimized builds passed 587 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 81,952,157 bytes with SHA-256 `72f012b3b6034030e9425ff9aac0dcd5a2998d9634c664af1642179671df88d7`.
+
+**Development progress.** 23d 10h 23m 56s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-848) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_848.md).
+
 ## 2026-11-28 — Step 847 — Synchronize Camera Raw masks across photos
 
 Choose Masking in Camera Raw’s Synchronize Settings or Copy Selected Settings. Automatic Subject and Background selections recalculate on each recipient. Choose Merge to keep its other masks or Replace to use the donor’s masks. Undo restores the prior batch settings. The authenticated Photato API uses the same engine.

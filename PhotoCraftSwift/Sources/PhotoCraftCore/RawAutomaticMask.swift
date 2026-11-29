@@ -4,7 +4,7 @@ import zlib
 /// Saved detector coverage in the uncropped RAW frame, before geometry and crop.
 public struct RawAutomaticMask: Codable, Equatable, Sendable {
   public enum Region: String, CaseIterable, Codable, Sendable {
-    case subject, background
+    case subject, background, object
 
     public var title: String { rawValue.capitalized }
   }
@@ -15,15 +15,25 @@ public struct RawAutomaticMask: Codable, Equatable, Sendable {
   public let height: Int
   /// Maps stored sample coordinates into the frame used by RAW local adjustments.
   public private(set) var orientation: RawOrientation
+  public private(set) var objectGuide: RawObjectMaskGuide?
   private let samples: Data
 
-  public init(region: Region, coverage: SelectionMask, orientation: RawOrientation = .up) throws {
+  public init(region: Region, coverage: SelectionMask, orientation: RawOrientation = .up,
+    objectGuide: RawObjectMaskGuide? = nil) throws {
+    try Self.validate(region: region, objectGuide: objectGuide)
+    self.objectGuide = objectGuide
     let count = try Self.sampleCount(width: coverage.width, height: coverage.height)
     self.region = region
     width = coverage.width
     height = coverage.height
     self.orientation = orientation
     samples = try Data(coverage.denseBytes(maximumPixels: count))
+  }
+
+  fileprivate static func validate(region: Region, objectGuide: RawObjectMaskGuide?) throws {
+    guard (region == .object) == (objectGuide != nil) else {
+      throw CraftError.invalid("Objects requires a Brush or Rectangle Select guide.")
+    }
   }
 
   private static func sampleCount(width: Int, height: Int) throws -> Int {
@@ -33,17 +43,19 @@ public struct RawAutomaticMask: Codable, Equatable, Sendable {
     return width * height
   }
 
-  package func transformed(_ transform: Transform2D) throws -> Self {
+  package func transformed(_ transform: Transform2D, widthScale: Double = 1) throws -> Self {
     let composed = transform * orientation.transform(width: 1, height: 1)
     guard let mapped = RawOrientation.forTransform(composed) else {
       throw CraftError.invalid("The RAW automatic mask requires a right-angle orientation or reflection.")
     }
     var result = self
     result.orientation = mapped
+    result.objectGuide = try objectGuide?.transformed(transform, widthScale: widthScale)
     return result
   }
 
   package func selecting(_ region: Region) -> Self {
+    precondition(self.region != .object && region != .object)
     var result = self
     result.region = region
     return result
@@ -54,11 +66,13 @@ public struct RawAutomaticMask: Codable, Equatable, Sendable {
       transform: orientation.inverse.transform(width: 1, height: 1), complement: region == .background)
   }
 
-  private enum CodingKeys: String, CodingKey { case region, width, height, orientation, deflatedCoverage }
+  private enum CodingKeys: String, CodingKey { case region, width, height, orientation, deflatedCoverage, objectGuide }
 
   public init(from decoder: Decoder) throws {
     let values = try decoder.container(keyedBy: CodingKeys.self)
     region = try values.decode(Region.self, forKey: .region)
+    objectGuide = try values.decodeIfPresent(RawObjectMaskGuide.self, forKey: .objectGuide)
+    try Self.validate(region: region, objectGuide: objectGuide)
     width = try values.decode(Int.self, forKey: .width)
     height = try values.decode(Int.self, forKey: .height)
     orientation = try values.decode(RawOrientation.self, forKey: .orientation)
@@ -99,6 +113,7 @@ public struct RawAutomaticMask: Codable, Equatable, Sendable {
     try values.encode(width, forKey: .width)
     try values.encode(height, forKey: .height)
     try values.encode(orientation, forKey: .orientation)
+    try values.encodeIfPresent(objectGuide, forKey: .objectGuide)
     try values.encode(encoded.prefix(Int(length)), forKey: .deflatedCoverage)
   }
 }
@@ -135,14 +150,18 @@ package struct RawAutomaticMaskEdit: Sendable {
   package let region: RawAutomaticMask.Region
   package let target: UUID?
   package let operation: RawMaskOperation
+  package let objectGuide: RawObjectMaskGuide?
 
-  package init(region: RawAutomaticMask.Region, target: UUID? = nil, operation: RawMaskOperation = .add) {
+  package init(region: RawAutomaticMask.Region, target: UUID? = nil, operation: RawMaskOperation = .add,
+    objectGuide: RawObjectMaskGuide? = nil) {
     self.region = region
     self.target = target
     self.operation = operation
+    self.objectGuide = objectGuide
   }
 
   package func validate(in settings: RawDevelopment) throws {
+    try RawAutomaticMask.validate(region: region, objectGuide: objectGuide)
     let masks = settings.localMasks ?? []
     if let target {
       guard masks.contains(where: { $0.id == target }) else { throw CraftError.invalid("The RAW mask no longer exists.") }
@@ -156,6 +175,9 @@ package struct RawAutomaticMaskEdit: Sendable {
   package func applying(_ coverage: RawAutomaticMask, to settings: RawDevelopment)
     throws -> (settings: RawDevelopment, group: UUID, component: UUID) {
     try validate(in: settings)
+    guard coverage.region == region, coverage.objectGuide == objectGuide else {
+      throw CraftError.invalid("The prepared RAW mask does not match its request.")
+    }
     var masks = settings.localMasks ?? []
     let origin = PathPoint(0, 0), end = PathPoint(1, 1)
     let group: UUID, component: UUID

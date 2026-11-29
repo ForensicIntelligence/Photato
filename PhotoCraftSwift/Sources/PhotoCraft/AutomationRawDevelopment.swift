@@ -126,10 +126,10 @@ extension AutomationCommand {
   func rawAutomaticMaskCommand(_ document: CraftDocument, detector: any ForegroundDetecting) async throws -> Command {
     guard parameters["settings"] == nil, parameters["xmp"] == nil,
       case .object(let fields) = parameters["automaticMask"],
-      Set(fields.keys).isSubset(of: ["region", "targetMaskID", "operation"]),
+      Set(fields.keys).isSubset(of: ["region", "targetMaskID", "operation", "objectGuide"]),
       case .string(let label) = fields["region"],
       let region = RawAutomaticMask.Region(rawValue: label) else {
-      throw AutomationFailure(status: 400, message: "Supply a Subject or Background automatic mask request by itself.")
+      throw AutomationFailure(status: 400, message: "Supply one automatic RAW mask request.")
     }
     let target: UUID?
     if let value = fields["targetMaskID"] {
@@ -145,8 +145,24 @@ extension AutomationCommand {
       }
       operation = parsed
     } else { operation = .add }
+    let guide: RawObjectMaskGuide?
+    if let input = fields["objectGuide"] {
+      guard region == .object, case .object(let parameters) = input,
+        Set(parameters.keys).isSubset(of: ["kind", "points", "radius"]),
+        case .array(let points) = parameters["points"], (1...RawObjectMaskGuide.maximumPoints).contains(points.count),
+        points.allSatisfy({ if case .object(let point) = $0 { return Set(point.keys) == ["x", "y"] }; return false })
+      else { throw AutomationFailure(status: 400, message: "Supply a Brush or Rectangle Select guide for an Objects mask.") }
+      do {
+        guide = try JSONDecoder().decode(RawObjectMaskGuide.self,
+          from: JSONSerialization.data(withJSONObject: input.jsonValue))
+      } catch { throw AutomationFailure(status: 400, message: error.localizedDescription) }
+    } else {
+      guard region != .object else { throw AutomationFailure(status: 400, message: "Objects requires objectGuide.") }
+      guide = nil
+    }
     let (layerID, _) = try rawTarget(document)
-    return try await RawSourceIO.automaticMaskCommand(.init(region: region, target: target, operation: operation),
+    return try await RawSourceIO.automaticMaskCommand(
+      .init(region: region, target: target, operation: operation, objectGuide: guide),
       in: document, layerID: layerID, allInstances: rawAllInstances(), detector: detector)
   }
 }
@@ -331,7 +347,7 @@ enum RawLinearMaskAPI {
       "required": ["region", "width", "height", "orientation", "deflatedCoverage"],
       "properties": ["region": automaticRegionSchema, "width": side, "height": side,
         "orientation": ["type": "integer", "minimum": 1, "maximum": 8],
-        "deflatedCoverage": ["type": "string", "contentEncoding": "base64",
+        "objectGuide": objectGuideSchema, "deflatedCoverage": ["type": "string", "contentEncoding": "base64",
           "description": "A zlib stream containing one UInt8 alpha sample per pixel in top-left row order."]]]
     let shapes = ["radial": radial, "luminance": luminance, "colorRange": colorRange, "brush": brush,
       "automatic": automatic]
@@ -358,11 +374,29 @@ enum RawLinearMaskAPI {
     ["type": "string", "enum": RawAutomaticMask.Region.allCases.map(\.rawValue)]
   }
 
+  private static var objectGuideSchema: [String: Any] {
+    let coordinate: [String: Any] = ["type": "number", "minimum": -2, "maximum": 3]
+    let point: [String: Any] = ["type": "object", "additionalProperties": false, "required": ["x", "y"],
+      "properties": ["x": coordinate, "y": coordinate]]
+    func guide(_ kind: RawObjectMaskGuide.Kind, count: ClosedRange<Int>, needsRadius: Bool) -> [String: Any] {
+      var properties: [String: Any] = ["kind": ["const": kind.rawValue], "points":
+        ["type": "array", "minItems": count.lowerBound, "maxItems": count.upperBound, "items": point]]
+      if needsRadius { properties["radius"] = ["type": "number", "exclusiveMinimum": 0, "maximum": 4] }
+      return ["type": "object", "additionalProperties": false,
+        "required": properties.keys.sorted(), "properties": properties]
+    }
+    return ["oneOf": [guide(.brush, count: 1...RawObjectMaskGuide.maximumPoints, needsRadius: true),
+      guide(.rectangle, count: 4...4, needsRadius: false)]]
+  }
+
   static var automaticRequestSchema: [String: Any] {
     ["type": "object", "additionalProperties": false, "required": ["region"],
       "properties": ["region": automaticRegionSchema, "targetMaskID": ["type": "string", "format": "uuid"],
-        "operation": ["type": "string", "enum": RawMaskOperation.allCases.map(\.rawValue), "default": "add"]],
-      "dependentRequired": ["operation": ["targetMaskID"]]]
+        "operation": ["type": "string", "enum": RawMaskOperation.allCases.map(\.rawValue), "default": "add"],
+        "objectGuide": objectGuideSchema],
+      "dependentRequired": ["operation": ["targetMaskID"]],
+      "if": ["properties": ["region": ["const": "object"]]], "then": ["required": ["objectGuide"]],
+      "else": ["not": ["required": ["objectGuide"]]]]
   }
 
   static var capabilities: [String: Any] { [
@@ -378,7 +412,9 @@ enum RawLinearMaskAPI {
     "colorRangeNativeArchiveVersion": RawDevelopment.colorRangeMaskArchiveVersion,
     "brushNativeArchiveVersion": RawDevelopment.brushMaskArchiveVersion,
     "automaticNativeArchiveVersion": RawDevelopment.automaticMaskArchiveVersion,
+    "objectNativeArchiveVersion": RawDevelopment.objectMaskArchiveVersion,
     "automaticRequest": automaticRequestSchema,
+    "objectGuides": "Object Brush follows local image edges and Rectangle Select chooses the Vision instances overlapping its guide.",
     "automaticCoverage": "Local Apple Vision subject coverage; Background uses its complement. The stored mask is scene-relative and the detection input is bounded to 2048 pixels per side.",
     "brushCoordinates": "Ordered dabs in normalized sensor axes. The radius is relative to source width. Density zero erases.",
     "brushMaximumDabs": RawBrushMask.maximumDabs,

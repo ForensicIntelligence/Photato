@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 848.** Camera Raw Objects masks. [Qualification](docs/SOURCE_PUBLICATION_848.md).
+
 **Source checkpoint 847.** Camera Raw mask synchronization. [Qualification](docs/SOURCE_PUBLICATION_847.md).
 
 **Source checkpoint 846.** Camera Raw Subject and Background masks. [Qualification](docs/SOURCE_PUBLICATION_846.md).

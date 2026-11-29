@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **847** · The 10 most recent entries, newest first.
+Source build **848** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 848 — Select objects in Camera Raw
+
+Brush over an area of interest or use Rectangle Select on one or more objects in Camera Raw. The Objects tool supports add, subtract, intersect and local adjustments. Undo revises the mask or the edit. The authenticated Photato API accepts the same normalized guides.
+
+On an owned two-object DNG, Adobe and Photato edit footprints had intersection-over-union of 0.73133 for Brush, 0.74679 for the partial rectangle and 0.96782 for the rectangle enclosing both objects. The comparison used −1 EV edits, each app’s unedited control and a 256-code threshold on 16-bit sRGB samples. Whole-image RGB differed by 5,856.45, 5,970.77 and 5,837.38 codes on average.
+
+Both optimized builds passed 587 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 81,952,157 bytes with SHA-256 `72f012b3b6034030e9425ff9aac0dcd5a2998d9634c664af1642179671df88d7`.
+
+**Development progress.** 23d 10h 23m 56s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-848) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_848.md).
 
 ## 2026-11-28 — Step 847 — Synchronize Camera Raw masks across photos
 
@@ -119,17 +131,3 @@ Both optimized builds passed 524 selected tests on Apple Silicon and translated 
 **Development progress.** 23d 6h 13m 18s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-839) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_839.md).
-
-## 2026-11-28 — Step 838 — Apply masked exposure before the Camera Raw tone curve
-
-Camera Raw applies the combined exposure from active gradient masks in the RAW decoder’s linear stage. Bounded image tiles keep the unmodified sensor cache available for subsequent edits. Where the combined EV is zero, Photato keeps the original decoded samples. The same processing is used in the native preview, Smart Objects and `raw.develop`.
-
-Against three Adobe 16-bit sRGB TIFFs, average absolute channel error was 20.70–35.23 codes. Build 837 measured 191.60–335.49 on the same files. All 234,457 exterior pixels matched the unmasked Photato reference exactly. Exact Adobe pixels still differ across the tested images. [Validation and measurements](PhotoCraftSwift/docs/SOURCE_PUBLICATION_838.md).
-
-In the live editor, the imported Feather 63 mask darkened at −1 EV and brightened at +1 EV. Undo restored the original setting. Debug checks also covered overlapping opposite exposures, mixed adjustments, orientation and source reuse. The 37.7-megapixel edit stayed file-backed, retained the original DNG and preserved the untouched patches byte for byte.
-
-Both optimized builds passed 509 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
-
-**Development progress.** 23d 5h 45m 00s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-838) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_838.md).

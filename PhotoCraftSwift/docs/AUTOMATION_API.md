@@ -1746,6 +1746,16 @@ Read the stored coverage in `raw.inspect` or the shared Smart Object state. The 
 
 Photato archive version 104 retains these masks. Photato XMP and embedded DNG settings retain coverage when the compressed recipe fits the XMP packet budget. Adobe's published Photoshop v2 LightroomEdits contract has no corresponding RAW local-mask operation.
 
+### Camera Raw Objects masks
+
+To guide selection, pass `automaticMask.region: "object"` and an `objectGuide`. Use `kind: "brush"` with one or more normalized points and a radius relative to RAW frame width. The gesture seeds edge-aware selection on the photo. Use `kind: "rectangle"` with four consecutive corners to select the local Apple Vision instances that overlap the box.
+
+```json
+{"command":"raw.develop","revision":"CURRENT_REVISION","parameters":{"layerID":"RAW_LAYER_UUID","automaticMask":{"region":"object","objectGuide":{"kind":"rectangle","points":[{"x":0.51,"y":0.2},{"x":0.94,"y":0.2},{"x":0.94,"y":0.86},{"x":0.51,"y":0.86}]}}}}
+```
+
+Guides use the RAW local mask coordinate system before crop and geometry. The native canvas maps the gesture back to that frame. Use `targetMaskID` and an optional `operation` to combine Objects with other components. The edit, sampled coverage and guide undo together. Archive version 105 retains the guide and coverage. `raw.synchronize` recalculates from the guide on each recipient, using its own orientation.
+
 ### Camera Raw Linear and Radial Gradient masking
 
 Use `raw.develop` with `settings.localMasks` to replace the editable gradient masks on an original-backed RAW layer. Each mask carries two UUIDs, a mask and gradient name, normalized `full` and `zero` coordinates, `inverted`, `enabled`, `amount` from 0 to 2, and an `adjustments` object. The supported controls are exposure (−4 to +4 EV), contrast, highlights, shadows, whites, blacks, temperature, tint, and saturation. The latter controls range from −100 to +100. Omit `localMasks` to retain the current masks. Send an empty list or null to clear the editable gradients. The command shares one Undo step with the desktop renderer and `raw.inspect` returns the saved recipes.

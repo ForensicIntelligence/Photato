@@ -66,7 +66,7 @@ public struct RawMaskComponent: Identifiable, Codable, Equatable, Sendable {
   package func transformed(_ transform: Transform2D, widthScale: Double) throws -> Self {
     var result = self
     if let automatic {
-      result.automatic = try automatic.transformed(transform)
+      result.automatic = try automatic.transformed(transform, widthScale: widthScale)
       return result
     }
     if let brush {

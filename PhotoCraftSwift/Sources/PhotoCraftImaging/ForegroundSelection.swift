@@ -17,7 +17,11 @@ public protocol ObjectDetecting: Sendable {
   func mask(for image:Surface,at point:PathPoint) async throws -> SelectionMask
 }
 
-public struct VisionForegroundDetector: OptionalForegroundDetecting, ObjectDetecting, AllObjectsDetecting {
+public protocol RegionObjectsDetecting: Sendable {
+  func mask(for image: Surface, guidedBy region: SelectionMask) async throws -> SelectionMask
+}
+
+public struct VisionForegroundDetector: OptionalForegroundDetecting, ObjectDetecting, AllObjectsDetecting, RegionObjectsDetecting {
   public init() {}
   // Vision explicitly supports cancelling requests while perform is in progress.
   private final class Request: @unchecked Sendable {
@@ -32,7 +36,15 @@ public struct VisionForegroundDetector: OptionalForegroundDetecting, ObjectDetec
   public func maskIfPresent(for image: Surface) async throws -> SelectionMask? {
     try await detect(image, point: nil, allObjects: false, allowEmpty: true).first?.mask
   }
-  private func detect(_ image:Surface,point:PathPoint?,allObjects:Bool,allowEmpty:Bool = false) async throws -> [DetectedObjectMask] {
+  public func mask(for image: Surface, guidedBy region: SelectionMask) async throws -> SelectionMask {
+    guard image.width == region.width, image.height == region.height, region.bounds != nil else {
+      throw CraftError.invalid("Object analysis requires a guide matching the image.")
+    }
+    return try await detect(image, point: nil, allObjects: false, region: region)[0].mask
+  }
+
+  private func detect(_ image:Surface,point:PathPoint?,allObjects:Bool,allowEmpty:Bool = false,
+    region: SelectionMask? = nil) async throws -> [DetectedObjectMask] {
     try ForegroundSelection.checkSize(image.width, image.height)
     if let point {guard point.x.isFinite,point.y.isFinite,point.x>=0,point.y>=0,point.x<Double(image.width),point.y<Double(image.height) else {throw CraftError.invalid("Click inside the image to select an object.")}}
     let request = Request()
@@ -53,6 +65,8 @@ public struct VisionForegroundDetector: OptionalForegroundDetecting, ObjectDetec
         let label=try Self.instance(at:point,in:observation.instanceMask,imageWidth:image.width,imageHeight:image.height)
         guard label>0,observation.allInstances.contains(label) else {throw CraftError.invalid("No foreground object at this point. Choose a distinct object or paint its mask manually.")}
         instances=IndexSet(integer:label)
+      } else if let region {
+        instances = try Self.instances(overlapping: region, labels: observation.instanceMask, valid: observation.allInstances)
       } else {instances=observation.allInstances}
       if allObjects {try MaskAllObjectsEdit.checkBudget(width:image.width,height:image.height,count:instances.count)}
       let sets = allObjects ? instances.map { IndexSet(integer:$0) } : [instances]
@@ -69,6 +83,42 @@ public struct VisionForegroundDetector: OptionalForegroundDetecting, ObjectDetec
       request.value.cancel()
     })
   }
+  package static func instances(overlapping region: SelectionMask, labels: CVPixelBuffer,
+    valid: IndexSet) throws -> IndexSet {
+    let width = CVPixelBufferGetWidth(labels), height = CVPixelBufferGetHeight(labels)
+    guard width > 0, height > 0, CVPixelBufferGetPixelFormatType(labels) == kCVPixelFormatType_OneComponent8,
+      CVPixelBufferLockBaseAddress(labels, .readOnly) == kCVReturnSuccess else {
+      throw CraftError.invalid("Unsupported object label map.")
+    }
+    defer { CVPixelBufferUnlockBaseAddress(labels, .readOnly) }
+    guard let base = CVPixelBufferGetBaseAddress(labels) else { throw CraftError.invalid("Empty object label map.") }
+    let stride = CVPixelBufferGetBytesPerRow(labels)
+    let data = base.assumingMemoryBound(to: UInt8.self)
+    var area = [Int](repeating: 0, count: 256)
+    var hits = area
+    var guideArea = 0
+    for y in 0..<height {
+      try Task.checkCancellation()
+      let sy = min(region.height - 1, (2 * y + 1) * region.height / (2 * height))
+      for x in 0..<width {
+        let label = Int(data[y * stride + x])
+        area[label] += 1
+        let sx = min(region.width - 1, (2 * x + 1) * region.width / (2 * width))
+        if region.byte(at: sy * region.width + sx) >= 128 {
+          hits[label] += 1
+          guideArea += 1
+        }
+      }
+    }
+    // A large guide may encompass several objects. A small guide can identify
+    // an object by covering its interior even when it covers little of the instance.
+    let selected = IndexSet(valid.filter {
+      (1...255).contains($0) && hits[$0] > 0 && hits[$0] * 8 >= min(area[$0], guideArea)
+    })
+    guard !selected.isEmpty else { throw CraftError.invalid("No object overlaps the selection guide.") }
+    return selected
+  }
+
   static func coverage(_ buffer:CVPixelBuffer,width:Int,height:Int)throws->SelectionMask {
       guard CVPixelBufferGetWidth(buffer) == width,
         CVPixelBufferGetHeight(buffer) == height,

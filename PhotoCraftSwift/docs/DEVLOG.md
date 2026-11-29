@@ -866,7 +866,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 845 | 2026-11-28 | [Align Camera Raw shortcuts and refine Auto Mask](#dev-step-845) |
 | 846 | 2026-11-28 | [Add Subject and Background masks to Camera Raw](#dev-step-846) |
 | 847 | 2026-11-28 | [Synchronize Camera Raw masks across photos](#dev-step-847) |
+| 848 | 2026-11-28 | [Select objects in Camera Raw](#dev-step-848) |
 <!-- history-index:end -->
+
+<a id="dev-step-848"></a>
+
+## 2026-11-28 — Step 848 — Select objects in Camera Raw
+
+**Qualified source checkpoint.** Build 847 is `96dac5bbcbbee031fbc41279046066f07930ba9c`.
+
+Brush over an area of interest or use Rectangle Select on one or more objects in Camera Raw. The Objects tool supports add, subtract, intersect and local adjustments. Undo revises the mask or the edit. The authenticated Photato API accepts the same normalized guides.
+
+Adobe Camera Raw 18.1.1 opened Objects in Brush mode with Size 15. Measured Brush, partial rectangle and enclosing rectangle against a separately exported unedited control. Photato uses edge-aware brush segmentation and a union of selected Apple Vision instances for rectangles. Both use the shared RAW mask graph and preserve source bytes. The native archive stores the guide and coverage. Masking synchronization redetects coverage from each recipient’s normalized frame. Five focused Debug checks passed. The running app created and adjusted both masks, undid the exposure and dismissed an armed Brush with Escape while keeping Camera Raw open. Photato’s saved DNGs replayed the edited RGB exactly.
+
+On an owned two-object DNG, Adobe and Photato edit footprints had intersection-over-union of 0.73133 for Brush, 0.74679 for the partial rectangle and 0.96782 for the rectangle enclosing both objects. The comparison used −1 EV edits, each app’s unedited control and a 256-code threshold on 16-bit sRGB samples. Whole-image RGB differed by 5,856.45, 5,970.77 and 5,837.38 codes on average.
+
+Both optimized builds passed 587 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 81,952,157 bytes with SHA-256 `72f012b3b6034030e9425ff9aac0dcd5a2998d9634c664af1642179671df88d7`.
+
+**Development progress.** 23d 10h 23m 56s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-847"></a>
 

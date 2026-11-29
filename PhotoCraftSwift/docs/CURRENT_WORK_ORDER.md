@@ -1,3 +1,5 @@
+**Camera Raw Masking.** Continue Sky detection on blue, warm and indoor controls. Compare false positives and editable local adjustments. [Qualification](SOURCE_PUBLICATION_848.md).
+
 **Camera Raw Masking.** Continue Objects Brush and Rectangle Select. Measure part and multi-object coverage independently. [Qualification](SOURCE_PUBLICATION_847.md).
 
 **Camera Raw Masking.** Continue multi-photo Masking synchronization and recalculate automatic selections in each target’s sensor frame. Compare Adobe Merge and Replace, both local paths and the authenticated API. [Qualification](SOURCE_PUBLICATION_846.md).

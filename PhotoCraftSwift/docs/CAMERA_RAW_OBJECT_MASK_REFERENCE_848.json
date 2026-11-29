@@ -1,0 +1,139 @@
+{
+  "build": 848,
+  "status": "qualified",
+  "fixture": {
+    "origin": "Owned artwork composed as a two-figure linear DNG and cloned for each case.",
+    "size": [
+      1152,
+      672
+    ],
+    "decodedSourceSHA256": "f4fbb3564d7570f8e715adf98e70661d0dcc63dd5a2cda5cbc10f5d959c1f75c"
+  },
+  "adobe": {
+    "cameraRawVersion": "18.1.1",
+    "defaultGesture": "Brush",
+    "defaultBrushSize": 15,
+    "localExposureEV": -1,
+    "storedLocalExposure2012": -0.25,
+    "maskKind": "Mask/Image"
+  },
+  "native": {
+    "brush": "Existing edge-aware stroke selection",
+    "rectangle": "Union of Apple Vision instances selected by the rectangle",
+    "archiveVersion": 105,
+    "focusedTestsPassed": [
+      "testVisionObjectGuideChoosesEachOverlappingInstanceAndRejectsDistractors",
+      "testOrientedObjectMaskStoresARecalculableGuideAndOriginalData",
+      "testAuthenticatedBrushObjectGuideCommitsAndUndoes",
+      "testAutomaticRawAPIHistoryDNGAndArchiveRetainCoverage",
+      "testFilmstripMaskSynchronizationMergeReplaceAndUndo"
+    ],
+    "live": {
+      "brushAndRectangleCreatedTwoMasks": true,
+      "localExposureAndUndo": true,
+      "escapeDismissedGuideKeptCameraRawOpen": true,
+      "cancelPreservedOriginalDNG": true
+    },
+    "dngReplayMatchedNativeRGBSamples": true,
+    "beforeAfterInputSharing": {
+      "00-Objects-Brush-848-native.tif": true,
+      "10-Objects-Rectangle-848-native.tif": true,
+      "20-Objects-Base-848-native.tif": true,
+      "30-Objects-Both-848-native.tif": true
+    },
+    "optimizedStatus": {
+      "arm64": 587,
+      "x86_64": 587
+    }
+  },
+  "comparison": {
+    "colourSpace": "sRGB",
+    "channelBits": 16,
+    "footprintThresholdCodes": 256,
+    "unmaskedBaselineMeanAbs16": 5807.157830670607,
+    "cases": {
+      "00-Objects-Brush": {
+        "footprintIoUAbove256": 0.7313279240055413,
+        "nativePixelsLeftRight": [
+          19428,
+          0
+        ],
+        "adobePixelsLeftRight": [
+          24314,
+          0
+        ],
+        "wholeMeanAbs16": 5856.445650507743,
+        "localDeltaMeanAbs16": 176.57886474178792,
+        "rgbSamplesIdentical": false
+      },
+      "10-Objects-Rectangle": {
+        "footprintIoUAbove256": 0.7467852198609902,
+        "nativePixelsLeftRight": [
+          0,
+          69409
+        ],
+        "adobePixelsLeftRight": [
+          0,
+          52983
+        ],
+        "wholeMeanAbs16": 5970.769870980076,
+        "localDeltaMeanAbs16": 355.68545903604496,
+        "rgbSamplesIdentical": false
+      },
+      "30-Objects-Both": {
+        "footprintIoUAbove256": 0.9678151669299189,
+        "nativePixelsLeftRight": [
+          94910,
+          69409
+        ],
+        "adobePixelsLeftRight": [
+          94501,
+          68835
+        ],
+        "wholeMeanAbs16": 5837.377054312032,
+        "localDeltaMeanAbs16": 620.0336621265983,
+        "rgbSamplesIdentical": false
+      }
+    },
+    "tiffAndICCProfileHashes": {
+      "00-Objects-Brush-848-adobe-ref.tif": {
+        "tiff": "16b5b12f8097ece8171462ca618d71d703ecf692c4e1e2359871486166453c00",
+        "icc": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e"
+      },
+      "00-Objects-Brush-848-native.tif": {
+        "tiff": "79790f84b2aae41c1b16de2d1d88a5a546e84fc1399ffa1f1173fe36698054b3",
+        "icc": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e"
+      },
+      "10-Objects-Rectangle-848-adobe-ref.tif": {
+        "tiff": "2bfd8c8435fca41f27296acc80f90d714d485d880f2537e2b67cde2a564473bd",
+        "icc": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e"
+      },
+      "10-Objects-Rectangle-848-native.tif": {
+        "tiff": "c637568009a987f0599aeb546ea9c51fad14cb13ece8dbcf81d54d466c0decb9",
+        "icc": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e"
+      },
+      "20-Objects-Base-848-adobe-ref.tif": {
+        "tiff": "4f9f663db658718f8f5559a9c0761365c5504b12a3d4b64e067ec30cb66a7c96",
+        "icc": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e"
+      },
+      "20-Objects-Base-848-native.tif": {
+        "tiff": "781ba01155025cffc404efdcd52fd0e8a24077b17779ec76c8635c6d0df1406e",
+        "icc": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e"
+      },
+      "30-Objects-Both-848-adobe-ref.tif": {
+        "tiff": "14435c29208bdbd5379f34313317e76113f398f3144d994086720f83ca7dbe5b",
+        "icc": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e"
+      },
+      "30-Objects-Both-848-native.tif": {
+        "tiff": "d664d80ac69b26103717a77e2d0dd5c222f4697fcdd0c822fa6bbe718d5e99ce",
+        "icc": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e"
+      }
+    }
+  },
+  "knownGaps": [
+    "Byte-identical Adobe output",
+    "Adobe object-guide interchange",
+    "Wider object-selection coverage",
+    "Physical Intel detection"
+  ]
+}

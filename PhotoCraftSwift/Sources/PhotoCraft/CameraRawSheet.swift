@@ -22,6 +22,10 @@ struct CameraRawSheet: View {
   @State private var maskSelection: UUID?
   @State private var componentSelection: UUID?
   @State private var newComponent: (group: UUID, operation: RawMaskOperation)?
+  @State private var objectTarget: (group: UUID?, operation: RawMaskOperation)?
+  @State private var objectGuideKind = RawObjectMaskGuide.Kind.brush
+  @State private var objectDraft: RawBrushMask.Stroke?
+  @AppStorage("photato.cameraRaw.objects.brushSize") private var objectBrushSize = 15.0
   private enum GradientTool: Equatable { case linear, radial }
   @State private var gradientTool: GradientTool?
   @AppStorage("photato.cameraRaw.radialFeather") private var radialFeather = 50.0
@@ -175,7 +179,9 @@ struct CameraRawSheet: View {
                         colorPlane: model.sensorRaster?.colorRangeSamples,
                         showCoverage: showMaskOverlay && mask.enabled, showLuminanceMap: luminanceMap)
                     }
-                    if let target = activeBrushTarget {
+                    if objectTarget != nil {
+                      objectSelectionCanvas(layout)
+                    } else if let target = activeBrushTarget {
                       RawBrushMaskCanvas(layout: layout, paint: brushTip(erasing: false), erase: brushTip(erasing: true),
                         erasing: brushErasing, canErase: canEraseBrush, onDraft: { brushDraft = $0 },
                         commit: { commitBrush($0, target: target) }, key: handleBrushShortcut, stop: cancelBrush)
@@ -655,6 +661,14 @@ struct CameraRawSheet: View {
         VStack(alignment: .leading, spacing: 5) { automaticMaskButtons }
       }
       .disabled(localMasks.count >= RawLocalMask.maximumCount || model.guideLayout == nil || !model.ready)
+      if objectTarget != nil {
+        Picker("Object Selection", selection: $objectGuideKind) {
+          Text("Brush").tag(RawObjectMaskGuide.Kind.brush)
+          Text("Rectangle Select").tag(RawObjectMaskGuide.Kind.rectangle)
+        }
+        if objectGuideKind == .brush { control("Size", $objectBrushSize, 1...100) }
+        Button("Cancel Object Selection", action: cancelObjectSelection)
+      }
       if let region = model.automaticMaskRegion {
         HStack(spacing: 8) {
           ProgressView().controlSize(.small)
@@ -813,15 +827,57 @@ struct CameraRawSheet: View {
     Button("Background", systemImage: "rectangle.dashed") { addAutomaticMask(.background) }
       .help("Create an editable mask outside the detected subject.")
       .fixedSize(horizontal: true, vertical: false)
+    Button("Objects", systemImage: "viewfinder") { beginObjectSelection() }
+      .help("Brush over an object or draw a rectangle around it.")
+      .fixedSize(horizontal: true, vertical: false)
+  }
+
+  private func beginObjectSelection(to mask: RawLocalMask? = nil, operation: RawMaskOperation = .add) {
+    cancelGradient()
+    cancelBrush()
+    objectTarget = (mask?.id, operation)
+    group = "Masking"
+    model.preview = true
+    focusMaskCanvas()
+  }
+
+  private func cancelObjectSelection() {
+    objectTarget = nil
+    objectDraft = nil
+  }
+
+  private func finishObjectSelection(_ guide: RawObjectMaskGuide) {
+    guard let target = objectTarget else { return }
+    let mask = target.group.flatMap { id in localMasks.first { $0.id == id } }
+    guard target.group == nil || mask != nil else { cancelObjectSelection(); return }
+    addAutomaticMask(.object, to: mask, operation: target.operation, objectGuide: guide)
+  }
+
+  @ViewBuilder private func objectSelectionCanvas(_ layout: RawGeometryLayout) -> some View {
+    if objectGuideKind == .rectangle {
+      RawObjectMaskRectangleCanvas(layout: layout, commit: finishObjectSelection, cancel: cancelObjectSelection)
+    } else {
+      let size = min(100, max(1, objectBrushSize))
+      let guideTip = RawBrushTip(size: size, feather: 0, flow: 100, density: 100, autoMask: false,
+        radiusOverride: size / 2000)
+      if let objectDraft { RawObjectBrushGuideOverlay(layout: layout, stroke: objectDraft) }
+      RawBrushMaskCanvas(layout: layout, paint: guideTip, erase: .erase, erasing: false, canErase: false,
+        onDraft: { objectDraft = $0 },
+        commit: { stroke in
+          if let guide = try? RawObjectMaskGuide(kind: .brush, points: stroke.dabs.map(\.point), radius: stroke.radius) {
+            finishObjectSelection(guide)
+          }
+        }, key: { _ in false }, stop: cancelObjectSelection, objectGuide: true)
+    }
   }
 
   private func addAutomaticMask(_ region: RawAutomaticMask.Region, to mask: RawLocalMask? = nil,
-    operation: RawMaskOperation = .add) {
+    operation: RawMaskOperation = .add, objectGuide: RawObjectMaskGuide? = nil) {
     cancelGradient()
     cancelBrush()
     colorSampling = nil
     samplingLuminance = false
-    model.addAutomaticMask(.init(region: region, target: mask?.id, operation: operation)) { group, component in
+    model.addAutomaticMask(.init(region: region, target: mask?.id, operation: operation, objectGuide: objectGuide)) { group, component in
       model.preview = true
       showMaskOverlay = true
       maskSelection = group
@@ -856,6 +912,7 @@ struct CameraRawSheet: View {
     Menu(title) {
       Button("Subject") { addAutomaticMask(.subject, to: mask, operation: operation) }.disabled(!model.ready)
       Button("Background") { addAutomaticMask(.background, to: mask, operation: operation) }.disabled(!model.ready)
+      Button("Objects") { beginObjectSelection(to: mask, operation: operation) }.disabled(!model.ready)
       Divider()
       Button("Brush") { beginBrush(.component(mask.id, operation)) }
       Button("Linear Gradient") { beginGradient(.linear, for: (mask.id, operation)) }
@@ -1015,6 +1072,7 @@ struct CameraRawSheet: View {
   }
 
   private func cancelGradient() {
+    cancelObjectSelection()
     gradientTool = nil
     newComponent = nil
     samplingLuminance = false
@@ -1159,10 +1217,18 @@ struct CameraRawSheet: View {
 
   private func handleMaskingShortcut(_ event: NSEvent) -> Bool {
     guard model.sensorSettings != nil, model.guideLayout != nil,
-      !savingSource, !exportingImage, !importing, !exporting, !showingWorkflow, !event.isARepeat,
-      let action = RawMaskingShortcut.action(
-        event.charactersIgnoringModifiers?.lowercased(), flags: event.modifierFlags)
+      !savingSource, !exportingImage, !importing, !exporting, !showingWorkflow, !event.isARepeat
     else { return false }
+    if event.keyCode == 53 && objectTarget != nil {
+      cancelObjectSelection()
+      return true
+    }
+    if event.keyCode == 53 && model.automaticMaskRegion == .object {
+      model.cancelAutomaticMask()
+      return true
+    }
+    guard let action = RawMaskingShortcut.action(
+      event.charactersIgnoringModifiers?.lowercased(), flags: event.modifierFlags) else { return false }
     switch action {
     case .linear, .radial:
       guard localMasks.count < RawLocalMask.maximumCount else { return false }

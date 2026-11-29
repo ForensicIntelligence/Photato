@@ -96,6 +96,11 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
   public static let colorRangeMaskArchiveVersion = 102
   public static let brushMaskArchiveVersion = 103
   public static let automaticMaskArchiveVersion = 104
+  public static let objectMaskArchiveVersion = 105
+
+  package var requiresObjectMaskArchive: Bool {
+    localMasks?.contains { mask in mask.orderedComponents.contains { $0.automatic?.region == .object } } == true
+  }
 
   package var requiresAutomaticMaskArchive: Bool {
     localMasks?.contains { mask in mask.orderedComponents.contains { $0.automatic != nil } } == true
@@ -181,7 +186,9 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
             guard shapeKeys.filter({ fields[$0] != nil }).count <= 1 else { return false }
             if let automatic = fields["automatic"] {
               guard let values = automatic as? [String: Any] else { return false }
-              return Set(values.keys) == ["region", "width", "height", "orientation", "deflatedCoverage"]
+              let required = Set(["region", "width", "height", "orientation", "deflatedCoverage"])
+              let keys = Set(values.keys)
+              return required.isSubset(of: keys) && keys.isSubset(of: required.union(["objectGuide"]))
             }
             if let brush = fields["brush"] {
               guard let values = brush as? [String: Any], Set(values.keys) == ["strokes"],

@@ -9,13 +9,14 @@ struct RawBrushTip: Equatable {
   var flow: Double
   var density: Double
   var autoMask: Bool
+  var radiusOverride: Double? = nil
 
   // Measurements use a radius relative to sensor width and a nonlinear
   // center weight. The three reference feather settings are 0, 50 and 100.
   var hardRadius: Double { 0.049973 * pow(size / 10, 1.03042) }
   var radius: Double {
     let softness = feather / 100
-    return hardRadius * (1 + 1.1424 * softness + 0.40827 * softness * softness)
+    return radiusOverride ?? hardRadius * (1 + 1.1424 * softness + 0.40827 * softness * softness)
   }
   var centerWeight: Double { pow(1 - feather / 100, 2.6247) }
 
@@ -86,13 +87,15 @@ struct RawBrushMaskCanvas: NSViewRepresentable {
   let commit: (RawBrushMask.Stroke) -> Void
   let key: (NSEvent) -> Bool
   let stop: () -> Void
+  var objectGuide = false
 
   func makeNSView(context: Context) -> CanvasView {
     let view = CanvasView()
     view.setAccessibilityElement(true)
     view.setAccessibilityRole(.group)
-    view.setAccessibilityLabel("Paint a mask on the RAW preview")
-    view.setAccessibilityHelp("Drag to paint. Hold Option to erase from an existing Brush component.")
+    view.setAccessibilityLabel(objectGuide ? "Brush over an object on the RAW preview" : "Paint a mask on the RAW preview")
+    view.setAccessibilityHelp(objectGuide ? "Paint a guide stroke over the area you want to detect." :
+      "Drag to paint. Hold Option to erase from an existing Brush component.")
     return view
   }
 
@@ -116,7 +119,7 @@ struct RawBrushMaskCanvas: NSViewRepresentable {
     private var mode: ToolCursor.RawBrushMode {
       if let draft { return draft.mode }
       guard let configuration else { return .unavailable }
-      return .init(cursorModifiers, erasing: configuration.erasing, canErase: configuration.canErase)
+      return .init(configuration.objectGuide ? [] : cursorModifiers, erasing: configuration.erasing, canErase: configuration.canErase)
     }
 
     override func viewDidMoveToWindow() {
@@ -177,7 +180,7 @@ struct RawBrushMaskCanvas: NSViewRepresentable {
       guard let configuration else { return }
       let point = convert(event.locationInWindow, from: nil)
       guard let source = sensorPoint(point, with: configuration.layout, inset: false) else { return }
-      let mode = ToolCursor.RawBrushMode(event.modifierFlags, erasing: configuration.erasing,
+      let mode = ToolCursor.RawBrushMode(configuration.objectGuide ? [] : event.modifierFlags, erasing: configuration.erasing,
         canErase: configuration.canErase)
       guard mode != .unavailable else { return }
       let tip = mode == .erase ? configuration.erase : configuration.paint

@@ -11185,6 +11185,13 @@
       "link": "DEVLOG.md#dev-step-847",
       "section_sha256": "ed47c1f9d86ab6a46afe43a40ecbd78d80c1634150d0d4e6ad7bc6565bc9ad0b",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-848",
+      "title": "2026-11-28 \u2014 Step 848 \u2014 Select objects in Camera Raw",
+      "link": "DEVLOG.md#dev-step-848",
+      "section_sha256": "4af8cc57beafb0af9a4a766537285a0eadbcdfd11b78087c2cb81f6aae5dae95",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14020,8 +14027,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "66251790e151925acc320649e4fe117ab4b76ca3fa3b48589e5b6e7a63a69173",
-      "bytes": 195529,
+      "sha256": "52dd0e73b2202213cc57a99a068f69df481176ca630f1a7db5991006b4d8d9d3",
+      "bytes": 195632,
       "rolling_current_snapshot": false
     },
     {
@@ -15742,8 +15749,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "7ed2301ddcabd286411a67621462ded00a5dc115f867cac9643c6dbc88c44f69",
-      "bytes": 795346,
+      "sha256": "a94070e5153d759f8796286a24b89ecbe3c7338609f000873fb7c16221bf17f5",
+      "bytes": 796412,
       "rolling_current_snapshot": false
     },
     {
@@ -16038,6 +16045,12 @@
       "path": "docs/CAMERA_RAW_MASK_SYNC_REFERENCE_847.json",
       "sha256": "5a42c5510d79b2d97a5203e7bda000c7a80680af85d1605619774f8409c513b7",
       "bytes": 2334,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/CAMERA_RAW_OBJECT_MASK_REFERENCE_848.json",
+      "sha256": "9cb830b82234b5c030cf194be2ec98d053414b8e8319d2612d357ea2ed326c22",
+      "bytes": 4859,
       "rolling_current_snapshot": false
     },
     {
@@ -16504,8 +16517,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "f2b8b135aeac78f559d6b564e41f17c729be02b62cbdc26a684bb17f983e08a1",
-      "bytes": 240910,
+      "sha256": "5dabf06da6da52de69c688630a7362a11cce18660e63ce7f3acec60ba84361e0",
+      "bytes": 241093,
       "rolling_current_snapshot": false
     },
     {
@@ -16582,14 +16595,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "de3cea8e2ad94d4697543d76c60ef88cba58f3c22a15092c10048408b56a081e",
-      "bytes": 1163831,
+      "sha256": "321eae033ba79806a4a73933cd4614cc43e8522fd4cdf9ba31c9c71bdd6c9a67",
+      "bytes": 1165198,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "9f331190d313498151997d324aaa2f77574e223845d66c8e3e8e917a5edac859",
-      "bytes": 5339972,
+      "sha256": "a8be6aebad665070361db43f3658844a5ec272203c36b8e9d02fea0a6475c4eb",
+      "bytes": 5342048,
       "rolling_current_snapshot": false
     },
     {
@@ -24910,8 +24923,20 @@
     },
     {
       "path": "docs/SOURCE_PUBLICATION_847.md",
-      "sha256": "f3254a8d349e660a564d40b75b5b327944f628ed6d01d4cebeee7907e1c8dcf1",
-      "bytes": 2435,
+      "sha256": "c52a8f8468c36f2f582350e48d73c98bf5efc15e257cda6ec9cd1081302816c6",
+      "bytes": 2569,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_848.json",
+      "sha256": "69cd68f0a2ace4b1176688a95b245e663dd60afc86437890f6476e2acde88218",
+      "bytes": 31872,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_848.md",
+      "sha256": "4302f9bff3c39c19cad85e6ab85affb30c446b13f4880dc346fbae5a25f89c42",
+      "bytes": 2208,
       "rolling_current_snapshot": false
     },
     {
@@ -25474,8 +25499,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "2fcd3b0984694634b15285a7046fb1ed971f4edfd0cada1c06f20881ec2bf1a0",
-      "bytes": 539520,
+      "sha256": "e95f2ec701e8c197b57d722ef7cdf8d1dc855849e24cbc4c421a40a5c1d82eb0",
+      "bytes": 539668,
       "rolling_current_snapshot": false
     },
     {
@@ -27988,8 +28013,8 @@
     }
   ],
   "counts": {
-    "milestones": 847,
-    "evidence_files": 2330,
+    "milestones": 848,
+    "evidence_files": 2333,
     "logs": 0,
     "missing_explicit_references": 704
   }

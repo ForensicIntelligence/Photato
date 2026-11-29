@@ -248,7 +248,7 @@ import PhotoCraftImaging
       do {
         try edit.validate(in: current)
         let coverage = try await RawSourceIO.automaticMask(edit.region, in: sensor,
-          orientation: current.orientation, detector: detector)
+          orientation: current.orientation, objectGuide: edit.objectGuide, detector: detector)
         try Task.checkCancellation()
         guard !closed, generation == token, sensorSettings == current else { return }
         let updated = try edit.applying(coverage, to: current)

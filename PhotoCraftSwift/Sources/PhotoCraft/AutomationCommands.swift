@@ -522,7 +522,7 @@ struct AutomationCommand: Sendable {
       description: "Save the original layer’s Camera Raw settings in the local RAW file or its XMP sidecar. Requires local document saving.",
       optionalParameters: ["photoMarkingOnly"]),
     .init(name: "raw.develop", parameters: ["layerID": "RAW Smart Object UUID", "settings": "Partial RAW settings object",
-      "xmp": "Camera Raw XMP text", "automaticMask": "On-device subject or background mask request",
+      "xmp": "Camera Raw XMP text", "automaticMask": "On-device Subject, Background, or Objects mask request",
       "allInstances": "Optional boolean, default true"],
       description: "Develop RAW settings, apply XMP, or create an automatic mask through the shared native history.",
       optionalParameters: ["settings", "xmp", "automaticMask", "allInstances"]),

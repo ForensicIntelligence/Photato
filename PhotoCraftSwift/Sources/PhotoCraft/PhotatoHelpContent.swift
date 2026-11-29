@@ -131,7 +131,14 @@ enum PhotatoHelpContent {
         "Open a RAW photo and press M for Masking. Choose Subject to isolate the foreground or Background to work outside it.",
         "Check Show Overlay and adjust Exposure, Color, or the other local controls. Use Invert to swap the selected area.",
         "Use Add, Subtract, or Intersect to refine the group with another mask. The selection stays attached to the photo as you crop."
-      ], related: ["raw", "raw-brush", "raw-luminance", "raw-color-range", "save"]),
+      ], related: ["raw", "raw-object", "raw-brush", "raw-luminance", "raw-color-range", "save"]),
+    .init(id: "raw-object", category: "Color & Effects", title: "Make an Objects mask on a RAW photo",
+      keywords: "Camera Raw Objects Brush Rectangle Select foreground local masking",
+      steps: [
+        "Open a RAW photo, press M for Masking and choose Objects.",
+        "Use Brush to guide selection along a part of the image. Choose Rectangle Select and drag around one or more objects.",
+        "Check the overlay and adjust the local controls. Refine the group from its Add, Subtract or Intersect menu."
+      ], related: ["raw", "raw-subject", "raw-brush", "masks", "save"]),
     .init(id: "raw-brush", category: "Color & Effects", title: "Paint a mask on a RAW photo",
       keywords: "Camera Raw masking brush paint erase feather size flow density auto mask option stroke XMP",
       steps: [

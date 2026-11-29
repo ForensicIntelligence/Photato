@@ -300,27 +300,54 @@ public enum RawSourceIO {
   }
 
   package static func automaticMask(_ region: RawAutomaticMask.Region, in sensor: SensorRaster,
-    orientation: RawOrientation?, detector: any ForegroundDetecting = VisionForegroundDetector()) async throws -> RawAutomaticMask {
-    let presentation = orientation ?? .up
-    let worker = Task.detached(priority: .userInitiated) {
+    orientation: RawOrientation?, objectGuide: RawObjectMaskGuide? = nil,
+    detector: any ForegroundDetecting = VisionForegroundDetector(),
+    objectDetector: any RegionObjectsDetecting = VisionForegroundDetector()) async throws -> RawAutomaticMask {
+    let input = try await AutomaticMaskInput.prepare(sensor, orientation: orientation)
+    return try await input.coverage(region, guide: objectGuide, detector: detector, objectDetector: objectDetector)
+  }
+
+  private struct AutomaticMaskInput: Sendable {
+    let image: Surface
+    let presentation: RawOrientation
+    let widthScale: Double
+
+    static func prepare(_ sensor: SensorRaster, orientation: RawOrientation?) async throws -> Self {
+      let presentation = orientation ?? .up
+      let worker = Task.detached(priority: .userInitiated) {
+        try Task.checkCancellation()
+        let overview = try RasterPreviewRequest.overview(width: sensor.width, height: sensor.height,
+          maximumSide: RawAutomaticMask.maximumSide)
+        let frame = overview.width == sensor.width && overview.height == sensor.height
+          ? sensor.pixels : try overview.reducing(sensor.pixels)
+        let scale = presentation.swapsAxes ? Double(sensor.width) / Double(sensor.height) : 1
+        return Self(image: try presentation.applying(to: frame), presentation: presentation, widthScale: scale)
+      }
+      return try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+    }
+
+    func coverage(_ region: RawAutomaticMask.Region, guide: RawObjectMaskGuide? = nil,
+      detector: any ForegroundDetecting,
+      objectDetector: any RegionObjectsDetecting = VisionForegroundDetector()) async throws -> RawAutomaticMask {
+      let found: SelectionMask
+      if let guide {
+        let transform = presentation.transform(width: 1, height: 1)
+        let oriented = try guide.transformed(transform, widthScale: widthScale)
+        found = try await RawObjectMaskSelection.coverage(oriented, in: image, detector: objectDetector)
+      } else {
+        found = try await detector.mask(for: image)
+      }
       try Task.checkCancellation()
-      let overview = try RasterPreviewRequest.overview(width: sensor.width, height: sensor.height,
-        maximumSide: RawAutomaticMask.maximumSide)
-      let frame = overview.width == sensor.width && overview.height == sensor.height
-        ? sensor.pixels : try overview.reducing(sensor.pixels)
-      return try presentation.applying(to: frame)
+      guard found.width == image.width, found.height == image.height, found.bounds != nil else {
+        throw CraftError.invalid("The selection did not return coverage for this RAW frame.")
+      }
+      return try RawAutomaticMask(region: region, coverage: found, orientation: presentation.inverse, objectGuide: guide)
     }
-    let input = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
-    let found = try await detector.mask(for: input)
-    try Task.checkCancellation()
-    guard found.width == input.width, found.height == input.height, found.bounds != nil else {
-      throw CraftError.invalid("Subject detection did not return coverage for this RAW frame.")
-    }
-    return try RawAutomaticMask(region: region, coverage: found, orientation: presentation.inverse)
   }
 
   package static func automaticMaskCommand(_ edit: RawAutomaticMaskEdit, in document: CraftDocument,
-    layerID: UUID, allInstances: Bool, detector: any ForegroundDetecting) async throws -> Command {
+    layerID: UUID, allInstances: Bool, detector: any ForegroundDetecting,
+    objectDetector: any RegionObjectsDetecting = VisionForegroundDetector()) async throws -> Command {
     guard let source = document.layers.first(where: { $0.id == layerID })?.smartObject,
       let current = source.rawDevelopment else {
       throw CraftError.invalid("Select a RAW Smart Object.")
@@ -328,7 +355,8 @@ public enum RawSourceIO {
     try edit.validate(in: current)
     let sensor = try readSensor(SensorKey(data: source.data, depth: document.depth == .u8 ? .u16 : document.depth, settings: current),
       settings: current)
-    let coverage = try await automaticMask(edit.region, in: sensor, orientation: current.orientation, detector: detector)
+    let coverage = try await automaticMask(edit.region, in: sensor, orientation: current.orientation,
+      objectGuide: edit.objectGuide, detector: detector, objectDetector: objectDetector)
     let result = try edit.applying(coverage, to: current)
     return try developmentCommand(in: document, layerID: layerID, settings: result.settings,
       allInstances: allInstances, reusing: sensor).command
@@ -337,7 +365,8 @@ public enum RawSourceIO {
   /// Transfer mask settings in display-relative coordinates and analyze the recipient's sensor only once.
   package static func synchronizingMasks(from donor: RawDevelopment, sourceSize: CGSize?,
     into target: RawDevelopment, data: Data, depth: PixelDepth, mode: RawMaskSyncMode,
-    detector: any ForegroundDetecting = VisionForegroundDetector()) async throws -> RawDevelopment {
+    detector: any ForegroundDetecting = VisionForegroundDetector(),
+    objectDetector: any RegionObjectsDetecting = VisionForegroundDetector()) async throws -> RawDevelopment {
     let masks = donor.localMasks ?? []
     let old = target.localMasks ?? []
     let donorIDs = Set(masks.map(\.id))
@@ -349,25 +378,37 @@ public enum RawSourceIO {
       * (donor.orientation ?? .up).transform(width: 1, height: 1)
     let swapsAxes = RawOrientation.forTransform(mapping)?.swapsAxes == true
     let widthScale = swapsAxes ? sourceSize.map { $0.width / $0.height } ?? 1 : 1
-    let hasAutomatic = masks.contains { mask in mask.orderedComponents.contains { $0.automatic != nil } }
-    let detected: RawAutomaticMask?
-    if hasAutomatic {
+    let automatic = masks.flatMap { $0.orderedComponents.compactMap(\.automatic) }
+    let input: AutomaticMaskInput?
+    if automatic.isEmpty { input = nil }
+    else {
       let key = SensorKey(data: data, depth: depth == .u8 ? .u16 : depth, settings: target)
       let sensor = try readSensor(key, settings: target)
-      detected = try await automaticMask(.subject, in: sensor, orientation: target.orientation, detector: detector)
+      input = try await AutomaticMaskInput.prepare(sensor, orientation: target.orientation)
+    }
+    let detected: RawAutomaticMask?
+    if let input, automatic.contains(where: { $0.region != .object }) {
+      detected = try await input.coverage(.subject, detector: detector)
     } else { detected = nil }
     for mask in masks {
       try Task.checkCancellation()
       var transformed = try mask.transformed(mapping, widthScale: widthScale)
-      if let detected {
-        func replacingCoverage(_ component: RawMaskComponent) -> RawMaskComponent {
-          guard let region = component.automatic?.region else { return component }
+      if let input {
+        func replacingCoverage(_ component: RawMaskComponent) async throws -> RawMaskComponent {
+          guard let original = component.automatic else { return component }
           var result = component
-          result.automatic = detected.selecting(region)
+          if original.region == .object {
+            result.automatic = try await input.coverage(.object, guide: original.objectGuide,
+              detector: detector, objectDetector: objectDetector)
+          } else { result.automatic = detected?.selecting(original.region) }
           return result
         }
-        transformed.primaryComponent = replacingCoverage(transformed.primaryComponent)
-        transformed.additionalComponents = transformed.additionalComponents?.map(replacingCoverage)
+        transformed.primaryComponent = try await replacingCoverage(transformed.primaryComponent)
+        if let parts = transformed.additionalComponents {
+          var updated: [RawMaskComponent] = []
+          for part in parts { updated.append(try await replacingCoverage(part)) }
+          transformed.additionalComponents = updated
+        }
       }
       merged.append(transformed)
     }
