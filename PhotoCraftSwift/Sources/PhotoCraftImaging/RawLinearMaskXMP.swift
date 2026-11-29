@@ -13,7 +13,7 @@ enum RawLinearMaskXMP {
     switch key {
     case .exposure, .contrast, .highlights, .shadows, .whites, .blacks, .clarity:
       "Local\(key.title)2012"
-    case .temperature, .tint, .saturation, .texture, .dehaze:
+    case .temperature, .tint, .saturation, .texture, .dehaze, .sharpness:
       "Local\(key.title)"
     }
   }

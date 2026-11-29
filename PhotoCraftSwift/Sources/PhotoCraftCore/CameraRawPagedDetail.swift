@@ -3,29 +3,30 @@ import Foundation
 extension CameraRawEngine {
   private typealias DetailPlane = CameraRawScalarPlane
 
-  private static func prepareDetailPlanes(_ source: Surface, settings: CameraRawSettings) throws
-    -> (luma: DetailPlane, cb: DetailPlane, cr: DetailPlane) {
+  private static func prepareDetailPlanes(_ source: Surface, settings: CameraRawSettings, keepOriginal: Bool) throws
+    -> (luma: DetailPlane, cb: DetailPlane, cr: DetailPlane, original: FileBackedSource?) {
     let w = source.width, h = source.height
     let scratch = try writePagedRGB(source) { append in
       try preparePagedRGB(source, settings: settings) { _, pixels in
-        try append(pixels.map { pixel in
-          let luma = M.luma(pixel)
-          return SIMD4(luma, pixel.z - luma, pixel.x - luma, 0)
-        })
+        try append(pixels.map { pixel in SIMD4(pixel.x, pixel.y, pixel.z, M.luma(pixel)) })
       }
     }
     return try scratch.data.withUnsafeBytes { bytes in
       let samples = bytes.bindMemory(to: SIMD4<Float>.self)
-      return (try DetailPlane(width: w, height: h, values: { samples[$0].x }),
-        try DetailPlane(width: w, height: h, values: { samples[$0].y }),
-        try DetailPlane(width: w, height: h, values: { samples[$0].z }))
+      return (try DetailPlane(width: w, height: h, values: { samples[$0].w }),
+        try DetailPlane(width: w, height: h, values: { samples[$0].z - samples[$0].w }),
+        try DetailPlane(width: w, height: h, values: { samples[$0].x - samples[$0].w }),
+        keepOriginal ? scratch : nil)
     }
   }
 
-  static func developPagedDetail(_ source: Surface, settings s: CameraRawSettings) throws -> Surface {
+  static func developPagedDetail(_ source: Surface, settings s: CameraRawSettings,
+    localSharpness: CameraRawLocalSharpness?) throws -> Surface {
     let w = source.width, h = source.height, side = Surface.tileSide
     let detail = DetailSettings(s)
-    var (luma, cb, cr) = try prepareDetailPlanes(source, settings: s)
+    let keepOriginal = localSharpness != nil && !hasDetailAdjustments(s)
+    let planes = try prepareDetailPlanes(source, settings: s, keepOriginal: keepOriginal)
+    var luma = planes.luma, cb = planes.cb, cr = planes.cr
     if s.noiseLuminance > 0 {
       luma = try luma.mixing(luma.guidedSelf(radius: detail.luminanceRadius, epsilon: detail.luminanceEpsilon),
         keeping: detail.luminanceKeep)
@@ -34,34 +35,56 @@ extension CameraRawEngine {
       cb = try cb.mixing(cb.gaussian(sigma: detail.colorSigma), keeping: detail.colorKeep)
       cr = try cr.mixing(cr.gaussian(sigma: detail.colorSigma), keeping: detail.colorKeep)
     }
-    if s.sharpenAmount > 0 {
-      let blur = try luma.gaussian(sigma: detail.sharpenSigma)
-      let mask = s.sharpenMasking > 0 ? try luma.gaussian(sigma: detail.maskSigma) : luma
+    if detail.sharpenAmount != 0 || localSharpness != nil {
+      let sharpens = detail.sharpenAmount > 0 || localSharpness?.canSharpen == true
+      let blur = sharpens ? try luma.gaussian(sigma: detail.sharpenSigma) : luma
+      let mask = sharpens && s.sharpenMasking > 0 ? try luma.gaussian(sigma: detail.maskSigma) : luma
+      let softened = localSharpness?.canSoften == true ? try luma.gaussian(sigma: detail.moderateSofteningSigma) : nil
+      let stronglySoftened = localSharpness?.canSoften == true ? try luma.gaussian(sigma: detail.strongSofteningSigma) : nil
       luma = try luma.withSamples { y in
         try blur.withSamples { smooth in
           try mask.withSamples { mask in
-            try DetailPlane(width: w, height: h, values: { i in
-              detail.sharpen(y[i], blurred: smooth[i], index: i, width: w, height: h, mask: mask)
-            })
+            func adjust(_ soft: UnsafeBufferPointer<Float>?, _ strong: UnsafeBufferPointer<Float>?) throws -> DetailPlane {
+              try DetailPlane(width: w, height: h, values: { i in
+                detail.sharpen(y[i], blurred: smooth[i], index: i, width: w, height: h, mask: mask,
+                  localAmount: localSharpness?.amount(at: i) ?? 0,
+                  softened: soft?[i], stronglySoftened: strong?[i])
+              })
+            }
+            if let softened, let stronglySoftened {
+              return try softened.withSamples { soft in
+                try stronglySoftened.withSamples { strong in try adjust(soft, strong) }
+              }
+            }
+            return try adjust(nil, nil)
           }
         }
       }
     }
 
-    let paged = try Surface.PagedBuilder(width: w, height: h, depth: source.depth,
-      fill: source.defaultPixel, colorEncoding: source.colorEncoding)
+    let implicit = try source.reframedImplicitValue(width: w, height: h)
+    let paged = try Surface.PagedBuilder(template: implicit)
     return try luma.withSamples { y in
       try cb.withSamples { cb in
         try cr.withSamples { cr in
-          for top in stride(from: 0, to: h, by: side) {
-            try Task.checkCancellation()
-            let rows = min(side, h - top)
-            let band = try source.cropped(to: IntRect(x: 0, y: top, width: w, height: rows))
-            var pixels = (top * w..<(top + rows) * w).map { detailRGB(luma: y[$0], cb: cb[$0], cr: cr[$0]) }
-            let developed = try finishBand(&pixels, source: band, settings: s, canvasHeight: h, top: top)
-            try paged.append(developed, atX: 0, atY: top)
+          func output(_ original: UnsafeBufferPointer<SIMD4<Float>>?) throws -> Surface {
+            for top in stride(from: 0, to: h, by: side) {
+              try Task.checkCancellation()
+              let rows = min(side, h - top)
+              let band = try source.cropped(to: IntRect(x: 0, y: top, width: w, height: rows))
+              var pixels = (top * w..<(top + rows) * w).map { i in
+                if let before = original?[i], before.w == y[i] { return RGB(before.x, before.y, before.z) }
+                return detailRGB(luma: y[i], cb: cb[i], cr: cr[i])
+              }
+              let developed = try finishBand(&pixels, source: band, settings: s, canvasHeight: h, top: top)
+              try paged.append(developed, atX: 0, atY: top)
+            }
+            return try paged.finish()
           }
-          return try paged.finish()
+          if let original = planes.original {
+            return try original.data.withUnsafeBytes { try output($0.bindMemory(to: SIMD4<Float>.self)) }
+          }
+          return try output(nil)
         }
       }
     }

@@ -1,3 +1,25 @@
+## 2026-11-29 — Step 882 — Improve Camera Raw sharpening at common Amount settings
+
+Photato improves detail at common sharpening strengths and limits the strongest corrections on edges. Mean RGB8 error on the independent chart fell from 1.252 to 0.695 at Amount 42 and from 3.024 to 1.372 at Amount 85. The Radius 1.4, Detail 60 and Masking 40 result still needs work. Mean error on that case rose from 1.312 to 1.331.
+
+The 75 selected Debug checks and 669 optimized checks per architecture passed. The Intel lane ran under Rosetta. The Workflow Guide test now waits for the existing menu layout to find the highlighted row. The signed Universal macOS 14+ ZIP contains 104,374,070 bytes with SHA-256 `2c6251c5e20f27fa58d6a68822530f6c89d2265f0294a19692f8e324227fc03a`.
+
+**Development progress.** 23d 22h 38m 06s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-882) · [Qualification](SOURCE_PUBLICATION_882.md).
+
+## 2026-11-29 — Step 881 — Calibrate local sharpening and softening
+
+The next renderer pooled overlapping masks, suppressed global sharpening to −50, and added softening below −50. Thirteen of 15 local mask comparisons improved. A 36.04-megapixel render retained seven stored tiles after the sparse-storage repair. Optimized Apple Silicon passed 668 selected checks. The Intel runs each recorded 667 of 668 because the Workflow Guide menu highlight could miss the test's fixed sampling time.
+
+[Development record](DEVLOG.md#dev-step-881).
+
+## 2026-11-29 — Step 880 — Test signed Sharpness in native Camera Raw masks
+
+The native workspace, XMP and API carried signed local Sharpness. Initial output softened too early and kept too much global sharpening inside negative masks. Adobe references exposed both errors.
+
+[Development record](DEVLOG.md#dev-step-880).
+
 ## 2026-11-29 — Step 879 — Keep large Camera Raw masks sparse
 
 A narrow Camera Raw gradient can edit part of a large image while the rest stays in its original compact storage. Completely off-frame single linear gradients skip their correction. The same change covers desktop Camera Raw, editable Smart Filters, and the authenticated Photato API.
@@ -3697,11 +3719,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:879 -->
+<!-- current-status-step:882 -->
 
-Large Camera Raw masks preserve original sparse layer storage. The diary records the full output-byte comparison on an owned RGB16 canvas.
+Photato improves detail at common sharpening strengths and limits the strongest corrections on edges. Mean RGB8 error on the independent chart fell from 1.252 to 0.695 at Amount 42 and from 3.024 to 1.372 at Amount 85. The Radius 1.4, Detail 60 and Masking 40 result still needs work. Mean error on that case rose from 1.312 to 1.331.
 
-[Development record](DEVLOG.md#dev-step-879) · [Qualification](SOURCE_PUBLICATION_879.md).
+[Development record](DEVLOG.md#dev-step-882) · [Qualification](SOURCE_PUBLICATION_882.md).
 
 <!-- current-status:end -->
 
@@ -4787,6 +4809,9 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 877 | [Improve positive Camera Raw Dehaze](DEVLOG.md#dev-step-877) |
 | 2026-11-29 | 878 | [Add Texture, Clarity, and Dehaze to Camera Raw masks](DEVLOG.md#dev-step-878) |
 | 2026-11-29 | 879 | [Keep large Camera Raw masks sparse](DEVLOG.md#dev-step-879) |
+| 2026-11-29 | 880 | [Test signed Sharpness in native Camera Raw masks](DEVLOG.md#dev-step-880) |
+| 2026-11-29 | 881 | [Calibrate local sharpening and softening](DEVLOG.md#dev-step-881) |
+| 2026-11-29 | 882 | [Improve Camera Raw sharpening at common Amount settings](DEVLOG.md#dev-step-882) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

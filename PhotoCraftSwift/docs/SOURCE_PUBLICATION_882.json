@@ -1,0 +1,3540 @@
+{
+  "build": 882,
+  "base": "f57da0dfcb71e29396ab12213575da987dc6c56f",
+  "inputCount": 9686,
+  "inputDigest": "baaaafee26a50dc3bf758ba249c95adbe896199a1def2aef4931bd497b43cda7",
+  "sourceInputsChanged": {
+    "Sources/PhotoCraft/AutomationCameraRaw.swift": "2a75c305c3407124783ab49d46c5b16ae9a496720a2466df40a7e1781657b164",
+    "Sources/PhotoCraft/AutomationRawDevelopment.swift": "78f11c29adba06b7fddb3108eb2de76f7ba1e3f87fef5d48ec131450b021b821",
+    "Sources/PhotoCraftCore/CameraRawDetail.swift": "d3b687dc6634a84f5b16151cc02e4b614f33d629d6b5cce64a14dcb779507b8e",
+    "Sources/PhotoCraftCore/CameraRawEngine.swift": "5bb172078aeb0c5f60f98fa9837c82034e7515baee3b19d6c3eddaef5a58cf45",
+    "Sources/PhotoCraftCore/CameraRawPagedDetail.swift": "2007390e269d6e75bc4c536d53c256887c18fdd5483e8767fa1f541a023ebe42",
+    "Sources/PhotoCraftCore/LayerStyle.swift": "4a8bb4ee2e2bc2a623c58dc328d94e19734d781121e45e3936989171f4aff1bb",
+    "Sources/PhotoCraftCore/NativeChunkedArchive.swift": "da3ed35c3e360ea41a3d4cc98439fb2de3a072027c15fcae6af995b71dc3cbea",
+    "Sources/PhotoCraftCore/RawLinearMask.swift": "f55574151a30b95e72474f418f3631394540586e3998a225bf3b73bc5461cb7a",
+    "Sources/PhotoCraftImaging/RawLinearMaskXMP.swift": "79b8f327fcf524e419dabb2e4aab065582b899d43b52205312b0fb4323f2db3b",
+    "Sources/PhotoCraftImaging/RawSourceIO.swift": "e215f3825b4a410e89e378e991d09308d378d860211117f397435adf7cab05b8",
+    "Tests/PhotoCraftAppTests/RenderedCameraRawMaskTests.swift": "7fd3b2ffaea96780d83a977c67344e201773b1f67fae4ef01ffd754af8a9489a",
+    "Tests/PhotoCraftAppTests/WorkflowGuideTests.swift": "8492e3f16b9d78b45e6bff642e9f065a8a830dbd808f67f50a981ea50f2e98ec",
+    "scripts/Info.plist": "daf5f9d59d22c66450e900c59d3fec89ff5c875129ba0dae84b47eb42f4522c1"
+  },
+  "sourceInputsAdded": {},
+  "developmentProgress": {
+    "elapsedWorkSeconds": 2068686,
+    "estimatedDesktopParityPercent": 50,
+    "basis": "Global and local sharpening improvements cover owned-chart cases. Byte-level parity and larger workflow coverage remain open."
+  },
+  "focusedDebug": {
+    "passed": 75,
+    "methodsBySuite": {
+      "rawWorkspace": [
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testAdobeLocalSpatialEffectsRenderInWorkspaceAndHTTP",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testGlobalSharpeningApproachesAdobeAmountReferences",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testLargeCameraRawSmartFiltersAndOutOfBoundsGuards",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testLargeSmartCameraRawClipboardUsesPlacedDimensionsInDesktopAndHTTP",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testLocalSharpnessSuppressesGlobalGainAdditively",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testLocalSharpnessUsesSignedDetailInWorkspaceAndHTTP",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testMaximumCameraRawFeatheredSelectionPreservesSparseSamplesAndUndo",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testMaximumRenderedCameraRawOverviewAndHTTPApplyRetainFullLayer",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testMaximumSmartCameraRawOverviewKeepsFilterOrderMaskAndExactApply",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testPagedCameraRawMaskBlendRetainsImplicitPixelsAndExactPatchEdges",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testPagedCameraRawMaskExposureKeepsSamplesAcrossPatchEdges",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testPagedLocalSharpnessKeepsUnchangedTilesImplicit",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testRawLocalSharpnessKeepsOriginalAndNegotiatesArchive",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testRawLocalSpatialEffectsPreserveSensorAndNegotiateNativeArchive",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedCameraRawReadsAdobeMasksAndPreservesPixelsOutsideCoverage",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedExposureImprovesSignedAndHeldOutRGB16Reference",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedExposureKeepsSixteenBitRoundingAcrossArchitectures",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedMaskFilterKeepsLayerCoordinatesHistoryAndSmartFilterRecipe",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedNegativeDehazeImprovesModerateAndStrongAdobeReferences",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedPositiveDehazeImprovesPairedAndIndependentAdobeReferences",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedPositiveExposureKeepsIndependentColorChartsCloserToAdobe",
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testRenderedMaskDetectionUsesLayerCoordinatesAndKeepsTheRecipeEditable",
+        "PhotoCraftAppTests.RawLandscapeWorkflowTests testRenderedLandscapeCreatesSeparateArchitectureAndMountainMasks",
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testChangingTheRawDraftCancelsLateAutomaticDetection",
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testAutomaticRawAPIHistoryDNGAndArchiveRetainCoverage",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests testAutomaticRawMaskOverlayChangesAtAdjustmentBoundaries",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests testRenderedGradientShortcutsMatchTheInstalledFilter",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests testRawRadialPreviewMatchesSampledFeatherWithoutContourBands",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests testRawOrientationAfterCropMatchesHTTPAndDNGWithoutRewritingSensorData",
+        "PhotoCraftAppTests.CameraRawPreferencesTests testAuthorizedCameraRawPreferencesControlFutureNativeAndAPISaves",
+        "PhotoCraftAppTests.CameraRawPreferencesTests testCameraRawSettingsMenuAndPersistentStorageChoice",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskPinsFollowThePreviewAndKeepScopedComponentIDs",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedRawInspectionReportsProjectedMaskPins",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMixedMaskDeletionPreservesTheRemainingSubtractComponent",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeEmptyMaskXMPExplicitlyClearsPreviouslyAppliedMasks",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskDeletionPreservesEmptyGroupAndUndoHistory",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskComponentCopiesMatchZoomAndEdgePlacement",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskComponentCopyUsesDisplaySizeAndKeepsHistory",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskGroupEditsKeepTheComponentsAndScopedIDs",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskGroupDuplicationAndInversionAreUndoable",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests testCompoundGradientRawAPIKeepsGeometrySourceAndHistory",
+        "PhotoCraftAppTests.RawLinearMaskTests testWholeGroupInversionComplementsSoftAddSubtractAndIntersection",
+        "PhotoCraftAppTests.RawLinearMaskTests testAdobeLinearMaskValuesSurviveEditsAndKeepOpaqueCorrections",
+        "PhotoCraftAppTests.RawPeopleMaskTests testPeoplePersistsSeparateCombinedAndIntersectionRecipes",
+        "PhotoCraftAppTests.RawPeopleMaskTests testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson",
+        "PhotoCraftAppTests.RawPeopleMaskTests testPeopleValidatesRegionAndMutuallyExclusiveFeatures",
+        "PhotoCraftAppTests.RawPeopleMaskTests testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests testFilmstripMaskSynchronizationMergeReplaceAndUndo",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedSettingsPasteRecalculatesCoverageAndMergesOrReplacesInOneUndo",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests testAuthenticatedRenderedClipboardRetainsUnavailableCoverageThroughSmartFilterArchive",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPRecognizesBoundDetectorRecipesAndSkipsUnknownCategories",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPWorkspaceAndAuthenticatedImportResolveTheSameMasks",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPLoadHonorsMaskFlagsAndUpdatesMatchingGroups",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests testPortableRenderedDetectorExportPreservesRecipesAcrossDesktopAndAPI",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests testPortableRenderedDetectorExportRejectsUnsupportedComponentsAndKeepsNativeExport",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests testAuthenticatedMaskSynchronizationRollsBackWhenARecipientCannotBeAnalyzed"
+      ],
+      "core": [
+        "PhotoCraftCoreTests.CameraRawLightTests testGainLUTMatchesEveryIntegerCodeAndPreservesArchivedTiles",
+        "PhotoCraftCoreTests.CameraRawLightTests testGainLUTUsesScalarForLegacySamplesOutsideTheNominalIntegerGrid",
+        "PhotoCraftCoreTests.CameraRawLightTests testHazeNeighborhoodMinimumMatchesClippedScanAndZeroTies",
+        "PhotoCraftCoreTests.CameraRawLightTests testPagedDehazeUsesTheSameFullImageTransmissionAsDense",
+        "PhotoCraftCoreTests.CameraRawLightTests testPagedDetailMatchesDenseSamplesAcrossEveryBand",
+        "PhotoCraftCoreTests.CameraRawLightTests testPagedDetailScalarPassesPreserveDenseFloatWords",
+        "PhotoCraftCoreTests.CameraRawLightTests testPagedLocalTonePreservesDenseRadiusesAndSamples",
+        "PhotoCraftCoreTests.CameraRawLightTests testPagedVignetteAndGrainMatchDenseSensorCoordinatesExactly"
+      ],
+      "workflowGuide": [
+        "PhotoCraftAppTests.WorkflowGuideTests testEditorClickRoutingAndNativeDuplicateUpdateTheGuide",
+        "PhotoCraftAppTests.WorkflowGuideTests testGuideFitPreservesTheTopEdgeAndKeepsThePanelOnScreen",
+        "PhotoCraftAppTests.WorkflowGuideTests testGuideHighlightsTheVisibleLayerAndTheDuplicateSheetWithoutTakingFocus",
+        "PhotoCraftAppTests.WorkflowGuideTests testGuideOutlinesAParentMenuRowAndThenTheExactSubmenuCommand",
+        "PhotoCraftAppTests.WorkflowGuideTests testNativeWindowMenuToggleAndMenuEvents",
+        "PhotoCraftAppTests.WorkflowGuideTests testRankedSuggestionsApplyTheSavedLimitBeforeTheyAreShown",
+        "PhotoCraftAppTests.WorkflowGuideTests testSaveAndLoadSelectionHighlightTheirOwnSheetControls",
+        "PhotoCraftAppTests.WorkflowGuideTests testSaveGuideFindsItsNativeFormatControlAndIgnoresOtherSheets",
+        "PhotoCraftAppTests.WorkflowGuideTests testSuggestionsFollowLayerSelectionToolOptionsAndMaskState",
+        "PhotoCraftAppTests.WorkflowGuideTests testWalkthroughChecksActualChangesAndPausesForDifferentDocument"
+      ]
+    }
+  },
+  "qualification": {
+    "arm64": {
+      "build": 882,
+      "architecture": "arm64",
+      "expected": 669,
+      "passed": 669,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "newCases": [
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAdobeEmptyMaskXMPExplicitlyClearsPreviouslyAppliedMasks",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAdobeMaskComponentCopiesMatchZoomAndEdgePlacement",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAdobeMaskGroupEditsKeepTheComponentsAndScopedIDs",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAdobeMaskPinsFollowThePreviewAndKeepScopedComponentIDs",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAdobeMixedMaskDeletionPreservesTheRemainingSubtractComponent",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAuthenticatedMaskComponentCopyUsesDisplaySizeAndKeepsHistory",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAuthenticatedMaskDeletionPreservesEmptyGroupAndUndoHistory",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAuthenticatedMaskGroupDuplicationAndInversionAreUndoable",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAuthenticatedRawInspectionReportsProjectedMaskPins",
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests/testAutomaticRawAPIHistoryDNGAndArchiveRetainCoverage",
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests/testChangingTheRawDraftCancelsLateAutomaticDetection",
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests/testRenderedMaskDetectionUsesLayerCoordinatesAndKeepsTheRecipeEditable",
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests/testSavedAutomaticCoverageComposesAndTransformsWithoutChangingSamples",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests/testAutomaticRawMaskOverlayChangesAtAdjustmentBoundaries",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests/testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests/testRawRadialPreviewMatchesSampledFeatherWithoutContourBands",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests/testRenderedGradientShortcutsMatchTheInstalledFilter",
+        "PhotoCraftAppTests.RawLandscapeWorkflowTests/testAuthenticatedLandscapeCreatesOneEditableGroupAndUndoRestoresSource",
+        "PhotoCraftAppTests.RawLandscapeWorkflowTests/testRenderedLandscapeCreatesSeparateArchitectureAndMountainMasks",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testAuthenticatedMaskSynchronizationRollsBackWhenARecipientCannotBeAnalyzed",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testAuthenticatedRenderedClipboardRetainsUnavailableCoverageThroughSmartFilterArchive",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testFilmstripMaskSynchronizationMergeReplaceAndUndo",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testPortableRenderedDetectorExportPreservesRecipesAcrossDesktopAndAPI",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testPortableRenderedDetectorExportRejectsUnsupportedComponentsAndKeepsNativeExport",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testRenderedSettingsPasteRecalculatesCoverageAndMergesOrReplacesInOneUndo",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testRenderedXMPLoadHonorsMaskFlagsAndUpdatesMatchingGroups",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testRenderedXMPRecognizesBoundDetectorRecipesAndSkipsUnknownCategories",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testRenderedXMPWorkspaceAndAuthenticatedImportResolveTheSameMasks",
+        "PhotoCraftAppTests.RawObjectMaskWorkflowTests/testAuthenticatedBrushObjectGuideCommitsAndUndoes",
+        "PhotoCraftAppTests.RawObjectMaskWorkflowTests/testOrientedObjectMaskStoresARecalculableGuideAndOriginalData",
+        "PhotoCraftAppTests.RawObjectMaskWorkflowTests/testVisionObjectGuideChoosesEachOverlappingInstanceAndRejectsDistractors",
+        "PhotoCraftAppTests.RawPeopleWorkflowTests/testAuthenticatedPeopleMaskPreservesRecipeOriginalAndUndo",
+        "PhotoCraftAppTests.RawPeopleWorkflowTests/testAuthenticatedPeopleSyncKeepsFallbackAndEmptyRecipientsEditable",
+        "PhotoCraftAppTests.RawPeopleWorkflowTests/testSoloPersonSyncRedetectsAGroupAndRetainsCustomNames",
+        "PhotoCraftAppTests.RawSkyMaskWorkflowTests/testAuthenticatedSkyMaskCommitsAndUndoes",
+        "PhotoCraftAppTests.RawSkyMaskWorkflowTests/testSkyCoveragePersistsAndRecalculatesOnEachRecipient",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testAdobeLocalSpatialEffectsRenderInWorkspaceAndHTTP",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testGlobalSharpeningApproachesAdobeAmountReferences",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testLargeCameraRawSmartFiltersAndOutOfBoundsGuards",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testLargeSmartCameraRawClipboardUsesPlacedDimensionsInDesktopAndHTTP",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testLocalSharpnessSuppressesGlobalGainAdditively",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testLocalSharpnessUsesSignedDetailInWorkspaceAndHTTP",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testMaximumCameraRawFeatheredSelectionPreservesSparseSamplesAndUndo",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testMaximumRenderedCameraRawOverviewAndHTTPApplyRetainFullLayer",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testMaximumSmartCameraRawOverviewKeepsFilterOrderMaskAndExactApply",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testPagedCameraRawMaskBlendRetainsImplicitPixelsAndExactPatchEdges",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testPagedCameraRawMaskExposureKeepsSamplesAcrossPatchEdges",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testPagedLocalSharpnessKeepsUnchangedTilesImplicit",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRawLocalSharpnessKeepsOriginalAndNegotiatesArchive",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRawLocalSpatialEffectsPreserveSensorAndNegotiateNativeArchive",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedCameraRawReadsAdobeMasksAndPreservesPixelsOutsideCoverage",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedExposureImprovesSignedAndHeldOutRGB16Reference",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedExposureKeepsSixteenBitRoundingAcrossArchitectures",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedMaskFilterKeepsLayerCoordinatesHistoryAndSmartFilterRecipe",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedNegativeDehazeImprovesModerateAndStrongAdobeReferences",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedPositiveDehazeImprovesPairedAndIndependentAdobeReferences",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedPositiveExposureKeepsIndependentColorChartsCloserToAdobe",
+        "PhotoCraftCoreTests.CameraRawLightTests/testHazeNeighborhoodMinimumMatchesClippedScanAndZeroTies",
+        "PhotoCraftCoreTests.PagedSmartFilterTests/testFusedCameraRawOverviewMatchesEachNativeStageAtStoredDepth",
+        "PhotoCraftCoreTests.ProjectedPreviewTests/testParallelAreaPreviewKeepsSerialBitsAcrossFractionalBands",
+        "PhotoCraftImagingTests.RawBrushMaskTests/testAutoMaskRetainsSimilarChromaAndRejectsDistantLightness",
+        "PhotoCraftImagingTests.RawGeometryTests/testRepeatedProjectiveMappingKeepsTheHorizonAndCoordinateGuards",
+        "PhotoCraftImagingTests.RawLandscapeMaskTests/testLandscapeLabelFamiliesKeepNonLandscapeObjectsOutside",
+        "PhotoCraftImagingTests.RawLandscapeMaskTests/testSeparateAndCombinedLandscapeMasksPreserveEditableComponents",
+        "PhotoCraftImagingTests.RawLinearMaskTests/testWholeGroupInversionComplementsSoftAddSubtractAndIntersection",
+        "PhotoCraftImagingTests.RawPeopleMaskTests/testPeoplePersistsSeparateCombinedAndIntersectionRecipes",
+        "PhotoCraftImagingTests.RawPeopleMaskTests/testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson",
+        "PhotoCraftImagingTests.RawPeopleMaskTests/testPeopleValidatesRegionAndMutuallyExclusiveFeatures",
+        "PhotoCraftImagingTests.RawPeopleMaskTests/testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame",
+        "PhotoCraftImagingTests.RawPersonInstanceGridTests/testDisplayOrderFollowsImagePositionAndKeepsTouchingPeopleSeparate",
+        "PhotoCraftImagingTests.RawPersonInstanceGridTests/testFaceAssociationRejectsBackgroundAndAmbiguousInstances",
+        "PhotoCraftImagingTests.RawPersonInstanceGridTests/testInvalidOrEmptyPersonSelectionThrowsWithoutIndexingTheGrid",
+        "PhotoCraftImagingTests.RawPortraitDetailCoverageTests/testTeethFollowConnectedEnamelBeyondLandmarksAndExcludeLipHighlights"
+      ],
+      "newCasesPassed": 73,
+      "groupExits": {
+        "PhotoCraftAppTests.AdobeSmartObjectAppearanceTests/testGrayPNG16GrayPSDAndGrayJPEGSupplyNumericMaskSamples": 0,
+        "PhotoCraftAppTests.AutomationClosingTests/testHTTPPermissionSchemaInvalidBusyAndStaleRequestsDoNotClose": 0,
+        "PhotoCraftAppTests.AutomationClosingTests/testHTTPQuitRunsOnlyAfterAcceptanceAndSuccessfulClose": 0,
+        "PhotoCraftAppTests.AutomationEncodingOptionsTests": 0,
+        "PhotoCraftAppTests.AutomationLayerMergeTests": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testGrayscalePNGImportAndDownloadPreserveTheNativePlanes": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testIndexedPNGWithGradedAlphaOpensThroughPhotatoAndAdobeAsRGB": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testLargeComponentTIFFOpensInBothResourcePaths": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testLargerPalettePNGUsesPagedRGBInBothResourcePaths": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testPNGImportThroughPhotatoAndAdobeKeepsHiddenRGB": 0,
+        "PhotoCraftAppTests.AutomationTests/testParameterValidationAndMachineSchemas": 0,
+        "PhotoCraftAppTests.AutomationTests/testRealHTTPAuthenticationOriginHostAndCatalogue": 0,
+        "PhotoCraftAppTests.CameraRawPreferencesTests": 0,
+        "PhotoCraftAppTests.CameraRawWorkflowTests": 0,
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests": 0,
+        "PhotoCraftAppTests.DocumentEncodingOptionsTests": 0,
+        "PhotoCraftAppTests.HDRMergeWorkflowTests": 0,
+        "PhotoCraftAppTests.LargeFilterWorkflowTests/testHTTPMaximumFilterMatchesNativePixelsHistoryAndGuards": 0,
+        "PhotoCraftAppTests.LargeFilterWorkflowTests/testNativeMaximumFilterDialogPreviewCancelCommitUndoAndPersistence": 0,
+        "PhotoCraftAppTests.LargeSmartFilterWorkflowTests/testHTTPMaximumSmartObjectConversionPixelsUndoAndGuards": 0,
+        "PhotoCraftAppTests.LargeSmartFilterWorkflowTests/testHTTPMaximumSmartStackMatchesNativePixelsAndGuards": 0,
+        "PhotoCraftAppTests.LargeSmartFilterWorkflowTests/testNativeMaximumSmartFilterPreviewEditBlendCancelHistoryAndPersistence": 0,
+        "PhotoCraftAppTests.PerspectiveWorkflowTests": 0,
+        "PhotoCraftAppTests.PhotatoHelpTests": 0,
+        "PhotoCraftAppTests.PhotoAlignWorkflowTests": 0,
+        "PhotoCraftAppTests.PhotomergeWorkflowTests": 0,
+        "PhotoCraftAppTests.ProjectiveLayerTransformWorkflowTests/testActualCanvasCommandDragCapturedModeAndAll16EffectiveCursors": 0,
+        "PhotoCraftAppTests.ProjectiveLayerTransformWorkflowTests/testCoalescedProjectivePreviewIsBoundedAndReadClosesSession": 0,
+        "PhotoCraftAppTests.ProjectiveLayerTransformWorkflowTests/testHTTPProjectiveDepthMethodsProfilesSmartMasksMatchNativeAndUndo": 0,
+        "PhotoCraftAppTests.ProjectiveLayerTransformWorkflowTests/testInvalidBusyStaleRevokedAndCancelledProjectiveWorkPublishesNothing": 0,
+        "PhotoCraftAppTests.ProjectiveLayerTransformWorkflowTests/testNativeProjectivePreviewSixModesReferenceAndCancelStayNonDestructive": 0,
+        "PhotoCraftAppTests.ProjectiveLayerTransformWorkflowTests/testPerspectiveCommitUndoRedoActions38AndNativePersistence": 0,
+        "PhotoCraftAppTests.ProjectiveLayerTransformWorkflowTests/testProjectiveOwnedOutputsCapturedForIndependentRGBAReader": 0,
+        "PhotoCraftAppTests.ProjectiveLayerTransformWorkflowTests/testSingleRasterUsesSharedControlsAndMixedShapeKeepsHonestAvailability": 0,
+        "PhotoCraftAppTests.ProjectiveSmartObjectWorkflowTests": 0,
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests/testAutomaticRawAPIHistoryDNGAndArchiveRetainCoverage": 0,
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests/testChangingTheRawDraftCancelsLateAutomaticDetection": 0,
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests/testRenderedMaskDetectionUsesLayerCoordinatesAndKeepsTheRecipeEditable": 0,
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests/testSavedAutomaticCoverageComposesAndTransformsWithoutChangingSamples": 0,
+        "PhotoCraftAppTests.RawCapacityTests": 0,
+        "PhotoCraftAppTests.RawDNGSourceWorkflowTests": 0,
+        "PhotoCraftAppTests.RawDNGWorkflowTests": 0,
+        "PhotoCraftAppTests.RawDefaultsTests": 0,
+        "PhotoCraftAppTests.RawDevelopmentWorkflowTests": 0,
+        "PhotoCraftAppTests.RawFilmstripTests": 0,
+        "PhotoCraftAppTests.RawGeometryWorkflowTests": 0,
+        "PhotoCraftAppTests.RawGridWorkflowTests": 0,
+        "PhotoCraftAppTests.RawHDRMergeWorkflowTests": 0,
+        "PhotoCraftAppTests.RawHDRPanoramaWorkflowTests": 0,
+        "PhotoCraftAppTests.RawISOAdaptiveTests": 0,
+        "PhotoCraftAppTests.RawImageSaveTests": 0,
+        "PhotoCraftAppTests.RawLandscapeWorkflowTests/testAuthenticatedLandscapeCreatesOneEditableGroupAndUndoRestoresSource": 0,
+        "PhotoCraftAppTests.RawLandscapeWorkflowTests/testRenderedLandscapeCreatesSeparateArchitectureAndMountainMasks": 0,
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testAuthenticatedMaskSynchronizationRollsBackWhenARecipientCannotBeAnalyzed": 0,
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testAuthenticatedRenderedClipboardRetainsUnavailableCoverageThroughSmartFilterArchive": 0,
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testFilmstripMaskSynchronizationMergeReplaceAndUndo": 0,
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testPortableRenderedDetectorExportPreservesRecipesAcrossDesktopAndAPI": 0,
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testPortableRenderedDetectorExportRejectsUnsupportedComponentsAndKeepsNativeExport": 0,
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testRenderedSettingsPasteRecalculatesCoverageAndMergesOrReplacesInOneUndo": 0,
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testRenderedXMPLoadHonorsMaskFlagsAndUpdatesMatchingGroups": 0,
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testRenderedXMPRecognizesBoundDetectorRecipesAndSkipsUnknownCategories": 0,
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testRenderedXMPWorkspaceAndAuthenticatedImportResolveTheSameMasks": 0,
+        "PhotoCraftAppTests.RawObjectMaskWorkflowTests/testAuthenticatedBrushObjectGuideCommitsAndUndoes": 0,
+        "PhotoCraftAppTests.RawObjectMaskWorkflowTests/testOrientedObjectMaskStoresARecalculableGuideAndOriginalData": 0,
+        "PhotoCraftAppTests.RawObjectMaskWorkflowTests/testVisionObjectGuideChoosesEachOverlappingInstanceAndRejectsDistractors": 0,
+        "PhotoCraftAppTests.RawOpenModeTests": 0,
+        "PhotoCraftAppTests.RawPanoramaWorkflowTests": 0,
+        "PhotoCraftAppTests.RawPeopleWorkflowTests/testAuthenticatedPeopleMaskPreservesRecipeOriginalAndUndo": 0,
+        "PhotoCraftAppTests.RawPeopleWorkflowTests/testAuthenticatedPeopleSyncKeepsFallbackAndEmptyRecipientsEditable": 0,
+        "PhotoCraftAppTests.RawPeopleWorkflowTests/testSoloPersonSyncRedetectsAGroupAndRetainsCustomNames": 0,
+        "PhotoCraftAppTests.RawPhotoInformationTests": 0,
+        "PhotoCraftAppTests.RawPhotoMarkingTests": 0,
+        "PhotoCraftAppTests.RawSensorReuseTests": 0,
+        "PhotoCraftAppTests.RawSidecarSourceWorkflowTests": 0,
+        "PhotoCraftAppTests.RawSidecarWorkflowTests": 0,
+        "PhotoCraftAppTests.RawSkyMaskWorkflowTests/testAuthenticatedSkyMaskCommitsAndUndoes": 0,
+        "PhotoCraftAppTests.RawSkyMaskWorkflowTests/testSkyCoveragePersistsAndRecalculatesOnEachRecipient": 0,
+        "PhotoCraftAppTests.RawWorkflowOutputTests": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testAdobeLocalSpatialEffectsRenderInWorkspaceAndHTTP": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testGlobalSharpeningApproachesAdobeAmountReferences": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testLargeCameraRawSmartFiltersAndOutOfBoundsGuards": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testLargeSmartCameraRawClipboardUsesPlacedDimensionsInDesktopAndHTTP": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testLocalSharpnessSuppressesGlobalGainAdditively": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testLocalSharpnessUsesSignedDetailInWorkspaceAndHTTP": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testMaximumCameraRawFeatheredSelectionPreservesSparseSamplesAndUndo": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testMaximumRenderedCameraRawOverviewAndHTTPApplyRetainFullLayer": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testMaximumSmartCameraRawOverviewKeepsFilterOrderMaskAndExactApply": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testPagedCameraRawMaskBlendRetainsImplicitPixelsAndExactPatchEdges": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testPagedCameraRawMaskExposureKeepsSamplesAcrossPatchEdges": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testPagedLocalSharpnessKeepsUnchangedTilesImplicit": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRawLocalSharpnessKeepsOriginalAndNegotiatesArchive": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRawLocalSpatialEffectsPreserveSensorAndNegotiateNativeArchive": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedCameraRawReadsAdobeMasksAndPreservesPixelsOutsideCoverage": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedExposureImprovesSignedAndHeldOutRGB16Reference": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedExposureKeepsSixteenBitRoundingAcrossArchitectures": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedMaskFilterKeepsLayerCoordinatesHistoryAndSmartFilterRecipe": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedNegativeDehazeImprovesModerateAndStrongAdobeReferences": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedPositiveDehazeImprovesPairedAndIndependentAdobeReferences": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedPositiveExposureKeepsIndependentColorChartsCloserToAdobe": 0,
+        "PhotoCraftAppTests.TIFFBigInputWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFBigOutputWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFFloatWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFJPEGImportWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFJPEGOutputWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFLargeOutputWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFLargeRGBWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFLayerWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFModeWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFPagedSelectionWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFPyramidWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFRichWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFStorageWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFTiledWorkflowTests": 0,
+        "PhotoCraftAppTests.ToolCursorTests/testRawBrushCursorCapturesModeAndClearsOnLostFocus": 0,
+        "PhotoCraftAppTests.ToolCursorTests/testRawBrushStrokeSpacingPreservesSparseAndFrequentMotion": 0,
+        "PhotoCraftAppTests.ToolCursorTests/testRawColorRangeCursorMatchesSamplingModifiers": 0,
+        "PhotoCraftAppTests.VanishingWorkflowTests": 0,
+        "PhotoCraftAppTests.WorkflowGuideTests": 0,
+        "PhotoCraftCoreTests.CameraRawLightTests": 0,
+        "PhotoCraftCoreTests.LayerMergeTests": 0,
+        "PhotoCraftCoreTests.NativeChunkedArchiveTests": 0,
+        "PhotoCraftCoreTests.NativeIndexedArchiveTests": 0,
+        "PhotoCraftCoreTests.NativePagedArchiveTests/testFileReadRecoveryContextAndMappingLifetimeSurviveSourceRemoval": 0,
+        "PhotoCraftCoreTests.PagedSkySelectionTests": 0,
+        "PhotoCraftCoreTests.PagedSmartFilterTests/testFusedCameraRawOverviewMatchesEachNativeStageAtStoredDepth": 0,
+        "PhotoCraftCoreTests.PreparedLayerMergeTests": 0,
+        "PhotoCraftCoreTests.ProjectedPreviewTests": 0,
+        "PhotoCraftCoreTests.ProjectiveLayerTransformTests": 0,
+        "PhotoCraftCoreTests.ProjectiveVectorPathTests": 0,
+        "PhotoCraftCoreTests.SkySelectionTests": 0,
+        "PhotoCraftCoreTests.VanishingTests": 0,
+        "PhotoCraftImagingTests.GroupRenderTests": 0,
+        "PhotoCraftImagingTests.LayerLayoutRenderTests": 0,
+        "PhotoCraftImagingTests.PSDAuxiliaryChannelTests": 0,
+        "PhotoCraftImagingTests.PSDProjectiveSmartObjectTests": 0,
+        "PhotoCraftImagingTests.ProfileConversionPackingTests": 0,
+        "PhotoCraftImagingTests.RasterEncodingOptionsTests": 0,
+        "PhotoCraftImagingTests.RawBrushMaskTests": 0,
+        "PhotoCraftImagingTests.RawCompositeTests": 0,
+        "PhotoCraftImagingTests.RawDNGMetadataTests": 0,
+        "PhotoCraftImagingTests.RawDNGSourceTests": 0,
+        "PhotoCraftImagingTests.RawGeometryTests": 0,
+        "PhotoCraftImagingTests.RawGuidedUprightTests": 0,
+        "PhotoCraftImagingTests.RawHDRSceneFusionTests": 0,
+        "PhotoCraftImagingTests.RawLandscapeMaskTests/testLandscapeLabelFamiliesKeepNonLandscapeObjectsOutside": 0,
+        "PhotoCraftImagingTests.RawLandscapeMaskTests/testSeparateAndCombinedLandscapeMasksPreserveEditableComponents": 0,
+        "PhotoCraftImagingTests.RawLinearDNGTests": 0,
+        "PhotoCraftImagingTests.RawLinearMaskTests": 0,
+        "PhotoCraftImagingTests.RawPeopleMaskTests/testPeoplePersistsSeparateCombinedAndIntersectionRecipes": 0,
+        "PhotoCraftImagingTests.RawPeopleMaskTests/testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson": 0,
+        "PhotoCraftImagingTests.RawPeopleMaskTests/testPeopleValidatesRegionAndMutuallyExclusiveFeatures": 0,
+        "PhotoCraftImagingTests.RawPeopleMaskTests/testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame": 0,
+        "PhotoCraftImagingTests.RawPersonInstanceGridTests/testDisplayOrderFollowsImagePositionAndKeepsTouchingPeopleSeparate": 0,
+        "PhotoCraftImagingTests.RawPersonInstanceGridTests/testFaceAssociationRejectsBackgroundAndAmbiguousInstances": 0,
+        "PhotoCraftImagingTests.RawPersonInstanceGridTests/testInvalidOrEmptyPersonSelectionThrowsWithoutIndexingTheGrid": 0,
+        "PhotoCraftImagingTests.RawPortraitDetailCoverageTests/testTeethFollowConnectedEnamelBeyondLandmarksAndExcludeLipHighlights": 0,
+        "PhotoCraftImagingTests.RawSidecarSourceTests": 0,
+        "PhotoCraftImagingTests.RestrictedFormatTests": 0,
+        "PhotoCraftImagingTests.RichLayerMergeTests": 0,
+        "PhotoCraftImagingTests.SelectionChannelDocumentIOTests": 0,
+        "PhotoCraftImagingTests.SpotChannelMergeTests": 0,
+        "PhotoCraftImagingTests.TIFFBigInputTests": 0,
+        "PhotoCraftImagingTests.TIFFBigOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFFloatTests": 0,
+        "PhotoCraftImagingTests.TIFFJPEGImportTests": 0,
+        "PhotoCraftImagingTests.TIFFJPEGOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFLargeComponentTests": 0,
+        "PhotoCraftImagingTests.TIFFLargeOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFLargeRGBOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFLargeRGBTests": 0,
+        "PhotoCraftImagingTests.TIFFLayerCompositeBoundaryTests": 0,
+        "PhotoCraftImagingTests.TIFFLayerOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFLayerTests": 0,
+        "PhotoCraftImagingTests.TIFFModeTests": 0,
+        "PhotoCraftImagingTests.TIFFPagedSelectionTests": 0,
+        "PhotoCraftImagingTests.TIFFPyramidTests": 0,
+        "PhotoCraftImagingTests.TIFFRestrictedTests": 0,
+        "PhotoCraftImagingTests.TIFFRichTests": 0,
+        "PhotoCraftImagingTests.TIFFStorageTests": 0,
+        "PhotoCraftImagingTests.TIFFTiledComponentTests": 0
+      },
+      "reusedCompletedGroups": [],
+      "testExecutableSHA256": "e88c246aca261f5855df09564a4761e6783f12e286518a5abf9e0fab55998890"
+    },
+    "x86_64": {
+      "build": 882,
+      "architecture": "x86_64",
+      "expected": 669,
+      "passed": 669,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "newCases": [
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAdobeEmptyMaskXMPExplicitlyClearsPreviouslyAppliedMasks",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAdobeMaskComponentCopiesMatchZoomAndEdgePlacement",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAdobeMaskGroupEditsKeepTheComponentsAndScopedIDs",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAdobeMaskPinsFollowThePreviewAndKeepScopedComponentIDs",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAdobeMixedMaskDeletionPreservesTheRemainingSubtractComponent",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAuthenticatedMaskComponentCopyUsesDisplaySizeAndKeepsHistory",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAuthenticatedMaskDeletionPreservesEmptyGroupAndUndoHistory",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAuthenticatedMaskGroupDuplicationAndInversionAreUndoable",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAuthenticatedRawInspectionReportsProjectedMaskPins",
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests/testAutomaticRawAPIHistoryDNGAndArchiveRetainCoverage",
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests/testChangingTheRawDraftCancelsLateAutomaticDetection",
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests/testRenderedMaskDetectionUsesLayerCoordinatesAndKeepsTheRecipeEditable",
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests/testSavedAutomaticCoverageComposesAndTransformsWithoutChangingSamples",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests/testAutomaticRawMaskOverlayChangesAtAdjustmentBoundaries",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests/testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests/testRawRadialPreviewMatchesSampledFeatherWithoutContourBands",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests/testRenderedGradientShortcutsMatchTheInstalledFilter",
+        "PhotoCraftAppTests.RawLandscapeWorkflowTests/testAuthenticatedLandscapeCreatesOneEditableGroupAndUndoRestoresSource",
+        "PhotoCraftAppTests.RawLandscapeWorkflowTests/testRenderedLandscapeCreatesSeparateArchitectureAndMountainMasks",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testAuthenticatedMaskSynchronizationRollsBackWhenARecipientCannotBeAnalyzed",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testAuthenticatedRenderedClipboardRetainsUnavailableCoverageThroughSmartFilterArchive",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testFilmstripMaskSynchronizationMergeReplaceAndUndo",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testPortableRenderedDetectorExportPreservesRecipesAcrossDesktopAndAPI",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testPortableRenderedDetectorExportRejectsUnsupportedComponentsAndKeepsNativeExport",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testRenderedSettingsPasteRecalculatesCoverageAndMergesOrReplacesInOneUndo",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testRenderedXMPLoadHonorsMaskFlagsAndUpdatesMatchingGroups",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testRenderedXMPRecognizesBoundDetectorRecipesAndSkipsUnknownCategories",
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testRenderedXMPWorkspaceAndAuthenticatedImportResolveTheSameMasks",
+        "PhotoCraftAppTests.RawObjectMaskWorkflowTests/testAuthenticatedBrushObjectGuideCommitsAndUndoes",
+        "PhotoCraftAppTests.RawObjectMaskWorkflowTests/testOrientedObjectMaskStoresARecalculableGuideAndOriginalData",
+        "PhotoCraftAppTests.RawObjectMaskWorkflowTests/testVisionObjectGuideChoosesEachOverlappingInstanceAndRejectsDistractors",
+        "PhotoCraftAppTests.RawPeopleWorkflowTests/testAuthenticatedPeopleMaskPreservesRecipeOriginalAndUndo",
+        "PhotoCraftAppTests.RawPeopleWorkflowTests/testAuthenticatedPeopleSyncKeepsFallbackAndEmptyRecipientsEditable",
+        "PhotoCraftAppTests.RawPeopleWorkflowTests/testSoloPersonSyncRedetectsAGroupAndRetainsCustomNames",
+        "PhotoCraftAppTests.RawSkyMaskWorkflowTests/testAuthenticatedSkyMaskCommitsAndUndoes",
+        "PhotoCraftAppTests.RawSkyMaskWorkflowTests/testSkyCoveragePersistsAndRecalculatesOnEachRecipient",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testAdobeLocalSpatialEffectsRenderInWorkspaceAndHTTP",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testGlobalSharpeningApproachesAdobeAmountReferences",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testLargeCameraRawSmartFiltersAndOutOfBoundsGuards",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testLargeSmartCameraRawClipboardUsesPlacedDimensionsInDesktopAndHTTP",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testLocalSharpnessSuppressesGlobalGainAdditively",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testLocalSharpnessUsesSignedDetailInWorkspaceAndHTTP",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testMaximumCameraRawFeatheredSelectionPreservesSparseSamplesAndUndo",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testMaximumRenderedCameraRawOverviewAndHTTPApplyRetainFullLayer",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testMaximumSmartCameraRawOverviewKeepsFilterOrderMaskAndExactApply",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testPagedCameraRawMaskBlendRetainsImplicitPixelsAndExactPatchEdges",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testPagedCameraRawMaskExposureKeepsSamplesAcrossPatchEdges",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testPagedLocalSharpnessKeepsUnchangedTilesImplicit",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRawLocalSharpnessKeepsOriginalAndNegotiatesArchive",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRawLocalSpatialEffectsPreserveSensorAndNegotiateNativeArchive",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedCameraRawReadsAdobeMasksAndPreservesPixelsOutsideCoverage",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedExposureImprovesSignedAndHeldOutRGB16Reference",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedExposureKeepsSixteenBitRoundingAcrossArchitectures",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedMaskFilterKeepsLayerCoordinatesHistoryAndSmartFilterRecipe",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedNegativeDehazeImprovesModerateAndStrongAdobeReferences",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedPositiveDehazeImprovesPairedAndIndependentAdobeReferences",
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedPositiveExposureKeepsIndependentColorChartsCloserToAdobe",
+        "PhotoCraftCoreTests.CameraRawLightTests/testHazeNeighborhoodMinimumMatchesClippedScanAndZeroTies",
+        "PhotoCraftCoreTests.PagedSmartFilterTests/testFusedCameraRawOverviewMatchesEachNativeStageAtStoredDepth",
+        "PhotoCraftCoreTests.ProjectedPreviewTests/testParallelAreaPreviewKeepsSerialBitsAcrossFractionalBands",
+        "PhotoCraftImagingTests.RawBrushMaskTests/testAutoMaskRetainsSimilarChromaAndRejectsDistantLightness",
+        "PhotoCraftImagingTests.RawGeometryTests/testRepeatedProjectiveMappingKeepsTheHorizonAndCoordinateGuards",
+        "PhotoCraftImagingTests.RawLandscapeMaskTests/testLandscapeLabelFamiliesKeepNonLandscapeObjectsOutside",
+        "PhotoCraftImagingTests.RawLandscapeMaskTests/testSeparateAndCombinedLandscapeMasksPreserveEditableComponents",
+        "PhotoCraftImagingTests.RawLinearMaskTests/testWholeGroupInversionComplementsSoftAddSubtractAndIntersection",
+        "PhotoCraftImagingTests.RawPeopleMaskTests/testPeoplePersistsSeparateCombinedAndIntersectionRecipes",
+        "PhotoCraftImagingTests.RawPeopleMaskTests/testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson",
+        "PhotoCraftImagingTests.RawPeopleMaskTests/testPeopleValidatesRegionAndMutuallyExclusiveFeatures",
+        "PhotoCraftImagingTests.RawPeopleMaskTests/testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame",
+        "PhotoCraftImagingTests.RawPersonInstanceGridTests/testDisplayOrderFollowsImagePositionAndKeepsTouchingPeopleSeparate",
+        "PhotoCraftImagingTests.RawPersonInstanceGridTests/testFaceAssociationRejectsBackgroundAndAmbiguousInstances",
+        "PhotoCraftImagingTests.RawPersonInstanceGridTests/testInvalidOrEmptyPersonSelectionThrowsWithoutIndexingTheGrid",
+        "PhotoCraftImagingTests.RawPortraitDetailCoverageTests/testTeethFollowConnectedEnamelBeyondLandmarksAndExcludeLipHighlights"
+      ],
+      "newCasesPassed": 73,
+      "groupExits": {
+        "PhotoCraftAppTests.AdobeSmartObjectAppearanceTests/testGrayPNG16GrayPSDAndGrayJPEGSupplyNumericMaskSamples": 0,
+        "PhotoCraftAppTests.AutomationClosingTests/testHTTPPermissionSchemaInvalidBusyAndStaleRequestsDoNotClose": 0,
+        "PhotoCraftAppTests.AutomationClosingTests/testHTTPQuitRunsOnlyAfterAcceptanceAndSuccessfulClose": 0,
+        "PhotoCraftAppTests.AutomationEncodingOptionsTests": 0,
+        "PhotoCraftAppTests.AutomationLayerMergeTests": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testGrayscalePNGImportAndDownloadPreserveTheNativePlanes": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testIndexedPNGWithGradedAlphaOpensThroughPhotatoAndAdobeAsRGB": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testLargeComponentTIFFOpensInBothResourcePaths": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testLargerPalettePNGUsesPagedRGBInBothResourcePaths": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testPNGImportThroughPhotatoAndAdobeKeepsHiddenRGB": 0,
+        "PhotoCraftAppTests.AutomationTests/testParameterValidationAndMachineSchemas": 0,
+        "PhotoCraftAppTests.AutomationTests/testRealHTTPAuthenticationOriginHostAndCatalogue": 0,
+        "PhotoCraftAppTests.CameraRawPreferencesTests": 0,
+        "PhotoCraftAppTests.CameraRawWorkflowTests": 0,
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests": 0,
+        "PhotoCraftAppTests.DocumentEncodingOptionsTests": 0,
+        "PhotoCraftAppTests.HDRMergeWorkflowTests": 0,
+        "PhotoCraftAppTests.LargeFilterWorkflowTests/testHTTPMaximumFilterMatchesNativePixelsHistoryAndGuards": 0,
+        "PhotoCraftAppTests.LargeFilterWorkflowTests/testNativeMaximumFilterDialogPreviewCancelCommitUndoAndPersistence": 0,
+        "PhotoCraftAppTests.LargeSmartFilterWorkflowTests/testHTTPMaximumSmartObjectConversionPixelsUndoAndGuards": 0,
+        "PhotoCraftAppTests.LargeSmartFilterWorkflowTests/testHTTPMaximumSmartStackMatchesNativePixelsAndGuards": 0,
+        "PhotoCraftAppTests.LargeSmartFilterWorkflowTests/testNativeMaximumSmartFilterPreviewEditBlendCancelHistoryAndPersistence": 0,
+        "PhotoCraftAppTests.PerspectiveWorkflowTests": 0,
+        "PhotoCraftAppTests.PhotatoHelpTests": 0,
+        "PhotoCraftAppTests.PhotoAlignWorkflowTests": 0,
+        "PhotoCraftAppTests.PhotomergeWorkflowTests": 0,
+        "PhotoCraftAppTests.ProjectiveLayerTransformWorkflowTests/testActualCanvasCommandDragCapturedModeAndAll16EffectiveCursors": 0,
+        "PhotoCraftAppTests.ProjectiveLayerTransformWorkflowTests/testCoalescedProjectivePreviewIsBoundedAndReadClosesSession": 0,
+        "PhotoCraftAppTests.ProjectiveLayerTransformWorkflowTests/testHTTPProjectiveDepthMethodsProfilesSmartMasksMatchNativeAndUndo": 0,
+        "PhotoCraftAppTests.ProjectiveLayerTransformWorkflowTests/testInvalidBusyStaleRevokedAndCancelledProjectiveWorkPublishesNothing": 0,
+        "PhotoCraftAppTests.ProjectiveLayerTransformWorkflowTests/testNativeProjectivePreviewSixModesReferenceAndCancelStayNonDestructive": 0,
+        "PhotoCraftAppTests.ProjectiveLayerTransformWorkflowTests/testPerspectiveCommitUndoRedoActions38AndNativePersistence": 0,
+        "PhotoCraftAppTests.ProjectiveLayerTransformWorkflowTests/testProjectiveOwnedOutputsCapturedForIndependentRGBAReader": 0,
+        "PhotoCraftAppTests.ProjectiveLayerTransformWorkflowTests/testSingleRasterUsesSharedControlsAndMixedShapeKeepsHonestAvailability": 0,
+        "PhotoCraftAppTests.ProjectiveSmartObjectWorkflowTests": 0,
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests/testAutomaticRawAPIHistoryDNGAndArchiveRetainCoverage": 0,
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests/testChangingTheRawDraftCancelsLateAutomaticDetection": 0,
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests/testRenderedMaskDetectionUsesLayerCoordinatesAndKeepsTheRecipeEditable": 0,
+        "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests/testSavedAutomaticCoverageComposesAndTransformsWithoutChangingSamples": 0,
+        "PhotoCraftAppTests.RawCapacityTests": 0,
+        "PhotoCraftAppTests.RawDNGSourceWorkflowTests": 0,
+        "PhotoCraftAppTests.RawDNGWorkflowTests": 0,
+        "PhotoCraftAppTests.RawDefaultsTests": 0,
+        "PhotoCraftAppTests.RawDevelopmentWorkflowTests": 0,
+        "PhotoCraftAppTests.RawFilmstripTests": 0,
+        "PhotoCraftAppTests.RawGeometryWorkflowTests": 0,
+        "PhotoCraftAppTests.RawGridWorkflowTests": 0,
+        "PhotoCraftAppTests.RawHDRMergeWorkflowTests": 0,
+        "PhotoCraftAppTests.RawHDRPanoramaWorkflowTests": 0,
+        "PhotoCraftAppTests.RawISOAdaptiveTests": 0,
+        "PhotoCraftAppTests.RawImageSaveTests": 0,
+        "PhotoCraftAppTests.RawLandscapeWorkflowTests/testAuthenticatedLandscapeCreatesOneEditableGroupAndUndoRestoresSource": 0,
+        "PhotoCraftAppTests.RawLandscapeWorkflowTests/testRenderedLandscapeCreatesSeparateArchitectureAndMountainMasks": 0,
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testAuthenticatedMaskSynchronizationRollsBackWhenARecipientCannotBeAnalyzed": 0,
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testAuthenticatedRenderedClipboardRetainsUnavailableCoverageThroughSmartFilterArchive": 0,
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testFilmstripMaskSynchronizationMergeReplaceAndUndo": 0,
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testPortableRenderedDetectorExportPreservesRecipesAcrossDesktopAndAPI": 0,
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testPortableRenderedDetectorExportRejectsUnsupportedComponentsAndKeepsNativeExport": 0,
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testRenderedSettingsPasteRecalculatesCoverageAndMergesOrReplacesInOneUndo": 0,
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testRenderedXMPLoadHonorsMaskFlagsAndUpdatesMatchingGroups": 0,
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testRenderedXMPRecognizesBoundDetectorRecipesAndSkipsUnknownCategories": 0,
+        "PhotoCraftAppTests.RawMaskSynchronizationTests/testRenderedXMPWorkspaceAndAuthenticatedImportResolveTheSameMasks": 0,
+        "PhotoCraftAppTests.RawObjectMaskWorkflowTests/testAuthenticatedBrushObjectGuideCommitsAndUndoes": 0,
+        "PhotoCraftAppTests.RawObjectMaskWorkflowTests/testOrientedObjectMaskStoresARecalculableGuideAndOriginalData": 0,
+        "PhotoCraftAppTests.RawObjectMaskWorkflowTests/testVisionObjectGuideChoosesEachOverlappingInstanceAndRejectsDistractors": 0,
+        "PhotoCraftAppTests.RawOpenModeTests": 0,
+        "PhotoCraftAppTests.RawPanoramaWorkflowTests": 0,
+        "PhotoCraftAppTests.RawPeopleWorkflowTests/testAuthenticatedPeopleMaskPreservesRecipeOriginalAndUndo": 0,
+        "PhotoCraftAppTests.RawPeopleWorkflowTests/testAuthenticatedPeopleSyncKeepsFallbackAndEmptyRecipientsEditable": 0,
+        "PhotoCraftAppTests.RawPeopleWorkflowTests/testSoloPersonSyncRedetectsAGroupAndRetainsCustomNames": 0,
+        "PhotoCraftAppTests.RawPhotoInformationTests": 0,
+        "PhotoCraftAppTests.RawPhotoMarkingTests": 0,
+        "PhotoCraftAppTests.RawSensorReuseTests": 0,
+        "PhotoCraftAppTests.RawSidecarSourceWorkflowTests": 0,
+        "PhotoCraftAppTests.RawSidecarWorkflowTests": 0,
+        "PhotoCraftAppTests.RawSkyMaskWorkflowTests/testAuthenticatedSkyMaskCommitsAndUndoes": 0,
+        "PhotoCraftAppTests.RawSkyMaskWorkflowTests/testSkyCoveragePersistsAndRecalculatesOnEachRecipient": 0,
+        "PhotoCraftAppTests.RawWorkflowOutputTests": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testAdobeLocalSpatialEffectsRenderInWorkspaceAndHTTP": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testGlobalSharpeningApproachesAdobeAmountReferences": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testLargeCameraRawSmartFiltersAndOutOfBoundsGuards": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testLargeSmartCameraRawClipboardUsesPlacedDimensionsInDesktopAndHTTP": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testLocalSharpnessSuppressesGlobalGainAdditively": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testLocalSharpnessUsesSignedDetailInWorkspaceAndHTTP": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testMaximumCameraRawFeatheredSelectionPreservesSparseSamplesAndUndo": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testMaximumRenderedCameraRawOverviewAndHTTPApplyRetainFullLayer": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testMaximumSmartCameraRawOverviewKeepsFilterOrderMaskAndExactApply": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testPagedCameraRawMaskBlendRetainsImplicitPixelsAndExactPatchEdges": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testPagedCameraRawMaskExposureKeepsSamplesAcrossPatchEdges": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testPagedLocalSharpnessKeepsUnchangedTilesImplicit": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRawLocalSharpnessKeepsOriginalAndNegotiatesArchive": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRawLocalSpatialEffectsPreserveSensorAndNegotiateNativeArchive": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedCameraRawReadsAdobeMasksAndPreservesPixelsOutsideCoverage": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedExposureImprovesSignedAndHeldOutRGB16Reference": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedExposureKeepsSixteenBitRoundingAcrossArchitectures": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedMaskFilterKeepsLayerCoordinatesHistoryAndSmartFilterRecipe": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedNegativeDehazeImprovesModerateAndStrongAdobeReferences": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedPositiveDehazeImprovesPairedAndIndependentAdobeReferences": 0,
+        "PhotoCraftAppTests.RenderedCameraRawMaskTests/testRenderedPositiveExposureKeepsIndependentColorChartsCloserToAdobe": 0,
+        "PhotoCraftAppTests.TIFFBigInputWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFBigOutputWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFFloatWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFJPEGImportWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFJPEGOutputWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFLargeOutputWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFLargeRGBWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFLayerWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFModeWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFPagedSelectionWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFPyramidWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFRichWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFStorageWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFTiledWorkflowTests": 0,
+        "PhotoCraftAppTests.ToolCursorTests/testRawBrushCursorCapturesModeAndClearsOnLostFocus": 0,
+        "PhotoCraftAppTests.ToolCursorTests/testRawBrushStrokeSpacingPreservesSparseAndFrequentMotion": 0,
+        "PhotoCraftAppTests.ToolCursorTests/testRawColorRangeCursorMatchesSamplingModifiers": 0,
+        "PhotoCraftAppTests.VanishingWorkflowTests": 0,
+        "PhotoCraftAppTests.WorkflowGuideTests": 0,
+        "PhotoCraftCoreTests.CameraRawLightTests": 0,
+        "PhotoCraftCoreTests.LayerMergeTests": 0,
+        "PhotoCraftCoreTests.NativeChunkedArchiveTests": 0,
+        "PhotoCraftCoreTests.NativeIndexedArchiveTests": 0,
+        "PhotoCraftCoreTests.NativePagedArchiveTests/testFileReadRecoveryContextAndMappingLifetimeSurviveSourceRemoval": 0,
+        "PhotoCraftCoreTests.PagedSkySelectionTests": 0,
+        "PhotoCraftCoreTests.PagedSmartFilterTests/testFusedCameraRawOverviewMatchesEachNativeStageAtStoredDepth": 0,
+        "PhotoCraftCoreTests.PreparedLayerMergeTests": 0,
+        "PhotoCraftCoreTests.ProjectedPreviewTests": 0,
+        "PhotoCraftCoreTests.ProjectiveLayerTransformTests": 0,
+        "PhotoCraftCoreTests.ProjectiveVectorPathTests": 0,
+        "PhotoCraftCoreTests.SkySelectionTests": 0,
+        "PhotoCraftCoreTests.VanishingTests": 0,
+        "PhotoCraftImagingTests.GroupRenderTests": 0,
+        "PhotoCraftImagingTests.LayerLayoutRenderTests": 0,
+        "PhotoCraftImagingTests.PSDAuxiliaryChannelTests": 0,
+        "PhotoCraftImagingTests.PSDProjectiveSmartObjectTests": 0,
+        "PhotoCraftImagingTests.ProfileConversionPackingTests": 0,
+        "PhotoCraftImagingTests.RasterEncodingOptionsTests": 0,
+        "PhotoCraftImagingTests.RawBrushMaskTests": 0,
+        "PhotoCraftImagingTests.RawCompositeTests": 0,
+        "PhotoCraftImagingTests.RawDNGMetadataTests": 0,
+        "PhotoCraftImagingTests.RawDNGSourceTests": 0,
+        "PhotoCraftImagingTests.RawGeometryTests": 0,
+        "PhotoCraftImagingTests.RawGuidedUprightTests": 0,
+        "PhotoCraftImagingTests.RawHDRSceneFusionTests": 0,
+        "PhotoCraftImagingTests.RawLandscapeMaskTests/testLandscapeLabelFamiliesKeepNonLandscapeObjectsOutside": 0,
+        "PhotoCraftImagingTests.RawLandscapeMaskTests/testSeparateAndCombinedLandscapeMasksPreserveEditableComponents": 0,
+        "PhotoCraftImagingTests.RawLinearDNGTests": 0,
+        "PhotoCraftImagingTests.RawLinearMaskTests": 0,
+        "PhotoCraftImagingTests.RawPeopleMaskTests/testPeoplePersistsSeparateCombinedAndIntersectionRecipes": 0,
+        "PhotoCraftImagingTests.RawPeopleMaskTests/testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson": 0,
+        "PhotoCraftImagingTests.RawPeopleMaskTests/testPeopleValidatesRegionAndMutuallyExclusiveFeatures": 0,
+        "PhotoCraftImagingTests.RawPeopleMaskTests/testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame": 0,
+        "PhotoCraftImagingTests.RawPersonInstanceGridTests/testDisplayOrderFollowsImagePositionAndKeepsTouchingPeopleSeparate": 0,
+        "PhotoCraftImagingTests.RawPersonInstanceGridTests/testFaceAssociationRejectsBackgroundAndAmbiguousInstances": 0,
+        "PhotoCraftImagingTests.RawPersonInstanceGridTests/testInvalidOrEmptyPersonSelectionThrowsWithoutIndexingTheGrid": 0,
+        "PhotoCraftImagingTests.RawPortraitDetailCoverageTests/testTeethFollowConnectedEnamelBeyondLandmarksAndExcludeLipHighlights": 0,
+        "PhotoCraftImagingTests.RawSidecarSourceTests": 0,
+        "PhotoCraftImagingTests.RestrictedFormatTests": 0,
+        "PhotoCraftImagingTests.RichLayerMergeTests": 0,
+        "PhotoCraftImagingTests.SelectionChannelDocumentIOTests": 0,
+        "PhotoCraftImagingTests.SpotChannelMergeTests": 0,
+        "PhotoCraftImagingTests.TIFFBigInputTests": 0,
+        "PhotoCraftImagingTests.TIFFBigOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFFloatTests": 0,
+        "PhotoCraftImagingTests.TIFFJPEGImportTests": 0,
+        "PhotoCraftImagingTests.TIFFJPEGOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFLargeComponentTests": 0,
+        "PhotoCraftImagingTests.TIFFLargeOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFLargeRGBOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFLargeRGBTests": 0,
+        "PhotoCraftImagingTests.TIFFLayerCompositeBoundaryTests": 0,
+        "PhotoCraftImagingTests.TIFFLayerOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFLayerTests": 0,
+        "PhotoCraftImagingTests.TIFFModeTests": 0,
+        "PhotoCraftImagingTests.TIFFPagedSelectionTests": 0,
+        "PhotoCraftImagingTests.TIFFPyramidTests": 0,
+        "PhotoCraftImagingTests.TIFFRestrictedTests": 0,
+        "PhotoCraftImagingTests.TIFFRichTests": 0,
+        "PhotoCraftImagingTests.TIFFStorageTests": 0,
+        "PhotoCraftImagingTests.TIFFTiledComponentTests": 0
+      },
+      "reusedCompletedGroups": [],
+      "testExecutableSHA256": "bd5844976a51f4a15abf954c463d84f0ec30e379e4b1e10f4afe9ca5aa7b3f3b"
+    }
+  },
+  "preview": {
+    "build": 882,
+    "archive": "Photato-universal.zip",
+    "archiveSHA256": "2c6251c5e20f27fa58d6a68822530f6c89d2265f0294a19692f8e324227fc03a",
+    "archiveBytes": 104374070,
+    "gitPath": "downloads/Photato-universal.zip",
+    "bundleID": "ca.forensicintelligence.photato.preview",
+    "signing": "ad-hoc",
+    "localSymbolsStripped": true,
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "minimumSystemVersion": "14.0",
+    "configuration": "Release",
+    "release": false,
+    "binarySHA256": "70439dbca28e1d2a956c021b1b16b20c95f7824204be3301651d7f30362b940d",
+    "architectureInputsSHA256": {
+      "arm64": "18ee068492494092f1b730ad5d1a46d3a40050f9ae592b459e2a041f2deb697e",
+      "x86_64": "9f758b2f4c55a16097656d9866d41a62070ae1c19c68c269da615db178657b01"
+    },
+    "extractedSignatureVerified": true,
+    "bundledModelSHA256": {
+      "LocalUpscale": {
+        "metadata.json": "9ccc4468cadcdcdad6034c71511d52c6be724a5fe67b9cc9f4637dbbdb90254f",
+        "model.mil": "0e23b10f4e0cd4ff1776254a978c974cfbe1f916212fa0286ec63b395e38c576",
+        "coremldata.bin": "8a7ca045b236629a9aaed14124f8b909dce02bb0fbaac031ebf0fa725af71b33",
+        "weights/weight.bin": "7a6088b2ee537938f380b9049fae2b85dad57b251d047ab8f5afd256417838ec",
+        "analytics/coremldata.bin": "505068f4bebac2a0637876384103e5367fa57011edacb17801943d40da2c48d6",
+        "LocalUpscale.provenance.json": "d204b4859fe2c0cbe0c20bb1a4b54061a10e04637e2a451ae7ee5fd67d249690"
+      },
+      "PeopleParts": {
+        "metadata.json": "364e57315a21c784e53576717afc834e08e3b8c22dab19a2b9cdd5cdda129202",
+        "model.mil": "32ff0a5d0d8803f678444f8e4b790c2c32718bda969a82008b6d9dc517604d98",
+        "coremldata.bin": "840dbc62cb8bf33fb949579d6e856a33a2019fcdf896afeb5939c2563a2bae5d",
+        "weights/weight.bin": "e0c69dd23a85bb83e43e20068dcc2487f5e30e4fb85eaed9895ca82eac72c133",
+        "analytics/coremldata.bin": "468e072fd5d57d956ce7d56b2f3635a0ec243b38b8b9e68ce44eae1013b41e18",
+        "PeopleParts.provenance.json": "22948c270001a006199c6d74da52fda51c7de472a98c2ab4244ddf77483e4e86"
+      },
+      "SkySegSmall": {
+        "metadata.json": "53a706e654cf9d2ee5ef01fa8d49c8ac4868f1d487c358612036c18b81bb9592",
+        "model.mil": "418875001c7f6fed0fa78951c9229f24f097fc5c044cf8074d6d16a7d6320630",
+        "coremldata.bin": "89cfe1b5ac6bf1627e9636cfe456e424da573c4786677e89290f805005e4155c",
+        "weights/weight.bin": "5df3feebcc15a77480fabb9896b96036e5acc38dc043af414f09dc5b1d296efb",
+        "analytics/coremldata.bin": "8f2ada55cc68a5aba1aa13687175988c9ee4529e282a2f1557e661f8bcd195ad",
+        "SkySegSmall.provenance.json": "be03fb96a0999b5f0018b5378888d833d5d0ca24b84c0abc732dc7dad4356073",
+        "LICENSE-SkySeg": "d5bf18adf43d9688ed2908a916fe707882acc844cb51a393c91213d87bbf43ca"
+      },
+      "LandscapeSmall": {
+        "metadata.json": "bbbb5dc89f448797553c3e75dbe208695bb5d54e29de6db7ee9d4d10f5bbe7c6",
+        "model.mil": "a5d09efebf2beb4ea8c9d7468adc2647ae0ac117f4d2eb7b9de72cc74bb84c15",
+        "coremldata.bin": "f19e211737fa7a6cfe8d25c586af5b8d53035d539ea03d8631c2023b47fece53",
+        "weights/weight.bin": "aecf8cb605b1af21e8e0b241e19af504a30223b3bf971f767435314fb3f5477e",
+        "analytics/coremldata.bin": "ec1955226e20725b34abfef2cae3ca6a6c04806241a74e11ee31434980d49a2b",
+        "LandscapeSmall.provenance.json": "c0a492c6681b3ec0a45cc5054198d00b6e1c5cc330452eac7290adbe7515c7fa",
+        "LICENSE-EoMT": "0299d15a2f1a7f03c2577fecb7bac793ac558a29e89bec9f6bddf29c850a2812",
+        "LICENSE-DINOv2": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+      }
+    },
+    "verifiedEntitlementArchs": [
+      "arm64",
+      "x86_64"
+    ],
+    "relatedRAWXMPType": "org.photato.camera-raw-xmp"
+  },
+  "previewOffscreen": {
+    "arm64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "97bbcf6a4ff9559b32b7b72d2a2122a6a39d0bafc445dfd9b8fef54e508af63e"
+    },
+    "x86_64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "4e19700a6e20ea6bec792d8e4964d8fa6215d180ba5220b744e461e226aa2582"
+    }
+  },
+  "referenceMeasurements": {
+    "localSharpness881": {
+      "build": 881,
+      "status": "Measured on the held build 881 candidate. The relevant source and references are included in build 882.",
+      "nativeArchiveVersion": 115,
+      "heldBuild": 880,
+      "storedReferenceFiles": {
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Global100.png": "19418cd104617d723485b6c7acaad17edfe8fd045228333486908cd7a2e3b35c",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Global30.png": "891336d90a2add1ce77133dd3fca245e37894fff97db0b5d3464ed2e2e8bc133",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Global60.png": "0bc3dbb81b53c39c4515b91efd7c0415671eba1aaaa5ef379a6d9bf94c43b0dd",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus10-Global30.png": "284c10310504ae4b3b7d840e43c5a6abe90ea9556388b15e85e69a5fa4b88b23",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus10-Global60.png": "6b3a5cec4b8a7da330ce592d98f553fa6d1f653242cc4df958caeb25ee3a5391",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus100.png": "dfb3e36e2138e67a99dd21d0cd286192cfb1db697e0569b806c0c9189fc5b55f",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus10Twin-Global60.png": "b3bb0fddd70715c6e2ee02861b143ff46f1813ad280df37405e035d94f0e8907",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus25-Global100.png": "3d82e86847a2be3fed4f0f6ff2a0a455605c81766e5fb5f473493eb3fa16b609",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus25-Global60.png": "a0c7e4bcf2839bacc58146bd68609cab1ebf460560b5924afe58706ef5ee3f9e",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus50-Global100.png": "106f6750bda4943e4132750de95e6d684500cdde6d8fe997eaa6eeaec1bf6efa",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus50-Global60.png": "7fc2b6b8a42db6e74a788abc3282bf9807ffe1dbf825f0aeaf1d362b931fbb68",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus50.png": "8e845033886bb2507b88720bc4e1cce9cbb480edd58b23ef91771fb83e6f67bc",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus50.xmp": "e19d2553c6bd5ea6b2df0559eec87c1f17252b336bd30c10ef0a5314f1a31a87",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus75-Global60.png": "ee6f937baf8cc5eeacd6b629adf28edf992e74ac7740018cbd287f79013b7507",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus75.png": "4c203823a6a4ed3b764ca7da3917a3eb00f884f7ca78e4d3d350d69d1c81a8c0",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Plus20-Global60.png": "065dfa0552eb38093dfb9ac47eae9983c9da891910d6dba464046c4ce6e3b10e",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Plus20.png": "25d0ea13ae24f075ba79f44c21abaf29b63db5791a397e36c79bc01c90bda2ab",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Plus50-Radius25.png": "a12c7df25a274d3e335b270c47891bd2809e9a52a344fa3e6a1db62bcb34eb7f",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Plus50.png": "efacb35d903230f76c5f4c76d90d958c73e18651da397dc58e39cdcc250e0f88",
+        "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Zero.png": "45add3ad0a56f30fcf2cc95823a9a12d232f209fa6c54833f1ed31d215cf0ad0",
+        "reference/camera-raw-local-sharpness-881/Owned-Masked-Detail.png": "82f5c1d7a89359f2a18e73aee2c27ee7e826bf324f69c543fd3cd2270154e82d",
+        "reference/camera-raw-local-sharpness-881/Proposed-Local-Sharpness-Global60.xmp": "97d9981f0724fb28e206dcf8fb1272234c8db4ab66ab82e01128c34efb758628",
+        "reference/camera-raw-local-sharpness-881/Proposed-Local-Sharpness-Minus10-Global60.xmp": "1fc7a199043d7da03aa4e3e0159a31f13413b82b501ea1c974ea6919a8c758b7",
+        "reference/camera-raw-local-sharpness-881/Proposed-Local-Sharpness-Minus10Twin-Global60.xmp": "356febfc0255974955bc8a76b9bc142ba14d3528433eef5bf1cdf0cfbb474b50",
+        "reference/camera-raw-local-sharpness-881/Proposed-Local-Sharpness-Minus25-Global60.xmp": "939aa356d565f2989b038ca40e2325fd73b2420fac523456b91c3d2b72c86803",
+        "reference/camera-raw-local-sharpness-881/Proposed-Local-Sharpness-Minus50-Global60.xmp": "f8c92abaf0c92b953adba6f84862a2b494c81961ddab6e479f0d0656c77b347e",
+        "reference/camera-raw-local-sharpness-881/Proposed-Local-Sharpness-Minus75.xmp": "ec3819be31adc40a8ef1289ef50f74fcdc2b541d92cdcb189f2fb3d568a9229c",
+        "reference/camera-raw-local-sharpness-881/Proposed-Local-Sharpness-Plus50.xmp": "1bd474656c57292562fca53c1feaec4f8e3864b7538ce555e56a404b6b4511d0"
+      },
+      "adobeApp": "Photoshop 2026 27.2.0 / Camera Raw 18.1.1",
+      "ownedChart": "Analytical slanted edge and four sine-pattern bands",
+      "suppressionMatrix": [
+        {
+          "globalSharpening": 30,
+          "localSharpness": -10,
+          "measuredRetainedFraction": 0.7968993162975202,
+          "edge": 106,
+          "unsharpenedEdge": 88,
+          "globalEdge": 112,
+          "outsideMeanAbsolute": 0.000248015873015873,
+          "outsidePeak": 1,
+          "rows": {
+            "195": {
+              "measuredRemoval": 0.2010644055565578,
+              "maskCoverage": 0.99995791796875
+            },
+            "216": {
+              "measuredRemoval": 0.16357110812023334,
+              "maskCoverage": 0.8250812382812501
+            },
+            "232": {
+              "measuredRemoval": 0.10835261939827479,
+              "maskCoverage": 0.55054811328125
+            },
+            "248": {
+              "measuredRemoval": 0.04216662182763875,
+              "maskCoverage": 0.2598149882812497
+            },
+            "264": {
+              "measuredRemoval": 0.0060470510271702915,
+              "maskCoverage": 0.04888186328124999
+            }
+          }
+        },
+        {
+          "globalSharpening": 60,
+          "localSharpness": -10,
+          "measuredRetainedFraction": 0.7986386754343128,
+          "edge": 122,
+          "unsharpenedEdge": 88,
+          "globalEdge": 130,
+          "outsideMeanAbsolute": 0.00046060090702947846,
+          "outsidePeak": 1,
+          "rows": {
+            "195": {
+              "measuredRemoval": 0.19969457059036289,
+              "maskCoverage": 0.99995791796875
+            },
+            "216": {
+              "measuredRemoval": 0.161226678925794,
+              "maskCoverage": 0.8250812382812501
+            },
+            "232": {
+              "measuredRemoval": 0.10389793142267456,
+              "maskCoverage": 0.55054811328125
+            },
+            "248": {
+              "measuredRemoval": 0.045816585179607405,
+              "maskCoverage": 0.2598149882812497
+            },
+            "264": {
+              "measuredRemoval": 0.006822294260193429,
+              "maskCoverage": 0.04888186328124999
+            }
+          }
+        },
+        {
+          "globalSharpening": 60,
+          "localSharpness": -25,
+          "measuredRetainedFraction": 0.4984806269166246,
+          "edge": 108,
+          "unsharpenedEdge": 88,
+          "globalEdge": 130,
+          "outsideMeanAbsolute": 0.00046060090702947846,
+          "outsidePeak": 1,
+          "rows": {
+            "195": {
+              "measuredRemoval": 0.5027930715749709,
+              "maskCoverage": 0.99995791796875
+            },
+            "216": {
+              "measuredRemoval": 0.39725318928858755,
+              "maskCoverage": 0.8250812382812501
+            },
+            "232": {
+              "measuredRemoval": 0.2522632393639477,
+              "maskCoverage": 0.55054811328125
+            },
+            "248": {
+              "measuredRemoval": 0.11128551580778245,
+              "maskCoverage": 0.2598149882812497
+            },
+            "264": {
+              "measuredRemoval": 0.018056381434663926,
+              "maskCoverage": 0.04888186328124999
+            }
+          }
+        },
+        {
+          "globalSharpening": 60,
+          "localSharpness": -50,
+          "measuredRetainedFraction": 5.2774461558477493e-05,
+          "edge": 88,
+          "unsharpenedEdge": 88,
+          "globalEdge": 130,
+          "outsideMeanAbsolute": 0.00046060090702947846,
+          "outsidePeak": 1,
+          "rows": {
+            "195": {
+              "measuredRemoval": 1.0,
+              "maskCoverage": 0.99995791796875
+            },
+            "216": {
+              "measuredRemoval": 0.7965559514232081,
+              "maskCoverage": 0.8250812382812501
+            },
+            "232": {
+              "measuredRemoval": 0.49835827196397575,
+              "maskCoverage": 0.55054811328125
+            },
+            "248": {
+              "measuredRemoval": 0.22080518406176752,
+              "maskCoverage": 0.2598149882812497
+            },
+            "264": {
+              "measuredRemoval": 0.04042864724199002,
+              "maskCoverage": 0.04888186328124999
+            }
+          }
+        },
+        {
+          "globalSharpening": 100,
+          "localSharpness": -25,
+          "measuredRetainedFraction": 0.4991888359830867,
+          "edge": 113,
+          "unsharpenedEdge": 88,
+          "globalEdge": 140,
+          "outsideMeanAbsolute": 0.0006377551020408163,
+          "outsidePeak": 1,
+          "rows": {
+            "195": {
+              "measuredRemoval": 0.5026823604772199,
+              "maskCoverage": 0.99995791796875
+            },
+            "216": {
+              "measuredRemoval": 0.40071826802990196,
+              "maskCoverage": 0.8250812382812501
+            },
+            "232": {
+              "measuredRemoval": 0.2509124678746517,
+              "maskCoverage": 0.55054811328125
+            },
+            "248": {
+              "measuredRemoval": 0.11152699484989959,
+              "maskCoverage": 0.2598149882812497
+            },
+            "264": {
+              "measuredRemoval": 0.019559609025834868,
+              "maskCoverage": 0.04888186328124999
+            }
+          }
+        },
+        {
+          "globalSharpening": 100,
+          "localSharpness": -50,
+          "measuredRetainedFraction": 2.5583254489976197e-05,
+          "edge": 88,
+          "unsharpenedEdge": 88,
+          "globalEdge": 140,
+          "outsideMeanAbsolute": 0.0006377551020408163,
+          "outsidePeak": 1,
+          "rows": {
+            "195": {
+              "measuredRemoval": 1.0,
+              "maskCoverage": 0.99995791796875
+            },
+            "216": {
+              "measuredRemoval": 0.7961660501831523,
+              "maskCoverage": 0.8250812382812501
+            },
+            "232": {
+              "measuredRemoval": 0.50042113901907,
+              "maskCoverage": 0.55054811328125
+            },
+            "248": {
+              "measuredRemoval": 0.22030198444494153,
+              "maskCoverage": 0.2598149882812497
+            },
+            "264": {
+              "measuredRemoval": 0.039893172486464845,
+              "maskCoverage": 0.04888186328124999
+            }
+          }
+        }
+      ],
+      "matchedControlAggregate": {
+        "meanLocalEffectErrorBefore": 1.3932352535031105,
+        "meanLocalEffectErrorAfter": 0.6750901215186929,
+        "meanAbsoluteErrorBefore": 1.7527296281760565,
+        "meanAbsoluteErrorAfter": 1.0754931246002675,
+        "improvedPairedCases": 13,
+        "remainingRegressionCases": [
+          "Minus10-Global30",
+          "Minus10-Global60"
+        ]
+      },
+      "sharpnessAdobeComparison": {
+        "fixtureOutputCounts": 19,
+        "cases": {
+          "Minus10-Global30": {
+            "scores": {
+              "full": {
+                "oldAbsolute": {
+                  "mae": 0.504235347985348,
+                  "p99": 10.0,
+                  "peak": 13,
+                  "different": 50979,
+                  "count": 262080
+                },
+                "newAbsolute": {
+                  "mae": 0.5035447191697192,
+                  "p99": 9.0,
+                  "peak": 12,
+                  "different": 51501,
+                  "count": 262080
+                },
+                "oldLocalEffect": {
+                  "mae": 0.10468559218559219,
+                  "p99": 2.0,
+                  "peak": 3,
+                  "different": 23866,
+                  "count": 262080
+                },
+                "newLocalEffect": {
+                  "mae": 0.12121871184371184,
+                  "p99": 2.0,
+                  "peak": 4,
+                  "different": 23949,
+                  "count": 262080
+                }
+              },
+              "feather": {
+                "oldAbsolute": {
+                  "mae": 2.224187271062271,
+                  "p99": 13.0,
+                  "peak": 16,
+                  "different": 73902,
+                  "count": 104832
+                },
+                "newAbsolute": {
+                  "mae": 2.2514880952380953,
+                  "p99": 13.0,
+                  "peak": 16,
+                  "different": 74194,
+                  "count": 104832
+                },
+                "oldLocalEffect": {
+                  "mae": 0.14970619658119658,
+                  "p99": 1.0,
+                  "peak": 2,
+                  "different": 15647,
+                  "count": 104832
+                },
+                "newLocalEffect": {
+                  "mae": 0.1730006105006105,
+                  "p99": 1.0,
+                  "peak": 2,
+                  "different": 18054,
+                  "count": 104832
+                }
+              },
+              "outside": {
+                "oldAbsolute": {
+                  "mae": 3.5143672052154193,
+                  "p99": 15.0,
+                  "peak": 16,
+                  "different": 45559,
+                  "count": 56448
+                },
+                "newAbsolute": {
+                  "mae": 3.5143672052154193,
+                  "p99": 15.0,
+                  "peak": 16,
+                  "different": 45559,
+                  "count": 56448
+                },
+                "oldLocalEffect": {
+                  "mae": 0.000248015873015873,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 14,
+                  "count": 56448
+                },
+                "newLocalEffect": {
+                  "mae": 0.000248015873015873,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 14,
+                  "count": 56448
+                }
+              }
+            },
+            "edge": {
+              "adobe": 106,
+              "held880": 92,
+              "current881": 94,
+              "adobeControl": 112,
+              "nativeControl": 94
+            },
+            "outsideNativeChannelChanges": 0
+          },
+          "Minus10-Global60": {
+            "scores": {
+              "full": {
+                "oldAbsolute": {
+                  "mae": 0.8585202991452991,
+                  "p99": 13.0,
+                  "peak": 21,
+                  "different": 68686,
+                  "count": 262080
+                },
+                "newAbsolute": {
+                  "mae": 0.8668269230769231,
+                  "p99": 13.0,
+                  "peak": 20,
+                  "different": 68752,
+                  "count": 262080
+                },
+                "oldLocalEffect": {
+                  "mae": 0.23242139804639805,
+                  "p99": 3.0,
+                  "peak": 6,
+                  "different": 39600,
+                  "count": 262080
+                },
+                "newLocalEffect": {
+                  "mae": 0.23039529914529913,
+                  "p99": 3.0,
+                  "peak": 6,
+                  "different": 38724,
+                  "count": 262080
+                }
+              },
+              "feather": {
+                "oldAbsolute": {
+                  "mae": 4.301873473748474,
+                  "p99": 22.0,
+                  "peak": 27,
+                  "different": 88107,
+                  "count": 104832
+                },
+                "newAbsolute": {
+                  "mae": 4.321085164835165,
+                  "p99": 22.0,
+                  "peak": 27,
+                  "different": 88134,
+                  "count": 104832
+                },
+                "oldLocalEffect": {
+                  "mae": 0.3337625915750916,
+                  "p99": 2.0,
+                  "peak": 3,
+                  "different": 31845,
+                  "count": 104832
+                },
+                "newLocalEffect": {
+                  "mae": 0.3542525183150183,
+                  "p99": 2.0,
+                  "peak": 3,
+                  "different": 32100,
+                  "count": 104832
+                }
+              },
+              "outside": {
+                "oldAbsolute": {
+                  "mae": 6.503171060090703,
+                  "p99": 24.0,
+                  "peak": 28,
+                  "different": 50841,
+                  "count": 56448
+                },
+                "newAbsolute": {
+                  "mae": 6.503171060090703,
+                  "p99": 24.0,
+                  "peak": 28,
+                  "different": 50841,
+                  "count": 56448
+                },
+                "oldLocalEffect": {
+                  "mae": 0.00046060090702947846,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 26,
+                  "count": 56448
+                },
+                "newLocalEffect": {
+                  "mae": 0.00046060090702947846,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 26,
+                  "count": 56448
+                }
+              }
+            },
+            "edge": {
+              "adobe": 122,
+              "held880": 99,
+              "current881": 98,
+              "adobeControl": 130,
+              "nativeControl": 101
+            },
+            "outsideNativeChannelChanges": 0
+          },
+          "Minus100": {
+            "scores": {
+              "full": {
+                "oldAbsolute": {
+                  "mae": 4.614354395604396,
+                  "p99": 33.0,
+                  "peak": 48,
+                  "different": 124791,
+                  "count": 262080
+                },
+                "newAbsolute": {
+                  "mae": 0.6490003052503053,
+                  "p99": 5.0,
+                  "peak": 11,
+                  "different": 89590,
+                  "count": 262080
+                },
+                "oldLocalEffect": {
+                  "mae": 4.613747710622711,
+                  "p99": 33.0,
+                  "peak": 48,
+                  "different": 124615,
+                  "count": 262080
+                },
+                "newLocalEffect": {
+                  "mae": 0.6479967948717948,
+                  "p99": 5.0,
+                  "peak": 11,
+                  "different": 89404,
+                  "count": 262080
+                }
+              },
+              "feather": {
+                "oldAbsolute": {
+                  "mae": 2.335384233821734,
+                  "p99": 11.0,
+                  "peak": 13,
+                  "different": 61201,
+                  "count": 104832
+                },
+                "newAbsolute": {
+                  "mae": 0.5050080128205128,
+                  "p99": 5.0,
+                  "peak": 9,
+                  "different": 31764,
+                  "count": 104832
+                },
+                "oldLocalEffect": {
+                  "mae": 2.3337625915750917,
+                  "p99": 11.0,
+                  "peak": 13,
+                  "different": 61043,
+                  "count": 104832
+                },
+                "newLocalEffect": {
+                  "mae": 0.5030620421245421,
+                  "p99": 5.0,
+                  "peak": 9,
+                  "different": 31559,
+                  "count": 104832
+                }
+              },
+              "outside": {
+                "oldAbsolute": {
+                  "mae": 0.2446499433106576,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7608,
+                  "count": 56448
+                },
+                "newAbsolute": {
+                  "mae": 0.2446499433106576,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7608,
+                  "count": 56448
+                },
+                "oldLocalEffect": {
+                  "mae": 0.24043367346938777,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7365,
+                  "count": 56448
+                },
+                "newLocalEffect": {
+                  "mae": 0.24043367346938777,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7365,
+                  "count": 56448
+                }
+              }
+            },
+            "edge": {
+              "adobe": 12,
+              "held880": 70,
+              "current881": 14,
+              "adobeControl": 88,
+              "nativeControl": 88
+            },
+            "outsideNativeChannelChanges": 0
+          },
+          "Minus10Twin-Global60": {
+            "scores": {
+              "full": {
+                "oldAbsolute": {
+                  "mae": 0.6202953296703296,
+                  "p99": 9.0,
+                  "peak": 15,
+                  "different": 61195,
+                  "count": 262080
+                },
+                "newAbsolute": {
+                  "mae": 0.6573756105006106,
+                  "p99": 9.0,
+                  "peak": 15,
+                  "different": 62085,
+                  "count": 262080
+                },
+                "oldLocalEffect": {
+                  "mae": 0.47066163003663003,
+                  "p99": 7.0,
+                  "peak": 11,
+                  "different": 52953,
+                  "count": 262080
+                },
+                "newLocalEffect": {
+                  "mae": 0.43390186202686204,
+                  "p99": 6.0,
+                  "peak": 12,
+                  "different": 49775,
+                  "count": 262080
+                }
+              },
+              "feather": {
+                "oldAbsolute": {
+                  "mae": 3.9548515720390722,
+                  "p99": 21.0,
+                  "peak": 27,
+                  "different": 85357,
+                  "count": 104832
+                },
+                "newAbsolute": {
+                  "mae": 4.0120573870573875,
+                  "p99": 21.0,
+                  "peak": 27,
+                  "different": 85716,
+                  "count": 104832
+                },
+                "oldLocalEffect": {
+                  "mae": 0.6809561965811965,
+                  "p99": 4.0,
+                  "peak": 5,
+                  "different": 46866,
+                  "count": 104832
+                },
+                "newLocalEffect": {
+                  "mae": 0.6540655525030525,
+                  "p99": 4.0,
+                  "peak": 5,
+                  "different": 44031,
+                  "count": 104832
+                }
+              },
+              "outside": {
+                "oldAbsolute": {
+                  "mae": 6.503171060090703,
+                  "p99": 24.0,
+                  "peak": 28,
+                  "different": 50841,
+                  "count": 56448
+                },
+                "newAbsolute": {
+                  "mae": 6.503171060090703,
+                  "p99": 24.0,
+                  "peak": 28,
+                  "different": 50841,
+                  "count": 56448
+                },
+                "oldLocalEffect": {
+                  "mae": 0.00046060090702947846,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 26,
+                  "count": 56448
+                },
+                "newLocalEffect": {
+                  "mae": 0.00046060090702947846,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 26,
+                  "count": 56448
+                }
+              }
+            },
+            "edge": {
+              "adobe": 113,
+              "held880": 97,
+              "current881": 96,
+              "adobeControl": 130,
+              "nativeControl": 101
+            },
+            "outsideNativeChannelChanges": 0
+          },
+          "Minus25-Global100": {
+            "scores": {
+              "full": {
+                "oldAbsolute": {
+                  "mae": 0.7433073870573871,
+                  "p99": 8.0,
+                  "peak": 13,
+                  "different": 74934,
+                  "count": 262080
+                },
+                "newAbsolute": {
+                  "mae": 0.8427274114774115,
+                  "p99": 9.0,
+                  "peak": 15,
+                  "different": 75847,
+                  "count": 262080
+                },
+                "oldLocalEffect": {
+                  "mae": 0.9966002747252747,
+                  "p99": 12.0,
+                  "peak": 20,
+                  "different": 77749,
+                  "count": 262080
+                },
+                "newLocalEffect": {
+                  "mae": 0.8249427655677656,
+                  "p99": 9.0,
+                  "peak": 14,
+                  "different": 73981,
+                  "count": 262080
+                }
+              },
+              "feather": {
+                "oldAbsolute": {
+                  "mae": 5.512944520757021,
+                  "p99": 23.0,
+                  "peak": 29,
+                  "different": 93512,
+                  "count": 104832
+                },
+                "newAbsolute": {
+                  "mae": 5.786048153235654,
+                  "p99": 23.0,
+                  "peak": 29,
+                  "different": 94577,
+                  "count": 104832
+                },
+                "oldLocalEffect": {
+                  "mae": 1.563148656898657,
+                  "p99": 9.0,
+                  "peak": 12,
+                  "different": 64900,
+                  "count": 104832
+                },
+                "newLocalEffect": {
+                  "mae": 1.337664072039072,
+                  "p99": 8.0,
+                  "peak": 11,
+                  "different": 60174,
+                  "count": 104832
+                }
+              },
+              "outside": {
+                "oldAbsolute": {
+                  "mae": 8.76608560090703,
+                  "p99": 27.0,
+                  "peak": 30,
+                  "different": 53855,
+                  "count": 56448
+                },
+                "newAbsolute": {
+                  "mae": 8.76608560090703,
+                  "p99": 27.0,
+                  "peak": 30,
+                  "different": 53855,
+                  "count": 56448
+                },
+                "oldLocalEffect": {
+                  "mae": 0.0006377551020408163,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 36,
+                  "count": 56448
+                },
+                "newLocalEffect": {
+                  "mae": 0.0006377551020408163,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 36,
+                  "count": 56448
+                }
+              }
+            },
+            "edge": {
+              "adobe": 113,
+              "held880": 104,
+              "current881": 98,
+              "adobeControl": 140,
+              "nativeControl": 110
+            },
+            "outsideNativeChannelChanges": 0
+          },
+          "Minus25-Global60": {
+            "scores": {
+              "full": {
+                "oldAbsolute": {
+                  "mae": 0.48379884004884005,
+                  "p99": 7.0,
+                  "peak": 12,
+                  "different": 55297,
+                  "count": 262080
+                },
+                "newAbsolute": {
+                  "mae": 0.5460546398046398,
+                  "p99": 8.0,
+                  "peak": 13,
+                  "different": 58068,
+                  "count": 262080
+                },
+                "oldLocalEffect": {
+                  "mae": 0.6072115384615384,
+                  "p99": 8.0,
+                  "peak": 14,
+                  "different": 57612,
+                  "count": 262080
+                },
+                "newLocalEffect": {
+                  "mae": 0.5449328449328449,
+                  "p99": 8.0,
+                  "peak": 14,
+                  "different": 55735,
+                  "count": 262080
+                }
+              },
+              "feather": {
+                "oldAbsolute": {
+                  "mae": 3.7835298382173383,
+                  "p99": 21.0,
+                  "peak": 27,
+                  "different": 83408,
+                  "count": 104832
+                },
+                "newAbsolute": {
+                  "mae": 3.8652701465201464,
+                  "p99": 21.0,
+                  "peak": 27,
+                  "different": 84248,
+                  "count": 104832
+                },
+                "oldLocalEffect": {
+                  "mae": 0.8522397741147741,
+                  "p99": 5.0,
+                  "peak": 7,
+                  "different": 51325,
+                  "count": 104832
+                },
+                "newLocalEffect": {
+                  "mae": 0.7967128357753358,
+                  "p99": 5.0,
+                  "peak": 7,
+                  "different": 48260,
+                  "count": 104832
+                }
+              },
+              "outside": {
+                "oldAbsolute": {
+                  "mae": 6.503171060090703,
+                  "p99": 24.0,
+                  "peak": 28,
+                  "different": 50841,
+                  "count": 56448
+                },
+                "newAbsolute": {
+                  "mae": 6.503171060090703,
+                  "p99": 24.0,
+                  "peak": 28,
+                  "different": 50841,
+                  "count": 56448
+                },
+                "oldLocalEffect": {
+                  "mae": 0.00046060090702947846,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 26,
+                  "count": 56448
+                },
+                "newLocalEffect": {
+                  "mae": 0.00046060090702947846,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 26,
+                  "count": 56448
+                }
+              }
+            },
+            "edge": {
+              "adobe": 108,
+              "held880": 95,
+              "current881": 94,
+              "adobeControl": 130,
+              "nativeControl": 101
+            },
+            "outsideNativeChannelChanges": 0
+          },
+          "Minus50-Global100": {
+            "scores": {
+              "full": {
+                "oldAbsolute": {
+                  "mae": 0.3591994810744811,
+                  "p99": 12.0,
+                  "peak": 13,
+                  "different": 39047,
+                  "count": 262080
+                },
+                "newAbsolute": {
+                  "mae": 0.0038461538461538464,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 1008,
+                  "count": 262080
+                },
+                "oldLocalEffect": {
+                  "mae": 1.9783043345543345,
+                  "p99": 24.0,
+                  "peak": 37,
+                  "different": 89601,
+                  "count": 262080
+                },
+                "newLocalEffect": {
+                  "mae": 1.6653807997557997,
+                  "p99": 19.0,
+                  "peak": 28,
+                  "different": 88690,
+                  "count": 262080
+                }
+              },
+              "feather": {
+                "oldAbsolute": {
+                  "mae": 4.142256181318682,
+                  "p99": 22.0,
+                  "peak": 29,
+                  "different": 77274,
+                  "count": 104832
+                },
+                "newAbsolute": {
+                  "mae": 4.437957875457876,
+                  "p99": 22.0,
+                  "peak": 29,
+                  "different": 78173,
+                  "count": 104832
+                },
+                "oldLocalEffect": {
+                  "mae": 3.0705128205128207,
+                  "p99": 18.0,
+                  "peak": 23,
+                  "different": 76817,
+                  "count": 104832
+                },
+                "newLocalEffect": {
+                  "mae": 2.6700911935286937,
+                  "p99": 16.0,
+                  "peak": 21,
+                  "different": 74566,
+                  "count": 104832
+                }
+              },
+              "outside": {
+                "oldAbsolute": {
+                  "mae": 8.76608560090703,
+                  "p99": 27.0,
+                  "peak": 30,
+                  "different": 53855,
+                  "count": 56448
+                },
+                "newAbsolute": {
+                  "mae": 8.76608560090703,
+                  "p99": 27.0,
+                  "peak": 30,
+                  "different": 53855,
+                  "count": 56448
+                },
+                "oldLocalEffect": {
+                  "mae": 0.0006377551020408163,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 36,
+                  "count": 56448
+                },
+                "newLocalEffect": {
+                  "mae": 0.0006377551020408163,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 36,
+                  "count": 56448
+                }
+              }
+            },
+            "edge": {
+              "adobe": 88,
+              "held880": 96,
+              "current881": 88,
+              "adobeControl": 140,
+              "nativeControl": 110
+            },
+            "outsideNativeChannelChanges": 0
+          },
+          "Minus50-Global60": {
+            "scores": {
+              "full": {
+                "oldAbsolute": {
+                  "mae": 0.08868284493284494,
+                  "p99": 4.0,
+                  "peak": 5,
+                  "different": 14258,
+                  "count": 262080
+                },
+                "newAbsolute": {
+                  "mae": 0.0038461538461538464,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 1008,
+                  "count": 262080
+                },
+                "oldLocalEffect": {
+                  "mae": 1.1720009157509157,
+                  "p99": 16.0,
+                  "peak": 27,
+                  "different": 73654,
+                  "count": 262080
+                },
+                "newLocalEffect": {
+                  "mae": 1.0892322954822955,
+                  "p99": 16.0,
+                  "peak": 26,
+                  "different": 73549,
+                  "count": 262080
+                }
+              },
+              "feather": {
+                "oldAbsolute": {
+                  "mae": 3.053495115995116,
+                  "p99": 20.0,
+                  "peak": 26,
+                  "different": 68261,
+                  "count": 104832
+                },
+                "newAbsolute": {
+                  "mae": 3.1127518315018317,
+                  "p99": 20.0,
+                  "peak": 26,
+                  "different": 68191,
+                  "count": 104832
+                },
+                "oldLocalEffect": {
+                  "mae": 1.6009519993894994,
+                  "p99": 9.0,
+                  "peak": 12,
+                  "different": 65294,
+                  "count": 104832
+                },
+                "newLocalEffect": {
+                  "mae": 1.5428208943833943,
+                  "p99": 9.0,
+                  "peak": 12,
+                  "different": 64135,
+                  "count": 104832
+                }
+              },
+              "outside": {
+                "oldAbsolute": {
+                  "mae": 6.503171060090703,
+                  "p99": 24.0,
+                  "peak": 28,
+                  "different": 50841,
+                  "count": 56448
+                },
+                "newAbsolute": {
+                  "mae": 6.503171060090703,
+                  "p99": 24.0,
+                  "peak": 28,
+                  "different": 50841,
+                  "count": 56448
+                },
+                "oldLocalEffect": {
+                  "mae": 0.00046060090702947846,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 26,
+                  "count": 56448
+                },
+                "newLocalEffect": {
+                  "mae": 0.00046060090702947846,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 26,
+                  "count": 56448
+                }
+              }
+            },
+            "edge": {
+              "adobe": 88,
+              "held880": 89,
+              "current881": 88,
+              "adobeControl": 130,
+              "nativeControl": 101
+            },
+            "outsideNativeChannelChanges": 0
+          },
+          "Minus50": {
+            "scores": {
+              "full": {
+                "oldAbsolute": {
+                  "mae": 0.2670940170940171,
+                  "p99": 8.0,
+                  "peak": 9,
+                  "different": 25827,
+                  "count": 262080
+                },
+                "newAbsolute": {
+                  "mae": 0.0038461538461538464,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 1008,
+                  "count": 262080
+                },
+                "oldLocalEffect": {
+                  "mae": 0.2648695054945055,
+                  "p99": 8.0,
+                  "peak": 9,
+                  "different": 25289,
+                  "count": 262080
+                },
+                "newLocalEffect": {
+                  "mae": 0.00109508547008547,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 287,
+                  "count": 262080
+                }
+              },
+              "feather": {
+                "oldAbsolute": {
+                  "mae": 0.3650221306471306,
+                  "p99": 3.0,
+                  "peak": 4,
+                  "different": 28527,
+                  "count": 104832
+                },
+                "newAbsolute": {
+                  "mae": 0.11380112942612942,
+                  "p99": 3.0,
+                  "peak": 4,
+                  "different": 7589,
+                  "count": 104832
+                },
+                "oldLocalEffect": {
+                  "mae": 0.3615499084249084,
+                  "p99": 3.0,
+                  "peak": 4,
+                  "different": 28190,
+                  "count": 104832
+                },
+                "newLocalEffect": {
+                  "mae": 0.10948946886446886,
+                  "p99": 3.0,
+                  "peak": 4,
+                  "different": 7128,
+                  "count": 104832
+                }
+              },
+              "outside": {
+                "oldAbsolute": {
+                  "mae": 0.2446499433106576,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7608,
+                  "count": 56448
+                },
+                "newAbsolute": {
+                  "mae": 0.2446499433106576,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7608,
+                  "count": 56448
+                },
+                "oldLocalEffect": {
+                  "mae": 0.24043367346938777,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7365,
+                  "count": 56448
+                },
+                "newLocalEffect": {
+                  "mae": 0.24043367346938777,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7365,
+                  "count": 56448
+                }
+              }
+            },
+            "edge": {
+              "adobe": 88,
+              "held880": 78,
+              "current881": 88,
+              "adobeControl": 88,
+              "nativeControl": 88
+            },
+            "outsideNativeChannelChanges": 0
+          },
+          "Minus75-Global60": {
+            "scores": {
+              "full": {
+                "oldAbsolute": {
+                  "mae": 3.9183836996337,
+                  "p99": 37.0,
+                  "peak": 51,
+                  "different": 109871,
+                  "count": 262080
+                },
+                "newAbsolute": {
+                  "mae": 0.5156440781440782,
+                  "p99": 4.0,
+                  "peak": 10,
+                  "different": 76139,
+                  "count": 262080
+                },
+                "oldLocalEffect": {
+                  "mae": 4.929868742368742,
+                  "p99": 52.0,
+                  "peak": 64,
+                  "different": 110834,
+                  "count": 262080
+                },
+                "newLocalEffect": {
+                  "mae": 1.4225961538461538,
+                  "p99": 15.0,
+                  "peak": 29,
+                  "different": 101449,
+                  "count": 262080
+                }
+              },
+              "feather": {
+                "oldAbsolute": {
+                  "mae": 4.110643696581197,
+                  "p99": 19.0,
+                  "peak": 26,
+                  "different": 82053,
+                  "count": 104832
+                },
+                "newAbsolute": {
+                  "mae": 3.051377442002442,
+                  "p99": 19.0,
+                  "peak": 26,
+                  "different": 76090,
+                  "count": 104832
+                },
+                "oldLocalEffect": {
+                  "mae": 3.635111416361416,
+                  "p99": 21.0,
+                  "peak": 25,
+                  "different": 75362,
+                  "count": 104832
+                },
+                "newLocalEffect": {
+                  "mae": 2.093759539072039,
+                  "p99": 12.0,
+                  "peak": 16,
+                  "different": 70148,
+                  "count": 104832
+                }
+              },
+              "outside": {
+                "oldAbsolute": {
+                  "mae": 6.503171060090703,
+                  "p99": 24.0,
+                  "peak": 28,
+                  "different": 50841,
+                  "count": 56448
+                },
+                "newAbsolute": {
+                  "mae": 6.503171060090703,
+                  "p99": 24.0,
+                  "peak": 28,
+                  "different": 50841,
+                  "count": 56448
+                },
+                "oldLocalEffect": {
+                  "mae": 0.00046060090702947846,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 26,
+                  "count": 56448
+                },
+                "newLocalEffect": {
+                  "mae": 0.00046060090702947846,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 26,
+                  "count": 56448
+                }
+              }
+            },
+            "edge": {
+              "adobe": 16,
+              "held880": 83,
+              "current881": 20,
+              "adobeControl": 130,
+              "nativeControl": 101
+            },
+            "outsideNativeChannelChanges": 0
+          },
+          "Minus75": {
+            "scores": {
+              "full": {
+                "oldAbsolute": {
+                  "mae": 3.576324023199023,
+                  "p99": 30.0,
+                  "peak": 45,
+                  "different": 109810,
+                  "count": 262080
+                },
+                "newAbsolute": {
+                  "mae": 0.5156440781440782,
+                  "p99": 4.0,
+                  "peak": 10,
+                  "different": 76139,
+                  "count": 262080
+                },
+                "oldLocalEffect": {
+                  "mae": 3.5756639194139193,
+                  "p99": 30.0,
+                  "peak": 45,
+                  "different": 109622,
+                  "count": 262080
+                },
+                "newLocalEffect": {
+                  "mae": 0.514617673992674,
+                  "p99": 4.0,
+                  "peak": 10,
+                  "different": 75914,
+                  "count": 262080
+                }
+              },
+              "feather": {
+                "oldAbsolute": {
+                  "mae": 1.6442212301587302,
+                  "p99": 12.0,
+                  "peak": 14,
+                  "different": 51649,
+                  "count": 104832
+                },
+                "newAbsolute": {
+                  "mae": 0.5217681623931624,
+                  "p99": 5.0,
+                  "peak": 8,
+                  "different": 31066,
+                  "count": 104832
+                },
+                "oldLocalEffect": {
+                  "mae": 1.6420081654456655,
+                  "p99": 12.0,
+                  "peak": 14,
+                  "different": 51449,
+                  "count": 104832
+                },
+                "newLocalEffect": {
+                  "mae": 0.5194406288156288,
+                  "p99": 5.0,
+                  "peak": 8,
+                  "different": 30823,
+                  "count": 104832
+                }
+              },
+              "outside": {
+                "oldAbsolute": {
+                  "mae": 0.2446499433106576,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7608,
+                  "count": 56448
+                },
+                "newAbsolute": {
+                  "mae": 0.2446499433106576,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7608,
+                  "count": 56448
+                },
+                "oldLocalEffect": {
+                  "mae": 0.24043367346938777,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7365,
+                  "count": 56448
+                },
+                "newLocalEffect": {
+                  "mae": 0.24043367346938777,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7365,
+                  "count": 56448
+                }
+              }
+            },
+            "edge": {
+              "adobe": 16,
+              "held880": 74,
+              "current881": 20,
+              "adobeControl": 88,
+              "nativeControl": 88
+            },
+            "outsideNativeChannelChanges": 0
+          },
+          "Plus20-Global60": {
+            "scores": {
+              "full": {
+                "oldAbsolute": {
+                  "mae": 1.3011981074481074,
+                  "p99": 16.0,
+                  "peak": 26,
+                  "different": 82250,
+                  "count": 262080
+                },
+                "newAbsolute": {
+                  "mae": 0.9999236874236874,
+                  "p99": 12.0,
+                  "peak": 22,
+                  "different": 80477,
+                  "count": 262080
+                },
+                "oldLocalEffect": {
+                  "mae": 0.3636904761904762,
+                  "p99": 4.0,
+                  "peak": 7,
+                  "different": 57202,
+                  "count": 262080
+                },
+                "newLocalEffect": {
+                  "mae": 0.3828601953601954,
+                  "p99": 10.0,
+                  "peak": 14,
+                  "different": 47005,
+                  "count": 262080
+                }
+              },
+              "feather": {
+                "oldAbsolute": {
+                  "mae": 5.146024114774114,
+                  "p99": 22.0,
+                  "peak": 28,
+                  "different": 93103,
+                  "count": 104832
+                },
+                "newAbsolute": {
+                  "mae": 4.629302121489621,
+                  "p99": 21.0,
+                  "peak": 27,
+                  "different": 92396,
+                  "count": 104832
+                },
+                "oldLocalEffect": {
+                  "mae": 0.5474187271062271,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 43967,
+                  "count": 104832
+                },
+                "newLocalEffect": {
+                  "mae": 0.40953144078144077,
+                  "p99": 3.0,
+                  "peak": 6,
+                  "different": 35535,
+                  "count": 104832
+                }
+              },
+              "outside": {
+                "oldAbsolute": {
+                  "mae": 6.503171060090703,
+                  "p99": 24.0,
+                  "peak": 28,
+                  "different": 50841,
+                  "count": 56448
+                },
+                "newAbsolute": {
+                  "mae": 6.503171060090703,
+                  "p99": 24.0,
+                  "peak": 28,
+                  "different": 50841,
+                  "count": 56448
+                },
+                "oldLocalEffect": {
+                  "mae": 0.00046060090702947846,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 26,
+                  "count": 56448
+                },
+                "newLocalEffect": {
+                  "mae": 0.00046060090702947846,
+                  "p99": 0.0,
+                  "peak": 1,
+                  "different": 26,
+                  "count": 56448
+                }
+              }
+            },
+            "edge": {
+              "adobe": 137,
+              "held880": 107,
+              "current881": 116,
+              "adobeControl": 130,
+              "nativeControl": 101
+            },
+            "outsideNativeChannelChanges": 0
+          },
+          "Plus20": {
+            "scores": {
+              "full": {
+                "oldAbsolute": {
+                  "mae": 0.3726648351648352,
+                  "p99": 7.0,
+                  "peak": 11,
+                  "different": 46683,
+                  "count": 262080
+                },
+                "newAbsolute": {
+                  "mae": 0.15388812576312577,
+                  "p99": 2.0,
+                  "peak": 6,
+                  "different": 33557,
+                  "count": 262080
+                },
+                "oldLocalEffect": {
+                  "mae": 0.37169184981684983,
+                  "p99": 7.0,
+                  "peak": 11,
+                  "different": 46430,
+                  "count": 262080
+                },
+                "newLocalEffect": {
+                  "mae": 0.15311355311355312,
+                  "p99": 2.0,
+                  "peak": 6,
+                  "different": 33330,
+                  "count": 262080
+                }
+              },
+              "feather": {
+                "oldAbsolute": {
+                  "mae": 0.465964590964591,
+                  "p99": 3.0,
+                  "peak": 4,
+                  "different": 39627,
+                  "count": 104832
+                },
+                "newAbsolute": {
+                  "mae": 0.3769936660561661,
+                  "p99": 4.0,
+                  "peak": 6,
+                  "different": 28680,
+                  "count": 104832
+                },
+                "oldLocalEffect": {
+                  "mae": 0.46604090354090355,
+                  "p99": 3.0,
+                  "peak": 4,
+                  "different": 39618,
+                  "count": 104832
+                },
+                "newLocalEffect": {
+                  "mae": 0.37724168192918195,
+                  "p99": 4.0,
+                  "peak": 6,
+                  "different": 28697,
+                  "count": 104832
+                }
+              },
+              "outside": {
+                "oldAbsolute": {
+                  "mae": 0.2446499433106576,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7608,
+                  "count": 56448
+                },
+                "newAbsolute": {
+                  "mae": 0.2446499433106576,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7608,
+                  "count": 56448
+                },
+                "oldLocalEffect": {
+                  "mae": 0.24043367346938777,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7365,
+                  "count": 56448
+                },
+                "newLocalEffect": {
+                  "mae": 0.24043367346938777,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7365,
+                  "count": 56448
+                }
+              }
+            },
+            "edge": {
+              "adobe": 103,
+              "held880": 92,
+              "current881": 102,
+              "adobeControl": 88,
+              "nativeControl": 88
+            },
+            "outsideNativeChannelChanges": 0
+          },
+          "Plus50-Radius25": {
+            "scores": {
+              "full": {
+                "oldAbsolute": {
+                  "mae": 1.0261981074481075,
+                  "p99": 12.0,
+                  "peak": 18,
+                  "different": 83019,
+                  "count": 262080
+                },
+                "newAbsolute": {
+                  "mae": 0.5980387667887668,
+                  "p99": 5.0,
+                  "peak": 11,
+                  "different": 73944,
+                  "count": 262080
+                },
+                "oldLocalEffect": {
+                  "mae": 1.0253624847374847,
+                  "p99": 12.0,
+                  "peak": 18,
+                  "different": 82821,
+                  "count": 262080
+                },
+                "newLocalEffect": {
+                  "mae": 0.5974091880341881,
+                  "p99": 5.0,
+                  "peak": 11,
+                  "different": 73755,
+                  "count": 262080
+                }
+              },
+              "feather": {
+                "oldAbsolute": {
+                  "mae": 1.3058035714285714,
+                  "p99": 6.0,
+                  "peak": 8,
+                  "different": 67426,
+                  "count": 104832
+                },
+                "newAbsolute": {
+                  "mae": 0.9931604853479854,
+                  "p99": 7.0,
+                  "peak": 10,
+                  "different": 54389,
+                  "count": 104832
+                },
+                "oldLocalEffect": {
+                  "mae": 1.3063186813186813,
+                  "p99": 6.0,
+                  "peak": 8,
+                  "different": 67466,
+                  "count": 104832
+                },
+                "newLocalEffect": {
+                  "mae": 0.9936755952380952,
+                  "p99": 7.0,
+                  "peak": 10,
+                  "different": 54417,
+                  "count": 104832
+                }
+              },
+              "outside": {
+                "oldAbsolute": {
+                  "mae": 0.8234658446712018,
+                  "p99": 7.0,
+                  "peak": 9,
+                  "different": 13752,
+                  "count": 56448
+                },
+                "newAbsolute": {
+                  "mae": 0.8234658446712018,
+                  "p99": 7.0,
+                  "peak": 9,
+                  "different": 13752,
+                  "count": 56448
+                },
+                "oldLocalEffect": {
+                  "mae": 0.819639314058957,
+                  "p99": 7.0,
+                  "peak": 9,
+                  "different": 13526,
+                  "count": 56448
+                },
+                "newLocalEffect": {
+                  "mae": 0.819639314058957,
+                  "p99": 7.0,
+                  "peak": 9,
+                  "different": 13526,
+                  "count": 56448
+                }
+              }
+            },
+            "edge": {
+              "adobe": 129,
+              "held880": 108,
+              "current881": 126,
+              "adobeControl": 88,
+              "nativeControl": 88
+            },
+            "outsideNativeChannelChanges": 0
+          },
+          "Plus50": {
+            "scores": {
+              "full": {
+                "oldAbsolute": {
+                  "mae": 0.7469246031746032,
+                  "p99": 12.0,
+                  "peak": 17,
+                  "different": 63854,
+                  "count": 262080
+                },
+                "newAbsolute": {
+                  "mae": 0.3180479242979243,
+                  "p99": 5.0,
+                  "peak": 8,
+                  "different": 49995,
+                  "count": 262080
+                },
+                "oldLocalEffect": {
+                  "mae": 0.7460889804639804,
+                  "p99": 12.0,
+                  "peak": 17,
+                  "different": 63644,
+                  "count": 262080
+                },
+                "newLocalEffect": {
+                  "mae": 0.3173191391941392,
+                  "p99": 5.0,
+                  "peak": 8,
+                  "different": 49784,
+                  "count": 262080
+                }
+              },
+              "feather": {
+                "oldAbsolute": {
+                  "mae": 0.9691506410256411,
+                  "p99": 5.0,
+                  "peak": 7,
+                  "different": 56795,
+                  "count": 104832
+                },
+                "newAbsolute": {
+                  "mae": 0.5396825396825397,
+                  "p99": 5.0,
+                  "peak": 9,
+                  "different": 40309,
+                  "count": 104832
+                },
+                "oldLocalEffect": {
+                  "mae": 0.9691887973137974,
+                  "p99": 5.0,
+                  "peak": 7,
+                  "different": 56792,
+                  "count": 104832
+                },
+                "newLocalEffect": {
+                  "mae": 0.5398923992673993,
+                  "p99": 5.0,
+                  "peak": 9,
+                  "different": 40316,
+                  "count": 104832
+                }
+              },
+              "outside": {
+                "oldAbsolute": {
+                  "mae": 0.2446499433106576,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7608,
+                  "count": 56448
+                },
+                "newAbsolute": {
+                  "mae": 0.2446499433106576,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7608,
+                  "count": 56448
+                },
+                "oldLocalEffect": {
+                  "mae": 0.24043367346938777,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7365,
+                  "count": 56448
+                },
+                "newLocalEffect": {
+                  "mae": 0.24043367346938777,
+                  "p99": 3.0,
+                  "peak": 5,
+                  "different": 7365,
+                  "count": 56448
+                }
+              }
+            },
+            "edge": {
+              "adobe": 121,
+              "held880": 98,
+              "current881": 116,
+              "adobeControl": 88,
+              "nativeControl": 88
+            },
+            "outsideNativeChannelChanges": 0
+          }
+        },
+        "referenceSHA256": {
+          "Owned-Masked-Detail-Adobe-Minus10-Global30.png": "284c10310504ae4b3b7d840e43c5a6abe90ea9556388b15e85e69a5fa4b88b23",
+          "Owned-Masked-Detail-Adobe-Global30.png": "891336d90a2add1ce77133dd3fca245e37894fff97db0b5d3464ed2e2e8bc133",
+          "Owned-Masked-Detail-Adobe-Minus10-Global60.png": "6b3a5cec4b8a7da330ce592d98f553fa6d1f653242cc4df958caeb25ee3a5391",
+          "Owned-Masked-Detail-Adobe-Global60.png": "0bc3dbb81b53c39c4515b91efd7c0415671eba1aaaa5ef379a6d9bf94c43b0dd",
+          "Owned-Masked-Detail-Adobe-Minus100.png": "dfb3e36e2138e67a99dd21d0cd286192cfb1db697e0569b806c0c9189fc5b55f",
+          "Owned-Masked-Detail-Adobe-Zero.png": "45add3ad0a56f30fcf2cc95823a9a12d232f209fa6c54833f1ed31d215cf0ad0",
+          "Owned-Masked-Detail-Adobe-Minus10Twin-Global60.png": "b3bb0fddd70715c6e2ee02861b143ff46f1813ad280df37405e035d94f0e8907",
+          "Owned-Masked-Detail-Adobe-Minus25-Global100.png": "3d82e86847a2be3fed4f0f6ff2a0a455605c81766e5fb5f473493eb3fa16b609",
+          "Owned-Masked-Detail-Adobe-Global100.png": "19418cd104617d723485b6c7acaad17edfe8fd045228333486908cd7a2e3b35c",
+          "Owned-Masked-Detail-Adobe-Minus25-Global60.png": "a0c7e4bcf2839bacc58146bd68609cab1ebf460560b5924afe58706ef5ee3f9e",
+          "Owned-Masked-Detail-Adobe-Minus50-Global100.png": "106f6750bda4943e4132750de95e6d684500cdde6d8fe997eaa6eeaec1bf6efa",
+          "Owned-Masked-Detail-Adobe-Minus50-Global60.png": "7fc2b6b8a42db6e74a788abc3282bf9807ffe1dbf825f0aeaf1d362b931fbb68",
+          "Owned-Masked-Detail-Adobe-Minus50.png": "8e845033886bb2507b88720bc4e1cce9cbb480edd58b23ef91771fb83e6f67bc",
+          "Owned-Masked-Detail-Adobe-Minus75-Global60.png": "ee6f937baf8cc5eeacd6b629adf28edf992e74ac7740018cbd287f79013b7507",
+          "Owned-Masked-Detail-Adobe-Minus75.png": "4c203823a6a4ed3b764ca7da3917a3eb00f884f7ca78e4d3d350d69d1c81a8c0",
+          "Owned-Masked-Detail-Adobe-Plus20-Global60.png": "065dfa0552eb38093dfb9ac47eae9983c9da891910d6dba464046c4ce6e3b10e",
+          "Owned-Masked-Detail-Adobe-Plus20.png": "25d0ea13ae24f075ba79f44c21abaf29b63db5791a397e36c79bc01c90bda2ab",
+          "Owned-Masked-Detail-Adobe-Plus50-Radius25.png": "a12c7df25a274d3e335b270c47891bd2809e9a52a344fa3e6a1db62bcb34eb7f",
+          "Owned-Masked-Detail-Adobe-Plus50.png": "efacb35d903230f76c5f4c76d90d958c73e18651da397dc58e39cdcc250e0f88"
+        }
+      },
+      "globalControl": {
+        "bytes": 1146880,
+        "sha256": "59240022ad5cb93dec994431fe87457276675a89a8fa83cf38d135d75621fbca",
+        "identicalToBuild": 879
+      },
+      "limitations": [
+        "Comparisons use one owned chart with multiple signed settings, radii and global gains.",
+        "RGB8 differences remain within masks. Mixed effects and independent photographic images need broader comparison.",
+        "The existing native global sharpening response remains weaker than Adobe on this chart."
+      ],
+      "largeNativeDetail": {
+        "pixels": 36044800,
+        "dimensions": [
+          8192,
+          4400
+        ],
+        "storedTiles": 7,
+        "initialTiles": 8832,
+        "unchangedOutsidePixels": 35622400,
+        "uncoveredRGBA16BytesEquivalent": 284979200,
+        "localSharpness": -75,
+        "originalRSampleEdge": 0.31999695,
+        "editedRSampleEdge": 0.034531176,
+        "debugRenderSeconds": 107.813491625
+      },
+      "confirmedNativePixelContinuity": {
+        "calibrationRenders": 19,
+        "files": 20,
+        "bytes": 12042240,
+        "sha256": {
+          "Minus75-Global60.rgba8": "e29a9fec831e4d1b1e617d49cbbff5fd439bb506c2ce02dc765f9ed5ced1aafe",
+          "Minus50.rgba8": "7380429c8088efa93d0b65f1ddbb11e41741c0f53fc376f40fdf0537517d6c44",
+          "Minus10-Global60.rgba8": "ddcf2bbc92755125678265fbdd537ec0dc0197f09c68c7ff6293ab4f6d8c9f3b",
+          "GlobalControl.rgba16": "59240022ad5cb93dec994431fe87457276675a89a8fa83cf38d135d75621fbca",
+          "Global60.rgba8": "1f1784f73e27168720d796a539ecd37a8416223f36ec50f288ac9afeedb9cdb9",
+          "Minus75.rgba8": "c5786919e6ab2323df3d9a597cb0f20a734d96872397d8ad8b99084eb3a0b328",
+          "Plus20.rgba8": "bb9d4406dc354d7c6b644222482f73a90f5f0f25f63f8a2580303aea057381fc",
+          "Zero.rgba8": "7380429c8088efa93d0b65f1ddbb11e41741c0f53fc376f40fdf0537517d6c44",
+          "Minus10Twin-Global60.rgba8": "cf499fe49a38e5c37ed52cad23d3c676315d96eb27085a29c095e21ff7fe002c",
+          "Plus50.rgba8": "26991da65fceb97cc1bd93592fd4b44fe3120aa1da05cbb1333ec3eff50eb481",
+          "Global100.rgba8": "eccf7d6febdcebe48ac75ecf7d8341aa2c27c9be27bf640a65e79647c6d8e33e",
+          "Minus100.rgba8": "68688d59fe7da789b6014a483e419424e9a58df3166a8f6437dfb609ba7dd045",
+          "Plus50-Radius25.rgba8": "bd02d6b078fb47d37c998971b807431e265853670ade23ff02623013c0f973cb",
+          "Minus50-Global60.rgba8": "0e74acaef50ea10b2600a17a09ae0c3e8d7f9b1048c1074cc346957fc5dad19c",
+          "Minus10-Global30.rgba8": "1e0075b8d6eeea96503034efdbb698c76bde94821c9183c2594aee6ccd8bb5f8",
+          "Global30.rgba8": "df729cf786709176580a1717a5288371ca64c43fcdd0772770ac29302f950a7e",
+          "Plus20-Global60.rgba8": "df39a1ddc8cecb65f30eaf789894bb8642b0071d57a367787262079af2a84262",
+          "Minus50-Global100.rgba8": "961e1ae083fdc397ee43105294360bdbb630b7af4159f70b4c6ad3d10f5d269e",
+          "Minus25-Global100.rgba8": "fa77c2241de465198522ce826f5bb611e22d94b838a98005319b106cfe7c6482",
+          "Minus25-Global60.rgba8": "b3b428ef9b391243302a59c29708d0f2b050e65d166f86fa168b9ca8bd554609"
+        }
+      },
+      "developmentRecord": {
+        "attempt01": "Linear positive gain was too strong at Radius 2.5.",
+        "attempt02": "Calibrated positive gain. The large scoped edit had sparse output pixels but materialized 8,832 tiles.",
+        "attempt03": "Skipped writes of identical encoded samples. The large test retained seven tiles and comparison files stayed byte-identical."
+      }
+    },
+    "paired882": {
+      "cases": {
+        "Global100": {
+          "before": {
+            "mae": 4.006377883184523,
+            "p99": 23.0,
+            "peak": 30,
+            "pixelChannels": 430080,
+            "changedChannels": 246429
+          },
+          "after": {
+            "mae": 0.9246419270833334,
+            "p99": 8.0,
+            "peak": 14,
+            "pixelChannels": 430080,
+            "changedChannels": 184281
+          },
+          "edgeR": {
+            "adobe": 140,
+            "before": 110,
+            "after": 148
+          }
+        },
+        "Global30": {
+          "before": {
+            "mae": 1.4470424107142856,
+            "p99": 13.0,
+            "peak": 17,
+            "pixelChannels": 430080,
+            "changedChannels": 182403
+          },
+          "after": {
+            "mae": 0.3964239211309524,
+            "p99": 4.0,
+            "peak": 9,
+            "pixelChannels": 430080,
+            "changedChannels": 120453
+          },
+          "edgeR": {
+            "adobe": 112,
+            "before": 94,
+            "after": 112
+          }
+        },
+        "Global60": {
+          "before": {
+            "mae": 2.7269228980654763,
+            "p99": 20.0,
+            "peak": 28,
+            "pixelChannels": 430080,
+            "changedChannels": 220762
+          },
+          "after": {
+            "mae": 0.5604608444940476,
+            "p99": 5.0,
+            "peak": 10,
+            "pixelChannels": 430080,
+            "changedChannels": 141230
+          },
+          "edgeR": {
+            "adobe": 130,
+            "before": 101,
+            "after": 132
+          }
+        },
+        "Minus10-Global30": {
+          "before": {
+            "mae": 1.3564639136904761,
+            "p99": 12.0,
+            "peak": 17,
+            "pixelChannels": 430080,
+            "changedChannels": 176144
+          },
+          "after": {
+            "mae": 0.3661109561011905,
+            "p99": 4.0,
+            "peak": 9,
+            "pixelChannels": 430080,
+            "changedChannels": 114670
+          },
+          "fullMaskEffect": {
+            "before": {
+              "mae": 0.12121871184371184,
+              "p99": 2.0,
+              "peak": 4,
+              "pixelChannels": 262080,
+              "changedChannels": 23949
+            },
+            "after": {
+              "mae": 0.0814217032967033,
+              "p99": 1.0,
+              "peak": 2,
+              "pixelChannels": 262080,
+              "changedChannels": 21262
+            }
+          },
+          "edgeR": {
+            "adobe": 106,
+            "before": 94,
+            "after": 106
+          }
+        },
+        "Minus10-Global60": {
+          "before": {
+            "mae": 2.5099283854166665,
+            "p99": 20.0,
+            "peak": 28,
+            "pixelChannels": 430080,
+            "changedChannels": 213470
+          },
+          "after": {
+            "mae": 0.5193266369047619,
+            "p99": 5.0,
+            "peak": 10,
+            "pixelChannels": 430080,
+            "changedChannels": 136533
+          },
+          "fullMaskEffect": {
+            "before": {
+              "mae": 0.23039529914529913,
+              "p99": 3.0,
+              "peak": 6,
+              "pixelChannels": 262080,
+              "changedChannels": 38724
+            },
+            "after": {
+              "mae": 0.10065628815628816,
+              "p99": 1.0,
+              "peak": 3,
+              "pixelChannels": 262080,
+              "changedChannels": 25586
+            }
+          },
+          "edgeR": {
+            "adobe": 122,
+            "before": 98,
+            "after": 124
+          }
+        },
+        "Minus100": {
+          "before": {
+            "mae": 0.5556663876488095,
+            "p99": 5.0,
+            "peak": 11,
+            "pixelChannels": 430080,
+            "changedChannels": 130362
+          },
+          "after": {
+            "mae": 0.5556663876488095,
+            "p99": 5.0,
+            "peak": 11,
+            "pixelChannels": 430080,
+            "changedChannels": 130362
+          },
+          "edgeR": {
+            "adobe": 12,
+            "before": 14,
+            "after": 14
+          }
+        },
+        "Minus10Twin-Global60": {
+          "before": {
+            "mae": 2.302260044642857,
+            "p99": 20.0,
+            "peak": 28,
+            "pixelChannels": 430080,
+            "changedChannels": 204228
+          },
+          "after": {
+            "mae": 0.4808803013392857,
+            "p99": 5.0,
+            "peak": 10,
+            "pixelChannels": 430080,
+            "changedChannels": 130577
+          },
+          "fullMaskEffect": {
+            "before": {
+              "mae": 0.43390186202686204,
+              "p99": 6.0,
+              "peak": 12,
+              "pixelChannels": 262080,
+              "changedChannels": 49775
+            },
+            "after": {
+              "mae": 0.1801892551892552,
+              "p99": 2.0,
+              "peak": 4,
+              "pixelChannels": 262080,
+              "changedChannels": 41998
+            }
+          },
+          "edgeR": {
+            "adobe": 113,
+            "before": 96,
+            "after": 114
+          }
+        },
+        "Minus25-Global100": {
+          "before": {
+            "mae": 3.170951915922619,
+            "p99": 22.0,
+            "peak": 30,
+            "pixelChannels": 430080,
+            "changedChannels": 230349
+          },
+          "after": {
+            "mae": 0.7202078683035714,
+            "p99": 7.0,
+            "peak": 14,
+            "pixelChannels": 430080,
+            "changedChannels": 157928
+          },
+          "fullMaskEffect": {
+            "before": {
+              "mae": 0.8249427655677656,
+              "p99": 9.0,
+              "peak": 14,
+              "pixelChannels": 262080,
+              "changedChannels": 73981
+            },
+            "after": {
+              "mae": 0.3028655372405372,
+              "p99": 3.0,
+              "peak": 8,
+              "pixelChannels": 262080,
+              "changedChannels": 56004
+            }
+          },
+          "edgeR": {
+            "adobe": 113,
+            "before": 98,
+            "after": 118
+          }
+        },
+        "Minus25-Global60": {
+          "before": {
+            "mae": 2.1963657924107145,
+            "p99": 20.0,
+            "peak": 28,
+            "pixelChannels": 430080,
+            "changedChannels": 198662
+          },
+          "after": {
+            "mae": 0.4575823102678571,
+            "p99": 5.0,
+            "peak": 10,
+            "pixelChannels": 430080,
+            "changedChannels": 126829
+          },
+          "fullMaskEffect": {
+            "before": {
+              "mae": 0.5449328449328449,
+              "p99": 8.0,
+              "peak": 14,
+              "pixelChannels": 262080,
+              "changedChannels": 55735
+            },
+            "after": {
+              "mae": 0.21728479853479854,
+              "p99": 2.0,
+              "peak": 5,
+              "pixelChannels": 262080,
+              "changedChannels": 47304
+            }
+          },
+          "edgeR": {
+            "adobe": 108,
+            "before": 94,
+            "after": 110
+          }
+        },
+        "Minus50-Global100": {
+          "before": {
+            "mae": 2.312760416666667,
+            "p99": 22.0,
+            "peak": 30,
+            "pixelChannels": 430080,
+            "changedChannels": 136837
+          },
+          "after": {
+            "mae": 0.5145670572916666,
+            "p99": 7.0,
+            "peak": 14,
+            "pixelChannels": 430080,
+            "changedChannels": 100343
+          },
+          "fullMaskEffect": {
+            "before": {
+              "mae": 1.6653807997557997,
+              "p99": 19.0,
+              "peak": 28,
+              "pixelChannels": 262080,
+              "changedChannels": 88690
+            },
+            "after": {
+              "mae": 0.5139003357753358,
+              "p99": 7.0,
+              "peak": 13,
+              "pixelChannels": 262080,
+              "changedChannels": 65966
+            }
+          },
+          "edgeR": {
+            "adobe": 88,
+            "before": 88,
+            "after": 88
+          }
+        },
+        "Minus50-Global60": {
+          "before": {
+            "mae": 1.6728376116071428,
+            "p99": 19.0,
+            "peak": 28,
+            "pixelChannels": 430080,
+            "changedChannels": 123699
+          },
+          "after": {
+            "mae": 0.3286342075892857,
+            "p99": 4.0,
+            "peak": 10,
+            "pixelChannels": 430080,
+            "changedChannels": 82131
+          },
+          "fullMaskEffect": {
+            "before": {
+              "mae": 1.0892322954822955,
+              "p99": 16.0,
+              "peak": 26,
+              "pixelChannels": 262080,
+              "changedChannels": 73549
+            },
+            "after": {
+              "mae": 0.2878968253968254,
+              "p99": 4.0,
+              "peak": 9,
+              "pixelChannels": 262080,
+              "changedChannels": 45930
+            }
+          },
+          "edgeR": {
+            "adobe": 88,
+            "before": 88,
+            "after": 88
+          }
+        },
+        "Minus50": {
+          "before": {
+            "mae": 0.06500418526785715,
+            "p99": 2.0,
+            "peak": 5,
+            "pixelChannels": 430080,
+            "changedChannels": 16767
+          },
+          "after": {
+            "mae": 0.06500418526785715,
+            "p99": 2.0,
+            "peak": 5,
+            "pixelChannels": 430080,
+            "changedChannels": 16767
+          },
+          "edgeR": {
+            "adobe": 88,
+            "before": 88,
+            "after": 88
+          }
+        },
+        "Minus75-Global60": {
+          "before": {
+            "mae": 1.9724307105654761,
+            "p99": 19.0,
+            "peak": 28,
+            "pixelChannels": 430080,
+            "changedChannels": 207743
+          },
+          "after": {
+            "mae": 0.7303362165178572,
+            "p99": 6.0,
+            "peak": 10,
+            "pixelChannels": 430080,
+            "changedChannels": 175562
+          },
+          "fullMaskEffect": {
+            "before": {
+              "mae": 1.4225961538461538,
+              "p99": 15.0,
+              "peak": 29,
+              "pixelChannels": 262080,
+              "changedChannels": 101449
+            },
+            "after": {
+              "mae": 0.6613629426129426,
+              "p99": 7.0,
+              "peak": 15,
+              "pixelChannels": 262080,
+              "changedChannels": 87310
+            }
+          },
+          "edgeR": {
+            "adobe": 16,
+            "before": 20,
+            "after": 20
+          }
+        },
+        "Minus75": {
+          "before": {
+            "mae": 0.4789969308035714,
+            "p99": 4.0,
+            "peak": 10,
+            "pixelChannels": 430080,
+            "changedChannels": 116388
+          },
+          "after": {
+            "mae": 0.4789969308035714,
+            "p99": 4.0,
+            "peak": 10,
+            "pixelChannels": 430080,
+            "changedChannels": 116388
+          },
+          "edgeR": {
+            "adobe": 16,
+            "before": 20,
+            "after": 20
+          }
+        },
+        "Plus20-Global60": {
+          "before": {
+            "mae": 2.6716750372023808,
+            "p99": 20.0,
+            "peak": 28,
+            "pixelChannels": 430080,
+            "changedChannels": 229744
+          },
+          "after": {
+            "mae": 0.6210239955357143,
+            "p99": 6.0,
+            "peak": 12,
+            "pixelChannels": 430080,
+            "changedChannels": 151417
+          },
+          "fullMaskEffect": {
+            "before": {
+              "mae": 0.3828601953601954,
+              "p99": 10.0,
+              "peak": 14,
+              "pixelChannels": 262080,
+              "changedChannels": 47005
+            },
+            "after": {
+              "mae": 0.2760187728937729,
+              "p99": 3.0,
+              "peak": 6,
+              "pixelChannels": 262080,
+              "changedChannels": 52988
+            }
+          },
+          "edgeR": {
+            "adobe": 137,
+            "before": 116,
+            "after": 140
+          }
+        },
+        "Plus20": {
+          "before": {
+            "mae": 0.22255394345238094,
+            "p99": 3.0,
+            "peak": 6,
+            "pixelChannels": 430080,
+            "changedChannels": 71251
+          },
+          "after": {
+            "mae": 0.22255394345238094,
+            "p99": 3.0,
+            "peak": 6,
+            "pixelChannels": 430080,
+            "changedChannels": 71251
+          },
+          "edgeR": {
+            "adobe": 103,
+            "before": 102,
+            "after": 102
+          }
+        },
+        "Plus50-Radius25": {
+          "before": {
+            "mae": 0.7289457775297619,
+            "p99": 6.0,
+            "peak": 11,
+            "pixelChannels": 430080,
+            "changedChannels": 144590
+          },
+          "after": {
+            "mae": 0.7289457775297619,
+            "p99": 6.0,
+            "peak": 11,
+            "pixelChannels": 430080,
+            "changedChannels": 144590
+          },
+          "edgeR": {
+            "adobe": 129,
+            "before": 126,
+            "after": 126
+          }
+        },
+        "Plus50": {
+          "before": {
+            "mae": 0.36438569568452384,
+            "p99": 4.0,
+            "peak": 9,
+            "pixelChannels": 430080,
+            "changedChannels": 99864
+          },
+          "after": {
+            "mae": 0.36438569568452384,
+            "p99": 4.0,
+            "peak": 9,
+            "pixelChannels": 430080,
+            "changedChannels": 99864
+          },
+          "edgeR": {
+            "adobe": 121,
+            "before": 116,
+            "after": 116
+          }
+        },
+        "Zero": {
+          "before": {
+            "mae": 0.005008370535714286,
+            "p99": 0.0,
+            "peak": 1,
+            "pixelChannels": 430080,
+            "changedChannels": 2154
+          },
+          "after": {
+            "mae": 0.005008370535714286,
+            "p99": 0.0,
+            "peak": 1,
+            "pixelChannels": 430080,
+            "changedChannels": 2154
+          },
+          "edgeR": {
+            "adobe": 88,
+            "before": 88,
+            "after": 88
+          }
+        }
+      },
+      "referenceSHA256": {
+        "Owned-Masked-Detail-Adobe-Global100.png": "19418cd104617d723485b6c7acaad17edfe8fd045228333486908cd7a2e3b35c",
+        "Owned-Masked-Detail-Adobe-Global30.png": "891336d90a2add1ce77133dd3fca245e37894fff97db0b5d3464ed2e2e8bc133",
+        "Owned-Masked-Detail-Adobe-Global60.png": "0bc3dbb81b53c39c4515b91efd7c0415671eba1aaaa5ef379a6d9bf94c43b0dd",
+        "Owned-Masked-Detail-Adobe-Minus10-Global30.png": "284c10310504ae4b3b7d840e43c5a6abe90ea9556388b15e85e69a5fa4b88b23",
+        "Owned-Masked-Detail-Adobe-Minus10-Global60.png": "6b3a5cec4b8a7da330ce592d98f553fa6d1f653242cc4df958caeb25ee3a5391",
+        "Owned-Masked-Detail-Adobe-Minus100.png": "dfb3e36e2138e67a99dd21d0cd286192cfb1db697e0569b806c0c9189fc5b55f",
+        "Owned-Masked-Detail-Adobe-Minus10Twin-Global60.png": "b3bb0fddd70715c6e2ee02861b143ff46f1813ad280df37405e035d94f0e8907",
+        "Owned-Masked-Detail-Adobe-Minus25-Global100.png": "3d82e86847a2be3fed4f0f6ff2a0a455605c81766e5fb5f473493eb3fa16b609",
+        "Owned-Masked-Detail-Adobe-Minus25-Global60.png": "a0c7e4bcf2839bacc58146bd68609cab1ebf460560b5924afe58706ef5ee3f9e",
+        "Owned-Masked-Detail-Adobe-Minus50-Global100.png": "106f6750bda4943e4132750de95e6d684500cdde6d8fe997eaa6eeaec1bf6efa",
+        "Owned-Masked-Detail-Adobe-Minus50-Global60.png": "7fc2b6b8a42db6e74a788abc3282bf9807ffe1dbf825f0aeaf1d362b931fbb68",
+        "Owned-Masked-Detail-Adobe-Minus50.png": "8e845033886bb2507b88720bc4e1cce9cbb480edd58b23ef91771fb83e6f67bc",
+        "Owned-Masked-Detail-Adobe-Minus75-Global60.png": "ee6f937baf8cc5eeacd6b629adf28edf992e74ac7740018cbd287f79013b7507",
+        "Owned-Masked-Detail-Adobe-Minus75.png": "4c203823a6a4ed3b764ca7da3917a3eb00f884f7ca78e4d3d350d69d1c81a8c0",
+        "Owned-Masked-Detail-Adobe-Plus20-Global60.png": "065dfa0552eb38093dfb9ac47eae9983c9da891910d6dba464046c4ce6e3b10e",
+        "Owned-Masked-Detail-Adobe-Plus20.png": "25d0ea13ae24f075ba79f44c21abaf29b63db5791a397e36c79bc01c90bda2ab",
+        "Owned-Masked-Detail-Adobe-Plus50-Radius25.png": "a12c7df25a274d3e335b270c47891bd2809e9a52a344fa3e6a1db62bcb34eb7f",
+        "Owned-Masked-Detail-Adobe-Plus50.png": "efacb35d903230f76c5f4c76d90d958c73e18651da397dc58e39cdcc250e0f88",
+        "Owned-Masked-Detail-Adobe-Zero.png": "45add3ad0a56f30fcf2cc95823a9a12d232f209fa6c54833f1ed31d215cf0ad0"
+      },
+      "unchangedFixtureNames": [
+        "Minus100",
+        "Minus50",
+        "Minus75",
+        "Plus20",
+        "Plus50-Radius25",
+        "Plus50",
+        "Zero"
+      ],
+      "adobeRecipeMetadata": {
+        "Global100": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "100",
+          "SharpenRadius": "+1.0",
+          "SharpenDetail": "25",
+          "SharpenEdgeMasking": "0"
+        },
+        "Global30": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "30",
+          "SharpenRadius": "+1.0",
+          "SharpenDetail": "25",
+          "SharpenEdgeMasking": "0"
+        },
+        "Global60": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "60",
+          "SharpenRadius": "+1.0",
+          "SharpenDetail": "25",
+          "SharpenEdgeMasking": "0"
+        },
+        "Minus10-Global30": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "30",
+          "SharpenRadius": "+1.0",
+          "SharpenDetail": "25",
+          "SharpenEdgeMasking": "0"
+        },
+        "Minus10-Global60": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "60",
+          "SharpenRadius": "+1.0",
+          "SharpenDetail": "25",
+          "SharpenEdgeMasking": "0"
+        },
+        "Minus100": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "0"
+        },
+        "Minus10Twin-Global60": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "60",
+          "SharpenRadius": "+1.0",
+          "SharpenDetail": "25",
+          "SharpenEdgeMasking": "0"
+        },
+        "Minus25-Global100": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "100",
+          "SharpenRadius": "+1.0",
+          "SharpenDetail": "25",
+          "SharpenEdgeMasking": "0"
+        },
+        "Minus25-Global60": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "60",
+          "SharpenRadius": "+1.0",
+          "SharpenDetail": "25",
+          "SharpenEdgeMasking": "0"
+        },
+        "Minus50-Global100": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "100",
+          "SharpenRadius": "+1.0",
+          "SharpenDetail": "25",
+          "SharpenEdgeMasking": "0"
+        },
+        "Minus50-Global60": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "60",
+          "SharpenRadius": "+1.0",
+          "SharpenDetail": "25",
+          "SharpenEdgeMasking": "0"
+        },
+        "Minus50": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "0"
+        },
+        "Minus75-Global60": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "60",
+          "SharpenRadius": "+1.0",
+          "SharpenDetail": "25",
+          "SharpenEdgeMasking": "0"
+        },
+        "Minus75": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "0"
+        },
+        "Plus20-Global60": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "60",
+          "SharpenRadius": "+1.0",
+          "SharpenDetail": "25",
+          "SharpenEdgeMasking": "0"
+        },
+        "Plus20": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "0"
+        },
+        "Plus50-Radius25": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "0",
+          "SharpenRadius": "+2.5"
+        },
+        "Plus50": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "0"
+        },
+        "Zero": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "0"
+        }
+      }
+    },
+    "independent882": {
+      "cases": {
+        "Amount42": {
+          "before": {
+            "mae": 1.2516699896918402,
+            "p99": 9.0,
+            "peak": 24,
+            "pixelChannels": 589824,
+            "changedChannels": 282251
+          },
+          "after": {
+            "mae": 0.6946004231770834,
+            "p99": 7.0,
+            "peak": 16,
+            "pixelChannels": 589824,
+            "changedChannels": 203994
+          }
+        },
+        "Amount85": {
+          "before": {
+            "mae": 3.0235765245225696,
+            "p99": 19.0,
+            "peak": 40,
+            "pixelChannels": 589824,
+            "changedChannels": 337323
+          },
+          "after": {
+            "mae": 1.3723873562282987,
+            "p99": 12.0,
+            "peak": 26,
+            "pixelChannels": 589824,
+            "changedChannels": 273421
+          }
+        },
+        "Detail60-Radius14-Masking40": {
+          "before": {
+            "mae": 1.3115726047092013,
+            "p99": 13.0,
+            "peak": 45,
+            "pixelChannels": 589824,
+            "changedChannels": 238002
+          },
+          "after": {
+            "mae": 1.3309105767144098,
+            "p99": 13.0,
+            "peak": 45,
+            "pixelChannels": 589824,
+            "changedChannels": 238871
+          }
+        },
+        "Zero": {
+          "before": {
+            "mae": 0.006278143988715278,
+            "p99": 0.0,
+            "peak": 1,
+            "pixelChannels": 589824,
+            "changedChannels": 3703
+          },
+          "after": {
+            "mae": 0.006278143988715278,
+            "p99": 0.0,
+            "peak": 1,
+            "pixelChannels": 589824,
+            "changedChannels": 3703
+          }
+        }
+      },
+      "referenceSHA256": {
+        "Owned-Global-Detail-Holdout-Adobe-Amount42.png": "16d1530cf1497e7121c4ec6ad267da4d029ca64b153f15b5f127bfcfc0620a8a",
+        "Owned-Global-Detail-Holdout-Adobe-Amount85.png": "22f4cd7c1fffebfe09656f8040116086f29c7e2ad29242287adb0f13cb70ab69",
+        "Owned-Global-Detail-Holdout-Adobe-Detail60-Radius14-Masking40.png": "afc8972f6a881f874118e5f2935bc9eec2e565e82dccef812a63d027dcdc93d2",
+        "Owned-Global-Detail-Holdout-Adobe-Zero.png": "82034d8ccd952fd0391f8efb6f322b229d8ea05ec0dc72949cc5cc930b05b668"
+      },
+      "unchangedFixtureNames": [
+        "Zero"
+      ],
+      "adobeRecipeMetadata": {
+        "Amount42": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "42",
+          "SharpenRadius": "+1.0",
+          "SharpenDetail": "25",
+          "SharpenEdgeMasking": "0"
+        },
+        "Amount85": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "85",
+          "SharpenRadius": "+1.0",
+          "SharpenDetail": "25",
+          "SharpenEdgeMasking": "0"
+        },
+        "Detail60-Radius14-Masking40": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "60",
+          "SharpenRadius": "+1.4",
+          "SharpenDetail": "60",
+          "SharpenEdgeMasking": "40"
+        },
+        "Zero": {
+          "Version": "18.1.1",
+          "ProcessVersion": "15.4",
+          "Sharpness": "0"
+        }
+      }
+    },
+    "independentCapture": {
+      "image": "Owned-Global-Detail-Holdout.png",
+      "dimensions": [
+        512,
+        384
+      ],
+      "sha256": "a8644eabc794793883a2430d38096782dd4eaf816186891d1bdf338c01ad2a67",
+      "generatedBeforeCandidateRender": true,
+      "format": "Owned sRGB8 chart; slanted colored edges above, four stripe periods and seeded noise below",
+      "capture": [
+        {
+          "case": "Zero",
+          "amount": 0,
+          "radius": 1,
+          "detail": 25,
+          "masking": 0,
+          "reference": "Owned-Global-Detail-Holdout-Adobe-Zero.png",
+          "sha256": "82034d8ccd952fd0391f8efb6f322b229d8ea05ec0dc72949cc5cc930b05b668",
+          "colorProfile": "sRGB IEC61966-2.1",
+          "observedCameraRawSettings": {
+            "Version": "18.1.1",
+            "ProcessVersion": "15.4",
+            "Sharpness": "0"
+          }
+        },
+        {
+          "case": "Amount42",
+          "amount": 42,
+          "radius": 1,
+          "detail": 25,
+          "masking": 0,
+          "reference": "Owned-Global-Detail-Holdout-Adobe-Amount42.png",
+          "sha256": "16d1530cf1497e7121c4ec6ad267da4d029ca64b153f15b5f127bfcfc0620a8a",
+          "colorProfile": "sRGB IEC61966-2.1",
+          "observedCameraRawSettings": {
+            "Version": "18.1.1",
+            "ProcessVersion": "15.4",
+            "Sharpness": "42",
+            "SharpenRadius": "+1.0",
+            "SharpenDetail": "25",
+            "SharpenEdgeMasking": "0"
+          }
+        },
+        {
+          "case": "Amount85",
+          "amount": 85,
+          "radius": 1,
+          "detail": 25,
+          "masking": 0,
+          "reference": "Owned-Global-Detail-Holdout-Adobe-Amount85.png",
+          "sha256": "22f4cd7c1fffebfe09656f8040116086f29c7e2ad29242287adb0f13cb70ab69",
+          "colorProfile": "sRGB IEC61966-2.1",
+          "observedCameraRawSettings": {
+            "Version": "18.1.1",
+            "ProcessVersion": "15.4",
+            "Sharpness": "85",
+            "SharpenRadius": "+1.0",
+            "SharpenDetail": "25",
+            "SharpenEdgeMasking": "0"
+          }
+        },
+        {
+          "case": "Detail60-Radius14-Masking40",
+          "amount": 60,
+          "radius": 1.4,
+          "detail": 60,
+          "masking": 40,
+          "reference": "Owned-Global-Detail-Holdout-Adobe-Detail60-Radius14-Masking40.png",
+          "sha256": "afc8972f6a881f874118e5f2935bc9eec2e565e82dccef812a63d027dcdc93d2",
+          "colorProfile": "sRGB IEC61966-2.1",
+          "observedCameraRawSettings": {
+            "Version": "18.1.1",
+            "ProcessVersion": "15.4",
+            "Sharpness": "60",
+            "SharpenRadius": "+1.4",
+            "SharpenDetail": "60",
+            "SharpenEdgeMasking": "40"
+          }
+        }
+      ],
+      "plannedComparison": "Adobe Camera Raw Filter lossless PNG with sRGB and no output sharpening",
+      "sourceRenderer": "Photoshop 2026, Camera Raw Filter 18.1.1, Process Version 15.4",
+      "exportSettings": {
+        "format": "PNG",
+        "bitsPerChannel": 8,
+        "colorProfile": "sRGB IEC61966-2.1",
+        "resized": false,
+        "outputSharpening": false
+      }
+    },
+    "storedReferenceFiles": {
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Global100.png": "19418cd104617d723485b6c7acaad17edfe8fd045228333486908cd7a2e3b35c",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Global30.png": "891336d90a2add1ce77133dd3fca245e37894fff97db0b5d3464ed2e2e8bc133",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Global60.png": "0bc3dbb81b53c39c4515b91efd7c0415671eba1aaaa5ef379a6d9bf94c43b0dd",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus10-Global30.png": "284c10310504ae4b3b7d840e43c5a6abe90ea9556388b15e85e69a5fa4b88b23",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus10-Global60.png": "6b3a5cec4b8a7da330ce592d98f553fa6d1f653242cc4df958caeb25ee3a5391",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus100.png": "dfb3e36e2138e67a99dd21d0cd286192cfb1db697e0569b806c0c9189fc5b55f",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus10Twin-Global60.png": "b3bb0fddd70715c6e2ee02861b143ff46f1813ad280df37405e035d94f0e8907",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus25-Global100.png": "3d82e86847a2be3fed4f0f6ff2a0a455605c81766e5fb5f473493eb3fa16b609",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus25-Global60.png": "a0c7e4bcf2839bacc58146bd68609cab1ebf460560b5924afe58706ef5ee3f9e",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus50-Global100.png": "106f6750bda4943e4132750de95e6d684500cdde6d8fe997eaa6eeaec1bf6efa",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus50-Global60.png": "7fc2b6b8a42db6e74a788abc3282bf9807ffe1dbf825f0aeaf1d362b931fbb68",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus50.png": "8e845033886bb2507b88720bc4e1cce9cbb480edd58b23ef91771fb83e6f67bc",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus50.xmp": "e19d2553c6bd5ea6b2df0559eec87c1f17252b336bd30c10ef0a5314f1a31a87",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus75-Global60.png": "ee6f937baf8cc5eeacd6b629adf28edf992e74ac7740018cbd287f79013b7507",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Minus75.png": "4c203823a6a4ed3b764ca7da3917a3eb00f884f7ca78e4d3d350d69d1c81a8c0",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Plus20-Global60.png": "065dfa0552eb38093dfb9ac47eae9983c9da891910d6dba464046c4ce6e3b10e",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Plus20.png": "25d0ea13ae24f075ba79f44c21abaf29b63db5791a397e36c79bc01c90bda2ab",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Plus50-Radius25.png": "a12c7df25a274d3e335b270c47891bd2809e9a52a344fa3e6a1db62bcb34eb7f",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Plus50.png": "efacb35d903230f76c5f4c76d90d958c73e18651da397dc58e39cdcc250e0f88",
+      "reference/camera-raw-local-sharpness-881/Adobe-Local-Sharpness-Zero.png": "45add3ad0a56f30fcf2cc95823a9a12d232f209fa6c54833f1ed31d215cf0ad0",
+      "reference/camera-raw-local-sharpness-881/Owned-Masked-Detail.png": "82f5c1d7a89359f2a18e73aee2c27ee7e826bf324f69c543fd3cd2270154e82d",
+      "reference/camera-raw-local-sharpness-881/Proposed-Local-Sharpness-Global60.xmp": "97d9981f0724fb28e206dcf8fb1272234c8db4ab66ab82e01128c34efb758628",
+      "reference/camera-raw-local-sharpness-881/Proposed-Local-Sharpness-Minus10-Global60.xmp": "1fc7a199043d7da03aa4e3e0159a31f13413b82b501ea1c974ea6919a8c758b7",
+      "reference/camera-raw-local-sharpness-881/Proposed-Local-Sharpness-Minus10Twin-Global60.xmp": "356febfc0255974955bc8a76b9bc142ba14d3528433eef5bf1cdf0cfbb474b50",
+      "reference/camera-raw-local-sharpness-881/Proposed-Local-Sharpness-Minus25-Global60.xmp": "939aa356d565f2989b038ca40e2325fd73b2420fac523456b91c3d2b72c86803",
+      "reference/camera-raw-local-sharpness-881/Proposed-Local-Sharpness-Minus50-Global60.xmp": "f8c92abaf0c92b953adba6f84862a2b494c81961ddab6e479f0d0656c77b347e",
+      "reference/camera-raw-local-sharpness-881/Proposed-Local-Sharpness-Minus75.xmp": "ec3819be31adc40a8ef1289ef50f74fcdc2b541d92cdcb189f2fb3d568a9229c",
+      "reference/camera-raw-local-sharpness-881/Proposed-Local-Sharpness-Plus50.xmp": "1bd474656c57292562fca53c1feaec4f8e3864b7538ce555e56a404b6b4511d0",
+      "reference/camera-raw-global-sharpness-882/Owned-Global-Detail-Holdout.png": "a8644eabc794793883a2430d38096782dd4eaf816186891d1bdf338c01ad2a67",
+      "reference/camera-raw-global-sharpness-882/Owned-Global-Detail-Holdout-Adobe-Zero.png": "82034d8ccd952fd0391f8efb6f322b229d8ea05ec0dc72949cc5cc930b05b668",
+      "reference/camera-raw-global-sharpness-882/Proposed-Global-Detail-Zero.xmp": "f72abbe8ae176a49a8afbe166d528ff25ffea6dcc5bcf43204bd3e8159756a2e",
+      "reference/camera-raw-global-sharpness-882/Owned-Global-Detail-Holdout-Adobe-Amount42.png": "16d1530cf1497e7121c4ec6ad267da4d029ca64b153f15b5f127bfcfc0620a8a",
+      "reference/camera-raw-global-sharpness-882/Proposed-Global-Detail-Amount42.xmp": "8461372f769d85b0eeee5ce49003a177f314c635175e3774f396c0937ad6eb01",
+      "reference/camera-raw-global-sharpness-882/Owned-Global-Detail-Holdout-Adobe-Amount85.png": "22f4cd7c1fffebfe09656f8040116086f29c7e2ad29242287adb0f13cb70ab69",
+      "reference/camera-raw-global-sharpness-882/Proposed-Global-Detail-Amount85.xmp": "d448758cef6bc475e66c44b57d5dccd08da61a23e6a319ac8990bd34b20765a7",
+      "reference/camera-raw-global-sharpness-882/Owned-Global-Detail-Holdout-Adobe-Detail60-Radius14-Masking40.png": "afc8972f6a881f874118e5f2935bc9eec2e565e82dccef812a63d027dcdc93d2",
+      "reference/camera-raw-global-sharpness-882/Proposed-Global-Detail-Detail60-Radius14-Masking40.xmp": "6f60f99550e9dfe4b0157591ad7950aa7649035e300a0259aa290cde5d257583"
+    }
+  }
+}

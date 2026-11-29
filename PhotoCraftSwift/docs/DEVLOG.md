@@ -898,7 +898,34 @@ For a readable account of the project from the beginning, see [Photato developme
 | 877 | 2026-11-29 | [Improve positive Camera Raw Dehaze](#dev-step-877) |
 | 878 | 2026-11-29 | [Add Texture, Clarity, and Dehaze to Camera Raw masks](#dev-step-878) |
 | 879 | 2026-11-29 | [Keep large Camera Raw masks sparse](#dev-step-879) |
+| 880 | 2026-11-29 | [Test signed Sharpness in native Camera Raw masks](#dev-step-880) |
+| 881 | 2026-11-29 | [Calibrate local sharpening and softening](#dev-step-881) |
+| 882 | 2026-11-29 | [Improve Camera Raw sharpening at common Amount settings](#dev-step-882) |
 <!-- history-index:end -->
+
+<a id="dev-step-882"></a>
+
+## 2026-11-29 — Step 882 — Improve Camera Raw sharpening at common Amount settings
+
+Photato improves detail at common sharpening strengths and limits the strongest corrections on edges. Mean RGB8 error on the independent chart fell from 1.252 to 0.695 at Amount 42 and from 3.024 to 1.372 at Amount 85. The Radius 1.4, Detail 60 and Masking 40 result still needs work. Mean error on that case rose from 1.312 to 1.331.
+
+The 75 selected Debug checks and 669 optimized checks per architecture passed. The Intel lane ran under Rosetta. The Workflow Guide test now waits for the existing menu layout to find the highlighted row. The signed Universal macOS 14+ ZIP contains 104,374,070 bytes with SHA-256 `2c6251c5e20f27fa58d6a68822530f6c89d2265f0294a19692f8e324227fc03a`.
+
+**Development progress.** 23d 22h 38m 06s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-882) · [Qualification](SOURCE_PUBLICATION_882.md).
+
+<a id="dev-step-881"></a>
+
+## 2026-11-29 — Step 881 — Calibrate local sharpening and softening
+
+The next renderer pooled overlapping masks, suppressed global sharpening to −50, and added softening below −50. Thirteen of 15 local mask comparisons improved. A 36.04-megapixel render retained seven stored tiles after the sparse-storage repair. Optimized Apple Silicon passed 668 selected checks. The Intel runs each recorded 667 of 668 because the Workflow Guide menu highlight could miss the test's fixed sampling time.
+
+<a id="dev-step-880"></a>
+
+## 2026-11-29 — Step 880 — Test signed Sharpness in native Camera Raw masks
+
+The native workspace, XMP and API carried signed local Sharpness. Initial output softened too early and kept too much global sharpening inside negative masks. Adobe references exposed both errors.
 
 <a id="dev-step-879"></a>
 

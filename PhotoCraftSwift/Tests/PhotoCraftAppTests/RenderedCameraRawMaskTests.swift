@@ -23,6 +23,212 @@ final class RenderedCameraRawMaskTests: XCTestCase {
       .appendingPathComponent(file))
   }
 
+  private func sharpnessReference(_ file: String) throws -> Data {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent()
+    return try Data(contentsOf: root.appendingPathComponent("docs/reference/camera-raw-local-sharpness-881")
+      .appendingPathComponent(file))
+  }
+
+  @MainActor func testLocalSharpnessUsesSignedDetailInWorkspaceAndHTTP() async throws {
+    let original = try RasterIO.read(sharpnessReference("Owned-Masked-Detail.png"))
+    let source = try raster(original)
+    let positive = try CameraRawXMP.read(sharpnessReference("Proposed-Local-Sharpness-Plus50.xmp"))
+    let neutral = try CameraRawXMP.read(sharpnessReference("Adobe-Local-Sharpness-Minus50.xmp"))
+    let negative = try CameraRawXMP.read(sharpnessReference("Proposed-Local-Sharpness-Minus75.xmp"))
+    let positiveMask = try XCTUnwrap(positive.renderedMasks?.first)
+    let negativeMask = try XCTUnwrap(negative.renderedMasks?.first)
+    XCTAssertEqual(positiveMask[.sharpness], 50)
+    XCTAssertEqual(try XCTUnwrap(neutral.renderedMasks?.first)[.sharpness], -50)
+    XCTAssertEqual(negativeMask[.sharpness], -75)
+    XCTAssertEqual(try CameraRawXMP.read(CameraRawXMP.writeRenderedPreset(negative)).renderedMasks, [negativeMask])
+
+    let sharpened = try CameraRawEngine.develop(source, settings: positive)
+    let softened = try CameraRawEngine.develop(source, settings: negative)
+    func edge(_ image: Surface) -> Float { image.pixel(x: 56, y: 80).r - image.pixel(x: 54, y: 80).r }
+    XCTAssertGreaterThan(edge(sharpened), edge(source))
+    XCTAssertLessThan(edge(softened), edge(source))
+    XCTAssertEqual(try CameraRawEngine.develop(source, settings: neutral), source)
+    let uncovered = IntRect(x: 0, y: 278, width: source.width, height: source.height - 278)
+    XCTAssertEqual(try sharpened.cropped(to: uncovered), try source.cropped(to: uncovered))
+    XCTAssertEqual(try softened.cropped(to: uncovered), try source.cropped(to: uncovered))
+
+    var detail = positive
+    detail.sharpenRadius = 2.5
+    let wider = try CameraRawEngine.develop(source, settings: detail)
+    XCTAssertNotEqual(wider, sharpened)
+    detail.sharpenDetail = 100
+    let moreDetail = try CameraRawEngine.develop(source, settings: detail)
+    XCTAssertNotEqual(moreDetail, wider)
+    detail.sharpenMasking = 90
+    XCTAssertNotEqual(try CameraRawEngine.develop(source, settings: detail), moreDetail)
+    detail.renderedMasks = nil
+    let floatSource = try source.converted(to: .f32)
+    for image in [floatSource, try floatSource.interpretingSamples(as: .linearRGB)] {
+      for mask in [positiveMask, negativeMask] {
+        let field = try CameraRawLocalSharpness(masks: [mask], width: image.width, height: image.height,
+          globalAmount: detail.sharpenAmount, luminance: nil, color: nil)
+        var masked = detail
+        masked.renderedMasks = [mask]
+        let dense = try CameraRawEngine.develop(image, settings: masked)
+        let paged = try CameraRawEngine.developPaged(image, settings: detail, localSharpness: field)
+        XCTAssertEqual(try paged.rgbaData(depth: .f32, colorEncoding: image.colorEncoding),
+          try dense.rgbaData(depth: .f32, colorEncoding: image.colorEncoding))
+        XCTAssertEqual(try paged.cropped(to: uncovered), try image.cropped(to: uncovered))
+      }
+    }
+
+    var combined = positive
+    var mixed = positiveMask
+    mixed[.exposure] = 0.25
+    combined.renderedMasks = [mixed]
+    mixed[.sharpness] = 0
+    var exposureOnly = combined
+    exposureOnly.renderedMasks = [mixed]
+    XCTAssertNotEqual(try CameraRawEngine.develop(source, settings: combined),
+      try CameraRawEngine.develop(source, settings: exposureOnly))
+
+    let id = original.layers[0].id
+    let workspace = CameraRawWorkspace()
+    defer { workspace.close() }
+    var filter = RasterFilter(.cameraRaw)
+    await workspace.prepare(document: original, draft: FilterDraft(id: id, filter: filter))
+    workspace.change(negative)
+    await workspace.task?.value
+    XCTAssertTrue(workspace.ready)
+    XCTAssertEqual(workspace.settings, negative)
+    filter.cameraRaw = workspace.settings
+    var expected = original
+    try Command.applyFilter(id, filter).apply(to: &expected)
+
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      try service.share(shared)
+      let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(negative))
+      let params: [String: Any] = ["layerID": id.uuidString, "filter": ["kind": "cameraRaw", "cameraRaw": json]]
+      let applied = try await helper.edit(service, shared, "filter.apply", params)
+      XCTAssertEqual(applied, 200)
+      XCTAssertEqual(shared.store.document, expected)
+      let undo = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undo, 200)
+      XCTAssertEqual(shared.store.document, original)
+    }
+
+    var smart = original
+    try SmartObjectIO.convert(in: smart, selected: [id]).apply(to: &smart)
+    try Command.applyFilter(try XCTUnwrap(smart.activeLayerID), filter).apply(to: &smart)
+    XCTAssertEqual(smart.minimumArchiveVersion, RawLocalMask.localSharpnessArchiveVersion)
+    XCTAssertEqual(try NativeArchive.decode(NativeArchive.encode(smart)), smart)
+  }
+
+  func testGlobalSharpeningApproachesAdobeAmountReferences() throws {
+    let source = try raster(RasterIO.read(sharpnessReference("Owned-Masked-Detail.png")))
+    let cases: [(amount: Float, meanLimit: Double, peakLimit: Int)] = [
+      (30, 0.55, 11), (60, 0.75, 12), (100, 1.15, 16)
+    ]
+    for test in cases {
+      let label = "Global\(Int(test.amount))"
+      let adobe = try raster(RasterIO.read(sharpnessReference("Adobe-Local-Sharpness-\(label).png")))
+      var settings = CameraRawSettings()
+      settings.sharpenAmount = test.amount
+      let actual = try CameraRawEngine.develop(source, settings: settings)
+      let error = codeError(actual, versus: adobe, scale: 255, rows: 0..<source.height)
+      let mean = Double(error.total) / Double(source.width * source.height * 3)
+      XCTAssertLessThanOrEqual(mean, test.meanLimit, label)
+      XCTAssertLessThanOrEqual(error.maximum, test.peakLimit, label)
+      let paged = try CameraRawEngine.developPaged(source, settings: settings)
+      XCTAssertEqual(try paged.rgbaData(depth: .u8), try actual.rgbaData(depth: .u8), label)
+    }
+  }
+
+  func testLocalSharpnessSuppressesGlobalGainAdditively() throws {
+    let source = try raster(RasterIO.read(sharpnessReference("Owned-Masked-Detail.png"))).converted(to: .u16)
+    func render(_ suffix: String) throws -> Surface {
+      let settings = try CameraRawXMP.read(sharpnessReference("Proposed-Local-Sharpness-\(suffix).xmp"))
+      return try CameraRawEngine.develop(source, settings: settings)
+    }
+    let global = try render("Global60")
+    let initial = try render("Minus10-Global60")
+    let half = try render("Minus25-Global60")
+    let removed = try render("Minus50-Global60")
+    let doubled = try render("Minus10Twin-Global60")
+    func edge(_ image: Surface) -> Float { image.pixel(x: 56, y: 80).r - image.pixel(x: 54, y: 80).r }
+    let base = edge(source)
+    let increment = edge(global) - base
+    XCTAssertGreaterThan(increment, 0.01)
+    XCTAssertEqual((edge(initial) - base) / increment, 0.8, accuracy: 0.002)
+    XCTAssertEqual((edge(doubled) - base) / increment, 0.6, accuracy: 0.002)
+    XCTAssertEqual((edge(half) - base) / increment, 0.5, accuracy: 0.002)
+    XCTAssertEqual(edge(removed), base)
+    let whollyCovered = IntRect(x: 0, y: 0, width: source.width, height: 195)
+    let whollyOutside = IntRect(x: 0, y: 278, width: source.width, height: source.height - 278)
+    XCTAssertEqual(try removed.cropped(to: whollyCovered), try source.cropped(to: whollyCovered))
+    XCTAssertEqual(try removed.cropped(to: whollyOutside), try global.cropped(to: whollyOutside))
+  }
+
+  func testPagedLocalSharpnessKeepsUnchangedTilesImplicit() throws {
+    var original = try Surface(width: 512, height: 256, depth: .u16, fill: Pixel(0.32, 0.32, 0.32, 0.72))
+    original.setPixel(x: 447, y: 96, Pixel(0.64, 0.64, 0.64, 0.72))
+    let mask = RawLocalMask(name: "Soften right edge", full: PathPoint(0.85, 0.5), zero: PathPoint(0.8, 0.5),
+      adjustments: ["sharpness": -75])
+    let field = try CameraRawLocalSharpness(masks: [mask], width: original.width,
+      height: original.height, globalAmount: 0, luminance: nil, color: nil)
+    let result = try CameraRawEngine.developPaged(original, settings: .init(), localSharpness: field)
+    XCTAssertLessThan(result.tileCount, 6)
+    XCTAssertLessThan(result.pixel(x: 447, y: 96).r, original.pixel(x: 447, y: 96).r)
+    let outside = IntRect(x: 0, y: 0, width: 384, height: original.height)
+    XCTAssertEqual(try result.cropped(to: outside), try original.cropped(to: outside))
+  }
+
+  @MainActor func testRawLocalSharpnessKeepsOriginalAndNegotiatesArchive() async throws {
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/Raw/synthetic-bayer.dng")
+    let input = try Data(contentsOf: fixture)
+    let original = try RawSourceIO.open(input, fileName: "Owned sensor.dng")
+    let id = try XCTUnwrap(original.activeLayerID)
+    let base = try XCTUnwrap(original.layers[0].smartObject?.rawDevelopment)
+    let settings = try CameraRawXMP.read(sharpnessReference("Proposed-Local-Sharpness-Minus50-Global60.xmp"), into: base)
+    let masks = try XCTUnwrap(settings.localMasks)
+    XCTAssertEqual(try XCTUnwrap(masks.first)[.sharpness], -50)
+    XCTAssertEqual(settings.adjustments.sharpenAmount, 60)
+    XCTAssertEqual(try CameraRawXMP.read(CameraRawXMP.write(settings), into: base).localMasks, masks)
+    var expected = original
+    try RawSourceIO.command(in: original, layerID: id, settings: settings).apply(to: &expected)
+    XCTAssertNotEqual(expected.layers[0].content, original.layers[0].content)
+    var globalOnlySettings = settings
+    globalOnlySettings.localMasks = nil
+    var globalOnly = original
+    try RawSourceIO.command(in: original, layerID: id, settings: globalOnlySettings).apply(to: &globalOnly)
+    XCTAssertNotEqual(expected.layers[0].content, globalOnly.layers[0].content)
+    XCTAssertEqual(expected.layers[0].smartObject?.data, input)
+    XCTAssertEqual(expected.minimumArchiveVersion, RawLocalMask.localSharpnessArchiveVersion)
+
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      service.setDocumentTransfersEnabled(true)
+      try service.share(shared)
+      let shareID = try XCTUnwrap(service.shares.first?.id)
+      let path = "/v1/documents/\(shareID)/file.photato"
+      let settingsJSON = try JSONSerialization.jsonObject(with: JSONEncoder().encode(settings))
+      let applied = try await helper.edit(service, shared, "raw.develop",
+        ["layerID": id.uuidString, "settings": settingsJSON], timeout: 20)
+      XCTAssertEqual(applied, 200)
+      XCTAssertEqual(shared.store.document, expected)
+      let old = try await helper.request(service, path: path,
+        headers: ["X-Photato-Archive-Version": String(RawLocalMask.spatialEffectsArchiveVersion)])
+      XCTAssertEqual(old.0.statusCode, 422)
+      let saved = try await helper.request(service, path: path,
+        headers: ["X-Photato-Archive-Version": String(RawLocalMask.localSharpnessArchiveVersion)])
+      XCTAssertEqual(saved.0.statusCode, 200)
+      XCTAssertEqual(try NativeArchive.decode(saved.1), expected)
+      let undo = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undo, 200)
+      XCTAssertEqual(shared.store.document, original)
+    }
+  }
+
   @MainActor func testAdobeLocalSpatialEffectsRenderInWorkspaceAndHTTP() async throws {
     let input = try RasterIO.read(localEffectsReference("Owned-Local-Effects.png"))
     let source = try raster(input)

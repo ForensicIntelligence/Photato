@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 882.** Camera Raw supports signed local Sharpness and improves Amount response. [Qualification](docs/SOURCE_PUBLICATION_882.md).
+
 **Source checkpoint 879.** Large Camera Raw masks retain untouched sparse tiles. [Qualification](docs/SOURCE_PUBLICATION_879.md).
 
 **Source checkpoint 878.** Camera Raw masks support Texture, Clarity, and Dehaze for RAW and RGB. [Qualification](docs/SOURCE_PUBLICATION_878.md).

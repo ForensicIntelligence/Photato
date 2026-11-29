@@ -631,6 +631,7 @@ enum RawLinearMaskAPI {
     "colorRangeNativeArchiveVersion": RawDevelopment.colorRangeMaskArchiveVersion,
     "brushNativeArchiveVersion": RawDevelopment.brushMaskArchiveVersion,
     "spatialEffectsNativeArchiveVersion": RawLocalMask.spatialEffectsArchiveVersion,
+    "localSharpnessNativeArchiveVersion": RawLocalMask.localSharpnessArchiveVersion,
     "automaticNativeArchiveVersion": RawDevelopment.automaticMaskArchiveVersion,
     "objectNativeArchiveVersion": RawDevelopment.objectMaskArchiveVersion,
     "skyNativeArchiveVersion": RawDevelopment.skyMaskArchiveVersion,

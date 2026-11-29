@@ -921,10 +921,9 @@ public enum RawSourceIO {
       rgb.exposure = 0
       for index in masks.indices { masks[index][.exposure] = 0 }
     }
-    let developed = try CameraRawEngine.develop(exposed ?? sensor.pixels, settings: rgb,
-      maximumPixels: maximumPixels)
-    let locallyDeveloped = try RawLinearMaskRenderer.develop(developed, masks: masks,
-      luminance: sensor.luminance, colorPlane: sensor.colorRangeSamples, maximumPixels: maximumPixels)
+    let locallyDeveloped = try RawLinearMaskRenderer.develop(exposed ?? sensor.pixels, masks: masks,
+      luminance: sensor.luminance, colorPlane: sensor.colorRangeSamples, maximumPixels: maximumPixels,
+      globalSettings: rgb)
     let pixels = try RawGeometryRenderer.develop(locallyDeveloped, geometry: settings.geometry, crop: settings.crop)
     return (try (settings.orientation ?? .up).applying(to: pixels), settings, sensor)
   }

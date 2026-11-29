@@ -2,15 +2,20 @@ import Foundation
 
 extension CameraRawEngine {
   struct DetailSettings {
+    private static let maximumGlobalCorrection: Float = 0.125
+
     let luminanceRadius: Int
     let luminanceEpsilon: Float
     let luminanceKeep: Float
     let colorSigma: Float
     let colorKeep: Float
     let sharpenSigma: Float
+    let moderateSofteningSigma: Float
+    let strongSofteningSigma: Float
     let maskSigma: Float
     let sharpenLimit: Float
     let sharpenAmount: Float
+    let localRadiusScale: Float
     let maskThreshold: Float
     let sharpenDetail: Float
 
@@ -22,15 +27,30 @@ extension CameraRawEngine {
       colorSigma = max(settings.noiseColor / 100 * 6 * settings.pixelScale, 0.3)
       colorKeep = settings.noiseColorDetail / 100 * 0.3
       sharpenSigma = max(settings.sharpenRadius * settings.pixelScale, 0.3)
+      moderateSofteningSigma = 3.375 * settings.pixelScale
+      strongSofteningSigma = 4.375 * settings.pixelScale
       maskSigma = max(settings.pixelScale, 0.5)
       sharpenLimit = 0.03 + settings.sharpenDetail / 100 * 0.3
-      sharpenAmount = settings.sharpenAmount / 100 * 1.2
+      // Estimate the gain from the measured global Amount response at Radius 1.
+      let strength = settings.sharpenAmount / 100
+      sharpenAmount = 4 * strength / (1 - 0.355 * strength)
+      localRadiusScale = pow(settings.sharpenRadius, -0.36)
       maskThreshold = settings.sharpenMasking / 100 * 0.08
       sharpenDetail = 0.5 + 0.5 * settings.sharpenDetail / 100
     }
 
     func sharpen(_ sample: Float, blurred: Float, index: Int, width: Int, height: Int,
-      mask: UnsafeBufferPointer<Float>) -> Float {
+      mask: UnsafeBufferPointer<Float>, localAmount: Float, softened: Float?, stronglySoftened: Float?) -> Float {
+      if localAmount < -50, let softened, let stronglySoftened {
+        // Use the measured moderate and strong blur scales, with a continuous onset at −50.
+        let step = (-localAmount - 50) / 25
+        if step <= 1 { return sample + (softened - sample) * sqrt(sqrt(step)) }
+        return softened + (stronglySoftened - softened) * (step - 1)
+      }
+      let positive = max(0, localAmount) / 100
+      let localGain = 4.8 * positive / (1 + positive) * localRadiusScale
+      let globalRetention = max(0, 1 + min(0, localAmount) / 50)
+      guard sharpenAmount * globalRetention != 0 || localGain != 0 else { return sample }
       var weight: Float = 1
       if maskThreshold > 0 {
         let x = index % width, y = index / width
@@ -38,8 +58,16 @@ extension CameraRawEngine {
         let gy = (mask[min(height - 1, y + 1) * width + x] - mask[max(0, y - 1) * width + x]) / 2
         weight = M.smooth(maskThreshold * 0.5, maskThreshold + 1e-4, sqrt(gx * gx + gy * gy))
       }
-      let high = min(sharpenLimit, max(-sharpenLimit, sample - blurred)) * sharpenDetail
-      return sample + sharpenAmount * high * weight
+      let highPass = sample - blurred
+      let localDetail = min(sharpenLimit, max(-sharpenLimit, highPass)) * sharpenDetail
+      let limit = Self.maximumGlobalCorrection
+      let globalResponse = sharpenAmount == 0 ? 0 : tanh(highPass * sharpenDetail * sharpenAmount / limit)
+
+      // Global correction saturates on strong edges. A negative mask reduces that
+      // correction; positive local detail has less room where it already saturates.
+      let globalCorrection = limit * globalResponse * globalRetention
+      let localCorrection = localGain * localDetail * (1 - globalResponse * globalResponse)
+      return sample + (globalCorrection + localCorrection) * weight
     }
   }
 
@@ -52,7 +80,8 @@ extension CameraRawEngine {
     return RGB(r, g, b)
   }
 
-  static func detail(_ p: inout [RGB], _ w: Int, _ h: Int, _ s: CameraRawSettings) throws {
+  static func detail(_ p: inout [RGB], _ w: Int, _ h: Int, _ s: CameraRawSettings,
+    localSharpness: CameraRawLocalSharpness?) throws {
     let detail = DetailSettings(s)
     var y = p.map(M.luma), cb = p.indices.map { p[$0].z - y[$0] }, cr = p.indices.map { p[$0].x - y[$0] }
     if s.noiseLuminance > 0 {
@@ -66,21 +95,30 @@ extension CameraRawEngine {
         cr[i] = r[i] + (cr[i] - r[i]) * detail.colorKeep
       }
     }
-    if s.sharpenAmount > 0 {
-      let blur = try M.gaussian(y, w, h, detail.sharpenSigma)
-      let mask = s.sharpenMasking > 0 ? try M.gaussian(y, w, h, detail.maskSigma) : y
+    if detail.sharpenAmount != 0 || localSharpness != nil {
+      let sharpens = detail.sharpenAmount > 0 || localSharpness?.canSharpen == true
+      let blur = sharpens ? try M.gaussian(y, w, h, detail.sharpenSigma) : y
+      let mask = sharpens && s.sharpenMasking > 0 ? try M.gaussian(y, w, h, detail.maskSigma) : y
+      let softened = localSharpness?.canSoften == true
+        ? try M.gaussian(y, w, h, detail.moderateSofteningSigma) : nil
+      let stronglySoftened = localSharpness?.canSoften == true
+        ? try M.gaussian(y, w, h, detail.strongSofteningSigma) : nil
       try mask.withUnsafeBufferPointer { mask in
         for py in 0..<h {
           try Task.checkCancellation()
           for px in 0..<w {
             let i = py * w + px
-            y[i] = detail.sharpen(y[i], blurred: blur[i], index: i, width: w, height: h, mask: mask)
+            y[i] = detail.sharpen(y[i], blurred: blur[i], index: i, width: w, height: h, mask: mask,
+              localAmount: localSharpness?.amount(at: i) ?? 0,
+              softened: softened?[i], stronglySoftened: stronglySoftened?[i])
           }
         }
       }
     }
+    let keepUnchanged = localSharpness != nil && !hasDetailAdjustments(s)
     for i in p.indices {
       if i % w == 0 { try Task.checkCancellation() }
+      if keepUnchanged && y[i] == M.luma(p[i]) { continue }
       p[i] = detailRGB(luma: y[i], cb: cb[i], cr: cr[i])
     }
   }

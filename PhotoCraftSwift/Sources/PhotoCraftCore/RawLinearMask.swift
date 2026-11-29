@@ -4,7 +4,7 @@ import Foundation
 public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
   public enum Adjustment: String, CaseIterable, Sendable {
     case exposure, contrast, highlights, shadows, whites, blacks, temperature, tint, saturation
-    case texture, clarity, dehaze
+    case texture, clarity, dehaze, sharpness
 
     public var title: String { rawValue.capitalized }
     public var range: ClosedRange<Float> { self == .exposure ? -4...4 : -100...100 }
@@ -60,6 +60,9 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
   public static let maximumCount = 32
   public static let maximumNameBytes = 128
   public static let spatialEffectsArchiveVersion = 114
+  public static let localSharpnessArchiveVersion = 115
+
+  var hasLocalSharpness: Bool { adjustments[Adjustment.sharpness.rawValue] != nil }
 
   var hasSpatialEffects: Bool {
     adjustments[Adjustment.texture.rawValue] != nil
@@ -213,13 +216,13 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
 
   package var colorSettings: CameraRawSettings {
     var result = CameraRawSettings()
-    for control in Adjustment.allCases {
+    for control in Adjustment.allCases where control != .sharpness {
       result[control.rawValue] = self[control] * amount
     }
     // The adjustment engine admits ±5 EV. A boosted local correction uses
     // successive exposures when its effective value exceeds that range.
     result.exposure = min(5, max(-5, result.exposure))
-    for control in Adjustment.allCases where control != .exposure {
+    for control in Adjustment.allCases where control != .exposure && control != .sharpness {
       result[control.rawValue] = min(100, max(-100, result[control.rawValue]))
     }
     return result
@@ -331,10 +334,59 @@ package struct RawRadialGeometry {
   }
 }
 
+struct CameraRawLocalSharpness {
+  private struct Correction {
+    let amount: Float
+    let coverage: RawMaskCoverage
+    let luminance: CameraRawScalarPlane?
+    let color: RawColorSamplePlane?
+  }
+
+  private let corrections: [Correction]
+  private let width: Int
+  private let height: Int
+  let canSharpen: Bool
+  let canSoften: Bool
+
+  init?(masks: [RawLinearMask], width: Int, height: Int, globalAmount: Float,
+    luminance: CameraRawScalarPlane?, color: RawColorSamplePlane?) throws {
+    let size = CGSize(width: width, height: height)
+    let bounds = IntRect(x: 0, y: 0, width: width, height: height)
+    let corrections: [Correction] = try masks.compactMap { mask in
+      let amount = mask[.sharpness] * mask.amount
+      guard !mask.isIdentity, amount != 0 else { return nil }
+      let light = mask.requiresLuminance ? luminance : nil
+      let colorSamples = mask.requiresColorSamples ? color : nil
+      let coverage = try RawMaskCoverage(mask: mask, size: size, includesLuminance: light != nil, colorPlane: colorSamples)
+      guard !coverage.isOutside(bounds) else { return nil }
+      return Correction(amount: amount, coverage: coverage, luminance: light, color: colorSamples)
+    }
+    let canSharpen = corrections.contains { $0.amount > 0 }
+    let negativeTotal = corrections.reduce(Float.zero) { $0 + min(0, $1.amount) }
+    let canSoften = negativeTotal < -50
+    guard canSharpen || canSoften || (globalAmount > 0 && negativeTotal < 0) else { return nil }
+    self.corrections = corrections
+    self.width = width
+    self.height = height
+    self.canSharpen = canSharpen
+    self.canSoften = canSoften
+  }
+
+  func amount(at index: Int) -> Float {
+    let point = PathPoint((Double(index % width) + 0.5) / Double(width),
+      (Double(index / width) + 0.5) / Double(height))
+    let amount = corrections.reduce(Float.zero) { sum, correction in
+      sum + correction.amount * correction.coverage.coverage(at: point,
+        luminance: correction.luminance?[index], color: correction.color?[index])
+    }
+    return min(100, max(-100, amount))
+  }
+}
+
 package enum RawLinearMaskRenderer {
   package static func develop(_ source: Surface, masks: [RawLinearMask],
     luminance: CameraRawScalarPlane? = nil, colorPlane: RawColorSamplePlane? = nil, maximumPixels: Int,
-    renderedRGB: Bool = false) throws -> Surface {
+    renderedRGB: Bool = false, globalSettings: CameraRawSettings = .init()) throws -> Surface {
     if let luminance, (luminance.width != source.width || luminance.height != source.height) {
       throw CraftError.invalid("Camera Raw luminance samples do not match the source dimensions.")
     }
@@ -344,10 +396,14 @@ package enum RawLinearMaskRenderer {
     let calibratedExposure = renderedRGB && source.depth != .f32 && source.colorEncoding == .sRGB
     let size = CGSize(width: source.width, height: source.height)
     let bounds = IntRect(x: 0, y: 0, width: source.width, height: source.height)
-    var result = source
+    let sharpness = try CameraRawLocalSharpness(masks: masks, width: source.width, height: source.height,
+      globalAmount: globalSettings.sharpenAmount, luminance: luminance, color: colorPlane)
+    var result = try CameraRawEngine.develop(source, settings: globalSettings,
+      localSharpness: sharpness, maximumPixels: maximumPixels)
     for mask in masks where !mask.isIdentity {
       var settings = mask.colorSettings
       let exposure = mask[.exposure] * mask.amount
+      if settings.isIdentity && exposure == 0 { continue }
       let light = mask.requiresLuminance ? luminance : nil
       let color = mask.requiresColorSamples ? colorPlane : nil
       let coverage = try RawMaskCoverage(mask: mask, size: size, includesLuminance: light != nil, colorPlane: color)

@@ -467,10 +467,20 @@ final class WorkflowGuideTests: XCTestCase {
   }
 
   func open() {
-    let timer = Timer(timeInterval: 0.2, repeats: false) { [self] _ in
+    let deadline = ProcessInfo.processInfo.systemUptime + 0.5
+    let popupLevel = Int(CGWindowLevelForKey(.popUpMenuWindow))
+    let timer = Timer(timeInterval: 0.02, repeats: true) { [self] _ in
       MainActor.assumeIsolated {
-        frame = item.accessibilityFrame()
-        outline = guide.highlighter.overlay
+        let row = item.accessibilityFrame()
+        let panel = guide.highlighter.overlay
+        // AppKit positions the row after menu tracking begins. Give the production
+        // layout retry time to find it before cancelling the popup.
+        let isRowOutlined = panel.map {
+          !row.isEmpty && $0.level.rawValue > popupLevel && $0.frame.contains(row)
+        } ?? false
+        guard isRowOutlined || ProcessInfo.processInfo.systemUptime >= deadline else { return }
+        frame = row
+        outline = panel
         menu.cancelTracking()
       }
     }

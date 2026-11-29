@@ -183,11 +183,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:879 -->
+<!-- current-status-step:882 -->
 
-Large Camera Raw masks preserve original sparse layer storage. The diary records the full output-byte comparison on an owned RGB16 canvas.
+Photato improves detail at common sharpening strengths and limits the strongest corrections on edges. Mean RGB8 error on the independent chart fell from 1.252 to 0.695 at Amount 42 and from 3.024 to 1.372 at Amount 85. The Radius 1.4, Detail 60 and Masking 40 result still needs work. Mean error on that case rose from 1.312 to 1.331.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-879) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_879.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-882) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_882.md).
 
 <!-- current-status:end -->
 
@@ -1273,5 +1273,8 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 877 | [Improve positive Camera Raw Dehaze](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-877) |
 | 2026-11-29 | 878 | [Add Texture, Clarity, and Dehaze to Camera Raw masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-878) |
 | 2026-11-29 | 879 | [Keep large Camera Raw masks sparse](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-879) |
+| 2026-11-29 | 880 | [Test signed Sharpness in native Camera Raw masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-880) |
+| 2026-11-29 | 881 | [Calibrate local sharpening and softening](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-881) |
+| 2026-11-29 | 882 | [Improve Camera Raw sharpening at common Amount settings](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-882) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

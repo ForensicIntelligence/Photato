@@ -1,3 +1,5 @@
+> **Source checkpoint 882.** Signed Sharpness is editable in RAW and RGB masks. The Camera Raw Amount response is closer on the two tested charts. [Qualification](SOURCE_PUBLICATION_882.md).
+
 > **Source checkpoint 879.** Large Camera Raw masks retain untouched sparse tiles. [Qualification](SOURCE_PUBLICATION_879.md).
 
 > **Source checkpoint 878.** Camera Raw masks support Texture, Clarity, and Dehaze on RAW and RGB layers. [Qualification](SOURCE_PUBLICATION_878.md).

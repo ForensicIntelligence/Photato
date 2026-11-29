@@ -13,40 +13,46 @@ public enum CameraRawEngine {
   }
 
   public static func develop(_ source: Surface, settings s: CameraRawSettings, maximumPixels: Int = RasterFilterEngine.maximumPixels) throws -> Surface {
+    try develop(source, settings: s, localSharpness: nil, maximumPixels: maximumPixels)
+  }
+
+  static func develop(_ source: Surface, settings s: CameraRawSettings,
+    localSharpness: CameraRawLocalSharpness?, maximumPixels: Int) throws -> Surface {
     try s.validate(); try Task.checkCancellation()
     guard (1...Surface.maxPixels).contains(maximumPixels), source.width <= maximumPixels/source.height else { throw CraftError.unsupported("Camera Raw exceeds its pixel budget.") }
-    if s.isIdentity { return source }
+    if s.isIdentity && localSharpness == nil { return source }
     if let masks = s.renderedMasks, masks.contains(where: { !$0.isIdentity }) {
       var global = s
       global.renderedMasks = nil
-      let adjusted = try develop(source, settings: global, maximumPixels: maximumPixels)
       let samples = try RenderedCameraRawMaskSamples(source,
         needsLuminance: masks.contains { !$0.isIdentity && $0.requiresLuminance },
         needsColor: masks.contains { !$0.isIdentity && $0.requiresColorSamples })
-      return try RawLinearMaskRenderer.develop(adjusted, masks: masks, luminance: samples.luminance,
-        colorPlane: samples.color, maximumPixels: maximumPixels, renderedRGB: true)
+      return try RawLinearMaskRenderer.develop(source, masks: masks, luminance: samples.luminance,
+        colorPlane: samples.color, maximumPixels: maximumPixels, renderedRGB: true, globalSettings: global)
     }
     if source.width * source.height > Surface.maximumDensePixels {
-      if source.tileCount == 0, hasIndependentLightAdjustments(source, settings: s),
+      if localSharpness == nil, source.tileCount == 0, hasIndependentLightAdjustments(source, settings: s),
         s.temperature != 0 || s.tint != 0 || s.exposure != 0 {
         let sample = try source.reframedImplicitValue(width: 1, height: 1)
         let adjusted = try applyLightGains(sample, gains: lightGains(s))
         return try source.reframedImplicitValue(width: source.width, height: source.height,
           sample: adjusted.pixel(x: 0, y: 0), linear: false)
       }
-      return try developPaged(source, settings: s)
+      return try developPaged(source, settings: s, localSharpness: localSharpness)
     }
-    return try developBand(source, settings: s, canvasHeight: source.height, top: 0)
+    return try developBand(source, settings: s, canvasHeight: source.height, top: 0, localSharpness: localSharpness)
   }
 
   private static func developBand(_ source: Surface, settings s: CameraRawSettings,
-    canvasHeight: Int, top: Int) throws -> Surface {
+    canvasHeight: Int, top: Int, localSharpness: CameraRawLocalSharpness? = nil) throws -> Surface {
     let adjustsLightGains = s.temperature != 0 || s.tint != 0 || s.exposure != 0
-    if adjustsLightGains, hasIndependentLightAdjustments(source, settings: s) {
+    if localSharpness == nil, adjustsLightGains, hasIndependentLightAdjustments(source, settings: s) {
       return try applyLightGains(source, gains: lightGains(s))
     }
     var pixels = try prepareRGB(source, settings: s)
-    if hasDetailAdjustments(s) { try detail(&pixels, source.width, source.height, s) }
+    if hasDetailAdjustments(s) || localSharpness != nil {
+      try detail(&pixels, source.width, source.height, s, localSharpness: localSharpness)
+    }
     return try finishBand(&pixels, source: source, settings: s, canvasHeight: canvasHeight, top: top)
   }
 
@@ -101,14 +107,23 @@ public enum CameraRawEngine {
     try effects(&pixels, w, h, settings, canvasHeight: canvasHeight, top: top)
     var result = source
     for y in 0..<h { try Task.checkCancellation(); for x in 0..<w {
-      let p = pixels[y*w+x], alpha = source.pixel(x:x,y:y).a
+      let p = pixels[y*w+x], original = source.pixel(x:x,y:y)
       guard p.x.isFinite,p.y.isFinite,p.z.isFinite else { throw CraftError.invalid("Nonfinite Camera Raw result.") }
-      result.setPixel(x:x,y:y,Pixel(p.x,p.y,p.z,alpha))
+      if p.x.bitPattern == original.r.bitPattern && p.y.bitPattern == original.g.bitPattern
+        && p.z.bitPattern == original.b.bitPattern { continue }
+      result.setPixel(x:x,y:y,Pixel(p.x,p.y,p.z,original.a))
     } }
     return result
   }
   package static func developPaged(_ source: Surface, settings: CameraRawSettings) throws -> Surface {
-    if hasDetailAdjustments(settings) { return try developPagedDetail(source, settings: settings) }
+    try developPaged(source, settings: settings, localSharpness: nil)
+  }
+
+  static func developPaged(_ source: Surface, settings: CameraRawSettings,
+    localSharpness: CameraRawLocalSharpness?) throws -> Surface {
+    if hasDetailAdjustments(settings) || localSharpness != nil {
+      return try developPagedDetail(source, settings: settings, localSharpness: localSharpness)
+    }
     if usesSpatialPreparation(settings) { return try developPagedTone(source, settings: settings) }
     let paged = try Surface.PagedBuilder(width: source.width, height: source.height,
       depth: source.depth, fill: source.defaultPixel, colorEncoding: source.colorEncoding)

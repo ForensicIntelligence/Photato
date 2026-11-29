@@ -11409,6 +11409,27 @@
       "link": "DEVLOG.md#dev-step-879",
       "section_sha256": "b6f772558b534c7c6c453b76c9a42d54dce4d022c06323b31c00bf66d6f91f6f",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-880",
+      "title": "2026-11-29 \u2014 Step 880 \u2014 Test signed Sharpness in native Camera Raw masks",
+      "link": "DEVLOG.md#dev-step-880",
+      "section_sha256": "7ba4a6387bf1ff59fb9262502fb09042145d9cc81fad0c4a6c0d0454bc0e3295",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-881",
+      "title": "2026-11-29 \u2014 Step 881 \u2014 Calibrate local sharpening and softening",
+      "link": "DEVLOG.md#dev-step-881",
+      "section_sha256": "5150220a74ff7f36c1cc6f3c4cc58cb353aa38a234199db9fe43f998412a73b4",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-882",
+      "title": "2026-11-29 \u2014 Step 882 \u2014 Improve Camera Raw sharpening at common Amount settings",
+      "link": "DEVLOG.md#dev-step-882",
+      "section_sha256": "684cd655d514a57d40a5d028e05e3fd3fb7aeec44f52a058915e48f985950856",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14244,8 +14265,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "9cb82b0df3d2ff65b9bce5a22861e5382e93b14730e6fad56d000d112978034b",
-      "bytes": 198807,
+      "sha256": "2f6c75bd876478208994ecdce58e83cd8637acdfaf8303881bfa3c074ce023af",
+      "bytes": 198957,
       "rolling_current_snapshot": false
     },
     {
@@ -15966,8 +15987,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "90608460fc31d064e2eebd9caac3d6e36da2d33eafc9090a347030bcf60e7c6f",
-      "bytes": 809931,
+      "sha256": "a57a6abdeeb7287bfa15362046ab23964205c69982ab439511ce8fa5d71519b6",
+      "bytes": 810396,
       "rolling_current_snapshot": false
     },
     {
@@ -16274,6 +16295,12 @@
       "path": "docs/CAMERA_RAW_LANDSCAPE_REFERENCE_850.json",
       "sha256": "d7f6df345bb18d133ff035c3134a380d322a08316bfdb063fde205cb913170f0",
       "bytes": 12418,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/CAMERA_RAW_LOCAL_SHARPNESS_CALIBRATION_881.json",
+      "sha256": "a2fd6d529956d46f447235632156afc4a567c1105fc679482bb668a5c4154134",
+      "bytes": 58185,
       "rolling_current_snapshot": false
     },
     {
@@ -16770,8 +16797,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "d89156afedd8702e69483df440d20620f62c4d8d03e8b3322cebd39cfe819fe4",
-      "bytes": 411760,
+      "sha256": "c63c710ae3a684c8cb5909a4199881c6d5bcf6aa8a653d955c49416d9cf785d8",
+      "bytes": 411872,
       "rolling_current_snapshot": false
     },
     {
@@ -16890,8 +16917,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "336900fba6456fdb49810a25205799deede3d5efc1b86a162cc9614bf54e1dcf",
-      "bytes": 245844,
+      "sha256": "62260431cd772de6a7f92c7abad28ce8a46c36e1f543bb37cdcc33d48697a8fe",
+      "bytes": 246101,
       "rolling_current_snapshot": false
     },
     {
@@ -16968,14 +16995,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "f26bacbec9f78fc9841e855f72013fe77044f40ce2798d60f86fba8b3a5854e0",
-      "bytes": 1199005,
+      "sha256": "58d342a00cd3caf4b0f3f14d90a12958556ee753fdd01cc8ecfaabe763df06a1",
+      "bytes": 1201351,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "861bd612bd2eca13c18ee894f6f55ddeef5faeb48723fae19bc4d4350891752f",
-      "bytes": 5387225,
+      "sha256": "6a7ac25241f54f7ded7f5eb21859a49275bc813f519fe9666633c76a2a0ae97d",
+      "bytes": 5389335,
       "rolling_current_snapshot": false
     },
     {
@@ -25607,6 +25634,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_882.json",
+      "sha256": "67869864b01a1fc431aa905df76915985cd3adeb4a1cad3e5c011576bf1d50cf",
+      "bytes": 163148,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_882.md",
+      "sha256": "c4b1bfebdf98a2fda9c36563fd1d1ce664bd480c173d8b4aa7daf55d4ca95459",
+      "bytes": 3099,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26166,8 +26205,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "72f97bca2494799c9955d69fa29a7b6651d94dfbb69477d2d3a4a6b08e39da98",
-      "bytes": 543794,
+      "sha256": "8b25c527eb1c7966e646e91337413601d79b1623c64bf5b411eb42c114e1a871",
+      "bytes": 543986,
       "rolling_current_snapshot": false
     },
     {
@@ -28680,8 +28719,8 @@
     }
   ],
   "counts": {
-    "milestones": 879,
-    "evidence_files": 2408,
+    "milestones": 882,
+    "evidence_files": 2411,
     "logs": 0,
     "missing_explicit_references": 704
   }

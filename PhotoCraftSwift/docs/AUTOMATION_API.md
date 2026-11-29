@@ -1762,6 +1762,8 @@ Use `raw.develop` with `settings.localMasks` to replace the editable gradient ma
 
 Texture, Clarity, and Dehaze take the keys `texture`, `clarity`, and `dehaze` inside each mask's `adjustments`. The same keys are available in `filter.apply` and `smartFilter.set` under `cameraRaw.renderedMasks`. The desktop Masking panel and supported XMP read and write the corresponding recipe. Use `X-Photato-Archive-Version: 114` or later to download a native archive holding these fields in a RAW Smart Object or editable Smart Filter. The Adobe Photoshop v2 LightroomEdits request has no corresponding local mask setting.
 
+Set a mask's `adjustments.sharpness` from −100 to 100 in the same endpoints. The covered positive values add sharpening using the photo's global `sharpenRadius`, `sharpenDetail`, and `sharpenMasking`. The sum of the signed mask contributions reduces global sharpening between 0 and −50. Effective values below −50 soften detail. Camera Raw XMP uses `LocalSharpness`. Editable native files containing this adjustment require `X-Photato-Archive-Version: 115`.
+
 ```json
 {"command":"raw.develop","revision":"CURRENT_REVISION","parameters":{"layerID":"RAW_LAYER_UUID","settings":{"localMasks":[{"id":"2E5DBFC5-ADFE-4325-9DFE-5D1E5F615069","gradientID":"B5F2AA89-6C3A-477D-BA75-F6A71CFA05CC","name":"Window light","gradientName":"Linear Gradient 1","full":{"x":0.25,"y":0.5},"zero":{"x":0.75,"y":0.5},"inverted":false,"enabled":true,"amount":1,"adjustments":{"exposure":-1.25,"saturation":-20}}]}}}
 ```
