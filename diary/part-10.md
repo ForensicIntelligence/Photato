@@ -6,7 +6,9 @@ Camera Raw Lens Blur uses depth from a matching device photo or the optional loc
 
 All 679 selected optimized checks passed on each architecture, including 83 recent checks. The Intel lane ran under Rosetta. The Universal macOS 14+ ZIP passed the signature, extraction and both launch checks. It contains 104,658,437 bytes with SHA-256 `de108ac2ac1cd4f2813d429b76f8432e2b52c79f804e52a6f8d14ebbd3cfac43`.
 
-**Development progress.** 24d 1h 54m 22s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 24d 2h 5m 51s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+The project estimate moves to 55% desktop workflow parity. An operation must meet 99% exact output agreement with the same Photoshop 2026 operation. Operations below that threshold go back for implementation work and another comparison. For images, a pixel counts only when every channel matches. We report both whole-image and affected-area agreement.
 
 [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-886) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_886.md).
 

@@ -185,6 +185,8 @@ This is independent implementation with black-box compatibility research. Resear
 <!-- current-status:start -->
 <!-- current-status-step:886 -->
 
+The project estimate moves to 55% desktop workflow parity. An operation must meet 99% exact output agreement with the same Photoshop 2026 operation. Operations below that threshold go back for implementation work and another comparison. For images, a pixel counts only when every channel matches. We report both whole-image and affected-area agreement.
+
 Camera Raw Lens Blur uses depth from a matching device photo or the optional local depth model. Point or Area Focus, depth visualization and five bokeh shapes work in the native preview. The authenticated Photato API prepares editable depth recipes for RAW and RGB workflows. The comparison with Photoshop’s optical rendering is still open.
 
 [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-886) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_886.md).

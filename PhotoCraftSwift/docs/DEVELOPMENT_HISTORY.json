@@ -11456,7 +11456,7 @@
       "id": "dev-step-886",
       "title": "2026-11-29 \u2014 Step 886 \u2014 Develop Camera Raw photos with editable Lens Blur",
       "link": "DEVLOG.md#dev-step-886",
-      "section_sha256": "f0489fb804da221b27f51f7bbe947f856a9bd7929526251c3d2608de990a882f",
+      "section_sha256": "10f88569c417b3f2c88c25bb46da0069410e87c8d11e6ebbc0e84d65102fe173",
       "references_explicitly_named_in_entry": []
     }
   ],
@@ -16945,8 +16945,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "fb48f79f7cfa8e5a1fd61617c58cabbf73fa3cd831192b0636eaa88c3a3e508e",
-      "bytes": 247069,
+      "sha256": "38ea14cc3fb134ac3be60bcd9a36f6be2c1573071a9724f487ac20d17b5dfaa2",
+      "bytes": 247368,
       "rolling_current_snapshot": false
     },
     {
@@ -17023,14 +17023,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "3d6ae27891a990615fde2ec66993a9a01cd436c9a6c816bb8967407b1095423d",
-      "bytes": 1205851,
+      "sha256": "3b4df1661ce357e9d80fcc88596bfaf3deabeb183731c75705cd4365a80588a9",
+      "bytes": 1206558,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "cc1badfa55201f17ef824a1c18c3d0a1531b94b655ccdc8539bdb4f4dfd04fd4",
-      "bytes": 5393899,
+      "sha256": "1f738a4b33dbda1c69256a55a5424743f3b6f5f249f1bfa1a92779326e4e0a54",
+      "bytes": 5394252,
       "rolling_current_snapshot": false
     },
     {

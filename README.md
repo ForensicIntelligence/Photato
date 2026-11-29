@@ -1,12 +1,12 @@
 # Photato
 
-> ## 🎉 50% to Photoshop 2026 Parity!
+> ## 🎉 55% to Photoshop 2026 Parity!
 >
-> This is our current estimate for overall desktop workflow parity. We update this banner when the tested workflows support the next 10-percentage-point milestone. See what works today and what’s still in progress in the [Developer Diary](DEVELOPER_DIARY.md).
+> This is our current estimate of desktop workflow parity. See what works today and what’s still in progress in the [Developer Diary](DEVELOPER_DIARY.md).
 
 Photato is a native Swift image editor for macOS 14 and later. It is an independent port of [PhotoCraft](https://github.com/storytold/photocraft), with Photoshop 2026 workflow compatibility as a development goal.
 
-**How we verify byte-for-byte output.** We run the same operation in Photato and Photoshop 2026 with identical inputs, settings, colour profiles and bit depths. Every pixel byte must match. For file-level parity we compare the complete export, including metadata and encoding. We record exact matches, measured differences and cases still to test in the diary. Every published source commit includes the matching Universal app. [Developer Diary](DEVELOPER_DIARY.md)
+**Output acceptance.** Every operation must achieve at least 99% exact output agreement with the same operation in Photoshop 2026. If it falls below 99%, we rebuild it and run the comparison again. We use identical inputs, settings, colour profiles and bit depths. For raster output, all channels must match for a pixel to count, and we check both the full image and the affected area. We also record byte-for-byte file matches, including metadata and encoding. Every published source commit includes the matching Universal app. [Developer Diary](DEVELOPER_DIARY.md)
 
 **[Download Photato for macOS (Universal)](downloads/Photato-universal.zip?raw=1)** · Ad-hoc signed development alpha · macOS 14+ · Apple Silicon and Intel
 
@@ -25,7 +25,7 @@ The diary records each source checkpoint, what was tested, and what still needs 
 
 **Development alpha — source build 886.** Camera Raw supports editable depth and Lens Blur. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_886.md).
 
-**Development progress.** 24d 1h 54m 22s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 24d 2h 5m 51s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 

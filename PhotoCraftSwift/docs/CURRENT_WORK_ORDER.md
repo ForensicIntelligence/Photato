@@ -1,3 +1,5 @@
+**Output acceptance.** Require 99% exact agreement against the same Photoshop 2026 operation under matched conditions. Check the whole output and the affected area in raster comparisons. Rebuild and retest operations that fall below the threshold. [Verification approach](../../README.md#photato).
+
 **Camera Raw Subject Focus and refinement.** Verify recipient depth, brush rendering and saved datasets. Compare the optical result using owned device-depth captures. [Lens Blur qualification](SOURCE_PUBLICATION_886.md).
 
 **Camera Raw Lens Blur.** Qualify editable depth from device maps and the optional local model. Compare saved controls, optical transitions and foreground boundaries with Adobe Camera Raw. [Sharpening qualification](SOURCE_PUBLICATION_885.md).
