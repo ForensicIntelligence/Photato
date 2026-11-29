@@ -1,3 +1,5 @@
+> **Source checkpoint 883.** Camera Raw sharpening Masking reduced RGB8 error at all six tested nonzero settings. [Qualification](SOURCE_PUBLICATION_883.md).
+
 > **Source checkpoint 882.** Signed Sharpness is editable in RAW and RGB masks. The Camera Raw Amount response is closer on the two tested charts. [Qualification](SOURCE_PUBLICATION_882.md).
 
 > **Source checkpoint 879.** Large Camera Raw masks retain untouched sparse tiles. [Qualification](SOURCE_PUBLICATION_879.md).

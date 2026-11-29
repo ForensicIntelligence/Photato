@@ -23,10 +23,10 @@ final class RenderedCameraRawMaskTests: XCTestCase {
       .appendingPathComponent(file))
   }
 
-  private func sharpnessReference(_ file: String) throws -> Data {
+  private func sharpnessReference(_ file: String, directory: String = "camera-raw-local-sharpness-881") throws -> Data {
     let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
       .deletingLastPathComponent().deletingLastPathComponent()
-    return try Data(contentsOf: root.appendingPathComponent("docs/reference/camera-raw-local-sharpness-881")
+    return try Data(contentsOf: root.appendingPathComponent("docs/reference").appendingPathComponent(directory)
       .appendingPathComponent(file))
   }
 
@@ -132,6 +132,28 @@ final class RenderedCameraRawMaskTests: XCTestCase {
       let adobe = try raster(RasterIO.read(sharpnessReference("Adobe-Local-Sharpness-\(label).png")))
       var settings = CameraRawSettings()
       settings.sharpenAmount = test.amount
+      let actual = try CameraRawEngine.develop(source, settings: settings)
+      let error = codeError(actual, versus: adobe, scale: 255, rows: 0..<source.height)
+      let mean = Double(error.total) / Double(source.width * source.height * 3)
+      XCTAssertLessThanOrEqual(mean, test.meanLimit, label)
+      XCTAssertLessThanOrEqual(error.maximum, test.peakLimit, label)
+      let paged = try CameraRawEngine.developPaged(source, settings: settings)
+      XCTAssertEqual(try paged.rgbaData(depth: .u8), try actual.rgbaData(depth: .u8), label)
+    }
+  }
+
+  func testSharpenMaskingMatchesIndependentAdobeReferences() throws {
+    let source = try raster(RasterIO.read(sharpnessReference("Owned-Masked-Detail.png")))
+    let cases: [(masking: Float, meanLimit: Double, peakLimit: Int)] = [
+      (40, 1.10, 28), (75, 0.92, 22)
+    ]
+    for test in cases {
+      let label = "Masking\(Int(test.masking))"
+      let reference = "Owned-Masked-Detail-Adobe-Detail25-Radius10-\(label).png"
+      let adobe = try raster(RasterIO.read(sharpnessReference(reference, directory: "camera-raw-sharpen-masking-883")))
+      var settings = CameraRawSettings()
+      settings.sharpenAmount = 60
+      settings.sharpenMasking = test.masking
       let actual = try CameraRawEngine.develop(source, settings: settings)
       let error = codeError(actual, versus: adobe, scale: 255, rows: 0..<source.height)
       let mean = Double(error.total) / Double(source.width * source.height * 3)

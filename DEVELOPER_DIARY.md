@@ -2,7 +2,17 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **882** · The 10 most recent entries, newest first.
+Source build **883** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 883 — Improve Camera Raw edge masking during sharpening
+
+The Detail renderer responds more gradually as Masking increases. Six RGB8 comparisons moved closer to Photoshop 2026 Camera Raw on two owned charts. On the held-out chart, the mean error at Masking 40 fell from 1.376 to 0.987 RGB8 levels. Dense and paged output agreed at eight and sixteen bits. Edge profiles and color reconstruction still differ from the Adobe references.
+
+The 66 selected Debug checks and 670 optimized checks per architecture passed. The Intel tests ran under Rosetta. Both variants passed the packaged launch checks. The signed macOS 14+ Universal ZIP contains 104,374,632 bytes with SHA-256 `4658f3a9bed5c83375bf9e8eca801f47b641f2e51b27afc5a1a7f5eac805d510`.
+
+**Development progress.** 23d 23h 20m 21s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-883) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_883.md).
 
 ## 2026-11-29 — Step 882 — Improve Camera Raw sharpening at common Amount settings
 
@@ -85,15 +95,3 @@ Both optimized builds passed 660 selected methods. The Intel slice ran under Ros
 The first negative Dehaze curve lifted the RGB channels toward white. Four references improved. On the new warm scene, the 99th-percentile error rose from 36 to 40 codes and the peak rose from 41 to 42. Build 874 stayed local.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-874).
-
-## 2026-11-29 — Step 873 — Speed up spatial Camera Raw previews
-
-Dehaze uses a sliding minimum to compute scene transmission. The Swift renderer retains the original edge clipping and the first value in a tie. Camera Raw and the Photato API share the same renderer.
-
-Photoshop 27.2.0 and Camera Raw 18.1.1 produced different RGB output at all ten nonzero settings on three owned sRGB charts. The saved PNG references and native channel comparisons document the gap. Physical frame pacing remains open.
-
-Both optimized builds passed 659 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,311,738 bytes with SHA-256 `09d63a1432edd9121934e66d6238ed374aefa27a04c5b244c940bc45cdc4c100`.
-
-**Development progress.** 23d 19h 32m 27s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-873) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_873.md).

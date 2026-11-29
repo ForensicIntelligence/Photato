@@ -35,7 +35,8 @@ extension CameraRawEngine {
       let strength = settings.sharpenAmount / 100
       sharpenAmount = 4 * strength / (1 - 0.355 * strength)
       localRadiusScale = pow(settings.sharpenRadius, -0.36)
-      maskThreshold = settings.sharpenMasking / 100 * 0.08
+      // Fit the edge transition to the measured Masking response on the owned chart.
+      maskThreshold = 0.136 * pow(settings.sharpenMasking / 100, 1.55)
       sharpenDetail = 0.5 + 0.5 * settings.sharpenDetail / 100
     }
 
@@ -56,7 +57,7 @@ extension CameraRawEngine {
         let x = index % width, y = index / width
         let gx = (mask[y * width + min(width - 1, x + 1)] - mask[y * width + max(0, x - 1)]) / 2
         let gy = (mask[min(height - 1, y + 1) * width + x] - mask[max(0, y - 1) * width + x]) / 2
-        weight = M.smooth(maskThreshold * 0.5, maskThreshold + 1e-4, sqrt(gx * gx + gy * gy))
+        weight = M.smooth(0, maskThreshold, sqrt(gx * gx + gy * gy))
       }
       let highPass = sample - blurred
       let localDetail = min(sharpenLimit, max(-sharpenLimit, highPass)) * sharpenDetail

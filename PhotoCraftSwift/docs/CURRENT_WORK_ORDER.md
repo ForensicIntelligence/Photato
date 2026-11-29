@@ -1,3 +1,5 @@
+**Camera Raw Detail.** Measure sharpening Radius and Detail on owned RGB and RAW inputs, including their interaction with edge masking. Check alpha, dense and paged rendering, and previews at reduced scale. [Qualification](SOURCE_PUBLICATION_883.md).
+
 **Camera Raw Detail.** Capture Masking at fixed Amount, Radius and Detail on both owned charts. Measure the edge and texture response before qualifying proportional color reconstruction on RAW and RGB16 sources. [Qualification](SOURCE_PUBLICATION_882.md).
 
 **Camera Raw spatial editing.** Compare separate positive and negative local effects on owned gradient and complex-mask references. Measure covered-sample fidelity and masked preview timing. [Qualification](SOURCE_PUBLICATION_879.md).

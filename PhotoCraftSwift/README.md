@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 883.** Sharpening better preserves low-contrast regions as Masking increases. [Qualification](docs/SOURCE_PUBLICATION_883.md).
+
 **Source checkpoint 882.** Camera Raw supports signed local Sharpness and improves Amount response. [Qualification](docs/SOURCE_PUBLICATION_882.md).
 
 **Source checkpoint 879.** Large Camera Raw masks retain untouched sparse tiles. [Qualification](docs/SOURCE_PUBLICATION_879.md).

@@ -901,7 +901,20 @@ For a readable account of the project from the beginning, see [Photato developme
 | 880 | 2026-11-29 | [Test signed Sharpness in native Camera Raw masks](#dev-step-880) |
 | 881 | 2026-11-29 | [Calibrate local sharpening and softening](#dev-step-881) |
 | 882 | 2026-11-29 | [Improve Camera Raw sharpening at common Amount settings](#dev-step-882) |
+| 883 | 2026-11-29 | [Improve Camera Raw edge masking during sharpening](#dev-step-883) |
 <!-- history-index:end -->
+
+<a id="dev-step-883"></a>
+
+## 2026-11-29 — Step 883 — Improve Camera Raw edge masking during sharpening
+
+The Detail renderer responds more gradually as Masking increases. Six RGB8 comparisons moved closer to Photoshop 2026 Camera Raw on two owned charts. On the held-out chart, the mean error at Masking 40 fell from 1.376 to 0.987 RGB8 levels. Dense and paged output agreed at eight and sixteen bits. Edge profiles and color reconstruction still differ from the Adobe references.
+
+The 66 selected Debug checks and 670 optimized checks per architecture passed. The Intel tests ran under Rosetta. Both variants passed the packaged launch checks. The signed macOS 14+ Universal ZIP contains 104,374,632 bytes with SHA-256 `4658f3a9bed5c83375bf9e8eca801f47b641f2e51b27afc5a1a7f5eac805d510`.
+
+**Development progress.** 23d 23h 20m 21s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-883) · [Qualification](SOURCE_PUBLICATION_883.md).
 
 <a id="dev-step-882"></a>
 

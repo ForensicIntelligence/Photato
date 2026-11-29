@@ -183,11 +183,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:882 -->
+<!-- current-status-step:883 -->
 
-Photato improves detail at common sharpening strengths and limits the strongest corrections on edges. Mean RGB8 error on the independent chart fell from 1.252 to 0.695 at Amount 42 and from 3.024 to 1.372 at Amount 85. The Radius 1.4, Detail 60 and Masking 40 result still needs work. Mean error on that case rose from 1.312 to 1.331.
+The Detail renderer responds more gradually as Masking increases. Six RGB8 comparisons moved closer to Photoshop 2026 Camera Raw on two owned charts. On the held-out chart, the mean error at Masking 40 fell from 1.376 to 0.987 RGB8 levels. Dense and paged output agreed at eight and sixteen bits. Edge profiles and color reconstruction still differ from the Adobe references.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-882) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_882.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-883) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_883.md).
 
 <!-- current-status:end -->
 
@@ -1276,5 +1276,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 880 | [Test signed Sharpness in native Camera Raw masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-880) |
 | 2026-11-29 | 881 | [Calibrate local sharpening and softening](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-881) |
 | 2026-11-29 | 882 | [Improve Camera Raw sharpening at common Amount settings](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-882) |
+| 2026-11-29 | 883 | [Improve Camera Raw edge masking during sharpening](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-883) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

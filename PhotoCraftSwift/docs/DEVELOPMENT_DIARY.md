@@ -1,3 +1,13 @@
+## 2026-11-29 — Step 883 — Improve Camera Raw edge masking during sharpening
+
+The Detail renderer responds more gradually as Masking increases. Six RGB8 comparisons moved closer to Photoshop 2026 Camera Raw on two owned charts. On the held-out chart, the mean error at Masking 40 fell from 1.376 to 0.987 RGB8 levels. Dense and paged output agreed at eight and sixteen bits. Edge profiles and color reconstruction still differ from the Adobe references.
+
+The 66 selected Debug checks and 670 optimized checks per architecture passed. The Intel tests ran under Rosetta. Both variants passed the packaged launch checks. The signed macOS 14+ Universal ZIP contains 104,374,632 bytes with SHA-256 `4658f3a9bed5c83375bf9e8eca801f47b641f2e51b27afc5a1a7f5eac805d510`.
+
+**Development progress.** 23d 23h 20m 21s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-883) · [Qualification](SOURCE_PUBLICATION_883.md).
+
 ## 2026-11-29 — Step 882 — Improve Camera Raw sharpening at common Amount settings
 
 Photato improves detail at common sharpening strengths and limits the strongest corrections on edges. Mean RGB8 error on the independent chart fell from 1.252 to 0.695 at Amount 42 and from 3.024 to 1.372 at Amount 85. The Radius 1.4, Detail 60 and Masking 40 result still needs work. Mean error on that case rose from 1.312 to 1.331.
@@ -3719,11 +3729,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:882 -->
+<!-- current-status-step:883 -->
 
-Photato improves detail at common sharpening strengths and limits the strongest corrections on edges. Mean RGB8 error on the independent chart fell from 1.252 to 0.695 at Amount 42 and from 3.024 to 1.372 at Amount 85. The Radius 1.4, Detail 60 and Masking 40 result still needs work. Mean error on that case rose from 1.312 to 1.331.
+The Detail renderer responds more gradually as Masking increases. Six RGB8 comparisons moved closer to Photoshop 2026 Camera Raw on two owned charts. On the held-out chart, the mean error at Masking 40 fell from 1.376 to 0.987 RGB8 levels. Dense and paged output agreed at eight and sixteen bits. Edge profiles and color reconstruction still differ from the Adobe references.
 
-[Development record](DEVLOG.md#dev-step-882) · [Qualification](SOURCE_PUBLICATION_882.md).
+[Development record](DEVLOG.md#dev-step-883) · [Qualification](SOURCE_PUBLICATION_883.md).
 
 <!-- current-status:end -->
 
@@ -4812,6 +4822,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 880 | [Test signed Sharpness in native Camera Raw masks](DEVLOG.md#dev-step-880) |
 | 2026-11-29 | 881 | [Calibrate local sharpening and softening](DEVLOG.md#dev-step-881) |
 | 2026-11-29 | 882 | [Improve Camera Raw sharpening at common Amount settings](DEVLOG.md#dev-step-882) |
+| 2026-11-29 | 883 | [Improve Camera Raw edge masking during sharpening](DEVLOG.md#dev-step-883) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

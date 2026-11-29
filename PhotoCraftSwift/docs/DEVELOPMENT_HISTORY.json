@@ -11430,6 +11430,13 @@
       "link": "DEVLOG.md#dev-step-882",
       "section_sha256": "684cd655d514a57d40a5d028e05e3fd3fb7aeec44f52a058915e48f985950856",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-883",
+      "title": "2026-11-29 \u2014 Step 883 \u2014 Improve Camera Raw edge masking during sharpening",
+      "link": "DEVLOG.md#dev-step-883",
+      "section_sha256": "d7d0a78ed4e1c28a77c96f5c478ecc7de5d6e8652ac12d41a968b33621026e88",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14265,8 +14272,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "2f6c75bd876478208994ecdce58e83cd8637acdfaf8303881bfa3c074ce023af",
-      "bytes": 198957,
+      "sha256": "71834432b8ffc2e35cd8883c5e23d8ce8c05735a69e776e4b977688bf250ad1b",
+      "bytes": 199105,
       "rolling_current_snapshot": false
     },
     {
@@ -16797,8 +16804,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "c63c710ae3a684c8cb5909a4199881c6d5bcf6aa8a653d955c49416d9cf785d8",
-      "bytes": 411872,
+      "sha256": "2268a47c8513153627327dc271661fee99a165e9cca16b6e8c2ab371b2c969a6",
+      "bytes": 411984,
       "rolling_current_snapshot": false
     },
     {
@@ -16917,8 +16924,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "62260431cd772de6a7f92c7abad28ce8a46c36e1f543bb37cdcc33d48697a8fe",
-      "bytes": 246101,
+      "sha256": "33853b8a0a998179da07eeca25ce541bc45503314cb2e71a4b914fbb0d8cb956",
+      "bytes": 246353,
       "rolling_current_snapshot": false
     },
     {
@@ -16995,14 +17002,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "58d342a00cd3caf4b0f3f14d90a12958556ee753fdd01cc8ecfaabe763df06a1",
-      "bytes": 1201351,
+      "sha256": "598143fd52f7dde100f799442a50831adf8e4f5a536033c7b8814b97d62c97a3",
+      "bytes": 1202467,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "6a7ac25241f54f7ded7f5eb21859a49275bc813f519fe9666633c76a2a0ae97d",
-      "bytes": 5389335,
+      "sha256": "81d62492d4ee986c09f50377eb74a5e67b7c1f66f46c705059365706538f211b",
+      "bytes": 5390428,
       "rolling_current_snapshot": false
     },
     {
@@ -25646,6 +25653,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_883.json",
+      "sha256": "e93f52bc34d9ec915251b1ee053e4ceb0680b655a99cbb62e605b770b6dffee1",
+      "bytes": 75842,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_883.md",
+      "sha256": "6520876857c6856f353bc9720758dd83716225f28afb5501be9530d5db4ec3c0",
+      "bytes": 3059,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26205,8 +26224,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "8b25c527eb1c7966e646e91337413601d79b1623c64bf5b411eb42c114e1a871",
-      "bytes": 543986,
+      "sha256": "519982df125f74774b5165b1b6f4c4255405c3a2dd201734b885033fef72405a",
+      "bytes": 544145,
       "rolling_current_snapshot": false
     },
     {
@@ -28719,8 +28738,8 @@
     }
   ],
   "counts": {
-    "milestones": 882,
-    "evidence_files": 2411,
+    "milestones": 883,
+    "evidence_files": 2413,
     "logs": 0,
     "missing_explicit_references": 704
   }
