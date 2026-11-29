@@ -883,7 +883,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 862 | 2026-11-29 | [Decode detector recipes from Adobe Camera Raw XMP](#dev-step-862) |
 | 863 | 2026-11-29 | [Preserve existing masks when loading Adobe XMP presets](#dev-step-863) |
 | 864 | 2026-11-29 | [Export editable Adobe Camera Raw detector presets](#dev-step-864) |
+| 865 | 2026-11-29 | [Improve positive Camera Raw Exposure on RGB color](#dev-step-865) |
 <!-- history-index:end -->
+
+<a id="dev-step-865"></a>
+
+## 2026-11-29 — Step 865 — Improve positive Camera Raw Exposure on RGB color
+
+**Qualified source checkpoint.** Build 864 is `a3b9ac610f1245f8bb0034db62c545a5be05486f`.
+
+Local positive Exposure in rendered RGB layers now uses a calibrated color response and a gradual transition for saturated warm highlights. The native workspace and authenticated Photato editing commands share the renderer.
+
+On the Adobe RGB16 comparison chart at +1 EV, the fitted model reduced mean chromatic error from 1,963.31 to 1,256.18 code values and the maximum from 16,210 to 10,055. A +2 EV chart held out from calibration reduced mean error from 2,140.70 to 1,741.04 and the maximum from 21,874 to 18,213. Neutral error was unchanged on both charts. The selected prototype output matched across native architecture slices over 9,437,184 channel samples.
+
+The Adobe references still differ in some color and neutral samples. Other profiles, high dynamic range and physical interactive frame-rate qualification remain open.
+
+Both optimized builds passed 642 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,210,188 bytes with SHA-256 `8061dab12c623dac2d4f93944fb47adca42e090ab2bfaf20abe7781cec9ad680`.
+
+**Development progress.** 23d 17h 40m 12s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-864"></a>
 

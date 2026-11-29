@@ -1,3 +1,15 @@
+## 2026-11-29 — Step 865 — Improve positive Camera Raw Exposure on RGB color
+
+Local positive Exposure in rendered RGB layers now uses a calibrated color response and a gradual transition for saturated warm highlights. The native workspace and authenticated Photato editing commands share the renderer.
+
+The Adobe references still differ in some color and neutral samples. Other profiles, high dynamic range and physical interactive frame-rate qualification remain open.
+
+Both optimized builds passed 642 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,210,188 bytes with SHA-256 `8061dab12c623dac2d4f93944fb47adca42e090ab2bfaf20abe7781cec9ad680`.
+
+**Development progress.** 23d 17h 40m 12s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-865) · [Qualification](SOURCE_PUBLICATION_865.md).
+
 ## 2026-11-29 — Step 864 — Export editable Adobe Camera Raw detector presets
 
 Adobe Camera Raw Mask Preset exports supported detector masks from RGB layers. The authenticated conversion command can produce the same XMP, including group and component identifiers, mask edits and rectangle cues.
@@ -3553,11 +3565,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:864 -->
+<!-- current-status-step:865 -->
 
-Camera Raw Filter shares supported editable detector presets with Adobe. The native workspace and authenticated API use the same export writer.
+Camera Raw Filter more closely matches the measured Adobe RGB Exposure response. The native workspace and authenticated Photato API share the renderer.
 
-[Development record](DEVLOG.md#dev-step-864) · [Qualification](SOURCE_PUBLICATION_864.md).
+[Development record](DEVLOG.md#dev-step-865) · [Qualification](SOURCE_PUBLICATION_865.md).
 
 <!-- current-status:end -->
 
@@ -4628,6 +4640,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 862 | [Decode detector recipes from Adobe Camera Raw XMP](DEVLOG.md#dev-step-862) |
 | 2026-11-29 | 863 | [Preserve existing masks when loading Adobe XMP presets](DEVLOG.md#dev-step-863) |
 | 2026-11-29 | 864 | [Export editable Adobe Camera Raw detector presets](DEVLOG.md#dev-step-864) |
+| 2026-11-29 | 865 | [Improve positive Camera Raw Exposure on RGB color](DEVLOG.md#dev-step-865) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

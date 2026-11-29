@@ -72,11 +72,13 @@ final class RenderedCameraRawMaskTests: XCTestCase {
   func testRenderedExposureKeepsSixteenBitRoundingAcrossArchitectures() {
     let cases: [(SIMD3<UInt16>, Float, Float, SIMD3<UInt16>)] = [
       (SIMD3(26586, 11796, 41287), -1, 230, SIMD3(17529, 6938, 28893)),
-      (SIMD3(37412, 11796, 41287), 1, 142, SIMD3(46201, 16257, 48788)),
-      (SIMD3(55413, 11796, 41287), 0.25, 166, SIMD3(57604, 13816, 43484)),
-      (SIMD3(3331, 11796, 41287), 4, 124, SIMD3(24423, 30517, 63477)),
+      (SIMD3(37412, 11796, 41287), 1, 142, SIMD3(45452, 17331, 49043)),
+      (SIMD3(55413, 11796, 41287), 0.25, 166, SIMD3(57280, 14469, 43522)),
+      (SIMD3(3331, 11796, 41287), 4, 124, SIMD3(27221, 34933, 63877)),
       (SIMD3(12300, 11796, 41287), -2, 11, SIMD3(11729, 11293, 40050)),
-      (SIMD3(15054, 11796, 41287), 8, 50, SIMD3(34080, 26290, 59812))
+      (SIMD3(15054, 11796, 41287), 8, 50, SIMD3(34489, 29692, 60261)),
+      (SIMD3(61000, 22000, 2000), 1, 256, SIMD3(65535, 37095, 10685)),
+      (SIMD3(58000, 16000, 1200), 2, 256, SIMD3(65535, 45527, 19405))
     ]
     for (input, exposure, weight, expected) in cases {
       let pixel = Pixel(Float(input.x) / 65_535, Float(input.y) / 65_535, Float(input.z) / 65_535)
@@ -84,6 +86,30 @@ final class RenderedCameraRawMaskTests: XCTestCase {
       let codes = SIMD3(UInt16((result.x * 65_535).rounded()), UInt16((result.y * 65_535).rounded()),
         UInt16((result.z * 65_535).rounded()))
       XCTAssertEqual(codes, expected)
+    }
+  }
+
+  func testRenderedPositiveExposureKeepsIndependentColorChartsCloserToAdobe() throws {
+    let cases: [(String, String, Float, Int, Int, Int)] = [
+      ("held-out-color-input-16.png", "held-out-color-adobe-plus-1-16.png", 1, 1_310, 10_200, 110),
+      ("held-out-hue-input-16.png", "held-out-hue-adobe-plus-2-16.png", 2, 1_800, 18_400, 190),
+    ]
+    for (sourceFile, adobeFile, stops, meanLimit, peakLimit, neutralLimit) in cases {
+      let source = try raster(RasterIO.read(reference(sourceFile)))
+      let adobe = try raster(RasterIO.read(reference(adobeFile)))
+      XCTAssertEqual(source.depth, .u16)
+      XCTAssertEqual(adobe.depth, .u16)
+      var settings = try CameraRawXMP.read(reference("calibration-16-full.xmp"))
+      var mask = try XCTUnwrap(settings.renderedMasks?.first)
+      mask[.exposure] = stops
+      settings.renderedMasks = [mask]
+      let result = try CameraRawEngine.develop(source, settings: settings)
+      let colors = codeError(result, versus: adobe, scale: 65_535, rows: 0..<256)
+      let neutral = codeError(result, versus: adobe, scale: 65_535, rows: 256..<512)
+      print("Independent Adobe Exposure \(stops): color \(colors), neutral \(neutral)")
+      XCTAssertLessThan(colors.total, meanLimit * 256 * source.width * 3)
+      XCTAssertLessThanOrEqual(colors.maximum, peakLimit)
+      XCTAssertLessThanOrEqual(neutral.maximum, neutralLimit)
     }
   }
 

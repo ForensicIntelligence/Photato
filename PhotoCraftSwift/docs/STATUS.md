@@ -1,3 +1,5 @@
+> **Source checkpoint 865.** The native and authenticated Camera Raw renderer uses a calibrated positive local Exposure response. [Qualification](SOURCE_PUBLICATION_865.md).
+
 > **Source checkpoint 864.** The rendered filter and authenticated API export portable Adobe detector recipes. [Qualification](SOURCE_PUBLICATION_864.md).
 
 > **Source checkpoint 863.** Camera Raw XMP import recalculates supported detector masks and preserves the requested merge behavior. [Qualification](SOURCE_PUBLICATION_863.md).

@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 865.** Positive local Exposure improves rendered RGB color fidelity. [Qualification](docs/SOURCE_PUBLICATION_865.md).
+
 **Source checkpoint 864.** Export editable detector presets for Adobe Camera Raw. [Qualification](docs/SOURCE_PUBLICATION_864.md).
 
 **Source checkpoint 863.** Camera Raw XMP import preserves mask preset behavior. [Qualification](docs/SOURCE_PUBLICATION_863.md).

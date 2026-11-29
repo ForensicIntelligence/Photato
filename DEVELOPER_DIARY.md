@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **864** · The 10 most recent entries, newest first.
+Source build **865** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 865 — Improve positive Camera Raw Exposure on RGB color
+
+Local positive Exposure in rendered RGB layers now uses a calibrated color response and a gradual transition for saturated warm highlights. The native workspace and authenticated Photato editing commands share the renderer.
+
+The Adobe references still differ in some color and neutral samples. Other profiles, high dynamic range and physical interactive frame-rate qualification remain open.
+
+Both optimized builds passed 642 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,210,188 bytes with SHA-256 `8061dab12c623dac2d4f93944fb47adca42e090ab2bfaf20abe7781cec9ad680`.
+
+**Development progress.** 23d 17h 40m 12s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-865) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_865.md).
 
 ## 2026-11-29 — Step 864 — Export editable Adobe Camera Raw detector presets
 
@@ -107,15 +119,3 @@ Both optimized builds passed 623 selected methods. The Intel build ran under Ros
 **Development progress.** 23d 14h 25m 34s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-856) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_856.md).
-
-## 2026-11-29 — Step 855 — Copy an editable component within its Camera Raw mask
-
-Choose Duplicate Component in Component Actions to copy a Brush, gradient, or range inside its current mask group. The copy has a fresh identifier, and Undo restores the original group. Photato's API exposes the same action.
-
-In Adobe Camera Raw 18.1.1, gradient and Brush duplicates moved 56 preview points right and down at both tested zoom levels. The luminance copy retained the same range. Photato's exported live gradient measured 56 points on both axes. The selected checks cover the observed off-photo placement, rotated preview geometry, editable XMP and the authenticated edit.
-
-Both optimized builds passed 621 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,879,450 bytes with SHA-256 `e3cc738110b4021ab142920aea0d160916ed2408a97ca8535c761b1dfb11566b`.
-
-**Development progress.** 23d 13h 54m 50s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-855) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_855.md).

@@ -2,8 +2,8 @@ import Foundation
 import simd
 
 /// An SDR local-exposure model for rendered RGB layers. A neutral-axis
-/// calibration supplies the toe and shoulder, while working in linear
-/// Rec. 2020 lets saturated colors respond without independent sRGB clipping.
+/// calibration supplies the toe and shoulder. The fitted positive-exposure
+/// basis models color coupling where the Rec. 2020 response is less accurate.
 enum RenderedCameraRawExposure {
   private typealias RGB = SIMD3<Float>
 
@@ -28,6 +28,17 @@ enum RenderedCameraRawExposure {
     SIMD3<Double>(-0.01815076, -0.10057890, 1.11872966)
   ])
 
+  private static let positiveWorking = simd_double3x3(rows: [
+    SIMD3<Double>(0.742716393726, 0.177408036707, 0.079875569567),
+    SIMD3<Double>(0.087847289309, 0.844540390805, 0.067612319886),
+    SIMD3<Double>(0.000453940000, 0.156450810000, 0.843095250000)
+  ])
+  private static let positiveSRGB = simd_double3x3(rows: [
+    SIMD3<Double>(1.378333829721, -0.269349906928, -0.108983922794),
+    SIMD3<Double>(-0.145473102533, 1.230360008939, -0.084886906406),
+    SIMD3<Double>(0.026252910173, -0.228169416556, 1.201916506382)
+  ])
+
   private static let stops: [Float] = [-4, -2, -1, -0.5, 0, 0.5, 1, 2, 4]
   private static let pointPositions: [Float] = [0, 0.25, 0.5, 1] + (1...32).map { Float($0 * 2) }
   private static let tableSteps = 4096
@@ -39,14 +50,37 @@ enum RenderedCameraRawExposure {
     let lower = max(0, upper - 1)
     let fraction = upper == lower ? 0 : (bounded - stops[lower]) / (stops[upper] - stops[lower])
 
-    let working = convert(SRGBTransfer.linear(pixel).rgb, matrix: toWorking)
-    let developed = RGB(tone(working.x, lower: lower, upper: upper, fraction: fraction),
-      tone(working.y, lower: lower, upper: upper, fraction: fraction),
-      tone(working.z, lower: lower, upper: upper, fraction: fraction))
+    let linear = SRGBTransfer.linear(pixel).rgb
     let extensionGain = exposure == bounded ? 1 : SRGBTransfer.roundedPower(2, exposure - bounded)
-    let encoded = convert(developed * extensionGain, matrix: toSRGB)
-    return Pixel(SRGBTransfer.encoded(unit(encoded.x)), SRGBTransfer.encoded(unit(encoded.y)),
-      SRGBTransfer.encoded(unit(encoded.z)), pixel.a)
+    func rendered(working: simd_double3x3, encoded: simd_double3x3) -> RGB {
+      let values = convert(linear, matrix: working)
+      let developed = RGB(tone(values.x, lower: lower, upper: upper, fraction: fraction),
+        tone(values.y, lower: lower, upper: upper, fraction: fraction),
+        tone(values.z, lower: lower, upper: upper, fraction: fraction))
+      let rgb = convert(developed * extensionGain, matrix: encoded)
+      return RGB(SRGBTransfer.encoded(unit(rgb.x)), SRGBTransfer.encoded(unit(rgb.y)),
+        SRGBTransfer.encoded(unit(rgb.z)))
+    }
+    let color: RGB
+    if exposure <= 0 {
+      color = rendered(working: toWorking, encoded: toSRGB)
+    } else {
+      // Very saturated warm highlights need the earlier gamut response.
+      // Ease into it before the calibrated basis clips the blue channel.
+      let redDominance = linear.x - max(linear.y, linear.z)
+      let t = unit((redDominance - 0.28) / 0.34)
+      let blend = t * t * (3 - 2 * t)
+      if blend == 0 {
+        color = rendered(working: positiveWorking, encoded: positiveSRGB)
+      } else if blend == 1 {
+        color = rendered(working: toWorking, encoded: toSRGB)
+      } else {
+        let calibrated = rendered(working: positiveWorking, encoded: positiveSRGB)
+        let conservative = rendered(working: toWorking, encoded: toSRGB)
+        color = calibrated + (conservative - calibrated) * blend
+      }
+    }
+    return Pixel(color.x, color.y, color.z, pixel.a)
   }
 
   private static func tone(_ value: Float, lower: Int, upper: Int, fraction: Float) -> Float {
