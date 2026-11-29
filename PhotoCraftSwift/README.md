@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 836.** Open the Workflow Guide from the toolbar and fit each step. [Qualification](docs/SOURCE_PUBLICATION_836.md).
+
 **Source checkpoint 835.** Welcome Tour, searchable Help and editable Camera Raw Radial Gradient masks. [Qualification](docs/SOURCE_PUBLICATION_835.md).
 
 **Source checkpoint 834.** Add editable Camera Raw Linear Gradient masks. [Qualification](docs/SOURCE_PUBLICATION_834.md).

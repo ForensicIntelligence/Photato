@@ -854,7 +854,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 833 | 2026-11-28 | [Transfer Guided Upright across RAW orientations](#dev-step-833) |
 | 834 | 2026-11-28 | [Add editable Camera Raw Linear Gradient masks](#dev-step-834) |
 | 835 | 2026-11-28 | [Radial Gradient, Welcome Tour and searchable Help](#dev-step-835) |
+| 836 | 2026-11-28 | [Open the Workflow Guide from the toolbar and fit each step](#dev-step-836) |
 <!-- history-index:end -->
+
+<a id="dev-step-836"></a>
+
+## 2026-11-28 — Step 836 — Open the Workflow Guide from the toolbar and fit each step
+
+**Qualified source checkpoint.** The base is build 835 at `aae97fa038ad5c5d11556e449da514a32ab7d491`.
+
+Click the lightbulb immediately to the left of Export As to show or hide the Workflow Guide. Its tooltip is “Workflow Guide,” and Window › Workflow Guide opens the same panel. Help and the read-only capabilities catalogue list the toolbar entry.
+
+The guide keeps its current width and fits the height of the current suggestions or step to the screen. Longer steps can scroll while Back, Show Me, Next and End Guide stay in a separate footer. An active cue stays clear of the larger panel when space allows.
+
+The Xcode Debug app displayed the lightbulb in the requested position. It measured 245 pixels tall for layer suggestions, 265 for the first step, 249 for the next step and 265 again after Back. The live lesson used text and symbols. Ten Workflow Guide and two Help Debug tests passed, including the added screen-edge sizing test.
+
+Both optimized builds passed 505 selected tests on Apple Silicon and translated Intel. The Universal ZIP was extracted, its signature was verified, and the app rendered an offscreen smoke image on both architectures.
+
+**Development progress.** 23d 4h 32m 44s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-835"></a>
 

@@ -1,3 +1,17 @@
+## 2026-11-28 — Step 836 — Open the Workflow Guide from the toolbar and fit each step
+
+Click the lightbulb immediately to the left of Export As to show or hide the Workflow Guide. Its tooltip is “Workflow Guide,” and Window › Workflow Guide opens the same panel. Help and the read-only capabilities catalogue list the toolbar entry.
+
+The guide keeps its current width and fits the height of the current suggestions or step to the screen. Longer steps can scroll while Back, Show Me, Next and End Guide stay in a separate footer. An active cue stays clear of the larger panel when space allows.
+
+The Xcode Debug app displayed the lightbulb in the requested position. It measured 245 pixels tall for layer suggestions, 265 for the first step, 249 for the next step and 265 again after Back. The live lesson used text and symbols. Ten Workflow Guide and two Help Debug tests passed, including the added screen-edge sizing test.
+
+Both optimized builds passed 505 selected tests on Apple Silicon and translated Intel. The Universal ZIP was extracted, its signature was verified, and the app rendered an offscreen smoke image on both architectures.
+
+**Development progress.** 23d 4h 32m 44s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-836) · [Qualification](SOURCE_PUBLICATION_836.md).
+
 ## 2026-11-28 — Step 835 — Radial Gradient, Welcome Tour and searchable Help
 
 Photato asks whether you’re coming from Photoshop the first time it opens. The switching tour shows the workspace, keyboard shortcuts and PSD handoff. The beginner tour opens a practice image and guides you from the first edit to export. Help › Hands-on Tutorials opens the tour again.
@@ -3195,11 +3209,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:835 -->
+<!-- current-status-step:836 -->
 
-The Welcome Tour covers both Photoshop migration and a guided first edit. Search Photato Help for a task, tool, or keyboard shortcut. Camera Raw has editable Radial Gradient masks alongside Linear Gradients.
+Use the toolbar lightbulb beside Export As to open the Workflow Guide. The panel fits each lesson. The Welcome Tour and searchable Photato Help are available from the Help menu.
 
-[Development record](DEVLOG.md#dev-step-835) · [Qualification](SOURCE_PUBLICATION_835.md).
+[Development record](DEVLOG.md#dev-step-836) · [Qualification](SOURCE_PUBLICATION_836.md).
 
 <!-- current-status:end -->
 
@@ -4241,6 +4255,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 833 | [Transfer Guided Upright across RAW orientations](DEVLOG.md#dev-step-833) |
 | 2026-11-28 | 834 | [Add editable Camera Raw Linear Gradient masks](DEVLOG.md#dev-step-834) |
 | 2026-11-28 | 835 | [Radial Gradient, Welcome Tour and searchable Help](DEVLOG.md#dev-step-835) |
+| 2026-11-28 | 836 | [Open the Workflow Guide from the toolbar and fit each step](DEVLOG.md#dev-step-836) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

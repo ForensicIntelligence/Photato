@@ -246,6 +246,8 @@ enum WorkflowGuideContent {
     }
     return [
       "menu": "Window > Workflow Guide", "optional": true, "processing": "local",
+      "toolbar": ["symbol": "lightbulb", "label": "Workflow Guide", "before": "Export As"],
+      "panelSizing": "Fits the current lesson to the available screen height. Longer content scrolls while the step controls stay visible.",
       "ranking": "A hand-curated order for the current editor context, filtered for available operations. No usage history is collected.",
       "showMe": "Replay the current step’s highlight in the native guide. Menu cues follow the open path and supported dialogs identify their own controls.",
       "suggestionOrder": Dictionary(uniqueKeysWithValues: choices.map { ($0.key.rawValue, $0.value.map(\.id)) }),

@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **835** · The 10 most recent entries, newest first.
+Source build **836** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 836 — Open the Workflow Guide from the toolbar and fit each step
+
+Click the lightbulb immediately to the left of Export As to show or hide the Workflow Guide. Its tooltip is “Workflow Guide,” and Window › Workflow Guide opens the same panel. Help and the read-only capabilities catalogue list the toolbar entry.
+
+The guide keeps its current width and fits the height of the current suggestions or step to the screen. Longer steps can scroll while Back, Show Me, Next and End Guide stay in a separate footer. An active cue stays clear of the larger panel when space allows.
+
+The Xcode Debug app displayed the lightbulb in the requested position. It measured 245 pixels tall for layer suggestions, 265 for the first step, 249 for the next step and 265 again after Back. The live lesson used text and symbols. Ten Workflow Guide and two Help Debug tests passed, including the added screen-edge sizing test.
+
+Both optimized builds passed 505 selected tests on Apple Silicon and translated Intel. The Universal ZIP was extracted, its signature was verified, and the app rendered an offscreen smoke image on both architectures.
+
+**Development progress.** 23d 4h 32m 44s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-836) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_836.md).
 
 ## 2026-11-28 — Step 835 — Radial Gradient, Welcome Tour and searchable Help
 
@@ -123,17 +137,3 @@ Xcode built the app. All 79 focused Debug tests passed. Both optimized architect
 Exact Adobe resampling and color output, crop preset interchange, 90° Rotate and Flip in the Crop workspace, interactions with Upright, the revised lock control’s final live recheck, and physical-platform and latency checks remain open.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-827) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_827.md).
-
-## 2026-11-28 — Step 826 — Add automatic Camera Raw Upright modes
-
-The Camera Raw Geometry panel offers Auto, Level, Vertical and Full. Photato estimates perspective from long edges in the sensor image. The corrected preview, manual Geometry controls and Constrain Crop share the same renderer. Choose Recalculate Upright to analyze the photo again.
-
-Adobe Camera Raw 18.1.1 stored four distinct mode settings. On the 360 × 352 grid the saved transforms were all identity. The larger architecture grid yielded Adobe corrections in every mode. Photato retained the imported matrices, while its independently computed projections differed. Each Photato DNG retained its original sensor samples and reopened with the same correction and raster. A second analytical fixture confirmed that Full can correct both axes independently of Vertical.
-
-Captured the installed Adobe panel and XMP results on two project-owned synthetic Bayer photos. [Adobe Camera Raw Geometry controls](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/crop-rotate-and-geometry/automatic-perspective-correction-camera-raw.html).
-
-Xcode built the app. All 77 focused checks passed. Both optimized architectures passed all 469 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
-
-Adobe and Photato estimate different transforms on the measured reference. Broader scene analysis, exact rendered output, guide loupe, rotated RAW crops and physical-platform checks remain open.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-826) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_826.md).

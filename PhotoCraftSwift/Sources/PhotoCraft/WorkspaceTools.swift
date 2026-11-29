@@ -150,7 +150,12 @@ extension WorkspaceView {
           Button("Apply") { store.commitTransform() }.keyboardShortcut(.defaultAction).disabled(store.geometryBusy)
         }.controlSize(.small)
       }
-      iconButton("square.and.arrow.up", "Export Image") { store.exportImage() }
+      iconButton("lightbulb", "Workflow Guide",
+        selected: store.documentController?.workflowGuidePreferences.isShown ?? false) {
+        NSApp.sendAction(#selector(AppDelegate.toggleWorkflowGuide), to: nil, from: nil)
+      }
+      .accessibilityIdentifier("workflowGuide.toolbar")
+      iconButton("square.and.arrow.up", "Export As") { store.exportImage() }
       iconButton("sparkles", "Create with Apple Intelligence") { store.showAI = true }
       iconButton("list.bullet.rectangle", "Workspace Feature Map") { store.showGaps = true }
     }.padding(.horizontal, 9).frame(height: 35).background(StudioTheme.chrome)

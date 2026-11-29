@@ -39,7 +39,7 @@ enum PhotatoHelpContent {
         "Tools are on the left, tool options are across the top, and Layers, Channels and Paths are in the right dock. Window opens panels and workspaces.",
         "Use V for Move, M for Marquee, B for Brush, T for Type, ⌘T for Free Transform and ⌘0 to fit. The shortcut reference lists the commands in this build.",
         "Open a copy of a sample PSD or PSB and check its layers, masks, color profile and effects before using it for production. Keep the original. Check the Workspace Feature Map for the commands and behaviors this build supports.",
-        "For Photato-specific workflows, turn on Window › Workflow Guide or learn about the optional local Automation API."
+        "Open Workflow Guide with the lightbulb next to Export As, or choose Window › Workflow Guide. To automate edits, see the optional local Automation API."
       ], related: ["workspace", "save", "automation", "help-reference"], target: "Help > Workspace Feature Map…"),
     .init(id: "workspace", category: "Getting Started", title: "Find tools, options and panels",
       keywords: "toolbar options bar dock tabs fit zoom pan panels workspace shortcut",

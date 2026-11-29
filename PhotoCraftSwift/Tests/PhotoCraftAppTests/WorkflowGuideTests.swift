@@ -5,6 +5,19 @@ import XCTest
 @testable import PhotoCraft
 
 final class WorkflowGuideTests: XCTestCase {
+  @MainActor func testGuideFitPreservesTheTopEdgeAndKeepsThePanelOnScreen() {
+    let screen = NSRect(x: -1280, y: 40, width: 1280, height: 840)
+    let original = NSRect(x: -380, y: 500, width: 340, height: 220)
+
+    let expanded = WorkflowGuideWindow.fittedFrame(original, height: 420, inside: screen)
+    XCTAssertEqual(expanded, NSRect(x: -380, y: 300, width: 340, height: 420))
+    XCTAssertEqual(WorkflowGuideWindow.fittedFrame(expanded, height: 220, inside: screen), original)
+
+    let overflowing = NSRect(x: -200, y: 500, width: 340, height: 220)
+    let capped = WorkflowGuideWindow.fittedFrame(overflowing, height: 1100, inside: screen)
+    XCTAssertEqual(capped, NSRect(x: -340, y: 40, width: 340, height: 840))
+  }
+
   @MainActor func testRankedSuggestionsApplyTheSavedLimitBeforeTheyAreShown() throws {
     let suite = "photato.guide.settings.\(UUID().uuidString)"
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

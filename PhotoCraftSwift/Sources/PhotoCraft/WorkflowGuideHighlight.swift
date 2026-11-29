@@ -365,6 +365,18 @@ private struct WorkflowGuideSheetCue: View {
     return window.convertToScreen(view.convert(view.visibleRect, to: nil))
   }
 
+  func keepHighlightedControlVisible() {
+    if let overlay, overlay.isVisible, overlay.parent != nil {
+      moveGuideAway(from: overlay.frame)
+    }
+    if let nativeSheetOutline, let rect = visibleFrame(of: nativeSheetOutline) {
+      moveGuideAway(from: rect)
+    }
+    if let sheetHighlight, let outlinedSheet {
+      moveGuideAway(from: sheetHighlight, in: outlinedSheet)
+    }
+  }
+
   private func moveGuideAway(from rect: NSRect) {
     guard let guideWindow, guideWindow.isVisible else { return }
     let target = rect.insetBy(dx: -10, dy: -10)

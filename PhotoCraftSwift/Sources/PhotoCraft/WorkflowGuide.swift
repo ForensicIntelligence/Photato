@@ -239,73 +239,115 @@ struct WorkflowGuideSnapshot: Equatable {
   }
 }
 
+private struct WorkflowGuideContentHeight: PreferenceKey {
+  static let defaultValue: CGFloat = 0
+  static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value += nextValue() }
+}
+
 struct WorkflowGuideView: View {
   let model: WorkflowGuideModel
+  let fitContent: (CGFloat) -> Void
   let current: () -> WorkflowGuideSnapshot
 
   var body: some View {
     let state = current()
-    ScrollView {
-      VStack(alignment: .leading, spacing: 12) {
-        if let walk = model.walkthrough {
-          Text(walk.lesson.title).font(.headline).accessibilityAddTraits(.isHeader)
-          if model.onLessonDocument {
-            Text("Step \(walk.index + 1) of \(walk.lesson.steps.count)")
-              .font(.subheadline).foregroundStyle(.secondary)
-            Text(walk.step.instruction).fixedSize(horizontal: false, vertical: true)
-            if model.stepObserved {
-              Label("Verified in the editor", systemImage: "checkmark.circle")
-                .font(.subheadline).foregroundStyle(.secondary)
-            }
-            if let hint = model.highlightHint {
-              Text(hint).font(.subheadline).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            HStack {
-              Button("Back", action: model.back).disabled(walk.index == 0)
-              Spacer()
-              Button("Show Me", action: model.showMe).disabled(walk.step.target == nil)
-                .accessibilityIdentifier("workflowGuide.showMe")
-                .help("Highlight the control for this step again")
-              Spacer()
-              Button(walk.index == walk.lesson.steps.count - 1 ? "Done" : "Next", action: model.next)
-            }
-          } else {
-            Text("Switch back to the document where you started this guide, or end it to get suggestions here.")
-              .fixedSize(horizontal: false, vertical: true)
-          }
-          if let step = walk.lesson.diaryStep,
-            let link = URL(string: "https://github.com/ForensicIntelligence/Photato/blob/main/PhotoCraftSwift/docs/DEVLOG.md#dev-step-\(step)") {
-            Link("Development diary", destination: link)
-          }
-          Button("End Guide", action: model.end).buttonStyle(.link)
-        } else {
-          Text(model.caption).font(.headline).accessibilityAddTraits(.isHeader)
-            .fixedSize(horizontal: false, vertical: true)
-          if !model.suggestions.isEmpty {
-            Divider()
-            ForEach(model.suggestions) { lesson in
-              Button {
-                model.start(lesson)
-              } label: {
-                HStack {
-                  Text(lesson.title).fixedSize(horizontal: false, vertical: true)
-                  Spacer()
-                  Image(systemName: "chevron.forward").accessibilityHidden(true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-              }
-              .buttonStyle(.bordered)
-              .controlSize(.large)
-            }
-          }
-        }
+    VStack(spacing: 0) {
+      ScrollView {
+        contents
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(16)
+          .background(heightReader)
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(16)
+      if let walk = model.walkthrough {
+        footer(walk)
+          .fixedSize(horizontal: false, vertical: true)
+          .background(heightReader)
+      }
     }
     .frame(minWidth: 280, minHeight: 185)
     .onChange(of: state, initial: true) { _, value in model.update(value) }
+    .onPreferenceChange(WorkflowGuideContentHeight.self) { height in
+      // Fit after SwiftUI has finished laying out the text at the current width.
+      DispatchQueue.main.async { fitContent(height) }
+    }
+  }
+
+  private var contents: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      if let walk = model.walkthrough {
+        Text(walk.lesson.title).font(.headline).accessibilityAddTraits(.isHeader)
+          .fixedSize(horizontal: false, vertical: true)
+        if model.onLessonDocument {
+          Text("Step \(walk.index + 1) of \(walk.lesson.steps.count)")
+            .font(.subheadline).foregroundStyle(.secondary)
+          Text(walk.step.instruction).fixedSize(horizontal: false, vertical: true)
+          if model.stepObserved {
+            Label("Verified in the editor", systemImage: "checkmark.circle")
+              .font(.subheadline).foregroundStyle(.secondary)
+          }
+          if let hint = model.highlightHint {
+            Text(hint).font(.subheadline).foregroundStyle(.secondary)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+        } else {
+          Text("Switch back to the document where you started this guide, or end it to get suggestions here.")
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        if let step = walk.lesson.diaryStep,
+          let link = URL(string: "https://github.com/ForensicIntelligence/Photato/blob/main/PhotoCraftSwift/docs/DEVLOG.md#dev-step-\(step)") {
+          Link("Development diary", destination: link)
+        }
+      } else {
+        Text(model.caption).font(.headline).accessibilityAddTraits(.isHeader)
+          .fixedSize(horizontal: false, vertical: true)
+        if !model.suggestions.isEmpty {
+          Divider()
+          ForEach(model.suggestions) { lesson in
+            Button {
+              model.start(lesson)
+            } label: {
+              HStack {
+                Text(lesson.title).fixedSize(horizontal: false, vertical: true)
+                Spacer()
+                Image(systemName: "chevron.forward").accessibilityHidden(true)
+              }
+              .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+          }
+        }
+      }
+    }
+  }
+
+  private func footer(_ walk: WorkflowGuideModel.Walkthrough) -> some View {
+    VStack(spacing: 0) {
+      Divider()
+      VStack(alignment: .leading, spacing: 8) {
+        if model.onLessonDocument {
+          HStack {
+            Button("Back", action: model.back).disabled(walk.index == 0)
+            Spacer()
+            Button("Show Me", action: model.showMe).disabled(walk.step.target == nil)
+              .accessibilityIdentifier("workflowGuide.showMe")
+              .help("Highlight the control for this step again")
+            Spacer()
+            Button(walk.index == walk.lesson.steps.count - 1 ? "Done" : "Next", action: model.next)
+          }
+        }
+        Button("End Guide", action: model.end).buttonStyle(.link)
+      }
+      .padding(.horizontal, 16)
+      .padding(.vertical, 10)
+      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+  }
+
+  private var heightReader: some View {
+    GeometryReader { geometry in
+      Color.clear.preference(key: WorkflowGuideContentHeight.self, value: geometry.size.height)
+    }
   }
 }
 
@@ -314,6 +356,7 @@ struct WorkflowGuideView: View {
   let highlighter: WorkflowGuideHighlighter
   private weak var documents: CraftDocumentController?
   private var pendingSheetCue: Task<Void, Never>?
+  private var measuredContentHeight: CGFloat?
 
   init(documents: CraftDocumentController) {
     self.documents = documents
@@ -341,9 +384,12 @@ struct WorkflowGuideView: View {
         y: min(screen.maxY, frame.maxY - 42)))
     }
     panel.setFrameAutosaveName("PhotatoWorkflowGuide")
-    panel.contentViewController = NSHostingController(rootView: WorkflowGuideView(model: model) { [weak documents] in
+    let guideView = WorkflowGuideView(model: model, fitContent: { [weak self] height in
+      self?.contentDidChange(height)
+    }, current: { [weak documents] in
       WorkflowGuideSnapshot.capture(documents?.documentWindows.activeDocument?.store)
     })
+    panel.contentViewController = NSHostingController(rootView: guideView)
     model.presentTarget = { [weak highlighter] target in highlighter?.show(target) == true }
   }
 
@@ -365,7 +411,39 @@ struct WorkflowGuideView: View {
     NotificationCenter.default.addObserver(self, selector: #selector(menuEndedTracking(_:)),
       name: NSMenu.didEndTrackingNotification, object: nil)
     if takesFocus { window.makeKeyAndOrderFront(nil) } else { window.orderFront(nil) }
+    fitContent()
   }
+
+  private func contentDidChange(_ height: CGFloat) {
+    guard height.isFinite, height > 0 else { return }
+    measuredContentHeight = height
+    fitContent()
+  }
+
+  private func fitContent() {
+    guard let window, window.isVisible, !window.inLiveResize, let height = measuredContentHeight,
+      let screen = window.screen ?? documents?.documentWindows.current?.window?.screen ?? NSScreen.main
+    else { return }
+    let wantedContent = NSRect(origin: .zero,
+      size: NSSize(width: window.contentLayoutRect.width, height: max(window.contentMinSize.height, ceil(height))))
+    let wantedHeight = window.frameRect(forContentRect: wantedContent).height
+    let frame = Self.fittedFrame(window.frame, height: wantedHeight, inside: screen.visibleFrame)
+    guard frame != window.frame else { return }
+    window.setFrame(frame, display: true)
+    highlighter.keepHighlightedControlVisible()
+  }
+
+  static func fittedFrame(_ frame: NSRect, height: CGFloat, inside visible: NSRect) -> NSRect {
+    let width = min(frame.width, visible.width)
+    let height = min(height, visible.height)
+    return NSRect(x: min(max(frame.minX, visible.minX), visible.maxX - width),
+      y: min(max(frame.maxY - height, visible.minY), visible.maxY - height),
+      width: width, height: height)
+  }
+
+  func windowDidEndLiveResize(_ notification: Notification) { fitContent() }
+
+  func windowDidChangeScreen(_ notification: Notification) { fitContent() }
 
   func windowWillClose(_ notification: Notification) {
     NotificationCenter.default.removeObserver(self)

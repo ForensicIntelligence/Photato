@@ -806,6 +806,8 @@ Desktop Open and Save, Photato document transfers, and currently supported Photo
 
 ### Workflow Guide catalogue (checkpoint 617)
 
+The desktop lightbulb next to Export As opens the same panel as **Window > Workflow Guide**. The panel fits its content to the available screen height, and longer content scrolls while navigation stays visible. The catalogue reports these affordances as `toolbar` and `panelSizing`.
+
 The authenticated `GET /v1/capabilities` response includes `workflowGuide`, the read-only catalogue used by **Window > Workflow Guide**. `menu` names the window command, `optional` is `true`, and `processing` is `local`. `suggestionOrder` maps editor context names to ordered lesson IDs. The desktop filters those lists by the active document and layer state before showing up to four suggestions.
 
 Each entry in `lessons` has `id`, `title`, `requirement`, and `steps`. A step contains `instruction` and may contain the `observedCheck` identifier for a change the desktop can recognize. A lesson may contain a `diaryAnchor` for its development record. `scope` describes the catalogue. Fetching it leaves documents and editor history untouched. Workflow Guide is a Photato feature with no Adobe Photoshop v2 endpoint.
