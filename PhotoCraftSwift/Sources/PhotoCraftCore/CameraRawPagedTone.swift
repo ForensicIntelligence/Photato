@@ -119,7 +119,7 @@ extension CameraRawEngine {
     let w = source.width, h = source.height, side = Surface.tileSide
     return try exposed.data.withUnsafeBytes { raw in
       let pixels = raw.bindMemory(to: SIMD4<Float>.self)
-      let model = try estimateHaze(width: w, height: h, pixel: { i in
+      let model = try estimateHaze(width: w, height: h, includeSurroundingColor: amount > 0, pixel: { i in
         let p = pixels[i]
         return RGB(p.x, p.y, p.z)
       })

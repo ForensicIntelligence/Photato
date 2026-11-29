@@ -1,17 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-<a id="dev-step-526"></a>
-
-## 2026-11-16 — Step 526: reposition a marquee while drawing
-
-Hold the mouse button while drawing a rectangular or elliptical selection, press Space and move it, then release Space to resize again. The draft retains its combine mode, anti-alias and feather settings. Escape, tool/focus/source changes and busy-state changes discard it. An unfinished polygon also keeps ownership of its later clicks, including clicks inside the previous selection.
-
-The new tests cover both marquee tools and all 16 modifier combinations, final mouse-release movement, cancellation, history, Actions, archive and the existing HTTP selection.shape command. The first polygon cursor assertion confused the toolbar icon with the existing lasso cursor; that test-only correction and the interrupted broad run are retained. No production binary or prior test assertion changed for the repair.
-
-All 86 selected tests and all 15 new tests across builds 525–526 pass in each tested configuration. The universal app launches with Photato - Untitled-1. Native automation then stalls in the system file chooser, so live editing/save/reopen/normal Quit are not marked passed. Full Photoshop cursor/default behavior, temporary Command pixel movement and off-canvas committed selection coverage remain open.
-
-[Detailed record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-526) · [Workflow](../PhotoCraftSwift/docs/SELECTION_INTERACTION.md) · [Validation](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_526.md).
-
 <a id="dev-step-525"></a>
 
 ## 2026-11-16 — Step 525: retain selection contours during painting
@@ -195,11 +183,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:875 -->
+<!-- current-status-step:877 -->
 
-Negative Camera Raw Dehaze uses a curve bounded by the estimated atmospheric color. The developer diary records five negative Adobe comparisons and five positive continuity checks.
+Positive Camera Raw Dehaze uses a curve bounded by the estimated atmospheric color. The developer diary records ten positive Adobe comparisons and five negative continuity checks.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-875) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_875.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-877) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_877.md).
 
 <!-- current-status:end -->
 
@@ -1281,5 +1269,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 873 | [Speed up spatial Camera Raw previews](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-873) |
 | 2026-11-29 | 874 | [Test a neutral negative Dehaze curve](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-874) |
 | 2026-11-29 | 875 | [Improve negative Camera Raw Dehaze](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-875) |
+| 2026-11-29 | 876 | [Test the first positive Dehaze response](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-876) |
+| 2026-11-29 | 877 | [Improve positive Camera Raw Dehaze](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-877) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

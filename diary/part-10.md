@@ -1,5 +1,23 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-29 — Step 877 — Improve positive Camera Raw Dehaze
+
+Positive Dehaze now uses both estimated atmospheric color and the surrounding image color. The stronger settings retain more direct attenuation in channels with a weaker signal. The desktop and authenticated Photato API use the same filter command.
+
+Photato and Adobe output still differ. The external comparison covers global adjustments on owned synthetic sRGB charts. Adobe RAW sensor and local-mask fidelity plus physical display pacing remain open.
+
+Both optimized builds passed 661 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,316,296 bytes with SHA-256 `358cbf0e6acb4c2f82f03a5378d506a949a65efed45e8d05b2679e4703d32bb7`.
+
+**Development progress.** 23d 20h 19m 24s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-877) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_877.md).
+
+## 2026-11-29 — Step 876 — Test the first positive Dehaze response
+
+The first positive Dehaze response separated color and luminance. The independent daybreak chart improved at +45. At +70 the peak error went from 74 to 85 channel levels, and build 876 stayed local.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-876).
+
 ## 2026-11-29 — Step 875 — Improve negative Camera Raw Dehaze
 
 Negative Dehaze now lifts lower channel values toward the estimated atmospheric color. The native editor and authenticated Photato API use the same filter command.
@@ -831,5 +849,19 @@ Xcode built the app and all twenty focused application tests passed. Both optimi
 The live comparison covered Photato’s camera-raw window and the documented Adobe workflow. Developed thumbnails, Stacks, virtual copies, and a live comparison against a Grid-capable Adobe build remain open.
 
 [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-809) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_809.md).
+
+## 2026-11-28 — Step 808 — Inspect and sort Camera Raw photo metadata
+
+Camera Raw can show a photo’s filename, format, size, camera, lens, capture time, caption and copyright. Sort by capture date, file type, camera or lens without changing the selected photos.
+
+The native workspace sorted two owned DNGs by their actual capture instants across different time zones. Their displayed wall times run in the opposite order. Both originals remained byte-identical after inspection and sorting.
+
+The field list follows Adobe’s Photo Info documentation. [Adobe Camera Raw overview](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/introduction-camera-raw.html).
+
+Xcode built the app. All eighteen focused application tests passed. Both optimized architectures passed all 395 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
+
+The tests used owned DNGs and the authenticated HTTP endpoint. Photo Info’s layout and sorting were not compared against Adobe’s newer full Grid workspace. Grid, Stacks and Adobe renderer comparisons remain open.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-808) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_808.md).
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)

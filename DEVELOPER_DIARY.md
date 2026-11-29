@@ -2,7 +2,25 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **875** · The 10 most recent entries, newest first.
+Source build **877** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 877 — Improve positive Camera Raw Dehaze
+
+Positive Dehaze now uses both estimated atmospheric color and the surrounding image color. The stronger settings retain more direct attenuation in channels with a weaker signal. The desktop and authenticated Photato API use the same filter command.
+
+Photato and Adobe output still differ. The external comparison covers global adjustments on owned synthetic sRGB charts. Adobe RAW sensor and local-mask fidelity plus physical display pacing remain open.
+
+Both optimized builds passed 661 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,316,296 bytes with SHA-256 `358cbf0e6acb4c2f82f03a5378d506a949a65efed45e8d05b2679e4703d32bb7`.
+
+**Development progress.** 23d 20h 19m 24s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-877) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_877.md).
+
+## 2026-11-29 — Step 876 — Test the first positive Dehaze response
+
+The first positive Dehaze response separated color and luminance. The independent daybreak chart improved at +45. At +70 the peak error went from 74 to 85 channel levels, and build 876 stayed local.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-876).
 
 ## 2026-11-29 — Step 875 — Improve negative Camera Raw Dehaze
 
@@ -75,21 +93,3 @@ Both optimized builds passed 653 selected methods. The Intel slice ran under Ros
 The desktop Camera Raw window gained a bounded preview for large affine raster Smart Objects. The macOS QA app edited the middle of three filters on a 536,870,912-pixel fixture, applied Exposure 0.85, reopened it, and undid it to 0.15. The Debug timing probe showed a sparse-image slowdown, so build 868 was held.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-868).
-
-## 2026-11-29 — Step 867 — Match the observed Camera Raw Filter size limit
-
-Camera Raw Filter accepts eligible RGB layers up to 65,000 pixels per axis and 536,870,912 pixels total. Large pixel layers show a reduced overview, with full-resolution Apply. Smart Filters retain their editable recipe and original content. The authenticated Photato API uses the same limits and renderer.
-
-Dense spatial-filter performance, natural-image workloads and large Smart Filter preview speed still need measurement. The sample equivalence tests compare Photato builds. Exact output against Adobe remains open.
-
-Both optimized builds passed 651 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,243,028 bytes with SHA-256 `e9f89e2953cbdfe826e41ba9477775f26bc0c84c97c9948b3478872c3388380d`.
-
-**Development progress.** 23d 18h 18m 38s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-867) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_867.md).
-
-## 2026-11-29 — Step 866 — Develop a paged path for large Camera Raw Filter layers
-
-The internal build lifted the shared 8,388,608-pixel restriction for RGB layers. Native and authenticated Apply, editable Smart Filters, undo and bounded overview display worked on sparse 512-million-pixel layers. Both optimized test runs passed 650 methods. A fully populated synthetic 512-million-pixel layer passed a global Exposure and Temperature probe on Apple Silicon. Adobe's live plug-in opened a larger document, so the larger-layer work was held for the measured limit in build 867.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-866).

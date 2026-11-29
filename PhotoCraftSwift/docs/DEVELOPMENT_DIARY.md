@@ -1,3 +1,21 @@
+## 2026-11-29 — Step 877 — Improve positive Camera Raw Dehaze
+
+Positive Dehaze now uses both estimated atmospheric color and the surrounding image color. The stronger settings retain more direct attenuation in channels with a weaker signal. The desktop and authenticated Photato API use the same filter command.
+
+Photato and Adobe output still differ. The external comparison covers global adjustments on owned synthetic sRGB charts. Adobe RAW sensor and local-mask fidelity plus physical display pacing remain open.
+
+Both optimized builds passed 661 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,316,296 bytes with SHA-256 `358cbf0e6acb4c2f82f03a5378d506a949a65efed45e8d05b2679e4703d32bb7`.
+
+**Development progress.** 23d 20h 19m 24s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-877) · [Qualification](SOURCE_PUBLICATION_877.md).
+
+## 2026-11-29 — Step 876 — Test the first positive Dehaze response
+
+The first positive Dehaze response separated color and luminance. The independent daybreak chart improved at +45. At +70 the peak error went from 74 to 85 channel levels, and build 876 stayed local.
+
+[Development record](DEVLOG.md#dev-step-876).
+
 ## 2026-11-29 — Step 875 — Improve negative Camera Raw Dehaze
 
 Negative Dehaze now lifts lower channel values toward the estimated atmospheric color. The native editor and authenticated Photato API use the same filter command.
@@ -3655,11 +3673,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:875 -->
+<!-- current-status-step:877 -->
 
-Negative Camera Raw Dehaze uses a curve bounded by the estimated atmospheric color. The developer diary records five negative Adobe comparisons and five positive continuity checks.
+Positive Camera Raw Dehaze uses a curve bounded by the estimated atmospheric color. The developer diary records ten positive Adobe comparisons and five negative continuity checks.
 
-[Development record](DEVLOG.md#dev-step-875) · [Qualification](SOURCE_PUBLICATION_875.md).
+[Development record](DEVLOG.md#dev-step-877) · [Qualification](SOURCE_PUBLICATION_877.md).
 
 <!-- current-status:end -->
 
@@ -4741,6 +4759,8 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 873 | [Speed up spatial Camera Raw previews](DEVLOG.md#dev-step-873) |
 | 2026-11-29 | 874 | [Test a neutral negative Dehaze curve](DEVLOG.md#dev-step-874) |
 | 2026-11-29 | 875 | [Improve negative Camera Raw Dehaze](DEVLOG.md#dev-step-875) |
+| 2026-11-29 | 876 | [Test the first positive Dehaze response](DEVLOG.md#dev-step-876) |
+| 2026-11-29 | 877 | [Improve positive Camera Raw Dehaze](DEVLOG.md#dev-step-877) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

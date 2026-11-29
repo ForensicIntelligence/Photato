@@ -70,16 +70,39 @@ final class RenderedCameraRawMaskTests: XCTestCase {
   }
 
   func testRenderedNegativeDehazeImprovesModerateAndStrongAdobeReferences() throws {
-    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-      .deletingLastPathComponent().deletingLastPathComponent()
-      .appendingPathComponent("docs/reference/camera-raw-dehaze-873", isDirectory: true)
-    let cases: [(source: String, reference: String, amount: Float, meanLimit: Double, peakLimit: Int)] = [
+    try assertDehazeReferences([
       ("Owned-Dehaze-baseline.png", "Adobe-Dehaze-minus35.png", -35, 2.3, 11),
       ("Owned-Dehaze-baseline.png", "Adobe-Dehaze-minus80.png", -80, 3.0, 24),
       ("Owned-Dehaze-heldout-input.png", "Adobe-Dehaze-heldout-minus20.png", -20, 2.2, 8),
       ("Owned-Dehaze-heldout-input.png", "Adobe-Dehaze-heldout-minus60.png", -60, 3.9, 20),
       ("Owned-Dehaze-warm-heldout-input.png", "Adobe-Dehaze-warm-heldout-minus50.png", -50, 9.2, 21),
-    ]
+    ], checkpoint: 873)
+  }
+
+  func testRenderedPositiveDehazeImprovesPairedAndIndependentAdobeReferences() throws {
+    try assertDehazeReferences([
+      ("Owned-Dehaze-baseline.png", "Adobe-Dehaze-plus35.png", 35, 2.7, 14),
+      ("Owned-Dehaze-baseline.png", "Adobe-Dehaze-plus80.png", 80, 7.1, 36),
+      ("Owned-Dehaze-heldout-input.png", "Adobe-Dehaze-heldout-plus20.png", 20, 2.1, 12),
+      ("Owned-Dehaze-heldout-input.png", "Adobe-Dehaze-heldout-plus60.png", 60, 7.8, 51),
+      ("Owned-Dehaze-warm-heldout-input.png", "Adobe-Dehaze-warm-heldout-plus50.png", 50, 7.8, 36),
+    ], checkpoint: 873)
+    try assertDehazeReferences([
+      ("Owned-Dehaze-context-cool.png", "Adobe-Dehaze-context-cool-plus50.png", 50, 6.2, 31),
+      ("Owned-Dehaze-context-warm.png", "Adobe-Dehaze-context-warm-plus50.png", 50, 8.1, 27),
+      ("Owned-Dehaze-daybreak-validation.png", "Adobe-Dehaze-daybreak-validation-plus45.png", 45, 6.1, 27),
+      ("Owned-Dehaze-daybreak-validation.png", "Adobe-Dehaze-daybreak-validation-plus70.png", 70, 11.1, 72),
+      ("Owned-Dehaze-lagoon-holdout.png", "Adobe-Dehaze-lagoon-holdout-plus65.png", 65, 8.9, 85),
+    ], checkpoint: 877)
+  }
+
+  private func assertDehazeReferences(
+    _ cases: [(source: String, reference: String, amount: Float, meanLimit: Double, peakLimit: Int)],
+    checkpoint: Int
+  ) throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("docs/reference/camera-raw-dehaze-\(checkpoint)", isDirectory: true)
     for test in cases {
       var document = try RasterIO.read(Data(contentsOf: fixtures.appendingPathComponent(test.source)))
       let photoshop = try raster(RasterIO.read(Data(contentsOf: fixtures.appendingPathComponent(test.reference))))

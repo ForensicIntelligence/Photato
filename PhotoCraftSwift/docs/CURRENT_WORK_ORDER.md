@@ -1,3 +1,5 @@
+**Camera Raw spatial editing.** Qualify Dehaze on independently authored local RAW and rendered RGB masks. Continue the strong positive color and professional adjustment-layer comparisons. [Qualification](SOURCE_PUBLICATION_877.md).
+
 **Camera Raw spatial editing.** Compare the remaining strong positive Dehaze mismatch at high-chroma edges, then check rendered and RAW masks against separate Adobe references. [Qualification](SOURCE_PUBLICATION_875.md).
 
 **Camera Raw spatial editing.** Compare strong and weak Dehaze amounts on additional scenes and qualify any response calibration against independent Adobe output. [Qualification](SOURCE_PUBLICATION_873.md).

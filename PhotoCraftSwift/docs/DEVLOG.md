@@ -894,7 +894,33 @@ For a readable account of the project from the beginning, see [Photato developme
 | 873 | 2026-11-29 | [Speed up spatial Camera Raw previews](#dev-step-873) |
 | 874 | 2026-11-29 | [Test a neutral negative Dehaze curve](#dev-step-874) |
 | 875 | 2026-11-29 | [Improve negative Camera Raw Dehaze](#dev-step-875) |
+| 876 | 2026-11-29 | [Test the first positive Dehaze response](#dev-step-876) |
+| 877 | 2026-11-29 | [Improve positive Camera Raw Dehaze](#dev-step-877) |
 <!-- history-index:end -->
+
+<a id="dev-step-877"></a>
+
+## 2026-11-29 — Step 877 — Improve positive Camera Raw Dehaze
+
+**Qualified source checkpoint.** Build 875 is `c456918c3a012f3127f6807a93af251634370deb`.
+
+Positive Dehaze now uses both estimated atmospheric color and the surrounding image color. The stronger settings retain more direct attenuation in channels with a weaker signal. The desktop and authenticated Photato API use the same filter command.
+
+On ten sRGB Photoshop exports, the mean absolute error fell from 12.61 to 6.29 levels per RGB channel. Mean, 99th-percentile and peak errors improved in each comparison. On the Lagoon chart, generated after the build 877 response was set, the +65 mean fell from 17.08 to 8.32 and the peak from 85 to 84. The five negative-setting RGB outputs matched build 875 byte for byte.
+
+Photato and Adobe output still differ. The external comparison covers global adjustments on owned synthetic sRGB charts. Adobe RAW sensor and local-mask fidelity plus physical display pacing remain open.
+
+Both optimized builds passed 661 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,316,296 bytes with SHA-256 `358cbf0e6acb4c2f82f03a5378d506a949a65efed45e8d05b2679e4703d32bb7`.
+
+**Development progress.** 23d 20h 19m 24s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+<a id="dev-step-876"></a>
+
+## 2026-11-29 — Step 876 — Test the first positive Dehaze response
+
+The first positive Dehaze response separated color and luminance. The independent daybreak chart improved at +45. At +70 the peak error went from 74 to 85 channel levels, and build 876 stayed local.
+
+[Dehaze measurements](CAMERA_RAW_POSITIVE_DEHAZE_REFERENCE_877.json).
 
 <a id="dev-step-875"></a>
 

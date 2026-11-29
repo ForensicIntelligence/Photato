@@ -119,12 +119,15 @@ extension CameraRawEngine {
     let height: Int
     let scale: Float
     let airlight: RGB
+    let atmosphereLuminance: Float
+    let atmosphereStrength: Float
+    let surroundingColor: RGB
     let transmission: [Float]
 
     func corrected(_ pixel: RGB, x: Int, y: Int, amount: Float) -> RGB {
       let t = min(1, max(0.1, M.sample(transmission, width, height,
         (Float(x) + 0.5) / scale - 0.5, (Float(y) + 0.5) / scale - 0.5)))
-      if amount > 0 { return pixel + ((pixel - airlight) / t + airlight - pixel) * amount }
+      if amount > 0 { return removingHaze(from: pixel, transmission: t, strength: amount) }
       guard amount < 0 else { return pixel }
 
       // Negative Dehaze lifts low channel values toward the estimated airlight.
@@ -139,6 +142,31 @@ extension CameraRawEngine {
       let curve = gain * normalized / (1 + (gain - 1) * normalized)
       let adjusted = airlight * (curve + (1 - curve) * lift)
       return pixel + (adjusted - bounded)
+    }
+
+    private func removingHaze(from pixel: RGB, transmission: Float, strength: Float) -> RGB {
+      let sample = RGB(unit(pixel.x), unit(pixel.y), unit(pixel.z))
+      let luminance = M.luma(sample)
+      let scattering = 1 / transmission - 1
+      let highlightLimit = atmosphereLuminance + 0.68 * (1 - atmosphereLuminance)
+      let tonalGain = strength * (0.67 + 0.29 * strength)
+      let light = min(0, luminance - highlightLimit) * tonalGain * scattering * atmosphereStrength
+        / (1 + 0.305 * scattering * luminance)
+
+      // Separate the luminance response from the color of the local haze and the surrounding scene.
+      let sampleColor = sample - RGB(repeating: luminance)
+      let hazeColor = airlight - RGB(repeating: atmosphereLuminance)
+      let color = (sampleColor * 1.386 - hazeColor * 1.152 - surroundingColor * 0.311)
+        * (strength * scattering / (1 + 0.159 * scattering))
+
+      // Preserve more of the direct scattering correction for channels that
+      // are weak relative to the other channels, where chroma shifts are larger.
+      let maximum = max(sample.x, sample.y, sample.z)
+      let weight = RGB(unit(4 * strength * (maximum - sample.x)), unit(4 * strength * (maximum - sample.y)),
+        unit(4 * strength * (maximum - sample.z)))
+      let direct = (sample - airlight) * (strength * scattering)
+      let attenuation = RGB(min(0, direct.x), min(0, direct.y), min(0, direct.z)) * (0.7 * strength * strength)
+      return pixel + (RGB(repeating: light) + color) * (1 - weight) + (direct + attenuation) * weight
     }
   }
 
@@ -179,13 +207,23 @@ extension CameraRawEngine {
     return try pass(horizontal, lines: width, length: height, lineStep: 1, sampleStep: width)
   }
 
-  static func estimateHaze(width w: Int, height h: Int, pixel: (Int) -> RGB) throws -> HazeModel {
+  static func estimateHaze(width w: Int, height h: Int, includeSurroundingColor: Bool,
+    pixel: (Int) -> RGB) throws -> HazeModel {
     let scale = max(1,(max(w,h)+767)/768), sw = (w+scale-1)/scale, sh = (h+scale-1)/scale
     var small = [RGB](repeating:.zero,count:sw*sh)
+    var sceneSum = SIMD3<Double>.zero
+    var sceneWeight = 0.0
     for y in 0..<sh { try Task.checkCancellation(); for x in 0..<sw {
       var c = RGB.zero; var count: Float = 0
       for py in y*scale..<min(h,(y+1)*scale) { for px in x*scale..<min(w,(x+1)*scale) { let v = pixel(py*w+px); c += RGB(unit(v.x),unit(v.y),unit(v.z)); count += 1 } }
-      small[y*sw+x] = c/count
+      let average = c / count
+      small[y * sw + x] = average
+      if includeSurroundingColor {
+        let luminance = Double(M.luma(average))
+        let weight = luminance * luminance
+        sceneSum += SIMD3<Double>(average) * weight
+        sceneWeight += weight
+      }
     } }
     let r = max(max(sw,sh)/60,2)
     let dark = try hazeNeighborhoodMinimum(small.map { min($0.x,$0.y,$0.z) },
@@ -198,11 +236,17 @@ extension CameraRawEngine {
     let normalized = try hazeNeighborhoodMinimum(
       small.map { let c = $0 / air; return min(c.x, c.y, c.z) }, width: sw, height: sh, radius: r)
     let trans = try M.guided(small.map(M.luma),normalized.map { 1-0.95*$0 },sw,sh,r*2,0.001)
-    return HazeModel(width: sw, height: sh, scale: Float(scale), airlight: air, transmission: trans)
+    let atmosphere = M.luma(air)
+    let scene = sceneWeight > 0 ? RGB(sceneSum / sceneWeight) : .zero
+    let surroundingColor = scene - RGB(repeating: M.luma(scene))
+    return HazeModel(width: sw, height: sh, scale: Float(scale), airlight: air,
+      atmosphereLuminance: atmosphere, atmosphereStrength: pow(atmosphere, 1.88),
+      surroundingColor: surroundingColor, transmission: trans)
   }
 
   static func dehaze(_ pixels: [RGB], _ w: Int, _ h: Int, _ amount: Float) throws -> [RGB] {
-    let model = try estimateHaze(width: w, height: h, pixel: { pixels[$0] })
+    let model = try estimateHaze(width: w, height: h, includeSurroundingColor: amount > 0,
+      pixel: { pixels[$0] })
     var corrected = pixels
     for y in 0..<h {
       try Task.checkCancellation()
