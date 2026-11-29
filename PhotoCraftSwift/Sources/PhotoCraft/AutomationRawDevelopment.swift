@@ -600,6 +600,7 @@ enum RawLinearMaskAPI {
       "modes": RawMaskOverlayMode.allCases.map(\.rawValue), "tintOpacityAndUnaffectedAreas": true,
       "scope": "Local Camera Raw preview preferences. The localMasks settings and exported images omit this presentation.",
       "unselectedPinsPreference": "maskOverlay.unselectedPins",
+      "automaticOverlayPreference": "maskOverlay.automaticToggleOverlay",
       "preferencesPath": AutomationService.cameraRawPreferencesPath, "editingCommands": ["raw.develop", "raw.inspect"]],
     "inspectMaskPins": ["command": "raw.inspect", "field": "maskPins", "items": RawMaskPin.apiSchema,
       "coordinates": "Normalized developed photo after crop, geometry and orientation. Omitted when the layout is unavailable.",

@@ -23,9 +23,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 857.** Camera Raw selects editable mask components directly on the photo. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_857.md).
+**Development alpha — source build 858.** Camera Raw can show mask coverage automatically while preparing adjustments. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_858.md).
 
-**Development progress.** 23d 14h 46m 01s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 23d 15h 4m 07s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 

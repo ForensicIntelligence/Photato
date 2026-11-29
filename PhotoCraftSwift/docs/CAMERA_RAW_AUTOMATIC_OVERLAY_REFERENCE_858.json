@@ -1,0 +1,61 @@
+{
+  "build": 858,
+  "status": "qualified",
+  "adobe": {
+    "cameraRaw": "18.1.1",
+    "host": "Photoshop 2026",
+    "reference": "Watkins Bayer DNG from the mask pin reference",
+    "sourceSHA256": "4e9c270c1bf692cf34f74ea0c0f93d3c5edb3ebddffd50819f2bb46e6870eb97",
+    "overlayMenuLabel": "Automatically Toggle Overlay",
+    "observations": [
+      "A neutral new Linear Gradient showed coverage.",
+      "Exposure +1.00 hid coverage while guides stayed visible.",
+      "Exposure 0.00 restored coverage.",
+      "Y restored coverage at +1.00 and changing to +2.00 kept it visible.",
+      "Amount zero on an adjusted mask with the overlay hidden kept the overlay hidden.",
+      "The RGB filter displayed Show Overlay (auto) with the preference checked."
+    ]
+  },
+  "native": {
+    "coverageStartsVisible": true,
+    "adjustedHidesCoverage": true,
+    "neutralRestoresCoverage": true,
+    "manualOverridePersistsAcrossNonzeroEdits": true,
+    "disablingAutomaticPersistsVisibility": true,
+    "sourceUnchangedAfterCancel": true,
+    "debugPassed": [
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testAutomaticRawMaskOverlayChangesAtAdjustmentBoundaries",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawRadialPreviewMatchesSampledFeatherWithoutContourBands",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawOrientationAfterCropMatchesHTTPAndDNGWithoutRewritingSensorData",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testAuthorizedCameraRawPreferencesControlFutureNativeAndAPISaves",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testCameraRawSettingsMenuAndPersistentStorageChoice",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskPinsFollowThePreviewAndKeepScopedComponentIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedRawInspectionReportsProjectedMaskPins",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMixedMaskDeletionPreservesTheRemainingSubtractComponent",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeEmptyMaskXMPExplicitlyClearsPreviouslyAppliedMasks",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskDeletionPreservesEmptyGroupAndUndoHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskComponentCopiesMatchZoomAndEdgePlacement",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskComponentCopyUsesDisplaySizeAndKeepsHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskGroupEditsKeepTheComponentsAndScopedIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskGroupDuplicationAndInversionAreUndoable",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testCompoundGradientRawAPIKeepsGeometrySourceAndHistory",
+      "PhotoCraftAppTests.RawLinearMaskTests testWholeGroupInversionComplementsSoftAddSubtractAndIntersection",
+      "PhotoCraftAppTests.RawLinearMaskTests testAdobeLinearMaskValuesSurviveEditsAndKeepOpaqueCorrections",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeoplePersistsSeparateCombinedAndIntersectionRecipes",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleValidatesRegionAndMutuallyExclusiveFeatures",
+      "PhotoCraftAppTests.RawPeopleMaskTests testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testFilmstripMaskSynchronizationMergeReplaceAndUndo"
+    ],
+    "optimizedStatus": {
+      "arm64": 627,
+      "x86_64": 627
+    }
+  },
+  "remaining": [
+    "Adobe\u2019s Amount gating for individual local adjustment controls.",
+    "Detector-specific preview behavior and masking on RGB raster layers.",
+    "Broader Adobe rendered pixel equivalence."
+  ]
+}

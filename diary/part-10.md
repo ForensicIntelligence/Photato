@@ -1,5 +1,17 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-29 — Step 858 — Automatically show Camera Raw mask coverage before adjustments
+
+Camera Raw shows a new mask’s coverage and hides it when local adjustments begin. Resetting the adjustments restores the neutral preview. Y can bring coverage back during an edit.
+
+Compared the neutral, adjusted and manual-preview states against Adobe Camera Raw 18.1.1. Verified the same transitions and the option to disable automatic visibility in the live native app.
+
+Both optimized builds passed 627 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,953,737 bytes with SHA-256 `a654033d60589fca8a9c37806764bc8deec40a0cfd8b0f0846ba4b0d882004f0`.
+
+**Development progress.** 23d 15h 4m 07s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-858) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_858.md).
+
 ## 2026-11-29 — Step 857 — Select Camera Raw mask components on the photo
 
 Click a pin in Camera Raw to switch to its editable mask component. The Show Unselected Mask Pins preference includes pins from other groups. V hides pins and handles while leaving the coverage overlay independent.

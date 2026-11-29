@@ -1,4 +1,12 @@
 {
+  "camera_raw_automatic_overlay_858": {
+    "reference": "docs/SOURCE_PUBLICATION_858.md",
+    "native": "Coverage changes independently of pins, guides and the active tool cursor.",
+    "modifier_behavior": "Y overrides coverage within the current mask adjustment state. Existing modifier semantics are preserved.",
+    "qualification": "Verified the neutral and nonzero states, Y override and independent preference in the native Camera Raw workspace.",
+    "remaining": "Detector-specific preview behavior remains open.",
+    "api": "The Camera Raw preferences API exposes automaticToggleOverlay."
+  },
   "camera_raw_mask_pins_857": {
     "reference": "docs/SOURCE_PUBLICATION_857.md",
     "native": "Pin buttons use the normal pointer while the active gradient handles retain their existing editing cursors.",

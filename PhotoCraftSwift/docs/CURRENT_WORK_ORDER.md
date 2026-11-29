@@ -1,3 +1,5 @@
+**Camera Raw Masking.** Bring Camera Raw mask editing to rendered RGB layers and qualify output against the captured Adobe raster XMP and PNG. [Qualification](SOURCE_PUBLICATION_858.md).
+
 **Camera Raw Masking.** Measure automatic coverage overlay timing and compare detector and sampled-range pins against Adobe. [Qualification](SOURCE_PUBLICATION_857.md).
 
 **Camera Raw Masking.** Check mixed Add and Subtract mask deletion and compare empty-mask cleanup and unselected pins against Adobe. [Qualification](SOURCE_PUBLICATION_856.md).

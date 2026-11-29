@@ -27,6 +27,7 @@ struct RawMaskOverlayAppearance: Codable, Equatable, Sendable {
   var unaffected = false
   var guides = true
   var unselectedPins = false
+  var automaticToggleOverlay = true
 
   var isValid: Bool { (0...0xFFFFFF).contains(rgb) && (0...1).contains(opacity) }
 
@@ -88,7 +89,18 @@ extension RawMaskOverlayAppearance {
       opacity: try values.decode(Double.self, forKey: .opacity),
       unaffected: try values.decode(Bool.self, forKey: .unaffected),
       guides: try values.decode(Bool.self, forKey: .guides),
-      unselectedPins: try values.decodeIfPresent(Bool.self, forKey: .unselectedPins) ?? false)
+      unselectedPins: try values.decodeIfPresent(Bool.self, forKey: .unselectedPins) ?? false,
+      automaticToggleOverlay: try values.decodeIfPresent(Bool.self, forKey: .automaticToggleOverlay) ?? true)
+  }
+}
+
+struct RawMaskOverlaySelection: Equatable {
+  let maskID: UUID
+  let showsCoverage: Bool
+
+  init(_ mask: RawLocalMask) {
+    maskID = mask.id
+    showsCoverage = !mask.adjustments.values.contains { $0 != 0 }
   }
 }
 

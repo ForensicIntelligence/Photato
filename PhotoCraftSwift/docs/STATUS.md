@@ -1,3 +1,5 @@
+> **Source checkpoint 858.** Camera Raw shows neutral mask coverage automatically and preserves manual previews during further adjustments. [Qualification](SOURCE_PUBLICATION_858.md).
+
 > **Source checkpoint 857.** Camera Raw selects masked components directly on the photo and describes their available pins through the API. [Qualification](SOURCE_PUBLICATION_857.md).
 
 > **Source checkpoint 856.** Camera Raw removes selected mask components and groups and reads Adobe’s clear-masks XMP. [Qualification](SOURCE_PUBLICATION_856.md).

@@ -7,6 +7,27 @@ import XCTest
 @testable import PhotoCraft
 
 final class RawGeometryWorkflowTests: XCTestCase {
+  func testAutomaticRawMaskOverlayChangesAtAdjustmentBoundaries() throws {
+    var mask = RawLocalMask(name: "Local light", full: PathPoint(0.2, 0.3), zero: PathPoint(0.7, 0.6))
+    let neutral = RawMaskOverlaySelection(mask)
+    XCTAssertTrue(neutral.showsCoverage)
+    mask[.exposure] = 1
+    let adjusted = RawMaskOverlaySelection(mask)
+    XCTAssertFalse(adjusted.showsCoverage)
+    XCTAssertNotEqual(adjusted, neutral)
+    mask[.exposure] = 2
+    XCTAssertEqual(RawMaskOverlaySelection(mask), adjusted)
+    mask.amount = 0
+    XCTAssertEqual(RawMaskOverlaySelection(mask), adjusted)
+    mask[.contrast] = 10
+    mask[.exposure] = 0
+    XCTAssertEqual(RawMaskOverlaySelection(mask), adjusted)
+    mask[.contrast] = 0
+    XCTAssertEqual(RawMaskOverlaySelection(mask), neutral)
+    let other = RawLocalMask(name: "Other mask", full: mask.full, zero: mask.zero)
+    XCTAssertNotEqual(RawMaskOverlaySelection(other), neutral)
+  }
+
   @MainActor func testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct() throws {
     let colorSpace = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
     let pixelData = Data([0, 64, 255, 255])

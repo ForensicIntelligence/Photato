@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **857** · The 10 most recent entries, newest first.
+Source build **858** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 858 — Automatically show Camera Raw mask coverage before adjustments
+
+Camera Raw shows a new mask’s coverage and hides it when local adjustments begin. Resetting the adjustments restores the neutral preview. Y can bring coverage back during an edit.
+
+Compared the neutral, adjusted and manual-preview states against Adobe Camera Raw 18.1.1. Verified the same transitions and the option to disable automatic visibility in the live native app.
+
+Both optimized builds passed 627 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,953,737 bytes with SHA-256 `a654033d60589fca8a9c37806764bc8deec40a0cfd8b0f0846ba4b0d882004f0`.
+
+**Development progress.** 23d 15h 4m 07s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-858) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_858.md).
 
 ## 2026-11-29 — Step 857 — Select Camera Raw mask components on the photo
 
@@ -111,15 +123,3 @@ Both optimized builds passed 600 selected methods. The Intel build ran under Ros
 **Development progress.** 23d 10h 58m 43s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-849) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_849.md).
-
-## 2026-11-28 — Step 848 — Select objects in Camera Raw
-
-Brush over an area of interest or use Rectangle Select on one or more objects in Camera Raw. The Objects tool supports add, subtract, intersect and local adjustments. Undo revises the mask or the edit. The authenticated Photato API accepts the same normalized guides.
-
-On an owned two-object DNG, Adobe and Photato edit footprints had intersection-over-union of 0.73133 for Brush, 0.74679 for the partial rectangle and 0.96782 for the rectangle enclosing both objects. The comparison used −1 EV edits, each app’s unedited control and a 256-code threshold on 16-bit sRGB samples. Whole-image RGB differed by 5,856.45, 5,970.77 and 5,837.38 codes on average.
-
-Both optimized builds passed 587 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 81,952,157 bytes with SHA-256 `72f012b3b6034030e9425ff9aac0dcd5a2998d9634c664af1642179671df88d7`.
-
-**Development progress.** 23d 10h 23m 56s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-848) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_848.md).

@@ -64,7 +64,7 @@ final class CameraRawPreferencesTests: XCTestCase {
       let defaultOverlay = try XCTUnwrap(values["maskOverlay"] as? [String: Any])
       XCTAssertEqual(try RawMaskOverlayAppearance.apiValue(defaultOverlay), .init())
       let appearance = RawMaskOverlayAppearance(mode: .whiteOnBlack, rgb: 0x002299, opacity: 0.62,
-        unaffected: true, guides: false, unselectedPins: true)
+        unaffected: true, guides: false, unselectedPins: true, automaticToggleOverlay: false)
       let change: [String: Any] = ["revision": revision, "dngStorage": "sidecarXMP", "maskOverlay": appearance.apiState]
 
       let denied = try await helper.request(service, path: route, body: change)
@@ -81,6 +81,7 @@ final class CameraRawPreferencesTests: XCTestCase {
       XCTAssertEqual(try RawMaskOverlayAppearance.apiValue(storedOverlay), appearance)
       var legacy = appearance.apiState
       legacy.removeValue(forKey: "unselectedPins")
+      legacy.removeValue(forKey: "automaticToggleOverlay")
       let oldClient = try await helper.request(service, path: route,
         body: ["revision": preferences.revision.uuidString, "maskOverlay": legacy])
       XCTAssertEqual(oldClient.0.statusCode, 200)

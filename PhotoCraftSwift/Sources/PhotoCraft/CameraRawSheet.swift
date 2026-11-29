@@ -58,6 +58,10 @@ struct CameraRawSheet: View {
 
   private var maskOverlayAppearance: RawMaskOverlayAppearance { maskOverlaySettings.wrappedValue }
   private var showMaskGuides: Bool { maskOverlayAppearance.guides }
+  private var automaticOverlaySelection: RawMaskOverlaySelection? {
+    guard group == "Masking", maskOverlayAppearance.automaticToggleOverlay, let mask = selectedMask else { return nil }
+    return RawMaskOverlaySelection(mask)
+  }
   @State private var showLuminanceMap = false
   @State private var samplingLuminance = false
   private enum ColorSampling: Equatable { case newMask, component(UUID, RawMaskOperation), edit(UUID) }
@@ -442,6 +446,9 @@ struct CameraRawSheet: View {
     }
     .onChange(of: model.peopleChoices?.map(\.id)) { old, new in
       if old != nil, new == nil { clearPeopleSelection() }
+    }
+    .onChange(of: automaticOverlaySelection, initial: true) { _, selection in
+      if let selection { showMaskOverlay = selection.showsCoverage }
     }
     .onChange(of: group) { _, selected in
       if selected != "Masking", peopleTarget != nil { cancelPeople() }
@@ -930,7 +937,8 @@ struct CameraRawSheet: View {
 
   private var maskOverlayControls: some View {
     HStack {
-      Toggle("Show Overlay", isOn: $showMaskOverlay)
+      Toggle(maskOverlayAppearance.automaticToggleOverlay ? "Show Overlay (auto)" : "Show Overlay",
+        isOn: $showMaskOverlay)
         .help("Show or hide the mask coverage (Y).")
       Spacer()
       Button {
@@ -953,6 +961,8 @@ struct CameraRawSheet: View {
             .accessibilityValue(maskOverlayAppearance.opacity.formatted(.percent.precision(.fractionLength(0))))
             .disabled(!maskOverlayAppearance.mode.usesTint)
           Toggle("Unaffected Areas", isOn: maskOverlaySettings.unaffected)
+          Toggle("Automatically Toggle Overlay", isOn: maskOverlaySettings.automaticToggleOverlay)
+            .help("Show coverage for a mask without adjustments and hide it when adjustments begin.")
           Toggle("Show Pins and Tools", isOn: maskOverlaySettings.guides)
             .help("Show or hide pins, gradient handles and brush outlines (V).")
           Toggle("Show Unselected Mask Pins", isOn: maskOverlaySettings.unselectedPins)
