@@ -1,0 +1,153 @@
+{
+  "build": 871,
+  "baseline": 869,
+  "areaReductionReference": "RASTER_OVERVIEW_REFERENCE_870.json",
+  "comparisonScope": "Eligible pointwise RGB8 and RGB16 Camera Raw Smart Filter overview stages. Full-size Apply uses the full-resolution renderer.",
+  "debugTimingScope": "Wall clock on one Apple Silicon Mac. The workspace figures include the debounce and display-image creation. These timings do not measure physical frame pacing.",
+  "denseLightStackDebugTiming": {
+    "870": {
+      "elapsedSeconds": 4.598606292,
+      "dimensions": [
+        1280,
+        736
+      ],
+      "sampleWords": 3768320,
+      "sampleSHA256": "f8f2c2106f53f2461042089d376e1ac6298f16a6a0d44d1fbe2661533676b327"
+    },
+    "871SerialFusion": {
+      "elapsedSeconds": 3.356413958,
+      "dimensions": [
+        1280,
+        736
+      ],
+      "sampleWords": 3768320,
+      "sampleSHA256": "f8f2c2106f53f2461042089d376e1ac6298f16a6a0d44d1fbe2661533676b327"
+    },
+    "871": {
+      "elapsedSeconds": 2.441405542,
+      "dimensions": [
+        1280,
+        736
+      ],
+      "sampleWords": 3768320,
+      "sampleSHA256": "f8f2c2106f53f2461042089d376e1ac6298f16a6a0d44d1fbe2661533676b327"
+    }
+  },
+  "denseWorkspaceDebugTiming": {
+    "869": {
+      "coldSeconds": 16.47550275,
+      "singleAdjustmentSeconds": 5.2373178750000005
+    },
+    "870": {
+      "coldSeconds": 10.662807625,
+      "singleAdjustmentSeconds": 5.351066041
+    },
+    "871": {
+      "coldSeconds": 9.725788375,
+      "singleAdjustmentSeconds": 3.155869709
+    }
+  },
+  "workspaceFixture": {
+    "dimensions": [
+      4352,
+      2496
+    ],
+    "format": "Native layered Smart Object archive",
+    "synthetic": true,
+    "sha256": "cf82a801ffedd3e0f61e53bccd7f7e09ee9eadb8ec286fee01d4db9efd62db0e"
+  },
+  "comparison": "All stored preview channel words match the previous Photato stage-by-stage renderer.",
+  "outstanding": [
+    "Preview timing for mapped spatial adjustments and complex masks",
+    "Physical display frame pacing and assistive technology review",
+    "Byte comparisons with Adobe output for additional Camera Raw operations"
+  ],
+  "denseLightStackOptimizedARM64Timing": {
+    "seconds": 0.034111125,
+    "size": [
+      1280,
+      736
+    ],
+    "sampleWords": 3768320,
+    "sha256": "f8f2c2106f53f2461042089d376e1ac6298f16a6a0d44d1fbe2661533676b327",
+    "scope": "Isolated Core render from the optimized ARM64 build on the same fixture. Excludes debounce, display conversion and screen presentation."
+  },
+  "denseDehazeWorkspaceOptimizedARM64Timing": {
+    "coldSeconds": 0.202111291,
+    "editSeconds": [
+      0.518214334,
+      0.50770575
+    ],
+    "settings": {
+      "dehaze": [
+        20,
+        35
+      ],
+      "clarity": 20,
+      "texture": 18
+    },
+    "scope": "Optimized ARM64 Camera Raw workspace on the same 4352 by 2496 Smart Object. Includes debounce and display-image creation."
+  },
+  "status": "qualified",
+  "debug871": {
+    "passed": 52,
+    "methods": [
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testLargeCameraRawSmartFiltersAndOutOfBoundsGuards",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testLargeSmartCameraRawClipboardUsesPlacedDimensionsInDesktopAndHTTP",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testMaximumCameraRawFeatheredSelectionPreservesSparseSamplesAndUndo",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testMaximumRenderedCameraRawOverviewAndHTTPApplyRetainFullLayer",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testMaximumSmartCameraRawOverviewKeepsFilterOrderMaskAndExactApply",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testPagedCameraRawMaskExposureKeepsSamplesAcrossPatchEdges",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedCameraRawReadsAdobeMasksAndPreservesPixelsOutsideCoverage",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedExposureImprovesSignedAndHeldOutRGB16Reference",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedExposureKeepsSixteenBitRoundingAcrossArchitectures",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedMaskFilterKeepsLayerCoordinatesHistoryAndSmartFilterRecipe",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedPositiveExposureKeepsIndependentColorChartsCloserToAdobe",
+      "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testRenderedMaskDetectionUsesLayerCoordinatesAndKeepsTheRecipeEditable",
+      "PhotoCraftAppTests.RawLandscapeWorkflowTests testRenderedLandscapeCreatesSeparateArchitectureAndMountainMasks",
+      "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testChangingTheRawDraftCancelsLateAutomaticDetection",
+      "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testAutomaticRawAPIHistoryDNGAndArchiveRetainCoverage",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testAutomaticRawMaskOverlayChangesAtAdjustmentBoundaries",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRenderedGradientShortcutsMatchTheInstalledFilter",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawRadialPreviewMatchesSampledFeatherWithoutContourBands",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawOrientationAfterCropMatchesHTTPAndDNGWithoutRewritingSensorData",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testAuthorizedCameraRawPreferencesControlFutureNativeAndAPISaves",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testCameraRawSettingsMenuAndPersistentStorageChoice",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskPinsFollowThePreviewAndKeepScopedComponentIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedRawInspectionReportsProjectedMaskPins",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMixedMaskDeletionPreservesTheRemainingSubtractComponent",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeEmptyMaskXMPExplicitlyClearsPreviouslyAppliedMasks",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskDeletionPreservesEmptyGroupAndUndoHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskComponentCopiesMatchZoomAndEdgePlacement",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskComponentCopyUsesDisplaySizeAndKeepsHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskGroupEditsKeepTheComponentsAndScopedIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskGroupDuplicationAndInversionAreUndoable",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testCompoundGradientRawAPIKeepsGeometrySourceAndHistory",
+      "PhotoCraftAppTests.RawLinearMaskTests testWholeGroupInversionComplementsSoftAddSubtractAndIntersection",
+      "PhotoCraftAppTests.RawLinearMaskTests testAdobeLinearMaskValuesSurviveEditsAndKeepOpaqueCorrections",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeoplePersistsSeparateCombinedAndIntersectionRecipes",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleValidatesRegionAndMutuallyExclusiveFeatures",
+      "PhotoCraftAppTests.RawPeopleMaskTests testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testFilmstripMaskSynchronizationMergeReplaceAndUndo",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedSettingsPasteRecalculatesCoverageAndMergesOrReplacesInOneUndo",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testAuthenticatedRenderedClipboardRetainsUnavailableCoverageThroughSmartFilterArchive",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPRecognizesBoundDetectorRecipesAndSkipsUnknownCategories",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPWorkspaceAndAuthenticatedImportResolveTheSameMasks",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPLoadHonorsMaskFlagsAndUpdatesMatchingGroups",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testPortableRenderedDetectorExportPreservesRecipesAcrossDesktopAndAPI",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testPortableRenderedDetectorExportRejectsUnsupportedComponentsAndKeepsNativeExport",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testAuthenticatedMaskSynchronizationRollsBackWhenARecipientCannotBeAnalyzed",
+      "PhotoCraftCoreTests.PagedSmartFilterTests testFusedCameraRawOverviewMatchesEachNativeStageAtStoredDepth",
+      "PhotoCraftCoreTests.ProjectedPreviewTests testActual40MPPagedCoverageAreaPreviewAgainstAllInputBytes",
+      "PhotoCraftCoreTests.ProjectedPreviewTests testAreaProjectionIgnoresSourceAlphaAndQuantizesBeforeReduction",
+      "PhotoCraftCoreTests.ProjectedPreviewTests testMaximumImplicitProjectionRemainsBoundedAndRejectsInvalidResults",
+      "PhotoCraftCoreTests.ProjectedPreviewTests testParallelAreaPreviewKeepsSerialBitsAcrossFractionalBands"
+    ]
+  },
+  "optimized871": {
+    "arm64": 658,
+    "x86_64": 658
+  }
+}

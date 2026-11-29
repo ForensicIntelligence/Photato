@@ -173,6 +173,8 @@ public enum SmartFilterEngine {
     layer.smartFilters = program
     let document = try CraftDocument(width: base.width, height: base.height, depth: base.depth)
     let bounds = IntRect(x: 0, y: 0, width: base.width, height: base.height)
+    if !compact, let output = try renderIndependentOverview(program, on: layer,
+      base: base, start: start ?? base, bounds: bounds) { return output }
     let output = try renderStack(program, on: layer, in: document, base: base,
       bounds: bounds, paged: false, startingWith: start).pixels
     guard compact else { return output }
@@ -189,6 +191,42 @@ public enum SmartFilterEngine {
       if !item.enabled || item.opacity == 0 { return true }
       guard item.blendMode != .dissolve, let settings = item.filter.cameraRaw else { return false }
       return settings.isIdentity || CameraRawEngine.hasIndependentLightAdjustments(source, settings: settings)
+    }
+  }
+
+  private static func renderIndependentOverview(_ stack: SmartFilterStack, on layer: Layer,
+    base: Surface, start: Surface, bounds: IntRect) throws -> Surface? {
+    guard base.depth == start.depth, base.depth != .f32,
+      base.colorEncoding == .sRGB, start.colorEncoding == .sRGB else { return nil }
+    let enabled = stack.filters.filter { $0.enabled && $0.opacity > 0 }
+    guard enabled.allSatisfy({ item in
+      item.filter.cameraRaw.map { $0.isIdentity || CameraRawEngine.hasIndependentLightAdjustments(start, settings: $0) } == true
+    }) else { return nil }
+    let stages: [(item: SmartFilter, light: CameraRawEngine.LightAdjustment?)] = try enabled.compactMap { item in
+      let settings = item.filter.cameraRaw!
+      if settings.isIdentity && item.blendMode == .normal && item.opacity == 1 { return nil }
+      return (item, settings.isIdentity ? nil : try CameraRawEngine.prepareLightAdjustment(settings, for: start))
+    }
+    let mask = try stack.mask.map { _ in
+      try MaskSampler(layer: layer.filterMaskProjection(), canvasSize: (bounds.width, bounds.height),
+        usesLayerFeather: false)
+    }
+    if stages.isEmpty && mask == nil { return start }
+    let depth = base.depth
+    return try start.compositingIndependentPixels(in: bounds) { x, y, pixel in
+      var current = pixel
+      // The ordinary stack stores the light operation and each blend at the
+      // document depth. Preserve those quantization points within this pass.
+      for (item, light) in stages {
+        let edited = try light?.applying(to: current).quantized(depth) ?? current
+        current = item.blendMode == .normal && item.opacity == 1 ? edited
+          : item.blendMode.composite(backdrop: current, source: edited, opacity: item.opacity, x: x, y: y).quantized(depth)
+      }
+      if let mask {
+        let coverage = mask.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5)
+        if coverage < 1 { current = masked(base.pixel(x: x, y: y), current, coverage) }
+      }
+      return current
     }
   }
 
@@ -263,18 +301,18 @@ public enum SmartFilterEngine {
     return (current, bounds)
   }
 
+  private static func masked(_ a: Pixel, _ b: Pixel, _ coverage: Float) -> Pixel {
+    if coverage == 0 { return a }
+    if coverage == 1 { return b }
+    let alpha = a.a * (1 - coverage) + b.a * coverage
+    guard alpha > 0 else { return .clear }
+    let rgb = (a.rgb * a.a * (1 - coverage) + b.rgb * b.a * coverage) / alpha
+    return Pixel(rgb.x, rgb.y, rgb.z, alpha)
+  }
+
   private static func applyMask(_ mask: Surface, projection: Layer, sampler: MaskSampler,
     canvas: (Int, Int), bounds: IntRect, base: Surface, filtered: Surface, paged: Bool
   ) throws -> Surface {
-    func masked(_ a: Pixel, _ b: Pixel, _ coverage: Float) -> Pixel {
-      if coverage == 0 { return a }
-      if coverage == 1 { return b }
-      let alpha = a.a * (1 - coverage) + b.a * coverage
-      guard alpha > 0 else { return .clear }
-      let rgb = (a.rgb * a.a * (1 - coverage) + b.rgb * b.a * coverage) / alpha
-      return Pixel(rgb.x, rgb.y, rgb.z, alpha)
-    }
-
     func applySample(_ a: Pixel, _ b: Pixel, _ x: Int, _ y: Int) -> Pixel {
       masked(a, b, sampler.coverage(x: Double(x + bounds.x) + 0.5, y: Double(y + bounds.y) + 0.5))
     }

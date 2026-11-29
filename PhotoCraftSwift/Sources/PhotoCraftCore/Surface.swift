@@ -27,11 +27,12 @@ public struct IntRect: Codable, Equatable, Sendable {
   }
 }
 private enum RasterBands {
-  static func map<T: Sendable>(_ region: IntRect, _ transform: @Sendable (IntRect) throws -> T) throws -> [T] {
+  static func map<T: Sendable>(_ region: IntRect, minimumPixels: Int = 1_048_576,
+    _ transform: @Sendable (IntRect) throws -> T) throws -> [T] {
     let side = Surface.tileSide
     let end = region.y + region.height
     let tileRows = (end - 1) / side - region.y / side + 1
-    guard region.width * region.height >= 1_048_576, tileRows >= 4 else {
+    guard region.width * region.height >= minimumPixels, tileRows >= 4 else {
       return [try transform(region)]
     }
     return try mapFour { job in
@@ -442,7 +443,7 @@ public struct Surface: Codable, Equatable, Sendable {
       let count = min(batchSize, inputs.count - start)
       let stripes = try { [snapshot = self] in
         try RasterBands.mapFour { worker in
-          var edits: [BrushTileEdit] = []
+          var edits: [TileEdit] = []
           let first = start + worker * count / 4
           let last = start + (worker + 1) * count / 4
           edits.reserveCapacity(last - first)
@@ -475,7 +476,7 @@ public struct Surface: Codable, Equatable, Sendable {
     }
   }
 
-  private struct BrushTileEdit: Sendable {
+  private struct TileEdit: Sendable {
     let key: Int
     let tile: RasterTile?
     let invalidatesOpacity: Bool
@@ -512,6 +513,40 @@ public struct Surface: Codable, Equatable, Sendable {
     if invalidatesOpacity { output.invalidateOpacityProof() }
     return output
   }
+  /// Evaluate a pure per-pixel operation against the same immutable tile
+  /// snapshot in each band, then install the completed tiles on the caller.
+  package func compositingIndependentPixels(in region: IntRect,
+    _ transform: @Sendable (Int, Int, Pixel) throws -> Pixel?) throws -> Surface {
+    let clipped = region.clipped(toWidth: width, height: height)
+    guard clipped.width > 0, clipped.height > 0 else { return self }
+    let side = Self.tileSide
+    let bands = try RasterBands.map(clipped, minimumPixels: 524_288) { band -> [TileEdit] in
+      var edits: [TileEdit] = []
+      for row in band.y / side...(band.y + band.height - 1) / side {
+        for column in band.x / side...(band.x + band.width - 1) / side {
+          try Task.checkCancellation()
+          let key = row * columns + column
+          let edit = try prepareTile(key, in: band, includes: { _ in true }) { x, y, _, old in
+            try transform(x, y, old)
+          }
+          if let tile = edit.tile { edits.append(.init(key: key, tile: tile, invalidatesOpacity: edit.invalidatesOpacity)) }
+        }
+      }
+      return edits
+    }
+    var output = self
+    var invalidatesOpacity = false
+    for band in bands {
+      try Task.checkCancellation()
+      for edit in band {
+        output.tiles[edit.key] = edit.tile
+        invalidatesOpacity = invalidatesOpacity || edit.invalidatesOpacity
+      }
+    }
+    if invalidatesOpacity { output.invalidateOpacityProof() }
+    return output
+  }
+
   private mutating func editEncodedTile(_ key: Int, in region: IntRect, original: Surface? = nil,
     includes: (Int) -> Bool, _ transform: (Int, Int, Int, Pixel) throws -> Pixel?) rethrows {
     let edit = try prepareTile(key, in: region, original: original, includes: includes, transform)
@@ -1514,6 +1549,23 @@ extension Surface {
       result.storedDefaultPixel = pixel
       return result
     }
+    let outputTileRows = (outHeight + Self.tileSide - 1) / Self.tileSide
+    if projection == nil, tileCount >= 256, region.width * region.height >= 1_048_576, outputTileRows >= 4 {
+      // Each worker owns output rows and traverses their contributing source
+      // tiles in the serial order. No two workers accumulate into the same bin.
+      let bands = try RasterBands.mapFour { job in
+        let first = job * outputTileRows / 4 * Self.tileSide
+        let last = min(outHeight, (job + 1) * outputTileRows / 4 * Self.tileSide)
+        var reduction = PreviewReduction(region: region, width: outWidth, height: outHeight,
+          encoding: encoding, implicit: implicit, rows: first..<last)
+        try reduction.append(self, x: 0, y: 0, implicit: implicit, projecting: nil)
+        return (y: first, samples: try reduction.finish())
+      }
+      var output = try Surface(width: outWidth, height: outHeight, depth: .f32, colorEncoding: encoding)
+      for band in bands { try output.importOwnedPatch(band.samples, atX: 0, atY: band.y) }
+      try Task.checkCancellation()
+      return output
+    }
     var reduction = PreviewReduction(region: region, width: outWidth, height: outHeight,
       encoding: encoding, implicit: implicit)
     try reduction.append(self, x: 0, y: 0, implicit: implicit, projecting: projection)
@@ -1524,22 +1576,31 @@ extension Surface {
   /// output bin sees the same additions as a retained surface's reduction.
   package struct PreviewReduction {
     private let region: IntRect
-    private let width: Int, height: Int
+    private let width: Int
+    private let rows: Range<Int>
+    private let sourceBand: IntRect
     private let encoding: SurfaceColorEncoding
     private let sx: Double, sy: Double, area: Double
     private let background: SIMD4<Double>
     private var sums: [SIMD4<Double>]
 
-    package init(region: IntRect, width: Int, height: Int, encoding: SurfaceColorEncoding, implicit: Pixel) {
+    package init(region: IntRect, width: Int, height: Int, encoding: SurfaceColorEncoding,
+      implicit: Pixel, rows: Range<Int>? = nil) {
       self.region = region
       self.width = width
-      self.height = height
+      let outputRows = rows ?? (0..<height)
+      self.rows = outputRows
       self.encoding = encoding
       sx = Double(region.width) / Double(width)
       sy = Double(region.height) / Double(height)
       area = sx * sy
       background = Self.premultiplied(implicit)
-      sums = .init(repeating: background * area, count: width * height)
+      sums = .init(repeating: background * area, count: width * outputRows.count)
+      // Include the adjacent source row at each fractional boundary. The
+      // normal bin-intersection math below discards noncontributing samples.
+      let top = max(0, Int(floor(Double(outputRows.lowerBound) * sy)) - 1)
+      let bottom = min(region.height, Int(ceil(Double(outputRows.upperBound) * sy)) + 1)
+      sourceBand = IntRect(x: region.x, y: region.y + top, width: region.width, height: bottom - top)
     }
 
     fileprivate static func premultiplied(_ pixel: Pixel) -> SIMD4<Double> {
@@ -1595,21 +1656,21 @@ extension Surface {
     private mutating func accumulate(_ delta: SIMD4<Double>, x: Int, y: Int, width dx: Int, height dy: Int) {
       let l = Double(x - region.x) / sx, r = Double(x + dx - region.x) / sx
       let t = Double(y - region.y) / sy, b = Double(y + dy - region.y) / sy
-      let x0 = max(0, Int(floor(l))), y0 = max(0, Int(floor(t)))
-      let x1 = min(width, Int(ceil(r))), y1 = min(height, Int(ceil(b)))
+      let x0 = max(0, Int(floor(l))), y0 = max(rows.lowerBound, Int(floor(t)))
+      let x1 = min(width, Int(ceil(r))), y1 = min(rows.upperBound, Int(ceil(b)))
       guard x0 < x1, y0 < y1 else { return }
       for oy in y0..<y1 {
         let wy = (min(b, Double(oy + 1)) - max(t, Double(oy))) * sy
         for ox in x0..<x1 {
           let wx = (min(r, Double(ox + 1)) - max(l, Double(ox))) * sx
-          sums[oy * width + ox] += delta * (wx * wy)
+          sums[(oy - rows.lowerBound) * width + ox] += delta * (wx * wy)
         }
       }
     }
 
     fileprivate mutating func append(_ patch: Surface, x: Int, y: Int, implicit: Pixel,
       projecting projection: ((Pixel) throws -> Pixel)?) throws {
-      let local = IntRect(x: region.x - x, y: region.y - y, width: region.width, height: region.height)
+      let local = IntRect(x: sourceBand.x - x, y: sourceBand.y - y, width: sourceBand.width, height: sourceBand.height)
         .clipped(toWidth: patch.width, height: patch.height)
       guard local.width > 0, local.height > 0 else { return }
       guard implicit.isFinite else { throw CraftError.invalid("Non-finite preview projection.") }
@@ -1632,33 +1693,40 @@ extension Surface {
         let left = key % patch.columns * side, top = key / patch.columns * side
         let x0 = max(local.x, left), y0 = max(local.y, top)
         let x1 = min(local.x + local.width, left + side), y1 = min(local.y + local.height, top + side)
-        for py in y0..<y1 {
-          let t = Double(py + y - region.y) / sy, b = Double(py + y + 1 - region.y) / sy
-          for px in x0..<x1 {
-            let value: Pixel
-            if let tile {
-              let stored = tile[(py - top) * side + px - left]
-              value = try projection?(stored) ?? stored
-              guard value.isFinite else { throw CraftError.invalid("Non-finite preview projection.") }
-            } else { value = implicit }
-            let delta = Self.premultiplied(value) - background
-            if delta == .zero { continue }
-            let l = Double(px + x - region.x) / sx, r = Double(px + x + 1 - region.x) / sx
-            for oy in max(0, Int(floor(t)))..<min(height, Int(ceil(b))) {
-              let dy = (min(b, Double(oy + 1)) - max(t, Double(oy))) * sy
-              for ox in max(0, Int(floor(l)))..<min(width, Int(ceil(r))) {
-                let dx = (min(r, Double(ox + 1)) - max(l, Double(ox))) * sx
-                sums[oy * width + ox] += delta * (dx * dy)
+        func accumulateTile(_ samples: UnsafeBufferPointer<Pixel>?) throws {
+          for py in y0..<y1 {
+            let t = Double(py + y - region.y) / sy, b = Double(py + y + 1 - region.y) / sy
+            let firstRow = max(self.rows.lowerBound, Int(floor(t)))
+            let lastRow = min(self.rows.upperBound, Int(ceil(b)))
+            guard firstRow < lastRow else { continue }
+            for px in x0..<x1 {
+              let value: Pixel
+              if let samples {
+                let stored = samples[(py - top) * side + px - left]
+                value = try projection?(stored) ?? stored
+                guard value.isFinite else { throw CraftError.invalid("Non-finite preview projection.") }
+              } else { value = implicit }
+              let delta = Self.premultiplied(value) - background
+              if delta == .zero { continue }
+              let l = Double(px + x - region.x) / sx, r = Double(px + x + 1 - region.x) / sx
+              for oy in firstRow..<lastRow {
+                let dy = (min(b, Double(oy + 1)) - max(t, Double(oy))) * sy
+                for ox in max(0, Int(floor(l)))..<min(width, Int(ceil(r))) {
+                  let dx = (min(r, Double(ox + 1)) - max(l, Double(ox))) * sx
+                  sums[(oy - self.rows.lowerBound) * width + ox] += delta * (dx * dy)
+                }
               }
             }
           }
         }
+        if let tile { try tile.withUnsafeBufferPointer { try accumulateTile($0) } }
+        else { try accumulateTile(nil) }
       }
     }
 
     package func finish() throws -> Surface {
-      var result = try Surface(width: width, height: height, depth: .f32, colorEncoding: encoding)
-      for y in 0..<height {
+      var result = try Surface(width: width, height: rows.count, depth: .f32, colorEncoding: encoding)
+      for y in 0..<rows.count {
         try Task.checkCancellation()
         for x in 0..<width {
           result.setStoredPixel(x: x, y: y, Self.pixel(sums[y * width + x], area: area))

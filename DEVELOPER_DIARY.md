@@ -2,7 +2,25 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **869** · The 10 most recent entries, newest first.
+Source build **871** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 871 — Speed up dense Camera Raw Smart Filter previews
+
+Camera Raw evaluates eligible pointwise RGB8 and RGB16 Smart Filter overview stages in one pass. The overview retains each stage's stored precision, filter order, blend mode and group mask. Full-resolution Apply continues to use the full-resolution renderer.
+
+The fused path covers independent light adjustments and uses the established preview path for HDR and spatial filters. Dense spatial timing, physical frame pacing, VoiceOver and Adobe output equality remain open.
+
+Both optimized builds passed 658 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,311,816 bytes with SHA-256 `f42563f85c6acc4725e13b2fd54d8ad6874cf6aa16fd038fda300118cb9a6946`.
+
+**Development progress.** 23d 19h 13m 26s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-871) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_871.md).
+
+## 2026-11-29 — Step 870 — Parallelize dense area reduction
+
+Dense area reduction uses four row bands, with source samples accumulated in the original order for each output pixel. The synthetic raster took 2.27 seconds in Debug, down from 8.36 seconds. All 3,727,360 output channel words matched. [Area-reduction measurements](PhotoCraftSwift/docs/RASTER_OVERVIEW_REFERENCE_870.json).
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-870).
 
 ## 2026-11-29 — Step 869 — Preview large Camera Raw Smart Filter stacks
 
@@ -81,27 +99,3 @@ Both optimized builds passed 639 selected methods. The Intel slice ran under Ros
 The internal build read eleven Adobe mask recipes from the owned RGB landscape reference. The on-device probe recalculated seven masks and retained four named groups with unavailable coverage. Both optimized builds passed 638 selected methods. Publication was held when live Adobe testing showed that Load Settings merges existing masks. Build 863 includes the decoder and the corrected mask behavior.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-862).
-
-## 2026-11-29 — Step 861 — Copy editable Camera Raw masks between RGB layers
-
-Copy Selected Edit Settings can carry Camera Raw masks from one RGB layer to another. Paste can merge or replace masks and recalculates automatic coverage on the recipient layer. A missing feature keeps its editable group and shows a warning. One Undo restores the previous settings.
-
-The fixed-order Exposure calculation produced identical output across the two architectures on 4,423,680 tested 16-bit channel values. Adobe model coverage, direct Adobe detector XMP import and byte-identical Adobe exposure remain open.
-
-Both optimized builds passed 636 selected methods. The Intel slice ran under Rosetta. The live workspace completed Copy Selected Edit Settings, Merge, Replace, Undo and Cancel with unchanged input files. The signed Universal macOS 14+ archive contains 104,201,802 bytes with SHA-256 `5125c7a2085e2b3433a9c19dd4712987a6da7aab7b1e7852bfd15f12f3e9bda3`.
-
-**Development progress.** 23d 16h 38m 47s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-861) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_861.md).
-
-## 2026-11-29 — Step 860 — Detect Camera Raw masks on rendered RGB layers
-
-Camera Raw Filter can detect Subject, Sky, Background, Objects, Landscape and People on rendered RGB layers. The authenticated API returns the editable mask recipe for the target layer. In the installed Adobe Camera Raw Filter, G starts a Linear Gradient and J starts a Radial Gradient. Photato now uses those keys in its rendered filter.
-
-Photato missed Snow in the landscape reference where Adobe offered it. Byte-identical detector coverage and direct Adobe Mask/Image interchange remain open. Local Exposure can differ by one 16-bit code between native slices.
-
-Both optimized builds passed 633 selected methods. The Intel slice ran under Rosetta. The live test activated the two gradient shortcuts and created separate Architecture and Mountains masks on a rendered JPEG. The signed Universal macOS 14+ archive contains 104,066,258 bytes with SHA-256 `28d48b462ddc93765f95f4b1142b626001bb2d1fe379defa8ed03d6346443e05`.
-
-**Development progress.** 23d 16h 25m 38s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-860) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_860.md).

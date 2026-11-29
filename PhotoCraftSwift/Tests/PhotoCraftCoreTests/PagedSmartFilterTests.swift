@@ -4,6 +4,61 @@ import XCTest
 @testable import PhotoCraftCore
 
 final class PagedSmartFilterTests:XCTestCase {
+  func testFusedCameraRawOverviewMatchesEachNativeStageAtStoredDepth() throws {
+    let width = 157, height = 113
+    let frame = IntRect(x: 0, y: 0, width: width, height: height)
+    func raw(exposure: Float = 0, temperature: Float = 0, tint: Float = 0) -> RasterFilter {
+      var settings = CameraRawSettings()
+      settings.exposure = exposure
+      settings.temperature = temperature
+      settings.tint = tint
+      var filter = RasterFilter(.cameraRaw)
+      filter.cameraRaw = settings
+      return filter
+    }
+    for depth in [PixelDepth.u8, .u16] {
+      var document = try CraftDocument(width: width, height: height, depth: depth)
+      let empty = try Surface(width: width, height: height, depth: depth)
+      let source = try empty.compositingPixels(in: frame) { x, y, _ in
+        let value = Float((x * 149 + y * 173) % 4_093) / 4_092
+        let a = Float((x + 3 * y) % 11) / 10
+        return Pixel(value, 0.9 - value * 0.8, 0.125 + value * 0.7, a)
+      }
+      document.layers[0].content = .raster(source)
+      let bytes = try NativeArchive.encodeChunked(document)
+      document.layers[0].smartObject = try SmartObject(fileName: "Layer.phat",
+        mediaType: "application/vnd.photato.document", data: bytes, width: width, height: height)
+      var stack = SmartFilterStack()
+      stack.filters = [SmartFilter(filter: raw(exposure: -0.7, tint: 8)),
+        SmartFilter(filter: raw(exposure: 0.58, temperature: 14), opacity: 0.65, blendMode: .screen),
+        SmartFilter(filter: raw(), opacity: 0.33, blendMode: .multiply),
+        SmartFilter(filter: raw(exposure: 0.37, tint: -4), opacity: 0.59, blendMode: .dissolve)]
+      let blankMask = try Surface(width: width, height: height, depth: .f32, colorEncoding: .sRGB)
+      stack.mask = try blankMask.compositingPixels(in: frame) { x, y, _ in
+        let value = Float((x * 5 + y * 7) % 53) / 52
+        return Pixel(value, value, value)
+      }
+      stack.maskProperties.feather = 0.45
+      stack.maskProperties.density = 0.71
+      stack.maskProperties.inverted = true
+      stack.maskProperties.transform = .translation(0.25, -0.7)
+      document.layers[0].smartFilters = stack
+      let rendered = try SmartFilterEngine.renderedLayer(document.layers[0], in: document)
+      guard case .raster(let exact) = rendered.content else { return XCTFail("Missing native stack output") }
+
+      let placed = try RasterGeometry.render(source, transform: .identity, bounds: frame, method: .bicubic, clampEdges: true)
+      var lead = SmartFilterStack()
+      lead.filters = Array(stack.filters.prefix(1))
+      let prefix = try SmartFilterEngine.renderOverviewStack(lead, over: placed)
+      var tail = stack
+      tail.filters.removeFirst()
+      let preview = try SmartFilterEngine.renderOverviewStack(tail, over: placed, startingWith: prefix)
+      XCTAssertEqual(preview.depth, depth)
+      XCTAssertEqual(try preview.rgbaData(depth: .f32, colorEncoding: .sRGB),
+        try exact.rgbaData(depth: .f32, colorEncoding: .sRGB), depth.rawValue)
+    }
+  }
+
   func testPagedStorageMatches48ActualPriorNativeOutputs()throws {
     let folder=URL(fileURLWithPath:#filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/paged-smart-filters")
     let manifest=try JSONSerialization.jsonObject(with:Data(contentsOf:folder.appendingPathComponent("manifest.json")))as![[String:Any]]

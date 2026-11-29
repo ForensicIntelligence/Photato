@@ -1,3 +1,21 @@
+## 2026-11-29 — Step 871 — Speed up dense Camera Raw Smart Filter previews
+
+Camera Raw evaluates eligible pointwise RGB8 and RGB16 Smart Filter overview stages in one pass. The overview retains each stage's stored precision, filter order, blend mode and group mask. Full-resolution Apply continues to use the full-resolution renderer.
+
+The fused path covers independent light adjustments and uses the established preview path for HDR and spatial filters. Dense spatial timing, physical frame pacing, VoiceOver and Adobe output equality remain open.
+
+Both optimized builds passed 658 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,311,816 bytes with SHA-256 `f42563f85c6acc4725e13b2fd54d8ad6874cf6aa16fd038fda300118cb9a6946`.
+
+**Development progress.** 23d 19h 13m 26s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-871) · [Qualification](SOURCE_PUBLICATION_871.md).
+
+## 2026-11-29 — Step 870 — Parallelize dense area reduction
+
+Dense area reduction uses four row bands, with source samples accumulated in the original order for each output pixel. The synthetic raster took 2.27 seconds in Debug, down from 8.36 seconds. All 3,727,360 output channel words matched. [Area-reduction measurements](RASTER_OVERVIEW_REFERENCE_870.json).
+
+[Development record](DEVLOG.md#dev-step-870).
+
 ## 2026-11-29 — Step 869 — Preview large Camera Raw Smart Filter stacks
 
 Camera Raw uses a 1,280-pixel overview for eligible large raster Smart Object stacks. The preview reuses the placed image and preceding filters, then applies the edited filter, the following filters, and the group mask. Apply evaluates the full-resolution stack. Automatic masking uses the original placed input, and the desktop and authenticated API copy actions both report the placed dimensions.
@@ -3601,11 +3619,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:869 -->
+<!-- current-status-step:871 -->
 
-Camera Raw shows a cached overview while editing an eligible large Smart Filter stack. The native workspace and authenticated Photato API share the renderer.
+Camera Raw previews eligible dense Smart Filter stacks with parallel area reduction and pointwise filter evaluation. The native workspace uses the same filter and mask math as the earlier preview path.
 
-[Development record](DEVLOG.md#dev-step-869) · [Qualification](SOURCE_PUBLICATION_869.md).
+[Development record](DEVLOG.md#dev-step-871) · [Qualification](SOURCE_PUBLICATION_871.md).
 
 <!-- current-status:end -->
 
@@ -4681,6 +4699,8 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 867 | [Match the observed Camera Raw Filter size limit](DEVLOG.md#dev-step-867) |
 | 2026-11-29 | 868 | [Prototype the Camera Raw Smart Filter overview](DEVLOG.md#dev-step-868) |
 | 2026-11-29 | 869 | [Preview large Camera Raw Smart Filter stacks](DEVLOG.md#dev-step-869) |
+| 2026-11-29 | 870 | [Parallelize dense area reduction](DEVLOG.md#dev-step-870) |
+| 2026-11-29 | 871 | [Speed up dense Camera Raw Smart Filter previews](DEVLOG.md#dev-step-871) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

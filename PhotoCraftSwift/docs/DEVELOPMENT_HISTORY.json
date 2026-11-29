@@ -11339,6 +11339,20 @@
       "link": "DEVLOG.md#dev-step-869",
       "section_sha256": "ebbcc6b0cee952db6f4e03561109a2c98962ec2b31cd154fa4a6a0fc051b9233",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-870",
+      "title": "2026-11-29 \u2014 Step 870 \u2014 Parallelize dense area reduction",
+      "link": "DEVLOG.md#dev-step-870",
+      "section_sha256": "786ab669b84d0bdc87e64b7453f8c583f63276be86227336626e5de3ff591bea",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-871",
+      "title": "2026-11-29 \u2014 Step 871 \u2014 Speed up dense Camera Raw Smart Filter previews",
+      "link": "DEVLOG.md#dev-step-871",
+      "section_sha256": "bb3f097fc19eac9a91795bfabefc6d2e7d1e1a974f9e4f52cf5674bd9d811ed0",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14174,8 +14188,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "aba9f8848da3567495853c63c2f0444b5e750542d0111fa26ed92a99b17b0f85",
-      "bytes": 197884,
+      "sha256": "c6334d8a6b0b3663b373a4535296aef993dfee8a6d7a95994dff29359c8e6f4e",
+      "bytes": 198052,
       "rolling_current_snapshot": false
     },
     {
@@ -15896,8 +15910,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "9ee92cfc0490669665a603b074a0a63865628f702d47edaefe51460c2cd0e184",
-      "bytes": 809086,
+      "sha256": "dff5c3a378febf8d08fecbd9f1f1ef4974e925a6d4f99345fd5efee2b207d364",
+      "bytes": 809375,
       "rolling_current_snapshot": false
     },
     {
@@ -16180,6 +16194,12 @@
       "path": "docs/CAMERA_RAW_EXPOSURE_REFERENCE_837.json",
       "sha256": "ea1a423483f4163f4b7ad65e9ded9f1bb8ce0632528dd5886cebbc562d993207",
       "bytes": 78788,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/CAMERA_RAW_FUSED_OVERVIEW_REFERENCE_871.json",
+      "sha256": "91b91434038fbfffcefa07f9bb35e91ed339a4b9111a343d4ff18498ff0171ee",
+      "bytes": 9117,
       "rolling_current_snapshot": false
     },
     {
@@ -16658,8 +16678,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "b86e03870229fd6327092b59899d683c803b0caf3614f561c6a1c6b2b4f2ed00",
-      "bytes": 411045,
+      "sha256": "f4191867b181ed438a3a6a1fdd2521235681ffbc440bdeaf0d64788444ba913a",
+      "bytes": 411171,
       "rolling_current_snapshot": false
     },
     {
@@ -16778,8 +16798,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "6d9b8d26b659e7b519c752df7c75dff5e9507fea2dbbc6960c12811c4b1b5c70",
-      "bytes": 244530,
+      "sha256": "42d493de83029ae03dd226b79989f61e622e98171e4b199a91e399aef02b3bd3",
+      "bytes": 244708,
       "rolling_current_snapshot": false
     },
     {
@@ -16856,14 +16876,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "631b3e388e29904211f12a829aa0cab5018ca459b92fdaee56cb1dd48aba17b5",
-      "bytes": 1190354,
+      "sha256": "3ab076438189361a1faf1e9e042a77033a4b64728e3be02fb8f4c208ab00efc7",
+      "bytes": 1191991,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "b40956d45a6a041e3539ba135d6754e1c0fcf55e29fca00a9e8ccc0398f767d7",
-      "bytes": 5376161,
+      "sha256": "3d82eb3f05a6112a13cdb71797fcc7ee048bb6bf34c49b702b9005e0d2fbabce",
+      "bytes": 5378143,
       "rolling_current_snapshot": false
     },
     {
@@ -20968,6 +20988,12 @@
       "path": "docs/RASTERIZATION_RESPONSIVENESS_420.json",
       "sha256": "6c723f369acb77ab58e985b9a1aca9737d41ef3f5cf4022ea6054061d04d202c",
       "bytes": 6405,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/RASTER_OVERVIEW_REFERENCE_870.json",
+      "sha256": "e66d00fb6c5b2b257b340feb6bf5a5746c17ad9e12583d4647049bcea68ade25",
+      "bytes": 1230,
       "rolling_current_snapshot": false
     },
     {
@@ -25417,6 +25443,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_871.json",
+      "sha256": "4f8b433ead133ab5b51705129db109fa16033113df8f958a87215d3884d06547",
+      "bytes": 65349,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_871.md",
+      "sha256": "26ebe8c651a55f1c8087b65a20a90ad4d8b53656cfc1d336301813a7a7da50fc",
+      "bytes": 1429,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -25976,8 +26014,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "d58324baf742fe3c9badfd029c47a309c4b7ac020e0e609a25b9a94d426d1c5f",
-      "bytes": 542852,
+      "sha256": "ab602cc672a7588e41c6499aff0da961ed7ff75781074efc8d8c5f1631556292",
+      "bytes": 543042,
       "rolling_current_snapshot": false
     },
     {
@@ -28490,8 +28528,8 @@
     }
   ],
   "counts": {
-    "milestones": 869,
-    "evidence_files": 2388,
+    "milestones": 871,
+    "evidence_files": 2392,
     "logs": 0,
     "missing_explicit_references": 704
   }

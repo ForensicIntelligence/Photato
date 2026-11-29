@@ -31,6 +31,43 @@ final class ProjectedPreviewTests: XCTestCase {
     } }
   }
 
+  func testParallelAreaPreviewKeepsSerialBitsAcrossFractionalBands() throws {
+    let side = Surface.tileSide
+    let width = 22 * side, height = 17 * side
+    let fill = Pixel(0.125, 0.25, 0.5, 0.375)
+    let builder = try Surface.PagedBuilder(width: width, height: height, depth: .f32,
+      fill: fill, colorEncoding: .linearRGB)
+    let tile = try Surface(width: side, height: side, depth: .f32, colorEncoding: .linearRGB)
+    let bounds = IntRect(x: 0, y: 0, width: side, height: side)
+    let patterns = try (0..<2).map { phase in
+      let sampled = try tile.compositingPixels(in: bounds, sampleEncoding: .linearRGB) { x, y, _ in
+        let tone = Float((17 * x + 23 * y + phase * 43) % 211) / 127
+        let alpha = Float((x + 3 * y + phase) % 11) / 10
+        return Pixel(tone - 0.3, tone * 0.6, 1.5 - tone, alpha)
+      }
+      return try builder.prepareTile(sampled)
+    }
+    for row in 0..<(height / side) {
+      try builder.append(patterns[row % patterns.count], row: row, columns: 1..<20)
+    }
+    let source = try builder.finish()
+    XCTAssertGreaterThan(source.mappedTileCount, 256)
+    let crop = IntRect(x: 13, y: 29, width: 1375, height: 1031)
+    let parallel = try source.reducedPreview(in: crop, width: 481, height: 387)
+    // A supplied projection keeps the serial path. Identity retains the original HDR samples.
+    let serial = try source.reducedPreview(in: crop, width: 481, height: 387,
+      encoding: .linearRGB, projectingStoredSamples: { $0 })
+    XCTAssertEqual(parallel.colorEncoding, .linearRGB)
+    XCTAssertEqual(parallel.depth, .f32)
+    for y in 0..<parallel.height {
+      for x in 0..<parallel.width {
+        guard parallel.linearPixel(x: x, y: y).hasSameBits(as: serial.linearPixel(x: x, y: y)) else {
+          return XCTFail("Area reduction changed a stored sample at \(x),\(y).")
+        }
+      }
+    }
+  }
+
   func testMaximumImplicitProjectionRemainsBoundedAndRejectsInvalidResults() throws {
     var source = try Surface(width:300_000,height:300_000,depth:.f32,fill:Pixel(0.25,0,0,0))
     source.setPixel(x:299_999,y:299_999,Pixel(0.75,0,0,0))

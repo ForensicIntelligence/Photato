@@ -1,0 +1,48 @@
+{
+  "build": 870,
+  "baseline": 869,
+  "scope": "Bounded native area reduction without a custom channel projection.",
+  "samples": {
+    "869": {
+      "elapsedSeconds": 8.357578208,
+      "sourceDimensions": [
+        4315,
+        2455
+      ],
+      "outputDimensions": [
+        1280,
+        728
+      ],
+      "mappedTiles": 2652,
+      "sampleWords": 3727360,
+      "digest": "2c4c71fbecc81c1bb0d368ac5c7e709efaee89974a12f6a828c6ef0caf210b62"
+    },
+    "870": {
+      "elapsedSeconds": 2.269166791,
+      "sourceDimensions": [
+        4315,
+        2455
+      ],
+      "outputDimensions": [
+        1280,
+        728
+      ],
+      "mappedTiles": 2652,
+      "sampleWords": 3727360,
+      "digest": "2c4c71fbecc81c1bb0d368ac5c7e709efaee89974a12f6a828c6ef0caf210b62"
+    }
+  },
+  "debugCasesPassed": 4,
+  "comparison": "Whole-frame raw Float channel sample bits match.",
+  "fixture": "Synthetic fully populated 4352 by 2496 RGB Smart Object source with repeated texture tiles.",
+  "denseWorkspaceDebugTiming": {
+    "869": {
+      "coldSeconds": 16.47550275,
+      "singleAdjustmentSeconds": 5.2373178750000005
+    },
+    "870": {
+      "coldSeconds": 10.662807625,
+      "singleAdjustmentSeconds": 5.351066041
+    }
+  }
+}

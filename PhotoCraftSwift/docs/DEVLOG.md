@@ -888,7 +888,33 @@ For a readable account of the project from the beginning, see [Photato developme
 | 867 | 2026-11-29 | [Match the observed Camera Raw Filter size limit](#dev-step-867) |
 | 868 | 2026-11-29 | [Prototype the Camera Raw Smart Filter overview](#dev-step-868) |
 | 869 | 2026-11-29 | [Preview large Camera Raw Smart Filter stacks](#dev-step-869) |
+| 870 | 2026-11-29 | [Parallelize dense area reduction](#dev-step-870) |
+| 871 | 2026-11-29 | [Speed up dense Camera Raw Smart Filter previews](#dev-step-871) |
 <!-- history-index:end -->
+
+<a id="dev-step-871"></a>
+
+## 2026-11-29 — Step 871 — Speed up dense Camera Raw Smart Filter previews
+
+**Qualified source checkpoint.** Build 869 is `567f125a23b6a023d319e914286b645782c2323d`.
+
+Camera Raw evaluates eligible pointwise RGB8 and RGB16 Smart Filter overview stages in one pass. The overview retains each stage's stored precision, filter order, blend mode and group mask. Full-resolution Apply continues to use the full-resolution renderer.
+
+On the same synthetic 4,352 × 2,496 Smart Object, the Debug workspace opened in 9.73 seconds and showed one adjustment in 3.16 seconds. Build 869 took 16.48 and 5.24 seconds. The fused pass matched all 3,768,320 channel words from the previous Photato stage renderer.  The optimized ARM64 Core run took 34 ms for that filter pass.
+
+The fused path covers independent light adjustments and uses the established preview path for HDR and spatial filters. Dense spatial timing, physical frame pacing, VoiceOver and Adobe output equality remain open.
+
+Both optimized builds passed 658 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,311,816 bytes with SHA-256 `f42563f85c6acc4725e13b2fd54d8ad6874cf6aa16fd038fda300118cb9a6946`.
+
+**Development progress.** 23d 19h 13m 26s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+<a id="dev-step-870"></a>
+
+## 2026-11-29 — Step 870 — Parallelize dense area reduction
+
+Dense area reduction uses four row bands, with source samples accumulated in the original order for each output pixel. The synthetic raster took 2.27 seconds in Debug, down from 8.36 seconds. All 3,727,360 output channel words matched. [Area-reduction measurements](RASTER_OVERVIEW_REFERENCE_870.json).
+
+[Capacity reference](CAMERA_RAW_FUSED_OVERVIEW_REFERENCE_871.json).
 
 <a id="dev-step-869"></a>
 

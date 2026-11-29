@@ -1,3 +1,5 @@
+**Camera Raw spatial editing.** Measure spatial filter preview latency and compare masks and adjustments with the Adobe application. [Qualification](SOURCE_PUBLICATION_871.md).
+
 **Camera Raw spatial editing.** Time dense Smart Filter overview updates and compare the displayed mask and adjustments with the Adobe application. [Qualification](SOURCE_PUBLICATION_869.md).
 
 **Camera Raw capacity.** Test dense spatial edits and compare large Smart Filter preview behavior against the Adobe application. [Qualification](SOURCE_PUBLICATION_867.md).

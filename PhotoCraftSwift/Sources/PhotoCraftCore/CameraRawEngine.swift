@@ -151,35 +151,55 @@ public enum CameraRawEngine {
     SRGBTransfer.encoded(max(0, SRGBTransfer.linear(sample) * gain))
   }
 
-  private static func applyLightGains(_ source: Surface, gains: RGB) throws -> Surface {
-    let levels = source.depth == .u8 ? 255 : 65_535
-    let scale = Float(levels)
-    var table: [RGB] = []
-    if source.width * source.height >= 4 * (levels + 1) {
-      table.reserveCapacity(levels + 1)
-      for code in 0...levels {
-        if code % 1024 == 0 { try Task.checkCancellation() }
-        let sample = Float(code) / scale
-        table.append(RGB(adjustedLightSample(sample, gain: gains.x),
-          adjustedLightSample(sample, gain: gains.y), adjustedLightSample(sample, gain: gains.z)))
+  struct LightAdjustment: Sendable {
+    let gains: RGB
+    let scale: Float
+    let table: [RGB]
+
+    init(gains: RGB, depth: PixelDepth, pixels: Int) throws {
+      self.gains = gains
+      let levels = depth == .u8 ? 255 : 65_535
+      let scale = Float(levels)
+      self.scale = scale
+      var values: [RGB] = []
+      if pixels >= 4 * (levels + 1) {
+        values.reserveCapacity(levels + 1)
+        for code in 0...levels {
+          if code % 1024 == 0 { try Task.checkCancellation() }
+          let sample = Float(code) / scale
+          values.append(RGB(CameraRawEngine.adjustedLightSample(sample, gain: gains.x),
+            CameraRawEngine.adjustedLightSample(sample, gain: gains.y), CameraRawEngine.adjustedLightSample(sample, gain: gains.z)))
+        }
       }
+      table = values
     }
-    func adjust(_ sample: Float, channel: Int) -> Float {
+
+    private func adjust(_ sample: Float, channel: Int) -> Float {
       if !table.isEmpty, (0...1).contains(sample) {
         let code = Int((sample * scale).rounded())
         // An old archive can retain floats outside the nominal integer grid.
         if (Float(code) / scale).bitPattern == sample.bitPattern { return table[code][channel] }
       }
-      return adjustedLightSample(sample, gain: gains[channel])
+      return CameraRawEngine.adjustedLightSample(sample, gain: gains[channel])
     }
-    let region = IntRect(x: 0, y: 0, width: source.width, height: source.height)
-    return try source.compositingPixels(in: region) { _, _, pixel in
+
+    func applying(to pixel: Pixel) throws -> Pixel {
       guard pixel.isFinite, max(abs(pixel.r), abs(pixel.g), abs(pixel.b)) <= 1e6 else {
         throw CraftError.invalid("Camera Raw input exceeds its numeric range.")
       }
       return Pixel(adjust(pixel.r, channel: 0), adjust(pixel.g, channel: 1),
         adjust(pixel.b, channel: 2), pixel.a)
     }
+  }
+
+  static func prepareLightAdjustment(_ settings: CameraRawSettings, for source: Surface) throws -> LightAdjustment {
+    try LightAdjustment(gains: lightGains(settings), depth: source.depth, pixels: source.width * source.height)
+  }
+
+  private static func applyLightGains(_ source: Surface, gains: RGB) throws -> Surface {
+    let adjustment = try LightAdjustment(gains: gains, depth: source.depth, pixels: source.width * source.height)
+    let region = IntRect(x: 0, y: 0, width: source.width, height: source.height)
+    return try source.compositingPixels(in: region) { _, _, pixel in try adjustment.applying(to: pixel) }
   }
 
   static func color(_ p: inout [RGB],_ s: CameraRawSettings,_ w: Int) throws {

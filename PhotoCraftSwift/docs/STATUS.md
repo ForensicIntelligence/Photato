@@ -1,3 +1,5 @@
+> **Source checkpoint 871.** Dense Camera Raw previews keep their prior channel values after parallel reduction and pointwise filter evaluation. [Qualification](SOURCE_PUBLICATION_871.md).
+
 > **Source checkpoint 869.** Camera Raw reuses the preceding stages when previewing an eligible large Smart Filter stack. The clipboard retains placed geometry. [Qualification](SOURCE_PUBLICATION_869.md).
 
 > **Source checkpoint 867.** The native and authenticated Camera Raw filter paths support eligible large RGB layers. [Qualification](SOURCE_PUBLICATION_867.md).
