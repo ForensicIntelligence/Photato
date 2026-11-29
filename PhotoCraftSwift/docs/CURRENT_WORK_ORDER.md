@@ -1,3 +1,5 @@
+**Camera Raw spatial editing.** Time dense Smart Filter overview updates and compare the displayed mask and adjustments with the Adobe application. [Qualification](SOURCE_PUBLICATION_869.md).
+
 **Camera Raw capacity.** Test dense spatial edits and compare large Smart Filter preview behavior against the Adobe application. [Qualification](SOURCE_PUBLICATION_867.md).
 
 **Camera Raw capacity.** Carry large rendered RGB layers through the paged filter engine and retain bounded preview and editable settings. [Qualification](SOURCE_PUBLICATION_865.md).

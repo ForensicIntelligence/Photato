@@ -1,13 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## Source update — 16 November 2026, builds 525–526
-
-Selections now retain their exact contour during ordinary painting previews. Rectangular and elliptical marquees can be moved with Space while being drawn, then resized again after Space is released. Polygon vertices no longer start a drag of the old selection.
-
-All 86 selected tests pass in Debug, optimized Apple Silicon and translated Intel, including 15 new tests. The universal package passes its checks. Native launch and window title are verified; live editing and save/reopen remain unqualified because the automation controls stalled in macOS's file chooser. Full functionality and physical 60 fps remain open.
-
-[Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_526.md) · [525 record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-525) · [526 record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-526).
-
 <a id="dev-step-526"></a>
 
 ## 2026-11-16 — Step 526: reposition a marquee while drawing
@@ -203,11 +195,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:867 -->
+<!-- current-status-step:869 -->
 
-Camera Raw Filter supports large pixel layers and editable Smart Filters. The native workspace and authenticated Photato API share the renderer.
+Camera Raw shows a cached overview while editing an eligible large Smart Filter stack. The native workspace and authenticated Photato API share the renderer.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-867) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_867.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-869) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_869.md).
 
 <!-- current-status:end -->
 
@@ -1281,5 +1273,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 865 | [Improve positive Camera Raw Exposure on RGB color](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-865) |
 | 2026-11-29 | 866 | [Develop a paged path for large Camera Raw Filter layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-866) |
 | 2026-11-29 | 867 | [Match the observed Camera Raw Filter size limit](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-867) |
+| 2026-11-29 | 868 | [Prototype the Camera Raw Smart Filter overview](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-868) |
+| 2026-11-29 | 869 | [Preview large Camera Raw Smart Filter stacks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-869) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

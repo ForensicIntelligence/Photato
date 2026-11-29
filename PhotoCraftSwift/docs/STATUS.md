@@ -1,3 +1,5 @@
+> **Source checkpoint 869.** Camera Raw reuses the preceding stages when previewing an eligible large Smart Filter stack. The clipboard retains placed geometry. [Qualification](SOURCE_PUBLICATION_869.md).
+
 > **Source checkpoint 867.** The native and authenticated Camera Raw filter paths support eligible large RGB layers. [Qualification](SOURCE_PUBLICATION_867.md).
 
 > **Source checkpoint 865.** The native and authenticated Camera Raw renderer uses a calibrated positive local Exposure response. [Qualification](SOURCE_PUBLICATION_865.md).

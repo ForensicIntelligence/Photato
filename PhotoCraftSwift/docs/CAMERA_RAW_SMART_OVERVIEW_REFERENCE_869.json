@@ -1,0 +1,171 @@
+{
+  "build": 869,
+  "status": "qualified",
+  "scope": "Large raster Smart Object with affine placement and a supported Camera Raw Smart Filter stack. Overview is display-only.",
+  "debug": {
+    "passed": 47,
+    "focusedSeconds": {
+      "testLargeSmartCameraRawClipboardUsesPlacedDimensionsInDesktopAndHTTP": 2.227,
+      "testMaximumSmartCameraRawOverviewKeepsFilterOrderMaskAndExactApply": 18.941
+    },
+    "initialFixtureError": "The initial fake detector expected a 512-pixel input. The corrected test uses the 2048-pixel production maximum and exact placed aspect ratio."
+  },
+  "live": {
+    "appBundleIdentifier": "ca.forensicintelligence.photato.qa868",
+    "qaBinarySHA256": "369a54e4ecf76bce58e19a666c314904f2e7913b3fcbb32a7eafe5a87720958e",
+    "macOS": "27.2.1",
+    "fixture": {
+      "name": "Photato-QA-Smart-Overview.phat",
+      "sha256": "0337a1a2c96488cf6d3d6d334d78141698a78e7aa01f96f73955d2f76934df62",
+      "dimensions": [
+        32768,
+        16384
+      ],
+      "filterCount": 3,
+      "filterMaskCoverage": 0.5
+    },
+    "actions": [
+      "Opened the native fixture and expanded the Smart Filter rows.",
+      "Opened the middle Camera Raw Smart Filter and verified the labeled Overview preview.",
+      "Changed Exposure from 0.15 to 0.85, applied, and verified the original document dimensions.",
+      "Reopened the editable filter and verified Exposure 0.85.",
+      "Canceled the sheet, performed Undo, and reopened the filter to verify Exposure 0.15.",
+      "Canceled the sheet, closed the test document, and quit the isolated application."
+    ]
+  },
+  "pending": [
+    "Dense Smart Filter overview latency and physical frame pacing",
+    "PDF and true projective Smart Object overview presentation",
+    "Adobe preview and pixel equality across workflows",
+    "VoiceOver and appearance review"
+  ],
+  "sparseSmartObjectDebugTiming": {
+    "fixture": {
+      "name": "Photato-QA-Smart-Overview.phat",
+      "sha256": "0337a1a2c96488cf6d3d6d334d78141698a78e7aa01f96f73955d2f76934df62",
+      "dimensions": [
+        32768,
+        16384
+      ],
+      "filterCount": 3,
+      "filterMaskCoverage": 0.5
+    },
+    "results": {
+      "867": {
+        "coldSeconds": 0.615375084,
+        "editsSeconds": [
+          0.422812333,
+          0.426971,
+          0.424985167
+        ],
+        "medianEditSeconds": 0.424985167,
+        "reducedOverview": false
+      },
+      "868": {
+        "coldSeconds": 10.129940875,
+        "editsSeconds": [
+          4.833802209,
+          4.846426125,
+          4.844990666
+        ],
+        "medianEditSeconds": 4.844990666,
+        "reducedOverview": true
+      },
+      "869": {
+        "coldSeconds": 0.248032917,
+        "editsSeconds": [
+          0.174830583,
+          0.171784709,
+          0.208268709
+        ],
+        "medianEditSeconds": 0.174830583,
+        "reducedOverview": true
+      }
+    },
+    "method": "Time from draft Prepare to readiness, then three Change-to-ready cycles in the same Xcode Debug process. This measures workspace completion and includes debounce."
+  },
+  "uniformOverviewStackProbe": {
+    "dimensions": [
+      1280,
+      640
+    ],
+    "results": {
+      "868": {
+        "seconds": 7.421875083,
+        "outputTiles": 200,
+        "cornerRGBAFloatWords": [
+          1052819649,
+          1059234467,
+          1062063566,
+          1065353216
+        ]
+      },
+      "869": {
+        "seconds": 0.002309041,
+        "outputTiles": 0,
+        "cornerRGBAFloatWords": [
+          1052819649,
+          1059234467,
+          1062063566,
+          1065353216
+        ]
+      }
+    }
+  },
+  "debug869": {
+    "passed": 47,
+    "methods": [
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testLargeCameraRawSmartFiltersAndOutOfBoundsGuards",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testLargeSmartCameraRawClipboardUsesPlacedDimensionsInDesktopAndHTTP",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testMaximumCameraRawFeatheredSelectionPreservesSparseSamplesAndUndo",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testMaximumRenderedCameraRawOverviewAndHTTPApplyRetainFullLayer",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testMaximumSmartCameraRawOverviewKeepsFilterOrderMaskAndExactApply",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testPagedCameraRawMaskExposureKeepsSamplesAcrossPatchEdges",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedCameraRawReadsAdobeMasksAndPreservesPixelsOutsideCoverage",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedExposureImprovesSignedAndHeldOutRGB16Reference",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedExposureKeepsSixteenBitRoundingAcrossArchitectures",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedMaskFilterKeepsLayerCoordinatesHistoryAndSmartFilterRecipe",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedPositiveExposureKeepsIndependentColorChartsCloserToAdobe",
+      "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testRenderedMaskDetectionUsesLayerCoordinatesAndKeepsTheRecipeEditable",
+      "PhotoCraftAppTests.RawLandscapeWorkflowTests testRenderedLandscapeCreatesSeparateArchitectureAndMountainMasks",
+      "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testChangingTheRawDraftCancelsLateAutomaticDetection",
+      "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testAutomaticRawAPIHistoryDNGAndArchiveRetainCoverage",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testAutomaticRawMaskOverlayChangesAtAdjustmentBoundaries",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRenderedGradientShortcutsMatchTheInstalledFilter",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawRadialPreviewMatchesSampledFeatherWithoutContourBands",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawOrientationAfterCropMatchesHTTPAndDNGWithoutRewritingSensorData",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testAuthorizedCameraRawPreferencesControlFutureNativeAndAPISaves",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testCameraRawSettingsMenuAndPersistentStorageChoice",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskPinsFollowThePreviewAndKeepScopedComponentIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedRawInspectionReportsProjectedMaskPins",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMixedMaskDeletionPreservesTheRemainingSubtractComponent",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeEmptyMaskXMPExplicitlyClearsPreviouslyAppliedMasks",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskDeletionPreservesEmptyGroupAndUndoHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskComponentCopiesMatchZoomAndEdgePlacement",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskComponentCopyUsesDisplaySizeAndKeepsHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskGroupEditsKeepTheComponentsAndScopedIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskGroupDuplicationAndInversionAreUndoable",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testCompoundGradientRawAPIKeepsGeometrySourceAndHistory",
+      "PhotoCraftAppTests.RawLinearMaskTests testWholeGroupInversionComplementsSoftAddSubtractAndIntersection",
+      "PhotoCraftAppTests.RawLinearMaskTests testAdobeLinearMaskValuesSurviveEditsAndKeepOpaqueCorrections",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeoplePersistsSeparateCombinedAndIntersectionRecipes",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleValidatesRegionAndMutuallyExclusiveFeatures",
+      "PhotoCraftAppTests.RawPeopleMaskTests testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testFilmstripMaskSynchronizationMergeReplaceAndUndo",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedSettingsPasteRecalculatesCoverageAndMergesOrReplacesInOneUndo",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testAuthenticatedRenderedClipboardRetainsUnavailableCoverageThroughSmartFilterArchive",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPRecognizesBoundDetectorRecipesAndSkipsUnknownCategories",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPWorkspaceAndAuthenticatedImportResolveTheSameMasks",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPLoadHonorsMaskFlagsAndUpdatesMatchingGroups",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testPortableRenderedDetectorExportPreservesRecipesAcrossDesktopAndAPI",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testPortableRenderedDetectorExportRejectsUnsupportedComponentsAndKeepsNativeExport",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testAuthenticatedMaskSynchronizationRollsBackWhenARecipientCannotBeAnalyzed"
+    ]
+  },
+  "optimized869": {
+    "arm64": 653,
+    "x86_64": 653
+  }
+}

@@ -11325,6 +11325,20 @@
       "link": "DEVLOG.md#dev-step-867",
       "section_sha256": "bf0b7ae6d68371ad4caf5167500d7eb018caf829cd70857cde7495201aec1c68",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-868",
+      "title": "2026-11-29 \u2014 Step 868 \u2014 Prototype the Camera Raw Smart Filter overview",
+      "link": "DEVLOG.md#dev-step-868",
+      "section_sha256": "22ff99b4ee24d211ff759813b2a78f4dd3b6fdd730f2278e23933f9b43d59c38",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-869",
+      "title": "2026-11-29 \u2014 Step 869 \u2014 Preview large Camera Raw Smart Filter stacks",
+      "link": "DEVLOG.md#dev-step-869",
+      "section_sha256": "ebbcc6b0cee952db6f4e03561109a2c98962ec2b31cd154fa4a6a0fc051b9233",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14160,8 +14174,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "ef99e051d09e68ca74a8235db5a8ebf36a72689272e420c19ad189f3a67bf469",
-      "bytes": 197716,
+      "sha256": "aba9f8848da3567495853c63c2f0444b5e750542d0111fa26ed92a99b17b0f85",
+      "bytes": 197884,
       "rolling_current_snapshot": false
     },
     {
@@ -15882,8 +15896,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "929df6e376c324e14d32d3fa554d16add24abadee718aaae3746fc51cbdb3479",
-      "bytes": 808794,
+      "sha256": "9ee92cfc0490669665a603b074a0a63865628f702d47edaefe51460c2cd0e184",
+      "bytes": 809086,
       "rolling_current_snapshot": false
     },
     {
@@ -16307,6 +16321,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/CAMERA_RAW_SMART_OVERVIEW_REFERENCE_869.json",
+      "sha256": "d340c3d5c925a4beab769c4ffa22867405374831e3dcdb5bc214dfa9289fa411",
+      "bytes": 9242,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/CANVAS_CONVERSION_546.json",
       "sha256": "08ff086c7fb8c005e3ba4c26f597e9610408b13a1c4098c56e0723f2ad915b6b",
       "bytes": 37816,
@@ -16638,8 +16658,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "848e382fa2039e7f1b1d42aaf693e7af956fe7790a8daed8cf363ea72f2e319a",
-      "bytes": 410922,
+      "sha256": "b86e03870229fd6327092b59899d683c803b0caf3614f561c6a1c6b2b4f2ed00",
+      "bytes": 411045,
       "rolling_current_snapshot": false
     },
     {
@@ -16758,8 +16778,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "22f50d184ef050ffcc4eeb0f0a7cb3bec23722e1c636ebb0f34ec2bc68725054",
-      "bytes": 244337,
+      "sha256": "6d9b8d26b659e7b519c752df7c75dff5e9507fea2dbbc6960c12811c4b1b5c70",
+      "bytes": 244530,
       "rolling_current_snapshot": false
     },
     {
@@ -16836,14 +16856,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "f65b5306cf9cad0e36b12f6a14083e375737d3a9e4d59ef3d35e493f4bf00494",
-      "bytes": 1188578,
+      "sha256": "631b3e388e29904211f12a829aa0cab5018ca459b92fdaee56cb1dd48aba17b5",
+      "bytes": 1190354,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "fb3124543d65aecaea9c4907835c4a40787c50fb26abd4e770dbe9437c440f78",
-      "bytes": 5373974,
+      "sha256": "b40956d45a6a041e3539ba135d6754e1c0fcf55e29fca00a9e8ccc0398f767d7",
+      "bytes": 5376161,
       "rolling_current_snapshot": false
     },
     {
@@ -25385,6 +25405,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_869.json",
+      "sha256": "5c51d30504047ce7c463cd87d1b1379ccfab464a5bd214c8b2ec836a87388edb",
+      "bytes": 64498,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_869.md",
+      "sha256": "f24def7113abd90b07759d84b26a1606c1aa48f4fd9b631bedaf0a6801dc50d7",
+      "bytes": 1601,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -25944,8 +25976,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "1253ce96dc67b871301db4e7b8e55009922c9ef2babeb7aa1d83be0ddfa85002",
-      "bytes": 542646,
+      "sha256": "d58324baf742fe3c9badfd029c47a309c4b7ac020e0e609a25b9a94d426d1c5f",
+      "bytes": 542852,
       "rolling_current_snapshot": false
     },
     {
@@ -28458,8 +28490,8 @@
     }
   ],
   "counts": {
-    "milestones": 867,
-    "evidence_files": 2385,
+    "milestones": 869,
+    "evidence_files": 2388,
     "logs": 0,
     "missing_explicit_references": 704
   }

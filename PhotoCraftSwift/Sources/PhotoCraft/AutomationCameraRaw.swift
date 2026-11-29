@@ -212,12 +212,21 @@ private struct CameraRawAutomationTarget: Sendable {
     settings = supplied ?? existing ?? CameraRawSettings()
   }
 
+  private var draft: FilterDraft { FilterDraft(id: layerID, filter: RasterFilter(.cameraRaw), filterID: filterID) }
+
   func input(in document: CraftDocument) throws -> Surface {
-    let draft = FilterDraft(id: layerID, filter: RasterFilter(.cameraRaw), filterID: filterID)
     guard case .raster(let input) = try draft.inputLayer(in: document).content else {
       throw CraftError.invalid("Select an RGB image layer.")
     }
     return input
+  }
+
+  func inputSize(in document: CraftDocument) throws -> RawSettingsRecipe.SourceSize {
+    if let bounds = try CameraRawSmartOverview.placedBounds(draft, in: document) {
+      return .init(width: bounds.width, height: bounds.height)
+    }
+    let pixels = try input(in: document)
+    return .init(width: pixels.width, height: pixels.height)
   }
 }
 
@@ -283,8 +292,8 @@ extension AutomationService {
   func detectCameraRawMask(_ command: AutomationCommand, document: CraftNSDocument, shareID: UUID)
     async throws -> [String: Any] {
     let request = try command.automaticCameraRawMaskRequest()
-    let (context, result) = try await evaluateRenderedCameraRaw(command, document: document, shareID: shareID) { target, image, detector in
-      try await request.settings(for: image, base: target.settings, detector: detector)
+    let (context, result) = try await evaluateRenderedCameraRaw(command, document: document, shareID: shareID) { target, source, detector in
+      try await request.settings(for: target.input(in: source), base: target.settings, detector: detector)
     }
     return ["revision": command.revision, "layerID": context.layerID.uuidString, "groupID": result.group.uuidString,
       "componentID": result.component.uuidString,
@@ -299,8 +308,8 @@ extension AutomationService {
       guard groups.isSubset(of: RawSettingsRecipe.renderedGroups) else {
         throw AutomationFailure(status: 400, message: "Choose settings groups available to rendered RGB layers.")
       }
-      let (context, recipe) = try await evaluateRenderedCameraRaw(command, document: document, shareID: shareID) { target, image, _ in
-        try RawSettingsRecipe(rendered: target.settings, groups: groups, image: image)
+      let (context, recipe) = try await evaluateRenderedCameraRaw(command, document: document, shareID: shareID) { target, source, _ in
+        try RawSettingsRecipe(rendered: target.settings, groups: groups, renderedSize: target.inputSize(in: source))
       }
       let data = try JSONEncoder().encode(recipe)
       try recipe.checkSize(data.count)
@@ -322,7 +331,8 @@ extension AutomationService {
       }
       mode = value
     } else { mode = nil }
-    let (context, settings) = try await evaluateRenderedCameraRaw(command, document: document, shareID: shareID) { target, image, detector in
+    let (context, settings) = try await evaluateRenderedCameraRaw(command, document: document, shareID: shareID) { target, source, detector in
+      let image = try target.input(in: source)
       if let recipe {
         return try await recipe.applying(toRendered: target.settings, input: image, mode: mode ?? .merge, detector: detector)
       }
@@ -337,7 +347,7 @@ extension AutomationService {
   }
 
   private func evaluateRenderedCameraRaw<Value: Sendable>(_ command: AutomationCommand, document: CraftNSDocument,
-    shareID: UUID, operation: @escaping @Sendable (CameraRawAutomationTarget, Surface, any ForegroundDetecting) async throws -> Value)
+    shareID: UUID, operation: @escaping @Sendable (CameraRawAutomationTarget, CraftDocument, any ForegroundDetecting) async throws -> Value)
     async throws -> (CameraRawAutomationTarget, Value) {
     let store = document.store
     let expected = revision(store)
@@ -347,7 +357,7 @@ extension AutomationService {
     let detector = store.foregroundDetector
     let startingToken = token
     let worker = Task.detached(priority: .userInitiated) {
-      try await operation(target, target.input(in: original), detector)
+      try await operation(target, original, detector)
     }
     let result = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
     try Task.checkCancellation()

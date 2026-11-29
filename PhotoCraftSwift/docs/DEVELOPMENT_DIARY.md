@@ -1,3 +1,21 @@
+## 2026-11-29 — Step 869 — Preview large Camera Raw Smart Filter stacks
+
+Camera Raw uses a 1,280-pixel overview for eligible large raster Smart Object stacks. The preview reuses the placed image and preceding filters, then applies the edited filter, the following filters, and the group mask. Apply evaluates the full-resolution stack. Automatic masking uses the original placed input, and the desktop and authenticated API copy actions both report the placed dimensions.
+
+The overview approximates spatial effects and is limited to eligible affine raster Smart Object stacks. Full dense spatial-filter timing, physical frame pacing, VoiceOver and Adobe output equality remain open.
+
+Both optimized builds passed 653 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,283,075 bytes with SHA-256 `4f6886da395c570a7c51628d2a5d4bf5305791bdfe582e47533dd9bb29ebad11`.
+
+**Development progress.** 23d 18h 52m 21s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-869) · [Qualification](SOURCE_PUBLICATION_869.md).
+
+## 2026-11-29 — Step 868 — Prototype the Camera Raw Smart Filter overview
+
+The desktop Camera Raw window gained a bounded preview for large affine raster Smart Objects. The macOS QA app edited the middle of three filters on a 536,870,912-pixel fixture, applied Exposure 0.85, reopened it, and undid it to 0.15. The Debug timing probe showed a sparse-image slowdown, so build 868 was held.
+
+[Development record](DEVLOG.md#dev-step-868).
+
 ## 2026-11-29 — Step 867 — Match the observed Camera Raw Filter size limit
 
 Camera Raw Filter accepts eligible RGB layers up to 65,000 pixels per axis and 536,870,912 pixels total. Large pixel layers show a reduced overview, with full-resolution Apply. Smart Filters retain their editable recipe and original content. The authenticated Photato API uses the same limits and renderer.
@@ -3583,11 +3601,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:867 -->
+<!-- current-status-step:869 -->
 
-Camera Raw Filter supports large pixel layers and editable Smart Filters. The native workspace and authenticated Photato API share the renderer.
+Camera Raw shows a cached overview while editing an eligible large Smart Filter stack. The native workspace and authenticated Photato API share the renderer.
 
-[Development record](DEVLOG.md#dev-step-867) · [Qualification](SOURCE_PUBLICATION_867.md).
+[Development record](DEVLOG.md#dev-step-869) · [Qualification](SOURCE_PUBLICATION_869.md).
 
 <!-- current-status:end -->
 
@@ -4661,6 +4679,8 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 865 | [Improve positive Camera Raw Exposure on RGB color](DEVLOG.md#dev-step-865) |
 | 2026-11-29 | 866 | [Develop a paged path for large Camera Raw Filter layers](DEVLOG.md#dev-step-866) |
 | 2026-11-29 | 867 | [Match the observed Camera Raw Filter size limit](DEVLOG.md#dev-step-867) |
+| 2026-11-29 | 868 | [Prototype the Camera Raw Smart Filter overview](DEVLOG.md#dev-step-868) |
+| 2026-11-29 | 869 | [Preview large Camera Raw Smart Filter stacks](DEVLOG.md#dev-step-869) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

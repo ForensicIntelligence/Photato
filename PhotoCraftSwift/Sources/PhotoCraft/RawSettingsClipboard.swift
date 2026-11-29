@@ -58,9 +58,13 @@ struct RawSettingsRecipe: Codable, Sendable {
   }
 
   init(rendered settings: CameraRawSettings, groups: Set<RawSettingsGroup>, image: Surface?) throws {
-    let source = Self.renderedRecipe(settings)
-    let size = image.map { SourceSize(width: $0.width, height: $0.height) }
-    try self.init(from: source, groups: groups.intersection(Self.renderedGroups), sensor: nil, renderedSize: size)
+    try self.init(rendered: settings, groups: groups,
+      renderedSize: image.map { SourceSize(width: $0.width, height: $0.height) })
+  }
+
+  init(rendered settings: CameraRawSettings, groups: Set<RawSettingsGroup>, renderedSize: SourceSize?) throws {
+    try self.init(from: Self.renderedRecipe(settings), groups: groups.intersection(Self.renderedGroups),
+      sensor: nil, renderedSize: renderedSize)
   }
 
   private static func renderedRecipe(_ settings: CameraRawSettings) -> RawDevelopment {

@@ -36,6 +36,7 @@ import PhotoCraftImaging
   private(set) var usesReducedPreview = false
   @ObservationIgnored private var renderedMaskInput: Surface?
   @ObservationIgnored private var reducedRenderedMaskInput: Surface?
+  @ObservationIgnored private var smartOverview: CameraRawSmartOverview?
   @ObservationIgnored private var renderedMaskSamples: RenderedCameraRawMaskSamples?
   @ObservationIgnored private(set) var developedRawPreview: CraftDocument?
   private var document: CraftDocument?
@@ -95,6 +96,7 @@ import PhotoCraftImaging
       && draft.channelTarget == nil && draft.maskTarget == nil && draft.modeComponents.isEmpty && draft.inkTargets.isEmpty
     renderedMaskInput = nil
     reducedRenderedMaskInput = nil
+    smartOverview = nil
     usesReducedPreview = false
     renderedMaskSamples = nil
     sensorInfo = nil
@@ -149,11 +151,13 @@ import PhotoCraftImaging
       let recipe = try CameraRawXMP.renderedRecipe(data, into: settings)
       error = nil
       if recipe.requiresDetection {
-        guard ready, sliderStart == nil, let input = renderedMaskInput else {
+        guard ready, sliderStart == nil, hasRenderedMaskInput else {
           throw CraftError.invalid("Finish the current Camera Raw edit before loading automatic masks.")
         }
-        beginMaskPaste {
-          try await recipe.resolving(on: input, detector: detector)
+        beginMaskPaste { [weak self] in
+          guard let self else { throw CancellationError() }
+          let input = try await self.fullRenderedMaskInput()
+          return try await recipe.resolving(on: input, detector: detector)
         } apply: { self.change($0) }
       } else {
         change(recipe.settings)
@@ -176,6 +180,10 @@ import PhotoCraftImaging
       sensorSettings.adjustments = settings
       return try RawSettingsRecipe(from: sensorSettings, groups: selected, sensor: sensorInfo)
     }
+    if let bounds = smartOverview?.bounds {
+      return try RawSettingsRecipe(rendered: settings, groups: selected,
+        renderedSize: .init(width: bounds.width, height: bounds.height))
+    }
     return try RawSettingsRecipe(rendered: settings, groups: selected, image: renderedMaskInput)
   }
 
@@ -196,10 +204,12 @@ import PhotoCraftImaging
           sourceSize: recipe.sourceFrame?.geometrySize(for: recipe.settings.orientation), into: target,
           data: source.data, depth: document.depth, mode: maskMode, detector: detector)
       } apply: { self.changeSensor($0) }
-    } else if recipe.groups.contains(.masking), let input = renderedMaskInput {
+    } else if recipe.groups.contains(.masking), hasRenderedMaskInput {
       let base = settings
-      beginMaskPaste {
-        try await recipe.applying(toRendered: base, input: input, mode: maskMode, detector: detector)
+      beginMaskPaste { [weak self] in
+        guard let self else { throw CancellationError() }
+        let input = try await self.fullRenderedMaskInput()
+        return try await recipe.applying(toRendered: base, input: input, mode: maskMode, detector: detector)
       } apply: { self.change($0) }
     } else {
       change(try recipe.applyingRenderedAdjustments(to: settings, mayMask: false))
@@ -303,16 +313,39 @@ import PhotoCraftImaging
   }
 
   private func notify() { onChange?(settings); if let sensorSettings { onSensorChange?(sensorSettings) } }
-  private var maskDetectionSource: RawSourceIO.MaskDetectionSource? {
+  private var hasRenderedMaskInput: Bool { renderedMaskInput != nil || smartOverview != nil }
+  private var hasMaskDetectionSource: Bool { sensorRaster != nil || hasRenderedMaskInput }
+
+  private func fullRenderedMaskInput() async throws -> Surface {
+    if let renderedMaskInput { return renderedMaskInput }
+    guard let smartOverview, let draft, let document else {
+      throw CraftError.invalid("Camera Raw has no rendered mask source.")
+    }
+    let token = generation, bounds = smartOverview.bounds
+    let worker = Task.detached(priority: .userInitiated) {
+      guard case .raster(let pixels) = try draft.inputLayer(in: document).content,
+        pixels.width == bounds.width, pixels.height == bounds.height else {
+        throw CraftError.invalid("The Smart Filter mask source has changed dimensions.")
+      }
+      return pixels
+    }
+    let input = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+    try Task.checkCancellation()
+    guard !closed, token == generation else { throw CancellationError() }
+    renderedMaskInput = input
+    return input
+  }
+
+  private func maskDetectionSource() async throws -> RawSourceIO.MaskDetectionSource {
     if let sensorRaster, let sensorSettings {
       return .sensor(sensorRaster, orientation: sensorSettings.orientation)
     }
-    return renderedMaskInput.map(RawSourceIO.MaskDetectionSource.rendered)
+    return .rendered(try await fullRenderedMaskInput())
   }
 
   func addAutomaticMask(_ edit: RawAutomaticMaskEdit, detector: any ForegroundDetecting = VisionForegroundDetector(),
     didAdd: @escaping @MainActor (UUID, UUID) -> Void) {
-    guard ready, sliderStart == nil, let source = maskDetectionSource else { return }
+    guard ready, sliderStart == nil, hasMaskDetectionSource else { return }
     automaticMaskError = nil
     let current = maskRecipe
     let token = generation
@@ -320,6 +353,7 @@ import PhotoCraftImaging
     automaticMaskTask = Task {
       do {
         try edit.validate(in: current)
+        let source = try await maskDetectionSource()
         let coverage = try await RawSourceIO.automaticMask(edit.region, in: source, objectGuide: edit.objectGuide, detector: detector)
         try Task.checkCancellation()
         guard !closed, generation == token, maskRecipe == current else { return }
@@ -338,13 +372,14 @@ import PhotoCraftImaging
   }
 
   func analyzeLandscape() {
-    guard ready, sliderStart == nil, let source = maskDetectionSource else { return }
+    guard ready, sliderStart == nil, hasMaskDetectionSource else { return }
     cancelAutomaticMask()
     let current = maskRecipe
     let token = generation
     automaticMaskRegion = .landscape
     automaticMaskTask = Task {
       do {
+        let source = try await maskDetectionSource()
         let analysis = try await RawSourceIO.analyzeLandscape(in: source)
         try Task.checkCancellation()
         guard !closed, generation == token, maskRecipe == current else { return }
@@ -392,13 +427,14 @@ import PhotoCraftImaging
   }
 
   func analyzePeople(didFind: (@MainActor ([RawPeopleChoice]) -> Void)? = nil) {
-    guard ready, sliderStart == nil, let source = maskDetectionSource else { return }
+    guard ready, sliderStart == nil, hasMaskDetectionSource else { return }
     cancelAutomaticMask()
     let current = maskRecipe
     let token = generation
     automaticMaskRegion = .people
     automaticMaskTask = Task {
       do {
+        let source = try await maskDetectionSource()
         let analysis = try await RawSourceIO.analyzePeople(in: source)
         try Task.checkCancellation()
         guard !closed, generation == token, maskRecipe == current else { return }
@@ -604,6 +640,7 @@ import PhotoCraftImaging
     let usesRenderedMaskPreview = supportsRenderedMasking
     let cachedMaskInput = renderedMaskInput
     let cachedReducedInput = reducedRenderedMaskInput
+    let cachedSmartOverview = smartOverview
     let cachedMaskSamples = renderedMaskSamples
     let retainRawOutput = self.retainRawOutput
     let includesThumbnail = onThumbnail != nil
@@ -620,7 +657,14 @@ import PhotoCraftImaging
           let renderedSensor: RawSourceIO.SensorRaster?
           let layerPreview: (original: Surface, edited: Surface)?
           let previewSource: Surface?
-          if usesRenderedMaskPreview, let layer = document.layers.first(where: { $0.id == request.id }),
+          let smartPreview: CameraRawSmartOverview?
+          if usesRenderedMaskPreview,
+            let overview = try cachedSmartOverview ?? CameraRawSmartOverview.prepare(request, in: document) {
+            layerPreview = (original: overview.original, edited: try overview.applying(request.filter))
+            smartPreview = overview
+            previewSource = nil
+            renderedSensor = nil
+          } else if usesRenderedMaskPreview, let layer = document.layers.first(where: { $0.id == request.id }),
             layer.smartObject == nil, case .raster(let input) = layer.content,
             input.width > RasterFilterEngine.maximumPixels / input.height {
             let reduced: Surface
@@ -639,8 +683,10 @@ import PhotoCraftImaging
               in: document, sampleToLayer: mapping)
             layerPreview = (original: reduced, edited: applied)
             previewSource = input
+            smartPreview = nil
             renderedSensor = nil
           } else {
+            smartPreview = nil
             if hasDevelopedOriginal {
               renderedSensor = nil
             } else {
@@ -673,11 +719,19 @@ import PhotoCraftImaging
           let before = needsOriginal
             ? try display(layerPreview?.original ?? (hasDevelopedOriginal ? pixels : Renderer.composite(document))) : nil
           var bins = [[Float]](repeating:[Float](repeating:0,count:256),count:3)
-          let step = max(1,Int(sqrt(Double(pixels.width*pixels.height)/262144)))
-          for y in stride(from:0,to:pixels.height,by:step) { try Task.checkCancellation(); for x in stride(from:0,to:pixels.width,by:step) {
-            let p = pixels.pixel(x:x,y:y)
-            for c in 0..<3 { bins[c][Int(unit(p.rgb[c])*255)] += p.a }
-          } }
+          if pixels.tileCount == 0 {
+            let sample = pixels.pixel(x: 0, y: 0)
+            for channel in 0..<3 { bins[channel][Int(unit(sample.rgb[channel]) * 255)] = sample.a }
+          } else {
+            let step = max(1, Int(sqrt(Double(pixels.width * pixels.height) / 262144)))
+            for y in stride(from: 0, to: pixels.height, by: step) {
+              try Task.checkCancellation()
+              for x in stride(from: 0, to: pixels.width, by: step) {
+                let sample = pixels.pixel(x: x, y: y)
+                for channel in 0..<3 { bins[channel][Int(unit(sample.rgb[channel]) * 255)] += sample.a }
+              }
+            }
+          }
           let maximum = max(1,bins.flatMap { $0 }.max() ?? 1)
           bins = bins.map { $0.map { $0/maximum } }
           let image = try display(pixels)
@@ -687,6 +741,9 @@ import PhotoCraftImaging
             let height = renderedSensor?.height ?? inspectedSensor?.nativeHeight {
             guideLayout = try RawGeometryRenderer.layout(width: width, height: height,
               geometry: settings.geometry, crop: settings.crop).oriented(settings.orientation)
+          } else if let bounds = smartPreview?.bounds {
+            guideLayout = try RawGeometryRenderer.layout(width: bounds.width,
+              height: bounds.height, geometry: nil, crop: nil)
           } else if let source = previewSource ?? layerPreview?.original {
             guideLayout = try RawGeometryRenderer.layout(width: source.width,
               height: source.height, geometry: nil, crop: nil)
@@ -706,8 +763,9 @@ import PhotoCraftImaging
             original: before, histogram: bins, sensor: renderedSensor,
             upright: edited.layers.first(where: { $0.id == request.id })?.smartObject?.rawDevelopment?.geometry?.upright,
             rawOutput: retainRawOutput && request.rawDevelopment != nil ? edited : nil,
-            maskInput: previewSource ?? layerPreview?.original, maskSamples: maskSamples,
-            reducedInput: previewSource == nil ? nil : layerPreview?.original)
+            maskInput: smartPreview == nil ? (previewSource ?? layerPreview?.original) : cachedMaskInput,
+            maskSamples: maskSamples, reducedInput: previewSource == nil ? nil : layerPreview?.original,
+            smartOverview: smartPreview)
         }
         let result = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
         try Task.checkCancellation(); guard !closed, token == generation else { return }
@@ -723,7 +781,8 @@ import PhotoCraftImaging
         renderedMaskInput = result.maskInput
         renderedMaskSamples = result.maskSamples
         reducedRenderedMaskInput = result.reducedInput
-        usesReducedPreview = result.reducedInput != nil
+        smartOverview = result.smartOverview
+        usesReducedPreview = result.reducedInput != nil || result.smartOverview != nil
         developedRawPreview = result.rawOutput
         if let upright = result.upright, sensorSettings?.geometry?.upright?.projection == nil,
           sensorSettings?.geometry?.upright?.mode == upright.mode {
@@ -765,6 +824,7 @@ import PhotoCraftImaging
     closed = true; generation += 1; task?.cancel(); task = nil; sensorRaster = nil; developedRawPreview = nil
     renderedMaskInput = nil
     reducedRenderedMaskInput = nil
+    smartOverview = nil
     usesReducedPreview = false
     renderedMaskSamples = nil
     rendering = false; onChange = nil; onSensorChange = nil; onThumbnail = nil

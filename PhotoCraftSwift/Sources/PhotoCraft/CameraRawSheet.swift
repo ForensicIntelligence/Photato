@@ -290,7 +290,7 @@ struct CameraRawSheet: View {
         if model.usesReducedPreview {
           Text("Overview preview")
             .foregroundStyle(.secondary).font(.caption)
-            .help("Apply processes the original layer at full resolution.")
+            .help("Apply processes the layer or Smart Filter stack at full resolution.")
         }
         Button("−") { model.zoom = max(0.25,model.zoom/1.25) }; Text("\(Int(model.zoom*100))% fit").monospacedDigit()
         Button("+") { model.zoom = min(8,model.zoom*1.25) }; Button("Fit") { model.zoom = 1 }

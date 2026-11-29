@@ -329,6 +329,131 @@ final class RenderedCameraRawMaskTests: XCTestCase {
     }
   }
 
+  @MainActor func testMaximumSmartCameraRawOverviewKeepsFilterOrderMaskAndExactApply() async throws {
+    var original = try CraftDocument(width: 32_768, height: 16_384)
+    let sourceID = try XCTUnwrap(original.activeLayerID)
+    original.layers[0].content = .raster(try Surface(width: original.width, height: original.height,
+      fill: Pixel(0.29, 0.53, 0.71)))
+    try SmartObjectIO.convert(in: original, selected: [sourceID]).apply(to: &original)
+    let id = try XCTUnwrap(original.activeLayerID)
+    func exposure(_ value: Float) -> RasterFilter {
+      var filter = RasterFilter(.cameraRaw)
+      filter.cameraRaw?.exposure = value
+      return filter
+    }
+    let target = SmartFilter(filter: exposure(0), opacity: 0.65, blendMode: .screen)
+    var stack = SmartFilterStack()
+    stack.filters = [SmartFilter(filter: exposure(-0.35)), target, SmartFilter(filter: exposure(0.25))]
+    try stack.createMask(in: original, value: 0.5)
+    try Command.smartFilters(id, stack).apply(to: &original)
+    let snapshot = original
+    let requested = exposure(0.8)
+    let draft = FilterDraft(id: id, filter: requested, filterID: target.id, opacity: target.opacity, blendMode: target.blendMode)
+    let plan = try XCTUnwrap(CameraRawSmartOverview.prepare(draft, in: original))
+    XCTAssertEqual(plan.bounds.width, original.width)
+    let preview = try plan.applying(requested)
+    XCTAssertEqual(preview.width, 1280)
+    XCTAssertEqual(preview.height, 640)
+    XCTAssertEqual(preview.tileCount, 0)
+    XCTAssertEqual(plan.original.tileCount, 0)
+    let pending = try draft.command(in: original)
+    var applied = original
+    try pending.apply(to: &applied)
+    let fullLayer = try SmartObjectIO.renderedLayer(XCTUnwrap(applied.layers.first), in: applied)
+    guard case .raster(let output) = fullLayer.content else { return XCTFail("Missing Smart Filter output") }
+    XCTAssertEqual(output.width * output.height, CameraRawEngine.maximumRenderedPixels)
+    XCTAssertEqual(preview.pixel(x: 320, y: 240), output.pixel(x: 8192, y: 6144))
+    XCTAssertNotEqual(preview.pixel(x: 320, y: 240), plan.original.pixel(x: 320, y: 240))
+    XCTAssertEqual(applied.layers[0].smartObject, original.layers[0].smartObject)
+    XCTAssertEqual(applied.layers[0].content, original.layers[0].content)
+    XCTAssertEqual(applied.layers[0].smartFilters?.filters.map(\.id), stack.filters.map(\.id))
+    XCTAssertEqual(applied.layers[0].smartFilters?.mask, stack.mask)
+
+    let workspace = CameraRawWorkspace()
+    defer { workspace.close() }
+    await workspace.prepare(document: original, draft: draft)
+    XCTAssertTrue(workspace.ready, workspace.error ?? "Missing overview")
+    XCTAssertTrue(workspace.usesReducedPreview)
+    XCTAssertEqual(workspace.guideLayout?.width, original.width)
+    XCTAssertEqual(workspace.image?.width, 1280)
+    let before = try XCTUnwrap(workspace.originalImage)
+    workspace.change(try XCTUnwrap(exposure(-0.4).cameraRaw))
+    await workspace.task?.value
+    XCTAssertTrue(workspace.ready)
+    XCTAssertTrue(workspace.originalImage === before)
+    XCTAssertEqual(workspace.image?.height, 640)
+    XCTAssertEqual(original, snapshot)
+  }
+
+  private struct PlacedOverviewDetector: ForegroundDetecting {
+    let size: RawSettingsRecipe.SourceSize
+
+    func mask(for image: Surface) async throws -> SelectionMask {
+      let width = RawAutomaticMask.maximumSide
+      guard image.width == width, image.height == size.height * width / size.width else {
+        throw CraftError.invalid("Unexpected placed detector frame \(image.width) × \(image.height).")
+      }
+      let region = IntRect(x: 0, y: 0, width: image.width / 2, height: image.height)
+      return try SelectionMask.make(.rectangle(region), width: image.width, height: image.height, antiAlias: false)
+    }
+  }
+
+  @MainActor func testLargeSmartCameraRawClipboardUsesPlacedDimensionsInDesktopAndHTTP() async throws {
+    var small = try CraftDocument(width: 96, height: 48)
+    let smallID = try XCTUnwrap(small.activeLayerID)
+    var sample = try Surface(width: 96, height: 48)
+    sample.setPixel(x: 48, y: 24, Pixel(0.7, 0.5, 0.35))
+    small.layers[0].content = .raster(sample)
+    try SmartObjectIO.convert(in: small, selected: [smallID]).apply(to: &small)
+    var placed = try XCTUnwrap(small.layers.first)
+    placed.x = -32
+    placed.y = 50
+    var original = try CraftDocument(width: 4096, height: 3072)
+    original.layers = [placed]
+    original.activeLayerID = placed.id
+    try original.validate()
+    let workspace = CameraRawWorkspace()
+    defer { workspace.close() }
+    let draft = FilterDraft(id: placed.id, filter: RasterFilter(.cameraRaw))
+    await workspace.prepare(document: original, draft: draft)
+    XCTAssertTrue(workspace.ready, workspace.error ?? "Missing overview")
+    XCTAssertTrue(workspace.usesReducedPreview)
+    let desktop = try XCTUnwrap(workspace.copySettings([.masking]))
+    XCTAssertEqual(desktop.sourceSize?.width, 4128)
+    XCTAssertEqual(desktop.sourceSize?.height, 3072)
+    let exactInput = try draft.inputLayer(in: original)
+    guard case .raster(let pixels) = exactInput.content else { return XCTFail("Missing exact mask input") }
+    XCTAssertEqual(pixels.width, desktop.sourceSize?.width)
+    XCTAssertEqual(pixels.height, desktop.sourceSize?.height)
+    let finished = expectation(description: "Mask uses original placed frame")
+    let size = try XCTUnwrap(desktop.sourceSize)
+    workspace.addAutomaticMask(.init(region: .subject), detector: PlacedOverviewDetector(size: size)) { _, _ in
+      finished.fulfill()
+    }
+    let completion = await XCTWaiter.fulfillment(of: [finished], timeout: 20)
+    XCTAssertEqual(completion, .completed, workspace.automaticMaskError ?? "The mask did not complete")
+    await workspace.task?.value
+    XCTAssertEqual(workspace.settings.renderedMasks?.first?.automatic?.height,
+      size.height * RawAutomaticMask.maximumSide / size.width)
+    let tester = AutomationTests()
+    try await tester.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      try service.share(shared)
+      let share = try XCTUnwrap(service.shares.first?.id)
+      let copy = try await tester.request(service, path: "/v1/documents/\(share)/commands", body: [
+        "command": CameraRawClipboardAPI.copy, "revision": service.revision(shared.store),
+        "parameters": ["layerID": placed.id.uuidString, "groups": ["Masking"]],
+      ])
+      XCTAssertEqual(copy.0.statusCode, 200, String(decoding: copy.1, as: UTF8.self))
+      let object = try XCTUnwrap(JSONSerialization.jsonObject(with: copy.1) as? [String: Any])
+      let recipe = try XCTUnwrap(object["recipe"])
+      let received = try JSONDecoder().decode(RawSettingsRecipe.self, from: JSONSerialization.data(withJSONObject: recipe))
+      XCTAssertEqual(received.sourceSize?.width, desktop.sourceSize?.width)
+      XCTAssertEqual(received.sourceSize?.height, desktop.sourceSize?.height)
+      XCTAssertEqual(shared.store.document, original)
+    }
+  }
+
   private func codeError(_ actual: Surface, versus reference: Surface, scale: Float, rows: Range<Int>)
     -> (total: Int, maximum: Int, different: Int) {
     var total = 0, maximum = 0, differing = 0

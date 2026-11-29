@@ -140,12 +140,64 @@ public enum SmartFilterEngine {
     guard let stack = layer.smartFilters else { layer.smartObject = nil; layer.importedSmartAppearance=nil; return layer }
     try stack.validate()
     guard case .raster(let source) = layer.content else { throw CraftError.invalid("Missing Smart Object pixels.") }
-    var bounds = try renderBounds(layer, in: document)
+    let bounds = try renderBounds(layer, in: document)
     let paged=forcePaged || bounds.width>RasterFilterEngine.maximumPixels/bounds.height
-    var x = bounds.x, y = bounds.y
-    var base = paged ? try PagedSmartFilterStorage.placed(source,transform:layer.coordinateTransform,bounds:bounds)
+    let base = paged ? try PagedSmartFilterStorage.placed(source,transform:layer.coordinateTransform,bounds:bounds)
       : try RasterGeometry.render(source, transform: layer.coordinateTransform, bounds: bounds, method: .bicubic, clampEdges: true)
-    var current = base
+    let rendered = try renderStack(stack, on: layer, in: document, base: base, bounds: bounds, paged: paged)
+    var result = layer
+    result.content = .raster(rendered.pixels); result.x = rendered.bounds.x; result.y = rendered.bounds.y; result.affine = nil
+    result.smartObject = nil; result.smartFilters = nil
+    result.importedSmartAppearance = nil
+    if layer.mask != nil {
+      result.maskProperties = layer.effectiveMaskProperties
+      let mapping = try result.coordinateTransform.inverted() * layer.maskCoordinateTransform
+      result.maskProperties?.transform = mapping
+    }
+    return result
+  }
+  /// Renders a display-only stack over already placed overview pixels.
+  package static func renderOverviewStack(_ stack: SmartFilterStack, over source: Surface,
+    startingWith prefix: Surface? = nil) throws -> Surface {
+    try stack.validate()
+    guard stack.enabled else { return prefix ?? source }
+    // A uniform preview with coordinate-independent stages needs one sample.
+    // Run the shared blend and mask path on that sample at the stored depth.
+    let compact = source.tileCount == 0 && (prefix?.tileCount ?? 0) == 0
+      && canEvaluateOverviewAsOnePixel(stack, over: source)
+    let base = compact ? try source.reframedImplicitValue(width: 1, height: 1) : source
+    let start = try compact ? prefix?.reframedImplicitValue(width: 1, height: 1) : prefix
+    var program = stack
+    if compact { program.mask = try stack.mask?.reframedImplicitValue(width: 1, height: 1) }
+    var layer = Layer(name: "Overview", content: .raster(base))
+    layer.smartFilters = program
+    let document = try CraftDocument(width: base.width, height: base.height, depth: base.depth)
+    let bounds = IntRect(x: 0, y: 0, width: base.width, height: base.height)
+    let output = try renderStack(program, on: layer, in: document, base: base,
+      bounds: bounds, paged: false, startingWith: start).pixels
+    guard compact else { return output }
+    return try output.reframedImplicitValue(width: source.width, height: source.height,
+      sample: PagedSmartFilterStorage.read(output, 0, 0), linear: output.depth == .f32)
+  }
+
+  private static func canEvaluateOverviewAsOnePixel(_ stack: SmartFilterStack, over source: Surface) -> Bool {
+    if let mask = stack.mask {
+      guard mask.tileCount == 0, mask.width == source.width, mask.height == source.height,
+        stack.maskProperties.transform == .identity, stack.maskProperties.feather == 0 else { return false }
+    }
+    return stack.filters.allSatisfy { item in
+      if !item.enabled || item.opacity == 0 { return true }
+      guard item.blendMode != .dissolve, let settings = item.filter.cameraRaw else { return false }
+      return settings.isIdentity || CameraRawEngine.hasIndependentLightAdjustments(source, settings: settings)
+    }
+  }
+
+  private static func renderStack(_ stack: SmartFilterStack, on layer: Layer, in document: CraftDocument,
+    base source: Surface, bounds extent: IntRect, paged: Bool,
+    startingWith prefix: Surface? = nil) throws -> (pixels: Surface, bounds: IntRect) {
+    var base = source, bounds = extent
+    var x = bounds.x, y = bounds.y
+    var current = prefix ?? base
     if stack.enabled {
       for item in stack.filters where item.enabled && item.opacity > 0 {
         try Task.checkCancellation()
@@ -208,17 +260,9 @@ public enum SmartFilterEngine {
         }
       }
     }
-    var result = layer
-    result.content = .raster(current); result.x = x; result.y = y; result.affine = nil
-    result.smartObject = nil; result.smartFilters = nil
-    result.importedSmartAppearance = nil
-    if layer.mask != nil {
-      result.maskProperties = layer.effectiveMaskProperties
-      let mapping = try result.coordinateTransform.inverted() * layer.maskCoordinateTransform
-      result.maskProperties?.transform = mapping
-    }
-    return result
+    return (current, bounds)
   }
+
   private static func applyMask(_ mask: Surface, projection: Layer, sampler: MaskSampler,
     canvas: (Int, Int), bounds: IntRect, base: Surface, filtered: Surface, paged: Bool
   ) throws -> Surface {

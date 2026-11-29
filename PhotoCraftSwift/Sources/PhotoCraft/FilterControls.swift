@@ -22,6 +22,12 @@ struct FilterDraft: Identifiable, Sendable {
     guard var layer=document.layers.first(where:{$0.id==id}) else { throw CraftError.invalid("Missing filter target.") }
     if layer.smartObject != nil {
       if let filterID,var stack=layer.smartFilters,let index=stack.filters.firstIndex(where:{$0.id==filterID}) { stack.filters=Array(stack.filters.prefix(index));layer.smartFilters=stack }
+      if filter.kind == .cameraRaw, layer.smartFilters == nil {
+        let bounds = try SmartFilterEngine.renderBounds(layer, in: document)
+        if bounds.width > RasterFilterEngine.maximumPixels / bounds.height {
+          layer.smartFilters = SmartFilterStack()
+        }
+      }
       layer=try SmartObjectIO.renderedLayer(layer,in:document)
     }
     return layer
