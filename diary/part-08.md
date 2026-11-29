@@ -1454,4 +1454,12 @@ All 90 selected tests pass in Debug, optimized Apple Silicon and translated Inte
 
 [Detailed record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-531) · [Measurements](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_531.md).
 
+## 2026-11-17 — Step 530: send ready previews straight to AppKit
+
+When a preview is ready, Photato now asks the attached AppKit canvas to draw. On the hosted Brush test, the median wait between the preview being ready and the draw beginning fell from 6.49 ms to 1.46 ms. In the same test, input-to-draw p95 fell from 14.36 ms to 9.86 ms.
+
+All 59 selected tests pass in Debug, optimized Apple Silicon and translated Intel. The original 1200 × 800 fixture provides the before-and-after comparison. A separate 24 MP layered test verifies the new AppKit path and exact brush pixels. Physical display timing still needs testing.
+
+[Detailed record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-530) · [Measurements](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_530.md).
+
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)

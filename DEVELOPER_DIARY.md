@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **837** · The 10 most recent entries, newest first.
+Source build **838** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 838 — Apply masked exposure before the Camera Raw tone curve
+
+Camera Raw applies the combined exposure from active gradient masks in the RAW decoder’s linear stage. Bounded image tiles keep the unmodified sensor cache available for subsequent edits. Where the combined EV is zero, Photato keeps the original decoded samples. The same processing is used in the native preview, Smart Objects and `raw.develop`.
+
+Against three Adobe 16-bit sRGB TIFFs, average absolute channel error was 20.70–35.23 codes. Build 837 measured 191.60–335.49 on the same files. All 234,457 exterior pixels matched the unmasked Photato reference exactly. Exact Adobe pixels still differ across the tested images. [Validation and measurements](PhotoCraftSwift/docs/SOURCE_PUBLICATION_838.md).
+
+In the live editor, the imported Feather 63 mask darkened at −1 EV and brightened at +1 EV. Undo restored the original setting. Debug checks also covered overlapping opposite exposures, mixed adjustments, orientation and source reuse. The 37.7-megapixel edit stayed file-backed, retained the original DNG and preserved the untouched patches byte for byte.
+
+Both optimized builds passed 509 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 5h 45m 00s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-838) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_838.md).
 
 ## 2026-11-28 — Step 837 — Calibrate Camera Raw Radial Gradient feather
 
@@ -123,17 +137,3 @@ Xcode built the app. All 83 focused Debug tests passed. Both optimized architect
 Crop preset interchange, full Adobe RAW color and resampling, uncommon legacy geometry and orientation combinations, and physical-platform qualification remain open.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-829) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_829.md).
-
-## 2026-11-28 — Step 828 — Rotate and flip Camera Raw originals
-
-Camera Raw can rotate a photo 90° left or right and flip it horizontally or vertically. The crop remains editable, including its Straighten angle. Undo restores the previous orientation.
-
-Adobe Camera Raw stored horizontal flip as TIFF orientation 2 and clockwise rotation as 6. The latter retained the four crop coordinates and the separate 12.50° angle. Photato read both Adobe DNGs and wrote matching orientation metadata. Its native comparisons checked 590,980 exact Float32 RGBA words and 515,392 retained original payload bytes. Adobe reopened the Photato crop copy at 12.50°.
-
-R, L and both Command bracket shortcuts were verified in the native workspace. Both native flip controls were exercised on the owned Bayer photo. [Adobe Camera Raw keyboard shortcuts](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/default-keyboard-shortcuts.html).
-
-Xcode built the app. All 81 focused Debug tests passed. Both optimized architectures passed all 473 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
-
-Complete Adobe RAW color and resampling equivalence, crop preset interchange, synchronized multi-photo orientation, legacy non-upright Geometry combinations, and supported physical platforms remain open.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-828) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_828.md).

@@ -289,5 +289,21 @@
       0.0045
     ],
     "scope": "Calibrated positive and negative local exposure on owned flat Bayer DNG. Exact RAW rendering comparison remains open."
+  },
+  "latest_masked_exposure": {
+    "step": "dev-step-838",
+    "referenceApp": "Camera Raw 18.1.1",
+    "prototype": "CAMERA_RAW_EXPOSURE_REFERENCE_837.json",
+    "qualification": "SOURCE_PUBLICATION_838.md",
+    "maskedMeanAbsoluteRGB16CodeDifference838": [
+      20.703057,
+      35.228643
+    ],
+    "maskedMeanAbsoluteRGB16CodeDifference837": [
+      191.603701,
+      335.492906
+    ],
+    "exactExteriorPixels": 234457,
+    "scope": "Three independently exported masks on flat Bayer DNG. Exact Adobe RGB samples and additional camera profiles remain open."
   }
 }

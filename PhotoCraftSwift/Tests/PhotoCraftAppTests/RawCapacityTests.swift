@@ -51,6 +51,34 @@ final class RawCapacityTests: XCTestCase {
     XCTAssertTrue(try Data(contentsOf: raw, options: .alwaysMapped) == original)
   }
 
+  func testLargeMaskedExposureStaysPagedAndKeepsUncoveredSamples() throws {
+    let folder = try folder()
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let url = try makeLargeOriginal(in: folder, uniformSample: 1_550)
+    let original = try Data(contentsOf: url, options: .alwaysMapped)
+    let document = try PreparedLocalDocument.read(url, format: .raw).model
+    let layer = try XCTUnwrap(document.layers.first)
+    let source = try XCTUnwrap(layer.smartObject)
+    guard case .raster(let base) = layer.content else { return XCTFail("Expected decoded RAW pixels.") }
+    var settings = try XCTUnwrap(source.rawDevelopment)
+    settings.localMasks = [RawLocalMask(name: "Upper exposure", full: PathPoint(0.25, 0.11),
+      zero: PathPoint(0.36, 0.19), adjustments: ["exposure": -1], radial: RawRadialGradient(feather: 25))]
+    var result = document
+    try RawSourceIO.command(in: document, layerID: layer.id, settings: settings).apply(to: &result)
+    guard case .raster(let pixels) = result.layers[0].content else { return XCTFail("Expected edited RAW pixels.") }
+    XCTAssertGreaterThan(pixels.mappedTileCount, 0)
+    XCTAssertLessThan(pixels.allocatedBytes, 8 * 1024 * 1024)
+    let x = Int(Double(base.width) * 0.305)
+    let y = Int(Double(base.height) * 0.15)
+    XCTAssertLessThan(pixels.pixel(x: x, y: y).r, base.pixel(x: x, y: y).r)
+    for roi in [IntRect(x: 4, y: 6, width: 91, height: 63),
+                IntRect(x: base.width - 89, y: base.height - 77, width: 89, height: 77)] {
+      XCTAssertEqual(try pixels.cropped(to: roi), try base.cropped(to: roi))
+    }
+    XCTAssertEqual(result.layers[0].smartObject?.data, original)
+    XCTAssertEqual(try Data(contentsOf: url, options: .alwaysMapped), original)
+  }
+
   func testLargeDNGSettingsWriterKeepsOriginalSensorBytes() throws {
     let folder = try folder()
     defer { try? FileManager.default.removeItem(at: folder) }
@@ -124,7 +152,7 @@ final class RawCapacityTests: XCTestCase {
   // Enlarge our existing synthetic Bayer fixture while keeping its camera
   // matrix and TIFF/DNG structure. The input stays reproducible without a large binary fixture.
   private func makeLargeOriginal(in folder: URL, name: String = "Owned-Large.dng",
-    width: Int = 8192, height: Int = 4608, sparse: Bool = false) throws -> URL {
+    width: Int = 8192, height: Int = 4608, sparse: Bool = false, uniformSample: UInt16? = nil) throws -> URL {
     let input = try Data(contentsOf: small)
     func u16(_ offset: Int) -> UInt16 {
       input.withUnsafeBytes { UInt16(littleEndian: $0.loadUnaligned(fromByteOffset: offset, as: UInt16.self)) }
@@ -164,6 +192,7 @@ final class RawCapacityTests: XCTestCase {
     let writer = try AtomicFileWriter(to: url, maximumBytes: header.count + bodyBytes)
     try writer.append(header)
     let band = (0..<(width * Surface.tileSide)).map { i -> UInt16 in
+      if let uniformSample { return uniformSample.littleEndian }
       let x = i % width, y = i / width
       return UInt16(64 + (11 * x + 7 * y + 91 * (x % 2 + y % 2)) % 3950).littleEndian
     }

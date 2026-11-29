@@ -169,4 +169,62 @@ extension RawLinearMaskTests {
     XCTAssertLessThan(result.linearPixel(x: 33, y: 15).r, source.linearPixel(x: 33, y: 15).r)
     XCTAssertEqual(result.linearPixel(x: 39, y: 15), source.linearPixel(x: 39, y: 15))
   }
+
+  private func bayerSource() throws -> Data {
+    let tests = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+    return try Data(contentsOf: tests.appendingPathComponent("PhotoCraftAppTests/Fixtures/Raw/synthetic-bayer.dng"))
+  }
+
+  func testSourceExposureUsesSensorGainAndPreservesUncoveredAndCancelledSamples() throws {
+    let bytes = try bayerSource()
+    let base = try RawSourceIO.render(bytes, settings: .init(), depth: .u16).0
+    let ellipse = RawLocalMask(name: "Exposure", full: PathPoint(0.2, 0.2), zero: PathPoint(0.8, 0.8),
+      adjustments: ["exposure": -1], radial: RawRadialGradient(feather: 0))
+    var settings = RawDevelopment()
+    settings.localMasks = [ellipse]
+    let exposed = try RawSourceIO.render(bytes, settings: settings, depth: .u16).0
+    var sensorExposure = RawDevelopment()
+    sensorExposure.exposure = -1
+    let full = try RawSourceIO.render(bytes, settings: sensorExposure, depth: .u16).0
+    let rgbOnly = try RawLinearMaskRenderer.develop(base, masks: [ellipse], maximumPixels: 512 * 384)
+    let cx = base.width / 2, cy = base.height / 2
+    XCTAssertEqual(exposed.pixel(x: cx, y: cy).g, full.pixel(x: cx, y: cy).g, accuracy: 0.007)
+    XCTAssertGreaterThan(abs(exposed.pixel(x: cx, y: cy).g - rgbOnly.pixel(x: cx, y: cy).g), 0.012)
+    XCTAssertEqual(exposed.pixel(x: 5, y: 5), base.pixel(x: 5, y: 5))
+    XCTAssertEqual(exposed.pixel(x: cx, y: cy).a.bitPattern, base.pixel(x: cx, y: cy).a.bitPattern)
+
+    var opposite = RawLocalMask(name: "Compensation", full: ellipse.full, zero: ellipse.zero, radial: ellipse.radial)
+    opposite[.exposure] = 1
+    settings.localMasks = [ellipse, opposite]
+    XCTAssertEqual(try RawSourceIO.render(bytes, settings: settings, depth: .u16).0, base)
+
+    var mixed = ellipse
+    mixed[.saturation] = 22
+    settings.localMasks = [mixed]
+    mixed[.exposure] = 0
+    let expected = try RawLinearMaskRenderer.develop(exposed, masks: [mixed], maximumPixels: 512 * 384)
+    XCTAssertEqual(try RawSourceIO.render(bytes, settings: settings, depth: .u16).0, expected)
+  }
+
+  func testSourceExposureRespectsCameraOrientationAndExplicitPresentation() throws {
+    var bytes = try bayerSource()
+    // The owned little-endian synthetic fixture stores TIFF Orientation inline.
+    XCTAssertEqual(bytes.subdata(in: 126..<128), Data([1, 0]))
+    bytes[126] = UInt8(RawOrientation.right.rawValue)
+    XCTAssertEqual(try RawSourceIO.inspect(bytes).sourceOrientation, .right)
+    var explicit = RawDevelopment()
+    explicit.orientation = .right
+    let mask = RawLocalMask(name: "Exposure", full: PathPoint(0.2, 0.3), zero: PathPoint(0.2, 0.55),
+      adjustments: ["exposure": 0.5])
+    explicit.localMasks = [mask]
+    let explicitOutput = try RawSourceIO.render(bytes, settings: explicit, depth: .u16).0
+    let rotate = RawOrientation.right.transform(width: 1, height: 1)
+    let full = rotate.point(mask.full.x, mask.full.y)
+    let zero = rotate.point(mask.zero.x, mask.zero.y)
+    var implicit = RawDevelopment()
+    implicit.localMasks = [RawLocalMask(name: "Exposure", full: PathPoint(full.x, full.y),
+      zero: PathPoint(zero.x, zero.y), adjustments: mask.adjustments)]
+    let implicitOutput = try RawSourceIO.render(bytes, settings: implicit, depth: .u16).0
+    XCTAssertEqual(explicitOutput, implicitOutput)
+  }
 }

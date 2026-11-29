@@ -587,12 +587,90 @@ public enum RawSourceIO {
     settings.decoderVersion = sensor.info.decoderVersion
     settings = try RawGeometryRenderer.resolvingGuides(in: settings, width: sensor.width, height: sensor.height)
     settings = try resolvingAutomaticUpright(in: settings, source: sensor.pixels)
-    let developed = try CameraRawEngine.develop(sensor.pixels, settings: settings.adjustments,
+    var masks = settings.localMasks ?? []
+    let exposed = try applyingMaskedExposure(masks, to: sensor, settings: settings,
+      residentPixelLimit: residentPixelLimit)
+    if exposed != nil {
+      for index in masks.indices { masks[index][.exposure] = 0 }
+    }
+    let developed = try CameraRawEngine.develop(exposed ?? sensor.pixels, settings: settings.adjustments,
       maximumPixels: maximumPixels)
-    let locallyDeveloped = try RawLinearMaskRenderer.develop(developed, masks: settings.localMasks ?? [],
+    let locallyDeveloped = try RawLinearMaskRenderer.develop(developed, masks: masks,
       maximumPixels: maximumPixels)
     let pixels = try RawGeometryRenderer.develop(locallyDeveloped, geometry: settings.geometry, crop: settings.crop)
     return (try (settings.orientation ?? .up).applying(to: pixels), settings, sensor)
+  }
+
+  private static func applyingMaskedExposure(_ masks: [RawLocalMask], to sensor: SensorRaster,
+    settings: RawDevelopment, residentPixelLimit: Int) throws -> Surface? {
+    let source = sensor.pixels
+    let size = CGSize(width: source.width, height: source.height)
+    guard let exposure = try RawSensorExposure(masks: masks, size: size) else { return nil }
+    let (raw, info) = try decoder(sensor.key.data, version: settings.decoderVersion)
+    let orientation = settings.orientation == nil ? (info.sourceOrientation ?? .up) : .up
+    let filter = RawSensorExposureFilter(exposure: exposure, orientation: orientation)
+    raw.orientation = .up
+    raw.linearSpaceFilter = filter
+    guard let adjusted = try? sensorImage(raw, info: info, settings: settings, disableToneMap: false), filter.prepared else {
+      try Task.checkCancellation()
+      return nil
+    }
+    let image = adjusted.oriented(forExifOrientation: Int32(orientation.rawValue))
+    guard image.extent.size == size else { return nil }
+
+    let space = CGColorSpace(name: CGColorSpace.extendedLinearSRGB)!
+    let context = CIContext(options: [.workingColorSpace: space, .outputColorSpace: space, .cacheIntermediates: false])
+    let width = source.width
+    let height = source.height
+    let rowsPerBand = min(Surface.tileSide, height)
+    var buffer = [Float](repeating: 0, count: width * rowsPerBand * 4)
+    func applyBand(_ band: inout Surface, at top: Int, rows: Int, targetY: Int) throws {
+      try Task.checkCancellation()
+      guard exposure.mayAffect(top: top, rows: rows) else { return }
+      let rect = CGRect(x: image.extent.minX, y: image.extent.maxY - CGFloat(top + rows),
+        width: CGFloat(width), height: CGFloat(rows))
+      try buffer.withUnsafeMutableBytes { bytes in
+        let destination = CIRenderDestination(bitmapData: bytes.baseAddress!, width: width,
+          height: rows, bytesPerRow: width * 16, format: .RGBAf)
+        destination.colorSpace = space
+        _ = try context.startTask(toRender: image, from: rect, to: destination, at: .zero).waitUntilCompleted()
+      }
+      for row in 0..<rows {
+        try Task.checkCancellation()
+        let y = (Double(top + row) + 0.5) / Double(height)
+        for x in 0..<width {
+          let point = PathPoint((Double(x) + 0.5) / Double(width), y)
+          guard exposure.ev(at: point) != 0 else { continue }
+          let offset = (row * width + x) * 4
+          let alpha = band.pixel(x: x, y: targetY + row).a
+          let pixel = Pixel(buffer[offset], buffer[offset + 1], buffer[offset + 2], alpha)
+          guard pixel.isFinite else { throw CraftError.invalid("Camera Raw exposure produced a nonfinite sample.") }
+          band.setLinearPixel(x: x, y: targetY + row, pixel)
+        }
+      }
+    }
+    do {
+      if width * height <= residentPixelLimit {
+        var result = source
+        for top in stride(from: 0, to: height, by: rowsPerBand) {
+          try applyBand(&result, at: top, rows: min(rowsPerBand, height - top), targetY: top)
+        }
+        return result
+      }
+      var result = try Surface.PagedBuilder(width: width, height: height, depth: source.depth,
+        colorEncoding: source.colorEncoding)
+      for top in stride(from: 0, to: height, by: rowsPerBand) {
+        let rows = min(rowsPerBand, height - top)
+        var band = try source.cropped(to: IntRect(x: 0, y: top, width: width, height: rows))
+        try applyBand(&band, at: top, rows: rows, targetY: 0)
+        try result.append(band, atX: 0, atY: top)
+      }
+      return try result.finish()
+    } catch {
+      try Task.checkCancellation()
+      // Keep the editable RGB correction if this decoder cannot render the linear-space filter.
+      return nil
+    }
   }
 
   static func hdrExposureFactor(_ data: Data, sourceType: String) -> Double? {

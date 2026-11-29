@@ -856,7 +856,26 @@ For a readable account of the project from the beginning, see [Photato developme
 | 835 | 2026-11-28 | [Radial Gradient, Welcome Tour and searchable Help](#dev-step-835) |
 | 836 | 2026-11-28 | [Open the Workflow Guide from the toolbar and fit each step](#dev-step-836) |
 | 837 | 2026-11-28 | [Calibrate Camera Raw Radial Gradient feather](#dev-step-837) |
+| 838 | 2026-11-28 | [Apply masked exposure before the Camera Raw tone curve](#dev-step-838) |
 <!-- history-index:end -->
+
+<a id="dev-step-838"></a>
+
+## 2026-11-28 — Step 838 — Apply masked exposure before the Camera Raw tone curve
+
+**Qualified source checkpoint.** The base is build 837 at `e5faf3f245e1aa465fcbc7372c5525715d86b2ad`.
+
+Camera Raw applies the combined exposure from active gradient masks in the RAW decoder’s linear stage. Bounded image tiles keep the unmodified sensor cache available for subsequent edits. Where the combined EV is zero, Photato keeps the original decoded samples. The same processing is used in the native preview, Smart Objects and `raw.develop`.
+
+Against three Adobe 16-bit sRGB TIFFs, average absolute channel error was 20.70–35.23 codes. Build 837 measured 191.60–335.49 on the same files. All 234,457 exterior pixels matched the unmasked Photato reference exactly. Exact Adobe pixels still differ across the tested images. [Validation and measurements](SOURCE_PUBLICATION_838.md).
+
+In the live editor, the imported Feather 63 mask darkened at −1 EV and brightened at +1 EV. Undo restored the original setting. Debug checks also covered overlapping opposite exposures, mixed adjustments, orientation and source reuse. The 37.7-megapixel edit stayed file-backed, retained the original DNG and preserved the untouched patches byte for byte.
+
+The first Xcode build caught the paged writer’s argument labels. The patterned large-source fixture initially sampled an already-black channel. Repeated the large check using a constant neutral Bayer sample of 1,550. The compiler reused the matching runtime products and rebuilt the test module against the corrected fixture before the optimized qualification.
+
+Both optimized builds passed 509 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 5h 45m 00s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-837"></a>
 

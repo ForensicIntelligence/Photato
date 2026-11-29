@@ -1,3 +1,17 @@
+## 2026-11-28 — Step 838 — Apply masked exposure before the Camera Raw tone curve
+
+Camera Raw applies the combined exposure from active gradient masks in the RAW decoder’s linear stage. Bounded image tiles keep the unmodified sensor cache available for subsequent edits. Where the combined EV is zero, Photato keeps the original decoded samples. The same processing is used in the native preview, Smart Objects and `raw.develop`.
+
+Against three Adobe 16-bit sRGB TIFFs, average absolute channel error was 20.70–35.23 codes. Build 837 measured 191.60–335.49 on the same files. All 234,457 exterior pixels matched the unmasked Photato reference exactly. Exact Adobe pixels still differ across the tested images. [Validation and measurements](SOURCE_PUBLICATION_838.md).
+
+In the live editor, the imported Feather 63 mask darkened at −1 EV and brightened at +1 EV. Undo restored the original setting. Debug checks also covered overlapping opposite exposures, mixed adjustments, orientation and source reuse. The 37.7-megapixel edit stayed file-backed, retained the original DNG and preserved the untouched patches byte for byte.
+
+Both optimized builds passed 509 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 5h 45m 00s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-838) · [Qualification](SOURCE_PUBLICATION_838.md).
+
 ## 2026-11-28 — Step 837 — Calibrate Camera Raw Radial Gradient feather
 
 The Radial Gradient’s soft edge now extends past the editable ellipse. The native overlay and `raw.develop` share the new curve. Feather 0 keeps a hard edge, and Invert Gradient complements the mask.
@@ -3223,11 +3237,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:837 -->
+<!-- current-status-step:838 -->
 
-Camera Raw’s Radial Gradient now uses a measured feather curve. The Workflow Guide still opens from the workspace lightbulb. The Welcome Tour and searchable Photato Help are in the Help menu.
+Camera Raw applies masked exposure in the linear RAW decoder. The Workflow Guide still opens from the workspace lightbulb. The Welcome Tour and searchable Photato Help are in the Help menu.
 
-[Development record](DEVLOG.md#dev-step-837) · [Qualification](SOURCE_PUBLICATION_837.md).
+[Development record](DEVLOG.md#dev-step-838) · [Qualification](SOURCE_PUBLICATION_838.md).
 
 <!-- current-status:end -->
 
@@ -4271,6 +4285,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 835 | [Radial Gradient, Welcome Tour and searchable Help](DEVLOG.md#dev-step-835) |
 | 2026-11-28 | 836 | [Open the Workflow Guide from the toolbar and fit each step](DEVLOG.md#dev-step-836) |
 | 2026-11-28 | 837 | [Calibrate Camera Raw Radial Gradient feather](DEVLOG.md#dev-step-837) |
+| 2026-11-28 | 838 | [Apply masked exposure before the Camera Raw tone curve](DEVLOG.md#dev-step-838) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

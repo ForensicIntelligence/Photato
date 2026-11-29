@@ -1,3 +1,5 @@
+> **Source checkpoint 838.** Camera Raw applies masked exposure in the decoder’s linear stage and keeps untouched pixels exact. Average channel error fell to 20.70–35.23 codes on three Adobe TIFF references. Both optimized builds passed 509 selected tests. [Qualification](SOURCE_PUBLICATION_838.md).
+
 > **Source checkpoint 837.** The Radial Gradient feather now follows a measured Camera Raw profile and extends beyond the ellipse. Native coverage error measured 0.0015–0.0045 RMSE across six held-out exports. Exact TIFF pixels still differ. Both optimized builds passed 506 selected checks. [Qualification](SOURCE_PUBLICATION_837.md).
 
 > **Source checkpoint 836.** The toolbar lightbulb beside Export As opens the Workflow Guide. The panel fits the current suggestions or lesson and keeps the step controls visible. The Universal build passed 505 selected checks on each architecture. [Qualification](SOURCE_PUBLICATION_836.md).
