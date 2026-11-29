@@ -75,6 +75,7 @@ package struct CameraRawLensBlurTransfer: Codable, Equatable, Sendable {
   let bokeh: CameraRawLensBlurSettings.Bokeh
   let catEye: Float
   let highlightBoost: Float
+  package var focusOnSubject: Bool?
 
   package init(_ lens: CameraRawLensBlurSettings) {
     amount = lens.amount

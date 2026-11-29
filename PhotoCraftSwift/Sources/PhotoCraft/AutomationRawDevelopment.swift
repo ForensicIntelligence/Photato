@@ -338,6 +338,7 @@ extension AutomationService {
     guard let settings = object.rawDevelopment else { throw AutomationFailure(status: 422, message: "Select a RAW Smart Object.") }
     let groups = try command.parameters["groups"].map { try RawSynchronizationAPI.parseGroups($0) }
       ?? RawSettingsGroup.filmstripDefaults
+    let subject = try RawSynchronizationAPI.subjectFocus(command.parameters["focusOnSubject"], groups: groups) ?? false
     let tokenAtStart = token
     let sensor: RawSourceIO.Info?
     if (groups.contains(.cropAndGeometry) && settings.crop != nil) || groups.contains(.masking) {
@@ -349,7 +350,7 @@ extension AutomationService {
       shares.contains(where: { $0.id == shareID && $0.document === document }) else {
       throw AutomationFailure(status: 409, message: "RAW source changed or sharing ended.")
     }
-    let recipe = try RawSettingsRecipe(from: settings, groups: groups, sensor: sensor)
+    let recipe = try RawSettingsRecipe(from: settings, groups: groups, sensor: sensor, focusOnSubject: subject)
     let bytes = try JSONEncoder().encode(recipe)
     try recipe.checkSize(bytes.count)
     let result = try JSONSerialization.jsonObject(with: bytes)
@@ -659,12 +660,16 @@ enum RawLinearMaskAPI {
 enum RawSettingsCopyAPI {
   static let name = "raw.settings.copy"
   static let definition = AutomationCommand.Definition(name: name,
-    parameters: ["layerID": "RAW Smart Object UUID", "groups": "Optional settings groups to include"],
+    parameters: ["layerID": "RAW Smart Object UUID", "groups": "Optional settings groups to include",
+      "focusOnSubject": "Detect the subject on each recipient when pasting Lens Blur settings."],
     description: "Copy a RAW layer’s selected settings into a portable recipe without changing the document.",
-    optionalParameters: ["groups"])
+    optionalParameters: ["groups", "focusOnSubject"])
 
   static func schema(_ key: String) -> [String: Any] {
-    key == "groups" ? RawSynchronizationAPI.schema("groups") : ["type": "string", "format": "uuid"]
+    switch key {
+    case "groups", "focusOnSubject": RawSynchronizationAPI.schema(key)
+    default: ["type": "string", "format": "uuid"]
+    }
   }
 
   static var capabilities: [String: Any] { [

@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **888** · The 10 most recent entries, newest first.
+Source build **889** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 889 — Refocus each photo when copying Lens Blur settings
+
+Camera Raw can detect the subject separately in each recipient when copying Lens Blur or synchronizing the RAW filmstrip. The Photato API carries the same option. A RAW batch commits in one Undo step after all recipients have been prepared. A recipient without usable subject depth leaves the batch unchanged.
+
+The native Debug build and 15 focused checks passed. All 685 selected optimized checks passed on each architecture, including 89 recent checks. The Intel tests ran under Rosetta. The Universal macOS 14+ ZIP passed signature, extraction and both launch checks. It contains 104,845,040 bytes with SHA-256 `37b1b3c7f00bf19b2e75a886e7d850a6066382c0fcb85e8a5400b20555d63718`.
+
+An on-device check placed 5,464 of 6,013 confidently segmented subject samples inside the recomputed focus range. The donor range included none of those samples. Live interaction with the new controls and exact Adobe output comparison remain open.
+
+**Development progress.** 24d 2h 30m 34s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-889) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_889.md).
 
 ## 2026-11-29 — Step 888 — Transfer Lens Blur settings between Camera Raw photos
 
@@ -87,15 +99,3 @@ The next renderer pooled overlapping masks, suppressed global sharpening to −5
 The native workspace, XMP and API carried signed local Sharpness. Initial output softened too early and kept too much global sharpening inside negative masks. Adobe references exposed both errors.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-880).
-
-## 2026-11-29 — Step 879 — Keep large Camera Raw masks sparse
-
-A narrow Camera Raw gradient can edit part of a large image while the rest stays in its original compact storage. Completely off-frame single linear gradients skip their correction. The same change covers desktop Camera Raw, editable Smart Filters, and the authenticated Photato API.
-
-On a 36.14-megapixel RGB16 test, all 289,120,000 output bytes matched build 878. The layer retained 19 explicit tiles instead of 9,144. Mapped backing for the result fell from 599,261,184 bytes to 1,245,184. The comparison covers the Photato storage change. Photoshop local adjustment output differences remain open.
-
-Xcode built the app and all 52 selected Debug methods passed. Both optimized builds passed 664 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,324,567 bytes with SHA-256 `2198e50a74c2fec760b242c73234823ab27e88d05289c0e869a84026713337a4`.
-
-**Development progress.** 23d 20h 54m 06s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-879) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_879.md).

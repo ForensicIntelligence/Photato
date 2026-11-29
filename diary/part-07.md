@@ -171,13 +171,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:888 -->
+<!-- current-status-step:889 -->
 
-Copy and paste Lens Blur or synchronize it across the RAW filmstrip. Recipient photos retain their own depth maps and refinements. The optional on-device model creates depth when the recipient has none. The Photato API uses the same portable controls and batch Undo.
+Camera Raw can detect the subject separately in each recipient when copying Lens Blur or synchronizing the RAW filmstrip. The Photato API carries the same option. A RAW batch commits in one Undo step after all recipients have been prepared. A recipient without usable subject depth leaves the batch unchanged.
 
-The first Adobe Camera Raw neutral HEIC comparison had zero exact RGB pixels out of 614,400 at 16-bit sRGB. This measures source decoding before Lens Blur. A separate native VideoToolbox prototype lowered the mean RGB16 difference from 241.44 to 33.76 on the same chart. Exact pixels remain below the 99% acceptance floor. Matched Adobe exports with Lens Blur enabled and manual desktop validation of the refinement brushes remain open.
+An on-device check placed 5,464 of 6,013 confidently segmented subject samples inside the recomputed focus range. The donor range included none of those samples. Live interaction with the new controls and exact Adobe output comparison remain open.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-888) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_888.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-889) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_889.md).
 
 <!-- current-status:end -->
 
@@ -1272,5 +1272,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 886 | [Develop Camera Raw photos with editable Lens Blur](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-886) |
 | 2026-11-29 | 887 | [Add Subject Focus and refinement brushes to Lens Blur](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-887) |
 | 2026-11-29 | 888 | [Transfer Lens Blur settings between Camera Raw photos](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-888) |
+| 2026-11-29 | 889 | [Refocus each photo when copying Lens Blur settings](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-889) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

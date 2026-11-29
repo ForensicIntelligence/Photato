@@ -182,18 +182,18 @@ import PhotoCraftImaging
     }
   }
 
-  func copySettings(_ groups: Set<RawSettingsGroup>) throws -> RawSettingsRecipe? {
+  func copySettings(_ groups: Set<RawSettingsGroup>, focusOnSubject: Bool = false) throws -> RawSettingsRecipe? {
     guard !closed else { return nil }
     let selected = groups.intersection(clipboardGroups)
     if var sensorSettings {
       sensorSettings.adjustments = settings
-      return try RawSettingsRecipe(from: sensorSettings, groups: selected, sensor: sensorInfo)
+      return try RawSettingsRecipe(from: sensorSettings, groups: selected, sensor: sensorInfo, focusOnSubject: focusOnSubject)
     }
     if let bounds = smartOverview?.bounds {
       return try RawSettingsRecipe(rendered: settings, groups: selected,
-        renderedSize: .init(width: bounds.width, height: bounds.height))
+        renderedSize: .init(width: bounds.width, height: bounds.height), focusOnSubject: focusOnSubject)
     }
-    return try RawSettingsRecipe(rendered: settings, groups: selected, image: renderedMaskInput)
+    return try RawSettingsRecipe(rendered: settings, groups: selected, image: renderedMaskInput, focusOnSubject: focusOnSubject)
   }
 
   func hasMaskPasteConflict(_ recipe: RawSettingsRecipe) -> Bool {
@@ -214,8 +214,8 @@ import PhotoCraftImaging
       beginMaskPaste {
         var result = target
         if transfersLens {
-          result = try RawSourceIO.synchronizingLensBlur(recipe.lensBlur, into: result,
-            data: source.data, depth: document.depth, model: model)
+          result = try await RawSourceIO.synchronizingLensBlur(recipe.lensBlur, into: result,
+            data: source.data, depth: document.depth, model: model, detector: detector)
         }
         if transfersMasks {
           result = try await RawSourceIO.synchronizingMasks(from: recipe.settings,

@@ -60,6 +60,9 @@ private struct RawFilmstripView: View {
   @State private var showingInformation = false
   @State private var showingWorkflow = false
   @State private var draftSyncGroups = RawSettingsGroup.filmstripDefaults
+  @State private var draftSyncFocusOnSubject = false
+
+  private var hasLensBlur: Bool { workspace.activeSettings?.adjustments.lensBlur != nil }
 
   var body: some View {
     VStack(spacing: 0) {
@@ -114,14 +117,17 @@ private struct RawFilmstripView: View {
           .help("Rotate or flip the selected photos.")
           .disabled(workspace.selection.isEmpty)
         RawSettingsClipboardControl(groups: RawSettingsGroup.filmstripGroups, enabled: workspace.canFinish,
-          capture: workspace.copySettings, apply: workspace.pasteSettings,
+          hasLensBlur: hasLensBlur, capture: workspace.copySettings, apply: workspace.pasteSettings,
           requiresMaskDecision: workspace.hasMaskPasteConflict, showError: { workspace.error = $0 })
         Button("Synchronize…") { workspace.showingSynchronization = true }
           .keyboardShortcut("s", modifiers: .option)
           .disabled(workspace.selection.count < 2)
           .popover(isPresented: Bindable(workspace).showingSynchronization) { synchronization }
           .onChange(of: workspace.showingSynchronization) { _, showing in
-            if showing { draftSyncGroups = workspace.synchronizationGroups }
+            if showing {
+              draftSyncGroups = workspace.synchronizationGroups
+              draftSyncFocusOnSubject = workspace.synchronizationFocusOnSubject
+            }
           }
       }
       .controlSize(.small)
@@ -494,11 +500,17 @@ private struct RawFilmstripView: View {
     VStack(alignment: .leading, spacing: 9) {
       Text("Synchronize Settings").font(.headline)
       RawSettingsGroupPicker(groups: RawSettingsGroup.filmstripGroups, selected: $draftSyncGroups)
+      if draftSyncGroups.contains(.lensBlur) {
+        Toggle("Focus on Subject", isOn: $draftSyncFocusOnSubject)
+          .disabled(!hasLensBlur)
+          .help("Detect the subject separately in each selected photo.")
+      }
       Divider()
       HStack {
         Button("Cancel") { workspace.showingSynchronization = false }.keyboardShortcut(.cancelAction)
         Button("Synchronize") {
           workspace.synchronizationGroups = draftSyncGroups
+          workspace.synchronizationFocusOnSubject = draftSyncGroups.contains(.lensBlur) && hasLensBlur && draftSyncFocusOnSubject
           workspace.synchronize(draftSyncGroups)
           workspace.showingSynchronization = false
         }

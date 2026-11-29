@@ -2,6 +2,8 @@
 
 Select `"Lens Blur"` in `groups` for `cameraRaw.settings.copy` or `raw.settings.copy`. The optional `lensBlur` recipe field contains `amount`, `nearFocus`, `farFocus`, `bokeh`, `catEye`, and `highlightBoost`. The recipient keeps its own depth and refinements. Without a retained depth map, the recipient needs aligned device depth where available or a configured local depth model. A selected Lens Blur group with no `lensBlur` field clears the effect.
 
+Set `focusOnSubject: true` with the Lens Blur group in a copy request to include the option within the returned `lensBlur` recipe. The recipient is analyzed locally. The source focus range supplies the starting width for a narrow result. For a direct `raw.synchronize` request with `sourceLayerID`, set `focusOnSubject: true` beside `groups`. A recipient without usable subject depth causes the batch to fail before any target is edited.
+
 Send the recipe to `cameraRaw.settings.paste` to prepare settings for the recipient RGB layer. For embedded RAW Smart Objects, pass the recipe fields and `targetLayerIDs` to `raw.synchronize`. A request using `sourceLayerID` takes its optical settings from that layer. A RAW batch records one Undo entry after all recipients are prepared.
 
 ### Camera Raw Lens Blur

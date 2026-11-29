@@ -59,6 +59,7 @@ import SwiftUI
   private(set) var activeID: UUID?
   private(set) var selection: Set<UUID> = []
   var synchronizationGroups = RawSettingsGroup.filmstripDefaults
+  var synchronizationFocusOnSubject = false
   var showingSynchronization = false
   var pendingMaskSynchronization: Set<RawSettingsGroup>?
   private(set) var synchronizingMasks = false
@@ -524,6 +525,10 @@ import SwiftUI
 
   func synchronize(_ groups: Set<RawSettingsGroup>, maskMode: RawMaskSyncMode? = nil) {
     guard !groups.isEmpty, canFinish, let source = activeSettings else { return }
+    if groups.contains(.lensBlur), synchronizationFocusOnSubject, source.adjustments.lensBlur == nil {
+      error = "Apply Lens Blur to the source photo before synchronizing Subject Focus."
+      return
+    }
     if groups.contains(.masking) || groups.contains(.lensBlur) {
       let recipients = photos.filter { $0.id != activeID && selection.contains($0.id) }
       guard !recipients.isEmpty else { return }
@@ -533,7 +538,8 @@ import SwiftUI
         return
       }
       let sourceFrame = photos.first { $0.id == activeID }?.original.sensorInfo.map(RawCropSyncFrame.init)
-      let lensBlur = source.adjustments.lensBlur.map(CameraRawLensBlurTransfer.init)
+      var lensBlur = source.adjustments.lensBlur.map(CameraRawLensBlurTransfer.init)
+      if synchronizationFocusOnSubject { lensBlur?.focusOnSubject = true }
       transferSettings(source, groups: groups, sourceFrame: sourceFrame, lensBlur: lensBlur,
         to: recipients, mode: maskMode ?? .merge)
       return
@@ -558,9 +564,10 @@ import SwiftUI
     return true
   }
 
-  func copySettings(_ groups: Set<RawSettingsGroup>) throws -> RawSettingsRecipe? {
+  func copySettings(_ groups: Set<RawSettingsGroup>, focusOnSubject: Bool = false) throws -> RawSettingsRecipe? {
     guard canFinish, let photo = photos.first(where: { $0.id == activeID }) else { return nil }
-    return try RawSettingsRecipe(from: photo.settings, groups: groups, sensor: photo.original.sensorInfo)
+    return try RawSettingsRecipe(from: photo.settings, groups: groups, sensor: photo.original.sensorInfo,
+      focusOnSubject: focusOnSubject)
   }
 
   func hasMaskPasteConflict(_ recipe: RawSettingsRecipe) -> Bool {
@@ -602,7 +609,8 @@ import SwiftUI
             var settings = try photo.settings.synchronizing(donor, groups: groups,
               sensor: photo.original.sensorInfo, sourceFrame: sourceFrame)
             if transfersLens {
-              settings = try photo.original.synchronizingLensBlur(lensBlur, into: settings, model: model)
+              settings = try await photo.original.synchronizingLensBlur(lensBlur, into: settings,
+                model: model, detector: detector)
             }
             if transfersMasks {
               settings = try await photo.original.synchronizingMasks(from: donor, sourceSize: sourceSize,

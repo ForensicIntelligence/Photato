@@ -25,7 +25,7 @@ struct RawSettingsRecipe: Codable, Sendable {
   static let renderedGroups = RawSettingsGroup.filmstripGroups.filter { $0 != .sensor && $0 != .cropAndGeometry }
 
   init(from source: RawDevelopment, groups requested: Set<RawSettingsGroup>, sensor: RawSourceIO.Info?,
-    renderedSize: SourceSize? = nil) throws {
+    renderedSize: SourceSize? = nil, focusOnSubject: Bool = false) throws {
     guard !requested.isEmpty else { throw CraftError.invalid("Select at least one Camera Raw settings group.") }
     var recipe = RawDevelopment().synchronizing(source, groups: requested)
     if recipe.geometry?.guided != nil { recipe.orientation = source.orientation }
@@ -54,20 +54,27 @@ struct RawSettingsRecipe: Codable, Sendable {
       sourceSize = SourceSize(width: sensor.nativeWidth, height: sensor.nativeHeight)
     } else { sourceSize = requested.contains(.masking) ? renderedSize : nil }
     try recipe.validate()
-    lensBlur = requested.contains(.lensBlur) ? source.adjustments.lensBlur.map(CameraRawLensBlurTransfer.init) : nil
-    try lensBlur?.validate()
+    var optics = requested.contains(.lensBlur) ? source.adjustments.lensBlur.map(CameraRawLensBlurTransfer.init) : nil
+    if focusOnSubject {
+      guard optics != nil else { throw CraftError.invalid("Apply Lens Blur to the source photo before copying Subject Focus.") }
+      optics?.focusOnSubject = true
+    }
+    try optics?.validate()
+    lensBlur = optics
     settings = recipe
     groups = RawSettingsGroup.allCases.filter(requested.contains)
   }
 
-  init(rendered settings: CameraRawSettings, groups: Set<RawSettingsGroup>, image: Surface?) throws {
+  init(rendered settings: CameraRawSettings, groups: Set<RawSettingsGroup>, image: Surface?,
+    focusOnSubject: Bool = false) throws {
     try self.init(rendered: settings, groups: groups,
-      renderedSize: image.map { SourceSize(width: $0.width, height: $0.height) })
+      renderedSize: image.map { SourceSize(width: $0.width, height: $0.height) }, focusOnSubject: focusOnSubject)
   }
 
-  init(rendered settings: CameraRawSettings, groups: Set<RawSettingsGroup>, renderedSize: SourceSize?) throws {
+  init(rendered settings: CameraRawSettings, groups: Set<RawSettingsGroup>, renderedSize: SourceSize?,
+    focusOnSubject: Bool = false) throws {
     try self.init(from: Self.renderedRecipe(settings), groups: groups.intersection(Self.renderedGroups),
-      sensor: nil, renderedSize: renderedSize)
+      sensor: nil, renderedSize: renderedSize, focusOnSubject: focusOnSubject)
   }
 
   private static func renderedRecipe(_ settings: CameraRawSettings) -> RawDevelopment {
@@ -100,6 +107,9 @@ struct RawSettingsRecipe: Codable, Sendable {
           throw CraftError.invalid("This photo needs its own depth map. Import device depth or configure local depth estimation.")
         }
         return try CameraRawDepthIO.estimate(input, using: depthModel)
+      }
+      if lensBlur?.focusOnSubject == true, let lens = adjusted.lensBlur {
+        adjusted.lensBlur = try await RawSourceIO.lensSubjectFocus(lens, in: .rendered(input), detector: detector)
       }
     }
     guard groups.contains(.masking) else { return adjusted }
@@ -171,12 +181,14 @@ struct RawSettingsRecipe: Codable, Sendable {
 struct RawSettingsClipboardControl: View {
   let groups: [RawSettingsGroup]
   let enabled: Bool
-  let capture: (Set<RawSettingsGroup>) throws -> RawSettingsRecipe?
+  let hasLensBlur: Bool
+  let capture: (Set<RawSettingsGroup>, Bool) throws -> RawSettingsRecipe?
   let apply: (RawSettingsRecipe, RawMaskSyncMode) throws -> Void
   let requiresMaskDecision: (RawSettingsRecipe) -> Bool
   let showError: (String?) -> Void
   @State private var showingGroups = false
   @State private var draft = Set<RawSettingsGroup>()
+  @State private var focusOnSubject = false
   @State private var pendingMasks: RawSettingsRecipe?
 
   private var defaults: Set<RawSettingsGroup> {
@@ -197,11 +209,16 @@ struct RawSettingsClipboardControl: View {
       VStack(alignment: .leading, spacing: 9) {
         Text("Copy Edit Settings").font(.headline)
         RawSettingsGroupPicker(groups: groups, selected: $draft)
+        if draft.contains(.lensBlur) {
+          Toggle("Focus on Subject", isOn: $focusOnSubject)
+            .disabled(!hasLensBlur)
+            .help("Detect the subject in each photo when the settings are pasted.")
+        }
         Divider()
         HStack {
           Button("Cancel") { showingGroups = false }.keyboardShortcut(.cancelAction)
           Button("Copy") {
-            copy(draft)
+            copy(draft, focusOnSubject: draft.contains(.lensBlur) && hasLensBlur && focusOnSubject)
             showingGroups = false
           }
           .keyboardShortcut(.defaultAction)
@@ -221,12 +238,13 @@ struct RawSettingsClipboardControl: View {
 
   private func chooseGroups() {
     draft = defaults
+    focusOnSubject = false
     showingGroups = true
   }
 
-  private func copy(_ chosen: Set<RawSettingsGroup>) {
+  private func copy(_ chosen: Set<RawSettingsGroup>, focusOnSubject: Bool = false) {
     do {
-      if let recipe = try capture(chosen) {
+      if let recipe = try capture(chosen, focusOnSubject) {
         try RawSettingsClipboard.write(recipe)
         showError(nil)
       }

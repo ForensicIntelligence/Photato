@@ -15,6 +15,19 @@ final class CameraRawLensBlurAutomationTests: XCTestCase {
     }
   }
 
+  private actor BatchSubjectDetector: ForegroundDetecting {
+    private(set) var calls = 0
+    let missingTarget: Int?
+
+    init(missingTarget: Int? = nil) { self.missingTarget = missingTarget }
+
+    func mask(for image: Surface) async throws -> SelectionMask {
+      calls += 1
+      if missingTarget == calls { throw CraftError.invalid("No subject in this recipient.") }
+      return try await NearSubject().mask(for: image)
+    }
+  }
+
   @MainActor func testSubjectAndRefinementRecipesWorkThroughNativeAndAuthenticatedCommands() async throws {
     var source = try CraftDocument(width: 64, height: 64, depth: .u16)
     let raster = try Surface(width: 64, height: 64, depth: .u16, fill: Pixel(0.2, 0.4, 0.7, 1))
@@ -135,6 +148,21 @@ final class CameraRawLensBlurAutomationTests: XCTestCase {
     target.undo()
     await target.task?.value
     XCTAssertEqual(target.settings, settings.recipient)
+
+    let adaptiveCopy = try XCTUnwrap(source.copySettings([.lensBlur], focusOnSubject: true))
+    let adaptive = try RawSettingsRecipe.decode(JSONEncoder().encode(adaptiveCopy))
+    XCTAssertEqual(adaptive.lensBlur?.focusOnSubject, true)
+    try target.pasteSettings(adaptive, detector: NearSubject())
+    for _ in 0..<250 where target.pastingMasks { try await Task.sleep(for: .milliseconds(20)) }
+    XCTAssertNil(target.automaticMaskError)
+    await target.task?.value
+    let adaptiveSettings = target.settings
+    let adaptiveLens = try XCTUnwrap(adaptiveSettings.lensBlur)
+    XCTAssertGreaterThan(adaptiveLens.nearFocus, 0.5)
+    XCTAssertEqual(adaptiveLens.depth, recipientLens.depth)
+    XCTAssertEqual(adaptiveLens.refinements, recipientLens.refinements)
+    XCTAssertEqual(adaptiveLens.amount, donorLens.amount)
+    XCTAssertEqual(target.undoStates.count, 1)
     target.close()
     source.close()
 
@@ -173,6 +201,25 @@ final class CameraRawLensBlurAutomationTests: XCTestCase {
         "parameters": ["layerID": id.uuidString, "recipe": malformed, "settings": try self.json(settings.recipient)]
       ])
       XCTAssertEqual(rejected.0.statusCode, 400)
+
+      shared.store.foregroundDetector = NearSubject()
+      let subjectCopy = try await helper.request(service, path: path, body: [
+        "command": CameraRawClipboardAPI.copy, "revision": revision,
+        "parameters": ["layerID": id.uuidString, "groups": ["Lens Blur"], "focusOnSubject": true,
+          "settings": try self.json(settings.donor)]
+      ])
+      XCTAssertEqual(subjectCopy.0.statusCode, 200, String(decoding: subjectCopy.1, as: UTF8.self))
+      let subjectResponse = try XCTUnwrap(JSONSerialization.jsonObject(with: subjectCopy.1) as? [String: Any])
+      let subjectRecipe = try XCTUnwrap(subjectResponse["recipe"])
+      let adaptivePaste = try await helper.request(service, path: path, body: [
+        "command": CameraRawClipboardAPI.paste, "revision": revision,
+        "parameters": ["layerID": id.uuidString, "recipe": subjectRecipe, "settings": try self.json(settings.recipient)]
+      ])
+      XCTAssertEqual(adaptivePaste.0.statusCode, 200, String(decoding: adaptivePaste.1, as: UTF8.self))
+      let subjectPrepared = try XCTUnwrap(JSONSerialization.jsonObject(with: adaptivePaste.1) as? [String: Any])
+      let subjectSettings = try CameraRawSettings.decodeJSON(JSONSerialization.data(
+        withJSONObject: XCTUnwrap(subjectPrepared["settings"])))
+      XCTAssertEqual(subjectSettings, adaptiveSettings)
       XCTAssertEqual(shared.store.document, document)
       XCTAssertTrue(shared.store.session.undoStack.isEmpty)
     }
@@ -237,6 +284,18 @@ final class CameraRawLensBlurAutomationTests: XCTestCase {
     XCTAssertEqual(filmstrip.photos[1].settings.orientation, before[1].orientation)
     filmstrip.undoEdit()
     XCTAssertEqual(filmstrip.photos.map(\.settings), before)
+    filmstrip.synchronizationFocusOnSubject = true
+    filmstrip.maskDetector = NearSubject()
+    filmstrip.synchronize([.lensBlur])
+    await filmstrip.waitUntilIdle()
+    XCTAssertNil(filmstrip.error)
+    let refocused = try XCTUnwrap(filmstrip.photos[1].settings.adjustments.lensBlur)
+    XCTAssertNotEqual(refocused.nearFocus, expected.adjustments.lensBlur?.nearFocus)
+    XCTAssertEqual(refocused.depth, recipient.adjustments.lensBlur?.depth)
+    XCTAssertEqual(refocused.refinements, recipient.adjustments.lensBlur?.refinements)
+    XCTAssertEqual(filmstrip.photos[1].settings.orientation, before[1].orientation)
+    filmstrip.undoEdit()
+    XCTAssertEqual(filmstrip.photos.map(\.settings), before)
     let copied = try XCTUnwrap(filmstrip.copySettings([.lensBlur]))
     filmstrip.select(filmstrip.photos[1].id)
     try filmstrip.pasteSettings(copied)
@@ -273,6 +332,81 @@ final class CameraRawLensBlurAutomationTests: XCTestCase {
       let undo = try await helper.edit(service, shared, "history.undo")
       XCTAssertEqual(undo, 200)
       XCTAssertEqual(shared.store.document, document)
+    }
+  }
+
+  @MainActor func testSubjectFocusSynchronizesEachRecipientAndRejectsPartialRAWBatches() async throws {
+    let cameras = try transferRecipes()
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/Raw/synthetic-bayer.dng")
+    let raw = try Data(contentsOf: fixture)
+    var donor = RawDevelopment()
+    donor.adjustments = cameras.donor
+    var original = try RawSourceIO.open(raw, fileName: "Donor.dng", settings: donor)
+    let sourceID = original.layers[0].id
+    let saved = try XCTUnwrap(cameras.recipient.lensBlur)
+    let maps = try [[0, 0, 1, 1], [1, 1, 0, 0]].map {
+      try CameraRawDepthMap(width: 2, height: 2, source: .embedded, depth: $0)
+    }
+    for (index, map) in maps.enumerated() {
+      var recipient = RawDevelopment()
+      recipient.orientation = .up
+      recipient.adjustments = cameras.recipient
+      var lens = saved
+      lens.depth = map
+      recipient.adjustments.lensBlur = lens
+      let target = try RawSourceIO.open(raw, fileName: "Recipient-\(index).dng", settings: recipient)
+      original.layers.append(target.layers[0])
+    }
+    let ids = original.layers.dropFirst().map { $0.id.uuidString }
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      try service.share(shared)
+      let share = try XCTUnwrap(service.shares.first?.id)
+      let path = "/v1/documents/\(share)/commands"
+      let direct: [String: Any] = ["sourceLayerID": sourceID.uuidString, "targetLayerIDs": ids,
+        "groups": ["Lens Blur"], "focusOnSubject": true]
+      let missing = BatchSubjectDetector(missingTarget: 2)
+      shared.store.foregroundDetector = missing
+      let rejected = try await helper.edit(service, shared, RawSynchronizationAPI.name, direct, timeout: 30)
+      XCTAssertEqual(rejected, 422)
+      let failedCalls = await missing.calls
+      XCTAssertEqual(failedCalls, 2)
+      XCTAssertTrue(shared.store.session.undoStack.isEmpty)
+      XCTAssertEqual(shared.store.document, original)
+
+      let detector = BatchSubjectDetector()
+      shared.store.foregroundDetector = detector
+      let copy = try await helper.request(service, path: path, body: [
+        "command": RawSettingsCopyAPI.name, "revision": service.revision(shared.store),
+        "parameters": ["layerID": sourceID.uuidString, "groups": ["Lens Blur"], "focusOnSubject": true]
+      ])
+      XCTAssertEqual(copy.0.statusCode, 200, String(decoding: copy.1, as: UTF8.self))
+      let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: copy.1) as? [String: Any])
+      var recipe = try XCTUnwrap(payload["recipe"] as? [String: Any])
+      let optics = try XCTUnwrap(recipe["lensBlur"] as? [String: Any])
+      XCTAssertEqual(optics["focusOnSubject"] as? Bool, true)
+      recipe["targetLayerIDs"] = ids
+      let applied = try await helper.edit(service, shared, RawSynchronizationAPI.name, recipe, timeout: 30)
+      XCTAssertEqual(applied, 200)
+      let calls = await detector.calls
+      XCTAssertEqual(calls, 2)
+      XCTAssertEqual(shared.store.session.undoStack.count, 1)
+      XCTAssertEqual(shared.store.document.layers[0], original.layers[0])
+      let current = try shared.store.document.layers.dropFirst().map {
+        try XCTUnwrap($0.smartObject?.rawDevelopment?.adjustments.lensBlur)
+      }
+      XCTAssertLessThan(current[0].farFocus, 0.28)
+      XCTAssertGreaterThan(current[1].nearFocus, 0.72)
+      for (lens, map) in zip(current, maps) {
+        XCTAssertEqual(lens.depth, map)
+        XCTAssertEqual(lens.refinements, saved.refinements)
+        XCTAssertEqual(lens.amount, cameras.donor.lensBlur?.amount)
+      }
+      let undo = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undo, 200)
+      XCTAssertEqual(shared.store.document, original)
     }
   }
 

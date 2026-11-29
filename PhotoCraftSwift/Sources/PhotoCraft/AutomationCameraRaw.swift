@@ -263,9 +263,10 @@ enum CameraRawClipboardAPI {
   private static let layer = ["layerID": "Rendered RGB layer UUID", "filterID": "Optional Camera Raw Smart Filter UUID",
     "settings": "Optional settings in place of the selected Smart Filter settings"]
   static let definitions: [AutomationCommand.Definition] = [
-    .init(name: copy, parameters: layer.merging(["groups": "Settings groups to copy"]) { _, key in key },
+    .init(name: copy, parameters: layer.merging(["groups": "Settings groups to copy",
+      "focusOnSubject": "Detect the subject on each recipient when pasting Lens Blur settings."]) { _, key in key },
       description: "Copy rendered Camera Raw settings into a portable recipe. The document is unchanged.",
-      optionalParameters: ["filterID", "settings", "groups"]),
+      optionalParameters: ["filterID", "settings", "groups", "focusOnSubject"]),
     .init(name: paste, parameters: layer.merging(["recipe": "Camera Raw settings recipe",
       "xmp": "Camera Raw XMP recipe text", "maskMode": "Override how incoming mask groups merge with or replace the destination masks"]) { _, key in key },
       description: "Prepare Camera Raw settings for an RGB layer and recalculate automatic masks on that layer.",
@@ -289,6 +290,7 @@ enum CameraRawClipboardAPI {
       ["type": "array", "minItems": 1, "maxItems": RawSettingsRecipe.renderedGroups.count, "uniqueItems": true,
         "items": ["type": "string", "enum": RawSettingsRecipe.renderedGroups.map(\.rawValue)]]
     case "recipe": recipeSchema
+    case "focusOnSubject": BrushAPI.flag
     case "xmp": CameraRawXMPAPI.schema("xmp")
     case "maskMode": ["type": "string", "enum": RawMaskSyncMode.allCases.map(\.rawValue),
       "description": "Defaults to merge for Photato recipes and the embedded mask policy for XMP."]
@@ -364,8 +366,10 @@ extension AutomationService {
       guard groups.isSubset(of: RawSettingsRecipe.renderedGroups) else {
         throw AutomationFailure(status: 400, message: "Choose settings groups available to rendered RGB layers.")
       }
+      let subject = try RawSynchronizationAPI.subjectFocus(command.parameters["focusOnSubject"], groups: groups) ?? false
       let (context, recipe) = try await evaluateRenderedCameraRaw(command, document: document, shareID: shareID) { target, source, _ in
-        try RawSettingsRecipe(rendered: target.settings, groups: groups, renderedSize: target.inputSize(in: source))
+        try RawSettingsRecipe(rendered: target.settings, groups: groups, renderedSize: target.inputSize(in: source),
+          focusOnSubject: subject)
       }
       let data = try JSONEncoder().encode(recipe)
       try recipe.checkSize(data.count)

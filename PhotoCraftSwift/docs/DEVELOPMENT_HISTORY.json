@@ -11472,6 +11472,13 @@
       "link": "DEVLOG.md#dev-step-888",
       "section_sha256": "0dba00aa8fe01faf361e7acabb4b18d71b06a678455ac885af0d7f0609e151b9",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-889",
+      "title": "2026-11-29 \u2014 Step 889 \u2014 Refocus each photo when copying Lens Blur settings",
+      "link": "DEVLOG.md#dev-step-889",
+      "section_sha256": "371244441b430474723a9dead0345dcf5dd842fb65168dc92ffd221ef571d4b7",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14307,8 +14314,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "4d4de2dfaeb8d4a31bfdc8a9f1544def3b87ca34c08b93c5ac00f06a05611895",
-      "bytes": 199779,
+      "sha256": "b358212e20e99ccef625bf204fda7ec71cc91982ead45741c07a20e5b9221528",
+      "bytes": 199909,
       "rolling_current_snapshot": false
     },
     {
@@ -16029,8 +16036,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "39e6b1a8f32cb20bf97fd458bae797317b80a673aaeac2fad6068acafbd92347",
-      "bytes": 813297,
+      "sha256": "18d1f3ec49a705be71e0a1bef61aa4726291a3af5eb82d6512acda542a265131",
+      "bytes": 813736,
       "rolling_current_snapshot": false
     },
     {
@@ -16845,8 +16852,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "d4ff09f879f3809a236cf57dc30da1e43f707cd7fee7dde5fd1b5edfde236b30",
-      "bytes": 412409,
+      "sha256": "2348ee181860bfa31923d475fd25dfcfc6ed2587bbabf28e270ffb006d988677",
+      "bytes": 412525,
       "rolling_current_snapshot": false
     },
     {
@@ -17043,14 +17050,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "ca2b9bb59643c181d691ccd89a2f135ad6ed6a80318e162103c620ce55516b88",
-      "bytes": 1208640,
+      "sha256": "68347b6885bb776ba70adf59d7cd32ebd2deaf2add8dd2d33e9cb4900ba554d0",
+      "bytes": 1209818,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "721ed534a3300c528e190f17bce67bf9b3520b31770cfe9307752860763da21a",
-      "bytes": 5396362,
+      "sha256": "6af9e68d9c407d8b541e58a536b6be679e418995d05720aceb225e5addb39365",
+      "bytes": 5397704,
       "rolling_current_snapshot": false
     },
     {
@@ -25754,6 +25761,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_889.json",
+      "sha256": "5fb48f3c4d5065f3c8e34be07632882d8192a612588ae9dade1c4e3ac4b2aaed",
+      "bytes": 63530,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_889.md",
+      "sha256": "f62a22dd27ecd20109b64863b85c0c1b54fd68e98c053f09e3b1d79e2a459dd0",
+      "bytes": 2788,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26313,8 +26332,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "e89d7493be8703af347d31b78b08e89bdb39baf284e4ba37472c0ebc19f7ef16",
-      "bytes": 544771,
+      "sha256": "a0cc422d3bb9f9265e154030f3f11fd63a1b24864722a15ee7da386b2d54f678",
+      "bytes": 544909,
       "rolling_current_snapshot": false
     },
     {
@@ -28827,8 +28846,8 @@
     }
   ],
   "counts": {
-    "milestones": 888,
-    "evidence_files": 2422,
+    "milestones": 889,
+    "evidence_files": 2424,
     "logs": 0,
     "missing_explicit_references": 704
   }

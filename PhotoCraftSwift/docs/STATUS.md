@@ -1,3 +1,5 @@
+> **Source checkpoint 889.** Lens Blur transfers adaptive local Subject Focus per recipient. [Qualification](SOURCE_PUBLICATION_889.md).
+
 > **Source checkpoint 888.** Camera Raw keeps Lens Blur refinements editable and transfers optical controls across photos. [Qualification](SOURCE_PUBLICATION_888.md).
 
 > **Source checkpoint 886.** Camera Raw supports editable device and locally estimated depth. [Qualification](SOURCE_PUBLICATION_886.md).

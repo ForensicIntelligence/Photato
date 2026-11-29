@@ -23,9 +23,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 888.** Camera Raw adds Subject Focus, refinement brushes, and portable Lens Blur settings. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_888.md).
+**Development alpha — source build 889.** Camera Raw refocuses each photo during Lens Blur transfer. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_889.md).
 
-**Development progress.** 24d 2h 18m 51s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 24d 2h 30m 34s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 

@@ -400,7 +400,7 @@ struct CameraRawSheet: View {
     HStack {
       if filmstrip == nil {
         RawSettingsClipboardControl(groups: model.clipboardGroups, enabled: model.ready && !exportingImage,
-          capture: model.copySettings, apply: { try model.pasteSettings($0, maskMode: $1) }, requiresMaskDecision: model.hasMaskPasteConflict,
+          hasLensBlur: model.lensBlur != nil, capture: model.copySettings, apply: { try model.pasteSettings($0, maskMode: $1) }, requiresMaskDecision: model.hasMaskPasteConflict,
           showError: { clipboardError = $0 })
       }
       if model.pastingMasks {

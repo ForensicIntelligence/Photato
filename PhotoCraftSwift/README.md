@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 889.** Lens Blur can refocus each recipient in a RAW batch. [Qualification](docs/SOURCE_PUBLICATION_889.md).
+
 **Source checkpoint 888.** Camera Raw transfers Lens Blur settings while keeping depth and refinements with the recipient. [Qualification](docs/SOURCE_PUBLICATION_888.md).
 
 **Source checkpoint 886.** Camera Raw uses editable depth for point and area focus and optical blur. [Qualification](docs/SOURCE_PUBLICATION_886.md).
