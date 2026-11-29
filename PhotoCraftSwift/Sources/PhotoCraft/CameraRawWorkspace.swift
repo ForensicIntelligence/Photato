@@ -57,7 +57,12 @@ import PhotoCraftImaging
   private(set) var peopleChoices: [RawPeopleChoice]?
   private(set) var peopleOptions: RawPeopleOptions?
   private(set) var pastingMasks = false
-  var ready: Bool { !closed && image != nil && !rendering && error == nil && automaticMaskRegion == nil && !pastingMasks }
+  @ObservationIgnored private var lensDepthTask: Task<Void, Never>?
+  private(set) var preparingLensDepth = false
+  private(set) var lensDepthError: String?
+  var lensBlur: CameraRawLensBlurSettings? { (sensorSettings?.adjustments ?? settings).lensBlur }
+  var supportsLensBlur: Bool { sensorSettings != nil || supportsRenderedMasking }
+  var ready: Bool { !closed && image != nil && !rendering && error == nil && automaticMaskRegion == nil && !pastingMasks && !preparingLensDepth }
   var supportsMasking: Bool { sensorSettings != nil || supportsRenderedMasking }
   var maskLuminance: CameraRawScalarPlane? { sensorRaster?.luminance ?? renderedMaskSamples?.luminance }
   var maskColors: RawColorSamplePlane? { sensorRaster?.colorRangeSamples ?? renderedMaskSamples?.color }
@@ -81,6 +86,7 @@ import PhotoCraftImaging
 
   func prepare(document: CraftDocument, draft: FilterDraft, retainRawOutput: Bool = false) async {
     self.retainRawOutput = retainRawOutput
+    cancelLensDepth()
     cancelAutomaticMask()
     endExposurePreview()
     sliderStart = nil
@@ -313,6 +319,83 @@ import PhotoCraftImaging
   }
 
   private func notify() { onChange?(settings); if let sensorSettings { onSensorChange?(sensorSettings) } }
+
+  func changeLensBlur(_ lens: CameraRawLensBlurSettings?) {
+    if var sensor = sensorSettings {
+      sensor.adjustments.lensBlur = lens
+      changeSensor(sensor)
+    } else if supportsRenderedMasking {
+      var rendered = settings
+      rendered.lensBlur = lens
+      change(rendered)
+    }
+  }
+
+  func focusLens(in area: CGRect) {
+    guard let lensBlur, let guideLayout else { return }
+    do {
+      let focused = try lensBlur.focused(in: area) { try? guideLayout.source($0) }
+      changeLensBlur(focused)
+      lensDepthError = nil
+    } catch {
+      lensDepthError = error.localizedDescription
+    }
+  }
+
+  func importLensDepth(from url: URL, estimate: Bool) {
+    guard supportsLensBlur, ready, !preparingLensDepth else { return }
+    let token = generation
+    let sensor = sensorRaster
+    preparingLensDepth = true
+    lensDepthError = nil
+    lensDepthTask = Task {
+      defer {
+        if !Task.isCancelled {
+          preparingLensDepth = false
+          lensDepthTask = nil
+        }
+      }
+      do {
+        let input: Surface? = sensor == nil ? try await fullRenderedMaskInput() : nil
+        guard !closed, generation == token else { return }
+        let worker = Task.detached(priority: .userInitiated) {
+          let accessed = url.startAccessingSecurityScopedResource()
+          defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+          try Task.checkCancellation()
+          if estimate {
+            if let sensor { return try RawSourceIO.estimateLensDepth(in: sensor, using: url) }
+            guard let input else { throw CraftError.invalid("Camera Raw has no depth estimation input.") }
+            return try CameraRawDepthIO.estimate(input, using: url)
+          }
+          guard let fileBytes = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+            fileBytes > 0, fileBytes <= CameraRawDepthIO.maximumImageBytes else {
+            throw CraftError.invalid("Choose a depth image within the 96 MiB import limit.")
+          }
+          let decoded = try CameraRawDepthIO.embedded(in: Data(contentsOf: url, options: .mappedIfSafe))
+          guard let width = sensor?.width ?? input?.width, let height = sensor?.height ?? input?.height,
+                abs(Double(width * decoded.height) / Double(height * decoded.width) - 1) < 0.02 else {
+            throw CraftError.invalid("Choose the depth image for this photo, with matching orientation and proportions.")
+          }
+          return decoded.map
+        }
+        let depth = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+        try Task.checkCancellation()
+        guard !closed, generation == token else { return }
+        var lens = CameraRawLensBlurSettings(depth: depth)
+        if depth.depth(at: PathPoint(0.5, 0.5)) != nil { lens = try lens.focused(at: PathPoint(0.5, 0.5)) }
+        changeLensBlur(lens)
+      } catch {
+        if !Task.isCancelled, generation == token { lensDepthError = error.localizedDescription }
+      }
+    }
+  }
+
+  func cancelLensDepth() {
+    lensDepthTask?.cancel()
+    lensDepthTask = nil
+    preparingLensDepth = false
+    lensDepthError = nil
+  }
   private var hasRenderedMaskInput: Bool { renderedMaskInput != nil || smartOverview != nil }
   private var hasMaskDetectionSource: Bool { sensorRaster != nil || hasRenderedMaskInput }
 
@@ -666,7 +749,8 @@ import PhotoCraftImaging
             renderedSensor = nil
           } else if usesRenderedMaskPreview, let layer = document.layers.first(where: { $0.id == request.id }),
             layer.smartObject == nil, case .raster(let input) = layer.content,
-            input.width > RasterFilterEngine.maximumPixels / input.height {
+            input.width > RasterFilterEngine.maximumPixels / input.height
+              || ((request.filter.cameraRaw?.lensBlur?.amount ?? 0) > 0 && max(input.width, input.height) > 1280) {
             let reduced: Surface
             if let cachedReducedInput {
               reduced = cachedReducedInput
@@ -817,6 +901,7 @@ import PhotoCraftImaging
   }
 
   func close() {
+    cancelLensDepth()
     cancelAutomaticMask()
     endExposurePreview()
     sliderStart = nil

@@ -19,16 +19,37 @@ extension CameraRawSettings {
     properties["seed"] = ["type":"integer","minimum":0,"maximum":UInt32.max]
     properties["pixelScale"] = ["type":"number","minimum":0.01,"maximum":16]
     if includesRenderedMasks { properties["renderedMasks"] = RawLinearMaskAPI.schema }
+    properties["lensBlur"] = lensBlurAPISchema
     return ["type":"object","additionalProperties":false,"properties":properties]
   }
+  static var lensBlurAPISchema: [String: Any] {
+    let size: [String: Any] = ["type":"integer", "minimum":1, "maximum":CameraRawDepthMap.maximumSide]
+    let percentage: [String: Any] = ["type":"number", "minimum":0, "maximum":100]
+    let normalized: [String: Any] = ["type":"number", "minimum":0, "maximum":1]
+    let depth: [String: Any] = ["type":"object", "additionalProperties":false,
+      "required":["width", "height", "source", "samples"], "properties":["width":size, "height":size,
+        "source":["enum":["embedded", "estimated"]],
+        "samples":["type":"string", "contentEncoding":"base64",
+          "maxLength": (2 * CameraRawDepthMap.maximumSide * CameraRawDepthMap.maximumSide + 2) / 3 * 4,
+          "description":"Little-endian 16-bit relative depth. Zero is nearest and 65535 denotes unknown depth."]]]
+    return ["type":"object", "additionalProperties":false,
+      "required":["depth", "amount", "nearFocus", "farFocus", "bokeh", "catEye", "highlightBoost"],
+      "properties":["depth":depth, "amount":percentage, "nearFocus":normalized, "farFocus":normalized,
+        "bokeh":["enum":CameraRawLensBlurSettings.Bokeh.allCases.map(\.rawValue)], "catEye":percentage,
+        "highlightBoost":percentage]]
+  }
+
   static var apiCapabilities: [String:Any] {
-    ["schema":apiSchema,"commands":["filter.apply","smartFilter.set",CameraRawXMPAPI.name,CameraRawDetectorAPI.name] + CameraRawClipboardAPI.names,"nativeArchiveVersion":21,
+    ["schema":apiSchema,"commands":["filter.apply","smartFilter.set",CameraRawXMPAPI.name,CameraRawDetectorAPI.name,CameraRawDepthAPI.name] + CameraRawClipboardAPI.names,"nativeArchiveVersion":21,
      "maskArchiveVersion":CameraRawSettings.localMaskArchiveVersion,
      "maskSpatialEffectsArchiveVersion":RawLocalMask.spatialEffectsArchiveVersion,
      "maskLocalSharpnessArchiveVersion":RawLocalMask.localSharpnessArchiveVersion,
      "maskDetectionResultSchema":CameraRawDetectorAPI.resultSchema,
      "settingsClipboard":CameraRawClipboardAPI.capabilities,
      "portableDetectorXMPExport": true,
+     "lensBlur":["depthPreparation":CameraRawDepthAPI.name,"estimateAvailable":CameraRawDepthAPI.configuredModel != nil,
+       "nativeArchiveVersion":CameraRawLensBlurSettings.archiveVersion, "depthLimit":CameraRawDepthMap.maximumSide,
+       "focus":"Use focus mode with a normalized source rectangle. Zero size selects a point.", "portableXMP":false],
      "renderedGradientShortcuts":["linear":"G","radial":"J"],
      "localMaskCoordinates":"Normalized pixels of the layer or Smart Filter input.",
      "largeRGBLayers":["maximumDimension":CameraRawEngine.maximumRenderedDimension,

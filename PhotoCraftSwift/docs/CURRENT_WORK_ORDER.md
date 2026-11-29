@@ -1,3 +1,5 @@
+**Camera Raw Subject Focus and refinement.** Verify recipient depth, brush rendering and saved datasets. Compare the optical result using owned device-depth captures. [Lens Blur qualification](SOURCE_PUBLICATION_886.md).
+
 **Camera Raw Lens Blur.** Qualify editable depth from device maps and the optional local model. Compare saved controls, optical transitions and foreground boundaries with Adobe Camera Raw. [Sharpening qualification](SOURCE_PUBLICATION_885.md).
 
 **Camera Raw Detail.** Measure the remaining excess fine-texture sharpening at larger Radius settings. Compare low and high Detail on held-out RGB and RAW inputs with noise reduction and scaled previews. [Qualification](SOURCE_PUBLICATION_884.md).

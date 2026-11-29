@@ -1,3 +1,11 @@
+### Camera Raw Lens Blur
+
+Use `cameraRaw.lensDepth.prepare` on an authenticated document commands route. In `embedded` or `estimate` mode, provide the base64 contents of a photo in `image` (up to 5 MiB decoded). Photato reads embedded device depth in the photo’s orientation. Optional estimation uses Apple’s Depth Anything V2 Small F16 P6 Core ML model on Apple Silicon with macOS 26 or later. Place its `.mlpackage` or `.mlmodelc` directory under `Photato/DepthModels` in the app’s Application Support directory. Development builds use `~/Library/Application Support`. Estimation runs locally.
+
+The command returns a `lensBlur` recipe without editing the document. Use `focus` mode with that recipe in `settings` and a normalized `region` array in source coordinates `[left, top, width, height]`. Use zero width and height for a point. In the desktop editor, Point or Area Focus maps the displayed crop and orientation back to the same source coordinates. Visualize Depth shows the focal band in the photo preview.
+
+Pass the returned recipe under `cameraRaw.lensBlur` with `filter.apply` or `smartFilter.set`. Sensor RAW development takes it under `settings.adjustments.lensBlur` for `raw.develop`. Photato native documents retain the map and optical controls. Adobe-compatible XMP has no depth export here. The Adobe v2 route continues to expose its published edit controls.
+
 ### Camera Raw selected-photo orientation (checkpoint 829)
 
 The new authenticated raw.orient operation turns up to 64 distinct embedded RAW layers in one Undo step. It validates all targets before committing. Original RAW bytes, independent crop state and untargeted instances remain intact.

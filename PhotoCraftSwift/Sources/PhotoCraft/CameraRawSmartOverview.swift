@@ -17,7 +17,8 @@ struct CameraRawSmartOverview: Sendable {
       layer.importedSmartAppearance == nil, case .raster(let source) = layer.content,
       try layer.linkedSmartObjectPreview() == nil else { return nil }
     let bounds = try SmartFilterEngine.renderBounds(layer, in: document)
-    guard bounds.width > RasterFilterEngine.maximumPixels / bounds.height else { return nil }
+    let previewsLensBlur = (draft.filter.cameraRaw?.lensBlur?.amount ?? 0) > 0 && max(bounds.width, bounds.height) > 1280
+    guard bounds.width > RasterFilterEngine.maximumPixels / bounds.height || previewsLensBlur else { return nil }
     let placement: Transform2D
     if let projection = layer.sourceProjection {
       guard let affine = try projection.affineValue() else { return nil }

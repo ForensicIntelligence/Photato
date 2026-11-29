@@ -91,6 +91,11 @@ struct CameraRawSheet: View {
   @State private var wheel = 0
   @State private var curveChannel = 0
   @State private var importing = false
+  @State private var importingLensDepth = false
+  @State private var estimatingLensDepth = false
+  @State private var lensDepthImportError: String?
+  @State private var pickingLensFocus = false
+  @State private var visualizingLensDepth = false
   @State private var exporting = false
   @State private var exportFile: LUTDocument?
   @State private var exportType = Self.xmpType
@@ -114,6 +119,7 @@ struct CameraRawSheet: View {
   private var defaultOpenAsObject: Bool { filmstrip?.defaultOpenAsObject ?? store.documentController?.cameraRawPreferences.openAsSmartObject ?? false }
   private var groups: [String] {
     let global = ["Light", "Color", "Effects", "Curve", "Color Mixer", "Color Grading", "Detail"]
+      + (model.supportsLensBlur ? ["Lens Blur"] : [])
     if model.sensorSettings != nil { return ["Sensor"] + global + (gridInspectorOnly ? ["Geometry"] : ["Crop", "Geometry", "Masking"]) }
     return model.supportsRenderedMasking ? global + ["Masking"] : global
   }
@@ -260,6 +266,11 @@ struct CameraRawSheet: View {
                         .id(selectedMask?.id)
                     }
                     maskPins(layout)
+                  }
+                  if group == "Lens Blur", model.preview, let lens = model.lensBlur, let layout = model.guideLayout,
+                    pickingLensFocus || visualizingLensDepth {
+                    CameraRawLensDepthPreview(lens: lens, layout: layout, visualizeDepth: visualizingLensDepth,
+                      pickingFocus: pickingLensFocus, focus: model.focusLens)
                   }
                   if group == "Geometry", model.preview, let layout = model.guideLayout,
                     model.sensorSettings?.geometry?.upright == nil, showUprightGuides || drawingUprightGuides {
@@ -466,6 +477,7 @@ struct CameraRawSheet: View {
       if let selection { showMaskOverlay = selection.showsCoverage }
     }
     .onChange(of: group) { _, selected in
+      if selected != "Lens Blur" { pickingLensFocus = false }
       if selected != "Masking", peopleTarget != nil { cancelPeople() }
       if selected != "Masking", landscapeTarget != nil { cancelLandscape() }
       if selected != "Masking" { model.cancelAutomaticMask() }
@@ -494,6 +506,14 @@ struct CameraRawSheet: View {
       sidecarAccessPanel?.cancel(nil)
       sidecarAccessPanel = nil
       model.close()
+    }
+    .fileImporter(isPresented: $importingLensDepth, allowedContentTypes: CameraRawLensDepthPicker.imageTypes) { result in
+      do { model.importLensDepth(from: try result.get(), estimate: false) }
+      catch { lensDepthImportError = error.localizedDescription }
+    }
+    .fileImporter(isPresented: $estimatingLensDepth, allowedContentTypes: CameraRawLensDepthPicker.modelTypes) { result in
+      do { model.importLensDepth(from: try result.get(), estimate: true) }
+      catch { lensDepthImportError = error.localizedDescription }
     }
     .fileImporter(isPresented: $importing, allowedContentTypes: [Self.xmpType, .json, .data]) { result in
       do {
@@ -713,6 +733,7 @@ struct CameraRawSheet: View {
       if group == "Geometry" { geometryControls }
       if group == "Crop" { cropControls }
       if group == "Masking" { maskControls }
+      if group == "Lens Blur" { lensBlurControls }
       if group == "Effects" {
         Picker("Vignette style",selection:Binding(get:{ model.settings.vignetteStyle },set:{ var v = model.settings; v.vignetteStyle = $0; model.change(v) })) {
           Text("Highlight Priority").tag("highlightPriority"); Text("Color Priority").tag("colorPriority"); Text("Paint Overlay").tag("paintOverlay")
@@ -723,6 +744,69 @@ struct CameraRawSheet: View {
       if group == "Curve" { curves }
     }
   }
+  private var lensBlurControls: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Button("Load Device Depth…") { lensDepthImportError = nil; importingLensDepth = true }
+        .disabled(!model.ready)
+      if CameraRawDepthIO.supportsLocalEstimation {
+        Button(CameraRawDepthAPI.configuredModel == nil ? "Estimate Depth with Core ML…" : "Estimate Depth") {
+          lensDepthImportError = nil
+          if let url = CameraRawDepthAPI.configuredModel { model.importLensDepth(from: url, estimate: true) }
+          else { estimatingLensDepth = true }
+        }.disabled(!model.ready)
+        Link("Download Apple’s Depth Anything model", destination: CameraRawLensDepthPicker.modelGuide)
+      }
+      if model.preparingLensDepth {
+        ProgressView("Preparing Depth").accessibilityLabel("Preparing depth for Camera Raw Lens Blur")
+        Button("Cancel Depth Preparation") { model.cancelLensDepth() }
+      }
+      if let error = lensDepthImportError ?? model.lensDepthError {
+        Text(error).foregroundStyle(.secondary).textSelection(.enabled)
+      }
+      if let lens = model.lensBlur {
+        Text(lens.depth.source == .embedded ? "Device Depth" : "Estimated Depth").font(.subheadline)
+        control("Blur Amount", lensControl(\.amount), 0...100)
+        control("Near Focus", lensControl(\.nearFocus, percent: true), 0...100)
+        control("Far Focus", lensControl(\.farFocus, percent: true), 0...100)
+        Picker("Bokeh", selection: Binding(get: { model.lensBlur?.bokeh ?? .circle }, set: { shape in
+          guard var current = model.lensBlur else { return }
+          current.bokeh = shape
+          model.changeLensBlur(current)
+        })) {
+          ForEach(CameraRawLensBlurSettings.Bokeh.allCases, id: \.self) { shape in
+            Text(shape == .fiveBlade ? "5-Blade" : shape.rawValue.capitalized).tag(shape)
+          }
+        }
+        control("Cat Eye", lensControl(\.catEye), 0...100)
+        control("Bokeh Boost", lensControl(\.highlightBoost), 0...100)
+        Toggle("Point or Area Focus", isOn: $pickingLensFocus)
+          .disabled(!model.preview || model.guideLayout == nil)
+        if pickingLensFocus, model.preview {
+          Text("Click the photo to choose a focus point, or drag to select an area.")
+            .font(.caption).foregroundStyle(.secondary)
+        }
+        Toggle("Visualize Depth", isOn: $visualizingLensDepth).disabled(!model.preview)
+        Button("Clear Lens Blur", role: .destructive) {
+          pickingLensFocus = false
+          visualizingLensDepth = false
+          model.changeLensBlur(nil)
+        }
+      }
+    }
+  }
+
+  private func lensControl(_ path: WritableKeyPath<CameraRawLensBlurSettings, Float>, percent: Bool = false) -> Binding<Double> {
+    let scale: Float = percent ? 100 : 1
+    return Binding(get: { Double((model.lensBlur?[keyPath: path] ?? 0) * scale) }, set: { amount in
+      guard var current = model.lensBlur else { return }
+      let value = Float(amount) / scale
+      let allowed: ClosedRange<Float> = path == \.nearFocus ? 0...current.farFocus
+        : path == \.farFocus ? current.nearFocus...1 : 0...100
+      current[keyPath: path] = min(allowed.upperBound, max(allowed.lowerBound, value))
+      model.changeLensBlur(current)
+    })
+  }
+
   private var localMasks: [RawLinearMask] { model.maskRecipe.localMasks ?? [] }
 
   private var selectedMask: RawLinearMask? {

@@ -177,6 +177,10 @@ extension CraftDocument {
   public var requiresLayerStylesArchive: Bool { layers.contains { $0.style != nil } }
   public var minimumArchiveVersion: Int {
     if layers.contains(where: { layer in
+      layer.smartObject?.rawDevelopment?.adjustments.lensBlur != nil
+        || layer.smartFilters?.filters.contains { $0.filter.cameraRaw?.lensBlur != nil } == true
+    }) { return CameraRawLensBlurSettings.archiveVersion }
+    if layers.contains(where: { layer in
       layer.smartObject?.rawDevelopment?.localMasks?.contains(where: \.hasLocalSharpness) == true
         || layer.smartFilters?.filters.contains {
           $0.filter.cameraRaw?.renderedMasks?.contains(where: \.hasLocalSharpness) == true

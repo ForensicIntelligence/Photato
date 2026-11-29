@@ -2,7 +2,17 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **885** · The 10 most recent entries, newest first.
+Source build **886** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 886 — Develop Camera Raw photos with editable Lens Blur
+
+Camera Raw Lens Blur uses depth from a matching device photo or the optional local depth model. Point or Area Focus, depth visualization and five bokeh shapes work in the native preview. The authenticated Photato API prepares editable depth recipes for RAW and RGB workflows. The comparison with Photoshop’s optical rendering is still open.
+
+All 679 selected optimized checks passed on each architecture, including 83 recent checks. The Intel lane ran under Rosetta. The Universal macOS 14+ ZIP passed the signature, extraction and both launch checks. It contains 104,658,437 bytes with SHA-256 `de108ac2ac1cd4f2813d429b76f8432e2b52c79f804e52a6f8d14ebbd3cfac43`.
+
+**Development progress.** 24d 1h 54m 22s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-886) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_886.md).
 
 ## 2026-11-29 — Step 885 — Reduce excess fine-texture sharpening at wide Camera Raw radii
 
@@ -93,9 +103,3 @@ Both optimized builds passed 661 selected methods. The Intel slice ran under Ros
 **Development progress.** 23d 20h 19m 24s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-877) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_877.md).
-
-## 2026-11-29 — Step 876 — Test the first positive Dehaze response
-
-The first positive Dehaze response separated color and luminance. The independent daybreak chart improved at +45. At +70 the peak error went from 74 to 85 channel levels, and build 876 stayed local.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-876).

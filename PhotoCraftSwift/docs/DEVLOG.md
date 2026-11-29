@@ -904,7 +904,20 @@ For a readable account of the project from the beginning, see [Photato developme
 | 883 | 2026-11-29 | [Improve Camera Raw edge masking during sharpening](#dev-step-883) |
 | 884 | 2026-11-29 | [Improve Camera Raw sharpening across the Radius range](#dev-step-884) |
 | 885 | 2026-11-29 | [Reduce excess fine-texture sharpening at wide Camera Raw radii](#dev-step-885) |
+| 886 | 2026-11-29 | [Develop Camera Raw photos with editable Lens Blur](#dev-step-886) |
 <!-- history-index:end -->
+
+<a id="dev-step-886"></a>
+
+## 2026-11-29 — Step 886 — Develop Camera Raw photos with editable Lens Blur
+
+Camera Raw Lens Blur uses depth from a matching device photo or the optional local depth model. Point or Area Focus, depth visualization and five bokeh shapes work in the native preview. The authenticated Photato API prepares editable depth recipes for RAW and RGB workflows. The comparison with Photoshop’s optical rendering is still open.
+
+All 679 selected optimized checks passed on each architecture, including 83 recent checks. The Intel lane ran under Rosetta. The Universal macOS 14+ ZIP passed the signature, extraction and both launch checks. It contains 104,658,437 bytes with SHA-256 `de108ac2ac1cd4f2813d429b76f8432e2b52c79f804e52a6f8d14ebbd3cfac43`.
+
+**Development progress.** 24d 1h 54m 22s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-886) · [Qualification](SOURCE_PUBLICATION_886.md).
 
 <a id="dev-step-885"></a>
 

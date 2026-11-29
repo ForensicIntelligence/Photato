@@ -299,6 +299,10 @@ public enum RawSourceIO {
     }
   }
 
+  package static func estimateLensDepth(in sensor: SensorRaster, using model: URL) throws -> CameraRawDepthMap {
+    try CameraRawDepthIO.estimate(sensor.pixels, using: model)
+  }
+
   package enum MaskDetectionSource: Sendable {
     case sensor(SensorRaster, orientation: RawOrientation?)
     case rendered(Surface)

@@ -398,7 +398,9 @@ package enum RawLinearMaskRenderer {
     let bounds = IntRect(x: 0, y: 0, width: source.width, height: source.height)
     let sharpness = try CameraRawLocalSharpness(masks: masks, width: source.width, height: source.height,
       globalAmount: globalSettings.sharpenAmount, luminance: luminance, color: colorPlane)
-    var result = try CameraRawEngine.develop(source, settings: globalSettings,
+    var unblurred = globalSettings
+    unblurred.lensBlur = nil
+    var result = try CameraRawEngine.develop(source, settings: unblurred,
       localSharpness: sharpness, maximumPixels: maximumPixels)
     for mask in masks where !mask.isIdentity {
       var settings = mask.colorSettings
@@ -421,6 +423,9 @@ package enum RawLinearMaskRenderer {
         corrected = try CameraRawEngine.develop(corrected, settings: exposure, maximumPixels: maximumPixels)
       }
       result = try blend(result, corrected: corrected, coverage: coverage, luminance: light, colorPlane: color)
+    }
+    if let lensBlur = globalSettings.lensBlur, lensBlur.amount > 0 {
+      return try CameraRawLensBlur.render(result, settings: lensBlur)
     }
     return result
   }

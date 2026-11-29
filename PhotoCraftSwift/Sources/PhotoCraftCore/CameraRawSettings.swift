@@ -57,6 +57,7 @@ public struct CameraRawSettings: Codable, Equatable, Sendable {
   public var pixelScale: Float = 1
   /// Editable masks on pixels already rendered into an RGB layer.
   public var renderedMasks: [RawLocalMask]?
+  public var lensBlur: CameraRawLensBlurSettings?
   public init() {}
   public static let controls: [Control] = [
     .init(key:"exposure",title:"Exposure",group:"Light",minimum:-5,maximum:5,initial:0),
@@ -175,6 +176,7 @@ public struct CameraRawSettings: Codable, Equatable, Sendable {
   }
   public func validate() throws {
     try RawLocalMask.validateGroups(renderedMasks)
+    try lensBlur?.validate()
     for c in Self.controls {
       let v = self[c.key]
       guard v.isFinite, (c.minimum...c.maximum).contains(v) else { throw CraftError.invalid("Invalid Camera Raw \(c.title).") }
@@ -203,7 +205,7 @@ public struct CameraRawSettings: Codable, Equatable, Sendable {
     return active.allSatisfy({ $0 == 0 }) && [hslHue,hslSat,hslLum].joined().allSatisfy({ $0 == 0 }) &&
       [pointCurve,pointCurveRed,pointCurveGreen,pointCurveBlue].allSatisfy({ $0.isEmpty || ($0.first == [0,0] && $0.last == [255,255] && $0.allSatisfy({ $0[0] == $0[1] })) }) &&
       [gradeShadows,gradeMidtones,gradeHighlights,gradeGlobal].allSatisfy({ $0.sat == 0 && $0.lum == 0 }) &&
-      (renderedMasks?.allSatisfy(\.isIdentity) ?? true)
+      (renderedMasks?.allSatisfy(\.isIdentity) ?? true) && (lensBlur?.amount ?? 0) == 0
   }
   /// Partial public settings merge defaults. Reject unknown keys and booleans in numeric fields.
   public static func decodeJSON(_ data: Data) throws -> Self {
@@ -212,7 +214,9 @@ public struct CameraRawSettings: Codable, Equatable, Sendable {
       throw CraftError.invalid("Camera Raw settings must be a bounded object.")
     }
     let rawMasks = values.removeValue(forKey: "renderedMasks")
-    let scalarSettingsBytes = rawMasks == nil ? data.count : try JSONSerialization.data(withJSONObject: values).count
+    let rawLensBlur = values.removeValue(forKey: "lensBlur")
+    let scalarSettingsBytes = rawMasks == nil && rawLensBlur == nil ? data.count
+      : try JSONSerialization.data(withJSONObject: values).count
     guard scalarSettingsBytes <= 32_768 else { throw CraftError.invalid("Camera Raw adjustment settings exceed 32 KiB.") }
     var defaults = try JSONSerialization.jsonObject(with:JSONEncoder().encode(Self())) as! [String:Any]
     func matches(_ value: Any,_ model: Any) -> Bool {
@@ -240,6 +244,7 @@ public struct CameraRawSettings: Codable, Equatable, Sendable {
       let recipe = try JSONSerialization.data(withJSONObject: ["localMasks": rawMasks])
       result.renderedMasks = try RawDevelopment.decodeJSON(recipe).localMasks
     }
+    if let rawLensBlur { result.lensBlur = try CameraRawLensBlurSettings.decodeJSON(rawLensBlur) }
     try result.validate(); return result
   }
 }

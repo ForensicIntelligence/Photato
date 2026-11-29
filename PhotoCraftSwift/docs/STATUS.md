@@ -1,3 +1,5 @@
+> **Source checkpoint 886.** Camera Raw supports editable device and locally estimated depth. [Qualification](SOURCE_PUBLICATION_886.md).
+
 > **Source checkpoint 885.** Camera Raw reduces excess fine-texture sharpening at larger Radius settings. [Qualification](SOURCE_PUBLICATION_885.md).
 
 > **Source checkpoint 884.** Camera Raw sharpening moved closer on all sixteen measured Radius settings across two charts. [Qualification](SOURCE_PUBLICATION_884.md).

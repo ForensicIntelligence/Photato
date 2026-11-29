@@ -1515,6 +1515,12 @@ import UniformTypeIdentifiers
         return .json(state(share, document: document))
       }
       if command.name == CameraRawXMPAPI.name { return .json(try CameraRawXMPAPI.convert(command)) }
+      if command.name == CameraRawDepthAPI.name {
+        let worker = Task.detached(priority: .userInitiated) { try CameraRawDepthAPI.prepare(command) }
+        let prepared = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+        let encoded = try JSONEncoder().encode(prepared)
+        return .json(["lensBlur":try JSONSerialization.jsonObject(with: encoded)])
+      }
       if command.name == "liquify.faces" { return .json(try await detectLiquifyFaces(command, document: document, shareID: id)) }
       if command.name == "document.autosave" {
         try await document.writeRecoverySnapshot()

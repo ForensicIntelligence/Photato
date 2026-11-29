@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 886.** Camera Raw uses editable depth for point and area focus and optical blur. [Qualification](docs/SOURCE_PUBLICATION_886.md).
+
 **Source checkpoint 885.** Wide-radius Camera Raw sharpening moves closer to independent RGB and Nikon RAW references. [Qualification](docs/SOURCE_PUBLICATION_885.md).
 
 **Source checkpoint 884.** Global sharpening responds continuously to Radius. Positive local masks retain their measured response. [Qualification](docs/SOURCE_PUBLICATION_884.md).

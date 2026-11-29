@@ -11451,6 +11451,13 @@
       "link": "DEVLOG.md#dev-step-885",
       "section_sha256": "7f7fd55df1393831a806f7d068bec14845e0389c444fead42d7d0e427d666033",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-886",
+      "title": "2026-11-29 \u2014 Step 886 \u2014 Develop Camera Raw photos with editable Lens Blur",
+      "link": "DEVLOG.md#dev-step-886",
+      "section_sha256": "f0489fb804da221b27f51f7bbe947f856a9bd7929526251c3d2608de990a882f",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14286,8 +14293,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "450b7cc49472ebee3ad0d8d78b4ccb54b67e852a7dc3b2c92aaf59d521fbec93",
-      "bytes": 199455,
+      "sha256": "3f06631d86a3f76403250d7e0878c13faacbf75dfc3178005ac5f386c219ed9e",
+      "bytes": 199606,
       "rolling_current_snapshot": false
     },
     {
@@ -16008,8 +16015,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "a57a6abdeeb7287bfa15362046ab23964205c69982ab439511ce8fa5d71519b6",
-      "bytes": 810396,
+      "sha256": "ed83f28a9ca57a8fdb1a5d0565f2dcc6e4e04d3cbc959837e70158006b68a7d0",
+      "bytes": 811781,
       "rolling_current_snapshot": false
     },
     {
@@ -16818,8 +16825,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "e2bc0114edce45d2137c84cee70545ef333bdf3d673d13c13a72acc21f7e11a9",
-      "bytes": 412183,
+      "sha256": "d4de519d26bdd5edab19c00b24da9454364a1e8b77ecd4aec379228c149aed95",
+      "bytes": 412286,
       "rolling_current_snapshot": false
     },
     {
@@ -16938,8 +16945,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "eacd7bd87c607598c69b27cf16840519d5a029923f7eae70b7df356c5501f453",
-      "bytes": 246847,
+      "sha256": "fb48f79f7cfa8e5a1fd61617c58cabbf73fa3cd831192b0636eaa88c3a3e508e",
+      "bytes": 247069,
       "rolling_current_snapshot": false
     },
     {
@@ -17016,14 +17023,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "7df26a91d3b3fe34931c39ea55c7420f0601f4e6ddbe6a178bc771371c0b1e10",
-      "bytes": 1204844,
+      "sha256": "3d6ae27891a990615fde2ec66993a9a01cd436c9a6c816bb8967407b1095423d",
+      "bytes": 1205851,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "461c71bfb909e094ba443f7fbde573c240e034e984c77c0dd0d2f464d741b181",
-      "bytes": 5392825,
+      "sha256": "cc1badfa55201f17ef824a1c18c3d0a1531b94b655ccdc8539bdb4f4dfd04fd4",
+      "bytes": 5393899,
       "rolling_current_snapshot": false
     },
     {
@@ -25703,6 +25710,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_886.json",
+      "sha256": "7d464794d545f4fd485cd51243e7f9c3337be60a38b5a0fe1d8ac62a57066e17",
+      "bytes": 61262,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_886.md",
+      "sha256": "3a319728111bbfdb77206c26c57a09438839e742a790fc277746f38f2c934a78",
+      "bytes": 5372,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26262,8 +26281,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "fe5cfe729c148a3e51df2aa8d3d1b5edc34fbc0909c8348502e258d8733fab8b",
-      "bytes": 544464,
+      "sha256": "0e447982197aa339af95eb65ed164aad3c0d1910954bb2a7c13b904003157584",
+      "bytes": 544603,
       "rolling_current_snapshot": false
     },
     {
@@ -28776,8 +28795,8 @@
     }
   ],
   "counts": {
-    "milestones": 885,
-    "evidence_files": 2417,
+    "milestones": 886,
+    "evidence_files": 2419,
     "logs": 0,
     "missing_explicit_references": 704
   }

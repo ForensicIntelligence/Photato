@@ -202,6 +202,7 @@ public enum CameraRawXMP {
     result.adjustments.tint = native.adjustments.tint
     result.adjustments.seed = native.adjustments.seed
     result.adjustments.pixelScale = native.adjustments.pixelScale
+    result.adjustments.lensBlur = native.adjustments.lensBlur
     return result
   }
 
@@ -410,6 +411,9 @@ public enum CameraRawXMP {
     marking: RawPhotoMarking? = nil, sourceDimensions: (width: Int, height: Int)? = nil,
     portableDetectorRecipes: Bool = false) throws -> Data {
     try settings.validate()
+    if settings.lensBlur != nil && !includeNativeDevelopment {
+      throw CraftError.unsupported("Use Photato settings or an editable document to save Camera Raw Lens Blur.")
+    }
     let sensor: RawDevelopment?
     if let requested, let (width, height) = sourceDimensions {
       guard (1...RawSourceIO.maximumDimension).contains(width), (1...RawSourceIO.maximumDimension).contains(height),
@@ -650,7 +654,13 @@ public enum CameraRawXMP {
       supplemental.localMasks = nil
       try setNative(nativeField, supplemental)
     }
-    guard let data = CGImageMetadataCreateXMPData(metadata, nil) as Data?, data.count <= maximumBytes else {
+    guard let data = CGImageMetadataCreateXMPData(metadata, nil) as Data? else {
+      throw CraftError.invalid("Could not write the Camera Raw XMP settings.")
+    }
+    guard data.count <= maximumBytes else {
+      if settings.lensBlur != nil {
+        throw CraftError.unsupported("The retained lens depth is too large for a RAW sidecar. Save an editable Photato document.")
+      }
       throw CraftError.invalid("Could not write the Camera Raw XMP settings.")
     }
     if localMasks != nil || (sensor != nil && (previous?.localMasks != nil || field(RawLinearMaskXMP.field) != nil

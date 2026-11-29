@@ -30,6 +30,12 @@ public enum CameraRawEngine {
       return try RawLinearMaskRenderer.develop(source, masks: masks, luminance: samples.luminance,
         colorPlane: samples.color, maximumPixels: maximumPixels, renderedRGB: true, globalSettings: global)
     }
+    if let lensBlur = s.lensBlur, lensBlur.amount > 0 {
+      var unblurred = s
+      unblurred.lensBlur = nil
+      let developed = try develop(source, settings: unblurred, localSharpness: localSharpness, maximumPixels: maximumPixels)
+      return try CameraRawLensBlur.render(developed, settings: lensBlur)
+    }
     if source.width * source.height > Surface.maximumDensePixels {
       if localSharpness == nil, source.tileCount == 0, hasIndependentLightAdjustments(source, settings: s),
         s.temperature != 0 || s.tint != 0 || s.exposure != 0 {
@@ -121,6 +127,12 @@ public enum CameraRawEngine {
 
   static func developPaged(_ source: Surface, settings: CameraRawSettings,
     localSharpness: CameraRawLocalSharpness?) throws -> Surface {
+    if let lensBlur = settings.lensBlur, lensBlur.amount > 0 {
+      var unblurred = settings
+      unblurred.lensBlur = nil
+      let developed = try developPaged(source, settings: unblurred, localSharpness: localSharpness)
+      return try CameraRawLensBlur.render(developed, settings: lensBlur)
+    }
     if hasDetailAdjustments(settings) || localSharpness != nil {
       return try developPagedDetail(source, settings: settings, localSharpness: localSharpness)
     }

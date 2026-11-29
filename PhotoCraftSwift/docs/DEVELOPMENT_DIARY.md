@@ -1,3 +1,13 @@
+## 2026-11-29 — Step 886 — Develop Camera Raw photos with editable Lens Blur
+
+Camera Raw Lens Blur uses depth from a matching device photo or the optional local depth model. Point or Area Focus, depth visualization and five bokeh shapes work in the native preview. The authenticated Photato API prepares editable depth recipes for RAW and RGB workflows. The comparison with Photoshop’s optical rendering is still open.
+
+All 679 selected optimized checks passed on each architecture, including 83 recent checks. The Intel lane ran under Rosetta. The Universal macOS 14+ ZIP passed the signature, extraction and both launch checks. It contains 104,658,437 bytes with SHA-256 `de108ac2ac1cd4f2813d429b76f8432e2b52c79f804e52a6f8d14ebbd3cfac43`.
+
+**Development progress.** 24d 1h 54m 22s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-886) · [Qualification](SOURCE_PUBLICATION_886.md).
+
 ## 2026-11-29 — Step 885 — Reduce excess fine-texture sharpening at wide Camera Raw radii
 
 Camera Raw now reduces excess fine-texture sharpening at larger Radius settings. On an independent Nikon D70s file, the mean sharpening-response error at Radius 3 fell from 151.63 to 54.61 RGB16 levels. On the held-out RGB8 chart, the Radius 3 error fell from 1.991 to 0.906. Dense and file-backed output matched across 45 depth and scale cases. Full RAW colour and demosaicing still differ.
@@ -3751,11 +3761,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:885 -->
+<!-- current-status-step:886 -->
 
-Camera Raw now reduces excess fine-texture sharpening at larger Radius settings. On an independent Nikon D70s file, the mean sharpening-response error at Radius 3 fell from 151.63 to 54.61 RGB16 levels. On the held-out RGB8 chart, the Radius 3 error fell from 1.991 to 0.906. Dense and file-backed output matched across 45 depth and scale cases. Full RAW colour and demosaicing still differ.
+Camera Raw Lens Blur uses depth from a matching device photo or the optional local depth model. Point or Area Focus, depth visualization and five bokeh shapes work in the native preview. The authenticated Photato API prepares editable depth recipes for RAW and RGB workflows. The comparison with Photoshop’s optical rendering is still open.
 
-[Development record](DEVLOG.md#dev-step-885) · [Qualification](SOURCE_PUBLICATION_885.md).
+[Development record](DEVLOG.md#dev-step-886) · [Qualification](SOURCE_PUBLICATION_886.md).
 
 <!-- current-status:end -->
 
@@ -4847,6 +4857,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 883 | [Improve Camera Raw edge masking during sharpening](DEVLOG.md#dev-step-883) |
 | 2026-11-29 | 884 | [Improve Camera Raw sharpening across the Radius range](DEVLOG.md#dev-step-884) |
 | 2026-11-29 | 885 | [Reduce excess fine-texture sharpening at wide Camera Raw radii](DEVLOG.md#dev-step-885) |
+| 2026-11-29 | 886 | [Develop Camera Raw photos with editable Lens Blur](DEVLOG.md#dev-step-886) |
 
 
 ## 2026-10-26 — Step158: editable layer effects
