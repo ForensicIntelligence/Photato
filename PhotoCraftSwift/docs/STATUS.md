@@ -1,3 +1,5 @@
+> **Source checkpoint 842.** Camera Raw previews Exposure during a drag, then finishes the full file for Done or Open. Both optimized builds passed 530 selected tests. [Qualification](SOURCE_PUBLICATION_842.md).
+
 > **Source checkpoint 841.** Global RAW Exposure shares the pre-tone gain with editable masks. Photato Help explains Luminance Range. Both optimized builds passed 528 selected tests. [Qualification](SOURCE_PUBLICATION_841.md).
 
 > **Source checkpoint 840.** Camera Raw supports Luminance Range masks, point and area sampling, and compound gradient refinements. Native archive version 101 preserves editable range settings. Both optimized builds passed 527 selected tests. [Qualification](SOURCE_PUBLICATION_840.md).

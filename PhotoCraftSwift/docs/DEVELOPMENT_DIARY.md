@@ -1,3 +1,15 @@
+## 2026-11-28 — Step 842 — Preview RAW Exposure while dragging
+
+Camera Raw displays a provisional frame when dragging the Light panel’s Exposure slider on an original RAW. The workspace combines rapid slider updates and keeps the preview visible while it develops the full file. A drag records one Undo entry. Done and Open become available after the final render. The API uses the same exact full-source result as before.
+
+A live test on an owned 37.7-megapixel Bayer ramp visibly darkened the preview before full development completed. One Undo restored zero Exposure, and Cancel preserved the original DNG checksum. In a separate benchmark, the preview stage generated 47 warm frames at a 0.93 ms median. Full UI frame rate and optimized full-image times remain open.
+
+Both optimized builds passed 530 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 7h 51m 52s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-842) · [Qualification](SOURCE_PUBLICATION_842.md).
+
 ## 2026-11-28 — Step 841 — Apply global RAW Exposure before tone mapping
 
 The Light panel’s global Exposure control now works in the RAW decoder’s linear stage. Global and local mask exposure share the same gain. When their combined EV reaches zero, the decoded samples are retained exactly. Older RAW recipes with a nonzero global Exposure can render differently when redeveloped. The separate Sensor Exposure control and the rendered Camera Raw Filter keep their existing behavior.
@@ -3279,11 +3291,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:841 -->
+<!-- current-status-step:842 -->
 
-Global RAW Exposure is applied before tone mapping. The editable Luminance Range workflow is documented in Photato Help. The Workflow Guide still opens from the workspace lightbulb. The Welcome Tour and searchable Photato Help are in the Help menu.
+Camera Raw previews Exposure while dragging and develops the full RAW on release. Luminance Range remains documented in Photato Help. The Workflow Guide still opens from the workspace lightbulb. The Welcome Tour and searchable Photato Help are in the Help menu.
 
-[Development record](DEVLOG.md#dev-step-841) · [Qualification](SOURCE_PUBLICATION_841.md).
+[Development record](DEVLOG.md#dev-step-842) · [Qualification](SOURCE_PUBLICATION_842.md).
 
 <!-- current-status:end -->
 
@@ -4331,6 +4343,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 839 | [Edit Camera Raw compound gradient masks](DEVLOG.md#dev-step-839) |
 | 2026-11-28 | 840 | [Select brightness bands with Camera Raw Luminance Range](DEVLOG.md#dev-step-840) |
 | 2026-11-28 | 841 | [Apply global RAW Exposure before tone mapping](DEVLOG.md#dev-step-841) |
+| 2026-11-28 | 842 | [Preview RAW Exposure while dragging](DEVLOG.md#dev-step-842) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

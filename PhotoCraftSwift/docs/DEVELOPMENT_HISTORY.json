@@ -11143,6 +11143,13 @@
       "link": "DEVLOG.md#dev-step-841",
       "section_sha256": "9fcd08157af5e1b98d2dd2a1f4654645895ecfb01f2dc3a431818eee6f5c00b7",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-842",
+      "title": "2026-11-28 \u2014 Step 842 \u2014 Preview RAW Exposure while dragging",
+      "link": "DEVLOG.md#dev-step-842",
+      "section_sha256": "d4654377ce95d6656ad0b0d2bc199a94961f8d053883b795bb58af1cff91226f",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -13978,8 +13985,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "6a17f4e7f96f495b8b6c1957801ba7691089d3fbbb9620ab10f94a37bf7a7358",
-      "bytes": 194819,
+      "sha256": "632122ef242c78613458c9f10b93f0ab05d0062b1e330a079fc72e6b14cb4f4f",
+      "bytes": 194933,
       "rolling_current_snapshot": false
     },
     {
@@ -15945,6 +15952,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/CAMERA_RAW_EXPOSURE_FEEDBACK_842.json",
+      "sha256": "2af93bf018a742779b5efec86da9edd2273fcd960d1c1ce6bfeb74ff3462d752",
+      "bytes": 1006,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/CAMERA_RAW_EXPOSURE_REFERENCE_837.json",
       "sha256": "ea1a423483f4163f4b7ad65e9ded9f1bb8ce0632528dd5886cebbc562d993207",
       "bytes": 78788,
@@ -16426,8 +16439,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "9db78132b3c52c17297671fb67806fe1d8bfc434a950311ddb9b9ed898bf4c88",
-      "bytes": 239707,
+      "sha256": "0755fb3cca017c113a792106c171b46bed0ecc35d9183d5c7e965bc2f5429007",
+      "bytes": 239908,
       "rolling_current_snapshot": false
     },
     {
@@ -16504,14 +16517,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "d1216ae5d1ad9cd4cfe895df2551311553a3a4617ea6c4bcb0985a71e368f655",
-      "bytes": 1155340,
+      "sha256": "c113fd7ff92a567b2297a29a1edaa3f9204fb5e4b93e3766ae87ecbd23077c69",
+      "bytes": 1156608,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "68e2b060fa9aaf09689f83ffb50978f88fad30fc77402637bc32e15aa3f19fb8",
-      "bytes": 5326544,
+      "sha256": "3fa71401022efa45e6c7a618cfdd7f57f5391222ee5723d3b8b09f5de2905f84",
+      "bytes": 5328093,
       "rolling_current_snapshot": false
     },
     {
@@ -24765,6 +24778,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_842.json",
+      "sha256": "8b531a1e865fb7044738d2a370d7221f2cacc756b4769a3fda01e0558ba2e223",
+      "bytes": 18643,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_842.md",
+      "sha256": "e58dc370fcf64a0734cf95a88224e5aba754de1967923bd86d2c458c10e309c3",
+      "bytes": 2140,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -25324,8 +25349,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "6e2fc907f96422d37345ca506222ce2554524380b7b162408b6d52921e12d5aa",
-      "bytes": 538141,
+      "sha256": "3ae645d6ff7d570d25b238fccc8e16877921a2ea2b6254d9d304b6bb7eb721b9",
+      "bytes": 538354,
       "rolling_current_snapshot": false
     },
     {
@@ -27838,8 +27863,8 @@
     }
   ],
   "counts": {
-    "milestones": 841,
-    "evidence_files": 2312,
+    "milestones": 842,
+    "evidence_files": 2315,
     "logs": 0,
     "missing_explicit_references": 704
   }

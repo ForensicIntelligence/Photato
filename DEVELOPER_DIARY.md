@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **841** · The 10 most recent entries, newest first.
+Source build **842** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 842 — Preview RAW Exposure while dragging
+
+Camera Raw displays a provisional frame when dragging the Light panel’s Exposure slider on an original RAW. The workspace combines rapid slider updates and keeps the preview visible while it develops the full file. A drag records one Undo entry. Done and Open become available after the final render. The API uses the same exact full-source result as before.
+
+A live test on an owned 37.7-megapixel Bayer ramp visibly darkened the preview before full development completed. One Undo restored zero Exposure, and Cancel preserved the original DNG checksum. In a separate benchmark, the preview stage generated 47 warm frames at a 0.93 ms median. Full UI frame rate and optimized full-image times remain open.
+
+Both optimized builds passed 530 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 7h 51m 52s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-842) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_842.md).
 
 ## 2026-11-28 — Step 841 — Apply global RAW Exposure before tone mapping
 
@@ -129,15 +141,3 @@ Adobe references covered four orientations, two constrain states and a tilted cr
 Geometry-only transfer retains the target’s crop. Full Adobe rendering, manual geometry and lens combinations remain open.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-833) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).
-
-## 2026-11-28 — Step 832 — Copy and paste Camera Raw edits
-
-Command-C captures the default groups. Option-Command-C selects groups. Command-V applies the recipe to one photo or the filmstrip selection as one Undo step.
-
-The native clipboard transferred +0.85 EV and a separately selected 7 by 4 crop. Both donor files stayed byte-identical. The four saved targets retained 1,308,824 original payload bytes.
-
-91 focused Debug tests passed at this step.
-
-The optional `raw.settings.copy` operation returns the recipe, including original sensor dimensions when needed. Apply it using `raw.synchronize`. Interchange with Adobe’s clipboard remains open.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-832) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).

@@ -860,7 +860,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 839 | 2026-11-28 | [Edit Camera Raw compound gradient masks](#dev-step-839) |
 | 840 | 2026-11-28 | [Select brightness bands with Camera Raw Luminance Range](#dev-step-840) |
 | 841 | 2026-11-28 | [Apply global RAW Exposure before tone mapping](#dev-step-841) |
+| 842 | 2026-11-28 | [Preview RAW Exposure while dragging](#dev-step-842) |
 <!-- history-index:end -->
+
+<a id="dev-step-842"></a>
+
+## 2026-11-28 — Step 842 — Preview RAW Exposure while dragging
+
+**Qualified source checkpoint.** The base is build 841 at `758f6f9bd1bfed5621be65146a6c284609b24906`.
+
+Camera Raw displays a provisional frame when dragging the Light panel’s Exposure slider on an original RAW. The workspace combines rapid slider updates and keeps the preview visible while it develops the full file. A drag records one Undo entry. Done and Open become available after the final render. The API uses the same exact full-source result as before.
+
+A live test on an owned 37.7-megapixel Bayer ramp visibly darkened the preview before full development completed. One Undo restored zero Exposure, and Cancel preserved the original DNG checksum. In a separate benchmark, the preview stage generated 47 warm frames at a 0.93 ms median. Full UI frame rate and optimized full-image times remain open.
+
+The first native check showed the baseline while full development was pending. Allowed the most recent provisional render to finish after a short gesture, then canceled it when the full-resolution result arrived. Repeated the native test against the revised build.
+
+Both optimized builds passed 530 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 7h 51m 52s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-841"></a>
 

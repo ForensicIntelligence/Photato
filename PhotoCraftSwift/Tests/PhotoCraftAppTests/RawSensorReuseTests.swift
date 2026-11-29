@@ -69,6 +69,68 @@ final class RawSensorReuseTests: XCTestCase {
     XCTAssertThrowsError(try refreshed(in: original, settings: changed))
   }
 
+  @MainActor func testRawExposureDragShowsAFrameAndRetainsOnlyTheExactReleaseResult() async throws {
+    let original = try fixture()
+    let store = EditorStore(document: original)
+    let model = CameraRawWorkspace()
+    defer { model.close(); store.renderTask?.cancel() }
+    store.beginRawDevelopment()
+    let draft = try XCTUnwrap(store.filterDraft)
+    await model.prepare(document: original, draft: draft, retainRawOutput: true)
+    let settled = try XCTUnwrap(model.image)
+    XCTAssertTrue(model.canOpen(in: original))
+    model.slider(true, liveExposure: true)
+    var settings = model.settings
+    settings.exposure = -0.4
+    model.change(settings)
+    settings.exposure = -1
+    model.change(settings)
+    XCTAssertFalse(model.canOpen(in: original))
+    XCTAssertNil(model.developedRawPreview)
+    let deadline = ContinuousClock.now + .seconds(3)
+    while model.image === settled, ContinuousClock.now < deadline {
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    XCTAssertTrue(model.image !== settled)
+    XCTAssertTrue(model.undoStates.isEmpty)
+    model.slider(false, liveExposure: true)
+    await model.task?.value
+    XCTAssertTrue(model.canOpen(in: original))
+    let committed = try XCTUnwrap(model.developedRawPreview)
+    let source = try XCTUnwrap(model.sensorSettings)
+    var expected = original
+    try RawSourceIO.command(in: original, layerID: draft.id, settings: source).apply(to: &expected)
+    XCTAssertEqual(committed, expected)
+    XCTAssertEqual(model.undoStates.count, 1)
+    XCTAssertEqual(store.document, original)
+  }
+
+  @MainActor func testShortRawExposureDragCanPreviewWhileExactRenderIsPending() async throws {
+    let original = try fixture()
+    let store = EditorStore(document: original)
+    let model = CameraRawWorkspace()
+    defer { model.close(); store.renderTask?.cancel() }
+    store.beginRawDevelopment()
+    let draft = try XCTUnwrap(store.filterDraft)
+    await model.prepare(document: original, draft: draft, retainRawOutput: true)
+    let initialImage = try XCTUnwrap(model.image)
+    model.slider(true, liveExposure: true)
+    var settings = model.settings
+    settings.exposure = -1
+    model.change(settings)
+    model.slider(false, liveExposure: true)
+    let deadline = ContinuousClock.now + .seconds(3)
+    while model.image === initialImage, model.rendering, ContinuousClock.now < deadline {
+      try await Task.sleep(for: .milliseconds(2))
+    }
+    XCTAssertTrue(model.image !== initialImage)
+    XCTAssertTrue(model.rendering, "The display frame should arrive while the full render is pending.")
+    XCTAssertFalse(model.canOpen(in: original))
+    await model.task?.value
+    XCTAssertTrue(model.canOpen(in: original))
+    XCTAssertEqual(model.undoStates.count, 1)
+  }
+
   @MainActor func testWorkspaceKeepsLatestPreviewAndSharesSensorWithCommit() async throws {
     let original = try fixture()
     let store = EditorStore(document: original)

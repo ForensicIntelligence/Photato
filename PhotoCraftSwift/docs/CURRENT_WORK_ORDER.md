@@ -1,3 +1,5 @@
+**Camera Raw Color Range.** Qualify point and area samples, modifier feedback, native and Adobe XMP interchange, and independent RAW rendering comparisons. [Qualification](SOURCE_PUBLICATION_842.md).
+
 **Camera Raw preview.** Qualify the provisional Exposure drag frame and the exact source render on release. Then expand editable Camera Raw masking and continue independent RAW rendering comparisons. [Qualification](SOURCE_PUBLICATION_841.md).
 
 **Camera Raw global Exposure.** Apply source Exposure in the decoder’s linear stage and retain the separate sensor settings and rendered Camera Raw Filter behavior. Compare neutral and chromatic references, exact cancellation, and large-frame output. The Luminance Range comparisons identified a measurable error at this stage. [Luminance Range qualification](SOURCE_PUBLICATION_840.md).

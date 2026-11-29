@@ -68,15 +68,17 @@ struct CameraRawSheet: View {
     _model = State(initialValue: workspace ?? CameraRawWorkspace())
   }
 
-  private func slider(_ editing: Bool) {
+  private func slider(_ editing: Bool, liveExposure: Bool = false) {
     filmstrip?.slider(editing)
-    model.slider(editing)
+    model.slider(editing, liveExposure: liveExposure)
   }
   private func binding(_ key: String) -> Binding<Double> { Binding(get:{ Double(model.settings[key]) },set:{ var value = model.settings; value[key] = Float($0); model.change(value) }) }
-  private func control(_ title: String,_ value: Binding<Double>,_ range: ClosedRange<Double>) -> some View {
+  private func control(_ title: String,_ value: Binding<Double>,_ range: ClosedRange<Double>,
+    liveExposure: Bool = false) -> some View {
     VStack(alignment:.leading,spacing:3) {
       HStack { Text(title); Spacer(); TextField(title,value:value,format:.number.precision(.fractionLength(0...2))).frame(width:64).textFieldStyle(.roundedBorder) }
-      Slider(value:value,in:range,onEditingChanged:slider).accessibilityLabel(title)
+      Slider(value: value, in: range, onEditingChanged: { slider($0, liveExposure: liveExposure) })
+        .accessibilityLabel(title)
     }.padding(.vertical,3)
   }
   private var loupe: some View {
@@ -556,7 +558,9 @@ struct CameraRawSheet: View {
   }
   @ViewBuilder private var controls: some View {
     VStack(alignment:.leading,spacing:8) {
-      ForEach(CameraRawSettings.controls.filter { $0.group == group }) { c in control(c.title,binding(c.key),Double(c.minimum)...Double(c.maximum)) }
+      ForEach(CameraRawSettings.controls.filter { $0.group == group }) { c in
+        control(c.title, binding(c.key), Double(c.minimum)...Double(c.maximum), liveExposure: c.key == "exposure")
+      }
       if group == "Sensor" { sensorControls }
       if group == "Geometry" { geometryControls }
       if group == "Crop" { cropControls }
@@ -1269,7 +1273,7 @@ struct CameraRawSheet: View {
       CameraRawCurve(points:Binding(get:{ [model.settings.pointCurve,model.settings.pointCurveRed,model.settings.pointCurveGreen,model.settings.pointCurveBlue][curveChannel] },set:{ points in
         var v = model.settings
         switch curveChannel { case 0: v.pointCurve = points; case 1: v.pointCurveRed = points; case 2: v.pointCurveGreen = points; default: v.pointCurveBlue = points }; model.change(v)
-      }),editing:slider).frame(height:220)
+      }), editing: { slider($0) }).frame(height: 220)
       Text("Drag a point, or click the curve area to add one.").font(.caption).foregroundStyle(.secondary)
       Button("Reset point curve") { var v = model.settings; switch curveChannel { case 0: v.pointCurve = []; case 1: v.pointCurveRed = []; case 2: v.pointCurveGreen = []; default: v.pointCurveBlue = [] }; model.change(v) }
     }

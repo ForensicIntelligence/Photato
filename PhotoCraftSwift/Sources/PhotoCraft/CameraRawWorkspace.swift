@@ -1,4 +1,5 @@
 import AppKit
+import CoreImage
 import Observation
 import PhotoCraftCore
 import PhotoCraftImaging
@@ -38,10 +39,15 @@ import PhotoCraftImaging
   private var generation = 0
   private var closed = false
   private var sliderStart: Snapshot?
+  @ObservationIgnored private var exposureDrag: CameraRawExposureDrag?
+  @ObservationIgnored private var exposureFrameTask: Task<Void, Never>?
+  @ObservationIgnored private var pendingExposure: Float?
   var ready: Bool { !closed && image != nil && !rendering && error == nil }
 
   func prepare(document: CraftDocument, draft: FilterDraft, retainRawOutput: Bool = false) async {
     self.retainRawOutput = retainRawOutput
+    endExposurePreview()
+    sliderStart = nil
     task?.cancel()
     generation += 1
     let token = generation
@@ -84,7 +90,8 @@ import PhotoCraftImaging
     do { try value.validate() } catch { self.error = error.localizedDescription; return }
     if value == settings { return }
     if remember && sliderStart == nil { rememberUndo(snapshot) }
-    settings = value; sensorSettings?.adjustments = value; error = nil; notify(); refresh()
+    settings = value; sensorSettings?.adjustments = value; error = nil; notify()
+    if !previewExposure(value) { refresh() }
   }
   func loadSettings(_ data: Data, xmp: Bool) throws {
     if let sensorSettings {
@@ -145,10 +152,51 @@ import PhotoCraftImaging
   func rememberUndo(_ value: Snapshot) {
     undoStates.append(value); if undoStates.count > 100 { undoStates.removeFirst() }; redoStates.removeAll()
   }
-  func slider(_ editing: Bool) {
-    if editing { sliderStart = snapshot }
-    else if let before = sliderStart { sliderStart = nil; if before.rgb != settings || before.sensor != sensorSettings { rememberUndo(before) } }
+  func slider(_ editing: Bool, liveExposure: Bool = false) {
+    if editing {
+      sliderStart = snapshot
+      if liveExposure, sensorSettings != nil, ready, preview, let image {
+        exposureDrag = CameraRawExposureDrag(image: image, originalExposure: settings.exposure)
+      }
+    } else if let before = sliderStart {
+      sliderStart = nil
+      let usedQuickPreview = exposureDrag != nil && rendering
+      if before.rgb != settings || before.sensor != sensorSettings { rememberUndo(before) }
+      if usedQuickPreview { refresh(keepingExposurePreview: true) }
+      else { endExposurePreview() }
+    }
   }
+
+  private func previewExposure(_ value: CameraRawSettings) -> Bool {
+    guard let exposureDrag, let original = sliderStart?.rgb, preview else { return false }
+    var revised = value
+    revised.exposure = original.exposure
+    guard revised == original else { return false }
+    rendering = true
+    developedRawPreview = nil
+    pendingExposure = value.exposure
+    if exposureFrameTask == nil {
+      exposureFrameTask = Task { [weak self] in
+        guard let self else { return }
+        while let exposure = self.pendingExposure {
+          self.pendingExposure = nil
+          let frame = await exposureDrag.render(exposure)
+          guard !Task.isCancelled, self.exposureDrag === exposureDrag else { return }
+          if let frame { self.image = frame }
+        }
+        self.exposureFrameTask = nil
+      }
+    }
+    return true
+  }
+
+  private func endExposurePreview() {
+    exposureFrameTask?.cancel()
+    exposureFrameTask = nil
+    pendingExposure = nil
+    exposureDrag = nil
+  }
+
   private func notify() { onChange?(settings); if let sensorSettings { onSensorChange?(sensorSettings) } }
   func changeSensor(_ value: RawDevelopment,remember: Bool = true) {
     do { try value.validate() } catch { self.error = error.localizedDescription; return }
@@ -245,8 +293,9 @@ import PhotoCraftImaging
     }
   }
 
-  func refresh() {
+  func refresh(keepingExposurePreview: Bool = false) {
     guard !closed, let document, var draft else { return }
+    if !keepingExposurePreview { endExposurePreview() }
     refreshCropPreview()
     task?.cancel(); generation += 1; let token = generation
     draft.filter.cameraRaw = settings; draft.rawDevelopment = sensorSettings
@@ -316,6 +365,7 @@ import PhotoCraftImaging
         }
         let result = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
         try Task.checkCancellation(); guard !closed, token == generation else { return }
+        endExposurePreview()
         image = result.image
         guideLayout = result.guideLayout
         if let thumbnail = result.thumbnail, let settings = request.rawDevelopment {
@@ -332,7 +382,12 @@ import PhotoCraftImaging
         }
         if let sensor = result.sensor { sensorInfo = sensor.info }
         rendering = false
-      } catch { guard !closed, token == generation else { return }; rendering = false; if !Task.isCancelled { self.error = error.localizedDescription } }
+      } catch {
+        guard !closed, token == generation else { return }
+        endExposurePreview()
+        rendering = false
+        if !Task.isCancelled { self.error = error.localizedDescription }
+      }
     }
   }
   private nonisolated static func thumbnail(from image: CGImage) -> CGImage? {
@@ -353,6 +408,8 @@ import PhotoCraftImaging
   }
 
   func close() {
+    endExposurePreview()
+    sliderStart = nil
     showCropEditor(false)
     closed = true; generation += 1; task?.cancel(); task = nil; sensorRaster = nil; developedRawPreview = nil
     rendering = false; onChange = nil; onSensorChange = nil; onThumbnail = nil

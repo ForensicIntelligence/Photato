@@ -1,0 +1,35 @@
+{
+  "build": 842,
+  "platform": "Apple Silicon, Xcode Debug, live revision 2",
+  "workspaceSize": [
+    1180,
+    780
+  ],
+  "sourceDimensions": [
+    8192,
+    4608
+  ],
+  "sourceSHA256": "d6f60ca8869c92a4f9ed64c2bc8972de05caeee650c2765234cc3a8c855743e1",
+  "checkedSourceHashAfterCancel": true,
+  "startEV": 0,
+  "releasedEV": -1.867704272270203,
+  "provisionalImageObservedWhileExactRenderPending": true,
+  "completionControlsDisabledWhilePending": true,
+  "exactRenderPendingAbout144SecondsAfterRelease": true,
+  "exactRenderAvailableByAbout180SecondsAfterRelease": true,
+  "singleUndoRestoredExposure": true,
+  "headlessActor": {
+    "displayWidth": 1024,
+    "inputDimensions": [
+      2048,
+      1152
+    ],
+    "coldMilliseconds": 31.06233332073316,
+    "warmMedianMilliseconds": 0.9298333316110075,
+    "warmMaxMilliseconds": 3.0611666734330356,
+    "warmFrames": 47,
+    "warmFramesWithin60HzBudget": 47
+  },
+  "actualUIFrameRateMeasured": false,
+  "testRun": "xctest-sensor-reuse-842-02.log"
+}
