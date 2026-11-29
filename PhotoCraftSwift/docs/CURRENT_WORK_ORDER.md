@@ -1,3 +1,5 @@
+**Camera Raw spatial editing.** Compare separate positive and negative local effects on owned gradient and complex-mask references. Measure covered-sample fidelity and masked preview timing. [Qualification](SOURCE_PUBLICATION_879.md).
+
 **Camera Raw spatial editing.** Compare separate positive and negative local effects on owned gradient and complex-mask references. Measure covered-sample fidelity and masked preview timing. [Qualification](SOURCE_PUBLICATION_878.md).
 
 **Camera Raw spatial editing.** Qualify Dehaze on independently authored local RAW and rendered RGB masks. Continue the strong positive color and professional adjustment-layer comparisons. [Qualification](SOURCE_PUBLICATION_877.md).

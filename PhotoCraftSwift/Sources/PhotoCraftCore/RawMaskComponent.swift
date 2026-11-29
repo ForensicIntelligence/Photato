@@ -197,4 +197,21 @@ package struct RawMaskCoverage {
       return component.operation.combining(current, with: value)
     }
   }
+
+  /// For one linear gradient, projection onto its axis is monotone in each coordinate.
+  /// Checking the extreme pixel center proves that the entire patch is outside the mask.
+  func isOutside(_ bounds: IntRect) -> Bool {
+    if components.isEmpty { return true }
+    guard components.count == 1, let item = components.first else { return false }
+    let component = item.component
+    guard component.operation == .add, component.radial == nil,
+      component.luminance == nil, component.colorRange == nil,
+      component.brush == nil, component.automatic == nil else { return false }
+    let maximum = component.inverted
+    let x = ((component.zero.x >= component.full.x) == maximum) ? bounds.x + bounds.width - 1 : bounds.x
+    let y = ((component.zero.y >= component.full.y) == maximum) ? bounds.y + bounds.height - 1 : bounds.y
+    let point = PathPoint((Double(x) + 0.5) / size.width, (Double(y) + 0.5) / size.height)
+    let position = RawLocalMask.progress(at: point, size: size, full: component.full, zero: component.zero)
+    return maximum ? position <= 0 : position >= 1
+  }
 }

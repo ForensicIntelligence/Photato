@@ -230,7 +230,7 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
     Self.progress(at: point, size: size, full: full, zero: zero)
   }
 
-  private static func progress(at point: PathPoint, size: CGSize, full: PathPoint, zero: PathPoint) -> Double {
+  static func progress(at point: PathPoint, size: CGSize, full: PathPoint, zero: PathPoint) -> Double {
     let x = (zero.x - full.x) * size.width
     let y = (zero.y - full.y) * size.height
     let lengthSquared = x * x + y * y
@@ -342,14 +342,18 @@ package enum RawLinearMaskRenderer {
       throw CraftError.invalid("Camera Raw color samples do not match the source dimensions.")
     }
     let calibratedExposure = renderedRGB && source.depth != .f32 && source.colorEncoding == .sRGB
+    let size = CGSize(width: source.width, height: source.height)
+    let bounds = IntRect(x: 0, y: 0, width: source.width, height: source.height)
     var result = source
     for mask in masks where !mask.isIdentity {
       var settings = mask.colorSettings
       let exposure = mask[.exposure] * mask.amount
       let light = mask.requiresLuminance ? luminance : nil
       let color = mask.requiresColorSamples ? colorPlane : nil
+      let coverage = try RawMaskCoverage(mask: mask, size: size, includesLuminance: light != nil, colorPlane: color)
+      if coverage.isOutside(bounds) { continue }
       if calibratedExposure && exposure != 0 {
-        result = try renderExposure(result, stops: exposure, mask: mask, luminance: light, colorPlane: color)
+        result = try renderExposure(result, stops: exposure, coverage: coverage, luminance: light, colorPlane: color)
         settings.exposure = 0
         if settings.isIdentity { continue }
       }
@@ -360,15 +364,14 @@ package enum RawLinearMaskRenderer {
         exposure.exposure = extraExposure
         corrected = try CameraRawEngine.develop(corrected, settings: exposure, maximumPixels: maximumPixels)
       }
-      result = try blend(result, corrected: corrected, mask: mask, luminance: light, colorPlane: color)
+      result = try blend(result, corrected: corrected, coverage: coverage, luminance: light, colorPlane: color)
     }
     return result
   }
 
-  private static func renderExposure(_ source: Surface, stops: Float, mask: RawLinearMask,
+  private static func renderExposure(_ source: Surface, stops: Float, coverage: RawMaskCoverage,
     luminance: CameraRawScalarPlane?, colorPlane: RawColorSamplePlane?) throws -> Surface {
-    let size = CGSize(width: source.width, height: source.height)
-    let coverage = try RawMaskCoverage(mask: mask, size: size, includesLuminance: luminance != nil, colorPlane: colorPlane)
+    let size = coverage.size
     let width = source.width
     func render(_ patch: Surface, left: Int, top: Int) throws -> Surface {
       let bounds = IntRect(x: 0, y: 0, width: patch.width, height: patch.height)
@@ -381,53 +384,54 @@ package enum RawLinearMaskRenderer {
         return RenderedCameraRawExposure.apply(pixel, stops: stops * weight)
       }
     }
-    guard width * source.height > Surface.maximumDensePixels else { return try render(source, left: 0, top: 0) }
-    let paged = try Surface.PagedBuilder(template: source.reframedImplicitValue(width: width, height: source.height))
-    for top in stride(from: 0, to: source.height, by: Surface.tileSide) {
-      for left in stride(from: 0, to: width, by: 2048) {
-        try Task.checkCancellation()
-        let patch = try source.cropped(to: .init(x: left, y: top, width: min(2048, width - left),
-          height: min(Surface.tileSide, source.height - top)))
-        try paged.append(render(patch, left: left, top: top), atX: left, atY: top)
-      }
-    }
-    return try paged.finish()
+    return try renderCoveredPatches(source, coverage: coverage, render: render)
   }
 
-  private static func blend(_ source: Surface, corrected: Surface, mask: RawLinearMask,
+  private static func blend(_ source: Surface, corrected: Surface, coverage: RawMaskCoverage,
     luminance: CameraRawScalarPlane?, colorPlane: RawColorSamplePlane?) throws -> Surface {
-    let size = CGSize(width: source.width, height: source.height)
-    let coverage = try RawMaskCoverage(mask: mask, size: size, includesLuminance: luminance != nil, colorPlane: colorPlane)
-    func mix(_ original: Surface, top: Int) throws -> Surface {
+    let size = coverage.size
+    let sourceWidth = source.width
+    func mix(_ original: Surface, left: Int, top: Int) throws -> Surface {
       var band = original
       let width = original.width
       for row in 0..<original.height {
         try Task.checkCancellation()
         let y = top + row
-        for x in 0..<width {
+        for column in 0..<width {
+          let x = left + column
           let point = PathPoint((Double(x) + 0.5) / size.width, (Double(y) + 0.5) / size.height)
-          let index = y * width + x
+          let index = y * sourceWidth + x
           let weight = coverage.coverage(at: point, luminance: luminance?[index], color: colorPlane?[index])
           guard weight > 0 else { continue }
           if weight == 1 {
-            band.setPixel(x: x, y: row, corrected.pixel(x: x, y: y))
+            band.setPixel(x: column, y: row, corrected.pixel(x: x, y: y))
             continue
           }
-          let base = original.linearPixel(x: x, y: row)
+          let base = original.linearPixel(x: column, y: row)
           let edit = corrected.linearPixel(x: x, y: y)
-          band.setLinearPixel(x: x, y: row, Pixel(base.r + (edit.r - base.r) * weight,
+          band.setLinearPixel(x: column, y: row, Pixel(base.r + (edit.r - base.r) * weight,
             base.g + (edit.g - base.g) * weight, base.b + (edit.b - base.b) * weight, base.a))
         }
       }
       return band
     }
-    guard source.width * source.height > Surface.maximumDensePixels else { return try mix(source, top: 0) }
-    let paged = try Surface.PagedBuilder(width: source.width, height: source.height, depth: source.depth,
-      colorEncoding: source.colorEncoding)
+    return try renderCoveredPatches(source, coverage: coverage, render: mix)
+  }
+
+  private static func renderCoveredPatches(_ source: Surface, coverage: RawMaskCoverage,
+    render: (Surface, Int, Int) throws -> Surface) throws -> Surface {
+    let width = source.width
+    guard width * source.height > Surface.maximumDensePixels else { return try render(source, 0, 0) }
+    let paged = try Surface.PagedBuilder(template: source.reframedImplicitValue(width: width, height: source.height))
     for top in stride(from: 0, to: source.height, by: Surface.tileSide) {
       let height = min(Surface.tileSide, source.height - top)
-      let band = try source.cropped(to: IntRect(x: 0, y: top, width: source.width, height: height))
-      try paged.append(mix(band, top: top), atX: 0, atY: top)
+      for left in stride(from: 0, to: width, by: 2048) {
+        try Task.checkCancellation()
+        let bounds = IntRect(x: left, y: top, width: min(2048, width - left), height: height)
+        let patch = try source.cropped(to: bounds)
+        let result = coverage.isOutside(bounds) ? patch : try render(patch, left, top)
+        try paged.append(result, atX: left, atY: top)
+      }
     }
     return try paged.finish()
   }

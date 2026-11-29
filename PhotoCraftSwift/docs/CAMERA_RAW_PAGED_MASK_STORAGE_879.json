@@ -1,0 +1,54 @@
+{
+  "build": 879,
+  "status": "qualified",
+  "reference": {
+    "ownedFixture": "Deterministic 65,000 \u00d7 556 RGB16 raster with nontransparent implicit fill and explicit samples",
+    "mask": "Right-side linear gradient with Saturation +65",
+    "dimensions": [
+      65000,
+      556
+    ],
+    "comparison": "Native build 878 vs. 879"
+  },
+  "comparedBytes": 289120000,
+  "nativeOutputSHA256": "60495f454754f87b27a1f40ae8a9b6471b7bacd1f5d83d5f18da2379008a6627",
+  "baseline878": {
+    "comparedRGBABytes": 289120000,
+    "elapsedSeconds": 67.387280542,
+    "height": 556,
+    "mappedBytes": 599261184,
+    "rgbaSHA256": "60495f454754f87b27a1f40ae8a9b6471b7bacd1f5d83d5f18da2379008a6627",
+    "tiles": 9144,
+    "width": 65000
+  },
+  "candidate879": {
+    "comparedRGBABytes": 289120000,
+    "elapsedSeconds": 44.432581167,
+    "height": 556,
+    "mappedBytes": 1245184,
+    "rgbaSHA256": "60495f454754f87b27a1f40ae8a9b6471b7bacd1f5d83d5f18da2379008a6627",
+    "tiles": 19,
+    "width": 65000
+  },
+  "coverageProbe": {
+    "proposedPatches": 60000,
+    "provenOutside": 37501,
+    "invertedOutside": 18784,
+    "verifiedZeroSamples": 1523470
+  },
+  "limits": [
+    "Internal mapped raster storage, distinct from process peak memory.",
+    "Debug timings from separate runs on the same host, used as exploratory measurements.",
+    "Output matched the preceding Photato engine for this case. No new Adobe pixel-equivalence claim."
+  ],
+  "samplePlaneCheck": {
+    "canvasPixels": 36140000,
+    "probedRGBA": 80,
+    "result": "exact",
+    "scope": "Separate luminance coverage probe on both sides of tile and patch boundaries"
+  },
+  "optimized879": {
+    "arm64": 664,
+    "x86_64": 664
+  }
+}

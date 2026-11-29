@@ -897,7 +897,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 876 | 2026-11-29 | [Test the first positive Dehaze response](#dev-step-876) |
 | 877 | 2026-11-29 | [Improve positive Camera Raw Dehaze](#dev-step-877) |
 | 878 | 2026-11-29 | [Add Texture, Clarity, and Dehaze to Camera Raw masks](#dev-step-878) |
+| 879 | 2026-11-29 | [Keep large Camera Raw masks sparse](#dev-step-879) |
 <!-- history-index:end -->
+
+<a id="dev-step-879"></a>
+
+## 2026-11-29 — Step 879 — Keep large Camera Raw masks sparse
+
+**Qualified source checkpoint.** Build 878 is `d4f52a3405c7b2575bc0f3a008df8a5c2981423c`.
+
+A narrow Camera Raw gradient can edit part of a large image while the rest stays in its original compact storage. Completely off-frame single linear gradients skip their correction. The same change covers desktop Camera Raw, editable Smart Filters, and the authenticated Photato API.
+
+The shared paged renderer keeps the original implicit pixel value, processes bounded patches, and proves zero coverage for eligible linear gradients. Luminance and color samples keep full-layer coordinates. A seeded test checked 1,523,470 pixels across confirmed uncovered patches.
+
+On a 36.14-megapixel RGB16 test, all 289,120,000 output bytes matched build 878. The layer retained 19 explicit tiles instead of 9,144. Mapped backing for the result fell from 599,261,184 bytes to 1,245,184. The comparison covers the Photato storage change. Photoshop local adjustment output differences remain open.
+
+Xcode built the app and all 52 selected Debug methods passed. Both optimized builds passed 664 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,324,567 bytes with SHA-256 `2198e50a74c2fec760b242c73234823ab27e88d05289c0e869a84026713337a4`.
+
+**Development progress.** 23d 20h 54m 06s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-878"></a>
 

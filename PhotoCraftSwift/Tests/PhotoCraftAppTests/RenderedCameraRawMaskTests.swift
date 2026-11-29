@@ -468,6 +468,57 @@ final class RenderedCameraRawMaskTests: XCTestCase {
     }
   }
 
+  func testPagedCameraRawMaskBlendRetainsImplicitPixelsAndExactPatchEdges() throws {
+    let width = 65_000, height = 556
+    var source = try Surface(width: width, height: height, depth: .u16,
+      fill: Pixel(0.31, 0.49, 0.62, 0.82))
+    let preserved = Pixel(0.65, 0.2, 0.37, 0.74)
+    source.setPixel(x: 2049, y: 69, preserved)
+    XCTAssertGreaterThan(width * height, Surface.maximumDensePixels)
+
+    var mask = RawLocalMask(name: "Right edge color", full: PathPoint(64_990.0 / Double(width), 0.5),
+      zero: PathPoint(64_935.0 / Double(width), 0.5), adjustments: ["saturation": 65])
+    var settings = CameraRawSettings()
+    settings.renderedMasks = [mask]
+    let result = try CameraRawEngine.develop(source, settings: settings,
+      maximumPixels: CameraRawEngine.maximumRenderedPixels)
+    XCTAssertEqual(result.defaultPixel, source.defaultPixel)
+    XCTAssertLessThanOrEqual(result.tileCount, 19)
+    XCTAssertEqual(result.pixel(x: 2049, y: 69), source.pixel(x: 2049, y: 69))
+
+    let size = CGSize(width: width, height: height)
+    let coverage = try RawMaskCoverage(mask: mask, size: size)
+    let base = try source.cropped(to: IntRect(x: 0, y: 0, width: 1, height: 1))
+    let adjusted = try CameraRawEngine.develop(base, settings: mask.colorSettings)
+    let original = base.linearPixel(x: 0, y: 0), corrected = adjusted.linearPixel(x: 0, y: 0)
+    for y in [0, 63, 64, height - 1] {
+      for x in [0, 2047, 2048, 64_934, 64_935, 64_959, 64_960, 64_989, 64_990, width - 1] {
+        let point = PathPoint((Double(x) + 0.5) / size.width, (Double(y) + 0.5) / size.height)
+        let weight = coverage.coverage(at: point)
+        var expected = base
+        if weight == 1 {
+          expected.setPixel(x: 0, y: 0, adjusted.pixel(x: 0, y: 0))
+        } else if weight > 0 {
+          expected.setLinearPixel(x: 0, y: 0, Pixel(original.r + (corrected.r - original.r) * weight,
+            original.g + (corrected.g - original.g) * weight, original.b + (corrected.b - original.b) * weight,
+            original.a))
+        }
+        XCTAssertEqual(result.pixel(x: x, y: y), expected.pixel(x: 0, y: 0), "Sample at \(x), \(y)")
+      }
+    }
+
+    // Both axes run backwards here. Inverting the gradient puts its coverage outside the document.
+    mask.full = PathPoint(-0.2, -0.2)
+    mask.zero = PathPoint(-0.4, -0.4)
+    mask.inverted = true
+    mask.adjustments = ["dehaze": 65]
+    settings.renderedMasks = [mask]
+    let outside = try CameraRawEngine.develop(source, settings: settings,
+      maximumPixels: CameraRawEngine.maximumRenderedPixels)
+    XCTAssertEqual(outside, source)
+    XCTAssertEqual(outside.tileCount, source.tileCount)
+  }
+
   @MainActor func testMaximumCameraRawFeatheredSelectionPreservesSparseSamplesAndUndo() async throws {
     let width = 32_768, height = 16_384
     var original = try CraftDocument(width: width, height: height, depth: .u16)
