@@ -1,3 +1,5 @@
+**Camera Raw Masking.** Copy and paste rendered Camera Raw masks between layers. Keep the incoming mask and warn when re-detection finds no matching feature. [Qualification](SOURCE_PUBLICATION_860.md).
+
 **Camera Raw Masking.** Extend automatic detector creation to Camera Raw Filter on RGB layers. Continue matching Exposure with independent color and high-precision Adobe renders. [Qualification](SOURCE_PUBLICATION_859.md).
 
 **Camera Raw Masking.** Bring Camera Raw mask editing to rendered RGB layers and qualify output against the captured Adobe raster XMP and PNG. [Qualification](SOURCE_PUBLICATION_858.md).

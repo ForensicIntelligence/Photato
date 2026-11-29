@@ -66,6 +66,79 @@ final class RawAutomaticMaskWorkflowTests: XCTestCase {
     XCTAssertEqual(workspace.undoStates.count, 1)
   }
 
+  @MainActor func testRenderedMaskDetectionUsesLayerCoordinatesAndKeepsTheRecipeEditable() async throws {
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/Raw/camera-raw-filter-mask-source.png")
+    var original = try RasterIO.read(Data(contentsOf: fixture))
+    original.width += 43
+    original.layers[0].x = 43
+    let layerID = original.layers[0].id
+    let workspace = CameraRawWorkspace()
+    defer { workspace.close() }
+    await workspace.prepare(document: original, draft: FilterDraft(id: layerID, filter: RasterFilter(.cameraRaw)))
+    XCTAssertTrue(workspace.ready)
+    let completed = expectation(description: "RGB subject coverage")
+    workspace.addAutomaticMask(.init(region: .subject), detector: LeftHalfDetector()) { _, _ in
+      completed.fulfill()
+    }
+    await XCTWaiter.fulfillment(of: [completed], timeout: 5)
+    await workspace.task?.value
+    let initial = try XCTUnwrap(workspace.settings.renderedMasks?.first)
+    let subject = try XCTUnwrap(initial.automatic)
+    XCTAssertEqual(subject.region, .subject)
+    XCTAssertEqual(subject.width, 512)
+    XCTAssertEqual(subject.height, 384)
+    XCTAssertEqual(subject.sampler().coverage(at: PathPoint(0.25, 0.5)), 1)
+    XCTAssertEqual(subject.sampler().coverage(at: PathPoint(0.75, 0.5)), 0)
+    workspace.undo()
+    XCTAssertNil(workspace.settings.renderedMasks)
+
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      shared.store.foregroundDetector = LeftHalfDetector()
+      try service.share(shared)
+      let id = try XCTUnwrap(service.shares.first?.id)
+      let revision = service.revision(shared.store)
+      let path = "/v1/documents/\(id)/commands"
+      let (status, catalogue) = try await helper.request(service, path: "/v1/capabilities")
+      XCTAssertEqual(status.statusCode, 200)
+      let capabilities = try XCTUnwrap(JSONSerialization.jsonObject(with: catalogue) as? [String: Any])
+      let commands = try XCTUnwrap(capabilities["commands"] as? [[String: Any]])
+      XCTAssertEqual(commands.count, AutomationTests.expectedCommandCount)
+      XCTAssertTrue(commands.contains { $0["command"] as? String == CameraRawDetectorAPI.name })
+      let response = try await helper.request(service, path: path, body: [
+        "command": CameraRawDetectorAPI.name, "revision": revision,
+        "parameters": ["layerID": layerID.uuidString, "automaticMask": ["region": "background"]],
+      ])
+      XCTAssertEqual(response.0.statusCode, 200, String(decoding: response.1, as: UTF8.self))
+      let body = try XCTUnwrap(JSONSerialization.jsonObject(with: response.1) as? [String: Any])
+      let settingsData = try JSONSerialization.data(withJSONObject: try XCTUnwrap(body["settings"]))
+      var settings = try CameraRawSettings.decodeJSON(settingsData)
+      var mask = try XCTUnwrap(settings.renderedMasks?.first)
+      let background = try XCTUnwrap(mask.automatic)
+      XCTAssertEqual(background.width, 512)
+      XCTAssertEqual(background.region, .background)
+      XCTAssertEqual(background.sampler().coverage(at: PathPoint(0.25, 0.5)), 0)
+      XCTAssertEqual(background.sampler().coverage(at: PathPoint(0.75, 0.5)), 1)
+      XCTAssertEqual(body["groupID"] as? String, mask.id.uuidString)
+      XCTAssertEqual(body["revision"] as? String, revision)
+      XCTAssertEqual(service.revision(shared.store), revision)
+      XCTAssertEqual(shared.store.document, original)
+
+      mask[.exposure] = 0.5
+      settings.renderedMasks = [mask]
+      let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(settings))
+      let applied = try await helper.edit(service, shared, "filter.apply",
+        ["layerID": layerID.uuidString, "filter": ["kind": "cameraRaw", "cameraRaw": json]])
+      XCTAssertEqual(applied, 200)
+      XCTAssertNotEqual(shared.store.document, original)
+      let undone = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undone, 200)
+      XCTAssertEqual(shared.store.document, original)
+    }
+  }
+
   func testSavedAutomaticCoverageComposesAndTransformsWithoutChangingSamples() throws {
     let mask = try SelectionMask(width: 3, height: 2, bytes: [0, 36, 255, 83, 169, 224])
     let subject = try RawAutomaticMask(region: .subject, coverage: mask)

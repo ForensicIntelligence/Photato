@@ -1,3 +1,15 @@
+## 2026-11-29 — Step 860 — Detect Camera Raw masks on rendered RGB layers
+
+Camera Raw Filter can detect Subject, Sky, Background, Objects, Landscape and People on rendered RGB layers. The authenticated API returns the editable mask recipe for the target layer. In the installed Adobe Camera Raw Filter, G starts a Linear Gradient and J starts a Radial Gradient. Photato now uses those keys in its rendered filter.
+
+Photato missed Snow in the landscape reference where Adobe offered it. Byte-identical detector coverage and direct Adobe Mask/Image interchange remain open. Local Exposure can differ by one 16-bit code between native slices.
+
+Both optimized builds passed 633 selected methods. The Intel slice ran under Rosetta. The live test activated the two gradient shortcuts and created separate Architecture and Mountains masks on a rendered JPEG. The signed Universal macOS 14+ archive contains 104,066,258 bytes with SHA-256 `28d48b462ddc93765f95f4b1142b626001bb2d1fe379defa8ed03d6346443e05`.
+
+**Development progress.** 23d 16h 25m 38s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-860) · [Qualification](SOURCE_PUBLICATION_860.md).
+
 ## 2026-11-29 — Step 859 — Edit Camera Raw masks on RGB layers
 
 Camera Raw Filter supports Brush, linear and radial gradient, Color Range and Luminance Range masks on rendered RGB layers. Masks use the layer’s coordinates and remain editable in Smart Filters and XMP settings. The authenticated filter command applies the same recipe.
@@ -3499,11 +3511,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:859 -->
+<!-- current-status-step:860 -->
 
-Camera Raw Filter edits masks on ordinary RGB layers. Smart Filters and Camera Raw settings retain the recipe.
+Camera Raw Filter detects masks on ordinary RGB layers. The native filter and authenticated API share layer-local detection.
 
-[Development record](DEVLOG.md#dev-step-859) · [Qualification](SOURCE_PUBLICATION_859.md).
+[Development record](DEVLOG.md#dev-step-860) · [Qualification](SOURCE_PUBLICATION_860.md).
 
 <!-- current-status:end -->
 
@@ -4569,6 +4581,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 857 | [Select Camera Raw mask components on the photo](DEVLOG.md#dev-step-857) |
 | 2026-11-29 | 858 | [Automatically show Camera Raw mask coverage before adjustments](DEVLOG.md#dev-step-858) |
 | 2026-11-29 | 859 | [Edit Camera Raw masks on RGB layers](DEVLOG.md#dev-step-859) |
+| 2026-11-29 | 860 | [Detect Camera Raw masks on rendered RGB layers](DEVLOG.md#dev-step-860) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

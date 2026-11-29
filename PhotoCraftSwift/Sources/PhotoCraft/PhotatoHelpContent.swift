@@ -129,33 +129,33 @@ enum PhotatoHelpContent {
         "Press Y to toggle the coverage overlay and V to toggle gradient handles and brush outlines. Open Mask Overlay Options to choose a different view, change the tint or opacity, or inspect the unaffected area.",
         "Click a pin on the photo to select its component. Pins from the current mask appear alongside its handles. Turn on Show Unselected Mask Pins in Mask Overlay Options to include other masks.",
         "Automatically Toggle Overlay shows coverage on a new mask and hides it when you start adjusting the image. Press Y for a manual preview or turn off the automatic behavior in Mask Overlay Options.",
-        "Use Done to save eligible RAW settings or an XMP sidecar. Save Image exports developed pixels. The Camera Raw Filter works on already rendered raster data and offers a different set of controls."
+        "Use Done to save eligible RAW settings or an XMP sidecar. Save Image exports developed pixels. On an RGB layer, open Filter > Camera Raw Filter and press M for Masking. G starts a Linear Gradient and J starts a Radial Gradient."
       ], related: ["raw-subject", "raw-sky", "raw-landscape", "raw-people", "raw-object", "raw-brush", "raw-luminance", "raw-color-range", "adjust", "crop", "save"], target: "File > Open…"),
     .init(id: "raw-subject", category: "Color & Effects", title: "Mask the subject or background of a RAW photo",
       keywords: "Camera Raw automatic mask subject background Apple Vision local select overlay exposure XMP",
       steps: [
-        "Open a RAW photo and press M for Masking. Choose Subject to isolate the foreground or Background to work outside it.",
+        "Open a RAW photo or start Camera Raw Filter on an RGB layer. Press M for Masking. Choose Subject to isolate the foreground or Background to work outside it.",
         "Check Show Overlay and adjust Exposure, Color, or the other local controls. Use Invert to swap the selected area.",
         "Use Add, Subtract, or Intersect to refine the group with another mask. The selection stays attached to the photo as you crop."
       ], related: ["raw", "raw-object", "raw-brush", "raw-luminance", "raw-color-range", "save"]),
     .init(id: "raw-sky", category: "Color & Effects", title: "Adjust the sky in a RAW photo",
       keywords: "Camera Raw Sky local masking clouds sunset exposure overlay",
       steps: [
-        "Open a RAW photo, press M for Masking, and choose Sky.",
+        "Open a RAW photo or start Camera Raw Filter on an RGB layer. Press M for Masking, and choose Sky.",
         "Check the overlay, then adjust the sky with Exposure, Color or another local control.",
         "Use the group’s Add, Subtract or Intersect menu to refine the mask. When synchronizing Masking across photos, Photato detects the sky for each recipient."
       ], related: ["raw", "raw-subject", "raw-object", "raw-brush", "save"]),
     .init(id: "raw-landscape", category: "Color & Effects", title: "Adjust parts of a RAW landscape",
       keywords: "Camera Raw Landscape sky snow architecture vegetation water ground mountains masking",
       steps: [
-        "Open a RAW photo, go to Masking and choose Landscape.",
+        "Open a RAW photo or start Camera Raw Filter on an RGB layer. Go to Masking and choose Landscape.",
         "Choose the detected features you want to edit. Leave Create Separate Masks selected to adjust each region independently. Turn it off to keep the regions in one mask.",
         "Apply local adjustments and use Add, Subtract or Intersect to refine the result."
       ], related: ["raw", "raw-sky", "raw-brush", "save"]),
     .init(id: "raw-people", category: "Color & Effects", title: "Adjust a person or facial feature in a RAW photo",
       keywords: "Camera Raw People mask portrait body skin hair clothing lips teeth eyes eyebrows",
       steps: [
-        "Open a RAW photo, press M for Masking, and choose People. Select a thumbnail or All People.",
+        "Open a RAW photo or start Camera Raw Filter on an RGB layer. Press M for Masking, and choose People. Select a thumbnail or All People.",
         "Choose Entire Person or check the detected features you want to edit. Use Create Separate Masks to make separate adjustments.",
         "Check the overlay and set the local adjustments. Refine the mask with Add, Subtract or Intersect."
       ], related: ["raw", "raw-subject", "raw-brush", "save"]),
@@ -186,7 +186,7 @@ enum PhotatoHelpContent {
     .init(id: "raw-color-range", category: "Color & Effects", title: "Mask a RAW photo by color",
       keywords: "Camera Raw color range refine eyedropper chroma samples Shift Option compound XMP",
       steps: [
-        "Open a RAW photo and press M for Masking. Choose Color Range or press Shift-C.",
+        "Open a RAW photo or start Camera Raw Filter on an RGB layer. Press M for Masking. Choose Color Range or press Shift-C.",
         "Click a color or drag across an area. Hold Shift to add up to five samples, or Option-click a marker to remove its sample.",
         "Use Refine to change how closely colors must match. Combine Color Range with another component with Add, Subtract, or Intersect.",
         "Photato keeps samples editable in native documents and XMP. Newly created samples use Photato metadata when a Camera Raw color model is unavailable."

@@ -1,4 +1,12 @@
 {
+  "camera_raw_rendered_detectors_860": {
+    "reference": "docs/SOURCE_PUBLICATION_860.md",
+    "native": "Rendered RGB detector and gradient tools use the existing layer-local cursor regions.",
+    "modifier_behavior": "The installed rendered Filter uses G and J for the gradients. All 16 modifier combinations are covered by the shortcut test.",
+    "qualification": "Verified G and J live on a rendered JPEG. The two selected Landscape features produced separate editable masks.",
+    "remaining": "Adobe mask classification and gradient defaults beyond the primary shortcuts need further comparison.",
+    "api": "cameraRaw.mask.detect returns layer-local settings for filter.apply or smartFilter.set."
+  },
   "camera_raw_rendered_masking_859": {
     "reference": "docs/SOURCE_PUBLICATION_859.md",
     "native": "Rendered RGB layers use the existing Camera Raw Brush, gradient and range cursor regions.",

@@ -432,6 +432,23 @@ final class RawGeometryWorkflowTests: XCTestCase {
     XCTAssertEqual(workspace.developedRawPreview?.width, original.width)
   }
 
+  func testRenderedGradientShortcutsMatchTheInstalledFilter() {
+    let modifiers: [NSEvent.ModifierFlags] = [.command, .shift, .option, .control]
+    for combination in 0..<16 {
+      let flags = modifiers.enumerated().reduce(into: NSEvent.ModifierFlags()) { result, item in
+        if combination & (1 << item.offset) != 0 { result.insert(item.element) }
+      }
+      XCTAssertEqual(RawMaskingShortcut.action("g", flags: flags, renderedFilter: true),
+        combination == 0 ? .linear : nil)
+      XCTAssertEqual(RawMaskingShortcut.action("j", flags: flags, renderedFilter: true),
+        combination == 0 ? .radial : nil)
+      XCTAssertNil(RawMaskingShortcut.action("g", flags: flags))
+      XCTAssertNil(RawMaskingShortcut.action("j", flags: flags))
+    }
+    XCTAssertNil(RawMaskingShortcut.action("l", flags: [], renderedFilter: true))
+    XCTAssertNil(RawMaskingShortcut.action("r", flags: [], renderedFilter: true))
+  }
+
   @MainActor func testRawOrientationAfterCropMatchesHTTPAndDNGWithoutRewritingSensorData() async throws {
     let url = try XCTUnwrap(Bundle.module.url(forResource: "synthetic-bayer", withExtension: "dng", subdirectory: "Fixtures/Raw"))
     let bytes = try Data(contentsOf: url)

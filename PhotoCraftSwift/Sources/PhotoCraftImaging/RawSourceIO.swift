@@ -299,16 +299,39 @@ public enum RawSourceIO {
     }
   }
 
+  package enum MaskDetectionSource: Sendable {
+    case sensor(SensorRaster, orientation: RawOrientation?)
+    case rendered(Surface)
+
+    fileprivate var frame: (pixels: Surface, orientation: RawOrientation?) {
+      switch self {
+      case .sensor(let sensor, let orientation): (sensor.pixels, orientation)
+      case .rendered(let pixels): (pixels, nil)
+      }
+    }
+  }
+
   package static func automaticMask(_ region: RawAutomaticMask.Region, in sensor: SensorRaster,
     orientation: RawOrientation?, objectGuide: RawObjectMaskGuide? = nil,
     detector: any ForegroundDetecting = VisionForegroundDetector(),
     objectDetector: any RegionObjectsDetecting = VisionForegroundDetector()) async throws -> RawAutomaticMask {
-    let input = try await AutomaticMaskInput.prepare(sensor, orientation: orientation)
+    try await automaticMask(region, in: .sensor(sensor, orientation: orientation),
+      objectGuide: objectGuide, detector: detector, objectDetector: objectDetector)
+  }
+
+  package static func automaticMask(_ region: RawAutomaticMask.Region, in source: MaskDetectionSource,
+    objectGuide: RawObjectMaskGuide? = nil, detector: any ForegroundDetecting = VisionForegroundDetector(),
+    objectDetector: any RegionObjectsDetecting = VisionForegroundDetector()) async throws -> RawAutomaticMask {
+    let input = try await AutomaticMaskInput.prepare(source)
     return try await input.coverage(region, guide: objectGuide, detector: detector, objectDetector: objectDetector)
   }
 
   package static func analyzeLandscape(in sensor: SensorRaster, orientation: RawOrientation?) async throws -> RawLandscapeAnalysis {
-    let input = try await AutomaticMaskInput.prepare(sensor, orientation: orientation)
+    try await analyzeLandscape(in: .sensor(sensor, orientation: orientation))
+  }
+
+  package static func analyzeLandscape(in source: MaskDetectionSource) async throws -> RawLandscapeAnalysis {
+    let input = try await AutomaticMaskInput.prepare(source)
     return try await RawLandscapeAnalysis.analyze(input.image, presentation: input.presentation)
   }
 
@@ -336,7 +359,11 @@ public enum RawSourceIO {
   }
 
   package static func analyzePeople(in sensor: SensorRaster, orientation: RawOrientation?) async throws -> RawPeopleAnalysis {
-    let input = try await AutomaticMaskInput.prepare(sensor, orientation: orientation)
+    try await analyzePeople(in: .sensor(sensor, orientation: orientation))
+  }
+
+  package static func analyzePeople(in source: MaskDetectionSource) async throws -> RawPeopleAnalysis {
+    let input = try await AutomaticMaskInput.prepare(source)
     return try await RawPeopleAnalysis.analyze(input.image, presentation: input.presentation)
   }
 
@@ -365,15 +392,16 @@ public enum RawSourceIO {
     let presentation: RawOrientation
     let widthScale: Double
 
-    static func prepare(_ sensor: SensorRaster, orientation: RawOrientation?) async throws -> Self {
-      let presentation = orientation ?? .up
+    static func prepare(_ source: MaskDetectionSource) async throws -> Self {
+      let frame = source.frame
+      let pixels = frame.pixels, presentation = frame.orientation ?? .up
       let worker = Task.detached(priority: .userInitiated) {
         try Task.checkCancellation()
-        let overview = try RasterPreviewRequest.overview(width: sensor.width, height: sensor.height,
+        let overview = try RasterPreviewRequest.overview(width: pixels.width, height: pixels.height,
           maximumSide: RawAutomaticMask.maximumSide)
-        let frame = overview.width == sensor.width && overview.height == sensor.height
-          ? sensor.pixels : try overview.reducing(sensor.pixels)
-        let scale = presentation.swapsAxes ? Double(sensor.width) / Double(sensor.height) : 1
+        let frame = overview.width == pixels.width && overview.height == pixels.height
+          ? pixels : try overview.reducing(pixels)
+        let scale = presentation.swapsAxes ? Double(pixels.width) / Double(pixels.height) : 1
         return Self(image: try presentation.applying(to: frame), presentation: presentation, widthScale: scale)
       }
       return try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
@@ -396,7 +424,7 @@ public enum RawSourceIO {
       }
       try Task.checkCancellation()
       guard found.width == image.width, found.height == image.height, found.bounds != nil else {
-        throw CraftError.invalid("The selection did not return coverage for this RAW frame.")
+        throw CraftError.invalid("The selection did not return coverage for this image.")
       }
       return try RawAutomaticMask(region: region, coverage: found, orientation: presentation.inverse, objectGuide: guide)
     }
@@ -441,7 +469,7 @@ public enum RawSourceIO {
     else {
       let key = SensorKey(data: data, depth: depth == .u8 ? .u16 : depth, settings: target)
       let sensor = try readSensor(key, settings: target)
-      input = try await AutomaticMaskInput.prepare(sensor, orientation: target.orientation)
+      input = try await AutomaticMaskInput.prepare(.sensor(sensor, orientation: target.orientation))
     }
     let detected: RawAutomaticMask?
     if let input, automatic.contains(where: { $0.region.usesSubjectCoverage }) {

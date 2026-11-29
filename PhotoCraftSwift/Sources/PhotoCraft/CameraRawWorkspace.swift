@@ -278,23 +278,30 @@ import PhotoCraftImaging
   }
 
   private func notify() { onChange?(settings); if let sensorSettings { onSensorChange?(sensorSettings) } }
+  private var maskDetectionSource: RawSourceIO.MaskDetectionSource? {
+    if let sensorRaster, let sensorSettings {
+      return .sensor(sensorRaster, orientation: sensorSettings.orientation)
+    }
+    return renderedMaskInput.map(RawSourceIO.MaskDetectionSource.rendered)
+  }
+
   func addAutomaticMask(_ edit: RawAutomaticMaskEdit, detector: any ForegroundDetecting = VisionForegroundDetector(),
     didAdd: @escaping @MainActor (UUID, UUID) -> Void) {
-    guard ready, sliderStart == nil, let current = sensorSettings, let sensor = sensorRaster else { return }
+    guard ready, sliderStart == nil, let source = maskDetectionSource else { return }
     automaticMaskError = nil
+    let current = maskRecipe
     let token = generation
     automaticMaskRegion = edit.region
     automaticMaskTask = Task {
       do {
         try edit.validate(in: current)
-        let coverage = try await RawSourceIO.automaticMask(edit.region, in: sensor,
-          orientation: current.orientation, objectGuide: edit.objectGuide, detector: detector)
+        let coverage = try await RawSourceIO.automaticMask(edit.region, in: source, objectGuide: edit.objectGuide, detector: detector)
         try Task.checkCancellation()
-        guard !closed, generation == token, sensorSettings == current else { return }
+        guard !closed, generation == token, maskRecipe == current else { return }
         let updated = try edit.applying(coverage, to: current)
         automaticMaskTask = nil
         automaticMaskRegion = nil
-        changeSensor(updated.settings)
+        changeMaskRecipe(updated.settings)
         didAdd(updated.group, updated.component)
       } catch {
         guard !closed, generation == token, !Task.isCancelled else { return }
@@ -306,15 +313,16 @@ import PhotoCraftImaging
   }
 
   func analyzeLandscape() {
-    guard ready, sliderStart == nil, let current = sensorSettings, let sensor = sensorRaster else { return }
+    guard ready, sliderStart == nil, let source = maskDetectionSource else { return }
     cancelAutomaticMask()
+    let current = maskRecipe
     let token = generation
     automaticMaskRegion = .landscape
     automaticMaskTask = Task {
       do {
-        let analysis = try await RawSourceIO.analyzeLandscape(in: sensor, orientation: current.orientation)
+        let analysis = try await RawSourceIO.analyzeLandscape(in: source)
         try Task.checkCancellation()
-        guard !closed, generation == token, sensorSettings == current else { return }
+        guard !closed, generation == token, maskRecipe == current else { return }
         guard !analysis.features.isEmpty else { throw CraftError.invalid("No Landscape features were detected in this photo.") }
         landscapeAnalysis = analysis
         landscapeFeatures = analysis.features
@@ -333,8 +341,9 @@ import PhotoCraftImaging
   }
 
   func addLandscapeMask(_ edit: RawLandscapeMaskEdit, didAdd: @escaping @MainActor (UUID, UUID) -> Void) {
-    guard ready, let current = sensorSettings, let analysis = landscapeAnalysis else { return }
+    guard ready, let analysis = landscapeAnalysis else { return }
     automaticMaskError = nil
+    let current = maskRecipe
     let token = generation
     automaticMaskRegion = .landscape
     automaticMaskTask = Task {
@@ -342,11 +351,11 @@ import PhotoCraftImaging
         try edit.validate(in: current)
         let masks = try await analysis.coverage(for: edit.componentFeatures)
         try Task.checkCancellation()
-        guard !closed, generation == token, sensorSettings == current else { return }
+        guard !closed, generation == token, maskRecipe == current else { return }
         let result = try edit.applying(masks, to: current)
         automaticMaskTask = nil
         automaticMaskRegion = nil
-        changeSensor(result.settings)
+        changeMaskRecipe(result.settings)
         didAdd(result.group, result.component)
       } catch {
         guard !closed, generation == token, !Task.isCancelled else { return }
@@ -358,15 +367,16 @@ import PhotoCraftImaging
   }
 
   func analyzePeople(didFind: (@MainActor ([RawPeopleChoice]) -> Void)? = nil) {
-    guard ready, sliderStart == nil, let current = sensorSettings, let sensor = sensorRaster else { return }
+    guard ready, sliderStart == nil, let source = maskDetectionSource else { return }
     cancelAutomaticMask()
+    let current = maskRecipe
     let token = generation
     automaticMaskRegion = .people
     automaticMaskTask = Task {
       do {
-        let analysis = try await RawSourceIO.analyzePeople(in: sensor, orientation: current.orientation)
+        let analysis = try await RawSourceIO.analyzePeople(in: source)
         try Task.checkCancellation()
-        guard !closed, generation == token, sensorSettings == current else { return }
+        guard !closed, generation == token, maskRecipe == current else { return }
         guard !analysis.choices.isEmpty else { throw CraftError.invalid("No people were detected in this photo.") }
         peopleAnalysis = analysis
         peopleChoices = analysis.choices
@@ -382,17 +392,18 @@ import PhotoCraftImaging
   }
 
   func choosePeople(_ choice: RawPeopleChoice, didPrepare: @escaping @MainActor () -> Void) {
-    guard let current = sensorSettings, let analysis = peopleAnalysis, !closed, !rendering else { return }
+    guard let analysis = peopleAnalysis, !closed, !rendering else { return }
     automaticMaskTask?.cancel()
     automaticMaskError = nil
     peopleOptions = nil
+    let current = maskRecipe
     let token = generation
     automaticMaskRegion = .people
     automaticMaskTask = Task {
       do {
         let options = try await analysis.options(personIndex: choice.personIndex)
         try Task.checkCancellation()
-        guard !closed, generation == token, sensorSettings == current else { return }
+        guard !closed, generation == token, maskRecipe == current else { return }
         peopleOptions = options
         automaticMaskRegion = nil
         automaticMaskTask = nil
@@ -407,18 +418,19 @@ import PhotoCraftImaging
   }
 
   func addPeopleMask(_ edit: RawPeopleMaskEdit, didAdd: @escaping @MainActor (UUID, UUID) -> Void) {
-    guard ready, let current = sensorSettings, let analysis = peopleAnalysis else { return }
+    guard ready, let analysis = peopleAnalysis else { return }
     automaticMaskError = nil
+    let current = maskRecipe
     let token = generation
     automaticMaskRegion = .people
     automaticMaskTask = Task {
       do {
         let result = try await analysis.apply(edit, to: current)
         try Task.checkCancellation()
-        guard !closed, generation == token, sensorSettings == current else { return }
+        guard !closed, generation == token, maskRecipe == current else { return }
         automaticMaskTask = nil
         automaticMaskRegion = nil
-        changeSensor(result.settings)
+        changeMaskRecipe(result.settings)
         didAdd(result.group, result.component)
       } catch {
         guard !closed, generation == token, !Task.isCancelled else { return }

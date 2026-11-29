@@ -1480,6 +1480,9 @@ import UniformTypeIdentifiers
         return .json(try await copyRawSettings(command, document: document, shareID: id))
       }
       if command.name == "raw.inspect" { return .json(try await inspectRaw(command,document:document,shareID:id)) }
+      if command.name == CameraRawDetectorAPI.name {
+        return .json(try await detectCameraRawMask(command, document: document, shareID: id))
+      }
       if command.name == RawBatchExportAPI.name { return try await exportRawBatch(command, document: document, shareID: id) }
       if command.name == RawHDRMergeAPI.name || command.name == RawPanoramaAPI.name || command.name == RawPanoramaAPI.hdrName {
         return try await mergeRawPhotos(command, document: document, shareID: id)

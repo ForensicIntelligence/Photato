@@ -48,7 +48,7 @@ struct RawLinearMaskCanvas: View {
       }
     }
     .contentShape(Rectangle())
-    .accessibilityLabel("Linear Gradient on the RAW preview")
+    .accessibilityLabel("Linear Gradient on the Camera Raw preview")
     .overlay {
       GeometryReader { proxy in
         Color.clear.contentShape(Rectangle())
@@ -180,7 +180,7 @@ struct RawRadialMaskCanvas: View {
         context.stroke(circle, with: .color(.black), lineWidth: 1)
       }
     }
-    .accessibilityLabel("Radial Gradient on the RAW preview")
+    .accessibilityLabel("Radial Gradient on the Camera Raw preview")
     .contentShape(Rectangle())
     .overlay {
       GeometryReader { proxy in

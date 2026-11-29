@@ -758,7 +758,7 @@ struct CameraRawSheet: View {
 
   private var standardMaskControls: some View {
     VStack(alignment: .leading, spacing: 9) {
-      if model.sensorSettings != nil {
+      if model.supportsMasking {
         ViewThatFits(in: .horizontal) {
           HStack(spacing: 5) { automaticMaskButtons }
           VStack(alignment: .leading, spacing: 5) { automaticMaskButtons }
@@ -1201,10 +1201,10 @@ struct CameraRawSheet: View {
 
   @ViewBuilder private var gradientButtons: some View {
     Button("Linear Gradient", systemImage: "rectangle.lefthalf.inset.filled") { beginGradient(.linear) }
-      .help("Draw a new Linear Gradient mask (L).")
+      .help(model.supportsRenderedMasking ? "Draw a new Linear Gradient mask (G)." : "Draw a new Linear Gradient mask (L).")
       .fixedSize(horizontal: true, vertical: false)
     Button("Radial Gradient", systemImage: "circle.dotted") { beginGradient(.radial) }
-      .help("Draw a new Radial Gradient mask (R).")
+      .help(model.supportsRenderedMasking ? "Draw a new Radial Gradient mask (J)." : "Draw a new Radial Gradient mask (R).")
       .fixedSize(horizontal: true, vertical: false)
   }
 
@@ -1224,7 +1224,7 @@ struct CameraRawSheet: View {
 
   private func componentMenu(_ title: String, operation: RawMaskOperation, mask: RawLocalMask) -> some View {
     Menu(title) {
-      if model.sensorSettings != nil {
+      if model.supportsMasking {
         Button("Subject") { addAutomaticMask(.subject, to: mask, operation: operation) }.disabled(!model.ready)
         Button("Sky") { addAutomaticMask(.sky, to: mask, operation: operation) }.disabled(!model.ready)
         Button("Background") { addAutomaticMask(.background, to: mask, operation: operation) }.disabled(!model.ready)
@@ -1600,7 +1600,8 @@ struct CameraRawSheet: View {
       return true
     }
     guard let action = RawMaskingShortcut.action(
-      event.charactersIgnoringModifiers?.lowercased(), flags: event.modifierFlags) else { return false }
+      event.charactersIgnoringModifiers?.lowercased(), flags: event.modifierFlags,
+      renderedFilter: model.supportsRenderedMasking) else { return false }
     if peopleTarget != nil, [.linear, .radial, .addLinear, .luminance, .autoMask].contains(action) {
       cancelPeople()
     }
@@ -1647,7 +1648,7 @@ struct CameraRawSheet: View {
     cancelGradient()
     cancelBrush()
     if let automatic = component.automatic {
-      guard model.sensorSettings != nil else { return false }
+      guard model.supportsMasking else { return false }
       switch automatic.region {
       case .object:
         if let kind = automatic.objectGuide?.kind { objectGuideKind = kind }
@@ -2268,10 +2269,10 @@ enum RawMaskingShortcut: Equatable {
   case linear, radial, addLinear, luminance, autoMask, repeatComponent, toggleOverlay, toggleGuides
   case invertGroup, invertComponent, deleteSelection
 
-  static func action(_ key: String?, flags: NSEvent.ModifierFlags) -> Self? {
+  static func action(_ key: String?, flags: NSEvent.ModifierFlags, renderedFilter: Bool = false) -> Self? {
     switch (key, flags.intersection([.command, .shift, .option, .control])) {
-    case ("l", []): .linear
-    case ("r", []): .radial
+    case ("g", []) where renderedFilter, ("l", []) where !renderedFilter: .linear
+    case ("j", []) where renderedFilter, ("r", []) where !renderedFilter: .radial
     case ("l", .shift): .addLinear
     case ("u", .shift): .luminance
     case ("w", []): .autoMask

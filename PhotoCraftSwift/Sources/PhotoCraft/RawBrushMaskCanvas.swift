@@ -94,7 +94,7 @@ struct RawBrushMaskCanvas: NSViewRepresentable {
     let view = CanvasView()
     view.setAccessibilityElement(true)
     view.setAccessibilityRole(.group)
-    view.setAccessibilityLabel(objectGuide ? "Brush over an object on the RAW preview" : "Paint a mask on the RAW preview")
+    view.setAccessibilityLabel(objectGuide ? "Brush over an object on the Camera Raw preview" : "Paint a mask on the Camera Raw preview")
     view.setAccessibilityHelp(objectGuide ? "Paint a guide stroke over the area you want to detect." :
       "Drag to paint. Hold Option to erase from an existing Brush component.")
     return view

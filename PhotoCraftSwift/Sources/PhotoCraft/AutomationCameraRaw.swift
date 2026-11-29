@@ -22,8 +22,10 @@ extension CameraRawSettings {
     return ["type":"object","additionalProperties":false,"properties":properties]
   }
   static var apiCapabilities: [String:Any] {
-    ["schema":apiSchema,"commands":["filter.apply","smartFilter.set",CameraRawXMPAPI.name],"nativeArchiveVersion":21,
+    ["schema":apiSchema,"commands":["filter.apply","smartFilter.set",CameraRawXMPAPI.name,CameraRawDetectorAPI.name],"nativeArchiveVersion":21,
      "maskArchiveVersion":CameraRawSettings.localMaskArchiveVersion,
+     "maskDetectionResultSchema":CameraRawDetectorAPI.resultSchema,
+     "renderedGradientShortcuts":["linear":"G","radial":"J"],
      "localMaskCoordinates":"Normalized pixels of the layer or Smart Filter input.",
      "preset":"Load or save standard Camera Raw XMP for supported controls. Photato JSON presets retain all native values. XMP conversion is available through cameraRaw.settings.convert.",
      "controls":controls.map { ["key":$0.key,"title":$0.title,"group":$0.group] },
@@ -102,5 +104,114 @@ enum CameraRawXMPAPI {
       return ["mode": mode, "xmp": String(decoding: output, as: UTF8.self)]
     } catch let failure as AutomationFailure { throw failure }
     catch { throw AutomationFailure(status: 400, message: error.localizedDescription) }
+  }
+}
+
+enum CameraRawMaskDetection: Sendable {
+  case automatic(RawAutomaticMaskEdit)
+  case landscape(RawLandscapeMaskEdit)
+  case people(RawPeopleMaskEdit)
+
+  func settings(for source: Surface, base: CameraRawSettings, detector: any ForegroundDetecting) async throws
+    -> (settings: CameraRawSettings, group: UUID, component: UUID) {
+    var current = RawDevelopment()
+    current.localMasks = base.renderedMasks
+    let image = RawSourceIO.MaskDetectionSource.rendered(source)
+    let result: (settings: RawDevelopment, group: UUID, component: UUID)
+    switch self {
+    case .automatic(let edit):
+      try edit.validate(in: current)
+      let coverage = try await RawSourceIO.automaticMask(edit.region, in: image,
+        objectGuide: edit.objectGuide, detector: detector)
+      result = try edit.applying(coverage, to: current)
+    case .landscape(let edit):
+      try edit.validate(in: current)
+      let analysis = try await RawSourceIO.analyzeLandscape(in: image)
+      result = try edit.applying(await analysis.coverage(for: edit.componentFeatures), to: current)
+    case .people(let edit):
+      try edit.validate(in: current)
+      let analysis = try await RawSourceIO.analyzePeople(in: image)
+      result = try await analysis.apply(edit, to: current)
+    }
+    var output = base
+    output.renderedMasks = result.settings.localMasks
+    try output.validate()
+    return (output, result.group, result.component)
+  }
+}
+
+enum CameraRawDetectorAPI {
+  static let name = "cameraRaw.mask.detect"
+  static let definition = AutomationCommand.Definition(name: name,
+    parameters: ["layerID": "Rendered RGB layer UUID", "filterID": "Optional Camera Raw Smart Filter UUID",
+      "automaticMask": "Local Subject, Sky, Background, Landscape, Objects or People mask request",
+      "settings": "Optional Camera Raw settings to extend, defaults to the existing Smart Filter settings"],
+    description: "Return editable layer-coordinate Camera Raw settings. Detection does not change pixels, selection, or history.",
+    optionalParameters: ["settings", "filterID"])
+
+  static func schema(_ key: String) -> [String: Any] {
+    switch key {
+    case "settings": CameraRawSettings.apiSchema
+    case "automaticMask": RawLinearMaskAPI.automaticRequestSchema
+    default: ["type": "string", "format": "uuid"]
+    }
+  }
+
+  static var resultSchema: [String: Any] {
+    ["type": "object", "additionalProperties": false,
+     "required": ["revision", "layerID", "groupID", "componentID", "settings"],
+     "properties": ["revision": ["type": "string"], "layerID": schema("layerID"),
+       "groupID": schema("layerID"), "componentID": schema("layerID"), "settings": CameraRawSettings.apiSchema]]
+  }
+}
+
+extension AutomationService {
+  func detectCameraRawMask(_ command: AutomationCommand, document: CraftNSDocument, shareID: UUID)
+    async throws -> [String: Any] {
+    let store = document.store
+    let original = store.document
+    let expected = revision(store)
+    guard command.revision == expected else { throw AutomationFailure(status: 409, message: "Stale document revision.") }
+    let layerID = try command.actionUUID("layerID")
+    guard original.colorMode == .rgb, let layer = original.layers.first(where: { $0.id == layerID }) else {
+      throw AutomationFailure(status: 422, message: "Select an RGB image layer.")
+    }
+    let filterID = try command.parameters["filterID"].map { _ in try command.actionUUID("filterID") }
+    let existing: CameraRawSettings?
+    if let filterID {
+      guard let filter = layer.smartFilters?.filters.first(where: { $0.id == filterID }),
+        filter.filter.kind == .cameraRaw else {
+        throw AutomationFailure(status: 404, message: "Camera Raw Smart Filter not found.")
+      }
+      existing = filter.filter.cameraRaw
+    } else { existing = nil }
+
+    let supplied: CameraRawSettings?
+    do {
+      supplied = try command.parameters["settings"].map { value in
+        try CameraRawSettings.decodeJSON(JSONSerialization.data(withJSONObject: value.jsonValue, options: .fragmentsAllowed))
+      }
+    } catch { throw AutomationFailure(status: 400, message: error.localizedDescription) }
+    let base = supplied ?? existing ?? CameraRawSettings()
+    let request = try command.automaticCameraRawMaskRequest()
+    let detector = store.foregroundDetector
+    let draft = FilterDraft(id: layerID, filter: RasterFilter(.cameraRaw), filterID: filterID)
+    let startingToken = token
+    let worker = Task.detached(priority: .userInitiated) {
+      guard case .raster(let input) = try draft.inputLayer(in: original).content else {
+        throw CraftError.invalid("Select an RGB image layer.")
+      }
+      return try await request.settings(for: input, base: base, detector: detector)
+    }
+    let result = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+    try Task.checkCancellation()
+    prune()
+    guard isRunning, token == startingToken, revision(store) == expected,
+      shares.contains(where: { $0.id == shareID && $0.document === document }) else {
+      throw AutomationFailure(status: 409, message: "Camera Raw source changed or sharing ended.")
+    }
+    return ["revision": expected, "layerID": layerID.uuidString, "groupID": result.group.uuidString,
+      "componentID": result.component.uuidString,
+      "settings": try JSONSerialization.jsonObject(with: JSONEncoder().encode(result.settings))]
   }
 }

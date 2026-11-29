@@ -878,7 +878,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 857 | 2026-11-29 | [Select Camera Raw mask components on the photo](#dev-step-857) |
 | 858 | 2026-11-29 | [Automatically show Camera Raw mask coverage before adjustments](#dev-step-858) |
 | 859 | 2026-11-29 | [Edit Camera Raw masks on RGB layers](#dev-step-859) |
+| 860 | 2026-11-29 | [Detect Camera Raw masks on rendered RGB layers](#dev-step-860) |
 <!-- history-index:end -->
+
+<a id="dev-step-860"></a>
+
+## 2026-11-29 — Step 860 — Detect Camera Raw masks on rendered RGB layers
+
+**Qualified source checkpoint.** Build 859 is `15678823b7188bb8726ca9d1fc827aa75d35a913`.
+
+Camera Raw Filter can detect Subject, Sky, Background, Objects, Landscape and People on rendered RGB layers. The authenticated API returns the editable mask recipe for the target layer. In the installed Adobe Camera Raw Filter, G starts a Linear Gradient and J starts a Radial Gradient. Photato now uses those keys in its rendered filter.
+
+Compared the installed Adobe Camera Raw Filter with Photato using the same RGB landscape JPEG. Both presented separate Architecture and Mountains masks. The native detector uses a bounded image from the layer or Smart Filter input without changing coordinate origin. The API checks the document revision and share again before returning the result.
+
+Photato missed Snow in the landscape reference where Adobe offered it. Byte-identical detector coverage and direct Adobe Mask/Image interchange remain open. Local Exposure can differ by one 16-bit code between native slices.
+
+Both optimized builds passed 633 selected methods. The Intel slice ran under Rosetta. The live test activated the two gradient shortcuts and created separate Architecture and Mountains masks on a rendered JPEG. The signed Universal macOS 14+ archive contains 104,066,258 bytes with SHA-256 `28d48b462ddc93765f95f4b1142b626001bb2d1fe379defa8ed03d6346443e05`.
+
+**Development progress.** 23d 16h 25m 38s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-859"></a>
 

@@ -27,7 +27,7 @@ struct RawObjectMaskRectangleCanvas: View {
             draw(Self.frame($0.startLocation, $0.location), in: geometry.size)
           })
         .toolCursor { _ in .crosshair }
-        .accessibilityLabel("Draw an object rectangle on the RAW preview")
+        .accessibilityLabel("Draw an object rectangle on the Camera Raw preview")
         .accessibilityHint("Drag around one or more objects. Press Escape to cancel.")
         .onExitCommand(perform: cancel)
     }

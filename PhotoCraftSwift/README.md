@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 860.** Automatic Camera Raw masks on rendered RGB layers. [Qualification](docs/SOURCE_PUBLICATION_860.md).
+
 **Source checkpoint 859.** Editable Camera Raw masks on rendered RGB layers. [Qualification](docs/SOURCE_PUBLICATION_859.md).
 
 **Source checkpoint 858.** Camera Raw automatic mask overlay. [Qualification](docs/SOURCE_PUBLICATION_858.md).

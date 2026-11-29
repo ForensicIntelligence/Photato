@@ -20,6 +20,25 @@ final class RawLandscapeWorkflowTests: XCTestCase {
     return try Data(contentsOf: output)
   }
 
+  func testRenderedLandscapeCreatesSeparateArchitectureAndMountainMasks() async throws {
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/Raw/landscape-hotel-nps.jpg")
+    let document = try RasterIO.read(Data(contentsOf: fixture))
+    let layer = try XCTUnwrap(document.layers.first)
+    guard case .raster(let pixels) = layer.content else { return XCTFail("The fixture must be a rendered photo.") }
+    let request = CameraRawMaskDetection.landscape(.init(features: [.architecture, .mountains], separateMasks: true))
+    let detected = try await request.settings(for: pixels, base: CameraRawSettings(), detector: VisionForegroundDetector())
+    let masks = try XCTUnwrap(detected.settings.renderedMasks)
+    XCTAssertEqual(Set(masks.map(\.name)), ["Architecture", "Mountains"])
+    XCTAssertEqual(Set(masks.map(\.id)).count, 2)
+    XCTAssertTrue(masks.allSatisfy { $0.automatic?.region == .landscape })
+    XCTAssertEqual(Set(masks.compactMap { $0.automatic?.width }), [640])
+    XCTAssertEqual(Set(masks.compactMap { $0.automatic?.height }), [480])
+    XCTAssertNotEqual(masks[0].automatic, masks[1].automatic)
+    let roundTrip = try CameraRawSettings.decodeJSON(JSONEncoder().encode(detected.settings))
+    XCTAssertEqual(roundTrip.renderedMasks, masks)
+  }
+
   @MainActor func testAuthenticatedLandscapeCreatesOneEditableGroupAndUndoRestoresSource() async throws {
     let bytes = try hotelDNG()
     let original = try RawSourceIO.open(bytes, fileName: "Mountain hotel.dng")

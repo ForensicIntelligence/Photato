@@ -151,8 +151,26 @@ extension AutomationCommand {
 
   func rawAutomaticMaskCommand(_ document: CraftDocument, detector: any ForegroundDetecting) async throws -> Command {
     guard parameters["settings"] == nil, parameters["xmp"] == nil,
-      parameters["maskGroupEdit"] == nil, parameters["maskComponentCopy"] == nil, parameters["maskComponentDelete"] == nil,
-      case .object(let fields) = parameters["automaticMask"],
+      parameters["maskGroupEdit"] == nil, parameters["maskComponentCopy"] == nil, parameters["maskComponentDelete"] == nil else {
+      throw AutomationFailure(status: 400, message: "Supply one automatic RAW mask request.")
+    }
+    let request = try automaticCameraRawMaskRequest()
+    let (layerID, _) = try rawTarget(document)
+    switch request {
+    case .automatic(let edit):
+      return try await RawSourceIO.automaticMaskCommand(edit, in: document, layerID: layerID,
+        allInstances: rawAllInstances(), detector: detector)
+    case .landscape(let edit):
+      return try await RawSourceIO.landscapeMaskCommand(edit, in: document, layerID: layerID,
+        allInstances: rawAllInstances())
+    case .people(let edit):
+      return try await RawSourceIO.peopleMaskCommand(edit, in: document, layerID: layerID,
+        allInstances: rawAllInstances())
+    }
+  }
+
+  func automaticCameraRawMaskRequest() throws -> CameraRawMaskDetection {
+    guard case .object(let fields) = parameters["automaticMask"],
       Set(fields.keys).isSubset(of: ["region", "targetMaskID", "operation", "objectGuide", "features", "separateMasks", "personIndex"]),
       case .string(let label) = fields["region"],
       let region = RawAutomaticMask.Region(rawValue: label) else {
@@ -193,14 +211,12 @@ extension AutomationCommand {
         }
         separate = enabled
       } else { separate = region == .landscape && target == nil }
-      let (layerID, _) = try rawTarget(document)
       if region == .landscape {
         guard fields["personIndex"] == nil else {
           throw AutomationFailure(status: 400, message: "personIndex only applies to People masks.")
         }
-        return try await RawSourceIO.landscapeMaskCommand(.init(features: features(RawLandscapeFeature.self),
-          separateMasks: separate, target: target, operation: operation), in: document, layerID: layerID,
-          allInstances: rawAllInstances())
+        return try .landscape(.init(features: features(RawLandscapeFeature.self),
+          separateMasks: separate, target: target, operation: operation))
       }
       let personIndex: Int?
       if let value = fields["personIndex"] {
@@ -214,8 +230,7 @@ extension AutomationCommand {
         throw AutomationFailure(status: 400, message: "Entire Person cannot be combined with individual features.")
       }
       let recipe = try RawPeopleMaskRecipe(personIndex: personIndex, features: selected)
-      return try await RawSourceIO.peopleMaskCommand(.init(recipe: recipe, separateMasks: separate,
-        target: target, operation: operation), in: document, layerID: layerID, allInstances: rawAllInstances())
+      return .people(.init(recipe: recipe, separateMasks: separate, target: target, operation: operation))
     }
     guard fields["features"] == nil, fields["separateMasks"] == nil, fields["personIndex"] == nil else {
       throw AutomationFailure(status: 400, message: "Use feature selection or separateMasks with Landscape or People.")
@@ -235,10 +250,7 @@ extension AutomationCommand {
       guard region != .object else { throw AutomationFailure(status: 400, message: "Objects requires objectGuide.") }
       guide = nil
     }
-    let (layerID, _) = try rawTarget(document)
-    return try await RawSourceIO.automaticMaskCommand(
-      .init(region: region, target: target, operation: operation, objectGuide: guide),
-      in: document, layerID: layerID, allInstances: rawAllInstances(), detector: detector)
+    return .automatic(.init(region: region, target: target, operation: operation, objectGuide: guide))
   }
 }
 extension AutomationService {
