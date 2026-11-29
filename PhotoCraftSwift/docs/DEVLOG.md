@@ -902,7 +902,20 @@ For a readable account of the project from the beginning, see [Photato developme
 | 881 | 2026-11-29 | [Calibrate local sharpening and softening](#dev-step-881) |
 | 882 | 2026-11-29 | [Improve Camera Raw sharpening at common Amount settings](#dev-step-882) |
 | 883 | 2026-11-29 | [Improve Camera Raw edge masking during sharpening](#dev-step-883) |
+| 884 | 2026-11-29 | [Improve Camera Raw sharpening across the Radius range](#dev-step-884) |
 <!-- history-index:end -->
+
+<a id="dev-step-884"></a>
+
+## 2026-11-29 — Step 884 — Improve Camera Raw sharpening across the Radius range
+
+Global sharpening changes smoothly with Radius. Sixteen measured settings moved closer to Adobe Camera Raw across two owned charts. At Radius 3, mean error on the held-out chart fell from 4.890 to 1.991 RGB8 levels. The established positive local sharpening response remained byte-identical on the two measured cases. The widest settings still amplify some fine textures too strongly.
+
+The 15 focused Debug checks and 673 optimized checks per architecture passed. The Intel lane ran under Rosetta. The signed Universal macOS 14+ ZIP passed both launch checks. It contains 104,391,737 bytes with SHA-256 `740cb339cc20cdbd44faf875add2f0acd61cdc8929082aeedeb2cd33c1279591`.
+
+**Development progress.** 24d 0h 15m 14s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-884) · [Qualification](SOURCE_PUBLICATION_884.md).
 
 <a id="dev-step-883"></a>
 

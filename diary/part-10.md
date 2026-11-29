@@ -1,5 +1,15 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-29 — Step 884 — Improve Camera Raw sharpening across the Radius range
+
+Global sharpening changes smoothly with Radius. Sixteen measured settings moved closer to Adobe Camera Raw across two owned charts. At Radius 3, mean error on the held-out chart fell from 4.890 to 1.991 RGB8 levels. The established positive local sharpening response remained byte-identical on the two measured cases. The widest settings still amplify some fine textures too strongly.
+
+The 15 focused Debug checks and 673 optimized checks per architecture passed. The Intel lane ran under Rosetta. The signed Universal macOS 14+ ZIP passed both launch checks. It contains 104,391,737 bytes with SHA-256 `740cb339cc20cdbd44faf875add2f0acd61cdc8929082aeedeb2cd33c1279591`.
+
+**Development progress.** 24d 0h 15m 14s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-884) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_884.md).
+
 ## 2026-11-29 — Step 883 — Improve Camera Raw edge masking during sharpening
 
 The Detail renderer responds more gradually as Masking increases. Six RGB8 comparisons moved closer to Photoshop 2026 Camera Raw on two owned charts. On the held-out chart, the mean error at Masking 40 fell from 1.376 to 0.987 RGB8 levels. Dense and paged output agreed at eight and sixteen bits. Edge profiles and color reconstruction still differ from the Adobe references.

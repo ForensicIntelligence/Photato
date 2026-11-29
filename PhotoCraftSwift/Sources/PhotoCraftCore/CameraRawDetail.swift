@@ -1,6 +1,51 @@
 import Foundation
 
 extension CameraRawEngine {
+  struct SharpeningBlur {
+    let passes: Float
+    let boxRadius: Int
+    let widerWeight: Float
+
+    init(radius: Float, scale: Float) {
+      // A single radius-one box is the measured starting point at Radius 1.
+      // Blend successive passes to change the variance smoothly between settings.
+      if scale <= 1 {
+        passes = radius * scale * scale
+        boxRadius = 1
+        widerWeight = 0
+      } else {
+        passes = radius
+        // At larger scales, mix nearby box widths to match the scaled
+        // second moment while keeping the pass count bounded.
+        let varianceUnits = 2 * scale * scale
+        let lower = Int((sqrt(1 + 4 * varianceUnits) - 1) / 2)
+        boxRadius = lower
+        widerWeight = (varianceUnits - Float(lower * (lower + 1))) / Float(2 * (lower + 1))
+      }
+    }
+
+    func matchesGaussian(sigma: Float) -> Bool {
+      guard widerWeight == 0, passes.rounded(.down) == passes else { return false }
+      let radii = M.gaussianRadii(sigma).filter { $0 > 0 }
+      return radii.count == Int(passes) && radii.allSatisfy { $0 == boxRadius }
+    }
+
+    func apply<Plane>(to source: Plane, box: (Plane, Int) throws -> Plane,
+      mix: (Plane, Plane, Float) throws -> Plane) throws -> Plane {
+      func pass(_ plane: Plane) throws -> Plane {
+        let narrow = try box(plane, boxRadius)
+        guard widerWeight > 0 else { return narrow }
+        return try mix(narrow, box(plane, boxRadius + 1), widerWeight)
+      }
+      var plane = source
+      let wholePasses = Int(passes)
+      for _ in 0..<wholePasses { plane = try pass(plane) }
+      let partialPass = passes - Float(wholePasses)
+      guard partialPass > 0 else { return plane }
+      return try mix(plane, pass(plane), partialPass)
+    }
+  }
+
   struct DetailSettings {
     private static let maximumGlobalCorrection: Float = 0.125
 
@@ -9,7 +54,8 @@ extension CameraRawEngine {
     let luminanceKeep: Float
     let colorSigma: Float
     let colorKeep: Float
-    let sharpenSigma: Float
+    let sharpeningBlur: SharpeningBlur
+    let localSharpenSigma: Float
     let moderateSofteningSigma: Float
     let strongSofteningSigma: Float
     let maskSigma: Float
@@ -26,7 +72,8 @@ extension CameraRawEngine {
       luminanceKeep = settings.noiseLuminanceDetail / 100 * 0.5
       colorSigma = max(settings.noiseColor / 100 * 6 * settings.pixelScale, 0.3)
       colorKeep = settings.noiseColorDetail / 100 * 0.3
-      sharpenSigma = max(settings.sharpenRadius * settings.pixelScale, 0.3)
+      sharpeningBlur = SharpeningBlur(radius: settings.sharpenRadius, scale: settings.pixelScale)
+      localSharpenSigma = max(settings.sharpenRadius * settings.pixelScale, 0.3)
       moderateSofteningSigma = 3.375 * settings.pixelScale
       strongSofteningSigma = 4.375 * settings.pixelScale
       maskSigma = max(settings.pixelScale, 0.5)
@@ -40,7 +87,7 @@ extension CameraRawEngine {
       sharpenDetail = 0.5 + 0.5 * settings.sharpenDetail / 100
     }
 
-    func sharpen(_ sample: Float, blurred: Float, index: Int, width: Int, height: Int,
+    func sharpen(_ sample: Float, blurred: Float, locallyBlurred: Float, index: Int, width: Int, height: Int,
       mask: UnsafeBufferPointer<Float>, localAmount: Float, softened: Float?, stronglySoftened: Float?) -> Float {
       if localAmount < -50, let softened, let stronglySoftened {
         // Use the measured moderate and strong blur scales, with a continuous onset at −50.
@@ -60,7 +107,7 @@ extension CameraRawEngine {
         weight = M.smooth(0, maskThreshold, sqrt(gx * gx + gy * gy))
       }
       let highPass = sample - blurred
-      let localDetail = min(sharpenLimit, max(-sharpenLimit, highPass)) * sharpenDetail
+      let localDetail = min(sharpenLimit, max(-sharpenLimit, sample - locallyBlurred)) * sharpenDetail
       let limit = Self.maximumGlobalCorrection
       let globalResponse = sharpenAmount == 0 ? 0 : tanh(highPass * sharpenDetail * sharpenAmount / limit)
 
@@ -97,9 +144,22 @@ extension CameraRawEngine {
       }
     }
     if detail.sharpenAmount != 0 || localSharpness != nil {
-      let sharpens = detail.sharpenAmount > 0 || localSharpness?.canSharpen == true
-      let blur = sharpens ? try M.gaussian(y, w, h, detail.sharpenSigma) : y
-      let mask = sharpens && s.sharpenMasking > 0 ? try M.gaussian(y, w, h, detail.maskSigma) : y
+      let sharpensGlobally = detail.sharpenAmount > 0
+      let sharpensLocally = localSharpness?.canSharpen == true
+      let blur = sharpensGlobally ? try detail.sharpeningBlur.apply(to: y, box: { try M.box($0, w, h, $1) },
+        mix: { original, filtered, weight in
+          var output = original
+          for row in stride(from: 0, to: output.count, by: w) {
+            try Task.checkCancellation()
+            for i in row..<(row + w) { output[i] += (filtered[i] - original[i]) * weight }
+          }
+          return output
+        }) : y
+      // Positive local masks retain their calibrated radius response.
+      let localBlur = sharpensLocally && !(sharpensGlobally && detail.sharpeningBlur.matchesGaussian(sigma: detail.localSharpenSigma))
+        ? try M.gaussian(y, w, h, detail.localSharpenSigma) : blur
+      let mask = (sharpensGlobally || sharpensLocally) && s.sharpenMasking > 0
+        ? try M.gaussian(y, w, h, detail.maskSigma) : y
       let softened = localSharpness?.canSoften == true
         ? try M.gaussian(y, w, h, detail.moderateSofteningSigma) : nil
       let stronglySoftened = localSharpness?.canSoften == true
@@ -109,7 +169,8 @@ extension CameraRawEngine {
           try Task.checkCancellation()
           for px in 0..<w {
             let i = py * w + px
-            y[i] = detail.sharpen(y[i], blurred: blur[i], index: i, width: w, height: h, mask: mask,
+            y[i] = detail.sharpen(y[i], blurred: blur[i], locallyBlurred: localBlur[i],
+              index: i, width: w, height: h, mask: mask,
               localAmount: localSharpness?.amount(at: i) ?? 0,
               softened: softened?[i], stronglySoftened: stronglySoftened?[i])
           }

@@ -164,6 +164,85 @@ final class RenderedCameraRawMaskTests: XCTestCase {
     }
   }
 
+  func testSharpenRadiusMatchesMeasuredAdobeEdgeWidth() throws {
+    let source = try raster(RasterIO.read(sharpnessReference("Owned-Global-Detail-Holdout.png",
+      directory: "camera-raw-global-sharpness-882")))
+    let cases: [(detail: Float, masking: Float, meanLimit: Double, peakLimit: Int)] = [
+      (25, 0, 1.06, 22), (60, 0, 1.27, 25), (60, 20, 1.25, 32), (60, 40, 1.04, 43)
+    ]
+    for test in cases {
+      let label = "Detail\(Int(test.detail))-Radius14-Masking\(Int(test.masking))"
+      let fixture = "Owned-Global-Detail-Holdout-Adobe-\(label).png"
+      let directory = test.masking == 40 ? "camera-raw-global-sharpness-882" : "camera-raw-sharpen-masking-883"
+      let adobe = try raster(RasterIO.read(sharpnessReference(fixture, directory: directory)))
+      var settings = CameraRawSettings()
+      settings.sharpenAmount = 60
+      settings.sharpenRadius = 1.4
+      settings.sharpenDetail = test.detail
+      settings.sharpenMasking = test.masking
+      let actual = try CameraRawEngine.develop(source, settings: settings)
+      let error = codeError(actual, versus: adobe, scale: 255, rows: 0..<source.height)
+      let mean = Double(error.total) / Double(source.width * source.height * 3)
+      XCTAssertLessThanOrEqual(mean, test.meanLimit, label)
+      XCTAssertLessThanOrEqual(error.maximum, test.peakLimit, label)
+      let paged = try CameraRawEngine.developPaged(source, settings: settings)
+      XCTAssertEqual(try paged.rgbaData(depth: .u8), try actual.rgbaData(depth: .u8), label)
+
+      let highDepth = try source.converted(to: .u16)
+      XCTAssertEqual(try CameraRawEngine.developPaged(highDepth, settings: settings).rgbaData(depth: .u16),
+        try CameraRawEngine.develop(highDepth, settings: settings).rgbaData(depth: .u16), label)
+    }
+  }
+
+  func testSharpenRadiusMatchesIndependentMinimumAndMaximumReferences() throws {
+    let source = try raster(RasterIO.read(sharpnessReference("Owned-Masked-Detail.png")))
+    let cases: [(radius: Float, name: String, meanLimit: Double, peakLimit: Int)] = [
+      (0.5, "Radius05-Detail25-Masking0-Original", 0.60, 17),
+      (2.5, "Radius25-Detail25-Masking0-Original", 1.46, 21),
+      (3, "Radius30-Detail25-Masking0-Original", 2.05, 25)
+    ]
+    for test in cases {
+      let directory = "camera-raw-sharpen-radius-884"
+      let settings = try CameraRawXMP.read(sharpnessReference("\(test.name).xmp", directory: directory))
+      let adobe = try raster(RasterIO.read(sharpnessReference("Owned-Masked-Detail-Adobe-\(test.name).png",
+        directory: directory)))
+      XCTAssertEqual(settings.sharpenRadius, test.radius)
+      let actual = try CameraRawEngine.develop(source, settings: settings)
+      let error = codeError(actual, versus: adobe, scale: 255, rows: 0..<source.height)
+      let mean = Double(error.total) / Double(source.width * source.height * 3)
+      XCTAssertLessThanOrEqual(mean, test.meanLimit, test.name)
+      XCTAssertLessThanOrEqual(error.maximum, test.peakLimit, test.name)
+      let paged = try CameraRawEngine.developPaged(source, settings: settings)
+      XCTAssertEqual(try paged.rgbaData(depth: .u8), try actual.rgbaData(depth: .u8), test.name)
+    }
+  }
+
+  func testPositiveLocalSharpeningRetainsItsCalibratedWideRadius() throws {
+    let source = try raster(RasterIO.read(sharpnessReference("Owned-Masked-Detail.png")))
+    var settings = try CameraRawXMP.read(sharpnessReference("Local-Positive50-Radius25.xmp",
+      directory: "camera-raw-sharpen-radius-884"))
+    let adobe = try raster(RasterIO.read(sharpnessReference("Adobe-Local-Sharpness-Plus50-Radius25.png")))
+    let actual = try CameraRawEngine.develop(source, settings: settings)
+    let covered = 0..<195
+    let error = codeError(actual, versus: adobe, scale: 255, rows: covered)
+    XCTAssertLessThanOrEqual(Double(error.total) / Double(source.width * covered.count * 3), 0.62)
+    XCTAssertLessThanOrEqual(error.maximum, 12)
+
+    let masks = try XCTUnwrap(settings.renderedMasks)
+    settings.renderedMasks = nil
+    settings.sharpenAmount = 60
+    let local = try XCTUnwrap(CameraRawLocalSharpness(masks: masks, width: source.width, height: source.height,
+      globalAmount: settings.sharpenAmount, luminance: nil, color: nil))
+    let mixed = try CameraRawEngine.develop(source, settings: settings, localSharpness: local,
+      maximumPixels: RasterFilterEngine.maximumPixels)
+    let paged = try CameraRawEngine.developPaged(source, settings: settings, localSharpness: local)
+    XCTAssertEqual(try paged.rgbaData(depth: .u8), try mixed.rgbaData(depth: .u8))
+    let global = try CameraRawEngine.develop(source, settings: settings)
+    let outside = IntRect(x: 0, y: 278, width: source.width, height: source.height - 278)
+    XCTAssertEqual(try mixed.cropped(to: outside), try global.cropped(to: outside))
+    XCTAssertNotEqual(try mixed.rgbaData(depth: .u8), try global.rgbaData(depth: .u8))
+  }
+
   func testLocalSharpnessSuppressesGlobalGainAdditively() throws {
     let source = try raster(RasterIO.read(sharpnessReference("Owned-Masked-Detail.png"))).converted(to: .u16)
     func render(_ suffix: String) throws -> Surface {

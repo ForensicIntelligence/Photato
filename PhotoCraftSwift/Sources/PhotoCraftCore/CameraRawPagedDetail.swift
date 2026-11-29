@@ -36,27 +36,34 @@ extension CameraRawEngine {
       cr = try cr.mixing(cr.gaussian(sigma: detail.colorSigma), keeping: detail.colorKeep)
     }
     if detail.sharpenAmount != 0 || localSharpness != nil {
-      let sharpens = detail.sharpenAmount > 0 || localSharpness?.canSharpen == true
-      let blur = sharpens ? try luma.gaussian(sigma: detail.sharpenSigma) : luma
-      let mask = sharpens && s.sharpenMasking > 0 ? try luma.gaussian(sigma: detail.maskSigma) : luma
+      let sharpensGlobally = detail.sharpenAmount > 0
+      let sharpensLocally = localSharpness?.canSharpen == true
+      let blur = sharpensGlobally ? try detail.sharpeningBlur.apply(to: luma, box: { try $0.box(radius: $1) },
+        mix: { original, filtered, weight in try filtered.mixing(original, keeping: weight) }) : luma
+      let localBlur = sharpensLocally && !(sharpensGlobally && detail.sharpeningBlur.matchesGaussian(sigma: detail.localSharpenSigma))
+        ? try luma.gaussian(sigma: detail.localSharpenSigma) : blur
+      let mask = (sharpensGlobally || sharpensLocally) && s.sharpenMasking > 0 ? try luma.gaussian(sigma: detail.maskSigma) : luma
       let softened = localSharpness?.canSoften == true ? try luma.gaussian(sigma: detail.moderateSofteningSigma) : nil
       let stronglySoftened = localSharpness?.canSoften == true ? try luma.gaussian(sigma: detail.strongSofteningSigma) : nil
       luma = try luma.withSamples { y in
         try blur.withSamples { smooth in
-          try mask.withSamples { mask in
-            func adjust(_ soft: UnsafeBufferPointer<Float>?, _ strong: UnsafeBufferPointer<Float>?) throws -> DetailPlane {
-              try DetailPlane(width: w, height: h, values: { i in
-                detail.sharpen(y[i], blurred: smooth[i], index: i, width: w, height: h, mask: mask,
-                  localAmount: localSharpness?.amount(at: i) ?? 0,
-                  softened: soft?[i], stronglySoftened: strong?[i])
-              })
-            }
-            if let softened, let stronglySoftened {
-              return try softened.withSamples { soft in
-                try stronglySoftened.withSamples { strong in try adjust(soft, strong) }
+          try localBlur.withSamples { localSmooth in
+            try mask.withSamples { mask in
+              func adjust(_ soft: UnsafeBufferPointer<Float>?, _ strong: UnsafeBufferPointer<Float>?) throws -> DetailPlane {
+                try DetailPlane(width: w, height: h, values: { i in
+                  detail.sharpen(y[i], blurred: smooth[i], locallyBlurred: localSmooth[i],
+                    index: i, width: w, height: h, mask: mask,
+                    localAmount: localSharpness?.amount(at: i) ?? 0,
+                    softened: soft?[i], stronglySoftened: strong?[i])
+                })
               }
+              if let softened, let stronglySoftened {
+                return try softened.withSamples { soft in
+                  try stronglySoftened.withSamples { strong in try adjust(soft, strong) }
+                }
+              }
+              return try adjust(nil, nil)
             }
-            return try adjust(nil, nil)
           }
         }
       }

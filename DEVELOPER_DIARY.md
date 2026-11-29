@@ -2,7 +2,17 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **883** · The 10 most recent entries, newest first.
+Source build **884** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 884 — Improve Camera Raw sharpening across the Radius range
+
+Global sharpening changes smoothly with Radius. Sixteen measured settings moved closer to Adobe Camera Raw across two owned charts. At Radius 3, mean error on the held-out chart fell from 4.890 to 1.991 RGB8 levels. The established positive local sharpening response remained byte-identical on the two measured cases. The widest settings still amplify some fine textures too strongly.
+
+The 15 focused Debug checks and 673 optimized checks per architecture passed. The Intel lane ran under Rosetta. The signed Universal macOS 14+ ZIP passed both launch checks. It contains 104,391,737 bytes with SHA-256 `740cb339cc20cdbd44faf875add2f0acd61cdc8929082aeedeb2cd33c1279591`.
+
+**Development progress.** 24d 0h 15m 14s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-884) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_884.md).
 
 ## 2026-11-29 — Step 883 — Improve Camera Raw edge masking during sharpening
 
@@ -91,9 +101,3 @@ Both optimized builds passed 660 selected methods. The Intel slice ran under Ros
 **Development progress.** 23d 19h 55m 20s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-875) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_875.md).
-
-## 2026-11-29 — Step 874 — Test a neutral negative Dehaze curve
-
-The first negative Dehaze curve lifted the RGB channels toward white. Four references improved. On the new warm scene, the 99th-percentile error rose from 36 to 40 codes and the peak rose from 41 to 42. Build 874 stayed local.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-874).
