@@ -607,12 +607,14 @@ public enum RawSourceIO {
         sensor = SensorRaster(key: key, pixels: sensor.pixels, info: sensor.info, luminance: luminance)
       }
     }
-    let exposed = try applyingMaskedExposure(masks, to: sensor, settings: settings,
+    let exposed = try applyingLinearExposure(masks, to: sensor, settings: settings,
       residentPixelLimit: residentPixelLimit)
+    var rgb = settings.adjustments
     if exposed != nil {
+      rgb.exposure = 0
       for index in masks.indices { masks[index][.exposure] = 0 }
     }
-    let developed = try CameraRawEngine.develop(exposed ?? sensor.pixels, settings: settings.adjustments,
+    let developed = try CameraRawEngine.develop(exposed ?? sensor.pixels, settings: rgb,
       maximumPixels: maximumPixels)
     let locallyDeveloped = try RawLinearMaskRenderer.develop(developed, masks: masks,
       luminance: sensor.luminance, maximumPixels: maximumPixels)
@@ -644,11 +646,12 @@ public enum RawSourceIO {
     return LuminanceRaster(key: key, pixels: try RawLuminanceInput.pagedLuminance(image))
   }
 
-  private static func applyingMaskedExposure(_ masks: [RawLocalMask], to sensor: SensorRaster,
+  private static func applyingLinearExposure(_ masks: [RawLocalMask], to sensor: SensorRaster,
     settings: RawDevelopment, residentPixelLimit: Int) throws -> Surface? {
     let source = sensor.pixels
     let size = CGSize(width: source.width, height: source.height)
-    guard let exposure = try RawSensorExposure(masks: masks, size: size, luminance: sensor.luminance) else { return nil }
+    guard let exposure = try RawSensorExposure(masks: masks, size: size, luminance: sensor.luminance,
+      globalEV: Double(settings.adjustments.exposure)) else { return nil }
     let (raw, info) = try decoder(sensor.key.data, version: settings.decoderVersion)
     let orientation = settings.orientation == nil ? (info.sourceOrientation ?? .up) : .up
     let filter = RawSensorExposureFilter(exposure: exposure, orientation: orientation)

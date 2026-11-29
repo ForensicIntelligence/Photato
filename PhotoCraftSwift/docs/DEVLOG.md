@@ -859,7 +859,26 @@ For a readable account of the project from the beginning, see [Photato developme
 | 838 | 2026-11-28 | [Apply masked exposure before the Camera Raw tone curve](#dev-step-838) |
 | 839 | 2026-11-28 | [Edit Camera Raw compound gradient masks](#dev-step-839) |
 | 840 | 2026-11-28 | [Select brightness bands with Camera Raw Luminance Range](#dev-step-840) |
+| 841 | 2026-11-28 | [Apply global RAW Exposure before tone mapping](#dev-step-841) |
 <!-- history-index:end -->
+
+<a id="dev-step-841"></a>
+
+## 2026-11-28 — Step 841 — Apply global RAW Exposure before tone mapping
+
+**Qualified source checkpoint.** The base is build 840 at `d5a3c2870903e6e4567c47558f4e99e84221a5c9`.
+
+The Light panel’s global Exposure control now works in the RAW decoder’s linear stage. Global and local mask exposure share the same gain. When their combined EV reaches zero, the decoded samples are retained exactly. Older RAW recipes with a nonzero global Exposure can render differently when redeveloped. The separate Sensor Exposure control and the rendered Camera Raw Filter keep their existing behavior.
+
+Adobe Camera Raw exported twelve 16-bit TIFFs from owned gray and chromatic Bayer fixtures. The change reduced mean absolute channel error on all ten adjusted renders, from 1,670.04–6,575.33 to 405.63–1,516.38 codes. Both unedited Photato controls matched build 840 byte for byte. Adobe pixels still differ.
+
+In a live Camera Raw session, a drag to −1.01 EV darkened the preview and changed the histogram. One Undo restored the original exposure. The editable range kept its limits and no longer exposed an empty spatial overlay to assistive tools. A searchable Photato Help article covers Luminance Range.
+
+An independent decoder-control probe and a uniform mask both reduced the largest exposure error. The shared gain retains the immutable sensor cache and keeps global and local edits additive. The first optimized run exposed an earlier large-RAW test built around a post-tone reference. Compared two regions with a separate uniform RAW mask before the RGB settings, and retained the archive round-trip and original-file checks. Repeated both complete optimized test lanes.
+
+Both optimized builds passed 528 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 7h 28m 50s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-840"></a>
 

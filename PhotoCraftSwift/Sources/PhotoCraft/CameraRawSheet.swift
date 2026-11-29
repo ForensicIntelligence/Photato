@@ -148,7 +148,7 @@ struct CameraRawSheet: View {
                       RawRadialMaskCanvas(layout: layout, selection: gradientCanvasSelection,
                         drawing: gradientTool == .radial, showOverlay: showMaskOverlay && !combinedOverlay,
                         feather: radialFeather, focusCanvas: focusMaskCanvas, commit: commitGradientGeometry)
-                    } else {
+                    } else if gradientTool == .linear || gradientCanvasSelection != nil {
                       RawLinearMaskCanvas(layout: layout, selection: gradientCanvasSelection,
                         drawing: gradientTool == .linear, showOverlay: showMaskOverlay && !combinedOverlay,
                         focusCanvas: focusMaskCanvas, commit: commitGradientGeometry)

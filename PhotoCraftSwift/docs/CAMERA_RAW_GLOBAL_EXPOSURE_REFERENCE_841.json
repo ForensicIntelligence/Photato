@@ -1,0 +1,110 @@
+{
+  "unmaskedCases": {
+    "neutral-base": {
+      "exposureEV": 0,
+      "sensor": "f0fe210c27721ecbfa486b05e13c7b9afef05e5a78df035194f82d63a34ff11f",
+      "build840": 133.915741,
+      "candidate841": 133.915741,
+      "adobeSHA256": "6678b33be382962d720bccee68353bc91783a916e91c10055eaff751500c4fb4"
+    },
+    "neutral-minus2": {
+      "exposureEV": -2,
+      "sensor": "f0fe210c27721ecbfa486b05e13c7b9afef05e5a78df035194f82d63a34ff11f",
+      "build840": 6035.823148,
+      "candidate841": 405.628704,
+      "adobeSHA256": "4946ab8e9c2a1a0f3a42a70f8714dd6131ce68fda51d2a2b47e7c27168a917b5"
+    },
+    "neutral-minushalf": {
+      "exposureEV": -0.5,
+      "sensor": "f0fe210c27721ecbfa486b05e13c7b9afef05e5a78df035194f82d63a34ff11f",
+      "build840": 4113.041667,
+      "candidate841": 788.917593,
+      "adobeSHA256": "89ecd9c111550c3ab18c6cdcf6eb6fbf8703452a3b28b88bdb504f49feed336a"
+    },
+    "neutral-plushalf": {
+      "exposureEV": 0.5,
+      "sensor": "f0fe210c27721ecbfa486b05e13c7b9afef05e5a78df035194f82d63a34ff11f",
+      "build840": 1889.44537,
+      "candidate841": 527.606481,
+      "adobeSHA256": "f11f0e97821c2cc9834ac050808bcb41975df2085e632268aa6f07846718e1d6"
+    },
+    "neutral-plus1": {
+      "exposureEV": 1,
+      "sensor": "f0fe210c27721ecbfa486b05e13c7b9afef05e5a78df035194f82d63a34ff11f",
+      "build840": 2157.087037,
+      "candidate841": 872.564815,
+      "adobeSHA256": "106af39a269f024c8a9bd06f6c443310e091873e12192dd98c0d3b00b2279645"
+    },
+    "neutral-plus2": {
+      "exposureEV": 2,
+      "sensor": "f0fe210c27721ecbfa486b05e13c7b9afef05e5a78df035194f82d63a34ff11f",
+      "build840": 1670.039815,
+      "candidate841": 861.939815,
+      "adobeSHA256": "516d670194f449ecf85459f7ec2e4d169fd07daa9553ee9abc815263b2d7d5a2"
+    },
+    "color-base": {
+      "exposureEV": 0,
+      "sensor": "534342abdd500b78dfa29bc502a89ac1aa1c286c1b4c242be80b2957a3ef3832",
+      "build840": 1402.293779,
+      "candidate841": 1402.293779,
+      "adobeSHA256": "0b1ff72490e16ad34b23c82e2ec76b4660fefd1fa7ff95b507e5ac2bdf23fa15"
+    },
+    "color-minus2": {
+      "exposureEV": -2,
+      "sensor": "534342abdd500b78dfa29bc502a89ac1aa1c286c1b4c242be80b2957a3ef3832",
+      "build840": 6575.329751,
+      "candidate841": 1433.86834,
+      "adobeSHA256": "c3e95e14a0316b23430607b6824b8eb405cb86978b53e1cd28007ef5554fdce5"
+    },
+    "color-minushalf": {
+      "exposureEV": -0.5,
+      "sensor": "534342abdd500b78dfa29bc502a89ac1aa1c286c1b4c242be80b2957a3ef3832",
+      "build840": 3379.757734,
+      "candidate841": 1516.379843,
+      "adobeSHA256": "811945e7a0d9bd68c69e7d8656b37909f511baa6072caaf2bf084c211a161ecf"
+    },
+    "color-plushalf": {
+      "exposureEV": 0.5,
+      "sensor": "534342abdd500b78dfa29bc502a89ac1aa1c286c1b4c242be80b2957a3ef3832",
+      "build840": 2609.790259,
+      "candidate841": 1498.566856,
+      "adobeSHA256": "6c9a03f555b7b955a248ad244ad78ea7b4bb4a41fadb9e886074f6266c97b84e"
+    },
+    "color-plus1": {
+      "exposureEV": 1,
+      "sensor": "534342abdd500b78dfa29bc502a89ac1aa1c286c1b4c242be80b2957a3ef3832",
+      "build840": 3397.638665,
+      "candidate841": 1437.167906,
+      "adobeSHA256": "27a5a428c50cbbdd484d38fa719a3ba4cb48422dbb40474bcab02d02379be793"
+    },
+    "color-plus2": {
+      "exposureEV": 2,
+      "sensor": "534342abdd500b78dfa29bc502a89ac1aa1c286c1b4c242be80b2957a3ef3832",
+      "build840": 2597.131271,
+      "candidate841": 1388.778015,
+      "adobeSHA256": "68aff342eea1e8fb7f14f1a402b9525b6995ead862f026d6ad84f7c6dc6ccc28"
+    }
+  },
+  "adobeGlobalMinusOneWithRanges": {
+    "cal-00": {
+      "publishedStyleRGB": 7325.34907,
+      "combinedBeforeTone": 2115.47222,
+      "runtimeMatchesIndependentProbe": true
+    },
+    "range-dark-soft": {
+      "publishedStyleRGB": 7608.43194,
+      "combinedBeforeTone": 2566.86065,
+      "runtimeMatchesIndependentProbe": true
+    },
+    "range-middle-hard": {
+      "publishedStyleRGB": 6717.13796,
+      "combinedBeforeTone": 2806.00185,
+      "runtimeMatchesIndependentProbe": true
+    },
+    "range-middle-soft": {
+      "publishedStyleRGB": 6080.62546,
+      "combinedBeforeTone": 2357.66157,
+      "runtimeMatchesIndependentProbe": true
+    }
+  }
+}

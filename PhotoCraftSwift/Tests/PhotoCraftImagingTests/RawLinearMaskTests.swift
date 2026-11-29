@@ -248,15 +248,44 @@ extension RawLinearMaskTests {
     return data
   }
 
+  func testGlobalSourceExposureUsesSharedPreToneGainAndKeepsExactCancellation() throws {
+    let data = try bayerRamp()
+    let base = try RawSourceIO.render(data, settings: RawDevelopment(), depth: .u16).0
+    var global = RawDevelopment()
+    global.adjustments.exposure = -1
+    let output = try RawSourceIO.render(data, settings: global, depth: .u16).0
+    XCTAssertLessThan(output.pixel(x: 210, y: 180).g, base.pixel(x: 210, y: 180).g)
+
+    var equivalent = RawDevelopment()
+    let entireFrame = RawLocalMask(name: "Whole sensor", full: PathPoint(2, 0.5), zero: PathPoint(3, 0.5),
+      adjustments: ["exposure": -1])
+    equivalent.localMasks = [entireFrame]
+    XCTAssertEqual(try RawSourceIO.render(data, settings: equivalent, depth: .u16).0, output)
+
+    var compensating = entireFrame
+    compensating[.exposure] = 1
+    global.localMasks = [compensating]
+    XCTAssertEqual(try RawSourceIO.render(data, settings: global, depth: .u16).0, base)
+
+    let radius = RawRadialGradient(feather: 33)
+    let band = RawLocalMask(name: "Local darkening", full: PathPoint(0.2, 0.25), zero: PathPoint(0.7, 0.8),
+      adjustments: ["exposure": -0.5, "shadows": 10], radial: radius)
+    global.localMasks = [band]
+    equivalent.localMasks = [entireFrame, band]
+    XCTAssertEqual(try RawSourceIO.render(data, settings: global, depth: .u16).0,
+      try RawSourceIO.render(data, settings: equivalent, depth: .u16).0)
+  }
+
   func testSourceLuminanceKeepsNeutralCoverageAcrossExposureCropAndRotation() throws {
     let data = try bayerRamp()
     let limit = try RawLuminanceRange(lowerFeather: 0.27, lowerFull: 0.27, upperFull: 0.63, upperFeather: 0.63)
     let mask = RawLocalMask(name: "Midtones", full: PathPoint(0, 0), zero: PathPoint(1, 1),
       adjustments: ["exposure": -1], luminance: limit)
 
-    func editedBand(_ exposure: Float) throws -> (pixels: Surface, columns: [Int]) {
+    func editedBand(_ exposure: Float, global: Bool = false) throws -> (pixels: Surface, columns: [Int]) {
       var settings = RawDevelopment()
-      settings.exposure = exposure
+      if global { settings.adjustments.exposure = exposure }
+      else { settings.exposure = exposure }
       let base = try RawSourceIO.render(data, settings: settings, depth: .u16).0
       settings.localMasks = [mask]
       let edited = try RawSourceIO.render(data, settings: settings, depth: .u16).0
@@ -272,6 +301,7 @@ extension RawLinearMaskTests {
 
     let baseline = try editedBand(0)
     XCTAssertEqual(try editedBand(-1).columns, baseline.columns)
+    XCTAssertEqual(try editedBand(-1, global: true).columns, baseline.columns)
     var presented = RawDevelopment()
     presented.localMasks = [mask]
     presented.crop = try RawCropBounds(left: 0.125, top: 0.125, right: 0.875, bottom: 0.875)

@@ -1,5 +1,19 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-28 — Step 841 — Apply global RAW Exposure before tone mapping
+
+The Light panel’s global Exposure control now works in the RAW decoder’s linear stage. Global and local mask exposure share the same gain. When their combined EV reaches zero, the decoded samples are retained exactly. Older RAW recipes with a nonzero global Exposure can render differently when redeveloped. The separate Sensor Exposure control and the rendered Camera Raw Filter keep their existing behavior.
+
+Adobe Camera Raw exported twelve 16-bit TIFFs from owned gray and chromatic Bayer fixtures. The change reduced mean absolute channel error on all ten adjusted renders, from 1,670.04–6,575.33 to 405.63–1,516.38 codes. Both unedited Photato controls matched build 840 byte for byte. Adobe pixels still differ.
+
+In a live Camera Raw session, a drag to −1.01 EV darkened the preview and changed the histogram. One Undo restored the original exposure. The editable range kept its limits and no longer exposed an empty spatial overlay to assistive tools. A searchable Photato Help article covers Luminance Range.
+
+Both optimized builds passed 528 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 7h 28m 50s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-841) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_841.md).
+
 ## 2026-11-28 — Step 840 — Select brightness bands with Camera Raw Luminance Range
 
 Luminance Range now works as a standalone mask and as a component of a compound mask. The native workspace can sample a point or area, adjust the four brightness limits, invert the range, and display its luminance map. Camera Raw uses the same exposure-neutral samples for the preview, original RAW development, and Photato API.

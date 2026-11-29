@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 841.** Apply global RAW Exposure before tone mapping. [Qualification](docs/SOURCE_PUBLICATION_841.md).
+
 **Source checkpoint 840.** Select brightness bands with Luminance Range. [Qualification](docs/SOURCE_PUBLICATION_840.md).
 
 **Source checkpoint 839.** Edit Camera Raw compound gradient masks. [Qualification](docs/SOURCE_PUBLICATION_839.md).

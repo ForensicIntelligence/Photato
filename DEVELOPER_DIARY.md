@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **840** · The 10 most recent entries, newest first.
+Source build **841** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 841 — Apply global RAW Exposure before tone mapping
+
+The Light panel’s global Exposure control now works in the RAW decoder’s linear stage. Global and local mask exposure share the same gain. When their combined EV reaches zero, the decoded samples are retained exactly. Older RAW recipes with a nonzero global Exposure can render differently when redeveloped. The separate Sensor Exposure control and the rendered Camera Raw Filter keep their existing behavior.
+
+Adobe Camera Raw exported twelve 16-bit TIFFs from owned gray and chromatic Bayer fixtures. The change reduced mean absolute channel error on all ten adjusted renders, from 1,670.04–6,575.33 to 405.63–1,516.38 codes. Both unedited Photato controls matched build 840 byte for byte. Adobe pixels still differ.
+
+In a live Camera Raw session, a drag to −1.01 EV darkened the preview and changed the histogram. One Undo restored the original exposure. The editable range kept its limits and no longer exposed an empty spatial overlay to assistive tools. A searchable Photato Help article covers Luminance Range.
+
+Both optimized builds passed 528 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 7h 28m 50s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-841) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_841.md).
 
 ## 2026-11-28 — Step 840 — Select brightness bands with Camera Raw Luminance Range
 
@@ -127,15 +141,3 @@ The native clipboard transferred +0.85 EV and a separately selected 7 by 4 crop.
 The optional `raw.settings.copy` operation returns the recipe, including original sensor dimensions when needed. Apply it using `raw.synchronize`. Interchange with Adobe’s clipboard remains open.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-832) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).
-
-## 2026-11-28 — Step 831 — Synchronize Camera Raw crop and geometry
-
-Option-S opens the filmstrip’s Synchronize controls. Option-Shift-S repeats the last choices. Crop & Geometry is unchecked by default, and a batch has one Undo step.
-
-The measured Adobe transfer kept each target’s orientation and scaled the crop by the ratio of sensor diagonals. Photato matched the recorded crop coordinates within one millionth of the frame and retained 654,412 original payload bytes.
-
-88 focused Debug tests passed at this step.
-
-`raw.synchronize` accepts Crop & Geometry and also retains Geometry-only compatibility. The tested sample geometry matched across differently sized sensors. Independent RGB development in Adobe remains open.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-831) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).

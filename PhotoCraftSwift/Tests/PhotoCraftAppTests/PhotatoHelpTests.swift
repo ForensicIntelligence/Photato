@@ -17,7 +17,12 @@ final class PhotatoHelpTests: XCTestCase {
       XCTAssertTrue(route.pages.allSatisfy { identifiers.contains($0.topic) && !$0.instructions.isEmpty })
     }
     XCTAssertTrue(try XCTUnwrap(topics.first { $0.id == "masks" }).matches("black MASK"))
-    XCTAssertTrue(try XCTUnwrap(topics.first { $0.id == "raw" }).matches("dng radial"))
+    let raw = try XCTUnwrap(topics.first { $0.id == "raw" })
+    XCTAssertTrue(raw.matches("dng radial"))
+    XCTAssertTrue(raw.related.contains("raw-luminance"))
+    let range = try XCTUnwrap(topics.first { $0.id == "raw-luminance" })
+    XCTAssertTrue(range.matches("luminance midtones"))
+    XCTAssertTrue(range.matches("sample brightness feather"))
     XCTAssertFalse(topics.contains { $0.matches("no matching phrase 77") })
     XCTAssertTrue(JSONSerialization.isValidJSONObject(PhotatoHelpContent.capabilities))
   }

@@ -1,3 +1,17 @@
+## 2026-11-28 — Step 841 — Apply global RAW Exposure before tone mapping
+
+The Light panel’s global Exposure control now works in the RAW decoder’s linear stage. Global and local mask exposure share the same gain. When their combined EV reaches zero, the decoded samples are retained exactly. Older RAW recipes with a nonzero global Exposure can render differently when redeveloped. The separate Sensor Exposure control and the rendered Camera Raw Filter keep their existing behavior.
+
+Adobe Camera Raw exported twelve 16-bit TIFFs from owned gray and chromatic Bayer fixtures. The change reduced mean absolute channel error on all ten adjusted renders, from 1,670.04–6,575.33 to 405.63–1,516.38 codes. Both unedited Photato controls matched build 840 byte for byte. Adobe pixels still differ.
+
+In a live Camera Raw session, a drag to −1.01 EV darkened the preview and changed the histogram. One Undo restored the original exposure. The editable range kept its limits and no longer exposed an empty spatial overlay to assistive tools. A searchable Photato Help article covers Luminance Range.
+
+Both optimized builds passed 528 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 7h 28m 50s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-841) · [Qualification](SOURCE_PUBLICATION_841.md).
+
 ## 2026-11-28 — Step 840 — Select brightness bands with Camera Raw Luminance Range
 
 Luminance Range now works as a standalone mask and as a component of a compound mask. The native workspace can sample a point or area, adjust the four brightness limits, invert the range, and display its luminance map. Camera Raw uses the same exposure-neutral samples for the preview, original RAW development, and Photato API.
@@ -3265,11 +3279,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:840 -->
+<!-- current-status-step:841 -->
 
-Camera Raw supports editable Luminance Range masks. The Workflow Guide still opens from the workspace lightbulb. The Welcome Tour and searchable Photato Help are in the Help menu.
+Global RAW Exposure is applied before tone mapping. The editable Luminance Range workflow is documented in Photato Help. The Workflow Guide still opens from the workspace lightbulb. The Welcome Tour and searchable Photato Help are in the Help menu.
 
-[Development record](DEVLOG.md#dev-step-840) · [Qualification](SOURCE_PUBLICATION_840.md).
+[Development record](DEVLOG.md#dev-step-841) · [Qualification](SOURCE_PUBLICATION_841.md).
 
 <!-- current-status:end -->
 
@@ -4316,6 +4330,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 838 | [Apply masked exposure before the Camera Raw tone curve](DEVLOG.md#dev-step-838) |
 | 2026-11-28 | 839 | [Edit Camera Raw compound gradient masks](DEVLOG.md#dev-step-839) |
 | 2026-11-28 | 840 | [Select brightness bands with Camera Raw Luminance Range](DEVLOG.md#dev-step-840) |
+| 2026-11-28 | 841 | [Apply global RAW Exposure before tone mapping](DEVLOG.md#dev-step-841) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

@@ -1,3 +1,5 @@
+**Camera Raw preview.** Qualify the provisional Exposure drag frame and the exact source render on release. Then expand editable Camera Raw masking and continue independent RAW rendering comparisons. [Qualification](SOURCE_PUBLICATION_841.md).
+
 **Camera Raw global Exposure.** Apply source Exposure in the decoder’s linear stage and retain the separate sensor settings and rendered Camera Raw Filter behavior. Compare neutral and chromatic references, exact cancellation, and large-frame output. The Luminance Range comparisons identified a measurable error at this stage. [Luminance Range qualification](SOURCE_PUBLICATION_840.md).
 
 **Camera Raw output fidelity.** Continue comparisons on multiple camera profiles, coupled local settings and overlapping components. The native RAW decoder now uses bounded tiles for local exposure before tone mapping and keeps the unmodified source outside the affected area. [Masked exposure qualification](SOURCE_PUBLICATION_838.md).

@@ -34,10 +34,18 @@ final class RawCapacityTests: XCTestCase {
     try RawSourceIO.command(in: document, layerID: first.id, settings: settings).apply(to: &document)
     guard case .raster(let edited) = document.layers[0].content else { return XCTFail("Expected developed pixels.") }
     XCTAssertGreaterThan(edited.mappedTileCount, 0)
+    var control = try XCTUnwrap(object.rawDevelopment)
+    control.localMasks = [RawLocalMask(name: "Uniform sensor exposure", full: PathPoint(2, 0.5),
+      zero: PathPoint(3, 0.5), adjustments: ["exposure": settings.adjustments.exposure])]
+    let (exposed, _, _) = try RawSourceIO.render(original, settings: control, depth: sensor.depth)
+    XCTAssertGreaterThan(exposed.mappedTileCount, 0)
+    var postExposure = settings.adjustments
+    postExposure.exposure = 0
     for region in [IntRect(x: 23, y: 10, width: 65, height: 71),
                    IntRect(x: 8095, y: 4539, width: 97, height: 69)] {
-      let originalRegion = try sensor.cropped(to: region)
-      let expected = try CameraRawEngine.develop(originalRegion, settings: settings.adjustments)
+      let exposedRegion = try exposed.cropped(to: region)
+      XCTAssertNotEqual(exposedRegion, try sensor.cropped(to: region))
+      let expected = try CameraRawEngine.develop(exposedRegion, settings: postExposure)
       XCTAssertEqual(try edited.cropped(to: region), expected)
     }
     let archive = folder.appendingPathComponent("Large.photato")
