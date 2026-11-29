@@ -198,8 +198,8 @@ final class RenderedCameraRawMaskTests: XCTestCase {
     let source = try raster(RasterIO.read(sharpnessReference("Owned-Masked-Detail.png")))
     let cases: [(radius: Float, name: String, meanLimit: Double, peakLimit: Int)] = [
       (0.5, "Radius05-Detail25-Masking0-Original", 0.60, 17),
-      (2.5, "Radius25-Detail25-Masking0-Original", 1.46, 21),
-      (3, "Radius30-Detail25-Masking0-Original", 2.05, 25)
+      (2.5, "Radius25-Detail25-Masking0-Original", 0.84, 21),
+      (3, "Radius30-Detail25-Masking0-Original", 1.02, 25)
     ]
     for test in cases {
       let directory = "camera-raw-sharpen-radius-884"

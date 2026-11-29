@@ -2,7 +2,17 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **884** · The 10 most recent entries, newest first.
+Source build **885** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 885 — Reduce excess fine-texture sharpening at wide Camera Raw radii
+
+Camera Raw now reduces excess fine-texture sharpening at larger Radius settings. On an independent Nikon D70s file, the mean sharpening-response error at Radius 3 fell from 151.63 to 54.61 RGB16 levels. On the held-out RGB8 chart, the Radius 3 error fell from 1.991 to 0.906. Dense and file-backed output matched across 45 depth and scale cases. Full RAW colour and demosaicing still differ.
+
+The 15 focused Debug checks and 673 optimized checks per architecture passed. The Intel lane ran under Rosetta. The signed Universal macOS 14+ ZIP passed both launch checks and contains 104,394,088 bytes with SHA-256 `ed7273f5d598d592748394d44c87b9af23823f5a39d8a7087d1d076dcaacb255`.
+
+**Development progress.** 24d 0h 57m 03s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-885) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_885.md).
 
 ## 2026-11-29 — Step 884 — Improve Camera Raw sharpening across the Radius range
 
@@ -89,15 +99,3 @@ Both optimized builds passed 661 selected methods. The Intel slice ran under Ros
 The first positive Dehaze response separated color and luminance. The independent daybreak chart improved at +45. At +70 the peak error went from 74 to 85 channel levels, and build 876 stayed local.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-876).
-
-## 2026-11-29 — Step 875 — Improve negative Camera Raw Dehaze
-
-Negative Dehaze now lifts lower channel values toward the estimated atmospheric color. The native editor and authenticated Photato API use the same filter command.
-
-Photoshop output differences remain. The comparisons cover global adjustments on synthetic sRGB images. Adobe RAW sensor output, local masking and physical frame pacing remain open.
-
-Both optimized builds passed 660 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,310,969 bytes with SHA-256 `e42db4815e02e389046be3cdc802fd1d2315937332c7c3ccb45fbdd94169e3ba`.
-
-**Development progress.** 23d 19h 55m 20s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-875) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_875.md).

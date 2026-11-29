@@ -55,6 +55,8 @@ extension CameraRawEngine {
     let colorSigma: Float
     let colorKeep: Float
     let sharpeningBlur: SharpeningBlur
+    private let textureBlur: SharpeningBlur
+    private let textureWeight: Float
     let localSharpenSigma: Float
     let moderateSofteningSigma: Float
     let strongSofteningSigma: Float
@@ -73,6 +75,13 @@ extension CameraRawEngine {
       colorSigma = max(settings.noiseColor / 100 * 6 * settings.pixelScale, 0.3)
       colorKeep = settings.noiseColorDetail / 100 * 0.3
       sharpeningBlur = SharpeningBlur(radius: settings.sharpenRadius, scale: settings.pixelScale)
+      textureBlur = SharpeningBlur(radius: 1, scale: settings.pixelScale)
+      // Wide radii need less boost on fine textures at lower Detail settings.
+      // Keep the measured response at narrow radii and at maximum Detail.
+      let distance = max(0, settings.sharpenRadius - 1.4)
+      let detailWeight = min(1, sqrt((100 - settings.sharpenDetail) / 75))
+      textureWeight = settings.sharpenAmount > 0
+        ? 0.75 * (1 - exp(-2.1470588 * pow(distance, 1.25))) * detailWeight : 0
       localSharpenSigma = max(settings.sharpenRadius * settings.pixelScale, 0.3)
       moderateSofteningSigma = 3.375 * settings.pixelScale
       strongSofteningSigma = 4.375 * settings.pixelScale
@@ -85,6 +94,15 @@ extension CameraRawEngine {
       // Fit the edge transition to the measured Masking response on the owned chart.
       maskThreshold = 0.136 * pow(settings.sharpenMasking / 100, 1.55)
       sharpenDetail = 0.5 + 0.5 * settings.sharpenDetail / 100
+    }
+
+    func globalSharpeningBlur<Plane>(luma: Plane, broad: Plane, box: (Plane, Int) throws -> Plane,
+      subtract: (Plane, Plane) throws -> Plane, mix: (Plane, Plane, Float) throws -> Plane) throws -> Plane {
+      guard textureWeight > 0 else { return broad }
+      let residual = try subtract(luma, broad)
+      let smooth = try textureBlur.apply(to: residual, box: box, mix: mix)
+      let filtered = try mix(residual, smooth, textureWeight)
+      return try subtract(luma, filtered)
     }
 
     func sharpen(_ sample: Float, blurred: Float, locallyBlurred: Float, index: Int, width: Int, height: Int,
@@ -146,18 +164,27 @@ extension CameraRawEngine {
     if detail.sharpenAmount != 0 || localSharpness != nil {
       let sharpensGlobally = detail.sharpenAmount > 0
       let sharpensLocally = localSharpness?.canSharpen == true
-      let blur = sharpensGlobally ? try detail.sharpeningBlur.apply(to: y, box: { try M.box($0, w, h, $1) },
-        mix: { original, filtered, weight in
-          var output = original
-          for row in stride(from: 0, to: output.count, by: w) {
-            try Task.checkCancellation()
-            for i in row..<(row + w) { output[i] += (filtered[i] - original[i]) * weight }
-          }
-          return output
-        }) : y
+      func box(_ plane: [Float], _ radius: Int) throws -> [Float] { try M.box(plane, w, h, radius) }
+      func mix(_ original: [Float], _ filtered: [Float], _ weight: Float) throws -> [Float] {
+        var output = original
+        for row in stride(from: 0, to: output.count, by: w) {
+          try Task.checkCancellation()
+          for i in row..<(row + w) { output[i] += (filtered[i] - original[i]) * weight }
+        }
+        return output
+      }
+      let broad = sharpensGlobally ? try detail.sharpeningBlur.apply(to: y, box: box, mix: mix) : y
+      let blur = try detail.globalSharpeningBlur(luma: y, broad: broad, box: box, subtract: { a, b in
+        var result = a
+        for row in stride(from: 0, to: result.count, by: w) {
+          try Task.checkCancellation()
+          for i in row..<(row + w) { result[i] -= b[i] }
+        }
+        return result
+      }, mix: mix)
       // Positive local masks retain their calibrated radius response.
       let localBlur = sharpensLocally && !(sharpensGlobally && detail.sharpeningBlur.matchesGaussian(sigma: detail.localSharpenSigma))
-        ? try M.gaussian(y, w, h, detail.localSharpenSigma) : blur
+        ? try M.gaussian(y, w, h, detail.localSharpenSigma) : broad
       let mask = (sharpensGlobally || sharpensLocally) && s.sharpenMasking > 0
         ? try M.gaussian(y, w, h, detail.maskSigma) : y
       let softened = localSharpness?.canSoften == true

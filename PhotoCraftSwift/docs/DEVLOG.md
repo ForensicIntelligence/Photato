@@ -903,7 +903,20 @@ For a readable account of the project from the beginning, see [Photato developme
 | 882 | 2026-11-29 | [Improve Camera Raw sharpening at common Amount settings](#dev-step-882) |
 | 883 | 2026-11-29 | [Improve Camera Raw edge masking during sharpening](#dev-step-883) |
 | 884 | 2026-11-29 | [Improve Camera Raw sharpening across the Radius range](#dev-step-884) |
+| 885 | 2026-11-29 | [Reduce excess fine-texture sharpening at wide Camera Raw radii](#dev-step-885) |
 <!-- history-index:end -->
+
+<a id="dev-step-885"></a>
+
+## 2026-11-29 — Step 885 — Reduce excess fine-texture sharpening at wide Camera Raw radii
+
+Camera Raw now reduces excess fine-texture sharpening at larger Radius settings. On an independent Nikon D70s file, the mean sharpening-response error at Radius 3 fell from 151.63 to 54.61 RGB16 levels. On the held-out RGB8 chart, the Radius 3 error fell from 1.991 to 0.906. Dense and file-backed output matched across 45 depth and scale cases. Full RAW colour and demosaicing still differ.
+
+The 15 focused Debug checks and 673 optimized checks per architecture passed. The Intel lane ran under Rosetta. The signed Universal macOS 14+ ZIP passed both launch checks and contains 104,394,088 bytes with SHA-256 `ed7273f5d598d592748394d44c87b9af23823f5a39d8a7087d1d076dcaacb255`.
+
+**Development progress.** 24d 0h 57m 03s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-885) · [Qualification](SOURCE_PUBLICATION_885.md).
 
 <a id="dev-step-884"></a>
 

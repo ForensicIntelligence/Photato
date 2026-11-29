@@ -1,3 +1,5 @@
+**Camera Raw Lens Blur.** Qualify editable depth from device maps and the optional local model. Compare saved controls, optical transitions and foreground boundaries with Adobe Camera Raw. [Sharpening qualification](SOURCE_PUBLICATION_885.md).
+
 **Camera Raw Detail.** Measure the remaining excess fine-texture sharpening at larger Radius settings. Compare low and high Detail on held-out RGB and RAW inputs with noise reduction and scaled previews. [Qualification](SOURCE_PUBLICATION_884.md).
 
 **Camera Raw Detail.** Measure sharpening Radius and Detail on owned RGB and RAW inputs, including their interaction with edge masking. Check alpha, dense and paged rendering, and previews at reduced scale. [Qualification](SOURCE_PUBLICATION_883.md).

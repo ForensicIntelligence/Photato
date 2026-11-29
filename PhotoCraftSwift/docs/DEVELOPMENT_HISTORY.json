@@ -11444,6 +11444,13 @@
       "link": "DEVLOG.md#dev-step-884",
       "section_sha256": "1819ac91d6b6fee86e942b13451b7f430d0dbd620cebb1dc6d54a4381e73c84d",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-885",
+      "title": "2026-11-29 \u2014 Step 885 \u2014 Reduce excess fine-texture sharpening at wide Camera Raw radii",
+      "link": "DEVLOG.md#dev-step-885",
+      "section_sha256": "7f7fd55df1393831a806f7d068bec14845e0389c444fead42d7d0e427d666033",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14279,8 +14286,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "338dee34518e03808e0aacd3eaf7edebb9b957ccb6e5c0be705c2cbbed614af6",
-      "bytes": 199286,
+      "sha256": "450b7cc49472ebee3ad0d8d78b4ccb54b67e852a7dc3b2c92aaf59d521fbec93",
+      "bytes": 199455,
       "rolling_current_snapshot": false
     },
     {
@@ -16811,8 +16818,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "056d4e096565a880fe2d40adb49423730fb7fe347caa544217b42928f48a63b8",
-      "bytes": 412091,
+      "sha256": "e2bc0114edce45d2137c84cee70545ef333bdf3d673d13c13a72acc21f7e11a9",
+      "bytes": 412183,
       "rolling_current_snapshot": false
     },
     {
@@ -16931,8 +16938,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "ba327d2a22f50075ccd88955c3f4bec7ae5d1b41c1bd7ad55c46e88039aa42c4",
-      "bytes": 246602,
+      "sha256": "eacd7bd87c607598c69b27cf16840519d5a029923f7eae70b7df356c5501f453",
+      "bytes": 246847,
       "rolling_current_snapshot": false
     },
     {
@@ -17009,14 +17016,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "aeb8399e7f9ba1d8d6498b724f4845d1fe67437c4904c606a3af9c16ef042ae3",
-      "bytes": 1203742,
+      "sha256": "7df26a91d3b3fe34931c39ea55c7420f0601f4e6ddbe6a178bc771371c0b1e10",
+      "bytes": 1204844,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "a2f831cc40847e3285a8aeb783304d263f3ca4efa09c8939f1c9193f05b65024",
-      "bytes": 5391712,
+      "sha256": "461c71bfb909e094ba443f7fbde573c240e034e984c77c0dd0d2f464d741b181",
+      "bytes": 5392825,
       "rolling_current_snapshot": false
     },
     {
@@ -25684,6 +25691,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_885.json",
+      "sha256": "5c859e9996435da68709c9363189d9a7bc3e32f1254eda00aee235a8476fe02f",
+      "bytes": 105175,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_885.md",
+      "sha256": "e181e44fb9faed4945f68a88a621bb69d75e6da775c8cf43e561c8b454ae967a",
+      "bytes": 4087,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26243,8 +26262,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "36ebc17b27b9aa455866f4cb6ebd98a6acdb3100c55ca5e1cd772c6d1e217456",
-      "bytes": 544313,
+      "sha256": "fe5cfe729c148a3e51df2aa8d3d1b5edc34fbc0909c8348502e258d8733fab8b",
+      "bytes": 544464,
       "rolling_current_snapshot": false
     },
     {
@@ -28757,8 +28776,8 @@
     }
   ],
   "counts": {
-    "milestones": 884,
-    "evidence_files": 2415,
+    "milestones": 885,
+    "evidence_files": 2417,
     "logs": 0,
     "missing_explicit_references": 704
   }

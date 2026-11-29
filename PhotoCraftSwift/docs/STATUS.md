@@ -1,3 +1,5 @@
+> **Source checkpoint 885.** Camera Raw reduces excess fine-texture sharpening at larger Radius settings. [Qualification](SOURCE_PUBLICATION_885.md).
+
 > **Source checkpoint 884.** Camera Raw sharpening moved closer on all sixteen measured Radius settings across two charts. [Qualification](SOURCE_PUBLICATION_884.md).
 
 > **Source checkpoint 883.** Camera Raw sharpening Masking reduced RGB8 error at all six tested nonzero settings. [Qualification](SOURCE_PUBLICATION_883.md).

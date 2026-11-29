@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 885.** Wide-radius Camera Raw sharpening moves closer to independent RGB and Nikon RAW references. [Qualification](docs/SOURCE_PUBLICATION_885.md).
+
 **Source checkpoint 884.** Global sharpening responds continuously to Radius. Positive local masks retain their measured response. [Qualification](docs/SOURCE_PUBLICATION_884.md).
 
 **Source checkpoint 883.** Sharpening better preserves low-contrast regions as Masking increases. [Qualification](docs/SOURCE_PUBLICATION_883.md).

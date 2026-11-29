@@ -38,10 +38,20 @@ extension CameraRawEngine {
     if detail.sharpenAmount != 0 || localSharpness != nil {
       let sharpensGlobally = detail.sharpenAmount > 0
       let sharpensLocally = localSharpness?.canSharpen == true
-      let blur = sharpensGlobally ? try detail.sharpeningBlur.apply(to: luma, box: { try $0.box(radius: $1) },
-        mix: { original, filtered, weight in try filtered.mixing(original, keeping: weight) }) : luma
+      func box(_ plane: DetailPlane, _ radius: Int) throws -> DetailPlane { try plane.box(radius: radius) }
+      func mix(_ original: DetailPlane, _ filtered: DetailPlane, _ weight: Float) throws -> DetailPlane {
+        try filtered.mixing(original, keeping: weight)
+      }
+      let broad = sharpensGlobally ? try detail.sharpeningBlur.apply(to: luma, box: box, mix: mix) : luma
+      let blur = try detail.globalSharpeningBlur(luma: luma, broad: broad, box: box, subtract: { a, b in
+        try a.withSamples { input in
+          try b.withSamples { blur in
+            try DetailPlane(width: w, height: h, values: { input[$0] - blur[$0] })
+          }
+        }
+      }, mix: mix)
       let localBlur = sharpensLocally && !(sharpensGlobally && detail.sharpeningBlur.matchesGaussian(sigma: detail.localSharpenSigma))
-        ? try luma.gaussian(sigma: detail.localSharpenSigma) : blur
+        ? try luma.gaussian(sigma: detail.localSharpenSigma) : broad
       let mask = (sharpensGlobally || sharpensLocally) && s.sharpenMasking > 0 ? try luma.gaussian(sigma: detail.maskSigma) : luma
       let softened = localSharpness?.canSoften == true ? try luma.gaussian(sigma: detail.moderateSofteningSigma) : nil
       let stronglySoftened = localSharpness?.canSoften == true ? try luma.gaussian(sigma: detail.strongSofteningSigma) : nil
