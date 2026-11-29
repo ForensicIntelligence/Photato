@@ -33,6 +33,18 @@ final class RawGeometryTests: XCTestCase {
     XCTAssertTrue(try reopened.allStoredSamplesSatisfy { $0.a > 0.999_99 })
   }
 
+  func testRepeatedProjectiveMappingKeepsTheHorizonAndCoordinateGuards() throws {
+    let transform = try ProjectiveTransform([1, 0, 20, 0, 1, -4, -0.01, 0, 1])
+    let prepared = try transform.pointMapping()
+    let point = try prepared.point(25, 10)
+    XCTAssertEqual(point.x, 60, accuracy: 1e-12)
+    XCTAssertEqual(point.y, 8, accuracy: 1e-12)
+    XCTAssertEqual(point, try transform.point(25, 10))
+    XCTAssertThrowsError(try prepared.point(100, 10))
+    XCTAssertThrowsError(try prepared.point(.nan, 2))
+    XCTAssertThrowsError(try prepared.point(1, 10_000_000))
+  }
+
   func testProjectiveControlsUseTheTransformedCropAndRetainLinearHighlights() throws {
     let width = 180, height = 176
     let source = try Surface.linearPatch(width: width, height: height) { _, _ in

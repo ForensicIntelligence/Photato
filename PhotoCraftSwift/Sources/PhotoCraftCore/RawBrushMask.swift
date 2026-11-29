@@ -146,8 +146,10 @@ package struct RawBrushCoverage {
         let fraction = Float(sample - Double(index))
         var opacity = profile[index] + (profile[index + 1] - profile[index]) * fraction
         if let reference = dab.color, let color {
-          let difference = (color - reference) * SIMD3<Float>(5, 14, 14)
-          opacity *= expf(-simd_length_squared(difference))
+          // Fit to four independently sampled brush dabs in the exposure-neutral source.
+          let difference = (color - reference) * SIMD3<Float>(6.80, 12.33, 3.89)
+          let colorDistanceSquared = simd_length_squared(difference)
+          opacity *= expf(-colorDistanceSquared * colorDistanceSquared)
         }
         coverage += (density - coverage) * opacity
         if coverage == density { break }

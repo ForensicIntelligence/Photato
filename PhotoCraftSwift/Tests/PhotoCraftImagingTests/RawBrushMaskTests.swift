@@ -31,6 +31,22 @@ final class RawBrushMaskTests: XCTestCase {
       density: 1, dabs: [.init(point: middle)]))
   }
 
+  func testAutoMaskRetainsSimilarChromaAndRejectsDistantLightness() throws {
+    let selected = SIMD3<Float>(0.5, -0.1, 0.05)
+    let sameTone = SIMD3<Float>(0.5, -0.1, 0.11)
+    let brighter = SIMD3<Float>(0.75, -0.1, 0.05)
+    let raw = try CameraRawScalarPlane(width: 60, height: 10, values: { index in selected[index % 3] })
+    let colors = try RawColorSamplePlane(samples: raw)
+    let center = PathPoint(0.5, 0.5)
+    let stroke = try RawBrushMask.Stroke(radius: 0.4, centerWeight: 1, flow: 1, density: 1,
+      dabs: [.init(point: center, samplesColor: true)])
+    let brush = try RawBrushMask(strokes: [stroke])
+    let coverage = RawBrushCoverage(brush, size: CGSize(width: 20, height: 10), colors: colors)
+    XCTAssertEqual(coverage.coverage(at: center, color: selected), 1)
+    XCTAssertGreaterThan(coverage.coverage(at: center, color: sameTone), 0.99)
+    XCTAssertLessThan(coverage.coverage(at: center, color: brighter), 0.001)
+  }
+
   func testBrushXMPPaintEraseAndColorDabsSurviveEditedRecipe() throws {
     let center = PathPoint(0.35, 0.6)
     let paint = try RawBrushMask.Stroke(radius: 0.259377, centerWeight: 0.16214, flow: 1, density: 0.3,

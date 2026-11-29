@@ -1,3 +1,15 @@
+## 2026-11-28 — Step 845 — Align Camera Raw shortcuts and refine Auto Mask
+
+L and R open Linear and Radial Gradient masks. Shift-L adds a Linear Gradient and Shift-U creates a Luminance Range in Masking. W toggles Auto Mask during Brush editing. Command-brackets and Shift-Command-arrow keys rotate the original. The Camera Raw workspace leaves text editing alone.
+
+Auto Mask matches the measured reference coverage more closely on the held-out path. The local change in the rendered pixels is closer as well. The whole TIFF remains different and its mean error increased slightly. The RAW preview reuses validated geometry and produced the same draft coverage checksums in the benchmark.
+
+Both optimized builds passed 579 selected tests, including the two new checks and the expanded projective suites. The Intel build ran under Rosetta. Both slices passed their offscreen checks in the extracted signed Universal macOS 14+ package. The ZIP contains 81,711,189 bytes with SHA-256 `e6b3e09a1ee9f29a75f131470480e518df34f4b7171ec647431cf0b5c45fcf56`.
+
+**Development progress.** 23d 9h 16m 01s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-845) · [Qualification](SOURCE_PUBLICATION_845.md).
+
 ## 2026-11-28 — Step 844 — Paint and erase Camera Raw masks
 
 Press K in Camera Raw to paint a mask. Set Size, Feather, Flow and Density in Masking, or turn on Auto Mask to limit painting by source color. Erase has its own tip settings. Option temporarily switches paint and erase, and Shift-K adds a Brush component to the selected mask. One Undo removes one stroke. Brush strokes stay editable in version 103 native archives, supported XMP, and the Photato API.
@@ -3317,11 +3329,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:844 -->
+<!-- current-status-step:845 -->
 
-Camera Raw supports editable point and area Color Range and Brush components. Use K to paint a mask and Option to switch paint and erase. Photato Help covers all three workflows.
+Camera Raw Masking uses L and R for gradients, K for Brush and W for Auto Mask. The app records masks in editable recipes and documents. The Help menu includes the Welcome Tour and searchable guides.
 
-[Development record](DEVLOG.md#dev-step-844) · [Qualification](SOURCE_PUBLICATION_844.md).
+[Development record](DEVLOG.md#dev-step-845) · [Qualification](SOURCE_PUBLICATION_845.md).
 
 <!-- current-status:end -->
 
@@ -4372,6 +4384,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 842 | [Preview RAW Exposure while dragging](DEVLOG.md#dev-step-842) |
 | 2026-11-28 | 843 | [Sample colors with Camera Raw Color Range](DEVLOG.md#dev-step-843) |
 | 2026-11-28 | 844 | [Paint and erase Camera Raw masks](DEVLOG.md#dev-step-844) |
+| 2026-11-28 | 845 | [Align Camera Raw shortcuts and refine Auto Mask](DEVLOG.md#dev-step-845) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

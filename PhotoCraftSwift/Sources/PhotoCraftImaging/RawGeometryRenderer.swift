@@ -3,22 +3,32 @@ import PhotoCraftCore
 
 package struct RawGeometryLayout: Sendable {
   let placement: ProjectiveTransform
-  let inverse: ProjectiveTransform
   let bounds: IntRect
   package let width: Int
   package let height: Int
+  private let forward: ProjectiveTransform.PointMapping
+  private let inverse: ProjectiveTransform.PointMapping
   package var outputSize: CGSize { CGSize(width: bounds.width, height: bounds.height) }
+
+  init(placement: ProjectiveTransform, bounds: IntRect, width: Int, height: Int) throws {
+    self.placement = placement
+    self.bounds = bounds
+    self.width = width
+    self.height = height
+    forward = try placement.pointMapping()
+    inverse = try placement.inverted().pointMapping()
+  }
 
   package func oriented(_ orientation: RawOrientation?) throws -> Self {
     guard let orientation, orientation != .up else { return self }
     let affine = orientation.transform(width: Double(bounds.width), height: Double(bounds.height))
     let transform = try placement.followed(by: affine * .translation(-Double(bounds.x), -Double(bounds.y)))
     let output = try affine.bounds(width: bounds.width, height: bounds.height)
-    return Self(placement: transform, inverse: try transform.inverted(), bounds: output, width: width, height: height)
+    return try Self(placement: transform, bounds: output, width: width, height: height)
   }
 
   package func output(_ source: PathPoint) throws -> PathPoint {
-    let result = try placement.point(source.x * Double(width), source.y * Double(height))
+    let result = try forward.point(source.x * Double(width), source.y * Double(height))
     return PathPoint((result.x - Double(bounds.x)) / Double(bounds.width),
       (result.y - Double(bounds.y)) / Double(bounds.height))
   }
@@ -92,7 +102,7 @@ package enum RawGeometryRenderer {
         bounds = covered
       }
     }
-    return RawGeometryLayout(placement: placement, inverse: try placement.inverted(),
+    return try RawGeometryLayout(placement: placement,
       bounds: bounds, width: width, height: height)
   }
 

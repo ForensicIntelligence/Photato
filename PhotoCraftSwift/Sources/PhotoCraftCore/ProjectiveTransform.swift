@@ -30,13 +30,33 @@ public final class ProjectiveTransform:Codable,Equatable,Sendable {
     }
   }
 
-  public func point(_ x:Double,_ y:Double)throws->PathPoint {
-    try validate();guard x.isFinite,y.isFinite else{throw CraftError.invalid("Invalid projective input point.")}
-    let a=normalized,w=a[6]*x+a[7]*y+a[8],scale=abs(a[6]*x)+abs(a[7]*y)+abs(a[8])
-    guard w.isFinite,abs(w)>max(Double.leastNormalMagnitude,scale*1e-12) else{throw CraftError.invalid("A projective mapping crosses infinity.")}
-    let p=PathPoint((a[0]*x+a[1]*y+a[2])/w,(a[3]*x+a[4]*y+a[5])/w)
-    guard p.x.isFinite,p.y.isFinite,abs(p.x)<=1_000_000,abs(p.y)<=1_000_000 else{throw CraftError.invalid("Projective output exceeds supported coordinates.")}
-    return p
+  /// Reuses a validated matrix when mapping many points in the same viewport.
+  package struct PointMapping: Sendable {
+    fileprivate let coefficients: [Double]
+
+    package func point(_ x: Double, _ y: Double) throws -> PathPoint {
+      guard x.isFinite, y.isFinite else { throw CraftError.invalid("Invalid projective input point.") }
+      let a = coefficients
+      let w = a[6] * x + a[7] * y + a[8]
+      let scale = abs(a[6] * x) + abs(a[7] * y) + abs(a[8])
+      guard w.isFinite, abs(w) > max(Double.leastNormalMagnitude, scale * 1e-12) else {
+        throw CraftError.invalid("A projective mapping crosses infinity.")
+      }
+      let point = PathPoint((a[0] * x + a[1] * y + a[2]) / w, (a[3] * x + a[4] * y + a[5]) / w)
+      guard point.x.isFinite, point.y.isFinite, abs(point.x) <= 1_000_000, abs(point.y) <= 1_000_000 else {
+        throw CraftError.invalid("Projective output exceeds supported coordinates.")
+      }
+      return point
+    }
+  }
+
+  package func pointMapping() throws -> PointMapping {
+    try validate()
+    return PointMapping(coefficients: normalized)
+  }
+
+  public func point(_ x: Double, _ y: Double) throws -> PathPoint {
+    try pointMapping().point(x, y)
   }
   public func affineValue()throws->Transform2D? {
     try validate();guard values[6]==0,values[7]==0,values[8] != 0 else{return nil}

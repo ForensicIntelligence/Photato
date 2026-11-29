@@ -1,0 +1,412 @@
+{
+  "build": 845,
+  "referenceApp": "Adobe Camera Raw 18.1.1",
+  "fixtures": {
+    "sourceSensorSHA256": "534342abdd500b78dfa29bc502a89ac1aa1c286c1b4c242be80b2957a3ef3832",
+    "recipes": {
+      "isolated-0-plain": "d 0.451388889 0.126420455",
+      "isolated-0-auto": "M 0.451388889 0.126420455",
+      "isolated-1-plain": "d 0.579166667 0.376420455",
+      "isolated-1-auto": "M 0.579166667 0.376420455",
+      "isolated-2-plain": "d 0.451388889 0.626420455",
+      "isolated-2-auto": "M 0.451388889 0.626420455",
+      "isolated-3-plain": "d 0.579166667 0.876420455",
+      "isolated-3-auto": "M 0.579166667 0.876420455",
+      "path-plain": null
+    }
+  },
+  "isolatedAndOrdinaryPath": {
+    "cases": [
+      {
+        "case": "isolated-0",
+        "center": [
+          162,
+          44
+        ],
+        "samples": 18431,
+        "plainCenter": 1.0,
+        "autoCenter": 1.0,
+        "relativeCoverageQuantiles": [
+          0.0,
+          0.0,
+          0.2648930158073747,
+          0.8858948769128411,
+          0.9931985102431495,
+          0.999851813101412,
+          1.0826138210578837
+        ]
+      },
+      {
+        "case": "isolated-1",
+        "center": [
+          208,
+          132
+        ],
+        "samples": 22367,
+        "plainCenter": 1.0,
+        "autoCenter": 1.0,
+        "relativeCoverageQuantiles": [
+          0.0,
+          0.0,
+          0.0,
+          0.9331834243495022,
+          0.9963385052648208,
+          1.0,
+          1.1491486465583913
+        ]
+      },
+      {
+        "case": "isolated-2",
+        "center": [
+          162,
+          220
+        ],
+        "samples": 22467,
+        "plainCenter": 1.0,
+        "autoCenter": 1.0,
+        "relativeCoverageQuantiles": [
+          0.0,
+          0.0,
+          0.0,
+          0.8028883920478579,
+          0.9862017347388632,
+          0.9996920771566491,
+          1.0328518328594203
+        ]
+      },
+      {
+        "case": "isolated-3",
+        "center": [
+          208,
+          308
+        ],
+        "samples": 18160,
+        "plainCenter": 1.0,
+        "autoCenter": 1.0,
+        "relativeCoverageQuantiles": [
+          0.0,
+          0.0,
+          0.9890656063618292,
+          0.9986859395532195,
+          0.9999752467594976,
+          1.0,
+          1.055989596226652
+        ]
+      }
+    ],
+    "path": {
+      "nativeMaskMAE": 0.012774484486484751,
+      "unconstrainedMaskMAE": 0.22137763963232118
+    },
+    "oklab": [
+      {
+        "row": 0,
+        "mae": 0.004221835397355572,
+        "scales": [
+          6.295524689237908,
+          11.541333703397076,
+          4.950599139899996
+        ],
+        "exponent": 1.9303098526935152
+      },
+      {
+        "row": 1,
+        "mae": 0.0016469897624222225,
+        "scales": [
+          6.709666823626157,
+          12.7649375782576,
+          4.055631507336981
+        ],
+        "exponent": 1.9824537929263095
+      },
+      {
+        "row": 2,
+        "mae": 0.006142515345750484,
+        "scales": [
+          7.094471261341313,
+          15.817296142221908,
+          2.2343934543856934
+        ],
+        "exponent": 2.0795355722145414
+      },
+      {
+        "row": 3,
+        "mae": 0.0008392598047973027,
+        "scales": [
+          6.692482268112018,
+          12.522987045649286,
+          0.018315638888761598
+        ],
+        "exponent": 1.9337210204960698
+      }
+    ],
+    "srgb": [
+      {
+        "row": 0,
+        "mae": 0.007456630145284319,
+        "scales": [
+          1.5485137789014751,
+          4.9884495627436936,
+          1.120727001642418
+        ],
+        "exponent": 1.5575648827754907
+      },
+      {
+        "row": 1,
+        "mae": 0.0041819057546140966,
+        "scales": [
+          1.027029576700081,
+          5.402665320614749,
+          1.1620344052727358
+        ],
+        "exponent": 1.3825786546740497
+      },
+      {
+        "row": 2,
+        "mae": 0.010647673271969499,
+        "scales": [
+          4.498027308220985,
+          0.01831564603742937,
+          4.063135475449624
+        ],
+        "exponent": 1.411549587841181
+      },
+      {
+        "row": 3,
+        "mae": 0.0015580359803127302,
+        "scales": [
+          1.7338846128030772,
+          5.157997935783474,
+          0.018315638894727263
+        ],
+        "exponent": 1.3366962059713297
+      }
+    ],
+    "linear": [
+      {
+        "row": 0,
+        "mae": 0.004484263183214601,
+        "scales": [
+          1.2140438807257818,
+          3.3041995412471277,
+          1.2014611712893564
+        ],
+        "exponent": 1.8732648174334732
+      },
+      {
+        "row": 1,
+        "mae": 0.0035503620833448085,
+        "scales": [
+          1.0772191360215557,
+          3.1456596593300192,
+          1.2329357927382039
+        ],
+        "exponent": 1.5689326315203171
+      },
+      {
+        "row": 2,
+        "mae": 0.005740198914052038,
+        "scales": [
+          2.2448850181064293,
+          2.477866297787925,
+          1.2975770808007803
+        ],
+        "exponent": 1.5120413595289566
+      },
+      {
+        "row": 3,
+        "mae": 0.0018733250501009704,
+        "scales": [
+          1.3806342418313022,
+          3.14322480024813,
+          0.01831563888874887
+        ],
+        "exponent": 1.519346658354958
+      }
+    ],
+    "TIFFSHA256": {
+      "isolated-0-auto-adobe-ref": "3172a69be7f1c0e06ed3dfc05e6567b57cb1cf5066ef0ba9ab354c61fdfd8a40",
+      "isolated-0-plain-adobe-ref": "bdfdee8c4109269765617dfc0b63f74808e5b7370520f3fd15ae4e1ed5453f4a",
+      "isolated-1-auto-adobe-ref": "c8ca771951917fe909645ce7c8b3e6b701aec756c9adaacd21f6c6281c69ed98",
+      "isolated-1-plain-adobe-ref": "74ac0af129a190af33dfb70b74cc70dff488752b227eb2f1e2724d18128a3303",
+      "isolated-2-auto-adobe-ref": "961caa03df1dbe70d57883377cbdf81fc5b5980aad8c1959b88776e28bb3d9ab",
+      "isolated-2-plain-adobe-ref": "9c204a055676edccd919272938430aa8b51f27185a3596386c120ffa56379e0f",
+      "isolated-3-auto-adobe-ref": "9fa7df3f6841bc67b548f3d08d7bac1824323d4ff416f81020253cd4ce91475a",
+      "isolated-3-plain-adobe-ref": "b642d5e60c42d1164282a6f6b3df2e9bdad12f996d1eec52de2fd992960ad735",
+      "path-plain-adobe-ref": "0d3ce24a4cf59b33f02e40b20327ff69a4c8e3cf0273fc6d39af2c4562dd79c7"
+    }
+  },
+  "modelFit": {
+    "current": {
+      "model": "current",
+      "scales": [
+        5,
+        14,
+        14
+      ],
+      "power": 1,
+      "isolatedMAE": [
+        0.010602236491593028,
+        0.013080634133737161,
+        0.021726791183915697,
+        0.021500096727054743
+      ],
+      "pathMAE": 0.012774484284110285,
+      "pathP95": 0.062111580833420124,
+      "pathNativePrior": 0.012774484486484751
+    },
+    "trained": {
+      "model": "trained",
+      "scales": [
+        6.800633197826947,
+        12.331846576943049,
+        3.886529846455032
+      ],
+      "power": 2,
+      "isolatedMAE": [
+        0.0022843971569075578,
+        0.0017860756658050034,
+        0.0018160333820974128,
+        0.00035801203878625643
+      ],
+      "pathMAE": 0.006953256701684879,
+      "pathP95": 0.017606016883541336,
+      "pathNativePrior": 0.012774484486484751
+    },
+    "rounded": {
+      "model": "rounded",
+      "scales": [
+        6.8,
+        12.33,
+        3.89
+      ],
+      "power": 2,
+      "isolatedMAE": [
+        0.002286348558690118,
+        0.0017867933734803648,
+        0.0018129535412757347,
+        0.0003575144436261199
+      ],
+      "pathMAE": 0.006954385029460275,
+      "pathP95": 0.017616436249829972,
+      "pathNativePrior": 0.012774484486484751
+    }
+  },
+  "nativeAdobeComparison": {
+    "neutralRecipe": {
+      "meanAbs16": 1402.2937789351852,
+      "maxAbs16": 12787
+    },
+    "rawPixelsBefore": {
+      "meanAbs16": 1319.5503367003366,
+      "maxAbs16": 13911
+    },
+    "rawPixelsAfter": {
+      "meanAbs16": 1328.417476851852,
+      "maxAbs16": 15151
+    },
+    "localPixelChangesBefore": {
+      "meanAbs16": 258.2386810816498,
+      "maxAbs16": 4910
+    },
+    "localPixelChangesAfter": {
+      "meanAbs16": 223.67952178030302,
+      "maxAbs16": 6056
+    },
+    "nativeCoverageBefore": {
+      "meanAbsoluteCoverage": 0.012774484486484751,
+      "p95AbsoluteCoverage": 0.06211158212480712,
+      "pixelsCompared": 48532
+    },
+    "nativeCoverageAfter": {
+      "meanAbsoluteCoverage": 0.006954385102031917,
+      "p95AbsoluteCoverage": 0.017616450755815753,
+      "pixelsCompared": 48532
+    }
+  },
+  "desktopKeys": {
+    "build": 845,
+    "variant": "Xcode Debug revision 3",
+    "fixtureUnchanged": true,
+    "exportSHA256": "819df5f42bf9592998650d9baea3dd8b028af60f2023e9f2e036989859c3376e",
+    "linearKey": "L",
+    "radialKey": "R",
+    "addLinearKey": "Shift-L",
+    "luminanceKey": "Shift-U",
+    "autoMaskKey": "W",
+    "clockwiseRotationKey": "Command-]",
+    "exportedOrientation": 6,
+    "sampledDabs": 4
+  },
+  "rawViewportDebugBenchmark": {
+    "dimensions": [
+      8192,
+      4608
+    ],
+    "draft": [
+      96,
+      54
+    ],
+    "before": [
+      {
+        "frames": 48,
+        "sampleDigest": 732558,
+        "strokes": 1,
+        "warmMaxMS": 33.601083,
+        "warmMedianMS": 32.258791,
+        "warmP95MS": 33.395083,
+        "warmWithin60FPS": 0
+      },
+      {
+        "frames": 48,
+        "sampleDigest": 8652142,
+        "strokes": 8,
+        "warmMaxMS": 59.482,
+        "warmMedianMS": 55.746417,
+        "warmP95MS": 56.750375,
+        "warmWithin60FPS": 0
+      },
+      {
+        "frames": 48,
+        "sampleDigest": 15791766,
+        "strokes": 24,
+        "warmMaxMS": 109.711833,
+        "warmMedianMS": 105.629,
+        "warmP95MS": 107.65875,
+        "warmWithin60FPS": 0
+      }
+    ],
+    "after": [
+      {
+        "frames": 48,
+        "sampleDigest": 732558,
+        "strokes": 1,
+        "warmMaxMS": 5.996,
+        "warmMedianMS": 4.793792,
+        "warmP95MS": 5.82125,
+        "warmWithin60FPS": 47
+      },
+      {
+        "frames": 48,
+        "sampleDigest": 8652142,
+        "strokes": 8,
+        "warmMaxMS": 29.283083,
+        "warmMedianMS": 27.884417,
+        "warmP95MS": 28.610583,
+        "warmWithin60FPS": 0
+      },
+      {
+        "frames": 48,
+        "sampleDigest": 15791766,
+        "strokes": 24,
+        "warmMaxMS": 80.336166,
+        "warmMedianMS": 77.695833,
+        "warmP95MS": 78.686458,
+        "warmWithin60FPS": 0
+      }
+    ],
+    "frameCoverageChecksumsMatched": true
+  },
+  "fullTIFFParity": false,
+  "physicalDisplayMeasurement": false
+}

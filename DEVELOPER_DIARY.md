@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **844** · The 10 most recent entries, newest first.
+Source build **845** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 845 — Align Camera Raw shortcuts and refine Auto Mask
+
+L and R open Linear and Radial Gradient masks. Shift-L adds a Linear Gradient and Shift-U creates a Luminance Range in Masking. W toggles Auto Mask during Brush editing. Command-brackets and Shift-Command-arrow keys rotate the original. The Camera Raw workspace leaves text editing alone.
+
+Auto Mask matches the measured reference coverage more closely on the held-out path. The local change in the rendered pixels is closer as well. The whole TIFF remains different and its mean error increased slightly. The RAW preview reuses validated geometry and produced the same draft coverage checksums in the benchmark.
+
+Both optimized builds passed 579 selected tests, including the two new checks and the expanded projective suites. The Intel build ran under Rosetta. Both slices passed their offscreen checks in the extracted signed Universal macOS 14+ package. The ZIP contains 81,711,189 bytes with SHA-256 `e6b3e09a1ee9f29a75f131470480e518df34f4b7171ec647431cf0b5c45fcf56`.
+
+**Development progress.** 23d 9h 16m 01s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-845) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_845.md).
 
 ## 2026-11-28 — Step 844 — Paint and erase Camera Raw masks
 
@@ -125,17 +137,3 @@ Both optimized builds passed 505 selected tests on Apple Silicon and translated 
 **Development progress.** 23d 4h 32m 44s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-836) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_836.md).
-
-## 2026-11-28 — Step 835 — Radial Gradient, Welcome Tour and searchable Help
-
-Photato asks whether you’re coming from Photoshop the first time it opens. The switching tour shows the workspace, keyboard shortcuts and PSD handoff. The beginner tour opens a practice image and guides you from the first edit to export. Help › Hands-on Tutorials opens the tour again.
-
-Help › Photato Help has 25 linked task articles, keyboard shortcut and keyword search, and a reference for the installed menus and tools. Start an eligible Workflow Guide lesson from an article to see its first step in the editor.
-
-Camera Raw adds J for Radial Gradient. Draw, move, resize or rotate the ellipse, set Feather, and press X to invert. An edit saved to DNG kept 253,440 original sensor bytes and rendered in Adobe Camera Raw 18.1.1. Adobe's feather response extends beyond Photato's current approximation.
-
-Both tour paths and Help were checked live on Apple Silicon. Xcode built the app and 112 focused Debug checks passed across the Camera Raw, Help and Workflow Guide runs. Both optimized builds passed all 504 selected tests on Apple Silicon and translated Intel, including six new tests. The ad-hoc signed Universal ZIP was extracted and verified, and the app rendered an offscreen smoke image on both architectures.
-
-**Development progress.** 23d 4h 16m 54s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-835) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_835.md).

@@ -11164,6 +11164,13 @@
       "link": "DEVLOG.md#dev-step-844",
       "section_sha256": "b7f27dbd370c7633ec5e588a2ec3b57bab737d159e55acc89d726bddf1e47040",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-845",
+      "title": "2026-11-28 \u2014 Step 845 \u2014 Align Camera Raw shortcuts and refine Auto Mask",
+      "link": "DEVLOG.md#dev-step-845",
+      "section_sha256": "373191736348a7c63c0953f389082cbd96f3bd38ff3a16f5aad0acaad852c533",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -13999,8 +14006,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "b029caf2c38ed40abf36860c224a68dcf28c6fbfee446cfd4f2bbdf4090fb6d6",
-      "bytes": 195171,
+      "sha256": "dd69649183c7abf6071a9b48a722804ad2307a9922819487c7fb1710d4b950f6",
+      "bytes": 195301,
       "rolling_current_snapshot": false
     },
     {
@@ -15954,6 +15961,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/CAMERA_RAW_AUTO_MASK_REFERENCE_845.json",
+      "sha256": "a2ddb1b710ecc513b851d4c7f5b4bed3fde4cfce1c90b2565502e5d39459706d",
+      "bytes": 10391,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/CAMERA_RAW_BRUSH_REFERENCE_844.json",
       "sha256": "d7855840f35a0b02b1eded135fe46ec28573902bda2c953bf2b0cae3b2d9d54c",
       "bytes": 6867,
@@ -16465,8 +16478,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "35b09839bdf2d82126550f4325c39ad87bc5db4a819c1dea88861cb5f7c9845f",
-      "bytes": 240246,
+      "sha256": "72bb156e377e1fa2d291bc3fee572ef114f80077717745dd65654aa1b584d635",
+      "bytes": 240481,
       "rolling_current_snapshot": false
     },
     {
@@ -16543,14 +16556,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "814342a6a13aa77229f4caa2078bb4d64a6d00cf1fc076a0930f5d67d7589eff",
-      "bytes": 1159330,
+      "sha256": "a474a4747448013589f90f2cda689c71964387468b4b34f4f195b8fce3b5c054",
+      "bytes": 1160711,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "bfbc35bb5138484e7ded66b3b246acba8088dafb25aa406ba9c4131b1a08a8a9",
-      "bytes": 5332498,
+      "sha256": "57a4abd3fb87ebd3f51aaa323392e5b527aa192f97ae35d8d628d6bacfe6cbd9",
+      "bytes": 5335027,
       "rolling_current_snapshot": false
     },
     {
@@ -24840,6 +24853,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_845.json",
+      "sha256": "524932f3747c7db8c1b9e74e92aca6838c1321a3008bcac0f22bbbc89f2d75a2",
+      "bytes": 35254,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_845.md",
+      "sha256": "661c8a75698065022f00ea7d95c4ff3300d5a474f3adb058a040b1e2b7a6a6ea",
+      "bytes": 3061,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -25399,8 +25424,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "d027dd68e012ecca51a1a73518fb1cc460b4cbb883bdf1229800e0723a45d65b",
-      "bytes": 538822,
+      "sha256": "0a2f0784de8e27b54e5ecf341727762c5ab119b4f3a8c7755b06f596580787f9",
+      "bytes": 539065,
       "rolling_current_snapshot": false
     },
     {
@@ -27913,8 +27938,8 @@
     }
   ],
   "counts": {
-    "milestones": 844,
-    "evidence_files": 2321,
+    "milestones": 845,
+    "evidence_files": 2324,
     "logs": 0,
     "missing_explicit_references": 704
   }

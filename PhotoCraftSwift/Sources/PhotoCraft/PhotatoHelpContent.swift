@@ -122,7 +122,7 @@ enum PhotatoHelpContent {
       keywords: "camera raw DNG XMP exposure highlight crop geometry upright masking radial linear HDR panorama filmstrip",
       steps: [
         "Open a supported RAW image to edit its sensor settings. Use Light and Color for global adjustments. Check the preview before committing.",
-        "Press M for Masking. Press K for a Brush, G for a Linear Gradient or J for a Radial Gradient. The overlay shows the affected area. Use X to invert the selected gradient with the canvas focused.",
+        "Press M for Masking. Press K for a Brush, L for a Linear Gradient or R for a Radial Gradient. The overlay shows the affected area. Use X to invert the selected gradient with the canvas focused.",
         "Use Done to save eligible RAW settings or an XMP sidecar. Save Image exports developed pixels. The Camera Raw Filter works on already rendered raster data and offers a different set of controls."
       ], related: ["raw-brush", "raw-luminance", "raw-color-range", "adjust", "crop", "save"], target: "File > Open…"),
     .init(id: "raw-brush", category: "Color & Effects", title: "Paint a mask on a RAW photo",
@@ -130,7 +130,7 @@ enum PhotatoHelpContent {
       steps: [
         "Open a RAW photo and press K to start a Brush mask. Adjust Size, Feather, Flow, and Density in Masking.",
         "Drag on the photo. Use the overlay to judge coverage and choose Exposure or another local adjustment.",
-        "Select Erase or hold Option while painting in an existing Brush component. Auto Mask limits coverage by source color.",
+        "Select Erase or hold Option while painting in an existing Brush component. Press W to toggle Auto Mask and limit coverage by source color.",
         "Press Shift-K to add a Brush component to the selected mask. Use the Add, Subtract, or Intersect menus to choose how components combine.",
         "Press Undo to remove the last stroke. Choose Save Settings for XMP or Done to save eligible adjustments to the source."
       ], related: ["raw", "raw-luminance", "raw-color-range", "masks", "save"]),

@@ -863,7 +863,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 842 | 2026-11-28 | [Preview RAW Exposure while dragging](#dev-step-842) |
 | 843 | 2026-11-28 | [Sample colors with Camera Raw Color Range](#dev-step-843) |
 | 844 | 2026-11-28 | [Paint and erase Camera Raw masks](#dev-step-844) |
+| 845 | 2026-11-28 | [Align Camera Raw shortcuts and refine Auto Mask](#dev-step-845) |
 <!-- history-index:end -->
+
+<a id="dev-step-845"></a>
+
+## 2026-11-28 — Step 845 — Align Camera Raw shortcuts and refine Auto Mask
+
+**Qualified source checkpoint.** Build 844 is `0f5a2ac811ec4ee360158c998fd2d1cb7b38a0d4`.
+
+L and R open Linear and Radial Gradient masks. Shift-L adds a Linear Gradient and Shift-U creates a Luminance Range in Masking. W toggles Auto Mask during Brush editing. Command-brackets and Shift-Command-arrow keys rotate the original. The Camera Raw workspace leaves text editing alone.
+
+Auto Mask matches the measured reference coverage more closely on the held-out path. The local change in the rendered pixels is closer as well. The whole TIFF remains different and its mean error increased slightly. The RAW preview reuses validated geometry and produced the same draft coverage checksums in the benchmark.
+
+Paired Auto Mask and ordinary dabs with identical CFA data and fitted the source color response on isolated samples. A separate path verified the drop from 0.01277 to 0.00695 mean coverage error. Whole-image TIFF comparisons retain the separate unmasked RAW rendering differences. The first Xcode app attempt hit a Swift type solver failure in the key-monitor expression. Extracted the monitor configuration and rebuilt. A second change reused the validated forward and inverse layout matrices in ProjectiveTransform and RawGeometryLayout. The geometry checks kept the finite-coordinate and horizon guards. Live keyboard verification saved the expected gradient, range, sampled dabs and TIFF orientation. Cancel preserved the owned DNG. The Projective Layer suite stopped before completing on both optimized architectures in builds 844 and 845. LLDB caught a release failure under CraftDocumentController initialization in the multi-method 845 test process. All eight methods passed individually from the original 845 test executables on both architectures. The same-process crash remains open and both raw and supplemental qualification are recorded.
+
+Both optimized builds passed 579 selected tests, including the two new checks and the expanded projective suites. The Intel build ran under Rosetta. Both slices passed their offscreen checks in the extracted signed Universal macOS 14+ package. The ZIP contains 81,711,189 bytes with SHA-256 `e6b3e09a1ee9f29a75f131470480e518df34f4b7171ec647431cf0b5c45fcf56`.
+
+**Development progress.** 23d 9h 16m 01s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-844"></a>
 

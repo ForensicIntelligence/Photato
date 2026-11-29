@@ -253,9 +253,13 @@ struct CameraRawSheet: View {
         }
       }.padding(12)
     }
-    .background {
-      if filmstrip == nil { RawSourceKeyMonitor(onTurn: performTurn) }
-    }
+    .background(sourceKeyboardMonitor)
+  }
+
+  private var sourceKeyboardMonitor: RawSourceKeyMonitor {
+    var monitor = RawSourceKeyMonitor(onMaskingKey: handleMaskingShortcut)
+    if filmstrip == nil { monitor.onTurn = performTurn }
+    return monitor
   }
 
   @ViewBuilder private var openSourceControls: some View {
@@ -784,10 +788,10 @@ struct CameraRawSheet: View {
 
   @ViewBuilder private var gradientButtons: some View {
     Button("Linear Gradient", systemImage: "rectangle.lefthalf.inset.filled") { beginGradient(.linear) }
-      .keyboardShortcut("g", modifiers: [])
+      .help("Draw a new Linear Gradient mask (L).")
       .fixedSize(horizontal: true, vertical: false)
     Button("Radial Gradient", systemImage: "circle.dotted") { beginGradient(.radial) }
-      .keyboardShortcut("j", modifiers: [])
+      .help("Draw a new Radial Gradient mask (R).")
       .fixedSize(horizontal: true, vertical: false)
   }
 
@@ -959,6 +963,7 @@ struct CameraRawSheet: View {
     colorSampling = nil
     newComponent = component
     gradientTool = tool
+    group = "Masking"
     model.preview = true
     showMaskOverlay = true
   }
@@ -1083,7 +1088,7 @@ struct CameraRawSheet: View {
       control("Flow", brushErasing ? $eraseFlow : $paintFlow, 0...100)
       control("Density", brushErasing ? .constant(0) : $paintDensity, 0...100).disabled(brushErasing)
       Toggle("Auto Mask", isOn: $brushAutoMask)
-        .help("Constrain the stroke to colors similar to each dab's center.")
+        .help("Constrain the stroke to colors similar to each dab's center (W).")
       Button("Stop Painting", action: cancelBrush)
     }
   }
@@ -1104,6 +1109,29 @@ struct CameraRawSheet: View {
     brushDraft = nil
     brushErasing = false
     brushError = nil
+  }
+
+  private func handleMaskingShortcut(_ event: NSEvent) -> Bool {
+    guard model.sensorSettings != nil, model.guideLayout != nil,
+      !savingSource, !exportingImage, !importing, !exporting, !showingWorkflow, !event.isARepeat,
+      let action = RawMaskingShortcut.action(
+        event.charactersIgnoringModifiers?.lowercased(), flags: event.modifierFlags)
+    else { return false }
+    switch action {
+    case .linear, .radial:
+      guard localMasks.count < RawLocalMask.maximumCount else { return false }
+      beginGradient(action == .linear ? .linear : .radial)
+    case .addLinear:
+      guard group == "Masking", let mask = selectedMask else { return false }
+      beginGradient(.linear, for: (mask.id, .add))
+    case .luminance:
+      guard group == "Masking", localMasks.count < RawLocalMask.maximumCount else { return false }
+      addLuminanceRange()
+    case .autoMask:
+      guard group == "Masking", activeBrushTarget != nil else { return false }
+      brushAutoMask.toggle()
+    }
+    return true
   }
 
   private func handleBrushShortcut(_ event: NSEvent) -> Bool {
@@ -1266,11 +1294,9 @@ struct CameraRawSheet: View {
   private var rotationButtons: some View {
     HStack(spacing: 4) {
       Button { _ = performTurn(.counterclockwise) } label: { Label("Rotate Left", systemImage: "rotate.left") }
-        .keyboardShortcut("l", modifiers: [])
-        .help("Rotate left 90° (L, Command-[ or Shift-Command-Left Arrow)")
+        .help("Rotate left 90° (Command-[ or Shift-Command-Left Arrow)")
       Button { _ = performTurn(.clockwise) } label: { Label("Rotate Right", systemImage: "rotate.right") }
-        .keyboardShortcut("r", modifiers: [])
-        .help("Rotate right 90° (R, Command-] or Shift-Command-Right Arrow)")
+        .help("Rotate right 90° (Command-] or Shift-Command-Right Arrow)")
     }
     .labelStyle(.iconOnly)
     .disabled(model.sensorInfo == nil || savingSource || exportingImage)
@@ -1693,9 +1719,24 @@ struct RawFilmstripFinishControls: View {
 enum RawOrientationShortcuts {
   static func turn(_ key: String?, flags: NSEvent.ModifierFlags) -> CanvasTurn? {
     switch (key, flags) {
-    case ("[", .command), ("l", []), ("\u{F702}", [.command, .shift]): return .counterclockwise
-    case ("]", .command), ("r", []), ("\u{F703}", [.command, .shift]): return .clockwise
+    case ("[", .command), ("\u{F702}", [.command, .shift]): return .counterclockwise
+    case ("]", .command), ("\u{F703}", [.command, .shift]): return .clockwise
     default: return nil
+    }
+  }
+}
+
+enum RawMaskingShortcut: Equatable {
+  case linear, radial, addLinear, luminance, autoMask
+
+  static func action(_ key: String?, flags: NSEvent.ModifierFlags) -> Self? {
+    switch (key, flags.intersection([.command, .shift, .option, .control])) {
+    case ("l", []): .linear
+    case ("r", []): .radial
+    case ("l", .shift): .addLinear
+    case ("u", .shift): .luminance
+    case ("w", []): .autoMask
+    default: nil
     }
   }
 }
@@ -1706,6 +1747,7 @@ struct RawSourceKeyMonitor: NSViewRepresentable {
   var onSave: (() -> Void)?
   var onTurn: ((CanvasTurn) -> Bool)?
   var onSettingsKey: ((NSEvent) -> Bool)?
+  var onMaskingKey: ((NSEvent) -> Bool)?
 
   func makeNSView(context: Context) -> MonitorView { MonitorView() }
 
@@ -1715,6 +1757,7 @@ struct RawSourceKeyMonitor: NSViewRepresentable {
     view.onSave = onSave
     view.onTurn = onTurn
     view.onSettingsKey = onSettingsKey
+    view.onMaskingKey = onMaskingKey
   }
 
   final class MonitorView: NSView {
@@ -1723,6 +1766,7 @@ struct RawSourceKeyMonitor: NSViewRepresentable {
     var onSave: (() -> Void)?
     var onTurn: ((CanvasTurn) -> Bool)?
     var onSettingsKey: ((NSEvent) -> Bool)?
+    var onMaskingKey: ((NSEvent) -> Bool)?
     private var monitor: Any?
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
@@ -1738,8 +1782,9 @@ struct RawSourceKeyMonitor: NSViewRepresentable {
             let commandShortcut = flags.contains(.command) && !flags.contains(.control)
             if commandShortcut, onSettingsKey?(event) == true { return nil }
             let key = event.charactersIgnoringModifiers?.lowercased()
-            let typing = flags.isEmpty && window.firstResponder is NSTextView
-            if !typing, !event.isARepeat, let turn = RawOrientationShortcuts.turn(key, flags: flags), onTurn?(turn) == true {
+            let typing = window.firstResponder is NSTextView
+            if !typing, onMaskingKey?(event) == true { return nil }
+            if !event.isARepeat, let turn = RawOrientationShortcuts.turn(key, flags: flags), onTurn?(turn) == true {
               return nil
             }
             guard commandShortcut else { return event }

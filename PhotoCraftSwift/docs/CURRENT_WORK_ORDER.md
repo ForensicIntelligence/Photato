@@ -1,3 +1,5 @@
+**Camera Raw Masking.** Continue automatic Subject and Background masks and verify how Adobe saves and reapplies them. Auto Mask coverage and the whole TIFF results are measured separately. [Qualification](SOURCE_PUBLICATION_845.md).
+
 **Camera Raw Masking.** Refine Auto Mask against held-out source colors and continue the Masking tool set. [Brush qualification](SOURCE_PUBLICATION_844.md).
 
 **Camera Raw Masking.** Continue Color Range portability and independent output comparisons. Advance Brush Mask capture and authoring. [Qualification](SOURCE_PUBLICATION_843.md).
