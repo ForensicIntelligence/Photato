@@ -1,0 +1,839 @@
+{
+  "build": 839,
+  "base": "c137dd4b4b5e58a1ffb4b436384235276a2b656e",
+  "inputCount": 9609,
+  "inputDigest": "94f0dc3e54ac7d7faf4262e8f44f5a71ca2ce327161706b96d63cea815cab48f",
+  "sourceInputsChanged": {
+    "Sources/PhotoCraft/AutomationDocumentTransfers.swift": "c73f8abccbe27c0101bd82c9f0cfa27958568fb18b983be1d8950c88d9e97215",
+    "Sources/PhotoCraft/AutomationRawDevelopment.swift": "f18e5a74d6eb38468e9bad4e0d8169997067f3837a8e231d0165d4151d017d33",
+    "Sources/PhotoCraft/CameraRawSheet.swift": "0d6edc1f7366cbdf6a85afac1da6bca7142d420a0ac46f32da227f0af057d179",
+    "Sources/PhotoCraft/RawCompoundMaskOverlay.swift": "13cc44f806b994a4bfc8901006968d4707a0e6ad2b5e0f34e37d3a9a8979b5c4",
+    "Sources/PhotoCraftCore/LayerStyle.swift": "67d89ffea3ef928de5ccbdaea924919422ec68f0f648dfc399596d366af4444e",
+    "Sources/PhotoCraftCore/NativeChunkedArchive.swift": "e44b41cfb43ee59f4e3fa5fd0afe53ce33fabfbc39f47bd1de9f32abda33cd39",
+    "Sources/PhotoCraftCore/NativeIndexedArchive.swift": "b620505890fdcb5f7ac2cb3b0119d4ff61a91583cec40f1ca7849c4088e0b6be",
+    "Sources/PhotoCraftCore/RawDevelopment.swift": "1742407163bfceb34ad248119e48554a01a3152d4983d2b9c8ce95966f0c5d9a",
+    "Sources/PhotoCraftCore/RawLinearMask.swift": "33b1860420e8621541c2495ca523aa435981feeea87d9557985baf5ab912e5fa",
+    "Sources/PhotoCraftCore/RawMaskComponent.swift": "58d894288679b15fefa02031d62ae30cd80eefa8ddb41791cab63416899c1b2f",
+    "Sources/PhotoCraftImaging/RawLinearMaskXMP.swift": "c410cc3576b2b381d71a229d3bf64625a40256f7829a5746ab1ab8523bba79c5",
+    "Sources/PhotoCraftImaging/RawSensorExposure.swift": "4c6a0386b4e261f7ab6a6eaf266c920804e932bcbbecf1506d582006d893f4cf",
+    "Sources/PhotoCraftImaging/RawSourceIO.swift": "11e25f6119de97d7f3b0f3949c7a57278c61664fce85c5bc361792f9eb74dddb",
+    "Tests/PhotoCraftAppTests/CameraRawXMPWorkflowTests.swift": "0dea4bd845bb71b98e09f6e1e21c7f2b1a3aecf6f7bb141e85af41cd52c376d5",
+    "Tests/PhotoCraftCoreTests/NativeIndexedArchiveTests.swift": "aa5f6f6625b253e946e38c5400aa90fa98e232e21e426c2c5f10cbee60849e0f",
+    "Tests/PhotoCraftImagingTests/RawLinearMaskTests.swift": "a03fa4401778812a366fb054fbbec9d6d358f9f3cab3e77fea7d7092011b586b",
+    "scripts/Info.plist": "a10a2f252574e2aafe8ecd379781316cb1a8b71dd123c03cefa4d437f4c77a56"
+  },
+  "developmentProgress": {
+    "elapsedWorkSeconds": 2009598,
+    "estimatedDesktopParityPercent": 50,
+    "basis": "Recorded goal work time and the current desktop workflow planning estimate."
+  },
+  "focusedDebug": {
+    "imaging": 40,
+    "sourceXMP": 6
+  },
+  "liveCompoundMask": {
+    "candidateBuild": 839,
+    "configuration": "Xcode Debug, arm64",
+    "fixture": "Owned synthetic Bayer DNG with an embedded Adobe radial mask",
+    "startingFeather": 50,
+    "mixedShapeEdits": [
+      {
+        "priorSelection": "Radial Gradient 1",
+        "newComponent": "Linear Gradient 2",
+        "operation": "subtract"
+      },
+      {
+        "priorSelection": "Linear Gradient 2",
+        "newComponent": "Radial Gradient 3",
+        "operation": "intersect"
+      }
+    ],
+    "undoRestoredSingleRadialGradient": true,
+    "redoRestoredSubtractiveComponent": true,
+    "cancelReturnedToWorkspace": true,
+    "fixtureBytesUnchanged": true
+  },
+  "nativeTIFFComparison": {
+    "output": {
+      "fixture": "Owned synthetic Bayer DNG",
+      "adobeCameraRaw": "18.1.1",
+      "output": "16-bit sRGB TIFF, RGB codes",
+      "renderCases": {
+        "AB-mode0-inv0": {
+          "size": [
+            360,
+            352
+          ],
+          "meanAbsoluteChannelError": 38.96203,
+          "maximumAbsoluteChannelError": 248,
+          "exactRGBPixels": 0,
+          "nativeRGBSHA256": "35ea176061d886a10d7a6318c5bb6440e06aff51098ed78d8fd45303402de96f",
+          "adobeRGBSHA256": "beceb5440ab0c37d1472384ea0045bd914e5eaa352d01745fe1758ab92f3d7be"
+        },
+        "AB-mode0-inv1": {
+          "size": [
+            360,
+            352
+          ],
+          "meanAbsoluteChannelError": 172.64102,
+          "maximumAbsoluteChannelError": 253,
+          "exactRGBPixels": 0,
+          "nativeRGBSHA256": "1408eeefe7a88802479ebfa6845fa232b91079e1dc88500c7dcbec29f2850dd6",
+          "adobeRGBSHA256": "09d3c487b4fef0c427062f60f6b46d13120c08d5eda9c5eb20e32483391c4a53"
+        },
+        "AB-mode1-inv0": {
+          "size": [
+            360,
+            352
+          ],
+          "meanAbsoluteChannelError": 20.84623,
+          "maximumAbsoluteChannelError": 269,
+          "exactRGBPixels": 0,
+          "nativeRGBSHA256": "f754276e7e1f1ff5fe796efba0cb033335ca34d9c9b8ff9d0d26dba5936cf27c",
+          "adobeRGBSHA256": "0c0e7f0399e6c9a2bb5cd251144c859dd0ee2a32f7d0ab2a103631f51b365355"
+        },
+        "AB-mode1-inv1": {
+          "size": [
+            360,
+            352
+          ],
+          "meanAbsoluteChannelError": 19.16202,
+          "maximumAbsoluteChannelError": 260,
+          "exactRGBPixels": 0,
+          "nativeRGBSHA256": "448cc47ef0a2041cb8722f7272ab08fcc3e21d0c2cb410f27296f812a4440ecf",
+          "adobeRGBSHA256": "09cb68d69b0cb2ca4fbea5e340cd4938dce1097e7f5b0f0602309c16a614fce1"
+        },
+        "BA-mode1-inv0": {
+          "size": [
+            360,
+            352
+          ],
+          "meanAbsoluteChannelError": 30.60672,
+          "maximumAbsoluteChannelError": 250,
+          "exactRGBPixels": 0,
+          "nativeRGBSHA256": "621bc90ca23ac5fc17d4f7a55a97d2103aa729924a94622685283214726bfa5a",
+          "adobeRGBSHA256": "8a7666a4f21ea1dc710935048a738a45f7462673fdec3a3eecd6fd027c9afa29"
+        },
+        "BA-mode1-inv1": {
+          "size": [
+            360,
+            352
+          ],
+          "meanAbsoluteChannelError": 30.60672,
+          "maximumAbsoluteChannelError": 250,
+          "exactRGBPixels": 0,
+          "nativeRGBSHA256": "621bc90ca23ac5fc17d4f7a55a97d2103aa729924a94622685283214726bfa5a",
+          "adobeRGBSHA256": "8a7666a4f21ea1dc710935048a738a45f7462673fdec3a3eecd6fd027c9afa29"
+        },
+        "Solo-A": {
+          "size": [
+            360,
+            352
+          ],
+          "meanAbsoluteChannelError": 30.60672,
+          "maximumAbsoluteChannelError": 250,
+          "exactRGBPixels": 0,
+          "nativeRGBSHA256": "621bc90ca23ac5fc17d4f7a55a97d2103aa729924a94622685283214726bfa5a",
+          "adobeRGBSHA256": "8a7666a4f21ea1dc710935048a738a45f7462673fdec3a3eecd6fd027c9afa29"
+        },
+        "Solo-B": {
+          "size": [
+            360,
+            352
+          ],
+          "meanAbsoluteChannelError": 27.48663,
+          "maximumAbsoluteChannelError": 244,
+          "exactRGBPixels": 0,
+          "nativeRGBSHA256": "27b359e0567955c015f2c6012a45c19eed4718c8901bd6ac4a0b52cc9449f4b0",
+          "adobeRGBSHA256": "0f765db83ffbe9060e326dc6650983f60a9b8a7839391dbffd93c0be1726d749"
+        }
+      },
+      "orderControl": "Subtract followed by Add equals the Add-only result byte for byte within each renderer."
+    },
+    "exposureCurveDiagnostic": {
+      "method": "Nominal darkening power inferred independently from each renderer's 11 neutral flat-field references.",
+      "referenceNativeRGBCodes": [
+        [
+          55283.0,
+          55283.0,
+          55283.0
+        ],
+        [
+          54227.0,
+          54227.0,
+          54227.0
+        ],
+        [
+          53131.0,
+          53131.0,
+          53131.0
+        ],
+        [
+          51995.0,
+          51995.0,
+          51995.0
+        ],
+        [
+          50825.0,
+          50825.0,
+          50825.0
+        ],
+        [
+          49623.0,
+          49623.0,
+          49623.0
+        ],
+        [
+          48393.0,
+          48393.0,
+          48393.0
+        ],
+        [
+          47137.0,
+          47137.0,
+          47137.0
+        ],
+        [
+          45859.0,
+          45859.0,
+          45859.0
+        ],
+        [
+          44561.0,
+          44561.0,
+          44561.0
+        ],
+        [
+          43229.0,
+          43229.0,
+          43229.0
+        ]
+      ],
+      "referenceAdobeRGBCodes": [
+        [
+          55281.0,
+          55259.0,
+          55288.0
+        ],
+        [
+          54213.0,
+          54192.0,
+          54222.0
+        ],
+        [
+          53109.0,
+          53086.0,
+          53118.0
+        ],
+        [
+          51967.0,
+          51944.0,
+          51977.0
+        ],
+        [
+          50792.0,
+          50766.0,
+          50800.0
+        ],
+        [
+          49578.0,
+          49553.0,
+          49587.0
+        ],
+        [
+          48331.0,
+          48305.0,
+          48339.0
+        ],
+        [
+          47052.0,
+          47026.0,
+          47061.0
+        ],
+        [
+          45744.0,
+          45718.0,
+          45754.0
+        ],
+        [
+          44410.0,
+          44382.0,
+          44419.0
+        ],
+        [
+          43051.0,
+          43024.0,
+          43062.0
+        ]
+      ],
+      "maximumCodeErrorOnUniformFullCoverage": 205,
+      "fullCoverageMeanAbsoluteCodeError": 183.33333333333334,
+      "cases": {
+        "AB-mode0-inv0": {
+          "meanCodeError": 38.96203,
+          "nominalCoverageRMSE": 0.0015228,
+          "meanCodeErrorAfterAdobeControlCurve": 8.36988,
+          "adobeFullCoveragePixels": 991,
+          "meanCodeErrorAtFullCoverage": 185.31181
+        },
+        "AB-mode0-inv1": {
+          "meanCodeError": 172.64102,
+          "nominalCoverageRMSE": 0.0011974,
+          "meanCodeErrorAfterAdobeControlCurve": 5.76484,
+          "adobeFullCoveragePixels": 89324,
+          "meanCodeErrorAtFullCoverage": 183.3515
+        },
+        "AB-mode1-inv0": {
+          "meanCodeError": 20.84623,
+          "nominalCoverageRMSE": 0.0013454,
+          "meanCodeErrorAfterAdobeControlCurve": 6.84357,
+          "adobeFullCoveragePixels": 0,
+          "meanCodeErrorAtFullCoverage": null
+        },
+        "AB-mode1-inv1": {
+          "meanCodeError": 19.16202,
+          "nominalCoverageRMSE": 0.0010245,
+          "meanCodeErrorAfterAdobeControlCurve": 3.96261,
+          "adobeFullCoveragePixels": 0,
+          "meanCodeErrorAtFullCoverage": null
+        },
+        "BA-mode1-inv0": {
+          "meanCodeError": 30.60672,
+          "nominalCoverageRMSE": 0.0014454,
+          "meanCodeErrorAfterAdobeControlCurve": 7.82486,
+          "adobeFullCoveragePixels": 104,
+          "meanCodeErrorAtFullCoverage": 183.65064
+        },
+        "BA-mode1-inv1": {
+          "meanCodeError": 30.60672,
+          "nominalCoverageRMSE": 0.0014454,
+          "meanCodeErrorAfterAdobeControlCurve": 7.82486,
+          "adobeFullCoveragePixels": 104,
+          "meanCodeErrorAtFullCoverage": 183.65064
+        },
+        "Solo-A": {
+          "meanCodeError": 30.60672,
+          "nominalCoverageRMSE": 0.0014454,
+          "meanCodeErrorAfterAdobeControlCurve": 7.82486,
+          "adobeFullCoveragePixels": 104,
+          "meanCodeErrorAtFullCoverage": 183.65064
+        },
+        "Solo-B": {
+          "meanCodeError": 27.48663,
+          "nominalCoverageRMSE": 0.0012025,
+          "meanCodeErrorAfterAdobeControlCurve": 5.49823,
+          "adobeFullCoveragePixels": 333,
+          "meanCodeErrorAtFullCoverage": 190.001
+        }
+      },
+      "scope": "Calibration is specific to the owned neutral DNG and does not establish a general Adobe color transform."
+    }
+  },
+  "compoundNativeArchiveVersion": 100,
+  "runtimeVerifiedAfterArchiveTestCorrection": {
+    "arm64": "94f780002b0d443e0dbb24dd493fc261c454ca9533b732576a2adeb1501d9df6",
+    "x86_64": "545cb871f5c2cc21ccdb6eabdec161161f2577fb6cf0e301b77146875ea90187"
+  },
+  "qualification": {
+    "arm64": {
+      "build": 839,
+      "architecture": "arm64",
+      "expected": 524,
+      "passed": 524,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "newCases": [
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testCompoundGradientRawAPIKeepsGeometrySourceAndHistory",
+        "PhotoCraftImagingTests.RawLinearMaskTests/testCompoundGradientUsesOrderedAdobeCoverageOperations",
+        "PhotoCraftImagingTests.RawLinearMaskTests/testCompoundGradientXMPPreservesEditableOrderAndIntersection"
+      ],
+      "newCasesPassed": 3,
+      "groupExits": {
+        "PhotoCraftAppTests.AdobeSmartObjectAppearanceTests/testGrayPNG16GrayPSDAndGrayJPEGSupplyNumericMaskSamples": 0,
+        "PhotoCraftAppTests.AutomationClosingTests/testHTTPPermissionSchemaInvalidBusyAndStaleRequestsDoNotClose": 0,
+        "PhotoCraftAppTests.AutomationClosingTests/testHTTPQuitRunsOnlyAfterAcceptanceAndSuccessfulClose": 0,
+        "PhotoCraftAppTests.AutomationEncodingOptionsTests": 0,
+        "PhotoCraftAppTests.AutomationLayerMergeTests": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testGrayscalePNGImportAndDownloadPreserveTheNativePlanes": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testIndexedPNGWithGradedAlphaOpensThroughPhotatoAndAdobeAsRGB": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testLargeComponentTIFFOpensInBothResourcePaths": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testLargerPalettePNGUsesPagedRGBInBothResourcePaths": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testPNGImportThroughPhotatoAndAdobeKeepsHiddenRGB": 0,
+        "PhotoCraftAppTests.AutomationTests/testParameterValidationAndMachineSchemas": 0,
+        "PhotoCraftAppTests.AutomationTests/testRealHTTPAuthenticationOriginHostAndCatalogue": 0,
+        "PhotoCraftAppTests.CameraRawPreferencesTests": 0,
+        "PhotoCraftAppTests.CameraRawWorkflowTests": 0,
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests": 0,
+        "PhotoCraftAppTests.DocumentEncodingOptionsTests": 0,
+        "PhotoCraftAppTests.HDRMergeWorkflowTests": 0,
+        "PhotoCraftAppTests.PhotatoHelpTests": 0,
+        "PhotoCraftAppTests.PhotoAlignWorkflowTests": 0,
+        "PhotoCraftAppTests.PhotomergeWorkflowTests": 0,
+        "PhotoCraftAppTests.RawCapacityTests": 0,
+        "PhotoCraftAppTests.RawDNGSourceWorkflowTests": 0,
+        "PhotoCraftAppTests.RawDNGWorkflowTests": 0,
+        "PhotoCraftAppTests.RawDefaultsTests": 0,
+        "PhotoCraftAppTests.RawDevelopmentWorkflowTests": 0,
+        "PhotoCraftAppTests.RawFilmstripTests": 0,
+        "PhotoCraftAppTests.RawGeometryWorkflowTests": 0,
+        "PhotoCraftAppTests.RawGridWorkflowTests": 0,
+        "PhotoCraftAppTests.RawHDRMergeWorkflowTests": 0,
+        "PhotoCraftAppTests.RawHDRPanoramaWorkflowTests": 0,
+        "PhotoCraftAppTests.RawISOAdaptiveTests": 0,
+        "PhotoCraftAppTests.RawImageSaveTests": 0,
+        "PhotoCraftAppTests.RawOpenModeTests": 0,
+        "PhotoCraftAppTests.RawPanoramaWorkflowTests": 0,
+        "PhotoCraftAppTests.RawPhotoInformationTests": 0,
+        "PhotoCraftAppTests.RawPhotoMarkingTests": 0,
+        "PhotoCraftAppTests.RawSensorReuseTests": 0,
+        "PhotoCraftAppTests.RawSidecarSourceWorkflowTests": 0,
+        "PhotoCraftAppTests.RawSidecarWorkflowTests": 0,
+        "PhotoCraftAppTests.RawWorkflowOutputTests": 0,
+        "PhotoCraftAppTests.TIFFBigInputWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFBigOutputWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFFloatWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFJPEGImportWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFJPEGOutputWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFLargeOutputWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFLargeRGBWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFLayerWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFModeWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFPagedSelectionWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFPyramidWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFRichWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFStorageWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFTiledWorkflowTests": 0,
+        "PhotoCraftAppTests.VanishingWorkflowTests": 0,
+        "PhotoCraftAppTests.WorkflowGuideTests": 0,
+        "PhotoCraftCoreTests.CameraRawLightTests": 0,
+        "PhotoCraftCoreTests.LayerMergeTests": 0,
+        "PhotoCraftCoreTests.NativeChunkedArchiveTests": 0,
+        "PhotoCraftCoreTests.NativeIndexedArchiveTests": 0,
+        "PhotoCraftCoreTests.NativePagedArchiveTests/testFileReadRecoveryContextAndMappingLifetimeSurviveSourceRemoval": 0,
+        "PhotoCraftCoreTests.PreparedLayerMergeTests": 0,
+        "PhotoCraftCoreTests.VanishingTests": 0,
+        "PhotoCraftImagingTests.GroupRenderTests": 0,
+        "PhotoCraftImagingTests.LayerLayoutRenderTests": 0,
+        "PhotoCraftImagingTests.PSDAuxiliaryChannelTests": 0,
+        "PhotoCraftImagingTests.ProfileConversionPackingTests": 0,
+        "PhotoCraftImagingTests.RasterEncodingOptionsTests": 0,
+        "PhotoCraftImagingTests.RawCompositeTests": 0,
+        "PhotoCraftImagingTests.RawDNGMetadataTests": 0,
+        "PhotoCraftImagingTests.RawDNGSourceTests": 0,
+        "PhotoCraftImagingTests.RawGeometryTests": 0,
+        "PhotoCraftImagingTests.RawGuidedUprightTests": 0,
+        "PhotoCraftImagingTests.RawHDRSceneFusionTests": 0,
+        "PhotoCraftImagingTests.RawLinearDNGTests": 0,
+        "PhotoCraftImagingTests.RawLinearMaskTests": 0,
+        "PhotoCraftImagingTests.RawSidecarSourceTests": 0,
+        "PhotoCraftImagingTests.RestrictedFormatTests": 0,
+        "PhotoCraftImagingTests.RichLayerMergeTests": 0,
+        "PhotoCraftImagingTests.SelectionChannelDocumentIOTests": 0,
+        "PhotoCraftImagingTests.SpotChannelMergeTests": 0,
+        "PhotoCraftImagingTests.TIFFBigInputTests": 0,
+        "PhotoCraftImagingTests.TIFFBigOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFFloatTests": 0,
+        "PhotoCraftImagingTests.TIFFJPEGImportTests": 0,
+        "PhotoCraftImagingTests.TIFFJPEGOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFLargeComponentTests": 0,
+        "PhotoCraftImagingTests.TIFFLargeOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFLargeRGBOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFLargeRGBTests": 0,
+        "PhotoCraftImagingTests.TIFFLayerCompositeBoundaryTests": 0,
+        "PhotoCraftImagingTests.TIFFLayerOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFLayerTests": 0,
+        "PhotoCraftImagingTests.TIFFModeTests": 0,
+        "PhotoCraftImagingTests.TIFFPagedSelectionTests": 0,
+        "PhotoCraftImagingTests.TIFFPyramidTests": 0,
+        "PhotoCraftImagingTests.TIFFRestrictedTests": 0,
+        "PhotoCraftImagingTests.TIFFRichTests": 0,
+        "PhotoCraftImagingTests.TIFFStorageTests": 0,
+        "PhotoCraftImagingTests.TIFFTiledComponentTests": 0
+      },
+      "reusedCompletedGroups": [
+        "PhotoCraftAppTests.AdobeSmartObjectAppearanceTests/testGrayPNG16GrayPSDAndGrayJPEGSupplyNumericMaskSamples",
+        "PhotoCraftAppTests.AutomationClosingTests/testHTTPPermissionSchemaInvalidBusyAndStaleRequestsDoNotClose",
+        "PhotoCraftAppTests.AutomationClosingTests/testHTTPQuitRunsOnlyAfterAcceptanceAndSuccessfulClose",
+        "PhotoCraftAppTests.AutomationEncodingOptionsTests",
+        "PhotoCraftAppTests.AutomationLayerMergeTests",
+        "PhotoCraftAppTests.AutomationOpeningTests/testGrayscalePNGImportAndDownloadPreserveTheNativePlanes",
+        "PhotoCraftAppTests.AutomationOpeningTests/testIndexedPNGWithGradedAlphaOpensThroughPhotatoAndAdobeAsRGB",
+        "PhotoCraftAppTests.AutomationOpeningTests/testLargeComponentTIFFOpensInBothResourcePaths",
+        "PhotoCraftAppTests.AutomationOpeningTests/testLargerPalettePNGUsesPagedRGBInBothResourcePaths",
+        "PhotoCraftAppTests.AutomationOpeningTests/testPNGImportThroughPhotatoAndAdobeKeepsHiddenRGB",
+        "PhotoCraftAppTests.AutomationTests/testParameterValidationAndMachineSchemas",
+        "PhotoCraftAppTests.AutomationTests/testRealHTTPAuthenticationOriginHostAndCatalogue",
+        "PhotoCraftAppTests.CameraRawPreferencesTests",
+        "PhotoCraftAppTests.CameraRawWorkflowTests",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests",
+        "PhotoCraftAppTests.DocumentEncodingOptionsTests",
+        "PhotoCraftAppTests.HDRMergeWorkflowTests",
+        "PhotoCraftAppTests.PhotatoHelpTests",
+        "PhotoCraftAppTests.PhotoAlignWorkflowTests",
+        "PhotoCraftAppTests.PhotomergeWorkflowTests",
+        "PhotoCraftAppTests.RawCapacityTests",
+        "PhotoCraftAppTests.RawDNGSourceWorkflowTests",
+        "PhotoCraftAppTests.RawDNGWorkflowTests",
+        "PhotoCraftAppTests.RawDefaultsTests",
+        "PhotoCraftAppTests.RawDevelopmentWorkflowTests",
+        "PhotoCraftAppTests.RawFilmstripTests",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests",
+        "PhotoCraftAppTests.RawGridWorkflowTests",
+        "PhotoCraftAppTests.RawHDRMergeWorkflowTests",
+        "PhotoCraftAppTests.RawHDRPanoramaWorkflowTests",
+        "PhotoCraftAppTests.RawISOAdaptiveTests",
+        "PhotoCraftAppTests.RawImageSaveTests",
+        "PhotoCraftAppTests.RawOpenModeTests",
+        "PhotoCraftAppTests.RawPanoramaWorkflowTests",
+        "PhotoCraftAppTests.RawPhotoInformationTests",
+        "PhotoCraftAppTests.RawPhotoMarkingTests",
+        "PhotoCraftAppTests.RawSensorReuseTests",
+        "PhotoCraftAppTests.RawSidecarSourceWorkflowTests",
+        "PhotoCraftAppTests.RawSidecarWorkflowTests",
+        "PhotoCraftAppTests.RawWorkflowOutputTests",
+        "PhotoCraftAppTests.TIFFBigInputWorkflowTests",
+        "PhotoCraftAppTests.TIFFBigOutputWorkflowTests",
+        "PhotoCraftAppTests.TIFFFloatWorkflowTests",
+        "PhotoCraftAppTests.TIFFJPEGImportWorkflowTests",
+        "PhotoCraftAppTests.TIFFJPEGOutputWorkflowTests",
+        "PhotoCraftAppTests.TIFFLargeOutputWorkflowTests",
+        "PhotoCraftAppTests.TIFFLargeRGBWorkflowTests",
+        "PhotoCraftAppTests.TIFFLayerWorkflowTests",
+        "PhotoCraftAppTests.TIFFModeWorkflowTests",
+        "PhotoCraftAppTests.TIFFPagedSelectionWorkflowTests",
+        "PhotoCraftAppTests.TIFFPyramidWorkflowTests",
+        "PhotoCraftAppTests.TIFFRichWorkflowTests",
+        "PhotoCraftAppTests.TIFFStorageWorkflowTests",
+        "PhotoCraftAppTests.TIFFTiledWorkflowTests",
+        "PhotoCraftAppTests.VanishingWorkflowTests",
+        "PhotoCraftAppTests.WorkflowGuideTests",
+        "PhotoCraftCoreTests.CameraRawLightTests",
+        "PhotoCraftCoreTests.LayerMergeTests",
+        "PhotoCraftCoreTests.NativeChunkedArchiveTests",
+        "PhotoCraftCoreTests.NativePagedArchiveTests/testFileReadRecoveryContextAndMappingLifetimeSurviveSourceRemoval",
+        "PhotoCraftCoreTests.PreparedLayerMergeTests",
+        "PhotoCraftCoreTests.VanishingTests",
+        "PhotoCraftImagingTests.GroupRenderTests",
+        "PhotoCraftImagingTests.LayerLayoutRenderTests",
+        "PhotoCraftImagingTests.PSDAuxiliaryChannelTests",
+        "PhotoCraftImagingTests.ProfileConversionPackingTests",
+        "PhotoCraftImagingTests.RasterEncodingOptionsTests",
+        "PhotoCraftImagingTests.RawCompositeTests",
+        "PhotoCraftImagingTests.RawDNGMetadataTests",
+        "PhotoCraftImagingTests.RawDNGSourceTests",
+        "PhotoCraftImagingTests.RawGeometryTests",
+        "PhotoCraftImagingTests.RawGuidedUprightTests",
+        "PhotoCraftImagingTests.RawHDRSceneFusionTests",
+        "PhotoCraftImagingTests.RawLinearDNGTests",
+        "PhotoCraftImagingTests.RawLinearMaskTests",
+        "PhotoCraftImagingTests.RawSidecarSourceTests",
+        "PhotoCraftImagingTests.RestrictedFormatTests",
+        "PhotoCraftImagingTests.RichLayerMergeTests",
+        "PhotoCraftImagingTests.SelectionChannelDocumentIOTests",
+        "PhotoCraftImagingTests.SpotChannelMergeTests",
+        "PhotoCraftImagingTests.TIFFBigInputTests",
+        "PhotoCraftImagingTests.TIFFBigOutputTests",
+        "PhotoCraftImagingTests.TIFFFloatTests",
+        "PhotoCraftImagingTests.TIFFJPEGImportTests",
+        "PhotoCraftImagingTests.TIFFJPEGOutputTests",
+        "PhotoCraftImagingTests.TIFFLargeComponentTests",
+        "PhotoCraftImagingTests.TIFFLargeOutputTests",
+        "PhotoCraftImagingTests.TIFFLargeRGBOutputTests",
+        "PhotoCraftImagingTests.TIFFLargeRGBTests",
+        "PhotoCraftImagingTests.TIFFLayerCompositeBoundaryTests",
+        "PhotoCraftImagingTests.TIFFLayerOutputTests",
+        "PhotoCraftImagingTests.TIFFLayerTests",
+        "PhotoCraftImagingTests.TIFFModeTests",
+        "PhotoCraftImagingTests.TIFFPagedSelectionTests",
+        "PhotoCraftImagingTests.TIFFPyramidTests",
+        "PhotoCraftImagingTests.TIFFRestrictedTests",
+        "PhotoCraftImagingTests.TIFFRichTests",
+        "PhotoCraftImagingTests.TIFFStorageTests",
+        "PhotoCraftImagingTests.TIFFTiledComponentTests"
+      ],
+      "testExecutableSHA256": "9aa224e940f99d41a3acaea82f23446fba16baba2e056a319600a9ad9a32392e"
+    },
+    "x86_64": {
+      "build": 839,
+      "architecture": "x86_64",
+      "expected": 524,
+      "passed": 524,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "newCases": [
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testCompoundGradientRawAPIKeepsGeometrySourceAndHistory",
+        "PhotoCraftImagingTests.RawLinearMaskTests/testCompoundGradientUsesOrderedAdobeCoverageOperations",
+        "PhotoCraftImagingTests.RawLinearMaskTests/testCompoundGradientXMPPreservesEditableOrderAndIntersection"
+      ],
+      "newCasesPassed": 3,
+      "groupExits": {
+        "PhotoCraftAppTests.AdobeSmartObjectAppearanceTests/testGrayPNG16GrayPSDAndGrayJPEGSupplyNumericMaskSamples": 0,
+        "PhotoCraftAppTests.AutomationClosingTests/testHTTPPermissionSchemaInvalidBusyAndStaleRequestsDoNotClose": 0,
+        "PhotoCraftAppTests.AutomationClosingTests/testHTTPQuitRunsOnlyAfterAcceptanceAndSuccessfulClose": 0,
+        "PhotoCraftAppTests.AutomationEncodingOptionsTests": 0,
+        "PhotoCraftAppTests.AutomationLayerMergeTests": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testGrayscalePNGImportAndDownloadPreserveTheNativePlanes": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testIndexedPNGWithGradedAlphaOpensThroughPhotatoAndAdobeAsRGB": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testLargeComponentTIFFOpensInBothResourcePaths": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testLargerPalettePNGUsesPagedRGBInBothResourcePaths": 0,
+        "PhotoCraftAppTests.AutomationOpeningTests/testPNGImportThroughPhotatoAndAdobeKeepsHiddenRGB": 0,
+        "PhotoCraftAppTests.AutomationTests/testParameterValidationAndMachineSchemas": 0,
+        "PhotoCraftAppTests.AutomationTests/testRealHTTPAuthenticationOriginHostAndCatalogue": 0,
+        "PhotoCraftAppTests.CameraRawPreferencesTests": 0,
+        "PhotoCraftAppTests.CameraRawWorkflowTests": 0,
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests": 0,
+        "PhotoCraftAppTests.DocumentEncodingOptionsTests": 0,
+        "PhotoCraftAppTests.HDRMergeWorkflowTests": 0,
+        "PhotoCraftAppTests.PhotatoHelpTests": 0,
+        "PhotoCraftAppTests.PhotoAlignWorkflowTests": 0,
+        "PhotoCraftAppTests.PhotomergeWorkflowTests": 0,
+        "PhotoCraftAppTests.RawCapacityTests": 0,
+        "PhotoCraftAppTests.RawDNGSourceWorkflowTests": 0,
+        "PhotoCraftAppTests.RawDNGWorkflowTests": 0,
+        "PhotoCraftAppTests.RawDefaultsTests": 0,
+        "PhotoCraftAppTests.RawDevelopmentWorkflowTests": 0,
+        "PhotoCraftAppTests.RawFilmstripTests": 0,
+        "PhotoCraftAppTests.RawGeometryWorkflowTests": 0,
+        "PhotoCraftAppTests.RawGridWorkflowTests": 0,
+        "PhotoCraftAppTests.RawHDRMergeWorkflowTests": 0,
+        "PhotoCraftAppTests.RawHDRPanoramaWorkflowTests": 0,
+        "PhotoCraftAppTests.RawISOAdaptiveTests": 0,
+        "PhotoCraftAppTests.RawImageSaveTests": 0,
+        "PhotoCraftAppTests.RawOpenModeTests": 0,
+        "PhotoCraftAppTests.RawPanoramaWorkflowTests": 0,
+        "PhotoCraftAppTests.RawPhotoInformationTests": 0,
+        "PhotoCraftAppTests.RawPhotoMarkingTests": 0,
+        "PhotoCraftAppTests.RawSensorReuseTests": 0,
+        "PhotoCraftAppTests.RawSidecarSourceWorkflowTests": 0,
+        "PhotoCraftAppTests.RawSidecarWorkflowTests": 0,
+        "PhotoCraftAppTests.RawWorkflowOutputTests": 0,
+        "PhotoCraftAppTests.TIFFBigInputWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFBigOutputWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFFloatWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFJPEGImportWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFJPEGOutputWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFLargeOutputWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFLargeRGBWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFLayerWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFModeWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFPagedSelectionWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFPyramidWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFRichWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFStorageWorkflowTests": 0,
+        "PhotoCraftAppTests.TIFFTiledWorkflowTests": 0,
+        "PhotoCraftAppTests.VanishingWorkflowTests": 0,
+        "PhotoCraftAppTests.WorkflowGuideTests": 0,
+        "PhotoCraftCoreTests.CameraRawLightTests": 0,
+        "PhotoCraftCoreTests.LayerMergeTests": 0,
+        "PhotoCraftCoreTests.NativeChunkedArchiveTests": 0,
+        "PhotoCraftCoreTests.NativeIndexedArchiveTests": 0,
+        "PhotoCraftCoreTests.NativePagedArchiveTests/testFileReadRecoveryContextAndMappingLifetimeSurviveSourceRemoval": 0,
+        "PhotoCraftCoreTests.PreparedLayerMergeTests": 0,
+        "PhotoCraftCoreTests.VanishingTests": 0,
+        "PhotoCraftImagingTests.GroupRenderTests": 0,
+        "PhotoCraftImagingTests.LayerLayoutRenderTests": 0,
+        "PhotoCraftImagingTests.PSDAuxiliaryChannelTests": 0,
+        "PhotoCraftImagingTests.ProfileConversionPackingTests": 0,
+        "PhotoCraftImagingTests.RasterEncodingOptionsTests": 0,
+        "PhotoCraftImagingTests.RawCompositeTests": 0,
+        "PhotoCraftImagingTests.RawDNGMetadataTests": 0,
+        "PhotoCraftImagingTests.RawDNGSourceTests": 0,
+        "PhotoCraftImagingTests.RawGeometryTests": 0,
+        "PhotoCraftImagingTests.RawGuidedUprightTests": 0,
+        "PhotoCraftImagingTests.RawHDRSceneFusionTests": 0,
+        "PhotoCraftImagingTests.RawLinearDNGTests": 0,
+        "PhotoCraftImagingTests.RawLinearMaskTests": 0,
+        "PhotoCraftImagingTests.RawSidecarSourceTests": 0,
+        "PhotoCraftImagingTests.RestrictedFormatTests": 0,
+        "PhotoCraftImagingTests.RichLayerMergeTests": 0,
+        "PhotoCraftImagingTests.SelectionChannelDocumentIOTests": 0,
+        "PhotoCraftImagingTests.SpotChannelMergeTests": 0,
+        "PhotoCraftImagingTests.TIFFBigInputTests": 0,
+        "PhotoCraftImagingTests.TIFFBigOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFFloatTests": 0,
+        "PhotoCraftImagingTests.TIFFJPEGImportTests": 0,
+        "PhotoCraftImagingTests.TIFFJPEGOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFLargeComponentTests": 0,
+        "PhotoCraftImagingTests.TIFFLargeOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFLargeRGBOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFLargeRGBTests": 0,
+        "PhotoCraftImagingTests.TIFFLayerCompositeBoundaryTests": 0,
+        "PhotoCraftImagingTests.TIFFLayerOutputTests": 0,
+        "PhotoCraftImagingTests.TIFFLayerTests": 0,
+        "PhotoCraftImagingTests.TIFFModeTests": 0,
+        "PhotoCraftImagingTests.TIFFPagedSelectionTests": 0,
+        "PhotoCraftImagingTests.TIFFPyramidTests": 0,
+        "PhotoCraftImagingTests.TIFFRestrictedTests": 0,
+        "PhotoCraftImagingTests.TIFFRichTests": 0,
+        "PhotoCraftImagingTests.TIFFStorageTests": 0,
+        "PhotoCraftImagingTests.TIFFTiledComponentTests": 0
+      },
+      "reusedCompletedGroups": [
+        "PhotoCraftAppTests.AdobeSmartObjectAppearanceTests/testGrayPNG16GrayPSDAndGrayJPEGSupplyNumericMaskSamples",
+        "PhotoCraftAppTests.AutomationClosingTests/testHTTPPermissionSchemaInvalidBusyAndStaleRequestsDoNotClose",
+        "PhotoCraftAppTests.AutomationClosingTests/testHTTPQuitRunsOnlyAfterAcceptanceAndSuccessfulClose",
+        "PhotoCraftAppTests.AutomationEncodingOptionsTests",
+        "PhotoCraftAppTests.AutomationLayerMergeTests",
+        "PhotoCraftAppTests.AutomationOpeningTests/testGrayscalePNGImportAndDownloadPreserveTheNativePlanes",
+        "PhotoCraftAppTests.AutomationOpeningTests/testIndexedPNGWithGradedAlphaOpensThroughPhotatoAndAdobeAsRGB",
+        "PhotoCraftAppTests.AutomationOpeningTests/testLargeComponentTIFFOpensInBothResourcePaths",
+        "PhotoCraftAppTests.AutomationOpeningTests/testLargerPalettePNGUsesPagedRGBInBothResourcePaths",
+        "PhotoCraftAppTests.AutomationOpeningTests/testPNGImportThroughPhotatoAndAdobeKeepsHiddenRGB",
+        "PhotoCraftAppTests.AutomationTests/testParameterValidationAndMachineSchemas",
+        "PhotoCraftAppTests.AutomationTests/testRealHTTPAuthenticationOriginHostAndCatalogue",
+        "PhotoCraftAppTests.CameraRawPreferencesTests",
+        "PhotoCraftAppTests.CameraRawWorkflowTests",
+        "PhotoCraftAppTests.CameraRawXMPWorkflowTests",
+        "PhotoCraftAppTests.DocumentEncodingOptionsTests",
+        "PhotoCraftAppTests.HDRMergeWorkflowTests",
+        "PhotoCraftAppTests.PhotatoHelpTests",
+        "PhotoCraftAppTests.PhotoAlignWorkflowTests",
+        "PhotoCraftAppTests.PhotomergeWorkflowTests",
+        "PhotoCraftAppTests.RawCapacityTests",
+        "PhotoCraftAppTests.RawDNGSourceWorkflowTests",
+        "PhotoCraftAppTests.RawDNGWorkflowTests",
+        "PhotoCraftAppTests.RawDefaultsTests",
+        "PhotoCraftAppTests.RawDevelopmentWorkflowTests",
+        "PhotoCraftAppTests.RawFilmstripTests",
+        "PhotoCraftAppTests.RawGeometryWorkflowTests",
+        "PhotoCraftAppTests.RawGridWorkflowTests",
+        "PhotoCraftAppTests.RawHDRMergeWorkflowTests",
+        "PhotoCraftAppTests.RawHDRPanoramaWorkflowTests",
+        "PhotoCraftAppTests.RawISOAdaptiveTests",
+        "PhotoCraftAppTests.RawImageSaveTests",
+        "PhotoCraftAppTests.RawOpenModeTests",
+        "PhotoCraftAppTests.RawPanoramaWorkflowTests",
+        "PhotoCraftAppTests.RawPhotoInformationTests",
+        "PhotoCraftAppTests.RawPhotoMarkingTests",
+        "PhotoCraftAppTests.RawSensorReuseTests",
+        "PhotoCraftAppTests.RawSidecarSourceWorkflowTests",
+        "PhotoCraftAppTests.RawSidecarWorkflowTests",
+        "PhotoCraftAppTests.RawWorkflowOutputTests",
+        "PhotoCraftAppTests.TIFFBigInputWorkflowTests",
+        "PhotoCraftAppTests.TIFFBigOutputWorkflowTests",
+        "PhotoCraftAppTests.TIFFFloatWorkflowTests",
+        "PhotoCraftAppTests.TIFFJPEGImportWorkflowTests",
+        "PhotoCraftAppTests.TIFFJPEGOutputWorkflowTests",
+        "PhotoCraftAppTests.TIFFLargeOutputWorkflowTests",
+        "PhotoCraftAppTests.TIFFLargeRGBWorkflowTests",
+        "PhotoCraftAppTests.TIFFLayerWorkflowTests",
+        "PhotoCraftAppTests.TIFFModeWorkflowTests",
+        "PhotoCraftAppTests.TIFFPagedSelectionWorkflowTests",
+        "PhotoCraftAppTests.TIFFPyramidWorkflowTests",
+        "PhotoCraftAppTests.TIFFRichWorkflowTests",
+        "PhotoCraftAppTests.TIFFStorageWorkflowTests",
+        "PhotoCraftAppTests.TIFFTiledWorkflowTests",
+        "PhotoCraftAppTests.VanishingWorkflowTests",
+        "PhotoCraftAppTests.WorkflowGuideTests",
+        "PhotoCraftCoreTests.CameraRawLightTests",
+        "PhotoCraftCoreTests.LayerMergeTests",
+        "PhotoCraftCoreTests.NativeChunkedArchiveTests",
+        "PhotoCraftCoreTests.NativePagedArchiveTests/testFileReadRecoveryContextAndMappingLifetimeSurviveSourceRemoval",
+        "PhotoCraftCoreTests.PreparedLayerMergeTests",
+        "PhotoCraftCoreTests.VanishingTests",
+        "PhotoCraftImagingTests.GroupRenderTests",
+        "PhotoCraftImagingTests.LayerLayoutRenderTests",
+        "PhotoCraftImagingTests.PSDAuxiliaryChannelTests",
+        "PhotoCraftImagingTests.ProfileConversionPackingTests",
+        "PhotoCraftImagingTests.RasterEncodingOptionsTests",
+        "PhotoCraftImagingTests.RawCompositeTests",
+        "PhotoCraftImagingTests.RawDNGMetadataTests",
+        "PhotoCraftImagingTests.RawDNGSourceTests",
+        "PhotoCraftImagingTests.RawGeometryTests",
+        "PhotoCraftImagingTests.RawGuidedUprightTests",
+        "PhotoCraftImagingTests.RawHDRSceneFusionTests",
+        "PhotoCraftImagingTests.RawLinearDNGTests",
+        "PhotoCraftImagingTests.RawLinearMaskTests",
+        "PhotoCraftImagingTests.RawSidecarSourceTests",
+        "PhotoCraftImagingTests.RestrictedFormatTests",
+        "PhotoCraftImagingTests.RichLayerMergeTests",
+        "PhotoCraftImagingTests.SelectionChannelDocumentIOTests",
+        "PhotoCraftImagingTests.SpotChannelMergeTests",
+        "PhotoCraftImagingTests.TIFFBigInputTests",
+        "PhotoCraftImagingTests.TIFFBigOutputTests",
+        "PhotoCraftImagingTests.TIFFFloatTests",
+        "PhotoCraftImagingTests.TIFFJPEGImportTests",
+        "PhotoCraftImagingTests.TIFFJPEGOutputTests",
+        "PhotoCraftImagingTests.TIFFLargeComponentTests",
+        "PhotoCraftImagingTests.TIFFLargeOutputTests",
+        "PhotoCraftImagingTests.TIFFLargeRGBOutputTests",
+        "PhotoCraftImagingTests.TIFFLargeRGBTests",
+        "PhotoCraftImagingTests.TIFFLayerCompositeBoundaryTests",
+        "PhotoCraftImagingTests.TIFFLayerOutputTests",
+        "PhotoCraftImagingTests.TIFFLayerTests",
+        "PhotoCraftImagingTests.TIFFModeTests",
+        "PhotoCraftImagingTests.TIFFPagedSelectionTests",
+        "PhotoCraftImagingTests.TIFFPyramidTests",
+        "PhotoCraftImagingTests.TIFFRestrictedTests",
+        "PhotoCraftImagingTests.TIFFRichTests",
+        "PhotoCraftImagingTests.TIFFStorageTests",
+        "PhotoCraftImagingTests.TIFFTiledComponentTests"
+      ],
+      "testExecutableSHA256": "3075b6ca0d7158c6ff8ad9f79d709111fe3a558381c3d87af7e5248e0f191a9c"
+    }
+  },
+  "preview": {
+    "build": 839,
+    "archive": "Photato-universal.zip",
+    "archiveSHA256": "352079bbf1fd94f2b127b5cf7573743430d3910b3fb339d876a1830fde26e9be",
+    "archiveBytes": 81300846,
+    "gitPath": "downloads/Photato-universal.zip",
+    "bundleID": "ca.forensicintelligence.photato.preview",
+    "signing": "ad-hoc",
+    "localSymbolsStripped": true,
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "minimumSystemVersion": "14.0",
+    "configuration": "Release",
+    "release": false,
+    "binarySHA256": "e27e35e3737a6d5046cb104ef76abe8f12743f97afc0a1bc0dfec37252b4beb8",
+    "architectureInputsSHA256": {
+      "arm64": "94f780002b0d443e0dbb24dd493fc261c454ca9533b732576a2adeb1501d9df6",
+      "x86_64": "545cb871f5c2cc21ccdb6eabdec161161f2577fb6cf0e301b77146875ea90187"
+    },
+    "extractedSignatureVerified": true,
+    "bundledModelSHA256": {
+      "LocalUpscale": {
+        "metadata.json": "9ccc4468cadcdcdad6034c71511d52c6be724a5fe67b9cc9f4637dbbdb90254f",
+        "model.mil": "0e23b10f4e0cd4ff1776254a978c974cfbe1f916212fa0286ec63b395e38c576",
+        "coremldata.bin": "8a7ca045b236629a9aaed14124f8b909dce02bb0fbaac031ebf0fa725af71b33",
+        "weights/weight.bin": "7a6088b2ee537938f380b9049fae2b85dad57b251d047ab8f5afd256417838ec",
+        "analytics/coremldata.bin": "505068f4bebac2a0637876384103e5367fa57011edacb17801943d40da2c48d6",
+        "LocalUpscale.provenance.json": "d204b4859fe2c0cbe0c20bb1a4b54061a10e04637e2a451ae7ee5fd67d249690"
+      },
+      "PeopleParts": {
+        "metadata.json": "364e57315a21c784e53576717afc834e08e3b8c22dab19a2b9cdd5cdda129202",
+        "model.mil": "32ff0a5d0d8803f678444f8e4b790c2c32718bda969a82008b6d9dc517604d98",
+        "coremldata.bin": "840dbc62cb8bf33fb949579d6e856a33a2019fcdf896afeb5939c2563a2bae5d",
+        "weights/weight.bin": "e0c69dd23a85bb83e43e20068dcc2487f5e30e4fb85eaed9895ca82eac72c133",
+        "analytics/coremldata.bin": "468e072fd5d57d956ce7d56b2f3635a0ec243b38b8b9e68ce44eae1013b41e18",
+        "PeopleParts.provenance.json": "22948c270001a006199c6d74da52fda51c7de472a98c2ab4244ddf77483e4e86"
+      }
+    },
+    "verifiedEntitlementArchs": [
+      "arm64",
+      "x86_64"
+    ],
+    "relatedRAWXMPType": "org.photato.camera-raw-xmp"
+  },
+  "previewOffscreen": {
+    "arm64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "97bbcf6a4ff9559b32b7b72d2a2122a6a39d0bafc445dfd9b8fef54e508af63e"
+    },
+    "x86_64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "7413d64d3a07461cadae028968ba5361de12438e92321c2946a33eef9f7c10a9"
+    }
+  }
+}

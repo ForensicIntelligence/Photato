@@ -1,3 +1,5 @@
+> **Source checkpoint 839.** Camera Raw supports editable Add, Subtract and Intersect operations with linear and radial gradients. Native archive version 100 preserves compound recipes. Both optimized builds passed 524 selected tests. [Qualification](SOURCE_PUBLICATION_839.md).
+
 > **Source checkpoint 838.** Camera Raw applies masked exposure in the decoder’s linear stage and keeps untouched pixels exact. Average channel error fell to 20.70–35.23 codes on three Adobe TIFF references. Both optimized builds passed 509 selected tests. [Qualification](SOURCE_PUBLICATION_838.md).
 
 > **Source checkpoint 837.** The Radial Gradient feather now follows a measured Camera Raw profile and extends beyond the ellipse. Native coverage error measured 0.0015–0.0045 RMSE across six held-out exports. Exact TIFF pixels still differ. Both optimized builds passed 506 selected checks. [Qualification](SOURCE_PUBLICATION_837.md).

@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **838** · The 10 most recent entries, newest first.
+Source build **839** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 839 — Edit Camera Raw compound gradient masks
+
+Camera Raw can add, subtract, or intersect ordered Linear and Radial Gradients inside a mask. Each component can be edited, inverted, enabled, arranged, and removed. The preview and Photato API share the same coverage rules. Native archives use version 100 only when the document requires it, so older readers cannot silently lose a compound-mask recipe.
+
+Live checks drew a subtractive Linear Gradient over an imported radial mask and then added an intersecting Radial Gradient. Undo and Redo preserved the two-component state. The authenticated API check covered duplicate IDs, rotated and cropped source editing, archive download and reopen, and exact retention of the original DNG.
+
+Eight Adobe TIFF comparisons measured 19.16–172.64 mean absolute codes. Independent native and Adobe exposure controls explain most of the largest error on the test image. Exact Adobe pixels remain open. [Validation and measurements](PhotoCraftSwift/docs/SOURCE_PUBLICATION_839.md).
+
+Both optimized builds passed 524 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 6h 13m 18s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-839) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_839.md).
 
 ## 2026-11-28 — Step 838 — Apply masked exposure before the Camera Raw tone curve
 
@@ -123,17 +137,3 @@ Adobe Camera Raw 18.1.1 stored a 7 by 4 ratio using CropWidth, CropHeight and Cr
 The optional API takes `settings.crop.aspectRatio` through `raw.develop`. Physical-size units and independent Adobe color and resampling remain open.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-830) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).
-
-## 2026-11-28 — Step 829 — Rotate and flip selected Camera Raw photos
-
-Rotate or flip a selection in the Camera Raw filmstrip or Grid. Each photo turns relative to its own orientation and keeps its crop and adjustments. The selection changes in one Undo step, and thumbnails reflect the new orientation immediately.
-
-Adobe Camera Raw rotated an upright DNG from TIFF orientation 1 to 6 and a mirrored DNG from 2 to 7 in the same selection. The unselected DNG kept its original bytes and 12.50° crop. Photato matched both orientation changes and the exact native permutation across 1,013,760 Float32 RGBA words. The two DNG writes retained 515,128 original payload bytes.
-
-Adobe Camera Raw 18.1.1 supplied the three-photo reference. The native workspace verified selected-photo rotation and Undo. [Adobe Camera Raw keyboard shortcuts](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/default-keyboard-shortcuts.html).
-
-Xcode built the app. All 83 focused Debug tests passed. Both optimized architectures passed all 475 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
-
-Crop preset interchange, full Adobe RAW color and resampling, uncommon legacy geometry and orientation combinations, and physical-platform qualification remain open.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-829) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_829.md).

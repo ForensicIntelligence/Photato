@@ -1,7 +1,7 @@
 import Foundation
 import PhotoCraftCore
 
-/// Interchange for Adobe's MaskGroupBasedCorrections with one supported gradient.
+/// Interchange for Adobe's MaskGroupBasedCorrections with ordered editable gradient components.
 enum RawLinearMaskXMP {
   private static let crs = "http://ns.adobe.com/camera-raw-settings/1.0/"
   private static let rdf = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
@@ -116,9 +116,30 @@ enum RawLinearMaskXMP {
       let property = elements(correction, named: "CorrectionMasks", uri: crs).first,
       let list = elements(property, named: "Seq", uri: rdf).first else { return nil }
     let parts = elements(list, named: "li", uri: rdf)
-    guard parts.count == 1, let element = parts.first else { return nil }
-    let part = structure(element)
-    guard (value("MaskBlendMode", in: part) ?? "0") == "0",
+    let components = parts.compactMap { readComponent(structure($0)) }
+    guard components.count == parts.count, let primary = components.first else { return nil }
+    let name = value("CorrectionName", in: correction) ?? "Mask"
+    let amount = value("CorrectionAmount", in: correction).flatMap(Float.init) ?? 1
+    let compound = components.count > 1 || primary.operation != .add
+    let enabled = flag("CorrectionActive", in: correction, default: true) && (compound || primary.enabled)
+    var mask = RawLinearMask(id: id, gradientID: primary.id, name: name, gradientName: primary.name,
+      full: primary.full, zero: primary.zero, inverted: primary.inverted, enabled: enabled, amount: amount,
+      radial: primary.radial, primaryOperation: primary.operation == .add ? nil : primary.operation,
+      primaryEnabled: compound && !primary.enabled ? false : nil,
+      additionalComponents: components.count > 1 ? Array(components.dropFirst()) : nil)
+    for key in keys {
+      if let scalar = value(adjustmentField(key), in: correction).flatMap(Float.init) {
+        mask[key] = scalar * (key == .exposure ? 4 : 100)
+      }
+    }
+    // Preserve unsupported Adobe corrections for a later round trip.
+    guard (try? mask.validate()) != nil else { return nil }
+    return mask
+  }
+
+  private static func readComponent(_ part: XMLElement) -> RawMaskComponent? {
+    let mode = value("MaskBlendMode", in: part) ?? "0"
+    guard mode == "0" || mode == "1",
       (value("MaskValue", in: part).flatMap(Double.init) ?? 1) == 1,
       let partID = identifier(value("MaskSyncID", in: part)) else { return nil }
     func number(_ key: String) -> Double? { value(key, in: part).flatMap(Double.init) }
@@ -144,21 +165,12 @@ enum RawLinearMaskXMP {
     default:
       return nil
     }
-    let name = value("CorrectionName", in: correction) ?? "Mask"
-    let gradientName = value("MaskName", in: part) ?? (radial == nil ? "Linear Gradient" : "Radial Gradient")
-    let amount = value("CorrectionAmount", in: correction).flatMap(Float.init) ?? 1
-    var mask = RawLinearMask(id: id, gradientID: partID, name: name, gradientName: gradientName,
-      full: corners.0, zero: corners.1, inverted: inverted,
-      enabled: flag("CorrectionActive", in: correction, default: true) && flag("MaskActive", in: part, default: true),
-      amount: amount, radial: radial)
-    for key in keys {
-      if let scalar = value(adjustmentField(key), in: correction).flatMap(Float.init) {
-        mask[key] = scalar * (key == .exposure ? 4 : 100)
-      }
-    }
-    // Preserve Adobe corrections outside the currently editable range.
-    guard (try? mask.validate()) != nil else { return nil }
-    return mask
+    let operation: RawMaskOperation = mode == "0" ? .add : (inverted ? .intersect : .subtract)
+    return RawMaskComponent(id: partID,
+      name: value("MaskName", in: part) ?? (radial == nil ? "Linear Gradient" : "Radial Gradient"),
+      full: corners.0, zero: corners.1, radial: radial,
+      inverted: operation == .intersect ? false : inverted,
+      enabled: flag("MaskActive", in: part, default: true), operation: operation)
   }
 
   private static func flag(_ key: String, in item: XMLElement, default fallback: Bool) -> Bool {
@@ -174,19 +186,6 @@ enum RawLinearMaskXMP {
     } else {
       correction = structure(item)
     }
-    func write(_ fields: [String: String], in node: XMLElement) {
-      if node.localName == "li", node.uri == rdf,
-        node.attributes?.contains(where: { $0.localName == "parseType" && $0.uri == rdf }) != true {
-        node.addAttribute(XMLNode.attribute(withName: "rdf:parseType", uri: rdf, stringValue: "Resource") as! XMLNode)
-      }
-      for (name, value) in fields.sorted(by: { $0.key < $1.key }) {
-        node.attributes?.first { $0.localName == name && $0.uri == crs }?.detach()
-        for child in elements(node, named: name, uri: crs) { child.detach() }
-        let property = XMLElement(name: "crs:\(name)", uri: crs)
-        property.stringValue = value
-        node.addChild(property)
-      }
-    }
     let key = { (id: UUID) in id.uuidString.replacingOccurrences(of: "-", with: "") }
     var fields = ["What": "Correction", "CorrectionAmount": String(mask.amount),
       "CorrectionActive": String(mask.enabled), "CorrectionName": mask.name, "CorrectionSyncID": key(mask.id)]
@@ -199,31 +198,56 @@ enum RawLinearMaskXMP {
     if maskProperty.parent == nil { correction.addChild(maskProperty) }
     let sequence = elements(maskProperty, named: "Seq", uri: rdf).first ?? XMLElement(name: "rdf:Seq", uri: rdf)
     if sequence.parent == nil { maskProperty.addChild(sequence) }
-    let gradient = elements(sequence, named: "li", uri: rdf).first ?? XMLElement(name: "rdf:li", uri: rdf)
-    if gradient.parent == nil { sequence.addChild(gradient) }
-    let component = structure(gradient)
+    var prior: [UUID: XMLElement] = [:]
+    for element in elements(sequence, named: "li", uri: rdf) {
+      if let id = identifier(value("MaskSyncID", in: structure(element))) { prior[id] = element }
+      element.detach()
+    }
+    for shape in mask.orderedComponents {
+      let gradient = prior[shape.id] ?? XMLElement(name: "rdf:li", uri: rdf)
+      sequence.addChild(gradient)
+      write(shape, into: structure(gradient))
+    }
+  }
+
+  private static func write(_ fields: [String: String], in node: XMLElement) {
+    if node.localName == "li", node.uri == rdf,
+      node.attributes?.contains(where: { $0.localName == "parseType" && $0.uri == rdf }) != true {
+      node.addAttribute(XMLNode.attribute(withName: "rdf:parseType", uri: rdf, stringValue: "Resource") as! XMLNode)
+    }
+    for (name, value) in fields.sorted(by: { $0.key < $1.key }) {
+      node.attributes?.first { $0.localName == name && $0.uri == crs }?.detach()
+      for child in elements(node, named: name, uri: crs) { child.detach() }
+      let property = XMLElement(name: "crs:\(name)", uri: crs)
+      property.stringValue = value
+      node.addChild(property)
+    }
+  }
+
+  private static func write(_ shape: RawMaskComponent, into component: XMLElement) {
+    let inverted = shape.operation == .intersect ? !shape.inverted : shape.inverted
     var geometry: [String: String]
     let discarded: [String]
-    if let radial = mask.radial {
+    if let radial = shape.radial {
       discarded = ["FullX", "FullY", "ZeroX", "ZeroY"]
-      geometry = ["What": "Mask/CircularGradient", "Top": String(mask.full.y), "Left": String(mask.full.x),
-        "Bottom": String(mask.zero.y), "Right": String(mask.zero.x), "Angle": String(radial.angleDegrees),
+      geometry = ["What": "Mask/CircularGradient", "Top": String(shape.full.y), "Left": String(shape.full.x),
+        "Bottom": String(shape.zero.y), "Right": String(shape.zero.x), "Angle": String(radial.angleDegrees),
         "Midpoint": "50", "Roundness": "0", "Feather": String(radial.feather),
-        "Flipped": String(!mask.inverted), "Version": "2"]
+        "Flipped": String(!inverted), "Version": "2"]
     } else {
       discarded = ["Top", "Left", "Bottom", "Right", "Angle", "Midpoint", "Roundness", "Feather", "Flipped", "Version"]
-      geometry = ["What": "Mask/Gradient", "FullX": String(mask.full.x), "FullY": String(mask.full.y),
-        "ZeroX": String(mask.zero.x), "ZeroY": String(mask.zero.y)]
+      geometry = ["What": "Mask/Gradient", "FullX": String(shape.full.x), "FullY": String(shape.full.y),
+        "ZeroX": String(shape.zero.x), "ZeroY": String(shape.zero.y)]
     }
     for field in discarded {
       component.attributes?.first { $0.localName == field && $0.uri == crs }?.detach()
       for element in elements(component, named: field, uri: crs) { element.detach() }
     }
-    geometry["MaskActive"] = "true"
-    geometry["MaskName"] = mask.gradientName
-    geometry["MaskBlendMode"] = "0"
-    geometry["MaskInverted"] = String(mask.inverted)
-    geometry["MaskSyncID"] = key(mask.gradientID)
+    geometry["MaskActive"] = String(shape.enabled)
+    geometry["MaskName"] = shape.name
+    geometry["MaskBlendMode"] = shape.operation == .add ? "0" : "1"
+    geometry["MaskInverted"] = String(inverted)
+    geometry["MaskSyncID"] = shape.id.uuidString.replacingOccurrences(of: "-", with: "")
     geometry["MaskValue"] = "1"
     write(geometry, in: component)
   }

@@ -1,0 +1,276 @@
+{
+  "output": {
+    "fixture": "Owned synthetic Bayer DNG",
+    "adobeCameraRaw": "18.1.1",
+    "output": "16-bit sRGB TIFF, RGB codes",
+    "renderCases": {
+      "AB-mode0-inv0": {
+        "size": [
+          360,
+          352
+        ],
+        "meanAbsoluteChannelError": 38.96203,
+        "maximumAbsoluteChannelError": 248,
+        "exactRGBPixels": 0,
+        "nativeRGBSHA256": "35ea176061d886a10d7a6318c5bb6440e06aff51098ed78d8fd45303402de96f",
+        "adobeRGBSHA256": "beceb5440ab0c37d1472384ea0045bd914e5eaa352d01745fe1758ab92f3d7be"
+      },
+      "AB-mode0-inv1": {
+        "size": [
+          360,
+          352
+        ],
+        "meanAbsoluteChannelError": 172.64102,
+        "maximumAbsoluteChannelError": 253,
+        "exactRGBPixels": 0,
+        "nativeRGBSHA256": "1408eeefe7a88802479ebfa6845fa232b91079e1dc88500c7dcbec29f2850dd6",
+        "adobeRGBSHA256": "09d3c487b4fef0c427062f60f6b46d13120c08d5eda9c5eb20e32483391c4a53"
+      },
+      "AB-mode1-inv0": {
+        "size": [
+          360,
+          352
+        ],
+        "meanAbsoluteChannelError": 20.84623,
+        "maximumAbsoluteChannelError": 269,
+        "exactRGBPixels": 0,
+        "nativeRGBSHA256": "f754276e7e1f1ff5fe796efba0cb033335ca34d9c9b8ff9d0d26dba5936cf27c",
+        "adobeRGBSHA256": "0c0e7f0399e6c9a2bb5cd251144c859dd0ee2a32f7d0ab2a103631f51b365355"
+      },
+      "AB-mode1-inv1": {
+        "size": [
+          360,
+          352
+        ],
+        "meanAbsoluteChannelError": 19.16202,
+        "maximumAbsoluteChannelError": 260,
+        "exactRGBPixels": 0,
+        "nativeRGBSHA256": "448cc47ef0a2041cb8722f7272ab08fcc3e21d0c2cb410f27296f812a4440ecf",
+        "adobeRGBSHA256": "09cb68d69b0cb2ca4fbea5e340cd4938dce1097e7f5b0f0602309c16a614fce1"
+      },
+      "BA-mode1-inv0": {
+        "size": [
+          360,
+          352
+        ],
+        "meanAbsoluteChannelError": 30.60672,
+        "maximumAbsoluteChannelError": 250,
+        "exactRGBPixels": 0,
+        "nativeRGBSHA256": "621bc90ca23ac5fc17d4f7a55a97d2103aa729924a94622685283214726bfa5a",
+        "adobeRGBSHA256": "8a7666a4f21ea1dc710935048a738a45f7462673fdec3a3eecd6fd027c9afa29"
+      },
+      "BA-mode1-inv1": {
+        "size": [
+          360,
+          352
+        ],
+        "meanAbsoluteChannelError": 30.60672,
+        "maximumAbsoluteChannelError": 250,
+        "exactRGBPixels": 0,
+        "nativeRGBSHA256": "621bc90ca23ac5fc17d4f7a55a97d2103aa729924a94622685283214726bfa5a",
+        "adobeRGBSHA256": "8a7666a4f21ea1dc710935048a738a45f7462673fdec3a3eecd6fd027c9afa29"
+      },
+      "Solo-A": {
+        "size": [
+          360,
+          352
+        ],
+        "meanAbsoluteChannelError": 30.60672,
+        "maximumAbsoluteChannelError": 250,
+        "exactRGBPixels": 0,
+        "nativeRGBSHA256": "621bc90ca23ac5fc17d4f7a55a97d2103aa729924a94622685283214726bfa5a",
+        "adobeRGBSHA256": "8a7666a4f21ea1dc710935048a738a45f7462673fdec3a3eecd6fd027c9afa29"
+      },
+      "Solo-B": {
+        "size": [
+          360,
+          352
+        ],
+        "meanAbsoluteChannelError": 27.48663,
+        "maximumAbsoluteChannelError": 244,
+        "exactRGBPixels": 0,
+        "nativeRGBSHA256": "27b359e0567955c015f2c6012a45c19eed4718c8901bd6ac4a0b52cc9449f4b0",
+        "adobeRGBSHA256": "0f765db83ffbe9060e326dc6650983f60a9b8a7839391dbffd93c0be1726d749"
+      }
+    },
+    "orderControl": "Subtract followed by Add equals the Add-only result byte for byte within each renderer."
+  },
+  "exposureCurveDiagnostic": {
+    "method": "Nominal darkening power inferred independently from each renderer's 11 neutral flat-field references.",
+    "referenceNativeRGBCodes": [
+      [
+        55283.0,
+        55283.0,
+        55283.0
+      ],
+      [
+        54227.0,
+        54227.0,
+        54227.0
+      ],
+      [
+        53131.0,
+        53131.0,
+        53131.0
+      ],
+      [
+        51995.0,
+        51995.0,
+        51995.0
+      ],
+      [
+        50825.0,
+        50825.0,
+        50825.0
+      ],
+      [
+        49623.0,
+        49623.0,
+        49623.0
+      ],
+      [
+        48393.0,
+        48393.0,
+        48393.0
+      ],
+      [
+        47137.0,
+        47137.0,
+        47137.0
+      ],
+      [
+        45859.0,
+        45859.0,
+        45859.0
+      ],
+      [
+        44561.0,
+        44561.0,
+        44561.0
+      ],
+      [
+        43229.0,
+        43229.0,
+        43229.0
+      ]
+    ],
+    "referenceAdobeRGBCodes": [
+      [
+        55281.0,
+        55259.0,
+        55288.0
+      ],
+      [
+        54213.0,
+        54192.0,
+        54222.0
+      ],
+      [
+        53109.0,
+        53086.0,
+        53118.0
+      ],
+      [
+        51967.0,
+        51944.0,
+        51977.0
+      ],
+      [
+        50792.0,
+        50766.0,
+        50800.0
+      ],
+      [
+        49578.0,
+        49553.0,
+        49587.0
+      ],
+      [
+        48331.0,
+        48305.0,
+        48339.0
+      ],
+      [
+        47052.0,
+        47026.0,
+        47061.0
+      ],
+      [
+        45744.0,
+        45718.0,
+        45754.0
+      ],
+      [
+        44410.0,
+        44382.0,
+        44419.0
+      ],
+      [
+        43051.0,
+        43024.0,
+        43062.0
+      ]
+    ],
+    "maximumCodeErrorOnUniformFullCoverage": 205,
+    "fullCoverageMeanAbsoluteCodeError": 183.33333333333334,
+    "cases": {
+      "AB-mode0-inv0": {
+        "meanCodeError": 38.96203,
+        "nominalCoverageRMSE": 0.0015228,
+        "meanCodeErrorAfterAdobeControlCurve": 8.36988,
+        "adobeFullCoveragePixels": 991,
+        "meanCodeErrorAtFullCoverage": 185.31181
+      },
+      "AB-mode0-inv1": {
+        "meanCodeError": 172.64102,
+        "nominalCoverageRMSE": 0.0011974,
+        "meanCodeErrorAfterAdobeControlCurve": 5.76484,
+        "adobeFullCoveragePixels": 89324,
+        "meanCodeErrorAtFullCoverage": 183.3515
+      },
+      "AB-mode1-inv0": {
+        "meanCodeError": 20.84623,
+        "nominalCoverageRMSE": 0.0013454,
+        "meanCodeErrorAfterAdobeControlCurve": 6.84357,
+        "adobeFullCoveragePixels": 0,
+        "meanCodeErrorAtFullCoverage": null
+      },
+      "AB-mode1-inv1": {
+        "meanCodeError": 19.16202,
+        "nominalCoverageRMSE": 0.0010245,
+        "meanCodeErrorAfterAdobeControlCurve": 3.96261,
+        "adobeFullCoveragePixels": 0,
+        "meanCodeErrorAtFullCoverage": null
+      },
+      "BA-mode1-inv0": {
+        "meanCodeError": 30.60672,
+        "nominalCoverageRMSE": 0.0014454,
+        "meanCodeErrorAfterAdobeControlCurve": 7.82486,
+        "adobeFullCoveragePixels": 104,
+        "meanCodeErrorAtFullCoverage": 183.65064
+      },
+      "BA-mode1-inv1": {
+        "meanCodeError": 30.60672,
+        "nominalCoverageRMSE": 0.0014454,
+        "meanCodeErrorAfterAdobeControlCurve": 7.82486,
+        "adobeFullCoveragePixels": 104,
+        "meanCodeErrorAtFullCoverage": 183.65064
+      },
+      "Solo-A": {
+        "meanCodeError": 30.60672,
+        "nominalCoverageRMSE": 0.0014454,
+        "meanCodeErrorAfterAdobeControlCurve": 7.82486,
+        "adobeFullCoveragePixels": 104,
+        "meanCodeErrorAtFullCoverage": 183.65064
+      },
+      "Solo-B": {
+        "meanCodeError": 27.48663,
+        "nominalCoverageRMSE": 0.0012025,
+        "meanCodeErrorAfterAdobeControlCurve": 5.49823,
+        "adobeFullCoveragePixels": 333,
+        "meanCodeErrorAtFullCoverage": 190.001
+      }
+    },
+    "scope": "Calibration is specific to the owned neutral DNG and does not establish a general Adobe color transform."
+  }
+}

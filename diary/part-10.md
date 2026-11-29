@@ -1,5 +1,19 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-28 — Step 839 — Edit Camera Raw compound gradient masks
+
+Camera Raw can add, subtract, or intersect ordered Linear and Radial Gradients inside a mask. Each component can be edited, inverted, enabled, arranged, and removed. The preview and Photato API share the same coverage rules. Native archives use version 100 only when the document requires it, so older readers cannot silently lose a compound-mask recipe.
+
+Live checks drew a subtractive Linear Gradient over an imported radial mask and then added an intersecting Radial Gradient. Undo and Redo preserved the two-component state. The authenticated API check covered duplicate IDs, rotated and cropped source editing, archive download and reopen, and exact retention of the original DNG.
+
+Eight Adobe TIFF comparisons measured 19.16–172.64 mean absolute codes. Independent native and Adobe exposure controls explain most of the largest error on the test image. Exact Adobe pixels remain open. [Validation and measurements](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_839.md).
+
+Both optimized builds passed 524 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 6h 13m 18s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-839) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_839.md).
+
 ## 2026-11-28 — Step 838 — Apply masked exposure before the Camera Raw tone curve
 
 Camera Raw applies the combined exposure from active gradient masks in the RAW decoder’s linear stage. Bounded image tiles keep the unmodified sensor cache available for subsequent edits. Where the combined EV is zero, Photato keeps the original decoded samples. The same processing is used in the native preview, Smart Objects and `raw.develop`.

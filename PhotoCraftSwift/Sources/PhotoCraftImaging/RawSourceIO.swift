@@ -808,15 +808,8 @@ public enum RawSourceIO {
       let transform = source.inverse.transform(width: 1, height: 1)
       result.localMasks = settings.localMasks?.map { mask in
         var value = mask
-        value.full = mask.full.transformed(transform)
-        value.zero = mask.zero.transformed(transform)
-        if var radial = mask.radial {
-          let angle = radial.angleDegrees * .pi / 180
-          let x = cos(angle), y = sin(angle)
-          radial.angleDegrees = atan2(transform.b * x + transform.d * y,
-            transform.a * x + transform.c * y) * 180 / .pi
-          value.radial = radial
-        }
+        value.primaryComponent = mask.primaryComponent.transformed(transform)
+        value.additionalComponents = mask.additionalComponents?.map { $0.transformed(transform) }
         return value
       }
     }

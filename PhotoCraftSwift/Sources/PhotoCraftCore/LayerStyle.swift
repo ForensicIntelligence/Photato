@@ -176,6 +176,9 @@ public struct LayerStyle: Codable, Equatable, Sendable {
 extension CraftDocument {
   public var requiresLayerStylesArchive: Bool { layers.contains { $0.style != nil } }
   public var minimumArchiveVersion: Int {
+    if layers.contains(where: { $0.smartObject?.rawDevelopment?.requiresCompoundMaskArchive == true }) {
+      return RawDevelopment.compoundMaskArchiveVersion
+    }
     if requiresShapeExteriorArchive { return ShapeDefinition.exteriorArchiveVersion }
     if requiresCylinderWarpArchive { return CylinderWarp.archiveVersion }
     let largestEmbeddedOriginal = layers.reduce(0) { largest, layer in

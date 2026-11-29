@@ -227,4 +227,49 @@ extension RawLinearMaskTests {
     let implicitOutput = try RawSourceIO.render(bytes, settings: implicit, depth: .u16).0
     XCTAssertEqual(explicitOutput, implicitOutput)
   }
+
+  func testCompoundGradientUsesOrderedAdobeCoverageOperations() throws {
+    let size = CGSize(width: 360, height: 352)
+    let point = PathPoint(0.5, 0.25)
+    var mask = RawLocalMask(name: "Mask", full: PathPoint(0, 0.5), zero: PathPoint(1, 0.5))
+    var part = RawMaskComponent(name: "Vertical", full: PathPoint(0.5, 0), zero: PathPoint(0.5, 1))
+    mask.additionalComponents = [part]
+    XCTAssertEqual(try RawMaskCoverage(mask: mask, size: size).coverage(at: point), 0.921875)
+    part.operation = .subtract
+    mask.additionalComponents = [part]
+    XCTAssertEqual(try RawMaskCoverage(mask: mask, size: size).coverage(at: point), 0.078125)
+    part.operation = .intersect
+    mask.additionalComponents = [part]
+    XCTAssertEqual(try RawMaskCoverage(mask: mask, size: size).coverage(at: point), 0.421875)
+    part.enabled = false
+    mask.additionalComponents = [part]
+    XCTAssertEqual(try RawMaskCoverage(mask: mask, size: size).coverage(at: point), 0.5)
+  }
+
+  func testCompoundGradientXMPPreservesEditableOrderAndIntersection() throws {
+    let add = RawMaskComponent(name: "Radial light", full: PathPoint(0.21, 0.18), zero: PathPoint(0.71, 0.75),
+      radial: RawRadialGradient(feather: 35))
+    let subtract = RawMaskComponent(name: "Subtract edge", full: PathPoint(0.35, 0.4), zero: PathPoint(0.6, 0.5),
+      enabled: false, operation: .subtract)
+    let intersect = RawMaskComponent(name: "Intersect edge", full: PathPoint(0.4, 0.4), zero: PathPoint(0.7, 0.55),
+      operation: .intersect)
+    var mask = RawLocalMask(name: "One editable correction", full: PathPoint(0.2, 0.5), zero: PathPoint(0.8, 0.5),
+      adjustments: ["exposure": -1], primaryEnabled: false, additionalComponents: [add, subtract, intersect])
+    var settings = RawDevelopment()
+    settings.localMasks = [mask]
+    try settings.validate()
+    let encoded = try CameraRawXMP.write(settings, replacing: nil)
+    let decoded = try CameraRawXMP.read(encoded, into: RawDevelopment())
+    XCTAssertEqual(decoded.localMasks, settings.localMasks)
+    let json = try JSONEncoder().encode(settings)
+    XCTAssertEqual(try RawDevelopment.decodeJSON(json).localMasks, settings.localMasks)
+
+    mask.additionalComponents = [intersect, add]
+    settings.localMasks = [mask]
+    let updated = try CameraRawXMP.write(settings, replacing: encoded)
+    XCTAssertEqual(try CameraRawXMP.read(updated, into: RawDevelopment()).localMasks, settings.localMasks)
+    mask.additionalComponents = [add, add]
+    settings.localMasks = [mask]
+    XCTAssertThrowsError(try settings.validate())
+  }
 }

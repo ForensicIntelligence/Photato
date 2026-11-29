@@ -227,11 +227,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:838 -->
+<!-- current-status-step:839 -->
 
-Camera Raw applies masked exposure in the linear RAW decoder. The Workflow Guide still opens from the workspace lightbulb. The Welcome Tour and searchable Photato Help are in the Help menu.
+Camera Raw supports editable compound gradient masks. The Workflow Guide still opens from the workspace lightbulb. The Welcome Tour and searchable Photato Help are in the Help menu.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-838) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_838.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-839) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_839.md).
 
 <!-- current-status:end -->
 
@@ -1276,5 +1276,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 836 | [Open the Workflow Guide from the toolbar and fit each step](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-836) |
 | 2026-11-28 | 837 | [Calibrate Camera Raw Radial Gradient feather](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-837) |
 | 2026-11-28 | 838 | [Apply masked exposure before the Camera Raw tone curve](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-838) |
+| 2026-11-28 | 839 | [Edit Camera Raw compound gradient masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-839) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

@@ -1,0 +1,296 @@
+{
+  "soloATIFFSHA256": "a688c83cb139ae6c06ebebf5b0628a14097a933546e2cf76b0c7d0178ab69975",
+  "soloBTIFFSHA256": "038a209ee718614b8c5c663d79e743fe67eb46befd9bd27b53d3dc3accc7fd39",
+  "cases": {
+    "AB-mode0-inv0": {
+      "referenceTIFFSHA256": "f3da05b40d529011e70def47e319d3c1da972c6c18a6a7fa8a3746d6d48dec89",
+      "candidateRMSE": {
+        "union": 0.0001542,
+        "maximum": 0.0325607,
+        "sum clamped": 0.0326186,
+        "A only": 0.1600477,
+        "B component only": 0.2283704,
+        "minimum": 0.2769623,
+        "product": 0.2906911,
+        "subtract by multiplication": 0.3071683,
+        "subtract clamped": 0.3249604,
+        "B minus A multiplied": 0.3383157,
+        "all empty": 0.4159095,
+        "inverse B minus A multiplied": 0.8913029
+      },
+      "components": [
+        [
+          "A",
+          0,
+          false
+        ],
+        [
+          "B",
+          0,
+          false
+        ]
+      ]
+    },
+    "AB-mode0-inv1": {
+      "referenceTIFFSHA256": "fadf573a9af9a876ddcdb5906d2ca2286d9aac94f971efa1ded556cd76a12c8b",
+      "candidateRMSE": {
+        "union": 0.0002422,
+        "maximum": 0.032576,
+        "sum clamped": 0.0326111,
+        "B component only": 0.2062482,
+        "B minus A multiplied": 0.338216,
+        "A only": 0.8509676,
+        "minimum": 0.8749988,
+        "product": 0.8794414,
+        "subtract by multiplication": 0.9160969,
+        "subtract clamped": 0.9217883,
+        "inverse B minus A multiplied": 0.9316114,
+        "all empty": 0.95302
+      },
+      "components": [
+        [
+          "A",
+          0,
+          false
+        ],
+        [
+          "B",
+          0,
+          true
+        ]
+      ]
+    },
+    "AB-mode1-inv0": {
+      "referenceTIFFSHA256": "c527f6a0ec91e7f68dc912a51c9d377124634486cb2aa018eedc6f5c26cfc411",
+      "candidateRMSE": {
+        "subtract by multiplication": 0.0001491,
+        "subtract clamped": 0.0324414,
+        "A only": 0.2063926,
+        "all empty": 0.2282833,
+        "B minus A multiplied": 0.2664297,
+        "product": 0.2738046,
+        "minimum": 0.2781549,
+        "maximum": 0.2919642,
+        "union": 0.3072089,
+        "sum clamped": 0.3257929,
+        "B component only": 0.3464323,
+        "inverse B minus A multiplied": 0.8446381
+      },
+      "components": [
+        [
+          "A",
+          0,
+          false
+        ],
+        [
+          "B",
+          1,
+          false
+        ]
+      ]
+    },
+    "AB-mode1-inv1": {
+      "referenceTIFFSHA256": "3887faa3d07b99aab13540a6e6a90789dee28b358efb5ec42e6bdcb8cef0167c",
+      "candidateRMSE": {
+        "subtract by multiplication": 0.0001311,
+        "subtract clamped": 0.0326185,
+        "inverse B minus A multiplied": 0.2049217,
+        "all empty": 0.2062891,
+        "A only": 0.2283645,
+        "product": 0.2737943,
+        "minimum": 0.2767041,
+        "B minus A multiplied": 0.8718542,
+        "maximum": 0.9116475,
+        "union": 0.9162075,
+        "sum clamped": 0.9228501,
+        "B component only": 0.9249411
+      },
+      "components": [
+        [
+          "A",
+          0,
+          false
+        ],
+        [
+          "B",
+          1,
+          true
+        ]
+      ]
+    },
+    "AB-mode2-inv0": {
+      "referenceTIFFSHA256": "5a71244e36c02f7fb3509ac94b5e1f2e8c97071e497fb0a8e24eb4df6f83b4ed",
+      "candidateRMSE": {
+        "union": 0.0001542,
+        "maximum": 0.0325607,
+        "sum clamped": 0.0326186,
+        "A only": 0.1600477,
+        "B component only": 0.2283704,
+        "minimum": 0.2769623,
+        "product": 0.2906911,
+        "subtract by multiplication": 0.3071683,
+        "subtract clamped": 0.3249604,
+        "B minus A multiplied": 0.3383157,
+        "all empty": 0.4159095,
+        "inverse B minus A multiplied": 0.8913029
+      },
+      "components": [
+        [
+          "A",
+          0,
+          false
+        ],
+        [
+          "B",
+          2,
+          false
+        ]
+      ]
+    },
+    "AB-mode2-inv1": {
+      "referenceTIFFSHA256": "e8c81c9624b692180ba87d820c6471d20ed359d1116856fcebb94eadfa045deb",
+      "candidateRMSE": {
+        "union": 0.0002422,
+        "maximum": 0.032576,
+        "sum clamped": 0.0326111,
+        "B component only": 0.2062482,
+        "B minus A multiplied": 0.338216,
+        "A only": 0.8509676,
+        "minimum": 0.8749988,
+        "product": 0.8794414,
+        "subtract by multiplication": 0.9160969,
+        "subtract clamped": 0.9217883,
+        "inverse B minus A multiplied": 0.9316114,
+        "all empty": 0.95302
+      },
+      "components": [
+        [
+          "A",
+          0,
+          false
+        ],
+        [
+          "B",
+          2,
+          true
+        ]
+      ]
+    },
+    "AB-mode3-inv0": {
+      "referenceTIFFSHA256": "598bad448ea50831e460b014a7310bf010d001d3555a58c05d21e26646c0f4ee",
+      "candidateRMSE": {
+        "union": 0.0001542,
+        "maximum": 0.0325607,
+        "sum clamped": 0.0326186,
+        "A only": 0.1600477,
+        "B component only": 0.2283704,
+        "minimum": 0.2769623,
+        "product": 0.2906911,
+        "subtract by multiplication": 0.3071683,
+        "subtract clamped": 0.3249604,
+        "B minus A multiplied": 0.3383157,
+        "all empty": 0.4159095,
+        "inverse B minus A multiplied": 0.8913029
+      },
+      "components": [
+        [
+          "A",
+          0,
+          false
+        ],
+        [
+          "B",
+          3,
+          false
+        ]
+      ]
+    },
+    "AB-mode3-inv1": {
+      "referenceTIFFSHA256": "5756d8faf9cf54062427e0eb82396f96c348f070f289e5d562c530ff32f6e65d",
+      "candidateRMSE": {
+        "union": 0.0002422,
+        "maximum": 0.032576,
+        "sum clamped": 0.0326111,
+        "B component only": 0.2062482,
+        "B minus A multiplied": 0.338216,
+        "A only": 0.8509676,
+        "minimum": 0.8749988,
+        "product": 0.8794414,
+        "subtract by multiplication": 0.9160969,
+        "subtract clamped": 0.9217883,
+        "inverse B minus A multiplied": 0.9316114,
+        "all empty": 0.95302
+      },
+      "components": [
+        [
+          "A",
+          0,
+          false
+        ],
+        [
+          "B",
+          3,
+          true
+        ]
+      ]
+    },
+    "BA-mode1-inv0": {
+      "referenceTIFFSHA256": "45fbfd85b30a689bda3014fecca84ef263b8f735cfdd6819f29fa107b6c0fa51",
+      "candidateRMSE": {
+        "A only": 0.0,
+        "maximum": 0.1466886,
+        "union": 0.1599769,
+        "sum clamped": 0.1824198,
+        "subtract by multiplication": 0.2062933,
+        "subtract clamped": 0.2206094,
+        "minimum": 0.2224407,
+        "product": 0.2283371,
+        "B component only": 0.2664534,
+        "B minus A multiplied": 0.3272945,
+        "all empty": 0.3382853,
+        "inverse B minus A multiplied": 0.8769285
+      },
+      "components": [
+        [
+          "B",
+          1,
+          false
+        ],
+        [
+          "A",
+          0,
+          false
+        ]
+      ]
+    },
+    "BA-mode1-inv1": {
+      "referenceTIFFSHA256": "9b6fdedc5df987dbb8a215a58f72d90889537d87f8971561d33b728638a02886",
+      "candidateRMSE": {
+        "A only": 0.0,
+        "minimum": 0.1988687,
+        "product": 0.2062933,
+        "subtract by multiplication": 0.2283371,
+        "subtract clamped": 0.2404408,
+        "inverse B minus A multiplied": 0.3272945,
+        "all empty": 0.3382853,
+        "maximum": 0.8488539,
+        "union": 0.8510452,
+        "sum clamped": 0.8560237,
+        "B component only": 0.8718381,
+        "B minus A multiplied": 0.8769285
+      },
+      "components": [
+        [
+          "B",
+          1,
+          true
+        ],
+        [
+          "A",
+          0,
+          false
+        ]
+      ]
+    }
+  }
+}

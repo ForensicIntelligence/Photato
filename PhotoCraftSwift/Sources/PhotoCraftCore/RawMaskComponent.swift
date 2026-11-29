@@ -1,0 +1,92 @@
+import Foundation
+
+/// Coverage operations used by an editable Camera Raw mask group.
+public enum RawMaskOperation: String, CaseIterable, Codable, Hashable, Sendable {
+  case add, subtract, intersect
+
+  package func combining(_ current: Float, with value: Float) -> Float {
+    switch self {
+    case .add: current + (1 - current) * value
+    case .subtract: current * (1 - value)
+    case .intersect: current * value
+    }
+  }
+}
+
+public struct RawMaskComponent: Identifiable, Codable, Equatable, Sendable {
+  public let id: UUID
+  public var name: String
+  public var full: PathPoint
+  public var zero: PathPoint
+  public var radial: RawRadialGradient?
+  public var inverted: Bool
+  public var enabled: Bool
+  public var operation: RawMaskOperation
+
+  public init(id: UUID = UUID(), name: String, full: PathPoint, zero: PathPoint,
+    radial: RawRadialGradient? = nil, inverted: Bool = false, enabled: Bool = true,
+    operation: RawMaskOperation = .add) {
+    self.id = id
+    self.name = name
+    self.full = full
+    self.zero = zero
+    self.radial = radial
+    self.inverted = inverted
+    self.enabled = enabled
+    self.operation = operation
+  }
+
+  package func validate() throws {
+    guard !name.isEmpty, name.utf8.count <= RawLocalMask.maximumNameBytes,
+      [full.x, full.y, zero.x, zero.y].allSatisfy({ (-2...3).contains($0) }),
+      hypot(full.x - zero.x, full.y - zero.y) >= 0.000_01 else {
+      throw CraftError.invalid("Choose a named RAW gradient with distinct endpoints.")
+    }
+    try radial?.validate()
+  }
+
+  package func transformed(_ transform: Transform2D) -> Self {
+    var result = self
+    result.full = full.transformed(transform)
+    result.zero = zero.transformed(transform)
+    if var radial {
+      let angle = radial.angleDegrees * .pi / 180
+      let x = cos(angle), y = sin(angle)
+      radial.angleDegrees = atan2(transform.b * x + transform.d * y,
+        transform.a * x + transform.c * y) * 180 / .pi
+      result.radial = radial
+    }
+    return result
+  }
+}
+
+/// Geometry prepared once per render and shared by the RGB and sensor-exposure passes.
+package struct RawMaskCoverage {
+  private struct Gradient {
+    let component: RawMaskComponent
+    let radial: RawRadialGeometry?
+  }
+
+  let size: CGSize
+  private let gradients: [Gradient]
+
+  package init(mask: RawLocalMask, size: CGSize) throws {
+    self.size = size
+    gradients = try mask.orderedComponents.filter(\.enabled).map { component in
+      let radial = component.radial?.geometry(full: component.full, zero: component.zero, in: size)
+      if component.radial != nil, radial == nil {
+        throw CraftError.invalid("The RAW radial gradient has an empty axis.")
+      }
+      return Gradient(component: component, radial: radial)
+    }
+  }
+
+  package func coverage(at point: PathPoint) -> Float {
+    gradients.reduce(0) { current, item in
+      let component = item.component
+      let value = RawLocalMask.sample(point, size: size, full: component.full,
+        zero: component.zero, inverted: component.inverted, radialGeometry: item.radial)
+      return component.operation.combining(current, with: value)
+    }
+  }
+}

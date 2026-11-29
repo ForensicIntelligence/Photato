@@ -1742,7 +1742,17 @@ Use `raw.develop` with `settings.localMasks` to replace the editable gradient ma
 
 Add `"radial":{"angleDegrees":0,"feather":50}` to a mask for a Radial Gradient. For this shape, `full` and `zero` are opposite corners of the ellipse's rectangle after rotation in sensor pixels. The angle range is −360° to +360° and Feather ranges from 0 to 100. With no `radial` object the two coordinates remain linear endpoints. Both shapes share an ordered stack of up to 32 masks.
 
-Mask coverage is evaluated in original sensor axes before geometry, crop and orientation output transforms. The Radial Gradient feather curve uses calibrated Camera Raw falloff, including the soft edge outside the ellipse. `raw.develop` and the native preview share this coverage. On original RAW images, the shared renderer combines the masks’ local exposure in EV, then applies that gain in the decoder’s linear stage. Samples with zero effective exposure retain their sensor-decoded values. The other local adjustment controls continue through the RGB adjustment pass. [Masked exposure verification](SOURCE_PUBLICATION_838.md). [Measurements](CAMERA_RAW_RADIAL_FEATHER_837.json). The native Masking pane supports drawing, moving, resizing and inverting gradients, rotating radial gradients, and undoing edits. Supported single-component gradients read and write Camera Raw XMP in DNG files and sidecars. Compound and other unsupported records are retained when saving back to the original XMP. Cross-editor feather and rendered pixel equality are still open. The Adobe Photoshop v2 LightroomEdits contract does not define a local gradient mask field.
+Compound masks require native archive version 100 when saved as editable Smart Objects. Send
+`X-Photato-Archive-Version: 100` on native file downloads. A request for an older version fails with 422,
+so older clients cannot silently lose the component editing recipe. Ordinary RAW Smart Objects retain version 22.
+
+For a compound mask, append ordered gradient components in `additionalComponents`. Each component carries `id`,
+`name`, `full`, `zero`, `enabled`, `inverted`, and an `operation` of `add`, `subtract`, or `intersect`. Include `radial`
+for a radial component. The primary gradient fields still describe the first component. Use `primaryEnabled`
+and `primaryOperation` to set its state separately from the whole mask. The root `amount` and `adjustments`
+apply to the combined coverage. Adobe Camera Raw stores intersection as subtraction of an inverted component.
+
+Mask coverage is evaluated in original sensor axes before geometry, crop and orientation output transforms. The Radial Gradient feather curve uses calibrated Camera Raw falloff, including the soft edge outside the ellipse. `raw.develop` and the native preview share this coverage. On original RAW images, the shared renderer combines the masks’ local exposure in EV, then applies that gain in the decoder’s linear stage. Samples with zero effective exposure retain their sensor-decoded values. The other local adjustment controls continue through the RGB adjustment pass. [Masked exposure verification](SOURCE_PUBLICATION_838.md). [Measurements](CAMERA_RAW_RADIAL_FEATHER_837.json). The native Masking pane supports drawing, moving, resizing and inverting gradients, rotating radial gradients, and undoing edits. Supported gradient-only masks, including compound masks, read and write Camera Raw XMP in DNG files and sidecars. Unsupported correction records remain opaque when saving back to the original XMP. Cross-editor feather and rendered pixel equality are still open. The Adobe Photoshop v2 LightroomEdits contract does not define a local gradient mask field.
 
 ### Copy and paste Camera Raw settings
 

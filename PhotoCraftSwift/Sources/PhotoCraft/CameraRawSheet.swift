@@ -20,12 +20,16 @@ struct CameraRawSheet: View {
   @State private var cropCustomHeight = 3.0
   @State private var cropStraightening = false
   @State private var maskSelection: UUID?
+  @State private var componentSelection: UUID?
+  @State private var newComponent: (group: UUID, operation: RawMaskOperation)?
   private enum GradientTool: Equatable { case linear, radial }
   @State private var gradientTool: GradientTool?
   @AppStorage("photato.cameraRaw.radialFeather") private var radialFeather = 50.0
   @State private var showMaskOverlay = true
   @State private var maskName = ""
   @FocusState private var editingMaskName: Bool
+  @State private var componentName = ""
+  @FocusState private var editingComponentName: Bool
   @State private var band = 0
   @State private var wheel = 0
   @State private var curveChannel = 0
@@ -126,13 +130,18 @@ struct CameraRawSheet: View {
                 .frame(width:CGFloat(image.width)*fit*model.zoom,height:CGFloat(image.height)*fit*model.zoom)
                 .overlay {
                   if group == "Masking", model.preview, let layout = model.guideLayout {
-                    if gradientTool == .radial || selectedMask?.radial != nil {
-                      RawRadialMaskCanvas(layout: layout, selection: selectedMask, drawing: gradientTool == .radial,
-                        showOverlay: showMaskOverlay, feather: radialFeather,
-                        focusCanvas: focusMaskCanvas, commit: commitGradientGeometry)
+                    let compound = selectedMask.map { $0.orderedComponents.count > 1 || $0.primaryOperation != nil } ?? false
+                    if showMaskOverlay, compound, let mask = selectedMask, mask.enabled {
+                      RawCompoundMaskOverlay(layout: layout, mask: mask)
+                    }
+                    if gradientTool == .radial || (gradientTool == nil && selectedGradient?.radial != nil) {
+                      RawRadialMaskCanvas(layout: layout, selection: gradientCanvasSelection,
+                        drawing: gradientTool == .radial, showOverlay: showMaskOverlay && !compound,
+                        feather: radialFeather, focusCanvas: focusMaskCanvas, commit: commitGradientGeometry)
                     } else {
-                      RawLinearMaskCanvas(layout: layout, selection: selectedMask, drawing: gradientTool == .linear,
-                        showOverlay: showMaskOverlay, focusCanvas: focusMaskCanvas, commit: commitGradientGeometry)
+                      RawLinearMaskCanvas(layout: layout, selection: gradientCanvasSelection,
+                        drawing: gradientTool == .linear, showOverlay: showMaskOverlay && !compound,
+                        focusCanvas: focusMaskCanvas, commit: commitGradientGeometry)
                     }
                   }
                   if group == "Geometry", model.preview, let layout = model.guideLayout,
@@ -307,7 +316,7 @@ struct CameraRawSheet: View {
       cropStraightening = false
       model.showCropEditor(selected == "Crop")
       filmstrip?.editingLocalMask = selected == "Masking"
-      if selected != "Masking" { gradientTool = nil }
+      if selected != "Masking" { cancelGradient() }
     }
     .onChange(of: filmstrip?.activeSettings) { _, current in
       if filmstrip?.activeID == filmstripPhoto, let current { model.changeSensor(current, remember: false) }
@@ -559,6 +568,18 @@ struct CameraRawSheet: View {
     return gradientMasks.first { $0.id == maskSelection } ?? gradientMasks.last
   }
 
+  private var selectedGradient: RawMaskComponent? {
+    guard let mask = selectedMask else { return nil }
+    return mask.orderedComponents.first { $0.id == componentSelection } ?? mask.primaryComponent
+  }
+
+  private var gradientCanvasSelection: RawLocalMask? {
+    guard gradientTool == nil, let mask = selectedMask, let gradient = selectedGradient else { return nil }
+    return RawLocalMask(id: gradient.id, gradientID: gradient.id, name: mask.name, gradientName: gradient.name,
+      full: gradient.full, zero: gradient.zero, inverted: gradient.inverted,
+      enabled: mask.enabled && gradient.enabled, radial: gradient.radial)
+  }
+
   private var maskControls: some View {
     VStack(alignment: .leading, spacing: 9) {
       HStack {
@@ -571,10 +592,13 @@ struct CameraRawSheet: View {
       if let gradientTool {
         Text(gradientTool == .radial ? "Drag from the center outward." : "Drag from full effect to no effect.")
           .font(.caption).foregroundStyle(.secondary)
-        Button("Cancel Gradient") { self.gradientTool = nil }
+        Button("Cancel Gradient", action: cancelGradient)
       }
       if !gradientMasks.isEmpty, let mask = selectedMask {
-        Picker("Mask", selection: Binding(get: { selectedMask?.id }, set: { maskSelection = $0 })) {
+        Picker("Mask", selection: Binding(get: { selectedMask?.id }, set: {
+          maskSelection = $0
+          componentSelection = nil
+        })) {
           ForEach(gradientMasks) { Text($0.name).tag(Optional($0.id)) }
         }
         TextField("Mask Name", text: $maskName)
@@ -591,14 +615,57 @@ struct CameraRawSheet: View {
         Toggle("Enable Mask", isOn: Binding(get: { selectedMask?.enabled == true }, set: { value in
           updateMask { $0.enabled = value }
         }))
-        Toggle("Invert Gradient", isOn: Binding(get: { selectedMask?.inverted == true }, set: { value in
-          updateMask { $0.inverted = value }
-        })).keyboardShortcut("x", modifiers: [])
-        if let radial = mask.radial {
-          control("Feather", Binding(get: { selectedMask?.radial?.feather ?? radial.feather }, set: { feather in
-            radialFeather = feather
-            updateMask { $0.radial?.feather = feather }
-          }), 0...100)
+        HStack {
+          componentMenu("Add", operation: .add, mask: mask)
+          componentMenu("Subtract", operation: .subtract, mask: mask)
+          componentMenu("Intersect", operation: .intersect, mask: mask)
+        }
+        .disabled(model.guideLayout == nil)
+        if let gradient = selectedGradient {
+          if mask.orderedComponents.count > 1 || mask.primaryOperation != nil || mask.primaryEnabled != nil {
+            Picker("Component", selection: Binding(get: { selectedGradient?.id }, set: { componentSelection = $0 })) {
+              ForEach(mask.orderedComponents) { component in
+                Text(component.name).tag(Optional(component.id))
+              }
+            }
+            TextField("Component Name", text: $componentName)
+              .textFieldStyle(.roundedBorder)
+              .focused($editingComponentName)
+              .onSubmit { renameComponent(gradient.id) }
+              .onChange(of: editingComponentName) { _, editing in
+                if !editing { renameComponent(gradient.id) }
+              }
+              .onChange(of: gradient.id, initial: true) { _, _ in componentName = gradient.name }
+              .onChange(of: gradient.name) { _, name in componentName = name }
+            Picker("Operation", selection: Binding(get: { selectedGradient?.operation ?? .add }, set: { operation in
+              updateComponent { $0.operation = operation }
+            })) {
+              ForEach(RawMaskOperation.allCases, id: \.self) { operation in
+                Text(operation.rawValue.capitalized).tag(operation)
+              }
+            }
+            Toggle("Enable Component", isOn: Binding(get: { selectedGradient?.enabled == true }, set: { enabled in
+              updateComponent { $0.enabled = enabled }
+            }))
+            Menu("Arrange Component") {
+              Button("Move Earlier") { moveComponent(-1) }
+                .disabled(mask.orderedComponents.first?.id == gradient.id)
+              Button("Move Later") { moveComponent(1) }
+                .disabled(mask.orderedComponents.last?.id == gradient.id)
+              Divider()
+              Button("Delete Component", role: .destructive, action: deleteComponent)
+                .disabled(mask.orderedComponents.count < 2)
+            }
+          }
+          Toggle("Invert Gradient", isOn: Binding(get: { selectedGradient?.inverted == true }, set: { inverted in
+            updateComponent { $0.inverted = inverted }
+          })).keyboardShortcut("x", modifiers: [])
+          if let radial = gradient.radial {
+            control("Feather", Binding(get: { selectedGradient?.radial?.feather ?? radial.feather }, set: { feather in
+              radialFeather = feather
+              updateComponent { $0.radial?.feather = feather }
+            }), 0...100)
+          }
         }
         control("Amount", Binding(get: { Double(selectedMask?.amount ?? 1) * 100 }, set: { amount in
           updateMask { $0.amount = Float(amount / 100) }
@@ -612,16 +679,72 @@ struct CameraRawSheet: View {
           guard var settings = model.sensorSettings, let active = selectedMask else { return }
           settings.localMasks = gradientMasks.filter { $0.id != active.id }
           maskSelection = settings.localMasks?.last?.id
+          componentSelection = nil
           model.changeSensor(settings)
         }
       }
     }
   }
 
-  private func beginGradient(_ tool: GradientTool) {
+  private func componentMenu(_ title: String, operation: RawMaskOperation, mask: RawLocalMask) -> some View {
+    Menu(title) {
+      Button("Linear Gradient") { beginGradient(.linear, for: (mask.id, operation)) }
+      Button("Radial Gradient") { beginGradient(.radial, for: (mask.id, operation)) }
+    }
+    .accessibilityLabel("\(title) Gradient")
+  }
+
+  private func beginGradient(_ tool: GradientTool, for component: (UUID, RawMaskOperation)? = nil) {
+    newComponent = component
     gradientTool = tool
     model.preview = true
     showMaskOverlay = true
+  }
+
+  private func cancelGradient() {
+    gradientTool = nil
+    newComponent = nil
+  }
+
+  private func updateComponent(_ change: (inout RawMaskComponent) -> Void) {
+    guard let gradient = selectedGradient, let mask = selectedMask else { return }
+    var components = mask.orderedComponents
+    guard let index = components.firstIndex(where: { $0.id == gradient.id }) else { return }
+    change(&components[index])
+    commitComponents(components, in: mask, selection: gradient.id)
+  }
+
+  private func renameComponent(_ id: UUID) {
+    guard let component = selectedGradient, component.id == id else { return }
+    let name = componentName.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !name.isEmpty else { componentName = component.name; return }
+    guard name != component.name else { return }
+    updateComponent { $0.name = name }
+  }
+
+  private func moveComponent(_ offset: Int) {
+    guard let mask = selectedMask, let gradient = selectedGradient else { return }
+    var shapes = mask.orderedComponents
+    guard let index = shapes.firstIndex(where: { $0.id == gradient.id }), shapes.indices.contains(index + offset) else { return }
+    shapes.swapAt(index, index + offset)
+    commitComponents(shapes, in: mask, selection: gradient.id)
+  }
+
+  private func deleteComponent() {
+    guard let mask = selectedMask, let gradient = selectedGradient, mask.orderedComponents.count > 1 else { return }
+    let shapes = mask.orderedComponents.filter { $0.id != gradient.id }
+    commitComponents(shapes, in: mask, selection: shapes.first?.id)
+  }
+
+  private func commitComponents(_ components: [RawMaskComponent], in group: RawLocalMask, selection: UUID?) {
+    guard let primary = components.first else { return }
+    let mask = RawLocalMask(id: group.id, gradientID: primary.id, name: group.name, gradientName: primary.name,
+      full: primary.full, zero: primary.zero, inverted: primary.inverted, enabled: group.enabled,
+      amount: group.amount, adjustments: group.adjustments, radial: primary.radial,
+      primaryOperation: primary.operation == .add ? nil : primary.operation, primaryEnabled: primary.enabled ? nil : false,
+      additionalComponents: components.count > 1 ? Array(components.dropFirst()) : nil)
+    commitGradientMask(mask)
+    componentSelection = selection
   }
 
   private func renameMask(_ id: UUID) {
@@ -646,15 +769,27 @@ struct CameraRawSheet: View {
   }
 
   private func commitGradientGeometry(_ incoming: RawLinearMask) {
-    guard var current = gradientMasks.first(where: { $0.id == incoming.id }) else {
-      commitGradientMask(incoming)
+    if let pending = newComponent {
+      guard let group = gradientMasks.first(where: { $0.id == pending.group }) else { cancelGradient(); return }
+      var component = incoming.primaryComponent
+      component.operation = pending.operation
+      let label = component.radial == nil ? "Linear Gradient" : "Radial Gradient"
+      component.name = "\(label) \(group.orderedComponents.count + 1)"
+      commitComponents(group.orderedComponents + [component], in: group, selection: component.id)
       return
     }
-    // Ending field editing at the beginning of a drag can commit the name or a local adjustment.
-    current.full = incoming.full
-    current.zero = incoming.zero
-    current.radial?.angleDegrees = incoming.radial?.angleDegrees ?? 0
-    commitGradientMask(current)
+    if gradientTool != nil {
+      commitGradientMask(incoming)
+      componentSelection = incoming.gradientID
+      return
+    }
+    guard incoming.id == selectedGradient?.id else { return }
+    // The adjustment controls can commit a draft before the editor releases the drag.
+    updateComponent {
+      $0.full = incoming.full
+      $0.zero = incoming.zero
+      $0.radial?.angleDegrees = incoming.radial?.angleDegrees ?? 0
+    }
   }
 
   private func commitGradientMask(_ incoming: RawLinearMask) {
@@ -673,7 +808,7 @@ struct CameraRawSheet: View {
     settings.localMasks = masks
     model.changeSensor(settings)
     maskSelection = mask.id
-    gradientTool = nil
+    cancelGradient()
   }
 
   private var displayedCrop: RawCropBounds? {

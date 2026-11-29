@@ -1,4 +1,4 @@
-**Camera Raw compound masks.** Add editable Add, Subtract and Intersect operations with shared native and API coverage. Capture owned Adobe XMP examples and independent pixel evidence for overlapping soft masks. Continue exact local adjustment output comparisons. [Feather calibration](CAMERA_RAW_RADIAL_FEATHER_837.json).
+**Camera Raw Luminance Range.** Use the recorded Adobe-authored four-handle range recipe, an owned Bayer ramp and 17 Adobe TIFF references to identify the working luminance domain and feather curve. Share the implementation with the native editor and RAW API, and qualify it as a standalone mask and a gradient refinement. [Compound-mask qualification](SOURCE_PUBLICATION_839.md).
 
 **Camera Raw output fidelity.** Continue comparisons on multiple camera profiles, coupled local settings and overlapping components. The native RAW decoder now uses bounded tiles for local exposure before tone mapping and keeps the unmodified source outside the affected area. [Masked exposure qualification](SOURCE_PUBLICATION_838.md).
 

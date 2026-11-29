@@ -150,6 +150,83 @@ final class CameraRawXMPWorkflowTests: XCTestCase {
     }
   }
 
+  @MainActor func testCompoundGradientRawAPIKeepsGeometrySourceAndHistory() async throws {
+    let image = try Data(contentsOf: fixtures.appendingPathComponent("synthetic-bayer.dng"))
+    let original = try RawSourceIO.open(image, fileName: "Compound source.dng")
+    let layer = try XCTUnwrap(original.activeLayerID)
+    let base = try XCTUnwrap(original.layers.first?.smartObject?.rawDevelopment)
+    let trim = RawMaskComponent(name: "Trim", full: PathPoint(0.25, 0.35), zero: PathPoint(0.45, 0.5),
+      operation: .subtract)
+    let limit = RawMaskComponent(name: "Keep inside", full: PathPoint(0.17, 0.1), zero: PathPoint(0.81, 0.71),
+      radial: RawRadialGradient(angleDegrees: 33, feather: 47), operation: .intersect)
+    let mask = RawLocalMask(name: "Dim foreground", full: PathPoint(0.15, 0.4), zero: PathPoint(0.79, 0.45),
+      adjustments: ["exposure": -1], additionalComponents: [trim, limit])
+    var settings = base
+    settings.orientation = .right
+    settings.crop = try RawCropBounds(left: 0.125, top: 0.125, right: 0.875, bottom: 0.875)
+    settings.localMasks = [mask]
+    let recipe = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(settings)) as? [String: Any])
+    let masks = try XCTUnwrap(recipe["localMasks"] as? [[String: Any]])
+    var invalid = masks[0]
+    let parts = try XCTUnwrap(invalid["additionalComponents"] as? [[String: Any]])
+    invalid["additionalComponents"] = [parts[0], parts[0]]
+
+    var expected = original
+    try RawSourceIO.command(in: original, layerID: layer, settings: settings).apply(to: &expected)
+    XCTAssertEqual(expected.width, original.width)
+    XCTAssertEqual(expected.height, original.height)
+    let object = try XCTUnwrap(expected.layers[0].smartObject)
+    XCTAssertEqual(object.width, 288)
+    XCTAssertEqual(object.height, 384)
+    XCTAssertEqual(original.minimumArchiveVersion, 22)
+    XCTAssertEqual(expected.minimumArchiveVersion, RawDevelopment.compoundMaskArchiveVersion)
+    XCTAssertEqual(try NativeArchive.decode(NativeArchive.encode(expected)), expected)
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".photato")
+    defer { try? FileManager.default.removeItem(at: file) }
+    try NativeArchive.write(expected, to: file)
+    XCTAssertEqual(try NativeArchive.read(file), expected)
+    var unmaskedSettings = settings
+    unmaskedSettings.localMasks = nil
+    var unmasked = original
+    try RawSourceIO.command(in: original, layerID: layer, settings: unmaskedSettings).apply(to: &unmasked)
+    XCTAssertNotEqual(expected.layers[0].content, unmasked.layers[0].content)
+
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      service.setDocumentTransfersEnabled(true)
+      try service.share(shared)
+      let shareID = try XCTUnwrap(service.shares.first?.id)
+      let documentPath = "/v1/documents/\(shareID)"
+      let rejected = try await helper.edit(service, shared, "raw.develop",
+        ["layerID": layer.uuidString, "settings": ["localMasks": [invalid]]])
+      XCTAssertEqual(rejected, 400)
+      XCTAssertEqual(shared.store.document, original)
+      let developed = try await helper.edit(service, shared, "raw.develop",
+        ["layerID": layer.uuidString, "settings": recipe], timeout: 20)
+      XCTAssertEqual(developed, 200)
+      XCTAssertEqual(shared.store.document, expected)
+      let latestVersion = String(RawDevelopment.compoundMaskArchiveVersion)
+      let legacy = try await helper.request(service, path: documentPath + "/file.photato",
+        headers: ["X-Photato-Archive-Version": String(ShapeDefinition.exteriorArchiveVersion)])
+      XCTAssertEqual(legacy.0.statusCode, 422)
+      XCTAssertTrue(String(decoding: legacy.1, as: UTF8.self).contains(latestVersion))
+      let saved = try await helper.request(service, path: documentPath + "/file.photato",
+        headers: ["X-Photato-Archive-Version": latestVersion])
+      XCTAssertEqual(saved.0.statusCode, 200, String(decoding: saved.1, as: UTF8.self))
+      XCTAssertEqual(try NativeArchive.decode(saved.1), expected)
+      let retained = try await helper.request(service, path: documentPath + "/smart-objects/\(layer)/source")
+      XCTAssertEqual(retained.0.statusCode, 200)
+      XCTAssertEqual(retained.1, image)
+      let undo = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undo, 200)
+      XCTAssertEqual(shared.store.document, original)
+      let redo = try await helper.edit(service, shared, "history.redo")
+      XCTAssertEqual(redo, 200)
+      XCTAssertEqual(shared.store.document, expected)
+    }
+  }
+
   @MainActor func testRawDevelopXMPResetsAsShotAndUsesSharedTransaction() async throws {
     let image = try Data(contentsOf: fixtures.appendingPathComponent("synthetic-bayer.dng"))
     var custom = RawDevelopment()

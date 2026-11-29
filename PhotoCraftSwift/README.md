@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 839.** Edit Camera Raw compound gradient masks. [Qualification](docs/SOURCE_PUBLICATION_839.md).
+
 **Source checkpoint 838.** Apply masked exposure before the Camera Raw tone curve. [Qualification](docs/SOURCE_PUBLICATION_838.md).
 
 **Source checkpoint 837.** Calibrate Camera Raw Radial Gradient feather. [Qualification](docs/SOURCE_PUBLICATION_837.md).

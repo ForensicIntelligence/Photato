@@ -5,9 +5,8 @@ import PhotoCraftCore
 /// Local exposure expressed in EV at the same pixel centers as the editable mask.
 struct RawSensorExposure {
   private struct Entry {
-    let mask: RawLocalMask
     let ev: Double
-    let geometry: RawRadialGeometry?
+    let coverage: RawMaskCoverage
   }
 
   let size: CGSize
@@ -21,11 +20,9 @@ struct RawSensorExposure {
     var firstRow = 1.0
     var lastRow = 0.0
     entries = try active.map { mask in
-      let geometry = mask.radial?.geometry(full: mask.full, zero: mask.zero, in: size)
-      if mask.radial != nil, geometry == nil {
-        throw CraftError.invalid("The RAW radial gradient has an empty axis.")
-      }
-      if let geometry, !mask.inverted {
+      let coverage = try RawMaskCoverage(mask: mask, size: size)
+      if mask.additionalComponents?.isEmpty != false, !mask.inverted,
+        let geometry = mask.radial?.geometry(full: mask.full, zero: mask.zero, in: size) {
         let centerY = geometry.center.y
         let a = geometry.point(x: geometry.outerRadius, y: 0).y - centerY
         let b = geometry.point(x: 0, y: geometry.outerRadius).y - centerY
@@ -36,7 +33,7 @@ struct RawSensorExposure {
         firstRow = min(firstRow, 0)
         lastRow = max(lastRow, 1)
       }
-      return Entry(mask: mask, ev: Double(mask[.exposure]) * Double(mask.amount), geometry: geometry)
+      return Entry(ev: Double(mask[.exposure]) * Double(mask.amount), coverage: coverage)
     }
     coverageRows = firstRow...lastRow
   }
@@ -47,7 +44,7 @@ struct RawSensorExposure {
 
   func ev(at point: PathPoint) -> Double {
     entries.reduce(0) { ev, entry in
-      ev + entry.ev * Double(entry.mask.coverage(at: point, size: size, radialGeometry: entry.geometry))
+      ev + entry.ev * Double(entry.coverage.coverage(at: point))
     }
   }
 }

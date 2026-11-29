@@ -264,8 +264,15 @@ enum RawLinearMaskAPI {
       "required": ["angleDegrees", "feather"], "properties": [
         "angleDegrees": ["type": "number", "minimum": -360, "maximum": 360],
         "feather": ["type": "number", "minimum": 0, "maximum": 100]]]
+    let operation: [String: Any] = ["type": "string", "enum": RawMaskOperation.allCases.map(\.rawValue)]
+    let componentFields: [String: Any] = ["id": id, "name": name, "full": point, "zero": point,
+      "inverted": ["type": "boolean"], "enabled": ["type": "boolean"], "operation": operation]
+    let component: [String: Any] = ["type": "object", "additionalProperties": false,
+      "required": componentFields.keys.sorted(), "properties": componentFields.merging(["radial": radial]) { _, new in new }]
+    let optional: [String: Any] = ["radial": radial, "primaryEnabled": ["type": "boolean"], "primaryOperation": operation,
+      "additionalComponents": ["type": "array", "items": component]]
     let mask: [String: Any] = ["type": "object", "additionalProperties": false,
-      "required": properties.keys.sorted(), "properties": properties.merging(["radial": radial]) { _, new in new }]
+      "required": properties.keys.sorted(), "properties": properties.merging(optional) { _, new in new }]
     return ["anyOf": [["type": "null"], ["type": "array", "items": mask, "maxItems": RawLinearMask.maximumCount]]]
   }
 
@@ -275,7 +282,10 @@ enum RawLinearMaskAPI {
     "command": "raw.develop",
     "inspectCommand": "raw.inspect", "maximumMasks": RawLinearMask.maximumCount,
     "coordinates": "Normalized original sensor axes, before crop and orientation.",
-    "interchange": "Adobe Camera Raw MaskGroupBasedCorrections with one editable linear or radial gradient per mask.",
+    "compoundOperations": RawMaskOperation.allCases.map(\.rawValue),
+    "componentOrder": "Apply additionalComponents in array order after the primary gradient.",
+    "compoundNativeArchiveVersion": RawDevelopment.compoundMaskArchiveVersion,
+    "interchange": "Adobe Camera Raw MaskGroupBasedCorrections with ordered editable linear and radial gradients.",
     "adobePhotoshopV2": "The published LightroomEdits contract has no local gradient mask option.",
   ] }
 }

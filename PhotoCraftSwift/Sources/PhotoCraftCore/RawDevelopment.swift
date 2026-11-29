@@ -91,6 +91,13 @@ public struct RawCropBounds: Codable, Equatable, Sendable {
 /// Sensor settings are separate from the RGB Camera Raw Filter. The original file
 /// and selected Apple decoder remain attached to the embedded Smart Object.
 public struct RawDevelopment: Codable, Equatable, Sendable {
+  public static let compoundMaskArchiveVersion = 100
+
+  package var requiresCompoundMaskArchive: Bool {
+    localMasks?.contains {
+      $0.primaryOperation != nil || $0.primaryEnabled != nil || $0.additionalComponents?.isEmpty == false
+    } == true
+  }
   public var decoderVersion: String?
   public var temperature: Float?
   public var tint: Float?
@@ -114,9 +121,10 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
     try crop?.validate()
     try geometry?.validate()
     if let localMasks {
+      let componentIDs = localMasks.flatMap { $0.orderedComponents.map(\.id) }
       guard localMasks.count <= RawLinearMask.maximumCount, Set(localMasks.map(\.id)).count == localMasks.count,
-        Set(localMasks.map(\.gradientID)).count == localMasks.count else {
-        throw CraftError.invalid("Use unique identifiers for up to 32 editable RAW gradients.")
+        Set(componentIDs).count == componentIDs.count else {
+        throw CraftError.invalid("Use unique identifiers for the RAW masks and their components.")
       }
       for mask in localMasks { try mask.validate() }
     }
@@ -142,16 +150,27 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
       case "localMasks":
         if value is NSNull { result.localMasks = nil }
         else {
-          let allowed = Set(["id", "gradientID", "name", "gradientName", "full", "zero", "inverted", "enabled", "amount", "adjustments"])
+          let required = Set(["id", "gradientID", "name", "gradientName", "full", "zero", "inverted", "enabled", "amount", "adjustments"])
+          let componentFields = Set(["id", "name", "full", "zero", "inverted", "enabled", "operation"])
+          func hasGeometry(_ fields: [String: Any]) -> Bool {
+            guard let full = fields["full"] as? [String: Any], let zero = fields["zero"] as? [String: Any],
+              Set(full.keys) == ["x", "y"], Set(zero.keys) == ["x", "y"] else { return false }
+            guard let radial = fields["radial"] else { return true }
+            guard let values = radial as? [String: Any] else { return false }
+            return Set(values.keys) == ["angleDegrees", "feather"]
+          }
           guard let masks = value as? [[String: Any]], masks.count <= RawLinearMask.maximumCount,
             masks.allSatisfy({ mask in
               let fields = Set(mask.keys)
-              guard allowed.isSubset(of: fields), fields.isSubset(of: allowed.union(["radial"])),
-                let full = mask["full"] as? [String: Any], let zero = mask["zero"] as? [String: Any],
-                Set(full.keys) == ["x", "y"], Set(zero.keys) == ["x", "y"] else { return false }
-              guard let radial = mask["radial"] else { return true }
-              guard let values = radial as? [String: Any] else { return false }
-              return Set(values.keys) == ["angleDegrees", "feather"]
+              guard required.isSubset(of: fields), fields.isSubset(of: required.union([
+                "radial", "primaryOperation", "primaryEnabled", "additionalComponents"])), hasGeometry(mask) else { return false }
+              guard let additions = mask["additionalComponents"] else { return true }
+              guard let components = additions as? [[String: Any]] else { return false }
+              return components.allSatisfy { component in
+                let keys = Set(component.keys)
+                return componentFields.isSubset(of: keys) && keys.isSubset(of: componentFields.union(["radial"]))
+                  && hasGeometry(component)
+              }
             }) else {
             throw CraftError.invalid("Invalid Camera Raw gradient masks.")
           }

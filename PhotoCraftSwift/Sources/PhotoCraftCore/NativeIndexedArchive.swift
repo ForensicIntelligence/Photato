@@ -160,10 +160,19 @@ enum NativeIndexedArchive {
   static func manifest(count:Int,maximumMetadataBytes:Int,maximumFileBytes:Int,read:(Int,Int)throws->Data)throws->(Data,UInt64) {
     guard count>=72,count<=maximumFileBytes,(0...NativeArchive.maximumFileBytes).contains(maximumFileBytes),(0...NativeArchive.maximumBytes).contains(maximumMetadataBytes),supportsHeader(try read(0,16)) else {throw CraftError.invalid("Invalid indexed native archive size/header.")}
     let version=Int(NativeChunkedArchive.number(try read(0,16),at:8))
-    let end=try read(count-56,56)
-    guard end.count==56,end.starts(with:containerFooter(version)) else {throw CraftError.invalid("Missing indexed native footer.")}
-    let offset=NativeChunkedArchive.number(end,at:8),length=NativeChunkedArchive.number(end,at:16)
-    guard offset>=16,offset<=UInt64(count-56),length==UInt64(count-56)-offset else {throw CraftError.invalid("Invalid indexed native manifest range.")}
+    let footerMagic = containerFooter(version)
+    let footerSize = footerMagic.count + 2 * MemoryLayout<UInt64>.size + SHA256.byteCount
+    let footerOffset = count - footerSize
+    guard footerOffset >= 16 else { throw CraftError.invalid("Missing indexed native footer.") }
+    let end = try read(footerOffset, footerSize)
+    guard end.count == footerSize, end.starts(with: footerMagic) else {
+      throw CraftError.invalid("Missing indexed native footer.")
+    }
+    let offset = NativeChunkedArchive.number(end, at: footerMagic.count)
+    let length = NativeChunkedArchive.number(end, at: footerMagic.count + MemoryLayout<UInt64>.size)
+    guard offset >= 16, offset <= UInt64(footerOffset), length == UInt64(footerOffset) - offset else {
+      throw CraftError.invalid("Invalid indexed native manifest range.")
+    }
     guard length<=UInt64(maximumMetadataBytes) else {throw NativeArchiveMemoryLimit.metadata(requiredBytes:Int(length),limitBytes:maximumMetadataBytes)}
     let bytes=try read(Int(offset),Int(length))
     guard bytes.count==Int(length),Data(SHA256.hash(data:bytes))==end.suffix(32) else {throw CraftError.invalid("Indexed native manifest integrity check failed.")}

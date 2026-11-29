@@ -857,7 +857,26 @@ For a readable account of the project from the beginning, see [Photato developme
 | 836 | 2026-11-28 | [Open the Workflow Guide from the toolbar and fit each step](#dev-step-836) |
 | 837 | 2026-11-28 | [Calibrate Camera Raw Radial Gradient feather](#dev-step-837) |
 | 838 | 2026-11-28 | [Apply masked exposure before the Camera Raw tone curve](#dev-step-838) |
+| 839 | 2026-11-28 | [Edit Camera Raw compound gradient masks](#dev-step-839) |
 <!-- history-index:end -->
+
+<a id="dev-step-839"></a>
+
+## 2026-11-28 — Step 839 — Edit Camera Raw compound gradient masks
+
+**Qualified source checkpoint.** The base is build 838 at `c137dd4b4b5e58a1ffb4b436384235276a2b656e`.
+
+Camera Raw can add, subtract, or intersect ordered Linear and Radial Gradients inside a mask. Each component can be edited, inverted, enabled, arranged, and removed. The preview and Photato API share the same coverage rules. Native archives use version 100 only when the document requires it, so older readers cannot silently lose a compound-mask recipe.
+
+Live checks drew a subtractive Linear Gradient over an imported radial mask and then added an intersecting Radial Gradient. Undo and Redo preserved the two-component state. The authenticated API check covered duplicate IDs, rotated and cropped source editing, archive download and reopen, and exact retention of the original DNG.
+
+Eight Adobe TIFF comparisons measured 19.16–172.64 mean absolute codes. Independent native and Adobe exposure controls explain most of the largest error on the test image. Exact Adobe pixels remain open. [Validation and measurements](SOURCE_PUBLICATION_839.md).
+
+Review caught the previous radial selection overriding the new linear tool. The active drawing mode now selects the canvas, and the native mixed-shape test verified the fix. The archive regression covers the first three-digit format version and verifies that older downloads are rejected.
+
+Both optimized builds passed 524 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 6h 13m 18s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-838"></a>
 
