@@ -19,6 +19,7 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
   public var radial: RawRadialGradient?
   public var luminance: RawLuminanceRange?
   public var colorRange: RawColorRange?
+  public var brush: RawBrushMask?
   public var primaryOperation: RawMaskOperation?
   public var primaryEnabled: Bool?
   public var additionalComponents: [RawMaskComponent]?
@@ -32,7 +33,7 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
     adjustments: [String: Float] = [:], radial: RawRadialGradient? = nil,
     primaryOperation: RawMaskOperation? = nil, primaryEnabled: Bool? = nil,
     additionalComponents: [RawMaskComponent]? = nil, luminance: RawLuminanceRange? = nil,
-    colorRange: RawColorRange? = nil) {
+    colorRange: RawColorRange? = nil, brush: RawBrushMask? = nil) {
     self.id = id
     self.gradientID = gradientID
     self.name = name
@@ -42,6 +43,7 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
     self.radial = radial
     self.luminance = luminance
     self.colorRange = colorRange
+    self.brush = brush
     self.primaryOperation = primaryOperation
     self.primaryEnabled = primaryEnabled
     self.additionalComponents = additionalComponents
@@ -78,7 +80,7 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
     get {
       RawMaskComponent(id: gradientID, name: gradientName, full: full, zero: zero, radial: radial,
         inverted: inverted, enabled: primaryEnabled ?? true, operation: primaryOperation ?? .add,
-        luminance: luminance, colorRange: colorRange)
+        luminance: luminance, colorRange: colorRange, brush: brush)
     }
     set {
       gradientName = newValue.name
@@ -87,6 +89,7 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
       radial = newValue.radial
       luminance = newValue.luminance
       colorRange = newValue.colorRange
+      brush = newValue.brush
       inverted = newValue.inverted
       primaryOperation = newValue.operation == .add ? nil : newValue.operation
       primaryEnabled = newValue.enabled ? nil : false
@@ -98,6 +101,10 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
   package var requiresLuminance: Bool { orderedComponents.contains { $0.enabled && $0.luminance != nil } }
 
   package var requiresColorRange: Bool { orderedComponents.contains { $0.enabled && $0.colorRange != nil } }
+
+  package var requiresColorSamples: Bool {
+    orderedComponents.contains { $0.enabled && ($0.colorRange != nil || $0.brush?.requiresColorSamples == true) }
+  }
 
   package var isIdentity: Bool { !enabled || amount == 0 || adjustments.values.allSatisfy { $0 == 0 } }
 
@@ -237,7 +244,7 @@ package enum RawLinearMaskRenderer {
         corrected = try CameraRawEngine.develop(corrected, settings: exposure, maximumPixels: maximumPixels)
       }
       result = try blend(result, corrected: corrected, mask: mask, luminance: mask.requiresLuminance ? luminance : nil,
-        colorPlane: mask.requiresColorRange ? colorPlane : nil)
+        colorPlane: mask.requiresColorSamples ? colorPlane : nil)
     }
     return result
   }

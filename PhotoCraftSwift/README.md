@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 844.** Paint and erase a Camera Raw Brush mask. [Qualification](docs/SOURCE_PUBLICATION_844.md).
+
 **Source checkpoint 843.** Sample colors with Camera Raw Color Range. [Qualification](docs/SOURCE_PUBLICATION_843.md).
 
 **Source checkpoint 842.** Preview RAW Exposure while dragging. [Qualification](docs/SOURCE_PUBLICATION_842.md).

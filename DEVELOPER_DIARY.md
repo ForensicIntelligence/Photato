@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **843** · The 10 most recent entries, newest first.
+Source build **844** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 844 — Paint and erase Camera Raw masks
+
+Press K in Camera Raw to paint a mask. Set Size, Feather, Flow and Density in Masking, or turn on Auto Mask to limit painting by source color. Erase has its own tip settings. Option temporarily switches paint and erase, and Shift-K adds a Brush component to the selected mask. One Undo removes one stroke. Brush strokes stay editable in version 103 native archives, supported XMP, and the Photato API.
+
+A bounded overlay updates during a drag. The full RAW renderer commits the stroke after release. The tested Photoshop references still differ, especially for Auto Mask. End-to-end display cadence and physical tablet behavior remain open.
+
+Both optimized builds passed 538 selected tests, including all five new Brush methods. The Intel build ran under Rosetta. The extracted Universal macOS 14+ ZIP passed signature and offscreen checks on both slices. The ZIP contains 81,694,234 bytes with SHA-256 `edc279d0dabd4055f0b8bbb9cb34ede8e2439a2435fa05f205df2fccab2b23e2`.
+
+**Development progress.** 23d 8h 56m 31s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-844) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_844.md).
 
 ## 2026-11-28 — Step 843 — Sample colors with Camera Raw Color Range
 
@@ -127,19 +139,3 @@ Both tour paths and Help were checked live on Apple Silicon. Xcode built the app
 **Development progress.** 23d 4h 16m 54s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-835) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_835.md).
-
-## 2026-11-28 — Step 834 — Add editable Camera Raw Linear Gradient masks
-
-Press M to open Masking on an original-backed RAW image. Draw and move a Linear Gradient, drag its handles, and adjust exposure or color inside its editable coverage. The name commits with Return or Tab. A DNG or XMP can carry the mask.
-
-Photato imported Adobe’s −1.25 EV mask. Adobe Camera Raw 18.1.1 reopened the Photato-written −1 EV DNG and displayed the gradient. The final native save retained 253,440 original sensor bytes and reopened with the name and endpoints intact. The Adobe fixture’s complete bytes stayed the same.
-
-97 focused Debug tests passed at this step.
-
-`raw.develop`, `raw.inspect` and `cameraRaw.settings.convert` share the typed mask recipe. The round trip currently covers supported single-component Linear Gradients. Compound, brush, radial and adaptive masks, Adobe-side editing and exported byte comparisons remain open.
-
-See [Adobe Camera Raw masking](https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/masking-and-local-adjustments/masking.html) and [Adobe shortcuts](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/default-keyboard-shortcuts.html).
-
-Both optimized architectures passed all 489 selected tests, including the three new mask tests. Intel ran under Rosetta. Both Universal slices rendered offscreen and the extracted signature verified. The macOS 14+ ZIP contains 80,971,430 bytes with SHA-256 `ba4d80e4f8e6dc3b968b8d68b94b823180f91bb955cca7fb95ab95ac76ed4a9f`.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-834) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_834.md).

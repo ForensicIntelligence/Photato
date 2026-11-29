@@ -30,6 +30,23 @@ struct CameraRawSheet: View {
   @State private var samplingLuminance = false
   private enum ColorSampling: Equatable { case newMask, component(UUID, RawMaskOperation), edit(UUID) }
   @State private var colorSampling: ColorSampling?
+  private enum BrushTarget: Hashable {
+    case newMask
+    case component(UUID, RawMaskOperation)
+    case edit(UUID, UUID)
+  }
+  @State private var brushTarget: BrushTarget?
+  @State private var brushDraft: RawBrushMask.Stroke?
+  @State private var brushErasing = false
+  @State private var brushError: String?
+  @AppStorage("photato.cameraRaw.brush.size") private var paintSize = RawBrushTip.paint.size
+  @AppStorage("photato.cameraRaw.brush.feather") private var paintFeather = RawBrushTip.paint.feather
+  @AppStorage("photato.cameraRaw.brush.flow") private var paintFlow = RawBrushTip.paint.flow
+  @AppStorage("photato.cameraRaw.brush.density") private var paintDensity = RawBrushTip.paint.density
+  @AppStorage("photato.cameraRaw.eraser.size") private var eraseSize = RawBrushTip.erase.size
+  @AppStorage("photato.cameraRaw.eraser.feather") private var eraseFeather = RawBrushTip.erase.feather
+  @AppStorage("photato.cameraRaw.eraser.flow") private var eraseFlow = RawBrushTip.erase.flow
+  @AppStorage("photato.cameraRaw.brush.autoMask") private var brushAutoMask = false
   @State private var maskName = ""
   @FocusState private var editingMaskName: Bool
   @State private var componentName = ""
@@ -96,6 +113,12 @@ struct CameraRawSheet: View {
           }
           .keyboardShortcut("m", modifiers: [])
           .help("Masking (M)")
+          Button { beginBrush(.newMask) } label: {
+            Label("New Brush Mask", systemImage: "paintbrush.pointed").labelStyle(.iconOnly)
+          }
+          .keyboardShortcut("k", modifiers: [])
+          .help("New Brush Mask (K)")
+          .disabled(localMasks.count >= RawLocalMask.maximumCount || model.guideLayout == nil)
           if group != "Crop" { rotationButtons }
         }
         if savingSource {
@@ -137,16 +160,27 @@ struct CameraRawSheet: View {
                 .overlay {
                   if group == "Masking", model.preview, let layout = model.guideLayout {
                     let combinedOverlay = selectedMask.map {
-                      $0.orderedComponents.count > 1 || $0.primaryOperation != nil || $0.requiresLuminance || $0.requiresColorRange
+                      $0.orderedComponents.count > 1 || $0.primaryOperation != nil || $0.requiresLuminance
+                        || $0.requiresColorRange || $0.brush != nil
                     } ?? false
                     let plane = model.sensorRaster?.luminance
                     let luminanceMap = showLuminanceMap && selectedMaskComponent?.luminance != nil
-                    if let mask = selectedMask, (showMaskOverlay && combinedOverlay && mask.enabled) || luminanceMap {
+                    if let draft = brushDraft, let target = activeBrushTarget, showMaskOverlay,
+                      let mask = paintedMask(draft, target: target), mask.enabled {
+                      RawCompoundMaskOverlay(layout: layout, mask: mask, luminance: plane,
+                        colorPlane: model.sensorRaster?.colorRangeSamples,
+                        showCoverage: true, showLuminanceMap: false, interactive: true)
+                    } else if let mask = selectedMask, (showMaskOverlay && combinedOverlay && mask.enabled) || luminanceMap {
                       RawCompoundMaskOverlay(layout: layout, mask: mask, luminance: plane,
                         colorPlane: model.sensorRaster?.colorRangeSamples,
                         showCoverage: showMaskOverlay && mask.enabled, showLuminanceMap: luminanceMap)
                     }
-                    if let colorSampling {
+                    if let target = activeBrushTarget {
+                      RawBrushMaskCanvas(layout: layout, paint: brushTip(erasing: false), erase: brushTip(erasing: true),
+                        erasing: brushErasing, canErase: canEraseBrush, onDraft: { brushDraft = $0 },
+                        commit: { commitBrush($0, target: target) }, key: handleBrushShortcut, stop: cancelBrush)
+                        .id(target)
+                    } else if let colorSampling {
                       let samples = if case .edit = colorSampling { selectedMaskComponent?.colorRange?.samples ?? [] }
                         else { [] as [RawColorRange.Sample] }
                       RawColorRangeCanvas(layout: layout, samples: samples, change: commitColorSample,
@@ -333,6 +367,7 @@ struct CameraRawSheet: View {
         retainRawOutput: store.initialRawDocument != nil || filmstrip != nil)
     }
     .onChange(of: group) { _, selected in
+      if selected != "Masking" { cancelBrush() }
       cropStraightening = false
       model.showCropEditor(selected == "Crop")
       filmstrip?.editingLocalMask = selected == "Masking"
@@ -363,7 +398,7 @@ struct CameraRawSheet: View {
         let file = try FileHandle(forReadingFrom: url)
         defer { try? file.close() }
         let xmp = url.pathExtension.lowercased() == "xmp"
-        let limit = xmp ? CameraRawXMP.maximumBytes : 32_768
+        let limit = xmp ? CameraRawXMP.maximumBytes : model.sensorSettings == nil ? 32_768 : RawDevelopment.maximumSettingsJSONBytes
         let data = try file.read(upToCount: limit + 1) ?? Data()
         try model.loadSettings(data, xmp: xmp)
       } catch { model.error = error.localizedDescription }
@@ -586,7 +621,7 @@ struct CameraRawSheet: View {
   private var localMasks: [RawLinearMask] { model.sensorSettings?.localMasks ?? [] }
 
   private var selectedMask: RawLinearMask? {
-    guard gradientTool == nil else { return nil }
+    guard gradientTool == nil, brushTarget != .newMask else { return nil }
     return localMasks.first { $0.id == maskSelection } ?? localMasks.last
   }
 
@@ -597,7 +632,7 @@ struct CameraRawSheet: View {
 
   private var gradientCanvasSelection: RawLocalMask? {
     guard gradientTool == nil, let mask = selectedMask, let gradient = selectedMaskComponent,
-      gradient.luminance == nil, gradient.colorRange == nil else { return nil }
+      gradient.luminance == nil, gradient.colorRange == nil, gradient.brush == nil else { return nil }
     return RawLocalMask(id: gradient.id, gradientID: gradient.id, name: mask.name, gradientName: gradient.name,
       full: gradient.full, zero: gradient.zero, inverted: gradient.inverted,
       enabled: mask.enabled && gradient.enabled, radial: gradient.radial)
@@ -605,6 +640,19 @@ struct CameraRawSheet: View {
 
   private var maskControls: some View {
     VStack(alignment: .leading, spacing: 9) {
+      HStack(spacing: 5) {
+        Button("New Brush", systemImage: "paintbrush.pointed") { beginBrush(.newMask) }
+          .help("Draw a new Brush mask (K).")
+          .disabled(localMasks.count >= RawLocalMask.maximumCount || model.guideLayout == nil)
+        if let mask = selectedMask {
+          Button("Add Brush") { beginBrush(.component(mask.id, .add)) }
+            .keyboardShortcut("k", modifiers: .shift)
+            .help("Add a Brush component to the selected mask (Shift-K).")
+            .disabled(model.guideLayout == nil)
+        }
+      }
+      if let brushError { Text(brushError).font(.caption).foregroundStyle(.red) }
+      if activeBrushTarget != nil { brushControls }
       ViewThatFits(in: .horizontal) {
         HStack(spacing: 5) { gradientButtons }
         VStack(alignment: .leading, spacing: 5) { gradientButtons }
@@ -631,6 +679,7 @@ struct CameraRawSheet: View {
           componentSelection = nil
           samplingLuminance = false
           colorSampling = nil
+          cancelBrush()
         })) {
           ForEach(localMasks) { Text($0.name).tag(Optional($0.id)) }
         }
@@ -660,6 +709,7 @@ struct CameraRawSheet: View {
               componentSelection = $0
               samplingLuminance = false
               colorSampling = nil
+              cancelBrush()
             })) {
               ForEach(mask.orderedComponents) { component in
                 Text(component.name).tag(Optional(component.id))
@@ -694,12 +744,18 @@ struct CameraRawSheet: View {
                 .disabled(mask.orderedComponents.count < 2)
             }
           }
-          Toggle(gradient.luminance == nil && gradient.colorRange == nil ? "Invert Gradient" : "Invert Range", isOn: Binding(get: {
+          let invertTitle = if gradient.brush != nil { "Invert Brush" }
+            else if gradient.luminance != nil || gradient.colorRange != nil { "Invert Range" }
+            else { "Invert Gradient" }
+          Toggle(invertTitle, isOn: Binding(get: {
             selectedMaskComponent?.inverted == true
           }, set: { inverted in
             updateComponent { $0.inverted = inverted }
           })).keyboardShortcut("x", modifiers: [])
-          if let range = gradient.colorRange {
+          if gradient.brush != nil, activeBrushTarget == nil {
+            Button("Edit Brush", systemImage: "paintbrush.pointed") { beginBrush(.edit(mask.id, gradient.id)) }
+              .help("Add or erase strokes in this Brush component.")
+          } else if let range = gradient.colorRange {
             colorControls(range, component: gradient.id)
           } else if let range = gradient.luminance {
             luminanceControls(range)
@@ -718,6 +774,9 @@ struct CameraRawSheet: View {
             updateMask { $0[field] = Float(value) }
           }), Double(field.range.lowerBound)...Double(field.range.upperBound))
         }
+        Button("Reset Mask Adjustments") { updateMask { $0.adjustments = [:] } }
+          .keyboardShortcut("r", modifiers: [.command, .option])
+          .disabled(mask.adjustments.isEmpty)
         Button("Delete Mask", role: .destructive, action: deleteMask)
       }
     }
@@ -748,6 +807,7 @@ struct CameraRawSheet: View {
 
   private func componentMenu(_ title: String, operation: RawMaskOperation, mask: RawLocalMask) -> some View {
     Menu(title) {
+      Button("Brush") { beginBrush(.component(mask.id, operation)) }
       Button("Linear Gradient") { beginGradient(.linear, for: (mask.id, operation)) }
       Button("Radial Gradient") { beginGradient(.radial, for: (mask.id, operation)) }
       Button("Color Range") { beginColorSampling(.component(mask.id, operation)) }
@@ -776,6 +836,7 @@ struct CameraRawSheet: View {
   }
 
   private func beginColorSampling(_ target: ColorSampling) {
+    cancelBrush()
     cancelGradient()
     colorSampling = target
     model.preview = true
@@ -835,6 +896,7 @@ struct CameraRawSheet: View {
       Toggle("Show Luminance Map", isOn: $showLuminanceMap)
       Button(samplingLuminance ? "Cancel Sampling" : "Sample Brightness", systemImage: "eyedropper") {
         colorSampling = nil
+        cancelBrush()
         samplingLuminance.toggle()
       }
       .disabled(model.sensorRaster?.luminance == nil || model.rendering)
@@ -868,6 +930,7 @@ struct CameraRawSheet: View {
   }
 
   private func addLuminanceRange(to mask: RawLocalMask? = nil, operation: RawMaskOperation = .add) {
+    cancelBrush()
     guard let range = try? RawLuminanceRange(lowerFeather: 0, lowerFull: 0, upperFull: 1, upperFeather: 1)
     else { return }
     let number = (mask?.orderedComponents.count ?? 0) + 1
@@ -891,6 +954,7 @@ struct CameraRawSheet: View {
   }
 
   private func beginGradient(_ tool: GradientTool, for component: (UUID, RawMaskOperation)? = nil) {
+    cancelBrush()
     samplingLuminance = false
     colorSampling = nil
     newComponent = component
@@ -932,6 +996,7 @@ struct CameraRawSheet: View {
 
   private func deleteMask() {
     guard var settings = model.sensorSettings, let active = selectedMask else { return }
+    cancelBrush()
     settings.localMasks = localMasks.filter { $0.id != active.id }
     maskSelection = settings.localMasks?.last?.id
     componentSelection = nil
@@ -941,6 +1006,7 @@ struct CameraRawSheet: View {
 
   private func deleteComponent() {
     guard let mask = selectedMask, let gradient = selectedMaskComponent, mask.orderedComponents.count > 1 else { return }
+    cancelBrush()
     let shapes = mask.orderedComponents.filter { $0.id != gradient.id }
     commitComponents(shapes, in: mask, selection: shapes.first?.id)
   }
@@ -952,7 +1018,7 @@ struct CameraRawSheet: View {
       amount: group.amount, adjustments: group.adjustments, radial: primary.radial,
       primaryOperation: primary.operation == .add ? nil : primary.operation, primaryEnabled: primary.enabled ? nil : false,
       additionalComponents: components.count > 1 ? Array(components.dropFirst()) : nil,
-      luminance: primary.luminance, colorRange: primary.colorRange)
+      luminance: primary.luminance, colorRange: primary.colorRange, brush: primary.brush)
     commitGradientMask(mask)
     componentSelection = selection
   }
@@ -976,6 +1042,145 @@ struct CameraRawSheet: View {
       let editor = window.firstResponder as? NSTextView, editor.isFieldEditor
     else { return }
     window.makeFirstResponder(nil)
+  }
+
+  private var activeBrushTarget: BrushTarget? {
+    guard let target = brushTarget, model.preview else { return nil }
+    switch target {
+    case .newMask:
+      return localMasks.count < RawLocalMask.maximumCount ? target : nil
+    case .component(let group, _):
+      return localMasks.contains { $0.id == group } ? target : nil
+    case .edit(let group, let component):
+      return localMasks.first { $0.id == group }?.orderedComponents
+        .contains { $0.id == component && $0.brush != nil } == true ? target : nil
+    }
+  }
+
+  private var canEraseBrush: Bool {
+    if case .edit = activeBrushTarget { return true }
+    return false
+  }
+
+  private func brushTip(erasing: Bool) -> RawBrushTip {
+    RawBrushTip(size: min(100, max(1, erasing ? eraseSize : paintSize)),
+      feather: min(100, max(0, erasing ? eraseFeather : paintFeather)),
+      flow: min(100, max(0, erasing ? eraseFlow : paintFlow)),
+      density: erasing ? 0 : min(100, max(0, paintDensity)), autoMask: brushAutoMask)
+  }
+
+  private var brushControls: some View {
+    VStack(alignment: .leading, spacing: 7) {
+      Picker("Brush Mode", selection: Binding(get: { brushErasing }, set: {
+        brushErasing = $0 && canEraseBrush
+      })) {
+        Text("Paint").tag(false)
+        Text("Erase").tag(true).disabled(!canEraseBrush)
+      }
+      .pickerStyle(.segmented)
+      control("Size", brushErasing ? $eraseSize : $paintSize, 1...100)
+      control("Feather", brushErasing ? $eraseFeather : $paintFeather, 0...100)
+      control("Flow", brushErasing ? $eraseFlow : $paintFlow, 0...100)
+      control("Density", brushErasing ? .constant(0) : $paintDensity, 0...100).disabled(brushErasing)
+      Toggle("Auto Mask", isOn: $brushAutoMask)
+        .help("Constrain the stroke to colors similar to each dab's center.")
+      Button("Stop Painting", action: cancelBrush)
+    }
+  }
+
+  private func beginBrush(_ target: BrushTarget) {
+    cancelGradient()
+    cancelBrush()
+    brushTarget = target
+    group = "Masking"
+    model.preview = true
+    showMaskOverlay = true
+    showLuminanceMap = false
+    focusMaskCanvas()
+  }
+
+  private func cancelBrush() {
+    brushTarget = nil
+    brushDraft = nil
+    brushErasing = false
+    brushError = nil
+  }
+
+  private func handleBrushShortcut(_ event: NSEvent) -> Bool {
+    let flags = event.modifierFlags.intersection([.command, .control, .option, .shift])
+    guard !flags.contains(.command), !flags.contains(.control),
+      let key = event.charactersIgnoringModifiers else { return false }
+    if ["[", "{", "]", "}"].contains(key) {
+      let direction = key == "[" || key == "{" ? -1.0 : 1.0
+      if flags.contains(.shift) {
+        if brushErasing { eraseFeather = min(100, max(0, eraseFeather + 10 * direction)) }
+        else { paintFeather = min(100, max(0, paintFeather + 10 * direction)) }
+      } else {
+        if brushErasing { eraseSize = min(100, max(1, eraseSize + 2 * direction)) }
+        else { paintSize = min(100, max(1, paintSize + 2 * direction)) }
+      }
+      return true
+    }
+    if flags.contains(.option), ["-", "=", "+"].contains(key) {
+      let delta = key == "-" ? -10.0 : 10.0
+      if brushErasing { eraseFlow = min(100, max(0, eraseFlow + delta)) }
+      else { paintFlow = min(100, max(0, paintFlow + delta)) }
+      return true
+    }
+    if flags.isEmpty, !brushErasing, key.count == 1, let digit = Int(key), (0...9).contains(digit) {
+      paintDensity = Double(digit == 0 ? 100 : digit * 10)
+      return true
+    }
+    if key.lowercased() == "k", flags == .shift, let mask = selectedMask {
+      beginBrush(.component(mask.id, .add))
+      return true
+    }
+    if flags.isEmpty, key == "n" {
+      if localMasks.count < RawLocalMask.maximumCount { beginBrush(.newMask) }
+      return true
+    }
+    return false
+  }
+
+  private func paintedMask(_ stroke: RawBrushMask.Stroke, target: BrushTarget) -> RawLocalMask? {
+    let start = PathPoint(0, 0), end = PathPoint(1, 1)
+    switch target {
+    case .newMask:
+      guard let brush = try? RawBrushMask(strokes: [stroke]) else { return nil }
+      return RawLocalMask(name: "Mask", gradientName: "Brush 1", full: start, zero: end, brush: brush)
+    case .component(let group, let operation):
+      guard var mask = localMasks.first(where: { $0.id == group }),
+        let brush = try? RawBrushMask(strokes: [stroke]) else { return nil }
+      let component = RawMaskComponent(name: "Brush \(mask.orderedComponents.count + 1)", full: start, zero: end,
+        operation: operation, brush: brush)
+      mask.additionalComponents = (mask.additionalComponents ?? []) + [component]
+      return mask
+    case .edit(let group, let component):
+      guard var mask = localMasks.first(where: { $0.id == group }) else { return nil }
+      var parts = mask.orderedComponents
+      guard let index = parts.firstIndex(where: { $0.id == component }),
+        let brush = parts[index].brush,
+        let updated = try? RawBrushMask(strokes: brush.strokes + [stroke]) else { return nil }
+      parts[index].brush = updated
+      mask.primaryComponent = parts[0]
+      mask.additionalComponents = parts.count > 1 ? Array(parts.dropFirst()) : nil
+      return mask
+    }
+  }
+
+  private func commitBrush(_ stroke: RawBrushMask.Stroke, target: BrushTarget) {
+    guard activeBrushTarget == target else { return }
+    guard let mask = paintedMask(stroke, target: target) else {
+      brushError = "This Brush component is full. Add another Brush component to continue painting."
+      return
+    }
+    let selection: UUID
+    if case .edit(_, let component) = target { selection = component }
+    else { selection = mask.orderedComponents.last?.id ?? mask.gradientID }
+    commitGradientMask(mask)
+    componentSelection = selection
+    brushTarget = .edit(mask.id, selection)
+    brushError = nil
   }
 
   private func commitGradientGeometry(_ incoming: RawLinearMask) {

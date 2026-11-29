@@ -63,6 +63,7 @@ extension RawDevelopment {
      "preservesJPEGXLDNGTransparency":JPEGXLInput.isAvailable,
      "maximumSensorPixels":RawSourceIO.maximumPixels,"maximumSensorSide":RawSourceIO.maximumDimension,
      "maximumSpatialAdjustmentPixels":RawSourceIO.maximumPixels,
+     "maximumSettingsJSONBytes":RawDevelopment.maximumSettingsJSONBytes,
      "limitedLargeAdjustments":[String](),
      "pagedTone":["highlights","shadows","texture","clarity","dehaze"],
      "pagedDetail":["sharpening","luminanceNoiseReduction","colorNoiseReduction"],
@@ -282,18 +283,31 @@ enum RawLinearMaskAPI {
     let colorRange: [String: Any] = ["type": "object", "additionalProperties": false,
       "required": ["refine", "samples"], "properties": ["refine": light, "samples": ["type": "array",
         "minItems": 1, "maxItems": RawColorRange.maximumSamples, "items": colorSample]]]
-    let shapes = ["radial": radial, "luminance": luminance, "colorRange": colorRange]
-    let conflictingShapes = ["anyOf": [["required": ["radial", "luminance"]],
-      ["required": ["radial", "colorRange"]], ["required": ["luminance", "colorRange"]]]]
+    let dab: [String: Any] = ["type": "object", "additionalProperties": false,
+      "required": ["point", "samplesColor"], "properties": ["point": point, "samplesColor": ["type": "boolean"]]]
+    let strokeFields: [String: Any] = ["id": id, "enabled": ["type": "boolean"], "centerWeight": light,
+      "flow": light, "density": light, "radius": ["type": "number", "minimum": 0.000_001,
+        "maximum": Surface.maxDimension], "dabs": ["type": "array", "minItems": 1,
+          "maxItems": RawBrushMask.maximumDabsPerStroke, "items": dab]]
+    let stroke: [String: Any] = ["type": "object", "additionalProperties": false,
+      "required": strokeFields.keys.sorted(), "properties": strokeFields]
+    let brush: [String: Any] = ["type": "object", "additionalProperties": false,
+      "required": ["strokes"], "properties": ["strokes": ["type": "array", "minItems": 1,
+        "maxItems": RawBrushMask.maximumStrokes, "items": stroke]]]
+    let shapes = ["radial": radial, "luminance": luminance, "colorRange": colorRange, "brush": brush]
+    let shapeKeys = shapes.keys.sorted()
+    let pairs = shapeKeys.indices.flatMap { index in
+      shapeKeys.dropFirst(index + 1).map { ["required": [shapeKeys[index], $0]] }
+    }
+    let conflictingShapes = ["anyOf": pairs]
     let operation: [String: Any] = ["type": "string", "enum": RawMaskOperation.allCases.map(\.rawValue)]
     let componentFields: [String: Any] = ["id": id, "name": name, "full": point, "zero": point,
       "inverted": ["type": "boolean"], "enabled": ["type": "boolean"], "operation": operation]
     let component: [String: Any] = ["type": "object", "additionalProperties": false,
       "required": componentFields.keys.sorted(), "properties": componentFields.merging(shapes) { _, new in new },
       "not": conflictingShapes]
-    let optional: [String: Any] = ["radial": radial, "luminance": luminance, "colorRange": colorRange,
-      "primaryEnabled": ["type": "boolean"], "primaryOperation": operation,
-      "additionalComponents": ["type": "array", "items": component]]
+    let optional = shapes.merging(["primaryEnabled": ["type": "boolean"], "primaryOperation": operation,
+      "additionalComponents": ["type": "array", "items": component]]) { _, new in new }
     let mask: [String: Any] = ["type": "object", "additionalProperties": false,
       "required": properties.keys.sorted(), "properties": properties.merging(optional) { _, new in new },
       "not": conflictingShapes]
@@ -301,7 +315,7 @@ enum RawLinearMaskAPI {
   }
 
   static var capabilities: [String: Any] { [
-    "settingsKey": "localMasks", "maskType": "linearGradient", "maskTypes": ["linearGradient", "radialGradient", "luminanceRange", "colorRange"],
+    "settingsKey": "localMasks", "maskType": "linearGradient", "maskTypes": ["linearGradient", "radialGradient", "luminanceRange", "colorRange", "brush"],
     "radialCoordinates": "full and zero contain opposite rotated corners; radial angle is in sensor-pixel space.",
     "command": "raw.develop",
     "inspectCommand": "raw.inspect", "maximumMasks": RawLinearMask.maximumCount,
@@ -311,10 +325,15 @@ enum RawLinearMaskAPI {
     "compoundNativeArchiveVersion": RawDevelopment.compoundMaskArchiveVersion,
     "luminanceNativeArchiveVersion": RawDevelopment.luminanceMaskArchiveVersion,
     "colorRangeNativeArchiveVersion": RawDevelopment.colorRangeMaskArchiveVersion,
+    "brushNativeArchiveVersion": RawDevelopment.brushMaskArchiveVersion,
+    "brushCoordinates": "Ordered dabs in normalized sensor axes. The radius is relative to source width. Density zero erases.",
+    "brushMaximumDabs": RawBrushMask.maximumDabs,
+    "brushGestures": ["paint", "erase", "optionAlternate", "strokeUndo"],
+    "brushPreview": "The desktop uses display-resolution draft coverage. With Auto Mask enabled, the first draft can appear before source colors are available.",
     "colorRangeRefine": "Normalized 0–1. A sample has one point or a center and four corners in source coordinates.",
     "luminanceCoordinates": "Four ascending brightness limits in [0, 1], sampled from the exposure-neutral source.",
-    "interchange": "Adobe Camera Raw MaskGroupBasedCorrections with ordered editable gradients, Luminance Range, and supported Color Range models. Other Color Range groups retain an editable Photato XMP record.",
-    "adobePhotoshopV2": "The published LightroomEdits contract has no local gradient mask option.",
+    "interchange": "Adobe Camera Raw MaskGroupBasedCorrections with ordered editable gradients, Luminance Range, Brush strokes, and supported Color Range models. Other Color Range groups retain an editable Photato XMP record.",
+    "adobePhotoshopV2": "The published LightroomEdits contract has no local mask option.",
   ] }
 }
 

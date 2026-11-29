@@ -45,6 +45,23 @@ enum ToolCursor: Hashable {
     }
   }
 
+  enum RawBrushMode: Equatable {
+    case paint, erase, unavailable
+
+    init(_ flags: NSEvent.ModifierFlags, erasing: Bool, canErase: Bool) {
+      let wantsErase = erasing != flags.contains(.option)
+      self = wantsErase ? (canErase ? .erase : .unavailable) : .paint
+    }
+
+    var cursor: ToolCursor {
+      switch self {
+      case .paint: .crosshair
+      case .erase: .symbol("minus")
+      case .unavailable: .unavailable
+      }
+    }
+  }
+
   enum RawRadialDrag: Equatable {
     case create, move, resizeX, resizeY, rotate
 

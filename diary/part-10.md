@@ -1,5 +1,17 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-28 — Step 844 — Paint and erase Camera Raw masks
+
+Press K in Camera Raw to paint a mask. Set Size, Feather, Flow and Density in Masking, or turn on Auto Mask to limit painting by source color. Erase has its own tip settings. Option temporarily switches paint and erase, and Shift-K adds a Brush component to the selected mask. One Undo removes one stroke. Brush strokes stay editable in version 103 native archives, supported XMP, and the Photato API.
+
+A bounded overlay updates during a drag. The full RAW renderer commits the stroke after release. The tested Photoshop references still differ, especially for Auto Mask. End-to-end display cadence and physical tablet behavior remain open.
+
+Both optimized builds passed 538 selected tests, including all five new Brush methods. The Intel build ran under Rosetta. The extracted Universal macOS 14+ ZIP passed signature and offscreen checks on both slices. The ZIP contains 81,694,234 bytes with SHA-256 `edc279d0dabd4055f0b8bbb9cb34ede8e2439a2435fa05f205df2fccab2b23e2`.
+
+**Development progress.** 23d 8h 56m 31s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-844) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_844.md).
+
 ## 2026-11-28 — Step 843 — Sample colors with Camera Raw Color Range
 
 Color Range can sample points and areas on an original RAW photo. Shift adds samples, and Option-click removes a marked sample. Refine changes the width of the selected range. A range can be added, subtracted or intersected with another component. Native archives preserve the recipe in version 102, and the API uses the same coverage as the preview.

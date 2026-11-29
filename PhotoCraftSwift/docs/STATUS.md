@@ -1,3 +1,5 @@
+> **Source checkpoint 844.** Paint and erase editable RAW masks, including compound Brush components. Brush recipes use native archive version 103. Both optimized builds passed all 538 selected checks. [Qualification](SOURCE_PUBLICATION_844.md).
+
 > **Source checkpoint 843.** Camera Raw supports editable Color Range masks, modifier sampling and native archive version 102. Both optimized builds passed 533 selected tests. [Qualification](SOURCE_PUBLICATION_843.md).
 
 > **Source checkpoint 842.** Camera Raw previews Exposure during a drag, then finishes the full file for Done or Open. Both optimized builds passed 530 selected tests. [Qualification](SOURCE_PUBLICATION_842.md).

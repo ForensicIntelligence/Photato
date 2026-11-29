@@ -267,6 +267,64 @@ final class CameraRawXMPWorkflowTests: XCTestCase {
     }
   }
 
+  @MainActor func testBrushRawAPIPaintsErasesAndKeepsTheOriginalSource() async throws {
+    let source = try Data(contentsOf: fixtures.appendingPathComponent("synthetic-bayer.dng"))
+    let original = try RawSourceIO.open(source, fileName: "Brush source.dng")
+    let layer = try XCTUnwrap(original.activeLayerID)
+    var settings = try XCTUnwrap(original.layers.first?.smartObject?.rawDevelopment)
+    let center = PathPoint(0.5, 0.5)
+    let paint = try RawBrushMask.Stroke(radius: 0.25, centerWeight: 0, flow: 0.5, density: 1,
+      dabs: [.init(point: PathPoint(0.45, 0.5)), .init(point: center)])
+    let erase = try RawBrushMask.Stroke(radius: 0.06, centerWeight: 1, flow: 1, density: 0,
+      dabs: [.init(point: center)])
+    // A multi-stroke settings document can exceed the former 32 KiB transport limit.
+    let longPath = (0..<700).map { index in
+      RawBrushMask.Dab(point: PathPoint(Double(index) / 1_024, 0.375))
+    }
+    let retained = try RawBrushMask.Stroke(enabled: false, radius: 0.03, centerWeight: 1, flow: 0.5,
+      density: 1, dabs: longPath)
+    let brush = try RawBrushMask(strokes: [paint, erase, retained])
+    settings.localMasks = [RawLocalMask(name: "Brush correction", gradientName: "Brush 1",
+      full: PathPoint(0, 0), zero: PathPoint(1, 1), adjustments: ["exposure": -1], brush: brush)]
+    let bytes = try JSONEncoder().encode(settings)
+    XCTAssertGreaterThan(bytes.count, 32_768)
+    XCTAssertEqual(try RawDevelopment.decodeJSON(bytes), settings)
+    let packet = try XCTUnwrap(JSONSerialization.jsonObject(with: bytes) as? [String: Any])
+    var expected = original
+    try RawSourceIO.command(in: original, layerID: layer, settings: settings).apply(to: &expected)
+    XCTAssertNotEqual(expected.layers[0].content, original.layers[0].content)
+    XCTAssertEqual(expected.minimumArchiveVersion, RawDevelopment.brushMaskArchiveVersion)
+    let dng = try RawSourceIO.dngWithSettings(source, settings: settings)
+    let reopened = try RawSourceIO.open(dng, fileName: "Brush settings.dng")
+    XCTAssertEqual(reopened.layers.first?.smartObject?.rawDevelopment?.localMasks, settings.localMasks)
+    XCTAssertEqual(reopened.layers[0].content, expected.layers[0].content)
+
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      service.setDocumentTransfersEnabled(true)
+      try service.share(shared)
+      let share = try XCTUnwrap(service.shares.first)
+      let path = "/v1/documents/\(share.id)"
+      let edited = try await helper.edit(service, shared, "raw.develop",
+        ["layerID": layer.uuidString, "settings": packet], timeout: 30)
+      XCTAssertEqual(edited, 200)
+      XCTAssertEqual(shared.store.document, expected)
+      let previous = try await helper.request(service, path: path + "/file.photato",
+        headers: ["X-Photato-Archive-Version": String(RawDevelopment.colorRangeMaskArchiveVersion)])
+      XCTAssertEqual(previous.0.statusCode, 422)
+      let archive = try await helper.request(service, path: path + "/file.photato",
+        headers: ["X-Photato-Archive-Version": String(RawDevelopment.brushMaskArchiveVersion)])
+      XCTAssertEqual(archive.0.statusCode, 200)
+      XCTAssertEqual(try NativeArchive.decode(archive.1), expected)
+      let originalFile = try await helper.request(service, path: path + "/smart-objects/\(layer)/source")
+      XCTAssertEqual(originalFile.1, source)
+      let undo = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undo, 200)
+      XCTAssertEqual(shared.store.document, original)
+    }
+  }
+
   @MainActor func testCompoundGradientRawAPIKeepsGeometrySourceAndHistory() async throws {
     let image = try Data(contentsOf: fixtures.appendingPathComponent("synthetic-bayer.dng"))
     let original = try RawSourceIO.open(image, fileName: "Compound source.dng")

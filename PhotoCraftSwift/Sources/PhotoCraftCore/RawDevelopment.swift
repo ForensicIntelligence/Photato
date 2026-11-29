@@ -94,6 +94,11 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
   public static let compoundMaskArchiveVersion = 100
   public static let luminanceMaskArchiveVersion = 101
   public static let colorRangeMaskArchiveVersion = 102
+  public static let brushMaskArchiveVersion = 103
+
+  package var requiresBrushMaskArchive: Bool {
+    localMasks?.contains { mask in mask.orderedComponents.contains { $0.brush != nil } } == true
+  }
 
   package var requiresColorRangeMaskArchive: Bool {
     localMasks?.contains { mask in mask.orderedComponents.contains { $0.colorRange != nil } } == true
@@ -140,8 +145,10 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
     }
     try adjustments.validate()
   }
+  public static let maximumSettingsJSONBytes = 8 * 1024 * 1024
+
   public static func decodeJSON(_ data: Data, base: Self = .init()) throws -> Self {
-    guard data.count <= 32768, let values = try JSONSerialization.jsonObject(with:data) as? [String:Any],
+    guard data.count <= maximumSettingsJSONBytes, let values = try JSONSerialization.jsonObject(with:data) as? [String:Any],
       Set(values.keys).isSubset(of:["decoderVersion","temperature","tint","exposure","boost","shadowBoost","extendedRange","lensCorrection","highlightRecovery","orientation","crop","geometry","localMasks","adjustments"]) else { throw CraftError.invalid("Invalid RAW development settings.") }
     var result = base
     for (key,value) in values {
@@ -165,8 +172,23 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
           func hasGeometry(_ fields: [String: Any]) -> Bool {
             guard let full = fields["full"] as? [String: Any], let zero = fields["zero"] as? [String: Any],
               Set(full.keys) == ["x", "y"], Set(zero.keys) == ["x", "y"] else { return false }
-            let shapeKeys = ["radial", "luminance", "colorRange"]
+            let shapeKeys = ["radial", "luminance", "colorRange", "brush"]
             guard shapeKeys.filter({ fields[$0] != nil }).count <= 1 else { return false }
+            if let brush = fields["brush"] {
+              guard let values = brush as? [String: Any], Set(values.keys) == ["strokes"],
+                let strokes = values["strokes"] as? [[String: Any]],
+                (1...RawBrushMask.maximumStrokes).contains(strokes.count) else { return false }
+              return strokes.allSatisfy { stroke in
+                guard Set(stroke.keys) == ["id", "enabled", "radius", "centerWeight", "flow", "density", "dabs"],
+                  let dabs = stroke["dabs"] as? [[String: Any]],
+                  (1...RawBrushMask.maximumDabsPerStroke).contains(dabs.count) else { return false }
+                return dabs.allSatisfy { dab in
+                  guard Set(dab.keys) == ["point", "samplesColor"], let point = dab["point"] as? [String: Any]
+                  else { return false }
+                  return Set(point.keys) == ["x", "y"]
+                }
+              }
+            }
             if let colorRange = fields["colorRange"] {
               guard let values = colorRange as? [String: Any], Set(values.keys) == ["refine", "samples"],
                 let samples = values["samples"] as? [[String: Any]] else { return false }
@@ -193,12 +215,12 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
             masks.allSatisfy({ mask in
               let fields = Set(mask.keys)
               guard required.isSubset(of: fields), fields.isSubset(of: required.union([
-                "radial", "luminance", "colorRange", "primaryOperation", "primaryEnabled", "additionalComponents"])), hasGeometry(mask) else { return false }
+                "radial", "luminance", "colorRange", "brush", "primaryOperation", "primaryEnabled", "additionalComponents"])), hasGeometry(mask) else { return false }
               guard let additions = mask["additionalComponents"] else { return true }
               guard let components = additions as? [[String: Any]] else { return false }
               return components.allSatisfy { component in
                 let keys = Set(component.keys)
-                return componentFields.isSubset(of: keys) && keys.isSubset(of: componentFields.union(["radial", "luminance", "colorRange"]))
+                return componentFields.isSubset(of: keys) && keys.isSubset(of: componentFields.union(["radial", "luminance", "colorRange", "brush"]))
                   && hasGeometry(component)
               }
             }) else {

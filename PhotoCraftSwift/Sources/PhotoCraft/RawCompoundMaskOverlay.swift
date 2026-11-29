@@ -10,14 +10,17 @@ struct RawCompoundMaskOverlay: View {
   let colorPlane: RawColorSamplePlane?
   let showCoverage: Bool
   let showLuminanceMap: Bool
+  var interactive = false
 
   var body: some View {
     Canvas(rendersAsynchronously: true) { context, size in
       let sensor = CGSize(width: layout.width, height: layout.height)
       guard size.width > 0, size.height > 0,
-        let coverage = try? RawMaskCoverage(mask: mask, size: sensor, includesLuminance: luminance != nil, colorPlane: colorPlane)
+        let coverage = try? RawMaskCoverage(mask: mask, size: sensor, includesLuminance: luminance != nil,
+          colorPlane: colorPlane, allowsUnfilteredBrushPreview: true)
       else { return }
-      let scale = (showLuminanceMap ? 512 : 192) / max(size.width, size.height)
+      let resolution: Double = showLuminanceMap ? 512 : interactive ? 96 : 192
+      let scale = min(1, resolution / max(size.width, size.height))
       let width = max(1, Int(ceil(size.width * scale)))
       let height = max(1, Int(ceil(size.height * scale)))
       var pixels = Data()

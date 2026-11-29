@@ -27,6 +27,10 @@ final class PhotatoHelpTests: XCTestCase {
     let color = try XCTUnwrap(topics.first { $0.id == "raw-color-range" })
     XCTAssertTrue(color.matches("color range refine"))
     XCTAssertTrue(color.matches("sample option shift"))
+    XCTAssertTrue(raw.related.contains("raw-brush"))
+    let rawBrush = try XCTUnwrap(topics.first { $0.id == "raw-brush" })
+    XCTAssertTrue(rawBrush.matches("raw brush option erase"))
+    XCTAssertTrue(rawBrush.matches("flow density"))
     XCTAssertFalse(topics.contains { $0.matches("no matching phrase 77") })
     XCTAssertTrue(JSONSerialization.isValidJSONObject(PhotatoHelpContent.capabilities))
   }

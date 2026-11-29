@@ -1,4 +1,12 @@
 {
+  "camera_raw_brush_844": {
+    "reference": "docs/SOURCE_PUBLICATION_844.md",
+    "native": "Source-space size and feather rings follow the brush. The cursor shows a crosshair for Paint and a minus for Erase.",
+    "modifier_behavior": "Option alternates the two modes when a Brush already exists. The mode and settings are captured on press.",
+    "qualification": "All sixteen modifier combinations passed with both modes and availability states. AppKit event tests checked release and focus loss. The live test confirmed a temporary Option erase recipe.",
+    "remaining": "Physical stylus and complete Adobe cursor appearance remain open.",
+    "api": "RAW masking capabilities describe brush gestures and separately expose the editable stroke recipe."
+  },
   "camera_raw_color_range_843": {
     "reference": "docs/SOURCE_PUBLICATION_843.md",
     "native": "The shared ToolCursor resolver switches between point or area sampling, Shift-add, and Option removal of a marked sample.",

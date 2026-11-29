@@ -616,7 +616,7 @@ public enum RawSourceIO {
     settings = try resolvingAutomaticUpright(in: settings, source: sensor.pixels)
     var masks = settings.localMasks ?? []
     let needsLuminance = masks.contains { $0.enabled && $0.requiresLuminance }
-    let needsColor = masks.contains { $0.enabled && $0.requiresColorRange }
+    let needsColor = masks.contains { $0.enabled && $0.requiresColorSamples }
     if needsLuminance || needsColor {
       sensor = try prepareMaskSamples(for: sensor, settings: settings, reusing: previous,
         needsLuminance: needsLuminance, needsColor: needsColor)
@@ -879,16 +879,19 @@ public enum RawSourceIO {
     displayedSensorSize: CGSize? = nil) throws -> RawDevelopment {
     let source = sensor.sourceOrientation ?? .up
     var result = settings
-    if settings.orientation == nil, let crop = settings.crop, source != .up {
-      let displayed = displayedSensorSize ?? source.size(CGSize(width: sensor.nativeWidth, height: sensor.nativeHeight))
-      result.crop = try source.inverse.converting(crop, in: displayed)
-    }
     if settings.orientation == nil, source != .up {
+      let displayed = displayedSensorSize ?? source.size(CGSize(width: sensor.nativeWidth, height: sensor.nativeHeight))
+      if let crop = settings.crop {
+        result.crop = try source.inverse.converting(crop, in: displayed)
+      }
       let transform = source.inverse.transform(width: 1, height: 1)
-      result.localMasks = settings.localMasks?.map { mask in
+      let widthScale = displayed.width / source.inverse.size(displayed).width
+      result.localMasks = try settings.localMasks?.map { mask in
         var value = mask
-        value.primaryComponent = mask.primaryComponent.transformed(transform)
-        value.additionalComponents = mask.additionalComponents?.map { $0.transformed(transform) }
+        value.primaryComponent = try mask.primaryComponent.transformed(transform, widthScale: widthScale)
+        value.additionalComponents = try mask.additionalComponents?.map {
+          try $0.transformed(transform, widthScale: widthScale)
+        }
         return value
       }
     }

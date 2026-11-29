@@ -8,7 +8,7 @@ struct RawSensorExposure {
     let ev: Double
     let coverage: RawMaskCoverage
     let requiresLuminance: Bool
-    let requiresColorRange: Bool
+    let requiresColorSamples: Bool
   }
 
   let size: CGSize
@@ -24,7 +24,7 @@ struct RawSensorExposure {
     guard globalEV != 0 || !active.isEmpty else { return nil }
     self.size = size
     self.luminance = active.contains(where: \.requiresLuminance) ? luminance : nil
-    self.colorPlane = active.contains(where: \.requiresColorRange) ? colorPlane : nil
+    self.colorPlane = active.contains(where: \.requiresColorSamples) ? colorPlane : nil
     self.globalEV = globalEV
     var firstRow = globalEV == 0 ? 1.0 : 0.0
     var lastRow = globalEV == 0 ? 0.0 : 1.0
@@ -44,7 +44,7 @@ struct RawSensorExposure {
         lastRow = max(lastRow, 1)
       }
       return Entry(ev: Double(mask[.exposure]) * Double(mask.amount), coverage: coverage,
-        requiresLuminance: mask.requiresLuminance, requiresColorRange: mask.requiresColorRange)
+        requiresLuminance: mask.requiresLuminance, requiresColorSamples: mask.requiresColorSamples)
     }
     coverageRows = firstRow...lastRow
   }
@@ -58,7 +58,7 @@ struct RawSensorExposure {
     let color = colorPlane?.sample(at: point)
     return entries.reduce(globalEV) { ev, entry in
       ev + entry.ev * Double(entry.coverage.coverage(at: point,
-        luminance: entry.requiresLuminance ? brightness : nil, color: entry.requiresColorRange ? color : nil))
+        luminance: entry.requiresLuminance ? brightness : nil, color: entry.requiresColorSamples ? color : nil))
     }
   }
 }

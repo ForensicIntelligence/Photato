@@ -130,7 +130,7 @@ enum RawLinearMaskXMP {
       radial: primary.radial, primaryOperation: primary.operation == .add ? nil : primary.operation,
       primaryEnabled: compound && !primary.enabled ? false : nil,
       additionalComponents: components.count > 1 ? Array(components.dropFirst()) : nil,
-      luminance: primary.luminance, colorRange: primary.colorRange)
+      luminance: primary.luminance, colorRange: primary.colorRange, brush: primary.brush)
     for key in keys {
       if let scalar = value(adjustmentField(key), in: correction).flatMap(Float.init) {
         mask[key] = scalar * (key == .exposure ? 4 : 100)
@@ -151,6 +151,7 @@ enum RawLinearMaskXMP {
     let radial: RawRadialGradient?
     var luminance: RawLuminanceRange?
     var colorRange: RawColorRange?
+    var brush: RawBrushMask?
     let inverted: Bool
     switch value("What", in: part) {
     case "Mask/Gradient":
@@ -182,16 +183,72 @@ enum RawLinearMaskXMP {
       if value("Invert", in: range) != nil, flag("Invert", in: range, default: false) != inverted { return nil }
       corners = (PathPoint(0, 0), PathPoint(1, 1))
       radial = nil
+    case "Mask/Aggregate":
+      guard let painted = readBrush(part) else { return nil }
+      brush = painted
+      inverted = flag("MaskInverted", in: part, default: false)
+      corners = (PathPoint(0, 0), PathPoint(1, 1))
+      radial = nil
     default:
       return nil
     }
     let operation: RawMaskOperation = mode == "0" ? .add : (inverted ? .intersect : .subtract)
     return RawMaskComponent(id: partID,
-      name: value("MaskName", in: part) ?? (colorRange != nil ? "Color Range" :
+      name: value("MaskName", in: part) ?? (brush != nil ? "Brush" : colorRange != nil ? "Color Range" :
         luminance != nil ? "Luminance Range" : radial == nil ? "Linear Gradient" : "Radial Gradient"),
       full: corners.0, zero: corners.1, radial: radial,
       inverted: operation == .intersect ? false : inverted,
-      enabled: flag("MaskActive", in: part, default: true), operation: operation, luminance: luminance, colorRange: colorRange)
+      enabled: flag("MaskActive", in: part, default: true), operation: operation, luminance: luminance,
+      colorRange: colorRange, brush: brush)
+  }
+
+  private static func readBrush(_ aggregate: XMLElement) -> RawBrushMask? {
+    guard let property = elements(aggregate, named: "Masks", uri: crs).first,
+      let sequence = elements(property, named: "Seq", uri: rdf).first else { return nil }
+    let entries = elements(sequence, named: "li", uri: rdf)
+    guard (1...RawBrushMask.maximumStrokes).contains(entries.count) else { return nil }
+    var strokes: [RawBrushMask.Stroke] = []
+    for entry in entries {
+      guard let stroke = readStroke(structure(entry)) else { return nil }
+      strokes.append(stroke)
+    }
+    return try? RawBrushMask(strokes: strokes)
+  }
+
+  private static func readStroke(_ node: XMLElement) -> RawBrushMask.Stroke? {
+    let supported = Set(["What", "MaskActive", "MaskBlendMode", "MaskInverted", "MaskSyncID",
+      "MaskValue", "Radius", "Flow", "CenterWeight", "Dabs"])
+    guard ((node.attributes ?? []) + (node.children ?? [])).allSatisfy({
+      $0.uri != crs || $0.localName.map(supported.contains) == true
+    }), value("What", in: node) == "Mask/Paint", (value("MaskBlendMode", in: node) ?? "0") == "0",
+      !flag("MaskInverted", in: node, default: false),
+      let id = identifier(value("MaskSyncID", in: node)),
+      let radius = value("Radius", in: node).flatMap(Double.init),
+      let density = value("MaskValue", in: node).flatMap(Double.init),
+      let flow = value("Flow", in: node).flatMap(Double.init),
+      let center = value("CenterWeight", in: node).flatMap(Double.init),
+      let property = elements(node, named: "Dabs", uri: crs).first,
+      let sequence = elements(property, named: "Seq", uri: rdf).first else { return nil }
+    let commands = elements(sequence, named: "li", uri: rdf)
+    guard commands.count <= RawBrushMask.maximumDabsPerStroke + 2 else { return nil }
+    var dabs: [RawBrushMask.Dab] = []
+    var headers: Set<Substring> = []
+    for command in commands {
+      guard let terms = command.stringValue?.split(whereSeparator: \.isWhitespace),
+        let type = terms.first else { return nil }
+      if type == "f" || type == "h" {
+        guard dabs.isEmpty, headers.insert(type).inserted, terms.count == 2,
+          let number = Double(terms[1]), abs(number - (type == "f" ? flow : center)) <= 0.000_051 else {
+          return nil
+        }
+        continue
+      }
+      guard type == "d" || type == "M", terms.count == 3,
+        let x = Double(terms[1]), let y = Double(terms[2]) else { return nil }
+      dabs.append(.init(point: PathPoint(x, y), samplesColor: type == "M"))
+    }
+    return try? RawBrushMask.Stroke(id: id, enabled: flag("MaskActive", in: node, default: true),
+      radius: radius, centerWeight: center, flow: flow, density: density, dabs: dabs)
   }
 
   private static func readLuminanceRange(_ range: XMLElement) -> RawLuminanceRange? {
@@ -300,6 +357,9 @@ enum RawLinearMaskXMP {
     for shape in mask.orderedComponents {
       let gradient = prior[shape.id] ?? XMLElement(name: "rdf:li", uri: rdf)
       sequence.addChild(gradient)
+      if shape.brush != nil, gradient.children?.isEmpty != false, gradient.attributes?.isEmpty != false {
+        gradient.addChild(XMLElement(name: "rdf:Description", uri: rdf))
+      }
       write(shape, into: structure(gradient))
     }
   }
@@ -324,22 +384,26 @@ enum RawLinearMaskXMP {
     let linearFields = ["FullX", "FullY", "ZeroX", "ZeroY"]
     let radialFields = ["Top", "Left", "Bottom", "Right", "Angle", "Midpoint", "Roundness", "Feather", "Flipped", "Version"]
     let discarded: [String]
-    if let range = shape.colorRange {
-      discarded = linearFields + radialFields
+    if let brush = shape.brush {
+      discarded = linearFields + radialFields + ["CorrectionRangeMask"]
+      geometry = ["What": "Mask/Aggregate"]
+      write(brush, into: component)
+    } else if let range = shape.colorRange {
+      discarded = linearFields + radialFields + ["Masks"]
       geometry = ["What": "Mask/RangeMask"]
       write(range, inverted: inverted, into: component)
     } else if let range = shape.luminance {
-      discarded = linearFields + radialFields
+      discarded = linearFields + radialFields + ["Masks"]
       geometry = ["What": "Mask/RangeMask"]
       write(range, inverted: inverted, into: component)
     } else if let radial = shape.radial {
-      discarded = linearFields + ["CorrectionRangeMask"]
+      discarded = linearFields + ["CorrectionRangeMask", "Masks"]
       geometry = ["What": "Mask/CircularGradient", "Top": String(shape.full.y), "Left": String(shape.full.x),
         "Bottom": String(shape.zero.y), "Right": String(shape.zero.x), "Angle": String(radial.angleDegrees),
         "Midpoint": "50", "Roundness": "0", "Feather": String(radial.feather),
         "Flipped": String(!inverted), "Version": "2"]
     } else {
-      discarded = radialFields + ["CorrectionRangeMask"]
+      discarded = radialFields + ["CorrectionRangeMask", "Masks"]
       geometry = ["What": "Mask/Gradient", "FullX": String(shape.full.x), "FullY": String(shape.full.y),
         "ZeroX": String(shape.zero.x), "ZeroY": String(shape.zero.y)]
     }
@@ -354,6 +418,45 @@ enum RawLinearMaskXMP {
     geometry["MaskSyncID"] = shape.id.uuidString.replacingOccurrences(of: "-", with: "")
     geometry["MaskValue"] = "1"
     write(geometry, in: component)
+  }
+
+  private static func write(_ brush: RawBrushMask, into component: XMLElement) {
+    for property in elements(component, named: "Masks", uri: crs) { property.detach() }
+    let property = XMLElement(name: "crs:Masks", uri: crs)
+    let sequence = XMLElement(name: "rdf:Seq", uri: rdf)
+    property.addChild(sequence)
+    component.addChild(property)
+    for stroke in brush.strokes {
+      let entry = XMLElement(name: "rdf:li", uri: rdf)
+      let node = XMLElement(name: "rdf:Description", uri: rdf)
+      entry.addChild(node)
+      sequence.addChild(entry)
+      let fields = ["What": "Mask/Paint", "MaskActive": String(stroke.enabled),
+        "MaskBlendMode": "0", "MaskInverted": "false", "MaskValue": String(stroke.density),
+        "MaskSyncID": stroke.id.uuidString.replacingOccurrences(of: "-", with: ""),
+        "Radius": String(stroke.radius), "Flow": String(stroke.flow), "CenterWeight": String(stroke.centerWeight)]
+      for (name, value) in fields.sorted(by: { $0.key < $1.key }) {
+        node.addAttribute(XMLNode.attribute(withName: "crs:\(name)", uri: crs, stringValue: value) as! XMLNode)
+      }
+      let list = XMLElement(name: "crs:Dabs", uri: crs)
+      let dabs = XMLElement(name: "rdf:Seq", uri: rdf)
+      list.addChild(dabs)
+      node.addChild(list)
+      func append(_ text: String) {
+        let item = XMLElement(name: "rdf:li", uri: rdf)
+        item.stringValue = text
+        dabs.addChild(item)
+      }
+      let locale = Locale(identifier: "en_US_POSIX")
+      if stroke.flow != 1 { append(String(format: "f %.4f", locale: locale, stroke.flow)) }
+      if stroke.centerWeight != 0, stroke.centerWeight != 1 {
+        append(String(format: "h %.4f", locale: locale, stroke.centerWeight))
+      }
+      for dab in stroke.dabs {
+        let code = dab.samplesColor ? "M" : "d"
+        append("\(code) \(dab.point.x) \(dab.point.y)")
+      }
+    }
   }
 
   private static func rangeNode(in component: XMLElement) -> XMLElement {

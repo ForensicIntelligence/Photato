@@ -862,7 +862,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 841 | 2026-11-28 | [Apply global RAW Exposure before tone mapping](#dev-step-841) |
 | 842 | 2026-11-28 | [Preview RAW Exposure while dragging](#dev-step-842) |
 | 843 | 2026-11-28 | [Sample colors with Camera Raw Color Range](#dev-step-843) |
+| 844 | 2026-11-28 | [Paint and erase Camera Raw masks](#dev-step-844) |
 <!-- history-index:end -->
+
+<a id="dev-step-844"></a>
+
+## 2026-11-28 — Step 844 — Paint and erase Camera Raw masks
+
+**Qualified source checkpoint.** Build 843 is `3d3409746b60720ed304ce11cc9f7b1e522f5c6e`.
+
+Press K in Camera Raw to paint a mask. Set Size, Feather, Flow and Density in Masking, or turn on Auto Mask to limit painting by source color. Erase has its own tip settings. Option temporarily switches paint and erase, and Shift-K adds a Brush component to the selected mask. One Undo removes one stroke. Brush strokes stay editable in version 103 native archives, supported XMP, and the Photato API.
+
+A bounded overlay updates during a drag. The full RAW renderer commits the stroke after release. The tested Photoshop references still differ, especially for Auto Mask. End-to-end display cadence and physical tablet behavior remain open.
+
+The owned Adobe references established constant 0.2-radius dab spacing, the flow response from eleven settings, and ordered target density for paint and erase. Build 844 shares the editable recipe through RawBrushMask, RawMaskCoverage, the RAW pre-tone gain and RGB renderers, Adobe XMP and the native API. Added an AppKit cursor/gesture surface and bounded SwiftUI draft coverage. The first Shift-K registration inside a menu did not fire, so a visible Add Brush control now owns that shortcut. The live rerun exported two Brush components and preserved the zoom through Undo. The existing RAW JSON limit of 32 KiB could exclude long recipes, so raised it to 8 MiB and exercised a larger authenticated request. Added native version 103 negotiation, Help and cursor coverage. The measured hard-edge interpolation improved the ordinary paint render. Adobe's Auto Mask behavior still differs substantially. See the independent output and XMP results in the qualification.
+
+Both optimized builds passed 538 selected tests, including all five new Brush methods. The Intel build ran under Rosetta. The extracted Universal macOS 14+ ZIP passed signature and offscreen checks on both slices. The ZIP contains 81,694,234 bytes with SHA-256 `edc279d0dabd4055f0b8bbb9cb34ede8e2439a2435fa05f205df2fccab2b23e2`.
+
+**Development progress.** 23d 8h 56m 31s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-843"></a>
 

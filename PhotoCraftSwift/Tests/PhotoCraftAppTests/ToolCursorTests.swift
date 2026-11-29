@@ -1,6 +1,7 @@
 import AppKit
 import XCTest
 import PhotoCraftCore
+import PhotoCraftImaging
 @testable import PhotoCraft
 
 @MainActor private final class CursorAdmissionWindow: NSWindow {
@@ -63,6 +64,72 @@ final class ToolCursorTests: XCTestCase {
         }
       }
     }
+  }
+
+  @MainActor func testRawBrushCursorCapturesModeAndClearsOnLostFocus() throws {
+    let modifiers: [NSEvent.ModifierFlags] = [.control, .command, .option, .shift]
+    for bits in 0..<16 {
+      let flags = modifiers.enumerated().reduce(NSEvent.ModifierFlags()) { current, item in
+        bits & (1 << item.offset) == 0 ? current : current.union(item.element)
+      }
+      for erasing in [false, true] {
+        let wantsErase = erasing != flags.contains(.option)
+        for canErase in [false, true] {
+          let mode = ToolCursor.RawBrushMode(flags, erasing: erasing, canErase: canErase)
+          XCTAssertEqual(mode, wantsErase ? (canErase ? .erase : .unavailable) : .paint)
+          XCTAssertEqual(mode.cursor, wantsErase ? (canErase ? .symbol("minus") : .unavailable) : .crosshair)
+        }
+      }
+    }
+
+    let view = RawBrushMaskCanvas.CanvasView(frame: CGRect(x: 0, y: 0, width: 100, height: 80))
+    let layout = try RawGeometryRenderer.layout(width: 100, height: 80, geometry: nil, crop: nil)
+    var drafts: [RawBrushMask.Stroke] = []
+    var committed: [RawBrushMask.Stroke] = []
+    view.configuration = RawBrushMaskCanvas(layout: layout, paint: .paint, erase: .erase, erasing: false,
+      canErase: true, onDraft: { if let stroke = $0 { drafts.append(stroke) } }, commit: { committed.append($0) },
+      key: { _ in false }, stop: {})
+    view.mouseDown(with: try mouse(.leftMouseDown, .option))
+    XCTAssertEqual(drafts.last?.density, 0)
+    XCTAssertTrue(committed.isEmpty)
+    view.flagsChanged(with: try flags([]))
+    XCTAssertEqual(view.toolCursor, .symbol("minus"))
+    view.mouseUp(with: try mouse(.leftMouseUp))
+    XCTAssertEqual(committed.count, 1)
+    XCTAssertEqual(committed.first?.density, 0)
+    XCTAssertEqual(view.toolCursor, .crosshair)
+    view.mouseDown(with: try mouse(.leftMouseDown, .option))
+    view.clearCursorInput()
+    view.mouseUp(with: try mouse(.leftMouseUp))
+    XCTAssertEqual(committed.count, 1)
+    XCTAssertEqual(view.toolCursor, .crosshair)
+  }
+
+  @MainActor func testRawBrushStrokeSpacingPreservesSparseAndFrequentMotion() throws {
+    let sensor = CGSize(width: 512, height: 256)
+    let start = PathPoint(0.2, 0.4)
+    let end = PathPoint(0.8, 0.4)
+    let tip = RawBrushTip(size: 10, feather: 50, flow: 65, density: 70, autoMask: true)
+    var sparse = RawBrushStrokeDraft(mode: .paint, tip: tip, sensor: sensor,
+      viewport: CGSize(width: 400, height: 200), start: start)
+    var frequent = RawBrushStrokeDraft(mode: .paint, tip: tip, sensor: sensor,
+      viewport: CGSize(width: 2_000, height: 1_000), start: start)
+    XCTAssertTrue(sparse.append(end))
+    for step in 1...11 {
+      _ = frequent.append(PathPoint(start.x + (end.x - start.x) * Double(step) / 11, end.y))
+    }
+    XCTAssertEqual(sparse.dabs.count, frequent.dabs.count)
+    XCTAssertGreaterThan(sparse.dabs.count, 10)
+    for (a, b) in zip(sparse.dabs, frequent.dabs) {
+      XCTAssertTrue(a.samplesColor && b.samplesColor)
+      XCTAssertEqual(a.point.x, b.point.x, accuracy: 1e-12)
+      XCTAssertEqual(a.point.y, b.point.y)
+    }
+    for (a, b) in zip(sparse.dabs, sparse.dabs.dropFirst()) {
+      XCTAssertEqual(b.point.x - a.point.x, tip.radius * 0.2, accuracy: 1e-12)
+    }
+    XCTAssertEqual(try XCTUnwrap(sparse.stroke()).density, 0.7)
+    XCTAssertLessThan(try XCTUnwrap(sparse.dabs.last).point.x, end.x)
   }
 
   @MainActor func testVanishingPasteHandlesShowCurrentModifiers() {

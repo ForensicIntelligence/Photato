@@ -1,0 +1,264 @@
+{
+  "build": 844,
+  "referenceApp": "Adobe Camera Raw 18.1.1",
+  "referenceImageDimensions": [
+    360,
+    352
+  ],
+  "referenceDepthPerChannel": 16,
+  "referenceColorProfile": "sRGB",
+  "referenceSource": "Owned synthetic Bayer images",
+  "observedBrushShortcuts": {
+    "newBrush": "K",
+    "addBrush": "Shift-K",
+    "sizeDelta": 2,
+    "featherDelta": 10,
+    "flowDelta": 10,
+    "densityDigits": [
+      100,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90
+    ]
+  },
+  "liveFirstDraft": {
+    "sourceUnchanged": true,
+    "shortcutK": true,
+    "sizeBracket": 31,
+    "density5": 50,
+    "shiftKDidNotActivateFromTheMenu": true,
+    "recipes": {
+      "Paint-and-Erase": [
+        {
+          "targetDensity": 0.5,
+          "id": "CC0AF8A8EFBD47848326558CA1A21D2C",
+          "radius": 0.4089767436992976,
+          "flow": 0.5,
+          "dabs": 5
+        },
+        {
+          "targetDensity": 0.0,
+          "id": "562326D6D8104DCB8B7C7F3F12743BCD",
+          "radius": 0.049973,
+          "flow": 0.5,
+          "dabs": 15
+        }
+      ],
+      "Paint-Only": [
+        {
+          "targetDensity": 0.5,
+          "id": "CC0AF8A8EFBD47848326558CA1A21D2C",
+          "radius": 0.4089767436992976,
+          "flow": 0.5,
+          "dabs": 5
+        }
+      ],
+      "Paint-and-Option-Erase": [
+        {
+          "targetDensity": 0.5,
+          "id": "CC0AF8A8EFBD47848326558CA1A21D2C",
+          "radius": 0.4089767436992976,
+          "flow": 0.5,
+          "dabs": 5
+        },
+        {
+          "targetDensity": 0.0,
+          "id": "52C1991675944046A0C525A9AB3D6DEA",
+          "radius": 0.049973,
+          "flow": 0.5,
+          "dabs": 1
+        }
+      ]
+    }
+  },
+  "liveFinalDebug": {
+    "build": 844,
+    "variant": "Xcode Debug revision 5",
+    "fixtureUnchanged": true,
+    "fixtureSHA256": "6445064ab2c7f148d3150b35833081b1935c9d79c5175bba25a7b46c431ad234",
+    "nativeShortcutK": true,
+    "sizeAfterBracket": 32,
+    "featherAfterShiftBracket": 90,
+    "flowAfterOptionMinus": 40,
+    "densityAfterSix": 60,
+    "shiftKAddedBrushComponent": true,
+    "zoomAfterUndoPercentOfFit": 125,
+    "undoRemovedAddedComponent": true,
+    "exportedCompoundXMP_SHA256": "7da8f23306f640773093753343fba2c9a1046a7a6c0a9d1ef5be25b195db6964",
+    "maskStrokes": 2
+  },
+  "nativeComparisonInitial": [
+    {
+      "case": "flat",
+      "meanAbs16": 14.985698127104378,
+      "maxAbs16": 98,
+      "identicalWords": 10236,
+      "totalWords": 380160
+    },
+    {
+      "case": "hard",
+      "meanAbs16": 104.1991503577441,
+      "maxAbs16": 3439,
+      "identicalWords": 72,
+      "totalWords": 380160
+    },
+    {
+      "case": "density",
+      "meanAbs16": 24.442666245791244,
+      "maxAbs16": 164,
+      "identicalWords": 2000,
+      "totalWords": 380160
+    },
+    {
+      "case": "low-flow",
+      "meanAbs16": 12.38956492003367,
+      "maxAbs16": 56,
+      "identicalWords": 8583,
+      "totalWords": 380160
+    },
+    {
+      "case": "erase-path",
+      "meanAbs16": 93.10714962121212,
+      "maxAbs16": 3168,
+      "identicalWords": 58,
+      "totalWords": 380160
+    },
+    {
+      "case": "auto-mask",
+      "meanAbs16": 1319.5503314393939,
+      "maxAbs16": 13911,
+      "identicalWords": 8039,
+      "totalWords": 380160
+    }
+  ],
+  "nativeComparisonFinal": [
+    {
+      "case": "flat",
+      "meanAbs16": 14.985687605218855,
+      "maxAbs16": 98,
+      "identicalWords": 10236,
+      "totalWords": 380160,
+      "referenceSHA256": "706a710c8d5982425f3f352cd5f3b3ed4d77b2506e60aaddc676594bce2bc0d3"
+    },
+    {
+      "case": "hard",
+      "meanAbs16": 92.73795507154883,
+      "maxAbs16": 2993,
+      "identicalWords": 73,
+      "totalWords": 380160,
+      "referenceSHA256": "4f39d91e251e5d763f569f8c8827a0f950c21f69baa83f403e14c6518df6c72b"
+    },
+    {
+      "case": "density",
+      "meanAbs16": 24.44263994107744,
+      "maxAbs16": 164,
+      "identicalWords": 2000,
+      "totalWords": 380160,
+      "referenceSHA256": "384042f7b9d7bc483ea68ac2c366a1a01744b100bd588700b319f1207c6e0e0d"
+    },
+    {
+      "case": "low-flow",
+      "meanAbs16": 12.38956492003367,
+      "maxAbs16": 56,
+      "identicalWords": 8583,
+      "totalWords": 380160,
+      "referenceSHA256": "1aae3a6b1f32c0b25e71e88acf6aef72a9d4e8e30139e2aa6aaed752fb6659e0"
+    },
+    {
+      "case": "erase-path",
+      "meanAbs16": 87.65510311447811,
+      "maxAbs16": 2950,
+      "identicalWords": 55,
+      "totalWords": 380160,
+      "referenceSHA256": "faa3a3273cc17cf62c581c94b26a125126f498526aed3ecbeb5da3dacd71ef54"
+    },
+    {
+      "case": "auto-mask",
+      "meanAbs16": 1319.5503367003366,
+      "maxAbs16": 13911,
+      "identicalWords": 8039,
+      "totalWords": 380160,
+      "referenceSHA256": "d1341646472ebe5c32debf4ead6b080e29acacdb1ca87528fa270c5cd62183dc"
+    }
+  ],
+  "adobeRenderAfterPhotatoXMP": [
+    {
+      "case": "flat",
+      "meanAbs16": 0.1026936026936027,
+      "maxAbs16": 4,
+      "identicalWords": 348754,
+      "totalWords": 380160,
+      "sensorSHA256": "431edce0bcf572854d4a08e8ee178578cc29fe62d6dc06a07478bfcd6d70a33f"
+    },
+    {
+      "case": "erase-path",
+      "meanAbs16": 0.015114688552188553,
+      "maxAbs16": 4,
+      "identicalWords": 375584,
+      "totalWords": 380160,
+      "sensorSHA256": "431edce0bcf572854d4a08e8ee178578cc29fe62d6dc06a07478bfcd6d70a33f"
+    },
+    {
+      "case": "auto-mask",
+      "meanAbs16": 0.2656933922558923,
+      "maxAbs16": 161,
+      "identicalWords": 342893,
+      "totalWords": 380160,
+      "sensorSHA256": "534342abdd500b78dfa29bc502a89ac1aa1c286c1b4c242be80b2957a3ef3832"
+    }
+  ],
+  "limitations": [
+    "Brush output does not yet match Adobe pixel bytes.",
+    "Auto Mask coverage remains approximate.",
+    "Live display frame rate and pen input were not measured."
+  ],
+  "draftOverlayBenchmark": {
+    "sourceDimensions": [
+      8192,
+      4608
+    ],
+    "draftDimensions": [
+      96,
+      54
+    ],
+    "architecture": "arm64",
+    "configuration": "Optimized SwiftPM objects",
+    "includes": "Coverage preparation, per-pixel geometry and mask raster bytes",
+    "excludes": "UI presentation, image compositing and final RAW rendering",
+    "timings": [
+      {
+        "frames": 48,
+        "sampleDigest": 732558,
+        "strokes": 1,
+        "warmMaxMS": 1.455541,
+        "warmMedianMS": 1.38225,
+        "warmP95MS": 1.427542,
+        "warmWithin60FPS": 47
+      },
+      {
+        "frames": 48,
+        "sampleDigest": 8652142,
+        "strokes": 8,
+        "warmMaxMS": 2.807042,
+        "warmMedianMS": 2.698125,
+        "warmP95MS": 2.777916,
+        "warmWithin60FPS": 47
+      },
+      {
+        "frames": 48,
+        "sampleDigest": 15791766,
+        "strokes": 24,
+        "warmMaxMS": 5.952,
+        "warmMedianMS": 5.805666,
+        "warmP95MS": 5.925709,
+        "warmWithin60FPS": 47
+      }
+    ]
+  }
+}
