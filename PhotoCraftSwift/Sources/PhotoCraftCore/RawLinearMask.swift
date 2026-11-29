@@ -91,16 +91,12 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
   }
 
   package func coverage(at point: PathPoint, size: CGSize, radialGeometry: RawRadialGeometry? = nil) -> Float {
-    let value: Double
     if let radial {
       guard let geometry = radialGeometry ?? radial.geometry(full: full, zero: zero, in: size) else { return 0 }
-      let distance = geometry.distance(from: point)
-      let feather = radial.feather / 100
-      value = feather > 0 ? (distance - (1 - feather)) / feather : (distance <= 1 ? 0 : 1)
-    } else {
-      value = progress(at: point, size: size)
+      let interior = geometry.interiorCoverage(at: point)
+      return inverted ? 1 - interior : interior
     }
-    let t = Float(min(1, max(0, value)))
+    let t = Float(min(1, max(0, progress(at: point, size: size))))
     let eased = t * t * (3 - 2 * t)
     return inverted ? eased : 1 - eased
   }
@@ -133,7 +129,7 @@ public struct RawRadialGradient: Codable, Equatable, Sendable {
     let radii = CGSize(width: abs(cosine * x + sine * y), height: abs(-sine * x + cosine * y))
     guard size.width > 0, size.height > 0, radii.width > 0.000_001, radii.height > 0.000_001 else { return nil }
     let center = PathPoint((full.x + zero.x) / 2, (full.y + zero.y) / 2)
-    return RawRadialGeometry(center: center, radii: radii, size: size, angleDegrees: angleDegrees)
+    return RawRadialGeometry(center: center, radii: radii, size: size, angleDegrees: angleDegrees, feather: feather)
   }
 }
 
@@ -143,11 +139,16 @@ package struct RawRadialGeometry {
   private let size: CGSize
   private let cosine: Double
   private let sine: Double
+  private let feather: RawRadialFeather
 
-  package init(center: PathPoint, radii: CGSize, size: CGSize, angleDegrees: Double) {
+  package var outerRadius: Double { feather.outerRadius }
+  package var featherBoundaries: [Double] { feather.boundaries }
+
+  package init(center: PathPoint, radii: CGSize, size: CGSize, angleDegrees: Double, feather: Double = 0) {
     self.center = center
     self.radii = radii
     self.size = size
+    self.feather = RawRadialFeather(amount: feather)
     let angle = angleDegrees * .pi / 180
     cosine = cos(angle)
     sine = sin(angle)
@@ -166,9 +167,9 @@ package struct RawRadialGeometry {
     return CGPoint(x: cosine * x + sine * y, y: -sine * x + cosine * y)
   }
 
-  package func distance(from point: PathPoint) -> Double {
+  func interiorCoverage(at point: PathPoint) -> Float {
     let location = axes(at: point)
-    return hypot(location.x / radii.width, location.y / radii.height)
+    return feather.coverage(at: hypot(location.x / radii.width, location.y / radii.height))
   }
 }
 

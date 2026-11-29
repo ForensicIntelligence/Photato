@@ -23,9 +23,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 836.** Open the Workflow Guide from the lightbulb beside Export As. The panel fits each step. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_836.md).
+**Development alpha — source build 837.** Camera Raw Radial Gradient now uses a measured Feather profile. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_837.md).
 
-**Development progress.** 23d 4h 32m 44s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 23d 5h 10m 18s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 

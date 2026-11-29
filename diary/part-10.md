@@ -1,5 +1,19 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-28 — Step 837 — Calibrate Camera Raw Radial Gradient feather
+
+The Radial Gradient’s soft edge now extends past the editable ellipse. The native overlay and `raw.develop` share the new curve. Feather 0 keeps a hard edge, and Invert Gradient complements the mask.
+
+Camera Raw 18.1.1 exported controlled 16-bit sRGB TIFFs from a flat Bayer DNG. Positive and negative exposure steps supplied separate calibration curves. The six held-out images compared 233,889 inferred coverage samples. The measured error fell from 0.0571–0.1090 RMSE to 0.0015–0.0045 in the compiled Swift implementation. The test includes rotated and small ellipses and intermediate Feather values. [Reference measurements](../PhotoCraftSwift/docs/CAMERA_RAW_RADIAL_FEATHER_837.json).
+
+The live app reopened an Adobe mask at Feather 63 and displayed its soft and inverted overlays. Feather 0 produced a hard edge. Xcode built the app and 97 focused Debug tests passed. Direct 16-bit TIFF comparisons still found different RGB values in the baseline and masked outputs. The full RAW rendering pipeline and compound masks remain open.
+
+Both optimized builds passed 506 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 5h 10m 18s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-837) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_837.md).
+
 ## 2026-11-28 — Step 836 — Open the Workflow Guide from the toolbar and fit each step
 
 Click the lightbulb immediately to the left of Export As to show or hide the Workflow Guide. Its tooltip is “Workflow Guide,” and Window › Workflow Guide opens the same panel. Help and the read-only capabilities catalogue list the toolbar entry.

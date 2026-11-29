@@ -855,7 +855,26 @@ For a readable account of the project from the beginning, see [Photato developme
 | 834 | 2026-11-28 | [Add editable Camera Raw Linear Gradient masks](#dev-step-834) |
 | 835 | 2026-11-28 | [Radial Gradient, Welcome Tour and searchable Help](#dev-step-835) |
 | 836 | 2026-11-28 | [Open the Workflow Guide from the toolbar and fit each step](#dev-step-836) |
+| 837 | 2026-11-28 | [Calibrate Camera Raw Radial Gradient feather](#dev-step-837) |
 <!-- history-index:end -->
+
+<a id="dev-step-837"></a>
+
+## 2026-11-28 — Step 837 — Calibrate Camera Raw Radial Gradient feather
+
+**Qualified source checkpoint.** The base is build 836 at `0b475e9bb54f3f7428924fd0eb393ee1648ff7bf`.
+
+The Radial Gradient’s soft edge now extends past the editable ellipse. The native overlay and `raw.develop` share the new curve. Feather 0 keeps a hard edge, and Invert Gradient complements the mask.
+
+Camera Raw 18.1.1 exported controlled 16-bit sRGB TIFFs from a flat Bayer DNG. Positive and negative exposure steps supplied separate calibration curves. The six held-out images compared 233,889 inferred coverage samples. The measured error fell from 0.0571–0.1090 RMSE to 0.0015–0.0045 in the compiled Swift implementation. The test includes rotated and small ellipses and intermediate Feather values. [Reference measurements](CAMERA_RAW_RADIAL_FEATHER_837.json).
+
+The live app reopened an Adobe mask at Feather 63 and displayed its soft and inverted overlays. Feather 0 produced a hard edge. Xcode built the app and 97 focused Debug tests passed. Direct 16-bit TIFF comparisons still found different RGB values in the baseline and masked outputs. The full RAW rendering pipeline and compound masks remain open.
+
+The initial calibration exported inconsistent inversion flags. The second batch set both flags to the values observed in Adobe-authored inside and outside masks. The small export probe needed the linked GuernikaKit, RandomGenerator and Schedulers objects before it could measure the four TIFF pairs. The documented holdout metrics come from the final native coverage path.
+
+Both optimized builds passed 506 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 5h 10m 18s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-836"></a>
 

@@ -273,5 +273,21 @@
       "raw.inspect",
       "cameraRaw.settings.convert"
     ]
+  },
+  "latest_radial_feather": {
+    "step": "dev-step-837",
+    "reference": "CAMERA_RAW_RADIAL_FEATHER_837.json",
+    "referenceApp": "Camera Raw 18.1.1",
+    "fitSettings": 22,
+    "holdoutRenders": 6,
+    "previousCoverageRMSE": [
+      0.057135,
+      0.108954
+    ],
+    "newCoverageRMSE": [
+      0.001468,
+      0.0045
+    ],
+    "scope": "Calibrated positive and negative local exposure on owned flat Bayer DNG. Exact RAW rendering comparison remains open."
   }
 }

@@ -1,3 +1,7 @@
+**Camera Raw compound masks.** Add editable Add, Subtract and Intersect operations with shared native and API coverage. Capture owned Adobe XMP examples and independent pixel evidence for overlapping soft masks. Continue exact local adjustment output comparisons. [Feather calibration](CAMERA_RAW_RADIAL_FEATHER_837.json).
+
+**Camera Raw masked exposure.** Integrate the native pre-tone gain path with bounded tiles and exact passthrough outside the mask. Compare file orientations, large sources and mixed local adjustments. Nine exposure-ramp exports and two working Swift prototypes identify the renderer stage. [Exposure measurements](CAMERA_RAW_EXPOSURE_REFERENCE_837.json).
+
 **Camera Raw masking and output fidelity.** Measure the radial feather profile separately from the exposure transform, then extend the shared editable mask graph. Qualify additional selection types, supported combinations, UI gestures, and DNG/XMP interchange on owned Adobe examples. [Development record](DEVLOG.md#dev-step-835) · [Qualification](SOURCE_PUBLICATION_835.md).
 
 **Camera Raw masking.** Extend the editable mask model to additional shapes and combinations. Measure selection coverage, local adjustment output and XMP round trips against owned Adobe Camera Raw fixtures. [Development record](DEVLOG.md#dev-step-834).

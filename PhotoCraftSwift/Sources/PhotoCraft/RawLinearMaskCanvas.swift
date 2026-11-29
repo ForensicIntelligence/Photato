@@ -359,21 +359,22 @@ struct RawRadialMaskCanvas: View {
   }
 
   private func drawOverlay(_ mask: RawLocalMask, geometry: RawRadialGeometry, in size: CGSize, context: GraphicsContext) {
-    let bands = 20
     if mask.inverted {
       var exterior = Path(CGRect(origin: .zero, size: size))
-      exterior.addPath(ellipse(geometry, radius: 1, in: size))
+      exterior.addPath(ellipse(geometry, radius: geometry.outerRadius, in: size))
       context.fill(exterior, with: .color(.red.opacity(0.38)), style: FillStyle(eoFill: true))
     }
-    var previous = Path()
-    for band in 1...bands {
-      var region = ellipse(geometry, radius: Double(band) / Double(bands), in: size)
-      let current = region
-      region.addPath(previous)
-      previous = current
-      let sample = geometry.point(x: (Double(band) - 0.5) / Double(bands), y: 0)
+    var innerRadius = 0.0
+    var inner = Path()
+    for outerRadius in geometry.featherBoundaries where outerRadius > innerRadius {
+      let outer = ellipse(geometry, radius: outerRadius, in: size)
+      var region = outer
+      region.addPath(inner)
+      let sample = geometry.point(x: (innerRadius + outerRadius) / 2, y: 0)
       let opacity = Double(mask.coverage(at: sample, size: sensor, radialGeometry: geometry)) * 0.38
       if opacity > 0 { context.fill(region, with: .color(.red.opacity(opacity)), style: FillStyle(eoFill: true)) }
+      inner = outer
+      innerRadius = outerRadius
     }
   }
 }

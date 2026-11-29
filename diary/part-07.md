@@ -235,11 +235,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:836 -->
+<!-- current-status-step:837 -->
 
-Use the toolbar lightbulb beside Export As to open the Workflow Guide. The panel fits each lesson. The Welcome Tour and searchable Photato Help are available from the Help menu.
+Camera Raw’s Radial Gradient now uses a measured feather curve. The Workflow Guide still opens from the workspace lightbulb. The Welcome Tour and searchable Photato Help are in the Help menu.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-836) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_836.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-837) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_837.md).
 
 <!-- current-status:end -->
 
@@ -1282,5 +1282,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 834 | [Add editable Camera Raw Linear Gradient masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-834) |
 | 2026-11-28 | 835 | [Radial Gradient, Welcome Tour and searchable Help](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-835) |
 | 2026-11-28 | 836 | [Open the Workflow Guide from the toolbar and fit each step](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-836) |
+| 2026-11-28 | 837 | [Calibrate Camera Raw Radial Gradient feather](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-837) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

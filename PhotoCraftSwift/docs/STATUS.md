@@ -1,3 +1,5 @@
+> **Source checkpoint 837.** The Radial Gradient feather now follows a measured Camera Raw profile and extends beyond the ellipse. Native coverage error measured 0.0015–0.0045 RMSE across six held-out exports. Exact TIFF pixels still differ. Both optimized builds passed 506 selected checks. [Qualification](SOURCE_PUBLICATION_837.md).
+
 > **Source checkpoint 836.** The toolbar lightbulb beside Export As opens the Workflow Guide. The panel fits the current suggestions or lesson and keeps the step controls visible. The Universal build passed 505 selected checks on each architecture. [Qualification](SOURCE_PUBLICATION_836.md).
 
 > **Source checkpoint 835.** The Welcome Tour offers separate Photoshop migration and first-edit routes. Photato Help includes search, 25 articles, the installed command reference and links to eligible Workflow Guide lessons. Camera Raw adds editable Radial Gradient masks in DNG and XMP. Both optimized architectures passed 504 selected checks. The Adobe feather response still differs. [Qualification](SOURCE_PUBLICATION_835.md).

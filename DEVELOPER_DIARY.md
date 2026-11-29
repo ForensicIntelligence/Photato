@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **836** · The 10 most recent entries, newest first.
+Source build **837** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 837 — Calibrate Camera Raw Radial Gradient feather
+
+The Radial Gradient’s soft edge now extends past the editable ellipse. The native overlay and `raw.develop` share the new curve. Feather 0 keeps a hard edge, and Invert Gradient complements the mask.
+
+Camera Raw 18.1.1 exported controlled 16-bit sRGB TIFFs from a flat Bayer DNG. Positive and negative exposure steps supplied separate calibration curves. The six held-out images compared 233,889 inferred coverage samples. The measured error fell from 0.0571–0.1090 RMSE to 0.0015–0.0045 in the compiled Swift implementation. The test includes rotated and small ellipses and intermediate Feather values. [Reference measurements](PhotoCraftSwift/docs/CAMERA_RAW_RADIAL_FEATHER_837.json).
+
+The live app reopened an Adobe mask at Feather 63 and displayed its soft and inverted overlays. Feather 0 produced a hard edge. Xcode built the app and 97 focused Debug tests passed. Direct 16-bit TIFF comparisons still found different RGB values in the baseline and masked outputs. The full RAW rendering pipeline and compound masks remain open.
+
+Both optimized builds passed 506 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 5h 10m 18s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-837) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_837.md).
 
 ## 2026-11-28 — Step 836 — Open the Workflow Guide from the toolbar and fit each step
 
@@ -123,17 +137,3 @@ Xcode built the app. All 81 focused Debug tests passed. Both optimized architect
 Complete Adobe RAW color and resampling equivalence, crop preset interchange, synchronized multi-photo orientation, legacy non-upright Geometry combinations, and supported physical platforms remain open.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-828) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_828.md).
-
-## 2026-11-28 — Step 827 — Add Camera Raw Crop and Straighten
-
-Camera Raw can draw, move and resize an editable crop. The native pane includes aspect presets, a lock, Straighten, angle and position controls, arrow-key nudging and Reset Crop. The original sensor data stays available, and Undo restores the previous frame.
-
-Adobe Camera Raw 18.1.1 reopened the tested Photato DNG at 12.50° and 145 × 145 px. Photato also reopened Adobe’s crop at that size. Saving and reopening the Photato DNG preserved 254,570 original payload bytes and 84,100 native RGBA values. The independent Adobe and Photato 16-bit sRGB TIFFs measured 145 × 145 px, with 2,259 exact matches across 63,075 linear RGB components and a mean absolute difference of 0.01513.
-
-The native app accepted C, drawing, moving, resizing, nudging, aspect presets, straightening, Reset, Undo and Cancel on an owned Bayer photo. [Adobe Camera Raw crop controls](https://helpx.adobe.com/ca/camera-raw/desktop/edit-and-enhance-images/crop-rotate-and-geometry/rotate-crop-retouch-images-camera.html).
-
-Xcode built the app. All 79 focused Debug tests passed. Both optimized architectures passed all 471 selected tests. Intel ran under Rosetta. Both Universal slices rendered offscreen.
-
-Exact Adobe resampling and color output, crop preset interchange, 90° Rotate and Flip in the Crop workspace, interactions with Upright, the revised lock control’s final live recheck, and physical-platform and latency checks remain open.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-827) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_827.md).

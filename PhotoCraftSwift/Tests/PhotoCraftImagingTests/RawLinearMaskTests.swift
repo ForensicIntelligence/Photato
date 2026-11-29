@@ -107,7 +107,8 @@ extension RawLinearMaskTests {
     XCTAssertEqual(geometry.radii.width, 131.81771, accuracy: 0.001)
     XCTAssertEqual(geometry.radii.height, 79.08163, accuracy: 0.001)
     XCTAssertEqual(radial.coverage(at: geometry.center, size: size), 0)
-    XCTAssertEqual(radial.coverage(at: geometry.point(x: 1.1, y: 0), size: size), 1)
+    XCTAssertLessThan(radial.coverage(at: geometry.point(x: 1.1, y: 0), size: size), 1)
+    XCTAssertEqual(radial.coverage(at: geometry.point(x: 1.5, y: 0), size: size), 1)
     radial.inverted = false
     radial.radial?.feather = 50
     let linear = RawLinearMask(name: "Window", full: PathPoint(0.2, 0.5), zero: PathPoint(0.8, 0.5))
@@ -117,6 +118,41 @@ extension RawLinearMaskTests {
     XCTAssertEqual(reopened.localMasks, [radial, linear])
     let data = try JSONEncoder().encode(settings)
     XCTAssertEqual(try JSONDecoder().decode(RawDevelopment.self, from: data).localMasks, [radial, linear])
+  }
+
+  func testRadialFeatherFollowsIndependentAdobeCoverageSamples() throws {
+    let size = CGSize(width: 360, height: 352)
+    let coordinates = RawRadialGeometry(center: PathPoint(0.52, 0.47),
+      radii: CGSize(width: 112, height: 52), size: size, angleDegrees: 41)
+    var mask = RawLocalMask(name: "Rotated ellipse", full: coordinates.point(x: -1, y: -1),
+      zero: coordinates.point(x: 1, y: 1), radial: RawRadialGradient(angleDegrees: 41))
+    let cases: [(feather: Double, expected: [Float])] = [
+      (37, [0.9283, 0.5513, 0.2030, 0.0868, 0.0304]),
+      (63, [0.8007, 0.4227, 0.1747, 0.0952, 0.0435]),
+      (94, [0.5742, 0.2862, 0.1315, 0.0757, 0.0354]),
+    ]
+    let sampleRadii = [0.5, 0.8, 1, 1.1, 1.2]
+    for (feather, expected) in cases {
+      mask.radial?.feather = feather
+      let geometry = try XCTUnwrap(mask.radial?.geometry(full: mask.full, zero: mask.zero, in: size))
+      for (radius, value) in zip(sampleRadii, expected) {
+        let a = geometry.point(x: radius, y: 0)
+        let b = geometry.point(x: 0, y: radius)
+        let coverage = mask.coverage(at: a, size: size, radialGeometry: geometry)
+        XCTAssertEqual(coverage, value, accuracy: 0.012, "Feather \(feather) at radius \(radius)")
+        XCTAssertEqual(mask.coverage(at: b, size: size, radialGeometry: geometry), coverage, accuracy: 0.000_01)
+        mask.inverted = true
+        XCTAssertEqual(mask.coverage(at: a, size: size, radialGeometry: geometry), 1 - coverage)
+        mask.inverted = false
+      }
+      XCTAssertEqual(mask.coverage(at: geometry.point(x: 1.5, y: 0), size: size), 0)
+    }
+    mask.radial?.feather = 0
+    XCTAssertEqual(mask.coverage(at: coordinates.point(x: 0.999, y: 0), size: size), 1)
+    XCTAssertEqual(mask.coverage(at: coordinates.point(x: 1.001, y: 0), size: size), 0)
+    mask.radial?.feather = 0.5
+    XCTAssertGreaterThan(mask.coverage(at: coordinates.point(x: 1, y: 0), size: size), 0)
+    XCTAssertLessThan(mask.coverage(at: coordinates.point(x: 1, y: 0), size: size), 1)
   }
 
   func testRadialMaskDevelopsInsideAndKeepsOutsideSamples() throws {
@@ -130,5 +166,7 @@ extension RawLinearMaskTests {
     XCTAssertEqual(result.linearPixel(x: 20, y: 15).a, source.linearPixel(x: 20, y: 15).a)
     XCTAssertGreaterThan(result.linearPixel(x: 30, y: 15).r, result.linearPixel(x: 20, y: 15).r)
     XCTAssertLessThan(result.linearPixel(x: 30, y: 15).r, source.linearPixel(x: 30, y: 15).r)
+    XCTAssertLessThan(result.linearPixel(x: 33, y: 15).r, source.linearPixel(x: 33, y: 15).r)
+    XCTAssertEqual(result.linearPixel(x: 39, y: 15), source.linearPixel(x: 39, y: 15))
   }
 }

@@ -1,3 +1,17 @@
+## 2026-11-28 — Step 837 — Calibrate Camera Raw Radial Gradient feather
+
+The Radial Gradient’s soft edge now extends past the editable ellipse. The native overlay and `raw.develop` share the new curve. Feather 0 keeps a hard edge, and Invert Gradient complements the mask.
+
+Camera Raw 18.1.1 exported controlled 16-bit sRGB TIFFs from a flat Bayer DNG. Positive and negative exposure steps supplied separate calibration curves. The six held-out images compared 233,889 inferred coverage samples. The measured error fell from 0.0571–0.1090 RMSE to 0.0015–0.0045 in the compiled Swift implementation. The test includes rotated and small ellipses and intermediate Feather values. [Reference measurements](CAMERA_RAW_RADIAL_FEATHER_837.json).
+
+The live app reopened an Adobe mask at Feather 63 and displayed its soft and inverted overlays. Feather 0 produced a hard edge. Xcode built the app and 97 focused Debug tests passed. Direct 16-bit TIFF comparisons still found different RGB values in the baseline and masked outputs. The full RAW rendering pipeline and compound masks remain open.
+
+Both optimized builds passed 506 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 5h 10m 18s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-837) · [Qualification](SOURCE_PUBLICATION_837.md).
+
 ## 2026-11-28 — Step 836 — Open the Workflow Guide from the toolbar and fit each step
 
 Click the lightbulb immediately to the left of Export As to show or hide the Workflow Guide. Its tooltip is “Workflow Guide,” and Window › Workflow Guide opens the same panel. Help and the read-only capabilities catalogue list the toolbar entry.
@@ -3209,11 +3223,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:836 -->
+<!-- current-status-step:837 -->
 
-Use the toolbar lightbulb beside Export As to open the Workflow Guide. The panel fits each lesson. The Welcome Tour and searchable Photato Help are available from the Help menu.
+Camera Raw’s Radial Gradient now uses a measured feather curve. The Workflow Guide still opens from the workspace lightbulb. The Welcome Tour and searchable Photato Help are in the Help menu.
 
-[Development record](DEVLOG.md#dev-step-836) · [Qualification](SOURCE_PUBLICATION_836.md).
+[Development record](DEVLOG.md#dev-step-837) · [Qualification](SOURCE_PUBLICATION_837.md).
 
 <!-- current-status:end -->
 
@@ -4256,6 +4270,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 834 | [Add editable Camera Raw Linear Gradient masks](DEVLOG.md#dev-step-834) |
 | 2026-11-28 | 835 | [Radial Gradient, Welcome Tour and searchable Help](DEVLOG.md#dev-step-835) |
 | 2026-11-28 | 836 | [Open the Workflow Guide from the toolbar and fit each step](DEVLOG.md#dev-step-836) |
+| 2026-11-28 | 837 | [Calibrate Camera Raw Radial Gradient feather](DEVLOG.md#dev-step-837) |
 
 
 ## 2026-10-26 — Step158: editable layer effects
