@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **853** · The 10 most recent entries, newest first.
+Source build **854** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 854 — Invert and duplicate editable Camera Raw mask groups
+
+Open Mask Actions to invert, duplicate, or duplicate and invert the selected group. Option-X inverts the whole group while X inverts its selected component. The Photato API applies the same group actions with revision checks and Undo.
+
+Adobe's saved XMP confirmed that inversion keeps the two gradient components and their coordinates. Photato now reads Adobe's MaskValue 0 on subtract components and accepts shared component IDs across groups. A duplicated group keeps its own group ID. In the live Photato test, Duplicate and Invert selected an independent copy, and Undo restored the source group. A native DNG reopened with the same Photato RGB.
+
+Both optimized builds passed 619 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,858,729 bytes with SHA-256 `060468b589da03075662b67f409d3f84ccf751405db159a831292528bf76e6cc`.
+
+**Development progress.** 23d 13h 37m 47s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-854) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_854.md).
 
 ## 2026-11-29 — Step 853 — Inspect Camera Raw mask coverage separately from guides
 
@@ -111,15 +123,3 @@ Both optimized builds passed 579 selected tests, including the two new checks an
 **Development progress.** 23d 9h 16m 01s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-845) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_845.md).
-
-## 2026-11-28 — Step 844 — Paint and erase Camera Raw masks
-
-Press K in Camera Raw to paint a mask. Set Size, Feather, Flow and Density in Masking, or turn on Auto Mask to limit painting by source color. Erase has its own tip settings. Option temporarily switches paint and erase, and Shift-K adds a Brush component to the selected mask. One Undo removes one stroke. Brush strokes stay editable in version 103 native archives, supported XMP, and the Photato API.
-
-A bounded overlay updates during a drag. The full RAW renderer commits the stroke after release. The tested Photoshop references still differ, especially for Auto Mask. End-to-end display cadence and physical tablet behavior remain open.
-
-Both optimized builds passed 538 selected tests, including all five new Brush methods. The Intel build ran under Rosetta. The extracted Universal macOS 14+ ZIP passed signature and offscreen checks on both slices. The ZIP contains 81,694,234 bytes with SHA-256 `edc279d0dabd4055f0b8bbb9cb34ede8e2439a2435fa05f205df2fccab2b23e2`.
-
-**Development progress.** 23d 8h 56m 31s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-844) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_844.md).

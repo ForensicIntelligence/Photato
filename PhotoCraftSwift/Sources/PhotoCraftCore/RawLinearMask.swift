@@ -67,10 +67,14 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
   }
 
   public func validate() throws {
+    let components = orderedComponents
+    guard Set(components.map(\.id)).count == components.count else {
+      throw CraftError.invalid("Use unique component identifiers within each RAW mask.")
+    }
     guard !name.isEmpty, name.utf8.count <= Self.maximumNameBytes, (0...2).contains(amount) else {
       throw CraftError.invalid("Choose a named RAW mask and an amount from 0 to 200%.")
     }
-    for component in orderedComponents { try component.validate() }
+    for component in components { try component.validate() }
     for (key, value) in adjustments {
       guard let control = Adjustment(rawValue: key), control.range.contains(value) else {
         throw CraftError.invalid("Invalid Camera Raw gradient adjustment.")
@@ -107,6 +111,45 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
   }
 
   package var orderedComponents: [RawMaskComponent] { [primaryComponent] + (additionalComponents ?? []) }
+
+  package func replacingComponents(_ primary: RawMaskComponent, remaining: ArraySlice<RawMaskComponent>,
+    groupID: UUID? = nil, groupName: String? = nil) -> Self {
+    Self(id: groupID ?? id, gradientID: primary.id, name: groupName ?? name, gradientName: primary.name,
+      full: primary.full, zero: primary.zero, inverted: primary.inverted, enabled: enabled, amount: amount,
+      adjustments: adjustments, radial: primary.radial, primaryOperation: primary.operation == .add ? nil : primary.operation,
+      primaryEnabled: primary.enabled ? nil : false, additionalComponents: remaining.isEmpty ? nil : Array(remaining),
+      luminance: primary.luminance, colorRange: primary.colorRange, brush: primary.brush, automatic: primary.automatic)
+  }
+
+  package var canInvertGroup: Bool { orderedComponents.contains(where: Self.contributesCoverage) }
+
+  private static func contributesCoverage(_ component: RawMaskComponent) -> Bool {
+    component.enabled && component.operation == .add && component.automatic?.unavailableCoverage != true
+  }
+
+  package func invertingGroup() throws -> Self {
+    var components = orderedComponents
+    guard let start = components.firstIndex(where: Self.contributesCoverage) else {
+      throw CraftError.invalid("Enable a component with coverage to invert this RAW mask.")
+    }
+    // Complement each accumulated step. Add and Subtract exchange roles; an
+    // Intersection adds the complement of its operand. The first Add seeds the fold.
+    components[start].inverted.toggle()
+    for index in components.indices.dropFirst(start + 1) {
+      switch components[index].operation {
+      case .add where components[index].inverted:
+        components[index].operation = .intersect
+        components[index].inverted = false
+      case .add: components[index].operation = .subtract
+      case .subtract: components[index].operation = .add
+      case .intersect:
+        components[index].operation = .add
+        components[index].inverted.toggle()
+      }
+    }
+    return replacingComponents(components[0], remaining: components.dropFirst())
+  }
+
 
   package var requiresLuminance: Bool { orderedComponents.contains { $0.enabled && $0.luminance != nil } }
 

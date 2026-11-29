@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 854.** Camera Raw mask-group inversion and duplication. [Qualification](docs/SOURCE_PUBLICATION_854.md).
+
 **Source checkpoint 853.** Camera Raw mask preview modes and independent guides. [Qualification](docs/SOURCE_PUBLICATION_853.md).
 
 **Source checkpoint 852.** Camera Raw People mask synchronization and the N shortcut. [Qualification](docs/SOURCE_PUBLICATION_852.md).

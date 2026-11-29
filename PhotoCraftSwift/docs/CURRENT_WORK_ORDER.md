@@ -1,3 +1,5 @@
+**Camera Raw Masking.** Verify component-level duplication and check placement and editability against Adobe. [Qualification](SOURCE_PUBLICATION_854.md).
+
 **Camera Raw Masking.** Finish whole-group operations and check coverage behavior against Adobe in compound groups. [Qualification](SOURCE_PUBLICATION_853.md).
 
 **Camera Raw People.** Improve measured facial region coverage and verify more varied group transfers and remaining Masking shortcuts. [Qualification](SOURCE_PUBLICATION_852.md).

@@ -102,6 +102,12 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
 
   public static let peopleMaskArchiveVersion = 108
   public static let peopleMaskFallbackArchiveVersion = 109
+  public static let scopedMaskComponentArchiveVersion = 110
+
+  package var requiresScopedMaskComponentArchive: Bool {
+    let ids = localMasks?.flatMap { $0.orderedComponents.map(\.id) } ?? []
+    return Set(ids).count < ids.count
+  }
 
   package var requiresPeopleMaskFallbackArchive: Bool {
     localMasks?.contains(where: \.hasPeopleFallback) == true
@@ -167,10 +173,8 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
     try crop?.validate()
     try geometry?.validate()
     if let localMasks {
-      let componentIDs = localMasks.flatMap { $0.orderedComponents.map(\.id) }
-      guard localMasks.count <= RawLinearMask.maximumCount, Set(localMasks.map(\.id)).count == localMasks.count,
-        Set(componentIDs).count == componentIDs.count else {
-        throw CraftError.invalid("Use unique identifiers for the RAW masks and their components.")
+      guard localMasks.count <= RawLinearMask.maximumCount, Set(localMasks.map(\.id)).count == localMasks.count else {
+        throw CraftError.invalid("Use unique identifiers for the RAW mask groups.")
       }
       for mask in localMasks { try mask.validate() }
     }
@@ -322,5 +326,43 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
       }
     }
     try result.validate(); return result
+  }
+}
+
+
+package enum RawMaskGroupAction: String, CaseIterable, Sendable {
+  case invert, duplicate, duplicateAndInvert
+
+  package var duplicates: Bool { self != .invert }
+  package var inverts: Bool { self != .duplicate }
+}
+
+extension RawDevelopment {
+  package mutating func editMaskGroup(_ id: UUID, action: RawMaskGroupAction) throws -> UUID {
+    guard var masks = localMasks, let index = masks.firstIndex(where: { $0.id == id }) else {
+      throw CraftError.invalid("Select an existing RAW mask group.")
+    }
+    if action.duplicates, masks.count >= RawLocalMask.maximumCount {
+      throw CraftError.invalid("The RAW document already has the maximum number of masks.")
+    }
+    var result = try action.inverts ? masks[index].invertingGroup() : masks[index]
+    if action.duplicates {
+      let names = Set(masks.map(\.name))
+      var name = result.name
+      for copy in 1...RawLocalMask.maximumCount {
+        let suffix = copy == 1 ? " Copy" : " Copy \(copy)"
+        var stem = result.name
+        while stem.utf8.count + suffix.utf8.count > RawLocalMask.maximumNameBytes { stem.removeLast() }
+        name = stem + suffix
+        if !names.contains(name) { break }
+      }
+      result = result.replacingComponents(result.primaryComponent, remaining: result.orderedComponents.dropFirst(),
+        groupID: UUID(), groupName: name)
+      masks.insert(result, at: index + 1)
+    } else {
+      masks[index] = result
+    }
+    localMasks = masks
+    return result.id
   }
 }

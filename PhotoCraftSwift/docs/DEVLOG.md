@@ -872,7 +872,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 851 | 2026-11-29 | [Adjust people and facial features in Camera Raw](#dev-step-851) |
 | 852 | 2026-11-29 | [Synchronize People masks and repeat mask tools in Camera Raw](#dev-step-852) |
 | 853 | 2026-11-29 | [Inspect Camera Raw mask coverage separately from guides](#dev-step-853) |
+| 854 | 2026-11-29 | [Invert and duplicate editable Camera Raw mask groups](#dev-step-854) |
 <!-- history-index:end -->
+
+<a id="dev-step-854"></a>
+
+## 2026-11-29 — Step 854 — Invert and duplicate editable Camera Raw mask groups
+
+**Qualified source checkpoint.** Build 853 is `050e1996db5a89f011fe01321785f7ed326f43df`.
+
+Open Mask Actions to invert, duplicate, or duplicate and invert the selected group. Option-X inverts the whole group while X inverts its selected component. The Photato API applies the same group actions with revision checks and Undo.
+
+Shared the group operation between the Camera Raw sheet and raw.develop. Group inversion complements the ordered coverage, keeping geometry and local settings. Preserved Adobe's group-scoped component IDs and tested editable groups against normal Adobe XMP exports. XMP writing uses MaskValue 0 for subtract and retains existing support for the old Photato value when reading. Native archive 110 covers reused component IDs. Authenticated duplication, replay, and Undo passed.
+
+Adobe's saved XMP confirmed that inversion keeps the two gradient components and their coordinates. Photato now reads Adobe's MaskValue 0 on subtract components and accepts shared component IDs across groups. A duplicated group keeps its own group ID. In the live Photato test, Duplicate and Invert selected an independent copy, and Undo restored the source group. A native DNG reopened with the same Photato RGB.
+
+Both optimized builds passed 619 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,858,729 bytes with SHA-256 `060468b589da03075662b67f409d3f84ccf751405db159a831292528bf76e6cc`.
+
+**Development progress.** 23d 13h 37m 47s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-853"></a>
 

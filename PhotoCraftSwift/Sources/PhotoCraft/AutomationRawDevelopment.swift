@@ -102,13 +102,21 @@ extension AutomationCommand {
     let (id,object) = try rawTarget(document)
     let json = parameters["settings"]
     let xmp = parameters["xmp"]
-    guard (json == nil) != (xmp == nil) else {
-      throw AutomationFailure(status: 400, message: "Supply one of RAW settings, XMP text, or an automatic mask request.")
+    let groupEdit = parameters["maskGroupEdit"]
+    guard [json, xmp, groupEdit].compactMap({ $0 }).count == 1, parameters["automaticMask"] == nil else {
+      throw AutomationFailure(status: 400, message: "Supply one RAW settings object, XMP packet, automatic mask or mask group edit.")
     }
     let base = object.rawDevelopment!
-    let settings: RawDevelopment
+    var settings = base
     do {
-      if let json {
+      if let groupEdit {
+        guard case .object(let fields) = groupEdit, fields.count == 2,
+          case .string(let id) = fields["maskID"], let maskID = UUID(uuidString: id),
+          case .string(let kind) = fields["action"], let action = RawMaskGroupAction(rawValue: kind) else {
+          throw AutomationFailure(status: 400, message: "Provide a mask UUID and a supported group action.")
+        }
+        _ = try settings.editMaskGroup(maskID, action: action)
+      } else if let json {
         settings = try RawDevelopment.decodeJSON(JSONSerialization.data(withJSONObject: json.jsonValue, options: .fragmentsAllowed), base: base)
       } else {
         settings = try CameraRawXMP.read(CameraRawXMPAPI.packet(xmp), into: base)
@@ -124,7 +132,7 @@ extension AutomationCommand {
   }
 
   func rawAutomaticMaskCommand(_ document: CraftDocument, detector: any ForegroundDetecting) async throws -> Command {
-    guard parameters["settings"] == nil, parameters["xmp"] == nil,
+    guard parameters["settings"] == nil, parameters["xmp"] == nil, parameters["maskGroupEdit"] == nil,
       case .object(let fields) = parameters["automaticMask"],
       Set(fields.keys).isSubset(of: ["region", "targetMaskID", "operation", "objectGuide", "features", "separateMasks", "personIndex"]),
       case .string(let label) = fields["region"],
@@ -505,6 +513,11 @@ enum RawLinearMaskAPI {
       ]]
   }
 
+  static var groupEditSchema: [String: Any] {
+    BrushAPI.object(["maskID": VariablesAPI.uuid, "action": BrushAPI.enumeration(RawMaskGroupAction.allCases.map(\.rawValue))],
+      required: ["maskID", "action"])
+  }
+
   static var capabilities: [String: Any] { [
     "settingsKey": "localMasks", "maskType": "linearGradient", "maskTypes": ["linearGradient", "radialGradient", "luminanceRange", "colorRange", "brush", "automatic"],
     "radialCoordinates": "full and zero contain opposite rotated corners; radial angle is in sensor-pixel space.",
@@ -518,6 +531,8 @@ enum RawLinearMaskAPI {
       "modes": RawMaskOverlayMode.allCases.map(\.rawValue), "tintOpacityAndUnaffectedAreas": true,
       "scope": "Local Camera Raw preview preferences. The localMasks settings and exported images omit this presentation.",
       "preferencesPath": AutomationService.cameraRawPreferencesPath, "editingCommands": ["raw.develop", "raw.inspect"]],
+    "groupEdit": ["shortcut": "Option-X", "request": groupEditSchema, "command": "raw.develop",
+      "archiveVersionForSharedComponentIDs": RawDevelopment.scopedMaskComponentArchiveVersion],
     "componentOrder": "Apply additionalComponents in array order after the primary gradient.",
     "compoundNativeArchiveVersion": RawDevelopment.compoundMaskArchiveVersion,
     "luminanceNativeArchiveVersion": RawDevelopment.luminanceMaskArchiveVersion,

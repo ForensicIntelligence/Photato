@@ -11,6 +11,91 @@ final class CameraRawXMPWorkflowTests: XCTestCase {
     try Data(contentsOf: fixtures.appendingPathComponent("camera-raw-\(mode)-settings.xmp"))
   }
 
+  func testAdobeMaskGroupEditsKeepTheComponentsAndScopedIDs() throws {
+    func groupSettings(_ name: String) throws -> RawDevelopment {
+      try CameraRawXMP.read(Data(contentsOf: fixtures.appendingPathComponent("camera-raw-group-\(name).xmp")),
+        into: RawDevelopment())
+    }
+    let before = try groupSettings("before")
+    let referenceInverted = try groupSettings("inverted")
+    let referenceDuplicate = try groupSettings("duplicated")
+    let original = try XCTUnwrap(before.localMasks?.last)
+    let inverted = try XCTUnwrap(referenceInverted.localMasks?.last)
+    var editable = before
+    XCTAssertEqual(try editable.editMaskGroup(original.id, action: .invert), original.id)
+    XCTAssertEqual(editable.localMasks, referenceInverted.localMasks)
+    XCTAssertEqual(try editable.editMaskGroup(original.id, action: .invert), original.id)
+    XCTAssertEqual(editable.localMasks, before.localMasks)
+    let duplicateID = try editable.editMaskGroup(original.id, action: .duplicateAndInvert)
+    let duplicate = try XCTUnwrap(editable.localMasks?.last)
+    let adobeDuplicate = try XCTUnwrap(referenceDuplicate.localMasks?.last)
+    XCTAssertEqual(duplicateID, duplicate.id)
+    XCTAssertNotEqual(duplicateID, original.id)
+    XCTAssertEqual(duplicate.name, adobeDuplicate.name)
+    XCTAssertEqual(duplicate.orderedComponents, adobeDuplicate.orderedComponents)
+    XCTAssertEqual(duplicate.orderedComponents, inverted.orderedComponents)
+    XCTAssertTrue(editable.requiresScopedMaskComponentArchive)
+    XCTAssertNoThrow(try editable.validate())
+    let xmp = try CameraRawXMP.write(editable)
+    XCTAssertEqual(try CameraRawXMP.read(xmp, into: RawDevelopment()).localMasks, editable.localMasks)
+    var duplicateOfFirst = before
+    let first = try XCTUnwrap(before.localMasks?.first)
+    _ = try duplicateOfFirst.editMaskGroup(first.id, action: .duplicate)
+    let raw = try Data(contentsOf: fixtures.appendingPathComponent("camera-raw-group-before.xmp"))
+    let updated = try CameraRawXMP.write(duplicateOfFirst, replacing: raw)
+    XCTAssertEqual(try CameraRawXMP.read(updated, into: RawDevelopment()).localMasks, duplicateOfFirst.localMasks)
+
+  }
+
+  @MainActor func testAuthenticatedMaskGroupDuplicationAndInversionAreUndoable() async throws {
+    let image = try Data(contentsOf: fixtures.appendingPathComponent("synthetic-bayer.dng"))
+    let document = try RawSourceIO.open(image, fileName: "Mask groups.dng")
+    let layer = try XCTUnwrap(document.activeLayerID)
+    var settings = try XCTUnwrap(document.layers.first?.smartObject?.rawDevelopment)
+    let bounds = RawRadialGradient(feather: 60)
+    let mask = RawLocalMask(name: "Portrait", full: PathPoint(0.2, 0.2), zero: PathPoint(0.6, 0.7),
+      adjustments: ["exposure": -1], radial: bounds)
+    settings.localMasks = [mask]
+    var before = document
+    try RawSourceIO.command(in: document, layerID: layer, settings: settings).apply(to: &before)
+
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: before)
+      try service.share(shared)
+      service.setDocumentTransfersEnabled(true)
+      let share = try XCTUnwrap(service.shares.first?.id)
+      let path = "/v1/documents/\(share)"
+      let request: [String: Any] = ["layerID": layer.uuidString,
+        "maskGroupEdit": ["maskID": mask.id.uuidString, "action": "duplicateAndInvert"]]
+      let invalid = request.merging(["settings": ["exposure": 0.5]]) { _, new in new }
+      let refused = try await helper.edit(service, shared, "raw.develop", invalid)
+      XCTAssertEqual(refused, 400)
+      XCTAssertEqual(shared.store.document, before)
+      let accepted = try await helper.edit(service, shared, "raw.develop", request, timeout: 30)
+      XCTAssertEqual(accepted, 200)
+      let after = shared.store.document
+      let object = try XCTUnwrap(after.layers.first?.smartObject)
+      let masks = try XCTUnwrap(object.rawDevelopment?.localMasks)
+      XCTAssertEqual(object.data, image)
+      XCTAssertEqual(masks.count, 2)
+      XCTAssertEqual(masks.first, mask)
+      XCTAssertEqual(masks.last?.name, "Portrait Copy")
+      XCTAssertEqual(masks.last?.gradientID, mask.gradientID)
+      XCTAssertEqual(masks.last?.inverted, true)
+      XCTAssertEqual(after.minimumArchiveVersion, RawDevelopment.scopedMaskComponentArchiveVersion)
+      XCTAssertEqual(try NativeArchive.decode(NativeArchive.encode(after)), after)
+      let exported = try await helper.request(service, path: path + "/smart-objects/\(layer)/source.dng")
+      XCTAssertEqual(exported.0.statusCode, 200)
+      let replay = try RawSourceIO.open(exported.1, fileName: "Groups replay.dng")
+      XCTAssertEqual(replay.layers.first?.smartObject?.rawDevelopment?.localMasks, masks)
+      XCTAssertEqual(replay.layers.first?.content, after.layers.first?.content)
+      let undone = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undone, 200)
+      XCTAssertEqual(shared.store.document, before)
+    }
+  }
+
   func testPhotoshopXMPUsesSeparateWhiteBalanceAndPreservesUnspecifiedSettings() throws {
     var base = RawDevelopment()
     base.temperature = 5000

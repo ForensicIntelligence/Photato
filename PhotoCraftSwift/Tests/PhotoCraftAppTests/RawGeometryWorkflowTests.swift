@@ -438,11 +438,13 @@ final class RawGeometryWorkflowTests: XCTestCase {
     XCTAssertEqual(RawMaskingShortcut.action("n", flags: []), .repeatComponent)
     XCTAssertEqual(RawMaskingShortcut.action("y", flags: []), .toggleOverlay)
     XCTAssertEqual(RawMaskingShortcut.action("v", flags: []), .toggleGuides)
+    XCTAssertEqual(RawMaskingShortcut.action("x", flags: .option), .invertGroup)
     let modifiers: [NSEvent.ModifierFlags] = [.command, .shift, .option, .control]
     for combination in 1..<16 {
       let flags = modifiers.enumerated().reduce(into: NSEvent.ModifierFlags()) { result, item in
         if combination & (1 << item.offset) != 0 { result.insert(item.element) }
       }
+      if flags != .option { XCTAssertNil(RawMaskingShortcut.action("x", flags: flags)) }
       for key in ["n", "y", "v"] {
         XCTAssertNil(RawMaskingShortcut.action(key, flags: flags), "Unexpected shortcut for \(key) with \(flags).")
       }

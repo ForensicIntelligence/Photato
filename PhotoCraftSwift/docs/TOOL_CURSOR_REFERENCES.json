@@ -1,4 +1,12 @@
 {
+  "camera_raw_mask_group_actions_854": {
+    "reference": "docs/SOURCE_PUBLICATION_854.md",
+    "native": "Whole-group actions keep the existing active component cursor and geometry controls.",
+    "modifier_behavior": "Option-X inverts a whole group. X inverts the selected component.",
+    "qualification": "All 16 Option-X modifier combinations checked. Live group inversion and duplication passed.",
+    "remaining": "Physical Adobe cursor comparison remains open.",
+    "api": "raw.develop uses the native group editor with the current document revision."
+  },
   "camera_raw_mask_guides_853": {
     "reference": "docs/SOURCE_PUBLICATION_853.md",
     "native": "V hides gradient handles and Brush outlines while preserving the paint or draw cursor.",

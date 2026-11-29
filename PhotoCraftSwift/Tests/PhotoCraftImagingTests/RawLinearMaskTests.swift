@@ -3,6 +3,40 @@ import XCTest
 @testable import PhotoCraftImaging
 
 final class RawLinearMaskTests: XCTestCase {
+  func testWholeGroupInversionComplementsSoftAddSubtractAndIntersection() throws {
+    let size = CGSize(width: 512, height: 384)
+    let add = RawMaskComponent(name: "Painted area", full: PathPoint(0.2, 0.5), zero: PathPoint(0.9, 0.2))
+    let subtract = RawMaskComponent(name: "Cutout", full: PathPoint(0.6, 0.7), zero: PathPoint(0.1, 0.15),
+      operation: .subtract)
+    let intersect = RawMaskComponent(name: "Boundary", full: PathPoint(0.1, 0.1), zero: PathPoint(0.9, 0.9),
+      radial: RawRadialGradient(feather: 65), operation: .intersect)
+    let mask = RawLocalMask(name: "Compound", full: PathPoint(0.1, 0.7), zero: PathPoint(0.75, 0.05),
+      adjustments: ["exposure": -1], additionalComponents: [add, subtract, intersect])
+    let inverted = try mask.invertingGroup()
+    let restored = try inverted.invertingGroup()
+    XCTAssertEqual(restored, mask)
+    XCTAssertEqual(inverted.id, mask.id)
+    XCTAssertEqual(inverted.orderedComponents.map(\.id), mask.orderedComponents.map(\.id))
+    XCTAssertEqual(inverted.adjustments, mask.adjustments)
+    let originalCoverage = try RawMaskCoverage(mask: mask, size: size)
+    let invertedCoverage = try RawMaskCoverage(mask: inverted, size: size)
+    let restoredCoverage = try RawMaskCoverage(mask: restored, size: size)
+    for y in 0..<24 {
+      for x in 0..<24 {
+        let point = PathPoint((Double(x) + 0.5) / 24, (Double(y) + 0.5) / 24)
+        let weight = originalCoverage.coverage(at: point)
+        XCTAssertEqual(invertedCoverage.coverage(at: point), 1 - weight, accuracy: 0.000_001)
+        XCTAssertEqual(restoredCoverage.coverage(at: point), weight, accuracy: 0.000_001)
+      }
+    }
+    var disabledMask = mask
+    disabledMask.primaryEnabled = false
+    let before = try RawMaskCoverage(mask: disabledMask, size: size)
+    let after = try RawMaskCoverage(mask: disabledMask.invertingGroup(), size: size)
+    let midpoint = PathPoint(0.5, 0.5)
+    XCTAssertEqual(before.coverage(at: midpoint) + after.coverage(at: midpoint), 1, accuracy: 0.000_001)
+  }
+
   func testLinearMaskPreservesUnmaskedWordsAndFollowsSensorCoordinates() throws {
     let source = try Surface(width: 12, height: 4, depth: .f32, fill: Pixel(0.2, 0.3, 0.4, 0.8),
       colorEncoding: .linearRGB)

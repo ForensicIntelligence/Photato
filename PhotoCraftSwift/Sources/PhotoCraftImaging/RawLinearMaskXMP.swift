@@ -49,6 +49,7 @@ enum RawLinearMaskXMP {
       throw CraftError.unsupported("Saving this Camera Raw color sample to XMP requires a supported color model.")
     }
     var remaining = Dictionary(uniqueKeysWithValues: masks.map { ($0.id, $0) })
+    var retained: [UUID: XMLElement] = [:]
     for (element, original) in prior {
       guard let replacement = remaining.removeValue(forKey: original.id) else {
         element.detach()
@@ -57,11 +58,24 @@ enum RawLinearMaskXMP {
       if replacement != original {
         write(replacement, into: element)
       }
+      retained[original.id] = element
     }
-    for mask in masks where remaining[mask.id] != nil {
+    // Keep opaque corrections in place and insert new masks before their next
+    // retained neighbor, so duplicating a group also preserves its stack position.
+    var following: XMLElement?
+    for mask in masks.reversed() {
+      if let element = retained[mask.id] {
+        following = element
+        continue
+      }
       let item = XMLElement(name: "rdf:li", uri: rdf)
       write(mask, into: item)
-      group.addChild(item)
+      if let following {
+        group.insertChild(item, at: following.index)
+      } else {
+        group.addChild(item)
+      }
+      following = item
     }
     let data = document.xmlData(options: [.nodeCompactEmptyElement])
     guard data.count <= CameraRawXMP.maximumBytes else {
@@ -143,8 +157,9 @@ enum RawLinearMaskXMP {
 
   private static func readComponent(_ part: XMLElement) -> RawMaskComponent? {
     let mode = value("MaskBlendMode", in: part) ?? "0"
-    guard mode == "0" || mode == "1",
-      (value("MaskValue", in: part).flatMap(Double.init) ?? 1) == 1,
+    let valueField = value("MaskValue", in: part) ?? (mode == "1" ? "0" : "1")
+    guard let maskValue = Double(valueField), mode == "0" || mode == "1",
+      maskValue == 1 || (mode == "1" && maskValue == 0),
       let partID = identifier(value("MaskSyncID", in: part)) else { return nil }
     func number(_ key: String) -> Double? { value(key, in: part).flatMap(Double.init) }
     let corners: (PathPoint, PathPoint)
@@ -417,7 +432,7 @@ enum RawLinearMaskXMP {
     geometry["MaskBlendMode"] = shape.operation == .add ? "0" : "1"
     geometry["MaskInverted"] = String(inverted)
     geometry["MaskSyncID"] = shape.id.uuidString.replacingOccurrences(of: "-", with: "")
-    geometry["MaskValue"] = "1"
+    geometry["MaskValue"] = shape.operation == .add ? "1" : "0"
     write(geometry, in: component)
   }
 

@@ -1,0 +1,57 @@
+{
+  "build": 854,
+  "status": "qualified",
+  "reference": "Photoshop 2026 with Adobe Camera Raw 18.1.1",
+  "documentation": "https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/masking-and-local-adjustments/masking.html",
+  "source": "https://www.nasa.gov/people/jessica-watkins/",
+  "savedSettingsSHA256": {
+    "01-Group-Before.xmp": "d181c2ac1b5b3c3b27b0154596015afc536285d53b4761c1eab007b83a457d4a",
+    "02-Group-Inverted.xmp": "74f91035a084e9642b3cf05633c822060ec329ae25a843f44484d541be85dcc2",
+    "03-Group-Duplicated.xmp": "0dfc92c84012505044f874ba6966eb5ca3584486310e0f9e2700d550d7d9e139",
+    "04-Duplicate-Inverted.xmp": "f3104284ee63d8f2755e26a02d379fc06763b249648176f00acbae5f476d7ed1"
+  },
+  "adobe": {
+    "wholeGroupKbd": "Option-X",
+    "firstComponentInverts": true,
+    "subsequentAddModeBecomesSubtract": true,
+    "adobeSubtractValue": 0,
+    "duplicateGroupRetainsGeometry": true,
+    "duplicateHasNewGroupIDAndSameComponentIDs": true,
+    "componentDuplicateOffsetObserved": true,
+    "doubleToggleOnDuplicateRestoredOperations": true
+  },
+  "native": {
+    "liveOptionXRewroteBothComponents": true,
+    "authenticatedDuplicateAndInvertUndoDNGReplayExact": true,
+    "sharedComponentNativeArchiveVersion": 110,
+    "keepsPhotatoLegacySubtractValue": true,
+    "debugPassed": [
+      "PhotoCraftAppTests.RawGeometryWorkflowTests/testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests/testRawRadialPreviewMatchesSampledFeatherWithoutContourBands",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests/testRawOrientationAfterCropMatchesHTTPAndDNGWithoutRewritingSensorData",
+      "PhotoCraftAppTests.CameraRawPreferencesTests/testAuthorizedCameraRawPreferencesControlFutureNativeAndAPISaves",
+      "PhotoCraftAppTests.CameraRawPreferencesTests/testCameraRawSettingsMenuAndPersistentStorageChoice",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAdobeMaskGroupEditsKeepTheComponentsAndScopedIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testAuthenticatedMaskGroupDuplicationAndInversionAreUndoable",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests/testCompoundGradientRawAPIKeepsGeometrySourceAndHistory",
+      "PhotoCraftAppTests.RawLinearMaskTests/testWholeGroupInversionComplementsSoftAddSubtractAndIntersection",
+      "PhotoCraftAppTests.RawLinearMaskTests/testAdobeLinearMaskValuesSurviveEditsAndKeepOpaqueCorrections",
+      "PhotoCraftAppTests.RawPeopleMaskTests/testPeoplePersistsSeparateCombinedAndIntersectionRecipes",
+      "PhotoCraftAppTests.RawPeopleMaskTests/testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson",
+      "PhotoCraftAppTests.RawPeopleMaskTests/testPeopleValidatesRegionAndMutuallyExclusiveFeatures",
+      "PhotoCraftAppTests.RawPeopleMaskTests/testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests/testFilmstripMaskSynchronizationMergeReplaceAndUndo"
+    ],
+    "liveDuplicateAndInvertCreatesSelectedCopy": true,
+    "liveUndoRestoresOriginalMask": true,
+    "liveSourceUnchangedAfterCancel": true,
+    "optimizedStatus": {
+      "arm64": 619,
+      "x86_64": 619
+    }
+  },
+  "remaining": [
+    "Adobe output pixel identity and more mixed unavailable or disabled components.",
+    "Component duplication and offset behavior."
+  ]
+}

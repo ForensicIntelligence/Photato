@@ -1,3 +1,5 @@
+> **Source checkpoint 854.** Camera Raw keeps components editable through whole-group inversion, duplication and undo. [Qualification](SOURCE_PUBLICATION_854.md).
+
 > **Source checkpoint 853.** Camera Raw shows mask coverage in six modes. Y and V control coverage and guides separately. [Qualification](SOURCE_PUBLICATION_853.md).
 
 > **Source checkpoint 852.** Camera Raw transfers People masks to the first detected face in the tested group workflows and keeps editable corrections without coverage. [Qualification](SOURCE_PUBLICATION_852.md).

@@ -1,3 +1,15 @@
+## 2026-11-29 — Step 854 — Invert and duplicate editable Camera Raw mask groups
+
+Open Mask Actions to invert, duplicate, or duplicate and invert the selected group. Option-X inverts the whole group while X inverts its selected component. The Photato API applies the same group actions with revision checks and Undo.
+
+Adobe's saved XMP confirmed that inversion keeps the two gradient components and their coordinates. Photato now reads Adobe's MaskValue 0 on subtract components and accepts shared component IDs across groups. A duplicated group keeps its own group ID. In the live Photato test, Duplicate and Invert selected an independent copy, and Undo restored the source group. A native DNG reopened with the same Photato RGB.
+
+Both optimized builds passed 619 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,858,729 bytes with SHA-256 `060468b589da03075662b67f409d3f84ccf751405db159a831292528bf76e6cc`.
+
+**Development progress.** 23d 13h 37m 47s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-854) · [Qualification](SOURCE_PUBLICATION_854.md).
+
 ## 2026-11-29 — Step 853 — Inspect Camera Raw mask coverage separately from guides
 
 Press Y to show mask coverage and V to show gradient handles or brush outlines. Mask Overlay Options includes six views, a tint and opacity, and an unaffected-area view. Photato’s Camera Raw preferences API reads and updates the persistent preview settings.
@@ -3425,11 +3437,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:853 -->
+<!-- current-status-step:854 -->
 
-Camera Raw offers six mask preview modes and independent coverage and guide controls. Press Y for coverage and V for guides.
+Camera Raw inverts and duplicates whole editable mask groups. Press Option-X to invert a whole group.
 
-[Development record](DEVLOG.md#dev-step-853) · [Qualification](SOURCE_PUBLICATION_853.md).
+[Development record](DEVLOG.md#dev-step-854) · [Qualification](SOURCE_PUBLICATION_854.md).
 
 <!-- current-status:end -->
 
@@ -4489,6 +4501,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 851 | [Adjust people and facial features in Camera Raw](DEVLOG.md#dev-step-851) |
 | 2026-11-29 | 852 | [Synchronize People masks and repeat mask tools in Camera Raw](DEVLOG.md#dev-step-852) |
 | 2026-11-29 | 853 | [Inspect Camera Raw mask coverage separately from guides](DEVLOG.md#dev-step-853) |
+| 2026-11-29 | 854 | [Invert and duplicate editable Camera Raw mask groups](DEVLOG.md#dev-step-854) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

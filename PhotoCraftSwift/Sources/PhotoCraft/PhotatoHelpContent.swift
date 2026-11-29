@@ -123,6 +123,7 @@ enum PhotatoHelpContent {
       steps: [
         "Open a supported RAW image to edit its sensor settings. Use Light and Color for global adjustments. Check the preview before committing.",
         "Press M for Masking. Press K for a Brush, L for a Linear Gradient or R for a Radial Gradient. Press N to start a new mask of the selected component type, or X to invert the selected component.",
+        "Use Mask Actions to invert or duplicate an editable mask. Option-X inverts the whole group. Duplicate and Invert Mask creates a separate correction with the complementary coverage.",
         "Press Y to toggle the coverage overlay and V to toggle gradient handles and brush outlines. Open Mask Overlay Options to choose a different view, change the tint or opacity, or inspect the unaffected area.",
         "Use Done to save eligible RAW settings or an XMP sidecar. Save Image exports developed pixels. The Camera Raw Filter works on already rendered raster data and offers a different set of controls."
       ], related: ["raw-subject", "raw-sky", "raw-landscape", "raw-people", "raw-object", "raw-brush", "raw-luminance", "raw-color-range", "adjust", "crop", "save"], target: "File > Open…"),

@@ -219,11 +219,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:853 -->
+<!-- current-status-step:854 -->
 
-Camera Raw offers six mask preview modes and independent coverage and guide controls. Press Y for coverage and V for guides.
+Camera Raw inverts and duplicates whole editable mask groups. Press Option-X to invert a whole group.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-853) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_853.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-854) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_854.md).
 
 <!-- current-status:end -->
 
@@ -1283,5 +1283,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 851 | [Adjust people and facial features in Camera Raw](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-851) |
 | 2026-11-29 | 852 | [Synchronize People masks and repeat mask tools in Camera Raw](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-852) |
 | 2026-11-29 | 853 | [Inspect Camera Raw mask coverage separately from guides](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-853) |
+| 2026-11-29 | 854 | [Invert and duplicate editable Camera Raw mask groups](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-854) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

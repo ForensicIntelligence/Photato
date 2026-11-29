@@ -238,11 +238,13 @@ struct CameraRawSheet: View {
                         drawing: gradientTool == .radial, showOverlay: showMaskOverlay && (gradientTool != nil || !combinedOverlay),
                         showGuides: showMaskGuides, photo: image, appearance: maskOverlayAppearance,
                         feather: radialFeather, focusCanvas: focusMaskCanvas, commit: commitGradientGeometry)
+                        .id(selectedMask?.id)
                     } else if gradientTool == .linear || gradientCanvasSelection != nil {
                       RawLinearMaskCanvas(layout: layout, selection: gradientCanvasSelection,
                         drawing: gradientTool == .linear, showOverlay: showMaskOverlay && (gradientTool != nil || !combinedOverlay),
                         showGuides: showMaskGuides, photo: image, appearance: maskOverlayAppearance,
                         focusCanvas: focusMaskCanvas, commit: commitGradientGeometry)
+                        .id(selectedMask?.id)
                     }
                   }
                   if group == "Geometry", model.preview, let layout = model.guideLayout,
@@ -811,6 +813,16 @@ struct CameraRawSheet: View {
           }
           .onChange(of: mask.id, initial: true) { _, _ in maskName = mask.name }
           .onChange(of: mask.name) { _, name in maskName = name }
+        Menu("Mask Actions", systemImage: "ellipsis.circle") {
+          Button("Invert Mask") { editMaskGroup(.invert) }
+            .help("Invert the whole mask group (Option-X).")
+            .disabled(!mask.canInvertGroup)
+          Button("Duplicate Mask") { editMaskGroup(.duplicate) }
+            .disabled(localMasks.count >= RawLocalMask.maximumCount)
+          Button("Duplicate and Invert Mask") { editMaskGroup(.duplicateAndInvert) }
+            .disabled(!mask.canInvertGroup || localMasks.count >= RawLocalMask.maximumCount)
+        }
+        .disabled(!model.ready)
         maskOverlayControls
         Toggle("Enable Mask", isOn: Binding(get: { selectedMask?.enabled == true }, set: { value in
           updateMask { $0.enabled = value }
@@ -1374,14 +1386,20 @@ struct CameraRawSheet: View {
 
   private func commitComponents(_ components: [RawMaskComponent], in group: RawLocalMask, selection: UUID?) {
     guard let primary = components.first else { return }
-    let mask = RawLocalMask(id: group.id, gradientID: primary.id, name: group.name, gradientName: primary.name,
-      full: primary.full, zero: primary.zero, inverted: primary.inverted, enabled: group.enabled,
-      amount: group.amount, adjustments: group.adjustments, radial: primary.radial,
-      primaryOperation: primary.operation == .add ? nil : primary.operation, primaryEnabled: primary.enabled ? nil : false,
-      additionalComponents: components.count > 1 ? Array(components.dropFirst()) : nil,
-      luminance: primary.luminance, colorRange: primary.colorRange, brush: primary.brush, automatic: primary.automatic)
+    let mask = group.replacingComponents(primary, remaining: components.dropFirst())
     commitGradientMask(mask)
     componentSelection = selection
+  }
+
+  @discardableResult private func editMaskGroup(_ action: RawMaskGroupAction) -> Bool {
+    guard model.ready, let mask = selectedMask, var settings = model.sensorSettings,
+      let id = try? settings.editMaskGroup(mask.id, action: action) else { return false }
+    cancelBrush()
+    cancelGradient()
+    if action.duplicates { componentSelection = nil }
+    maskSelection = id
+    model.changeSensor(settings)
+    return true
   }
 
   private func renameMask(_ id: UUID) {
@@ -1489,7 +1507,7 @@ struct CameraRawSheet: View {
     }
     guard let action = RawMaskingShortcut.action(
       event.charactersIgnoringModifiers?.lowercased(), flags: event.modifierFlags) else { return false }
-    if peopleTarget != nil, action != .repeatComponent, action != .toggleOverlay, action != .toggleGuides {
+    if peopleTarget != nil, action != .repeatComponent, action != .toggleOverlay, action != .toggleGuides, action != .invertGroup {
       cancelPeople()
     }
     switch action {
@@ -1499,6 +1517,9 @@ struct CameraRawSheet: View {
     case .toggleGuides:
       guard group == "Masking" else { return false }
       maskOverlaySettings.guides.wrappedValue.toggle()
+    case .invertGroup:
+      guard group == "Masking", peopleTarget == nil, landscapeTarget == nil, objectTarget == nil else { return false }
+      return editMaskGroup(.invert)
     case .repeatComponent: return beginMaskUsingSelectedComponent()
     case .linear, .radial:
       guard localMasks.count < RawLocalMask.maximumCount else { return false }
@@ -2141,7 +2162,7 @@ enum RawOrientationShortcuts {
 }
 
 enum RawMaskingShortcut: Equatable {
-  case linear, radial, addLinear, luminance, autoMask, repeatComponent, toggleOverlay, toggleGuides
+  case linear, radial, addLinear, luminance, autoMask, repeatComponent, toggleOverlay, toggleGuides, invertGroup
 
   static func action(_ key: String?, flags: NSEvent.ModifierFlags) -> Self? {
     switch (key, flags.intersection([.command, .shift, .option, .control])) {
@@ -2153,6 +2174,7 @@ enum RawMaskingShortcut: Equatable {
     case ("n", []): .repeatComponent
     case ("y", []): .toggleOverlay
     case ("v", []): .toggleGuides
+    case ("x", .option): .invertGroup
     default: nil
     }
   }
