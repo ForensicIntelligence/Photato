@@ -1,3 +1,9 @@
+### Open a HEIC photo at Camera Raw precision
+
+Send the photo as an image/heic body to the ordinary document import endpoint. Set X-Photato-Open-Format to raw for 16-bit Camera Raw opening. The same native HEIF decode is available in the desktop Open dialog under Camera Raw. Unsupported planar layouts use the system decoder. A normal HEIC open uses its original document depth.
+
+Read embedded device depth from the same file with cameraRaw.lensDepth.prepare and apply the returned controls with filter.apply or smartFilter.set. The file import itself leaves Lens Blur unapplied.
+
 ### Lens Blur in Camera Raw settings recipes
 
 Select `"Lens Blur"` in `groups` for `cameraRaw.settings.copy` or `raw.settings.copy`. The optional `lensBlur` recipe field contains `amount`, `nearFocus`, `farFocus`, `bokeh`, `catEye`, and `highlightBoost`. The recipient keeps its own depth and refinements. Without a retained depth map, the recipient needs aligned device depth where available or a configured local depth model. A selected Lens Blur group with no `lensBlur` field clears the effect.

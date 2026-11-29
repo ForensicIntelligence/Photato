@@ -405,6 +405,26 @@ import PhotoCraftImaging
     changeLensBlur(lens)
   }
 
+  var hasImportedDeviceDepth: Bool { draft?.renderedDeviceDepth != nil }
+
+  func useImportedDeviceDepth() {
+    guard ready, let depth = draft?.renderedDeviceDepth else { return }
+    do {
+      try activateLensDepth(depth)
+      lensDepthError = nil
+    } catch {
+      lensDepthError = error.localizedDescription
+    }
+  }
+
+  private func activateLensDepth(_ depth: CameraRawDepthMap) throws {
+    var lens = CameraRawLensBlurSettings(depth: depth)
+    if depth.depth(at: PathPoint(0.5, 0.5)) != nil {
+      lens = try lens.focused(at: PathPoint(0.5, 0.5))
+    }
+    changeLensBlur(lens)
+  }
+
   func importLensDepth(from url: URL, estimate: Bool) {
     guard supportsLensBlur, ready, !preparingLensDepth else { return }
     let token = generation
@@ -444,9 +464,7 @@ import PhotoCraftImaging
         let depth = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
         try Task.checkCancellation()
         guard !closed, generation == token else { return }
-        var lens = CameraRawLensBlurSettings(depth: depth)
-        if depth.depth(at: PathPoint(0.5, 0.5)) != nil { lens = try lens.focused(at: PathPoint(0.5, 0.5)) }
-        changeLensBlur(lens)
+        try activateLensDepth(depth)
       } catch {
         if !Task.isCancelled, generation == token { lensDepthError = error.localizedDescription }
       }

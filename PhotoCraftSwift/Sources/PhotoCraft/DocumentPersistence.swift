@@ -407,6 +407,7 @@ enum DocumentPersistenceConflict: LocalizedError {
     fileOperationBusy = true
     defer { fileOperationBusy = false }
     let rawMode = fileURL == nil ? completedRawOpenMode : nil
+    let cameraRawHEIF = fileURL == nil && importedAtCameraRawPrecision
     let storage = rawOpenDNGStorage
     let rawDefaults = rawOpenDefaults
     let rawWorkflow = completedRawWorkflow
@@ -418,6 +419,8 @@ enum DocumentPersistenceConflict: LocalizedError {
           let decoded = try PreparedLocalDocument.read(source, format: .raw, dngStorage: storage,
             rawDefaults: rawDefaults).model
           saved = try rawMode.output(from: decoded, workflow: rawWorkflow)
+        } else if cameraRawHEIF {
+          saved = try PreparedLocalDocument.read(source, format: .raw, dngStorage: storage).model
         } else {
           saved = try reader(source)
         }

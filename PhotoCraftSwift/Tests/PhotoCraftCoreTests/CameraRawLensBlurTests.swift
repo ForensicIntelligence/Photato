@@ -100,7 +100,10 @@ final class CameraRawLensBlurTests: XCTestCase {
   func testDepthRecipeSurvivesJSONAndAnEditableNativeArchive() throws {
     let source = try chart()
     var settings = CameraRawSettings()
-    let lens = try recipe()
+    var lens = try recipe()
+    XCTAssertEqual(lens.highlightBoost, 50)
+    // Recipes saved with zero boost must retain that value after a default change.
+    lens.highlightBoost = 0
     settings.lensBlur = lens
     let bytes = try JSONEncoder().encode(settings)
     XCTAssertEqual(try CameraRawSettings.decodeJSON(bytes), settings)

@@ -119,7 +119,7 @@ public struct CameraRawLensBlurSettings: Codable, Equatable, Sendable {
   public var farFocus: Float = 0.55
   public var bokeh: Bokeh = .circle
   public var catEye: Float = 0
-  public var highlightBoost: Float = 0
+  public var highlightBoost: Float = 50
   public var refinements: [CameraRawLensRefinement]?
 
   public var archiveRequirement: Int {

@@ -13,7 +13,7 @@ enum DocumentOpenFormat: String, CaseIterable, Sendable {
     switch self {
     case .pdf: "PDF"
     case .movie: "Movie"
-    case .raw: "Camera RAW"
+    case .raw: "Camera Raw"
     case .automatic: "Automatic"
     case .native: "Photato"
     case .pcraft: "PhotoCraft Project"
@@ -51,7 +51,7 @@ enum DocumentOpenFormat: String, CaseIterable, Sendable {
   }
   var persistenceFormat: DocumentIO.Format? { .init(rawValue: rawValue) }
   func validate(_ actual: Self?) throws {
-    guard self == .automatic || self == actual else {
+    guard self == .automatic || self == actual || (self == .raw && actual == .heic) else {
       throw CraftError.unsupported("The file does not match the selected \(title) format.")
     }
     if actual == .jxl, !JPEGXLInput.isAvailable {
@@ -138,8 +138,9 @@ enum DocumentOpenFormat: String, CaseIterable, Sendable {
   @objc func changed() {
     guard let panel else { return }
     let all = show.indexOfSelectedItem == 1
-    panel.allowedContentTypes = all ? [] : (format.contentType.map { [$0] }
-      ?? DocumentIO.readableContentTypes)
+    let types = format == .raw ? [RawSourceIO.contentType, .heic]
+      : format.contentType.map { [$0] } ?? DocumentIO.readableContentTypes
+    panel.allowedContentTypes = all ? [] : types
     panel.allowsOtherFileTypes = all
     panel.canChooseDirectories = format == .pcraft
   }

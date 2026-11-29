@@ -132,6 +132,14 @@ public enum RasterIO {
   /// The same native import path for files and API resources. No temporary files
   /// or extension inferred from an untrusted resource URL are required.
   public static func read(_ data: Data, name: String = "Imported Image") throws -> CraftDocument {
+    try read(data, name: name, openHEIFInCameraRaw: false)
+  }
+
+  package static func readHEIFForCameraRaw(_ data: Data, name: String) throws -> CraftDocument {
+    try read(data, name: name, openHEIFInCameraRaw: true)
+  }
+
+  private static func read(_ data: Data, name: String, openHEIFInCameraRaw: Bool) throws -> CraftDocument {
     try Task.checkCancellation()
     guard data.count <= 512 * 1024 * 1024 else {
       throw CraftError.invalid("Image exceeds the 512 MiB input limit.")
@@ -179,8 +187,11 @@ public enum RasterIO {
       return grayscale
     }
     let orientation = properties[kCGImagePropertyOrientation] as? Int ?? 1
+    let type = CGImageSourceGetType(source) as String?
+    let highPrecisionHEIF = openHEIFInCameraRaw && ["public.heic", "public.heif"].contains(type ?? "")
+    if openHEIFInCameraRaw, !highPrecisionHEIF { throw CraftError.unsupported("Select a HEIF photo for this Camera Raw import.") }
     let depth: PixelDepth =
-      image.bitsPerComponent > 16 ? .f32 : image.bitsPerComponent > 8 ? .u16 : .u8
+      image.bitsPerComponent > 16 ? .f32 : (image.bitsPerComponent > 8 || highPrecisionHEIF) ? .u16 : .u8
     let embedded = image.colorSpace?.model == .rgb ? image.colorSpace?.copyICCData() as Data? : nil
     let working = try ColorManagement.importedProfile(embedded, depth: depth)
     var workingDocument = try CraftDocument(width: 1, height: 1, depth: depth)
@@ -193,8 +204,13 @@ public enum RasterIO {
       ? try TIFFStorage.surface(data, depth: depth, encoding: encoding,
         space: workingSpace) : nil
     let straightPNG = completePNG ? try straightPNGSurface(image, depth: depth, space: workingSpace) : nil
+    let nativeHEIF: Surface?
+    if highPrecisionHEIF, image.bitsPerComponent == 8, embedded == working,
+      [CGImageAlphaInfo.none, .noneSkipFirst, .noneSkipLast].contains(image.alphaInfo) {
+      nativeHEIF = try CameraRawHEIF.surface(data, width: image.width, height: image.height)
+    } else { nativeHEIF = nil }
     let pixels = try oriented(
-      nativeTIFF ?? straightPNG ?? surface(image, depth: depth, space: workingSpace, colorEncoding: encoding),
+      nativeTIFF ?? straightPNG ?? nativeHEIF ?? surface(image, depth: depth, space: workingSpace, colorEncoding: encoding),
       orientation: orientation)
     var d = try CraftDocument(
       width: pixels.width, height: pixels.height, depth: depth,

@@ -442,6 +442,11 @@ final class CameraRawLensBlurAutomationTests: XCTestCase {
       XCTAssertEqual(shared.store.document, original)
       let result = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
       let initial = try XCTUnwrap(result["lensBlur"])
+      let fresh = try CameraRawLensBlurSettings.decodeJSON(initial)
+      XCTAssertEqual(fresh.amount, 50)
+      XCTAssertEqual(fresh.bokeh, .circle)
+      XCTAssertEqual(fresh.catEye, 0)
+      XCTAssertEqual(fresh.highlightBoost, 50)
       @MainActor func focus(_ region: [Double]) async throws -> CameraRawLensBlurSettings {
         let (response, data) = try await helper.request(service, path: path, body: [
           "command": CameraRawDepthAPI.name, "revision": service.revision(shared.store),

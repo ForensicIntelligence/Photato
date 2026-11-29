@@ -19,6 +19,54 @@ final class AutomationOpeningTests: XCTestCase {
     let (data, response) = try await URLSession.shared.data(for: request)
     return (try XCTUnwrap(response as? HTTPURLResponse), data)
   }
+  @MainActor func testCameraRawHEIFOpenUsesSixteenBitPixelsAndOffersItsOwnDepth() async throws {
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/CameraRaw/owned-heif-depth-chart.heic")
+    let bytes = try Data(contentsOf: fixture)
+    try await AutomationTests().withService(pressedMouseButtons: { 0 }) { service, original in
+      defer { for document in service.controller.documents where document !== original { document.close() } }
+      service.setDocumentTransfersEnabled(true)
+
+      let prepared = try PreparedLocalDocument.read(fixture, format: .raw)
+      let opening = try XCTUnwrap(prepared.renderedCameraRawOpening)
+      let depth = try XCTUnwrap(opening.deviceDepth)
+      let created = prepared.makeDocument(url: fixture)
+      XCTAssertNil(created.fileURL)
+      XCTAssertEqual(prepared.model.depth, .u16)
+      XCTAssertEqual(try PreparedLocalDocument.read(fixture, format: .automatic).model.depth, .u8)
+      XCTAssertEqual(created.renderedCameraRawOpening?.deviceDepth, depth)
+      XCTAssertTrue(created.importedAtCameraRawPrecision)
+      try await created.revertDocument()
+      XCTAssertEqual(created.store.document.depth, .u16)
+
+      let layerID = try XCTUnwrap(prepared.model.activeLayerID)
+      let workspace = CameraRawWorkspace()
+      defer { workspace.close() }
+      let draft = FilterDraft(id: layerID, filter: RasterFilter(.cameraRaw), renderedDeviceDepth: depth)
+      await workspace.prepare(document: prepared.model, draft: draft)
+      XCTAssertNil(workspace.lensBlur)
+      XCTAssertTrue(workspace.hasImportedDeviceDepth)
+      workspace.useImportedDeviceDepth()
+      XCTAssertEqual(workspace.lensBlur?.depth, depth)
+      XCTAssertEqual(workspace.lensBlur?.highlightBoost, 50)
+      await workspace.task?.value
+      workspace.undo()
+      await workspace.task?.value
+      XCTAssertNil(workspace.lensBlur)
+
+      let reply = try await upload(service, bytes: bytes, type: "image/heic", format: "raw")
+      XCTAssertEqual(reply.0.statusCode, 201, String(decoding: reply.1, as: UTF8.self))
+      let document = try XCTUnwrap(service.shares.last?.document?.store.document)
+      XCTAssertEqual(document.depth, .u16)
+      guard case .raster(let native) = prepared.model.layers[0].content,
+        case .raster(let http) = document.layers[0].content else { return XCTFail("Expected matching raster layers.") }
+      XCTAssertEqual(try http.rgbaData(depth: .u16), try native.rgbaData(depth: .u16))
+      let plain = try await upload(service, bytes: bytes, type: "image/heic", format: "heic")
+      XCTAssertEqual(plain.0.statusCode, 201)
+      XCTAssertEqual(service.shares.last?.document?.store.document.depth, .u8)
+    }
+  }
+
   @MainActor func testHTTPSelectedNativeAndRasterFormatsMatchDesktopAndRejectMismatches() async throws {
     let api = AutomationTests()
     try await api.withService { service, original in

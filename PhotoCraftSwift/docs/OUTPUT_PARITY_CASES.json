@@ -1,0 +1,315 @@
+{
+  "inventoryChecks": [
+    {
+      "name": "Every current desktop menu and shortcut, including context menus and conditional entries",
+      "verifiedForBuild": null
+    },
+    {
+      "name": "Tools and modifier-dependent controls, tool options, panels and values inside dialogs",
+      "verifiedForBuild": null
+    },
+    {
+      "name": "Document modes, bit depths, selections, masks, Smart Objects and edited file structure",
+      "verifiedForBuild": null
+    },
+    {
+      "name": "Rendered output through both supported API surfaces and desktop entry points",
+      "verifiedForBuild": null
+    },
+    {
+      "name": "Preferences, undo and redo, and controls that change state without producing a raster",
+      "verifiedForBuild": null
+    },
+    {
+      "name": "AI workflows and controls without a deterministic Adobe reference",
+      "verifiedForBuild": null
+    },
+    {
+      "name": "Appropriate matched reference cases and results for every identified control",
+      "verifiedForBuild": null
+    }
+  ],
+  "cases": [
+    {
+      "id": "camera-raw-heic-calibration-neutral",
+      "build": 891,
+      "command": "file.open",
+      "control": "File > Open > Camera Raw",
+      "adobeReference": "Photoshop 2026, Camera Raw 18.1.1, RGB16 sRGB export",
+      "photatoReference": "Photato build 891, Apple Silicon native engine",
+      "source": "Calibration",
+      "settings": {},
+      "receipt": "SOURCE_PUBLICATION_891.json",
+      "adobePNG_SHA256": "3becf4b395b62ed349de83dc1e505d4a29cd5c33de8fc551aafe95963376ad96",
+      "affectedArea": "whole output",
+      "receiptResult": [
+        "opticalComparison",
+        "Calibration",
+        "Neutral",
+        "heic"
+      ]
+    },
+    {
+      "id": "camera-raw-heic-calibration-circle25",
+      "build": 891,
+      "command": "filter.cameraRaw",
+      "control": "Camera Raw > Lens Blur > Blur Amount",
+      "adobeReference": "Photoshop 2026, Camera Raw 18.1.1, RGB16 sRGB export",
+      "photatoReference": "Photato build 891, Apple Silicon native engine",
+      "source": "Calibration",
+      "settings": {
+        "Version": "1",
+        "Active": "true",
+        "ImageOrientation": "0",
+        "FocalRange": "-75 5 45 125",
+        "FocalRangeSource": "2",
+        "SubjectRange": "42 82",
+        "SampledRange": "5 45",
+        "SampledArea": "0.472222 0.297009 0.474359 0.298433",
+        "BlurAmount": "25",
+        "BokehShape": "0",
+        "BokehShapeDetail": "0",
+        "HighlightsThreshold": "50",
+        "HighlightsBoost": "0",
+        "CatEyeAmount": "0",
+        "CatEyeScale": "100",
+        "BokehAspect": "0",
+        "BokehRotation": "0",
+        "SphericalAberration": "0"
+      },
+      "receipt": "SOURCE_PUBLICATION_891.json",
+      "adobePNG_SHA256": "f1058967e5a15f4545bc291c228ad3bb5bba98fe61bbf05210ffaf3558a05d3a",
+      "receiptResult": [
+        "opticalComparison",
+        "Calibration",
+        "Circle25",
+        "heic"
+      ]
+    },
+    {
+      "id": "camera-raw-heic-calibration-circle50",
+      "build": 891,
+      "command": "filter.cameraRaw",
+      "control": "Camera Raw > Lens Blur > Blur Amount",
+      "adobeReference": "Photoshop 2026, Camera Raw 18.1.1, RGB16 sRGB export",
+      "photatoReference": "Photato build 891, Apple Silicon native engine",
+      "source": "Calibration",
+      "settings": {
+        "Version": "1",
+        "Active": "true",
+        "ImageOrientation": "0",
+        "FocalRange": "-75 5 45 125",
+        "FocalRangeSource": "2",
+        "SubjectRange": "42 82",
+        "SampledRange": "5 45",
+        "SampledArea": "0.472222 0.297009 0.474359 0.298433",
+        "BlurAmount": "50",
+        "BokehShape": "0",
+        "BokehShapeDetail": "0",
+        "HighlightsThreshold": "50",
+        "HighlightsBoost": "0",
+        "CatEyeAmount": "0",
+        "CatEyeScale": "100",
+        "BokehAspect": "0",
+        "BokehRotation": "0",
+        "SphericalAberration": "0"
+      },
+      "receipt": "SOURCE_PUBLICATION_891.json",
+      "adobePNG_SHA256": "66ab06e0b83388f38fa7d540b0eeb9745fffd4a85d90732b25b3fb1ad1718fcf",
+      "receiptResult": [
+        "opticalComparison",
+        "Calibration",
+        "Circle50",
+        "heic"
+      ]
+    },
+    {
+      "id": "camera-raw-heic-calibration-circle100",
+      "build": 891,
+      "command": "filter.cameraRaw",
+      "control": "Camera Raw > Lens Blur > Blur Amount",
+      "adobeReference": "Photoshop 2026, Camera Raw 18.1.1, RGB16 sRGB export",
+      "photatoReference": "Photato build 891, Apple Silicon native engine",
+      "source": "Calibration",
+      "settings": {
+        "Version": "1",
+        "Active": "true",
+        "ImageOrientation": "0",
+        "FocalRange": "-75 5 45 125",
+        "FocalRangeSource": "2",
+        "SubjectRange": "42 82",
+        "SampledRange": "5 45",
+        "SampledArea": "0.472222 0.297009 0.474359 0.298433",
+        "BlurAmount": "100",
+        "BokehShape": "0",
+        "BokehShapeDetail": "0",
+        "HighlightsThreshold": "50",
+        "HighlightsBoost": "0",
+        "CatEyeAmount": "0",
+        "CatEyeScale": "100",
+        "BokehAspect": "0",
+        "BokehRotation": "0",
+        "SphericalAberration": "0"
+      },
+      "receipt": "SOURCE_PUBLICATION_891.json",
+      "adobePNG_SHA256": "f0d645bc8637f7faa79b9f62c774148f932d2ec20b1c3ca6a4bf9ca884f315e1",
+      "receiptResult": [
+        "opticalComparison",
+        "Calibration",
+        "Circle100",
+        "heic"
+      ]
+    },
+    {
+      "id": "camera-raw-heic-holdout-neutral",
+      "build": 891,
+      "command": "file.open",
+      "control": "File > Open > Camera Raw",
+      "adobeReference": "Photoshop 2026, Camera Raw 18.1.1, RGB16 sRGB export",
+      "photatoReference": "Photato build 891, Apple Silicon native engine",
+      "source": "Holdout",
+      "settings": {},
+      "receipt": "SOURCE_PUBLICATION_891.json",
+      "adobePNG_SHA256": "d704b78a1e167313d5acdc915296532dd4bf6e2f625619806e7c9c300a8aa3e5",
+      "affectedArea": "whole output",
+      "receiptResult": [
+        "opticalComparison",
+        "Holdout",
+        "Neutral",
+        "heic"
+      ]
+    },
+    {
+      "id": "camera-raw-heic-holdout-circle50",
+      "build": 891,
+      "command": "filter.cameraRaw",
+      "control": "Camera Raw > Lens Blur > Blur Amount",
+      "adobeReference": "Photoshop 2026, Camera Raw 18.1.1, RGB16 sRGB export",
+      "photatoReference": "Photato build 891, Apple Silicon native engine",
+      "source": "Holdout",
+      "settings": {
+        "Version": "1",
+        "Active": "true",
+        "ImageOrientation": "0",
+        "FocalRange": "-80 0 60 140",
+        "FocalRangeSource": "2",
+        "SubjectRange": "7 67",
+        "SampledRange": "0 60",
+        "SampledArea": "0.472222 0.696581 0.474359 0.698006",
+        "BlurAmount": "50",
+        "BokehShape": "0",
+        "BokehShapeDetail": "0",
+        "HighlightsThreshold": "50",
+        "HighlightsBoost": "0",
+        "CatEyeAmount": "0",
+        "CatEyeScale": "100",
+        "BokehAspect": "0",
+        "BokehRotation": "0",
+        "SphericalAberration": "0"
+      },
+      "receipt": "SOURCE_PUBLICATION_891.json",
+      "adobePNG_SHA256": "9186528502a00964a1f5d4fe3b5fb7687e3730f814b2c9f026cbc172cc4b09df",
+      "receiptResult": [
+        "opticalComparison",
+        "Holdout",
+        "Circle50",
+        "heic"
+      ]
+    },
+    {
+      "id": "rgb8-red-channel-normal-fill-component-red-white",
+      "build": 891,
+      "command": "edit.fill",
+      "control": "Channels > Red, Edit > Fill > Normal",
+      "adobeReference": "Photoshop 2026 version 27.2.0, saved PSD layer planes",
+      "photatoReference": "Photato build 891, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
+      "settings": {
+        "opacity": 1,
+        "value": 1,
+        "bitsPerChannel": 8
+      },
+      "receipt": "SOURCE_PUBLICATION_891.json",
+      "receiptResult": [
+        "rgb8RedChannelFill",
+        "cases",
+        "component-red-white"
+      ]
+    },
+    {
+      "id": "rgb8-red-channel-normal-fill-component-red-white-50",
+      "build": 891,
+      "command": "edit.fill",
+      "control": "Channels > Red, Edit > Fill > Normal",
+      "adobeReference": "Photoshop 2026 version 27.2.0, saved PSD layer planes",
+      "photatoReference": "Photato build 891, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
+      "settings": {
+        "opacity": 0.5,
+        "value": 1,
+        "bitsPerChannel": 8
+      },
+      "receipt": "SOURCE_PUBLICATION_891.json",
+      "receiptResult": [
+        "rgb8RedChannelFill",
+        "cases",
+        "component-red-white-50"
+      ]
+    },
+    {
+      "id": "rgb8-red-channel-normal-fill-ramp-red-white-50",
+      "build": 891,
+      "command": "edit.fill",
+      "control": "Channels > Red, Edit > Fill > Normal",
+      "adobeReference": "Photoshop 2026 version 27.2.0, saved PSD layer planes",
+      "photatoReference": "Photato build 891, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
+      "settings": {
+        "opacity": 0.5,
+        "value": 1,
+        "bitsPerChannel": 8
+      },
+      "receipt": "SOURCE_PUBLICATION_891.json",
+      "receiptResult": [
+        "rgb8RedChannelFill",
+        "cases",
+        "ramp-red-white-50"
+      ]
+    },
+    {
+      "id": "rgb8-red-channel-normal-fill-ramp-red-white-33",
+      "build": 891,
+      "command": "edit.fill",
+      "control": "Channels > Red, Edit > Fill > Normal",
+      "adobeReference": "Photoshop 2026 version 27.2.0, saved PSD layer planes",
+      "photatoReference": "Photato build 891, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
+      "settings": {
+        "opacity": 0.33,
+        "value": 1,
+        "bitsPerChannel": 8
+      },
+      "receipt": "SOURCE_PUBLICATION_891.json",
+      "receiptResult": [
+        "rgb8RedChannelFill",
+        "cases",
+        "ramp-red-white-33"
+      ]
+    },
+    {
+      "id": "rgb8-red-channel-normal-fill-ramp-red-black-50",
+      "build": 891,
+      "command": "edit.fill",
+      "control": "Channels > Red, Edit > Fill > Normal",
+      "adobeReference": "Photoshop 2026 version 27.2.0, saved PSD layer planes",
+      "photatoReference": "Photato build 891, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
+      "settings": {
+        "opacity": 0.5,
+        "value": 0,
+        "bitsPerChannel": 8
+      },
+      "receipt": "SOURCE_PUBLICATION_891.json",
+      "receiptResult": [
+        "rgb8RedChannelFill",
+        "cases",
+        "ramp-red-black-50"
+      ]
+    }
+  ]
+}

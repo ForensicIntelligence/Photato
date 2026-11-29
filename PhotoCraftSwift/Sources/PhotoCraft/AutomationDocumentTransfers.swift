@@ -71,6 +71,8 @@ extension AutomationService {
         "formatHeader": ["name": "X-Photato-Open-Format", "required": false,
           "schema": ["type": "string", "enum": DocumentOpenFormat.availableCases.filter{$0 != .pdf}.map(\.rawValue)],
           "untypedBody": "application/octet-stream is accepted only when the format header is present"],
+        "cameraRawHEIF": ["format": "raw", "mediaType": "image/heic", "workingDepth": 16,
+          "scope": "Open HEIF at Camera Raw precision. The lens depth command reads embedded device depth from the same source."],
         "rawXMPHeader": ["name": "X-Photato-Raw-XMP", "required": false,
           "maxDecodedBytes": DocumentIO.maximumRawSidecarHeaderBytes, "encoding": "base64",
           "scope": "Camera RAW uploads. An explicit XMP packet supplies the initial sensor development settings instead of embedded XMP."],
@@ -420,7 +422,7 @@ extension AutomationService {
         throw AutomationFailure(status:422,message:"Use POST /v1/documents/import/pdf with X-Photato-PDF-Options to select PDF pages; ordinary import returns a single document.")
       }
       let rawUpload = RawSourceIO.mediaTypes.contains(contentType)
-        || (contentType == "application/octet-stream" && selection == .raw)
+        || (contentType == "application/octet-stream" && selection == .raw && RawSourceIO.recognizes(request.body))
       let rawDefaults: RawDefaults?
       if let header = request.headers[RawDefaults.header] {
         guard rawUpload else {
@@ -483,18 +485,25 @@ extension AutomationService {
       let colorChoice = try ColorPolicyAPI.choice(request.headers["x-photato-color-decision"], opening: true)
       let worker = Task.detached(priority: .utility) { [rawXMP] in
         let usesNative: Bool
+        let opensHEIFInCameraRaw: Bool
         if let selection {
           let actual = DocumentOpenFormat.detect(request.body)
           try selection.validate(actual)
           guard actual != .pdf else {throw AutomationFailure(status:422,message:"Use POST /v1/documents/import/pdf to choose PDF pages and render settings.")}
           usesNative = actual == .native
-        } else { usesNative = native }
+          opensHEIFInCameraRaw = selection == .raw && actual == .heic
+        } else {
+          usesNative = native
+          opensHEIFInCameraRaw = false
+        }
         if let frameOptions {
           guard colorChoice == nil else {throw AutomationFailure(status:400,message:"Movie-frame import creates sRGB layers; omit X-Photato-Color-Decision.")}
           return try MovieFrames.decode(request.body,name:name,options:frameOptions,maximumBytes:128*1024*1024,maximumPixels:4_194_304,maximumLayers:64)
         }
         var decoded: CraftDocument
-        if rawXMP != nil || rawDefaults != nil {
+        if opensHEIFInCameraRaw {
+          decoded = try RasterIO.readHEIFForCameraRaw(request.body, name: name)
+        } else if rawXMP != nil || rawDefaults != nil {
           decoded = try DocumentIO.decodeUpload(request.body, native: false, name: name,
             rawXMP: rawXMP, rawDefaults: rawDefaults)
         } else {

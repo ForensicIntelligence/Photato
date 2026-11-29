@@ -3,6 +3,10 @@ import Observation
 import PhotoCraftCore
 import PhotoCraftImaging
 
+struct RenderedCameraRawOpening: Sendable {
+  let deviceDepth: CameraRawDepthMap?
+}
+
 struct PreparedLocalDocument: Sendable {
   let model: CraftDocument
   let format: DocumentIO.Format?
@@ -12,6 +16,7 @@ struct PreparedLocalDocument: Sendable {
   var rawSettingsSource: RawSettingsSource?
   var rawDNGStorage = RawDNGSettingsStorage.embedXMP
   var rawDefaults = RawDefaults()
+  var renderedCameraRawOpening: RenderedCameraRawOpening?
   static func read(_ url: URL, format selection: DocumentOpenFormat) throws -> Self {
     try read(url, format: selection, dngStorage: .embedXMP)
   }
@@ -31,6 +36,15 @@ struct PreparedLocalDocument: Sendable {
       let date = try url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
       let actual = DocumentOpenFormat.detect(url)
       try selection.validate(actual)
+      if selection == .raw, actual == .heic {
+        let bytes = try Data(contentsOf: url, options: .mappedIfSafe)
+        let model = try RasterIO.readHEIFForCameraRaw(bytes, name: url.deletingPathExtension().lastPathComponent)
+        let source = try? CameraRawDepthIO.embedded(in: bytes)
+        let depth = source?.width == model.width && source?.height == model.height ? source?.map : nil
+        let fingerprint = try reader.finish()
+        return .init(model: model, format: nil, fingerprint: fingerprint, modificationDate: date,
+          renderedCameraRawOpening: .init(deviceDepth: depth))
+      }
       let raw = try actual == .raw
         ? RawSourceIO.prepareLocalSettings(url, dngStorage: dngStorage, rawDefaults: rawDefaults) : nil
       var model = try raw?.document ?? DocumentIO.read(url)
@@ -45,6 +59,8 @@ struct PreparedLocalDocument: Sendable {
     let doc = CraftNSDocument(model: model, actions: actions)
     doc.scriptEventOrigin = .openDocument
     doc.openRawDevelopmentOnDisplay = format == nil && model.layers.first?.smartObject?.rawDevelopment != nil
+    doc.renderedCameraRawOpening = renderedCameraRawOpening
+    doc.importedAtCameraRawPrecision = renderedCameraRawOpening != nil
     doc.rawOpenDNGStorage = rawDNGStorage
     doc.rawOpenDefaults = rawDefaults
     if let rawSettingsSource, let layer = model.layers.first, let bytes = layer.smartObject?.data {
@@ -191,7 +207,8 @@ struct PreparedLocalDocument: Sendable {
               let model = try ColorPolicyInput.opening(snapshot.model, settings: colorSettings, choice: choice)
               return PreparedLocalDocument(model: model, format: snapshot.format, fingerprint: snapshot.fingerprint,
                 modificationDate: snapshot.modificationDate, colorPolicyChanged: model != snapshot.model,
-                rawSettingsSource: snapshot.rawSettingsSource, rawDNGStorage: snapshot.rawDNGStorage)
+                rawSettingsSource: snapshot.rawSettingsSource, rawDNGStorage: snapshot.rawDNGStorage,
+                rawDefaults: snapshot.rawDefaults, renderedCameraRawOpening: snapshot.renderedCameraRawOpening)
             }
             worker = conversion
             prepared = try await withTaskCancellationHandler { try await conversion.value } onCancel: { conversion.cancel() }

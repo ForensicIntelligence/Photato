@@ -1,3 +1,21 @@
+## 2026-11-29 — Step 891 — Open HEIC in Camera Raw at 16-bit working depth
+
+Choose Camera Raw as the open format for a HEIC photo. Its workspace can use the file’s embedded device depth. Supported SDR HEIC images retain higher colour precision through native plane decoding. The same opt-in open format is available through authenticated HTTP import.
+
+The native Xcode Debug build and all 18 focused checks passed. All 688 selected optimized checks passed on each architecture, including 92 recent checks. The Intel tests ran under Rosetta. The Universal macOS 14+ ZIP passed signature, extraction and both launch checks. It contains 104,692,118 bytes with SHA-256 `742ced60c384333feb6e0d394949de6e42075a6cec7635b25690ff071b634898`.
+
+Neutral RGB16 error fell from 241.44 to 33.76 levels on the calibration chart. The holdout had a mean error of 33.48. All four active Lens Blur exports fell below the 99% exact agreement floor. Even with the same unblurred RGB16 pixels, the Amount 50 comparisons matched 0.22% and 0.15% across the two whole images. Both comparisons matched fewer than 0.001% of affected pixels. Lens Blur output remains open.
+
+**Development progress.** 24d 3h 27m 30s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-891) · [Qualification](SOURCE_PUBLICATION_891.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-29 — Step 890 — Set Camera Raw Bokeh Boost to 50
+
+New Camera Raw Lens Blur recipes start at Bokeh Boost 50. Saved recipes retain their existing value. Photoshop Camera Raw 18.1.1 showed the same defaults for Circle bokeh, Blur Amount and Cat Eye on the owned device-depth chart. The native Debug build and 15 focused checks passed for this step. Build 891 includes this change.
+
+[Development record](DEVLOG.md#dev-step-890) · [Qualification](BUILD_890_VALIDATION.md).
+
 ## 2026-11-29 — Step 889 — Refocus each photo when copying Lens Blur settings
 
 Camera Raw can detect the subject separately in each recipient when copying Lens Blur or synchronizing the RAW filmstrip. The Photato API carries the same option. A RAW batch commits in one Undo step after all recipients have been prepared. A recipient without usable subject depth leaves the batch unchanged.
@@ -3793,13 +3811,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:889 -->
+<!-- current-status-step:891 -->
 
-Camera Raw can detect the subject separately in each recipient when copying Lens Blur or synchronizing the RAW filmstrip. The Photato API carries the same option. A RAW batch commits in one Undo step after all recipients have been prepared. A recipient without usable subject depth leaves the batch unchanged.
+Choose Camera Raw as the open format for a HEIC photo. Its workspace can use the file’s embedded device depth. Supported SDR HEIC images retain higher colour precision through native plane decoding. The same opt-in open format is available through authenticated HTTP import.
 
-An on-device check placed 5,464 of 6,013 confidently segmented subject samples inside the recomputed focus range. The donor range included none of those samples. Live interaction with the new controls and exact Adobe output comparison remain open.
+Neutral RGB16 error fell from 241.44 to 33.76 levels on the calibration chart. The holdout had a mean error of 33.48. All four active Lens Blur exports fell below the 99% exact agreement floor. Even with the same unblurred RGB16 pixels, the Amount 50 comparisons matched 0.22% and 0.15% across the two whole images. Both comparisons matched fewer than 0.001% of affected pixels. Lens Blur output remains open.
 
-[Development record](DEVLOG.md#dev-step-889) · [Qualification](SOURCE_PUBLICATION_889.md).
+[Development record](DEVLOG.md#dev-step-891) · [Qualification](SOURCE_PUBLICATION_891.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <!-- current-status:end -->
 
@@ -4895,6 +4913,8 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 887 | [Add Subject Focus and refinement brushes to Lens Blur](DEVLOG.md#dev-step-887) |
 | 2026-11-29 | 888 | [Transfer Lens Blur settings between Camera Raw photos](DEVLOG.md#dev-step-888) |
 | 2026-11-29 | 889 | [Refocus each photo when copying Lens Blur settings](DEVLOG.md#dev-step-889) |
+| 2026-11-29 | 890 | [Set Camera Raw Bokeh Boost to 50](DEVLOG.md#dev-step-890) |
+| 2026-11-29 | 891 | [Open HEIC in Camera Raw at 16-bit working depth](DEVLOG.md#dev-step-891) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

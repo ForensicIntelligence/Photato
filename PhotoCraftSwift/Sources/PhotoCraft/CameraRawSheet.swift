@@ -392,7 +392,8 @@ struct CameraRawSheet: View {
         saveDevelopedImage(from: document)
       }))
     } else {
-      Button("OK", action: commit).keyboardShortcut(.defaultAction).disabled(!model.ready)
+      Button(store.initialRenderedCameraRawDocument == nil ? "OK" : "Open", action: commit)
+        .keyboardShortcut(.defaultAction).disabled(!model.ready)
     }
   }
 
@@ -550,8 +551,9 @@ struct CameraRawSheet: View {
   private func cancel() {
     if let filmstrip { filmstrip.close(); return }
     if let placement { placement.cancel(); return }
-    let sourceDocument = store.initialRawDocument
+    let sourceDocument = store.initialRawDocument ?? store.initialRenderedCameraRawDocument
     store.initialRawDocument = nil
+    store.initialRenderedCameraRawDocument = nil
     model.close()
     store.cancelFilter()
     sourceDocument?.close()
@@ -561,6 +563,7 @@ struct CameraRawSheet: View {
     guard model.ready else { return }
     if let placement { placement.run(); return }
     store.initialRawDocument = nil
+    store.initialRenderedCameraRawDocument = nil
     store.filterDraft?.filter.cameraRaw = model.settings
     store.filterDraft?.rawDevelopment = model.sensorSettings
     let sensor = model.sensorRaster
@@ -760,6 +763,12 @@ struct CameraRawSheet: View {
   }
   private var lensBlurControls: some View {
     VStack(alignment: .leading, spacing: 8) {
+      if model.hasImportedDeviceDepth, model.lensBlur?.depth.source != .embedded {
+        Button("Use Device Depth") {
+          lensDepthImportError = nil
+          model.useImportedDeviceDepth()
+        }.disabled(!model.ready)
+      }
       Button("Load Device Depth…") { lensDepthImportError = nil; importingLensDepth = true }
         .disabled(!model.ready)
       if CameraRawDepthIO.supportsLocalEstimation {

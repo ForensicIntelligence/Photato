@@ -83,6 +83,8 @@ import SwiftUI
     ownerController?.documentWindows.present(self)
   }
   var openRawDevelopmentOnDisplay = false
+  var renderedCameraRawOpening: RenderedCameraRawOpening?
+  var importedAtCameraRawPrecision = false
   var completedRawOpenMode: RawOpenMode?
   var completedRawWorkflow = RawWorkflowOutput()
   var rawOpenDNGStorage = RawDNGSettingsStorage.embedXMP
@@ -96,6 +98,13 @@ import SwiftUI
       openRawDevelopmentOnDisplay = false
       store.beginRawDevelopment()
       if store.filterDraft?.rawDevelopment != nil { store.initialRawDocument = self }
+    } else if let opening = renderedCameraRawOpening {
+      renderedCameraRawOpening = nil
+      store.beginFilter(.cameraRaw)
+      if store.filterDraft != nil {
+        store.filterDraft?.renderedDeviceDepth = opening.deviceDepth
+        store.initialRenderedCameraRawDocument = self
+      }
     }
   }
   override func restoreWindow(
@@ -543,6 +552,7 @@ import SwiftUI
     fileOperationTask?.cancel()
     rawSettingsSaveTask?.cancel()
     store.initialRawDocument = nil
+    store.initialRenderedCameraRawDocument = nil
     copyPanel?.cancel(nil)
     store.cancelRemove(); store.cancelRegionRetouch(); store.cancelCrop(); store.clearContentAwareScale(); store.cancelEmbeddedPlacement(); store.closePDFSourceEditors(); store.cancelSelectionTransform();store.transformDraft = nil
     resetPrintWorkspace()

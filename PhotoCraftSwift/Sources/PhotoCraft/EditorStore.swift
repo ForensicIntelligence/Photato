@@ -457,6 +457,7 @@ struct CanvasRenderRequest: Sendable {
   var gradientMapDraft: GradientMapDraft?
   var filterDraft: FilterDraft?
   @ObservationIgnored weak var initialRawDocument: CraftNSDocument?
+  @ObservationIgnored weak var initialRenderedCameraRawDocument: CraftNSDocument?
   var filterRecall = FilterRecall()
   @ObservationIgnored var cameraLensMetadataCache = CameraLensMetadataCache()
   @ObservationIgnored var repeatFilterPreparation: @Sendable (CraftDocument, FilterRepeatRequest) throws -> Command = { try $1.command(in: $0) }

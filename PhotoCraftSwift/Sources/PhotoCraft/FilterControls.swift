@@ -13,6 +13,7 @@ struct FilterDraft: Identifiable, Sendable {
   var inkTargets: [InkChannelTarget] = []
   var filterID: UUID?
   var rawDevelopment: RawDevelopment?
+  var renderedDeviceDepth: CameraRawDepthMap?
   var opacity: Float = 1
   var blendMode: PhotoCraftCore.BlendMode = .normal
   var saveMaskToChannels = false

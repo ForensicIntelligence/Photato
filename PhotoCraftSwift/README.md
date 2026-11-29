@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 891.** Camera Raw opens HEIC photos at 16-bit working depth. [Qualification](docs/SOURCE_PUBLICATION_891.md).
+
 **Source checkpoint 889.** Lens Blur can refocus each recipient in a RAW batch. [Qualification](docs/SOURCE_PUBLICATION_889.md).
 
 **Source checkpoint 888.** Camera Raw transfers Lens Blur settings while keeping depth and refinements with the recipient. [Qualification](docs/SOURCE_PUBLICATION_888.md).

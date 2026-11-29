@@ -1,4 +1,4 @@
-**Output acceptance.** Require 99% exact agreement against the same Photoshop 2026 operation under matched conditions. Check the whole output and the affected area in raster comparisons. Rebuild and retest operations that fall below the threshold. [Verification approach](../../README.md#photato).
+**Output acceptance.** Require more than 99% exact agreement against the same Photoshop 2026 operation under matched conditions. Check the whole output and the affected area in raster comparisons. Rebuild and retest operations that fall below the threshold. [Output audit and cases](OUTPUT_PARITY_AUDIT.md).
 
 **Camera Raw Subject Focus and refinement.** Verify recipient depth, brush rendering and saved datasets. Compare the optical result using owned device-depth captures. [Lens Blur qualification](SOURCE_PUBLICATION_886.md).
 
