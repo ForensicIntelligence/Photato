@@ -1,0 +1,60 @@
+{
+  "status": "qualified",
+  "build": 856,
+  "adobe": {
+    "cameraRaw": "18.1.1",
+    "host": "Photoshop 2026"
+  },
+  "reference": {
+    "description": "Dispose of the in-memory Adobe edits after testing the same 800 by 1,000 DNG from the mask group comparison.",
+    "rawSHA256": "4e9c270c1bf692cf34f74ea0c0f93d3c5edb3ebddffd50819f2bb46e6870eb97",
+    "packet": "Tests/PhotoCraftAppTests/Fixtures/Raw/camera-raw-last-component-deleted.xmp",
+    "packetSHA256": "b2344efd7b98df9f61667df6869038211905c2c84350c62a17b7abff88e2a6da",
+    "observations": [
+      "Delete removed the selected duplicate and selected its mask group.",
+      "Delete on the last component preserved the group with no coverage.",
+      "The masking-only XMP omitted the correction sequence and wrote MaskMergeOption 0 and MaskDeleteOption 1.",
+      "Delete with that group selected returned to the Create New Mask controls."
+    ]
+  },
+  "native": {
+    "componentMenuRemovalVerified": true,
+    "lastComponentDeleteShortcutVerified": true,
+    "emptyGroupDeleteShortcutVerified": true,
+    "fieldEditorReceivesDelete": true,
+    "previewClickClearsTextFocus": true,
+    "undoRestoresGroupThenComponent": true,
+    "sourceFileUnchanged": true,
+    "archiveVersionForEmptyGroups": 111,
+    "debugPassed": [
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawRadialPreviewMatchesSampledFeatherWithoutContourBands",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawOrientationAfterCropMatchesHTTPAndDNGWithoutRewritingSensorData",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testAuthorizedCameraRawPreferencesControlFutureNativeAndAPISaves",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testCameraRawSettingsMenuAndPersistentStorageChoice",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeEmptyMaskXMPExplicitlyClearsPreviouslyAppliedMasks",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskDeletionPreservesEmptyGroupAndUndoHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskComponentCopiesMatchZoomAndEdgePlacement",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskComponentCopyUsesDisplaySizeAndKeepsHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskGroupEditsKeepTheComponentsAndScopedIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskGroupDuplicationAndInversionAreUndoable",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testCompoundGradientRawAPIKeepsGeometrySourceAndHistory",
+      "PhotoCraftAppTests.RawLinearMaskTests testWholeGroupInversionComplementsSoftAddSubtractAndIntersection",
+      "PhotoCraftAppTests.RawLinearMaskTests testAdobeLinearMaskValuesSurviveEditsAndKeepOpaqueCorrections",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeoplePersistsSeparateCombinedAndIntersectionRecipes",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleValidatesRegionAndMutuallyExclusiveFeatures",
+      "PhotoCraftAppTests.RawPeopleMaskTests testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testFilmstripMaskSynchronizationMergeReplaceAndUndo"
+    ],
+    "optimizedStatus": {
+      "arm64": 623,
+      "x86_64": 623
+    }
+  },
+  "remaining": [
+    "Mixed Add and Subtract lists need a controlled Adobe deletion comparison.",
+    "Bulk deletion of empty masks remains open.",
+    "Broader Adobe rendered pixel and byte equality remains unqualified."
+  ]
+}

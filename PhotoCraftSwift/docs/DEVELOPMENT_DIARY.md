@@ -1,3 +1,15 @@
+## 2026-11-29 — Step 856 — Delete an editable Camera Raw mask component or group
+
+Press Delete in Camera Raw Masking to remove the selected component or group. The group keeps its adjustments after its last component is removed. Photato's API can perform either edit, and both edits support Undo.
+
+In Camera Raw 18.1.1, deleting the selected duplicate returned focus to its group. Deleting the final component left an empty group and exported a clear-masks flag. The native walkthrough verified both contextual Delete actions, both Undo steps, and ordinary Delete in the name field.
+
+Both optimized builds passed 623 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,895,241 bytes with SHA-256 `e2a4cb2f1e0a8af8ba027b089ec796960c08259f9c0980429070681fe9ef1f69`.
+
+**Development progress.** 23d 14h 25m 34s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-856) · [Qualification](SOURCE_PUBLICATION_856.md).
+
 ## 2026-11-29 — Step 855 — Copy an editable component within its Camera Raw mask
 
 Choose Duplicate Component in Component Actions to copy a Brush, gradient, or range inside its current mask group. The copy has a fresh identifier, and Undo restores the original group. Photato's API exposes the same action.
@@ -3449,11 +3461,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:855 -->
+<!-- current-status-step:856 -->
 
-Camera Raw duplicates individual editable components inside their existing groups. Component Actions opens the component copy command.
+Camera Raw Delete removes the selected component or group. An empty mask group retains its local adjustments.
 
-[Development record](DEVLOG.md#dev-step-855) · [Qualification](SOURCE_PUBLICATION_855.md).
+[Development record](DEVLOG.md#dev-step-856) · [Qualification](SOURCE_PUBLICATION_856.md).
 
 <!-- current-status:end -->
 
@@ -4515,6 +4527,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 853 | [Inspect Camera Raw mask coverage separately from guides](DEVLOG.md#dev-step-853) |
 | 2026-11-29 | 854 | [Invert and duplicate editable Camera Raw mask groups](DEVLOG.md#dev-step-854) |
 | 2026-11-29 | 855 | [Copy an editable component within its Camera Raw mask](DEVLOG.md#dev-step-855) |
+| 2026-11-29 | 856 | [Delete an editable Camera Raw mask component or group](DEVLOG.md#dev-step-856) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

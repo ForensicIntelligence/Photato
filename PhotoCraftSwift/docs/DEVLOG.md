@@ -874,7 +874,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 853 | 2026-11-29 | [Inspect Camera Raw mask coverage separately from guides](#dev-step-853) |
 | 854 | 2026-11-29 | [Invert and duplicate editable Camera Raw mask groups](#dev-step-854) |
 | 855 | 2026-11-29 | [Copy an editable component within its Camera Raw mask](#dev-step-855) |
+| 856 | 2026-11-29 | [Delete an editable Camera Raw mask component or group](#dev-step-856) |
 <!-- history-index:end -->
+
+<a id="dev-step-856"></a>
+
+## 2026-11-29 — Step 856 — Delete an editable Camera Raw mask component or group
+
+**Qualified source checkpoint.** Build 855 is `a9f8a0152e4c381a20e765521a989d5cebdcc6ff`.
+
+Press Delete in Camera Raw Masking to remove the selected component or group. The group keeps its adjustments after its last component is removed. Photato's API can perform either edit, and both edits support Undo.
+
+Shared the removal operation between the native workspace and raw.develop. Kept focused text editing independent of the masking shortcut. Added native archive version 111 for empty groups. Photato’s XMP supplement retains the group. Adobe’s clear-masks flag removes the current mask list when the packet has no correction sequence.
+
+In Camera Raw 18.1.1, deleting the selected duplicate returned focus to its group. Deleting the final component left an empty group and exported a clear-masks flag. The native walkthrough verified both contextual Delete actions, both Undo steps, and ordinary Delete in the name field.
+
+Both optimized builds passed 623 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,895,241 bytes with SHA-256 `e2a4cb2f1e0a8af8ba027b089ec796960c08259f9c0980429070681fe9ef1f69`.
+
+**Development progress.** 23d 14h 25m 34s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-855"></a>
 

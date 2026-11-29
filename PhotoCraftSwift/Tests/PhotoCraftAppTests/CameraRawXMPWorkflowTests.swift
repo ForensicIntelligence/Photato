@@ -11,6 +11,97 @@ final class CameraRawXMPWorkflowTests: XCTestCase {
     try Data(contentsOf: fixtures.appendingPathComponent("camera-raw-\(mode)-settings.xmp"))
   }
 
+  func testAdobeEmptyMaskXMPExplicitlyClearsPreviouslyAppliedMasks() throws {
+    let photo = try Data(contentsOf: fixtures.appendingPathComponent("camera-raw-group-before.xmp"))
+    let deletion = try Data(contentsOf: fixtures.appendingPathComponent("camera-raw-last-component-deleted.xmp"))
+    var original = try CameraRawXMP.read(photo, into: RawDevelopment())
+    let group = try XCTUnwrap(original.localMasks?.last)
+    original.localMasks = [group]
+    original.adjustments.vibrance = 24
+    var current = original
+    let retained = try XCTUnwrap(group.orderedComponents.last)
+    try current.deleteMaskComponent(in: group.id, componentID: group.gradientID)
+    XCTAssertEqual(current.localMasks?.first?.orderedComponents, [retained])
+    XCTAssertEqual(current.localMasks?.first?.id, group.id)
+    XCTAssertEqual(current.localMasks?.first?.adjustments, group.adjustments)
+    try current.deleteMaskComponent(in: group.id, componentID: retained.id)
+    let empty = try XCTUnwrap(current.localMasks?.first)
+    XCTAssertEqual(empty.id, group.id)
+    XCTAssertEqual(empty.name, group.name)
+    XCTAssertEqual(empty.adjustments, group.adjustments)
+    XCTAssertEqual(empty.amount, group.amount)
+    XCTAssertTrue(empty.orderedComponents.isEmpty)
+    XCTAssertTrue(empty.isIdentity)
+    XCTAssertThrowsError(try current.deleteMaskComponent(in: group.id, componentID: retained.id))
+    let coverage = try RawAutomaticMask(region: .subject, coverage: SelectionMask(width: 2, height: 2, bytes: [0, 70, 220, 255]))
+    let refilled = try RawAutomaticMaskEdit(region: .subject, target: group.id).applying(coverage, to: current)
+    let refilledMask = try XCTUnwrap(refilled.settings.localMasks?.first)
+    XCTAssertEqual(refilledMask.orderedComponents.map(\.id), [refilled.component])
+    XCTAssertEqual(refilledMask.adjustments, empty.adjustments)
+    XCTAssertNil(refilledMask.emptyGroup)
+    XCTAssertEqual(try CameraRawXMP.read(deletion, into: original).localMasks, [])
+    XCTAssertEqual(try CameraRawXMP.read(deletion, into: original).adjustments, original.adjustments)
+    let emptyPacket = try CameraRawXMP.write(current)
+    XCTAssertTrue(String(decoding: emptyPacket, as: UTF8.self).contains("MaskDeleteOption=\"1\""))
+    XCTAssertEqual(try CameraRawXMP.read(emptyPacket, into: original).localMasks, [empty])
+
+    _ = try current.editMaskGroup(group.id, action: .delete)
+    let written = try CameraRawXMP.write(current, replacing: photo)
+    XCTAssertEqual(try CameraRawXMP.read(written, into: original).localMasks, [])
+    XCTAssertFalse(String(decoding: written, as: UTF8.self).contains("MaskGroupBasedCorrections"))
+    let restored = try CameraRawXMP.write(original, replacing: written)
+    XCTAssertEqual(try CameraRawXMP.read(restored, into: current).localMasks, original.localMasks)
+    XCTAssertFalse(String(decoding: restored, as: UTF8.self).contains("MaskDeleteOption=\"1\""))
+  }
+
+  @MainActor func testAuthenticatedMaskDeletionPreservesEmptyGroupAndUndoHistory() async throws {
+    let raw = try Data(contentsOf: fixtures.appendingPathComponent("synthetic-bayer.dng"))
+    let unadjusted = try RawSourceIO.open(raw, fileName: "Component deletion.dng")
+    let layer = try XCTUnwrap(unadjusted.activeLayerID)
+    var settings = try XCTUnwrap(unadjusted.layers.first?.smartObject?.rawDevelopment)
+    let mask = RawLocalMask(name: "Portrait", full: PathPoint(0.12, 0.22), zero: PathPoint(0.6, 0.72),
+      adjustments: ["exposure": -0.5])
+    settings.localMasks = [mask]
+    var before = unadjusted
+    try RawSourceIO.command(in: unadjusted, layerID: layer, settings: settings).apply(to: &before)
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: before)
+      try service.share(shared)
+      let component = ["maskID": mask.id.uuidString, "componentID": mask.gradientID.uuidString]
+      let request: [String: Any] = ["layerID": layer.uuidString, "maskComponentDelete": component]
+      let mixed = request.merging(["maskComponentCopy": component]) { _, new in new }
+      let refused = try await helper.edit(service, shared, "raw.develop", mixed)
+      XCTAssertEqual(refused, 400)
+      XCTAssertEqual(shared.store.document, before)
+      let accepted = try await helper.edit(service, shared, "raw.develop", request)
+      XCTAssertEqual(accepted, 200)
+      let after = shared.store.document
+      let object = try XCTUnwrap(after.layers.first?.smartObject)
+      let empty = try XCTUnwrap(object.rawDevelopment?.localMasks?.first)
+      XCTAssertTrue(empty.orderedComponents.isEmpty)
+      XCTAssertEqual(empty.adjustments, mask.adjustments)
+      XCTAssertEqual(object.data, raw)
+      XCTAssertEqual(after.layers.first?.content, unadjusted.layers.first?.content)
+      XCTAssertEqual(after.minimumArchiveVersion, RawDevelopment.emptyMaskGroupArchiveVersion)
+      XCTAssertEqual(try NativeArchive.decode(NativeArchive.encodeChunked(after)), after)
+
+      let stale = try await helper.edit(service, shared, "raw.develop", request)
+      XCTAssertEqual(stale, 400)
+      XCTAssertEqual(shared.store.document, after)
+      let deletion = try await helper.edit(service, shared, "raw.develop", ["layerID": layer.uuidString,
+        "maskGroupEdit": ["maskID": mask.id.uuidString, "action": "delete"]])
+      XCTAssertEqual(deletion, 200)
+      XCTAssertEqual(shared.store.document.layers.first?.smartObject?.rawDevelopment?.localMasks, [])
+      let undoGroup = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undoGroup, 200)
+      XCTAssertEqual(shared.store.document, after)
+      let undoComponent = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undoComponent, 200)
+      XCTAssertEqual(shared.store.document, before)
+    }
+  }
+
   func testAdobeMaskComponentCopiesMatchZoomAndEdgePlacement() throws {
     func recipe(_ file: String) throws -> RawDevelopment {
       let packet = try Data(contentsOf: fixtures.appendingPathComponent("camera-raw-\(file).xmp"))

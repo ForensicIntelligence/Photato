@@ -95,7 +95,7 @@ public enum CameraRawXMP {
       "CropWidth", "CropHeight", "CropUnit"])
     names.formUnion(RawGeometrySettings.controls.map(\.xmp))
     names.formUnion(uprightFields)
-    names.insert(RawLinearMaskXMP.field)
+    names.formUnion([RawLinearMaskXMP.field, RawLinearMaskXMP.deleteField])
     for (field, _) in mixer { names.formUnion(colors.map { field + $0 }) }
     for (_, hue, saturation, luminance) in grading { names.formUnion([hue, saturation, luminance]) }
     return names
@@ -555,6 +555,11 @@ public enum CameraRawXMP {
         else if mask.hasPeopleFallback { fallbackMasks.append(NativeMask(position: position, group: mask)) }
         else { nativeMasks.append(NativeMask(position: position, group: mask)) }
       }
+      if sensor.localMasks?.contains(where: { $0.emptyGroup != true }) == true,
+        field(RawLinearMaskXMP.deleteField) == "1" {
+        try set(RawLinearMaskXMP.deleteField, "0" as CFString)
+        try set(RawLinearMaskXMP.mergeField, "1" as CFString)
+      }
       // Earlier Photato versions must not apply an unavailable component as an inverted full-frame mask.
       for (field, masks) in [(nativeMaskField, nativeMasks), (nativePeopleFallbackField, fallbackMasks)] {
         if !masks.isEmpty { try setNative(field, masks) }
@@ -573,7 +578,8 @@ public enum CameraRawXMP {
     }
     if let sensor, sensor.localMasks != nil || previous?.localMasks != nil || field(RawLinearMaskXMP.field) != nil
       || tags(in: metadata).contains(where: { CGImageMetadataTagCopyName($0) as String? == RawLinearMaskXMP.field }) {
-      return try RawLinearMaskXMP.write(portableMasks, into: data)
+      let clearsMasks = sensor.localMasks?.allSatisfy { $0.emptyGroup == true } ?? true
+      return try RawLinearMaskXMP.write(portableMasks, into: data, clearsMasksWhenEmpty: clearsMasks)
     }
     return data
   }
@@ -660,6 +666,8 @@ public enum CameraRawXMP {
         }
         masks = combined
       }
+      let deleteMaskFlag = fields[RawLinearMaskXMP.deleteField].flatMap { CGImageMetadataTagCopyValue($0) as? String }
+      if masks == nil, deleteMaskFlag == "1" { masks = [] }
       linearMasks = masks
       automaticCrop = decodeAutomaticCrop(tags)
       let native = tags.first { tag in
@@ -699,7 +707,8 @@ public enum CameraRawXMP {
       }
       // Adobe writes one resource per ISO. Curves and categorical values do
       // not use the numeric interpolator; their top-level values still apply.
-      let numericFields = supportedFields.subtracting(curves.map(\.0)).subtracting(["WhiteBalance", "PostCropVignetteStyle", "CropConstrainToWarp", RawLinearMaskXMP.field]).subtracting(uprightFields)
+      let numericFields = supportedFields.subtracting(curves.map(\.0)).subtracting(["WhiteBalance", "PostCropVignetteStyle",
+        "CropConstrainToWarp", RawLinearMaskXMP.field, RawLinearMaskXMP.deleteField]).subtracting(uprightFields)
       var speeds = Set<Double>()
       var series: [String: [ISOSettings.Point]] = [:]
       for entry in entries {

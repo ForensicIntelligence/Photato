@@ -1,4 +1,12 @@
 {
+  "camera_raw_mask_deletion_856": {
+    "reference": "docs/SOURCE_PUBLICATION_856.md",
+    "native": "A preview click exits text editing. Delete removes the selected component or mask group.",
+    "modifier_behavior": "Delete uses no modifiers and leaves focused text fields to their text editor.",
+    "qualification": "Verified text editing, contextual Delete and Undo in the native Camera Raw workspace.",
+    "remaining": "Removal of the only Add component in a mixed group needs a controlled Adobe comparison.",
+    "api": "raw.develop exposes group deletion and deletion by group and component IDs."
+  },
   "camera_raw_mask_component_copy_855": {
     "reference": "docs/SOURCE_PUBLICATION_855.md",
     "native": "The copied component uses its existing brush or gradient guides and modifier-aware cursor.",

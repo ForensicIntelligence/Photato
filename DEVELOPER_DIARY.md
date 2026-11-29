@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **855** · The 10 most recent entries, newest first.
+Source build **856** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 856 — Delete an editable Camera Raw mask component or group
+
+Press Delete in Camera Raw Masking to remove the selected component or group. The group keeps its adjustments after its last component is removed. Photato's API can perform either edit, and both edits support Undo.
+
+In Camera Raw 18.1.1, deleting the selected duplicate returned focus to its group. Deleting the final component left an empty group and exported a clear-masks flag. The native walkthrough verified both contextual Delete actions, both Undo steps, and ordinary Delete in the name field.
+
+Both optimized builds passed 623 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,895,241 bytes with SHA-256 `e2a4cb2f1e0a8af8ba027b089ec796960c08259f9c0980429070681fe9ef1f69`.
+
+**Development progress.** 23d 14h 25m 34s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-856) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_856.md).
 
 ## 2026-11-29 — Step 855 — Copy an editable component within its Camera Raw mask
 
@@ -111,15 +123,3 @@ Both optimized builds passed 584 selected methods. The Intel build ran under Ros
 **Development progress.** 23d 10h 7m 33s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-847) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_847.md).
-
-## 2026-11-28 — Step 846 — Add Subject and Background masks to Camera Raw
-
-Camera Raw can find a photo’s subject on the Mac. Choose Subject or Background in Masking and adjust Exposure, Color or the other local controls. Invert swaps the affected area. Add, Subtract and Intersect combine the result with existing components. The optional Photato API uses the same mask engine and history.
-
-Captured Adobe Camera Raw 18.1.1 Subject and Background recipes on identical owned 768 × 768 linear DNGs. Compared local −1 EV edits using RGB samples from sRGB 16-bit TIFFs. For pixels with an edit above 256 codes, the edit footprints had intersection-over-union scores of 0.97056 (Subject) and 0.96922 (Background). The whole RGB outputs differed by 4,142.34 and 4,370.68 mean absolute 16-bit codes respectively. The unmasked baseline differed by 4,043.41 codes. That comparison measures rendered changes on one scene and leaves Adobe mask alpha and raw byte-equivalence open.
-
-Both optimized builds passed 582 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes because grouped runs crashed in builds 844 and 845. The signed Universal macOS 14+ ZIP contains 81,792,493 bytes with SHA-256 `d996e7598fbd471cb0afb8199f23224e8b1821622657175d185d7a38683bc74d`.
-
-**Development progress.** 23d 9h 41m 18s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-846) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_846.md).

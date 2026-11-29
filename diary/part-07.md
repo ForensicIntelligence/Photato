@@ -211,11 +211,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:855 -->
+<!-- current-status-step:856 -->
 
-Camera Raw duplicates individual editable components inside their existing groups. Component Actions opens the component copy command.
+Camera Raw Delete removes the selected component or group. An empty mask group retains its local adjustments.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-855) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_855.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-856) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_856.md).
 
 <!-- current-status:end -->
 
@@ -1277,5 +1277,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 853 | [Inspect Camera Raw mask coverage separately from guides](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-853) |
 | 2026-11-29 | 854 | [Invert and duplicate editable Camera Raw mask groups](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-854) |
 | 2026-11-29 | 855 | [Copy an editable component within its Camera Raw mask](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-855) |
+| 2026-11-29 | 856 | [Delete an editable Camera Raw mask component or group](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-856) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

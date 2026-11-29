@@ -234,7 +234,8 @@ package struct RawAutomaticMaskEdit: Sendable {
       let parts = masks[index].orderedComponents
       let part = RawMaskComponent(name: landscapeFeatures == nil && peopleRecipe == nil ? "\(coverage.componentTitle) \(parts.count + 1)" : coverage.componentTitle, full: origin, zero: end,
         operation: operation, automatic: coverage)
-      masks[index].additionalComponents = Array(parts.dropFirst()) + [part]
+      let components = parts + [part]
+      masks[index] = masks[index].replacingComponents(components[0], remaining: components.dropFirst())
       group = masks[index].id
       component = part.id
     } else {

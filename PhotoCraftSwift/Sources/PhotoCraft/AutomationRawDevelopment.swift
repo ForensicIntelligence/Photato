@@ -104,8 +104,10 @@ extension AutomationCommand {
     let xmp = parameters["xmp"]
     let groupEdit = parameters["maskGroupEdit"]
     let componentCopy = parameters["maskComponentCopy"]
-    guard [json, xmp, groupEdit, componentCopy].compactMap({ $0 }).count == 1, parameters["automaticMask"] == nil else {
-      throw AutomationFailure(status: 400, message: "Supply one RAW settings object, XMP packet, automatic mask, group edit or component copy.")
+    let componentDelete = parameters["maskComponentDelete"]
+    guard [json, xmp, groupEdit, componentCopy, componentDelete].compactMap({ $0 }).count == 1,
+          parameters["automaticMask"] == nil else {
+      throw AutomationFailure(status: 400, message: "Supply one RAW settings object, XMP packet, automatic mask, group edit, component copy or component deletion.")
     }
     let base = object.rawDevelopment!
     var settings = base
@@ -117,6 +119,13 @@ extension AutomationCommand {
           throw AutomationFailure(status: 400, message: "Provide a mask UUID and a supported group action.")
         }
         _ = try settings.editMaskGroup(maskID, action: action)
+      } else if let componentDelete {
+        guard case .object(let fields) = componentDelete, fields.count == 2,
+          case .string(let mask) = fields["maskID"], let maskID = UUID(uuidString: mask),
+          case .string(let component) = fields["componentID"], let componentID = UUID(uuidString: component) else {
+          throw AutomationFailure(status: 400, message: "Provide the mask and component UUIDs.")
+        }
+        try settings.deleteMaskComponent(in: maskID, componentID: componentID)
       } else if let componentCopy {
         let copy = try RawLinearMaskAPI.componentCopyRequest(componentCopy)
         let sensor = try RawSourceIO.inspect(object.data, decoderVersion: base.decoderVersion)
@@ -142,7 +151,7 @@ extension AutomationCommand {
 
   func rawAutomaticMaskCommand(_ document: CraftDocument, detector: any ForegroundDetecting) async throws -> Command {
     guard parameters["settings"] == nil, parameters["xmp"] == nil,
-      parameters["maskGroupEdit"] == nil, parameters["maskComponentCopy"] == nil,
+      parameters["maskGroupEdit"] == nil, parameters["maskComponentCopy"] == nil, parameters["maskComponentDelete"] == nil,
       case .object(let fields) = parameters["automaticMask"],
       Set(fields.keys).isSubset(of: ["region", "targetMaskID", "operation", "objectGuide", "features", "separateMasks", "personIndex"]),
       case .string(let label) = fields["region"],
@@ -459,6 +468,7 @@ enum RawLinearMaskAPI {
       "required": componentFields.keys.sorted(), "properties": componentFields.merging(shapes) { _, new in new },
       "not": conflictingShapes]
     let optional = shapes.merging(["primaryEnabled": ["type": "boolean"], "primaryOperation": operation,
+      "emptyGroup": ["type": "boolean", "description": "A group with retained adjustments and no editable components."],
       "additionalComponents": ["type": "array", "items": component]]) { _, new in new }
     let mask: [String: Any] = ["type": "object", "additionalProperties": false,
       "required": properties.keys.sorted(), "properties": properties.merging(optional) { _, new in new },
@@ -528,6 +538,10 @@ enum RawLinearMaskAPI {
       required: ["maskID", "action"])
   }
 
+  static var componentDeleteSchema: [String: Any] {
+    BrushAPI.object(["maskID": VariablesAPI.uuid, "componentID": VariablesAPI.uuid], required: ["maskID", "componentID"])
+  }
+
   private static let maximumComponentDisplaySide = Double(RawSourceIO.maximumDimension) * 8
 
   static var componentCopySchema: [String: Any] {
@@ -571,6 +585,10 @@ enum RawLinearMaskAPI {
     "componentCopy": ["command": "raw.develop", "request": componentCopySchema,
       "movableOffsetPreviewPoints": 56,
       "displaySize": "Width and height of the displayed photo in points. Omission uses the developed image at 100%."],
+    "componentDelete": ["command": "raw.develop", "request": componentDeleteSchema,
+      "archiveVersionForEmptyGroup": RawDevelopment.emptyMaskGroupArchiveVersion,
+      "shortcut": "Delete",
+      "behavior": "Deleting the last component leaves a group with its local adjustment settings and no coverage. Use the group delete action to remove the group."],
     "componentOrder": "Apply additionalComponents in array order after the primary gradient.",
     "compoundNativeArchiveVersion": RawDevelopment.compoundMaskArchiveVersion,
     "luminanceNativeArchiveVersion": RawDevelopment.luminanceMaskArchiveVersion,

@@ -11241,6 +11241,13 @@
       "link": "DEVLOG.md#dev-step-855",
       "section_sha256": "218cf97cef002deb692c8197963c6a95bbacada0729454022f98b2aaac559cdb",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-856",
+      "title": "2026-11-29 \u2014 Step 856 \u2014 Delete an editable Camera Raw mask component or group",
+      "link": "DEVLOG.md#dev-step-856",
+      "section_sha256": "2f9b41391dfd77a9eec22e1bf6e91e4f8f7dad3bb513eccad45ada3462d6c3ba",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14076,8 +14083,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "f9f551a08f8b1fe5fc4fa35ccda87fb1cf02daf792545cefd25c108382f634df",
-      "bytes": 196444,
+      "sha256": "867f1a8a34fd3fe573ffe0448037f7f7ac60f3986c8d8c41fc433f3d688f0130",
+      "bytes": 196562,
       "rolling_current_snapshot": false
     },
     {
@@ -15798,8 +15805,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "df0f6d9b257383e315f5ccdc9708b2b1fe1e46bd4d4e8577ab8110e0d657ec77",
-      "bytes": 802759,
+      "sha256": "3cbc38ec9eaf65c4304e19e901e1ada6b9f0448b224e19ae9caa12cf63b9131e",
+      "bytes": 803457,
       "rolling_current_snapshot": false
     },
     {
@@ -16100,6 +16107,12 @@
       "path": "docs/CAMERA_RAW_MASK_COMPONENT_COPY_REFERENCE_855.json",
       "sha256": "e5a93993636ccb900386ddfaf8f1ad44f4b54b20ad39b475adcd9d57d6c5e405",
       "bytes": 3641,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/CAMERA_RAW_MASK_DELETION_REFERENCE_856.json",
+      "sha256": "9783804794880e9567182e4f0dbecc09c70cb1b84de50fdc88d27a9101aae933",
+      "bytes": 3724,
       "rolling_current_snapshot": false
     },
     {
@@ -16488,8 +16501,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "b3541237e9da6db2f44004ed9e9cc19dc2466061348c071727f4df6449a95eff",
-      "bytes": 409819,
+      "sha256": "0548d1bf78c2415c751eb7da8bd1c86ac6fef6a910202b239d3062ee8bb0d817",
+      "bytes": 409901,
       "rolling_current_snapshot": false
     },
     {
@@ -16608,8 +16621,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "c087e0e0065dc77fc3fdbb7a6ea2798bfffe40a437d1873a1b6477166d7849c1",
-      "bytes": 242412,
+      "sha256": "14a955cb30544a0d26a5b675c1a0a07e0e8570c977557dfadd51bcf7120913ab",
+      "bytes": 242590,
       "rolling_current_snapshot": false
     },
     {
@@ -16686,14 +16699,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "b82d2163999c2bc7b6266f2723fd2fe66d3c1ea0a5406f546c3f84747ad985a2",
-      "bytes": 1174979,
+      "sha256": "1b51a89b45fb8a92a9dd06fc49c2cca5cc06c65eece1bc6cffbcc7e1738b0470",
+      "bytes": 1176198,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "990a0aa11d4b9be1c55170faf14b2b06934957f4e908b6e94d181d655d694bb6",
-      "bytes": 5356029,
+      "sha256": "f81cf96a418323d054057ecdf8809e937b6a7863f2e8539d931f3c35c59c6954",
+      "bytes": 5357626,
       "rolling_current_snapshot": false
     },
     {
@@ -25115,6 +25128,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_856.json",
+      "sha256": "ecda157d763bbef478222d1e849e5b95b8b3cdebca36acbcd0449dc3323cbb86",
+      "bytes": 41554,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_856.md",
+      "sha256": "2defd019a77ecf9d8bb4d0b56ecb83ea3734ccefb580ca0d4d925e8f60beb066",
+      "bytes": 1657,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -25674,8 +25699,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "2f9983f11d3c4123f88dda7cb6c8d54011e0cc3fa5fc8a59f60127b2d3daf3d0",
-      "bytes": 540830,
+      "sha256": "c4847812a437e28cd80aeff8ec545e30b1c80ac06f7a2b2a49352b964273453a",
+      "bytes": 540996,
       "rolling_current_snapshot": false
     },
     {
@@ -25824,8 +25849,8 @@
     },
     {
       "path": "docs/TOOL_CURSOR_REFERENCES.json",
-      "sha256": "96634d5b1b04ca8ac3c22969f7c2769b4bdd6d306ce28e028de920d7e81f9c1e",
-      "bytes": 115270,
+      "sha256": "f037cc0c24ef920e63e075c4b281f0746107ac2712667dc177b063702fba3062",
+      "bytes": 115881,
       "rolling_current_snapshot": false
     },
     {
@@ -28188,8 +28213,8 @@
     }
   ],
   "counts": {
-    "milestones": 855,
-    "evidence_files": 2354,
+    "milestones": 856,
+    "evidence_files": 2357,
     "logs": 0,
     "missing_explicit_references": 704
   }

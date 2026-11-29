@@ -1,3 +1,5 @@
+> **Source checkpoint 856.** Camera Raw removes selected mask components and groups and reads Adobe’s clear-masks XMP. [Qualification](SOURCE_PUBLICATION_856.md).
+
 > **Source checkpoint 855.** Camera Raw keeps Brush, gradient and range copies editable within their mask groups. [Qualification](SOURCE_PUBLICATION_855.md).
 
 > **Source checkpoint 854.** Camera Raw keeps components editable through whole-group inversion, duplication and undo. [Qualification](SOURCE_PUBLICATION_854.md).

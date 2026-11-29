@@ -103,6 +103,9 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
   public static let peopleMaskArchiveVersion = 108
   public static let peopleMaskFallbackArchiveVersion = 109
   public static let scopedMaskComponentArchiveVersion = 110
+  public static let emptyMaskGroupArchiveVersion = 111
+
+  package var requiresEmptyMaskGroupArchive: Bool { localMasks?.contains { $0.emptyGroup == true } == true }
 
   package var requiresScopedMaskComponentArchive: Bool {
     let ids = localMasks?.flatMap { $0.orderedComponents.map(\.id) } ?? []
@@ -263,7 +266,8 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
             masks.allSatisfy({ mask in
               let fields = Set(mask.keys)
               guard required.isSubset(of: fields), fields.isSubset(of: required.union([
-                "radial", "luminance", "colorRange", "brush", "automatic", "primaryOperation", "primaryEnabled", "additionalComponents"])), hasGeometry(mask) else { return false }
+                "radial", "luminance", "colorRange", "brush", "automatic", "primaryOperation", "primaryEnabled",
+                "additionalComponents", "emptyGroup"])), hasGeometry(mask) else { return false }
               guard let additions = mask["additionalComponents"] else { return true }
               guard let components = additions as? [[String: Any]] else { return false }
               return components.allSatisfy { component in
@@ -331,10 +335,10 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
 
 
 package enum RawMaskGroupAction: String, CaseIterable, Sendable {
-  case invert, duplicate, duplicateAndInvert
+  case invert, duplicate, duplicateAndInvert, delete
 
-  package var duplicates: Bool { self != .invert }
-  package var inverts: Bool { self != .duplicate }
+  package var duplicates: Bool { self == .duplicate || self == .duplicateAndInvert }
+  package var inverts: Bool { self == .invert || self == .duplicateAndInvert }
 }
 
 extension RawDevelopment {
@@ -342,14 +346,23 @@ extension RawDevelopment {
     guard var masks = localMasks, let index = masks.firstIndex(where: { $0.id == id }) else {
       throw CraftError.invalid("Select an existing RAW mask group.")
     }
+    if action == .delete {
+      masks.remove(at: index)
+      localMasks = masks
+      return id
+    }
     if action.duplicates, masks.count >= RawLocalMask.maximumCount {
       throw CraftError.invalid("The RAW document already has the maximum number of masks.")
     }
     var result = try action.inverts ? masks[index].invertingGroup() : masks[index]
     if action.duplicates {
       let name = Self.maskCopyName(result.name, existing: Set(masks.map(\.name)))
-      result = result.replacingComponents(result.primaryComponent, remaining: result.orderedComponents.dropFirst(),
-        groupID: UUID(), groupName: name)
+      if let primary = result.orderedComponents.first {
+        result = result.replacingComponents(primary, remaining: result.orderedComponents.dropFirst(),
+          groupID: UUID(), groupName: name)
+      } else {
+        result = result.removingAllComponents(groupID: UUID(), groupName: name)
+      }
       masks.insert(result, at: index + 1)
     } else {
       masks[index] = result
@@ -374,6 +387,23 @@ extension RawDevelopment {
     masks[index] = masks[index].replacingComponents(components[0], remaining: components.dropFirst())
     localMasks = masks
     return copy.id
+  }
+
+  package mutating func deleteMaskComponent(in maskID: UUID, componentID: UUID) throws {
+    guard var masks = localMasks, let index = masks.firstIndex(where: { $0.id == maskID }) else {
+      throw CraftError.invalid("Select an existing RAW mask group.")
+    }
+    var components = masks[index].orderedComponents
+    guard let removed = components.firstIndex(where: { $0.id == componentID }) else {
+      throw CraftError.invalid("Select an existing RAW mask component.")
+    }
+    components.remove(at: removed)
+    if let primary = components.first {
+      masks[index] = masks[index].replacingComponents(primary, remaining: components.dropFirst())
+    } else {
+      masks[index] = masks[index].removingAllComponents()
+    }
+    localMasks = masks
   }
 
   private static func maskCopyName(_ name: String, existing: Set<String>) -> String {

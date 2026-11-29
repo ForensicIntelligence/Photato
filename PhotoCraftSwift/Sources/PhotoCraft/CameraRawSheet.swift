@@ -192,7 +192,7 @@ struct CameraRawSheet: View {
                 .overlay {
                   if group == "Masking", model.preview, let layout = model.guideLayout {
                     let combinedOverlay = selectedMask.map {
-                      $0.orderedComponents.count > 1 || $0.primaryOperation != nil || $0.requiresLuminance
+                      selectedMaskComponent == nil || $0.orderedComponents.count > 1 || $0.primaryOperation != nil || $0.requiresLuminance
                         || $0.requiresColorRange || $0.brush != nil || $0.automatic != nil
                     } ?? false
                     let plane = model.sensorRaster?.luminance
@@ -213,7 +213,8 @@ struct CameraRawSheet: View {
                         colorPlane: model.sensorRaster?.colorRangeSamples,
                         showCoverage: true, photo: image, appearance: maskOverlayAppearance,
                         showLuminanceMap: false, interactive: true)
-                    } else if let mask = selectedMask, (showMaskOverlay && gradientTool == nil && combinedOverlay && mask.enabled) || luminanceMap {
+                    } else if let mask = selectedMask, !mask.orderedComponents.isEmpty,
+                      (showMaskOverlay && gradientTool == nil && combinedOverlay && mask.enabled) || luminanceMap {
                       RawCompoundMaskOverlay(layout: layout, mask: mask, luminance: plane,
                         colorPlane: model.sensorRaster?.colorRangeSamples,
                         showCoverage: showMaskOverlay && mask.enabled, photo: image, appearance: maskOverlayAppearance,
@@ -256,6 +257,9 @@ struct CameraRawSheet: View {
                       change: changeUprightGuides)
                   }
                 }
+                .simultaneousGesture(TapGesture().onEnded {
+                  if group == "Masking" { focusMaskCanvas() }
+                })
                 .frame(minWidth:geo.size.width,minHeight:geo.size.height)
             }
           }.background(Color(white:0.12)).clipped()
@@ -704,8 +708,7 @@ struct CameraRawSheet: View {
   }
 
   private var selectedMaskComponent: RawMaskComponent? {
-    guard let mask = selectedMask else { return nil }
-    return mask.orderedComponents.first { $0.id == componentSelection } ?? mask.primaryComponent
+    selectedMask?.orderedComponents.first { $0.id == componentSelection }
   }
 
   private var gradientCanvasSelection: RawLocalMask? {
@@ -825,6 +828,8 @@ struct CameraRawSheet: View {
             .disabled(localMasks.count >= RawLocalMask.maximumCount)
           Button("Duplicate and Invert Mask") { editMaskGroup(.duplicateAndInvert) }
             .disabled(!mask.canInvertGroup || localMasks.count >= RawLocalMask.maximumCount)
+          Divider()
+          Button("Delete Mask", role: .destructive, action: deleteMask)
         }
         .disabled(!model.ready)
         maskOverlayControls
@@ -837,43 +842,46 @@ struct CameraRawSheet: View {
         }
         .controlSize(.small)
         .disabled(model.guideLayout == nil)
+        if mask.orderedComponents.isEmpty {
+          Text("This mask has no components.").font(.caption).foregroundStyle(.secondary)
+        } else {
+          Picker("Component", selection: Binding(get: { selectedMaskComponent?.id }, set: {
+            componentSelection = $0
+            maskComponentError = nil
+            samplingLuminance = false
+            colorSampling = nil
+            cancelBrush()
+          })) {
+            Text("Entire Mask").tag(nil as UUID?)
+            ForEach(mask.orderedComponents) { component in
+              Text(component.name).tag(Optional(component.id))
+            }
+          }
+        }
         if let gradient = selectedMaskComponent {
           if gradient.automatic?.unavailableCoverage == true {
             Label("No matching People coverage in this photo", systemImage: "person.crop.circle.badge.questionmark")
               .font(.caption).foregroundStyle(.secondary)
           }
-          if mask.orderedComponents.count > 1 || mask.primaryOperation != nil || mask.primaryEnabled != nil {
-            Picker("Component", selection: Binding(get: { selectedMaskComponent?.id }, set: {
-              componentSelection = $0
-              maskComponentError = nil
-              samplingLuminance = false
-              colorSampling = nil
-              cancelBrush()
-            })) {
-              ForEach(mask.orderedComponents) { component in
-                Text(component.name).tag(Optional(component.id))
-              }
+          TextField("Component Name", text: $componentName)
+            .textFieldStyle(.roundedBorder)
+            .focused($editingComponentName)
+            .onSubmit { renameComponent(gradient.id) }
+            .onChange(of: editingComponentName) { _, editing in
+              if !editing { renameComponent(gradient.id) }
             }
-            TextField("Component Name", text: $componentName)
-              .textFieldStyle(.roundedBorder)
-              .focused($editingComponentName)
-              .onSubmit { renameComponent(gradient.id) }
-              .onChange(of: editingComponentName) { _, editing in
-                if !editing { renameComponent(gradient.id) }
-              }
-              .onChange(of: gradient.id, initial: true) { _, _ in componentName = gradient.name }
-              .onChange(of: gradient.name) { _, name in componentName = name }
-            Picker("Operation", selection: Binding(get: { selectedMaskComponent?.operation ?? .add }, set: { operation in
-              updateComponent { $0.operation = operation }
-            })) {
-              ForEach(RawMaskOperation.allCases, id: \.self) { operation in
-                Text(operation.rawValue.capitalized).tag(operation)
-              }
+            .onChange(of: gradient.id, initial: true) { _, _ in componentName = gradient.name }
+            .onChange(of: gradient.name) { _, name in componentName = name }
+          Picker("Operation", selection: Binding(get: { selectedMaskComponent?.operation ?? .add }, set: { operation in
+            updateComponent { $0.operation = operation }
+          })) {
+            ForEach(RawMaskOperation.allCases, id: \.self) { operation in
+              Text(operation.rawValue.capitalized).tag(operation)
             }
-            Toggle("Enable Component", isOn: Binding(get: { selectedMaskComponent?.enabled == true }, set: { enabled in
-              updateComponent { $0.enabled = enabled }
-            }))
           }
+          Toggle("Enable Component", isOn: Binding(get: { selectedMaskComponent?.enabled == true }, set: { enabled in
+            updateComponent { $0.enabled = enabled }
+          }))
           Menu("Component Actions") {
             Button("Duplicate Component", action: duplicateMaskComponent)
             if mask.orderedComponents.count > 1 {
@@ -882,9 +890,9 @@ struct CameraRawSheet: View {
                 .disabled(mask.orderedComponents.first?.id == gradient.id)
               Button("Move Later") { moveComponent(1) }
                 .disabled(mask.orderedComponents.last?.id == gradient.id)
-              Divider()
-              Button("Delete Component", role: .destructive, action: deleteComponent)
             }
+            Divider()
+            Button("Delete Component", role: .destructive) { deleteComponent() }
           }
           .disabled(!model.ready)
           if let maskComponentError {
@@ -898,7 +906,7 @@ struct CameraRawSheet: View {
             selectedMaskComponent?.inverted == true
           }, set: { inverted in
             updateComponent { $0.inverted = inverted }
-          })).keyboardShortcut("x", modifiers: [])
+          })).help("Invert the selected mask component (X).")
           if gradient.brush != nil, activeBrushTarget == nil {
             Button("Edit Brush", systemImage: "paintbrush.pointed") { beginBrush(.edit(mask.id, gradient.id)) }
               .help("Add or erase strokes in this Brush component.")
@@ -924,7 +932,6 @@ struct CameraRawSheet: View {
         Button("Reset Mask Adjustments") { updateMask { $0.adjustments = [:] } }
           .keyboardShortcut("r", modifiers: [.command, .option])
           .disabled(mask.adjustments.isEmpty)
-        Button("Delete Mask", role: .destructive, action: deleteMask)
       }
     }
   }
@@ -1243,8 +1250,7 @@ struct CameraRawSheet: View {
         samples.remove(at: index)
       }
       if samples.isEmpty {
-        if selectedMask?.orderedComponents.count == 1 { deleteMask() }
-        else { deleteComponent() }
+        deleteComponent()
         colorSampling = nil
         return
       }
@@ -1380,20 +1386,20 @@ struct CameraRawSheet: View {
   }
 
   private func deleteMask() {
-    guard var settings = model.sensorSettings, let active = selectedMask else { return }
-    cancelBrush()
-    settings.localMasks = localMasks.filter { $0.id != active.id }
-    maskSelection = settings.localMasks?.last?.id
-    componentSelection = nil
-    cancelGradient()
-    model.changeSensor(settings)
+    editMaskGroup(.delete)
   }
 
-  private func deleteComponent() {
-    guard let mask = selectedMask, let gradient = selectedMaskComponent, mask.orderedComponents.count > 1 else { return }
+  @discardableResult private func deleteComponent() -> Bool {
+    guard let mask = selectedMask, let component = selectedMaskComponent,
+      var settings = model.sensorSettings else { return false }
+    do { try settings.deleteMaskComponent(in: mask.id, componentID: component.id) }
+    catch { maskComponentError = error.localizedDescription; return false }
     cancelBrush()
-    let shapes = mask.orderedComponents.filter { $0.id != gradient.id }
-    commitComponents(shapes, in: mask, selection: shapes.first?.id)
+    cancelGradient()
+    componentSelection = nil
+    maskComponentError = nil
+    model.changeSensor(settings)
+    return true
   }
 
   private func commitComponents(_ components: [RawMaskComponent], in group: RawLocalMask, selection: UUID?) {
@@ -1421,6 +1427,7 @@ struct CameraRawSheet: View {
       componentSelection = copy
       maskComponentError = nil
       model.changeSensor(settings)
+      focusMaskCanvas()
     } catch {
       maskComponentError = error.localizedDescription
     }
@@ -1431,8 +1438,8 @@ struct CameraRawSheet: View {
       let id = try? settings.editMaskGroup(mask.id, action: action) else { return false }
     cancelBrush()
     cancelGradient()
-    if action.duplicates { componentSelection = nil }
-    maskSelection = id
+    if action.duplicates || action == .delete { componentSelection = nil }
+    maskSelection = action == .delete ? settings.localMasks?.last?.id : id
     model.changeSensor(settings)
     return true
   }
@@ -1542,7 +1549,7 @@ struct CameraRawSheet: View {
     }
     guard let action = RawMaskingShortcut.action(
       event.charactersIgnoringModifiers?.lowercased(), flags: event.modifierFlags) else { return false }
-    if peopleTarget != nil, action != .repeatComponent, action != .toggleOverlay, action != .toggleGuides, action != .invertGroup {
+    if peopleTarget != nil, [.linear, .radial, .addLinear, .luminance, .autoMask].contains(action) {
       cancelPeople()
     }
     switch action {
@@ -1555,6 +1562,14 @@ struct CameraRawSheet: View {
     case .invertGroup:
       guard group == "Masking", peopleTarget == nil, landscapeTarget == nil, objectTarget == nil else { return false }
       return editMaskGroup(.invert)
+    case .invertComponent, .deleteSelection:
+      guard group == "Masking", model.ready, peopleTarget == nil, landscapeTarget == nil,
+        objectTarget == nil, colorSampling == nil, !samplingLuminance, brushDraft == nil else { return false }
+      if action == .deleteSelection {
+        return selectedMaskComponent == nil ? editMaskGroup(.delete) : deleteComponent()
+      }
+      guard selectedMaskComponent != nil else { return false }
+      updateComponent { $0.inverted.toggle() }
     case .repeatComponent: return beginMaskUsingSelectedComponent()
     case .linear, .radial:
       guard localMasks.count < RawLocalMask.maximumCount else { return false }
@@ -1647,12 +1662,12 @@ struct CameraRawSheet: View {
       guard let brush = try? RawBrushMask(strokes: [stroke]) else { return nil }
       return RawLocalMask(name: "Mask", gradientName: "Brush 1", full: start, zero: end, brush: brush)
     case .component(let group, let operation):
-      guard var mask = localMasks.first(where: { $0.id == group }),
+      guard let mask = localMasks.first(where: { $0.id == group }),
         let brush = try? RawBrushMask(strokes: [stroke]) else { return nil }
       let component = RawMaskComponent(name: "Brush \(mask.orderedComponents.count + 1)", full: start, zero: end,
         operation: operation, brush: brush)
-      mask.additionalComponents = (mask.additionalComponents ?? []) + [component]
-      return mask
+      let components = mask.orderedComponents + [component]
+      return mask.replacingComponents(components[0], remaining: components.dropFirst())
     case .edit(let group, let component):
       guard var mask = localMasks.first(where: { $0.id == group }) else { return nil }
       var parts = mask.orderedComponents
@@ -2197,7 +2212,8 @@ enum RawOrientationShortcuts {
 }
 
 enum RawMaskingShortcut: Equatable {
-  case linear, radial, addLinear, luminance, autoMask, repeatComponent, toggleOverlay, toggleGuides, invertGroup
+  case linear, radial, addLinear, luminance, autoMask, repeatComponent, toggleOverlay, toggleGuides
+  case invertGroup, invertComponent, deleteSelection
 
   static func action(_ key: String?, flags: NSEvent.ModifierFlags) -> Self? {
     switch (key, flags.intersection([.command, .shift, .option, .control])) {
@@ -2210,6 +2226,8 @@ enum RawMaskingShortcut: Equatable {
     case ("y", []): .toggleOverlay
     case ("v", []): .toggleGuides
     case ("x", .option): .invertGroup
+    case ("x", []): .invertComponent
+    case ("\u{7f}", []), ("\u{8}", []): .deleteSelection
     default: nil
     }
   }

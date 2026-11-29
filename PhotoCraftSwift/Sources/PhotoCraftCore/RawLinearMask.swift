@@ -24,6 +24,7 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
   public var primaryOperation: RawMaskOperation?
   public var primaryEnabled: Bool?
   public var additionalComponents: [RawMaskComponent]?
+  public private(set) var emptyGroup: Bool?
   public var inverted: Bool
   public var enabled: Bool
   public var amount: Float
@@ -68,6 +69,12 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
 
   public func validate() throws {
     let components = orderedComponents
+    if emptyGroup == true {
+      let placeholder = removingAllComponents()
+      guard self == placeholder else {
+        throw CraftError.invalid("An empty RAW mask group cannot carry component settings.")
+      }
+    }
     guard Set(components.map(\.id)).count == components.count else {
       throw CraftError.invalid("Use unique component identifiers within each RAW mask.")
     }
@@ -104,13 +111,26 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
   }
 
   package func transformed(_ transform: Transform2D, widthScale: Double) throws -> Self {
+    guard emptyGroup != true else { return self }
     var result = self
     result.primaryComponent = try primaryComponent.transformed(transform, widthScale: widthScale)
     result.additionalComponents = try additionalComponents?.map { try $0.transformed(transform, widthScale: widthScale) }
     return result
   }
 
-  package var orderedComponents: [RawMaskComponent] { [primaryComponent] + (additionalComponents ?? []) }
+  package var orderedComponents: [RawMaskComponent] {
+    emptyGroup == true ? [] : [primaryComponent] + (additionalComponents ?? [])
+  }
+
+  package func removingAllComponents(groupID: UUID? = nil, groupName: String? = nil) -> Self {
+    let id = groupID ?? self.id
+    // Keep the legacy geometry fields inert when a reader sees the supplemental XMP.
+    var group = Self(id: id, gradientID: id, name: groupName ?? name, gradientName: "Empty",
+      full: PathPoint(0, 0), zero: PathPoint(1, 1), enabled: enabled, amount: amount,
+      adjustments: adjustments, primaryEnabled: false)
+    group.emptyGroup = true
+    return group
+  }
 
   package func replacingComponents(_ primary: RawMaskComponent, remaining: ArraySlice<RawMaskComponent>,
     groupID: UUID? = nil, groupName: String? = nil) -> Self {
@@ -165,7 +185,7 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
     }
   }
 
-  package var isIdentity: Bool { !enabled || amount == 0 || adjustments.values.allSatisfy { $0 == 0 } }
+  package var isIdentity: Bool { emptyGroup == true || !enabled || amount == 0 || adjustments.values.allSatisfy { $0 == 0 } }
 
   package var colorSettings: CameraRawSettings {
     var result = CameraRawSettings()

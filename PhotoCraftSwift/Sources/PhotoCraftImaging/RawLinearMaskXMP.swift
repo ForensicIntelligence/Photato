@@ -6,6 +6,8 @@ enum RawLinearMaskXMP {
   private static let crs = "http://ns.adobe.com/camera-raw-settings/1.0/"
   private static let rdf = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
   static let field = "MaskGroupBasedCorrections"
+  static let deleteField = "MaskDeleteOption"
+  static let mergeField = "MaskMergeOption"
 
   private static func adjustmentField(_ key: RawLinearMask.Adjustment) -> String {
     switch key {
@@ -23,18 +25,17 @@ enum RawLinearMaskXMP {
   }
 
   /// Keep unrepresented correction records from the input packet in place.
-  static func write(_ masks: [RawLinearMask], into packet: Data) throws -> Data {
+  static func write(_ masks: [RawLinearMask], into packet: Data, clearsMasksWhenEmpty: Bool = false) throws -> Data {
     let document = try XMLDocument(data: packet, options: [.nodeLoadExternalEntitiesNever])
+    let clearsMasks = masks.isEmpty && clearsMasksWhenEmpty
     let group: XMLElement
     if let existing = try groupList(in: document) {
       group = existing
     } else {
-      guard !masks.isEmpty else { return packet }
-      guard let description = try document.nodes(forXPath:
-        "//*[local-name()='RDF']/*[local-name()='Description']")
-        .compactMap({ $0 as? XMLElement }).first(where: { $0.uri == rdf && $0.parent?.uri == rdf }) else {
-        throw CraftError.invalid("The XMP packet has no Camera Raw description.")
+      if masks.isEmpty {
+        return clearsMasks ? try writeClearMaskFlag(in: document) : packet
       }
+      let description = try rootDescription(in: document)
       let property = XMLElement(name: "crs:\(field)", uri: crs)
       property.addNamespace(XMLNode.namespace(withName: "crs", stringValue: crs) as! XMLNode)
       group = XMLElement(name: "rdf:Seq", uri: rdf)
@@ -44,7 +45,7 @@ enum RawLinearMaskXMP {
     let prior = try elements(group, named: "li", uri: rdf).compactMap { element -> (XMLElement, RawLinearMask)? in
       try readCorrection(element).map { (element, $0) }
     }
-    if prior.map(\.1) == masks { return packet }
+    if prior.map(\.1) == masks && !clearsMasks { return packet }
     guard masks.allSatisfy(canWrite) else {
       throw CraftError.unsupported("Saving this Camera Raw color sample to XMP requires a supported color model.")
     }
@@ -77,6 +78,34 @@ enum RawLinearMaskXMP {
       }
       following = item
     }
+    if clearsMasks, elements(group, named: "li", uri: rdf).isEmpty {
+      group.parent?.detach()
+      return try writeClearMaskFlag(in: document)
+    }
+    return try serialized(document)
+  }
+
+  private static func rootDescription(in document: XMLDocument) throws -> XMLElement {
+    let nodes = try document.nodes(forXPath: "//*[local-name()='RDF']/*[local-name()='Description']")
+    guard let description = nodes.compactMap({ $0 as? XMLElement })
+      .first(where: { $0.uri == rdf && $0.parent?.uri == rdf }) else {
+      throw CraftError.invalid("The XMP packet has no Camera Raw description.")
+    }
+    return description
+  }
+
+  private static func writeClearMaskFlag(in document: XMLDocument) throws -> Data {
+    let description = try rootDescription(in: document)
+    for (name, value) in [(mergeField, "0"), (deleteField, "1")] {
+      description.attributes?.filter { $0.localName == name && $0.uri == crs }.forEach { $0.detach() }
+      elements(description, named: name, uri: crs).forEach { $0.detach() }
+      let attribute = XMLNode.attribute(withName: "crs:\(name)", uri: crs, stringValue: value) as! XMLNode
+      description.addAttribute(attribute)
+    }
+    return try serialized(document)
+  }
+
+  private static func serialized(_ document: XMLDocument) throws -> Data {
     let data = document.xmlData(options: [.nodeCompactEmptyElement])
     guard data.count <= CameraRawXMP.maximumBytes else {
       throw CraftError.invalid("The Camera Raw XMP exceeds its metadata size limit.")
@@ -333,7 +362,7 @@ enum RawLinearMaskXMP {
   }
 
   static func canWrite(_ mask: RawLocalMask) -> Bool {
-    guard !mask.orderedComponents.contains(where: { $0.automatic != nil }) else { return false }
+    guard mask.emptyGroup != true, !mask.orderedComponents.contains(where: { $0.automatic != nil }) else { return false }
     return mask.orderedComponents.compactMap(\.colorRange).allSatisfy { range in
       let arity = range.samples.first?.points.count
       return range.samples.allSatisfy { $0.points.count == arity && $0.interchangeModel != nil }
