@@ -5015,3 +5015,9 @@ In desktop Camera Raw Masking, N starts a new mask using the selected component 
 ### Camera Raw Filter automatic masks
 
 Use `cameraRaw.mask.detect` with a rendered RGB `layerID` and an `automaticMask` request. Subject, Sky and Background use the same on-device detectors as the Camera Raw workspace. Objects takes the normalized Brush or Rectangle Select guide. Landscape and People accept the same feature names and component operations as `raw.develop`. Pass `settings` to extend an existing rendered mask recipe or `filterID` to target the input of an existing Camera Raw Smart Filter. The response includes the updated settings, group and component IDs, and current revision. Apply the returned settings using `filter.apply` or `smartFilter.set`. Detection samples the layer in its local coordinates and preserves document pixels, selection and history. The native server rejects the result when the document revision or share changes during analysis.
+
+### Copy and paste Camera Raw settings on RGB layers
+
+`cameraRaw.settings.copy` returns a portable `recipe` for the given `layerID`. Select `groups` to include Masking. The `cameraRaw.settings.paste` command accepts that recipe and a recipient `layerID`. Supply `maskMode` as `merge` to retain existing mask groups or `replace` to replace them. The optional `filterID` reads an existing Camera Raw Smart Filter. Either command accepts an explicit `settings` object for an unsaved recipe.
+
+Pasting recalculates automatic coverage using the recipient layer. Photato retains the names, edits and component operations when a feature is absent, with empty coverage and a warning. Commands return a recipe or prepared settings without writing the system clipboard, changing pixels or creating a history entry. Apply the returned settings with `filter.apply` or `smartFilter.set`. Edited Smart Filters with unavailable automatic coverage require native archive version 113.

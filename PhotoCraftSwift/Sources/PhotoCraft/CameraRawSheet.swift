@@ -374,7 +374,7 @@ struct CameraRawSheet: View {
     HStack {
       if filmstrip == nil {
         RawSettingsClipboardControl(groups: model.clipboardGroups, enabled: model.ready && !exportingImage,
-          capture: model.copySettings, apply: model.pasteSettings, requiresMaskDecision: model.hasMaskPasteConflict,
+          capture: model.copySettings, apply: { try model.pasteSettings($0, maskMode: $1) }, requiresMaskDecision: model.hasMaskPasteConflict,
           showError: { clipboardError = $0 })
       }
       if model.pastingMasks {
@@ -865,11 +865,13 @@ struct CameraRawSheet: View {
             }
           }
         }
-        if let gradient = selectedMaskComponent {
-          if gradient.automatic?.unavailableCoverage == true {
-            Label("No matching People coverage in this photo", systemImage: "person.crop.circle.badge.questionmark")
+        ForEach(selectedMaskComponent.map { [$0] } ?? mask.orderedComponents) { part in
+          if let automatic = part.automatic, automatic.unavailableCoverage == true {
+            Label("No matching \(automatic.componentTitle) in this photo", systemImage: "exclamationmark.triangle")
               .font(.caption).foregroundStyle(.secondary)
           }
+        }
+        if let gradient = selectedMaskComponent {
           TextField("Component Name", text: $componentName)
             .textFieldStyle(.roundedBorder)
             .focused($editingComponentName)

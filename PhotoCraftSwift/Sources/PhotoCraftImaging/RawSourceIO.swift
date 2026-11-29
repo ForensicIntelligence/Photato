@@ -408,25 +408,36 @@ public enum RawSourceIO {
     }
 
     func coverage(_ region: RawAutomaticMask.Region, guide: RawObjectMaskGuide? = nil,
-      detector: any ForegroundDetecting,
-      objectDetector: any RegionObjectsDetecting = VisionForegroundDetector()) async throws -> RawAutomaticMask {
-      let found: SelectionMask
+      detector: any ForegroundDetecting, objectDetector: any RegionObjectsDetecting = VisionForegroundDetector(),
+      preservingUnavailable: Bool = false) async throws -> RawAutomaticMask {
+      let found: SelectionMask?
       if let guide {
         let transform = presentation.transform(width: 1, height: 1)
         let oriented = try guide.transformed(transform, widthScale: widthScale)
-        found = try await RawObjectMaskSelection.coverage(oriented, in: image, detector: objectDetector)
+        found = try await RawObjectMaskSelection.coverage(oriented, in: image, detector: objectDetector,
+          allowingEmpty: preservingUnavailable)
       } else if region == .sky {
-        found = try await RawSkyMaskDetector.shared.mask(in: image)
+        if preservingUnavailable { found = try await RawSkyMaskDetector.shared.maskIfDetected(in: image) }
+        else { found = try await RawSkyMaskDetector.shared.mask(in: image) }
       } else if region == .landscape || region == .people {
         throw CraftError.invalid("Choose the \(region.title) features to detect.")
+      } else if preservingUnavailable, let detector = detector as? any OptionalForegroundDetecting {
+        found = try await detector.maskIfPresent(for: image)
       } else {
         found = try await detector.mask(for: image)
       }
       try Task.checkCancellation()
-      guard found.width == image.width, found.height == image.height, found.bounds != nil else {
-        throw CraftError.invalid("The selection did not return coverage for this image.")
+      if let found {
+        guard found.width == image.width, found.height == image.height else {
+          throw CraftError.invalid("The detector returned coverage at the wrong dimensions.")
+        }
+        if found.bounds != nil {
+          return try RawAutomaticMask(region: region, coverage: found, orientation: presentation.inverse, objectGuide: guide)
+        }
       }
-      return try RawAutomaticMask(region: region, coverage: found, orientation: presentation.inverse, objectGuide: guide)
+      guard preservingUnavailable else { throw CraftError.invalid("The selection did not return coverage for this image.") }
+      return try RawAutomaticMask(region: region, coverage: SelectionMask.empty(width: 1, height: 1),
+        orientation: presentation.inverse, objectGuide: guide, unavailableCoverage: true)
     }
   }
 
@@ -452,6 +463,29 @@ public enum RawSourceIO {
     into target: RawDevelopment, data: Data, depth: PixelDepth, mode: RawMaskSyncMode,
     detector: any ForegroundDetecting = VisionForegroundDetector(),
     objectDetector: any RegionObjectsDetecting = VisionForegroundDetector()) async throws -> RawDevelopment {
+    try await synchronizingMasks(from: donor, sourceSize: sourceSize, into: target, mode: mode,
+      detector: detector, objectDetector: objectDetector, preservingUnavailable: false) {
+        let key = SensorKey(data: data, depth: depth == .u8 ? .u16 : depth, settings: target)
+        let sensor = try readSensor(key, settings: target)
+        return try await AutomaticMaskInput.prepare(.sensor(sensor, orientation: target.orientation))
+      }
+  }
+
+  /// Map manual components in normalized layer coordinates and re-detect automatic masks on the recipient.
+  package static func synchronizingMasks(from donor: RawDevelopment, sourceSize: CGSize?,
+    into target: RawDevelopment, rendered pixels: Surface, mode: RawMaskSyncMode,
+    detector: any ForegroundDetecting = VisionForegroundDetector(),
+    objectDetector: any RegionObjectsDetecting = VisionForegroundDetector()) async throws -> RawDevelopment {
+    try await synchronizingMasks(from: donor, sourceSize: sourceSize, into: target, mode: mode,
+      detector: detector, objectDetector: objectDetector, preservingUnavailable: true) {
+        try await AutomaticMaskInput.prepare(.rendered(pixels))
+      }
+  }
+
+  private static func synchronizingMasks(from donor: RawDevelopment, sourceSize: CGSize?,
+    into target: RawDevelopment, mode: RawMaskSyncMode, detector: any ForegroundDetecting,
+    objectDetector: any RegionObjectsDetecting, preservingUnavailable: Bool,
+    prepare: @Sendable () async throws -> AutomaticMaskInput) async throws -> RawDevelopment {
     let masks = donor.localMasks ?? []
     let old = target.localMasks ?? []
     let donorIDs = Set(masks.map(\.id))
@@ -464,20 +498,14 @@ public enum RawSourceIO {
     let swapsAxes = RawOrientation.forTransform(mapping)?.swapsAxes == true
     let widthScale = swapsAxes ? sourceSize.map { $0.width / $0.height } ?? 1 : 1
     let automatic = masks.flatMap { $0.orderedComponents.compactMap(\.automatic) }
-    let input: AutomaticMaskInput?
-    if automatic.isEmpty { input = nil }
-    else {
-      let key = SensorKey(data: data, depth: depth == .u8 ? .u16 : depth, settings: target)
-      let sensor = try readSensor(key, settings: target)
-      input = try await AutomaticMaskInput.prepare(.sensor(sensor, orientation: target.orientation))
-    }
+    let input = automatic.isEmpty ? nil : try await prepare()
     let detected: RawAutomaticMask?
     if let input, automatic.contains(where: { $0.region.usesSubjectCoverage }) {
-      detected = try await input.coverage(.subject, detector: detector)
+      detected = try await input.coverage(.subject, detector: detector, preservingUnavailable: preservingUnavailable)
     } else { detected = nil }
     let sky: RawAutomaticMask?
     if let input, automatic.contains(where: { $0.region == .sky }) {
-      sky = try await input.coverage(.sky, detector: detector)
+      sky = try await input.coverage(.sky, detector: detector, preservingUnavailable: preservingUnavailable)
     } else { sky = nil }
     let landscapeFeatures = Set(automatic.compactMap(\.landscapeFeatures))
     var seenPeople = Set<RawPeopleMaskRecipe>()
@@ -491,7 +519,7 @@ public enum RawSourceIO {
           $0.map(\.rawValue).lexicographicallyPrecedes($1.map(\.rawValue))
         }
         let analysis = try await RawLandscapeAnalysis.analyze(input.image, presentation: input.presentation, labels: labels)
-        let coverages = try await analysis.coverage(for: requests)
+        let coverages = try await analysis.coverage(for: requests, preservingUnavailable: preservingUnavailable)
         landscapes = Dictionary(uniqueKeysWithValues: zip(requests, coverages))
       }
       if !peopleRecipes.isEmpty {
@@ -510,7 +538,7 @@ public enum RawSourceIO {
           switch original.region {
           case .object:
             result.automatic = try await input.coverage(.object, guide: original.objectGuide,
-              detector: detector, objectDetector: objectDetector)
+              detector: detector, objectDetector: objectDetector, preservingUnavailable: preservingUnavailable)
           case .sky:
             result.automatic = sky
           case .landscape:

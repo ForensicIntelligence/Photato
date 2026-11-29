@@ -1,3 +1,15 @@
+## 2026-11-29 — Step 861 — Copy editable Camera Raw masks between RGB layers
+
+Copy Selected Edit Settings can carry Camera Raw masks from one RGB layer to another. Paste can merge or replace masks and recalculates automatic coverage on the recipient layer. A missing feature keeps its editable group and shows a warning. One Undo restores the previous settings.
+
+The fixed-order Exposure calculation produced identical output across the two architectures on 4,423,680 tested 16-bit channel values. Adobe model coverage, direct Adobe detector XMP import and byte-identical Adobe exposure remain open.
+
+Both optimized builds passed 636 selected methods. The Intel slice ran under Rosetta. The live workspace completed Copy Selected Edit Settings, Merge, Replace, Undo and Cancel with unchanged input files. The signed Universal macOS 14+ archive contains 104,201,802 bytes with SHA-256 `5125c7a2085e2b3433a9c19dd4712987a6da7aab7b1e7852bfd15f12f3e9bda3`.
+
+**Development progress.** 23d 16h 38m 47s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-861) · [Qualification](SOURCE_PUBLICATION_861.md).
+
 ## 2026-11-29 — Step 860 — Detect Camera Raw masks on rendered RGB layers
 
 Camera Raw Filter can detect Subject, Sky, Background, Objects, Landscape and People on rendered RGB layers. The authenticated API returns the editable mask recipe for the target layer. In the installed Adobe Camera Raw Filter, G starts a Linear Gradient and J starts a Radial Gradient. Photato now uses those keys in its rendered filter.
@@ -3511,11 +3523,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:860 -->
+<!-- current-status-step:861 -->
 
-Camera Raw Filter detects masks on ordinary RGB layers. The native filter and authenticated API share layer-local detection.
+Camera Raw Filter can copy masks between ordinary RGB layers. The native workspace and authenticated API share transfer and re-detection.
 
-[Development record](DEVLOG.md#dev-step-860) · [Qualification](SOURCE_PUBLICATION_860.md).
+[Development record](DEVLOG.md#dev-step-861) · [Qualification](SOURCE_PUBLICATION_861.md).
 
 <!-- current-status:end -->
 
@@ -4582,6 +4594,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 858 | [Automatically show Camera Raw mask coverage before adjustments](DEVLOG.md#dev-step-858) |
 | 2026-11-29 | 859 | [Edit Camera Raw masks on RGB layers](DEVLOG.md#dev-step-859) |
 | 2026-11-29 | 860 | [Detect Camera Raw masks on rendered RGB layers](DEVLOG.md#dev-step-860) |
+| 2026-11-29 | 861 | [Copy editable Camera Raw masks between RGB layers](DEVLOG.md#dev-step-861) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

@@ -879,7 +879,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 858 | 2026-11-29 | [Automatically show Camera Raw mask coverage before adjustments](#dev-step-858) |
 | 859 | 2026-11-29 | [Edit Camera Raw masks on RGB layers](#dev-step-859) |
 | 860 | 2026-11-29 | [Detect Camera Raw masks on rendered RGB layers](#dev-step-860) |
+| 861 | 2026-11-29 | [Copy editable Camera Raw masks between RGB layers](#dev-step-861) |
 <!-- history-index:end -->
+
+<a id="dev-step-861"></a>
+
+## 2026-11-29 — Step 861 — Copy editable Camera Raw masks between RGB layers
+
+**Qualified source checkpoint.** Build 860 is `fe0f128039d669a35b6149fe7701cd6941713e1f`.
+
+Copy Selected Edit Settings can carry Camera Raw masks from one RGB layer to another. Paste can merge or replace masks and recalculates automatic coverage on the recipient layer. A missing feature keeps its editable group and shows a warning. One Undo restores the previous settings.
+
+The live Adobe and Photato checks used the same landscape JPEG and RGB ramp. Merge kept the existing gradient and Replace removed it. Photato also returns portable recipes and prepared settings through two authenticated API commands. Native archive version 113 retains editable Smart Filters with unavailable automatic coverage.
+
+The fixed-order Exposure calculation produced identical output across the two architectures on 4,423,680 tested 16-bit channel values. Adobe model coverage, direct Adobe detector XMP import and byte-identical Adobe exposure remain open.
+
+Both optimized builds passed 636 selected methods. The Intel slice ran under Rosetta. The live workspace completed Copy Selected Edit Settings, Merge, Replace, Undo and Cancel with unchanged input files. The signed Universal macOS 14+ archive contains 104,201,802 bytes with SHA-256 `5125c7a2085e2b3433a9c19dd4712987a6da7aab7b1e7852bfd15f12f3e9bda3`.
+
+**Development progress.** 23d 16h 38m 47s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-860"></a>
 

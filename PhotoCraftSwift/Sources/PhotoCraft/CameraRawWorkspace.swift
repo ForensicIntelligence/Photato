@@ -147,61 +147,62 @@ import PhotoCraftImaging
     }
   }
   var clipboardGroups: [RawSettingsGroup] {
-    guard sensorSettings == nil else { return RawSettingsGroup.filmstripGroups }
-    return RawSettingsGroup.filmstripGroups.filter { $0 != .sensor && $0 != .cropAndGeometry && $0 != .masking }
+    if sensorSettings != nil { return RawSettingsGroup.filmstripGroups }
+    return RawSettingsRecipe.renderedGroups.filter { supportsRenderedMasking || $0 != .masking }
   }
 
   func copySettings(_ groups: Set<RawSettingsGroup>) throws -> RawSettingsRecipe? {
     guard !closed else { return nil }
-    var source = sensorSettings ?? RawDevelopment()
-    source.adjustments = settings
-    source.adjustments.renderedMasks = nil
-    return try RawSettingsRecipe(from: source, groups: groups.intersection(clipboardGroups), sensor: sensorInfo)
+    let selected = groups.intersection(clipboardGroups)
+    if var sensorSettings {
+      sensorSettings.adjustments = settings
+      return try RawSettingsRecipe(from: sensorSettings, groups: selected, sensor: sensorInfo)
+    }
+    return try RawSettingsRecipe(rendered: settings, groups: selected, image: renderedMaskInput)
   }
 
   func hasMaskPasteConflict(_ recipe: RawSettingsRecipe) -> Bool {
-    recipe.groups.contains(.masking) && sensorSettings?.localMasks?.isEmpty == false
+    recipe.groups.contains(.masking) && maskRecipe.localMasks?.isEmpty == false
   }
 
-  func pasteSettings(_ recipe: RawSettingsRecipe, maskMode: RawMaskSyncMode = .merge) throws {
+  func pasteSettings(_ recipe: RawSettingsRecipe, maskMode: RawMaskSyncMode = .merge,
+    detector: any ForegroundDetecting = VisionForegroundDetector()) throws {
     guard !closed else { return }
     if let sensorSettings {
       let target = try recipe.applying(to: sensorSettings, sensor: sensorInfo)
-      if recipe.groups.contains(.masking) { pasteMasks(recipe, into: target, mode: maskMode) }
-      else { changeSensor(target) }
+      guard recipe.groups.contains(.masking) else { changeSensor(target); return }
+      guard let document, let draft,
+        let source = document.layers.first(where: { $0.id == draft.id })?.smartObject else { return }
+      beginMaskPaste {
+        try await RawSourceIO.synchronizingMasks(from: recipe.settings,
+          sourceSize: recipe.sourceFrame?.geometrySize(for: recipe.settings.orientation), into: target,
+          data: source.data, depth: document.depth, mode: maskMode, detector: detector)
+      } apply: { self.changeSensor($0) }
+    } else if recipe.groups.contains(.masking), let input = renderedMaskInput {
+      let base = settings
+      beginMaskPaste {
+        try await recipe.applying(toRendered: base, input: input, mode: maskMode, detector: detector)
+      } apply: { self.change($0) }
     } else {
-      let supported = Set(recipe.groups).intersection(clipboardGroups)
-      guard !supported.isEmpty else {
-        throw CraftError.invalid("These settings require an original RAW source.")
-      }
-      var target = RawDevelopment()
-      target.adjustments = settings
-      target.adjustments.renderedMasks = nil
-      var adjusted = target.synchronizing(recipe.settings, groups: supported).adjustments
-      adjusted.renderedMasks = settings.renderedMasks
-      change(adjusted)
+      change(try recipe.applyingRenderedAdjustments(to: settings, mayMask: false))
     }
   }
 
-  private func pasteMasks(_ recipe: RawSettingsRecipe, into target: RawDevelopment, mode: RawMaskSyncMode) {
-    guard ready, sliderStart == nil, let document, let draft,
-      let source = document.layers.first(where: { $0.id == draft.id })?.smartObject else { return }
+  private func beginMaskPaste<Value: Sendable>(_ operation: @escaping @Sendable () async throws -> Value,
+    apply: @escaping @MainActor (Value) -> Void) {
+    guard ready, sliderStart == nil else { return }
     let token = generation
     pastingMasks = true
     automaticMaskError = nil
     automaticMaskTask = Task {
-      let worker = Task.detached(priority: .userInitiated) {
-        try await RawSourceIO.synchronizingMasks(from: recipe.settings,
-          sourceSize: recipe.sourceFrame?.geometrySize(for: recipe.settings.orientation), into: target,
-          data: source.data, depth: document.depth, mode: mode)
-      }
+      let worker = Task.detached(priority: .userInitiated, operation: operation)
       do {
         let result = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
         try Task.checkCancellation()
         guard !closed, generation == token else { return }
         automaticMaskTask = nil
         pastingMasks = false
-        changeSensor(result)
+        apply(result)
       } catch {
         guard !closed, generation == token, !Task.isCancelled else { return }
         automaticMaskError = error.localizedDescription

@@ -9,10 +9,10 @@ struct RawSettingsRecipe: Codable, Sendable {
     let width: Int
     let height: Int
 
-    var isValid: Bool {
-      (1...RawSourceIO.maximumDimension).contains(width)
-        && (1...RawSourceIO.maximumDimension).contains(height)
-        && width * height <= RawSourceIO.maximumPixels
+    func isValid(forCrop: Bool) -> Bool {
+      let dimensions = forCrop ? RawSourceIO.maximumDimension : Surface.maxDimension
+      let pixels = forCrop ? RawSourceIO.maximumPixels : Surface.maxPixels
+      return (1...dimensions).contains(width) && (1...dimensions).contains(height) && width <= pixels / height
     }
   }
 
@@ -21,8 +21,10 @@ struct RawSettingsRecipe: Codable, Sendable {
   let sourceSize: SourceSize?
   static let maximumBytes = RawDevelopment.maximumSettingsJSONBytes
   private static let standardRecipeBytes = 32_768
+  static let renderedGroups = RawSettingsGroup.filmstripGroups.filter { $0 != .sensor && $0 != .cropAndGeometry }
 
-  init(from source: RawDevelopment, groups requested: Set<RawSettingsGroup>, sensor: RawSourceIO.Info?) throws {
+  init(from source: RawDevelopment, groups requested: Set<RawSettingsGroup>, sensor: RawSourceIO.Info?,
+    renderedSize: SourceSize? = nil) throws {
     guard !requested.isEmpty else { throw CraftError.invalid("Select at least one Camera Raw settings group.") }
     var recipe = RawDevelopment().synchronizing(source, groups: requested)
     if recipe.geometry?.guided != nil { recipe.orientation = source.orientation }
@@ -49,10 +51,49 @@ struct RawSettingsRecipe: Codable, Sendable {
     }
     if let sensor, recipe.crop != nil || requested.contains(.masking) {
       sourceSize = SourceSize(width: sensor.nativeWidth, height: sensor.nativeHeight)
-    } else { sourceSize = nil }
+    } else { sourceSize = requested.contains(.masking) ? renderedSize : nil }
     try recipe.validate()
     settings = recipe
     groups = RawSettingsGroup.allCases.filter(requested.contains)
+  }
+
+  init(rendered settings: CameraRawSettings, groups: Set<RawSettingsGroup>, image: Surface?) throws {
+    let source = Self.renderedRecipe(settings)
+    let size = image.map { SourceSize(width: $0.width, height: $0.height) }
+    try self.init(from: source, groups: groups.intersection(Self.renderedGroups), sensor: nil, renderedSize: size)
+  }
+
+  private static func renderedRecipe(_ settings: CameraRawSettings) -> RawDevelopment {
+    var source = RawDevelopment()
+    source.adjustments = settings
+    source.adjustments.renderedMasks = nil
+    source.localMasks = settings.renderedMasks
+    return source
+  }
+
+  func applyingRenderedAdjustments(to base: CameraRawSettings, mayMask: Bool) throws -> CameraRawSettings {
+    var supported = Set(groups).intersection(Self.renderedGroups)
+    if !mayMask { supported.remove(.masking) }
+    guard !supported.isEmpty else {
+      throw CraftError.invalid("These settings require a compatible Camera Raw layer.")
+    }
+    var adjusted = Self.renderedRecipe(base).synchronizing(settings, groups: supported.subtracting([.masking])).adjustments
+    adjusted.renderedMasks = base.renderedMasks
+    return adjusted
+  }
+
+  func applying(toRendered base: CameraRawSettings, input: Surface, mode: RawMaskSyncMode,
+    detector: any ForegroundDetecting = VisionForegroundDetector()) async throws -> CameraRawSettings {
+    let adjusted = try applyingRenderedAdjustments(to: base, mayMask: true)
+    guard groups.contains(.masking) else { return adjusted }
+    let target = Self.renderedRecipe(adjusted)
+    let synchronized = try await RawSourceIO.synchronizingMasks(from: settings,
+      sourceSize: sourceFrame?.geometrySize(for: settings.orientation), into: target,
+      rendered: input, mode: mode, detector: detector)
+    var result = synchronized.adjustments
+    result.renderedMasks = synchronized.localMasks
+    try result.validate()
+    return result
   }
 
   var sourceFrame: RawCropSyncFrame? {
@@ -70,7 +111,7 @@ struct RawSettingsRecipe: Codable, Sendable {
     let recipe = try JSONDecoder().decode(Self.self, from: data)
     try recipe.checkSize(data.count)
     guard !recipe.groups.isEmpty, Set(recipe.groups).count == recipe.groups.count,
-      recipe.sourceSize.map({ $0.isValid && (recipe.groups.contains(.masking)
+      recipe.sourceSize.map({ $0.isValid(forCrop: recipe.settings.crop != nil) && (recipe.groups.contains(.masking)
         || (recipe.groups.contains(.cropAndGeometry) && recipe.settings.crop != nil)) }) ?? true else {
       throw CraftError.invalid("The Camera Raw clipboard contains an invalid recipe.")
     }
@@ -125,9 +166,9 @@ struct RawSettingsClipboardControl: View {
 
   var body: some View {
     Menu("Edit Settings", systemImage: "clipboard") {
-      Button("Copy Settings") { copy(defaults) }
-      Button("Copy Selected Settings…", action: chooseGroups)
-      Button("Paste Settings") { paste() }
+      Button("Copy Edit Settings") { copy(defaults) }
+      Button("Copy Selected Edit Settings…", action: chooseGroups)
+      Button("Paste Edit Settings") { paste() }
     }
     .labelStyle(.iconOnly)
     .help("Copy or paste Camera Raw adjustments.")

@@ -177,6 +177,14 @@ extension CraftDocument {
   public var requiresLayerStylesArchive: Bool { layers.contains { $0.style != nil } }
   public var minimumArchiveVersion: Int {
     if layers.contains(where: { layer in
+      layer.smartObject?.rawDevelopment?.localMasks?.contains(where: \.hasUnavailableAutomaticCoverage) == true
+        || layer.smartFilters?.filters.contains {
+          $0.filter.cameraRaw?.renderedMasks?.contains(where: \.hasUnavailableAutomaticCoverage) == true
+        } == true
+    }) {
+      return RawDevelopment.automaticMaskFallbackArchiveVersion
+    }
+    if layers.contains(where: { layer in
       layer.smartFilters?.filters.contains { $0.filter.cameraRaw?.renderedMasks?.isEmpty == false } == true
     }) {
       return CameraRawSettings.localMaskArchiveVersion

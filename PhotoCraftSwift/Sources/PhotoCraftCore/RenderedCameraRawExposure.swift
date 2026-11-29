@@ -7,15 +7,25 @@ import simd
 enum RenderedCameraRawExposure {
   private typealias RGB = SIMD3<Float>
 
-  private static let toWorking = simd_float3x3(rows: [
-    RGB(0.62740390, 0.32928304, 0.04331307),
-    RGB(0.06909729, 0.91954040, 0.01136232),
-    RGB(0.01639144, 0.08801331, 0.89559525)
+  private static func convert(_ rgb: RGB, matrix: simd_double3x3) -> RGB {
+    let value = SIMD3<Double>(Double(rgb.x), Double(rgb.y), Double(rgb.z))
+    // Evaluate each row in a fixed order before rounding to Float32.
+    let x = matrix.columns.0 * value.x
+    let y = matrix.columns.1 * value.y
+    let z = matrix.columns.2 * value.z
+    let result = (x + y) + z
+    return RGB(Float(result.x), Float(result.y), Float(result.z))
+  }
+
+  private static let toWorking = simd_double3x3(rows: [
+    SIMD3<Double>(0.62740390, 0.32928304, 0.04331307),
+    SIMD3<Double>(0.06909729, 0.91954040, 0.01136232),
+    SIMD3<Double>(0.01639144, 0.08801331, 0.89559525)
   ])
-  private static let toSRGB = simd_float3x3(rows: [
-    RGB(1.66049100, -0.58764114, -0.07284986),
-    RGB(-0.12455047, 1.13289990, -0.00834942),
-    RGB(-0.01815076, -0.10057890, 1.11872966)
+  private static let toSRGB = simd_double3x3(rows: [
+    SIMD3<Double>(1.66049100, -0.58764114, -0.07284986),
+    SIMD3<Double>(-0.12455047, 1.13289990, -0.00834942),
+    SIMD3<Double>(-0.01815076, -0.10057890, 1.11872966)
   ])
 
   private static let stops: [Float] = [-4, -2, -1, -0.5, 0, 0.5, 1, 2, 4]
@@ -29,12 +39,12 @@ enum RenderedCameraRawExposure {
     let lower = max(0, upper - 1)
     let fraction = upper == lower ? 0 : (bounded - stops[lower]) / (stops[upper] - stops[lower])
 
-    let working = toWorking * SRGBTransfer.linear(pixel).rgb
+    let working = convert(SRGBTransfer.linear(pixel).rgb, matrix: toWorking)
     let developed = RGB(tone(working.x, lower: lower, upper: upper, fraction: fraction),
       tone(working.y, lower: lower, upper: upper, fraction: fraction),
       tone(working.z, lower: lower, upper: upper, fraction: fraction))
     let extensionGain = exposure == bounded ? 1 : SRGBTransfer.roundedPower(2, exposure - bounded)
-    let encoded = toSRGB * (developed * extensionGain)
+    let encoded = convert(developed * extensionGain, matrix: toSRGB)
     return Pixel(SRGBTransfer.encoded(unit(encoded.x)), SRGBTransfer.encoded(unit(encoded.y)),
       SRGBTransfer.encoded(unit(encoded.z)), pixel.a)
   }

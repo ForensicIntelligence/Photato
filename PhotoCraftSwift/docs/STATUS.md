@@ -1,3 +1,5 @@
+> **Source checkpoint 861.** The rendered Camera Raw Filter transfers editable masks through the clipboard and authenticated API. [Qualification](SOURCE_PUBLICATION_861.md).
+
 > **Source checkpoint 860.** Camera Raw exposes on-device detector masks in the rendered filter and returns editable mask settings through the authenticated API. [Qualification](SOURCE_PUBLICATION_860.md).
 
 > **Source checkpoint 859.** Camera Raw Masking edits rendered RGB layers with layer-local coordinates, native preview, Smart Filter preservation and the authenticated filter route. [Qualification](SOURCE_PUBLICATION_859.md).

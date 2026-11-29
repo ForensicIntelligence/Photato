@@ -1,4 +1,4 @@
-import PhotoCraftCore
+@testable import PhotoCraftCore
 import PhotoCraftImaging
 import XCTest
 @testable import PhotoCraft
@@ -66,6 +66,24 @@ final class RenderedCameraRawMaskTests: XCTestCase {
       print("Adobe RGB/16 \(name): stock gray \(oldGray), calibrated gray \(newGray), stock color \(oldColor), calibrated color \(newColor)")
       XCTAssertLessThan(newGray.total, oldGray.total / 3, name)
       XCTAssertLessThan(newColor.total, oldColor.total * 3 / 4, name)
+    }
+  }
+
+  func testRenderedExposureKeepsSixteenBitRoundingAcrossArchitectures() {
+    let cases: [(SIMD3<UInt16>, Float, Float, SIMD3<UInt16>)] = [
+      (SIMD3(26586, 11796, 41287), -1, 230, SIMD3(17529, 6938, 28893)),
+      (SIMD3(37412, 11796, 41287), 1, 142, SIMD3(46201, 16257, 48788)),
+      (SIMD3(55413, 11796, 41287), 0.25, 166, SIMD3(57604, 13816, 43484)),
+      (SIMD3(3331, 11796, 41287), 4, 124, SIMD3(24423, 30517, 63477)),
+      (SIMD3(12300, 11796, 41287), -2, 11, SIMD3(11729, 11293, 40050)),
+      (SIMD3(15054, 11796, 41287), 8, 50, SIMD3(34080, 26290, 59812))
+    ]
+    for (input, exposure, weight, expected) in cases {
+      let pixel = Pixel(Float(input.x) / 65_535, Float(input.y) / 65_535, Float(input.z) / 65_535)
+      let result = RenderedCameraRawExposure.apply(pixel, stops: exposure * weight / 256).rgb
+      let codes = SIMD3(UInt16((result.x * 65_535).rounded()), UInt16((result.y * 65_535).rounded()),
+        UInt16((result.z * 65_535).rounded()))
+      XCTAssertEqual(codes, expected)
     }
   }
 

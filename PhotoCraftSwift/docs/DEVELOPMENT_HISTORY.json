@@ -11276,6 +11276,13 @@
       "link": "DEVLOG.md#dev-step-860",
       "section_sha256": "ac79a9bbc48933861ffc3c810195a1abcf45b1cd2c260e3ec4a47d5ff432d950",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-861",
+      "title": "2026-11-29 \u2014 Step 861 \u2014 Copy editable Camera Raw masks between RGB layers",
+      "link": "DEVLOG.md#dev-step-861",
+      "section_sha256": "57f87868993e292f9ca9831252a9a0848a9fc224d83d07f6ad3ec7ca65219c30",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14111,8 +14118,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "f32a75c00b7f843477b7da6fe94d58dbf46af349261ecec185360cc527a2e687",
-      "bytes": 197042,
+      "sha256": "b860b3a6f9fa20b6cdb416068a4609af0966540f9ca1a7379765468f0c667422",
+      "bytes": 197171,
       "rolling_current_snapshot": false
     },
     {
@@ -15833,8 +15840,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "b10f620a7f53c85c42b091469d0a3624b71374ce6b7464eea2984161a2fd7d87",
-      "bytes": 805999,
+      "sha256": "2cce94124b03ee88aa1420014a82cbe9ba3f5871444fd6af57660d39543c8fa3",
+      "bytes": 806967,
       "rolling_current_snapshot": false
     },
     {
@@ -16216,6 +16223,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/CAMERA_RAW_RENDERED_MASK_TRANSFER_REFERENCE_861.json",
+      "sha256": "b7a73e76024bcae8158a68b1cd39c04a0737b9563ae8824473b260896268f7a1",
+      "bytes": 7483,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/CAMERA_RAW_SKY_MASK_REFERENCE_849.json",
       "sha256": "a9e6185f42e8450132a39b9ee23aae3b4182621557e3fa889388b23e15f53e41",
       "bytes": 12842,
@@ -16553,8 +16566,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "8dbb0e38b3d040feb22bb178100545908cb1d83195daad26b33eec3134f794e0",
-      "bytes": 410306,
+      "sha256": "c1969764f6a23d25889fe23ea86275f6f3a84456a0ca4720629230b036a3eeb6",
+      "bytes": 410427,
       "rolling_current_snapshot": false
     },
     {
@@ -16673,8 +16686,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "15496c5cb763cc1e6e81780b1f09f536e83d02605a037a66a5d32b307be14e88",
-      "bytes": 243375,
+      "sha256": "93d70b4560130a8003abeee02800314f5998caab21e4c2cc8c0d00e464c9cbd2",
+      "bytes": 243611,
       "rolling_current_snapshot": false
     },
     {
@@ -16751,14 +16764,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "f9037b50d242bb6feb6d4b96d28a468864e6bc716a8d5c2cfd69481c6a843fe4",
-      "bytes": 1181536,
+      "sha256": "8ef117d365a0aa73e0895062b33955ec34eeae24c24c011ea95406af940057dd",
+      "bytes": 1182815,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "66b3a12c516aadc3cb9d6f8ac8b86387bc652f565015869fe62cf9beeb7a983d",
-      "bytes": 5364581,
+      "sha256": "2266bcc3015606c03e0fb97a2b85edd2c1310c0e5735035246c21f3fd0dfd148",
+      "bytes": 5366193,
       "rolling_current_snapshot": false
     },
     {
@@ -25240,6 +25253,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_861.json",
+      "sha256": "63cd9200ee2afca3ca21f83a152a55a18f147fdf6957af6c6d04b8384d1113e1",
+      "bytes": 55862,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_861.md",
+      "sha256": "78649f0876730362768dff8129ee06e7bdda7c69720e5b9b4869cac0dd11c7ef",
+      "bytes": 1760,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -25799,8 +25824,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "ef856f4ce9f3941fd073b52ab731fed38b097e9762271e11f320b00ea4001054",
-      "bytes": 541800,
+      "sha256": "6a829b631bfaa8c232321a67a68b25b0f7535ee71f0bb1f45e9906afd7a136a6",
+      "bytes": 541975,
       "rolling_current_snapshot": false
     },
     {
@@ -28313,8 +28338,8 @@
     }
   ],
   "counts": {
-    "milestones": 860,
-    "evidence_files": 2369,
+    "milestones": 861,
+    "evidence_files": 2372,
     "logs": 0,
     "missing_explicit_references": 704
   }

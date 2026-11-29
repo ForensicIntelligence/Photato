@@ -165,6 +165,7 @@ struct AutomationCommand: Sendable {
         }
         if name == CameraRawXMPAPI.name { properties[key] = CameraRawXMPAPI.schema(key); continue }
         if name == CameraRawDetectorAPI.name { properties[key] = CameraRawDetectorAPI.schema(key); continue }
+        if CameraRawClipboardAPI.names.contains(name) { properties[key] = CameraRawClipboardAPI.schema(key); continue }
         if name == RawSettingsCopyAPI.name { properties[key] = RawSettingsCopyAPI.schema(key); continue }
         if name == RawSynchronizationAPI.name { properties[key] = RawSynchronizationAPI.schema(key); continue }
         if name == RawOrientationAPI.name { properties[key] = RawOrientationAPI.schema(key); continue }
@@ -518,6 +519,7 @@ struct AutomationCommand: Sendable {
     .init(name: "smartFilter.maskFill", parameters: ["layerID": "uuid", "value": "Grayscale value"], description: "Fill the Smart Filter mask respecting selection coverage."),
     CameraRawXMPAPI.definition,
     CameraRawDetectorAPI.definition,
+  ] + CameraRawClipboardAPI.definitions + [
     RawSettingsCopyAPI.definition,
     RawSynchronizationAPI.definition,
     RawOrientationAPI.definition,

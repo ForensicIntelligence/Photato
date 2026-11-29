@@ -129,7 +129,8 @@ enum PhotatoHelpContent {
         "Press Y to toggle the coverage overlay and V to toggle gradient handles and brush outlines. Open Mask Overlay Options to choose a different view, change the tint or opacity, or inspect the unaffected area.",
         "Click a pin on the photo to select its component. Pins from the current mask appear alongside its handles. Turn on Show Unselected Mask Pins in Mask Overlay Options to include other masks.",
         "Automatically Toggle Overlay shows coverage on a new mask and hides it when you start adjusting the image. Press Y for a manual preview or turn off the automatic behavior in Mask Overlay Options.",
-        "Use Done to save eligible RAW settings or an XMP sidecar. Save Image exports developed pixels. On an RGB layer, open Filter > Camera Raw Filter and press M for Masking. G starts a Linear Gradient and J starts a Radial Gradient."
+        "Use Done to save eligible RAW settings or an XMP sidecar. Save Image exports developed pixels. On an RGB layer, open Filter > Camera Raw Filter and press M for Masking. G starts a Linear Gradient and J starts a Radial Gradient.",
+        "In Edit Settings, choose Copy Selected Edit Settings and select Masking. Paste Edit Settings on the recipient layer, then choose Merge or Replace when it already has masks. If a feature is absent, its mask appears with a warning."
       ], related: ["raw-subject", "raw-sky", "raw-landscape", "raw-people", "raw-object", "raw-brush", "raw-luminance", "raw-color-range", "adjust", "crop", "save"], target: "File > Open…"),
     .init(id: "raw-subject", category: "Color & Effects", title: "Mask the subject or background of a RAW photo",
       keywords: "Camera Raw automatic mask subject background Apple Vision local select overlay exposure XMP",

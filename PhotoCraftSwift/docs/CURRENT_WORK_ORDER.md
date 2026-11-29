@@ -1,3 +1,5 @@
+**Camera Raw Masking.** Load supported Adobe detector recipes from XMP in the rendered Camera Raw Filter. Recalculate coverage on the recipient layer and retain existing native XMP coverage. [Qualification](SOURCE_PUBLICATION_861.md).
+
 **Camera Raw Masking.** Copy and paste rendered Camera Raw masks between layers. Keep the incoming mask and warn when re-detection finds no matching feature. [Qualification](SOURCE_PUBLICATION_860.md).
 
 **Camera Raw Masking.** Extend automatic detector creation to Camera Raw Filter on RGB layers. Continue matching Exposure with independent color and high-precision Adobe renders. [Qualification](SOURCE_PUBLICATION_859.md).

@@ -24,9 +24,9 @@ package struct RawLandscapeAnalysis: Sendable {
     return Self(image: image, presentation: presentation, labels: labels, sky: sky, features: features)
   }
 
-  package func coverage(for groups: [[RawLandscapeFeature]]) async throws -> [RawAutomaticMask] {
+  package func coverage(for groups: [[RawLandscapeFeature]], preservingUnavailable: Bool = false) async throws -> [RawAutomaticMask] {
     let worker = Task.detached(priority: .userInitiated) {
-      try groups.map { try mask(for: $0) }
+      try groups.map { try mask(for: $0, preservingUnavailable: preservingUnavailable) }
     }
     return try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
   }
@@ -53,24 +53,34 @@ package struct RawLandscapeAnalysis: Sendable {
       additionalComponents: Array(parts.dropFirst()), automatic: first.automatic)
   }
 
-  private func mask(for requested: [RawLandscapeFeature]) throws -> RawAutomaticMask {
+  private func mask(for requested: [RawLandscapeFeature], preservingUnavailable: Bool) throws -> RawAutomaticMask {
     try Task.checkCancellation()
     let chosen = Set(requested)
-    guard !chosen.isEmpty, chosen.isSubset(of: features) else {
+    guard !chosen.isEmpty, preservingUnavailable || chosen.isSubset(of: features) else {
       throw CraftError.invalid("One or more selected Landscape features were not detected in this photo.")
     }
+    let detected = chosen.intersection(features)
     let orientation = presentation.inverse
     if requested == [.sky], let sky {
       return try RawAutomaticMask(region: .sky, coverage: sky, orientation: orientation)
     }
-    let side = max(labels.width, labels.height)
-    let fittedSide = max(2, side)
-    let probability = labels.samples(for: chosen.subtracting([.sky]), side: fittedSide)
-    guard var coverage = try SkySelection.refineModelMask(image, side: fittedSide, probabilities: probability) else {
-      throw CraftError.invalid("No matching Landscape region was found.")
+    var coverage: SelectionMask?
+    let classified = detected.subtracting([.sky])
+    if !classified.isEmpty {
+      let side = max(2, max(labels.width, labels.height))
+      let probabilities = labels.samples(for: classified, side: side)
+      coverage = try SkySelection.refineModelMask(image, side: side, probabilities: probabilities)
     }
-    if chosen.contains(.sky), let sky { coverage = try coverage.combined(with: sky, mode: .add) }
-    return try RawAutomaticMask(region: .landscape, coverage: coverage, orientation: orientation,
-      landscapeFeatures: requested)
+    if !preservingUnavailable, coverage == nil { throw CraftError.invalid("No matching Landscape region was found.") }
+    if detected.contains(.sky), let sky {
+      coverage = try coverage?.combined(with: sky, mode: .add) ?? sky
+    }
+    if let coverage {
+      return try RawAutomaticMask(region: .landscape, coverage: coverage, orientation: orientation,
+        landscapeFeatures: requested)
+    }
+    guard preservingUnavailable else { throw CraftError.invalid("No matching Landscape region was found.") }
+    return try RawAutomaticMask(region: .landscape, coverage: SelectionMask.empty(width: 1, height: 1),
+      orientation: orientation, landscapeFeatures: requested, unavailableCoverage: true)
   }
 }

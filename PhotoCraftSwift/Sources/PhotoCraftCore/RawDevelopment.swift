@@ -102,6 +102,7 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
 
   public static let peopleMaskArchiveVersion = 108
   public static let peopleMaskFallbackArchiveVersion = 109
+  public static let automaticMaskFallbackArchiveVersion = 113
   public static let scopedMaskComponentArchiveVersion = 110
   public static let emptyMaskGroupArchiveVersion = 111
 

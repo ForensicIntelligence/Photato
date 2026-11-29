@@ -480,12 +480,11 @@ enum RawLinearMaskAPI {
             "matchedPersonIndex": personIndexSchema],
           "dependentRequired": ["synchronizeAll": ["personIndex"], "matchedPersonIndex": ["personIndex"]],
           "not": ["required": ["synchronizeAll", "matchedPersonIndex"]]],
-        "unavailableCoverage": ["const": true, "description": "A synchronized People component with no detected coverage."],
+        "unavailableCoverage": ["const": true, "description": "A transferred automatic component with no detected coverage."],
         "deflatedCoverage": ["type": "string", "contentEncoding": "base64",
           "description": "A zlib stream containing one UInt8 alpha sample per pixel in top-left row order."]],
       "allOf": [requiresAutomaticField("objectGuide", for: "object"),
-        requiresAutomaticField("landscapeFeatures", for: "landscape"), requiresAutomaticField("peopleRecipe", for: "people"),
-        ["if": ["required": ["unavailableCoverage"]], "then": ["properties": ["region": ["const": "people"]]]]]]
+        requiresAutomaticField("landscapeFeatures", for: "landscape"), requiresAutomaticField("peopleRecipe", for: "people")]]
     let shapes = ["radial": radial, "luminance": luminance, "colorRange": colorRange, "brush": brush,
       "automatic": automatic]
     let shapeKeys = shapes.keys.sorted()

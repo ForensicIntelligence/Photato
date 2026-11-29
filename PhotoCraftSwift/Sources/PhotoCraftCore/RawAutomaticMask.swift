@@ -31,8 +31,8 @@ public struct RawAutomaticMask: Codable, Equatable, Sendable {
     self.objectGuide = objectGuide
     self.landscapeFeatures = landscapeFeatures
     self.peopleRecipe = peopleRecipe
-    guard !unavailableCoverage || region == .people && coverage.bounds == nil else {
-      throw CraftError.invalid("Only an empty People mask can have unavailable coverage.")
+    guard !unavailableCoverage || coverage.bounds == nil else {
+      throw CraftError.invalid("Only an empty automatic mask can have unavailable coverage.")
     }
     self.unavailableCoverage = unavailableCoverage ? true : nil
     let count = try Self.sampleCount(width: coverage.width, height: coverage.height)
@@ -93,7 +93,7 @@ public struct RawAutomaticMask: Codable, Equatable, Sendable {
 
   package func sampler() -> RawAutomaticMaskCoverage {
     RawAutomaticMaskCoverage(width: width, height: height, samples: samples,
-      transform: orientation.inverse.transform(width: 1, height: 1), complement: region == .background)
+      transform: orientation.inverse.transform(width: 1, height: 1), complement: region == .background && unavailableCoverage != true)
   }
 
   private enum CodingKeys: String, CodingKey {
@@ -130,8 +130,8 @@ public struct RawAutomaticMask: Codable, Equatable, Sendable {
       throw CraftError.invalid("Corrupt RAW automatic-mask coverage.")
     }
     unavailableCoverage = try values.decodeIfPresent(Bool.self, forKey: .unavailableCoverage)
-    guard unavailableCoverage == nil || unavailableCoverage == true && region == .people && decoded.allSatisfy({ $0 == 0 }) else {
-      throw CraftError.invalid("Only an empty People mask can have unavailable coverage.")
+    guard unavailableCoverage == nil || unavailableCoverage == true && decoded.allSatisfy({ $0 == 0 }) else {
+      throw CraftError.invalid("Only an empty automatic mask can have unavailable coverage.")
     }
     samples = decoded
   }

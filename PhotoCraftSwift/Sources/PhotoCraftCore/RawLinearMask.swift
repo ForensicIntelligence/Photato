@@ -189,7 +189,15 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
 
   package var hasPeopleFallback: Bool {
     orderedComponents.contains { component in
-      component.automatic?.unavailableCoverage == true || component.automatic?.peopleRecipe?.matchedPersonIndex != nil
+      (component.automatic?.region == .people && component.automatic?.unavailableCoverage == true)
+        || component.automatic?.peopleRecipe?.matchedPersonIndex != nil
+    }
+  }
+
+  package var hasUnavailableAutomaticCoverage: Bool {
+    orderedComponents.contains {
+      guard let automatic = $0.automatic else { return false }
+      return automatic.region != .people && automatic.unavailableCoverage == true
     }
   }
 

@@ -21,7 +21,11 @@ public protocol RegionObjectsDetecting: Sendable {
   func mask(for image: Surface, guidedBy region: SelectionMask) async throws -> SelectionMask
 }
 
-public struct VisionForegroundDetector: OptionalForegroundDetecting, ObjectDetecting, AllObjectsDetecting, RegionObjectsDetecting {
+package protocol OptionalRegionObjectsDetecting: RegionObjectsDetecting {
+  func maskIfPresent(for image: Surface, guidedBy region: SelectionMask) async throws -> SelectionMask?
+}
+
+public struct VisionForegroundDetector: OptionalForegroundDetecting, ObjectDetecting, AllObjectsDetecting, OptionalRegionObjectsDetecting {
   public init() {}
   // Vision explicitly supports cancelling requests while perform is in progress.
   private final class Request: @unchecked Sendable {
@@ -37,10 +41,19 @@ public struct VisionForegroundDetector: OptionalForegroundDetecting, ObjectDetec
     try await detect(image, point: nil, allObjects: false, allowEmpty: true).first?.mask
   }
   public func mask(for image: Surface, guidedBy region: SelectionMask) async throws -> SelectionMask {
+    try checkGuide(region, in: image)
+    return try await detect(image, point: nil, allObjects: false, region: region)[0].mask
+  }
+
+  package func maskIfPresent(for image: Surface, guidedBy region: SelectionMask) async throws -> SelectionMask? {
+    try checkGuide(region, in: image)
+    return try await detect(image, point: nil, allObjects: false, allowEmpty: true, region: region).first?.mask
+  }
+
+  private func checkGuide(_ region: SelectionMask, in image: Surface) throws {
     guard image.width == region.width, image.height == region.height, region.bounds != nil else {
       throw CraftError.invalid("Object analysis requires a guide matching the image.")
     }
-    return try await detect(image, point: nil, allObjects: false, region: region)[0].mask
   }
 
   private func detect(_ image:Surface,point:PathPoint?,allObjects:Bool,allowEmpty:Bool = false,
@@ -66,7 +79,9 @@ public struct VisionForegroundDetector: OptionalForegroundDetecting, ObjectDetec
         guard label>0,observation.allInstances.contains(label) else {throw CraftError.invalid("No foreground object at this point. Choose a distinct object or paint its mask manually.")}
         instances=IndexSet(integer:label)
       } else if let region {
-        instances = try Self.instances(overlapping: region, labels: observation.instanceMask, valid: observation.allInstances)
+        instances = try Self.instances(overlapping: region, labels: observation.instanceMask,
+          valid: observation.allInstances, allowEmpty: allowEmpty)
+        if instances.isEmpty { return [DetectedObjectMask]() }
       } else {instances=observation.allInstances}
       if allObjects {try MaskAllObjectsEdit.checkBudget(width:image.width,height:image.height,count:instances.count)}
       let sets = allObjects ? instances.map { IndexSet(integer:$0) } : [instances]
@@ -84,7 +99,7 @@ public struct VisionForegroundDetector: OptionalForegroundDetecting, ObjectDetec
     })
   }
   package static func instances(overlapping region: SelectionMask, labels: CVPixelBuffer,
-    valid: IndexSet) throws -> IndexSet {
+    valid: IndexSet, allowEmpty: Bool = false) throws -> IndexSet {
     let width = CVPixelBufferGetWidth(labels), height = CVPixelBufferGetHeight(labels)
     guard width > 0, height > 0, CVPixelBufferGetPixelFormatType(labels) == kCVPixelFormatType_OneComponent8,
       CVPixelBufferLockBaseAddress(labels, .readOnly) == kCVReturnSuccess else {
@@ -115,7 +130,7 @@ public struct VisionForegroundDetector: OptionalForegroundDetecting, ObjectDetec
     let selected = IndexSet(valid.filter {
       (1...255).contains($0) && hits[$0] > 0 && hits[$0] * 8 >= min(area[$0], guideArea)
     })
-    guard !selected.isEmpty else { throw CraftError.invalid("No object overlaps the selection guide.") }
+    guard allowEmpty || !selected.isEmpty else { throw CraftError.invalid("No object overlaps the selection guide.") }
     return selected
   }
 

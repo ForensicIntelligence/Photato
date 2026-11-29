@@ -1,0 +1,143 @@
+{
+  "status": "qualified",
+  "adobeVersion": "Photoshop 2026 / Camera Raw Filter 18.1.1",
+  "donor": {
+    "filename": "Rendered-Landscape-QA.jpg",
+    "sha256": "496137f349302da4475f8c50b8bd66da2de45e2adb92257f66de44b6f1c6401a"
+  },
+  "recipient": {
+    "filename": "Raster-Masking-Reference.png",
+    "sha256": "d54c143136b50327d8e8e2934087fbf37febc602347cc49f4b2fe07769436957"
+  },
+  "sourceXMP": {
+    "filename": "Adobe-RGB-Landscape-Separate.xmp",
+    "sha256": "e4f094af1ed0e141ec1c3438fe11b001e8eac05f57eccaced0bb79460db6eab8"
+  },
+  "recipientXMP": {
+    "filename": "Adobe-RGB-Landscape-Paste-Missing.xmp",
+    "sha256": "e4f094af1ed0e141ec1c3438fe11b001e8eac05f57eccaced0bb79460db6eab8"
+  },
+  "observed": {
+    "copiedGroup": "Masking",
+    "firstPaste": [
+      "Mountains",
+      "Architecture"
+    ],
+    "missingCoverageMessage": "Unable to select mountains in this photo.",
+    "groupConflictActions": [
+      "Merge",
+      "Replace",
+      "Cancel"
+    ],
+    "mergeGroups": [
+      "Mask 1",
+      "Mountains",
+      "Architecture"
+    ],
+    "replaceGroups": [
+      "Mountains",
+      "Architecture"
+    ],
+    "xmpHasSameBytesEvenWhenRecipientCannotDetect": true
+  },
+  "documentsClosedWithoutSaving": true,
+  "publishedDocumentation": "https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/introduction-camera-raw.html",
+  "gaps": [
+    "Adobe Mask/Image XMP carries recipes and no baked alpha. This checkpoint transfers the Photato recipe format.",
+    "Adobe model coverage and classification remain different."
+  ],
+  "renderedExposureArchitecture": {
+    "method": "Compile the existing Exposure model and the fixed-order Double matrix variant for Apple Silicon and Rosetta Intel. Apply six signed and weighted settings to the first 240 rows of the RGB/16 calibration image. Compare normalized 16-bit sample words.",
+    "results": {
+      "Model": {
+        "samples": 4423680,
+        "differing": 2376,
+        "maximum": 1,
+        "sha256": {
+          "arm64": "d2a2505d1df31fe92ce339c51824053df71276be09b1994ab4dae91d2437c6f4",
+          "x86_64": "99757526240ffa3dec248e62f10fa475f432b56604122f903fc2434d3d3b91ff"
+        }
+      },
+      "ModelDeterministic": {
+        "samples": 4423680,
+        "differing": 0,
+        "maximum": 0,
+        "sha256": {
+          "arm64": "8c93c0ac4f70efa4068250c1517c2905e6b37cd06ab357c9f685bf86eba3f860",
+          "x86_64": "8c93c0ac4f70efa4068250c1517c2905e6b37cd06ab357c9f685bf86eba3f860"
+        }
+      }
+    },
+    "nativeChange": "Evaluate color matrix terms in a fixed order with Double accumulation before rounding to Float32."
+  },
+  "adobeDefaultCopyObserved": "The plain Copy Edit Settings command did not transfer a neutral Linear Gradient in the installed Filter.",
+  "nativeClipboardLive": {
+    "qa": "Photato 861 Xcode Debug",
+    "maskingGroupOnly": true,
+    "mergeGroups": [
+      "Mask 1",
+      "Architecture",
+      "Mountains"
+    ],
+    "replaceGroups": [
+      "Architecture",
+      "Mountains"
+    ],
+    "undoRestoredMergedGroups": true,
+    "noMatchingFeatureWarning": [
+      "Mountains",
+      "Architecture"
+    ],
+    "sourceAndRecipientUnchanged": true
+  },
+  "debug86102": {
+    "passed": 34,
+    "failures": 0,
+    "beforeDeterministicMatrixChange": true
+  },
+  "debug86103": {
+    "passed": 35,
+    "failed": 0,
+    "methods": [
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedCameraRawReadsAdobeMasksAndPreservesPixelsOutsideCoverage",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedExposureImprovesSignedAndHeldOutRGB16Reference",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedExposureKeepsSixteenBitRoundingAcrossArchitectures",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedMaskFilterKeepsLayerCoordinatesHistoryAndSmartFilterRecipe",
+      "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testRenderedMaskDetectionUsesLayerCoordinatesAndKeepsTheRecipeEditable",
+      "PhotoCraftAppTests.RawLandscapeWorkflowTests testRenderedLandscapeCreatesSeparateArchitectureAndMountainMasks",
+      "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testChangingTheRawDraftCancelsLateAutomaticDetection",
+      "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testAutomaticRawAPIHistoryDNGAndArchiveRetainCoverage",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testAutomaticRawMaskOverlayChangesAtAdjustmentBoundaries",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRenderedGradientShortcutsMatchTheInstalledFilter",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawRadialPreviewMatchesSampledFeatherWithoutContourBands",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawOrientationAfterCropMatchesHTTPAndDNGWithoutRewritingSensorData",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testAuthorizedCameraRawPreferencesControlFutureNativeAndAPISaves",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testCameraRawSettingsMenuAndPersistentStorageChoice",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskPinsFollowThePreviewAndKeepScopedComponentIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedRawInspectionReportsProjectedMaskPins",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMixedMaskDeletionPreservesTheRemainingSubtractComponent",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeEmptyMaskXMPExplicitlyClearsPreviouslyAppliedMasks",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskDeletionPreservesEmptyGroupAndUndoHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskComponentCopiesMatchZoomAndEdgePlacement",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskComponentCopyUsesDisplaySizeAndKeepsHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskGroupEditsKeepTheComponentsAndScopedIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskGroupDuplicationAndInversionAreUndoable",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testCompoundGradientRawAPIKeepsGeometrySourceAndHistory",
+      "PhotoCraftAppTests.RawLinearMaskTests testWholeGroupInversionComplementsSoftAddSubtractAndIntersection",
+      "PhotoCraftAppTests.RawLinearMaskTests testAdobeLinearMaskValuesSurviveEditsAndKeepOpaqueCorrections",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeoplePersistsSeparateCombinedAndIntersectionRecipes",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleValidatesRegionAndMutuallyExclusiveFeatures",
+      "PhotoCraftAppTests.RawPeopleMaskTests testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testFilmstripMaskSynchronizationMergeReplaceAndUndo",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedSettingsPasteRecalculatesCoverageAndMergesOrReplacesInOneUndo",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testAuthenticatedRenderedClipboardRetainsUnavailableCoverageThroughSmartFilterArchive",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testAuthenticatedMaskSynchronizationRollsBackWhenARecipientCannotBeAnalyzed"
+    ]
+  },
+  "optimizedCounts": {
+    "arm64": 636,
+    "x86_64": 636
+  }
+}

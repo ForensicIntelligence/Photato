@@ -22,9 +22,10 @@ extension CameraRawSettings {
     return ["type":"object","additionalProperties":false,"properties":properties]
   }
   static var apiCapabilities: [String:Any] {
-    ["schema":apiSchema,"commands":["filter.apply","smartFilter.set",CameraRawXMPAPI.name,CameraRawDetectorAPI.name],"nativeArchiveVersion":21,
+    ["schema":apiSchema,"commands":["filter.apply","smartFilter.set",CameraRawXMPAPI.name,CameraRawDetectorAPI.name] + CameraRawClipboardAPI.names,"nativeArchiveVersion":21,
      "maskArchiveVersion":CameraRawSettings.localMaskArchiveVersion,
      "maskDetectionResultSchema":CameraRawDetectorAPI.resultSchema,
+     "settingsClipboard":CameraRawClipboardAPI.capabilities,
      "renderedGradientShortcuts":["linear":"G","radial":"J"],
      "localMaskCoordinates":"Normalized pixels of the layer or Smart Filter input.",
      "preset":"Load or save standard Camera Raw XMP for supported controls. Photato JSON presets retain all native values. XMP conversion is available through cameraRaw.settings.convert.",
@@ -165,18 +166,18 @@ enum CameraRawDetectorAPI {
   }
 }
 
-extension AutomationService {
-  func detectCameraRawMask(_ command: AutomationCommand, document: CraftNSDocument, shareID: UUID)
-    async throws -> [String: Any] {
-    let store = document.store
-    let original = store.document
-    let expected = revision(store)
-    guard command.revision == expected else { throw AutomationFailure(status: 409, message: "Stale document revision.") }
-    let layerID = try command.actionUUID("layerID")
-    guard original.colorMode == .rgb, let layer = original.layers.first(where: { $0.id == layerID }) else {
+private struct CameraRawAutomationTarget: Sendable {
+  let layerID: UUID
+  let filterID: UUID?
+  let settings: CameraRawSettings
+
+  init(_ command: AutomationCommand, layerIn document: CraftDocument) throws {
+    layerID = try command.actionUUID("layerID")
+    let id = layerID
+    guard document.colorMode == .rgb, let layer = document.layers.first(where: { $0.id == id }) else {
       throw AutomationFailure(status: 422, message: "Select an RGB image layer.")
     }
-    let filterID = try command.parameters["filterID"].map { _ in try command.actionUUID("filterID") }
+    filterID = try command.parameters["filterID"].map { _ in try command.actionUUID("filterID") }
     let existing: CameraRawSettings?
     if let filterID {
       guard let filter = layer.smartFilters?.filters.first(where: { $0.id == filterID }),
@@ -185,23 +186,134 @@ extension AutomationService {
       }
       existing = filter.filter.cameraRaw
     } else { existing = nil }
-
     let supplied: CameraRawSettings?
     do {
       supplied = try command.parameters["settings"].map { value in
         try CameraRawSettings.decodeJSON(JSONSerialization.data(withJSONObject: value.jsonValue, options: .fragmentsAllowed))
       }
     } catch { throw AutomationFailure(status: 400, message: error.localizedDescription) }
-    let base = supplied ?? existing ?? CameraRawSettings()
-    let request = try command.automaticCameraRawMaskRequest()
-    let detector = store.foregroundDetector
+    settings = supplied ?? existing ?? CameraRawSettings()
+  }
+
+  func input(in document: CraftDocument) throws -> Surface {
     let draft = FilterDraft(id: layerID, filter: RasterFilter(.cameraRaw), filterID: filterID)
+    guard case .raster(let input) = try draft.inputLayer(in: document).content else {
+      throw CraftError.invalid("Select an RGB image layer.")
+    }
+    return input
+  }
+}
+
+enum CameraRawClipboardAPI {
+  static let copy = "cameraRaw.settings.copy"
+  static let paste = "cameraRaw.settings.paste"
+  static let names = [copy, paste]
+  private static let layer = ["layerID": "Rendered RGB layer UUID", "filterID": "Optional Camera Raw Smart Filter UUID",
+    "settings": "Optional settings in place of the selected Smart Filter settings"]
+  static let definitions: [AutomationCommand.Definition] = [
+    .init(name: copy, parameters: layer.merging(["groups": "Settings groups to copy"]) { _, key in key },
+      description: "Copy rendered Camera Raw settings into a portable recipe. The document is unchanged.",
+      optionalParameters: ["filterID", "settings", "groups"]),
+    .init(name: paste, parameters: layer.merging(["recipe": "Camera Raw settings recipe",
+      "maskMode": "Merge or replace the destination masks"]) { _, key in key },
+      description: "Prepare Camera Raw settings for an RGB layer and recalculate automatic masks on that layer.",
+      optionalParameters: ["filterID", "settings", "maskMode"]),
+  ]
+
+  static var capabilities: [String: Any] {
+    ["copyCommand": copy, "pasteCommand": paste, "groups": RawSettingsRecipe.renderedGroups.map(\.rawValue),
+      "recalculatesAutomaticMasksPerTarget": true, "usesSystemClipboardOverHTTP": false,
+      "recipeSchema": recipeSchema, "pasteResultSchema": BrushAPI.object([
+        "revision": ["type": "string"], "layerID": VariablesAPI.uuid, "settings": CameraRawSettings.apiSchema,
+      ], required: ["revision", "layerID", "settings"])]
+  }
+
+  static func schema(_ key: String) -> [String: Any] {
+    switch key {
+    case "groups":
+      ["type": "array", "minItems": 1, "maxItems": RawSettingsRecipe.renderedGroups.count, "uniqueItems": true,
+        "items": ["type": "string", "enum": RawSettingsRecipe.renderedGroups.map(\.rawValue)]]
+    case "recipe": recipeSchema
+    case "maskMode": RawSynchronizationAPI.schema(key)
+    default: CameraRawDetectorAPI.schema(key)
+    }
+  }
+
+  private static var recipeSchema: [String: Any] {
+    let dimension = BrushAPI.number(1, Double(Surface.maxDimension), integer: true)
+    let size = BrushAPI.object(["width": dimension, "height": dimension], required: ["width", "height"])
+    return BrushAPI.object(["settings": RawDevelopment.apiSchema,
+      "groups": RawSynchronizationAPI.schema("groups"), "sourceSize": size], required: ["settings", "groups"])
+  }
+
+  static func decodeRecipe(_ input: AutomationValue?) throws -> RawSettingsRecipe {
+    guard case .object(let object) = input, Set(object.keys).isSubset(of: ["settings", "groups", "sourceSize"]),
+      let settings = object["settings"] else {
+      throw AutomationFailure(status: 400, message: "Supply a Camera Raw settings recipe.")
+    }
+    do {
+      _ = try RawDevelopment.decodeJSON(JSONSerialization.data(withJSONObject: settings.jsonValue, options: .fragmentsAllowed))
+      return try RawSettingsRecipe.decode(JSONSerialization.data(withJSONObject: object.mapValues(\.jsonValue)))
+    } catch { throw AutomationFailure(status: 400, message: error.localizedDescription) }
+  }
+}
+
+extension AutomationService {
+  func detectCameraRawMask(_ command: AutomationCommand, document: CraftNSDocument, shareID: UUID)
+    async throws -> [String: Any] {
+    let request = try command.automaticCameraRawMaskRequest()
+    let (context, result) = try await evaluateRenderedCameraRaw(command, document: document, shareID: shareID) { target, image, detector in
+      try await request.settings(for: image, base: target.settings, detector: detector)
+    }
+    return ["revision": command.revision, "layerID": context.layerID.uuidString, "groupID": result.group.uuidString,
+      "componentID": result.component.uuidString,
+      "settings": try JSONSerialization.jsonObject(with: JSONEncoder().encode(result.settings))]
+  }
+
+  func transferRenderedCameraRaw(_ command: AutomationCommand, document: CraftNSDocument, shareID: UUID)
+    async throws -> [String: Any] {
+    if command.name == CameraRawClipboardAPI.copy {
+      let groups = try command.parameters["groups"].map { try RawSynchronizationAPI.parseGroups($0) }
+        ?? RawSettingsGroup.filmstripDefaults.intersection(RawSettingsRecipe.renderedGroups)
+      guard groups.isSubset(of: RawSettingsRecipe.renderedGroups) else {
+        throw AutomationFailure(status: 400, message: "Choose settings groups available to rendered RGB layers.")
+      }
+      let (context, recipe) = try await evaluateRenderedCameraRaw(command, document: document, shareID: shareID) { target, image, _ in
+        try RawSettingsRecipe(rendered: target.settings, groups: groups, image: image)
+      }
+      let data = try JSONEncoder().encode(recipe)
+      try recipe.checkSize(data.count)
+      return ["revision": command.revision, "layerID": context.layerID.uuidString,
+        "recipe": try JSONSerialization.jsonObject(with: data)]
+    }
+
+    let recipe = try CameraRawClipboardAPI.decodeRecipe(command.parameters["recipe"])
+    let mode: RawMaskSyncMode
+    if command.parameters["maskMode"] != nil {
+      guard let value = RawMaskSyncMode(rawValue: try command.string("maskMode")) else {
+        throw AutomationFailure(status: 400, message: "Choose merge or replace.")
+      }
+      mode = value
+    } else { mode = .merge }
+    let (context, settings) = try await evaluateRenderedCameraRaw(command, document: document, shareID: shareID) { target, image, detector in
+      try await recipe.applying(toRendered: target.settings, input: image, mode: mode, detector: detector)
+    }
+    return ["revision": command.revision, "layerID": context.layerID.uuidString,
+      "settings": try JSONSerialization.jsonObject(with: JSONEncoder().encode(settings))]
+  }
+
+  private func evaluateRenderedCameraRaw<Value: Sendable>(_ command: AutomationCommand, document: CraftNSDocument,
+    shareID: UUID, operation: @escaping @Sendable (CameraRawAutomationTarget, Surface, any ForegroundDetecting) async throws -> Value)
+    async throws -> (CameraRawAutomationTarget, Value) {
+    let store = document.store
+    let expected = revision(store)
+    guard command.revision == expected else { throw AutomationFailure(status: 409, message: "Stale document revision.") }
+    let original = store.document
+    let target = try CameraRawAutomationTarget(command, layerIn: original)
+    let detector = store.foregroundDetector
     let startingToken = token
     let worker = Task.detached(priority: .userInitiated) {
-      guard case .raster(let input) = try draft.inputLayer(in: original).content else {
-        throw CraftError.invalid("Select an RGB image layer.")
-      }
-      return try await request.settings(for: input, base: base, detector: detector)
+      try await operation(target, target.input(in: original), detector)
     }
     let result = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
     try Task.checkCancellation()
@@ -210,8 +322,6 @@ extension AutomationService {
       shares.contains(where: { $0.id == shareID && $0.document === document }) else {
       throw AutomationFailure(status: 409, message: "Camera Raw source changed or sharing ended.")
     }
-    return ["revision": expected, "layerID": layerID.uuidString, "groupID": result.group.uuidString,
-      "componentID": result.component.uuidString,
-      "settings": try JSONSerialization.jsonObject(with: JSONEncoder().encode(result.settings))]
+    return (target, result)
   }
 }
