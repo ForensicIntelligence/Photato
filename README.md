@@ -25,7 +25,7 @@ The diary records each source checkpoint, what was tested, and what still needs 
 
 **Development alpha — source build 883.** Camera Raw edge masking is closer on two tested reference charts. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_883.md).
 
-**Development progress.** 23d 23h 20m 21s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 23d 23h 24m 38s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 

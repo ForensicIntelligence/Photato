@@ -23,10 +23,12 @@ Both Masking 0 renders preserved their build 882 bytes at RGB8 and RGB16. Dense 
 
 Remaining work includes reproducing Adobe's edge profile and color reconstruction across settings and verifying additional RAW and high-depth Adobe references. The linear color-ratio experiments remain separate from this build.
 
-[Reference files](reference/camera-raw-edge-masking-883) · [Native measurements and qualification](SOURCE_PUBLICATION_883.json).
+[Reference files](reference/camera-raw-sharpen-masking-883) · [Native measurements and qualification](SOURCE_PUBLICATION_883.json).
 
 Xcode built the app successfully. The 58 selected workspace and API checks and eight core tests passed. Sharpening correction also fell or stayed level for every saved sample as Masking increased on the two charts.
 
 The 66 selected Debug checks and 670 optimized checks per architecture passed. The Intel tests ran under Rosetta. Both variants passed the packaged launch checks. The signed macOS 14+ Universal ZIP contains 104,374,632 bytes with SHA-256 `4658f3a9bed5c83375bf9e8eca801f47b641f2e51b27afc5a1a7f5eac805d510`.
 
-**Development progress.** 23d 23h 20m 21s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 23d 23h 24m 38s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+A checkout test reproduced a missing-file error in the initial publication. The reference folder now matches the test's lookup, and the same native regression passed from the corrected checkout.

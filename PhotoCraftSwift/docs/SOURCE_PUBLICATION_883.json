@@ -10,7 +10,7 @@
   },
   "sourceInputsAdded": {},
   "developmentProgress": {
-    "elapsedWorkSeconds": 2071221,
+    "elapsedWorkSeconds": 2071478,
     "estimatedDesktopParityPercent": 50,
     "basis": "Six owned RGB8 masking comparisons improved. Broad workflow coverage and byte-level fidelity remain incomplete."
   },
@@ -1069,22 +1069,28 @@
       "unchangedMaskingZeroCases": 2
     },
     "storedReferenceFiles": {
-      "reference/camera-raw-edge-masking-883/Owned-Global-Detail-Holdout-Adobe-Detail60-Radius14-Masking0.png": "64e92043cc3d92abcc1c96e10926f2a1fbc949efcee8fb8bfb63d439b180e3a2",
-      "reference/camera-raw-edge-masking-883/Masking-Control-Detail60-Radius14-Masking0.xmp": "28c235c3c7bc1cb79008b53ca860bec7393789e0ad0ec49ab8634c95ec0835ed",
-      "reference/camera-raw-edge-masking-883/Owned-Global-Detail-Holdout-Adobe-Detail60-Radius14-Masking20.png": "1062d1c5765eaf63adc829cc944fe5d3f66a05eaff323d8f322e89fa6b94f1c4",
-      "reference/camera-raw-edge-masking-883/Masking-Control-Detail60-Radius14-Masking20.xmp": "2635916c9c74a6b9be390694e1a0b7a308ca3aa51c3827dd32bedfe96b9f2130",
-      "reference/camera-raw-edge-masking-883/Owned-Global-Detail-Holdout-Adobe-Detail60-Radius14-Masking70.png": "01d18f11326f5ac3c8d9a181df2db4de38d437723d5cd189d03040ea9fc290f7",
-      "reference/camera-raw-edge-masking-883/Masking-Control-Detail60-Radius14-Masking70.xmp": "0d0c0efff2baa1b9cec2a12cc3746c9a6f91b75e3f0e0474b81029badc2ad915",
-      "reference/camera-raw-edge-masking-883/Owned-Global-Detail-Holdout-Adobe-Detail60-Radius14-Masking100.png": "7c0ff19e9056d74a920095cf55e38244a78e2bbfd31132dfe2d2575726c3b230",
-      "reference/camera-raw-edge-masking-883/Masking-Control-Detail60-Radius14-Masking100.xmp": "4902afdb375347865eb0fc33c72551e6f57940fe915bd7e6d1e1eb4b55745d84",
-      "reference/camera-raw-edge-masking-883/Owned-Global-Detail-Holdout-Adobe-Detail25-Radius14-Masking0.png": "2dbce3ce4e707186780a3491974f8475415c4458240ffae2bbf73042540e21c5",
-      "reference/camera-raw-edge-masking-883/Masking-Control-Detail25-Radius14-Masking0.xmp": "8dc975bd95c3354c47cfb3e300378b8b4d42477e929a27d5ccac05f8b7f9d8bc",
-      "reference/camera-raw-edge-masking-883/Owned-Global-Detail-Holdout-Adobe-Detail60-Radius10-Masking0.png": "64effe904813bbd04e92f66ce48fe7a58b333ed886bfe672b4ade30b274f11b5",
-      "reference/camera-raw-edge-masking-883/Masking-Control-Detail60-Radius10-Masking0.xmp": "cd12462c1401c63818120ec77a4053ca09935b48ac6ac641b615ff6909961e4d",
-      "reference/camera-raw-edge-masking-883/Owned-Masked-Detail-Adobe-Detail25-Radius10-Masking40.png": "8da018bec73254ac0073adc344d03c401604bf6ef4e3178848d4a904ab6762f2",
-      "reference/camera-raw-edge-masking-883/Masking-Control-Detail25-Radius10-Masking40.xmp": "1a3405b38029126fd9fb474d9c0ec3c7ee39fc3680657631d69128a74d966c66",
-      "reference/camera-raw-edge-masking-883/Owned-Masked-Detail-Adobe-Detail25-Radius10-Masking75.png": "7a0cc1afab585c9938affaf0cda160be8e89530e2bcaae6be4dd2325b3f28261",
-      "reference/camera-raw-edge-masking-883/Masking-Control-Detail25-Radius10-Masking75.xmp": "8ee1e198c2340c473192b737b98dc5ccdc18bf545548a46a39777696f5c55a75"
+      "reference/camera-raw-sharpen-masking-883/Owned-Global-Detail-Holdout-Adobe-Detail60-Radius14-Masking0.png": "64e92043cc3d92abcc1c96e10926f2a1fbc949efcee8fb8bfb63d439b180e3a2",
+      "reference/camera-raw-sharpen-masking-883/Masking-Control-Detail60-Radius14-Masking0.xmp": "28c235c3c7bc1cb79008b53ca860bec7393789e0ad0ec49ab8634c95ec0835ed",
+      "reference/camera-raw-sharpen-masking-883/Owned-Global-Detail-Holdout-Adobe-Detail60-Radius14-Masking20.png": "1062d1c5765eaf63adc829cc944fe5d3f66a05eaff323d8f322e89fa6b94f1c4",
+      "reference/camera-raw-sharpen-masking-883/Masking-Control-Detail60-Radius14-Masking20.xmp": "2635916c9c74a6b9be390694e1a0b7a308ca3aa51c3827dd32bedfe96b9f2130",
+      "reference/camera-raw-sharpen-masking-883/Owned-Global-Detail-Holdout-Adobe-Detail60-Radius14-Masking70.png": "01d18f11326f5ac3c8d9a181df2db4de38d437723d5cd189d03040ea9fc290f7",
+      "reference/camera-raw-sharpen-masking-883/Masking-Control-Detail60-Radius14-Masking70.xmp": "0d0c0efff2baa1b9cec2a12cc3746c9a6f91b75e3f0e0474b81029badc2ad915",
+      "reference/camera-raw-sharpen-masking-883/Owned-Global-Detail-Holdout-Adobe-Detail60-Radius14-Masking100.png": "7c0ff19e9056d74a920095cf55e38244a78e2bbfd31132dfe2d2575726c3b230",
+      "reference/camera-raw-sharpen-masking-883/Masking-Control-Detail60-Radius14-Masking100.xmp": "4902afdb375347865eb0fc33c72551e6f57940fe915bd7e6d1e1eb4b55745d84",
+      "reference/camera-raw-sharpen-masking-883/Owned-Global-Detail-Holdout-Adobe-Detail25-Radius14-Masking0.png": "2dbce3ce4e707186780a3491974f8475415c4458240ffae2bbf73042540e21c5",
+      "reference/camera-raw-sharpen-masking-883/Masking-Control-Detail25-Radius14-Masking0.xmp": "8dc975bd95c3354c47cfb3e300378b8b4d42477e929a27d5ccac05f8b7f9d8bc",
+      "reference/camera-raw-sharpen-masking-883/Owned-Global-Detail-Holdout-Adobe-Detail60-Radius10-Masking0.png": "64effe904813bbd04e92f66ce48fe7a58b333ed886bfe672b4ade30b274f11b5",
+      "reference/camera-raw-sharpen-masking-883/Masking-Control-Detail60-Radius10-Masking0.xmp": "cd12462c1401c63818120ec77a4053ca09935b48ac6ac641b615ff6909961e4d",
+      "reference/camera-raw-sharpen-masking-883/Owned-Masked-Detail-Adobe-Detail25-Radius10-Masking40.png": "8da018bec73254ac0073adc344d03c401604bf6ef4e3178848d4a904ab6762f2",
+      "reference/camera-raw-sharpen-masking-883/Masking-Control-Detail25-Radius10-Masking40.xmp": "1a3405b38029126fd9fb474d9c0ec3c7ee39fc3680657631d69128a74d966c66",
+      "reference/camera-raw-sharpen-masking-883/Owned-Masked-Detail-Adobe-Detail25-Radius10-Masking75.png": "7a0cc1afab585c9938affaf0cda160be8e89530e2bcaae6be4dd2325b3f28261",
+      "reference/camera-raw-sharpen-masking-883/Masking-Control-Detail25-Radius10-Masking75.xmp": "8ee1e198c2340c473192b737b98dc5ccdc18bf545548a46a39777696f5c55a75"
     }
+  },
+  "publishedFixtureCheck": {
+    "method": "testSharpenMaskingMatchesIndependentAdobeReferences",
+    "initialCheckoutFailure": "NSCocoaErrorDomain Code 260, mismatched published reference directory",
+    "correctedCheckoutPassed": 1,
+    "referenceFilesVerified": 16
   }
 }

@@ -4,7 +4,9 @@ The Detail renderer responds more gradually as Masking increases. Six RGB8 compa
 
 The 66 selected Debug checks and 670 optimized checks per architecture passed. The Intel tests ran under Rosetta. Both variants passed the packaged launch checks. The signed macOS 14+ Universal ZIP contains 104,374,632 bytes with SHA-256 `4658f3a9bed5c83375bf9e8eca801f47b641f2e51b27afc5a1a7f5eac805d510`.
 
-**Development progress.** 23d 23h 20m 21s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 23d 23h 24m 38s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+A checkout test reproduced a missing-file error in the initial publication. The reference folder now matches the test's lookup, and the same native regression passed from the corrected checkout.
 
 [Development record](DEVLOG.md#dev-step-883) · [Qualification](SOURCE_PUBLICATION_883.md).
 

@@ -11435,7 +11435,7 @@
       "id": "dev-step-883",
       "title": "2026-11-29 \u2014 Step 883 \u2014 Improve Camera Raw edge masking during sharpening",
       "link": "DEVLOG.md#dev-step-883",
-      "section_sha256": "d7d0a78ed4e1c28a77c96f5c478ecc7de5d6e8652ac12d41a968b33621026e88",
+      "section_sha256": "090ff0e9619d2f220d3aef12285eaa9d5b98ff1137436210fc18d3e1ac2efdec",
       "references_explicitly_named_in_entry": []
     }
   ],
@@ -17002,14 +17002,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "598143fd52f7dde100f799442a50831adf8e4f5a536033c7b8814b97d62c97a3",
-      "bytes": 1202467,
+      "sha256": "519f9ac644775273933cefd0393c1b29343929db9145aa25b1b518872860bc06",
+      "bytes": 1202663,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "81d62492d4ee986c09f50377eb74a5e67b7c1f66f46c705059365706538f211b",
-      "bytes": 5390428,
+      "sha256": "1c0411890fe30c6677526d43ead5f7bce57451ac13545d6d83fdada09675a13c",
+      "bytes": 5390624,
       "rolling_current_snapshot": false
     },
     {
@@ -25654,14 +25654,14 @@
     },
     {
       "path": "docs/SOURCE_PUBLICATION_883.json",
-      "sha256": "e93f52bc34d9ec915251b1ee053e4ceb0680b655a99cbb62e605b770b6dffee1",
-      "bytes": 75842,
+      "sha256": "64a8374d04b0e52c4b972627d7eff08de792c6c56da06095d5c4d4f1a1225e5d",
+      "bytes": 76163,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/SOURCE_PUBLICATION_883.md",
-      "sha256": "6520876857c6856f353bc9720758dd83716225f28afb5501be9530d5db4ec3c0",
-      "bytes": 3059,
+      "sha256": "58b36bcbb87183c602b8784580ed535050c63fd89f3b1fdac6e374ac970147e1",
+      "bytes": 3258,
       "rolling_current_snapshot": false
     },
     {
