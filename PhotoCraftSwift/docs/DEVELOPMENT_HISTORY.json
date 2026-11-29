@@ -11493,6 +11493,13 @@
       "link": "DEVLOG.md#dev-step-891",
       "section_sha256": "89f1217e8a0324c37f36d2e65173df0acabf7c1968cb6822dd93e0dccd979307",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-892",
+      "title": "2026-11-29 \u2014 Step 892 \u2014 Refine Lens Blur defocus and expand the output audit",
+      "link": "DEVLOG.md#dev-step-892",
+      "section_sha256": "66ae90b0b000fb17ad54880d32213b7f93efb4c5a671bf4ea5c391b73a429bb2",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14328,8 +14335,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "ebae826f196d4e0ce726c46717f2bdc1b580a435279a91e05217b649342076e7",
-      "bytes": 200040,
+      "sha256": "83586125f787c26224a2565be829cf2b211c939d0d5ceb512ca1cecd5311c43f",
+      "bytes": 200168,
       "rolling_current_snapshot": false
     },
     {
@@ -16050,8 +16057,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "1873a632ebd1d84d6f2b9583e68563ac72f11f7a2c59dcf853b209e3c8bf9a9c",
-      "bytes": 814318,
+      "sha256": "d28817f0a67ac4b9a0e045bfcb4939d996f50659fc6aaea8d4d8e548ce4f97ab",
+      "bytes": 814834,
       "rolling_current_snapshot": false
     },
     {
@@ -16992,8 +16999,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "f9bcdf8a6eda9595615c8de8f63aed88986e3a3cc50f3a6e4195a75a35afbd36",
-      "bytes": 247378,
+      "sha256": "9b0f4472c7f3a5f4694fc2b9322fa83e1935c2844d37b3242df62579640526b6",
+      "bytes": 247605,
       "rolling_current_snapshot": false
     },
     {
@@ -17070,14 +17077,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "43712d682271f239c749646d8cf6f82dd22b315ec687576f1061323697f8d5b6",
-      "bytes": 1212055,
+      "sha256": "7f852a9970ea754a773834b2d32eccc9bc0a398255e2ef29c811396b02de395a",
+      "bytes": 1213419,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "72a3cdb9a706ca36f7c5e72400fc0901841ef656aaa47646a44fa0d11859accc",
-      "bytes": 5399806,
+      "sha256": "534fcd30a9dae7dc8ceb9c2622e6021bfff9f5e07e80f048ab113d21a02def2c",
+      "bytes": 5401233,
       "rolling_current_snapshot": false
     },
     {
@@ -20213,15 +20220,21 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/OUTPUT_CONTROL_INVENTORY_891.json",
+      "sha256": "b54ca5f9f4fd0dbb383dd9a9fdb336e4473f1750d726cd94c8906250f538c819",
+      "bytes": 12944,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "f5915066e314443f1188c6b6999decb5760426f540c6798df490f5e3e9b9cbc6",
-      "bytes": 2849,
+      "sha256": "5b864145e631fbcab82a511e99637b9c23fae8d7f275e540b779850e1504dadf",
+      "bytes": 3423,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "60c515149d3c1890ea2b095d52123e640553a022f6076312dd697f0dd05a193c",
-      "bytes": 7336,
+      "sha256": "3e1854fbf79012bbd299cd84ebe4e051a19d83ac6fe72366c8a360fc90977817",
+      "bytes": 20825,
       "rolling_current_snapshot": false
     },
     {
@@ -25806,14 +25819,26 @@
     },
     {
       "path": "docs/SOURCE_PUBLICATION_891.json",
-      "sha256": "a2c7d8ac99cfa619a8bae8dcb028ea6fc7e613e7afdf87919c166073139cf5b9",
-      "bytes": 74290,
+      "sha256": "d4a25992724017a26b6596820bebac9ee628d3aa0035ef96ecbe34da93509985",
+      "bytes": 76962,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/SOURCE_PUBLICATION_891.md",
       "sha256": "8a8ffe746c07678f13cf8829bb103de49e51ec54a389f127e870ca5550e45b86",
       "bytes": 3956,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_892.json",
+      "sha256": "635f58d21420fc83190a445f3a3849efd0616f5d97c5d06af01eefac85d80e83",
+      "bytes": 88479,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_892.md",
+      "sha256": "0c58dd5bcc0810d39579abec3acf7ba0cdadfea79adc573c9cdee2d682722887",
+      "bytes": 2496,
       "rolling_current_snapshot": false
     },
     {
@@ -26376,8 +26401,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "8e02fa2ef60a8866ffba481f5de5ca746bee8b398b98eb7c759bd6ce1d4fcfd7",
-      "bytes": 545071,
+      "sha256": "63642062b8cc315b510fdea1eb2dd8d604d9930a229fde31e866fe04edb38eb2",
+      "bytes": 545196,
       "rolling_current_snapshot": false
     },
     {
@@ -28890,8 +28915,8 @@
     }
   ],
   "counts": {
-    "milestones": 891,
-    "evidence_files": 2429,
+    "milestones": 892,
+    "evidence_files": 2432,
     "logs": 0,
     "missing_explicit_references": 704
   }

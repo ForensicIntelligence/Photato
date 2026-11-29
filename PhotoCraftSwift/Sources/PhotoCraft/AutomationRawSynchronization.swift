@@ -91,7 +91,8 @@ enum RawSynchronizationAPI {
     let range = BrushAPI.number(0, 1)
     return BrushAPI.object(["amount": percentage, "catEye": percentage, "highlightBoost": percentage,
       "nearFocus": range, "farFocus": range, "focusOnSubject": BrushAPI.flag,
-      "bokeh": BrushAPI.enumeration(CameraRawLensBlurSettings.Bokeh.allCases.map(\.rawValue))],
+      "bokeh": BrushAPI.enumeration(CameraRawLensBlurSettings.Bokeh.allCases.map(\.rawValue)),
+      "opticalModel": BrushAPI.enumeration(CameraRawLensBlurSettings.OpticalModel.allCases.map(\.rawValue))],
       required: ["amount", "catEye", "highlightBoost", "nearFocus", "farFocus", "bokeh"])
   }
 

@@ -36,7 +36,8 @@ extension CameraRawSettings {
       "required":["depth", "amount", "nearFocus", "farFocus", "bokeh", "catEye", "highlightBoost"],
       "properties":["depth":depth, "amount":percentage, "nearFocus":normalized, "farFocus":normalized,
         "bokeh":["enum":CameraRawLensBlurSettings.Bokeh.allCases.map(\.rawValue)], "catEye":percentage,
-        "highlightBoost":percentage, "refinements":["type":"array", "maxItems":CameraRawLensRefinement.maximumStrokes,
+        "highlightBoost":percentage, "opticalModel":["enum":CameraRawLensBlurSettings.OpticalModel.allCases.map(\.rawValue)],
+        "refinements":["type":"array", "maxItems":CameraRawLensRefinement.maximumStrokes,
           "items":CameraRawDepthAPI.refinementSchema]]]
   }
 
@@ -52,6 +53,8 @@ extension CameraRawSettings {
        "nativeArchiveVersion":CameraRawLensBlurSettings.archiveVersion, "depthLimit":CameraRawDepthMap.maximumSide,
        "focus":"Use focus mode with a normalized source rectangle, or subject mode with a layer.",
        "refinements":["refine", "resetRefinements"], "refinementArchiveVersion":CameraRawLensBlurSettings.refinementArchiveVersion,
+       "opticalModelArchiveVersion":CameraRawLensBlurSettings.opticalModelArchiveVersion,
+       "opticalModel":"Prepared recipes use nonlinearDefocus. Recipes without a model retain the original aperture.",
        "portableXMP":false],
      "renderedGradientShortcuts":["linear":"G","radial":"J"],
      "localMaskCoordinates":"Normalized pixels of the layer or Smart Filter input.",

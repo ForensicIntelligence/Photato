@@ -101,6 +101,7 @@ final class CameraRawLensBlurAutomationTests: XCTestCase {
     incoming.highlightBoost = 19
     incoming.refinements = [.init(mode: .blur, stroke: stroke)]
     var retained = CameraRawLensBlurSettings(depth: recipientMap)
+    retained.opticalModel = nil
     retained.refinements = [.init(mode: .focus, stroke: stroke)]
     var donor = CameraRawSettings()
     donor.lensBlur = incoming
@@ -121,6 +122,7 @@ final class CameraRawLensBlurAutomationTests: XCTestCase {
     }
     XCTAssertEqual(expected.lensBlur?.depth, recipientLens.depth)
     XCTAssertEqual(expected.lensBlur?.refinements, recipientLens.refinements)
+    XCTAssertEqual(expected.lensBlur?.opticalModel, .nonlinearDefocus)
     XCTAssertEqual(expected.lensBlur.map(CameraRawLensBlurTransfer.init), optical)
 
     var document = try CraftDocument(width: 64, height: 48)

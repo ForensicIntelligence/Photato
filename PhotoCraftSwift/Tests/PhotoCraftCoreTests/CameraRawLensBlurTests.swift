@@ -84,7 +84,7 @@ final class CameraRawLensBlurTests: XCTestCase {
     let dab = RawBrushMask.Dab(point: point)
     let blur = try RawBrushMask.Stroke(radius: 0.1, centerWeight: 1, flow: 1, density: 1, dabs: [dab])
     lens.refinements = [.init(mode: .blur, stroke: blur)]
-    XCTAssertEqual(lens.archiveRequirement, CameraRawLensBlurSettings.refinementArchiveVersion)
+    XCTAssertEqual(lens.archiveRequirement, CameraRawLensBlurSettings.opticalModelArchiveVersion)
     let blurred = try CameraRawLensBlur.render(original, settings: lens)
     XCTAssertNotEqual(blurred.pixel(x: 154, y: 67), original.pixel(x: 154, y: 67))
     XCTAssertEqual(blurred.pixel(x: 223, y: 67), original.pixel(x: 223, y: 67))
@@ -104,6 +104,7 @@ final class CameraRawLensBlurTests: XCTestCase {
     XCTAssertEqual(lens.highlightBoost, 50)
     // Recipes saved with zero boost must retain that value after a default change.
     lens.highlightBoost = 0
+    lens.opticalModel = nil
     settings.lensBlur = lens
     let bytes = try JSONEncoder().encode(settings)
     XCTAssertEqual(try CameraRawSettings.decodeJSON(bytes), settings)
@@ -140,5 +141,50 @@ final class CameraRawLensBlurTests: XCTestCase {
     let expected = try CameraRawEngine.develop(source, settings: settings)
     let result = try CameraRawEngine.developPaged(source, settings: restored)
     XCTAssertEqual(try result.rgbaData(depth: .u16), try expected.rgbaData(depth: .u16))
+
+    refined.opticalModel = .nonlinearDefocus
+    settings.lensBlur = refined
+    filter.cameraRaw = settings
+    stack.filters = [SmartFilter(filter: filter)]
+    doc.layers[0].smartFilters = stack
+    XCTAssertEqual(doc.minimumArchiveVersion, CameraRawLensBlurSettings.opticalModelArchiveVersion)
+    let revised = try NativeArchive.decode(NativeArchive.encodeChunked(doc))
+    XCTAssertEqual(revised.layers[0].smartFilters?.filters.first?.filter.cameraRaw?.lensBlur, refined)
+  }
+
+  func testNonlinearDefocusNarrowsTheApertureAndOldJSONRetainsItsAppearance() throws {
+    let width = 960, height = 64
+    let centerX = width / 2, centerY = height / 2
+    var source = try Surface(width: width, height: height, depth: .u16, fill: Pixel(0, 0, 0, 1))
+    source.setPixel(x: centerX, y: centerY, Pixel(1, 1, 1, 1))
+    let depth = try CameraRawDepthMap(width: 1, height: 1, source: .embedded, depth: [1])
+    var settings = CameraRawLensBlurSettings(depth: depth)
+    settings.amount = 100
+    settings.highlightBoost = 0
+    XCTAssertEqual(settings.opticalModel, .nonlinearDefocus)
+    let revised = try CameraRawLensBlur.render(source, settings: settings)
+
+    let current = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(settings)) as? [String: Any])
+    XCTAssertEqual(try CameraRawLensBlurSettings.decodeJSON(current), settings)
+    var historical = current
+    historical.removeValue(forKey: "opticalModel")
+    let oldSettings = try CameraRawLensBlurSettings.decodeJSON(historical)
+    XCTAssertNil(oldSettings.opticalModel)
+    XCTAssertEqual(oldSettings.archiveRequirement, CameraRawLensBlurSettings.archiveVersion)
+    let former = try CameraRawLensBlur.render(source, settings: oldSettings)
+
+    func maximumReach(_ raster: Surface) -> Double {
+      var reach = 0.0
+      for y in 0..<height {
+        for x in (centerX - 28)...(centerX + 28) where raster.pixel(x: x, y: y).r > 0 {
+          reach = max(reach, hypot(Double(x - centerX), Double(y - centerY)))
+        }
+      }
+      return reach
+    }
+    XCTAssertGreaterThan(maximumReach(former), 20)
+    XCTAssertGreaterThan(maximumReach(revised), 10)
+    XCTAssertLessThan(maximumReach(revised), 15)
+    XCTAssertEqual(try CameraRawLensBlurTransfer(settings).applying(to: oldSettings) { depth }, settings)
   }
 }

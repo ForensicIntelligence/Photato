@@ -75,6 +75,7 @@ package struct CameraRawLensBlurTransfer: Codable, Equatable, Sendable {
   let bokeh: CameraRawLensBlurSettings.Bokeh
   let catEye: Float
   let highlightBoost: Float
+  let opticalModel: CameraRawLensBlurSettings.OpticalModel?
   package var focusOnSubject: Bool?
 
   package init(_ lens: CameraRawLensBlurSettings) {
@@ -84,6 +85,7 @@ package struct CameraRawLensBlurTransfer: Codable, Equatable, Sendable {
     bokeh = lens.bokeh
     catEye = lens.catEye
     highlightBoost = lens.highlightBoost
+    opticalModel = lens.opticalModel
   }
 
   package func validate() throws {
@@ -101,6 +103,7 @@ package struct CameraRawLensBlurTransfer: Codable, Equatable, Sendable {
     result.bokeh = bokeh
     result.catEye = catEye
     result.highlightBoost = highlightBoost
+    result.opticalModel = opticalModel
     return result
   }
 }
@@ -110,8 +113,14 @@ public struct CameraRawLensBlurSettings: Codable, Equatable, Sendable {
     case circle, bubble, fiveBlade, ring, anamorphic
   }
 
+  /// Recipes without a stored model retain their original aperture response.
+  public enum OpticalModel: String, Codable, CaseIterable, Sendable {
+    case nonlinearDefocus
+  }
+
   public static let archiveVersion = 116
   public static let refinementArchiveVersion = 117
+  public static let opticalModelArchiveVersion = 118
 
   public var depth: CameraRawDepthMap
   public var amount: Float = 50
@@ -120,10 +129,12 @@ public struct CameraRawLensBlurSettings: Codable, Equatable, Sendable {
   public var bokeh: Bokeh = .circle
   public var catEye: Float = 0
   public var highlightBoost: Float = 50
+  public var opticalModel: OpticalModel? = .nonlinearDefocus
   public var refinements: [CameraRawLensRefinement]?
 
   public var archiveRequirement: Int {
-    refinements?.isEmpty == false ? Self.refinementArchiveVersion : Self.archiveVersion
+    if opticalModel != nil { return Self.opticalModelArchiveVersion }
+    return refinements?.isEmpty == false ? Self.refinementArchiveVersion : Self.archiveVersion
   }
 
   public init(depth: CameraRawDepthMap) { self.depth = depth }
@@ -235,7 +246,7 @@ public struct CameraRawLensBlurSettings: Codable, Equatable, Sendable {
   public static func decodeJSON(_ value: Any) throws -> Self {
     let required: Set<String> = ["amount", "nearFocus", "farFocus", "bokeh", "catEye", "highlightBoost", "depth"]
     guard let object = value as? [String: Any], let depth = object["depth"] as? [String: Any],
-      required.isSubset(of: Set(object.keys)), Set(object.keys).isSubset(of: required.union(["refinements"])),
+      required.isSubset(of: Set(object.keys)), Set(object.keys).isSubset(of: required.union(["refinements", "opticalModel"])),
       Set(depth.keys) == ["width", "height", "source", "samples"] else {
       throw CraftError.invalid("Invalid Camera Raw Lens Blur settings.")
     }
@@ -261,7 +272,9 @@ public enum CameraRawLensBlur {
       || (source.tileCount == 0 && settings.highlightBoost == 0) { return source }
     let refinement = LensRefinementCoverage(strokes, source: source)
     let longSide = max(source.width, source.height)
-    let blurRadius = min(128, Float(longSide) * 0.025) * settings.amount / 100
+    let nonlinearDefocus = settings.opticalModel == .nonlinearDefocus
+    let apertureScale: Float = nonlinearDefocus ? 0.01375 : 0.025
+    let blurRadius = min(128, Float(longSide) * apertureScale) * settings.amount / 100
     let taps = aperture(settings.bokeh)
     let output = try Surface.PagedBuilder(template: source.reframedImplicitValue(width: source.width, height: source.height))
     let side = Surface.tileSide
@@ -325,6 +338,7 @@ public enum CameraRawLensBlur {
       }
     }
     let focalScale = max(settings.nearFocus, 1 - settings.farFocus)
+    let nonlinearDefocus = settings.opticalModel == .nonlinearDefocus
     let needsBrushColor = refinement.contains(where: \.autoMask)
     for y in 0..<extent.height {
       try Task.checkCancellation()
@@ -345,7 +359,9 @@ public enum CameraRawLensBlur {
             defocus += (target - defocus) * stroke.brush.coverage(at: point, color: color)
           }
         }
-        let spread = radius * defocus
+        // The narrower aperture suppresses blur close to the focal range. Keep the
+        // original linear response when opening a recipe written before this model.
+        let spread = radius * (nonlinearDefocus ? pow(defocus, 1.3) : defocus)
         guard spread >= 0.5 else { continue }
         let u = (Float(extent.x + x) + 0.5) / Float(canvasWidth) * 2 - 1
         let v = (Float(extent.y + y) + 0.5) / Float(canvasHeight) * 2 - 1

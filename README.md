@@ -23,9 +23,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 891.** HEIC photos can open directly in Camera Raw with 16-bit working depth. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_891.md).
+**Development alpha — source build 892.** New Camera Raw Lens Blur recipes use the narrower defocus model. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_892.md).
 
-**Development progress.** 24d 3h 27m 30s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 24d 4h 0m 33s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 

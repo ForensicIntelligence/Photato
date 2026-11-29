@@ -910,7 +910,22 @@ For a readable account of the project from the beginning, see [Photato developme
 | 889 | 2026-11-29 | [Refocus each photo when copying Lens Blur settings](#dev-step-889) |
 | 890 | 2026-11-29 | [Set Camera Raw Bokeh Boost to 50](#dev-step-890) |
 | 891 | 2026-11-29 | [Open HEIC in Camera Raw at 16-bit working depth](#dev-step-891) |
+| 892 | 2026-11-29 | [Refine Lens Blur defocus and expand the output audit](#dev-step-892) |
 <!-- history-index:end -->
+
+<a id="dev-step-892"></a>
+
+## 2026-11-29 — Step 892 — Refine Lens Blur defocus and expand the output audit
+
+New Camera Raw Lens Blur recipes use a narrower aperture. Defocus grows more gradually away from the focus range. Earlier recipes retain their appearance. The desktop and authenticated API preserve the model when copying settings.
+
+The native Debug build and 16 targeted checks passed. All 689 selected optimized checks passed on each architecture, including 93 recent checks. Intel ran under Rosetta. The Universal macOS 14+ ZIP passed signature, extraction and both launch checks. SHA-256 `0e895a5352f6ae94b73972b85839c0f05d97c7645cacba12db26493ae533c7b6`.
+
+At matched inputs the new renderer lowers mean RGB16 error across all four original active references. The whole HEIC-to-output comparisons remain below the exact threshold. On the holdout, Adobe’s active Amount 0 matches its neutral render exactly. Amount 1 matches just 5,255 of 614,400 unchanged baseline pixels. The audit now includes exact reference replays for saved selections and the Field Blur mask.
+
+**Development progress.** 24d 4h 0m 33s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-892) · [Qualification](SOURCE_PUBLICATION_892.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-891"></a>
 
