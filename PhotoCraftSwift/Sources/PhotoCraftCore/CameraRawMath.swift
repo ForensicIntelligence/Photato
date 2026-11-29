@@ -55,9 +55,18 @@ enum CameraRawMath {
   static func gaussian(_ a: [Float],_ w: Int,_ h: Int,_ sigma: Float) throws -> [Float] {
     try gaussianRadii(sigma).reduce(a) { try box($0, w, h, $1) }
   }
-  static func guided(_ i: [Float],_ p: [Float],_ w: Int,_ h: Int,_ r: Int,_ eps: Float) throws -> [Float] {
-    let mi = try box(i,w,h,r), mp = try box(p,w,h,r)
-    let mip = try box(zip(i,p).map(*),w,h,r), mii = try box(i.map { $0*$0 },w,h,r)
+  static func guidedSelf(_ guide: [Float], _ width: Int, _ height: Int, _ radius: Int,
+    _ epsilon: Float) throws -> [Float] {
+    try guided(guide, nil, width, height, radius, epsilon)
+  }
+
+  static func guided(_ i: [Float],_ p: [Float]?,_ w: Int,_ h: Int,_ r: Int,_ eps: Float) throws -> [Float] {
+    // Self-guided tone and detail use the same local mean for both channels.
+    // Their correlation is the second moment already needed for variance.
+    let mi = try box(i,w,h,r)
+    let mp = try p.map { try box($0,w,h,r) } ?? mi
+    let mii = try box(i.map { $0*$0 },w,h,r)
+    let mip = try p.map { try box(zip(i,$0).map(*),w,h,r) } ?? mii
     var a = i, b = i
     for k in i.indices { a[k] = (mip[k]-mi[k]*mp[k])/(max(0,mii[k]-mi[k]*mi[k])+eps); b[k] = mp[k]-a[k]*mi[k] }
     let ma = try box(a,w,h,r), mb = try box(b,w,h,r)

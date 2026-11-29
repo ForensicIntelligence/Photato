@@ -2,7 +2,25 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **871** · The 10 most recent entries, newest first.
+Source build **873** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 873 — Speed up spatial Camera Raw previews
+
+Dehaze uses a sliding minimum to compute scene transmission. The Swift renderer retains the original edge clipping and the first value in a tie. Camera Raw and the Photato API share the same renderer.
+
+Photoshop 27.2.0 and Camera Raw 18.1.1 produced different RGB output at all ten nonzero settings on three owned sRGB charts. The saved PNG references and native channel comparisons document the gap. Physical frame pacing remains open.
+
+Both optimized builds passed 659 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,311,738 bytes with SHA-256 `09d63a1432edd9121934e66d6238ed374aefa27a04c5b244c940bc45cdc4c100`.
+
+**Development progress.** 23d 19h 32m 27s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-873) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_873.md).
+
+## 2026-11-29 — Step 872 — Reuse self-guided Camera Raw statistics
+
+The self-guided Camera Raw filter reuses one local mean and second moment for tonal and detail work. The RGB8, RGB16 and linear RGB32 checks matched the prior renderer. [Self-guided measurements](PhotoCraftSwift/docs/CAMERA_RAW_SPATIAL_OVERVIEW_REFERENCE_872.json).
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-872).
 
 ## 2026-11-29 — Step 871 — Speed up dense Camera Raw Smart Filter previews
 
@@ -81,21 +99,3 @@ Both optimized builds passed 641 selected methods. The Intel slice ran under Ros
 **Development progress.** 23d 17h 24m 51s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-864) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_864.md).
-
-## 2026-11-29 — Step 863 — Preserve existing masks when loading Adobe XMP presets
-
-Camera Raw Filter loads supported Adobe detector masks from XMP and recalculates them on an RGB layer. It merges by default, keeps current masks when the file disables merging, and honors explicit clear presets. Reloading a matching mask updates it in place.
-
-Supported detector recipes cover Subject, Sky, Background, seven Landscape categories and rectangular Objects. People and brush Objects recipes, Adobe detector export and pixel fidelity remain open.
-
-Both optimized builds passed 639 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive was extracted and rendered offscreen on both slices. The archive contains 104,197,931 bytes with SHA-256 `6ce91d182d2d230450184a30316805506d895bd9fbf3e97976058dc6cfffb38e`.
-
-**Development progress.** 23d 17h 19m 39s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-863) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_863.md).
-
-## 2026-11-29 — Step 862 — Decode detector recipes from Adobe Camera Raw XMP
-
-The internal build read eleven Adobe mask recipes from the owned RGB landscape reference. The on-device probe recalculated seven masks and retained four named groups with unavailable coverage. Both optimized builds passed 638 selected methods. Publication was held when live Adobe testing showed that Load Settings merges existing masks. Build 863 includes the decoder and the corrected mask behavior.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-862).

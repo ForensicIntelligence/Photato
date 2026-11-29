@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 873.** Camera Raw Dehaze computes the same scene transmission using a sliding neighborhood minimum. [Qualification](docs/SOURCE_PUBLICATION_873.md).
+
 **Source checkpoint 871.** Camera Raw evaluates eligible pointwise Smart Filter stages in one pass over the overview. [Qualification](docs/SOURCE_PUBLICATION_871.md).
 
 **Source checkpoint 869.** Camera Raw can preview eligible large raster Smart Filter stacks using a bounded overview. [Qualification](docs/SOURCE_PUBLICATION_869.md).

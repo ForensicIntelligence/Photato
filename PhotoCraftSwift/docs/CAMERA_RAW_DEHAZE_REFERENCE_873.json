@@ -1,0 +1,459 @@
+{
+  "build": 873,
+  "debugMethods": [
+    "PhotoCraftCoreTests.CameraRawLightTests testGainLUTMatchesEveryIntegerCodeAndPreservesArchivedTiles",
+    "PhotoCraftCoreTests.CameraRawLightTests testGainLUTUsesScalarForLegacySamplesOutsideTheNominalIntegerGrid",
+    "PhotoCraftCoreTests.CameraRawLightTests testHazeNeighborhoodMinimumMatchesClippedScanAndZeroTies",
+    "PhotoCraftCoreTests.CameraRawLightTests testPagedDehazeUsesTheSameFullImageTransmissionAsDense",
+    "PhotoCraftCoreTests.CameraRawLightTests testPagedDetailMatchesDenseSamplesAcrossEveryBand",
+    "PhotoCraftCoreTests.CameraRawLightTests testPagedDetailScalarPassesPreserveDenseFloatWords",
+    "PhotoCraftCoreTests.CameraRawLightTests testPagedLocalTonePreservesDenseRadiusesAndSamples",
+    "PhotoCraftCoreTests.CameraRawLightTests testPagedVignetteAndGrainMatchDenseSensorCoordinatesExactly"
+  ],
+  "interimBuild": 872,
+  "optimizedArm64WorkspaceTiming": {
+    "negativeDehaze": {
+      "873": {
+        "coldSeconds": 0.198686583,
+        "editSeconds": [
+          0.502566416,
+          0.493147791
+        ]
+      },
+      "settings": [
+        -20,
+        -60
+      ]
+    },
+    "positiveDehaze": {
+      "871": {
+        "coldSeconds": 0.202111291,
+        "editSeconds": [
+          0.518214334,
+          0.50770575
+        ]
+      },
+      "873": {
+        "coldSeconds": 0.202137292,
+        "editSeconds": [
+          0.498604833,
+          0.489507584
+        ]
+      },
+      "settings": [
+        20,
+        35
+      ]
+    },
+    "scope": "Same 4352 by 2496 Smart Object workspace with Clarity 20 and Texture 18. Includes debounce and display conversion."
+  },
+  "ownedReferenceFiles": {
+    "reference/camera-raw-dehaze-873/Adobe-Dehaze-heldout-minus20.png": "9d6c0afe6eedbfd8fa04f1eb19c08766aa45cc8832b7c3a745a3b6ac3490f905",
+    "reference/camera-raw-dehaze-873/Adobe-Dehaze-heldout-minus60.png": "ad5cfdcedf06c9e124ac2a5680d497e805923921cbb8b53a0eb2b491e0648e3d",
+    "reference/camera-raw-dehaze-873/Adobe-Dehaze-heldout-plus20.png": "ef385def1462f7d00aa9233280e46014435e9bfd6919a30603448141fb21b53a",
+    "reference/camera-raw-dehaze-873/Adobe-Dehaze-heldout-plus60.png": "1180b371e694711928743939a04f76747665808e3c164b9f45ddeec97664fbd0",
+    "reference/camera-raw-dehaze-873/Adobe-Dehaze-minus35.png": "930d187b2203432034534d36641d62928143753b8d7a7b53e1291aded3fc99c4",
+    "reference/camera-raw-dehaze-873/Adobe-Dehaze-minus80.png": "465d8df4a78cc47b3c808f25f03eafd32935fcdcbe15931c6165be03b1213bb5",
+    "reference/camera-raw-dehaze-873/Adobe-Dehaze-plus35.png": "0e1de81c52cc7a5f4fd482ad70bde2396bc30e944978a0add486e42a14dc743c",
+    "reference/camera-raw-dehaze-873/Adobe-Dehaze-plus80.png": "7827c540560759de0d635ec3075d980ec9c5de5e4021b537c593255250af2a14",
+    "reference/camera-raw-dehaze-873/Adobe-Dehaze-warm-heldout-minus50.png": "ae9c4a899b11431995e629537575d652c8c610b766fa88c8723573ee65cb315d",
+    "reference/camera-raw-dehaze-873/Adobe-Dehaze-warm-heldout-plus50.png": "136e17cdac95b128bee9e9393124f6106bd269350d82d6b71216b7d613227c26",
+    "reference/camera-raw-dehaze-873/Adobe-Dehaze-zero.png": "cc297f643fad54819ae38fbca768eef6f9d5937d1de6cce9674db8bf034a8345",
+    "reference/camera-raw-dehaze-873/Owned-Dehaze-baseline.png": "7edce2a0d7a81b28dd1cd2d034e0f00499af5b7e7d3f6ac34779663b137e3571",
+    "reference/camera-raw-dehaze-873/Owned-Dehaze-heldout-input.png": "873d546c76e9590d3a123d726d421313db534bc23313c9b2a4bcb525c94eb3bc",
+    "reference/camera-raw-dehaze-873/Owned-Dehaze-warm-heldout-input.png": "24d73799749ebfc5e431d57f0dab7e14d6bdfafd88c289ea77f69c3cf44022a9"
+  },
+  "referencePhotoshop": {
+    "adobeNeutralControl": {
+      "file": "Adobe-Dehaze-zero.png",
+      "maximumAbsoluteRGBDifference": 1,
+      "meanAbsoluteRGBDifference": 0.006344265407986111,
+      "meanRGBBias": [
+        -0.004903157552083333,
+        0.006551106770833333,
+        -0.000885009765625
+      ],
+      "photoshopPNG_SHA256": "cc297f643fad54819ae38fbca768eef6f9d5937d1de6cce9674db8bf034a8345",
+      "samplesCompared": 294912,
+      "samplesEqual": 293041
+    },
+    "build": 873,
+    "cameraRawVersion": "18.1.1",
+    "cases": {
+      "heldout-minus20": {
+        "amount": -20,
+        "maximumAbsoluteRGBDifference": 17,
+        "meanAbsoluteRGBDifference": 6.374098036024305,
+        "meanRGBBias": [
+          -5.707132975260417,
+          -5.972859700520833,
+          -7.432718912760417
+        ],
+        "percentile99RGBDifference": 15.0,
+        "photatoRGB_SHA256": "32f336fff7b1127bce2c56f086f2cf5ea4c04eb23922ba98fe4c488a7f762db7",
+        "photoshopExport": "Adobe-Dehaze-heldout-minus20.png",
+        "photoshopPNG_SHA256": "9d6c0afe6eedbfd8fa04f1eb19c08766aa45cc8832b7c3a745a3b6ac3490f905",
+        "photoshopRGB_SHA256": "e23a716aa7659adeca39b312e9134249c8edfdcd1d8fafefd482d76032f17a80",
+        "samplesCompared": 294912,
+        "samplesEqual": 5622
+      },
+      "heldout-minus60": {
+        "amount": -60,
+        "maximumAbsoluteRGBDifference": 48,
+        "meanAbsoluteRGBDifference": 19.57910834418403,
+        "meanRGBBias": [
+          -16.54888916015625,
+          -18.880879720052082,
+          -23.302469889322918
+        ],
+        "percentile99RGBDifference": 43.0,
+        "photatoRGB_SHA256": "ca980a52bed84a5a05ad41491df75500e3891462fbd40dbd49f9fa2aea06f58e",
+        "photoshopExport": "Adobe-Dehaze-heldout-minus60.png",
+        "photoshopPNG_SHA256": "ad5cfdcedf06c9e124ac2a5680d497e805923921cbb8b53a0eb2b491e0648e3d",
+        "photoshopRGB_SHA256": "7f6e7c4921c0a899222262a8fae3efa630e6015f9cad600c7e5ed9f02d045b98",
+        "samplesCompared": 294912,
+        "samplesEqual": 1492
+      },
+      "heldout-plus20": {
+        "amount": 20,
+        "maximumAbsoluteRGBDifference": 22,
+        "meanAbsoluteRGBDifference": 6.234954833984375,
+        "meanRGBBias": [
+          -6.799285888671875,
+          -6.303639729817708,
+          -5.107045491536458
+        ],
+        "percentile99RGBDifference": 18.0,
+        "photatoRGB_SHA256": "acf776a7eeb67784baccdf8a25a8d393aae1c5f5f59821922bd62c79519c37f3",
+        "photoshopExport": "Adobe-Dehaze-heldout-plus20.png",
+        "photoshopPNG_SHA256": "ef385def1462f7d00aa9233280e46014435e9bfd6919a30603448141fb21b53a",
+        "photoshopRGB_SHA256": "316cf041dbdf42da8ea8bcb974e414c02aeab3d261e122de0fb39f435e39d5b1",
+        "samplesCompared": 294912,
+        "samplesEqual": 15489
+      },
+      "heldout-plus60": {
+        "amount": 60,
+        "maximumAbsoluteRGBDifference": 57,
+        "meanAbsoluteRGBDifference": 15.42275661892361,
+        "meanRGBBias": [
+          -15.269256591796875,
+          -15.547505696614584,
+          -9.068593343098959
+        ],
+        "percentile99RGBDifference": 47.0,
+        "photatoRGB_SHA256": "0e956b7b76d00290974a9b60bfa355fd431781fea07f43d11cb122db3b19277f",
+        "photoshopExport": "Adobe-Dehaze-heldout-plus60.png",
+        "photoshopPNG_SHA256": "1180b371e694711928743939a04f76747665808e3c164b9f45ddeec97664fbd0",
+        "photoshopRGB_SHA256": "ca1db2823f388ae09fb1ab654584a7853ce85f3fd62266b3a7bbe7593644b59e",
+        "samplesCompared": 294912,
+        "samplesEqual": 6207
+      },
+      "minus35": {
+        "amount": -35,
+        "maximumAbsoluteRGBDifference": 30,
+        "meanAbsoluteRGBDifference": 15.686228434244791,
+        "meanRGBBias": [
+          -16.534739176432293,
+          -14.913889567057291,
+          -14.502309163411459
+        ],
+        "percentile99RGBDifference": 27.0,
+        "photatoRGB_SHA256": "d08b2db946f212cbba10077fad82bdd07c337d5d7a7175169c09752a77e6e8de",
+        "photoshopExport": "Adobe-Dehaze-minus35.png",
+        "photoshopPNG_SHA256": "930d187b2203432034534d36641d62928143753b8d7a7b53e1291aded3fc99c4",
+        "photoshopRGB_SHA256": "bb229863d4a4b9424a4b91545356c87d048d6e3ce83ab260e6f0c5f599516131",
+        "samplesCompared": 294912,
+        "samplesEqual": 1283
+      },
+      "minus80": {
+        "amount": -80,
+        "maximumAbsoluteRGBDifference": 64,
+        "meanAbsoluteRGBDifference": 35.56273396809896,
+        "meanRGBBias": [
+          -37.562581380208336,
+          -33.988301595052086,
+          -34.40221150716146
+        ],
+        "percentile99RGBDifference": 56.0,
+        "photatoRGB_SHA256": "30154687ea524b427a3d504d50781dfd6e61daa687834e6045afa21e965664e2",
+        "photoshopExport": "Adobe-Dehaze-minus80.png",
+        "photoshopPNG_SHA256": "465d8df4a78cc47b3c808f25f03eafd32935fcdcbe15931c6165be03b1213bb5",
+        "photoshopRGB_SHA256": "db5197d707e5e3b35c85aaf9d8336878fb6e0401bce7dbdc5e8f334e7f411863",
+        "samplesCompared": 294912,
+        "samplesEqual": 726
+      },
+      "plus35": {
+        "amount": 35,
+        "maximumAbsoluteRGBDifference": 34,
+        "meanAbsoluteRGBDifference": 11.552100287543404,
+        "meanRGBBias": [
+          -11.520039876302084,
+          -11.651540120442709,
+          -11.210734049479166
+        ],
+        "percentile99RGBDifference": 31.0,
+        "photatoRGB_SHA256": "3fe8bb61132060ae17434bacb4cca3254c492639b06618f42a7d41435ca5f39a",
+        "photoshopExport": "Adobe-Dehaze-plus35.png",
+        "photoshopPNG_SHA256": "0e1de81c52cc7a5f4fd482ad70bde2396bc30e944978a0add486e42a14dc743c",
+        "photoshopRGB_SHA256": "502590aa87a4bb602073f1a13ba41bbbca91546d6b95535854a8a0e5413ca674",
+        "samplesCompared": 294912,
+        "samplesEqual": 4774
+      },
+      "plus80": {
+        "amount": 80,
+        "maximumAbsoluteRGBDifference": 61,
+        "meanAbsoluteRGBDifference": 18.538177490234375,
+        "meanRGBBias": [
+          -13.873881022135416,
+          -19.598531087239582,
+          -17.854136149088543
+        ],
+        "percentile99RGBDifference": 54.0,
+        "photatoRGB_SHA256": "3c3b7596f66e869901fdb2dd93b593eb97909276f32d9343af6005c31bb8dee3",
+        "photoshopExport": "Adobe-Dehaze-plus80.png",
+        "photoshopPNG_SHA256": "7827c540560759de0d635ec3075d980ec9c5de5e4021b537c593255250af2a14",
+        "photoshopRGB_SHA256": "fef598a034ad71376e03ca4c037b7ad56f3b9ad83c269b0b0c7832e332edbe0a",
+        "samplesCompared": 294912,
+        "samplesEqual": 5618
+      },
+      "warm-heldout-minus50": {
+        "amount": -50,
+        "maximumAbsoluteRGBDifference": 41,
+        "meanAbsoluteRGBDifference": 20.10541449652778,
+        "meanRGBBias": [
+          -25.581573486328125,
+          -20.609781901041668,
+          -14.124888102213541
+        ],
+        "percentile99RGBDifference": 36.0,
+        "photatoRGB_SHA256": "673385adec7f40590c34a1640209fecdc1593c4d6e7b1057dc2a7947f2357b50",
+        "photoshopExport": "Adobe-Dehaze-warm-heldout-minus50.png",
+        "photoshopPNG_SHA256": "ae9c4a899b11431995e629537575d652c8c610b766fa88c8723573ee65cb315d",
+        "photoshopRGB_SHA256": "736fce47c7aacf5a1d405090458b6343e6f9fba3405ebce30d4e945de8fc1d6a",
+        "samplesCompared": 294912,
+        "samplesEqual": 0
+      },
+      "warm-heldout-plus50": {
+        "amount": 50,
+        "maximumAbsoluteRGBDifference": 55,
+        "meanAbsoluteRGBDifference": 8.733561197916666,
+        "meanRGBBias": [
+          11.593241373697916,
+          3.740814208984375,
+          -6.481821695963542
+        ],
+        "percentile99RGBDifference": 42.0,
+        "photatoRGB_SHA256": "ccbf7b147bc869d631cfe2862f405a2e60b1bdec69287de5eccb4b1cb6997b18",
+        "photoshopExport": "Adobe-Dehaze-warm-heldout-plus50.png",
+        "photoshopPNG_SHA256": "136e17cdac95b128bee9e9393124f6106bd269350d82d6b71216b7d613227c26",
+        "photoshopRGB_SHA256": "1479a29d908c64187e010b15546e4f2f7c6fcabd5e97e9e7384be4ec2f2d987e",
+        "samplesCompared": 294912,
+        "samplesEqual": 15587
+      }
+    },
+    "heldoutSource": {
+      "color": "sRGB",
+      "depth": 8,
+      "file": "Owned-Dehaze-heldout-input.png",
+      "height": 256,
+      "sha256": "873d546c76e9590d3a123d726d421313db534bc23313c9b2a4bcb525c94eb3bc",
+      "synthetic": true,
+      "width": 384
+    },
+    "limits": [
+      "Three owned synthetic charts and ten signed global settings.",
+      "The 0 setting in Adobe differs by at most one channel code from the source on the first chart.",
+      "The comparison uses uncompressed 8-bit sRGB channels. It measures Adobe output fidelity separately from the exact Photato renderer regression."
+    ],
+    "photoshopVersion": "27.2.0",
+    "reference": "https://helpx.adobe.com/ca/camera-raw/desktop/edit-and-enhance-images/tone-and-color/vignette-grain-effects-camera-raw.html",
+    "source": {
+      "color": "sRGB",
+      "depth": 8,
+      "file": "Owned-Dehaze-baseline.png",
+      "height": 256,
+      "photatoIdentityMatchesSource": true,
+      "sha256": "7edce2a0d7a81b28dd1cd2d034e0f00499af5b7e7d3f6ac34779663b137e3571",
+      "synthetic": true,
+      "width": 384
+    },
+    "warmHeldoutSource": {
+      "color": "sRGB",
+      "depth": 8,
+      "file": "Owned-Dehaze-warm-heldout-input.png",
+      "height": 256,
+      "sha256": "24d73799749ebfc5e431d57f0dab7e14d6bdfafd88c289ea77f69c3cf44022a9",
+      "synthetic": true,
+      "width": 384
+    },
+    "workflow": "Filter > Camera Raw Filter > Effects > Dehaze on separate copies, saved as sRGB PNG."
+  },
+  "scope": "Replace Dehaze's clipped neighborhood scans with a monotonic queue that retains the earliest equal sample.",
+  "stackDebugTiming": {
+    "872": {
+      "rgb16": {
+        "sampleWords": 3768320,
+        "seconds": 11.762625083,
+        "sha256": "7c0ead61d14c2d791638d6c59f115fe75d1d72b6f09f4db22ac539605ecdefb8",
+        "size": [
+          1280,
+          736
+        ]
+      },
+      "rgb32": {
+        "sampleWords": 3768320,
+        "seconds": 14.001787208,
+        "sha256": "d08a10e1e37d284731d2575960ffeb5d23d655ff0391049e8f3352211ed24aac",
+        "size": [
+          1280,
+          736
+        ]
+      },
+      "rgb8": {
+        "sampleWords": 3768320,
+        "seconds": 11.685022708,
+        "sha256": "52ce102d6a0e1ec2c0d458d94e0966dbd3a2ea2f18c77cfcb364ac29f364bced",
+        "size": [
+          1280,
+          736
+        ]
+      }
+    },
+    "873": {
+      "rgb16": {
+        "sampleWords": 3768320,
+        "seconds": 9.603235791,
+        "sha256": "7c0ead61d14c2d791638d6c59f115fe75d1d72b6f09f4db22ac539605ecdefb8",
+        "size": [
+          1280,
+          736
+        ]
+      },
+      "rgb32": {
+        "sampleWords": 3768320,
+        "seconds": 11.612281542,
+        "sha256": "d08a10e1e37d284731d2575960ffeb5d23d655ff0391049e8f3352211ed24aac",
+        "size": [
+          1280,
+          736
+        ]
+      },
+      "rgb8": {
+        "sampleWords": 3768320,
+        "seconds": 9.65359525,
+        "sha256": "52ce102d6a0e1ec2c0d458d94e0966dbd3a2ea2f18c77cfcb364ac29f364bced",
+        "size": [
+          1280,
+          736
+        ]
+      }
+    }
+  },
+  "unshippedStrengthTrial": {
+    "minus": {
+      "baseline": {
+        "1.00": {
+          "maxAbsolute": 30,
+          "meanAbsolute": 15.686228434244791,
+          "samplesEqual": 1283
+        },
+        "2.20": {
+          "maxAbsolute": 49,
+          "meanAbsolute": 5.371042887369792,
+          "samplesEqual": 8135
+        }
+      },
+      "baselineFactor": "2.20",
+      "heldout": {
+        "1.00": {
+          "maxAbsolute": 17,
+          "meanAbsolute": 6.374098036024305,
+          "samplesEqual": 5622
+        },
+        "2.20": {
+          "maxAbsolute": 16,
+          "meanAbsolute": 2.309872097439236,
+          "samplesEqual": 56024
+        }
+      },
+      "testedOnBuild": 871
+    },
+    "plus": {
+      "baseline": {
+        "0.60": {
+          "maxAbsolute": 21,
+          "meanAbsolute": 4.121632893880208,
+          "samplesEqual": 14333
+        },
+        "1.00": {
+          "maxAbsolute": 34,
+          "meanAbsolute": 11.552100287543404,
+          "samplesEqual": 4774
+        }
+      },
+      "baselineFactor": "0.60",
+      "heldout": {
+        "0.60": {
+          "maxAbsolute": 15,
+          "meanAbsolute": 2.502410888671875,
+          "samplesEqual": 35266
+        },
+        "1.00": {
+          "maxAbsolute": 22,
+          "meanAbsolute": 6.234954833984375,
+          "samplesEqual": 15489
+        }
+      },
+      "testedOnBuild": 871
+    }
+  },
+  "verificationLimits": [
+    "The exact channel comparison refers to Photato builds 872 and 873.",
+    "The Adobe comparison records a rendering gap.",
+    "Wall-clock timings are from one Apple Silicon Mac. The workspace includes debounce and display conversion."
+  ],
+  "workspaceDebugTiming": {
+    "872": {
+      "coldSeconds": 10.832143417,
+      "edits": [
+        12.430808125,
+        12.481225916
+      ]
+    },
+    "873": {
+      "coldSeconds": 9.658582041,
+      "edits": [
+        10.215271667,
+        10.241751209
+      ]
+    }
+  },
+  "workspaceSettings": {
+    "clarity": 20,
+    "dehaze": [
+      20,
+      35
+    ],
+    "height": 2496,
+    "texture": 18,
+    "width": 4352
+  },
+  "status": "qualified",
+  "debug873": {
+    "passed": 8,
+    "methods": [
+      "PhotoCraftCoreTests.CameraRawLightTests testGainLUTMatchesEveryIntegerCodeAndPreservesArchivedTiles",
+      "PhotoCraftCoreTests.CameraRawLightTests testGainLUTUsesScalarForLegacySamplesOutsideTheNominalIntegerGrid",
+      "PhotoCraftCoreTests.CameraRawLightTests testHazeNeighborhoodMinimumMatchesClippedScanAndZeroTies",
+      "PhotoCraftCoreTests.CameraRawLightTests testPagedDehazeUsesTheSameFullImageTransmissionAsDense",
+      "PhotoCraftCoreTests.CameraRawLightTests testPagedDetailMatchesDenseSamplesAcrossEveryBand",
+      "PhotoCraftCoreTests.CameraRawLightTests testPagedDetailScalarPassesPreserveDenseFloatWords",
+      "PhotoCraftCoreTests.CameraRawLightTests testPagedLocalTonePreservesDenseRadiusesAndSamples",
+      "PhotoCraftCoreTests.CameraRawLightTests testPagedVignetteAndGrainMatchDenseSensorCoordinatesExactly"
+    ]
+  },
+  "optimized873": {
+    "arm64": 659,
+    "x86_64": 659
+  }
+}

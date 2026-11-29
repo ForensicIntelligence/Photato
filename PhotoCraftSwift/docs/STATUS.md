@@ -1,3 +1,5 @@
+> **Source checkpoint 873.** Camera Raw Dehaze previews retain native channel values and complete more quickly. [Qualification](SOURCE_PUBLICATION_873.md).
+
 > **Source checkpoint 871.** Dense Camera Raw previews keep their prior channel values after parallel reduction and pointwise filter evaluation. [Qualification](SOURCE_PUBLICATION_871.md).
 
 > **Source checkpoint 869.** Camera Raw reuses the preceding stages when previewing an eligible large Smart Filter stack. The clipboard retains placed geometry. [Qualification](SOURCE_PUBLICATION_869.md).

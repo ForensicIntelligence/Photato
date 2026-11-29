@@ -1,3 +1,21 @@
+## 2026-11-29 — Step 873 — Speed up spatial Camera Raw previews
+
+Dehaze uses a sliding minimum to compute scene transmission. The Swift renderer retains the original edge clipping and the first value in a tie. Camera Raw and the Photato API share the same renderer.
+
+Photoshop 27.2.0 and Camera Raw 18.1.1 produced different RGB output at all ten nonzero settings on three owned sRGB charts. The saved PNG references and native channel comparisons document the gap. Physical frame pacing remains open.
+
+Both optimized builds passed 659 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,311,738 bytes with SHA-256 `09d63a1432edd9121934e66d6238ed374aefa27a04c5b244c940bc45cdc4c100`.
+
+**Development progress.** 23d 19h 32m 27s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-873) · [Qualification](SOURCE_PUBLICATION_873.md).
+
+## 2026-11-29 — Step 872 — Reuse self-guided Camera Raw statistics
+
+The self-guided Camera Raw filter reuses one local mean and second moment for tonal and detail work. The RGB8, RGB16 and linear RGB32 checks matched the prior renderer. [Self-guided measurements](CAMERA_RAW_SPATIAL_OVERVIEW_REFERENCE_872.json).
+
+[Development record](DEVLOG.md#dev-step-872).
+
 ## 2026-11-29 — Step 871 — Speed up dense Camera Raw Smart Filter previews
 
 Camera Raw evaluates eligible pointwise RGB8 and RGB16 Smart Filter overview stages in one pass. The overview retains each stage's stored precision, filter order, blend mode and group mask. Full-resolution Apply continues to use the full-resolution renderer.
@@ -3619,11 +3637,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:871 -->
+<!-- current-status-step:873 -->
 
-Camera Raw previews eligible dense Smart Filter stacks with parallel area reduction and pointwise filter evaluation. The native workspace uses the same filter and mask math as the earlier preview path.
+Camera Raw uses a sliding minimum for Dehaze and shares local statistics for self-guided filters. The source notes include ten independently exported Adobe Dehaze comparisons.
 
-[Development record](DEVLOG.md#dev-step-871) · [Qualification](SOURCE_PUBLICATION_871.md).
+[Development record](DEVLOG.md#dev-step-873) · [Qualification](SOURCE_PUBLICATION_873.md).
 
 <!-- current-status:end -->
 
@@ -4701,6 +4719,8 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 869 | [Preview large Camera Raw Smart Filter stacks](DEVLOG.md#dev-step-869) |
 | 2026-11-29 | 870 | [Parallelize dense area reduction](DEVLOG.md#dev-step-870) |
 | 2026-11-29 | 871 | [Speed up dense Camera Raw Smart Filter previews](DEVLOG.md#dev-step-871) |
+| 2026-11-29 | 872 | [Reuse self-guided Camera Raw statistics](DEVLOG.md#dev-step-872) |
+| 2026-11-29 | 873 | [Speed up spatial Camera Raw previews](DEVLOG.md#dev-step-873) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

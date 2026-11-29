@@ -1,3 +1,5 @@
+**Camera Raw spatial editing.** Compare strong and weak Dehaze amounts on additional scenes and qualify any response calibration against independent Adobe output. [Qualification](SOURCE_PUBLICATION_873.md).
+
 **Camera Raw spatial editing.** Measure spatial filter preview latency and compare masks and adjustments with the Adobe application. [Qualification](SOURCE_PUBLICATION_871.md).
 
 **Camera Raw spatial editing.** Time dense Smart Filter overview updates and compare the displayed mask and adjustments with the Adobe application. [Qualification](SOURCE_PUBLICATION_869.md).

@@ -56,7 +56,7 @@ extension CameraRawEngine {
     let detail = DetailSettings(s)
     var y = p.map(M.luma), cb = p.indices.map { p[$0].z - y[$0] }, cr = p.indices.map { p[$0].x - y[$0] }
     if s.noiseLuminance > 0 {
-      let sm = try M.guided(y, y, w, h, detail.luminanceRadius, detail.luminanceEpsilon)
+      let sm = try M.guidedSelf(y, w, h, detail.luminanceRadius, detail.luminanceEpsilon)
       for i in y.indices { y[i] = sm[i] + (y[i] - sm[i]) * detail.luminanceKeep }
     }
     if s.noiseColor > 0 {
@@ -129,6 +129,43 @@ extension CameraRawEngine {
     }
   }
 
+  /// A clipped rectangular minimum over the finite haze-model samples.
+  static func hazeNeighborhoodMinimum(_ source: [Float], width: Int, height: Int,
+    radius: Int) throws -> [Float] {
+    func pass(_ input: [Float], lines: Int, length: Int, lineStep: Int,
+      sampleStep: Int) throws -> [Float] {
+      var output = input
+      var candidates = [Int](repeating: 0, count: length)
+      for line in 0..<lines {
+        try Task.checkCancellation()
+        let base = line * lineStep
+        var head = 0
+        var tail = 0
+        var next = 0
+        for center in 0..<length {
+          let first = max(0, center - radius)
+          let last = min(length - 1, center + radius)
+          while head < tail && candidates[head] < first { head += 1 }
+          while next <= last {
+            let sample = input[base + next * sampleStep]
+            // Keep the earliest equal sample, including ties between signed zeros.
+            while head < tail && sample < input[base + candidates[tail - 1] * sampleStep] {
+              tail -= 1
+            }
+            candidates[tail] = next
+            tail += 1
+            next += 1
+          }
+          output[base + center * sampleStep] = input[base + candidates[head] * sampleStep]
+        }
+      }
+      return output
+    }
+
+    let horizontal = try pass(source, lines: height, length: width, lineStep: width, sampleStep: 1)
+    return try pass(horizontal, lines: width, length: height, lineStep: 1, sampleStep: width)
+  }
+
   static func estimateHaze(width w: Int, height h: Int, pixel: (Int) -> RGB) throws -> HazeModel {
     let scale = max(1,(max(w,h)+767)/768), sw = (w+scale-1)/scale, sh = (h+scale-1)/scale
     var small = [RGB](repeating:.zero,count:sw*sh)
@@ -138,24 +175,15 @@ extension CameraRawEngine {
       small[y*sw+x] = c/count
     } }
     let r = max(max(sw,sh)/60,2)
-    func minimum(_ source: [Float]) throws -> [Float] {
-      var temp = source, out = source
-      for y in 0..<sh { try Task.checkCancellation(); for x in 0..<sw {
-        var v = Float.greatestFiniteMagnitude
-        for k in max(0,x-r)...min(sw-1,x+r) { v = min(v,source[y*sw+k]) }; temp[y*sw+x] = v
-      } }
-      for y in 0..<sh { try Task.checkCancellation(); for x in 0..<sw {
-        var v = Float.greatestFiniteMagnitude
-        for k in max(0,y-r)...min(sh-1,y+r) { v = min(v,temp[k*sw+x]) }; out[y*sw+x] = v
-      } }
-      return out
-    }
-    let dark = try minimum(small.map { min($0.x,$0.y,$0.z) }), count = max(1,small.count/1000)
+    let dark = try hazeNeighborhoodMinimum(small.map { min($0.x,$0.y,$0.z) },
+      width: sw, height: sh, radius: r)
+    let count = max(1, small.count / 1000)
     let brightest = dark.indices.sorted { dark[$0] > dark[$1] }.prefix(count)
     var air = RGB.zero
     for i in brightest { air += small[i] }; air /= Float(count)
     for c in 0..<3 { air[c] = max(0.2,air[c]) }
-    let normalized = try minimum(small.map { let c = $0/air; return min(c.x,c.y,c.z) })
+    let normalized = try hazeNeighborhoodMinimum(
+      small.map { let c = $0 / air; return min(c.x, c.y, c.z) }, width: sw, height: sh, radius: r)
     let trans = try M.guided(small.map(M.luma),normalized.map { 1-0.95*$0 },sw,sh,r*2,0.001)
     return HazeModel(width: sw, height: sh, scale: Float(scale), airlight: air, transmission: trans)
   }

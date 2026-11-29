@@ -82,9 +82,9 @@ public enum CameraRawEngine {
       let luma = pixels.map { max(M.luma($0), 0) }, clipped = luma.map { min($0, 1) }
       let longSide = Float(max(w, h))
       let base = usesLocalLight(s)
-        ? try M.guided(clipped, clipped, w, h, localLightRadius(longSide), 0.02) : clipped
+        ? try M.guidedSelf(clipped, w, h, localLightRadius(longSide), 0.02) : clipped
       let clarity = s.clarity != 0
-        ? try M.guided(clipped, clipped, w, h, localClarityRadius(longSide), 0.005) : clipped
+        ? try M.guidedSelf(clipped, w, h, localClarityRadius(longSide), 0.005) : clipped
       let texture = s.texture != 0 ? try M.gaussian(clipped, w, h, localTextureSigma(longSide, s)) : clipped
       for i in pixels.indices {
         if i % w == 0 { try Task.checkCancellation() }

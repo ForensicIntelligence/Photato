@@ -23,9 +23,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 871.** Camera Raw previews eligible dense Smart Filter stacks more quickly. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_871.md).
+**Development alpha — source build 873.** Camera Raw speeds up Dehaze and self-guided spatial adjustments. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_873.md).
 
-**Development progress.** 23d 19h 13m 26s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 23d 19h 32m 27s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 

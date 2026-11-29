@@ -1,0 +1,110 @@
+{
+  "build": 872,
+  "baseline": 871,
+  "scope": "Reuse identical local means and second moments when the self-guided Camera Raw filter receives one image for both inputs.",
+  "status": "focused Debug qualification",
+  "focusDebug": [
+    "PhotoCraftCoreTests.CameraRawLightTests testGainLUTMatchesEveryIntegerCodeAndPreservesArchivedTiles",
+    "PhotoCraftCoreTests.CameraRawLightTests testGainLUTUsesScalarForLegacySamplesOutsideTheNominalIntegerGrid",
+    "PhotoCraftCoreTests.CameraRawLightTests testPagedDehazeUsesTheSameFullImageTransmissionAsDense",
+    "PhotoCraftCoreTests.CameraRawLightTests testPagedDetailMatchesDenseSamplesAcrossEveryBand",
+    "PhotoCraftCoreTests.CameraRawLightTests testPagedDetailScalarPassesPreserveDenseFloatWords",
+    "PhotoCraftCoreTests.CameraRawLightTests testPagedLocalTonePreservesDenseRadiusesAndSamples",
+    "PhotoCraftCoreTests.CameraRawLightTests testPagedVignetteAndGrainMatchDenseSensorCoordinatesExactly"
+  ],
+  "directSpatialDebug": {
+    "871": {
+      "rgb8": {
+        "seconds": 8.875173375,
+        "size": [
+          1280,
+          736
+        ],
+        "words": 3768320,
+        "sha256": "cd54239c603b773ebdd5380bac08bcff89c25a287cf07f5d8059f5e52ccf3d46"
+      },
+      "rgb16": {
+        "seconds": 13.758190417,
+        "size": [
+          1280,
+          736
+        ],
+        "words": 3768320,
+        "sha256": "dc70e8ac08dd1cc3af3b4a17928fa8d919c5195a6d13d2ffa1dc07ebb88a1e13"
+      },
+      "rgb32": {
+        "seconds": 10.970792959,
+        "size": [
+          1280,
+          736
+        ],
+        "words": 3768320,
+        "sha256": "64f695473bfac321f6e554a5737be79e8f3f86d536d606e2f28914dc0349262c"
+      }
+    },
+    "872": {
+      "rgb8": {
+        "seconds": 8.083938459,
+        "size": [
+          1280,
+          736
+        ],
+        "words": 3768320,
+        "sha256": "cd54239c603b773ebdd5380bac08bcff89c25a287cf07f5d8059f5e52ccf3d46"
+      },
+      "rgb16": {
+        "seconds": 11.539753042,
+        "size": [
+          1280,
+          736
+        ],
+        "words": 3768320,
+        "sha256": "dc70e8ac08dd1cc3af3b4a17928fa8d919c5195a6d13d2ffa1dc07ebb88a1e13"
+      },
+      "rgb32": {
+        "seconds": 10.17879825,
+        "size": [
+          1280,
+          736
+        ],
+        "words": 3768320,
+        "sha256": "64f695473bfac321f6e554a5737be79e8f3f86d536d606e2f28914dc0349262c"
+      }
+    }
+  },
+  "workspaceDebug": {
+    "871": {
+      "coldSeconds": 9.674950542,
+      "spatialEditSeconds": [
+        9.39409125,
+        11.032120375
+      ]
+    },
+    "872": {
+      "coldSeconds": 9.482813042,
+      "spatialEditSeconds": [
+        8.637511667,
+        8.588970333
+      ]
+    }
+  },
+  "workspaceAdjustments": {
+    "sourceSize": [
+      4352,
+      2496
+    ],
+    "clarity": [
+      20,
+      35
+    ],
+    "texture": [
+      18,
+      18
+    ]
+  },
+  "comparison": "The 3,768,320 encoded or linear RGBA channel words match the previous Photato stack at each of three storage depths.",
+  "limits": [
+    "Timing is from one host and includes workspace debounce where indicated.",
+    "The comparison does not establish Adobe equality or physical frame pacing."
+  ]
+}

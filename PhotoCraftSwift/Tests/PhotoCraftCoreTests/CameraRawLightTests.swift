@@ -125,7 +125,9 @@ extension CameraRawLightTests {
       XCTAssertEqual(paged.withSamples { $0.map(\.bitPattern) }, dense.map(\.bitPattern))
     }
     let dense = try CameraRawMath.guided(input, input, w, h, 7, 0.001)
+    let selfGuided = try CameraRawMath.guidedSelf(input, w, h, 7, 0.001)
     let paged = try plane.guidedSelf(radius: 7, epsilon: 0.001)
+    XCTAssertEqual(selfGuided.map(\.bitPattern), dense.map(\.bitPattern))
     XCTAssertEqual(paged.withSamples { $0.map(\.bitPattern) }, dense.map(\.bitPattern))
   }
 
@@ -206,6 +208,32 @@ extension CameraRawLightTests {
 }
 
 extension CameraRawLightTests {
+  func testHazeNeighborhoodMinimumMatchesClippedScanAndZeroTies() throws {
+    for (width, height) in [(1, 1), (1, 23), (21, 1), (19, 17), (65, 61)] {
+      let source: [Float] = (0..<(width * height)).map { index in
+        let code = (index * 13 + index / width * 7) % 31
+        if code < 20 { return index.isMultiple(of: 2) ? 0 : -0.0 }
+        return Float(code - 20) / 11
+      }
+      for radius in [0, 2, 7, 80] {
+        let reduced = try CameraRawEngine.hazeNeighborhoodMinimum(source, width: width,
+          height: height, radius: radius)
+        for y in 0..<height {
+          for x in 0..<width {
+            var minimum = Float.greatestFiniteMagnitude
+            for yy in max(0, y - radius)...min(height - 1, y + radius) {
+              for xx in max(0, x - radius)...min(width - 1, x + radius) {
+                minimum = min(minimum, source[yy * width + xx])
+              }
+            }
+            XCTAssertEqual(reduced[y * width + x].bitPattern, minimum.bitPattern,
+              "Window at (\(x), \(y)) with radius \(radius)")
+          }
+        }
+      }
+    }
+  }
+
   func testPagedDehazeUsesTheSameFullImageTransmissionAsDense() throws {
     for depth in [PixelDepth.u16, .f32] {
       let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB

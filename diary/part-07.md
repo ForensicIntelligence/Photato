@@ -195,11 +195,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:871 -->
+<!-- current-status-step:873 -->
 
-Camera Raw previews eligible dense Smart Filter stacks with parallel area reduction and pointwise filter evaluation. The native workspace uses the same filter and mask math as the earlier preview path.
+Camera Raw uses a sliding minimum for Dehaze and shares local statistics for self-guided filters. The source notes include ten independently exported Adobe Dehaze comparisons.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-871) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_871.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-873) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_873.md).
 
 <!-- current-status:end -->
 
@@ -1277,5 +1277,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 869 | [Preview large Camera Raw Smart Filter stacks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-869) |
 | 2026-11-29 | 870 | [Parallelize dense area reduction](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-870) |
 | 2026-11-29 | 871 | [Speed up dense Camera Raw Smart Filter previews](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-871) |
+| 2026-11-29 | 872 | [Reuse self-guided Camera Raw statistics](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-872) |
+| 2026-11-29 | 873 | [Speed up spatial Camera Raw previews](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-873) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
