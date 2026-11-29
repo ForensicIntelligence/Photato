@@ -1,5 +1,17 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-29 — Step 864 — Export editable Adobe Camera Raw detector presets
+
+Adobe Camera Raw Mask Preset exports supported detector masks from RGB layers. The authenticated conversion command can produce the same XMP, including group and component identifiers, mask edits and rectangle cues.
+
+People, brush Objects, combined Landscape components and unsupported color samples require Photato settings. The preset carries recipes and the recipient recalculates coverage. Adobe model and pixel output parity remain open.
+
+Both optimized builds passed 641 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,206,946 bytes with SHA-256 `a29045788349dd92b3e357c3671483b3d42024602f008a90c595036b9a738e58`.
+
+**Development progress.** 23d 17h 24m 51s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-864) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_864.md).
+
 ## 2026-11-29 — Step 863 — Preserve existing masks when loading Adobe XMP presets
 
 Camera Raw Filter loads supported Adobe detector masks from XMP and recalculates them on an RGB layer. It merges by default, keeps current masks when the file disables merging, and honors explicit clear presets. Reloading a matching mask updates it in place.

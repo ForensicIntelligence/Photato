@@ -387,6 +387,10 @@ struct CameraRawSheet: View {
       Menu("Save Settings") {
         Button("Camera Raw XMP…") { exportSettings(xmp: true) }
           .help("Share supported adjustments with Adobe Camera Raw.")
+        if model.supportsRenderedMasking {
+          Button("Adobe Camera Raw Mask Preset…") { exportSettings(xmp: true, portableDetectorRecipes: true) }
+            .help("Save supported masks as editable recipes that Adobe can recalculate on another photo.")
+        }
         Button("Photato JSON…") { exportSettings(xmp: false) }
           .help("Save all Photato Camera Raw settings.")
         if model.dngSource != nil {
@@ -656,11 +660,11 @@ struct CameraRawSheet: View {
     }
   }
 
-  private func exportSettings(xmp: Bool) {
+  private func exportSettings(xmp: Bool, portableDetectorRecipes: Bool = false) {
     do {
-      exportFile = LUTDocument(data: try model.settingsData(xmp: xmp))
+      exportFile = LUTDocument(data: try model.settingsData(xmp: xmp, portableDetectorRecipes: portableDetectorRecipes))
       exportType = xmp ? Self.xmpType : .json
-      exportName = xmp ? "Camera Raw.xmp" : "Camera Raw.photatoraw"
+      exportName = xmp ? (portableDetectorRecipes ? "Camera Raw Mask Preset.xmp" : "Camera Raw.xmp") : "Camera Raw.photatoraw"
       exporting = true
     } catch { model.error = error.localizedDescription }
   }

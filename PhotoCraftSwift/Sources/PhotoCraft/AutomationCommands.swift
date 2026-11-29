@@ -262,6 +262,10 @@ struct AutomationCommand: Sendable {
       if name == RetouchStrokeAPI.name { parameterSchema["allOf"] = RetouchStrokeAPI.focusModeCondition }
       if name == CameraRawXMPAPI.name {
         parameterSchema["oneOf"] = [["required": ["xmp"]], ["required": ["settings"]]]
+        parameterSchema["allOf"] = [[
+          "if": ["required": ["portableDetectorRecipes"]],
+          "then": ["required": ["settings"], "properties": ["mode": ["const": "rendered"]]],
+        ]]
       }
       if name == CameraRawClipboardAPI.paste {
         parameterSchema["oneOf"] = [["required": ["recipe"]], ["required": ["xmp"]]]

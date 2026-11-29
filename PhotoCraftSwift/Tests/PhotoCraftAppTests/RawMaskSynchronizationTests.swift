@@ -377,6 +377,83 @@ final class RawMaskSynchronizationTests: XCTestCase {
     }
   }
 
+  @MainActor func testPortableRenderedDetectorExportPreservesRecipesAcrossDesktopAndAPI() async throws {
+    let source = try donor()
+    var groups = try XCTUnwrap(source.localMasks)
+    let coverage = try SelectionMask(width: 3, height: 2, bytes: [0, 0, 255, 0, 0, 255])
+    let rectangle = try RawObjectMaskGuide(kind: .rectangle, points: [
+      .init(0.2, 0.3), .init(0.7, 0.3), .init(0.7, 0.8), .init(0.2, 0.8),
+    ])
+    let object = try RawAutomaticMask(region: .object, coverage: coverage, objectGuide: rectangle)
+    let mountains = try RawAutomaticMask(region: .landscape, coverage: coverage, landscapeFeatures: [.mountains])
+    let sky = try RawAutomaticMask(region: .sky, coverage: coverage)
+    for detector in [object, mountains, sky] {
+      groups.append(.init(name: detector.componentTitle, gradientName: detector.componentTitle,
+        full: .init(0, 0), zero: .init(1, 1), adjustments: ["exposure": 0.5], automatic: detector))
+    }
+    var settings = CameraRawSettings()
+    settings.renderedMasks = groups
+    let original = try CraftDocument(width: 32, height: 32)
+    let layer = try XCTUnwrap(original.activeLayerID)
+    var filter = RasterFilter(.cameraRaw)
+    filter.cameraRaw = settings
+    let workspace = CameraRawWorkspace()
+    defer { workspace.close() }
+    await workspace.prepare(document: original, draft: FilterDraft(id: layer, filter: filter))
+    let packet = try workspace.settingsData(xmp: true, portableDetectorRecipes: true)
+    let xml = String(decoding: packet, as: UTF8.self)
+    XCTAssertTrue(xml.contains("Mask/Polygon"))
+    XCTAssertFalse(xml.contains("ColorRangeGroups"))
+    XCTAssertFalse(xml.contains("deflatedCoverage"))
+    let imported = try CameraRawXMP.renderedRecipe(packet, into: .init())
+    XCTAssertTrue(imported.requiresDetection)
+    let recipes = try XCTUnwrap(imported.settings.renderedMasks)
+    XCTAssertEqual(recipes.map(\.id), groups.map(\.id))
+    XCTAssertEqual(recipes.map(\.name), groups.map(\.name))
+    XCTAssertEqual(recipes.map(\.adjustments), groups.map(\.adjustments))
+    XCTAssertEqual(recipes.map { $0.orderedComponents.map(\.id) }, groups.map { $0.orderedComponents.map(\.id) })
+    XCTAssertEqual(recipes.map { $0.orderedComponents.map(\.operation) }, groups.map { $0.orderedComponents.map(\.operation) })
+    XCTAssertEqual(recipes.map { $0.automatic?.region }, [.subject, .object, .landscape, .sky])
+    XCTAssertEqual(recipes[1].automatic?.objectGuide, rectangle)
+    XCTAssertEqual(recipes[2].automatic?.landscapeFeatures, [.mountains])
+    XCTAssertTrue(recipes.flatMap(\.orderedComponents).allSatisfy { $0.automatic?.unavailableCoverage == true })
+    XCTAssertEqual(try CameraRawXMP.read(workspace.settingsData(xmp: true)).renderedMasks, groups)
+
+    let helper = AutomationTests()
+    let payload = try JSONSerialization.jsonObject(with: JSONEncoder().encode(settings))
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      try service.share(shared)
+      let share = try XCTUnwrap(service.shares.first)
+      let revision = service.revision(shared.store)
+      let route = "/v1/documents/\(share.id)/commands"
+      let response = try await helper.request(service, path: route, body: [
+        "command": CameraRawXMPAPI.name, "revision": revision,
+        "parameters": ["mode": "rendered", "settings": payload, "portableDetectorRecipes": true],
+      ])
+      XCTAssertEqual(response.0.statusCode, 200, String(decoding: response.1, as: UTF8.self))
+      let output = try XCTUnwrap(JSONSerialization.jsonObject(with: response.1) as? [String: Any])
+      XCTAssertEqual(output["xmp"] as? String, xml)
+      let inappropriate = try await helper.request(service, path: route, body: [
+        "command": CameraRawXMPAPI.name, "revision": revision,
+        "parameters": ["mode": "rendered", "xmp": xml, "portableDetectorRecipes": true],
+      ])
+      XCTAssertEqual(inappropriate.0.statusCode, 400)
+      XCTAssertEqual(service.revision(shared.store), revision)
+      XCTAssertEqual(shared.store.document, original)
+    }
+  }
+
+  func testPortableRenderedDetectorExportRejectsUnsupportedComponentsAndKeepsNativeExport() throws {
+    let coverage = try SelectionMask(width: 2, height: 2, bytes: [255, 0, 255, 0])
+    let automatic = try RawAutomaticMask(region: .landscape, coverage: coverage, landscapeFeatures: [.sky, .architecture])
+    let mask = RawLocalMask(name: "Combined landscape", full: .init(0, 0), zero: .init(1, 1), automatic: automatic)
+    var settings = CameraRawSettings()
+    settings.renderedMasks = [mask]
+    XCTAssertThrowsError(try CameraRawXMP.writeRenderedPreset(settings))
+    XCTAssertEqual(try CameraRawXMP.read(CameraRawXMP.write(settings)).renderedMasks, [mask])
+  }
+
   @MainActor private func waitForRenderedPaste(_ workspace: CameraRawWorkspace) async throws {
     let deadline = ContinuousClock.now + .seconds(5)
     while workspace.pastingMasks && ContinuousClock.now < deadline {

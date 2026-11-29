@@ -1,0 +1,167 @@
+{
+  "status": "qualified",
+  "adobeVersion": "Photoshop 2026 Camera Raw Filter 18.1.1",
+  "source": {
+    "filename": "Rendered-Landscape-QA.jpg",
+    "sha256": "496137f349302da4475f8c50b8bd66da2de45e2adb92257f66de44b6f1c6401a"
+  },
+  "packets": [
+    {
+      "filename": "Photato-Portable-Detector-Reference-01.xmp",
+      "sha256": "3cf11d78042845569bd5451413a8bf59227b7ad3bc91a17e852203c83f1f0a15",
+      "bytes": 10952
+    },
+    {
+      "filename": "Adobe-Read-Portable-864.xmp",
+      "sha256": "44f4935d3e3c32ce9b9eef6f29ebeeecbbb9b65060c090fa7a9d5bde7ca576e2",
+      "bytes": 7615
+    }
+  ],
+  "editableGroups": [
+    "Photato Architecture",
+    "Photato Mountains",
+    "Photato Object",
+    "Photato Sky"
+  ],
+  "existingAdobeGradientRetained": true,
+  "adobeRoundTrip": {
+    "Mask 1": {
+      "groupID": "9A276D16FEAB438BA25AA8BA7C3CB2C5",
+      "exposure": "0",
+      "parts": [
+        {
+          "componentID": "69B12E18499C4C879D1D1AF406EB752B",
+          "name": "Linear Gradient 1",
+          "type": "Mask/Gradient",
+          "subtype": null,
+          "category": null,
+          "gesture": []
+        }
+      ]
+    },
+    "Photato Sky": {
+      "groupID": "DFB263C02EC447C0BF4F20927F805F53",
+      "exposure": "0",
+      "parts": [
+        {
+          "componentID": "DC4F1EC5E9274F068F0975CE0CDC49E8",
+          "name": "Sky 1",
+          "type": "Mask/Image",
+          "subtype": "2",
+          "category": null,
+          "gesture": []
+        }
+      ]
+    },
+    "Photato Architecture": {
+      "groupID": "08DAD41F13824CA5956350BF95271654",
+      "exposure": "0.500",
+      "parts": [
+        {
+          "componentID": "88F4F8E154744109B4C0005CFE69B5E0",
+          "name": "Architecture",
+          "type": "Mask/Image",
+          "subtype": "0",
+          "category": "50001",
+          "gesture": []
+        }
+      ]
+    },
+    "Photato Mountains": {
+      "groupID": "0E9C981771304E89A7CB2629BB8EE21D",
+      "exposure": "0",
+      "parts": [
+        {
+          "componentID": "5C3642531F1A437691AC717298B83516",
+          "name": "Mountains",
+          "type": "Mask/Image",
+          "subtype": "0",
+          "category": "50002",
+          "gesture": []
+        }
+      ]
+    },
+    "Photato Object": {
+      "groupID": "AFC7A6036D1B4732B0F30D66998ABBE1",
+      "exposure": "0",
+      "parts": [
+        {
+          "componentID": "F5EC7CAC9183401E91B68E31FFE50CBC",
+          "name": "Object 1",
+          "type": "Mask/Image",
+          "subtype": "0",
+          "category": null,
+          "gesture": [
+            [
+              0.04416,
+              0.505223
+            ],
+            [
+              0.311966,
+              0.505223
+            ],
+            [
+              0.04416,
+              0.664767
+            ],
+            [
+              0.311966,
+              0.664767
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "objectRecalculated": true,
+  "sourceClosedWithoutSaving": true,
+  "debug": {
+    "passed": 40,
+    "methods": [
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedCameraRawReadsAdobeMasksAndPreservesPixelsOutsideCoverage",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedExposureImprovesSignedAndHeldOutRGB16Reference",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedExposureKeepsSixteenBitRoundingAcrossArchitectures",
+      "PhotoCraftAppTests.RenderedCameraRawMaskTests testRenderedMaskFilterKeepsLayerCoordinatesHistoryAndSmartFilterRecipe",
+      "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testRenderedMaskDetectionUsesLayerCoordinatesAndKeepsTheRecipeEditable",
+      "PhotoCraftAppTests.RawLandscapeWorkflowTests testRenderedLandscapeCreatesSeparateArchitectureAndMountainMasks",
+      "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testChangingTheRawDraftCancelsLateAutomaticDetection",
+      "PhotoCraftAppTests.RawAutomaticMaskWorkflowTests testAutomaticRawAPIHistoryDNGAndArchiveRetainCoverage",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testAutomaticRawMaskOverlayChangesAtAdjustmentBoundaries",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRenderedGradientShortcutsMatchTheInstalledFilter",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawRadialPreviewMatchesSampledFeatherWithoutContourBands",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests testRawOrientationAfterCropMatchesHTTPAndDNGWithoutRewritingSensorData",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testAuthorizedCameraRawPreferencesControlFutureNativeAndAPISaves",
+      "PhotoCraftAppTests.CameraRawPreferencesTests testCameraRawSettingsMenuAndPersistentStorageChoice",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskPinsFollowThePreviewAndKeepScopedComponentIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedRawInspectionReportsProjectedMaskPins",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMixedMaskDeletionPreservesTheRemainingSubtractComponent",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeEmptyMaskXMPExplicitlyClearsPreviouslyAppliedMasks",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskDeletionPreservesEmptyGroupAndUndoHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskComponentCopiesMatchZoomAndEdgePlacement",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskComponentCopyUsesDisplaySizeAndKeepsHistory",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAdobeMaskGroupEditsKeepTheComponentsAndScopedIDs",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testAuthenticatedMaskGroupDuplicationAndInversionAreUndoable",
+      "PhotoCraftAppTests.CameraRawXMPWorkflowTests testCompoundGradientRawAPIKeepsGeometrySourceAndHistory",
+      "PhotoCraftAppTests.RawLinearMaskTests testWholeGroupInversionComplementsSoftAddSubtractAndIntersection",
+      "PhotoCraftAppTests.RawLinearMaskTests testAdobeLinearMaskValuesSurviveEditsAndKeepOpaqueCorrections",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeoplePersistsSeparateCombinedAndIntersectionRecipes",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson",
+      "PhotoCraftAppTests.RawPeopleMaskTests testPeopleValidatesRegionAndMutuallyExclusiveFeatures",
+      "PhotoCraftAppTests.RawPeopleMaskTests testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testFilmstripMaskSynchronizationMergeReplaceAndUndo",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedSettingsPasteRecalculatesCoverageAndMergesOrReplacesInOneUndo",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testAuthenticatedRenderedClipboardRetainsUnavailableCoverageThroughSmartFilterArchive",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPRecognizesBoundDetectorRecipesAndSkipsUnknownCategories",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPWorkspaceAndAuthenticatedImportResolveTheSameMasks",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testRenderedXMPLoadHonorsMaskFlagsAndUpdatesMatchingGroups",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testPortableRenderedDetectorExportPreservesRecipesAcrossDesktopAndAPI",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testPortableRenderedDetectorExportRejectsUnsupportedComponentsAndKeepsNativeExport",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests testAuthenticatedMaskSynchronizationRollsBackWhenARecipientCannotBeAnalyzed"
+    ]
+  },
+  "optimizedCounts": {
+    "arm64": 641,
+    "x86_64": 641
+  }
+}

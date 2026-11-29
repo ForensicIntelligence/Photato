@@ -203,11 +203,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:863 -->
+<!-- current-status-step:864 -->
 
-Camera Raw Filter reads Adobe detector masks and respects the preset’s merge and clear instructions. The native workspace and authenticated API recalculate them against the current layer.
+Camera Raw Filter shares supported editable detector presets with Adobe. The native workspace and authenticated API use the same export writer.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-863) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_863.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-864) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_864.md).
 
 <!-- current-status:end -->
 
@@ -1277,5 +1277,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 861 | [Copy editable Camera Raw masks between RGB layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-861) |
 | 2026-11-29 | 862 | [Decode detector recipes from Adobe Camera Raw XMP](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-862) |
 | 2026-11-29 | 863 | [Preserve existing masks when loading Adobe XMP presets](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-863) |
+| 2026-11-29 | 864 | [Export editable Adobe Camera Raw detector presets](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-864) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

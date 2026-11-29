@@ -28,7 +28,8 @@ enum RawLinearMaskXMP {
   }
 
   /// Keep unrepresented correction records from the input packet in place.
-  static func write(_ masks: [RawLinearMask], into packet: Data, clearsMasksWhenEmpty: Bool = false) throws -> Data {
+  static func write(_ masks: [RawLinearMask], into packet: Data, clearsMasksWhenEmpty: Bool = false,
+    includingDetectorRecipes: Bool = false) throws -> Data {
     let document = try XMLDocument(data: packet, options: [.nodeLoadExternalEntitiesNever])
     let clearsMasks = masks.isEmpty && clearsMasksWhenEmpty
     let group: XMLElement
@@ -46,10 +47,10 @@ enum RawLinearMaskXMP {
       description.addChild(property)
     }
     let prior = try elements(group, named: "li", uri: rdf).compactMap { element -> (XMLElement, RawLinearMask)? in
-      try readCorrection(element).map { (element, $0) }
+      try readCorrection(element, includingDetectorRecipes: includingDetectorRecipes).map { (element, $0) }
     }
     if prior.map(\.1) == masks && !clearsMasks { return packet }
-    guard masks.allSatisfy(canWrite) else {
+    guard masks.allSatisfy({ canWrite($0, includingDetectorRecipes: includingDetectorRecipes) }) else {
       throw CraftError.unsupported("Saving this Camera Raw color sample to XMP requires a supported color model.")
     }
     var remaining = Dictionary(uniqueKeysWithValues: masks.map { ($0.id, $0) })
@@ -426,8 +427,11 @@ enum RawLinearMaskXMP {
     return try? RawColorRange(refine: refine, samples: ordered.sorted { $0.index < $1.index }.map(\.sample))
   }
 
-  static func canWrite(_ mask: RawLocalMask) -> Bool {
-    guard mask.emptyGroup != true, !mask.orderedComponents.contains(where: { $0.automatic != nil }) else { return false }
+  static func canWrite(_ mask: RawLocalMask, includingDetectorRecipes: Bool = false) -> Bool {
+    guard mask.emptyGroup != true,
+      mask.orderedComponents.compactMap(\.automatic).allSatisfy({
+        includingDetectorRecipes && detectorRecord($0) != nil
+      }) else { return false }
     return mask.orderedComponents.compactMap(\.colorRange).allSatisfy { range in
       let arity = range.samples.first?.points.count
       return range.samples.allSatisfy { $0.points.count == arity && $0.interchangeModel != nil }
@@ -467,7 +471,8 @@ enum RawLinearMaskXMP {
     for shape in mask.orderedComponents {
       let gradient = prior[shape.id] ?? XMLElement(name: "rdf:li", uri: rdf)
       sequence.addChild(gradient)
-      if shape.brush != nil, gradient.children?.isEmpty != false, gradient.attributes?.isEmpty != false {
+      if shape.brush != nil || shape.automatic != nil,
+        gradient.children?.isEmpty != false, gradient.attributes?.isEmpty != false {
         gradient.addChild(XMLElement(name: "rdf:Description", uri: rdf))
       }
       write(shape, into: structure(gradient))
@@ -494,7 +499,12 @@ enum RawLinearMaskXMP {
     let linearFields = ["FullX", "FullY", "ZeroX", "ZeroY"]
     let radialFields = ["Top", "Left", "Bottom", "Right", "Angle", "Midpoint", "Roundness", "Feather", "Flipped", "Version"]
     let discarded: [String]
-    if let brush = shape.brush {
+    if let automatic = shape.automatic, let record = detectorRecord(automatic) {
+      discarded = linearFields + radialFields + ["CorrectionRangeMask", "Masks", "MaskSubCategoryID"]
+      geometry = record.fields
+      for property in elements(component, named: "Gesture", uri: crs) { property.detach() }
+      if let corners = record.corners { writeRectangle(corners, for: shape.id, into: component) }
+    } else if let brush = shape.brush {
       discarded = linearFields + radialFields + ["CorrectionRangeMask"]
       geometry = ["What": "Mask/Aggregate"]
       write(brush, into: component)
@@ -528,6 +538,58 @@ enum RawLinearMaskXMP {
     geometry["MaskSyncID"] = shape.id.uuidString.replacingOccurrences(of: "-", with: "")
     geometry["MaskValue"] = shape.operation == .add ? "1" : "0"
     write(geometry, in: component)
+  }
+
+  private static func detectorRecord(_ mask: RawAutomaticMask)
+    -> (fields: [String: String], corners: [PathPoint]?)? {
+    guard mask.orientation == .up else { return nil }
+    var fields = ["What": "Mask/Image", "MaskVersion": "1", "MaskSubType": "0",
+      "ReferencePoint": "0.500000 0.500000", "ErrorReason": "0"]
+    var corners: [PathPoint]?
+    switch mask.region {
+    case .subject: fields["MaskSubType"] = "1"
+    case .sky: fields["MaskSubType"] = "2"
+    case .background: fields["MaskSubCategoryID"] = "22"
+    case .landscape:
+      guard let features = mask.landscapeFeatures, features.count == 1,
+        let category = landscapeCategories.first(where: { $0.value == features[0] })?.key else { return nil }
+      fields["MaskSubCategoryID"] = category
+    case .object:
+      guard let guide = mask.objectGuide, guide.kind == .rectangle else { return nil }
+      let sorted = guide.points.sorted { ($0.y, $0.x) < ($1.y, $1.x) }
+      guard sorted.count == 4, sorted[0].y == sorted[1].y, sorted[2].y == sorted[3].y,
+        sorted[0].x == sorted[2].x, sorted[1].x == sorted[3].x else { return nil }
+      corners = sorted
+    case .people: return nil
+    }
+    return (fields, corners)
+  }
+
+  private static func writeRectangle(_ corners: [PathPoint], for componentID: UUID, into node: XMLElement) {
+    let gesture = XMLElement(name: "crs:Gesture", uri: crs)
+    let shapes = XMLElement(name: "rdf:Seq", uri: rdf)
+    let entry = XMLElement(name: "rdf:li", uri: rdf)
+    let rectangle = XMLElement(name: "rdf:Description", uri: rdf)
+    var bytes = componentID.uuid
+    bytes.0 ^= 0xA5
+    bytes.1 ^= 0x3C
+    let gestureID = UUID(uuid: bytes).uuidString.replacingOccurrences(of: "-", with: "")
+    write(["What": "Mask/Polygon", "MaskActive": "true", "MaskBlendMode": "0", "MaskInverted": "false",
+      "MaskSyncID": gestureID, "MaskValue": "1"], in: rectangle)
+    let points = XMLElement(name: "crs:Points", uri: crs)
+    let vertices = XMLElement(name: "rdf:Seq", uri: rdf)
+    for point in corners {
+      let vertex = XMLElement(name: "rdf:li", uri: rdf)
+      vertex.addAttribute(XMLNode.attribute(withName: "crs:X", uri: crs, stringValue: String(point.x)) as! XMLNode)
+      vertex.addAttribute(XMLNode.attribute(withName: "crs:Y", uri: crs, stringValue: String(point.y)) as! XMLNode)
+      vertices.addChild(vertex)
+    }
+    points.addChild(vertices)
+    rectangle.addChild(points)
+    entry.addChild(rectangle)
+    shapes.addChild(entry)
+    gesture.addChild(shapes)
+    node.addChild(gesture)
   }
 
   private static func write(_ brush: RawBrushMask, into component: XMLElement) {

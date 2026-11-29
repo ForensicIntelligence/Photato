@@ -320,6 +320,11 @@ public enum CameraRawXMP {
     try write(settings, sensor: nil)
   }
 
+  /// Adobe uses detector recipes and prepares new coverage on the recipient photo.
+  package static func writeRenderedPreset(_ settings: CameraRawSettings) throws -> Data {
+    try write(settings, sensor: nil, portableDetectorRecipes: true)
+  }
+
   public static func write(_ settings: RawDevelopment, replacing original: Data? = nil,
     sourceDimensions: (width: Int, height: Int)? = nil) throws -> Data {
     try settings.validate()
@@ -402,7 +407,8 @@ public enum CameraRawXMP {
   private static func write(_ settings: CameraRawSettings, sensor requested: RawDevelopment?,
     replacing original: Data? = nil, including sidecar: Data? = nil,
     includeNativeDevelopment: Bool = false, preserving previous: RawDevelopment? = nil,
-    marking: RawPhotoMarking? = nil, sourceDimensions: (width: Int, height: Int)? = nil) throws -> Data {
+    marking: RawPhotoMarking? = nil, sourceDimensions: (width: Int, height: Int)? = nil,
+    portableDetectorRecipes: Bool = false) throws -> Data {
     try settings.validate()
     let sensor: RawDevelopment?
     if let requested, let (width, height) = sourceDimensions {
@@ -612,14 +618,24 @@ public enum CameraRawXMP {
       var nativeMasks: [NativeMask] = []
       var fallbackMasks: [NativeMask] = []
       for (position, mask) in (localMasks ?? []).enumerated() {
-        if RawLinearMaskXMP.canWrite(mask) { portableMasks.append(mask) }
-        else if mask.hasPeopleFallback { fallbackMasks.append(NativeMask(position: position, group: mask)) }
-        else { nativeMasks.append(NativeMask(position: position, group: mask)) }
+        if RawLinearMaskXMP.canWrite(mask, includingDetectorRecipes: portableDetectorRecipes) {
+          portableMasks.append(mask)
+        } else if portableDetectorRecipes {
+          throw CraftError.unsupported("The mask “\(mask.name)” requires Photato settings.")
+        } else if mask.hasPeopleFallback {
+          fallbackMasks.append(NativeMask(position: position, group: mask))
+        } else {
+          nativeMasks.append(NativeMask(position: position, group: mask))
+        }
       }
       if localMasks?.contains(where: { $0.emptyGroup != true }) == true,
         field(RawLinearMaskXMP.deleteField) == "1" {
         try set(RawLinearMaskXMP.deleteField, "0" as CFString)
         try set(RawLinearMaskXMP.mergeField, "1" as CFString)
+      }
+      if portableDetectorRecipes, !portableMasks.isEmpty {
+        try set(RawLinearMaskXMP.mergeField, "1" as CFString)
+        try set(RawLinearMaskXMP.deleteField, "0" as CFString)
       }
       // Earlier Photato versions must not apply an unavailable component as an inverted full-frame mask.
       for (field, masks) in [(nativeMaskField, nativeMasks), (nativePeopleFallbackField, fallbackMasks)] {
@@ -640,7 +656,8 @@ public enum CameraRawXMP {
     if localMasks != nil || (sensor != nil && (previous?.localMasks != nil || field(RawLinearMaskXMP.field) != nil
       || tags(in: metadata).contains(where: { CGImageMetadataTagCopyName($0) as String? == RawLinearMaskXMP.field }))) {
       let clearsMasks = localMasks?.allSatisfy { $0.emptyGroup == true } ?? true
-      return try RawLinearMaskXMP.write(portableMasks, into: data, clearsMasksWhenEmpty: clearsMasks)
+      return try RawLinearMaskXMP.write(portableMasks, into: data, clearsMasksWhenEmpty: clearsMasks,
+        includingDetectorRecipes: portableDetectorRecipes)
     }
     return data
   }

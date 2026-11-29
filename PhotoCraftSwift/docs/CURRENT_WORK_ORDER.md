@@ -1,3 +1,5 @@
+**Camera Raw Masking.** Compare positive local Exposure on independently rendered Adobe RGB16 references. [Qualification](SOURCE_PUBLICATION_864.md).
+
 **Camera Raw Masking.** Verify portable XMP export in Adobe Camera Raw. Compare the saved group identifiers, adjustment values and Objects rectangle across the round trip. [Qualification](SOURCE_PUBLICATION_863.md).
 
 **Camera Raw Masking.** Load supported Adobe detector recipes from XMP in the rendered Camera Raw Filter. Recalculate coverage on the recipient layer and retain existing native XMP coverage. [Qualification](SOURCE_PUBLICATION_861.md).

@@ -226,7 +226,13 @@ import PhotoCraftImaging
     }
   }
 
-  func settingsData(xmp: Bool) throws -> Data {
+  func settingsData(xmp: Bool, portableDetectorRecipes: Bool = false) throws -> Data {
+    if portableDetectorRecipes {
+      guard xmp, supportsRenderedMasking else {
+        throw CraftError.unsupported("Adobe detector presets require a rendered RGB layer.")
+      }
+      return try CameraRawXMP.writeRenderedPreset(settings)
+    }
     if let sensorSettings {
       guard xmp else { return try JSONEncoder().encode(sensorSettings) }
       let dimensions: (width: Int, height: Int)?

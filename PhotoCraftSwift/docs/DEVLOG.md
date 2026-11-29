@@ -882,7 +882,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 861 | 2026-11-29 | [Copy editable Camera Raw masks between RGB layers](#dev-step-861) |
 | 862 | 2026-11-29 | [Decode detector recipes from Adobe Camera Raw XMP](#dev-step-862) |
 | 863 | 2026-11-29 | [Preserve existing masks when loading Adobe XMP presets](#dev-step-863) |
+| 864 | 2026-11-29 | [Export editable Adobe Camera Raw detector presets](#dev-step-864) |
 <!-- history-index:end -->
+
+<a id="dev-step-864"></a>
+
+## 2026-11-29 — Step 864 — Export editable Adobe Camera Raw detector presets
+
+**Qualified source checkpoint.** Build 863 is `540b3ed0d26d80ac2059e36a40e36c15337f49f8`.
+
+Adobe Camera Raw Mask Preset exports supported detector masks from RGB layers. The authenticated conversion command can produce the same XMP, including group and component identifiers, mask edits and rectangle cues.
+
+Adobe Camera Raw loaded four groups from Photato, retained the existing gradient and recalculated the rectangular Objects mask. The Architecture group displayed Exposure +0.50. Adobe’s saved round-trip retained the same group and component identifiers, detector fields and rectangle coordinates in all four groups.
+
+People, brush Objects, combined Landscape components and unsupported color samples require Photato settings. The preset carries recipes and the recipient recalculates coverage. Adobe model and pixel output parity remain open.
+
+Both optimized builds passed 641 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,206,946 bytes with SHA-256 `a29045788349dd92b3e357c3671483b3d42024602f008a90c595036b9a738e58`.
+
+**Development progress.** 23d 17h 24m 51s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-863"></a>
 

@@ -11297,6 +11297,13 @@
       "link": "DEVLOG.md#dev-step-863",
       "section_sha256": "90f3e95b9adcb8a6a9a3ca979ea43f4ab04c5e9f0282f93f9de978324e77288d",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-864",
+      "title": "2026-11-29 \u2014 Step 864 \u2014 Export editable Adobe Camera Raw detector presets",
+      "link": "DEVLOG.md#dev-step-864",
+      "section_sha256": "7f2d73b354dc02ac057ab0331fac48721b6eb6d88ce1e332b6308da09c648539",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14132,8 +14139,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "f5f5e6d708fde674bd96eaa744b392a939b8674b79ef1a0465c4580189087073",
-      "bytes": 197302,
+      "sha256": "fe3dc5bbf33c2afd82739edc8b575f55e630caa3a6aea8bb64c30e99154f17a4",
+      "bytes": 197434,
       "rolling_current_snapshot": false
     },
     {
@@ -15854,8 +15861,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "ea63e4621dbc15191257508b88f2bdcc7965a5e804911360578557442d0073b8",
-      "bytes": 807488,
+      "sha256": "1e39cb91509c6b05074869645485ae682a98ebb2b137ed0d63df8d70c9619313",
+      "bytes": 808000,
       "rolling_current_snapshot": false
     },
     {
@@ -16210,6 +16217,12 @@
       "path": "docs/CAMERA_RAW_PEOPLE_SYNC_REFERENCE_852.json",
       "sha256": "59d82eea6b7ae6092d2c3e8246db1c71861537a69c08806cdc08ec10b32c0961",
       "bytes": 6460,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/CAMERA_RAW_PORTABLE_XMP_REFERENCE_864.json",
+      "sha256": "41784f2b0be99eb60e7fcb2dd04a7d3397176789faa0649669c7ca3a9d708ffc",
+      "bytes": 7753,
       "rolling_current_snapshot": false
     },
     {
@@ -16592,8 +16605,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "ba16c2f6bbc53335018a9483356682ecd162b653ccb740befcde0e5f76b1eb90",
-      "bytes": 410547,
+      "sha256": "6b32ea6d659e78806e5e36e207c0daceaabff80a4c83ae7102d9a7626dbc1b68",
+      "bytes": 410669,
       "rolling_current_snapshot": false
     },
     {
@@ -16712,8 +16725,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "8849ace5049e26d8710fcc7863656c3d32df79e089a301a32de9959ee28aaf8a",
-      "bytes": 243828,
+      "sha256": "1727bb6ab343664026d2c73cef1253930bfdfd714c9e8b8e7e36081ff3b864ad",
+      "bytes": 243979,
       "rolling_current_snapshot": false
     },
     {
@@ -16790,14 +16803,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "0c44d1719a3ddfbf15777597bc8f00b5bc1c212e2ec55f7d7933d539de8f6f6b",
-      "bytes": 1184658,
+      "sha256": "9a412417faf821f2576bdd3cc9587f97033f033043a8b47f27d43ef9d5cb0866",
+      "bytes": 1185681,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "d57601e88be9be49a8219c8e8333fe75a1dc52ba4c7c7f2fade1be16d928caa6",
-      "bytes": 5368361,
+      "sha256": "f695b236c459e952e061aa68c5afccd52de39971870935a2a8be30a6cfbab0b8",
+      "bytes": 5369764,
       "rolling_current_snapshot": false
     },
     {
@@ -25303,6 +25316,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_864.json",
+      "sha256": "668b06cad9eff5f24a1655a788b47ee309fda9358e76d39d488ca8fac90f92c6",
+      "bytes": 57546,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_864.md",
+      "sha256": "7814aaf29a3ab7578768985ff696f3fb6f90ccc5d823de3a85a7b35d73e67348",
+      "bytes": 1517,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -25862,8 +25887,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "0b77020e092367ce64799fdbad4dfe9aec5fd4f0b9744ae050975fc01f0388ed",
-      "bytes": 542153,
+      "sha256": "e686268ae2c083354bcf9ee280ea3a4469eff6ded26af035e7fa8a96d3847717",
+      "bytes": 542309,
       "rolling_current_snapshot": false
     },
     {
@@ -28376,8 +28401,8 @@
     }
   ],
   "counts": {
-    "milestones": 863,
-    "evidence_files": 2376,
+    "milestones": 864,
+    "evidence_files": 2379,
     "logs": 0,
     "missing_explicit_references": 704
   }

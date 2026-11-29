@@ -26,6 +26,7 @@ extension CameraRawSettings {
      "maskArchiveVersion":CameraRawSettings.localMaskArchiveVersion,
      "maskDetectionResultSchema":CameraRawDetectorAPI.resultSchema,
      "settingsClipboard":CameraRawClipboardAPI.capabilities,
+     "portableDetectorXMPExport": true,
      "renderedGradientShortcuts":["linear":"G","radial":"J"],
      "localMaskCoordinates":"Normalized pixels of the layer or Smart Filter input.",
      "preset":"Load or save standard Camera Raw XMP for supported controls. Photato JSON presets retain all native values. XMP conversion is available through cameraRaw.settings.convert.",
@@ -41,13 +42,15 @@ enum CameraRawXMPAPI {
   static let name = "cameraRaw.settings.convert"
   static let definition = AutomationCommand.Definition(name: name,
     parameters: ["mode": "raw or rendered", "xmp": "Camera Raw XMP text", "settings": "Photato Camera Raw settings",
-      "sourceDimensions": "Full-resolution RAW source width and height before Geometry"],
+      "sourceDimensions": "Full-resolution RAW source width and height before Geometry",
+      "portableDetectorRecipes": "Export supported editable detector recipes for Adobe Camera Raw"],
     description: "Convert Camera Raw XMP and Photato settings without changing the shared document.",
-    optionalParameters: ["xmp", "settings", "sourceDimensions"])
+    optionalParameters: ["xmp", "settings", "sourceDimensions", "portableDetectorRecipes"])
 
   static func schema(_ key: String) -> [String: Any] {
     switch key {
     case "mode": return ["type": "string", "enum": ["raw", "rendered"]]
+    case "portableDetectorRecipes": return ["type": "boolean", "default": false]
     case "xmp": return ["type": "string", "minLength": 1, "maxLength": CameraRawXMP.maximumBytes]
     case "sourceDimensions":
       let dimension: [String: Any] = ["type": "integer", "minimum": 1, "maximum": RawSourceIO.maximumDimension]
@@ -74,6 +77,13 @@ enum CameraRawXMPAPI {
     guard (xmp == nil) != (settings == nil) else {
       throw AutomationFailure(status: 400, message: "Supply either XMP text or a settings object.")
     }
+    let portable: Bool
+    if let value = command.parameters["portableDetectorRecipes"] {
+      guard mode == "rendered", settings != nil, case .bool(let selected) = value else {
+        throw AutomationFailure(status: 400, message: "Choose portable detector recipes only when exporting rendered settings.")
+      }
+      portable = selected
+    } else { portable = false }
     let dimensions: (width: Int, height: Int)?
     if let value = command.parameters["sourceDimensions"] {
       guard mode == "raw", settings != nil, case .object(let fields) = value,
@@ -99,9 +109,13 @@ enum CameraRawXMPAPI {
       }
       guard let settings else { throw CraftError.invalid("Missing Camera Raw settings.") }
       let data = try JSONSerialization.data(withJSONObject: settings.jsonValue, options: .fragmentsAllowed)
-      let output = try mode == "raw"
-        ? CameraRawXMP.write(RawDevelopment.decodeJSON(data), sourceDimensions: dimensions)
-        : CameraRawXMP.write(CameraRawSettings.decodeJSON(data))
+      let output: Data
+      if mode == "raw" {
+        output = try CameraRawXMP.write(RawDevelopment.decodeJSON(data), sourceDimensions: dimensions)
+      } else {
+        let rendered = try CameraRawSettings.decodeJSON(data)
+        output = try portable ? CameraRawXMP.writeRenderedPreset(rendered) : CameraRawXMP.write(rendered)
+      }
       return ["mode": mode, "xmp": String(decoding: output, as: UTF8.self)]
     } catch let failure as AutomationFailure { throw failure }
     catch { throw AutomationFailure(status: 400, message: error.localizedDescription) }
