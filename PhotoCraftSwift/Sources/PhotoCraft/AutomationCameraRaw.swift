@@ -36,7 +36,8 @@ extension CameraRawSettings {
       "required":["depth", "amount", "nearFocus", "farFocus", "bokeh", "catEye", "highlightBoost"],
       "properties":["depth":depth, "amount":percentage, "nearFocus":normalized, "farFocus":normalized,
         "bokeh":["enum":CameraRawLensBlurSettings.Bokeh.allCases.map(\.rawValue)], "catEye":percentage,
-        "highlightBoost":percentage]]
+        "highlightBoost":percentage, "refinements":["type":"array", "maxItems":CameraRawLensRefinement.maximumStrokes,
+          "items":CameraRawDepthAPI.refinementSchema]]]
   }
 
   static var apiCapabilities: [String:Any] {
@@ -49,7 +50,9 @@ extension CameraRawSettings {
      "portableDetectorXMPExport": true,
      "lensBlur":["depthPreparation":CameraRawDepthAPI.name,"estimateAvailable":CameraRawDepthAPI.configuredModel != nil,
        "nativeArchiveVersion":CameraRawLensBlurSettings.archiveVersion, "depthLimit":CameraRawDepthMap.maximumSide,
-       "focus":"Use focus mode with a normalized source rectangle. Zero size selects a point.", "portableXMP":false],
+       "focus":"Use focus mode with a normalized source rectangle, or subject mode with a layer.",
+       "refinements":["refine", "resetRefinements"], "refinementArchiveVersion":CameraRawLensBlurSettings.refinementArchiveVersion,
+       "portableXMP":false],
      "renderedGradientShortcuts":["linear":"G","radial":"J"],
      "localMaskCoordinates":"Normalized pixels of the layer or Smart Filter input.",
      "largeRGBLayers":["maximumDimension":CameraRawEngine.maximumRenderedDimension,
@@ -228,7 +231,7 @@ private struct CameraRawAutomationTarget: Sendable {
     } else { existing = nil }
     let supplied: CameraRawSettings?
     do {
-      supplied = try command.parameters["settings"].map { value in
+      supplied = try (command.name == CameraRawDepthAPI.name ? nil : command.parameters["settings"]).map { value in
         try CameraRawSettings.decodeJSON(JSONSerialization.data(withJSONObject: value.jsonValue, options: .fragmentsAllowed))
       }
     } catch { throw AutomationFailure(status: 400, message: error.localizedDescription) }
@@ -272,6 +275,7 @@ enum CameraRawClipboardAPI {
   static var capabilities: [String: Any] {
     ["copyCommand": copy, "pasteCommand": paste, "groups": RawSettingsRecipe.renderedGroups.map(\.rawValue),
       "recalculatesAutomaticMasksPerTarget": true, "usesSystemClipboardOverHTTP": false,
+      "lensBlurTransfer": RawSynchronizationAPI.lensBlurCapabilities,
       "xmpDetectorRecipes": ["subject", "sky", "background", "landscape", "objectRectangle"],
       "xmpMaskPolicy": ["default": "merge", "mergeFlagZero": "keepExisting", "explicitDeleteFlag": "clear"],
       "recipeSchema": recipeSchema, "pasteResultSchema": BrushAPI.object([
@@ -296,22 +300,51 @@ enum CameraRawClipboardAPI {
     let dimension = BrushAPI.number(1, Double(Surface.maxDimension), integer: true)
     let size = BrushAPI.object(["width": dimension, "height": dimension], required: ["width", "height"])
     return BrushAPI.object(["settings": RawDevelopment.apiSchema,
-      "groups": RawSynchronizationAPI.schema("groups"), "sourceSize": size], required: ["settings", "groups"])
+      "groups": RawSynchronizationAPI.schema("groups"), "sourceSize": size,
+      "lensBlur": RawSynchronizationAPI.lensBlurSchema], required: ["settings", "groups"])
   }
 
   static func decodeRecipe(_ input: AutomationValue?) throws -> RawSettingsRecipe {
-    guard case .object(let object) = input, Set(object.keys).isSubset(of: ["settings", "groups", "sourceSize"]),
+    guard case .object(let object) = input, Set(object.keys).isSubset(of: ["settings", "groups", "sourceSize", "lensBlur"]),
       let settings = object["settings"] else {
       throw AutomationFailure(status: 400, message: "Supply a Camera Raw settings recipe.")
     }
     do {
       _ = try RawDevelopment.decodeJSON(JSONSerialization.data(withJSONObject: settings.jsonValue, options: .fragmentsAllowed))
+      if let lensBlur = object["lensBlur"] {
+        _ = try BrushAPI.merge(lensBlur, schema: RawSynchronizationAPI.lensBlurSchema, path: "recipe.lensBlur")
+      }
       return try RawSettingsRecipe.decode(JSONSerialization.data(withJSONObject: object.mapValues(\.jsonValue)))
     } catch { throw AutomationFailure(status: 400, message: error.localizedDescription) }
   }
 }
 
 extension AutomationService {
+  func focusCameraRawSubject(_ command: AutomationCommand, document: CraftNSDocument, shareID: UUID)
+    async throws -> CameraRawLensBlurSettings {
+    let allowed: Set<String> = ["mode","layerID","filterID","settings","rawSource"]
+    guard Set(command.parameters.keys).isSubset(of: allowed) else {
+      throw AutomationFailure(status: 400, message: "Provide a source layer and Lens Blur settings for Subject Focus.")
+    }
+    let rawSource: Bool
+    if let value = command.parameters["rawSource"] {
+      guard case .bool(let selected) = value else {
+        throw AutomationFailure(status: 400, message: "rawSource must be a boolean.")
+      }
+      rawSource = selected
+    } else { rawSource = false }
+    let lens = try CameraRawDepthAPI.recipe(command)
+    let (_, result) = try await evaluateRenderedCameraRaw(command, document: document, shareID: shareID) { target, source, detector in
+      if rawSource {
+        guard target.filterID == nil, let layer = source.layers.first(where: { $0.id == target.layerID }),
+          let object = layer.smartObject else { throw CraftError.invalid("Select an original RAW Smart Object.") }
+        return try await RawSourceIO.lensSubjectFocus(lens, source: object, depth: source.depth, detector: detector)
+      }
+      return try await RawSourceIO.lensSubjectFocus(lens, in: .rendered(target.input(in: source)), detector: detector)
+    }
+    return result
+  }
+
   func detectCameraRawMask(_ command: AutomationCommand, document: CraftNSDocument, shareID: UUID)
     async throws -> [String: Any] {
     let request = try command.automaticCameraRawMaskRequest()

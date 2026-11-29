@@ -303,6 +303,27 @@ public enum RawSourceIO {
     try CameraRawDepthIO.estimate(sensor.pixels, using: model)
   }
 
+  package static func synchronizingLensBlur(_ controls: CameraRawLensBlurTransfer?, into target: RawDevelopment,
+    data: Data, depth: PixelDepth, model: URL?) throws -> RawDevelopment {
+    var result = target
+    result.adjustments.lensBlur = try controls?.applying(to: target.adjustments.lensBlur) {
+      try Task.checkCancellation()
+      if let embedded = try? CameraRawDepthIO.embedded(in: data),
+         let info = try? inspect(data, decoderVersion: target.decoderVersion),
+         embedded.width == info.nativeWidth, embedded.height == info.nativeHeight,
+         (info.sourceOrientation ?? .up) == .up {
+        return embedded.map
+      }
+      guard let model else {
+        throw CraftError.invalid("This photo needs its own depth map. Import device depth or configure local depth estimation.")
+      }
+      let workingDepth: PixelDepth = depth == .u8 ? .u16 : depth
+      let sensor = try readSensor(SensorKey(data: data, depth: workingDepth, settings: target), settings: target)
+      return try estimateLensDepth(in: sensor, using: model)
+    }
+    return result
+  }
+
   package enum MaskDetectionSource: Sendable {
     case sensor(SensorRaster, orientation: RawOrientation?)
     case rendered(Surface)
@@ -337,6 +358,27 @@ public enum RawSourceIO {
   package static func analyzeLandscape(in source: MaskDetectionSource) async throws -> RawLandscapeAnalysis {
     let input = try await AutomaticMaskInput.prepare(source)
     return try await RawLandscapeAnalysis.analyze(input.image, presentation: input.presentation)
+  }
+
+  package static func lensSubjectFocus(_ lens: CameraRawLensBlurSettings, source: SmartObject,
+    depth: PixelDepth, detector: any ForegroundDetecting) async throws -> CameraRawLensBlurSettings {
+    guard let settings = source.rawDevelopment else { throw CraftError.invalid("Select a RAW Smart Object.") }
+    let workingDepth: PixelDepth = depth == .u8 ? .u16 : depth
+    let sensor = try readSensor(SensorKey(data: source.data, depth: workingDepth, settings: settings), settings: settings)
+    let layout = try RawGeometryRenderer.layout(width: sensor.width, height: sensor.height,
+      geometry: settings.geometry, crop: settings.crop).oriented(settings.orientation)
+    return try await lensSubjectFocus(lens, in: .sensor(sensor, orientation: settings.orientation),
+      layout: layout, detector: detector)
+  }
+
+  package static func lensSubjectFocus(_ lens: CameraRawLensBlurSettings, in source: MaskDetectionSource,
+    layout: RawGeometryLayout? = nil, detector: any ForegroundDetecting) async throws -> CameraRawLensBlurSettings {
+    let subject = try await automaticMask(.subject, in: source, detector: detector)
+    return try lens.focused(on: subject) { point in
+      guard let layout else { return true }
+      guard let output = try? layout.output(point) else { return false }
+      return (0...1).contains(output.x) && (0...1).contains(output.y)
+    }
   }
 
   package static func inspectLandscape(_ source: SmartObject, depth: PixelDepth) async throws -> [RawLandscapeFeature] {
@@ -726,6 +768,11 @@ public enum RawSourceIO {
       detector: any ForegroundDetecting = VisionForegroundDetector()) async throws -> RawDevelopment {
       try await RawSourceIO.synchronizingMasks(from: donor, sourceSize: sourceSize, into: target,
         data: bytes.data, depth: .u16, mode: mode, detector: detector)
+    }
+
+    package func synchronizingLensBlur(_ controls: CameraRawLensBlurTransfer?, into target: RawDevelopment,
+      model: URL?) throws -> RawDevelopment {
+      try RawSourceIO.synchronizingLensBlur(controls, into: target, data: bytes.data, depth: .u16, model: model)
     }
 
     package func thumbnail() -> CGImage? {

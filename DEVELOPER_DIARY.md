@@ -2,7 +2,25 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **886** · The 10 most recent entries, newest first.
+Source build **888** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 888 — Transfer Lens Blur settings between Camera Raw photos
+
+Copy and paste Lens Blur or synchronize it across the RAW filmstrip. Recipient photos retain their own depth maps and refinements. The optional on-device model creates depth when the recipient has none. The Photato API uses the same portable controls and batch Undo.
+
+The native Debug build and 14 focused checks passed. All 684 selected optimized checks passed on each architecture, including 88 recent checks. The Intel tests ran under Rosetta. The Universal macOS 14+ ZIP passed signature, extraction and both launch checks. It contains 104,819,477 bytes with SHA-256 `3cdb4822045101d1c3a1ceeb7d7ccd6e1ae246e3504240e1452059d33bc04a03`.
+
+The first Adobe Camera Raw neutral HEIC comparison had zero exact RGB pixels out of 614,400 at 16-bit sRGB. This measures source decoding before Lens Blur. A separate native VideoToolbox prototype lowered the mean RGB16 difference from 241.44 to 33.76 on the same chart. Exact pixels remain below the 99% acceptance floor. Matched Adobe exports with Lens Blur enabled and manual desktop validation of the refinement brushes remain open.
+
+**Development progress.** 24d 2h 18m 51s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-888) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_888.md).
+
+## 2026-11-29 — Step 887 — Add Subject Focus and refinement brushes to Lens Blur
+
+Subject Focus uses Apple Vision to select the focus range from the visible subject. Focus and Blur refinement brushes keep their strokes editable in native documents. The authenticated Photato API exposes subject focus, refinement and reset. This checkpoint’s changes are included in Universal build 888.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-887) · [Qualification](PhotoCraftSwift/docs/CAMERA_RAW_LENS_REFINEMENT_887.md).
 
 ## 2026-11-29 — Step 886 — Develop Camera Raw photos with editable Lens Blur
 
@@ -81,27 +99,3 @@ Xcode built the app and all 52 selected Debug methods passed. Both optimized bui
 **Development progress.** 23d 20h 54m 06s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-879) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_879.md).
-
-## 2026-11-29 — Step 878 — Add Texture, Clarity, and Dehaze to Camera Raw masks
-
-Texture, Clarity, and Dehaze now work inside an editable Camera Raw mask on an original-backed RAW photo or a rendered RGB layer. Photato's API uses the same rendering and Undo behavior. Supported Adobe XMP can carry the new settings. Native archives with those editable fields require version 114.
-
-A preset authored in Photoshop 2026 27.2.0 / Camera Raw 18.1.1 set Texture +24, Clarity −31 and Dehaze +47 on an owned gradient chart. Photato preserved all 82,944 RGB channel values outside the mask. The comparison found mean RGB8 differences of 9.01 levels in the fully covered band and 3.44 levels through the feather, with peaks of 26 and 95. Independent single-effect references and equivalent affected pixels remain open. Adobe Photoshop API v2 has no counterpart for this local mask payload.
-
-Xcode built the app and all 51 selected Debug methods passed. Both optimized builds passed 663 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,318,192 bytes with SHA-256 `61ef1b4d112a7882ce9abb0f9c813862636b984fdb7de8dcc6774311372c4cf0`.
-
-**Development progress.** 23d 20h 34m 32s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-878) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_878.md).
-
-## 2026-11-29 — Step 877 — Improve positive Camera Raw Dehaze
-
-Positive Dehaze now uses both estimated atmospheric color and the surrounding image color. The stronger settings retain more direct attenuation in channels with a weaker signal. The desktop and authenticated Photato API use the same filter command.
-
-Photato and Adobe output still differ. The external comparison covers global adjustments on owned synthetic sRGB charts. Adobe RAW sensor and local-mask fidelity plus physical display pacing remain open.
-
-Both optimized builds passed 661 selected methods. The Intel slice ran under Rosetta. The signed Universal macOS 14+ archive contains 104,316,296 bytes with SHA-256 `358cbf0e6acb4c2f82f03a5378d506a949a65efed45e8d05b2679e4703d32bb7`.
-
-**Development progress.** 23d 20h 19m 24s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-877) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_877.md).

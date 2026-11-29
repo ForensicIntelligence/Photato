@@ -11458,6 +11458,20 @@
       "link": "DEVLOG.md#dev-step-886",
       "section_sha256": "10f88569c417b3f2c88c25bb46da0069410e87c8d11e6ebbc0e84d65102fe173",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-887",
+      "title": "2026-11-29 \u2014 Step 887 \u2014 Add Subject Focus and refinement brushes to Lens Blur",
+      "link": "DEVLOG.md#dev-step-887",
+      "section_sha256": "eb032bf37ad2105c54aa10a3429052758c8616f4d03acc5bd8fc24670dbb5706",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-888",
+      "title": "2026-11-29 \u2014 Step 888 \u2014 Transfer Lens Blur settings between Camera Raw photos",
+      "link": "DEVLOG.md#dev-step-888",
+      "section_sha256": "0dba00aa8fe01faf361e7acabb4b18d71b06a678455ac885af0d7f0609e151b9",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14293,8 +14307,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "3f06631d86a3f76403250d7e0878c13faacbf75dfc3178005ac5f386c219ed9e",
-      "bytes": 199606,
+      "sha256": "4d4de2dfaeb8d4a31bfdc8a9f1544def3b87ca34c08b93c5ac00f06a05611895",
+      "bytes": 199779,
       "rolling_current_snapshot": false
     },
     {
@@ -16015,8 +16029,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "ed83f28a9ca57a8fdb1a5d0565f2dcc6e4e04d3cbc959837e70158006b68a7d0",
-      "bytes": 811781,
+      "sha256": "39e6b1a8f32cb20bf97fd458bae797317b80a673aaeac2fad6068acafbd92347",
+      "bytes": 813297,
       "rolling_current_snapshot": false
     },
     {
@@ -16323,6 +16337,12 @@
       "path": "docs/CAMERA_RAW_LANDSCAPE_REFERENCE_850.json",
       "sha256": "d7f6df345bb18d133ff035c3134a380d322a08316bfdb063fde205cb913170f0",
       "bytes": 12418,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/CAMERA_RAW_LENS_REFINEMENT_887.md",
+      "sha256": "3aec77aa0e4684d903c471e8e2ef37c97791bc4d1849392d637f078eed92068d",
+      "bytes": 2761,
       "rolling_current_snapshot": false
     },
     {
@@ -16825,8 +16845,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "d4de519d26bdd5edab19c00b24da9454364a1e8b77ecd4aec379228c149aed95",
-      "bytes": 412286,
+      "sha256": "d4ff09f879f3809a236cf57dc30da1e43f707cd7fee7dde5fd1b5edfde236b30",
+      "bytes": 412409,
       "rolling_current_snapshot": false
     },
     {
@@ -17023,14 +17043,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "3b4df1661ce357e9d80fcc88596bfaf3deabeb183731c75705cd4365a80588a9",
-      "bytes": 1206558,
+      "sha256": "ca2b9bb59643c181d691ccd89a2f135ad6ed6a80318e162103c620ce55516b88",
+      "bytes": 1208640,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "1f738a4b33dbda1c69256a55a5424743f3b6f5f249f1bfa1a92779326e4e0a54",
-      "bytes": 5394252,
+      "sha256": "721ed534a3300c528e190f17bce67bf9b3520b31770cfe9307752860763da21a",
+      "bytes": 5396362,
       "rolling_current_snapshot": false
     },
     {
@@ -25722,6 +25742,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_888.json",
+      "sha256": "63cac71cdaf14ff30533ee81cc56b646d6b0661b17585891fe5d58f20198e090",
+      "bytes": 64658,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_888.md",
+      "sha256": "b42979cda41ddaf1b00129bd2a49983e231b7150a157625e5bd09a2c6e2a051e",
+      "bytes": 3675,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26281,8 +26313,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "0e447982197aa339af95eb65ed164aad3c0d1910954bb2a7c13b904003157584",
-      "bytes": 544603,
+      "sha256": "e89d7493be8703af347d31b78b08e89bdb39baf284e4ba37472c0ebc19f7ef16",
+      "bytes": 544771,
       "rolling_current_snapshot": false
     },
     {
@@ -28795,8 +28827,8 @@
     }
   ],
   "counts": {
-    "milestones": 886,
-    "evidence_files": 2419,
+    "milestones": 888,
+    "evidence_files": 2422,
     "logs": 0,
     "missing_explicit_references": 704
   }

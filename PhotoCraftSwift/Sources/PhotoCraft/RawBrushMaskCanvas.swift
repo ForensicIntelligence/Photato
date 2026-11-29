@@ -89,14 +89,20 @@ struct RawBrushMaskCanvas: NSViewRepresentable {
   let stop: () -> Void
   var showGuides = true
   var objectGuide = false
+  var lensRefinement = false
 
   func makeNSView(context: Context) -> CanvasView {
     let view = CanvasView()
     view.setAccessibilityElement(true)
     view.setAccessibilityRole(.group)
-    view.setAccessibilityLabel(objectGuide ? "Brush over an object on the Camera Raw preview" : "Paint a mask on the Camera Raw preview")
-    view.setAccessibilityHelp(objectGuide ? "Paint a guide stroke over the area you want to detect." :
-      "Drag to paint. Hold Option to erase from an existing Brush component.")
+    if lensRefinement {
+      view.setAccessibilityLabel("Refine the Lens Blur focus on the Camera Raw preview")
+      view.setAccessibilityHelp("Drag to paint with the selected Focus or Blur brush.")
+    } else {
+      view.setAccessibilityLabel(objectGuide ? "Brush over an object on the Camera Raw preview" : "Paint a mask on the Camera Raw preview")
+      view.setAccessibilityHelp(objectGuide ? "Paint a guide stroke over the area you want to detect." :
+        "Drag to paint. Hold Option to erase from an existing Brush component.")
+    }
     return view
   }
 
@@ -120,7 +126,7 @@ struct RawBrushMaskCanvas: NSViewRepresentable {
     private var mode: ToolCursor.RawBrushMode {
       if let draft { return draft.mode }
       guard let configuration else { return .unavailable }
-      return .init(configuration.objectGuide ? [] : cursorModifiers, erasing: configuration.erasing, canErase: configuration.canErase)
+      return .init((configuration.objectGuide || configuration.lensRefinement) ? [] : cursorModifiers, erasing: configuration.erasing, canErase: configuration.canErase)
     }
 
     override func viewDidMoveToWindow() {
@@ -181,7 +187,7 @@ struct RawBrushMaskCanvas: NSViewRepresentable {
       guard let configuration else { return }
       let point = convert(event.locationInWindow, from: nil)
       guard let source = sensorPoint(point, with: configuration.layout, inset: false) else { return }
-      let mode = ToolCursor.RawBrushMode(configuration.objectGuide ? [] : event.modifierFlags, erasing: configuration.erasing,
+      let mode = ToolCursor.RawBrushMode((configuration.objectGuide || configuration.lensRefinement) ? [] : event.modifierFlags, erasing: configuration.erasing,
         canErase: configuration.canErase)
       guard mode != .unavailable else { return }
       let tip = mode == .erase ? configuration.erase : configuration.paint

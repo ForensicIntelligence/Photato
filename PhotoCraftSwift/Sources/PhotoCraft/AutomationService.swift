@@ -1516,8 +1516,13 @@ import UniformTypeIdentifiers
       }
       if command.name == CameraRawXMPAPI.name { return .json(try CameraRawXMPAPI.convert(command)) }
       if command.name == CameraRawDepthAPI.name {
-        let worker = Task.detached(priority: .userInitiated) { try CameraRawDepthAPI.prepare(command) }
-        let prepared = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+        let prepared: CameraRawLensBlurSettings
+        if try command.string("mode") == "subject" {
+          prepared = try await focusCameraRawSubject(command, document: document, shareID: id)
+        } else {
+          let worker = Task.detached(priority: .userInitiated) { try CameraRawDepthAPI.prepare(command) }
+          prepared = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+        }
         let encoded = try JSONEncoder().encode(prepared)
         return .json(["lensBlur":try JSONSerialization.jsonObject(with: encoded)])
       }

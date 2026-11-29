@@ -96,6 +96,9 @@ struct CameraRawSheet: View {
   @State private var lensDepthImportError: String?
   @State private var pickingLensFocus = false
   @State private var visualizingLensDepth = false
+  @State private var lensRefinement: CameraRawLensRefinement.Mode?
+  @State private var lensDraft: RawBrushMask.Stroke?
+  @State private var lensBrush = RawBrushTip(size: 10, feather: 50, flow: 50, density: 100, autoMask: false)
   @State private var exporting = false
   @State private var exportFile: LUTDocument?
   @State private var exportType = Self.xmpType
@@ -268,9 +271,16 @@ struct CameraRawSheet: View {
                     maskPins(layout)
                   }
                   if group == "Lens Blur", model.preview, let lens = model.lensBlur, let layout = model.guideLayout,
-                    pickingLensFocus || visualizingLensDepth {
+                    pickingLensFocus || visualizingLensDepth || lensRefinement != nil {
                     CameraRawLensDepthPreview(lens: lens, layout: layout, visualizeDepth: visualizingLensDepth,
-                      pickingFocus: pickingLensFocus, focus: model.focusLens)
+                      pickingFocus: pickingLensFocus && lensRefinement == nil, focus: model.focusLens)
+                    if let mode = lensRefinement {
+                      if let lensDraft { CameraRawLensBrushGuide(stroke: lensDraft, layout: layout, mode: mode) }
+                      RawBrushMaskCanvas(layout: layout, paint: lensBrush, erase: .erase, erasing: false,
+                        canErase: false, onDraft: { lensDraft = $0 },
+                        commit: { model.refineLens($0, mode: mode) }, key: lensBrushShortcut,
+                        stop: { lensRefinement = nil; lensDraft = nil }, lensRefinement: true)
+                    }
                   }
                   if group == "Geometry", model.preview, let layout = model.guideLayout,
                     model.sensorSettings?.geometry?.upright == nil, showUprightGuides || drawingUprightGuides {
@@ -394,7 +404,7 @@ struct CameraRawSheet: View {
           showError: { clipboardError = $0 })
       }
       if model.pastingMasks {
-        ProgressView().controlSize(.small).accessibilityLabel("Synchronizing masks")
+        ProgressView().controlSize(.small).accessibilityLabel("Synchronizing Camera Raw settings")
         Button("Cancel Synchronization", action: model.cancelAutomaticMask)
       }
       Button("Load Settings…") { importing = true }
@@ -477,7 +487,11 @@ struct CameraRawSheet: View {
       if let selection { showMaskOverlay = selection.showsCoverage }
     }
     .onChange(of: group) { _, selected in
-      if selected != "Lens Blur" { pickingLensFocus = false }
+      if selected != "Lens Blur" {
+        pickingLensFocus = false
+        lensRefinement = nil
+        lensDraft = nil
+      }
       if selected != "Masking", peopleTarget != nil { cancelPeople() }
       if selected != "Masking", landscapeTarget != nil { cancelLandscape() }
       if selected != "Masking" { model.cancelAutomaticMask() }
@@ -757,8 +771,8 @@ struct CameraRawSheet: View {
         Link("Download Apple’s Depth Anything model", destination: CameraRawLensDepthPicker.modelGuide)
       }
       if model.preparingLensDepth {
-        ProgressView("Preparing Depth").accessibilityLabel("Preparing depth for Camera Raw Lens Blur")
-        Button("Cancel Depth Preparation") { model.cancelLensDepth() }
+        ProgressView(model.findingLensSubject ? "Finding Subject" : "Preparing Depth")
+        Button(model.findingLensSubject ? "Cancel Subject Focus" : "Cancel Depth Preparation") { model.cancelLensDepth() }
       }
       if let error = lensDepthImportError ?? model.lensDepthError {
         Text(error).foregroundStyle(.secondary).textSelection(.enabled)
@@ -779,20 +793,65 @@ struct CameraRawSheet: View {
         }
         control("Cat Eye", lensControl(\.catEye), 0...100)
         control("Bokeh Boost", lensControl(\.highlightBoost), 0...100)
+        Button("Subject Focus") {
+          pickingLensFocus = false
+          lensRefinement = nil
+          model.focusLensSubject(using: store.foregroundDetector)
+        }
+        .disabled(!model.ready || !model.preview)
+        .help("Find the prominent subject and set its focus range on this Mac.")
         Toggle("Point or Area Focus", isOn: $pickingLensFocus)
           .disabled(!model.preview || model.guideLayout == nil)
+          .onChange(of: pickingLensFocus) { _, active in
+            if active { lensRefinement = nil; lensDraft = nil }
+          }
         if pickingLensFocus, model.preview {
           Text("Click the photo to choose a focus point, or drag to select an area.")
             .font(.caption).foregroundStyle(.secondary)
         }
         Toggle("Visualize Depth", isOn: $visualizingLensDepth).disabled(!model.preview)
+        Picker("Refine", selection: $lensRefinement) {
+          Text("Off").tag(nil as CameraRawLensRefinement.Mode?)
+          Text("Focus").tag(CameraRawLensRefinement.Mode?.some(.focus))
+          Text("Blur").tag(CameraRawLensRefinement.Mode?.some(.blur))
+        }
+        .pickerStyle(.segmented)
+        .disabled(!model.preview || model.preparingLensDepth)
+        .onChange(of: lensRefinement) { _, mode in
+          lensDraft = nil
+          if mode != nil { pickingLensFocus = false }
+        }
+        if lensRefinement != nil {
+          control("Brush Amount", $lensBrush.density, 0...100)
+          control("Brush Size", $lensBrush.size, 1...100)
+          control("Feather", $lensBrush.feather, 0...100)
+          control("Flow", $lensBrush.flow, 0...100)
+          Toggle("Auto Mask", isOn: $lensBrush.autoMask)
+        }
+        if lens.refinements?.isEmpty == false {
+          Button("Reset Refinements", action: model.clearLensRefinements)
+        }
         Button("Clear Lens Blur", role: .destructive) {
           pickingLensFocus = false
           visualizingLensDepth = false
+          lensRefinement = nil
+          lensDraft = nil
           model.changeLensBlur(nil)
         }
       }
     }
+  }
+
+  private func lensBrushShortcut(_ event: NSEvent) -> Bool {
+    guard let key = event.charactersIgnoringModifiers, key == "[" || key == "]",
+      event.modifierFlags.intersection([.command, .control, .option]).isEmpty else { return false }
+    let direction = key == "[" ? -1.0 : 1.0
+    if event.modifierFlags.contains(.shift) {
+      lensBrush.feather = min(100, max(0, lensBrush.feather + direction * 25))
+    } else {
+      lensBrush.size = min(100, max(1, lensBrush.size + direction * 5))
+    }
+    return true
   }
 
   private func lensControl(_ path: WritableKeyPath<CameraRawLensBlurSettings, Float>, percent: Bool = false) -> Binding<Double> {

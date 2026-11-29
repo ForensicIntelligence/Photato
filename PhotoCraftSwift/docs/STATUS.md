@@ -1,3 +1,5 @@
+> **Source checkpoint 888.** Camera Raw keeps Lens Blur refinements editable and transfers optical controls across photos. [Qualification](SOURCE_PUBLICATION_888.md).
+
 > **Source checkpoint 886.** Camera Raw supports editable device and locally estimated depth. [Qualification](SOURCE_PUBLICATION_886.md).
 
 > **Source checkpoint 885.** Camera Raw reduces excess fine-texture sharpening at larger Radius settings. [Qualification](SOURCE_PUBLICATION_885.md).

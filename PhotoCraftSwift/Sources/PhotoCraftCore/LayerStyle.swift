@@ -176,10 +176,18 @@ public struct LayerStyle: Codable, Equatable, Sendable {
 extension CraftDocument {
   public var requiresLayerStylesArchive: Bool { layers.contains { $0.style != nil } }
   public var minimumArchiveVersion: Int {
-    if layers.contains(where: { layer in
-      layer.smartObject?.rawDevelopment?.adjustments.lensBlur != nil
-        || layer.smartFilters?.filters.contains { $0.filter.cameraRaw?.lensBlur != nil } == true
-    }) { return CameraRawLensBlurSettings.archiveVersion }
+    var lensVersion = 0
+    for layer in layers {
+      if let lens = layer.smartObject?.rawDevelopment?.adjustments.lensBlur {
+        lensVersion = max(lensVersion, lens.archiveRequirement)
+      }
+      for filter in layer.smartFilters?.filters ?? [] {
+        if let lens = filter.filter.cameraRaw?.lensBlur {
+          lensVersion = max(lensVersion, lens.archiveRequirement)
+        }
+      }
+    }
+    if lensVersion > 0 { return lensVersion }
     if layers.contains(where: { layer in
       layer.smartObject?.rawDevelopment?.localMasks?.contains(where: \.hasLocalSharpness) == true
         || layer.smartFilters?.filters.contains {

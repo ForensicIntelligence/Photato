@@ -82,3 +82,33 @@ struct CameraRawLensDepthPreview: View {
     return CGRect(x: left, y: top, width: right - left, height: bottom - top)
   }
 }
+
+
+struct CameraRawLensBrushGuide: View {
+  let stroke: RawBrushMask.Stroke
+  let layout: RawGeometryLayout
+  let mode: CameraRawLensRefinement.Mode
+
+  var body: some View {
+    Canvas { context, size in
+      let points = stroke.dabs.compactMap { try? layout.output($0.point) }
+        .map { CGPoint(x: $0.x * size.width, y: $0.y * size.height) }
+      guard let start = points.first else { return }
+      let color: Color = mode == .focus ? .white : .blue
+      let diameter = stroke.radius * 2 * size.width
+      if points.count == 1 {
+        let circle = CGRect(x: start.x - diameter / 2, y: start.y - diameter / 2,
+          width: diameter, height: diameter)
+        context.fill(Path(ellipseIn: circle), with: .color(color.opacity(0.24)))
+      } else {
+        var path = Path()
+        path.addLines(points)
+        context.stroke(path, with: .color(color.opacity(0.24)),
+          style: StrokeStyle(lineWidth: diameter, lineCap: .round, lineJoin: .round))
+      }
+    }
+    .clipped()
+    .allowsHitTesting(false)
+    .accessibilityHidden(true)
+  }
+}

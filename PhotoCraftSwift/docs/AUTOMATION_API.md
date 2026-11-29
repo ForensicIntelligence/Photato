@@ -1,8 +1,18 @@
+### Lens Blur in Camera Raw settings recipes
+
+Select `"Lens Blur"` in `groups` for `cameraRaw.settings.copy` or `raw.settings.copy`. The optional `lensBlur` recipe field contains `amount`, `nearFocus`, `farFocus`, `bokeh`, `catEye`, and `highlightBoost`. The recipient keeps its own depth and refinements. Without a retained depth map, the recipient needs aligned device depth where available or a configured local depth model. A selected Lens Blur group with no `lensBlur` field clears the effect.
+
+Send the recipe to `cameraRaw.settings.paste` to prepare settings for the recipient RGB layer. For embedded RAW Smart Objects, pass the recipe fields and `targetLayerIDs` to `raw.synchronize`. A request using `sourceLayerID` takes its optical settings from that layer. A RAW batch records one Undo entry after all recipients are prepared.
+
 ### Camera Raw Lens Blur
 
 Use `cameraRaw.lensDepth.prepare` on an authenticated document commands route. In `embedded` or `estimate` mode, provide the base64 contents of a photo in `image` (up to 5 MiB decoded). Photato reads embedded device depth in the photo’s orientation. Optional estimation uses Apple’s Depth Anything V2 Small F16 P6 Core ML model on Apple Silicon with macOS 26 or later. Place its `.mlpackage` or `.mlmodelc` directory under `Photato/DepthModels` in the app’s Application Support directory. Development builds use `~/Library/Application Support`. Estimation runs locally.
 
 The command returns a `lensBlur` recipe without editing the document. Use `focus` mode with that recipe in `settings` and a normalized `region` array in source coordinates `[left, top, width, height]`. Use zero width and height for a point. In the desktop editor, Point or Area Focus maps the displayed crop and orientation back to the same source coordinates. Visualize Depth shows the focal band in the photo preview.
+
+Use `subject` with `settings` and a `layerID` to find foreground depth with Apple Vision. Use `filterID` when targeting an existing Camera Raw Smart Filter, or set `rawSource` for the original sensor image of a RAW Smart Object. The calculation respects the document revision and returns a revised recipe.
+
+Use `refine` with `settings` and a `refinement` object containing a `mode` of `focus` or `blur` and a RAW brush `stroke`. Stroke radius is relative to the source width. Density represents Brush Amount. Set `samplesColor` on the dabs for Auto Mask. Use `resetRefinements` with the recipe to clear the strokes. Photato retains all strokes in native archive version 117.
 
 Pass the returned recipe under `cameraRaw.lensBlur` with `filter.apply` or `smartFilter.set`. Sensor RAW development takes it under `settings.adjustments.lensBlur` for `raw.develop`. Photato native documents retain the map and optical controls. Adobe-compatible XMP has no depth export here. The Adobe v2 route continues to expose its published edit controls.
 

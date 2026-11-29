@@ -524,15 +524,18 @@ import SwiftUI
 
   func synchronize(_ groups: Set<RawSettingsGroup>, maskMode: RawMaskSyncMode? = nil) {
     guard !groups.isEmpty, canFinish, let source = activeSettings else { return }
-    if groups.contains(.masking) {
+    if groups.contains(.masking) || groups.contains(.lensBlur) {
       let recipients = photos.filter { $0.id != activeID && selection.contains($0.id) }
       guard !recipients.isEmpty else { return }
-      if maskMode == nil, recipients.contains(where: { $0.settings.localMasks?.isEmpty == false }) {
+      if groups.contains(.masking), maskMode == nil,
+         recipients.contains(where: { $0.settings.localMasks?.isEmpty == false }) {
         pendingMaskSynchronization = groups
         return
       }
       let sourceFrame = photos.first { $0.id == activeID }?.original.sensorInfo.map(RawCropSyncFrame.init)
-      transferMasks(source, groups: groups, sourceFrame: sourceFrame, to: recipients, mode: maskMode ?? .merge)
+      let lensBlur = source.adjustments.lensBlur.map(CameraRawLensBlurTransfer.init)
+      transferSettings(source, groups: groups, sourceFrame: sourceFrame, lensBlur: lensBlur,
+        to: recipients, mode: maskMode ?? .merge)
       return
     }
     let snapshot = selectedEdit
@@ -566,8 +569,8 @@ import SwiftUI
 
   func pasteSettings(_ recipe: RawSettingsRecipe, maskMode: RawMaskSyncMode = .merge) throws {
     guard canFinish else { return }
-    if recipe.groups.contains(.masking) {
-      transferMasks(recipe.settings, groups: Set(recipe.groups), sourceFrame: recipe.sourceFrame,
+    if recipe.groups.contains(.masking) || recipe.groups.contains(.lensBlur) {
+      transferSettings(recipe.settings, groups: Set(recipe.groups), sourceFrame: recipe.sourceFrame, lensBlur: recipe.lensBlur,
         to: photos.filter { selection.contains($0.id) }, mode: maskMode)
       return
     }
@@ -575,12 +578,15 @@ import SwiftUI
     if applyToSelection(recipe.settings, groups: Set(recipe.groups), pasted: recipe) { record(snapshot) }
   }
 
-  private func transferMasks(_ donor: RawDevelopment, groups: Set<RawSettingsGroup>, sourceFrame: RawCropSyncFrame?,
-    to recipients: [Photo], mode: RawMaskSyncMode) {
+  private func transferSettings(_ donor: RawDevelopment, groups: Set<RawSettingsGroup>, sourceFrame: RawCropSyncFrame?,
+    lensBlur: CameraRawLensBlurTransfer?, to recipients: [Photo], mode: RawMaskSyncMode) {
     guard !recipients.isEmpty, operation == nil else { return }
     let snapshot = self.snapshot(Set(recipients.map(\.id)))
     let sourceSize = sourceFrame?.geometrySize(for: donor.orientation)
     let detector = maskDetector
+    let transfersMasks = groups.contains(.masking)
+    let transfersLens = groups.contains(.lensBlur)
+    let model = transfersLens && lensBlur != nil ? CameraRawDepthAPI.configuredModel : nil
     busy = true
     synchronizingMasks = true
     error = nil
@@ -591,12 +597,18 @@ import SwiftUI
         var updates: [UUID: RawDevelopment] = [:]
         for (index, photo) in recipients.enumerated() {
           try Task.checkCancellation()
-          progress = "Synchronizing masks for photo \(index + 1) of \(recipients.count)…"
+          progress = "Synchronizing settings for photo \(index + 1) of \(recipients.count)…"
           let worker = Task.detached(priority: .userInitiated) {
-            let settings = try photo.settings.synchronizing(donor, groups: groups,
+            var settings = try photo.settings.synchronizing(donor, groups: groups,
               sensor: photo.original.sensorInfo, sourceFrame: sourceFrame)
-            return try await photo.original.synchronizingMasks(from: donor, sourceSize: sourceSize,
-              into: settings, mode: mode, detector: detector)
+            if transfersLens {
+              settings = try photo.original.synchronizingLensBlur(lensBlur, into: settings, model: model)
+            }
+            if transfersMasks {
+              settings = try await photo.original.synchronizingMasks(from: donor, sourceSize: sourceSize,
+                into: settings, mode: mode, detector: detector)
+            }
+            return settings
           }
           do {
             updates[photo.id] = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }

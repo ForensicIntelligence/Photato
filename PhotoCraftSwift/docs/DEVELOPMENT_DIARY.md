@@ -1,3 +1,21 @@
+## 2026-11-29 — Step 888 — Transfer Lens Blur settings between Camera Raw photos
+
+Copy and paste Lens Blur or synchronize it across the RAW filmstrip. Recipient photos retain their own depth maps and refinements. The optional on-device model creates depth when the recipient has none. The Photato API uses the same portable controls and batch Undo.
+
+The native Debug build and 14 focused checks passed. All 684 selected optimized checks passed on each architecture, including 88 recent checks. The Intel tests ran under Rosetta. The Universal macOS 14+ ZIP passed signature, extraction and both launch checks. It contains 104,819,477 bytes with SHA-256 `3cdb4822045101d1c3a1ceeb7d7ccd6e1ae246e3504240e1452059d33bc04a03`.
+
+The first Adobe Camera Raw neutral HEIC comparison had zero exact RGB pixels out of 614,400 at 16-bit sRGB. This measures source decoding before Lens Blur. A separate native VideoToolbox prototype lowered the mean RGB16 difference from 241.44 to 33.76 on the same chart. Exact pixels remain below the 99% acceptance floor. Matched Adobe exports with Lens Blur enabled and manual desktop validation of the refinement brushes remain open.
+
+**Development progress.** 24d 2h 18m 51s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-888) · [Qualification](SOURCE_PUBLICATION_888.md).
+
+## 2026-11-29 — Step 887 — Add Subject Focus and refinement brushes to Lens Blur
+
+Subject Focus uses Apple Vision to select the focus range from the visible subject. Focus and Blur refinement brushes keep their strokes editable in native documents. The authenticated Photato API exposes subject focus, refinement and reset. This checkpoint’s changes are included in Universal build 888.
+
+[Development record](DEVLOG.md#dev-step-887) · [Qualification](CAMERA_RAW_LENS_REFINEMENT_887.md).
+
 ## 2026-11-29 — Step 886 — Develop Camera Raw photos with editable Lens Blur
 
 Camera Raw Lens Blur uses depth from a matching device photo or the optional local depth model. Point or Area Focus, depth visualization and five bokeh shapes work in the native preview. The authenticated Photato API prepares editable depth recipes for RAW and RGB workflows. The comparison with Photoshop’s optical rendering is still open.
@@ -3763,13 +3781,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:886 -->
+<!-- current-status-step:888 -->
 
-The project estimate moves to 55% desktop workflow parity. An operation must meet 99% exact output agreement with the same Photoshop 2026 operation. Operations below that threshold go back for implementation work and another comparison. For images, a pixel counts only when every channel matches. We report both whole-image and affected-area agreement.
+Copy and paste Lens Blur or synchronize it across the RAW filmstrip. Recipient photos retain their own depth maps and refinements. The optional on-device model creates depth when the recipient has none. The Photato API uses the same portable controls and batch Undo.
 
-Camera Raw Lens Blur uses depth from a matching device photo or the optional local depth model. Point or Area Focus, depth visualization and five bokeh shapes work in the native preview. The authenticated Photato API prepares editable depth recipes for RAW and RGB workflows. The comparison with Photoshop’s optical rendering is still open.
+The first Adobe Camera Raw neutral HEIC comparison had zero exact RGB pixels out of 614,400 at 16-bit sRGB. This measures source decoding before Lens Blur. A separate native VideoToolbox prototype lowered the mean RGB16 difference from 241.44 to 33.76 on the same chart. Exact pixels remain below the 99% acceptance floor. Matched Adobe exports with Lens Blur enabled and manual desktop validation of the refinement brushes remain open.
 
-[Development record](DEVLOG.md#dev-step-886) · [Qualification](SOURCE_PUBLICATION_886.md).
+[Development record](DEVLOG.md#dev-step-888) · [Qualification](SOURCE_PUBLICATION_888.md).
 
 <!-- current-status:end -->
 
@@ -4862,6 +4880,8 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 884 | [Improve Camera Raw sharpening across the Radius range](DEVLOG.md#dev-step-884) |
 | 2026-11-29 | 885 | [Reduce excess fine-texture sharpening at wide Camera Raw radii](DEVLOG.md#dev-step-885) |
 | 2026-11-29 | 886 | [Develop Camera Raw photos with editable Lens Blur](DEVLOG.md#dev-step-886) |
+| 2026-11-29 | 887 | [Add Subject Focus and refinement brushes to Lens Blur](DEVLOG.md#dev-step-887) |
+| 2026-11-29 | 888 | [Transfer Lens Blur settings between Camera Raw photos](DEVLOG.md#dev-step-888) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

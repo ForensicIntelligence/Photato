@@ -905,7 +905,31 @@ For a readable account of the project from the beginning, see [Photato developme
 | 884 | 2026-11-29 | [Improve Camera Raw sharpening across the Radius range](#dev-step-884) |
 | 885 | 2026-11-29 | [Reduce excess fine-texture sharpening at wide Camera Raw radii](#dev-step-885) |
 | 886 | 2026-11-29 | [Develop Camera Raw photos with editable Lens Blur](#dev-step-886) |
+| 887 | 2026-11-29 | [Add Subject Focus and refinement brushes to Lens Blur](#dev-step-887) |
+| 888 | 2026-11-29 | [Transfer Lens Blur settings between Camera Raw photos](#dev-step-888) |
 <!-- history-index:end -->
+
+<a id="dev-step-888"></a>
+
+## 2026-11-29 — Step 888 — Transfer Lens Blur settings between Camera Raw photos
+
+Copy and paste Lens Blur or synchronize it across the RAW filmstrip. Recipient photos retain their own depth maps and refinements. The optional on-device model creates depth when the recipient has none. The Photato API uses the same portable controls and batch Undo.
+
+The native Debug build and 14 focused checks passed. All 684 selected optimized checks passed on each architecture, including 88 recent checks. The Intel tests ran under Rosetta. The Universal macOS 14+ ZIP passed signature, extraction and both launch checks. It contains 104,819,477 bytes with SHA-256 `3cdb4822045101d1c3a1ceeb7d7ccd6e1ae246e3504240e1452059d33bc04a03`.
+
+The first Adobe Camera Raw neutral HEIC comparison had zero exact RGB pixels out of 614,400 at 16-bit sRGB. This measures source decoding before Lens Blur. A separate native VideoToolbox prototype lowered the mean RGB16 difference from 241.44 to 33.76 on the same chart. Exact pixels remain below the 99% acceptance floor. Matched Adobe exports with Lens Blur enabled and manual desktop validation of the refinement brushes remain open.
+
+**Development progress.** 24d 2h 18m 51s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-888) · [Qualification](SOURCE_PUBLICATION_888.md).
+
+<a id="dev-step-887"></a>
+
+## 2026-11-29 — Step 887 — Add Subject Focus and refinement brushes to Lens Blur
+
+Subject Focus uses Apple Vision to select the focus range from the visible subject. Focus and Blur refinement brushes keep their strokes editable in native documents. The authenticated Photato API exposes subject focus, refinement and reset. This checkpoint’s changes are included in Universal build 888.
+
+[Development record](DEVLOG.md#dev-step-887) · [Qualification](CAMERA_RAW_LENS_REFINEMENT_887.md).
 
 <a id="dev-step-886"></a>
 

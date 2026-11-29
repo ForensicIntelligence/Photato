@@ -63,6 +63,40 @@ final class CameraRawLensBlurTests: XCTestCase {
     XCTAssertThrowsError(try lens.focused(in: CGRect(x: 0.75, y: 0.1, width: 0.1, height: 0.2)))
   }
 
+  func testSubjectFocusUsesVisibleCoveredDepthAndRejectsAnEmptySubject() throws {
+    let lens = try recipe()
+    let nearMask = try SelectionMask(width: 2, height: 2, bytes: [255, 255, 0, 0])
+    let subject = try RawAutomaticMask(region: .subject, coverage: nearMask)
+    let focused = try lens.focused(on: subject)
+    XCTAssertEqual(focused.nearFocus, 0)
+    XCTAssertLessThan(focused.farFocus, 0.2)
+    XCTAssertThrowsError(try lens.focused(on: subject) { $0.y > 0.65 })
+    let rotated = try RawAutomaticMask(region: .subject, coverage: nearMask, orientation: .down)
+    XCTAssertEqual(try lens.focused(on: rotated).farFocus, 1)
+  }
+
+  func testRefinementKeepsOtherPixelsExactAndCanRestoreLocalFocus() throws {
+    let original = try chart()
+    var lens = try recipe()
+    lens.nearFocus = 0
+    lens.farFocus = 1
+    let point = PathPoint(0.5, 0.32)
+    let dab = RawBrushMask.Dab(point: point)
+    let blur = try RawBrushMask.Stroke(radius: 0.1, centerWeight: 1, flow: 1, density: 1, dabs: [dab])
+    lens.refinements = [.init(mode: .blur, stroke: blur)]
+    XCTAssertEqual(lens.archiveRequirement, CameraRawLensBlurSettings.refinementArchiveVersion)
+    let blurred = try CameraRawLensBlur.render(original, settings: lens)
+    XCTAssertNotEqual(blurred.pixel(x: 154, y: 67), original.pixel(x: 154, y: 67))
+    XCTAssertEqual(blurred.pixel(x: 223, y: 67), original.pixel(x: 223, y: 67))
+    XCTAssertEqual(blurred.pixel(x: 154, y: 67).a.bitPattern, original.pixel(x: 154, y: 67).a.bitPattern)
+    let focusedStroke = try RawBrushMask.Stroke(radius: 0.06, centerWeight: 1, flow: 1, density: 1, dabs: [dab])
+    lens.refinements?.append(.init(mode: .focus, stroke: focusedStroke))
+    let restored = try CameraRawLensBlur.render(original, settings: lens)
+    XCTAssertEqual(restored.pixel(x: 154, y: 67), original.pixel(x: 154, y: 67))
+    let value = try JSONSerialization.jsonObject(with: JSONEncoder().encode(lens))
+    XCTAssertEqual(try CameraRawLensBlurSettings.decodeJSON(value), lens)
+  }
+
   func testDepthRecipeSurvivesJSONAndAnEditableNativeArchive() throws {
     let source = try chart()
     var settings = CameraRawSettings()
@@ -87,5 +121,21 @@ final class CameraRawLensBlurTests: XCTestCase {
     XCTAssertEqual(revived.layers[0].smartFilters?.filters.first?.filter.cameraRaw?.lensBlur, lens)
     XCTAssertEqual(try CameraRawEngine.develop(source, settings: settings),
       try CameraRawEngine.develop(source, settings: XCTUnwrap(revived.layers[0].smartFilters?.filters.first?.filter.cameraRaw)))
+
+    let stroke = try RawBrushMask.Stroke(radius: 0.15, centerWeight: 0.5, flow: 0.8, density: 0.9,
+      dabs: [.init(point: PathPoint(0.5, 0.75), samplesColor: true)])
+    var refined = lens
+    refined.refinements = [.init(mode: .focus, stroke: stroke)]
+    settings.lensBlur = refined
+    filter.cameraRaw = settings
+    stack.filters = [SmartFilter(filter: filter)]
+    doc.layers[0].smartFilters = stack
+    XCTAssertEqual(doc.minimumArchiveVersion, CameraRawLensBlurSettings.refinementArchiveVersion)
+    let reopened = try NativeArchive.decode(NativeArchive.encodeChunked(doc))
+    let restored = try XCTUnwrap(reopened.layers[0].smartFilters?.filters.first?.filter.cameraRaw)
+    XCTAssertEqual(restored.lensBlur, refined)
+    let expected = try CameraRawEngine.develop(source, settings: settings)
+    let result = try CameraRawEngine.developPaged(source, settings: restored)
+    XCTAssertEqual(try result.rgbaData(depth: .u16), try expected.rgbaData(depth: .u16))
   }
 }

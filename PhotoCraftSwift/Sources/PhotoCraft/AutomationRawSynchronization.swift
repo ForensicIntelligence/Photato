@@ -71,22 +71,41 @@ enum RawSynchronizationAPI {
     "targetLayerIDs": "RAW Smart Object layer UUIDs",
     "groups": "Settings groups to copy",
     "maskMode": "Merge or replace masks. Applies only to the Masking group.",
+    "lensBlur": "Portable optics and focus range from raw.settings.copy. Requires explicit settings and the Lens Blur group.",
   ], description: "Synchronize selected settings across RAW layers in one Undo step. Provide a source layer or explicit settings.",
-    optionalParameters: ["sourceLayerID", "settings", "sourceSize", "maskMode"])
+    optionalParameters: ["sourceLayerID", "settings", "sourceSize", "maskMode", "lensBlur"])
 
   static var capabilities: [String: Any] { [
     "command": name, "cropAndGeometryGroup": RawSettingsGroup.cropAndGeometry.rawValue,
     "maximumTargets": maximumTargets, "preservesTargetOrientation": true,
     "maskingGroup": RawSettingsGroup.masking.rawValue, "maskModes": RawMaskSyncMode.allCases.map(\.rawValue),
     "defaultMaskMode": RawMaskSyncMode.merge.rawValue, "recalculatesAutomaticMasksPerTarget": true,
+    "lensBlurTransfer": lensBlurCapabilities,
     "sizing": "Use the source and target sensor diagonals. Supply sourceSize with explicit settings for cross-sensor crops.",
     "guidedOrientation": "Remap editable guides and the saved projection. Preserve the level crop size across turns and constrain to corrected image coverage when enabled."
   ] }
+
+  static var lensBlurSchema: [String: Any] {
+    let percentage = BrushAPI.number(0, 100)
+    let range = BrushAPI.number(0, 1)
+    return BrushAPI.object(["amount": percentage, "catEye": percentage, "highlightBoost": percentage,
+      "nearFocus": range, "farFocus": range,
+      "bokeh": BrushAPI.enumeration(CameraRawLensBlurSettings.Bokeh.allCases.map(\.rawValue))],
+      required: ["amount", "catEye", "highlightBoost", "nearFocus", "farFocus", "bokeh"])
+  }
+
+  static var lensBlurCapabilities: [String: Any] {
+    ["group": RawSettingsGroup.lensBlur.rawValue, "schema": lensBlurSchema,
+     "destinationDepth": "Retain the recipient map or prepare a depth map for the recipient.",
+     "preservesDestinationRefinements": true, "copiesSourceDepthOrRefinements": false,
+     "omittingLensBlurWithSelectedGroup": "Clear Lens Blur."]
+  }
 
   static func schema(_ key: String) -> [String: Any] {
     switch key {
     case "sourceLayerID": return ["type": "string", "format": "uuid"]
     case "settings": return RawDevelopment.apiSchema
+    case "lensBlur": return lensBlurSchema
     case "maskMode": return ["type": "string", "enum": RawMaskSyncMode.allCases.map(\.rawValue),
       "default": RawMaskSyncMode.merge.rawValue]
     case "sourceSize":
@@ -124,6 +143,7 @@ enum RawSynchronizationAPI {
     let targets: [UUID]
     let groups: Set<RawSettingsGroup>
     let maskMode: RawMaskSyncMode
+    let lensBlur: CameraRawLensBlurTransfer?
 
     init(_ command: AutomationCommand) throws {
       let inputSourceID = try command.parameters["sourceLayerID"].map { _ in try command.actionUUID("sourceLayerID") }
@@ -143,6 +163,16 @@ enum RawSynchronizationAPI {
         return id
       }
       groups = try parseGroups(command.parameters["groups"])
+      if let value = command.parameters["lensBlur"] {
+        guard supplied != nil, groups.contains(.lensBlur), supplied?.adjustments.lensBlur == nil else {
+          throw AutomationFailure(status: 400, message: "Provide Lens Blur controls with settings and the Lens Blur group.")
+        }
+        let object = try BrushAPI.merge(value, schema: lensBlurSchema, path: "lensBlur")
+        let controls = try JSONDecoder().decode(CameraRawLensBlurTransfer.self,
+          from: JSONSerialization.data(withJSONObject: object))
+        try controls.validate()
+        lensBlur = controls
+      } else { lensBlur = nil }
       if let inputMode = command.parameters["maskMode"] {
         guard groups.contains(.masking), case .string(let value) = inputMode,
           let chosen = RawMaskSyncMode(rawValue: value) else {
@@ -181,6 +211,9 @@ enum RawSynchronizationAPI {
       let transfersCrop = groups.contains(.cropAndGeometry) && source.crop != nil
       var sourceFrame = suppliedFrame
       let transfersMasks = groups.contains(.masking)
+      let transfersLens = groups.contains(.lensBlur)
+      let optics = lensBlur ?? source.adjustments.lensBlur.map(CameraRawLensBlurTransfer.init)
+      let model = transfersLens && optics != nil ? CameraRawDepthAPI.configuredModel : nil
       if transfersCrop || transfersMasks, let sourceObject {
         let sensor = try RawSourceIO.inspect(sourceObject.data, decoderVersion: source.decoderVersion)
         sourceFrame = RawCropSyncFrame(sensor)
@@ -193,6 +226,10 @@ enum RawSynchronizationAPI {
         let sensor = groups.contains(.sensor) || transfersCrop
           ? try RawSourceIO.inspect(target.data, decoderVersion: previous.decoderVersion) : nil
         var settings = try previous.synchronizing(source, groups: groups, sensor: sensor, sourceFrame: sourceFrame)
+        if transfersLens {
+          settings = try RawSourceIO.synchronizingLensBlur(optics, into: settings,
+            data: target.data, depth: original.depth, model: model)
+        }
         if transfersMasks {
           settings = try await RawSourceIO.synchronizingMasks(from: source,
             sourceSize: sourceFrame?.geometrySize(for: source.orientation), into: settings,

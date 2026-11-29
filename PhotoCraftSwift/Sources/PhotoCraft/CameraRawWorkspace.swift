@@ -59,6 +59,7 @@ import PhotoCraftImaging
   private(set) var pastingMasks = false
   @ObservationIgnored private var lensDepthTask: Task<Void, Never>?
   private(set) var preparingLensDepth = false
+  private(set) var findingLensSubject = false
   private(set) var lensDepthError: String?
   var lensBlur: CameraRawLensBlurSettings? { (sensorSettings?.adjustments ?? settings).lensBlur }
   var supportsLensBlur: Bool { sensorSettings != nil || supportsRenderedMasking }
@@ -176,7 +177,9 @@ import PhotoCraftImaging
   }
   var clipboardGroups: [RawSettingsGroup] {
     if sensorSettings != nil { return RawSettingsGroup.filmstripGroups }
-    return RawSettingsRecipe.renderedGroups.filter { supportsRenderedMasking || $0 != .masking }
+    return RawSettingsRecipe.renderedGroups.filter {
+      ($0 != .masking || supportsRenderedMasking) && ($0 != .lensBlur || supportsLensBlur)
+    }
   }
 
   func copySettings(_ groups: Set<RawSettingsGroup>) throws -> RawSettingsRecipe? {
@@ -200,17 +203,28 @@ import PhotoCraftImaging
   func pasteSettings(_ recipe: RawSettingsRecipe, maskMode: RawMaskSyncMode = .merge,
     detector: any ForegroundDetecting = VisionForegroundDetector()) throws {
     guard !closed else { return }
+    let transfersMasks = recipe.groups.contains(.masking)
+    let transfersLens = recipe.groups.contains(.lensBlur)
     if let sensorSettings {
       let target = try recipe.applying(to: sensorSettings, sensor: sensorInfo)
-      guard recipe.groups.contains(.masking) else { changeSensor(target); return }
+      guard transfersMasks || transfersLens else { changeSensor(target); return }
       guard let document, let draft,
         let source = document.layers.first(where: { $0.id == draft.id })?.smartObject else { return }
+      let model = transfersLens ? CameraRawDepthAPI.configuredModel : nil
       beginMaskPaste {
-        try await RawSourceIO.synchronizingMasks(from: recipe.settings,
-          sourceSize: recipe.sourceFrame?.geometrySize(for: recipe.settings.orientation), into: target,
-          data: source.data, depth: document.depth, mode: maskMode, detector: detector)
+        var result = target
+        if transfersLens {
+          result = try RawSourceIO.synchronizingLensBlur(recipe.lensBlur, into: result,
+            data: source.data, depth: document.depth, model: model)
+        }
+        if transfersMasks {
+          result = try await RawSourceIO.synchronizingMasks(from: recipe.settings,
+            sourceSize: recipe.sourceFrame?.geometrySize(for: recipe.settings.orientation), into: result,
+            data: source.data, depth: document.depth, mode: maskMode, detector: detector)
+        }
+        return result
       } apply: { self.changeSensor($0) }
-    } else if recipe.groups.contains(.masking), hasRenderedMaskInput {
+    } else if transfersMasks && hasRenderedMaskInput || transfersLens && supportsLensBlur {
       let base = settings
       beginMaskPaste { [weak self] in
         guard let self else { throw CancellationError() }
@@ -218,6 +232,9 @@ import PhotoCraftImaging
         return try await recipe.applying(toRendered: base, input: input, mode: maskMode, detector: detector)
       } apply: { self.change($0) }
     } else {
+      if transfersLens {
+        throw CraftError.invalid("Lens Blur settings require a compatible Camera Raw image.")
+      }
       change(try recipe.applyingRenderedAdjustments(to: settings, mayMask: false))
     }
   }
@@ -342,6 +359,52 @@ import PhotoCraftImaging
     }
   }
 
+  func focusLensSubject(using detector: any ForegroundDetecting) {
+    guard ready, let lens = lensBlur, let layout = guideLayout else { return }
+    let token = generation
+    preparingLensDepth = true
+    findingLensSubject = true
+    lensDepthError = nil
+    lensDepthTask = Task {
+      defer {
+        if !Task.isCancelled {
+          preparingLensDepth = false
+          findingLensSubject = false
+          lensDepthTask = nil
+        }
+      }
+      do {
+        let source = try await maskDetectionSource()
+        let focused = try await RawSourceIO.lensSubjectFocus(lens, in: source, layout: layout, detector: detector)
+        try Task.checkCancellation()
+        guard !closed, generation == token, lensBlur == lens else { return }
+        changeLensBlur(focused)
+      } catch {
+        if !Task.isCancelled, generation == token { lensDepthError = error.localizedDescription }
+      }
+    }
+  }
+
+  func refineLens(_ stroke: RawBrushMask.Stroke, mode: CameraRawLensRefinement.Mode) {
+    guard var lens = lensBlur, !preparingLensDepth else { return }
+    var strokes = lens.refinements ?? []
+    strokes.append(CameraRawLensRefinement(mode: mode, stroke: stroke))
+    lens.refinements = strokes
+    do {
+      try lens.validate()
+      changeLensBlur(lens)
+      lensDepthError = nil
+    } catch {
+      lensDepthError = error.localizedDescription
+    }
+  }
+
+  func clearLensRefinements() {
+    guard var lens = lensBlur, lens.refinements?.isEmpty == false else { return }
+    lens.refinements = nil
+    changeLensBlur(lens)
+  }
+
   func importLensDepth(from url: URL, estimate: Bool) {
     guard supportsLensBlur, ready, !preparingLensDepth else { return }
     let token = generation
@@ -394,6 +457,7 @@ import PhotoCraftImaging
     lensDepthTask?.cancel()
     lensDepthTask = nil
     preparingLensDepth = false
+    findingLensSubject = false
     lensDepthError = nil
   }
   private var hasRenderedMaskInput: Bool { renderedMaskInput != nil || smartOverview != nil }

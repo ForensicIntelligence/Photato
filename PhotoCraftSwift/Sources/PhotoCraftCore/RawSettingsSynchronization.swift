@@ -12,9 +12,10 @@ package enum RawSettingsGroup: String, CaseIterable, Codable, Sendable {
   case geometry = "Geometry"
   case cropAndGeometry = "Crop & Geometry"
   case masking = "Masking"
+  case lensBlur = "Lens Blur"
 
   package static let filmstripGroups = allCases.filter { $0 != .geometry }
-  package static let filmstripDefaults = Set(filmstripGroups.filter { $0 != .cropAndGeometry && $0 != .masking })
+  package static let filmstripDefaults = Set(filmstripGroups).subtracting([.cropAndGeometry, .masking, .lensBlur])
 }
 
 package enum RawMaskSyncMode: String, CaseIterable, Sendable {

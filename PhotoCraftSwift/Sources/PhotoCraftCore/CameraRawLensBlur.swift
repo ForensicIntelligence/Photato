@@ -54,12 +54,63 @@ public struct CameraRawDepthMap: Codable, Equatable, Sendable {
   }
 }
 
+public struct CameraRawLensRefinement: Codable, Equatable, Sendable {
+  public enum Mode: String, CaseIterable, Codable, Sendable { case focus, blur }
+  public static let maximumStrokes = 128
+
+  public let mode: Mode
+  public let stroke: RawBrushMask.Stroke
+
+  public init(mode: Mode, stroke: RawBrushMask.Stroke) {
+    self.mode = mode
+    self.stroke = stroke
+  }
+}
+
+/// Camera Raw controls that can be applied to a different photo's depth map.
+package struct CameraRawLensBlurTransfer: Codable, Equatable, Sendable {
+  let amount: Float
+  let nearFocus: Float
+  let farFocus: Float
+  let bokeh: CameraRawLensBlurSettings.Bokeh
+  let catEye: Float
+  let highlightBoost: Float
+
+  package init(_ lens: CameraRawLensBlurSettings) {
+    amount = lens.amount
+    nearFocus = lens.nearFocus
+    farFocus = lens.farFocus
+    bokeh = lens.bokeh
+    catEye = lens.catEye
+    highlightBoost = lens.highlightBoost
+  }
+
+  package func validate() throws {
+    try CameraRawLensBlurSettings.validateControls(amount: amount, near: nearFocus, far: farFocus,
+      catEye: catEye, highlightBoost: highlightBoost)
+  }
+
+  package func applying(to target: CameraRawLensBlurSettings?,
+    prepareDepth: () throws -> CameraRawDepthMap) throws -> CameraRawLensBlurSettings {
+    try validate()
+    var result = try target ?? CameraRawLensBlurSettings(depth: prepareDepth())
+    result.amount = amount
+    result.nearFocus = nearFocus
+    result.farFocus = farFocus
+    result.bokeh = bokeh
+    result.catEye = catEye
+    result.highlightBoost = highlightBoost
+    return result
+  }
+}
+
 public struct CameraRawLensBlurSettings: Codable, Equatable, Sendable {
   public enum Bokeh: String, Codable, CaseIterable, Sendable {
     case circle, bubble, fiveBlade, ring, anamorphic
   }
 
   public static let archiveVersion = 116
+  public static let refinementArchiveVersion = 117
 
   public var depth: CameraRawDepthMap
   public var amount: Float = 50
@@ -68,13 +119,31 @@ public struct CameraRawLensBlurSettings: Codable, Equatable, Sendable {
   public var bokeh: Bokeh = .circle
   public var catEye: Float = 0
   public var highlightBoost: Float = 0
+  public var refinements: [CameraRawLensRefinement]?
+
+  public var archiveRequirement: Int {
+    refinements?.isEmpty == false ? Self.refinementArchiveVersion : Self.archiveVersion
+  }
 
   public init(depth: CameraRawDepthMap) { self.depth = depth }
 
   public func validate() throws {
     try depth.validate()
+    try Self.validateControls(amount: amount, near: nearFocus, far: farFocus, catEye: catEye,
+      highlightBoost: highlightBoost)
+    if let refinements, !refinements.isEmpty {
+      guard refinements.count <= CameraRawLensRefinement.maximumStrokes,
+        refinements.allSatisfy({ $0.stroke.radius <= 2 }) else {
+        throw CraftError.invalid("Lens Blur refinement exceeds its stroke or brush size limit.")
+      }
+      _ = try RawBrushMask(strokes: refinements.map(\.stroke))
+    }
+  }
+
+  fileprivate static func validateControls(amount: Float, near: Float, far: Float,
+    catEye: Float, highlightBoost: Float) throws {
     guard [amount, catEye, highlightBoost].allSatisfy({ $0.isFinite && (0...100).contains($0) }),
-          nearFocus.isFinite, farFocus.isFinite, (0...1).contains(nearFocus), (nearFocus...1).contains(farFocus) else {
+          near.isFinite, far.isFinite, (0...1).contains(near), (near...1).contains(far) else {
       throw CraftError.invalid("Camera Raw Lens Blur needs an ordered focus range and controls between 0 and 100.")
     }
   }
@@ -117,7 +186,38 @@ public struct CameraRawLensBlurSettings: Codable, Equatable, Sendable {
     guard !samples.isEmpty else { throw CraftError.invalid("There is no depth in this focus area.") }
     samples.sort()
     let margin = (samples.count - 1) / 20
-    let nearest = samples[margin], farthest = samples[samples.count - margin - 1]
+    return withFocusBand(samples[margin], samples[samples.count - margin - 1])
+  }
+
+  package func focused(on subject: RawAutomaticMask, visible: (PathPoint) -> Bool = { _ in true }) throws -> Self {
+    try validate()
+    let mask = subject.sampler()
+    let columns = max(depth.width, 64), rows = max(depth.height, 64)
+    let step = max(1, max(columns, rows) / 160)
+    var histogram = [Int](repeating: 0, count: 512)
+    for y in stride(from: 0, to: rows, by: step) {
+      try Task.checkCancellation()
+      for x in stride(from: 0, to: columns, by: step) {
+        let point = PathPoint((Double(x) + 0.5) / Double(columns), (Double(y) + 0.5) / Double(rows))
+        let weight = mask.coverage(at: point)
+        guard weight >= 0.5, visible(point), let z = depth.depth(at: point) else { continue }
+        histogram[Int((z * 511).rounded())] += Int((weight * 255).rounded())
+      }
+    }
+    let total = histogram.reduce(0, +)
+    guard total > 0 else { throw CraftError.invalid("The visible subject has no usable depth. Choose a point or area.") }
+    func percentile(_ rank: Int) -> Float {
+      var cumulative = 0
+      for (bin, weight) in histogram.enumerated() {
+        cumulative += weight
+        if cumulative > rank { return Float(bin) / 511 }
+      }
+      return 1
+    }
+    return withFocusBand(percentile(total / 20), percentile(total - total / 20 - 1))
+  }
+
+  private func withFocusBand(_ nearest: Float, _ farthest: Float) -> Self {
     var result = self
     if farthest - nearest >= 0.05 {
       result.nearFocus = nearest
@@ -132,8 +232,9 @@ public struct CameraRawLensBlurSettings: Codable, Equatable, Sendable {
   }
 
   public static func decodeJSON(_ value: Any) throws -> Self {
+    let required: Set<String> = ["amount", "nearFocus", "farFocus", "bokeh", "catEye", "highlightBoost", "depth"]
     guard let object = value as? [String: Any], let depth = object["depth"] as? [String: Any],
-      Set(object.keys) == ["amount", "nearFocus", "farFocus", "bokeh", "catEye", "highlightBoost", "depth"],
+      required.isSubset(of: Set(object.keys)), Set(object.keys).isSubset(of: required.union(["refinements"])),
       Set(depth.keys) == ["width", "height", "source", "samples"] else {
       throw CraftError.invalid("Invalid Camera Raw Lens Blur settings.")
     }
@@ -153,7 +254,11 @@ public enum CameraRawLensBlur {
 
   public static func render(_ source: Surface, settings: CameraRawLensBlurSettings) throws -> Surface {
     try settings.validate()
-    if settings.amount == 0 || (settings.nearFocus == 0 && settings.farFocus == 1) || (source.tileCount == 0 && settings.highlightBoost == 0) { return source }
+    let strokes = (settings.refinements ?? []).filter { $0.stroke.enabled && $0.stroke.flow > 0 && $0.stroke.density > 0 }
+    let allInFocus = settings.nearFocus == 0 && settings.farFocus == 1
+    if settings.amount == 0 || (allInFocus && !strokes.contains { $0.mode == .blur })
+      || (source.tileCount == 0 && settings.highlightBoost == 0) { return source }
+    let refinement = LensRefinementCoverage(strokes, source: source)
     let longSide = max(source.width, source.height)
     let blurRadius = min(128, Float(longSide) * 0.025) * settings.amount / 100
     let taps = aperture(settings.bokeh)
@@ -171,7 +276,8 @@ public enum CameraRawLensBlur {
           let input = try source.cropped(to: window)
           var result = try input.cropped(to: IntRect(x: x - left, y: y - top, width: extent.width, height: extent.height))
           try renderWindow(input, into: &result, canvasWidth: source.width, canvasHeight: source.height,
-            extent: extent, window: window, depth: depth, settings: settings, radius: blurRadius, taps: taps)
+            extent: extent, window: window, depth: depth, settings: settings, radius: blurRadius, taps: taps,
+            refinement: refinement.visible(in: extent))
           try output.append(result, atX: x, atY: y)
         }
       }
@@ -203,7 +309,7 @@ public enum CameraRawLensBlur {
 
   private static func renderWindow(_ input: Surface, into result: inout Surface, canvasWidth: Int, canvasHeight: Int,
     extent: IntRect, window: IntRect, depth: UnsafeRawBufferPointer, settings: CameraRawLensBlurSettings,
-    radius: Float, taps: [Tap]) throws {
+    radius: Float, taps: [Tap], refinement: [LensRefinementCoverage.Stroke]) throws {
     var depths: [Float?] = []
     var colors: [Pixel] = []
     depths.reserveCapacity(window.width * window.height)
@@ -218,6 +324,7 @@ public enum CameraRawLensBlur {
       }
     }
     let focalScale = max(settings.nearFocus, 1 - settings.farFocus)
+    let needsBrushColor = refinement.contains(where: \.autoMask)
     for y in 0..<extent.height {
       try Task.checkCancellation()
       for x in 0..<extent.width {
@@ -225,7 +332,18 @@ public enum CameraRawLensBlur {
         let index = py * window.width + px
         let center = colors[index]
         guard center.a > 0, let sample = depths[index] else { continue }
-        let defocus = max(0, max(settings.nearFocus - sample, sample - settings.farFocus)) / focalScale
+        var defocus: Float = focalScale > 0
+          ? max(0, max(settings.nearFocus - sample, sample - settings.farFocus)) / focalScale : 0
+        if !refinement.isEmpty {
+          let point = PathPoint((Double(extent.x + x) + 0.5) / Double(canvasWidth),
+            (Double(extent.y + y) + 0.5) / Double(canvasHeight))
+          let color = needsBrushColor
+            ? RawColorSamplePlane.perceptualColor(red: center.r, green: center.g, blue: center.b) : nil
+          for stroke in refinement {
+            let target: Float = stroke.mode == .focus ? 0 : 1
+            defocus += (target - defocus) * stroke.brush.coverage(at: point, color: color)
+          }
+        }
         let spread = radius * defocus
         guard spread >= 0.5 else { continue }
         let u = (Float(extent.x + x) + 0.5) / Float(canvasWidth) * 2 - 1
@@ -255,5 +373,42 @@ public enum CameraRawLensBlur {
         result.setLinearPixel(x: x, y: y, Pixel(rgb.x, rgb.y, rgb.z, center.a))
       }
     }
+  }
+}
+
+
+private struct LensRefinementCoverage {
+  struct Stroke {
+    let mode: CameraRawLensRefinement.Mode
+    let autoMask: Bool
+    let bounds: CGRect
+    let brush: RawBrushCoverage
+  }
+
+  private let strokes: [Stroke]
+
+  init(_ refinements: [CameraRawLensRefinement], source: Surface) {
+    let size = CGSize(width: source.width, height: source.height)
+    strokes = refinements.map { item in
+      let stroke = item.stroke
+      let radius = stroke.radius * size.width
+      var bounds = CGRect.null
+      for dab in stroke.dabs {
+        bounds = bounds.union(CGRect(x: dab.point.x * size.width - radius,
+          y: dab.point.y * size.height - radius, width: radius * 2, height: radius * 2))
+      }
+      let brush = RawBrushCoverage(stroke: stroke, size: size) { point in
+        let x = min(source.width - 1, Int(point.x * size.width))
+        let y = min(source.height - 1, Int(point.y * size.height))
+        let pixel = source.linearPixel(x: x, y: y)
+        return RawColorSamplePlane.perceptualColor(red: pixel.r, green: pixel.g, blue: pixel.b)
+      }
+      return Stroke(mode: item.mode, autoMask: stroke.dabs.contains(where: \.samplesColor), bounds: bounds, brush: brush)
+    }
+  }
+
+  func visible(in tile: IntRect) -> [Stroke] {
+    let rect = CGRect(x: tile.x, y: tile.y, width: tile.width, height: tile.height)
+    return strokes.filter { $0.bounds.intersects(rect) }
   }
 }

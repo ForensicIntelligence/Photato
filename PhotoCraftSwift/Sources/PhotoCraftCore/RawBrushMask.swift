@@ -111,7 +111,7 @@ package struct RawBrushCoverage {
     let profile: [Float]
     let tiles: [Tile: [SampledDab]]
 
-    init(_ stroke: RawBrushMask.Stroke, size: CGSize, colors: RawColorSamplePlane?) {
+    init(_ stroke: RawBrushMask.Stroke, size: CGSize, sampleColor: (PathPoint) -> SIMD3<Float>?) {
       radius = stroke.radius * size.width
       density = Float(stroke.density)
       let flow = Float(stroke.flow / (8 - 7 * stroke.flow))
@@ -121,7 +121,7 @@ package struct RawBrushCoverage {
         let x = dab.point.x * size.width / radius
         let y = dab.point.y * size.height / radius
         let point = PathPoint(min(max(dab.point.x, 0), 1), min(max(dab.point.y, 0), 1))
-        let color = dab.samplesColor ? colors?.sample(at: point) : nil
+        let color = dab.samplesColor ? sampleColor(point) : nil
         let sample = SampledDab(x: x, y: y, color: color)
         for row in Int(floor(y - 1))...Int(floor(y + 1)) {
           for column in Int(floor(x - 1))...Int(floor(x + 1)) {
@@ -196,8 +196,13 @@ package struct RawBrushCoverage {
   package init(_ brush: RawBrushMask, size: CGSize, colors: RawColorSamplePlane? = nil) {
     self.size = size
     strokes = brush.strokes.filter { $0.enabled && $0.flow > 0 }.map {
-      PreparedStroke($0, size: size, colors: colors)
+      PreparedStroke($0, size: size) { colors?.sample(at: $0) }
     }
+  }
+
+  package init(stroke: RawBrushMask.Stroke, size: CGSize, sampleColor: (PathPoint) -> SIMD3<Float>?) {
+    self.size = size
+    strokes = [PreparedStroke(stroke, size: size, sampleColor: sampleColor)]
   }
 
   package func coverage(at point: PathPoint, color: SIMD3<Float>? = nil) -> Float {

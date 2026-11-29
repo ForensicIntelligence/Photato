@@ -9,22 +9,46 @@ enum CameraRawDepthAPI {
   static let maximumBytes = 5 * 1024 * 1024
   static let maximumBase64Characters = (maximumBytes + 2) / 3 * 4
   static let definition = AutomationCommand.Definition(name: name,
-    parameters: ["mode":"Embedded depth, on-device depth estimation, or focus adjustment",
+    parameters: ["mode":"Embedded depth, depth estimation, focus, subject, or brush refinement",
       "image":"Base64 encoded image file", "settings":"Existing Camera Raw Lens Blur recipe",
-      "region":"Normalized source rectangle [left, top, width, height]"],
-    description: "Prepare or refocus an editable Camera Raw Lens Blur recipe.",
-    optionalParameters: ["image", "settings", "region"])
+      "region":"Normalized source rectangle [left, top, width, height]",
+      "layerID":"Source layer for Subject Focus", "filterID":"Optional Camera Raw Smart Filter source",
+      "rawSource":"Analyze original sensor data", "refinement":"One Focus or Blur stroke"],
+    description: "Prepare or edit a Camera Raw Lens Blur recipe.",
+    optionalParameters: ["image", "settings", "region", "layerID", "filterID", "rawSource", "refinement"])
 
   static func schema(_ key: String) -> [String: Any] {
     switch key {
-    case "mode": return ["type":"string", "enum":["embedded","estimate","focus"]]
+    case "mode": return ["type":"string", "enum":["embedded","estimate","focus","subject","refine","resetRefinements"]]
     case "settings": return CameraRawSettings.lensBlurAPISchema
+    case "layerID", "filterID": return VariablesAPI.uuid
+    case "rawSource": return BrushAPI.flag
+    case "refinement": return refinementSchema
     case "region":
       return ["type":"array", "minItems":4, "maxItems":4,
         "items":["type":"number", "minimum":0, "maximum":1]]
     default:
       return ["type":"string", "contentEncoding":"base64", "minLength":4, "maxLength":maximumBase64Characters]
     }
+  }
+
+  static var refinementSchema: [String: Any] {
+    let point = BrushAPI.object(["x":BrushAPI.number(-2, 3), "y":BrushAPI.number(-2, 3)], required: ["x","y"])
+    let dab = BrushAPI.object(["point":point, "samplesColor":BrushAPI.flag], required: ["point","samplesColor"])
+    let stroke = BrushAPI.object(["id":VariablesAPI.uuid, "enabled":BrushAPI.flag,
+      "radius":BrushAPI.number(0.000001, 2), "centerWeight":BrushAPI.number(0, 1),
+      "flow":BrushAPI.number(0, 1), "density":BrushAPI.number(0, 1),
+      "dabs":["type":"array", "minItems":1, "maxItems":RawBrushMask.maximumDabsPerStroke, "items":dab]],
+      required:["id","enabled","radius","centerWeight","flow","density","dabs"])
+    return BrushAPI.object(["mode":BrushAPI.enumeration(CameraRawLensRefinement.Mode.allCases.map(\.rawValue)),
+      "stroke":stroke], required:["mode","stroke"])
+  }
+
+  static func recipe(_ command: AutomationCommand) throws -> CameraRawLensBlurSettings {
+    guard let settings = command.parameters["settings"] else {
+      throw AutomationFailure(status: 400, message: "Provide the existing Lens Blur settings.")
+    }
+    return try CameraRawLensBlurSettings.decodeJSON(settings.jsonValue)
   }
 
   static var configuredModel: URL? {
@@ -41,9 +65,25 @@ enum CameraRawDepthAPI {
 
   static func prepare(_ command: AutomationCommand) throws -> CameraRawLensBlurSettings {
     let mode = try command.string("mode")
+    let fields = Set(command.parameters.keys)
+    if mode == "refine" || mode == "resetRefinements" {
+      let expected: Set<String> = mode == "refine" ? ["mode","settings","refinement"] : ["mode","settings"]
+      guard fields == expected else {
+        throw AutomationFailure(status: 400, message: "Provide Lens Blur settings and a stroke for Refine.")
+      }
+      var lens = try recipe(command)
+      if let input = command.parameters["refinement"] {
+        let validated = try BrushAPI.merge(input, schema: refinementSchema, path: "refinement")
+        let data = try JSONSerialization.data(withJSONObject: validated)
+        var strokes = lens.refinements ?? []
+        strokes.append(try JSONDecoder().decode(CameraRawLensRefinement.self, from: data))
+        lens.refinements = strokes
+      } else { lens.refinements = nil }
+      try lens.validate()
+      return lens
+    }
     if mode == "focus" {
-      guard command.parameters["image"] == nil,
-        let recipe = command.parameters["settings"], case .array(let region) = command.parameters["region"],
+      guard fields == ["mode","settings","region"], case .array(let region) = command.parameters["region"],
         region.count == 4 else {
         throw AutomationFailure(status: 400, message: "Provide Lens Blur settings and a focus region.")
       }
@@ -53,11 +93,10 @@ enum CameraRawDepthAPI {
         }
         return value
       }
-      let settings = try CameraRawLensBlurSettings.decodeJSON(recipe.jsonValue)
+      let settings = try recipe(command)
       return try settings.focused(in: CGRect(x: bounds[0], y: bounds[1], width: bounds[2], height: bounds[3]))
     }
-    guard command.parameters["settings"] == nil, command.parameters["region"] == nil,
-          case .string(let encoded) = command.parameters["image"],
+    guard fields == ["image","mode"], case .string(let encoded) = command.parameters["image"],
           encoded.utf8.count <= maximumBase64Characters,
           let image = Data(base64Encoded: encoded), !image.isEmpty, image.count <= maximumBytes else {
       throw AutomationFailure(status: 400, message: "Supply an encoded image up to 5 MiB.")

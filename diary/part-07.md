@@ -1,17 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-<a id="dev-step-525"></a>
-
-## 2026-11-16 — Step 525: retain selection contours during painting
-
-Painting previews used to rebuild the selection outline by scanning the entire dense canvas, even when coverage had not changed. The contour now scans only the selection bounds and is retained for unchanged coverage/view settings. Ordinary pixel, mask and Adjustment Brush previews keep a matching outline on screen while their next image is prepared. Changed or cancelled requests cannot publish a stale or partial contour.
-
-For a small selection on 24/36MP canvases, the optimized contour takes about 0.041ms on Apple Silicon and 0.061ms under Intel translation. The frozen native-524 traversal, recompiled in the same test binaries, takes 217/330ms and 372/563ms. Every contour segment matches. This measures contour preparation; it is not a Photoshop comparison, whole-stroke latency or physical display frame rate.
-
-The initial 22 focused Debug tests pass. Final combined qualification is recorded under build 526. Earlier temporary checkouts had disappeared, so the exact public source and 13 unchanged local model/fixture inputs were restored into a persistent workspace. The older dirty checkout remains untouched. All original scopes and failures remain tracked.
-
-[Detailed record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-525) · [Contour preparation](../PhotoCraftSwift/docs/SELECTION_CONTOURS.md).
-
 ## Source update — 2026-11-09, build 524
 
 Selection borders support dragging and arrow keys; replacement feedback starts on press. Canvas Size retains zoom/pan. Debug and normal optimized ARM/translated Intel each pass 65 selected methods, including all 13 new methods. Universal package checks pass; live UI inspection is unavailable this session.
@@ -183,13 +171,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:886 -->
+<!-- current-status-step:888 -->
 
-The project estimate moves to 55% desktop workflow parity. An operation must meet 99% exact output agreement with the same Photoshop 2026 operation. Operations below that threshold go back for implementation work and another comparison. For images, a pixel counts only when every channel matches. We report both whole-image and affected-area agreement.
+Copy and paste Lens Blur or synchronize it across the RAW filmstrip. Recipient photos retain their own depth maps and refinements. The optional on-device model creates depth when the recipient has none. The Photato API uses the same portable controls and batch Undo.
 
-Camera Raw Lens Blur uses depth from a matching device photo or the optional local depth model. Point or Area Focus, depth visualization and five bokeh shapes work in the native preview. The authenticated Photato API prepares editable depth recipes for RAW and RGB workflows. The comparison with Photoshop’s optical rendering is still open.
+The first Adobe Camera Raw neutral HEIC comparison had zero exact RGB pixels out of 614,400 at 16-bit sRGB. This measures source decoding before Lens Blur. A separate native VideoToolbox prototype lowered the mean RGB16 difference from 241.44 to 33.76 on the same chart. Exact pixels remain below the 99% acceptance floor. Matched Adobe exports with Lens Blur enabled and manual desktop validation of the refinement brushes remain open.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-886) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_886.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-888) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_888.md).
 
 <!-- current-status:end -->
 
@@ -1282,5 +1270,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 884 | [Improve Camera Raw sharpening across the Radius range](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-884) |
 | 2026-11-29 | 885 | [Reduce excess fine-texture sharpening at wide Camera Raw radii](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-885) |
 | 2026-11-29 | 886 | [Develop Camera Raw photos with editable Lens Blur](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-886) |
+| 2026-11-29 | 887 | [Add Subject Focus and refinement brushes to Lens Blur](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-887) |
+| 2026-11-29 | 888 | [Transfer Lens Blur settings between Camera Raw photos](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-888) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

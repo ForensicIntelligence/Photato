@@ -19,6 +19,7 @@ struct RawSettingsRecipe: Codable, Sendable {
   let settings: RawDevelopment
   let groups: [RawSettingsGroup]
   let sourceSize: SourceSize?
+  let lensBlur: CameraRawLensBlurTransfer?
   static let maximumBytes = RawDevelopment.maximumSettingsJSONBytes
   private static let standardRecipeBytes = 32_768
   static let renderedGroups = RawSettingsGroup.filmstripGroups.filter { $0 != .sensor && $0 != .cropAndGeometry }
@@ -53,6 +54,8 @@ struct RawSettingsRecipe: Codable, Sendable {
       sourceSize = SourceSize(width: sensor.nativeWidth, height: sensor.nativeHeight)
     } else { sourceSize = requested.contains(.masking) ? renderedSize : nil }
     try recipe.validate()
+    lensBlur = requested.contains(.lensBlur) ? source.adjustments.lensBlur.map(CameraRawLensBlurTransfer.init) : nil
+    try lensBlur?.validate()
     settings = recipe
     groups = RawSettingsGroup.allCases.filter(requested.contains)
   }
@@ -87,8 +90,18 @@ struct RawSettingsRecipe: Codable, Sendable {
   }
 
   func applying(toRendered base: CameraRawSettings, input: Surface, mode: RawMaskSyncMode,
-    detector: any ForegroundDetecting = VisionForegroundDetector()) async throws -> CameraRawSettings {
-    let adjusted = try applyingRenderedAdjustments(to: base, mayMask: true)
+    detector: any ForegroundDetecting = VisionForegroundDetector(),
+    depthModel: URL? = CameraRawDepthAPI.configuredModel) async throws -> CameraRawSettings {
+    var adjusted = try applyingRenderedAdjustments(to: base, mayMask: true)
+    if groups.contains(.lensBlur) {
+      adjusted.lensBlur = try lensBlur?.applying(to: base.lensBlur) {
+        try Task.checkCancellation()
+        guard let depthModel else {
+          throw CraftError.invalid("This photo needs its own depth map. Import device depth or configure local depth estimation.")
+        }
+        return try CameraRawDepthIO.estimate(input, using: depthModel)
+      }
+    }
     guard groups.contains(.masking) else { return adjusted }
     let target = Self.renderedRecipe(adjusted)
     let synchronized = try await RawSourceIO.synchronizingMasks(from: settings,
@@ -115,11 +128,13 @@ struct RawSettingsRecipe: Codable, Sendable {
     let recipe = try JSONDecoder().decode(Self.self, from: data)
     try recipe.checkSize(data.count)
     guard !recipe.groups.isEmpty, Set(recipe.groups).count == recipe.groups.count,
+      recipe.settings.adjustments.lensBlur == nil, recipe.lensBlur == nil || recipe.groups.contains(.lensBlur),
       recipe.sourceSize.map({ $0.isValid(forCrop: recipe.settings.crop != nil) && (recipe.groups.contains(.masking)
         || (recipe.groups.contains(.cropAndGeometry) && recipe.settings.crop != nil)) }) ?? true else {
       throw CraftError.invalid("The Camera Raw clipboard contains an invalid recipe.")
     }
     try recipe.settings.validate()
+    try recipe.lensBlur?.validate()
     return recipe
   }
 
