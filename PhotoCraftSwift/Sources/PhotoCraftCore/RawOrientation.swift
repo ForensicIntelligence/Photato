@@ -47,7 +47,7 @@ public enum RawOrientation: Int, CaseIterable, Codable, Sendable {
     return Self.forTransform(composed) ?? .up
   }
 
-  private static func forTransform(_ transform: Transform2D) -> Self? {
+  package static func forTransform(_ transform: Transform2D) -> Self? {
     allCases.first { $0.transform(width: 1, height: 1) == transform }
   }
 

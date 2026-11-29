@@ -1732,6 +1732,20 @@ The Camera Raw Geometry panel uses the same render path, retains the original se
 
 The read-only `help` object in `GET /v1/capabilities` lists the supported Help menu paths, the two onboarding paths, and the task articles. Each article identifies its category, title, instructions and related topic IDs. The Help window searches its bundled articles and the installed native menu and tool catalog. The API exposes the static article content. First-run completion and the user's route choice are local to the app, and the API provides no remote control of Help windows or tutorial progress.
 
+### Camera Raw Subject and Background masks
+
+Send an `automaticMask` request to `raw.develop` with the current document revision. The request uses the selected RAW Smart Object's original uncropped frame. The local Vision detector finds the subject. Background uses coverage outside that subject. Both options create an editable mask group with initially neutral adjustments.
+
+```json
+{"command":"raw.develop","revision":"CURRENT_REVISION","parameters":{"layerID":"RAW_LAYER_UUID","automaticMask":{"region":"subject"}}}
+```
+
+To refine a group, pass its `targetMaskID` and an optional `operation` of `add`, `subtract` or `intersect`. The operation defaults to `add`. Send `automaticMask`, `settings` or `xmp` individually. A failed or stale detection leaves the document and its history intact. A successful request writes one undoable edit.
+
+Read the stored coverage in `raw.inspect` or the shared Smart Object state. The `automatic` component contains the region, width, height, TIFF orientation and base64-encoded zlib coverage. Samples are unsigned 8-bit alpha in top-left row order. Large RAW frames use a detection input up to 2,048 pixels per side. Use `settings.localMasks` in a later request to change local adjustments with the saved coverage.
+
+Photato archive version 104 retains these masks. Photato XMP and embedded DNG settings retain coverage when the compressed recipe fits the XMP packet budget. Adobe's published Photoshop v2 LightroomEdits contract has no corresponding RAW local-mask operation.
+
 ### Camera Raw Linear and Radial Gradient masking
 
 Use `raw.develop` with `settings.localMasks` to replace the editable gradient masks on an original-backed RAW layer. Each mask carries two UUIDs, a mask and gradient name, normalized `full` and `zero` coordinates, `inverted`, `enabled`, `amount` from 0 to 2, and an `adjustments` object. The supported controls are exposure (−4 to +4 EV), contrast, highlights, shadows, whites, blacks, temperature, tint, and saturation. The latter controls range from −100 to +100. Omit `localMasks` to retain the current masks. Send an empty list or null to clear the editable gradients. The command shares one Undo step with the desktop renderer and `raw.inspect` returns the saved recipes.

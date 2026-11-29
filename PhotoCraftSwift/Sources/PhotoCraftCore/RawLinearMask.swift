@@ -20,6 +20,7 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
   public var luminance: RawLuminanceRange?
   public var colorRange: RawColorRange?
   public var brush: RawBrushMask?
+  public var automatic: RawAutomaticMask?
   public var primaryOperation: RawMaskOperation?
   public var primaryEnabled: Bool?
   public var additionalComponents: [RawMaskComponent]?
@@ -33,7 +34,7 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
     adjustments: [String: Float] = [:], radial: RawRadialGradient? = nil,
     primaryOperation: RawMaskOperation? = nil, primaryEnabled: Bool? = nil,
     additionalComponents: [RawMaskComponent]? = nil, luminance: RawLuminanceRange? = nil,
-    colorRange: RawColorRange? = nil, brush: RawBrushMask? = nil) {
+    colorRange: RawColorRange? = nil, brush: RawBrushMask? = nil, automatic: RawAutomaticMask? = nil) {
     self.id = id
     self.gradientID = gradientID
     self.name = name
@@ -44,6 +45,7 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
     self.luminance = luminance
     self.colorRange = colorRange
     self.brush = brush
+    self.automatic = automatic
     self.primaryOperation = primaryOperation
     self.primaryEnabled = primaryEnabled
     self.additionalComponents = additionalComponents
@@ -80,7 +82,7 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
     get {
       RawMaskComponent(id: gradientID, name: gradientName, full: full, zero: zero, radial: radial,
         inverted: inverted, enabled: primaryEnabled ?? true, operation: primaryOperation ?? .add,
-        luminance: luminance, colorRange: colorRange, brush: brush)
+        luminance: luminance, colorRange: colorRange, brush: brush, automatic: automatic)
     }
     set {
       gradientName = newValue.name
@@ -90,6 +92,7 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
       luminance = newValue.luminance
       colorRange = newValue.colorRange
       brush = newValue.brush
+      automatic = newValue.automatic
       inverted = newValue.inverted
       primaryOperation = newValue.operation == .add ? nil : newValue.operation
       primaryEnabled = newValue.enabled ? nil : false
@@ -136,6 +139,10 @@ public struct RawLocalMask: Identifiable, Codable, Equatable, Sendable {
   }
 
   package func coverage(at point: PathPoint, size: CGSize, radialGeometry: RawRadialGeometry? = nil) -> Float {
+    if let automatic {
+      let value = automatic.sampler().coverage(at: point)
+      return inverted ? 1 - value : value
+    }
     let geometry = radialGeometry ?? radial?.geometry(full: full, zero: zero, in: size)
     if radial != nil, geometry == nil { return 0 }
     return Self.sample(point, size: size, full: full, zero: zero, inverted: inverted, radialGeometry: geometry)

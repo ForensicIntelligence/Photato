@@ -318,7 +318,8 @@ enum RawLinearMaskXMP {
   }
 
   static func canWrite(_ mask: RawLocalMask) -> Bool {
-    mask.orderedComponents.compactMap(\.colorRange).allSatisfy { range in
+    guard !mask.orderedComponents.contains(where: { $0.automatic != nil }) else { return false }
+    return mask.orderedComponents.compactMap(\.colorRange).allSatisfy { range in
       let arity = range.samples.first?.points.count
       return range.samples.allSatisfy { $0.points.count == arity && $0.interchangeModel != nil }
     }

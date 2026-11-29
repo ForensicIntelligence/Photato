@@ -22,6 +22,7 @@ public struct RawMaskComponent: Identifiable, Codable, Equatable, Sendable {
   public var luminance: RawLuminanceRange?
   public var colorRange: RawColorRange?
   public var brush: RawBrushMask?
+  public var automatic: RawAutomaticMask?
   public var inverted: Bool
   public var enabled: Bool
   public var operation: RawMaskOperation
@@ -29,7 +30,7 @@ public struct RawMaskComponent: Identifiable, Codable, Equatable, Sendable {
   public init(id: UUID = UUID(), name: String, full: PathPoint, zero: PathPoint,
     radial: RawRadialGradient? = nil, inverted: Bool = false, enabled: Bool = true,
     operation: RawMaskOperation = .add, luminance: RawLuminanceRange? = nil,
-    colorRange: RawColorRange? = nil, brush: RawBrushMask? = nil) {
+    colorRange: RawColorRange? = nil, brush: RawBrushMask? = nil, automatic: RawAutomaticMask? = nil) {
     self.id = id
     self.name = name
     self.full = full
@@ -38,6 +39,7 @@ public struct RawMaskComponent: Identifiable, Codable, Equatable, Sendable {
     self.luminance = luminance
     self.colorRange = colorRange
     self.brush = brush
+    self.automatic = automatic
     self.inverted = inverted
     self.enabled = enabled
     self.operation = operation
@@ -50,11 +52,11 @@ public struct RawMaskComponent: Identifiable, Codable, Equatable, Sendable {
     guard [full.x, full.y, zero.x, zero.y].allSatisfy({ (-2...3).contains($0) }) else {
       throw CraftError.invalid("The RAW mask coordinates fall outside the supported range.")
     }
-    let shapeTypes = [radial != nil, luminance != nil, colorRange != nil, brush != nil].filter { $0 }
+    let shapeTypes = [radial != nil, luminance != nil, colorRange != nil, brush != nil, automatic != nil].filter { $0 }
     guard shapeTypes.count <= 1 else {
       throw CraftError.invalid("Choose a single RAW mask component type.")
     }
-    if luminance != nil || colorRange != nil || brush != nil { return }
+    if luminance != nil || colorRange != nil || brush != nil || automatic != nil { return }
     guard hypot(full.x - zero.x, full.y - zero.y) >= 0.000_01 else {
       throw CraftError.invalid("Choose a named RAW gradient with distinct endpoints.")
     }
@@ -63,6 +65,10 @@ public struct RawMaskComponent: Identifiable, Codable, Equatable, Sendable {
 
   package func transformed(_ transform: Transform2D, widthScale: Double) throws -> Self {
     var result = self
+    if let automatic {
+      result.automatic = try automatic.transformed(transform)
+      return result
+    }
     if let brush {
       result.brush = try brush.transformed(transform, radiusScale: widthScale)
       return result
@@ -99,6 +105,7 @@ package struct RawMaskCoverage {
     let radial: RawRadialGeometry?
     let color: RawColorRangeCoverage?
     let brush: RawBrushCoverage?
+    let automatic: RawAutomaticMaskCoverage?
   }
 
   let size: CGSize
@@ -126,7 +133,8 @@ package struct RawMaskCoverage {
         colorPlane.map { RawColorRangeCoverage(range: range, plane: $0) }
       }
       let brush = component.brush.map { RawBrushCoverage($0, size: size, colors: colorPlane) }
-      return PreparedComponent(component: component, radial: radial, color: color, brush: brush)
+      return PreparedComponent(component: component, radial: radial, color: color, brush: brush,
+        automatic: component.automatic?.sampler())
     }
   }
 
@@ -134,7 +142,10 @@ package struct RawMaskCoverage {
     components.reduce(0) { current, item in
       let component = item.component
       let value: Float
-      if let brush = item.brush {
+      if let automatic = item.automatic {
+        let coverage = automatic.coverage(at: point)
+        value = component.inverted ? 1 - coverage : coverage
+      } else if let brush = item.brush {
         let coverage = brush.coverage(at: point, color: color)
         value = component.inverted ? 1 - coverage : coverage
       } else if let model = item.color, let color {

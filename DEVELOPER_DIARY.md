@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **845** · The 10 most recent entries, newest first.
+Source build **846** · The 10 most recent entries, newest first.
+
+## 2026-11-28 — Step 846 — Add Subject and Background masks to Camera Raw
+
+Camera Raw can find a photo’s subject on the Mac. Choose Subject or Background in Masking and adjust Exposure, Color or the other local controls. Invert swaps the affected area. Add, Subtract and Intersect combine the result with existing components. The optional Photato API uses the same mask engine and history.
+
+Captured Adobe Camera Raw 18.1.1 Subject and Background recipes on identical owned 768 × 768 linear DNGs. Compared local −1 EV edits using RGB samples from sRGB 16-bit TIFFs. For pixels with an edit above 256 codes, the edit footprints had intersection-over-union scores of 0.97056 (Subject) and 0.96922 (Background). The whole RGB outputs differed by 4,142.34 and 4,370.68 mean absolute 16-bit codes respectively. The unmasked baseline differed by 4,043.41 codes. That comparison measures rendered changes on one scene and leaves Adobe mask alpha and raw byte-equivalence open.
+
+Both optimized builds passed 582 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes because grouped runs crashed in builds 844 and 845. The signed Universal macOS 14+ ZIP contains 81,792,493 bytes with SHA-256 `d996e7598fbd471cb0afb8199f23224e8b1821622657175d185d7a38683bc74d`.
+
+**Development progress.** 23d 9h 41m 18s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-846) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_846.md).
 
 ## 2026-11-28 — Step 845 — Align Camera Raw shortcuts and refine Auto Mask
 
@@ -123,17 +135,3 @@ Both optimized builds passed 506 selected tests on Apple Silicon and translated 
 **Development progress.** 23d 5h 10m 18s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-837) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_837.md).
-
-## 2026-11-28 — Step 836 — Open the Workflow Guide from the toolbar and fit each step
-
-Click the lightbulb immediately to the left of Export As to show or hide the Workflow Guide. Its tooltip is “Workflow Guide,” and Window › Workflow Guide opens the same panel. Help and the read-only capabilities catalogue list the toolbar entry.
-
-The guide keeps its current width and fits the height of the current suggestions or step to the screen. Longer steps can scroll while Back, Show Me, Next and End Guide stay in a separate footer. An active cue stays clear of the larger panel when space allows.
-
-The Xcode Debug app displayed the lightbulb in the requested position. It measured 245 pixels tall for layer suggestions, 265 for the first step, 249 for the next step and 265 again after Back. The live lesson used text and symbols. Ten Workflow Guide and two Help Debug tests passed, including the added screen-edge sizing test.
-
-Both optimized builds passed 505 selected tests on Apple Silicon and translated Intel. The Universal ZIP was extracted, its signature was verified, and the app rendered an offscreen smoke image on both architectures.
-
-**Development progress.** 23d 4h 32m 44s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-836) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_836.md).

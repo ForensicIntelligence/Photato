@@ -153,6 +153,7 @@ struct AutomationCommand: Sendable {
         if name == "smartObject.stackMode",key == "mode" { properties[key] = ImageStackSettings.modeSchema;continue }
         if name == "raw.develop" {
           if key == "settings" { properties[key] = RawDevelopment.apiSchema; continue }
+          if key == "automaticMask" { properties[key] = RawLinearMaskAPI.automaticRequestSchema; continue }
           if key == "xmp" { properties[key] = CameraRawXMPAPI.schema(key); continue }
         }
         if name == CameraRawXMPAPI.name { properties[key] = CameraRawXMPAPI.schema(key); continue }
@@ -250,8 +251,11 @@ struct AutomationCommand: Sendable {
         "properties":properties,"required":parameters.keys.filter { !optionalParameters.contains($0) }.sorted()]
       if name == RemoveToolAPI.name { parameterSchema["oneOf"] = RemoveToolAPI.branches }
       if name == RetouchStrokeAPI.name { parameterSchema["allOf"] = RetouchStrokeAPI.focusModeCondition }
-      if name == CameraRawXMPAPI.name || name == "raw.develop" {
+      if name == CameraRawXMPAPI.name {
         parameterSchema["oneOf"] = [["required": ["xmp"]], ["required": ["settings"]]]
+      }
+      if name == "raw.develop" {
+        parameterSchema["oneOf"] = ["xmp", "settings", "automaticMask"].map { ["required": [$0]] }
       }
       if PixelPaintAPI.commands.contains(name) { parameterSchema["allOf"] = [PixelPaintAPI.inkCondition(for: name)] }
       if name == "retouch.patch" {
@@ -517,7 +521,11 @@ struct AutomationCommand: Sendable {
     .init(name: "raw.saveSourceSettings", parameters: ["layerID": "Original local RAW layer UUID", "photoMarkingOnly": "Save only the rating and color label"],
       description: "Save the original layer’s Camera Raw settings in the local RAW file or its XMP sidecar. Requires local document saving.",
       optionalParameters: ["photoMarkingOnly"]),
-    .init(name:"raw.develop",parameters:["layerID":"RAW Smart Object UUID","settings":"Partial RAW settings object","xmp":"Camera Raw XMP text","allInstances":"Optional boolean, default true"],description:"Redevelop original sensor bytes using either partial settings or Camera Raw XMP, with shared native history.",optionalParameters:["settings","xmp","allInstances"]),
+    .init(name: "raw.develop", parameters: ["layerID": "RAW Smart Object UUID", "settings": "Partial RAW settings object",
+      "xmp": "Camera Raw XMP text", "automaticMask": "On-device subject or background mask request",
+      "allInstances": "Optional boolean, default true"],
+      description: "Develop RAW settings, apply XMP, or create an automatic mask through the shared native history.",
+      optionalParameters: ["settings", "xmp", "automaticMask", "allInstances"]),
     .init(name: "liquify.faces", parameters: ["layerID": "Raster or Smart Object UUID", "filterID": "Optional existing filter UUID; detect on its input"], description: "Read on-device face geometry for Liquify. Returns revision,width,height,faces; no document mutation or history.", optionalParameters: ["filterID"]),
     .init(name: FilterRecallAPI.name, parameters: [:], description: "Repeat captured last-filter settings on the current native target in one Undo transaction; discover filterRecall state."),
     .init(name: "filter.apply", parameters: ["layerID": "uuid", "filter": "filter object: kind plus optional kind-specific parameters", "target":"pixels(default), layerMask or smartFilterMask"],

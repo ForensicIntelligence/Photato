@@ -103,7 +103,7 @@ extension AutomationCommand {
     let json = parameters["settings"]
     let xmp = parameters["xmp"]
     guard (json == nil) != (xmp == nil) else {
-      throw AutomationFailure(status: 400, message: "Supply either RAW settings or XMP text.")
+      throw AutomationFailure(status: 400, message: "Supply one of RAW settings, XMP text, or an automatic mask request.")
     }
     let base = object.rawDevelopment!
     let settings: RawDevelopment
@@ -114,9 +114,40 @@ extension AutomationCommand {
         settings = try CameraRawXMP.read(CameraRawXMPAPI.packet(xmp), into: base)
       }
     } catch { throw AutomationFailure(status: 400, message: error.localizedDescription) }
-    let all: Bool
-    if let value = parameters["allInstances"] { guard case .bool(let flag) = value else { throw AutomationFailure(status:400,message:"allInstances must be boolean.") }; all = flag } else { all = true }
-    return try RawSourceIO.command(in:document,layerID:id,settings:settings,allInstances:all)
+    return try RawSourceIO.command(in: document, layerID: id, settings: settings, allInstances: rawAllInstances())
+  }
+
+  private func rawAllInstances() throws -> Bool {
+    guard let value = parameters["allInstances"] else { return true }
+    guard case .bool(let all) = value else { throw AutomationFailure(status:400,message:"allInstances must be boolean.") }
+    return all
+  }
+
+  func rawAutomaticMaskCommand(_ document: CraftDocument, detector: any ForegroundDetecting) async throws -> Command {
+    guard parameters["settings"] == nil, parameters["xmp"] == nil,
+      case .object(let fields) = parameters["automaticMask"],
+      Set(fields.keys).isSubset(of: ["region", "targetMaskID", "operation"]),
+      case .string(let label) = fields["region"],
+      let region = RawAutomaticMask.Region(rawValue: label) else {
+      throw AutomationFailure(status: 400, message: "Supply a Subject or Background automatic mask request by itself.")
+    }
+    let target: UUID?
+    if let value = fields["targetMaskID"] {
+      guard case .string(let id) = value, let parsed = UUID(uuidString: id) else {
+        throw AutomationFailure(status: 400, message: "targetMaskID must be a mask UUID.")
+      }
+      target = parsed
+    } else { target = nil }
+    let operation: RawMaskOperation
+    if let value = fields["operation"] {
+      guard case .string(let name) = value, let parsed = RawMaskOperation(rawValue: name), target != nil else {
+        throw AutomationFailure(status: 400, message: "A component operation requires a target mask UUID.")
+      }
+      operation = parsed
+    } else { operation = .add }
+    let (layerID, _) = try rawTarget(document)
+    return try await RawSourceIO.automaticMaskCommand(.init(region: region, target: target, operation: operation),
+      in: document, layerID: layerID, allInstances: rawAllInstances(), detector: detector)
   }
 }
 extension AutomationService {
@@ -294,7 +325,15 @@ enum RawLinearMaskAPI {
     let brush: [String: Any] = ["type": "object", "additionalProperties": false,
       "required": ["strokes"], "properties": ["strokes": ["type": "array", "minItems": 1,
         "maxItems": RawBrushMask.maximumStrokes, "items": stroke]]]
-    let shapes = ["radial": radial, "luminance": luminance, "colorRange": colorRange, "brush": brush]
+    let side: [String: Any] = ["type": "integer", "minimum": 1, "maximum": RawAutomaticMask.maximumSide]
+    let automatic: [String: Any] = ["type": "object", "additionalProperties": false,
+      "required": ["region", "width", "height", "orientation", "deflatedCoverage"],
+      "properties": ["region": automaticRegionSchema, "width": side, "height": side,
+        "orientation": ["type": "integer", "minimum": 1, "maximum": 8],
+        "deflatedCoverage": ["type": "string", "contentEncoding": "base64",
+          "description": "A zlib stream containing one UInt8 alpha sample per pixel in top-left row order."]]]
+    let shapes = ["radial": radial, "luminance": luminance, "colorRange": colorRange, "brush": brush,
+      "automatic": automatic]
     let shapeKeys = shapes.keys.sorted()
     let pairs = shapeKeys.indices.flatMap { index in
       shapeKeys.dropFirst(index + 1).map { ["required": [shapeKeys[index], $0]] }
@@ -314,8 +353,19 @@ enum RawLinearMaskAPI {
     return ["anyOf": [["type": "null"], ["type": "array", "items": mask, "maxItems": RawLinearMask.maximumCount]]]
   }
 
+  private static var automaticRegionSchema: [String: Any] {
+    ["type": "string", "enum": RawAutomaticMask.Region.allCases.map(\.rawValue)]
+  }
+
+  static var automaticRequestSchema: [String: Any] {
+    ["type": "object", "additionalProperties": false, "required": ["region"],
+      "properties": ["region": automaticRegionSchema, "targetMaskID": ["type": "string", "format": "uuid"],
+        "operation": ["type": "string", "enum": RawMaskOperation.allCases.map(\.rawValue), "default": "add"]],
+      "dependentRequired": ["operation": ["targetMaskID"]]]
+  }
+
   static var capabilities: [String: Any] { [
-    "settingsKey": "localMasks", "maskType": "linearGradient", "maskTypes": ["linearGradient", "radialGradient", "luminanceRange", "colorRange", "brush"],
+    "settingsKey": "localMasks", "maskType": "linearGradient", "maskTypes": ["linearGradient", "radialGradient", "luminanceRange", "colorRange", "brush", "automatic"],
     "radialCoordinates": "full and zero contain opposite rotated corners; radial angle is in sensor-pixel space.",
     "command": "raw.develop",
     "inspectCommand": "raw.inspect", "maximumMasks": RawLinearMask.maximumCount,
@@ -326,13 +376,16 @@ enum RawLinearMaskAPI {
     "luminanceNativeArchiveVersion": RawDevelopment.luminanceMaskArchiveVersion,
     "colorRangeNativeArchiveVersion": RawDevelopment.colorRangeMaskArchiveVersion,
     "brushNativeArchiveVersion": RawDevelopment.brushMaskArchiveVersion,
+    "automaticNativeArchiveVersion": RawDevelopment.automaticMaskArchiveVersion,
+    "automaticRequest": automaticRequestSchema,
+    "automaticCoverage": "Local Apple Vision subject coverage; Background uses its complement. The stored mask is scene-relative and the detection input is bounded to 2048 pixels per side.",
     "brushCoordinates": "Ordered dabs in normalized sensor axes. The radius is relative to source width. Density zero erases.",
     "brushMaximumDabs": RawBrushMask.maximumDabs,
     "brushGestures": ["paint", "erase", "optionAlternate", "strokeUndo"],
     "brushPreview": "The desktop uses display-resolution draft coverage. With Auto Mask enabled, the first draft can appear before source colors are available.",
     "colorRangeRefine": "Normalized 0–1. A sample has one point or a center and four corners in source coordinates.",
     "luminanceCoordinates": "Four ascending brightness limits in [0, 1], sampled from the exposure-neutral source.",
-    "interchange": "Adobe Camera Raw MaskGroupBasedCorrections with ordered editable gradients, Luminance Range, Brush strokes, and supported Color Range models. Other Color Range groups retain an editable Photato XMP record.",
+    "interchange": "Adobe Camera Raw MaskGroupBasedCorrections with ordered editable gradients, Luminance Range, Brush strokes, and supported Color Range models. Automatic masks and other Color Range groups retain an editable Photato XMP record within the XMP size limit.",
     "adobePhotoshopV2": "The published LightroomEdits contract has no local mask option.",
   ] }
 }

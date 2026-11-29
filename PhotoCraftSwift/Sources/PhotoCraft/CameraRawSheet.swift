@@ -161,7 +161,7 @@ struct CameraRawSheet: View {
                   if group == "Masking", model.preview, let layout = model.guideLayout {
                     let combinedOverlay = selectedMask.map {
                       $0.orderedComponents.count > 1 || $0.primaryOperation != nil || $0.requiresLuminance
-                        || $0.requiresColorRange || $0.brush != nil
+                        || $0.requiresColorRange || $0.brush != nil || $0.automatic != nil
                     } ?? false
                     let plane = model.sensorRaster?.luminance
                     let luminanceMap = showLuminanceMap && selectedMaskComponent?.luminance != nil
@@ -371,6 +371,7 @@ struct CameraRawSheet: View {
         retainRawOutput: store.initialRawDocument != nil || filmstrip != nil)
     }
     .onChange(of: group) { _, selected in
+      if selected != "Masking" { model.cancelAutomaticMask() }
       if selected != "Masking" { cancelBrush() }
       cropStraightening = false
       model.showCropEditor(selected == "Crop")
@@ -636,7 +637,7 @@ struct CameraRawSheet: View {
 
   private var gradientCanvasSelection: RawLocalMask? {
     guard gradientTool == nil, let mask = selectedMask, let gradient = selectedMaskComponent,
-      gradient.luminance == nil, gradient.colorRange == nil, gradient.brush == nil else { return nil }
+      gradient.luminance == nil, gradient.colorRange == nil, gradient.brush == nil, gradient.automatic == nil else { return nil }
     return RawLocalMask(id: gradient.id, gradientID: gradient.id, name: mask.name, gradientName: gradient.name,
       full: gradient.full, zero: gradient.zero, inverted: gradient.inverted,
       enabled: mask.enabled && gradient.enabled, radial: gradient.radial)
@@ -644,6 +645,19 @@ struct CameraRawSheet: View {
 
   private var maskControls: some View {
     VStack(alignment: .leading, spacing: 9) {
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 5) { automaticMaskButtons }
+        VStack(alignment: .leading, spacing: 5) { automaticMaskButtons }
+      }
+      .disabled(localMasks.count >= RawLocalMask.maximumCount || model.guideLayout == nil || !model.ready)
+      if let region = model.automaticMaskRegion {
+        HStack(spacing: 8) {
+          ProgressView().controlSize(.small)
+          Text("Detecting \(region.rawValue)…").font(.caption)
+          Button("Cancel Detection") { model.cancelAutomaticMask() }
+        }
+      }
+      if let error = model.automaticMaskError { Text(error).font(.caption).foregroundStyle(.red) }
       HStack(spacing: 5) {
         Button("New Brush", systemImage: "paintbrush.pointed") { beginBrush(.newMask) }
           .help("Draw a new Brush mask (K).")
@@ -748,7 +762,8 @@ struct CameraRawSheet: View {
                 .disabled(mask.orderedComponents.count < 2)
             }
           }
-          let invertTitle = if gradient.brush != nil { "Invert Brush" }
+          let invertTitle = if let automatic = gradient.automatic { "Invert \(automatic.region.title)" }
+            else if gradient.brush != nil { "Invert Brush" }
             else if gradient.luminance != nil || gradient.colorRange != nil { "Invert Range" }
             else { "Invert Gradient" }
           Toggle(invertTitle, isOn: Binding(get: {
@@ -786,6 +801,29 @@ struct CameraRawSheet: View {
     }
   }
 
+  @ViewBuilder private var automaticMaskButtons: some View {
+    Button("Subject", systemImage: "person.crop.rectangle") { addAutomaticMask(.subject) }
+      .help("Find the subject on this Mac and create an editable mask.")
+      .fixedSize(horizontal: true, vertical: false)
+    Button("Background", systemImage: "rectangle.dashed") { addAutomaticMask(.background) }
+      .help("Create an editable mask outside the detected subject.")
+      .fixedSize(horizontal: true, vertical: false)
+  }
+
+  private func addAutomaticMask(_ region: RawAutomaticMask.Region, to mask: RawLocalMask? = nil,
+    operation: RawMaskOperation = .add) {
+    cancelGradient()
+    cancelBrush()
+    colorSampling = nil
+    samplingLuminance = false
+    model.addAutomaticMask(.init(region: region, target: mask?.id, operation: operation)) { group, component in
+      model.preview = true
+      showMaskOverlay = true
+      maskSelection = group
+      componentSelection = component
+    }
+  }
+
   @ViewBuilder private var gradientButtons: some View {
     Button("Linear Gradient", systemImage: "rectangle.lefthalf.inset.filled") { beginGradient(.linear) }
       .help("Draw a new Linear Gradient mask (L).")
@@ -811,6 +849,9 @@ struct CameraRawSheet: View {
 
   private func componentMenu(_ title: String, operation: RawMaskOperation, mask: RawLocalMask) -> some View {
     Menu(title) {
+      Button("Subject") { addAutomaticMask(.subject, to: mask, operation: operation) }.disabled(!model.ready)
+      Button("Background") { addAutomaticMask(.background, to: mask, operation: operation) }.disabled(!model.ready)
+      Divider()
       Button("Brush") { beginBrush(.component(mask.id, operation)) }
       Button("Linear Gradient") { beginGradient(.linear, for: (mask.id, operation)) }
       Button("Radial Gradient") { beginGradient(.radial, for: (mask.id, operation)) }
@@ -1023,7 +1064,7 @@ struct CameraRawSheet: View {
       amount: group.amount, adjustments: group.adjustments, radial: primary.radial,
       primaryOperation: primary.operation == .add ? nil : primary.operation, primaryEnabled: primary.enabled ? nil : false,
       additionalComponents: components.count > 1 ? Array(components.dropFirst()) : nil,
-      luminance: primary.luminance, colorRange: primary.colorRange, brush: primary.brush)
+      luminance: primary.luminance, colorRange: primary.colorRange, brush: primary.brush, automatic: primary.automatic)
     commitGradientMask(mask)
     componentSelection = selection
   }

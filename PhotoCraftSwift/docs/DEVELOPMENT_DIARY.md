@@ -1,3 +1,15 @@
+## 2026-11-28 — Step 846 — Add Subject and Background masks to Camera Raw
+
+Camera Raw can find a photo’s subject on the Mac. Choose Subject or Background in Masking and adjust Exposure, Color or the other local controls. Invert swaps the affected area. Add, Subtract and Intersect combine the result with existing components. The optional Photato API uses the same mask engine and history.
+
+Captured Adobe Camera Raw 18.1.1 Subject and Background recipes on identical owned 768 × 768 linear DNGs. Compared local −1 EV edits using RGB samples from sRGB 16-bit TIFFs. For pixels with an edit above 256 codes, the edit footprints had intersection-over-union scores of 0.97056 (Subject) and 0.96922 (Background). The whole RGB outputs differed by 4,142.34 and 4,370.68 mean absolute 16-bit codes respectively. The unmasked baseline differed by 4,043.41 codes. That comparison measures rendered changes on one scene and leaves Adobe mask alpha and raw byte-equivalence open.
+
+Both optimized builds passed 582 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes because grouped runs crashed in builds 844 and 845. The signed Universal macOS 14+ ZIP contains 81,792,493 bytes with SHA-256 `d996e7598fbd471cb0afb8199f23224e8b1821622657175d185d7a38683bc74d`.
+
+**Development progress.** 23d 9h 41m 18s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-846) · [Qualification](SOURCE_PUBLICATION_846.md).
+
 ## 2026-11-28 — Step 845 — Align Camera Raw shortcuts and refine Auto Mask
 
 L and R open Linear and Radial Gradient masks. Shift-L adds a Linear Gradient and Shift-U creates a Luminance Range in Masking. W toggles Auto Mask during Brush editing. Command-brackets and Shift-Command-arrow keys rotate the original. The Camera Raw workspace leaves text editing alone.
@@ -3329,11 +3341,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:845 -->
+<!-- current-status-step:846 -->
 
-Camera Raw Masking uses L and R for gradients, K for Brush and W for Auto Mask. The app records masks in editable recipes and documents. The Help menu includes the Welcome Tour and searchable guides.
+Camera Raw now has Subject and Background masks. K starts a Brush mask, L starts a Linear Gradient and R starts a Radial Gradient.
 
-[Development record](DEVLOG.md#dev-step-845) · [Qualification](SOURCE_PUBLICATION_845.md).
+[Development record](DEVLOG.md#dev-step-846) · [Qualification](SOURCE_PUBLICATION_846.md).
 
 <!-- current-status:end -->
 
@@ -4385,6 +4397,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-28 | 843 | [Sample colors with Camera Raw Color Range](DEVLOG.md#dev-step-843) |
 | 2026-11-28 | 844 | [Paint and erase Camera Raw masks](DEVLOG.md#dev-step-844) |
 | 2026-11-28 | 845 | [Align Camera Raw shortcuts and refine Auto Mask](DEVLOG.md#dev-step-845) |
+| 2026-11-28 | 846 | [Add Subject and Background masks to Camera Raw](DEVLOG.md#dev-step-846) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

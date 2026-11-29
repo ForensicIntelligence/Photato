@@ -42,10 +42,14 @@ import PhotoCraftImaging
   @ObservationIgnored private var exposureDrag: CameraRawExposureDrag?
   @ObservationIgnored private var exposureFrameTask: Task<Void, Never>?
   @ObservationIgnored private var pendingExposure: Float?
-  var ready: Bool { !closed && image != nil && !rendering && error == nil }
+  @ObservationIgnored private var automaticMaskTask: Task<Void, Never>?
+  private(set) var automaticMaskRegion: RawAutomaticMask.Region?
+  private(set) var automaticMaskError: String?
+  var ready: Bool { !closed && image != nil && !rendering && error == nil && automaticMaskRegion == nil }
 
   func prepare(document: CraftDocument, draft: FilterDraft, retainRawOutput: Bool = false) async {
     self.retainRawOutput = retainRawOutput
+    cancelAutomaticMask()
     endExposurePreview()
     sliderStart = nil
     task?.cancel()
@@ -89,6 +93,7 @@ import PhotoCraftImaging
   func change(_ value: CameraRawSettings,remember: Bool = true) {
     do { try value.validate() } catch { self.error = error.localizedDescription; return }
     if value == settings { return }
+    cancelAutomaticMask()
     if remember && sliderStart == nil { rememberUndo(snapshot) }
     settings = value; sensorSettings?.adjustments = value; error = nil; notify()
     if !previewExposure(value) { refresh() }
@@ -198,6 +203,40 @@ import PhotoCraftImaging
   }
 
   private func notify() { onChange?(settings); if let sensorSettings { onSensorChange?(sensorSettings) } }
+  func addAutomaticMask(_ edit: RawAutomaticMaskEdit, detector: any ForegroundDetecting = VisionForegroundDetector(),
+    didAdd: @escaping @MainActor (UUID, UUID) -> Void) {
+    guard ready, sliderStart == nil, let current = sensorSettings, let sensor = sensorRaster else { return }
+    automaticMaskError = nil
+    let token = generation
+    automaticMaskRegion = edit.region
+    automaticMaskTask = Task {
+      do {
+        try edit.validate(in: current)
+        let coverage = try await RawSourceIO.automaticMask(edit.region, in: sensor,
+          orientation: current.orientation, detector: detector)
+        try Task.checkCancellation()
+        guard !closed, generation == token, sensorSettings == current else { return }
+        let updated = try edit.applying(coverage, to: current)
+        automaticMaskTask = nil
+        automaticMaskRegion = nil
+        changeSensor(updated.settings)
+        didAdd(updated.group, updated.component)
+      } catch {
+        guard !closed, generation == token, !Task.isCancelled else { return }
+        automaticMaskError = error.localizedDescription
+        automaticMaskRegion = nil
+        automaticMaskTask = nil
+      }
+    }
+  }
+
+  func cancelAutomaticMask() {
+    automaticMaskTask?.cancel()
+    automaticMaskTask = nil
+    automaticMaskRegion = nil
+    automaticMaskError = nil
+  }
+
   func changeSensor(_ value: RawDevelopment,remember: Bool = true) {
     do { try value.validate() } catch { self.error = error.localizedDescription; return }
     guard sensorSettings != value else { return }
@@ -296,6 +335,7 @@ import PhotoCraftImaging
   func refresh(keepingExposurePreview: Bool = false) {
     guard !closed, let document, var draft else { return }
     if !keepingExposurePreview { endExposurePreview() }
+    cancelAutomaticMask()
     refreshCropPreview()
     task?.cancel(); generation += 1; let token = generation
     draft.filter.cameraRaw = settings; draft.rawDevelopment = sensorSettings
@@ -408,6 +448,7 @@ import PhotoCraftImaging
   }
 
   func close() {
+    cancelAutomaticMask()
     endExposurePreview()
     sliderStart = nil
     showCropEditor(false)

@@ -11171,6 +11171,13 @@
       "link": "DEVLOG.md#dev-step-845",
       "section_sha256": "373191736348a7c63c0953f389082cbd96f3bd38ff3a16f5aad0acaad852c533",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-846",
+      "title": "2026-11-28 \u2014 Step 846 \u2014 Add Subject and Background masks to Camera Raw",
+      "link": "DEVLOG.md#dev-step-846",
+      "section_sha256": "6d02d86a4fed93c000c3fdc1b62d4a37173683be9e24905177e6e32e59bcb6d7",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14006,8 +14013,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "dd69649183c7abf6071a9b48a722804ad2307a9922819487c7fb1710d4b950f6",
-      "bytes": 195301,
+      "sha256": "10ec1050b8cfc2e455a2ff829282fadeea04dfd29e1864d2bf9be050ac9518d0",
+      "bytes": 195419,
       "rolling_current_snapshot": false
     },
     {
@@ -15728,8 +15735,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "67a826ba60c4d2c6a905ebed8fef8823d108ab1b0f03de5eb10137558b82932d",
-      "bytes": 792387,
+      "sha256": "7bd5ae754a4b574b679e9477b6c6c9e94faac231ef72eecf28f9d2ecd96c9128",
+      "bytes": 793902,
       "rolling_current_snapshot": false
     },
     {
@@ -15958,6 +15965,12 @@
       "path": "docs/C01_RGB8_SELECTION_406.json",
       "sha256": "570fb97268d4133047bb0d34dcf9b9a5b0da9653871bb6fb4d34d9c942a4c907",
       "bytes": 21613,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/CAMERA_RAW_AUTOMATIC_MASK_REFERENCE_846.json",
+      "sha256": "c461f54d00c37022f986b7dfa8c1336c370ec982567a1bfbfb47753d51297ab8",
+      "bytes": 3062,
       "rolling_current_snapshot": false
     },
     {
@@ -16478,8 +16491,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "72bb156e377e1fa2d291bc3fee572ef114f80077717745dd65654aa1b584d635",
-      "bytes": 240481,
+      "sha256": "607fc57d000089de0928ec9f8bf6923a45c811dc367a637853f39d8a3da8ef4a",
+      "bytes": 240742,
       "rolling_current_snapshot": false
     },
     {
@@ -16556,14 +16569,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "a474a4747448013589f90f2cda689c71964387468b4b34f4f195b8fce3b5c054",
-      "bytes": 1160711,
+      "sha256": "e0900eb3e4bb17abd26f330bf0a3e57a130e98e51b44eec0097c4abb1005b09a",
+      "bytes": 1162275,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "57a4abd3fb87ebd3f51aaa323392e5b527aa192f97ae35d8d628d6bacfe6cbd9",
-      "bytes": 5335027,
+      "sha256": "38c9e165d8770bed8db2e94445376076a1f90f4f857b3c62b1b7b9674c53cf40",
+      "bytes": 5337634,
       "rolling_current_snapshot": false
     },
     {
@@ -24865,6 +24878,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_846.json",
+      "sha256": "38f3ee659250f9971a8a0f1ddc8ffb6fb0244e4d5ed7974a97474aa137ba68a7",
+      "bytes": 27376,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_846.md",
+      "sha256": "717d0d4043198c762422214dffab2b0645d974ad573294a4108afef94ea7ed65",
+      "bytes": 2903,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -25424,8 +25449,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "0a2f0784de8e27b54e5ecf341727762c5ab119b4f3a8c7755b06f596580787f9",
-      "bytes": 539065,
+      "sha256": "336fe6038ba488c4c6f62bb6727124f2f9657700f176b120872950b1ad62f5da",
+      "bytes": 539324,
       "rolling_current_snapshot": false
     },
     {
@@ -27938,8 +27963,8 @@
     }
   ],
   "counts": {
-    "milestones": 845,
-    "evidence_files": 2324,
+    "milestones": 846,
+    "evidence_files": 2327,
     "logs": 0,
     "missing_explicit_references": 704
   }

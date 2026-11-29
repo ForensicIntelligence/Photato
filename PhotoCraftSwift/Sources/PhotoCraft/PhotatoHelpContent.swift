@@ -124,7 +124,14 @@ enum PhotatoHelpContent {
         "Open a supported RAW image to edit its sensor settings. Use Light and Color for global adjustments. Check the preview before committing.",
         "Press M for Masking. Press K for a Brush, L for a Linear Gradient or R for a Radial Gradient. The overlay shows the affected area. Use X to invert the selected gradient with the canvas focused.",
         "Use Done to save eligible RAW settings or an XMP sidecar. Save Image exports developed pixels. The Camera Raw Filter works on already rendered raster data and offers a different set of controls."
-      ], related: ["raw-brush", "raw-luminance", "raw-color-range", "adjust", "crop", "save"], target: "File > Open…"),
+      ], related: ["raw-subject", "raw-brush", "raw-luminance", "raw-color-range", "adjust", "crop", "save"], target: "File > Open…"),
+    .init(id: "raw-subject", category: "Color & Effects", title: "Mask the subject or background of a RAW photo",
+      keywords: "Camera Raw automatic mask subject background Apple Vision local select overlay exposure XMP",
+      steps: [
+        "Open a RAW photo and press M for Masking. Choose Subject to isolate the foreground or Background to work outside it.",
+        "Check Show Overlay and adjust Exposure, Color, or the other local controls. Use Invert to swap the selected area.",
+        "Use Add, Subtract, or Intersect to refine the group with another mask. The selection stays attached to the photo as you crop."
+      ], related: ["raw", "raw-brush", "raw-luminance", "raw-color-range", "save"]),
     .init(id: "raw-brush", category: "Color & Effects", title: "Paint a mask on a RAW photo",
       keywords: "Camera Raw masking brush paint erase feather size flow density auto mask option stroke XMP",
       steps: [

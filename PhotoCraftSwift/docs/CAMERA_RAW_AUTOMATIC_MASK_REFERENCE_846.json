@@ -1,0 +1,81 @@
+{
+  "build": 846,
+  "candidate": false,
+  "base": "7fb232158a548dad44f9cff15e15fb2dcc28004c",
+  "reference": {
+    "application": "Photoshop 2026, Camera Raw 18.1.1",
+    "width": 768,
+    "height": 768,
+    "exposureEV": -1,
+    "observedXMPExposure2012": -0.25,
+    "equalDecodedSensorSamplesSHA256": "acae4b10c4dc5917c7b8f61137432af1299ac6dce5ccd33e07829b1b7b26aed8",
+    "AdobeSource": "https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/masking-and-local-adjustments/masking.html",
+    "evidence": "Owned linear DNG copies and Adobe sRGB 16-bit TIFF observations."
+  },
+  "comparison": {
+    "hashes": {
+      "Owned-Background-846-adobe-ref.tif": {
+        "icc": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "file": "619714526cc1fee56944923ccc10117b30ca594ef1e0b6ffb32185ba32f20445"
+      },
+      "Owned-Background-846-native.tif": {
+        "icc": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "file": "58485eca8cd6a7ba2c38c58391edb8a4eefe424ba99ec97afe51256a04b95a9c"
+      },
+      "Owned-Base-846-adobe-ref.tif": {
+        "icc": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "file": "2dcab53008778c6d169224774e27b4e4921c8b6f5b827ecabba677f5ec2a96f8"
+      },
+      "Owned-Base-846-native.tif": {
+        "icc": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "file": "3f4442283bb899ff9b2106ff21b8c8ebc28363c9d198e63da9124e4864c0d337"
+      },
+      "Owned-Subject-846-adobe-ref.tif": {
+        "icc": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "file": "275fdadb194be067b028db588f702684067779d09e866f24d45b20f64d74a438"
+      },
+      "Owned-Subject-846-native.tif": {
+        "icc": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+        "file": "6236c86bb3a05002e6694caf43fd30a7406a9fd8a2f30ee9686f02a5f73546b7"
+      }
+    },
+    "baselineMeanAbs16": 4043.407045152452,
+    "Subject": {
+      "wholeMeanAbs16": 4142.338695384838,
+      "localDeltaMeanAbs16": 1299.3029960349754,
+      "nativeMaskSamplesAtLeast128": 252099,
+      "tiffEditFootprintIoUAbove256": 0.9705557375924896,
+      "equalRGBSamples": 45034,
+      "totalRGBSamples": 1769472
+    },
+    "Background": {
+      "wholeMeanAbs16": 4370.675371523256,
+      "localDeltaMeanAbs16": 2638.4547322591147,
+      "nativeMaskSamplesAtLeast128": 337725,
+      "tiffEditFootprintIoUAbove256": 0.9692175247718218,
+      "equalRGBSamples": 116621,
+      "totalRGBSamples": 1769472
+    }
+  },
+  "testResult": {
+    "xcodeDebugNew": 3,
+    "xcodeDebugHelp": 2,
+    "appleSiliconLive": {
+      "subjectMask": true,
+      "localExposureUndo": true,
+      "backgroundMask": true,
+      "cancelOriginalUnchanged": true
+    },
+    "optimized": {
+      "arm64": 582,
+      "x86_64": 582
+    }
+  },
+  "unqualified": [
+    "full RAW byte-equivalence",
+    "Adobe image-mask re-edit",
+    "multi-photo automatic mask recalculation",
+    "Sky, Landscape, Objects and People",
+    "Intel hardware Vision model"
+  ]
+}

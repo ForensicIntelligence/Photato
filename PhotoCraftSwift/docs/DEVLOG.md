@@ -864,7 +864,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 843 | 2026-11-28 | [Sample colors with Camera Raw Color Range](#dev-step-843) |
 | 844 | 2026-11-28 | [Paint and erase Camera Raw masks](#dev-step-844) |
 | 845 | 2026-11-28 | [Align Camera Raw shortcuts and refine Auto Mask](#dev-step-845) |
+| 846 | 2026-11-28 | [Add Subject and Background masks to Camera Raw](#dev-step-846) |
 <!-- history-index:end -->
+
+<a id="dev-step-846"></a>
+
+## 2026-11-28 — Step 846 — Add Subject and Background masks to Camera Raw
+
+**Qualified source checkpoint.** Build 845 is `7fb232158a548dad44f9cff15e15fb2dcc28004c`.
+
+Camera Raw can find a photo’s subject on the Mac. Choose Subject or Background in Masking and adjust Exposure, Color or the other local controls. Invert swaps the affected area. Add, Subtract and Intersect combine the result with existing components. The optional Photato API uses the same mask engine and history.
+
+Stored model coverage in the uncropped RAW frame with lossless zlib compression and an explicit TIFF orientation. The sensor and preview passes sample the same coverage. Background uses the complement of Vision's subject alpha. Save editable coverage in archive version 104 and, within its budget, the existing Photato XMP extension. Adobe's observed Mask/Image record references separate raster data, which remains opaque. Added typed raw.develop automaticMask parameters and validation. The first standalone build needed the linked imaging vendor objects. Rebuilt with the same linkage as the app. Xcode Debug passed the three new automatic-mask checks and both Help checks, including a cancelled late result, malformed input and compression, orientation, DNG reopening, original bytes, and authenticated API undo. In the live app, created Subject, adjusted Exposure, undid the adjustment and created Background. Cancel left the original bytes unchanged.
+
+Captured Adobe Camera Raw 18.1.1 Subject and Background recipes on identical owned 768 × 768 linear DNGs. Compared local −1 EV edits using RGB samples from sRGB 16-bit TIFFs. For pixels with an edit above 256 codes, the edit footprints had intersection-over-union scores of 0.97056 (Subject) and 0.96922 (Background). The whole RGB outputs differed by 4,142.34 and 4,370.68 mean absolute 16-bit codes respectively. The unmasked baseline differed by 4,043.41 codes. That comparison measures rendered changes on one scene and leaves Adobe mask alpha and raw byte-equivalence open.
+
+Both optimized builds passed 582 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes because grouped runs crashed in builds 844 and 845. The signed Universal macOS 14+ ZIP contains 81,792,493 bytes with SHA-256 `d996e7598fbd471cb0afb8199f23224e8b1821622657175d185d7a38683bc74d`.
+
+**Development progress.** 23d 9h 41m 18s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-845"></a>
 

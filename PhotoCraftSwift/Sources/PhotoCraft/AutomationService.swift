@@ -1963,7 +1963,13 @@ import UniformTypeIdentifiers
       if LinkedArtworkAPI.commands.contains(command.name) {
         try await executeLinkedArtwork(command,document:document,shareID:id)
       } else if command.name == "raw.develop" {
-        try await executePreparedOperation(document:document,shareID:id,revision:command.revision) { original in try command.rawCommand(original) }
+        let detector = store.foregroundDetector
+        try await executePreparedOperation(document: document, shareID: id, revision: command.revision) { original in
+          if command.parameters["automaticMask"] != nil {
+            return try await command.rawAutomaticMaskCommand(original, detector: detector)
+          }
+          return try command.rawCommand(original)
+        }
       } else if command.name.hasPrefix("smartObject.") || ["layer.rasterize", "layer.transform"].contains(command.name) {
         try await executeSmartObject(command, document: document, shareID: id)
       } else if command.name == "selection.subject" || command.name == "layer.removeBackground" {

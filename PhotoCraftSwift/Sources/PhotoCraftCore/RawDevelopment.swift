@@ -95,6 +95,11 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
   public static let luminanceMaskArchiveVersion = 101
   public static let colorRangeMaskArchiveVersion = 102
   public static let brushMaskArchiveVersion = 103
+  public static let automaticMaskArchiveVersion = 104
+
+  package var requiresAutomaticMaskArchive: Bool {
+    localMasks?.contains { mask in mask.orderedComponents.contains { $0.automatic != nil } } == true
+  }
 
   package var requiresBrushMaskArchive: Bool {
     localMasks?.contains { mask in mask.orderedComponents.contains { $0.brush != nil } } == true
@@ -172,8 +177,12 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
           func hasGeometry(_ fields: [String: Any]) -> Bool {
             guard let full = fields["full"] as? [String: Any], let zero = fields["zero"] as? [String: Any],
               Set(full.keys) == ["x", "y"], Set(zero.keys) == ["x", "y"] else { return false }
-            let shapeKeys = ["radial", "luminance", "colorRange", "brush"]
+            let shapeKeys = ["radial", "luminance", "colorRange", "brush", "automatic"]
             guard shapeKeys.filter({ fields[$0] != nil }).count <= 1 else { return false }
+            if let automatic = fields["automatic"] {
+              guard let values = automatic as? [String: Any] else { return false }
+              return Set(values.keys) == ["region", "width", "height", "orientation", "deflatedCoverage"]
+            }
             if let brush = fields["brush"] {
               guard let values = brush as? [String: Any], Set(values.keys) == ["strokes"],
                 let strokes = values["strokes"] as? [[String: Any]],
@@ -215,12 +224,12 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
             masks.allSatisfy({ mask in
               let fields = Set(mask.keys)
               guard required.isSubset(of: fields), fields.isSubset(of: required.union([
-                "radial", "luminance", "colorRange", "brush", "primaryOperation", "primaryEnabled", "additionalComponents"])), hasGeometry(mask) else { return false }
+                "radial", "luminance", "colorRange", "brush", "automatic", "primaryOperation", "primaryEnabled", "additionalComponents"])), hasGeometry(mask) else { return false }
               guard let additions = mask["additionalComponents"] else { return true }
               guard let components = additions as? [[String: Any]] else { return false }
               return components.allSatisfy { component in
                 let keys = Set(component.keys)
-                return componentFields.isSubset(of: keys) && keys.isSubset(of: componentFields.union(["radial", "luminance", "colorRange", "brush"]))
+                return componentFields.isSubset(of: keys) && keys.isSubset(of: componentFields.union(["radial", "luminance", "colorRange", "brush", "automatic"]))
                   && hasGeometry(component)
               }
             }) else {

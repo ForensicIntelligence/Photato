@@ -1,3 +1,5 @@
+> **Source checkpoint 846.** Editable Camera Raw Subject and Background masks use local Apple Vision. Saved coverage, live controls, and authenticated API history are qualified. Adobe output fidelity remains open. [Qualification](SOURCE_PUBLICATION_846.md).
+
 > **Source checkpoint 845.** Camera Raw aligns the Masking shortcuts, reduces Auto Mask coverage error, and reuses validated mask preview geometry. Both optimized builds passed 579 selected checks. [Qualification](SOURCE_PUBLICATION_845.md).
 
 > **Source checkpoint 844.** Paint and erase editable RAW masks, including compound Brush components. Brush recipes use native archive version 103. Both optimized builds passed all 538 selected checks. [Qualification](SOURCE_PUBLICATION_844.md).

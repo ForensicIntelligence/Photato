@@ -299,6 +299,41 @@ public enum RawSourceIO {
     }
   }
 
+  package static func automaticMask(_ region: RawAutomaticMask.Region, in sensor: SensorRaster,
+    orientation: RawOrientation?, detector: any ForegroundDetecting = VisionForegroundDetector()) async throws -> RawAutomaticMask {
+    let presentation = orientation ?? .up
+    let worker = Task.detached(priority: .userInitiated) {
+      try Task.checkCancellation()
+      let overview = try RasterPreviewRequest.overview(width: sensor.width, height: sensor.height,
+        maximumSide: RawAutomaticMask.maximumSide)
+      let frame = overview.width == sensor.width && overview.height == sensor.height
+        ? sensor.pixels : try overview.reducing(sensor.pixels)
+      return try presentation.applying(to: frame)
+    }
+    let input = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+    let found = try await detector.mask(for: input)
+    try Task.checkCancellation()
+    guard found.width == input.width, found.height == input.height, found.bounds != nil else {
+      throw CraftError.invalid("Subject detection did not return coverage for this RAW frame.")
+    }
+    return try RawAutomaticMask(region: region, coverage: found, orientation: presentation.inverse)
+  }
+
+  package static func automaticMaskCommand(_ edit: RawAutomaticMaskEdit, in document: CraftDocument,
+    layerID: UUID, allInstances: Bool, detector: any ForegroundDetecting) async throws -> Command {
+    guard let source = document.layers.first(where: { $0.id == layerID })?.smartObject,
+      let current = source.rawDevelopment else {
+      throw CraftError.invalid("Select a RAW Smart Object.")
+    }
+    try edit.validate(in: current)
+    let sensor = try readSensor(SensorKey(data: source.data, depth: document.depth == .u8 ? .u16 : document.depth, settings: current),
+      settings: current)
+    let coverage = try await automaticMask(edit.region, in: sensor, orientation: current.orientation, detector: detector)
+    let result = try edit.applying(coverage, to: current)
+    return try developmentCommand(in: document, layerID: layerID, settings: result.settings,
+      allInstances: allInstances, reusing: sensor).command
+  }
+
   public static func type(_ data: Data) -> String? {
     guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
       let type = CGImageSourceGetType(source) as String? else { return nil }
