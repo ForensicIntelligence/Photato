@@ -10,6 +10,7 @@ import UniformTypeIdentifiers
   private static let objectKey = "Photato.CameraRaw.OpenAsSmartObject"
   private static let outputKey = "Photato.CameraRaw.WorkflowOutput"
   private static let defaultsKey = "Photato.CameraRaw.RawDefaults"
+  private static let maskOverlayKey = "Photato.CameraRaw.MaskOverlay"
   private static let hdrKey = "Photato.CameraRaw.HDRMerge"
   private static let panoramaKey = "Photato.CameraRaw.PanoramaMerge"
   private let defaults: UserDefaults?
@@ -36,6 +37,14 @@ import UniformTypeIdentifiers
       if let data = try? JSONEncoder().encode(workflowOutput) {
         defaults?.set(data, forKey: Self.outputKey)
       }
+      revision = UUID()
+    }
+  }
+
+  var maskOverlay: RawMaskOverlayAppearance {
+    didSet {
+      guard maskOverlay != oldValue else { return }
+      if let data = try? JSONEncoder().encode(maskOverlay) { defaults?.set(data, forKey: Self.maskOverlayKey) }
       revision = UUID()
     }
   }
@@ -74,6 +83,10 @@ import UniformTypeIdentifiers
     } else {
       rawDefaults = .init()
     }
+    if let data = defaults?.data(forKey: Self.maskOverlayKey), data.count <= 512,
+      let decoded = try? JSONDecoder().decode(RawMaskOverlayAppearance.self, from: data), decoded.isValid {
+      maskOverlay = decoded
+    } else { maskOverlay = .init() }
     if let data = defaults?.data(forKey: Self.hdrKey), data.count <= 512,
       let settings = try? JSONDecoder().decode(RawHDRMergeSettings.self, from: data) {
       hdrMerge = settings

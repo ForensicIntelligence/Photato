@@ -4,7 +4,6 @@ struct RawRadialFeather {
   private let radii: [Double]
 
   var outerRadius: Double { radii.last ?? 1 }
-  var boundaries: [Double] { radii.isEmpty ? [1] : radii }
 
   init(amount: Double) {
     guard amount > 0 else {

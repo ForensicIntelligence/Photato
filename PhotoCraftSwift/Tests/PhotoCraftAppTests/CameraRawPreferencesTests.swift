@@ -16,6 +16,11 @@ final class CameraRawPreferencesTests: XCTestCase {
     preferences.dngStorage = .ignoreSidecarXMP
     XCTAssertNotEqual(preferences.revision, revision)
     XCTAssertEqual(CameraRawPreferences(defaults: defaults).dngStorage, .ignoreSidecarXMP)
+    let overlay = RawMaskOverlayAppearance(mode: .imageOnWhite, rgb: 0x224488, opacity: 0.25, unaffected: true, guides: false)
+    let nextRevision = preferences.revision
+    preferences.maskOverlay = overlay
+    XCTAssertNotEqual(preferences.revision, nextRevision)
+    XCTAssertEqual(CameraRawPreferences(defaults: defaults).maskOverlay, overlay)
 
     let app = NSApplication.shared
     let oldMenu = app.mainMenu
@@ -53,7 +58,11 @@ final class CameraRawPreferencesTests: XCTestCase {
       XCTAssertEqual(values["dngStorage"] as? String, "embedXMP")
       XCTAssertEqual(values["canUpdate"] as? Bool, false)
       let revision = try XCTUnwrap(values["revision"] as? String)
-      let change = ["revision": revision, "dngStorage": "sidecarXMP"]
+      let defaultOverlay = try XCTUnwrap(values["maskOverlay"] as? [String: Any])
+      XCTAssertEqual(try RawMaskOverlayAppearance.apiValue(defaultOverlay), .init())
+      let appearance = RawMaskOverlayAppearance(mode: .whiteOnBlack, rgb: 0x002299, opacity: 0.62,
+        unaffected: true, guides: false)
+      let change: [String: Any] = ["revision": revision, "dngStorage": "sidecarXMP", "maskOverlay": appearance.apiState]
 
       let denied = try await helper.request(service, path: route, body: change)
       XCTAssertEqual(denied.0.statusCode, 403)
@@ -63,7 +72,17 @@ final class CameraRawPreferencesTests: XCTestCase {
       let stale = try await helper.request(service, path: route, body: change)
       XCTAssertEqual(stale.0.statusCode, 409)
       let preferences = service.controller.cameraRawPreferences
+      XCTAssertEqual(preferences.maskOverlay, appearance)
+      let reply = try XCTUnwrap(JSONSerialization.jsonObject(with: accepted.1) as? [String: Any])
+      let storedOverlay = try XCTUnwrap(reply["maskOverlay"] as? [String: Any])
+      XCTAssertEqual(try RawMaskOverlayAppearance.apiValue(storedOverlay), appearance)
+      var invalid = appearance.apiState
+      invalid["opacity"] = 1.01
+      let rejected = try await helper.request(service, path: route,
+        body: ["revision": preferences.revision.uuidString, "dngStorage": "embedXMP", "maskOverlay": invalid])
+      XCTAssertEqual(rejected.0.statusCode, 400)
       XCTAssertEqual(preferences.dngStorage, .sidecarXMP)
+      XCTAssertEqual(preferences.maskOverlay, appearance)
 
       let document: CraftNSDocument = try await withCheckedThrowingContinuation { continuation in
         do {

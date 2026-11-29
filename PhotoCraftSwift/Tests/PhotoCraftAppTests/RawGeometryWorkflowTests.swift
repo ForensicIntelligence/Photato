@@ -1,11 +1,84 @@
 import AppKit
 import ImageIO
 import PhotoCraftCore
+import SwiftUI
 @testable import PhotoCraftImaging
 import XCTest
 @testable import PhotoCraft
 
 final class RawGeometryWorkflowTests: XCTestCase {
+  @MainActor func testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct() throws {
+    let colorSpace = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
+    let pixelData = Data([0, 64, 255, 255])
+    let provider = try XCTUnwrap(CGDataProvider(data: pixelData as CFData))
+    let photo = try XCTUnwrap(CGImage(width: 1, height: 1, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: 4,
+      space: colorSpace, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+      provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent))
+    let blue: [UInt8] = [0, 64, 255]
+
+    func preview(_ mode: RawMaskOverlayMode, unaffected: Bool = false) throws -> [[UInt8]] {
+      let appearance = RawMaskOverlayAppearance(mode: mode, rgb: 0xFF0000, opacity: 0.5, unaffected: unaffected)
+      let image = try XCTUnwrap(ImageRenderer(content: Canvas { context, size in
+        let bounds = CGRect(origin: .zero, size: size)
+        context.draw(Image(decorative: photo, scale: 1), in: bounds)
+        appearance.draw(in: context, size: size, photo: photo) { context, color, opacity, inverse in
+          let half = size.width / 2
+          let region = CGRect(x: inverse ? half : 0, y: 0, width: half, height: size.height)
+          context.fill(Path(region), with: .color(color.opacity(opacity)))
+        }
+      }.frame(width: 12, height: 4)).cgImage)
+      var rgba = [UInt8](repeating: 0, count: 12 * 4 * 4)
+      try rgba.withUnsafeMutableBytes { bytes in
+        let context = try XCTUnwrap(CGContext(data: bytes.baseAddress, width: 12, height: 4, bitsPerComponent: 8,
+          bytesPerRow: 12 * 4, space: colorSpace, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: 12, height: 4))
+      }
+      return [2, 9].map { x in
+        let offset = (12 + x) * 4
+        return Array(rgba[offset..<(offset + 3)])
+      }
+    }
+
+    let color = try preview(.color)
+    XCTAssertGreaterThan(color[0][0], 100)
+    XCTAssertLessThan(color[0][2], 240)
+    XCTAssertEqual(color[1], blue)
+    XCTAssertEqual(try preview(.color, unaffected: true), [color[1], color[0]])
+    let coloredOnGray = try preview(.colorOnMonochrome)
+    XCTAssertGreaterThan(coloredOnGray[0][0], coloredOnGray[0][1])
+    XCTAssertEqual(Set(coloredOnGray[1]).count, 1)
+    let imageOnGray = try preview(.imageOnMonochrome)
+    XCTAssertEqual(imageOnGray[0], blue)
+    XCTAssertEqual(imageOnGray[1], coloredOnGray[1])
+    XCTAssertEqual(try preview(.imageOnBlack), [blue, [0, 0, 0]])
+    XCTAssertEqual(try preview(.imageOnWhite), [blue, [255, 255, 255]])
+    XCTAssertEqual(try preview(.whiteOnBlack), [[255, 255, 255], [0, 0, 0]])
+    XCTAssertEqual(try preview(.whiteOnBlack, unaffected: true), [[0, 0, 0], [255, 255, 255]])
+    XCTAssertEqual(RawMaskOverlayAppearance.rgb(for: Color(red: 0.2, green: 0.4, blue: 0.6)), 0x336699)
+    XCTAssertEqual((RawLinearMaskAPI.capabilities["desktopMaskPreview"] as? [String: Any])?["modes"] as? [String],
+      RawMaskOverlayMode.allCases.map(\.rawValue))
+  }
+
+  @MainActor func testRawRadialPreviewMatchesSampledFeatherWithoutContourBands() throws {
+    let size = CGSize(width: 256, height: 256)
+    let layout = try RawGeometryRenderer.layout(width: 256, height: 256, geometry: nil, crop: nil)
+    let radial = RawRadialGradient(feather: 50)
+    let mask = RawLocalMask(name: "Radial", full: PathPoint(0.16, 0.16), zero: PathPoint(0.84, 0.84), radial: radial)
+    let geometry = try XCTUnwrap(radial.geometry(full: mask.full, zero: mask.zero, in: size))
+    let image = try XCTUnwrap(RawMaskPreviewRaster.alpha(layout: layout, size: size, maximumSide: 256,
+      sample: { mask.coverage(at: $0, size: size, radialGeometry: geometry) }))
+    let data = try XCTUnwrap(image.dataProvider?.data) as Data
+    let values = (128..<256).map { data[128 * image.bytesPerRow + $0 * 4 + 3] }
+    let expected = (128..<256).map { x in
+      let source = PathPoint((Double(x) + 0.5) / 256, 128.5 / 256)
+      return UInt8((mask.coverage(at: source, size: size, radialGeometry: geometry) * 255).rounded())
+    }
+    XCTAssertEqual(values, expected)
+    XCTAssertGreaterThan(Set(values).count, 60)
+    XCTAssertEqual(values.first, 255)
+    XCTAssertEqual(values.last, 0)
+  }
+
   @MainActor func testRawGeometryPreviewAndHTTPPreserveTheOriginalAndUndo() async throws {
     let url = try XCTUnwrap(Bundle.module.url(forResource: "synthetic-bayer", withExtension: "dng", subdirectory: "Fixtures/Raw"))
     let bytes = try Data(contentsOf: url)
@@ -363,12 +436,16 @@ final class RawGeometryWorkflowTests: XCTestCase {
     XCTAssertEqual(RawMaskingShortcut.action("u", flags: .shift), .luminance)
     XCTAssertEqual(RawMaskingShortcut.action("w", flags: []), .autoMask)
     XCTAssertEqual(RawMaskingShortcut.action("n", flags: []), .repeatComponent)
+    XCTAssertEqual(RawMaskingShortcut.action("y", flags: []), .toggleOverlay)
+    XCTAssertEqual(RawMaskingShortcut.action("v", flags: []), .toggleGuides)
     let modifiers: [NSEvent.ModifierFlags] = [.command, .shift, .option, .control]
     for combination in 1..<16 {
       let flags = modifiers.enumerated().reduce(into: NSEvent.ModifierFlags()) { result, item in
         if combination & (1 << item.offset) != 0 { result.insert(item.element) }
       }
-      XCTAssertNil(RawMaskingShortcut.action("n", flags: flags))
+      for key in ["n", "y", "v"] {
+        XCTAssertNil(RawMaskingShortcut.action(key, flags: flags), "Unexpected shortcut for \(key) with \(flags).")
+      }
     }
     XCTAssertNil(RawMaskingShortcut.action("r", flags: .command))
     workspace.turn(.clockwise)

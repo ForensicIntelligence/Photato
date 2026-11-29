@@ -1,4 +1,12 @@
 {
+  "camera_raw_mask_guides_853": {
+    "reference": "docs/SOURCE_PUBLICATION_853.md",
+    "native": "V hides gradient handles and Brush outlines while preserving the paint or draw cursor.",
+    "modifier_behavior": "Y and V use bare keys in Masking and are passed through while editing text.",
+    "qualification": "All 16 modifier combinations checked. Live radial preview verified that coverage and handles toggle independently.",
+    "remaining": "Physical Adobe cursor comparison and broader guide display validation remain open.",
+    "api": "RAW Masking capabilities expose the keys and the Camera Raw preferences route manages guide visibility."
+  },
   "camera_raw_repeat_mask_852": {
     "reference": "docs/SOURCE_PUBLICATION_852.md",
     "native": "N reuses the active mask tool and the same ToolCursor region.",

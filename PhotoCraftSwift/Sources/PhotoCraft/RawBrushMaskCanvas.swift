@@ -87,6 +87,7 @@ struct RawBrushMaskCanvas: NSViewRepresentable {
   let commit: (RawBrushMask.Stroke) -> Void
   let key: (NSEvent) -> Bool
   let stop: () -> Void
+  var showGuides = true
   var objectGuide = false
 
   func makeNSView(context: Context) -> CanvasView {
@@ -246,7 +247,7 @@ struct RawBrushMaskCanvas: NSViewRepresentable {
     func refreshFootprint() {
       let previous = footprint
       footprint = nil
-      if let configuration, let pointer, mode != .unavailable,
+      if let configuration, configuration.showGuides, let pointer, mode != .unavailable,
         let center = sensorPoint(pointer, with: configuration.layout, inset: false) {
         let tip = draft?.tip ?? (mode == .erase ? configuration.erase : configuration.paint)
         let path = NSBezierPath()

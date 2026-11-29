@@ -8,6 +8,9 @@ struct RawLinearMaskCanvas: View {
   let selection: RawLinearMask?
   let drawing: Bool
   let showOverlay: Bool
+  let showGuides: Bool
+  let photo: CGImage
+  let appearance: RawMaskOverlayAppearance
   let focusCanvas: () -> Void
   let commit: (RawLinearMask) -> Void
 
@@ -26,7 +29,11 @@ struct RawLinearMaskCanvas: View {
   var body: some View {
     Canvas { context, size in
       guard let mask = edit?.current ?? selection else { return }
-      if showOverlay, mask.enabled { paintOverlay(mask, size: size, context: context) }
+      if showOverlay, mask.enabled, let alpha = RawMaskPreviewRaster.alpha(layout: layout, size: size,
+        maximumSide: edit == nil ? 256 : 96, sample: { mask.coverage(at: $0, size: sensorSize) }) {
+        appearance.draw(in: context, size: size, photo: photo, alpha: alpha)
+      }
+      guard showGuides else { return }
       guard let full = display(mask.full, in: size), let zero = display(mask.zero, in: size) else { return }
       let center = CGPoint(x: (full.x + zero.x) / 2, y: (full.y + zero.y) / 2)
       var handle = Path()
@@ -41,7 +48,6 @@ struct RawLinearMaskCanvas: View {
       }
     }
     .contentShape(Rectangle())
-    .allowsHitTesting(drawing || selection != nil)
     .accessibilityLabel("Linear Gradient on the RAW preview")
     .overlay {
       GeometryReader { proxy in
@@ -56,7 +62,11 @@ struct RawLinearMaskCanvas: View {
           .toolCursor { _ in cursor(in: proxy.size) }
       }
     }
+    .allowsHitTesting(drawing || (showGuides && selection != nil))
     .clipped()
+    .onChange(of: showGuides) { _, visible in
+      if !visible, !drawing { edit = nil }
+    }
     .onChange(of: drawing) { _, _ in edit = nil }
     .onChange(of: selection?.id) { _, _ in edit = nil }
   }
@@ -64,7 +74,7 @@ struct RawLinearMaskCanvas: View {
   private func cursor(in size: CGSize) -> ToolCursor {
     if let edit, edit.mode == .move { return .closedHand }
     if drawing || edit != nil { return .crosshair }
-    guard let mask = selection, let first = display(mask.full, in: size),
+    guard showGuides, let mask = selection, let first = display(mask.full, in: size),
       let last = display(mask.zero, in: size) else { return .arrow }
     if hypot(pointer.x - first.x, pointer.y - first.y) <= 16
       || hypot(pointer.x - last.x, pointer.y - last.y) <= 16 { return .crosshair }
@@ -80,7 +90,7 @@ struct RawLinearMaskCanvas: View {
           focusCanvas()
           let initial = RawLinearMask(name: "Mask", full: start, zero: point)
           edit = Edit(mode: .create, start: start, initial: initial, current: initial)
-        } else if let mask = selection, let full = display(mask.full, in: size), let zero = display(mask.zero, in: size) {
+        } else if showGuides, let mask = selection, let full = display(mask.full, in: size), let zero = display(mask.zero, in: size) {
           let center = CGPoint(x: (full.x + zero.x) / 2, y: (full.y + zero.y) / 2)
           let mode: EditMode
           if hypot(full.x - value.startLocation.x, full.y - value.startLocation.y) <= 16 { mode = .full }
@@ -121,54 +131,6 @@ struct RawLinearMaskCanvas: View {
       let normalized = try? layout.source(PathPoint(point.x / size.width, point.y / size.height)) else { return nil }
     return PathPoint(min(3, max(-2, normalized.x)), min(3, max(-2, normalized.y)))
   }
-
-  private func paintOverlay(_ mask: RawLinearMask, size: CGSize, context: GraphicsContext) {
-    let corners = [PathPoint(0, 0), PathPoint(1, 0), PathPoint(1, 1), PathPoint(0, 1)]
-    let sensor = sensorSize
-    let divisions = 24
-    // Project the bands of the sensor mask. A perspective correction maps
-    // their edges to lines while keeping the coverage anchored to the RAW.
-    for band in 0...divisions + 1 {
-      let polygon: [PathPoint]
-      let progress: Double
-      if band == 0 {
-        polygon = clip(corners, at: 0, below: true, mask: mask, sensor: sensor)
-        progress = 0
-      } else if band == divisions + 1 {
-        polygon = clip(corners, at: 1, below: false, mask: mask, sensor: sensor)
-        progress = 1
-      } else {
-        let low = Double(band - 1) / Double(divisions), high = Double(band) / Double(divisions)
-        let above = clip(corners, at: low, below: false, mask: mask, sensor: sensor)
-        polygon = clip(above, at: high, below: true, mask: mask, sensor: sensor)
-        progress = (low + high) / 2
-      }
-      let points = polygon.compactMap { display($0, in: size) }
-      guard points.count == polygon.count, points.count >= 3 else { continue }
-      let sample = mask.full.interpolated(to: mask.zero, at: progress)
-      let opacity = Double(mask.coverage(at: sample, size: sensor)) * 0.38
-      if opacity > 0 {
-        var path = Path()
-        path.addLines(points)
-        path.closeSubpath()
-        context.fill(path, with: .color(.red.opacity(opacity)))
-      }
-    }
-  }
-
-  private func clip(_ polygon: [PathPoint], at threshold: Double, below: Bool,
-    mask: RawLinearMask, sensor: CGSize) -> [PathPoint] {
-    guard let first = polygon.first else { return [] }
-    var result: [PathPoint] = []
-    let sign = below ? 1.0 : -1.0
-    for (a, b) in zip(polygon, polygon.dropFirst() + [first]) {
-      let p = (mask.progress(at: a, size: sensor) - threshold) * sign
-      let q = (mask.progress(at: b, size: sensor) - threshold) * sign
-      if p <= 0 { result.append(a) }
-      if (p <= 0) != (q <= 0) { result.append(a.interpolated(to: b, at: p / (p - q))) }
-    }
-    return result
-  }
 }
 
 struct RawRadialMaskCanvas: View {
@@ -176,6 +138,9 @@ struct RawRadialMaskCanvas: View {
   let selection: RawLocalMask?
   let drawing: Bool
   let showOverlay: Bool
+  let showGuides: Bool
+  let photo: CGImage
+  let appearance: RawMaskOverlayAppearance
   let feather: Double
   let focusCanvas: () -> Void
   let commit: (RawLocalMask) -> Void
@@ -196,7 +161,11 @@ struct RawRadialMaskCanvas: View {
   var body: some View {
     Canvas { context, size in
       guard let mask = edit?.current ?? selection, let geometry = geometry(of: mask) else { return }
-      if showOverlay, mask.enabled { drawOverlay(mask, geometry: geometry, in: size, context: context) }
+      if showOverlay, mask.enabled, let alpha = RawMaskPreviewRaster.alpha(layout: layout, size: size,
+        maximumSide: edit == nil ? 256 : 96, sample: { mask.coverage(at: $0, size: sensor, radialGeometry: geometry) }) {
+        appearance.draw(in: context, size: size, photo: photo, alpha: alpha)
+      }
+      guard showGuides else { return }
       let outline = ellipse(geometry, radius: 1, in: size)
       context.stroke(outline, with: .color(.black.opacity(0.8)), lineWidth: 3)
       context.stroke(outline, with: .color(.white), lineWidth: 1)
@@ -213,7 +182,6 @@ struct RawRadialMaskCanvas: View {
     }
     .accessibilityLabel("Radial Gradient on the RAW preview")
     .contentShape(Rectangle())
-    .allowsHitTesting(drawing || selection != nil)
     .overlay {
       GeometryReader { proxy in
         Color.clear.contentShape(Rectangle())
@@ -230,7 +198,11 @@ struct RawRadialMaskCanvas: View {
           }
       }
     }
+    .allowsHitTesting(drawing || (showGuides && selection != nil))
     .clipped()
+    .onChange(of: showGuides) { _, visible in
+      if !visible, !drawing { edit = nil }
+    }
     .onChange(of: drawing) { _, _ in edit = nil }
     .onChange(of: selection?.id) { _, _ in edit = nil }
   }
@@ -267,7 +239,7 @@ struct RawRadialMaskCanvas: View {
 
   private func hit(_ location: CGPoint, in size: CGSize) -> ToolCursor.RawRadialDrag? {
     if drawing { return .create }
-    guard let selection, let geometry = geometry(of: selection) else { return nil }
+    guard showGuides, let selection, let geometry = geometry(of: selection) else { return nil }
     return handles(for: geometry, in: size).first {
       hypot($0.1.x - location.x, $0.1.y - location.y) <= 13
     }?.0
@@ -355,26 +327,6 @@ struct RawRadialMaskCanvas: View {
     return Path {
       $0.addLines(vertices)
       $0.closeSubpath()
-    }
-  }
-
-  private func drawOverlay(_ mask: RawLocalMask, geometry: RawRadialGeometry, in size: CGSize, context: GraphicsContext) {
-    if mask.inverted {
-      var exterior = Path(CGRect(origin: .zero, size: size))
-      exterior.addPath(ellipse(geometry, radius: geometry.outerRadius, in: size))
-      context.fill(exterior, with: .color(.red.opacity(0.38)), style: FillStyle(eoFill: true))
-    }
-    var innerRadius = 0.0
-    var inner = Path()
-    for outerRadius in geometry.featherBoundaries where outerRadius > innerRadius {
-      let outer = ellipse(geometry, radius: outerRadius, in: size)
-      var region = outer
-      region.addPath(inner)
-      let sample = geometry.point(x: (innerRadius + outerRadius) / 2, y: 0)
-      let opacity = Double(mask.coverage(at: sample, size: sensor, radialGeometry: geometry)) * 0.38
-      if opacity > 0 { context.fill(region, with: .color(.red.opacity(opacity)), style: FillStyle(eoFill: true)) }
-      inner = outer
-      innerRadius = outerRadius
     }
   }
 }

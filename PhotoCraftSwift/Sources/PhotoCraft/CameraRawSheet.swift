@@ -40,6 +40,22 @@ struct CameraRawSheet: View {
   @State private var gradientTool: GradientTool?
   @AppStorage("photato.cameraRaw.radialFeather") private var radialFeather = 50.0
   @State private var showMaskOverlay = true
+  @State private var localMaskOverlay = RawMaskOverlayAppearance()
+  @State private var showingMaskOverlayOptions = false
+
+  private var maskPreviewPreferences: CameraRawPreferences? {
+    filmstrip?.cameraRawPreferences ?? store.documentController?.cameraRawPreferences
+  }
+
+  private var maskOverlaySettings: Binding<RawMaskOverlayAppearance> {
+    Binding(get: { maskPreviewPreferences?.maskOverlay ?? localMaskOverlay }, set: { value in
+      if let preferences = maskPreviewPreferences { preferences.maskOverlay = value }
+      else { localMaskOverlay = value }
+    })
+  }
+
+  private var maskOverlayAppearance: RawMaskOverlayAppearance { maskOverlaySettings.wrappedValue }
+  private var showMaskGuides: Bool { maskOverlayAppearance.guides }
   @State private var showLuminanceMap = false
   @State private var samplingLuminance = false
   private enum ColorSampling: Equatable { case newMask, component(UUID, RawMaskOperation), edit(UUID) }
@@ -182,29 +198,32 @@ struct CameraRawSheet: View {
                     if peopleTarget != nil {
                       if let overlay = peopleOverlay, showMaskOverlay {
                         RawCompoundMaskOverlay(layout: layout, mask: overlay, luminance: nil, colorPlane: nil,
-                          showCoverage: true, showLuminanceMap: false)
+                          showCoverage: true, photo: image, appearance: maskOverlayAppearance, showLuminanceMap: false)
                       }
                     } else if landscapeTarget != nil, model.landscapeFeatures != nil {
                       if let overlay = landscapeOverlay, showMaskOverlay {
                         RawCompoundMaskOverlay(layout: layout, mask: overlay, luminance: nil, colorPlane: nil,
-                          showCoverage: true, showLuminanceMap: false)
+                          showCoverage: true, photo: image, appearance: maskOverlayAppearance, showLuminanceMap: false)
                       }
                     } else if let draft = brushDraft, let target = activeBrushTarget, showMaskOverlay,
                       let mask = paintedMask(draft, target: target), mask.enabled {
                       RawCompoundMaskOverlay(layout: layout, mask: mask, luminance: plane,
                         colorPlane: model.sensorRaster?.colorRangeSamples,
-                        showCoverage: true, showLuminanceMap: false, interactive: true)
-                    } else if let mask = selectedMask, (showMaskOverlay && combinedOverlay && mask.enabled) || luminanceMap {
+                        showCoverage: true, photo: image, appearance: maskOverlayAppearance,
+                        showLuminanceMap: false, interactive: true)
+                    } else if let mask = selectedMask, (showMaskOverlay && gradientTool == nil && combinedOverlay && mask.enabled) || luminanceMap {
                       RawCompoundMaskOverlay(layout: layout, mask: mask, luminance: plane,
                         colorPlane: model.sensorRaster?.colorRangeSamples,
-                        showCoverage: showMaskOverlay && mask.enabled, showLuminanceMap: luminanceMap)
+                        showCoverage: showMaskOverlay && mask.enabled, photo: image, appearance: maskOverlayAppearance,
+                        showLuminanceMap: luminanceMap)
                     }
                     if objectTarget != nil {
                       objectSelectionCanvas(layout)
                     } else if let target = activeBrushTarget {
                       RawBrushMaskCanvas(layout: layout, paint: brushTip(erasing: false), erase: brushTip(erasing: true),
                         erasing: brushErasing, canErase: canEraseBrush, onDraft: { brushDraft = $0 },
-                        commit: { commitBrush($0, target: target) }, key: handleBrushShortcut, stop: cancelBrush)
+                        commit: { commitBrush($0, target: target) }, key: handleBrushShortcut, stop: cancelBrush,
+                        showGuides: showMaskGuides)
                         .id(target)
                     } else if let colorSampling {
                       let samples = if case .edit = colorSampling { selectedMaskComponent?.colorRange?.samples ?? [] }
@@ -216,11 +235,13 @@ struct CameraRawSheet: View {
                         cancel: { samplingLuminance = false })
                     } else if gradientTool == .radial || (gradientTool == nil && selectedMaskComponent?.radial != nil) {
                       RawRadialMaskCanvas(layout: layout, selection: gradientCanvasSelection,
-                        drawing: gradientTool == .radial, showOverlay: showMaskOverlay && !combinedOverlay,
+                        drawing: gradientTool == .radial, showOverlay: showMaskOverlay && (gradientTool != nil || !combinedOverlay),
+                        showGuides: showMaskGuides, photo: image, appearance: maskOverlayAppearance,
                         feather: radialFeather, focusCanvas: focusMaskCanvas, commit: commitGradientGeometry)
                     } else if gradientTool == .linear || gradientCanvasSelection != nil {
                       RawLinearMaskCanvas(layout: layout, selection: gradientCanvasSelection,
-                        drawing: gradientTool == .linear, showOverlay: showMaskOverlay && !combinedOverlay,
+                        drawing: gradientTool == .linear, showOverlay: showMaskOverlay && (gradientTool != nil || !combinedOverlay),
+                        showGuides: showMaskGuides, photo: image, appearance: maskOverlayAppearance,
                         focusCanvas: focusMaskCanvas, commit: commitGradientGeometry)
                     }
                   }
@@ -790,8 +811,7 @@ struct CameraRawSheet: View {
           }
           .onChange(of: mask.id, initial: true) { _, _ in maskName = mask.name }
           .onChange(of: mask.name) { _, name in maskName = name }
-        Toggle("Show Overlay", isOn: $showMaskOverlay)
-          .keyboardShortcut("y", modifiers: [])
+        maskOverlayControls
         Toggle("Enable Mask", isOn: Binding(get: { selectedMask?.enabled == true }, set: { value in
           updateMask { $0.enabled = value }
         }))
@@ -881,6 +901,40 @@ struct CameraRawSheet: View {
           .keyboardShortcut("r", modifiers: [.command, .option])
           .disabled(mask.adjustments.isEmpty)
         Button("Delete Mask", role: .destructive, action: deleteMask)
+      }
+    }
+  }
+
+  private var maskOverlayControls: some View {
+    HStack {
+      Toggle("Show Overlay", isOn: $showMaskOverlay)
+        .help("Show or hide the mask coverage (Y).")
+      Spacer()
+      Button {
+        showingMaskOverlayOptions.toggle()
+      } label: {
+        Label("Mask Overlay Options", systemImage: "slider.horizontal.3")
+          .labelStyle(.iconOnly)
+      }
+      .help("Change how the selected mask appears on the preview.")
+      .popover(isPresented: $showingMaskOverlayOptions, arrowEdge: .trailing) {
+        VStack(alignment: .leading, spacing: 10) {
+          Picker("Overlay Mode", selection: maskOverlaySettings.mode) {
+            ForEach(RawMaskOverlayMode.allCases, id: \.self) { mode in Text(mode.title).tag(mode) }
+          }
+          ColorPicker("Overlay Color", selection: Binding(get: { maskOverlayAppearance.tint }, set: {
+            if let rgb = RawMaskOverlayAppearance.rgb(for: $0) { maskOverlaySettings.rgb.wrappedValue = rgb }
+          }), supportsOpacity: false)
+          .disabled(!maskOverlayAppearance.mode.usesTint)
+          Slider(value: maskOverlaySettings.opacity, in: 0...1) { Text("Opacity") }
+            .accessibilityValue(maskOverlayAppearance.opacity.formatted(.percent.precision(.fractionLength(0))))
+            .disabled(!maskOverlayAppearance.mode.usesTint)
+          Toggle("Unaffected Areas", isOn: maskOverlaySettings.unaffected)
+          Toggle("Show Pins and Tools", isOn: maskOverlaySettings.guides)
+            .help("Show or hide gradient handles and brush outlines (V).")
+        }
+        .padding(14)
+        .frame(width: 285)
       }
     }
   }
@@ -1062,7 +1116,7 @@ struct CameraRawSheet: View {
           if let guide = try? RawObjectMaskGuide(kind: .brush, points: stroke.dabs.map(\.point), radius: stroke.radius) {
             finishObjectSelection(guide)
           }
-        }, key: { _ in false }, stop: cancelObjectSelection, objectGuide: true)
+        }, key: { _ in false }, stop: cancelObjectSelection, showGuides: showMaskGuides, objectGuide: true)
     }
   }
 
@@ -1435,8 +1489,16 @@ struct CameraRawSheet: View {
     }
     guard let action = RawMaskingShortcut.action(
       event.charactersIgnoringModifiers?.lowercased(), flags: event.modifierFlags) else { return false }
-    if peopleTarget != nil, action != .repeatComponent { cancelPeople() }
+    if peopleTarget != nil, action != .repeatComponent, action != .toggleOverlay, action != .toggleGuides {
+      cancelPeople()
+    }
     switch action {
+    case .toggleOverlay:
+      guard group == "Masking", selectedMask != nil || peopleTarget != nil || landscapeTarget != nil else { return false }
+      showMaskOverlay.toggle()
+    case .toggleGuides:
+      guard group == "Masking" else { return false }
+      maskOverlaySettings.guides.wrappedValue.toggle()
     case .repeatComponent: return beginMaskUsingSelectedComponent()
     case .linear, .radial:
       guard localMasks.count < RawLocalMask.maximumCount else { return false }
@@ -2079,7 +2141,7 @@ enum RawOrientationShortcuts {
 }
 
 enum RawMaskingShortcut: Equatable {
-  case linear, radial, addLinear, luminance, autoMask, repeatComponent
+  case linear, radial, addLinear, luminance, autoMask, repeatComponent, toggleOverlay, toggleGuides
 
   static func action(_ key: String?, flags: NSEvent.ModifierFlags) -> Self? {
     switch (key, flags.intersection([.command, .shift, .option, .control])) {
@@ -2089,6 +2151,8 @@ enum RawMaskingShortcut: Equatable {
     case ("u", .shift): .luminance
     case ("w", []): .autoMask
     case ("n", []): .repeatComponent
+    case ("y", []): .toggleOverlay
+    case ("v", []): .toggleGuides
     default: nil
     }
   }

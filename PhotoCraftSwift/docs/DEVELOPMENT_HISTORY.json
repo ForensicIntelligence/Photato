@@ -11220,6 +11220,13 @@
       "link": "DEVLOG.md#dev-step-852",
       "section_sha256": "571022dfb5ebf2de8fdd74e8938868373180f2c8cec5feaa133e329c7bfba357",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-853",
+      "title": "2026-11-29 \u2014 Step 853 \u2014 Inspect Camera Raw mask coverage separately from guides",
+      "link": "DEVLOG.md#dev-step-853",
+      "section_sha256": "dc0535b2aac5e72213890b08c4dfceb03263e6b3cf7bdfd6f8a9bac43c70fe04",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14055,8 +14062,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "03349fc3ff101d330f182075e35418d2fe6ac0f6e4589c166e68d1a06e8e03c7",
-      "bytes": 196076,
+      "sha256": "f6a79166f9309865d8c02f3648bfe9dcc223f91c6a29d2c2328519d5db89f3b6",
+      "bytes": 196207,
       "rolling_current_snapshot": false
     },
     {
@@ -15777,8 +15784,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "deb4c0370a8855fa7aa7c125163586d035e181d88722427e7af6eeb9b7d0eb7a",
-      "bytes": 800781,
+      "sha256": "8383bd76f0cfd8f70513cd12c80a6cb161feab6f27c3c324ba020d1f810f1db1",
+      "bytes": 801535,
       "rolling_current_snapshot": false
     },
     {
@@ -16073,6 +16080,12 @@
       "path": "docs/CAMERA_RAW_LUMINANCE_REFERENCE_840.json",
       "sha256": "f432fba7e850387f9c92227e35cd54283a3a271c5ec6b965d81fe7a08bfa02f3",
       "bytes": 14417,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/CAMERA_RAW_MASK_OVERLAY_REFERENCE_853.json",
+      "sha256": "41a2407d00f33810b8852cffdd003fbcfc78afad370d2b5216cdb7fc20e9fa05",
+      "bytes": 3534,
       "rolling_current_snapshot": false
     },
     {
@@ -16449,8 +16462,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "ca0d6e3ef2544d1ee92164eb22d377a02293448a11a1d8c2c954197a751d7292",
-      "bytes": 409490,
+      "sha256": "dfa5d6d925aad15a577537c9c680aa35720a275ad0e0ee416a8f142894112ebe",
+      "bytes": 409606,
       "rolling_current_snapshot": false
     },
     {
@@ -16569,8 +16582,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "2a769a8688944dee391f8824ec06c90c67b5658409dde86afb1791ad9ef294cd",
-      "bytes": 241930,
+      "sha256": "dca9e3d071d4163bc7ac28067478d4d4da7b141c4565edfe903004275d629a79",
+      "bytes": 242091,
       "rolling_current_snapshot": false
     },
     {
@@ -16647,14 +16660,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "2125c01962358a64df68bd94c585ded7226c4e9a4b79d74f6663f91ca9ee217f",
-      "bytes": 1170876,
+      "sha256": "716af22b9d480647883cf0269f8e0f0e5bef2b1a5f38d1d92df5d8ea18b40af4",
+      "bytes": 1172247,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "7cb5ddeacd3ee2b7f6e662457ccc4af1fe0309c421a0e71c1c4cf859c7269cac",
-      "bytes": 5350470,
+      "sha256": "fac648a8bdbe4d4c60698777ae81ae3f7d15aacd7d1976f262a49b59fd7f97b1",
+      "bytes": 5352417,
       "rolling_current_snapshot": false
     },
     {
@@ -25040,6 +25053,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_853.json",
+      "sha256": "afd382f11bd79f47a7c950165ac59155c928f86321f18daee9368d4ca2d0cf48",
+      "bytes": 39624,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_853.md",
+      "sha256": "f5be2e42ee8bb64312fcaeb1d8c14e7bd98fd7325879c253fa28bdd9ee9b7052",
+      "bytes": 2033,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -25599,8 +25624,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "87a03ff4174f8a21f379592dd7b8401ae8f546a00bd70aae2137e3c0f546d4ce",
-      "bytes": 540340,
+      "sha256": "3f2f472685e0c23354e7dba099f319937054202dec50cdc4c69e1a1b90f56b31",
+      "bytes": 540507,
       "rolling_current_snapshot": false
     },
     {
@@ -25749,8 +25774,8 @@
     },
     {
       "path": "docs/TOOL_CURSOR_REFERENCES.json",
-      "sha256": "73c10a990ae28a3d2368badb3b7a3203b70448d3a58c7c42ff38a5748564bb8d",
-      "bytes": 113472,
+      "sha256": "205b171f994a5ec3c7f30a42c40acdf1202a5ca7b09028bb4998122878475f0a",
+      "bytes": 114129,
       "rolling_current_snapshot": false
     },
     {
@@ -28113,8 +28138,8 @@
     }
   ],
   "counts": {
-    "milestones": 852,
-    "evidence_files": 2345,
+    "milestones": 853,
+    "evidence_files": 2348,
     "logs": 0,
     "missing_explicit_references": 704
   }

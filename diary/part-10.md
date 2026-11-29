@@ -1,5 +1,17 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-29 — Step 853 — Inspect Camera Raw mask coverage separately from guides
+
+Press Y to show mask coverage and V to show gradient handles or brush outlines. Mask Overlay Options includes six views, a tint and opacity, and an unaffected-area view. Photato’s Camera Raw preferences API reads and updates the persistent preview settings.
+
+The installed Adobe Camera Raw 18.1.1 confirmed separate coverage and guide shortcuts. This release keeps L and R for gradients and G for Grid as specified by Adobe’s current shortcut guide. The older installed version used G and J for gradients. Live Photato showed a continuous feather in White on Black after replacing its stepped gradient display with actual coverage samples.
+
+Both optimized builds passed 616 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,835,061 bytes with SHA-256 `7b468a3c1ae8471cd01204925df901a084ea3c607677f2f6291e44292858de8e`.
+
+**Development progress.** 23d 13h 15m 13s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-853) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_853.md).
+
 ## 2026-11-29 — Step 852 — Synchronize People masks and repeat mask tools in Camera Raw
 
 Copy a People mask across Camera Raw photos to detect the face on each recipient. A recipient with no detected person keeps the editable correction and leaves the image unchanged. Press N to make a new mask with the current tool. In People, N reopens the selected person’s options with Entire Person checked.

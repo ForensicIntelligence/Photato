@@ -3,7 +3,7 @@ import PhotoCraftCore
 import PhotoCraftImaging
 
 extension AutomationService {
-  static let cameraRawPreferencesPath = "/v1/preferences/camera-raw"
+  nonisolated static let cameraRawPreferencesPath = "/v1/preferences/camera-raw"
 
   private var cameraRawPreferencesState: [String: Any] {
     let preferences = controller.cameraRawPreferences
@@ -13,6 +13,7 @@ extension AutomationService {
       "openAsSmartObject": preferences.openAsSmartObject,
       "workflow": preferences.workflowOutput.apiState,
       "rawDefaults": preferences.rawDefaults.apiState,
+      "maskOverlay": preferences.maskOverlay.apiState,
       "canUpdate": photoshopPreferenceChangesEnabled,
     ]
   }
@@ -31,7 +32,7 @@ extension AutomationService {
     }
     guard request.body.count <= RawDefaults.maximumEncodedBytes + 4096,
       let fields = try? JSONDecoder().decode([String: AutomationValue].self, from: request.body),
-      Set(fields.keys).isSubset(of: ["revision", "dngStorage", "openAsSmartObject", "workflow", "rawDefaults"]),
+      Set(fields.keys).isSubset(of: ["revision", "dngStorage", "openAsSmartObject", "workflow", "rawDefaults", "maskOverlay"]),
       fields.count >= 2,
       case .string(let revisionText) = fields["revision"], let revision = UUID(uuidString: revisionText) else {
       throw AutomationFailure(status: 400, message: "Provide a revision UUID and at least one Camera Raw preference.")
@@ -52,6 +53,7 @@ extension AutomationService {
     }
     let workflow = try fields["workflow"].map { try RawWorkflowOutput.apiValue($0.jsonValue) }
     let rawDefaults = try fields["rawDefaults"].map { try RawDefaults.apiValue($0.jsonValue) }
+    let maskOverlay = try fields["maskOverlay"].map { try RawMaskOverlayAppearance.apiValue($0.jsonValue) }
     let preferences = controller.cameraRawPreferences
     guard preferences.revision == revision else {
       throw AutomationFailure(status: 409, message: "Camera Raw preferences changed. Read their latest revision.")
@@ -60,6 +62,7 @@ extension AutomationService {
     if let storage { preferences.dngStorage = storage }
     if let openAsSmartObject { preferences.openAsSmartObject = openAsSmartObject }
     if let workflow { preferences.workflowOutput = workflow }
+    if let maskOverlay { preferences.maskOverlay = maskOverlay }
     return .json(cameraRawPreferencesState)
   }
 
@@ -70,6 +73,7 @@ extension AutomationService {
       "openAsSmartObject": BrushAPI.flag,
       "workflow": RawWorkflowOutput.apiSchema,
       "rawDefaults": RawDefaults.apiSchema,
+      "maskOverlay": RawMaskOverlayAppearance.apiSchema,
     ]
     var stateFields = fields
     stateFields["canUpdate"] = BrushAPI.flag
@@ -78,15 +82,41 @@ extension AutomationService {
       "readMethod": "GET",
       "updateMethod": "POST",
       "default": ["dngStorage": RawDNGSettingsStorage.embedXMP.rawValue, "openAsSmartObject": false, "workflow": [String: Any](),
-        "rawDefaults": RawDefaults().apiState],
+        "rawDefaults": RawDefaults().apiState, "maskOverlay": RawMaskOverlayAppearance().apiState],
       "stateSchema": BrushAPI.object(stateFields, required: stateFields.keys.sorted()),
       "updateSchema": BrushAPI.object(fields, required: ["revision"]).merging(["minProperties": 2]) { _, new in new },
       "nativeMenu": "Photato > Settings… > Camera Raw…",
       "isoAdaptivePresets": ["appliesTo": "RAW default XMP", "source": "EXIF ISO",
         "interpolation": "linear in exposure stops with clamped endpoints", "maxPoints": 128],
       "permission": "Allow Photoshop file preference changes in the native API window.",
-      "scope": "Sets desktop opening mode, output options, storage policy and defaults for unedited RAW sources. The policy stays attached to each open source. Uploads can opt in to the saved defaults.",
+      "scope": "Sets desktop opening mode, output options, storage policy, mask presentation and defaults for unedited RAW sources. The policy stays attached to each open source. Uploads can opt in to the saved defaults.",
     ]
+  }
+}
+
+extension RawMaskOverlayAppearance {
+  var apiState: [String: Any] {
+    ["mode": mode.rawValue, "rgb": rgb, "opacity": opacity, "unaffected": unaffected, "guides": guides]
+  }
+
+  static var apiSchema: [String: Any] {
+    let fields: [String: Any] = [
+      "mode": BrushAPI.enumeration(RawMaskOverlayMode.allCases.map(\.rawValue)),
+      "rgb": ["type": "integer", "minimum": 0, "maximum": 0xFFFFFF],
+      "opacity": ["type": "number", "minimum": 0, "maximum": 1],
+      "unaffected": BrushAPI.flag,
+      "guides": BrushAPI.flag,
+    ]
+    return BrushAPI.object(fields, required: fields.keys.sorted())
+  }
+
+  static func apiValue(_ raw: Any) throws -> RawMaskOverlayAppearance {
+    guard let fields = raw as? [String: Any], Set(fields.keys) == Set(Self().apiState.keys),
+      let data = try? JSONSerialization.data(withJSONObject: fields),
+      let appearance = try? JSONDecoder().decode(Self.self, from: data), appearance.isValid else {
+      throw AutomationFailure(status: 400, message: "Provide a supported mask overlay mode, 24-bit RGB tint, opacity from 0 to 1, and visibility flags.")
+    }
+    return appearance
   }
 }
 

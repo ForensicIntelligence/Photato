@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **852** · The 10 most recent entries, newest first.
+Source build **853** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 853 — Inspect Camera Raw mask coverage separately from guides
+
+Press Y to show mask coverage and V to show gradient handles or brush outlines. Mask Overlay Options includes six views, a tint and opacity, and an unaffected-area view. Photato’s Camera Raw preferences API reads and updates the persistent preview settings.
+
+The installed Adobe Camera Raw 18.1.1 confirmed separate coverage and guide shortcuts. This release keeps L and R for gradients and G for Grid as specified by Adobe’s current shortcut guide. The older installed version used G and J for gradients. Live Photato showed a continuous feather in White on Black after replacing its stepped gradient display with actual coverage samples.
+
+Both optimized builds passed 616 selected methods. The Intel build ran under Rosetta. The existing Projective Layer cases ran in separate test processes after the earlier grouped-release test crash. The signed Universal macOS 14+ ZIP contains 103,835,061 bytes with SHA-256 `7b468a3c1ae8471cd01204925df901a084ea3c607677f2f6291e44292858de8e`.
+
+**Development progress.** 23d 13h 15m 13s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-853) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_853.md).
 
 ## 2026-11-29 — Step 852 — Synchronize People masks and repeat mask tools in Camera Raw
 
@@ -111,17 +123,3 @@ Both optimized builds passed 538 selected tests, including all five new Brush me
 **Development progress.** 23d 8h 56m 31s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-844) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_844.md).
-
-## 2026-11-28 — Step 843 — Sample colors with Camera Raw Color Range
-
-Color Range can sample points and areas on an original RAW photo. Shift adds samples, and Option-click removes a marked sample. Refine changes the width of the selected range. A range can be added, subtracted or intersected with another component. Native archives preserve the recipe in version 102, and the API uses the same coverage as the preview.
-
-The native test verified Shift-C, two samples, removal, Undo and an intersecting area. Cancel preserved the DNG checksum. The native archive and XMP retain editable samples. Photato writes its own XMP fields when newly created samples lack an Adobe color model.
-
-Adobe Camera Raw accepted the corrected Photato point, area, and two-point XMP records. Adobe-rendered differences against the matching Adobe-authored recipes averaged 0.37–0.64 channel codes. All twelve native 16-bit TIFFs still differ from Adobe pixel output. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_843.md).
-
-Both optimized builds passed 533 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
-
-**Development progress.** 23d 8h 6m 36s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-843) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_843.md).

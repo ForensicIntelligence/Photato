@@ -1,3 +1,5 @@
+> **Source checkpoint 853.** Camera Raw shows mask coverage in six modes. Y and V control coverage and guides separately. [Qualification](SOURCE_PUBLICATION_853.md).
+
 > **Source checkpoint 852.** Camera Raw transfers People masks to the first detected face in the tested group workflows and keeps editable corrections without coverage. [Qualification](SOURCE_PUBLICATION_852.md).
 
 > **Source checkpoint 851.** Camera Raw People masks with editable portrait features and per-photo detection. [Qualification](SOURCE_PUBLICATION_851.md).

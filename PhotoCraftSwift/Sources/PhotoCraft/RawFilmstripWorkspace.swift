@@ -116,6 +116,7 @@ import SwiftUI
   var activeSettings: RawDevelopment? { photos.first { $0.id == activeID }?.settings }
   var activeName: String? { photos.first { $0.id == activeID }?.name }
   var activeInformation: RawPhotoInformation? { photos.first { $0.id == activeID }?.original.photoInformation }
+  var cameraRawPreferences: CameraRawPreferences? { controller?.cameraRawPreferences }
   var defaultOpenAsObject: Bool { controller?.cameraRawPreferences.openAsSmartObject ?? false }
   var workflowOutput: RawWorkflowOutput { controller?.cameraRawPreferences.workflowOutput ?? .init() }
   var canFinish: Bool { !selection.isEmpty && !busy && !closed }

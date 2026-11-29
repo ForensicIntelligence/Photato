@@ -1,0 +1,80 @@
+{
+  "build": 853,
+  "status": "qualified",
+  "source": {
+    "title": "NASA Jessica Watkins portrait",
+    "provenance": "https://www.nasa.gov/people/jessica-watkins/",
+    "originalImage": "https://www.nasa.gov/wp-content/uploads/2020/06/jsc2017e118354_0.jpg?w=1600",
+    "workingDNGSHA256": "4e9c270c1bf692cf34f74ea0c0f93d3c5edb3ebddffd50819f2bb46e6870eb97",
+    "hashVerifiedAfterCancel": true
+  },
+  "reference": {
+    "liveApplication": "Photoshop 2026, Camera Raw 18.1.1",
+    "docs": {
+      "masking": "https://helpx.adobe.com/camera-raw/desktop/edit-and-enhance-images/masking-and-local-adjustments/masking.html",
+      "shortcuts": "https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/default-keyboard-shortcuts.html",
+      "releaseNotes": "https://helpx.adobe.com/ca/camera-raw/desktop/whats-new/release-notes.html"
+    },
+    "liveGradientKeys": {
+      "linear": "G",
+      "radial": "J",
+      "rotateLeft": "L"
+    },
+    "currentDocumentedKeys": {
+      "linear": "L",
+      "radial": "R",
+      "grid": "G"
+    },
+    "liveCoverageKeyShowsHandlesSeparately": true,
+    "liveGuidesKeyLeavesRedCoverage": true,
+    "documentedModes": [
+      "Color Overlay",
+      "Color Overlay on B&W",
+      "Image on B&W",
+      "Image on Black",
+      "Image on White",
+      "White on Black"
+    ]
+  },
+  "native": {
+    "platform": "macOS Apple Silicon, Xcode Debug, 1180 \u00d7 780 mask workspace",
+    "actualGradientKeys": {
+      "linear": "L",
+      "radial": "R",
+      "grid": "G"
+    },
+    "liveCoverageKeyShowsHandlesSeparately": true,
+    "liveGuidesKeyLeavesRedCoverage": true,
+    "livePopoverListsSixModes": true,
+    "liveWhiteOnBlackAffectedAndUnaffected": true,
+    "liveWhiteOnBlackAfterSamplingHasSmoothFeather": true,
+    "maximumPreviewRasterSide": {
+      "idle": 256,
+      "drag": 96,
+      "luminanceMap": 512
+    },
+    "actualRadialSampling": "128 horizontal alpha samples matched the coverage engine individually, with more than 60 distinct codes.",
+    "preferencePath": "/v1/preferences/camera-raw",
+    "selectedDebugTests": [
+      "PhotoCraftAppTests.RawGeometryWorkflowTests/testRawMaskPreviewModesKeepTheSelectedAndUnselectedRegionsDistinct",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests/testRawRadialPreviewMatchesSampledFeatherWithoutContourBands",
+      "PhotoCraftAppTests.RawGeometryWorkflowTests/testRawOrientationAfterCropMatchesHTTPAndDNGWithoutRewritingSensorData",
+      "PhotoCraftAppTests.CameraRawPreferencesTests/testAuthorizedCameraRawPreferencesControlFutureNativeAndAPISaves",
+      "PhotoCraftAppTests.CameraRawPreferencesTests/testCameraRawSettingsMenuAndPersistentStorageChoice",
+      "PhotoCraftAppTests.RawPeopleMaskTests/testPeoplePersistsSeparateCombinedAndIntersectionRecipes",
+      "PhotoCraftAppTests.RawPeopleMaskTests/testPeopleRecipientKeepsTheRequestAndRecordsTheDetectedPerson",
+      "PhotoCraftAppTests.RawPeopleMaskTests/testPeopleValidatesRegionAndMutuallyExclusiveFeatures",
+      "PhotoCraftAppTests.RawPeopleMaskTests/testUnavailablePeopleCoverageRetainsRecipeAndNeverInvertsToFullFrame",
+      "PhotoCraftAppTests.RawMaskSynchronizationTests/testFilmstripMaskSynchronizationMergeReplaceAndUndo"
+    ],
+    "optimizedStatus": {
+      "arm64": 616,
+      "x86_64": 616
+    }
+  },
+  "remaining": [
+    "Pixel comparison of preview modes against Adobe.",
+    "Automatic overlay toggling after an adjustment and unselected mask pin display.",
+    "60 fps measurement during desktop edits across representative hardware."
+  ]
+}

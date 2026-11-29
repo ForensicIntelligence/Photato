@@ -214,7 +214,6 @@ package struct RawRadialGeometry {
   private let feather: RawRadialFeather
 
   package var outerRadius: Double { feather.outerRadius }
-  package var featherBoundaries: [Double] { feather.boundaries }
 
   package init(center: PathPoint, radii: CGSize, size: CGSize, angleDegrees: Double, feather: Double = 0) {
     self.center = center
