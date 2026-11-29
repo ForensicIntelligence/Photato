@@ -150,6 +150,61 @@ final class CameraRawXMPWorkflowTests: XCTestCase {
     }
   }
 
+  @MainActor func testLuminanceRangeRawAPIRequiresCurrentArchiveAndIsUndoable() async throws {
+    let image = try Data(contentsOf: fixtures.appendingPathComponent("synthetic-bayer.dng"))
+    let original = try RawSourceIO.open(image, fileName: "Luminance source.dng")
+    let layer = try XCTUnwrap(original.activeLayerID)
+    let base = try XCTUnwrap(original.layers.first?.smartObject?.rawDevelopment)
+    let values = try RawLuminanceRange(lowerFeather: 0.12, lowerFull: 0.21, upperFull: 0.82, upperFeather: 0.96,
+      samplePoints: [PathPoint(0.45, 0.55)])
+    let range = RawMaskComponent(name: "Midtones", full: PathPoint(0, 0), zero: PathPoint(1, 1),
+      operation: .intersect, luminance: values)
+    let mask = RawLocalMask(name: "Dim only midtones", full: PathPoint(0.15, 0.4), zero: PathPoint(0.9, 0.4),
+      adjustments: ["exposure": -1], additionalComponents: [range])
+    var settings = base
+    settings.localMasks = [mask]
+    var expected = original
+    try RawSourceIO.command(in: original, layerID: layer, settings: settings).apply(to: &expected)
+    XCTAssertNotEqual(expected.layers[0].content, original.layers[0].content)
+    XCTAssertEqual(expected.minimumArchiveVersion, RawDevelopment.luminanceMaskArchiveVersion)
+
+    let portable = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(settings)) as? [String: Any])
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: original)
+      service.setDocumentTransfersEnabled(true)
+      try service.share(shared)
+      let share = try XCTUnwrap(service.shares.first)
+      let path = "/v1/documents/\(share.id)"
+      var invalidMask = mask
+      invalidMask.additionalComponents?[0].radial = RawRadialGradient(feather: 50)
+      var invalidSettings = settings
+      invalidSettings.localMasks = [invalidMask]
+      let invalid = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(invalidSettings))
+        as? [String: Any])
+      let rejected = try await helper.edit(service, shared, "raw.develop",
+        ["layerID": layer.uuidString, "settings": invalid])
+      XCTAssertEqual(rejected, 400)
+      XCTAssertEqual(shared.store.document, original)
+      let edited = try await helper.edit(service, shared, "raw.develop",
+        ["layerID": layer.uuidString, "settings": portable], timeout: 30)
+      XCTAssertEqual(edited, 200)
+      XCTAssertEqual(shared.store.document, expected)
+      let previous = try await helper.request(service, path: path + "/file.photato",
+        headers: ["X-Photato-Archive-Version": String(RawDevelopment.compoundMaskArchiveVersion)])
+      XCTAssertEqual(previous.0.statusCode, 422)
+      let archive = try await helper.request(service, path: path + "/file.photato",
+        headers: ["X-Photato-Archive-Version": String(RawDevelopment.luminanceMaskArchiveVersion)])
+      XCTAssertEqual(archive.0.statusCode, 200)
+      XCTAssertEqual(try NativeArchive.decode(archive.1), expected)
+      let source = try await helper.request(service, path: path + "/smart-objects/\(layer)/source")
+      XCTAssertEqual(source.1, image)
+      let undo = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undo, 200)
+      XCTAssertEqual(shared.store.document, original)
+    }
+  }
+
   @MainActor func testCompoundGradientRawAPIKeepsGeometrySourceAndHistory() async throws {
     let image = try Data(contentsOf: fixtures.appendingPathComponent("synthetic-bayer.dng"))
     let original = try RawSourceIO.open(image, fileName: "Compound source.dng")

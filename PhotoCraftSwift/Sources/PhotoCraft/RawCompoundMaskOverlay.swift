@@ -6,13 +6,17 @@ import SwiftUI
 struct RawCompoundMaskOverlay: View {
   let layout: RawGeometryLayout
   let mask: RawLocalMask
+  let luminance: CameraRawScalarPlane?
+  let showCoverage: Bool
+  let showLuminanceMap: Bool
 
   var body: some View {
     Canvas(rendersAsynchronously: true) { context, size in
       let sensor = CGSize(width: layout.width, height: layout.height)
       guard size.width > 0, size.height > 0,
-        let coverage = try? RawMaskCoverage(mask: mask, size: sensor) else { return }
-      let scale = 192 / max(size.width, size.height)
+        let coverage = try? RawMaskCoverage(mask: mask, size: sensor, includesLuminance: luminance != nil)
+      else { return }
+      let scale = (showLuminanceMap ? 512 : 192) / max(size.width, size.height)
       let width = max(1, Int(ceil(size.width * scale)))
       let height = max(1, Int(ceil(size.height * scale)))
       var pixels = Data()
@@ -20,9 +24,16 @@ struct RawCompoundMaskOverlay: View {
       for y in 0..<height {
         for x in 0..<width {
           let output = PathPoint((Double(x) + 0.5) / Double(width), (Double(y) + 0.5) / Double(height))
-          let value = (try? layout.source(output)).map { coverage.coverage(at: $0) } ?? 0
-          let opacity = UInt8((value * 97).rounded())
-          pixels.append(contentsOf: [opacity, 0, 0, opacity])
+          let source = try? layout.source(output)
+          let brightness = source.flatMap { luminance?.sample(at: $0) }
+          let weight = showCoverage ? source.map { coverage.coverage(at: $0, luminance: brightness) } ?? 0 : 0
+          let opacity = UInt8((weight * 97).rounded())
+          if showLuminanceMap {
+            let gray = UInt8((SRGBTransfer.encoded(brightness ?? 0) * Float(255 - opacity)).rounded())
+            pixels.append(contentsOf: [gray + opacity, gray, gray, 255])
+          } else {
+            pixels.append(contentsOf: [opacity, 0, 0, opacity])
+          }
         }
       }
       guard let provider = CGDataProvider(data: pixels as CFData), let image = CGImage(width: width, height: height,

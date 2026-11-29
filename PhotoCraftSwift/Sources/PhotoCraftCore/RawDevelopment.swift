@@ -92,6 +92,11 @@ public struct RawCropBounds: Codable, Equatable, Sendable {
 /// and selected Apple decoder remain attached to the embedded Smart Object.
 public struct RawDevelopment: Codable, Equatable, Sendable {
   public static let compoundMaskArchiveVersion = 100
+  public static let luminanceMaskArchiveVersion = 101
+
+  package var requiresLuminanceMaskArchive: Bool {
+    localMasks?.contains { mask in mask.orderedComponents.contains { $0.luminance != nil } } == true
+  }
 
   package var requiresCompoundMaskArchive: Bool {
     localMasks?.contains {
@@ -155,6 +160,15 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
           func hasGeometry(_ fields: [String: Any]) -> Bool {
             guard let full = fields["full"] as? [String: Any], let zero = fields["zero"] as? [String: Any],
               Set(full.keys) == ["x", "y"], Set(zero.keys) == ["x", "y"] else { return false }
+            if let luminance = fields["luminance"] {
+              let required = Set(["lowerFeather", "lowerFull", "upperFull", "upperFeather"])
+              guard fields["radial"] == nil, let values = luminance as? [String: Any],
+                required.isSubset(of: Set(values.keys)), Set(values.keys).isSubset(of: required.union(["samplePoints"]))
+              else { return false }
+              guard let rawPoints = values["samplePoints"] else { return true }
+              guard let points = rawPoints as? [[String: Any]] else { return false }
+              return points.allSatisfy { Set($0.keys) == ["x", "y"] }
+            }
             guard let radial = fields["radial"] else { return true }
             guard let values = radial as? [String: Any] else { return false }
             return Set(values.keys) == ["angleDegrees", "feather"]
@@ -163,16 +177,16 @@ public struct RawDevelopment: Codable, Equatable, Sendable {
             masks.allSatisfy({ mask in
               let fields = Set(mask.keys)
               guard required.isSubset(of: fields), fields.isSubset(of: required.union([
-                "radial", "primaryOperation", "primaryEnabled", "additionalComponents"])), hasGeometry(mask) else { return false }
+                "radial", "luminance", "primaryOperation", "primaryEnabled", "additionalComponents"])), hasGeometry(mask) else { return false }
               guard let additions = mask["additionalComponents"] else { return true }
               guard let components = additions as? [[String: Any]] else { return false }
               return components.allSatisfy { component in
                 let keys = Set(component.keys)
-                return componentFields.isSubset(of: keys) && keys.isSubset(of: componentFields.union(["radial"]))
+                return componentFields.isSubset(of: keys) && keys.isSubset(of: componentFields.union(["radial", "luminance"]))
                   && hasGeometry(component)
               }
             }) else {
-            throw CraftError.invalid("Invalid Camera Raw gradient masks.")
+            throw CraftError.invalid("Invalid Camera Raw local masks.")
           }
           result.localMasks = try JSONDecoder().decode([RawLinearMask].self,
             from: JSONSerialization.data(withJSONObject: masks))

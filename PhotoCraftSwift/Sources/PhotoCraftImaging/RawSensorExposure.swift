@@ -7,20 +7,23 @@ struct RawSensorExposure {
   private struct Entry {
     let ev: Double
     let coverage: RawMaskCoverage
+    let requiresLuminance: Bool
   }
 
   let size: CGSize
   private let entries: [Entry]
   private let coverageRows: ClosedRange<Double>
+  private let luminance: CameraRawScalarPlane?
 
-  init?(masks: [RawLocalMask], size: CGSize) throws {
+  init?(masks: [RawLocalMask], size: CGSize, luminance: CameraRawScalarPlane? = nil) throws {
     let active = masks.filter { !$0.isIdentity && $0[.exposure] != 0 }
     guard !active.isEmpty else { return nil }
     self.size = size
+    self.luminance = active.contains(where: \.requiresLuminance) ? luminance : nil
     var firstRow = 1.0
     var lastRow = 0.0
     entries = try active.map { mask in
-      let coverage = try RawMaskCoverage(mask: mask, size: size)
+      let coverage = try RawMaskCoverage(mask: mask, size: size, includesLuminance: luminance != nil)
       if mask.additionalComponents?.isEmpty != false, !mask.inverted,
         let geometry = mask.radial?.geometry(full: mask.full, zero: mask.zero, in: size) {
         let centerY = geometry.center.y
@@ -33,7 +36,7 @@ struct RawSensorExposure {
         firstRow = min(firstRow, 0)
         lastRow = max(lastRow, 1)
       }
-      return Entry(ev: Double(mask[.exposure]) * Double(mask.amount), coverage: coverage)
+      return Entry(ev: Double(mask[.exposure]) * Double(mask.amount), coverage: coverage, requiresLuminance: mask.requiresLuminance)
     }
     coverageRows = firstRow...lastRow
   }
@@ -43,8 +46,10 @@ struct RawSensorExposure {
   }
 
   func ev(at point: PathPoint) -> Double {
-    entries.reduce(0) { ev, entry in
-      ev + entry.ev * Double(entry.coverage.coverage(at: point))
+    let brightness = luminance?.sample(at: point)
+    return entries.reduce(0) { ev, entry in
+      ev + entry.ev * Double(entry.coverage.coverage(at: point,
+        luminance: entry.requiresLuminance ? brightness : nil))
     }
   }
 }

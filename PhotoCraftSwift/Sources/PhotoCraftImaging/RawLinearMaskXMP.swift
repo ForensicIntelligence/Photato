@@ -126,7 +126,7 @@ enum RawLinearMaskXMP {
       full: primary.full, zero: primary.zero, inverted: primary.inverted, enabled: enabled, amount: amount,
       radial: primary.radial, primaryOperation: primary.operation == .add ? nil : primary.operation,
       primaryEnabled: compound && !primary.enabled ? false : nil,
-      additionalComponents: components.count > 1 ? Array(components.dropFirst()) : nil)
+      additionalComponents: components.count > 1 ? Array(components.dropFirst()) : nil, luminance: primary.luminance)
     for key in keys {
       if let scalar = value(adjustmentField(key), in: correction).flatMap(Float.init) {
         mask[key] = scalar * (key == .exposure ? 4 : 100)
@@ -145,6 +145,7 @@ enum RawLinearMaskXMP {
     func number(_ key: String) -> Double? { value(key, in: part).flatMap(Double.init) }
     let corners: (PathPoint, PathPoint)
     let radial: RawRadialGradient?
+    var luminance: RawLuminanceRange?
     let inverted: Bool
     switch value("What", in: part) {
     case "Mask/Gradient":
@@ -162,15 +163,41 @@ enum RawLinearMaskXMP {
       guard flipped != inverted else { return nil }
       corners = (PathPoint(left, top), PathPoint(right, bottom))
       radial = RawRadialGradient(angleDegrees: angle, feather: feather)
+    case "Mask/RangeMask":
+      guard let property = elements(part, named: "CorrectionRangeMask", uri: crs).first else { return nil }
+      let range = structure(property)
+      guard value("Type", in: range) == "2", value("Version", in: range) == "3",
+        let handles = value("LumRange", in: range)?.split(whereSeparator: \.isWhitespace), handles.count == 4,
+        let a = Float(handles[0]), let b = Float(handles[1]), let c = Float(handles[2]), let d = Float(handles[3])
+      else { return nil }
+      let samplePayload = value("LuminanceDepthSampleInfo", in: range)
+      let sampleType = value("SampleType", in: range) ?? (samplePayload == nil ? "0" : "1")
+      let points: [PathPoint]?
+      switch sampleType {
+      case "0": points = nil
+      case "1":
+        guard let parts = samplePayload?.split(whereSeparator: \.isWhitespace),
+          parts.first == "1", [3, 11].contains(parts.count) else { return nil }
+        let scalars = parts.dropFirst().compactMap { Double($0) }
+        guard scalars.count == parts.count - 1 else { return nil }
+        points = stride(from: 0, to: scalars.count, by: 2).map { PathPoint(scalars[$0], scalars[$0 + 1]) }
+      default: return nil
+      }
+      luminance = try? RawLuminanceRange(lowerFeather: a, lowerFull: b, upperFull: c, upperFeather: d, samplePoints: points)
+      guard luminance != nil else { return nil }
+      inverted = flag("MaskInverted", in: part, default: flag("Invert", in: range, default: false))
+      if value("Invert", in: range) != nil, flag("Invert", in: range, default: false) != inverted { return nil }
+      corners = (PathPoint(0, 0), PathPoint(1, 1))
+      radial = nil
     default:
       return nil
     }
     let operation: RawMaskOperation = mode == "0" ? .add : (inverted ? .intersect : .subtract)
     return RawMaskComponent(id: partID,
-      name: value("MaskName", in: part) ?? (radial == nil ? "Linear Gradient" : "Radial Gradient"),
+      name: value("MaskName", in: part) ?? (luminance != nil ? "Luminance Range" : radial == nil ? "Linear Gradient" : "Radial Gradient"),
       full: corners.0, zero: corners.1, radial: radial,
       inverted: operation == .intersect ? false : inverted,
-      enabled: flag("MaskActive", in: part, default: true), operation: operation)
+      enabled: flag("MaskActive", in: part, default: true), operation: operation, luminance: luminance)
   }
 
   private static func flag(_ key: String, in item: XMLElement, default fallback: Bool) -> Bool {
@@ -227,15 +254,21 @@ enum RawLinearMaskXMP {
   private static func write(_ shape: RawMaskComponent, into component: XMLElement) {
     let inverted = shape.operation == .intersect ? !shape.inverted : shape.inverted
     var geometry: [String: String]
+    let linearFields = ["FullX", "FullY", "ZeroX", "ZeroY"]
+    let radialFields = ["Top", "Left", "Bottom", "Right", "Angle", "Midpoint", "Roundness", "Feather", "Flipped", "Version"]
     let discarded: [String]
-    if let radial = shape.radial {
-      discarded = ["FullX", "FullY", "ZeroX", "ZeroY"]
+    if let range = shape.luminance {
+      discarded = linearFields + radialFields
+      geometry = ["What": "Mask/RangeMask"]
+      write(range, inverted: inverted, into: component)
+    } else if let radial = shape.radial {
+      discarded = linearFields + ["CorrectionRangeMask"]
       geometry = ["What": "Mask/CircularGradient", "Top": String(shape.full.y), "Left": String(shape.full.x),
         "Bottom": String(shape.zero.y), "Right": String(shape.zero.x), "Angle": String(radial.angleDegrees),
         "Midpoint": "50", "Roundness": "0", "Feather": String(radial.feather),
         "Flipped": String(!inverted), "Version": "2"]
     } else {
-      discarded = ["Top", "Left", "Bottom", "Right", "Angle", "Midpoint", "Roundness", "Feather", "Flipped", "Version"]
+      discarded = radialFields + ["CorrectionRangeMask"]
       geometry = ["What": "Mask/Gradient", "FullX": String(shape.full.x), "FullY": String(shape.full.y),
         "ZeroX": String(shape.zero.x), "ZeroY": String(shape.zero.y)]
     }
@@ -250,5 +283,31 @@ enum RawLinearMaskXMP {
     geometry["MaskSyncID"] = shape.id.uuidString.replacingOccurrences(of: "-", with: "")
     geometry["MaskValue"] = "1"
     write(geometry, in: component)
+  }
+
+  private static func write(_ range: RawLuminanceRange, inverted: Bool, into component: XMLElement) {
+    let property = elements(component, named: "CorrectionRangeMask", uri: crs).first
+      ?? XMLElement(name: "crs:CorrectionRangeMask", uri: crs)
+    if property.parent == nil { component.addChild(property) }
+    let node = structure(property)
+    let handles = [range.lowerFeather, range.lowerFull, range.upperFull, range.upperFeather]
+    var fields = ["Version": "3", "Type": "2", "Invert": String(inverted),
+      "SampleType": range.samplePoints == nil ? "0" : "1", "LumRange": handles.map { String($0) }.joined(separator: " ")]
+    if let points = range.samplePoints {
+      fields["LuminanceDepthSampleInfo"] = (["1"] + points.flatMap { [String($0.x), String($0.y)] }).joined(separator: " ")
+    }
+    let knownFields = Set(fields.keys).union(["LuminanceDepthSampleInfo", "SampleType"])
+    let retained = (node.attributes ?? []).filter { attribute in
+      attribute.uri != crs || !knownFields.contains(attribute.localName ?? "")
+    }
+    for name in knownFields {
+      for child in elements(node, named: name, uri: crs) { child.detach() }
+    }
+    // Foundation may replace SampleType when a namespaced Type attribute is inserted after it.
+    let fieldOrder = ["Type"] + fields.keys.filter { $0 != "Type" }.sorted()
+    let attributes = fieldOrder.compactMap { name in
+      fields[name].map { XMLNode.attribute(withName: "crs:\(name)", uri: crs, stringValue: $0) as! XMLNode }
+    }
+    node.attributes = retained + attributes
   }
 }

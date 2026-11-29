@@ -257,18 +257,31 @@ public enum RawSourceIO {
     }
   }
 
+  fileprivate final class LuminanceRaster: Sendable {
+    let key: SensorKey
+    let pixels: CameraRawScalarPlane
+
+    init(key: SensorKey, pixels: CameraRawScalarPlane) {
+      self.key = key
+      self.pixels = pixels
+    }
+  }
+
   /// Immutable samples before the RGB adjustments and document profile conversion.
   package final class SensorRaster: Sendable {
     fileprivate let key: SensorKey
     fileprivate let pixels: Surface
+    fileprivate let luminanceCache: LuminanceRaster?
+    package var luminance: CameraRawScalarPlane? { luminanceCache?.pixels }
     package let info: Info
     package var width: Int { pixels.width }
     package var height: Int { pixels.height }
 
-    fileprivate init(key: SensorKey, pixels: Surface, info: Info) {
+    fileprivate init(key: SensorKey, pixels: Surface, info: Info, luminance: LuminanceRaster? = nil) {
       self.key = key
       self.pixels = pixels
       self.info = info
+      self.luminanceCache = luminance
     }
   }
 
@@ -581,13 +594,19 @@ public enum RawSourceIO {
     try requested.validate()
     try Task.checkCancellation()
     let key = SensorKey(data: data, depth: depth, settings: requested)
-    let sensor = try (previous?.key == key ? previous : nil) ?? readSensor(key, settings: requested,
+    var sensor = try (previous?.key == key ? previous : nil) ?? readSensor(key, settings: requested,
       residentPixelLimit: residentPixelLimit)
     var settings = requested
     settings.decoderVersion = sensor.info.decoderVersion
     settings = try RawGeometryRenderer.resolvingGuides(in: settings, width: sensor.width, height: sensor.height)
     settings = try resolvingAutomaticUpright(in: settings, source: sensor.pixels)
     var masks = settings.localMasks ?? []
+    if masks.contains(where: { $0.enabled && $0.requiresLuminance }) {
+      let luminance = try luminanceRaster(for: sensor, settings: settings, reusing: previous?.luminanceCache)
+      if luminance !== sensor.luminanceCache {
+        sensor = SensorRaster(key: key, pixels: sensor.pixels, info: sensor.info, luminance: luminance)
+      }
+    }
     let exposed = try applyingMaskedExposure(masks, to: sensor, settings: settings,
       residentPixelLimit: residentPixelLimit)
     if exposed != nil {
@@ -596,16 +615,40 @@ public enum RawSourceIO {
     let developed = try CameraRawEngine.develop(exposed ?? sensor.pixels, settings: settings.adjustments,
       maximumPixels: maximumPixels)
     let locallyDeveloped = try RawLinearMaskRenderer.develop(developed, masks: masks,
-      maximumPixels: maximumPixels)
+      luminance: sensor.luminance, maximumPixels: maximumPixels)
     let pixels = try RawGeometryRenderer.develop(locallyDeveloped, geometry: settings.geometry, crop: settings.crop)
     return (try (settings.orientation ?? .up).applying(to: pixels), settings, sensor)
+  }
+
+  private static func luminanceRaster(for sensor: SensorRaster, settings: RawDevelopment,
+    reusing previous: LuminanceRaster?) throws -> LuminanceRaster {
+    var neutral = settings
+    neutral.exposure = 0
+    neutral.boost = 1
+    neutral.shadowBoost = 1
+    neutral.extendedRange = 0
+    let key = SensorKey(data: sensor.key.data, depth: .f32, settings: neutral)
+    if let previous, previous.key == key, previous.pixels.width == sensor.width,
+      previous.pixels.height == sensor.height { return previous }
+    let (raw, info) = try decoder(key.data, version: key.decoderVersion)
+    let orientation = neutral.orientation == nil ? (info.sourceOrientation ?? .up) : .up
+    raw.orientation = .up
+    let capture = RawLuminanceInput()
+    raw.linearSpaceFilter = capture
+    _ = try sensorImage(raw, info: info, settings: neutral, disableToneMap: false)
+    guard let scene = capture.source else { throw CraftError.unsupported("The RAW decoder has no linear luminance samples.") }
+    let image = scene.oriented(forExifOrientation: Int32(orientation.rawValue))
+    guard image.extent.size == CGSize(width: sensor.width, height: sensor.height) else {
+      throw CraftError.unsupported("The RAW luminance samples have different dimensions.")
+    }
+    return LuminanceRaster(key: key, pixels: try RawLuminanceInput.pagedLuminance(image))
   }
 
   private static func applyingMaskedExposure(_ masks: [RawLocalMask], to sensor: SensorRaster,
     settings: RawDevelopment, residentPixelLimit: Int) throws -> Surface? {
     let source = sensor.pixels
     let size = CGSize(width: source.width, height: source.height)
-    guard let exposure = try RawSensorExposure(masks: masks, size: size) else { return nil }
+    guard let exposure = try RawSensorExposure(masks: masks, size: size, luminance: sensor.luminance) else { return nil }
     let (raw, info) = try decoder(sensor.key.data, version: settings.decoderVersion)
     let orientation = settings.orientation == nil ? (info.sourceOrientation ?? .up) : .up
     let filter = RawSensorExposureFilter(exposure: exposure, orientation: orientation)

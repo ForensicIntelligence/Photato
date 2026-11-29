@@ -1,5 +1,19 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-28 — Step 840 — Select brightness bands with Camera Raw Luminance Range
+
+Luminance Range now works as a standalone mask and as a component of a compound mask. The native workspace can sample a point or area, adjust the four brightness limits, invert the range, and display its luminance map. Camera Raw uses the same exposure-neutral samples for the preview, original RAW development, and Photato API.
+
+An owned Adobe-authored DNG reopened with its original brightness limits. The live test sampled a different band, exercised Undo and Redo, and intersected it with a Linear Gradient. Implied rotation and crop remain aligned with the scene. Native archives preserve the editable range and positions in version 101.
+
+Forty-eight Adobe TIFFs document the range response on grayscale and colored scenes. The native render confirms stable coverage while global exposure changes. Adobe output still differs. The largest difference on these inputs follows the global Exposure stage and is recorded separately from the luminance mask. [Validation and measurements](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_840.md).
+
+Both optimized builds passed 527 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 6h 55m 27s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-840) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_840.md).
+
 ## 2026-11-28 — Step 839 — Edit Camera Raw compound gradient masks
 
 Camera Raw can add, subtract, or intersect ordered Linear and Radial Gradients inside a mask. Each component can be edited, inverted, enabled, arranged, and removed. The preview and Photato API share the same coverage rules. Native archives use version 100 only when the document requires it, so older readers cannot silently lose a compound-mask recipe.

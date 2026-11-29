@@ -3,8 +3,8 @@ import Foundation
 /// One immutable Float32 plane held in scratch storage. Each pass writes
 /// bounded chunks and preserves the operation order of the dense filters.
 package struct CameraRawScalarPlane: Sendable {
-  let width: Int
-  let height: Int
+  package let width: Int
+  package let height: Int
   private let storage: FileBackedSource
 
   init(width: Int, height: Int, filling fill: (Int, UnsafeMutableBufferPointer<Float>) throws -> Void) throws {
@@ -42,6 +42,13 @@ package struct CameraRawScalarPlane: Sendable {
 
   package subscript(index: Int) -> Float {
     withSamples { $0[index] }
+  }
+
+  package func sample(at point: PathPoint) -> Float? {
+    guard (0...1).contains(point.x), (0...1).contains(point.y) else { return nil }
+    let x = min(width - 1, Int(point.x * Double(width)))
+    let y = min(height - 1, Int(point.y * Double(height)))
+    return self[y * width + x]
   }
 
   func box(radius: Int) throws -> Self {

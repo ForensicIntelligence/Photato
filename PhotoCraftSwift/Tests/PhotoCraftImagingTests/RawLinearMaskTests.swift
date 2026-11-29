@@ -228,6 +228,118 @@ extension RawLinearMaskTests {
     XCTAssertEqual(explicitOutput, implicitOutput)
   }
 
+  private func bayerRamp() throws -> Data {
+    var data = try bayerSource()
+    let tiff = try TIFFContainer(data, metadata: false, additionalTags: [273, 279])
+    let offsetField = try XCTUnwrap(tiff.root.fields[273])
+    let lengthField = try XCTUnwrap(tiff.root.fields[279])
+    XCTAssertEqual(offsetField.count, 1)
+    XCTAssertEqual(lengthField.count, 1)
+    let offset = tiff.order.number(offsetField.data, 0, offsetField.data.count)
+    let count = tiff.order.number(lengthField.data, 0, lengthField.data.count)
+    XCTAssertEqual(count, 512 * 384 * 2)
+    let row = (0..<512).reduce(into: Data()) { bytes, x in
+      // One neutral sample per Bayer cell.
+      bytes.append(tiff.order.bytes(64 + (x / 2) * 15, 2))
+    }
+    data.replaceSubrange(offset..<(offset + count), with: (0..<384).reduce(into: Data()) { bytes, _ in
+      bytes.append(row)
+    })
+    return data
+  }
+
+  func testSourceLuminanceKeepsNeutralCoverageAcrossExposureCropAndRotation() throws {
+    let data = try bayerRamp()
+    let limit = try RawLuminanceRange(lowerFeather: 0.27, lowerFull: 0.27, upperFull: 0.63, upperFeather: 0.63)
+    let mask = RawLocalMask(name: "Midtones", full: PathPoint(0, 0), zero: PathPoint(1, 1),
+      adjustments: ["exposure": -1], luminance: limit)
+
+    func editedBand(_ exposure: Float) throws -> (pixels: Surface, columns: [Int]) {
+      var settings = RawDevelopment()
+      settings.exposure = exposure
+      let base = try RawSourceIO.render(data, settings: settings, depth: .u16).0
+      settings.localMasks = [mask]
+      let edited = try RawSourceIO.render(data, settings: settings, depth: .u16).0
+      let middle = edited.height / 2
+      let affected = (0..<base.width).filter { x in
+        edited.pixel(x: x, y: middle).g < base.pixel(x: x, y: middle).g
+      }
+      XCTAssertEqual(edited.pixel(x: 70, y: middle), base.pixel(x: 70, y: middle))
+      XCTAssertEqual(edited.pixel(x: 440, y: middle), base.pixel(x: 440, y: middle))
+      XCTAssertGreaterThan(affected.count, 130)
+      return (edited, affected)
+    }
+
+    let baseline = try editedBand(0)
+    XCTAssertEqual(try editedBand(-1).columns, baseline.columns)
+    var presented = RawDevelopment()
+    presented.localMasks = [mask]
+    presented.crop = try RawCropBounds(left: 0.125, top: 0.125, right: 0.875, bottom: 0.875)
+    presented.orientation = .right
+    let expectedCrop = try baseline.pixels.cropped(to: IntRect(x: 64, y: 48, width: 384, height: 288))
+    let expected = try RawOrientation.right.applying(to: expectedCrop)
+    XCTAssertEqual(try RawSourceIO.render(data, settings: presented, depth: .u16).0, expected)
+
+    var rgbOnly = RawDevelopment()
+    var contrast = mask
+    contrast[.exposure] = 0
+    contrast[.contrast] = 50
+    rgbOnly.localMasks = [contrast]
+    let rgb = try RawSourceIO.render(data, settings: rgbOnly, depth: .u16).0
+    let original = try RawSourceIO.render(data, settings: RawDevelopment(), depth: .u16).0
+    XCTAssertEqual(rgb.pixel(x: 70, y: 192), original.pixel(x: 70, y: 192))
+    XCTAssertNotEqual(rgb.pixel(x: 270, y: 192), original.pixel(x: 270, y: 192))
+  }
+
+  func testAdobeLuminanceXMPReadsAndWritesTheRangeAndSamplePoints() throws {
+    let xml = """
+    <x:xmpmeta xmlns:x="adobe:ns:meta/">
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+        <rdf:Description rdf:about="" xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/">
+          <crs:MaskGroupBasedCorrections><rdf:Seq><rdf:li>
+            <rdf:Description crs:What="Correction" crs:CorrectionName="Mask 1" crs:CorrectionActive="true"
+              crs:CorrectionSyncID="54560717AEBF4F308F929EE3EB5E7920" crs:LocalExposure2012="-0.25">
+              <crs:CorrectionMasks><rdf:Seq><rdf:li>
+                <rdf:Description crs:What="Mask/RangeMask" crs:MaskActive="true" crs:MaskName="Luminance Range 1"
+                  crs:MaskBlendMode="0" crs:MaskInverted="false" crs:MaskSyncID="1994B042220244C898E896704F3D1EB5">
+                  <crs:CorrectionRangeMask crs:Version="3" crs:Type="2" crs:Invert="false" crs:SampleType="1"
+                    crs:LumRange="0.000000 0.000000 0.309285 0.559285"
+                    crs:LuminanceDepthSampleInfo="1 0.190291 0.407326 0.090615 0.319506 0.289968 0.319506 0.090615 0.495146 0.289968 0.495146"/>
+                </rdf:Description>
+              </rdf:li></rdf:Seq></crs:CorrectionMasks>
+            </rdf:Description>
+          </rdf:li></rdf:Seq></crs:MaskGroupBasedCorrections>
+        </rdf:Description>
+      </rdf:RDF>
+    </x:xmpmeta>
+    """
+    let packet = Data(xml.utf8)
+    var recipe = try CameraRawXMP.read(packet, into: RawDevelopment())
+    let imported = try XCTUnwrap(recipe.localMasks?.first)
+    let range = try XCTUnwrap(imported.luminance)
+    XCTAssertEqual(range.upperFull, 0.309285)
+    XCTAssertEqual(range.upperFeather, 0.559285)
+    XCTAssertEqual(range.samplePoints?.count, 5)
+    XCTAssertEqual(imported[.exposure], -1)
+
+    var changed = imported
+    changed.name = "Darker range"
+    changed[.exposure] = -0.5
+    changed.inverted = true
+    recipe.localMasks = [changed]
+    for replacing in [packet, nil] {
+      let written = try CameraRawXMP.write(recipe, replacing: replacing)
+      XCTAssertTrue(String(decoding: written, as: UTF8.self).contains(#"crs:SampleType="1""#))
+      let reopened = try CameraRawXMP.read(written, into: RawDevelopment())
+      XCTAssertEqual(reopened.localMasks, recipe.localMasks)
+    }
+
+    let depth = Data(xml.replacingOccurrences(of: "crs:Type=\"2\"", with: "crs:Type=\"3\"").utf8)
+    XCTAssertEqual(try CameraRawXMP.read(depth, into: RawDevelopment()).localMasks, [])
+    let preserved = try CameraRawXMP.write(RawDevelopment(), replacing: depth)
+    XCTAssertTrue(String(decoding: preserved, as: UTF8.self).contains("LuminanceDepthSampleInfo"))
+  }
+
   func testCompoundGradientUsesOrderedAdobeCoverageOperations() throws {
     let size = CGSize(width: 360, height: 352)
     let point = PathPoint(0.5, 0.25)

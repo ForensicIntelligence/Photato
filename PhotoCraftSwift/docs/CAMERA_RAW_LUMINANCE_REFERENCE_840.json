@@ -1,0 +1,453 @@
+{
+  "adobeCameraRaw": "18.1.1",
+  "size": [
+    360,
+    352
+  ],
+  "bitDepth": 16,
+  "colorProfile": "sRGB IEC61966-2.1",
+  "iccSHA256": "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e",
+  "authoredRange": {
+    "Version": "3",
+    "Type": "2",
+    "Invert": "false",
+    "SampleType": "1",
+    "LumRange": "0.000000 0.000000 0.309285 0.559285",
+    "LuminanceDepthSampleInfo": "1 0.190291 0.407326 0.090615 0.319506 0.289968 0.319506 0.090615 0.495146 0.289968 0.495146"
+  },
+  "batches": {
+    "inputs": {
+      "commonSensor": "f0fe210c27721ecbfa486b05e13c7b9afef05e5a78df035194f82d63a34ff11f",
+      "count": 17,
+      "files": {
+        "cal-00": {
+          "adobeTIFF": "f1334b97c38e45d23e7ab5bd62e18177a4486e8ec053f4d970396c3251d4b39c"
+        },
+        "cal-01": {
+          "adobeTIFF": "ddfe2baee8f4a1b6f328c7d07559701570496c179454ad31355c2af96d565188"
+        },
+        "cal-02": {
+          "adobeTIFF": "32f2da34095b0658e5142af0838b359b162288d5826d6960673c26d4213fc8c4"
+        },
+        "cal-03": {
+          "adobeTIFF": "731cb937b1a8b2f46b312ec5e8298ef43c3abf6a80f9635965c76de4da6ffb9a"
+        },
+        "cal-04": {
+          "adobeTIFF": "231a29568220a7a03100240264762e0a8ebae1654c1e08909655152d9a40c398"
+        },
+        "cal-05": {
+          "adobeTIFF": "ae775c8784226d027b823d38162af3d00d50e17af3244f2e963b42b0548136f7"
+        },
+        "cal-06": {
+          "adobeTIFF": "335a209e73edcaf4872b2f1200d39478dc7caee19ede07bd553d865d4f3f0acf"
+        },
+        "cal-07": {
+          "adobeTIFF": "492ce232a19e0313c160e47030a2879407a7ca698717ba49e255cda3ae191d84"
+        },
+        "cal-08": {
+          "adobeTIFF": "a563f37f5b6bc983d7ce1a1919d1b1133ba5c4dd223f3b63d8fdca95c5874247"
+        },
+        "cal-09": {
+          "adobeTIFF": "1e66f46361bbff78d805ff41d4ae3f685f54f22d78f43995e0251da7d8acfd84"
+        },
+        "cal-10": {
+          "adobeTIFF": "926fb23fbdc8fcc0b3073467353254a78c198805acc1b22063cc9401c1b182e9"
+        },
+        "range-authored": {
+          "adobeTIFF": "f37ecdffe2e9a0d3faf9fc517b2532f39bb064a7b3dd6555c7127202c5c29326"
+        },
+        "range-dark-soft": {
+          "adobeTIFF": "22874a0f8b500ada92a0e5f65593f92af7d3250d554d456057279668ef3f0977"
+        },
+        "range-light-soft": {
+          "adobeTIFF": "5e6154b4665efb2ae01f1482631a09f3f8ac9d2fe554c3bf74807f90fb93d46c"
+        },
+        "range-middle-hard": {
+          "adobeTIFF": "3bbce7d479f5e2b0ca836cf7136aa1d45f7205aecf0b53662093779e9568433f"
+        },
+        "range-middle-inverted": {
+          "adobeTIFF": "21e4e9129d8da9fcbe053f40e3e186350e7db69334647c6f846767278544c22e"
+        },
+        "range-middle-soft": {
+          "adobeTIFF": "639c6be3b7e817c4ad37b632ec7d79ad0aff3eebda3f461ace5afb72359253a7"
+        }
+      }
+    },
+    "global-exposure-minus-one": {
+      "commonSensor": "f0fe210c27721ecbfa486b05e13c7b9afef05e5a78df035194f82d63a34ff11f",
+      "count": 14,
+      "files": {
+        "cal-00": {
+          "adobeTIFF": "3a50f29e78059b0bc3121f471c57511f52d11f8cb04f2f51bfb9fef6173ec57e"
+        },
+        "cal-01": {
+          "adobeTIFF": "cb72c526ba2ddaa69219b5d5990a0084735cea594f870318d54465af2afa71e7"
+        },
+        "cal-02": {
+          "adobeTIFF": "86345d0085ff2df0bf3c7552e1d663e19a22dc09c4760d9580fd51c7443209fe"
+        },
+        "cal-03": {
+          "adobeTIFF": "470ba6bff0748ae4fe0ecdd30e61cc4bcc970ce08557dc278da031c4854cfef1"
+        },
+        "cal-04": {
+          "adobeTIFF": "5d55600da127a797e5d4408d86f9f74a1f9649610636203c50b6e54dc493bbed"
+        },
+        "cal-05": {
+          "adobeTIFF": "2680b4972cb9bcf7bdb256802af5257163ee01ca1db9d662e1c7cc5355c94403"
+        },
+        "cal-06": {
+          "adobeTIFF": "085fc7bbaca96d89fb7a95ade490268fd92596221d7e05190b4c74937b254a0e"
+        },
+        "cal-07": {
+          "adobeTIFF": "8f0fe84e048b41a87c8c28e184987dd983e7aff68d4eb412de26fc945f4631b6"
+        },
+        "cal-08": {
+          "adobeTIFF": "d34a773ea18421dc1354cae035b36d3748a02c1429feaa4ee9459480ae403cb0"
+        },
+        "cal-09": {
+          "adobeTIFF": "95bafcbec21763326cf973515be77751577610d93f0529de60ce848eec73e1af"
+        },
+        "cal-10": {
+          "adobeTIFF": "17af8d41d74ba6bf0a35b491ac47daebe693d2b5f4ec86c3133e23b5be49742d"
+        },
+        "range-dark-soft": {
+          "adobeTIFF": "3079f5cd9d4f1302b27db3c392adf19766751c6a072ad9c651afc0d280ffbbd6"
+        },
+        "range-middle-hard": {
+          "adobeTIFF": "beccc4902e9de6eaf38bd86752ae0444a9d31146fb9516f9e8a86ff24d4a56a5"
+        },
+        "range-middle-soft": {
+          "adobeTIFF": "70b77484c52ce49f6f7c4073ec76118a321c9ebec16eebb9bb30e7c5d1d16117"
+        }
+      }
+    },
+    "chromatic-holdout": {
+      "commonSensor": "534342abdd500b78dfa29bc502a89ac1aa1c286c1b4c242be80b2957a3ef3832",
+      "count": 17,
+      "files": {
+        "cal-00": {
+          "adobeTIFF": "ec69268b253f0480076611437d7d6848b37c41da69a6798dde222339e137111e"
+        },
+        "cal-01": {
+          "adobeTIFF": "3d15a1bc39d8160cdd9e36b621a9626c2ddd9999c17d2abf15e61f3a644ffce2"
+        },
+        "cal-02": {
+          "adobeTIFF": "06f0afc2439d596484b1e699c51d30a89782263b46e8ccb9559dbc387232b445"
+        },
+        "cal-03": {
+          "adobeTIFF": "cb9af44e52a78954337d45a71e1652ae6aa61f6667bb72e511b8c20fc21f4cab"
+        },
+        "cal-04": {
+          "adobeTIFF": "0abc5b366eca2b50f7feae7f280261ca514eeb9332e422c3a998c7b7cef3ff4f"
+        },
+        "cal-05": {
+          "adobeTIFF": "879b089c227f4eae7787df282a63efde5e93ea68ba4ffad10c06c526db72affd"
+        },
+        "cal-06": {
+          "adobeTIFF": "ec06723ec029bfbe1b1d92f37f2017b990765da4eeb44c2f83b392e2dd828480"
+        },
+        "cal-07": {
+          "adobeTIFF": "785fefa32a24c603a2303e0947482cf1a94b067364b25873a1a07cec24361b0b"
+        },
+        "cal-08": {
+          "adobeTIFF": "225b2cef3c4aaa0bfe10b02579985803e3477bea44c6183f61b74ca4eb6c8ed1"
+        },
+        "cal-09": {
+          "adobeTIFF": "acf3a25c6f728ea4eb515a16a288b6746b03263ee0c97448d68ca597f8787a42"
+        },
+        "cal-10": {
+          "adobeTIFF": "a3196091ad87cef1e6bebcdda2e249640b64e279254f1dfb5ebde1074ecf2f46"
+        },
+        "range-authored": {
+          "adobeTIFF": "28c9a241a5231037328cb10ce7c4dd8c16ec2c9049e140ebef77323d52ceca69"
+        },
+        "range-dark-soft": {
+          "adobeTIFF": "c2f8c5b7e14461174da6ee955e2e777595fcfaef3ffef5e863d6b736ed5ad1bb"
+        },
+        "range-light-soft": {
+          "adobeTIFF": "1ab92e7814cdd6267ccdbb58cfe3ff8b49a54b9e8e7a74a6e68891b1cb2fe0d8"
+        },
+        "range-middle-hard": {
+          "adobeTIFF": "6d7e408960fcdd9aba8c159d5a4c93e0af185680fd351103dc79da02e3b17597"
+        },
+        "range-middle-inverted": {
+          "adobeTIFF": "edb99c11260bfb98c2926154479525b31567da96758655b76fb315ef24107537"
+        },
+        "range-middle-soft": {
+          "adobeTIFF": "a1309b1c5c9d211cf953314a5125029953a82fdee9de7ca65ad3c57324ea68d7"
+        }
+      }
+    }
+  },
+  "exposureInvariance": {
+    "range-middle-soft": {
+      "nominalCoverageRMSE": 0.0015499870217886003,
+      "maxAbsoluteCoverageDifference": 0.006304603780151907,
+      "neutralSelectedColumns": 152,
+      "globalMinusOneSelectedColumns": 152
+    },
+    "range-middle-hard": {
+      "nominalCoverageRMSE": 0.0018704205696482804,
+      "maxAbsoluteCoverageDifference": 0.025038996646083,
+      "neutralSelectedColumns": 95,
+      "globalMinusOneSelectedColumns": 95
+    },
+    "range-dark-soft": {
+      "nominalCoverageRMSE": 0.0027202318226334423,
+      "maxAbsoluteCoverageDifference": 0.013164055321630896,
+      "neutralSelectedColumns": 88,
+      "globalMinusOneSelectedColumns": 89
+    }
+  },
+  "chromaticHoldout": {
+    "CIE Y in linear sRGB": {
+      "all": 0.06289,
+      "color": 0.07167,
+      "neutral": 0.019781,
+      "rows": [
+        0.019781,
+        0.003457,
+        0.124056,
+        0.002811
+      ]
+    },
+    "CFA cell median": {
+      "all": 0.179914,
+      "color": 0.207289,
+      "neutral": 0.019793,
+      "rows": [
+        0.019793,
+        0.162189,
+        0.316792,
+        0.047366
+      ]
+    },
+    "Green": {
+      "all": 0.233928,
+      "color": 0.269687,
+      "neutral": 0.019824,
+      "rows": [
+        0.019824,
+        0.16206,
+        0.435604,
+        0.046689
+      ]
+    },
+    "Adobe rendered green": {
+      "all": 0.266263,
+      "color": 0.306666,
+      "neutral": 0.032633,
+      "rows": [
+        0.032633,
+        0.161943,
+        0.505579,
+        0.017207
+      ]
+    },
+    "Channel min": {
+      "all": 0.335383,
+      "color": 0.386829,
+      "neutral": 0.019846,
+      "rows": [
+        0.019846,
+        0.170637,
+        0.642914,
+        0.080337
+      ]
+    },
+    "Channel mean": {
+      "all": 0.372053,
+      "color": 0.429159,
+      "neutral": 0.019832,
+      "rows": [
+        0.019832,
+        0.323214,
+        0.514823,
+        0.427811
+      ]
+    },
+    "Adobe rendered value": {
+      "all": 0.489917,
+      "color": 0.565002,
+      "neutral": 0.03264,
+      "rows": [
+        0.03264,
+        0.578347,
+        0.506919,
+        0.605167
+      ]
+    },
+    "Channel max": {
+      "all": 0.507848,
+      "color": 0.585895,
+      "neutral": 0.019733,
+      "rows": [
+        0.019733,
+        0.651268,
+        0.436398,
+        0.644379
+      ]
+    }
+  },
+  "nativeProbe": {
+    "type": "Exposure-neutral Float32 scratch plane",
+    "clockwiseRotationMaxAbsoluteError": 0,
+    "testedFixtureTypes": [
+      "grayscale",
+      "chromatic"
+    ],
+    "coverageChecks": [
+      "cubic feather",
+      "plateau",
+      "hard edge",
+      "invalid recipe rejection",
+      "JSON round-trip"
+    ]
+  },
+  "nativeTIFFComparison": {
+    "native-neutral": {
+      "range-authored": {
+        "meanAbsoluteCodeError": 447.94861,
+        "maximumCodeError": 2575,
+        "nativeUnchangedPixels": 54208,
+        "nativeChangedPixels": 72512,
+        "adobeChangedPixels": 67232,
+        "nativeAndAdobeChangedPixelIoU": 0.927184
+      },
+      "range-dark-soft": {
+        "meanAbsoluteCodeError": 549.42638,
+        "maximumCodeError": 4277,
+        "nativeUnchangedPixels": 75680,
+        "nativeChangedPixels": 51040,
+        "adobeChangedPixels": 47520,
+        "nativeAndAdobeChangedPixelIoU": 0.917808
+      },
+      "range-light-soft": {
+        "meanAbsoluteCodeError": 699.22685,
+        "maximumCodeError": 3035,
+        "nativeUnchangedPixels": 67232,
+        "nativeChangedPixels": 59488,
+        "adobeChangedPixels": 63008,
+        "nativeAndAdobeChangedPixelIoU": 0.901639
+      },
+      "range-middle-hard": {
+        "meanAbsoluteCodeError": 1014.44444,
+        "maximumCodeError": 16826,
+        "nativeUnchangedPixels": 91872,
+        "nativeChangedPixels": 34848,
+        "adobeChangedPixels": 36960,
+        "nativeAndAdobeChangedPixelIoU": 0.773913
+      },
+      "range-middle-inverted": {
+        "meanAbsoluteCodeError": 803.8338,
+        "maximumCodeError": 4589,
+        "nativeUnchangedPixels": 25344,
+        "nativeChangedPixels": 101376,
+        "adobeChangedPixels": 101024,
+        "nativeAndAdobeChangedPixelIoU": 0.903974
+      },
+      "range-middle-soft": {
+        "meanAbsoluteCodeError": 869.61528,
+        "maximumCodeError": 4438,
+        "nativeUnchangedPixels": 44352,
+        "nativeChangedPixels": 82368,
+        "adobeChangedPixels": 82368,
+        "nativeAndAdobeChangedPixelIoU": 0.910204
+      }
+    },
+    "native-global-minus-one": {
+      "range-dark-soft": {
+        "meanAbsoluteCodeError": 7608.43194,
+        "maximumCodeError": 17061,
+        "nativeUnchangedPixels": 75328,
+        "nativeChangedPixels": 51392,
+        "adobeChangedPixels": 47872,
+        "nativeAndAdobeChangedPixelIoU": 0.931507
+      },
+      "range-middle-hard": {
+        "meanAbsoluteCodeError": 6717.13796,
+        "maximumCodeError": 19247,
+        "nativeUnchangedPixels": 92576,
+        "nativeChangedPixels": 34144,
+        "adobeChangedPixels": 38016,
+        "nativeAndAdobeChangedPixelIoU": 0.767241
+      },
+      "range-middle-soft": {
+        "meanAbsoluteCodeError": 6080.62546,
+        "maximumCodeError": 17061,
+        "nativeUnchangedPixels": 44000,
+        "nativeChangedPixels": 82720,
+        "adobeChangedPixels": 83072,
+        "nativeAndAdobeChangedPixelIoU": 0.906883
+      }
+    },
+    "native-chromatic": {
+      "range-authored": {
+        "meanAbsoluteCodeError": 1457.29316,
+        "maximumCodeError": 13030,
+        "nativeUnchangedPixels": 19894,
+        "nativeChangedPixels": 106826,
+        "adobeChangedPixels": 104963,
+        "nativeAndAdobeChangedPixelIoU": 0.975312
+      },
+      "range-dark-soft": {
+        "meanAbsoluteCodeError": 1825.3369,
+        "maximumCodeError": 15037,
+        "nativeUnchangedPixels": 31642,
+        "nativeChangedPixels": 95078,
+        "adobeChangedPixels": 93178,
+        "nativeAndAdobeChangedPixelIoU": 0.960347
+      },
+      "range-light-soft": {
+        "meanAbsoluteCodeError": 1525.9084,
+        "maximumCodeError": 13284,
+        "nativeUnchangedPixels": 100904,
+        "nativeChangedPixels": 25816,
+        "adobeChangedPixels": 27804,
+        "nativeAndAdobeChangedPixelIoU": 0.869987
+      },
+      "range-middle-hard": {
+        "meanAbsoluteCodeError": 1546.33567,
+        "maximumCodeError": 22926,
+        "nativeUnchangedPixels": 104375,
+        "nativeChangedPixels": 22345,
+        "adobeChangedPixels": 26406,
+        "nativeAndAdobeChangedPixelIoU": 0.782226
+      },
+      "range-middle-inverted": {
+        "meanAbsoluteCodeError": 1815.84238,
+        "maximumCodeError": 15485,
+        "nativeUnchangedPixels": 14190,
+        "nativeChangedPixels": 112530,
+        "adobeChangedPixels": 112211,
+        "nativeAndAdobeChangedPixelIoU": 0.959723
+      },
+      "range-middle-soft": {
+        "meanAbsoluteCodeError": 1415.31781,
+        "maximumCodeError": 18829,
+        "nativeUnchangedPixels": 70354,
+        "nativeChangedPixels": 56366,
+        "adobeChangedPixels": 62783,
+        "nativeAndAdobeChangedPixelIoU": 0.864208
+      }
+    }
+  },
+  "globalExposureStageProbe": {
+    "cal-00": {
+      "current": 7325.3491,
+      "sensorStage": 2153.4731
+    },
+    "range-dark-soft": {
+      "current": 7608.4319,
+      "sensorStage": 2598.5181
+    },
+    "range-middle-hard": {
+      "current": 6717.138,
+      "sensorStage": 2828.8352
+    },
+    "range-middle-soft": {
+      "current": 6080.6255,
+      "sensorStage": 2369.231
+    }
+  }
+}

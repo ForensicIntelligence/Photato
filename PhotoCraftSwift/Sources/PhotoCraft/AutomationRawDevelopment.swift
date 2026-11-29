@@ -264,20 +264,33 @@ enum RawLinearMaskAPI {
       "required": ["angleDegrees", "feather"], "properties": [
         "angleDegrees": ["type": "number", "minimum": -360, "maximum": 360],
         "feather": ["type": "number", "minimum": 0, "maximum": 100]]]
+    let light: [String: Any] = ["type": "number", "minimum": 0, "maximum": 1]
+    let luminanceKeys = ["lowerFeather", "lowerFull", "upperFull", "upperFeather"]
+    let sample: [String: Any] = ["type": "object", "additionalProperties": false,
+      "required": ["x", "y"], "properties": ["x": light, "y": light]]
+    var luminanceFields = Dictionary(uniqueKeysWithValues: luminanceKeys.map { ($0, light) })
+    luminanceFields["samplePoints"] = ["type": "array", "items": sample,
+      "anyOf": [["minItems": 1, "maxItems": 1], ["minItems": 5, "maxItems": 5]]]
+    let luminance: [String: Any] = ["type": "object", "additionalProperties": false,
+      "required": luminanceKeys, "properties": luminanceFields]
+    let shapes = ["radial": radial, "luminance": luminance]
     let operation: [String: Any] = ["type": "string", "enum": RawMaskOperation.allCases.map(\.rawValue)]
     let componentFields: [String: Any] = ["id": id, "name": name, "full": point, "zero": point,
       "inverted": ["type": "boolean"], "enabled": ["type": "boolean"], "operation": operation]
     let component: [String: Any] = ["type": "object", "additionalProperties": false,
-      "required": componentFields.keys.sorted(), "properties": componentFields.merging(["radial": radial]) { _, new in new }]
-    let optional: [String: Any] = ["radial": radial, "primaryEnabled": ["type": "boolean"], "primaryOperation": operation,
+      "required": componentFields.keys.sorted(), "properties": componentFields.merging(shapes) { _, new in new },
+      "not": ["required": ["radial", "luminance"]]]
+    let optional: [String: Any] = ["radial": radial, "luminance": luminance,
+      "primaryEnabled": ["type": "boolean"], "primaryOperation": operation,
       "additionalComponents": ["type": "array", "items": component]]
     let mask: [String: Any] = ["type": "object", "additionalProperties": false,
-      "required": properties.keys.sorted(), "properties": properties.merging(optional) { _, new in new }]
+      "required": properties.keys.sorted(), "properties": properties.merging(optional) { _, new in new },
+      "not": ["required": ["radial", "luminance"]]]
     return ["anyOf": [["type": "null"], ["type": "array", "items": mask, "maxItems": RawLinearMask.maximumCount]]]
   }
 
   static var capabilities: [String: Any] { [
-    "settingsKey": "localMasks", "maskType": "linearGradient", "maskTypes": ["linearGradient", "radialGradient"],
+    "settingsKey": "localMasks", "maskType": "linearGradient", "maskTypes": ["linearGradient", "radialGradient", "luminanceRange"],
     "radialCoordinates": "full and zero contain opposite rotated corners; radial angle is in sensor-pixel space.",
     "command": "raw.develop",
     "inspectCommand": "raw.inspect", "maximumMasks": RawLinearMask.maximumCount,
@@ -285,7 +298,9 @@ enum RawLinearMaskAPI {
     "compoundOperations": RawMaskOperation.allCases.map(\.rawValue),
     "componentOrder": "Apply additionalComponents in array order after the primary gradient.",
     "compoundNativeArchiveVersion": RawDevelopment.compoundMaskArchiveVersion,
-    "interchange": "Adobe Camera Raw MaskGroupBasedCorrections with ordered editable linear and radial gradients.",
+    "luminanceNativeArchiveVersion": RawDevelopment.luminanceMaskArchiveVersion,
+    "luminanceCoordinates": "Four ascending brightness limits in [0, 1], sampled from the exposure-neutral source.",
+    "interchange": "Adobe Camera Raw MaskGroupBasedCorrections with ordered editable gradients and Luminance Range.",
     "adobePhotoshopV2": "The published LightroomEdits contract has no local gradient mask option.",
   ] }
 }

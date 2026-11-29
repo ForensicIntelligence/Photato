@@ -858,7 +858,26 @@ For a readable account of the project from the beginning, see [Photato developme
 | 837 | 2026-11-28 | [Calibrate Camera Raw Radial Gradient feather](#dev-step-837) |
 | 838 | 2026-11-28 | [Apply masked exposure before the Camera Raw tone curve](#dev-step-838) |
 | 839 | 2026-11-28 | [Edit Camera Raw compound gradient masks](#dev-step-839) |
+| 840 | 2026-11-28 | [Select brightness bands with Camera Raw Luminance Range](#dev-step-840) |
 <!-- history-index:end -->
+
+<a id="dev-step-840"></a>
+
+## 2026-11-28 — Step 840 — Select brightness bands with Camera Raw Luminance Range
+
+**Qualified source checkpoint.** The base is build 839 at `20cded17a7952ab45d2b73a17d436a1ec90dccf1`.
+
+Luminance Range now works as a standalone mask and as a component of a compound mask. The native workspace can sample a point or area, adjust the four brightness limits, invert the range, and display its luminance map. Camera Raw uses the same exposure-neutral samples for the preview, original RAW development, and Photato API.
+
+An owned Adobe-authored DNG reopened with its original brightness limits. The live test sampled a different band, exercised Undo and Redo, and intersected it with a Linear Gradient. Implied rotation and crop remain aligned with the scene. Native archives preserve the editable range and positions in version 101.
+
+Forty-eight Adobe TIFFs document the range response on grayscale and colored scenes. The native render confirms stable coverage while global exposure changes. Adobe output still differs. The largest difference on these inputs follows the global Exposure stage and is recorded separately from the luminance mask. [Validation and measurements](SOURCE_PUBLICATION_840.md).
+
+The first XMP write lost the sample mode because Foundation merged two similarly named attributes. Ordering the Type attribute before SampleType retained both and produced the compact structure recorded from Camera Raw. Repeated the image and API checks after correcting the serializer.
+
+Both optimized builds passed 527 selected tests on Apple Silicon and translated Intel. The extracted Universal ZIP passed a signature check and offscreen smoke tests on both slices.
+
+**Development progress.** 23d 6h 55m 27s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 <a id="dev-step-839"></a>
 

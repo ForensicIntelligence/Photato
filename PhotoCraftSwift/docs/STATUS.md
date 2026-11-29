@@ -1,3 +1,5 @@
+> **Source checkpoint 840.** Camera Raw supports Luminance Range masks, point and area sampling, and compound gradient refinements. Native archive version 101 preserves editable range settings. Both optimized builds passed 527 selected tests. [Qualification](SOURCE_PUBLICATION_840.md).
+
 > **Source checkpoint 839.** Camera Raw supports editable Add, Subtract and Intersect operations with linear and radial gradients. Native archive version 100 preserves compound recipes. Both optimized builds passed 524 selected tests. [Qualification](SOURCE_PUBLICATION_839.md).
 
 > **Source checkpoint 838.** Camera Raw applies masked exposure in the decoder’s linear stage and keeps untouched pixels exact. Average channel error fell to 20.70–35.23 codes on three Adobe TIFF references. Both optimized builds passed 509 selected tests. [Qualification](SOURCE_PUBLICATION_838.md).
