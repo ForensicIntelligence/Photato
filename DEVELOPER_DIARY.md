@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **929** · The 10 most recent entries, newest first.
+Source build **930** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 930 — Preserve empty and painted Photoshop mask channels
+
+Editable PSD and PSB saves preserve Photoshop’s empty and painted pixel masks beside a linked Reveal All vector mask. The first brush stroke stores just its affected region.
+
+Each export matched all 2,226 samples in each of the two mask channels, all 19,200 editable RGBA pixels and all 19,200 merged RGB pixels for the painted-mask reference. The empty and painted mask records also match. Photoshop reopened the PSB and exposed both editable mask controls.
+
+Both optimized Mac slices passed 890 selected tests. The signed Universal macOS 14+ app passed signature and offscreen launch checks. The ZIP SHA-256 is `272e8fe3ccdb48516ea65c16d485b2c801b801c834bb5e8d1740c21c2125f3b7`.
+
+**Development progress.** 24d 23h 39m 21s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-930) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_930.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 929 — Rasterize fill content and keep its masks
 
@@ -107,15 +119,3 @@ Both architectures passed 868 selected tests. The output audit now records 114 p
 **Development progress.** 24d 17h 46m 44s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-921) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_921.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 920 — Keep Adobe Arch Warp editable in Smart Objects
-
-Photato now opens the Adobe Arch Warp mesh as an editable preset on supported Smart Objects. New Arch edits use the observed circular geometry. Earlier Photato documents keep their original preset geometry.
-
-Both optimized builds preserved all 33,408 stored layer RGBA16 pixels in each of two owned Photoshop captures on PSD export. A separate PSB reopened in Photoshop with editable vertical Arch at −60%.
-
-Both architectures passed 867 selected tests. The output audit records 114 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 a4a7fa08c2f149d38a8f91f73c2fc606cb6cd81d67f3d9a731d3a1784dcb3582.
-
-**Development progress.** 24d 18h 14m 41s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-920) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_920.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

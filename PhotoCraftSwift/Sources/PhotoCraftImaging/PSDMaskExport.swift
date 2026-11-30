@@ -49,3 +49,91 @@ enum PSDMaskExport {
     output.maskProperties = properties;return output
   }
 }
+
+extension PSDMaskExport {
+  struct Channel {
+    let id: Int
+    /// A declared channel with no samples still has its compression word.
+    let samples: Surface?
+  }
+
+  struct Plan {
+    let data: Data
+    let channels: [Channel]
+  }
+
+  static func plan(for layer: Layer, in document: CraftDocument) throws -> Plan {
+    let vector = layer.vectorMask
+    let mask = layer.mask
+    var record = PSDWriter()
+
+    if mask == nil, let vector, let generated = vector.rawCoverage(in: document) {
+      record.n(generated.y, 4)
+      record.n(generated.x, 4)
+      record.n(generated.y + generated.samples.height, 4)
+      record.n(generated.x + generated.samples.width, 4)
+      record.n(generated.outside == 0 ? 0 : 255, 1)
+      record.n(24, 1)
+      record.n(12, 1)
+      record.n(Int((vector.density * 255).rounded()), 1)
+      record.n(Int(truncatingIfNeeded: vector.feather.bitPattern), 8)
+      return Plan(data: record.data, channels: [Channel(id: -2, samples: generated.samples)])
+    }
+
+    guard mask != nil || vector != nil else { return Plan(data: Data(), channels: []) }
+    let properties = layer.effectiveMaskProperties
+    let transform = layer.maskCoordinateTransform
+    guard transform.a == 1, transform.b == 0, transform.c == 0, transform.d == 1,
+      transform.tx == transform.tx.rounded(), transform.ty == transform.ty.rounded(),
+      properties.outside == 0 || properties.outside == 1
+    else {
+      throw CraftError.unsupported(
+        "PSD export of resampled or transformed mask bounds is not ported yet. Save the editable .photato original."
+      )
+    }
+
+    let flags = (properties.linked ? 0 : 1) | (properties.enabled ? 0 : 2) | (properties.inverted ? 4 : 0)
+    let outside = properties.outside == 0 ? 0 : 255
+    let emptyUserMask = layer.hasEmptyPSDUserMask
+    let userSamples = emptyUserMask ? nil : mask
+    let x = Int(transform.tx)
+    let y = Int(transform.ty)
+    let bounds = [y, x, y + (userSamples?.height ?? 0), x + (userSamples?.width ?? 0)]
+
+    if mask != nil, case .raster = layer.content, let vector,
+      vector.path.isEmpty, !vector.path.inverted, vector.enabled, vector.linked, vector.density == 1, vector.feather == 0,
+      outside == 255, flags == 0, properties.density == 1, properties.feather == 0
+    {
+      // A linked Reveal All vector mask leaves the raster user mask unchanged.
+      // Photoshop stores that coverage in both channels and retains the real
+      // rectangle independently. A generated empty rectangle starts at zero.
+      for coordinate in emptyUserMask ? [0, 0, 0, 0] : bounds { record.n(coordinate, 4) }
+      record.n(outside, 1)
+      record.n(8, 1)
+      record.n(flags, 1)
+      record.n(outside, 1)
+      for coordinate in bounds { record.n(coordinate, 4) }
+      return Plan(data: record.data, channels: [
+        Channel(id: -2, samples: userSamples), Channel(id: -3, samples: userSamples),
+      ])
+    }
+
+    for coordinate in bounds { record.n(coordinate, 4) }
+    record.n(outside, 1)
+    let parameters = properties.density != 1 || properties.feather != 0 || vector != nil
+    record.n(flags | (parameters ? 16 : 0), 1)
+    if parameters {
+      record.n(vector == nil ? 3 : 15, 1)
+      record.n(Int((properties.density * 255).rounded()), 1)
+      record.n(Int(truncatingIfNeeded: properties.feather.bitPattern), 8)
+      if let vector {
+        record.n(Int((vector.density * 255).rounded()), 1)
+        record.n(Int(truncatingIfNeeded: vector.feather.bitPattern), 8)
+      }
+    } else {
+      record.n(0, 2)
+    }
+    let channels = mask == nil ? [] : [Channel(id: -2, samples: userSamples)]
+    return Plan(data: record.data, channels: channels)
+  }
+}

@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
+
 **Source checkpoint 929.** Rasterize editable fill content while keeping both masks. [Qualification](docs/SOURCE_PUBLICATION_929.md).
 
 **Source checkpoint 928.** Reveal Selection and Hide Selection preserve editable pixel-mask bounds. [Qualification](docs/SOURCE_PUBLICATION_928.md).

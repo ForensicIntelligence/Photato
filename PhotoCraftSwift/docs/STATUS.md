@@ -1,3 +1,5 @@
+> **Source checkpoint 930.** Preserve empty and painted Photoshop user-mask channels. [Qualification](SOURCE_PUBLICATION_930.md)
+
 > **Source checkpoint 929.** Rasterize editable fill content while keeping both masks. [Qualification](SOURCE_PUBLICATION_929.md)
 
 > **Source checkpoint 928.** Reveal Selection and Hide Selection preserve editable pixel-mask bounds. [Qualification](SOURCE_PUBLICATION_928.md)

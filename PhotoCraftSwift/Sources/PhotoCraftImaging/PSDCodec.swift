@@ -1112,6 +1112,7 @@ public enum PSDCodec {
           outside: properties.outside, paging: colorMode == .rgb ? paging : nil)
         layer.maskProperties = properties
         layer.maskProperties?.transform = .translation(Double(b.x - layer.x), Double(b.y - layer.y))
+        if b.width == 0 && b.height == 0 { layer.maskProperties?.psdEmptyUserMask = true }
       } else if depth == 8, colorMode == .rgb, rasterRows > 0, let metadata = record.mask,
         metadata.real == nil, metadata.flags == 8 || metadata.flags == 24,
         !metadata.bounds.empty, let channel = planes[-2], var vector = layer.vectorMask, !vector.path.isEmpty
@@ -1564,15 +1565,13 @@ public enum PSDCodec {
     let recordsLength = try output.reserveLength(format.sectionLengthBytes)
     let recordsStart = output.count
     var channelLengthOffsets: [[Int]] = []
-    let generatedMasks = entries.map { layer, _ in
-      layer.mask == nil ? layer.vectorMask?.rawCoverage(in: doc) : nil
-    }
+    let maskPlans = try entries.map { layer, _ in try PSDMaskExport.plan(for: layer, in: doc) }
     // TIFF's external merged raster describes transparency with ExtraSamples and MTrn.
     // A negative PSD layer count would consume its first extra sample as opacity.
     try records.n(includeComposite && mergedTransparency ? -entries.count : entries.count, 2)
     for (index, entry) in entries.enumerated() {
       let (layer, section) = entry
-      let generatedMask = generatedMasks[index]
+      let maskPlan = maskPlans[index]
       let shapeTags = try layer.shape == nil ? [] : PSDLiveShape.write(layer, document: doc)
       let shapeBounds = try layer.shape?.renderBounds()
       let surface: Surface?
@@ -1639,8 +1638,7 @@ public enum PSDCodec {
       try records.n(width == 0 ? 0 : originX, 4)
       try records.n(height == 0 ? 0 : originY + height, 4)
       try records.n(width == 0 ? 0 : originX + width, 4)
-      let hasMaskChannel = layer.mask != nil || generatedMask != nil
-      let channelIDs = Array(0..<colorChannels) + (layer.isBackground ? [] : [-1]) + (hasMaskChannel ? [-2] : [])
+      let channelIDs = Array(0..<colorChannels) + (layer.isBackground ? [] : [-1]) + maskPlan.channels.map(\.id)
       try records.n(channelIDs.count, 2)
       var lengths: [Int] = []
       for id in channelIDs {
@@ -1663,54 +1661,7 @@ public enum PSDCodec {
       try records.n((layer.visible ? 0 : 2) | (layer.protection.locksTransparency ? 1 : 0) | pixelCacheFlags, 1)
       try records.n(0, 1)
       var extra = PSDWriter()
-      if let generated = generatedMask, let vector = layer.vectorMask {
-        var m = PSDWriter()
-        m.n(generated.y, 4)
-        m.n(generated.x, 4)
-        m.n(generated.y + generated.samples.height, 4)
-        m.n(generated.x + generated.samples.width, 4)
-        m.n(generated.outside == 0 ? 0 : 255, 1)
-        m.n(24, 1) // Generated mask with vector parameters.
-        m.n(12, 1) // Density and Feather belong to the vector path.
-        m.n(Int((vector.density * 255).rounded()), 1)
-        m.n(Int(truncatingIfNeeded: vector.feather.bitPattern), 8)
-        extra.section(m.data)
-      } else if layer.mask != nil || layer.vectorMask != nil {
-        let mask = layer.mask
-        let p = layer.effectiveMaskProperties
-        let t = layer.maskCoordinateTransform
-        guard t.a == 1, t.b == 0, t.c == 0, t.d == 1, t.tx == t.tx.rounded(),
-          t.ty == t.ty.rounded(), p.outside == 0 || p.outside == 1
-        else {
-          throw CraftError.unsupported(
-            "PSD export of resampled or transformed mask bounds is not ported yet. Save the editable .photato original."
-          )
-        }
-        var m = PSDWriter()
-        m.n(Int(t.ty), 4)
-        m.n(Int(t.tx), 4)
-        m.n(Int(t.ty) + (mask?.height ?? 0), 4)
-        m.n(Int(t.tx) + (mask?.width ?? 0), 4)
-        m.n(p.outside == 0 ? 0 : 255, 1)
-        let parameters = p.density != 1 || p.feather != 0 || layer.vectorMask != nil
-        m.n(
-          (p.linked ? 0 : 1) | (p.enabled ? 0 : 2) | (p.inverted ? 4 : 0) | (parameters ? 16 : 0), 1
-        )
-        if parameters {
-          m.n(layer.vectorMask == nil ? 3 : 15, 1)
-          m.n(Int((p.density * 255).rounded()), 1)
-          m.n(Int(truncatingIfNeeded: p.feather.bitPattern), 8)
-          if let vector = layer.vectorMask {
-            m.n(Int((vector.density * 255).rounded()), 1)
-            m.n(Int(truncatingIfNeeded: vector.feather.bitPattern), 8)
-          }
-        } else {
-          m.n(0, 2)
-        }
-        extra.section(m.data)
-      } else {
-        extra.n(0, 4)
-      }
+      extra.section(maskPlan.data)
       extra.n(0, 4)
       let name = Data(layer.name.utf8.prefix(255))
       extra.n(name.count, 1)
@@ -1899,8 +1850,8 @@ public enum PSDCodec {
         PSDStoredRows($0, kind: .layer,
           minimumPixels: $0.tileCount == 0 ? SmartObjectIO.maximumCanvasPixels : Surface.maximumDensePixels)
       } : nil
-      let mask = layer.mask ?? generatedMasks[entryIndex]?.samples
-      let storedMaskRows = mask.flatMap { PSDStoredRows($0, kind: .mask) }
+      let maskChannels = maskPlans[entryIndex].channels
+      let firstMaskChannel = colorChannels + (layer.isBackground ? 0 : 1)
       let nativeSupports: [PSDNativeRowSupport?]
       if let native = layer.nativeMode, native.requiresPagedArchive {
         nativeSupports = try (0...native.mode.componentCount).map { component in
@@ -1910,10 +1861,10 @@ public enum PSDCodec {
       } else { nativeSupports = [] }
       for channel in 0..<channelLengthOffsets[entryIndex].count {
         let start = output.count
-        let isMask = channel == colorChannels + (layer.isBackground ? 0 : 1)
-        let source = isMask ? mask : surface
+        let isMask = channel >= firstMaskChannel
+        let source = isMask ? maskChannels[channel - firstMaskChannel].samples : surface
         if let source {
-          let storedRows = isMask ? storedMaskRows : storedLayerRows
+          let storedRows = isMask ? PSDStoredRows(source, kind: .mask) : storedLayerRows
           let nativeSupport = !isMask && nativeSupports.indices.contains(channel) ? nativeSupports[channel] : nil
           let repeatedRows: ((Int) -> Int)?
           if let storedRows { repeatedRows = { storedRows.repeatedRows(from: $0) } }

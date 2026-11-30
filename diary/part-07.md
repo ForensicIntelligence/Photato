@@ -141,13 +141,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:929 -->
+<!-- current-status-step:930 -->
 
-Layer → Rasterize → Fill Content converts Solid Color, Gradient Fill and Pattern Fill layers to pixels while keeping their pixel and vector masks. Undo restores the editable fill.
+Editable PSD and PSB saves preserve Photoshop’s empty and painted pixel masks beside a linked Reveal All vector mask. The first brush stroke stores just its affected region.
 
-Both optimized Mac slices matched all 19,200 editable RGBA pixels, 19,200 merged RGB pixels and 60 vector path bytes against the captured Photoshop RGB8 Solid Color result in PSD and PSB.
+Each export matched all 2,226 samples in each of the two mask channels, all 19,200 editable RGBA pixels and all 19,200 merged RGB pixels for the painted-mask reference. The empty and painted mask records also match. Photoshop reopened the PSB and exposed both editable mask controls.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-929) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_929.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-930) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_930.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1282,5 +1282,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 927 | [Keep pixel-mask bounds when rasterizing vector masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-927) |
 | 2026-11-30 | 928 | [Preserve the bounds of masks made from selections](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-928) |
 | 2026-11-30 | 929 | [Rasterize fill content and keep its masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-929) |
+| 2026-11-30 | 930 | [Preserve empty and painted Photoshop mask channels](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-930) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

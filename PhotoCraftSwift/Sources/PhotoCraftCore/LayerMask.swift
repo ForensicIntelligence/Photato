@@ -15,6 +15,8 @@ public struct MaskProperties: Codable, Equatable, Sendable {
   public var feather: Double = 0
   /// PSD layer masks on placed objects can already include the saved Warp.
   public var storedAfterWarp: Bool?
+  /// PSD can store a present user mask that consists entirely of its outside value.
+  package var psdEmptyUserMask: Bool?
   public init() {}
   public func validate() throws { try validate(featherRange: Self.layerFeatherRange) }
 
@@ -35,6 +37,11 @@ extension Layer {
   }
   public var maskCoordinateTransform: Transform2D {
     coordinateTransform * effectiveMaskProperties.transform
+  }
+  package var hasEmptyPSDUserMask: Bool {
+    guard let mask, let maskProperties, maskProperties.psdEmptyUserMask == true,
+      mask.width == 1, mask.height == 1 else { return false }
+    return mask.pixel(x: 0, y: 0).r == maskProperties.outside
   }
   /// Keep an unlinked mask in document space when only its layer changes position/geometry.
   public mutating func preserveUnlinkedMask(from old: Layer) throws {
@@ -360,6 +367,16 @@ extension Layer {
     let local = try
       (maskCoordinateTransform.inverted() * .translation(Double(rect.x), Double(rect.y)))
       .bounds(width: rect.width, height: rect.height)
+    if hasEmptyPSDUserMask {
+      var properties = effectiveMaskProperties
+      let outside = properties.outside
+      mask = try Surface(width: local.width, height: local.height, depth: source.depth,
+        fill: Pixel(outside, outside, outside))
+      properties.transform = properties.transform * .translation(Double(local.x), Double(local.y))
+      properties.psdEmptyUserMask = nil
+      maskProperties = properties
+      return
+    }
     let x = min(0, local.x)
     let y = min(0, local.y)
     let right = max(source.width, local.x + local.width)
@@ -376,6 +393,7 @@ extension Layer {
       }
     }
     p.transform = p.transform * .translation(Double(x), Double(y))
+    p.psdEmptyUserMask = nil
     mask = expanded
     maskProperties = p
   }

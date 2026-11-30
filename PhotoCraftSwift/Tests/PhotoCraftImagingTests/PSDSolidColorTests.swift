@@ -267,7 +267,10 @@ extension PSDSolidColorTests {
     let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
       .appendingPathComponent("Fixtures/PSDFillRasterize", isDirectory: true)
     let input = directory.appendingPathComponent("Owned-Fill929-Before.psd")
-    let expected = try PSDCodec.read(directory.appendingPathComponent("Adobe-Fill929-After.psd"))
+    let reference = try Data(contentsOf: directory.appendingPathComponent("Adobe-Fill929-After.psd"))
+    let expected = try PSDCodec.read(reference)
+    let expectedMask = try fillMaskRecord(reference, format: .psd)
+    XCTAssertEqual(expectedMask.channels, [-2: 2, -3: 2])
     var model = try PSDCodec.read(input)
     let fill = try XCTUnwrap(model.layers.first(where: { $0.name == "Color Fill 1" }))
     let mask = try XCTUnwrap(fill.vectorMask)
@@ -283,8 +286,12 @@ extension PSDSolidColorTests {
     XCTAssertNil(result.sourceTags?["SoCo"])
     for format in [PSDFileFormat.psd, .psb] {
       let bytes = try PSDCodec.writeRasterLayers(model, compression: .raw, format: format)
+      let savedMask = try fillMaskRecord(bytes, format: format)
+      XCTAssertEqual(savedMask.data, expectedMask.data)
+      XCTAssertEqual(savedMask.channels, expectedMask.channels)
       let decoded = try PSDCodec.read(bytes)
       let layer = try XCTUnwrap(decoded.layers.first(where: { $0.name == fill.name }))
+      XCTAssertTrue(layer.hasEmptyPSDUserMask)
       XCTAssertEqual(layer.vectorMask?.path, mask.path)
       let actual = try Renderer.layerSurface(layer, in: decoded)
       let wanted = try Renderer.layerSurface(referenceLayer, in: expected)
@@ -292,5 +299,107 @@ extension PSDSolidColorTests {
       let merged = try Renderer.composite(decoded)
       XCTAssertNil(try merged.changedTileBounds(comparedTo: Renderer.composite(expected)))
     }
+  }
+}
+
+
+extension PSDSolidColorTests {
+  private func fillMaskRecord(_ bytes: Data, format: PSDFileFormat) throws -> (data: Data, channels: [Int: Int]) {
+    var input = PSDReader(data: bytes, offset: 26)
+    _ = try input.section()
+    _ = try input.section()
+    var payload = try input.section(lengthBytes: format.sectionLengthBytes)
+    var records = try payload.section(lengthBytes: format.sectionLengthBytes)
+    let count = abs(try records.i16())
+    for _ in 0..<count {
+      _ = try records.view(16)
+      let channelCount = try records.u16()
+      var channels = [Int: Int]()
+      for _ in 0..<channelCount {
+        let id = try records.i16()
+        let dataLength = try records.length(format.sectionLengthBytes)
+        if id == -2 || id == -3 { channels[id] = dataLength }
+      }
+      _ = try records.view(12)
+      var extra = try records.section()
+      let mask = try extra.section().data
+      _ = try extra.section()
+      let name = try extra.string(Int(try extra.u8()))
+      if name == "Color Fill 1" { return (mask, channels) }
+    }
+    throw CraftError.invalid("The test document has no Color Fill 1 layer record.")
+  }
+
+  func testEmptyPhotoshopUserMaskRemainsEditableThroughNativeSaveAndFirstStroke() throws {
+    let reference = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDFillRasterize/Adobe-Fill929-After.psd")
+    let original = try PSDCodec.read(reference)
+    var document = try NativeArchive.decode(NativeArchive.encodeChunked(original))
+    let layer = try XCTUnwrap(document.layers.first(where: { $0.name == "Color Fill 1" }))
+    XCTAssertTrue(layer.hasEmptyPSDUserMask)
+    XCTAssertNotNil(layer.vectorMask)
+    XCTAssertEqual(try MaskSampler(layer: layer).coverage(x: 128.5, y: 91.5), 1)
+
+    var brush = Brush()
+    brush.color = .black
+    brush.size = 4
+    brush.hardness = 1
+    try Command.maskStroke(layer.id, [.init(x: 128.5, y: 91.5)], brush).apply(to: &document)
+    let painted = try XCTUnwrap(document.layers.first(where: { $0.id == layer.id }))
+    XCTAssertEqual(painted.vectorMask, layer.vectorMask)
+    XCTAssertEqual(painted.content, layer.content)
+    XCTAssertFalse(painted.hasEmptyPSDUserMask)
+    XCTAssertLessThan(try XCTUnwrap(painted.mask?.width), 12)
+    XCTAssertLessThan(try XCTUnwrap(painted.mask?.height), 12)
+    XCTAssertGreaterThan(painted.maskCoordinateTransform.tx, 120)
+    XCTAssertGreaterThan(painted.maskCoordinateTransform.ty, 85)
+    let coverage = try MaskSampler(layer: painted)
+    XCTAssertEqual(coverage.coverage(x: 128.5, y: 91.5), 0)
+    XCTAssertEqual(coverage.coverage(x: 3.5, y: 7.5), 1)
+
+    let editable = try PSDCodec.writeRasterLayers(document, compression: .raw)
+    let record = try fillMaskRecord(editable, format: .psd)
+    let generatedLength = try XCTUnwrap(record.channels[-2])
+    XCTAssertGreaterThan(generatedLength, 2)
+    XCTAssertEqual(record.channels[-3], generatedLength)
+    let reopened = try PSDCodec.read(editable)
+    let reopenedLayer = try XCTUnwrap(reopened.layers.first(where: { $0.name == layer.name }))
+    XCTAssertEqual(reopenedLayer.mask, painted.mask)
+    XCTAssertEqual(reopenedLayer.maskCoordinateTransform, painted.maskCoordinateTransform)
+    XCTAssertEqual(reopenedLayer.vectorMask?.path, painted.vectorMask?.path)
+  }
+}
+
+extension PSDSolidColorTests {
+  func testPhotoshopPaintedUserMaskRetainsBothStoredPlanesAcrossPSDAndPSB() throws {
+    let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDFillRasterize/Adobe-Painted-User-Mask.psd")
+    let source = try Data(contentsOf: file)
+    let reference = try fillMaskRecord(source, format: .psd)
+    XCTAssertEqual(reference.channels.count, 2)
+    var document = try PSDCodec.read(source)
+    let layer = try XCTUnwrap(document.layers.first(where: { $0.name == "Color Fill 1" }))
+    XCTAssertFalse(layer.hasEmptyPSDUserMask)
+    XCTAssertEqual(layer.maskCoordinateTransform, .translation(107, 69))
+    XCTAssertEqual(layer.mask?.width, 53)
+    XCTAssertEqual(layer.mask?.height, 42)
+    for format in [PSDFileFormat.psd, .psb] {
+      let saved = try PSDCodec.writeRasterLayers(document, compression: .raw, format: format)
+      let record = try fillMaskRecord(saved, format: format)
+      XCTAssertEqual(record.data, reference.data)
+      XCTAssertEqual(record.channels, [-2: 2 + 53 * 42, -3: 2 + 53 * 42])
+      let reopened = try PSDCodec.read(saved)
+      let restored = try XCTUnwrap(reopened.layers.first(where: { $0.name == layer.name }))
+      XCTAssertEqual(restored.mask, layer.mask)
+      XCTAssertEqual(restored.vectorMask?.path, layer.vectorMask?.path)
+    }
+
+    // A real one-pixel mask with matching default color remains a stored plane.
+    try Command.mask(layer.id, Surface(width: 1, height: 1, fill: .white)).apply(to: &document)
+    var properties = MaskProperties()
+    properties.outside = 1
+    try Command.maskProperties(layer.id, properties).apply(to: &document)
+    let onePixelMask = try PSDCodec.writeRasterLayers(document, compression: .raw)
+    XCTAssertEqual(try fillMaskRecord(onePixelMask, format: .psd).channels, [-2: 3, -3: 3])
   }
 }
