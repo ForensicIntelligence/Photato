@@ -770,7 +770,7 @@ extension Command {
       }
       let before=d,ids=LayerLinks.expanded(in:d,layerIDs:[id])
       guard ids.allSatisfy({!d.isPositionLocked($0)}) else{throw CraftError.invalid("Unlock every transformed linked layer and descendant.")}
-      for j in d.layers.indices where ids.contains(d.layers[j].id){d.layers[j]=try DocumentGeometry.transformLayer(d.layers[j],by:delta,in:before,method:method)}
+      for j in d.layers.indices where ids.contains(d.layers[j].id){d.layers[j]=try DocumentGeometry.transformLayer(d.layers[j],by:delta,in:before,method:method,committingRasterScale:true)}
     case .resolution(let value):
       guard value.isFinite, (1...100_000).contains(value) else {
         throw CraftError.invalid("Invalid image resolution.")

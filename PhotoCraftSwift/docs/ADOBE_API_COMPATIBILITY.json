@@ -3575,5 +3575,10 @@
     "build": 906,
     "qualification": "SOURCE_PUBLICATION_906.md",
     "scope": "Whole-pixel transforms preserve raster samples where an existing supported route uses the shared Swift command."
+  },
+  "bicubic_layer_scale_build907": {
+    "build": 907,
+    "qualification": "SOURCE_PUBLICATION_907.md",
+    "scope": "The native engine and Photato layer.transform share the measured Bicubic sampler. Transform execution through the published Adobe Firefly ActionJSON contract remains open."
   }
 }

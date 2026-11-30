@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **906** · The 10 most recent entries, newest first.
+Source build **907** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 907 — Match Photoshop bicubic output during editable layer scaling
+
+Free Transform applies a separable Bicubic filter to eligible editable RGB8 layers scaled along their axes. It keeps the layer at the requested whole-pixel origin and preserves editable transparency. The Photato HTTP command follows the same native commit path, including Undo and stale revision protection.
+
+Build 907 matched the editable PSD layer bounds and all 27,385 RGBA pixels in five Photoshop 2026 desktop comparisons on both Mac architectures. The cases cover enlargement, reduction, mixed axis scales, and opaque and transparent layers. The measured bytes belong to decoded editable layers.
+
+Both architectures passed 842 selected tests. The output audit recorded 100 passes and 31 cases below the threshold. The signed Universal macOS 14+ ZIP passed verification and offscreen launch on both architectures. SHA-256 8c516a61c34e631187b7f9ef2711d7d7dcafd820224fef6ad425cb5163e5775d.
+
+**Development progress.** 24d 16h 31m 29s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-907) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_907.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 906 — Keep editable raster samples intact during whole-pixel moves
 
@@ -113,15 +125,3 @@ The Xcode Debug build and 32 focused tests passed. All 714 selected optimized te
 **Development progress.** 24d 7h 18m 43s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-898) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_898.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-29 — Step 897 — Customize shortcuts inside Select and Mask and Content-Aware Fill
-
-The Taskspaces category in Edit › Keyboard Shortcuts covers available commands in Select and Mask and Content-Aware Fill. Each workspace has its own bindings. The focused canvas uses the active shortcut set and restores the original preview when the hold key is released.
-
-The live test assigned K to Refine Edge in Select and Mask and to Lasso in Content-Aware Fill. Both commands worked from their own canvas. The authenticated Photato API uses the same validated sets and leaves document history intact. Panel Menus and Neural Filters shortcuts remain open.
-
-The Xcode Debug build and nine focused tests passed. All 708 selected optimized tests passed on each architecture, including 112 recent tests. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `14b199fa21b2a7d4e1b6bd26c6ba2ccdd680e7347fb074a5076ff9c421156dea`.
-
-**Development progress.** 24d 6h 15m 33s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-897) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_897.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

@@ -1,5 +1,17 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-30 — Step 907 — Match Photoshop bicubic output during editable layer scaling
+
+Free Transform applies a separable Bicubic filter to eligible editable RGB8 layers scaled along their axes. It keeps the layer at the requested whole-pixel origin and preserves editable transparency. The Photato HTTP command follows the same native commit path, including Undo and stale revision protection.
+
+Build 907 matched the editable PSD layer bounds and all 27,385 RGBA pixels in five Photoshop 2026 desktop comparisons on both Mac architectures. The cases cover enlargement, reduction, mixed axis scales, and opaque and transparent layers. The measured bytes belong to decoded editable layers.
+
+Both architectures passed 842 selected tests. The output audit recorded 100 passes and 31 cases below the threshold. The signed Universal macOS 14+ ZIP passed verification and offscreen launch on both architectures. SHA-256 8c516a61c34e631187b7f9ef2711d7d7dcafd820224fef6ad425cb5163e5775d.
+
+**Development progress.** 24d 16h 31m 29s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-907) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_907.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 906 — Keep editable raster samples intact during whole-pixel moves
 
 Whole-pixel Free Transform moves keep the raster's original component samples and the hidden RGB beneath transparent pixels. Blur More resolves the same whole-pixel location in older documents that store translation across a layer position and an affine transform. It uses the existing sparse filter and keeps the document-space selection and filter mask aligned.

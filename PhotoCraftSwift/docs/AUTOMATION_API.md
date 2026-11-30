@@ -5094,6 +5094,10 @@ Send `POST /v1/preferences/menus` with the latest revision and all settings. Tur
 
 An old revision returns HTTP 409, unsupported items return HTTP 422, and a successful request returns the persisted settings and new revision. These changes leave document history intact. [Menu qualification](SOURCE_PUBLICATION_899.md).
 
+### Bicubic layer scaling (build 907)
+
+Photato `layer.transform` accepts the existing affine delta and commits it through the native raster engine. Eligible positive axis-aligned RGB8 scales with a whole-pixel origin use separable Bicubic sampling. Authentication, revision validation and Undo retain their existing behavior. [Qualification](SOURCE_PUBLICATION_907.md)
+
 ### Whole-pixel raster moves (build 906)
 
 Photato layer.move and layer.transform use the same commit path as the native layer commands. Whole-pixel transform deltas preserve editable raster and component samples. Blur More handles whole-pixel offsets in older files through the same raster engine. Adobe-compatible operations already bound to these native commands inherit the same behavior. No REST routes or request fields were added. [Qualification](SOURCE_PUBLICATION_906.md)

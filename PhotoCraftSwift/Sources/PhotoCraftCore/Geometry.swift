@@ -292,7 +292,8 @@ public enum DocumentGeometry {
     _ layer: Layer, by delta: Transform2D, in document: CraftDocument,
     method: Resampling = .bicubic,
     includingUnlinkedMasks: Bool = false,
-    clampRasterEdges: Bool = true
+    clampRasterEdges: Bool = true,
+    committingRasterScale: Bool = false
   ) throws -> Layer {
     try delta.validated()
     var result = layer
@@ -328,13 +329,21 @@ public enum DocumentGeometry {
       group.artboard = board; result.content = .group(group)
       result.x = bounds.x; result.y = bounds.y; result.affine = nil
     } else if case .raster(let surface) = layer.content, layer.smartObject == nil, layer.video == nil, !layer.hasGeometryKeyframes {
-      let bounds = try full.bounds(width: surface.width, height: surface.height)
+      let axisScale: IntRect?
+      if committingRasterScale, document.colorMode == .rgb, method == .bicubic, clampRasterEdges, layer.nativeMode == nil, !layer.isBackground {
+        axisScale = try BicubicLayerScale.bounds(for: full, source: surface)
+      } else {
+        axisScale = nil
+      }
+      let bounds = try axisScale ?? full.bounds(width: surface.width, height: surface.height)
       try Task.checkCancellation()
       if full.integralTranslation == nil {
         if let native = layer.nativeMode {
           let transformed = try native.transformed(by: full, bounds: bounds, method: method, clampEdges: clampRasterEdges)
           result.nativeMode = transformed
           result.content = .raster(try transformed.surface())
+        } else if let axisScale {
+          result.content = .raster(try BicubicLayerScale.render(surface, width: axisScale.width, height: axisScale.height))
         } else {
           result.content = .raster(try RasterGeometry.render(surface, transform: full, bounds: bounds,
             method: method, clampEdges: clampRasterEdges))

@@ -28,7 +28,7 @@ public enum LayerCollectionTransform{
     if request.matrix == .identity{return}
     var candidate=document
     // Always sample the immutable common source. A selected parent+child is transformed once.
-    for i in candidate.layers.indices where ids.contains(candidate.layers[i].id){try Task.checkCancellation();candidate.layers[i]=try DocumentGeometry.transformLayer(document.layers[i],by:request.matrix,in:document,method:request.interpolation)}
+    for i in candidate.layers.indices where ids.contains(candidate.layers[i].id){try Task.checkCancellation();candidate.layers[i]=try DocumentGeometry.transformLayer(document.layers[i],by:request.matrix,in:document,method:request.interpolation,committingRasterScale:true)}
     try candidate.validate();try Task.checkCancellation();document=candidate
   }
 }
