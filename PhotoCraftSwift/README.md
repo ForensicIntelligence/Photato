@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 908.** Bicubic scaling preserves edited tiles on eligible maximum-size sparse RGB8 layers. [Qualification](docs/SOURCE_PUBLICATION_908.md).
+
 **Source checkpoint 907.** Eligible RGB8 Bicubic layer scales match five independent Photoshop desktop outputs on both Mac architectures. [Qualification](docs/SOURCE_PUBLICATION_907.md).
 
 **Source checkpoint 906.** Whole-pixel raster placement preserves exact component values. Blur More follows whole-pixel transforms stored in older documents. [Qualification](docs/SOURCE_PUBLICATION_906.md).

@@ -1,3 +1,5 @@
+> **Source checkpoint 908.** Bicubic layer scaling handles eligible edited sparse rasters at 300,000 pixels per side. [Qualification](SOURCE_PUBLICATION_908.md)
+
 > **Source checkpoint 907.** Eligible Bicubic layer scaling matches editable layer placement and all 27,385 samples in five Photoshop desktop comparisons. [Qualification](SOURCE_PUBLICATION_907.md)
 
 > **Source checkpoint 906.** Whole-pixel placement retains original layer samples and matches 28 Photoshop comparisons on both optimized slices. [Qualification](SOURCE_PUBLICATION_906.md)

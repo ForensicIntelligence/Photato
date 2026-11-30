@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **907** · The 10 most recent entries, newest first.
+Source build **908** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 908 — Scale edited sparse layers at the maximum document size
+
+Free Transform can resample eligible nonuniform RGB8 layers at 300,000 pixels per side. The tiled Bicubic path preserves the implicit fill and the edited tiles, including transparent areas across tile boundaries. The native layer and Photato API commit use the same sampler.
+
+The 75% scale matched 20,725 RGBA samples against bounded dense reference crops, including the true layer edges. A reduction to one pixel retained the sample selected by the normalized filter weights. All five earlier Photoshop desktop comparisons retained matching editable bounds and all 27,385 RGBA pixels on both architectures.
+
+Both architectures passed 844 selected tests. The output audit recorded 100 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 de971b16277955801b540b7f5cdd0407ca931799de895d9b8de1d5f91c1db43a.
+
+**Development progress.** 24d 16h 57m 22s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-908) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_908.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 907 — Match Photoshop bicubic output during editable layer scaling
 
@@ -113,15 +125,3 @@ The Xcode Debug build and 36 focused tests passed. All 721 optimized tests passe
 **Development progress.** 24d 8h 30m 57s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-899) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_899.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-29 — Step 898 — Customize Layers and Channels panel shortcuts
-
-The Panel Menus category in Edit › Keyboard Shortcuts covers 28 implemented commands in Layers and Channels. New Layer and other commands shared with the application menu use one assignment. The Channels shortcuts act on the active document, including when the Channels panel is hidden.
-
-The native test exercised a custom New Channel shortcut and observed one alpha channel. The API lists the shared assignment IDs and rejects conflicting entries in one update. Other panel menus, Neural Filters shortcuts, and menu visibility settings remain open.
-
-The Xcode Debug build and 32 focused tests passed. All 714 selected optimized tests passed on Apple Silicon and translated Intel, including 118 recent tests on each architecture. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `4ac9d6e6668a88be46a09bd392ccb85e1523cbcceed13e6228e358ce8c3d4135`.
-
-**Development progress.** 24d 7h 18m 43s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-898) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_898.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

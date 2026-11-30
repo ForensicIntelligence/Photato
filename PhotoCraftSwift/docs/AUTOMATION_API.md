@@ -5094,6 +5094,10 @@ Send `POST /v1/preferences/menus` with the latest revision and all settings. Tur
 
 An old revision returns HTTP 409, unsupported items return HTTP 422, and a successful request returns the persisted settings and new revision. These changes leave document history intact. [Menu qualification](SOURCE_PUBLICATION_899.md).
 
+### Sparse Bicubic layer scaling (build 908)
+
+Photato `layer.transform` accepts the existing affine delta and commits it through the native raster engine. The shared sampler also accepts eligible edited sparse RGB8 layers with a visible implicit fill at the maximum extent. Authentication, revision validation and Undo retain their existing behavior. [Qualification](SOURCE_PUBLICATION_908.md)
+
 ### Bicubic layer scaling (build 907)
 
 Photato `layer.transform` accepts the existing affine delta and commits it through the native raster engine. Eligible positive axis-aligned RGB8 scales with a whole-pixel origin use separable Bicubic sampling. Authentication, revision validation and Undo retain their existing behavior. [Qualification](SOURCE_PUBLICATION_907.md)

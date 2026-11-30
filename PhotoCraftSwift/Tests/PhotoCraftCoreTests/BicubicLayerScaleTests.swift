@@ -87,6 +87,77 @@ final class BicubicLayerScaleTests: XCTestCase {
     }
   }
 
+  func testPagedSparseScaleKeepsEditsAndHiddenColors() throws {
+    let extent = 300_000
+    let localWidth = 256
+    let scaledWidth = 225_000
+    let scaledLocalWidth = 192
+    let fill = Pixel(0.25, 0.5, 0.75, Float(167) / 255)
+
+    // The first patch crosses two tile edges. The second meets the actual
+    // raster boundary, including the partial right and bottom tiles.
+    func addEdits(to source: inout Surface, offset: Int, range: Range<Int>) {
+      let start = range.lowerBound
+      for y in range {
+        for x in range {
+          let transparent = x >= start + 4 && y >= start + 3 && (x + y) % 17 != 0
+          source.setPixel(x: x + offset, y: y + offset, Pixel(
+            Float((x * 43 + y * 31) % 256) / 255, Float((x * 73 + y * 11) % 256) / 255,
+            Float((x * 29 + y * 53) % 256) / 255,
+            transparent ? 0 : Float((x * 17 + y * 7) % 254 + 1) / 255))
+        }
+      }
+    }
+
+    var sparse = try Surface(width: extent, height: extent, fill: fill)
+    addEdits(to: &sparse, offset: 0, range: 111..<144)
+    addEdits(to: &sparse, offset: extent - localWidth, range: 225..<256)
+    let layer = Layer(name: "Sparse source", content: .raster(sparse))
+    var document = try CraftDocument(width: extent, height: extent)
+    document.layers = [layer]
+    document.activeLayerID = layer.id
+    var session = EditorSession(document: document)
+    try session.execute(.transform(layer.id, .scale(0.75, 0.75), .bicubic))
+    let transformed = session.document.layers[0]
+    XCTAssertNil(transformed.affine)
+    guard case .raster(let output) = transformed.content else { return XCTFail("Missing scaled raster.") }
+    XCTAssertEqual(output.width, scaledWidth)
+    XCTAssertEqual(output.height, scaledWidth)
+    XCTAssertGreaterThan(output.mappedTileIndexBytes, 0)
+    XCTAssertLessThan(output.tileCount, 20_100)
+    XCTAssertEqual(output.pixel(x: 112_500, y: 112_500), sparse.defaultPixel)
+
+    for (sourceRange, roi, shift) in [
+      (111..<144, 0..<135, 0), (225..<256, 142..<scaledLocalWidth, scaledWidth - scaledLocalWidth),
+    ] {
+      // Cropping by a multiple of four source pixels preserves phase for 75%.
+      // Keep enough context that the crop edges cannot influence the comparison.
+      var dense = try Surface(width: localWidth, height: localWidth, fill: fill)
+      addEdits(to: &dense, offset: 0, range: sourceRange)
+      let expected = try BicubicLayerScale.render(dense, width: scaledLocalWidth, height: scaledLocalWidth)
+      let actual = try output.cropped(to: .init(
+        x: roi.lowerBound + shift, y: roi.lowerBound + shift, width: roi.count, height: roi.count))
+      let reference = try expected.cropped(to: .init(
+        x: roi.lowerBound, y: roi.lowerBound, width: roi.count, height: roi.count))
+      XCTAssertEqual(try actual.rgbaData(depth: .u8), try reference.rgbaData(depth: .u8))
+    }
+    try session.undo()
+    XCTAssertEqual(session.document, document)
+    try session.redo()
+    XCTAssertEqual(session.document.layers[0], transformed)
+  }
+
+  func testExtremeReductionOfASparseLayerUsesTheQuantizedCentralSample() throws {
+    let extent = 300_000
+    var sparse = try Surface(width: extent, height: extent, fill: Pixel(0.25, 0.5, 0.75, 0.6))
+    sparse.setPixel(x: 149_999, y: 149_999, Pixel(0.95, 0.2, 0.6, 0.4))
+    sparse.setPixel(x: 150_000, y: 150_000, .white)
+    // All ordinary taps quantize to zero at this extreme reduction. The
+    // normalized coefficient is assigned to the nearer lower sample on a tie.
+    let result = try BicubicLayerScale.render(sparse, width: 1, height: 1)
+    XCTAssertEqual(result.pixel(x: 0, y: 0), sparse.pixel(x: 149_999, y: 149_999))
+  }
+
   func testCommittedLayerScalePreservesExistingNonBicubicModes() throws {
     let source = try raster("Wide-rgb8", width: 53, height: 47)
     let layer = Layer(name: "Legacy entry points", content: .raster(source))

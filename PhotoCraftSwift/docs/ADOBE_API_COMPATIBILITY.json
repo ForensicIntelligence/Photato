@@ -3580,5 +3580,10 @@
     "build": 907,
     "qualification": "SOURCE_PUBLICATION_907.md",
     "scope": "The native engine and Photato layer.transform share the measured Bicubic sampler. Transform execution through the published Adobe Firefly ActionJSON contract remains open."
+  },
+  "bicubic_layer_scale_build908": {
+    "build": 908,
+    "qualification": "SOURCE_PUBLICATION_908.md",
+    "scope": "The enhanced tiled Bicubic raster scale is available through the native engine and Photato layer.transform. Adobe Firefly ActionJSON transform coverage remains open."
   }
 }

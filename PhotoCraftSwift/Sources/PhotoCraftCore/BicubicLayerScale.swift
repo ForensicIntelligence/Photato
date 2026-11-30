@@ -15,7 +15,8 @@ enum BicubicLayerScale {
     let x = transform.tx.rounded()
     let y = transform.ty.rounded()
     guard source.depth == .u8, source.colorEncoding == .sRGB,
-          source.tileCount == 0 || source.width <= Surface.maximumDensePixels / source.height,
+          source.tileCount == 0 || source.width <= Surface.maximumDensePixels / source.height
+            || (source.defaultPixel.a > 0 && source.tileCount <= RasterGeometry.sparseGridSourceTileLimit),
           transform.b == 0, transform.c == 0, transform.a > 0, transform.d > 0,
           transform.a != 1 || transform.d != 1,
           abs(x - transform.tx) < 1e-9, abs(y - transform.ty) < 1e-9 else { return nil }
@@ -29,8 +30,8 @@ enum BicubicLayerScale {
   }
 
   static func render(_ source: Surface, width: Int, height: Int) throws -> Surface {
-    if source.tileCount == 0 {
-      return try renderImplicit(source, width: width, height: height)
+    if source.tileCount == 0 || source.width > Surface.maximumDensePixels / source.height {
+      return try renderSparse(source, width: width, height: height)
     }
 
     var bytes = try source.rgbaData(depth: .u8)
@@ -58,40 +59,12 @@ enum BicubicLayerScale {
         for left in stride(from: 0, to: width, by: 512) {
           let bandWidth = min(512, width - left)
           var rows = keepBetweenBands ? cache[left / 512] : [:]
-          var samples = [SIMD4<UInt8>]()
-          samples.reserveCapacity(bandWidth * bandHeight)
-          var sums = [SIMD4<Int32>](repeating: .zero, count: bandWidth)
-          for y in top..<(top + bandHeight) {
-            try Task.checkCancellation()
-            let taps = vertical[y]
-            let needed = Set(taps.map(\.index))
-            rows = rows.filter { needed.contains($0.key) }
-            for x in sums.indices { sums[x] = .zero }
-            for t in taps {
-              let row: [SIMD4<UInt8>]
-              if let existing = rows[t.index] {
-                row = existing
-              } else {
-                let offset = t.index * source.width
-                row = horizontal[left..<(left + bandWidth)].map { h in
-                  var sum = SIMD4<Int32>.zero
-                  for tap in h {
-                    sum &+= contribution(sourcePixels[offset + tap.index], tap)
-                  }
-                  return roundedPixel(sum)
-                }
-                if keepBetweenBands { rows[t.index] = row }
-              }
-              for x in sums.indices { sums[x] &+= contribution(row[x], t) }
-            }
-            samples.append(contentsOf: sums.map(roundedPixel))
+          let rect = IntRect(x: left, y: top, width: bandWidth, height: bandHeight)
+          let patch = try renderPatch(rect, fill: .clear, horizontal: horizontal, vertical: vertical,
+                                      rows: &rows, keepRows: keepBetweenBands) { x, y in
+            sourcePixels[y * source.width + x]
           }
           if keepBetweenBands { cache[left / 512] = rows }
-          let patch = try Surface(width: bandWidth, height: bandHeight)
-            .compositingPixels(in: .init(x: 0, y: 0, width: bandWidth, height: bandHeight)) { x, y, _ in
-              let rgba = samples[y * bandWidth + x]
-              return Pixel(Float(rgba.x) / 255, Float(rgba.y) / 255, Float(rgba.z) / 255, Float(rgba.w) / 255)
-            }
           if let disk { try disk.append(patch, atX: left, atY: top) }
           else { try output.importOwnedPatch(patch, atX: left, atY: top) }
         }
@@ -99,6 +72,47 @@ enum BicubicLayerScale {
     }
     if let disk { return try disk.finish() }
     return output
+  }
+
+  private static func renderPatch(_ region: IntRect, fill: Pixel, horizontal: [[Tap]], vertical: [[Tap]],
+    rows: inout [Int: [SIMD4<UInt8>]], keepRows: Bool, source: (Int, Int) -> SIMD4<UInt8>) throws -> Surface
+  {
+    var samples = [SIMD4<UInt8>]()
+    samples.reserveCapacity(region.width * region.height)
+    var sums = [SIMD4<Int32>](repeating: .zero, count: region.width)
+    for y in region.y..<(region.y + region.height) {
+      try Task.checkCancellation()
+      let taps = vertical[y]
+      if keepRows {
+        let needed = Set(taps.map(\.index))
+        rows = rows.filter { needed.contains($0.key) }
+      }
+      for x in sums.indices { sums[x] = .zero }
+      for tap in taps {
+        let row: [SIMD4<UInt8>]
+        if let existing = rows[tap.index] {
+          row = existing
+        } else {
+          row = horizontal[region.x..<(region.x + region.width)].map { h in
+            var sum = SIMD4<Int32>.zero
+            for t in h { sum &+= contribution(source(t.index, tap.index), t) }
+            return roundedPixel(sum)
+          }
+          if keepRows { rows[tap.index] = row }
+        }
+        for x in sums.indices { sums[x] &+= contribution(row[x], tap) }
+      }
+      samples.append(contentsOf: sums.map(roundedPixel))
+    }
+    return try surface(region, fill: fill, samples: samples)
+  }
+
+  private static func surface(_ region: IntRect, fill: Pixel, samples: [SIMD4<UInt8>]) throws -> Surface {
+    try Surface(width: region.width, height: region.height, fill: fill)
+      .compositingPixels(in: .init(x: 0, y: 0, width: region.width, height: region.height)) { x, y, _ in
+        let rgba = samples[y * region.width + x]
+        return Pixel(Float(rgba.x) / 255, Float(rgba.y) / 255, Float(rgba.z) / 255, Float(rgba.w) / 255)
+      }
   }
 
   @inline(__always) private static func contribution(_ sample: SIMD4<UInt8>, _ tap: Tap) -> SIMD4<Int32> {
@@ -223,34 +237,40 @@ enum BicubicLayerScale {
     let vertical: [Int32]
   }
 
-  private static func renderImplicit(_ source: Surface, width: Int, height: Int) throws -> Surface {
+  private static func renderSparse(_ source: Surface, width: Int, height: Int) throws -> Surface {
     let fill = source.defaultPixel
-    guard fill.a > 0 else { return try Surface(width: width, height: height) }
+    if fill.a == 0 {
+      guard source.tileCount == 0 else {
+        throw CraftError.unsupported("Separable scaling of a large sparse raster requires a visible implicit color.")
+      }
+      return try Surface(width: width, height: height)
+    }
     let alpha = Int32((fill.a * 255).rounded())
-    let xWeights = try footprints(input: source.width, output: width).map(coverageWeight)
-    let yWeights = try footprints(input: source.height, output: height).map(coverageWeight)
+    let horizontal = try footprints(input: source.width, output: width)
+    let vertical = try footprints(input: source.height, output: height)
+    let xWeights = horizontal.map(coverageWeight)
+    let yWeights = vertical.map(coverageWeight)
     let side = Surface.tileSide
     let columns = (width + side - 1) / side
     let rows = (height + side - 1) / side
     let xEdges = Set(xWeights.indices.lazy.filter { xWeights[$0] != precision }.map { $0 / side })
     let yEdges = Set(yWeights.indices.lazy.filter { yWeights[$0] != precision }.map { $0 / side })
     let template = try Surface(width: width, height: height, fill: fill)
-    if xEdges.isEmpty && yEdges.isEmpty { return template }
+    if xEdges.isEmpty && yEdges.isEmpty && source.tileCount == 0 { return template }
     let output = try Surface.PagedBuilder(template: template)
-    var uniqueTiles: [ImplicitTileCoverage: Surface.PagedBuilder.PreparedTile] = [:]
 
-    for row in 0..<rows where yEdges.contains(row) || !xEdges.isEmpty {
-      try Task.checkCancellation()
+    var uniqueTiles: [ImplicitTileCoverage: Surface.PagedBuilder.PreparedTile] = [:]
+    func appendImplicit(row: Int, columns: Range<Int>) throws {
       let top = row * side
       let tileHeight = min(side, height - top)
-      var column = 0
-      while column < columns {
+      let sampleRows = Array(yWeights[top..<(top + tileHeight)])
+      var column = columns.lowerBound
+      while column < columns.upperBound {
         let selected = xEdges.contains(column)
         if !selected && !yEdges.contains(row) { column += 1; continue }
         let left = column * side
         let tileWidth = min(side, width - left)
-        let weights = ImplicitTileCoverage(horizontal: Array(xWeights[left..<(left + tileWidth)]),
-                                           vertical: Array(yWeights[top..<(top + tileHeight)]))
+        let weights = ImplicitTileCoverage(horizontal: Array(xWeights[left..<(left + tileWidth)]), vertical: sampleRows)
         let tile: Surface.PagedBuilder.PreparedTile
         if let existing = uniqueTiles[weights] {
           tile = existing
@@ -267,13 +287,197 @@ enum BicubicLayerScale {
         }
         var end = column + 1
         if !selected && tileWidth == side {
-          while end < columns, (end + 1) * side <= width, !xEdges.contains(end) { end += 1 }
+          while end < columns.upperBound, (end + 1) * side <= width, !xEdges.contains(end) { end += 1 }
         }
         try output.append(tile, row: row, columns: column..<end)
         column = end
       }
     }
+
+    let sourceColumns = (source.width + side - 1) / side
+    let sourceTiles = source.storedTileKeys.map { key -> IntRect in
+      let left = key % sourceColumns * side, top = key / sourceColumns * side
+      return .init(x: left, y: top, width: min(side, source.width - left), height: min(side, source.height - top))
+    }
+    let sourceColor = try sparseHiddenColors(source, in: sourceTiles)
+    var sourceRows: [Int: [Range<Int>]] = [:]
+    for tile in sourceTiles {
+      for y in tile.y..<(tile.y + tile.height) {
+        sourceRows[y, default: []].append(tile.x..<(tile.x + tile.width))
+      }
+    }
+    let supports = sourceTiles.map { tile in
+      let x = destinationSupport(start: tile.x, length: tile.width, input: source.width, output: width)
+      let y = destinationSupport(start: tile.y, length: tile.height, input: source.height, output: height)
+      return IntRect(x: x.lowerBound, y: y.lowerBound, width: x.count, height: y.count)
+    }
+    let regions = GeometryPatchRegions(width: width, height: height, rectangles: supports).makeIterator()
+    var region = regions.next()
+    let maxVerticalTaps = vertical.map(\.count).max() ?? 1
+    for row in 0..<rows {
+      try Task.checkCancellation()
+      if region?.y != row * side && !yEdges.contains(row) && xEdges.isEmpty { continue }
+      var first = 0
+      while let next = region, next.y == row * side {
+        let start = next.x / side
+        try appendImplicit(row: row, columns: first..<start)
+        let patch = try renderSparsePatch(next, source: source, sourceRows: sourceRows,
+          hiddenColors: sourceColor, horizontal: horizontal, vertical: vertical, xWeights: xWeights,
+          yWeights: yWeights, cacheRows: maxVerticalTaps <= 4_194_304 / next.width)
+        try output.append(patch, atX: next.x, atY: next.y)
+        first = start + (next.width + side - 1) / side
+        region = regions.next()
+      }
+      try appendImplicit(row: row, columns: first..<columns)
+    }
     return try output.finish()
+  }
+
+  /// Accumulate differences from the implicit color before each Q14 rounding
+  /// step. A very small destination can cover the entire source with one
+  /// filter footprint, so only materialized source ranges contribute deltas.
+  private static func renderSparsePatch(_ region: IntRect, source: Surface, sourceRows: [Int: [Range<Int>]],
+    hiddenColors: [Int: HiddenColor], horizontal: [[Tap]], vertical: [[Tap]], xWeights: [Int32],
+    yWeights: [Int32], cacheRows: Bool) throws -> Surface
+  {
+    let fill = SIMD4<Int32>(clamping: bytes(source.defaultPixel))
+    let columns = region.x..<(region.x + region.width)
+    let baseline = columns.map { x in
+      fill &* SIMD4(precision, precision, precision, xWeights[x])
+    }
+    let roundedBaseline = baseline.map(roundedPixel)
+    var cache: [Int: [SIMD4<Int32>]] = [:]
+    var samples: [SIMD4<UInt8>] = []
+    samples.reserveCapacity(region.width * region.height)
+    for y in region.y..<(region.y + region.height) {
+      try Task.checkCancellation()
+      let taps = vertical[y]
+      if cacheRows {
+        let needed = Set(taps.map(\.index))
+        cache = cache.filter { needed.contains($0.key) }
+      }
+      let implicitWeight = SIMD4(precision, precision, precision, yWeights[y])
+      var sums = roundedBaseline.map { SIMD4<Int32>(clamping: $0) &* implicitWeight }
+      for (index, tap) in taps.enumerated() {
+        if index.isMultiple(of: 1024) { try Task.checkCancellation() }
+        guard let occupied = sourceRows[tap.index] else { continue }
+        let differences: [SIMD4<Int32>]
+        if let existing = cache[tap.index] {
+          differences = existing
+        } else {
+          differences = columns.enumerated().map { column, x in
+            let taps = horizontal[x]
+            var sum = baseline[column]
+            for range in occupied where range.upperBound > taps[0].index && range.lowerBound <= taps.last!.index {
+              var i = firstTap(in: taps, atOrAfter: range.lowerBound)
+              while i < taps.count, taps[i].index < range.upperBound {
+                let t = taps[i]
+                let sample = hiddenColors[tap.index * source.width + t.index]?.color
+                  ?? bytes(source.pixel(x: t.index, y: tap.index))
+                let difference = SIMD4<Int32>(clamping: sample) &- fill
+                sum &+= difference &* scaleWeights(t)
+                i += 1
+              }
+            }
+            return SIMD4<Int32>(clamping: roundedPixel(sum)) &- SIMD4<Int32>(clamping: roundedBaseline[column])
+          }
+          if cacheRows { cache[tap.index] = differences }
+        }
+        let weight = scaleWeights(tap)
+        for x in sums.indices { sums[x] &+= differences[x] &* weight }
+      }
+      samples.append(contentsOf: sums.map(roundedPixel))
+    }
+    return try surface(region, fill: source.defaultPixel, samples: samples)
+  }
+
+  @inline(__always) private static func scaleWeights(_ tap: Tap) -> SIMD4<Int32> {
+    SIMD4(tap.weight, tap.weight, tap.weight, tap.inside ? tap.weight : 0)
+  }
+
+  private static func firstTap(in taps: [Tap], atOrAfter index: Int) -> Int {
+    var lower = 0
+    var upper = taps.count
+    while lower < upper {
+      let middle = lower + (upper - lower) / 2
+      if taps[middle].index < index { lower = middle + 1 }
+      else { upper = middle }
+    }
+    return lower
+  }
+
+  /// Conservative inverse support for a materialized source tile. The radius
+  /// includes quantized phase and pixel-center offsets before clipping.
+  private static func destinationSupport(start: Int, length: Int, input: Int, output: Int) -> Range<Int> {
+    let factor = Double(output) / Double(input)
+    let halo = ceil(2 / min(1, factor)) + 1
+    let low = max(0, Int(floor((Double(start) - halo) * factor - 1)))
+    let high = min(output, Int(ceil((Double(start + length) + halo) * factor + 1)))
+    return low..<high
+  }
+
+  private struct HiddenColor {
+    var distance: Int32 = -1
+    var color: SIMD4<UInt8> = .zero
+  }
+
+  /// A sparse positive-alpha implicit value bounds every fully transparent
+  /// source cell to stored tiles. The wavefront visits only those cells.
+  private static func sparseHiddenColors(_ source: Surface, in tiles: [IntRect]) throws -> [Int: HiddenColor] {
+    let width = source.width
+    let height = source.height
+    var holes: [Int: HiddenColor] = [:]
+    for tile in tiles {
+      for y in tile.y..<(tile.y + tile.height) {
+        try Task.checkCancellation()
+        for x in tile.x..<(tile.x + tile.width) where source.pixel(x: x, y: y).a == 0 {
+          holes[y * width + x] = HiddenColor()
+        }
+      }
+    }
+    if holes.isEmpty { return holes }
+
+    func neighbors(_ i: Int) -> [Int] {
+      let x = i % width
+      let y = i / width
+      var adj: [Int] = []
+      if y + 1 < height { adj.append(i + width) }
+      if y > 0 { adj.append(i - width) }
+      if x + 1 < width { adj.append(i + 1) }
+      if x > 0 { adj.append(i - 1) }
+      return adj
+    }
+
+    var queue: [Int] = []
+    for (index, k) in Array(holes.keys).enumerated() {
+      if index.isMultiple(of: 16_384) { try Task.checkCancellation() }
+      guard let nearest = neighbors(k).first(where: { holes[$0] == nil }) else { continue }
+      holes[k] = HiddenColor(distance: 1, color: bytes(source.pixel(x: nearest % width, y: nearest / width), ignoreAlpha: true))
+      queue.append(k)
+    }
+    var head = 0
+    while head < queue.count {
+      if head.isMultiple(of: 16_384) { try Task.checkCancellation() }
+      let point = queue[head]
+      head += 1
+      let distance = holes[point]!.distance
+      if distance > 1 {
+        let previous = neighbors(point).first { holes[$0]?.distance == distance - 1 }!
+        let color = holes[previous]!.color
+        holes[point]!.color = color
+      }
+      for k in neighbors(point) where holes[k]?.distance == -1 {
+        holes[k]!.distance = distance + 1
+        queue.append(k)
+      }
+    }
+    precondition(queue.count == holes.count, "Implicit visible color reaches every stored hole.")
+    return holes
+  }
+
+  @inline(__always) private static func bytes(_ pixel: Pixel, ignoreAlpha: Bool = false) -> SIMD4<UInt8> {
+    SIMD4(UInt8((pixel.r * 255).rounded()), UInt8((pixel.g * 255).rounded()),
+          UInt8((pixel.b * 255).rounded()), ignoreAlpha ? 0 : UInt8((pixel.a * 255).rounded()))
   }
 
   private static func coverageWeight(_ taps: [Tap]) -> Int32 {
