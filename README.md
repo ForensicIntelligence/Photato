@@ -23,9 +23,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 919.** The Warp canvas updates during a drag and commits the latest change. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_919.md).
+**Development alpha — source build 920.** Supported Adobe Arch Warp stays editable on Smart Objects. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_920.md).
 
-**Development progress.** 24d 19h 55m 10s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 24d 18h 14m 41s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 

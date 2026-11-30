@@ -11689,6 +11689,13 @@
       "link": "DEVLOG.md#dev-step-919",
       "section_sha256": "5f3c98944290015a444cc4e7ed08d63388d9c5c03ee1175a00ada2be5d301d71",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-920",
+      "title": "2026-11-30 \u2014 Step 920 \u2014 Keep Adobe Arch Warp editable in Smart Objects",
+      "link": "DEVLOG.md#dev-step-920",
+      "section_sha256": "1e3c3dd1338d9c2ac355f55e8d4af8c9fd992dea96f91b70b2465172dab40fef",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14524,8 +14531,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "51c09481f6d00bad6860687b834c8eac075b908fd840bf5cda0c82b62e0a58e8",
-      "bytes": 204329,
+      "sha256": "5526f4866e6f8678ad2a2ad2e72b638d0fccfe43dab9ff4a864cc47379e05d61",
+      "bytes": 204465,
       "rolling_current_snapshot": false
     },
     {
@@ -16246,8 +16253,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "6ba33a708c87451badd552ae1a561e464324f3345535916c2b9d21d8fb7a3713",
-      "bytes": 824688,
+      "sha256": "af8dc0215491ce1577f46277b180b95135c08a7a87ab1cfcefa2f99d8dc8463a",
+      "bytes": 824970,
       "rolling_current_snapshot": false
     },
     {
@@ -17068,8 +17075,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "eef792be1318b99d27b4ca463b127b4f7f8537f195439e5df64ed8e405b25079",
-      "bytes": 416916,
+      "sha256": "5e0650c6a08df60ffa92cd47a80ca4fcebc5f78cc559db39a05485c47ba36ddf",
+      "bytes": 417023,
       "rolling_current_snapshot": false
     },
     {
@@ -17188,8 +17195,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "a4650e794e9d4b2a9d8a6b02a2ffeba13436fa84c9e49afcddacb64eabbab3dc",
-      "bytes": 249765,
+      "sha256": "6e4e76bb147948bdb602ce6112f57f246cdc0d8e0023824d155d35da538367fd",
+      "bytes": 249772,
       "rolling_current_snapshot": false
     },
     {
@@ -17266,14 +17273,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "2049cdc8a3fcc0546054ebee1c06dee45bf2353b736b679749168396b31f7cc4",
-      "bytes": 1248122,
+      "sha256": "276a08e0e4035997bcfe17b5d7be5d0720c38e3194d1251552777884831eb798",
+      "bytes": 1249267,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "d00ee6fd932b28082fa7157f2dee4f4b7026f12b97a5b290cff7866005314a1d",
-      "bytes": 5449777,
+      "sha256": "4545ec90e27eaf5c808dec98f969d35e81fc975e53ae91aa4fcb07cd8b90834e",
+      "bytes": 5451353,
       "rolling_current_snapshot": false
     },
     {
@@ -20422,14 +20429,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "ac07282e3307b11d59f01937911e994dfea807ed181b132f49c5a4b9f01f09d6",
+      "sha256": "dda6aa216114f720b5530d61595e237eae3eae9227f03e915ab4ede3b982e1ae",
       "bytes": 4977,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "79961c8d2fb88d4c2b781c884f1c3cf6891c16cbce41d7dc2f6562b28c71e467",
-      "bytes": 119641,
+      "sha256": "617ee249e8f83b956cc07eda0fc509ad72c8867e33c1f007786bc7257b951f7e",
+      "bytes": 121451,
       "rolling_current_snapshot": false
     },
     {
@@ -26355,6 +26362,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_920.json",
+      "sha256": "4d20404683ae3d714ece30bac1a97731a350a61b148dab709749f0b2ea11c217",
+      "bytes": 461842,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_920.md",
+      "sha256": "25dd526044305c3a7fe8159691560d220ba1e7f029bcf57c113b13692137f743",
+      "bytes": 1514,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26914,8 +26933,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "ade74a8f5fc1c895b73c1f68f042807ea7e38dcc721d1606d5c4950edf8628bf",
-      "bytes": 549503,
+      "sha256": "ded924fad99a6e3afb8534be8a8afba0297f47f3d8a1e34882b7755af2caefd1",
+      "bytes": 549635,
       "rolling_current_snapshot": false
     },
     {
@@ -29428,8 +29447,8 @@
     }
   ],
   "counts": {
-    "milestones": 919,
-    "evidence_files": 2486,
+    "milestones": 920,
+    "evidence_files": 2488,
     "logs": 0,
     "missing_explicit_references": 704
   }

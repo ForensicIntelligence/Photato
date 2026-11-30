@@ -62,6 +62,66 @@ final class PSDEditableWarpTests: XCTestCase {
     return warp
   }
 
+  func testCircularArchMatchesCapturedMeshAndReopensBothPSDOrders() throws {
+    let measurements: [(vertical: Bool, bend: Double, index: Int, actual: PathPoint)] = [
+      (false, 35, 1, .init(59.85240790314083, 25.770425269864262)),
+      (false, 35, 2, .init(91.14759209685917, 25.770425269864262)),
+      (true, -60, 4, .init(57.758802818133915, 57.535238866377725)),
+      (true, -60, 8, .init(57.758802818133915, 91.46476113362228)),
+    ]
+    for (vertical, bend, control, measured) in measurements {
+      var arch = WarpDefinition()
+      arch.style = .arch
+      arch.bend = bend
+      arch.vertical = vertical
+      arch.sourceBounds = .init(x: 35, y: 41, width: 81, height: 67)
+      let mesh = try XCTUnwrap(arch.custom(width: 192, height: 174).mesh)
+      XCTAssertEqual(mesh.points[control].x, measured.x, accuracy: 0.000002)
+      XCTAssertEqual(mesh.points[control].y, measured.y, accuracy: 0.000002)
+
+      arch.sourceBounds = nil
+      let source = try document(arch)
+      XCTAssertEqual(source.minimumArchiveVersion, ArchWarpGeometry.archiveVersion)
+      let native = try NativeArchive.decodePaged(NativeArchive.encodeChunked(source))
+      XCTAssertEqual(native, source)
+      for format in [PSDFileFormat.psd, .psb] {
+        let reopened = try PSDCodec.read(PSDCodec.writeRasterLayers(native, format: format))
+        let layer = try XCTUnwrap(reopened.layers.first)
+        XCTAssertEqual(layer.warp, arch)
+        guard case .object(let warp) = try descriptor(layer)["warp"] else { return XCTFail("Missing Arch descriptor.") }
+        XCTAssertEqual(warp["uOrder"]?.number, vertical ? 2 : 4)
+        XCTAssertEqual(warp["vOrder"]?.number, vertical ? 4 : 2)
+        XCTAssertEqual(try Renderer.composite(reopened).rgbaData(depth: .u16),
+                       try Renderer.composite(source).rgbaData(depth: .u16))
+      }
+    }
+  }
+
+  func testLegacyArchKeepsItsNativeGeometryAndCubicPSDOrders() throws {
+    var legacy = WarpDefinition()
+    legacy.style = .arch
+    legacy.bend = 35
+    legacy.archGeometry = nil
+    let old = try JSONEncoder().encode(legacy)
+    XCTAssertFalse(String(decoding: old, as: UTF8.self).contains("archGeometry"))
+    let decoded = try JSONDecoder().decode(WarpDefinition.self, from: old)
+    XCTAssertEqual(decoded, legacy)
+    let point = decoded.point(40.5, 0, width: 81, height: 67)
+    XCTAssertEqual(point.x, 40.5, accuracy: 1e-12)
+    XCTAssertEqual(point.y, -11.725, accuracy: 1e-12)
+    let input = try document(legacy)
+    let opened = try PSDCodec.read(PSDCodec.writeRasterLayers(input, format: .psd))
+    let layer = try XCTUnwrap(opened.layers.first)
+    XCTAssertEqual(layer.warp, legacy)
+    guard case .object(let descriptor) = try descriptor(layer)["warp"] else { return XCTFail("Missing legacy Arch descriptor.") }
+    XCTAssertEqual(descriptor["uOrder"]?.number, 4)
+    XCTAssertEqual(descriptor["vOrder"]?.number, 4)
+    let bad = PSDDescriptor("null", items: [.init("warp", .object(.init("warp", items:
+      descriptor.items.map { $0.key.text == "uOrder" ? .init("uOrder", .integer(2)) : $0 }
+    )))])
+    XCTAssertThrowsError(try PSDWarp.decode(bad, width: 20, height: 16))
+  }
+
   func testCylinderDescriptorAndNativeArchiveVersion() throws {
     let warp = try cylinderWarp()
     let settings = try XCTUnwrap(warp.cylinder)

@@ -89,6 +89,12 @@ extension CraftDocument {
                          payload: { $0.sourceProjection != nil || $0.importedSmartAppearance != nil })
   }
 
+  var requiresCircularArchArchive: Bool {
+    containsLayerProgram(layer: { layer in
+      layer.warp?.archGeometry == .circular || layer.importedSmartAppearance?.reference.warp?.archGeometry == .circular
+        || (try? layer.linkedSmartObjectPreview())?.warp?.archGeometry == .circular
+    }, payload: { $0.importedSmartAppearance?.reference.warp?.archGeometry == .circular })
+  }
   var requiresCylinderWarpArchive: Bool {
     containsLayerProgram(layer: { layer in
       layer.warp?.cylinder != nil || layer.importedSmartAppearance?.reference.warp?.cylinder != nil

@@ -5094,6 +5094,10 @@ Send `POST /v1/preferences/menus` with the latest revision and all settings. Tur
 
 An old revision returns HTTP 409, unsupported items return HTTP 422, and a successful request returns the persisted settings and new revision. These changes leave document history intact. [Menu qualification](SOURCE_PUBLICATION_899.md).
 
+### Circular Arch Warp (build 920)
+
+New `layer.warp` Arch settings default to `archGeometry: circular`. Use `archGeometry: legacy` for earlier Photato geometry. An editable circular Arch Smart Object requires native archive version 119. [Qualification](SOURCE_PUBLICATION_920.md).
+
 ### Continuous Warp preview (build 919)
 
 The native workspace finishes preview frames while accepting newer controls. `layer.warp` still prepares and commits the requested Warp settings through the shared edit implementation. [Qualification](SOURCE_PUBLICATION_919.md).

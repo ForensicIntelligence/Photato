@@ -57,12 +57,28 @@ final class WarpWorkflowTests:XCTestCase {
     XCTAssertEqual(store.document, source)
   }
 
+  func testArchSettingsAPIKeepsOldEditsAndDefaultsNewEditsToCircularGeometry() throws {
+    func parse(_ settings: [String: Any]) throws -> WarpDefinition {
+      let request = try JSONSerialization.data(withJSONObject: ["command": "layer.warp", "revision": "test",
+        "parameters": ["layerID": UUID().uuidString, "settings": settings]])
+      return try AutomationCommand(data: request).warpSettings()
+    }
+    let new = try parse(["style": "arch", "bend": 35])
+    XCTAssertEqual(new.archGeometry, .circular)
+    XCTAssertEqual(try parse(XCTUnwrap(new.apiState as? [String: Any])), new)
+    let legacy = try parse(["style": "arch", "bend": 35, "archGeometry": "legacy"])
+    XCTAssertNil(legacy.archGeometry)
+    XCTAssertEqual(try parse(XCTUnwrap(legacy.apiState as? [String: Any])), legacy)
+    XCTAssertNotEqual(new.point(22, 12, width: 81, height: 67), legacy.point(22, 12, width: 81, height: 67))
+    XCTAssertThrowsError(try parse(["style": "flag", "archGeometry": "circular"]))
+  }
+
   func testPresetsMatchOriginalRustBothOrientations() throws {
     let url=Bundle.module.resourceURL!.appendingPathComponent("Fixtures/Warp/original.json")
     let oracle=try JSONDecoder().decode([String:[ [Double] ]].self,from:Data(contentsOf:url))
     for style in WarpStyle.analyticPresets {
       for vertical in [false,true] {
-        var w=WarpDefinition();w.style=style;w.bend=43;w.horizontalDistortion=17;w.verticalDistortion = -23;w.vertical=vertical
+        var w=WarpDefinition();w.style=style;w.bend=43;w.horizontalDistortion=17;w.verticalDistortion = -23;w.vertical=vertical;w.archGeometry=nil
         let key=style.rawValue.prefix(1).uppercased()+style.rawValue.dropFirst()+"-"+(vertical ? "True":"False"),expected=try XCTUnwrap(oracle[key])
         for (i,p) in [PathPoint(0,0),PathPoint(120,80),PathPoint(60,40),PathPoint(19,27),PathPoint(102,13)].enumerated() {
           let q=w.point(p.x,p.y,width:120,height:80);XCTAssertEqual(q.x,expected[i][0],accuracy:1e-9,key);XCTAssertEqual(q.y,expected[i][1],accuracy:1e-9,key)
@@ -98,12 +114,13 @@ final class WarpWorkflowTests:XCTestCase {
   func testSmartSourceRetentionNative24ReplacementAndRasterization() throws {
     for depth in PixelDepth.allCases {
       let d=try fixture(depth,smart:true),id=d.layers[0].id
-      var session=EditorSession(document:d);try session.execute(.warp(WarpEdit.prepare(d,layerID:id,warp:arch())))
+      var historic = arch(); historic.archGeometry = nil
+      var session=EditorSession(document:d);try session.execute(.warp(WarpEdit.prepare(d,layerID:id,warp:historic)))
       let warped=session.document;XCTAssertEqual(warped.layers[0].content,d.layers[0].content);XCTAssertEqual(warped.layers[0].smartObject,d.layers[0].smartObject);XCTAssertEqual(warped.minimumArchiveVersion,24)
       for data in [try NativeArchive.encode(warped),try NativeArchive.encodeChunked(warped)] { XCTAssertTrue(try NativeArchive.decode(data) == warped) }
       let output=try Renderer.composite(warped);XCTAssertNotEqual(output,try Renderer.composite(d))
       let photoshop = try PSDCodec.read(PSDCodec.writeRasterLayers(warped, format: .psd))
-      XCTAssertEqual(photoshop.layers[0].warp, arch())
+      XCTAssertEqual(photoshop.layers[0].warp, historic)
       let pixels=try Renderer.layerSurface(warped.layers[0],in:warped);try session.execute(.rasterize(id,pixels));XCTAssertNil(session.document.layers[0].smartObject);XCTAssertNil(session.document.layers[0].warp)
       XCTAssertEqual(try Renderer.composite(session.document),output)
       try session.undo();XCTAssertTrue(session.document == warped)

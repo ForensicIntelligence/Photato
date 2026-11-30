@@ -176,6 +176,7 @@ public struct LayerStyle: Codable, Equatable, Sendable {
 extension CraftDocument {
   public var requiresLayerStylesArchive: Bool { layers.contains { $0.style != nil } }
   public var minimumArchiveVersion: Int {
+    if requiresCircularArchArchive { return ArchWarpGeometry.archiveVersion }
     var lensVersion = 0
     for layer in layers {
       if let lens = layer.smartObject?.rawDevelopment?.adjustments.lensBlur {

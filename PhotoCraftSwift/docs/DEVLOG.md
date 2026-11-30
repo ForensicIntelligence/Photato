@@ -938,7 +938,26 @@ For a readable account of the project from the beginning, see [Photato developme
 | 917 | 2026-11-30 | [Export earlier rotated masks with editable Feather](#dev-step-917) |
 | 918 | 2026-11-30 | [Render the visible area of warped Smart Objects during Free Transform](#dev-step-918) |
 | 919 | 2026-11-30 | [Keep Warp previews moving during a drag](#dev-step-919) |
+| 920 | 2026-11-30 | [Keep Adobe Arch Warp editable in Smart Objects](#dev-step-920) |
 <!-- history-index:end -->
+
+<a id="dev-step-920"></a>
+
+## 2026-11-30 — Step 920 — Keep Adobe Arch Warp editable in Smart Objects
+
+Photato now opens the Adobe Arch Warp mesh as an editable preset on supported Smart Objects. New Arch edits use the observed circular geometry. Earlier Photato documents keep their original preset geometry.
+
+Both optimized builds preserved all 33,408 stored layer RGBA16 pixels in each of two owned Photoshop captures on PSD export. A separate PSB reopened in Photoshop with editable vertical Arch at −60%.
+
+Both architectures passed 867 selected tests. The output audit records 114 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 a4a7fa08c2f149d38a8f91f73c2fc606cb6cd81d67f3d9a731d3a1784dcb3582.
+
+**Development progress.** 24d 18h 14m 41s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-920) · [Qualification](SOURCE_PUBLICATION_920.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+The PSD codec retains the four-by-two or two-by-four Arch descriptor order, and native archive version 119 records circular geometry. The native API reports circular and legacy Arch geometry explicitly.
+
+These comparisons cover saving the stored appearance of two editable Photoshop documents. Fresh Warp rendering still differs at edges and in the artwork. Linked pixel-mask bounds and linked vector deformation remain open.
 
 <a id="dev-step-919"></a>
 

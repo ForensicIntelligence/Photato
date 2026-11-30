@@ -53,20 +53,34 @@ enum PSDWarp {
           !isQuilt || style == .custom else {
       throw CraftError.unsupported("Unsupported Smart Object Warp style.")
     }
+    let vertical: Bool
+    if let orientation = descriptor["warpRotate"] {
+      guard case .enumerated(_, let direction) = orientation,
+            ["Hrzn", "Vrtc", "horizontal", "vertical"].contains(direction.text) else {
+        throw CraftError.invalid("Invalid Smart Object Warp orientation.")
+      }
+      vertical = direction.text == "Vrtc" || direction.text == "vertical"
+    } else {
+      vertical = false
+    }
     func cubicOrder(_ key: String) -> Bool {
       descriptor[key]?.number == 4 || (style == .cylinder && descriptor[key] == nil)
     }
+    let circularArch = style == .arch && descriptor["uOrder"]?.number == (vertical ? 2 : 4)
+      && descriptor["vOrder"]?.number == (vertical ? 4 : 2)
     guard case .object(let bounds) = descriptor["bounds"],
           let x = pixels(bounds["Left"]), let y = pixels(bounds["Top "]),
           let right = pixels(bounds["Rght"]), let bottom = pixels(bounds["Btom"]),
-          cubicOrder("uOrder"), cubicOrder("vOrder") else {
-      throw CraftError.unsupported("Smart Object Warp requires a rectangular cubic source frame.")
+          circularArch || (cubicOrder("uOrder") && cubicOrder("vOrder")) else {
+      throw CraftError.unsupported("Smart Object Warp requires a supported rectangular source frame.")
     }
     let frame = WarpSourceBounds(x: x, y: y, width: right - x, height: bottom - y)
     try frame.validate()
 
     var warp = WarpDefinition()
     warp.style = style
+    warp.vertical = vertical
+    if style == .arch, !circularArch { warp.archGeometry = nil }
     if x != 0 || y != 0 || frame.width != Double(width) || frame.height != Double(height) {
       warp.sourceBounds = frame
     }
@@ -78,13 +92,6 @@ enum PSDWarp {
     warp.bend = try amount("warpValue")
     warp.horizontalDistortion = try amount("warpPerspective")
     warp.verticalDistortion = try amount("warpPerspectiveOther")
-    if let orientation = descriptor["warpRotate"] {
-      guard case .enumerated(_, let direction) = orientation,
-            ["Hrzn", "Vrtc", "horizontal", "vertical"].contains(direction.text) else {
-        throw CraftError.invalid("Invalid Smart Object Warp orientation.")
-      }
-      warp.vertical = direction.text == "Vrtc" || direction.text == "vertical"
-    }
     if style == .custom {
       warp.mesh = try mesh(descriptor, frame: frame, quilt: isQuilt)
     } else if descriptor["customEnvelopeWarp"] != nil {
@@ -170,7 +177,9 @@ enum PSDWarp {
         .init("warpValue", .number(value.bend)), .init("warpPerspective", .number(value.horizontalDistortion)),
         .init("warpPerspectiveOther", .number(value.verticalDistortion)),
         .init("warpRotate", .enumerated(PSDID("Ornt"), PSDID(value.vertical ? "Vrtc" : "Hrzn"))),
-        .init("bounds", .object(rect)), .init("uOrder", .integer(4)), .init("vOrder", .integer(4)),
+        .init("bounds", .object(rect)),
+        .init("uOrder", .integer(value.archGeometry == .circular && value.vertical ? 2 : 4)),
+        .init("vOrder", .integer(value.archGeometry == .circular && !value.vertical ? 2 : 4)),
       ])
       if let cylinder = value.cylinder {
         record.items.append(.init("warpValues", .list(cylinder.photoshopValues.map(PSDValue.number))))

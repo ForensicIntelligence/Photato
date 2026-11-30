@@ -1,3 +1,5 @@
+> **Source checkpoint 920.** Supported Adobe Arch Warp stays editable on Smart Objects. [Qualification](SOURCE_PUBLICATION_920.md)
+
 > **Source checkpoint 919.** The Warp canvas updates during a drag and commits the latest change. [Qualification](SOURCE_PUBLICATION_919.md)
 
 > **Source checkpoint 918.** Free Transform renders the visible area of warped Smart Objects. [Qualification](SOURCE_PUBLICATION_918.md)

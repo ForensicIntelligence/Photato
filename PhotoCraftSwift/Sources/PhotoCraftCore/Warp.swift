@@ -73,9 +73,21 @@ public final class WarpSourceBounds:Codable,Equatable,Sendable {
     guard [x,y,width,height].allSatisfy({$0.isFinite}),abs(x)<=1_000_000,abs(y)<=1_000_000,width>0,height>0,width<=1_000_000,height<=1_000_000 else{throw CraftError.invalid("Invalid source Warp frame.")}
   }
 }
+public enum ArchWarpGeometry: String, Codable, Sendable {
+  case circular
+  public static let archiveVersion = 119
+}
+
 public struct WarpDefinition: Codable, Equatable, Sendable {
   public var sourceBounds:WarpSourceBounds?
-  public var style: WarpStyle = .none
+  public var style: WarpStyle = .none {
+    didSet {
+      if style != .arch { archGeometry = nil }
+      else if oldValue != .arch { archGeometry = .circular }
+    }
+  }
+  // Earlier native documents have no Arch geometry marker.
+  public var archGeometry: ArchWarpGeometry?
   public var bend: Double = 0, horizontalDistortion: Double = 0, verticalDistortion: Double = 0
   public var vertical = false
   public var mesh: WarpMesh?
@@ -85,6 +97,7 @@ public struct WarpDefinition: Codable, Equatable, Sendable {
   public func validate() throws {
     guard [bend,horizontalDistortion,verticalDistortion].allSatisfy({$0.isFinite && (-100...100).contains($0)}) else { throw CraftError.invalid("Warp amounts must be between−100 and100.") }
     try mesh?.validate();try sourceBounds?.validate()
+    guard style == .arch || archGeometry == nil else { throw CraftError.invalid("Arch geometry applies only to the Arch preset.") }
     guard (style == .custom) == (mesh != nil) else { throw CraftError.invalid("Custom Warp requires a mesh; presets cannot contain a mesh.") }
     guard (style == .cylinder) == (cylinder != nil),
           cylinder == nil || (!vertical && bend == 0 && horizontalDistortion == 0 && verticalDistortion == 0) else {
@@ -114,7 +127,16 @@ public struct WarpDefinition: Codable, Equatable, Sendable {
     case .none,.custom,.cylinder: break
     case .arc: (q,r)=arc()
     case .arcLower,.arcUpper: let (a,c)=arc(),k=max(0,min(1,style == .arcLower ? (v+1)/2:(1-v)/2));q=u+(a-u)*k;r=v+(c-v)*k
-    case .arch: r=v-b*bell
+    case .arch:
+      if archGeometry == .circular {
+        // The inner controls approximate a circular segment with a cubic.
+        // Evaluate its Bernstein polynomial in normalized source coordinates.
+        let tangent = tan(b * .pi / 4)
+        q = u + 0.5 * tangent * tangent * bell * u
+        r = v - aspect * tangent * bell
+      } else {
+        r = v - b * bell
+      }
     case .bulge: r=v*(1+b*bell)
     case .shellLower: r=v+b*bell*(v+1)/2
     case .shellUpper: r=v-b*bell*(1-v)/2

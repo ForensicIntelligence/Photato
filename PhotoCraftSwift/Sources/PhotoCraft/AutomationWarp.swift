@@ -23,12 +23,19 @@ extension WarpDefinition {
       "horizontalDistortion":["type":"number","minimum":-100,"maximum":100,"default":0],
       "verticalDistortion":["type":"number","minimum":-100,"maximum":100,"default":0],
       "vertical":["type":"boolean","default":false],
+      "archGeometry":["type":"string","enum":["circular","legacy"],"description":"Arch uses circular geometry for new edits. Legacy replays an earlier Photato warp."],
       "interpolation":["type":"string","enum":Resampling.allCases.map(\.rawValue),"default":"Bicubic"],
       "cylinder":CylinderWarp.apiSchema,
       "sourceBounds":["anyOf":[["type":"null"],BrushAPI.object(["x":BrushAPI.number(-1_000_000,1_000_000),"y":BrushAPI.number(-1_000_000,1_000_000),"width":BrushAPI.number(Double.leastNonzeroMagnitude,1_000_000),"height":BrushAPI.number(Double.leastNonzeroMagnitude,1_000_000)])]],
       "mesh":["type":"object","additionalProperties":false,"required":["us","vs","points"],"properties":["us":knots,"vs":knots,"points":["type":"array","minItems":16,"maxItems":2401,"items":point]]]]]
   }
-  var apiState:Any { (try? JSONSerialization.jsonObject(with:JSONEncoder().encode(self))) ?? NSNull() }
+  var apiState: Any {
+    guard var value = (try? JSONSerialization.jsonObject(with: JSONEncoder().encode(self))) as? [String: Any] else {
+      return NSNull()
+    }
+    if style == .arch, archGeometry == nil { value["archGeometry"] = "legacy" }
+    return value
+  }
   static var apiCapabilities:[String:Any] {
     ["command":"layer.warp","settingsSchema":apiSchema,"maximumPixels":Surface.maxPixels,"maximumDimension":Surface.maxDimension,
      "cylinderArchiveVersion":CylinderWarp.archiveVersion,
@@ -54,9 +61,16 @@ extension AutomationCommand {
   }
 
   func warpSettings() throws -> WarpDefinition {
-    guard case .object(let fields)=parameters["settings"],Set(fields.keys).isSubset(of:["style","bend","horizontalDistortion","verticalDistortion","vertical","interpolation","mesh","sourceBounds","cylinder"]) else { throw AutomationFailure(status:400,message:"Invalid Warp settings.") }
+    guard case .object(let fields)=parameters["settings"],Set(fields.keys).isSubset(of:["style","bend","horizontalDistortion","verticalDistortion","vertical","interpolation","mesh","sourceBounds","cylinder","archGeometry"]) else { throw AutomationFailure(status:400,message:"Invalid Warp settings.") }
     var settings=WarpDefinition()
     if let raw=fields["style"] { guard case .string(let s)=raw,let style=WarpStyle(rawValue:s) else { throw AutomationFailure(status:400,message:"Unknown Warp style.") };settings.style=style }
+    if let raw = fields["archGeometry"] {
+      guard settings.style == .arch, case .string(let geometry) = raw,
+            geometry == "circular" || geometry == "legacy" else {
+        throw AutomationFailure(status: 400, message: "Invalid Arch geometry.")
+      }
+      settings.archGeometry = geometry == "circular" ? .circular : nil
+    }
     for (key,path) in [("bend",\WarpDefinition.bend),("horizontalDistortion",\WarpDefinition.horizontalDistortion),("verticalDistortion",\WarpDefinition.verticalDistortion)] {
       if let raw=fields[key] { guard case .number(let n)=raw,n.isFinite,(-100...100).contains(n) else { throw AutomationFailure(status:400,message:"Warp amounts must be−100–100.") };settings[keyPath:path]=n }
     }

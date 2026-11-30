@@ -147,13 +147,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:919 -->
+<!-- current-status-step:920 -->
 
-During a Warp drag, the workspace now finishes the render in progress and keeps the newest pending controls. The canvas can update while the pointer is moving, and Commit applies the latest completed edit.
+Photato now opens the Adobe Arch Warp mesh as an editable preset on supported Smart Objects. New Arch edits use the observed circular geometry. Earlier Photato documents keep their original preset geometry.
 
-Three focused Xcode Debug tests covered continuous controls, the final preview, Commit, Undo and the authenticated Photato API. Both optimized architectures passed the focused Warp tests.
+Both optimized builds preserved all 33,408 stored layer RGBA16 pixels in each of two owned Photoshop captures on PSD export. A separate PSB reopened in Photoshop with editable vertical Arch at −60%.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-919) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_919.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-920) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_920.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1278,5 +1278,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 917 | [Export earlier rotated masks with editable Feather](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-917) |
 | 2026-11-30 | 918 | [Render the visible area of warped Smart Objects during Free Transform](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-918) |
 | 2026-11-30 | 919 | [Keep Warp previews moving during a drag](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-919) |
+| 2026-11-30 | 920 | [Keep Adobe Arch Warp editable in Smart Objects](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-920) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
