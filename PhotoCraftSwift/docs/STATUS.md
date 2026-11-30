@@ -1,3 +1,5 @@
+> **Source checkpoint 904.** Shifted Blur More matches eight Photoshop PSDs and one editable Smart Filter capture. Native and HTTP commands handle selected maximum-width edits with shifted layer storage. [Qualification](SOURCE_PUBLICATION_904.md)
+
 > **Source checkpoint 903.** Blur More applies to large RGB layers and editable Smart Filters. Both large Photoshop examples match through PSD export and the native and HTTP commands pass for maximum-size sparse canvases. [Qualification](SOURCE_PUBLICATION_903.md)
 
 > **Source checkpoint 902.** Blur More now uses the measured Photoshop operation at RGB8, RGB16 and RGB32. The filter stays editable in PSD and PSB and works through the native editor and both local APIs. [Qualification](SOURCE_PUBLICATION_902.md).

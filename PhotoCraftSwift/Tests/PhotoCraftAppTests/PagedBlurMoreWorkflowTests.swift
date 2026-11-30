@@ -61,4 +61,50 @@ final class PagedBlurMoreWorkflowTests: XCTestCase {
       XCTAssertEqual(cap["logicalMaximumPixels"] as? Int, Surface.maxPixels)
     }
   }
+
+  @MainActor func testOffsetBlurMoreSharesNativeAndHTTPSelectionAndUndo() async throws {
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      let width = Surface.maxDimension, height = 9
+      var document = try CraftDocument(width: width, height: height)
+      var pixels = try Surface(width: width, height: height)
+      pixels.setPixel(x: 64, y: 4, .white)
+      pixels.setPixel(x: width - 1, y: 4, .white)
+      document.layers[0].content = .raster(pixels)
+      document.layers[0].x = 1
+      document.selection = IntRect(x: 0, y: 0, width: width, height: height)
+      let layerID = document.layers[0].id
+      let native = EditorStore(document: document)
+      defer { native.renderTask?.cancel(); native.geometryTask?.cancel() }
+      let viewport = CGSize(width: 480, height: 320)
+      native.updateViewport(size: viewport, backingScale: 1)
+      XCTAssertTrue(native.canBeginFilterKind(.blurMore))
+      native.beginFilter(.blurMore)
+      await native.geometryTask?.value
+      await native.renderTask?.value
+      XCTAssertNil(native.error)
+      XCTAssertEqual(native.session.undoStack.count, 1)
+
+      shared.store.session = EditorSession(document: document)
+      shared.store.updateViewport(size: viewport, backingScale: 1)
+      try service.share(shared)
+      let status = try await helper.edit(service, shared, "filter.apply",
+        ["layerID": layerID.uuidString, "filter": ["kind": "blurMore"]], timeout: 20)
+      guard status == 200 else { return XCTFail("Blur More returned HTTP \(status)") }
+      XCTAssertEqual(shared.store.document, native.document)
+      XCTAssertEqual(shared.store.document.selection, document.selection)
+      let layer = shared.store.document.layers[0]
+      XCTAssertEqual(layer.x, 1)
+      guard case .raster(let output) = layer.content else { return XCTFail("Expected raster output") }
+      let covered = Pixel(1, 1, 1, Float(36) / 255)
+      XCTAssertEqual(output.pixel(x: 64, y: 4), covered)
+      XCTAssertEqual(output.pixel(x: width - 2, y: 4), covered)
+      XCTAssertEqual(output.pixel(x: width - 1, y: 4), .white)
+      let capability = try XCTUnwrap(RasterFilter.apiCapabilities["largeBlurMore"] as? [String: Any])
+      XCTAssertEqual(capability["integerOffsetRasterSelection"] as? Bool, true)
+      let undone = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undone, 200)
+      XCTAssertEqual(shared.store.document, document)
+    }
+  }
 }

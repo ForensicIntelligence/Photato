@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **903** · The 10 most recent entries, newest first.
+Source build **904** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 904 — Blur More follows layers beyond the canvas
+
+Blur More follows an integer-positioned raster layer past the canvas edge. Select All preserves existing off-canvas samples. Eligible selected edits on layers at the axis limit use smaller working areas, with one pixel of source data on each shared edge. Shifted Smart Objects keep Blur More editable.
+
+Both optimized architectures matched every stored RGBA sample and the layer bounds in eight Photoshop PSD outputs across RGB8, RGB16 and RGB32. The shifted RGB8 Smart Filter also matched all 12,936 stored pixels. The native and authenticated HTTP tests verified a shifted 300,000-pixel-wide selection and Undo. Sparse Float32 output at 300,000 × 300,000 preserves the exact tested HDR samples, including hidden RGB and off-canvas samples. Blur More retains locked Float32 opacity through feathered selections.
+
+The output audit reproduced all 92 recorded cases. 61 passed the strict threshold and 31 fell below it.
+
+All 775 selected optimized tests passed on Apple Silicon and translated Intel. Both slices also replayed the two large Photoshop examples, with 12,590,081 stored pixels each. The Universal macOS 14+ ZIP passed signature, extraction and offscreen launch checks on both architectures. SHA-256 `ab68f258b14f82578b49d4d76c77e66587f743263f6275850c9303387a18a9fc`.
+
+**Development progress.** 24d 14h 13m 16s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-904) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_904.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 903 — Run Blur More on large documents
 
@@ -113,15 +127,3 @@ The first Intel run stalled inside a Workflow Guide menu-tracking test. The test
 **Development progress.** 24d 5h 41m 56s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-895) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_895.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-29 — Step 894 — Match opaque RGB16 PNG imports to Photoshop samples
-
-Opening an opaque RGB16 PNG now uses the measured Photoshop working sample conversion. The desktop and authenticated Photato import route share the native decoder.
-
-The full-range test matches all 65,536 pixels in the unedited PNG, the 90° clockwise rotation and a TIFF copy. Separate checks found remaining RGB16 transparency and oblique rotation differences.
-
-The Xcode Debug build and 14 focused checks passed. All 698 selected optimized tests passed on each architecture, including 102 recent tests. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `b34445c25f9ec23f670df1a42d2e7081cd73634560cd1060e18d03aabbf81728`.
-
-**Development progress.** 24d 5h 1m 56s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-894) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_894.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

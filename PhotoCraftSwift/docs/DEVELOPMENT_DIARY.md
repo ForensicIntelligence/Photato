@@ -1,3 +1,17 @@
+## 2026-11-30 — Step 904 — Blur More follows layers beyond the canvas
+
+Blur More follows an integer-positioned raster layer past the canvas edge. Select All preserves existing off-canvas samples. Eligible selected edits on layers at the axis limit use smaller working areas, with one pixel of source data on each shared edge. Shifted Smart Objects keep Blur More editable.
+
+Both optimized architectures matched every stored RGBA sample and the layer bounds in eight Photoshop PSD outputs across RGB8, RGB16 and RGB32. The shifted RGB8 Smart Filter also matched all 12,936 stored pixels. The native and authenticated HTTP tests verified a shifted 300,000-pixel-wide selection and Undo. Sparse Float32 output at 300,000 × 300,000 preserves the exact tested HDR samples, including hidden RGB and off-canvas samples. Blur More retains locked Float32 opacity through feathered selections.
+
+The output audit reproduced all 92 recorded cases. 61 passed the strict threshold and 31 fell below it.
+
+All 775 selected optimized tests passed on Apple Silicon and translated Intel. Both slices also replayed the two large Photoshop examples, with 12,590,081 stored pixels each. The Universal macOS 14+ ZIP passed signature, extraction and offscreen launch checks on both architectures. SHA-256 `ab68f258b14f82578b49d4d76c77e66587f743263f6275850c9303387a18a9fc`.
+
+**Development progress.** 24d 14h 13m 16s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-904) · [Qualification](SOURCE_PUBLICATION_904.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 903 — Run Blur More on large documents
 
 Blur More now applies to large RGB layers and editable Smart Filters. The renderer reads a one-pixel border around each patch, so it keeps the same samples across tile boundaries. Rectangular selections use the same calculation and preserve the source outside the selection.
@@ -3957,13 +3971,15 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:903 -->
+<!-- current-status-step:904 -->
 
-Blur More now applies to large RGB layers and editable Smart Filters. The renderer reads a one-pixel border around each patch, so it keeps the same samples across tile boundaries. Rectangular selections use the same calculation and preserve the source outside the selection.
+Blur More follows an integer-positioned raster layer past the canvas edge. Select All preserves existing off-canvas samples. Eligible selected edits on layers at the axis limit use smaller working areas, with one pixel of source data on each shared edge. Shifted Smart Objects keep Blur More editable.
 
-Two 4,097 × 3,073 Photoshop PSDs matched all 12,590,081 stored pixels each, including the opaque and translucent cases. The two selected-area comparisons use the full Photoshop result inside the rectangle and the original outside. Both optimized architectures also passed native and HTTP tests for 300,000 × 300,000 sparse raster layers and Smart Objects.
+Both optimized architectures matched every stored RGBA sample and the layer bounds in eight Photoshop PSD outputs across RGB8, RGB16 and RGB32. The shifted RGB8 Smart Filter also matched all 12,936 stored pixels. The native and authenticated HTTP tests verified a shifted 300,000-pixel-wide selection and Undo. Sparse Float32 output at 300,000 × 300,000 preserves the exact tested HDR samples, including hidden RGB and off-canvas samples. Blur More retains locked Float32 opacity through feathered selections.
 
-[Development record](DEVLOG.md#dev-step-903) · [Qualification](SOURCE_PUBLICATION_903.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+The output audit reproduced all 92 recorded cases. 61 passed the strict threshold and 31 fell below it.
+
+[Development record](DEVLOG.md#dev-step-904) · [Qualification](SOURCE_PUBLICATION_904.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <!-- current-status:end -->
 
@@ -5073,6 +5089,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 901 | [Preserve exact pixels when Smart Filters are hidden](DEVLOG.md#dev-step-901) |
 | 2026-11-30 | 902 | [Match Photoshop’s Blur More and keep the filter editable](DEVLOG.md#dev-step-902) |
 | 2026-11-30 | 903 | [Run Blur More on large documents](DEVLOG.md#dev-step-903) |
+| 2026-11-30 | 904 | [Blur More follows layers beyond the canvas](DEVLOG.md#dev-step-904) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

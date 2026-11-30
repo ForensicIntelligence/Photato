@@ -1,0 +1,138 @@
+[
+  {
+    "name": "Opaque",
+    "depth": 8,
+    "canvas": [
+      131,
+      97
+    ],
+    "bounds": {
+      "Unfiltered": [
+        -5,
+        3,
+        126,
+        100
+      ],
+      "Whole": [
+        -5,
+        2,
+        127,
+        100
+      ],
+      "SelectAll": [
+        -5,
+        2,
+        127,
+        100
+      ]
+    },
+    "photoshopPSDSHA256": {
+      "Unfiltered": "c0acb8a7349a78bfa2711090d3a7386ac28b76bfa75aecdf5d5030026ab22891",
+      "Whole": "4c0ea546abf99599dea83796c88c9908de6327aa621801673bb9dae8e415000a",
+      "SelectAll": "1bdcfd876d65a65a5ba73133b057ba852b5fa0cf92af29b28870098dc5fe61d9"
+    },
+    "capture": "Owned test chart, shifted with the Move tool in Photoshop 2026. Saved before Blur More, after applying it without a selection, and after applying it with Select All. Stored layer channels decoded independently in RGBA order. Multi-byte samples are little-endian."
+  },
+  {
+    "name": "Opacity",
+    "depth": 8,
+    "canvas": [
+      131,
+      97
+    ],
+    "bounds": {
+      "Unfiltered": [
+        5,
+        -3,
+        136,
+        94
+      ],
+      "Whole": [
+        4,
+        -3,
+        136,
+        95
+      ],
+      "SelectAll": [
+        4,
+        -3,
+        136,
+        95
+      ]
+    },
+    "photoshopPSDSHA256": {
+      "Unfiltered": "a1ebf0c4b3c65a36863e86e2c12dbb990c4794bdd58a4bb9925b7923356a68d3",
+      "Whole": "0eac01cb82e45a78ca1307e3b6e4e35baa29cff57dd4dc4cfead54ca6eedb962",
+      "SelectAll": "a40180360bb68dae78642d3ae1b03a9d7e6d2e7e756ba6979238e710c1be7970"
+    },
+    "capture": "Owned test chart, shifted with the Move tool in Photoshop 2026. Saved before Blur More, after applying it without a selection, and after applying it with Select All. Stored layer channels decoded independently in RGBA order. Multi-byte samples are little-endian."
+  },
+  {
+    "name": "Opacity16",
+    "depth": 16,
+    "canvas": [
+      131,
+      97
+    ],
+    "bounds": {
+      "Unfiltered": [
+        5,
+        -3,
+        136,
+        94
+      ],
+      "Whole": [
+        4,
+        -3,
+        136,
+        95
+      ],
+      "SelectAll": [
+        4,
+        -3,
+        136,
+        95
+      ]
+    },
+    "photoshopPSDSHA256": {
+      "Unfiltered": "2be3b5adb7e3b9606dcc17ad0fbba51cb24a0b4445a2715243f70d1ed79b9e06",
+      "Whole": "a89685430e8d07d9eaa8cfe406e406df3e8c36cfc4412c0980e317897de76bca",
+      "SelectAll": "b894d654abd6673d7ed3efef2a383581810326fd58408ae1746ff0d6dcee11b2"
+    },
+    "capture": "Owned test chart, shifted with the Move tool in Photoshop 2026. Saved before Blur More, after applying it without a selection, and after applying it with Select All. Stored layer channels decoded independently in RGBA order. Multi-byte samples are little-endian."
+  },
+  {
+    "name": "Opacity32",
+    "depth": 32,
+    "canvas": [
+      131,
+      97
+    ],
+    "bounds": {
+      "Unfiltered": [
+        5,
+        -3,
+        136,
+        94
+      ],
+      "Whole": [
+        4,
+        -3,
+        136,
+        95
+      ],
+      "SelectAll": [
+        4,
+        -3,
+        136,
+        95
+      ]
+    },
+    "photoshopPSDSHA256": {
+      "Unfiltered": "8e27e7187257df974ec7f15589a766de0e888002e79dd170c6bc2eee9bb33640",
+      "Whole": "787f1acb83b39c635adc83cdd3035795cc41242f03d4e5741b3b40b96bef054a",
+      "SelectAll": "ce4cba5ef67249e8d1007f1642184ddd3f319a5bbad2ea6562d603ceafc24365"
+    },
+    "capture": "Owned test chart, shifted with the Move tool in Photoshop 2026. Saved before Blur More, after applying it without a selection, and after applying it with Select All. Stored layer channels decoded independently in RGBA order. Multi-byte samples are little-endian."
+  }
+]

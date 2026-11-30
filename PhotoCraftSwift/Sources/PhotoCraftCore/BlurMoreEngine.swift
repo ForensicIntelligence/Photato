@@ -4,14 +4,18 @@ import Foundation
 enum BlurMoreEngine {
   private typealias Sample = SIMD4<Float>
 
-  static func render(_ source: Surface, area: IntRect) throws -> Surface {
+  static func render(_ source: Surface, area: IntRect, visibleFootprint: IntRect? = nil) throws -> Surface {
     let canvas = IntRect(x: 0, y: 0, width: source.width, height: source.height)
     let area = area.clipped(toWidth: canvas.width, height: canvas.height)
     guard area.width > 0, area.height > 0 else { return source }
     let footprint: IntRect?
     if source.depth == .f32 {
-      guard let occupied = try source.contentBounds() else { return source }
-      footprint = outset(occupied).clipped(toWidth: canvas.width, height: canvas.height)
+      if let visibleFootprint {
+        footprint = visibleFootprint.clipped(toWidth: canvas.width, height: canvas.height)
+      } else {
+        guard let occupied = try source.contentBounds() else { return source }
+        footprint = outset(occupied).clipped(toWidth: canvas.width, height: canvas.height)
+      }
     } else {
       footprint = nil
     }
@@ -32,6 +36,11 @@ enum BlurMoreEngine {
     document: inout CraftDocument) throws {
     let original = document
     var layer = original.layers[index]
+    if layer.affine == nil, layer.sourceProjection == nil, layer.nativeMode == nil,
+      layer.x != 0 || layer.y != 0 || source.width != original.width || source.height != original.height {
+      try applyOffsetRaster(source, layerID: layerID, index: index, document: &document)
+      return
+    }
     let extent = try SmartFilterEngine.renderBounds(layer, in: original, allowPagedRaster: true)
     if extent.width <= RasterFilterEngine.maximumPixels / extent.height {
       try ClassicDetailEngine.apply(settings, kind: .blurMore, source: source,
@@ -81,7 +90,8 @@ enum BlurMoreEngine {
         let before = transformToWorking(originalSample)
         var after = transformToWorking(filteredSample)
         if protect { after.a = before.a }
-        let value = coverage >= 1 ? after : before.mixing(after, coverage: coverage)
+        var value = coverage >= 1 ? after : before.mixing(after, coverage: coverage)
+        if protect { value.a = before.a }
         return value.hasSameBits(as: before) ? originalSample : transformToStored(value)
       }
       let result: Surface
@@ -141,8 +151,12 @@ enum BlurMoreEngine {
     let height: Int
   }
 
-  private static func renderPaged(_ source: Surface, area: IntRect, canvas: IntRect,
-    footprint: IntRect?) throws -> Surface {
+  private static func renderPaged(_ source: Surface, area sourceArea: IntRect, canvas sourceCanvas: IntRect,
+    footprint sourceFootprint: IntRect?, cropToArea: Bool = false) throws -> Surface {
+    let frame = cropToArea ? sourceArea : sourceCanvas
+    let canvas = IntRect(x: 0, y: 0, width: frame.width, height: frame.height)
+    let area = translated(sourceArea, x: -frame.x, y: -frame.y)
+    let footprint = sourceFootprint.map { translated($0, x: -frame.x, y: -frame.y) }
     let linear = source.depth == .f32
     var probe = try source.reframedImplicitValue(width: 1, height: 1)
     let before = storedSample(probe, x: 0, y: 0)
@@ -170,10 +184,15 @@ enum BlurMoreEngine {
     let side = Surface.tileSide
     let columns = (canvas.width + side - 1) / side
     let rows = (canvas.height + side - 1) / side
-    // Every translated stream stays sorted. At most nine tile heads are kept.
+    let sourceColumns = (source.width + side - 1) / side
+    let firstSourceColumn = (frame.x + side - 1) / side
+    let firstSourceRow = (frame.y + side - 1) / side
+    // Shift the tile streams into destination coordinates, including the halo.
+    // Each stream stays sorted. At most nine tile heads are kept.
     let sourceTiles = (-1...1).flatMap { dy in (-1...1).map { dx in
       AnySequence(source.storedTileKeys.lazy.compactMap { key -> Int? in
-        let row = key / columns + dy, column = key % columns + dx
+        let row = key / sourceColumns - firstSourceRow + dy
+        let column = key % sourceColumns - firstSourceColumn + dx
         guard row >= 0, row < rows, column >= 0, column < columns else { return nil }
         return row * columns + column
       })
@@ -183,7 +202,8 @@ enum BlurMoreEngine {
       tileKeys: sourceTiles, rectangles: written)
     for rect in patches {
       try Task.checkCancellation()
-      if !source.hasStoredTiles(in: outset(rect)),
+      let sourceRect = translated(rect, x: frame.x, y: frame.y)
+      if !source.hasStoredTiles(in: outset(sourceRect)),
         let index = fills.firstIndex(where: { intersection(rect, $0.rect) == rect }) {
         let fill = fills[index].pixel
         if fill.hasSameBits(as: implicit) { continue }
@@ -209,14 +229,14 @@ enum BlurMoreEngine {
       let update = intersection(rect, area)
       let fullPatch = update == rect
       var patch = fullPatch ? try template.reframedImplicitValue(width: rect.width, height: rect.height)
-        : try source.cropped(to: rect)
+        : try source.cropped(to: sourceRect)
       if update.width > 0, update.height > 0 {
-        try visit(source, area: update, footprint: footprint) { x, y, pixel in
+        try visit(source, area: translated(update, x: frame.x, y: frame.y), footprint: sourceFootprint) { x, y, pixel in
           if storedLinear || !linear {
             let initial = fullPatch ? implicit : storedSample(source, x: x, y: y)
             if pixel.hasSameBits(as: initial) { return }
           }
-          store(pixel, atX: x - rect.x, y: y - rect.y, in: &patch, linear: linear)
+          store(pixel, atX: x - sourceRect.x, y: y - sourceRect.y, in: &patch, linear: linear)
         }
       }
       try builder.append(patch, atX: rect.x, atY: rect.y)
@@ -355,6 +375,295 @@ enum BlurMoreEngine {
       above = middle
       middle = below
     }
+  }
+
+  private struct RenderedWindow {
+    let bounds: IntRect
+    let pixels: Surface
+  }
+
+  /// The sampling domain can be wider than a document. It is a coordinate
+  /// rectangle, not a surface. Only the affected layer footprint is rendered.
+  private static func applyOffsetRaster(_ source: Surface, layerID: UUID, index: Int,
+    document: inout CraftDocument) throws {
+    let original = document
+    var layer = original.layers[index]
+    try layer.coordinateTransform.validated()
+    let input = IntRect(x: layer.x, y: layer.y, width: source.width, height: source.height)
+    let canvas = IntRect(x: 0, y: 0, width: original.width, height: original.height)
+    let samplingBounds = union(input, canvas)
+    let selection = original.selectionMask?.bounds ?? original.selection
+    if original.selectionMask != nil && selection == nil { return }
+    let footprint = intersection(outset(input), samplingBounds)
+    let editBounds = intersection(footprint, selection ?? samplingBounds)
+    guard editBounds.width > 0, editBounds.height > 0 else { return }
+    let linear = source.depth == .f32
+    let encodedHDR = linear && source.colorEncoding != .linearRGB
+    let lockAlpha = original.isTransparencyLocked(layerID)
+    let visible: IntRect?
+    if linear {
+      guard let content = try source.contentBounds() else { return }
+      visible = intersection(outset(translated(content, x: input.x, y: input.y)), samplingBounds)
+    } else { visible = nil }
+
+    let windows = try renderWindows(source, input: input, samplingBounds: samplingBounds,
+      editBounds: editBounds, visible: visible)
+    let replaceWholeLayer = selection == nil && !lockAlpha && !encodedHDR
+    let transparentWhite = Pixel(1, 1, 1, 0)
+    var outputBounds: IntRect? = replaceWholeLayer ? nil : input
+    if !lockAlpha {
+      for window in windows {
+        if replaceWholeLayer {
+          let stored = try linear
+            ? window.pixels.matchingBounds { !$0.hasSameBits(as: .clear) }
+            : window.pixels.contentBounds()
+          if let stored { include(translated(stored, x: window.bounds.x, y: window.bounds.y), in: &outputBounds) }
+        } else {
+          let inner = intersection(window.bounds, input)
+          // The only candidate growth lies within one sample of the old edges.
+          for border in outside(inner, in: window.bounds) where border.width > 0 && border.height > 0 {
+            for y in border.y..<(border.y + border.height) {
+              try Task.checkCancellation()
+              for x in border.x..<(border.x + border.width) {
+                let coverage = original.selectionCoverage(x: x, y: y)
+                let alpha = storedSample(window.pixels, x: x - window.bounds.x, y: y - window.bounds.y).a
+                if source.depth.quantize(alpha * coverage) > 0 {
+                  include(IntRect(x: x, y: y, width: 1, height: 1), in: &outputBounds)
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    // The last visible integer sample can round to zero. Keep the empty layer
+    // at its original placement while committing the cleared pixels.
+    let targetBounds = outputBounds ?? input
+    let pixels: Surface
+    if replaceWholeLayer, windows.count == 1 {
+      let window = windows[0]
+      pixels = try window.pixels.cropped(to: translated(targetBounds, x: -window.bounds.x, y: -window.bounds.y))
+    } else {
+      let work: Surface
+      if replaceWholeLayer {
+        work = try Surface(width: targetBounds.width, height: targetBounds.height, depth: source.depth,
+          colorEncoding: source.colorEncoding)
+      } else {
+        work = try source.reframedExactly(bounds: translated(targetBounds, x: -input.x, y: -input.y),
+          fill: selection == nil ? .clear : transparentWhite)
+      }
+      pixels = try blendWindows(windows, into: work, targetBounds: targetBounds,
+        document: original, lockAlpha: lockAlpha, encodedHDR: encodedHDR)
+    }
+    if targetBounds == input && pixels == source { return }
+    let oldMaskCoordinates = layer.maskCoordinateTransform
+    layer.content = .raster(pixels)
+    layer.x = targetBounds.x
+    layer.y = targetBounds.y
+    if layer.mask != nil {
+      var properties = layer.effectiveMaskProperties
+      properties.transform = try layer.coordinateTransform.inverted() * oldMaskCoordinates
+      layer.maskProperties = properties
+    }
+    try Task.checkCancellation()
+    document.layers[index] = layer
+  }
+
+  private static func renderWindows(_ source: Surface, input: IntRect, samplingBounds: IntRect,
+    editBounds: IntRect, visible: IntRect?) throws -> [RenderedWindow] {
+    func window(_ area: IntRect) throws -> RenderedWindow {
+      let padded = intersection(outset(area), samplingBounds)
+      let samples = try source.reframedExactly(bounds: translated(padded, x: -input.x, y: -input.y), fill: .clear)
+      let local = translated(area, x: -padded.x, y: -padded.y)
+      let footprint = visible.map { translated($0, x: -padded.x, y: -padded.y) }
+      let sourceCanvas = IntRect(x: 0, y: 0, width: padded.width, height: padded.height)
+      let filtered: Surface
+      if local.width > RasterGeometry.maximumPatchPixels / local.height {
+        filtered = try renderPaged(samples, area: local, canvas: sourceCanvas,
+          footprint: footprint.map { intersection($0, sourceCanvas) }, cropToArea: true)
+      } else {
+        filtered = try render(samples, area: local, visibleFootprint: footprint).cropped(to: local)
+      }
+      return RenderedWindow(bounds: area, pixels: filtered)
+    }
+    let padded = intersection(outset(editBounds), samplingBounds)
+    let dimension = Surface.maxDimension
+    if padded.width <= dimension && padded.height <= dimension { return [try window(editBounds)] }
+    // Leave one sample for each halo edge on both sides of a window.
+    var windows: [RenderedWindow] = []
+    for y in stride(from: editBounds.y, to: editBounds.y + editBounds.height, by: dimension - 2) {
+      for x in stride(from: editBounds.x, to: editBounds.x + editBounds.width, by: dimension - 2) {
+        let rect = intersection(editBounds, IntRect(x: x, y: y, width: dimension - 2, height: dimension - 2))
+        windows.append(try window(rect))
+      }
+    }
+    return windows
+  }
+
+  private struct PlacedWindow {
+    let pixels: Surface
+    let area: IntRect
+    let x: Int
+    let y: Int
+  }
+
+  private static func blendWindows(_ windows: [RenderedWindow], into target: Surface, targetBounds: IntRect,
+    document: CraftDocument, lockAlpha: Bool, encodedHDR: Bool) throws -> Surface {
+    let placed = windows.compactMap { window -> PlacedWindow? in
+      let common = intersection(window.bounds, targetBounds)
+      guard common.width > 0, common.height > 0 else { return nil }
+      return PlacedWindow(pixels: window.pixels, area: translated(common, x: -targetBounds.x, y: -targetBounds.y),
+        x: window.bounds.x - targetBounds.x, y: window.bounds.y - targetBounds.y)
+    }
+    guard let first = placed.first else { return target }
+    func blend(_ retained: Pixel, _ filtered: Pixel, _ coverage: Float) -> Pixel {
+      if coverage <= 0 || (lockAlpha && retained.a == 0) { return retained }
+      let before = encodedHDR ? SRGBTransfer.linear(retained) : retained
+      var after = encodedHDR ? SRGBTransfer.linear(filtered) : filtered
+      if lockAlpha { after.a = before.a }
+      var result = coverage >= 1 ? after : before.mixing(after, coverage: coverage)
+      // The feather interpolation can round an otherwise unchanged Float32 alpha.
+      if lockAlpha { result.a = before.a }
+      if result.hasSameBits(as: before) { return retained }
+      return encodedHDR ? SRGBTransfer.encoded(result) : result
+    }
+    if placed.count == 1, first.area.width <= RasterGeometry.maximumPatchPixels / first.area.height {
+      return try target.compositingPixels(in: first.area, sampleEncoding: target.colorEncoding) { x, y, before in
+        let after = storedSample(first.pixels, x: x - first.x, y: y - first.y)
+        let result = blend(before, after, document.selectionCoverage(x: x + targetBounds.x, y: y + targetBounds.y))
+        return result.hasSameBits(as: before) ? nil : result
+      }
+    }
+    let mask = try document.selectionMask.map { selection in
+      try RasterGeometry.renderChannel(selection.coverageSurface(),
+        transform: .translation(-Double(targetBounds.x), -Double(targetBounds.y)),
+        bounds: IntRect(x: 0, y: 0, width: target.width, height: target.height), method: .nearest)
+    }
+    return try blendPagedWindows(placed, into: target, mask: mask, blend: blend)
+  }
+
+  private struct BlendTileRegion: Hashable {
+    let fill: Int
+    let rectangle: SIMD4<Int>
+  }
+
+  private struct BlendTile: Hashable {
+    let width: Int
+    let height: Int
+    let regions: [BlendTileRegion]
+  }
+
+  /// Assemble all disjoint windows in the destination grid in one pass. Uniform
+  /// or partially covered boundary tiles can share immutable sample storage.
+  private static func blendPagedWindows(_ windows: [PlacedWindow], into target: Surface,
+    mask: Surface?, blend: (Pixel, Pixel, Float) -> Pixel) throws -> Surface {
+    let canvas = IntRect(x: 0, y: 0, width: target.width, height: target.height)
+    let baseDefault = storedSample(try target.reframedImplicitValue(width: 1, height: 1), x: 0, y: 0)
+    let defaultCoverage = mask?.defaultPixel.r ?? 1
+    let drawn = try windows.map { window in
+      let filtered = storedSample(try window.pixels.reframedImplicitValue(width: 1, height: 1), x: 0, y: 0)
+      return FillRegion(rect: window.area, pixel: blend(baseDefault, filtered, defaultCoverage))
+    }
+    let drawnBounds = drawn.dropFirst().reduce(drawn[0].rect) { union($0, $1.rect) }
+    let fills = drawn + outside(drawnBounds, in: canvas).map { FillRegion(rect: $0, pixel: baseDefault) }
+    let implicit = fills.max { $0.rect.width * $0.rect.height < $1.rect.width * $1.rect.height }!.pixel
+    let different = fills.filter { !$0.pixel.hasSameBits(as: implicit) }.map(\.rect)
+    let linear = target.colorEncoding == .linearRGB
+    let template = try target.reframedImplicitValue(width: canvas.width, height: canvas.height,
+      sample: implicit, linear: linear)
+    let builder = try Surface.PagedBuilder(template: template)
+    let side = Surface.tileSide
+    let columns = (canvas.width + side - 1) / side, rows = (canvas.height + side - 1) / side
+    func floorTile(_ value: Int) -> Int { value < 0 ? (value - side + 1) / side : value / side }
+    let projected = windows.flatMap { window -> [AnySequence<Int>] in
+      let sourceColumns = (window.pixels.width + side - 1) / side
+      let columnOffset = floorTile(window.x), rowOffset = floorTile(window.y)
+      let xOverlap = window.x % side == 0 ? 0 : 1
+      let yOverlap = window.y % side == 0 ? 0 : 1
+      return (0...yOverlap).flatMap { dy in (0...xOverlap).map { dx in
+        AnySequence(window.pixels.storedTileKeys.lazy.compactMap { key -> Int? in
+          let column = key % sourceColumns + columnOffset + dx
+          let row = key / sourceColumns + rowOffset + dy
+          guard row >= 0, row < rows, column >= 0, column < columns else { return nil }
+          return row * columns + column
+        })
+      }}
+    }
+    let keys = [target.storedTileKeys] + (mask.map { [$0.storedTileKeys] } ?? []) + projected
+    var repeated: [BlendTile: Surface.PagedBuilder.PreparedTile] = [:]
+    let patches = PagedSmartFilterStorage.patchRegions(width: canvas.width, height: canvas.height,
+      tileKeys: keys, rectangles: different)
+    for patch in patches {
+      try Task.checkCancellation()
+      let overlapping = windows.filter { intersection($0.area, patch).width > 0 && intersection($0.area, patch).height > 0 }
+      let windowHasSamples = overlapping.contains { window in
+        let covered = intersection(window.area, patch)
+        return window.pixels.hasStoredTiles(in: translated(covered, x: -window.x, y: -window.y))
+      }
+      if !windowHasSamples, !target.hasStoredTiles(in: patch), mask?.hasStoredTiles(in: patch) != true {
+        let first = patch.x / side, end = first + (patch.width + side - 1) / side
+        for column in first..<end {
+          let tile = IntRect(x: column * side, y: patch.y,
+            width: min(side, canvas.width - column * side), height: patch.height)
+          let coverage = fills.enumerated().compactMap { index, fill -> BlendTileRegion? in
+            guard !fill.pixel.hasSameBits(as: implicit) else { return nil }
+            let common = intersection(tile, fill.rect)
+            guard common.width > 0, common.height > 0 else { return nil }
+            return BlendTileRegion(fill: index, rectangle: SIMD4(common.x - tile.x, common.y - tile.y, common.width, common.height))
+          }
+          let key = BlendTile(width: tile.width, height: tile.height, regions: coverage)
+          let prepared: Surface.PagedBuilder.PreparedTile
+          if let value = repeated[key] {
+            prepared = value
+          } else {
+            var samples = try template.reframedImplicitValue(width: tile.width, height: tile.height)
+            if coverage.count == 1, let fill = coverage.first, fill.rectangle == SIMD4(0, 0, tile.width, tile.height) {
+              samples = try template.reframedImplicitValue(width: tile.width, height: tile.height,
+                sample: fills[fill.fill].pixel, linear: linear)
+            } else {
+              for region in coverage {
+                let bounds = region.rectangle, value = fills[region.fill].pixel
+                for y in bounds.y..<(bounds.y + bounds.w) {
+                  for x in bounds.x..<(bounds.x + bounds.z) { store(value, atX: x, y: y, in: &samples, linear: linear) }
+                }
+              }
+            }
+            prepared = try builder.prepareTile(samples)
+            repeated[key] = prepared
+          }
+          try builder.append(prepared, row: tile.y / side, columns: column..<(column + 1))
+        }
+        continue
+      }
+      var samples = try template.reframedImplicitValue(width: patch.width, height: patch.height)
+      for y in patch.y..<(patch.y + patch.height) {
+        try Task.checkCancellation()
+        for x in patch.x..<(patch.x + patch.width) {
+          let before = storedSample(target, x: x, y: y)
+          let value: Pixel
+          if let window = overlapping.first(where: { $0.area.contains(x, y) }) {
+            value = blend(before, storedSample(window.pixels, x: x - window.x, y: y - window.y), mask?.pixel(x: x, y: y).r ?? 1)
+          } else { value = before }
+          if !value.hasSameBits(as: implicit) { store(value, atX: x - patch.x, y: y - patch.y, in: &samples, linear: linear) }
+        }
+      }
+      try builder.append(samples, atX: patch.x, atY: patch.y)
+    }
+    return try builder.finish()
+  }
+
+  private static func translated(_ rect: IntRect, x: Int, y: Int) -> IntRect {
+    IntRect(x: rect.x + x, y: rect.y + y, width: rect.width, height: rect.height)
+  }
+
+  private static func union(_ a: IntRect, _ b: IntRect) -> IntRect {
+    let x = min(a.x, b.x), y = min(a.y, b.y)
+    return IntRect(x: x, y: y, width: max(a.x + a.width, b.x + b.width) - x,
+      height: max(a.y + a.height, b.y + b.height) - y)
+  }
+
+  private static func include(_ rect: IntRect, in bounds: inout IntRect?) {
+    bounds = bounds.map { union($0, rect) } ?? rect
   }
 
 }

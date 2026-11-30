@@ -1,6 +1,6 @@
 **Output acceptance.** Require more than 99% exact agreement against the same Photoshop 2026 operation under matched conditions. Check the whole output and the affected area in raster comparisons. Rebuild and retest operations that fall below the threshold. [Output audit and cases](OUTPUT_PARITY_AUDIT.md).
 
-**Large filter coverage.** Build 903 adds paged Blur More and verifies the two large Photoshop files. Continue with working rectangles that exceed a canvas axis and other filter families still limited by document size. [Build 903 qualification](SOURCE_PUBLICATION_903.md)
+**Large filter coverage.** Build 904 verifies shifted raster selections and output beyond the canvas. Continue with transformed layer working bounds and the other filter families still limited by document size. [Build 904 qualification](SOURCE_PUBLICATION_904.md)
 
 **Shape Blur output audit.** Continue with independent curved and narrow presets, 16-bit samples, and the remaining antialiased edges. Compare editable layers and stored previews independently. Panel appearance and saved workspace checks remain open. [Build 900 qualification](SOURCE_PUBLICATION_900.md).
 

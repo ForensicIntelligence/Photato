@@ -218,7 +218,9 @@ public enum ClassicDetailEngine {
         let before=linear ? pixels.linearPixel(x:x,y:y):pixels.pixel(x:x,y:y)
         if protect && before.a==0 {continue}
         var after=linear ? output.linearPixel(x:dx-extent.x,y:dy-extent.y):output.pixel(x:dx-extent.x,y:dy-extent.y)
-        if protect {after.a=before.a};let value=coverage>=1 ? after:before.mixing(after,coverage:coverage)
+        if protect {after.a=before.a}
+        var value=coverage>=1 ? after:before.mixing(after,coverage:coverage)
+        if protect && kind == .blurMore { value.a = before.a }
         if value.hasSameBits(as:before) {continue};changed=true
         if linear {pixels.setLinearPixel(x:x,y:y,value)} else {pixels.setPixel(x:x,y:y,value)}
       }};return changed

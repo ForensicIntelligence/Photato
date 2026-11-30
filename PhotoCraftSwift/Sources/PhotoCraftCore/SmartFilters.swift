@@ -275,7 +275,10 @@ public enum SmartFilterEngine {
         } else if let settings=item.filter.tone {
           filtered=try ClassicToneEngine.render(current,settings:settings)
         } else if let settings=item.filter.classicDetail {
-          filtered=try ClassicDetailEngine.render(current,kind:item.filter.kind,settings:settings,area:IntRect(x:-x,y:-y,width:document.width,height:document.height))
+          let area = item.filter.kind == .blurMore
+            ? IntRect(x: 0, y: 0, width: current.width, height: current.height)
+            : IntRect(x: -x, y: -y, width: document.width, height: document.height)
+          filtered=try ClassicDetailEngine.render(current,kind:item.filter.kind,settings:settings,area:area)
         } else if let settings=item.filter.otherVideo {
           if item.filter.kind == .offset {guard (-2*document.width...2*document.width).contains(settings.horizontal),(-2*document.height...2*document.height).contains(settings.vertical) else {throw CraftError.invalid("Offset exceeds twice the document size.")}}
           filtered=try OtherVideoEngine.render(current,kind:item.filter.kind,settings:settings,area:IntRect(x:-x,y:-y,width:document.width,height:document.height))

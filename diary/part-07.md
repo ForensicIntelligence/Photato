@@ -1,11 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## Source update — 2026-11-09 UTC, build 523
-
-Layer-mask and Adjustment Brush previews now retain stroke coverage. The owned model workload processes about 60 accepted previews/s; physical display FPS remains unverified. Debug 52/52 and optimized ARM/translated Intel 69/69 selected methods pass. Native mask/adjustment history, Properties, save/reopen/Quit and universal package checks pass.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-523) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_523.md).
-
 ## Source update — 9 November2026 UTC, build 522
 
 Masked adjustment previews improve about 23× in the controlled workload. All 30 selected tests pass on optimized ARM and translated Intel, including eight methods since public 520. Actual optimized universal paint/history/Properties/save/reopen/Quit and static package checks pass. Processing remains near 27/s for masks; physical 60 fps and live Sky scrolling remain open.
@@ -165,13 +159,15 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:903 -->
+<!-- current-status-step:904 -->
 
-Blur More now applies to large RGB layers and editable Smart Filters. The renderer reads a one-pixel border around each patch, so it keeps the same samples across tile boundaries. Rectangular selections use the same calculation and preserve the source outside the selection.
+Blur More follows an integer-positioned raster layer past the canvas edge. Select All preserves existing off-canvas samples. Eligible selected edits on layers at the axis limit use smaller working areas, with one pixel of source data on each shared edge. Shifted Smart Objects keep Blur More editable.
 
-Two 4,097 × 3,073 Photoshop PSDs matched all 12,590,081 stored pixels each, including the opaque and translucent cases. The two selected-area comparisons use the full Photoshop result inside the rectangle and the original outside. Both optimized architectures also passed native and HTTP tests for 300,000 × 300,000 sparse raster layers and Smart Objects.
+Both optimized architectures matched every stored RGBA sample and the layer bounds in eight Photoshop PSD outputs across RGB8, RGB16 and RGB32. The shifted RGB8 Smart Filter also matched all 12,936 stored pixels. The native and authenticated HTTP tests verified a shifted 300,000-pixel-wide selection and Undo. Sparse Float32 output at 300,000 × 300,000 preserves the exact tested HDR samples, including hidden RGB and off-canvas samples. Blur More retains locked Float32 opacity through feathered selections.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-903) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_903.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+The output audit reproduced all 92 recorded cases. 61 passed the strict threshold and 31 fell below it.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-904) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_904.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 <!-- current-status:end -->
 
@@ -1281,5 +1277,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 901 | [Preserve exact pixels when Smart Filters are hidden](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-901) |
 | 2026-11-30 | 902 | [Match Photoshop’s Blur More and keep the filter editable](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-902) |
 | 2026-11-30 | 903 | [Run Blur More on large documents](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-903) |
+| 2026-11-30 | 904 | [Blur More follows layers beyond the canvas](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-904) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

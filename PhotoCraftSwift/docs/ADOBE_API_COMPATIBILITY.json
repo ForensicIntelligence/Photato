@@ -3551,5 +3551,19 @@
       32
     ],
     "scope": "The 300,000-pixel sparse capacity check uses the native and Photato HTTP commands. Adobe-compatible resource jobs retain their own transport limits."
+  },
+  "blur_more_build904": {
+    "build": 904,
+    "photatoCommands": [
+      "filter.apply",
+      "smartFilter.set"
+    ],
+    "adobeEndpoint": "POST /v2/execute-actions",
+    "adobeEvents": [
+      "blurMore",
+      "$BlrM"
+    ],
+    "qualification": "SOURCE_PUBLICATION_904.md",
+    "scope": "The Adobe-compatible command shares the filter engine. The maximum-axis offset selection and Undo checks use the native and Photato HTTP commands."
   }
 }

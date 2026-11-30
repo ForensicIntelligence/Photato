@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 904.** Blur More filters shifted layers beyond the canvas and preserves the unselected samples. [Qualification](docs/SOURCE_PUBLICATION_904.md).
+
 **Source checkpoint 903.** Blur More uses bounded patches for large RGB layers and editable Smart Filters. [Qualification](docs/SOURCE_PUBLICATION_903.md).
 
 **Source checkpoint 902.** Blur More now uses the measured Photoshop operation at RGB8, RGB16 and RGB32. The filter stays editable in PSD and PSB and works through the native editor and both local APIs. [Qualification](docs/SOURCE_PUBLICATION_902.md).

@@ -1,0 +1,27 @@
+{
+  "name": "SmartOpacity",
+  "depth": 8,
+  "canvas": [
+    131,
+    97
+  ],
+  "bounds": {
+    "Unfiltered": [
+      5,
+      -3,
+      136,
+      94
+    ],
+    "Whole": [
+      4,
+      -3,
+      136,
+      95
+    ]
+  },
+  "photoshopPSDSHA256": {
+    "Unfiltered": "514262686edd3710d323c68e068a52919599cdcdf3affcf93da2174ae7558800",
+    "Whole": "e8210624fb6b04b7fbdcd1cf105d8babc9d1e661c048f784607365d120172e91"
+  },
+  "capture": "Owned shifted Smart Object rendered before and after adding the editable Blur More filter in Photoshop 2026."
+}
