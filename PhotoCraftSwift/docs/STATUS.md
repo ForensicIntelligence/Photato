@@ -1,3 +1,5 @@
+> **Source checkpoint 896.** Named keyboard shortcut sets cover application menu commands and tools. [Qualification](SOURCE_PUBLICATION_896.md).
+
 > **Source checkpoint 895.** RGB16 and grayscale PNG imports match the measured opacity and colour samples. [Qualification](SOURCE_PUBLICATION_895.md).
 
 > **Source checkpoint 894.** Opaque RGB16 PNG opens with the tested Photoshop sample conversion. [Qualification](SOURCE_PUBLICATION_894.md).

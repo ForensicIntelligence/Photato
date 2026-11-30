@@ -4,7 +4,7 @@ Build 893 registers 812 primary menu paths, 56 tools and 309 native API commands
 3,143 control constructions across 249 application files.
 Dynamic menus, conditional controls and supported settings still need reconciliation. [Inventory record](OUTPUT_CONTROL_INVENTORY_893.json)
 
-Build 895 has 38 recorded cases. Twenty-seven pass and eleven fall below the threshold.
+Build 896 has 38 recorded cases. Twenty-seven pass and eleven fall below the threshold.
 
 | Measured operation | Cases | Evidence |
 | --- | ---: | --- |
@@ -18,7 +18,7 @@ Build 895 has 38 recorded cases. Twenty-seven pass and eleven fall below the thr
 | Oblique RGB16 canvas rotation | 3 | Matching dimensions and remaining RGB16 sample differences |
 
 Coverage still needs the context-dependent settings, additional formats and the two API entry points wherever supported.
-[Build 895 qualification](SOURCE_PUBLICATION_895.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
+[Build 896 qualification](SOURCE_PUBLICATION_896.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
 
 ## Acceptance
 

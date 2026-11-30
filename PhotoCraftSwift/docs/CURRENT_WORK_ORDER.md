@@ -1,5 +1,7 @@
 **Output acceptance.** Require more than 99% exact agreement against the same Photoshop 2026 operation under matched conditions. Check the whole output and the affected area in raster comparisons. Rebuild and retest operations that fall below the threshold. [Output audit and cases](OUTPUT_PARITY_AUDIT.md).
 
+**Panel and taskspace keyboard shortcuts.** Compare the remaining shortcut scopes and extend the native editor and API with the supported contexts. Continue the output audit. [Build 896 qualification](SOURCE_PUBLICATION_896.md).
+
 **Keyboard Shortcut settings and output audit.** Qualify the editor for Application Menus and Tools. Continue testing rotation placement, antialiasing and optical controls against controlled reference captures. [Build 895 qualification](SOURCE_PUBLICATION_895.md).
 
 **Output audit and RGB16 transparency.** Rebuild and test the straight RGB16 PNG import with explicit alpha. Measure arbitrary rotation placement and antialiasing against matched RGB16 inputs. [Build 894 qualification](SOURCE_PUBLICATION_894.md).

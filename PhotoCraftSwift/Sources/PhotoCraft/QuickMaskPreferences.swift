@@ -21,6 +21,7 @@ import PhotoCraftCore
 
 struct QuickMaskModeButton: NSViewRepresentable {
   let store:EditorStore
+  let shortcutLabel: String
   func makeNSView(context:Context)->Control {
     let button=Control();button.bezelStyle = .inline;button.isBordered=false
     button.imagePosition = .imageOnly;button.setAccessibilityLabel("Quick Mask Mode")
@@ -32,7 +33,7 @@ struct QuickMaskModeButton: NSViewRepresentable {
     let options=store.document.quickMask?.options ?? store.quickMaskOptions
     button.image=NSImage(systemSymbolName:options.indicates == .maskedAreas ? "rectangle.inset.filled":"rectangle.center.inset.filled",accessibilityDescription:nil)
     button.contentTintColor=store.document.quickMask == nil ? .labelColor:.systemRed
-    button.toolTip="Quick Mask Mode (Q). Double-click for options; Option-click to reverse Color Indicates."
+    button.toolTip="\(shortcutLabel). Double-click for options. Option-click to reverse Color Indicates."
   }
   final class Control:NSButton {
     weak var store:EditorStore?

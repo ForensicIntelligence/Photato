@@ -914,7 +914,22 @@ For a readable account of the project from the beginning, see [Photato developme
 | 893 | 2026-11-29 | [Add arbitrary canvas rotation and audit RGB16 output](#dev-step-893) |
 | 894 | 2026-11-29 | [Match opaque RGB16 PNG imports to Photoshop samples](#dev-step-894) |
 | 895 | 2026-11-29 | [Match RGB16 and grayscale PNG transparency imports](#dev-step-895) |
+| 896 | 2026-11-29 | [Add the native Keyboard Shortcuts editor](#dev-step-896) |
 <!-- history-index:end -->
+
+<a id="dev-step-896"></a>
+
+## 2026-11-29 — Step 896 — Add the native Keyboard Shortcuts editor
+
+Open Edit › Keyboard Shortcuts to change shortcuts for available application menu commands and tools. Search for a command, record its shortcut, and choose whether to reassign a conflict. Save named sets, restore factory shortcuts, or export an HTML reference.
+
+The native editor and permissioned Photato API share the same shortcut settings and conflict checks. The live keyboard test opened the editor with ⌥⇧⌘K and confirmed that a new Zoom In shortcut changed canvas zoom from 76.83% to 100%. Panel menus, taskspaces and the separate menu visibility editor remain open.
+
+The Xcode Debug build and four focused tests passed. All 705 selected optimized tests passed on each architecture, including 109 recent tests. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `e369e32bcb359a05d57b1802a2d4c6672d3392a5e90d6721b757567abcf07106`.
+
+**Development progress.** 24d 5h 56m 21s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-896) · [Qualification](SOURCE_PUBLICATION_896.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-895"></a>
 

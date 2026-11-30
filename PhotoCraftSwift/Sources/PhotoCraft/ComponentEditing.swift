@@ -176,7 +176,13 @@ extension EditorStore {
       } catch { self.error = error.localizedDescription }
       return true
     }
-    if event.type == .keyDown, event.modifierFlags.intersection([.command,.control,.option]) == [], event.charactersIgnoringModifiers?.lowercased() == "q" { toggleQuickMask(); return true }
+    let quickMaskKey = canvasControlShortcut("quickMask", factory: "q")
+    if event.type == .keyDown, !quickMaskKey.isEmpty,
+      event.modifierFlags.intersection([.command, .control, .option, .function]).isEmpty,
+      event.charactersIgnoringModifiers?.lowercased() == quickMaskKey {
+      toggleQuickMask()
+      return true
+    }
     if event.type == .keyDown, event.modifierFlags.intersection([.command,.control,.option,.shift]) == [.command], let n = Int(event.charactersIgnoringModifiers ?? ""), (6...9).contains(n), let channels = document.alphaChannels, channels.indices.contains(n-6) {
       do { try selectAlphaChannel(channels[n-6].id) } catch { self.error = error.localizedDescription }; return true
     }

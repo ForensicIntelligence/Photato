@@ -668,6 +668,7 @@ import UniformTypeIdentifiers
       if let response = try handlePhotoshopFilePreferences(request) { return response }
       if let response = try handleCameraRawPreferences(request) { return response }
       if let response = try handlePlacementPreferences(request) { return response }
+      if let response = try handleKeyboardShortcuts(request) { return response }
       if let response = try handleColorSettings(request) { return response }
       if let response = try await handleRecoveryDiscovery(request) { return response }
       if let response = try await handleRecoveryBackups(request) { return response }
@@ -2155,6 +2156,7 @@ import UniformTypeIdentifiers
     }
     return [
       "toolCursorFeedback": ToolCursorAPI.capabilities,
+      "keyboardShortcuts": keyboardShortcutsCapabilities,
       "scriptEvents": ScriptEventsAPI.capabilities,
       "eyedropper":ColorSamplingAPI.capabilities,
       "apiVersion": 1, "transport": "loopback HTTP; bearer token; same origin",

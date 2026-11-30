@@ -609,6 +609,7 @@ import SwiftUI
   private(set) var printPreferences = PrintPreferences()
   private(set) var artworkPlacementPreferences = ArtworkPlacementPreferences()
   private(set) var cameraRawPreferences = CameraRawPreferences()
+  private(set) var keyboardShortcuts = KeyboardShortcutPreferences()
   private(set) var eyedropperPreferences=EyedropperPreferences()
   let filterRecall = FilterRecall()
   var movieFramesWorkspace: MovieFramesWorkspace?
@@ -648,7 +649,8 @@ import SwiftUI
     paintPalette: PaintPalette? = nil, eyedropperPreferences:EyedropperPreferences? = nil,
     scriptEvents: ScriptEventsStore? = nil, workflowGuidePreferences: WorkflowGuidePreferences? = nil,
     printPreferences: PrintPreferences? = nil, artworkPlacementPreferences: ArtworkPlacementPreferences? = nil,
-    cameraRawPreferences: CameraRawPreferences? = nil
+    cameraRawPreferences: CameraRawPreferences? = nil,
+    keyboardShortcuts: KeyboardShortcutPreferences? = nil
   ) {
     self.init()
     // AppKit may return its existing document-controller singleton from init().
@@ -659,6 +661,7 @@ import SwiftUI
     self.printPreferences = printPreferences ?? PrintPreferences()
     self.artworkPlacementPreferences = artworkPlacementPreferences ?? ArtworkPlacementPreferences()
     self.cameraRawPreferences = cameraRawPreferences ?? CameraRawPreferences()
+    self.keyboardShortcuts = keyboardShortcuts ?? KeyboardShortcutPreferences()
     self.eyedropperPreferences=eyedropperPreferences ?? EyedropperPreferences()
     self.recoveryPreferences = recoveryPreferences ?? RecoveryPreferencesStore()
     self.colorSettings = colorSettings ?? ColorSettingsStore()

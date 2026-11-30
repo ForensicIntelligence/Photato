@@ -56,10 +56,10 @@ extension WorkspaceView {
   var toolRailFooter: some View {
     VStack(spacing: 5) {
       HStack(spacing: 5) {
-        iconButton("square.on.square", "Default foreground/background (D)") {
+        iconButton("square.on.square", store.canvasControlLabel("Default foreground/background", id: "resetColors", factory: "d")) {
           store.resetColors()
         }
-        iconButton("arrow.left.arrow.right", "Swap foreground/background (X)") {
+        iconButton("arrow.left.arrow.right", store.canvasControlLabel("Swap foreground/background", id: "swapColors", factory: "x")) {
           store.swapColors()
         }
       }.scaleEffect(0.7).frame(width: 34, height: 17)
@@ -69,7 +69,8 @@ extension WorkspaceView {
         CompactColorWell(color: colorBinding).frame(width: 23, height: 23)
           .workflowGuideAnchor(.foreground).offset(x: -4, y: -4)
       }.frame(height: 30)
-      QuickMaskModeButton(store:store).frame(width:32,height:22)
+      QuickMaskModeButton(store: store, shortcutLabel: store.canvasControlLabel("Quick Mask Mode", id: "quickMask", factory: "q"))
+        .frame(width: 32, height: 22)
         .contextMenu { Button("Quick Mask Options…") { store.beginChannelDialog(.quickOptions) } }
       iconButton("rectangle.on.rectangle", "Fit canvas to workspace") { store.fit() }
     }.padding(.vertical, 6)
@@ -107,7 +108,7 @@ extension WorkspaceView {
     }
     .menuStyle(.borderlessButton).menuIndicator(.hidden).frame(width: 30, height: 26)
     .help(
-      "\(tool.title)\(tool.shortcut.isEmpty ? "" : " (\(tool.shortcut))")\(tool.native == nil ? " — not available yet" : "") · Right-click for grouped tools"
+      "\(tool.title)\(store.shortcut(for: tool).isEmpty ? "" : " (\(store.shortcut(for: tool).uppercased()))")\(tool.native == nil ? " — not available yet" : "") · Right-click for grouped tools"
     )
     .accessibilityLabel(tool.title + " Tool")
     .background {

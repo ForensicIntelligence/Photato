@@ -5071,3 +5071,13 @@ The command uses the same expanded-canvas geometry and prepared Undo transaction
 Opaque RGB16 PNG imports through `/v1/documents/import` share the desktop PNG working sample conversion. The supported Adobe-compatible action input still accepts RGB8 PNG. [RGB16 qualification](SOURCE_PUBLICATION_894.md).
 
 RGBA16 and grayscale 16-bit PNG through `/v1/documents/import` share the desktop sample and transparency rules. [RGB16 and grayscale qualification](SOURCE_PUBLICATION_895.md).
+
+### Keyboard shortcut sets
+
+`GET /v1/preferences/keyboard-shortcuts` returns **revision**, **settings**, **targets**, and **canUpdate**. Each target has a stable **id**, name, group, scope, factory shortcut, and any factory aliases. The shortcut sets cover implemented application menu commands and native tools. The editor is available from **Edit → Keyboard Shortcuts…**.
+
+Send `POST /v1/preferences/keyboard-shortcuts` with the current revision and a complete settings object. The native API window must allow editing preference changes. Send an empty `sets` array to remove custom sets or set `selectedSetID` to `null` to use defaults without deleting saved sets. Each named set has an **id**, **name**, **assignments**, and **shiftCyclesTools**. Assignments map target IDs to a shortcut object with **key** and **modifierBits**, or `null` to clear the shortcut. An omitted assignment uses the factory shortcut for that target.
+
+Menu shortcuts accept Command and Control chords and function keys. Tool assignments use one letter. A conflict rejects the whole update. To move a shortcut, clear its original assignment in the same update. A stale revision returns HTTP 409. The desktop editor and API share the same validation and persistence, and updates leave document history intact.
+
+[Shortcut validation](SOURCE_PUBLICATION_896.md)

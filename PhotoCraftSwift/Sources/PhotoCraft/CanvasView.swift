@@ -1418,15 +1418,15 @@ struct CanvasHost: NSViewRepresentable {
       super.keyDown(with: event)
       return
     }
-    if store.chooseShortcut(key, cycle: event.modifierFlags.contains(.shift)) {
-      return
+    if event.modifierFlags.intersection([.control, .option, .function]).isEmpty {
+      if store.chooseShortcut(key, cycle: event.modifierFlags.contains(.shift)) || store.handleSwatchShortcut(key) {
+        return
+      }
     }
     switch key {
     case " ":
       spaceHeld = true
       window?.invalidateCursorRects(for: self)
-    case "x": store.swapColors()
-    case "d": store.resetColors()
     case "\r": if store.tool == .crop && store.unavailableToolID == nil { store.cropToSelection() }
     case "[":
       guard event.modifierFlags.intersection([.command, .control, .option, .shift, .function]).isEmpty

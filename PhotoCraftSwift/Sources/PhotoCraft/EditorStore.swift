@@ -1434,17 +1434,53 @@ struct CanvasRenderRequest: Sendable {
       guide.showTool(native)
     }
   }
+  func shortcut(for tool: WorkspaceTool) -> String {
+    documentController?.keyboardShortcuts.toolKey(tool) ?? tool.shortcut.lowercased()
+  }
+
   func chooseShortcut(_ key: String, cycle: Bool) -> Bool {
-    guard
-      let group = WorkspaceCatalog.groups.first(where: {
-        $0.contains { !$0.shortcut.isEmpty && $0.shortcut.lowercased() == key }
-      })
-    else { return false }
-    let shortcutTools = group.filter { $0.shortcut.lowercased() == key }
-    if cycle, let index = shortcutTools.firstIndex(of: selectedTool) {
-      chooseTool(shortcutTools[(index + 1) % shortcutTools.count])
+    guard !key.isEmpty else { return false }
+    let settings = documentController?.keyboardShortcuts.settings.selectedSet
+    let assignedGroup = settings.flatMap { profile in
+      WorkspaceCatalog.groups.first { group in
+        group.contains { tool in
+          guard case .key(let binding) = profile.assignments["tool:" + tool.id] else { return false }
+          return binding.key == key
+        }
+      }
+    }
+    guard let group = assignedGroup ?? WorkspaceCatalog.groups.first(where: {
+      $0.contains { shortcut(for: $0) == key }
+    }) else { return false }
+    let candidates = group.filter { shortcut(for: $0) == key }
+    let shouldCycle = settings?.shiftCyclesTools == false ? !cycle : cycle
+    if shouldCycle, let index = candidates.firstIndex(of: selectedTool) {
+      chooseTool(candidates[(index + 1) % candidates.count])
     } else {
-      chooseTool(group.first { $0.id == rememberedTools[group[0].id] } ?? group[0])
+      let customized = settings.map { profile in group.contains { profile.assignments["tool:" + $0.id] != nil } } ?? false
+      let eligible = customized ? candidates : group
+      chooseTool(eligible.first { $0.id == rememberedTools[group[0].id] } ?? eligible[0])
+    }
+    return true
+  }
+
+  func canvasControlShortcut(_ id: String, factory: String) -> String {
+    documentController?.keyboardShortcuts.effectiveToolKey(id: id, factory: factory) ?? factory
+  }
+
+  func canvasControlLabel(_ title: String, id: String, factory: String) -> String {
+    let key = canvasControlShortcut(id, factory: factory)
+    return key.isEmpty ? title : "\(title) (\(key.uppercased()))"
+  }
+
+  func handleSwatchShortcut(_ key: String) -> Bool {
+    guard !key.isEmpty else { return false }
+    if key == canvasControlShortcut("resetColors", factory: "d") {
+      resetColors()
+    } else if key == canvasControlShortcut("swapColors", factory: "x") {
+      swapColors()
+    } else {
+      return false
     }
     return true
   }

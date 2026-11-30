@@ -173,7 +173,7 @@ Edit > OpenColorIO Settings…,command,unavailable,,0,disabled placeholder
 Edit > Assign Profile…,command,colorProfileDialog:,,0,partial native operation
 Edit > Convert to Profile…,command,colorProfileDialog:,,0,partial native operation
 Edit > Customize Save Dialog File Formats,command,customizeSaveDialogFileFormats,,0,partial native operation
-Edit > Keyboard Shortcuts…,command,unavailable,k,1703936,disabled placeholder
+Edit > Keyboard Shortcuts…,command,showKeyboardShortcuts,k,1703936,partial native operation
 Edit > Menus…,command,unavailable,m,1703936,disabled placeholder
 Edit > Toolbar…,command,unavailable,,0,disabled placeholder
 Image,submenu,submenuAction:,,0,structure only
@@ -754,7 +754,7 @@ Window > Workspace > Graphic and Web,command,unavailable,,0,disabled placeholder
 Window > Workspace > Reset Essentials,command,resetWorkspace,,0,partial native operation
 Window > Workspace > New Workspace…,command,newWorkspace,,0,partial native operation
 Window > Workspace > Delete Workspace…,command,deleteWorkspace,,0,partial native operation
-Window > Workspace > Keyboard Shortcuts & Menus…,command,unavailable,,0,disabled placeholder
+Window > Workspace > Keyboard Shortcuts & Menus…,command,showKeyboardShortcuts,,0,partial native operation
 Window > Workspace > Lock Workspace,command,lockWorkspace,,0,partial native operation
 Window > Actions,command,showActions,,524288,partial native operation
 Window > Adjustments,command,adjustmentsPanel,,0,partial native operation

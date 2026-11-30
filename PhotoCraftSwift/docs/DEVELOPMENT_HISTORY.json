@@ -11521,6 +11521,13 @@
       "link": "DEVLOG.md#dev-step-895",
       "section_sha256": "e72460b10e4e8f954c5e17f81f05aa3cde19f6a87d96f542c2877cc313585cda",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-896",
+      "title": "2026-11-29 \u2014 Step 896 \u2014 Add the native Keyboard Shortcuts editor",
+      "link": "DEVLOG.md#dev-step-896",
+      "section_sha256": "88500925369104ad72db831ab5180492f8bb9fb0f99cb8f873107dbe87b5c91d",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14356,8 +14363,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "1a638a8f4e5278cc70024796f3ba081b318d60af42f5d8dee8b5c9c4ecd48a88",
-      "bytes": 200617,
+      "sha256": "74a46d97c413624e2bc2093edba24b9a4b65362ff97a28ab8715c38d36fe6b62",
+      "bytes": 200766,
       "rolling_current_snapshot": false
     },
     {
@@ -16078,8 +16085,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "bfc661ef8dc8814ee72130a6ff88858e444621cbb3bd142f4517fcf8aab3e996",
-      "bytes": 816074,
+      "sha256": "6fc1f4305cfaf9508fd7146dc5d63098194ebc94c78a4e2a0e16c7078b2acafb",
+      "bytes": 817418,
       "rolling_current_snapshot": false
     },
     {
@@ -16900,8 +16907,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "a2ad3704d3850fb1b1319505007b3a8bdc6293b041617b90b10f41fdce51d779",
-      "bytes": 413036,
+      "sha256": "15d4f80bfbb69705d9c89be9a7844de2e20fac330c8af1c01afbef937fa8cb73",
+      "bytes": 413226,
       "rolling_current_snapshot": false
     },
     {
@@ -17020,8 +17027,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "cb16ff1df539f42108c83acede05152b0fe838fe0be2cbdd932d91718f565dd4",
-      "bytes": 248354,
+      "sha256": "2954443d51ab265b49554a0e9edba4e6031e6e4b4be3a4943942e188ca0299e4",
+      "bytes": 248584,
       "rolling_current_snapshot": false
     },
     {
@@ -17098,14 +17105,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "5069c5f38ad0fd01adb0f4bc900329da9fc6722074dd06efcfc0fb117696c928",
-      "bytes": 1217014,
+      "sha256": "1dc181c1881252aaba917a77e82fd488db0cea671cae1821dd2188abb3a1c682",
+      "bytes": 1218450,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "dd8e5c53040d09da5b9bc932b6e3d0c0ea2a838b9d5357b0ae8c567bfb7372cd",
-      "bytes": 5405085,
+      "sha256": "fdbe0ef7a9175a2cbe9b7abaa8948d51e7a0d4f78c53eac26717c26149fab309",
+      "bytes": 5406397,
       "rolling_current_snapshot": false
     },
     {
@@ -20020,8 +20027,8 @@
     },
     {
       "path": "docs/MENU_PARITY.csv",
-      "sha256": "5c2fcbc0080b1a4299e2cda7567039fa323d4a39452fd7b0cd2e8d63a16719ca",
-      "bytes": 64762,
+      "sha256": "8f6377f77600a6a96b7005d61694bd3d7ffe578efed4a37e7e150bfae22edb00",
+      "bytes": 64790,
       "rolling_current_snapshot": false
     },
     {
@@ -20254,13 +20261,13 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "540d24763a511d83ca79f48cf156699bd9494ba7776431832832d25ec526f74d",
+      "sha256": "a2e66957da0e4f104a9f1f322789b37e2dae07fa033ceafc7fad7d1b8283226d",
       "bytes": 3629,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "68e41fe7dbcfe438aea3cca672d8760f981a1f21646d20b4c126993e7dabcfd6",
+      "sha256": "97cfeb53ded6254533650e6056479bae0ec1b39263d4fc57c96f21c5d388ddbb",
       "bytes": 30366,
       "rolling_current_snapshot": false
     },
@@ -25905,6 +25912,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_896.json",
+      "sha256": "f8a6081292a137a7015a4b664e75843e2be3c21e43bb760c65f7e7269ef014ce",
+      "bytes": 111695,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_896.md",
+      "sha256": "1741b8e19f3d3fc81827cc32539468ac690d0b83193e991e7885dc88d90231b1",
+      "bytes": 2320,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26464,8 +26483,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "2dc973e7c6794bdb3cb25ae0be60e72475370ec4b7c6e60e19f0a046dd9e52dc",
-      "bytes": 545636,
+      "sha256": "d81a5a27b960c4425c160cd2d9487e1b007b5f94452102082e34301f08f7bb98",
+      "bytes": 545782,
       "rolling_current_snapshot": false
     },
     {
@@ -28978,8 +28997,8 @@
     }
   ],
   "counts": {
-    "milestones": 895,
-    "evidence_files": 2439,
+    "milestones": 896,
+    "evidence_files": 2441,
     "logs": 0,
     "missing_explicit_references": 704
   }
