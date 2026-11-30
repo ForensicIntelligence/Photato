@@ -1,3 +1,15 @@
+## 2026-11-30 — Step 910 — Preview masked layers and Smart Objects at high zoom
+
+Zoomed Free Transform now shows eligible groups, pixel and vector masks, and resolved Smart Objects in the visible canvas region. Linked masks follow the transform, including a margin for feathering. Unlinked masks retain their document position.
+
+The native Debug test compared 35,802 display pixels with the normal Photato commit across 18 combinations. The fixtures include an inverted feathered pixel mask, an inverted cubic vector mask, and a Smart Object that began in perspective. Five retained Photoshop scale comparisons reproduced all 27,385 editable RGBA pixels and their layer bounds on both architectures.
+
+Both architectures passed 848 selected tests. The output audit recorded 100 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 8e24a5ccce5408cf695a773c8c0d01488f7b4fca3d7b5e77e25996352736835b.
+
+**Development progress.** 24d 17h 31m 44s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-910) · [Qualification](SOURCE_PUBLICATION_910.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 909 — Keep close Free Transform previews sharp on large canvases
 
 Free Transform now draws the visible region of eligible large RGB raster documents when zoomed in. Pan, zoom and window resizing update the view while the original pixels remain available for the final commit.
@@ -4031,13 +4043,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:909 -->
+<!-- current-status-step:910 -->
 
-Free Transform now draws the visible region of eligible large RGB raster documents when zoomed in. Pan, zoom and window resizing update the view while the original pixels remain available for the final commit.
+Zoomed Free Transform now shows eligible groups, pixel and vector masks, and resolved Smart Objects in the visible canvas region. Linked masks follow the transform, including a margin for feathering. Unlinked masks retain their document position.
 
-The native test moved a raster stamp on a 300,000 × 300,000 canvas and matched the committed display after changes to pan, zoom and viewport size. A separate test compared 36,540 displayed pixels across axis scaling, affine rotation, perspective and three interpolators. Five retained Photoshop desktop scale comparisons also reproduced all 27,385 editable RGBA pixels and layer bounds on both architectures.
+The native Debug test compared 35,802 display pixels with the normal Photato commit across 18 combinations. The fixtures include an inverted feathered pixel mask, an inverted cubic vector mask, and a Smart Object that began in perspective. Five retained Photoshop scale comparisons reproduced all 27,385 editable RGBA pixels and their layer bounds on both architectures.
 
-[Development record](DEVLOG.md#dev-step-909) · [Qualification](SOURCE_PUBLICATION_909.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-910) · [Qualification](SOURCE_PUBLICATION_910.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <!-- current-status:end -->
 
@@ -5153,6 +5165,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 907 | [Match Photoshop bicubic output during editable layer scaling](DEVLOG.md#dev-step-907) |
 | 2026-11-30 | 908 | [Scale edited sparse layers at the maximum document size](DEVLOG.md#dev-step-908) |
 | 2026-11-30 | 909 | [Keep close Free Transform previews sharp on large canvases](DEVLOG.md#dev-step-909) |
+| 2026-11-30 | 910 | [Preview masked layers and Smart Objects at high zoom](DEVLOG.md#dev-step-910) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

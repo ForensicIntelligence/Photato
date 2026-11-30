@@ -98,6 +98,94 @@ final class ProjectiveLayerTransformWorkflowTests:XCTestCase {
     XCTAssertEqual(store.document, source)
   }
 
+  func testLargeTransformViewportMatchesFeatheredMasksAndSmartObjectGroups() throws {
+    let side = Surface.maxDimension
+    let origin = side / 2 - 40
+    let world = Double(origin)
+    let local = Transform2D.translation(-world, -world)
+    let place = Transform2D.translation(world, world)
+    let axis = ProjectiveTransform(place * .scale(0.75, 1.25) * local)
+    let affine = ProjectiveTransform(place * .rotation(18) * .scale(1.12, 0.91) * local)
+    let perspective = try ProjectiveTransform([1.08, 0.18, 10, 0.11, 0.95, 7, 0.003, -0.001, 1])
+      .preceded(by: local).followed(by: place)
+    let region = IntRect(x: origin + 13, y: origin + 16, width: 51, height: 39)
+    let request = try RasterPreviewRequest(region: region, width: region.width, height: region.height)
+    let source = try Surface(width: 83, height: 73).compositingPixels(
+      in: .init(x: 0, y: 0, width: 83, height: 73)
+    ) { x, y, _ in
+      let red = Float((x * 3 + y * 19) % 51) / 50
+      let green = Float((x * 23 + y * 11) % 37) / 36
+      let blue = Float((x * 43 + y * 7) % 89) / 88
+      return Pixel(red, green, blue, Float((x + y) % 13 + 1) / 13)
+    }
+    let coverage = try Surface(width: 52, height: 43).compositingPixels(
+      in: .init(x: 0, y: 0, width: 52, height: 43)
+    ) { x, y, _ in
+      let level = Float((x * 11 + y * 19) % 47) / 46
+      return Pixel(level, level, level)
+    }
+    let group = Layer(name: "Feathered mask group", content: .group(.init(passThrough: false)))
+    var pixel = Layer(name: "Pixel mask", content: .raster(source))
+    pixel.parentID = group.id
+    pixel.x = origin
+    pixel.y = origin
+    pixel.mask = coverage
+    var properties = MaskProperties()
+    properties.transform = .translation(11, 5)
+    properties.outside = 0.28
+    properties.inverted = true
+    properties.density = 0.81
+    properties.feather = 7.5
+    pixel.maskProperties = properties
+
+    var smart = Layer(name: "Smart Object with vector mask", content: .raster(source))
+    smart.parentID = group.id
+    smart.x = origin + 21
+    smart.y = origin + 8
+    smart.opacity = 0.77
+    smart.smartObject = try SmartObject(fileName: "Owned texture.png", mediaType: "image/png",
+      data: RasterIO.encoded(source), width: source.width, height: source.height)
+    var vector = VectorMask(path: VectorPath(components: [.init(knots: [
+      PathKnot(PathPoint(world + 25, world + 11), outgoing: PathPoint(world + 53, world + 7)),
+      PathKnot(PathPoint(world + 73, world + 31), incoming: PathPoint(world + 72, world + 4)),
+      PathKnot(PathPoint(world + 49, world + 70), outgoing: PathPoint(world + 24, world + 73)),
+      PathKnot(PathPoint(world + 19, world + 48))
+    ], closed: true)], inverted: true))
+    vector.density = 0.89
+    vector.feather = 3.5
+    smart.vectorMask = vector
+
+    var base = try CraftDocument(width: side, height: side)
+    base.layers = [pixel, smart, group]
+    base.activeLayerID = group.id
+    for linked in [true, false] {
+      var document = base
+      document.layers[0].maskProperties?.linked = linked
+      document.layers[1].vectorMask?.linked = linked
+      if !linked {
+        try Command.transformLayers(.init(layerIDs: [smart.id], projection: perspective,
+                                          interpolation: .bicubic)).apply(to: &document)
+        XCTAssertNotNil(document.layers[1].sourceProjection)
+      }
+      let viewport = try XCTUnwrap(LayerCollectionTransformViewport(document, layerIDs: [group.id]))
+      XCTAssertTrue(viewport.supports(request))
+      for (label, transform) in [("axis", axis), ("affine", affine), ("perspective", perspective)] {
+        for method in Resampling.allCases {
+          let proposed = try viewport.image(request, projection: transform, method: method, copy: false)
+          var committed = document
+          try Command.transformLayers(.init(layerIDs: [group.id], projection: transform,
+                                            interpolation: method)).apply(to: &committed)
+          let rendered = try Renderer.composite(committed, region: region).cropped(to: region)
+          let expected = try ColorManagement.displayImage(rendered, in: committed)
+          let actualBytes = try XCTUnwrap(proposed.image.dataProvider?.data as Data?)
+          let expectedBytes = try XCTUnwrap(expected.dataProvider?.data as Data?)
+          XCTAssertEqual(proposed.documentRegion, region)
+          XCTAssertTrue(actualBytes == expectedBytes, "\(label), \(method), linked masks: \(linked)")
+        }
+      }
+    }
+  }
+
   func testProjectiveOwnedOutputsCapturedForIndependentRGBAReader()throws {
     let matrices:[[Double]]=[[1,0.1,2,0.05,1,1,0.01,0.005,1],[1,0,3,0,1,2,0.02,0,1],[1,0.2,-1,0,1,2,0,0.01,1],[1,0,1,0.1,1,-2,-0.005,0.002,1]];var rows:[[String:Any]]=[]
     for smart in [false,true]{for matrix in matrices{var d=try CraftDocument(width:20,height:16),a=Layer(name:"A",content:.raster(try Surface(width:3,height:2,fill:Pixel(1,0,0)))),b=Layer(name:"B",content:.raster(try Surface(width:4,height:3,fill:Pixel(0,0,1))));a.x=2;a.y=3;b.x=9;b.y=6;if smart{a.smartObject=try SmartObject(fileName:"owned.png",mediaType:"image/png",data:Data([1,2,3]),width:3,height:2);var mask=try Surface(width:3,height:2,fill:.black);for y in 0..<2{for x in 0..<2{mask.setPixel(x:x,y:y,.white)}};a.mask=mask;a.maskProperties=MaskProperties()};d.layers=[a,b];d.activeLayerID=b.id;try Command.transformLayers(.init(layerIDs:d.layers.map(\.id),projection:ProjectiveTransform(matrix),interpolation:.nearest)).apply(to:&d);let out=try Renderer.render(d).surface;var rgba:[Int]=[];for y in 0..<16{for x in 0..<20{let p=out.pixel(x:x,y:y);rgba += [p.r,p.g,p.b,p.a].map{Int((unit($0)*255).rounded())}}};rows.append(["matrix":matrix,"smartMasked":smart,"rgba":rgba])}}

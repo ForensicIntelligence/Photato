@@ -3590,5 +3590,10 @@
     "build": 909,
     "qualification": "SOURCE_PUBLICATION_909.md",
     "scope": "Photato reports previewRegion in the native layers.transform state. The published Adobe Firefly transport has no equivalent interactive canvas preview."
+  },
+  "layer_transform_viewport_build910": {
+    "build": 910,
+    "qualification": "SOURCE_PUBLICATION_910.md",
+    "scope": "Photato previewRegion can accompany eligible masked layer, group and Smart Object previews. Existing command and result schemas are preserved."
   }
 }

@@ -1,3 +1,5 @@
+> **Source checkpoint 910.** Zoomed Free Transform handles eligible masks and resolved Smart Objects. [Qualification](SOURCE_PUBLICATION_910.md)
+
 > **Source checkpoint 909.** Close Free Transform previews retain the visible detail of eligible large RGB layers. [Qualification](SOURCE_PUBLICATION_909.md)
 
 > **Source checkpoint 908.** Bicubic layer scaling handles eligible edited sparse rasters at 300,000 pixels per side. [Qualification](SOURCE_PUBLICATION_908.md)

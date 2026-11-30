@@ -12,21 +12,27 @@ public struct RasterViewportPreview: Sendable {
   public var streamsSource: Bool { samples == nil }
 
   public static func supports(_ document: CraftDocument, request: RasterPreviewRequest) -> Bool {
-    let region = request.region
-    return region.width <= maximumSourcePixels / region.height
-      && supportsRegions(document, region: region)
+    supports(document, request: request, preparedLayerIDs: [])
   }
 
-  private static func supportsRegions(_ document: CraftDocument, region: IntRect) -> Bool {
+  package static func supports(_ document: CraftDocument, request: RasterPreviewRequest,
+    preparedLayerIDs: Set<UUID>) -> Bool {
+    let region = request.region
+    return region.width <= maximumSourcePixels / region.height
+      && supportsRegions(document, region: region, preparedLayerIDs: preparedLayerIDs)
+  }
+
+  private static func supportsRegions(_ document: CraftDocument, region: IntRect,
+    preparedLayerIDs: Set<UUID> = []) -> Bool {
     region == region.clipped(toWidth: document.width, height: document.height)
       && document.colorMode == .rgb && document.inkMode == nil && document.restrictedMode == nil
       && !document.isChannelOnly && document.videoTimeline == nil
       && !Renderer.requiresFullComposition(document)
       && document.layers.allSatisfy { layer in
-        layer.nativeMode == nil && layer.warp == nil && layer.smartFilters == nil
-          && layer.smartObject?.pdfSource == nil && layer.sourceProjection == nil
-          && layer.importedSmartAppearance == nil
-          && (layer.style?.supportsLayerCanvas(document) ?? true)
+        (layer.style?.supportsLayerCanvas(document) ?? true)
+          && (preparedLayerIDs.contains(layer.id) || (layer.nativeMode == nil && layer.warp == nil
+            && layer.smartFilters == nil && layer.smartObject?.pdfSource == nil && layer.sourceProjection == nil
+            && layer.importedSmartAppearance == nil))
       }
   }
 

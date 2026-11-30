@@ -1480,4 +1480,10 @@ Layer-mask and Adjustment Brush previews now retain stroke coverage. The owned m
 
 [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-523) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_523.md).
 
+## Source update — 9 November2026 UTC, build 522
+
+Masked adjustment previews improve about 23× in the controlled workload. All 30 selected tests pass on optimized ARM and translated Intel, including eight methods since public 520. Actual optimized universal paint/history/Properties/save/reopen/Quit and static package checks pass. Processing remains near 27/s for masks; physical 60 fps and live Sky scrolling remain open.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-522) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_522.md).
+
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)

@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 910.** Zoomed Free Transform keeps eligible masked layers, groups and Smart Objects sharp. [Qualification](docs/SOURCE_PUBLICATION_910.md).
+
 **Source checkpoint 909.** Free Transform uses the visible raster region at high zoom. [Qualification](docs/SOURCE_PUBLICATION_909.md).
 
 **Source checkpoint 908.** Bicubic scaling preserves edited tiles on eligible maximum-size sparse RGB8 layers. [Qualification](docs/SOURCE_PUBLICATION_908.md).

@@ -30,8 +30,8 @@ struct SelectedPixelTransformPreviewSource:Sendable {
   }
 }
 /// The regional renderer is available for large, static RGB documents with
-/// ordinary raster targets. It retains placement, clipping relationships and
-/// the untransformed layers in document coordinates throughout the preview.
+/// raster and resolved, undeformed Smart Object targets. It retains hierarchy,
+/// masks and untransformed layers in document coordinates during the preview.
 struct LayerCollectionTransformViewport: Sendable {
   let document: CraftDocument
   let layerIDs: [UUID]
@@ -49,15 +49,18 @@ struct LayerCollectionTransformViewport: Sendable {
   }
 
   private static func acceptsLayer(_ layer: Layer) -> Bool {
+    guard !layer.isBackground, layer.style == nil, layer.smartFilters == nil, layer.nativeMode == nil,
+          layer.video == nil, !layer.hasGeometryKeyframes, layer.importedSmartAppearance == nil else { return false }
+    if let group = layer.group { return group.artboard == nil }
     guard case .raster = layer.content else { return false }
-    return !layer.isBackground && layer.mask == nil && layer.vectorMask == nil
-      && layer.style == nil && layer.smartObject == nil && layer.smartFilters == nil
-      && layer.warp == nil && layer.sourceProjection == nil && layer.nativeMode == nil
-      && layer.video == nil && !layer.hasGeometryKeyframes
+    guard let object = layer.smartObject else { return layer.sourceProjection == nil && layer.warp == nil }
+    return object.pdfSource == nil
+      && (layer.warp == nil || (layer.warp?.isIdentity == true && layer.sourceProjection != nil))
+      && (try? layer.linkedSmartObjectPreview() == nil) == true
   }
 
   func supports(_ request: RasterPreviewRequest) -> Bool {
-    RasterViewportPreview.supports(document, request: request)
+    RasterViewportPreview.supports(document, request: request, preparedLayerIDs: members)
   }
 
   func image(_ request: RasterPreviewRequest, projection: ProjectiveTransform,

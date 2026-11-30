@@ -72,7 +72,23 @@ public enum WarpRaster {
   }
   /// Derives display pixels, leaving the committed source/cache and masks untouched.
   public static func baked(_ layer:Layer,in document:CraftDocument,samples:Surface?=nil) throws -> Layer {
-    guard case .raster(let source)=layer.content,layer.warp != nil || layer.sourceProjection != nil else{return layer}
+    if let resolved = try simplePlacement(layer, samples: samples, viewport: nil) { return resolved }
+    guard case .raster(let source) = layer.content, let warp = layer.warp else { return layer }
+    let paged = try PagedWarpRaster.mapping(warp, width: source.width, height: source.height,
+                                             transform: layer.coordinateTransform, projection: layer.sourceProjection)
+    return try baked(layer, in: document, using: paged, method: warp.interpolation, samples: samples)
+  }
+
+  static func baked(_ layer: Layer, viewport: IntRect) throws -> Layer {
+    guard let resolved = try simplePlacement(layer, samples: nil, viewport: viewport) else {
+      throw CraftError.unsupported("The regional preview requires undeformed Smart Object pixels.")
+    }
+    return resolved
+  }
+
+  private static func simplePlacement(_ layer: Layer, samples: Surface?, viewport: IntRect?) throws -> Layer? {
+    guard case .raster(let source) = layer.content, layer.sourceProjection != nil,
+          layer.warp?.isIdentity != false else { return nil }
     if let projection=layer.sourceProjection,let affine=try projection.affineValue(),layer.warp?.isIdentity != false {
       let maskWorld=layer.maskCoordinateTransform
       var result=layer;result.x=0;result.y=0;result.affine=layer.coordinateTransform*affine
@@ -98,14 +114,17 @@ public enum WarpRaster {
         try full.preceded(by: .scale(Double(source.width) / Double(raster.width),
                                     Double(source.height) / Double(raster.height)))
       } ?? full
-      var result=layer;result.content = .raster(try ProjectiveRaster.renderPaged(samples ?? source,placement:sampledPlacement,bounds:bounds,method:layer.warp?.interpolation ?? .bicubic))
+      let pixels = samples ?? source
+      var result = layer
+      result.content = .raster(try DocumentGeometry.viewportRaster(in: bounds, visible: viewport, like: pixels) { clip in
+        try ProjectiveRaster.renderPaged(pixels, placement: sampledPlacement, bounds: clip,
+                                         method: layer.warp?.interpolation ?? .bicubic)
+      })
       result.x=bounds.x;result.y=bounds.y;result.affine=nil;result.sourceProjection=nil;result.warp=nil;result.importedSmartAppearance=nil
       if layer.mask != nil {var properties=layer.effectiveMaskProperties;properties.transform=try result.coordinateTransform.inverted()*layer.maskCoordinateTransform;result.maskProperties=properties}
       return result
     }
-    guard let warp=layer.warp else{return layer}
-    let paged=try PagedWarpRaster.mapping(warp,width:source.width,height:source.height,transform:layer.coordinateTransform,projection:layer.sourceProjection)
-    return try baked(layer, in: document, using: paged, method: warp.interpolation, samples: samples)
+    return nil
   }
 
   /// Use an alternate sampling surface for vector artwork while preserving

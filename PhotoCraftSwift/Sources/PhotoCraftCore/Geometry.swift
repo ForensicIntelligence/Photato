@@ -362,60 +362,94 @@ public enum DocumentGeometry {
       result.y = Int(floor(full.ty))
       result.affine = Transform2D.translation(-Double(result.x), -Double(result.y)) * full
     }
+    try transformMaskPlacement(from: layer, on: &result, by: delta, includingUnlinked: includingUnlinkedMasks)
+    return result
+  }
+
+  private static func transformMaskPlacement(from layer: Layer, on result: inout Layer, by delta: Transform2D,
+    includingUnlinked: Bool = false) throws {
     if layer.mask != nil, layer.maskProperties != nil {
       var properties = layer.effectiveMaskProperties
-      let target =
-        properties.linked || includingUnlinkedMasks
+      let target = properties.linked || includingUnlinked
         ? delta * layer.maskCoordinateTransform : layer.maskCoordinateTransform
       properties.transform = try result.coordinateTransform.inverted() * target
       result.maskProperties = properties
     }
-    if let mask = layer.vectorMask, mask.linked || includingUnlinkedMasks {
+    if let mask = layer.vectorMask, mask.linked || includingUnlinked {
       result.vectorMask?.path = mask.path.transformed(delta)
     }
-    return result
   }
-  /// A presentation-only crop of a transformed ordinary raster. The broader
-  /// editing transaction and original raster remain independent of this crop.
+
+  /// A regional sample with the real raster bounds. Keeping the transparent
+  /// envelope preserves mask-feather edge policy, clipping and layer placement.
+  static func viewportRaster(in bounds: IntRect, visible: IntRect?, like source: Surface, fill: Pixel = .clear,
+    render: (IntRect) throws -> Surface) throws -> Surface {
+    guard let visible else { return try render(bounds) }
+    let local = localViewport(visible, in: bounds)
+    guard local.width > 0, local.height > 0 else {
+      return try Surface(width: bounds.width, height: bounds.height, depth: source.depth,
+                         fill: fill, colorEncoding: source.colorEncoding)
+    }
+    let clip = IntRect(x: bounds.x + local.x, y: bounds.y + local.y, width: local.width, height: local.height)
+    return try render(clip).reframedExactly(bounds: .init(x: -local.x, y: -local.y,
+                                                          width: bounds.width, height: bounds.height), fill: fill)
+  }
+
+  private static func localViewport(_ visible: IntRect, in bounds: IntRect) -> IntRect {
+    IntRect(x: visible.x - bounds.x, y: visible.y - bounds.y,
+            width: visible.width, height: visible.height).clipped(toWidth: bounds.width, height: bounds.height)
+  }
+
+  /// Presentation using the same geometry, sampling and mask placement as
+  /// commit. The layer copy can contain only the sample data needed on screen.
   package static func transformedLayerViewport(_ layer: Layer, by projection: ProjectiveTransform,
     in document: CraftDocument, region: IntRect, method: Resampling) throws -> Layer {
+    guard let delta = try projection.affineValue() else {
+      return try ProjectiveLayerTransform.transformedLayer(layer, matrix: projection,
+                                                            interpolation: method, viewport: region)
+    }
+    if layer.isGroup || layer.smartObject != nil {
+      let transformed = try transformLayer(layer, by: delta, in: document, method: method, committingRasterScale: true)
+      guard transformed.sourceProjection != nil else { return transformed }
+      var prepared = try WarpRaster.baked(transformed, viewport: region)
+      prepared.smartObject = nil
+      return prepared
+    }
     guard case let .raster(source) = layer.content else {
-      throw CraftError.invalid("The transform viewport requires an ordinary raster.")
+      throw CraftError.invalid("The transform viewport requires raster content.")
     }
-    let affine = try projection.affineValue().map { $0 * layer.coordinateTransform }
-    let placed = try (layer.sourceProjection ?? .identity)
-      .followed(by: layer.coordinateTransform).followed(by: projection)
-    let axisScale: IntRect?
-    if let affine, document.colorMode == .rgb, method == .bicubic, !layer.isBackground {
-      axisScale = try BicubicLayerScale.bounds(for: affine, source: source)
-    } else {
-      axisScale = nil
-    }
-    let bounds: IntRect
-    if let axisScale { bounds = axisScale }
-    else if let affine { bounds = try affine.bounds(width: source.width, height: source.height) }
-    else { bounds = try placed.bounds(width: source.width, height: source.height) }
-    let local = IntRect(x: region.x - bounds.x, y: region.y - bounds.y,
-                        width: region.width, height: region.height).clipped(toWidth: bounds.width, height: bounds.height)
-    let clipped = IntRect(x: local.x + bounds.x, y: local.y + bounds.y, width: local.width, height: local.height)
+    let full = delta * layer.coordinateTransform
+    let axisScale = document.colorMode == .rgb && method == .bicubic && !layer.isBackground
+      ? try BicubicLayerScale.bounds(for: full, source: source) : nil
+    let bounds = try axisScale ?? full.bounds(width: source.width, height: source.height)
     var result = layer
     result.affine = nil
-    result.sourceProjection = nil
-    result.x = clipped.x
-    result.y = clipped.y
-    if clipped.width == 0 || clipped.height == 0 {
-      result.content = .raster(try Surface(width: 1, height: 1, depth: source.depth, colorEncoding: source.colorEncoding))
-    } else if affine?.integralTranslation != nil {
-      result.content = .raster(try source.cropped(to: local))
-    } else if let axisScale {
-      result.content = .raster(try BicubicLayerScale.renderRegion(source, width: axisScale.width,
-                                                                  height: axisScale.height, region: local))
-    } else if let affine {
-      result.content = .raster(try RasterGeometry.render(source, transform: affine, bounds: clipped,
-                                                         method: method, clampEdges: true))
-    } else {
-      result.content = .raster(try ProjectiveRaster.renderPaged(source, placement: placed, bounds: clipped, method: method))
+    result.x = bounds.x
+    result.y = bounds.y
+    func raster(_ clip: IntRect) throws -> Surface {
+      let local = IntRect(x: clip.x - bounds.x, y: clip.y - bounds.y, width: clip.width, height: clip.height)
+      if full.integralTranslation != nil { return try source.cropped(to: local) }
+      if let axisScale {
+        return try BicubicLayerScale.renderRegion(source, width: axisScale.width, height: axisScale.height, region: local)
+      }
+      return try RasterGeometry.render(source, transform: full, bounds: clip, method: method, clampEdges: true)
     }
+    if layer.mask != nil {
+      result.content = .raster(try viewportRaster(in: bounds, visible: region, like: source, render: raster))
+    } else {
+      let local = localViewport(region, in: bounds)
+      let clip = IntRect(x: bounds.x + local.x, y: bounds.y + local.y, width: local.width, height: local.height)
+      result.x = clip.x; result.y = clip.y
+      result.content = .raster(try clip.width == 0 || clip.height == 0
+        ? Surface(width: 1, height: 1, depth: source.depth, colorEncoding: source.colorEncoding)
+        : raster(clip))
+    }
+    if let mask = layer.mask, layer.maskProperties == nil, full.integralTranslation == nil {
+      result.mask = try viewportRaster(in: bounds, visible: region, like: mask) { clip in
+        try RasterGeometry.render(mask, transform: full, bounds: clip, method: method, clampEdges: true)
+      }
+    }
+    try transformMaskPlacement(from: layer, on: &result, by: delta)
     return result
   }
 
