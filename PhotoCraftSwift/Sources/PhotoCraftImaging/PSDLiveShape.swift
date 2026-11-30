@@ -119,6 +119,22 @@ enum PSDLiveShape {
     return shape
   }
 
+  /// A warped pixel layer may carry an invalidated primitive descriptor alongside its editable mask.
+  static func hasInvalidatedMaskOrigin(_ data: Data) -> Bool {
+    guard data.starts(with: originVersion),
+      let origin = try? PSDDescriptor.read(Data(data.dropFirst(4)), padding: true),
+      origin.classID.text == "null", origin.items.count == 1,
+      case .list(let values)? = origin["keyDescriptorList"], values.count == 1,
+      case .object(let record) = values[0]
+    else { return false }
+    return isInvalidatedOrigin(record)
+  }
+
+  private static func isInvalidatedOrigin(_ record: PSDDescriptor) -> Bool {
+    record.classID.text == "null" && flag(record["keyShapeInvalidated"]) == true
+      && record["keyOriginIndex"]?.number == 0 && record.items.count == 2
+  }
+
   private static func readGeometry(_ origination: Data) throws -> [Primitive] {
     let origin = try PSDDescriptor.read(Data(origination.dropFirst(4)), padding: true)
     guard case .list(let values)? = origin["keyDescriptorList"], (1...256).contains(values.count) else {
@@ -132,9 +148,7 @@ enum PSDLiveShape {
     }
     // Photoshop invalidates primitive controls after certain path edits.
     // The vector path still carries the editable outline.
-    if records.count == 1, let record = records.first,
-      record.classID.text == "null", flag(record["keyShapeInvalidated"]) == true,
-      record["keyOriginIndex"]?.number == 0, record.items.count == 2 {
+    if records.count == 1, isInvalidatedOrigin(records[0]) {
       return []
     }
     if records.count > 1, records.contains(where: { $0["keyOriginIndex"] != nil }) {

@@ -5094,6 +5094,10 @@ Send `POST /v1/preferences/menus` with the latest revision and all settings. Tur
 
 An old revision returns HTTP 409, unsupported items return HTTP 422, and a successful request returns the persisted settings and new revision. These changes leave document history intact. [Menu qualification](SOURCE_PUBLICATION_899.md).
 
+### Opening Photoshop layers with warped vector masks (build 924)
+
+PSD/PSB import through the desktop and the Photato and Adobe-compatible routes keeps the editable mask when Photoshop marks the old live shape controls invalid. [Qualification](SOURCE_PUBLICATION_924.md).
+
 ### RGB8 layer-mask Feather (build 923)
 
 The existing pixel-mask Feather controls and PSD/PSB exports share the measured 2.5-pixel RGB8 renderer. [Qualification](SOURCE_PUBLICATION_923.md).

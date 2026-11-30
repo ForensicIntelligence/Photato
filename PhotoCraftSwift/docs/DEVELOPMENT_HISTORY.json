@@ -11717,6 +11717,13 @@
       "link": "DEVLOG.md#dev-step-923",
       "section_sha256": "e1a112ab1204c4d1ef3bb88503f8b48ca709233e690d79a848f52b6ee39eb036",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-924",
+      "title": "2026-11-30 \u2014 Step 924 \u2014 Reopen pixel layers with warped vector masks",
+      "link": "DEVLOG.md#dev-step-924",
+      "section_sha256": "20f12669366c8659c92ebb9b975c57d8e638ab06e0d665d8280894a5f9bce5dc",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14552,8 +14559,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "3d6a5f61d3b0ae83053ba7fd6e0d86defc1e07e8077c405f3b4c5c2d2abfe0e0",
-      "bytes": 204889,
+      "sha256": "3029ae6f62873f85e921d71ceab2cafd4b7a68b13249f9a57af8b924680e113c",
+      "bytes": 205031,
       "rolling_current_snapshot": false
     },
     {
@@ -16274,8 +16281,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "0030210ca71b089ebe7219afe6ff82a66f949b1859a39c91a7b6f7075958d2c7",
-      "bytes": 825719,
+      "sha256": "34db1940db8c4be89e14c5cfe1ba1c674a2060f583e7294ec3bf0ff14c01a8e1",
+      "bytes": 825992,
       "rolling_current_snapshot": false
     },
     {
@@ -17096,8 +17103,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "4f7e98985431c968e34bdbcb5ad7f71bc7ce1f58c536b55ca83baae5edf6a813",
-      "bytes": 417343,
+      "sha256": "18c838cc2fee17b0e8b020af9d205558e9827eccc4b00a6ac7e0860360fa1c66",
+      "bytes": 417451,
       "rolling_current_snapshot": false
     },
     {
@@ -17216,8 +17223,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "cd18236e95fefd0a7f0abbc05f4704309bce81762237d683c4f786b7a511daa5",
-      "bytes": 249791,
+      "sha256": "ffc11924de7cfd3e474e2ed217069445f67410430548ee8441082444c882e151",
+      "bytes": 249798,
       "rolling_current_snapshot": false
     },
     {
@@ -17294,14 +17301,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "717e480f55f005e7dfb9b1b9f05f4f86d9bfa207d27ae40b40b77ad3c4a99844",
-      "bytes": 1252797,
+      "sha256": "f5a0db8d283f61e9886c61c935f4408b30a4986fa4bd63f72ab10b1b14aa0daf",
+      "bytes": 1253836,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "81cb797e4eec4c01a124e7a888836bdf8fdd4107a8214f377268dca7d48d0276",
-      "bytes": 5456285,
+      "sha256": "d56dc0e48d11ca62e66ae490f6b3ebcb1c4ca08c0680eb4d83670189b80cc2b1",
+      "bytes": 5457705,
       "rolling_current_snapshot": false
     },
     {
@@ -20450,14 +20457,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "00693a4c59c8e0bb9248c0a4dbeb66381554101772e1be91df1f41bbf29feace",
+      "sha256": "cf1d39b27be9dff01c1c4452ee0eb0b8af6b030e6a97aa8c99cfd145089a43e9",
       "bytes": 4983,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "d1ef0f9433ce90a7570a745217ed020bf8c157134be66e23fcbad3184a19de18",
-      "bytes": 131592,
+      "sha256": "5283112bb97c9e400f1a34b601571ddc2f05b80ff0deb8e89745d1565642c6ea",
+      "bytes": 133500,
       "rolling_current_snapshot": false
     },
     {
@@ -26431,6 +26438,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_924.json",
+      "sha256": "a587adb2d6635124dc2443c2669808fc9a92fb7c76c4118a24bc5bf42f3a041d",
+      "bytes": 559068,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_924.md",
+      "sha256": "9d1144b8dba7832ee5ef0c6593ce8509b46089758c96e600e00a45c86e3de5d7",
+      "bytes": 1360,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26990,8 +27009,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "2e539a42de07709d16bc73d0e7f511a1b97db930718a9d1121488f5b44b11955",
-      "bytes": 550047,
+      "sha256": "ef59e1c1cf889463add1c3066c104754946612c0037be4f3a9c81408bafe18d1",
+      "bytes": 550185,
       "rolling_current_snapshot": false
     },
     {
@@ -29504,8 +29523,8 @@
     }
   ],
   "counts": {
-    "milestones": 923,
-    "evidence_files": 2494,
+    "milestones": 924,
+    "evidence_files": 2496,
     "logs": 0,
     "missing_explicit_references": 704
   }

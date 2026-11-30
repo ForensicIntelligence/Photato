@@ -1,3 +1,5 @@
+> **Source checkpoint 924.** Warped Photoshop pixel layers reopen with editable vector masks. [Qualification](SOURCE_PUBLICATION_924.md)
+
 > **Source checkpoint 923.** Aligned RGB8 layer masks match the measured 2.5-pixel Feather response. [Qualification](SOURCE_PUBLICATION_923.md)
 
 > **Source checkpoint 922.** Custom Warp supports whole-pixel nudges with editable linked masks. [Qualification](SOURCE_PUBLICATION_922.md)

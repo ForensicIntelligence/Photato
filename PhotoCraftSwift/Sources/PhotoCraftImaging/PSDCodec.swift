@@ -994,7 +994,11 @@ public enum PSDCodec {
       if hasLiveShape {
         let shape = try PSDLiveShape.read(record.tags, x: record.x, y: record.y, cache: surface, document: doc)
         layer.content = .shape(shape)
-      } else if let tag = ["vowv", "vogk", "vstk", "sn2P"].first(where: { record.tags[$0] != nil }) {
+      } else if let tag = ["vowv", "vogk", "vstk", "sn2P"].first(where: { key in
+        guard let value = record.tags[key] else { return false }
+        let isMaskedRaster = rasterRows > 0 && (record.tags["vmsk"] != nil || record.tags["vsms"] != nil)
+        return key != "vogk" || !isMaskedRaster || !PSDLiveShape.hasInvalidatedMaskOrigin(value)
+      }) {
         throw CraftError.unsupported("Photoshop live shape block '\(tag)' requires a supported vector content generator.")
       } else if let fill = record.tags["SoCo"] {
         // RGB fill components use the document profile; RGB/32 uses linear light.
@@ -1813,6 +1817,8 @@ public enum PSDCodec {
         "hue2", "blnc", "clrL", "vibA", "blwh", "phfl", "mixr", "selc", "expA", "thrs", "post", "grdm", "PtFl", "GdFl", "lfx2", "lmfx", "iOpa",
       ]
       .contains(tag) && !shapeTags.contains(where: { $0.0 == tag }) {
+        if tag == "vogk", layer.vectorMask == nil, layer.shape == nil,
+          PSDLiveShape.hasInvalidatedMaskOrigin(content) { continue }
         extra.text(format.tagSignature(tag))
         extra.text(tag)
         extra.section(content, lengthBytes: format.tagLengthBytes(tag))

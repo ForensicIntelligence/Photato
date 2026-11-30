@@ -1,3 +1,15 @@
+## 2026-11-30 — Step 924 — Reopen pixel layers with warped vector masks
+
+Photato reopens Photoshop pixel layers whose Warp invalidated their live shape controls. Their vector masks stay editable, including the path, linkage, Feather and Density.
+
+Four Photoshop captures reopened in both PSD and PSB. For each format, both optimized builds matched all 17,762 editable raster pixels and retained the vector paths.
+
+Both architectures passed 871 selected tests. The output audit records 123 passes and 36 cases below the threshold. The signed Universal macOS 14+ package passed signature verification and offscreen launch on both architectures. SHA-256 346a377c387dcc0445f7960770474541bcf49352ab562ff81a70d8544abec731.
+
+**Development progress.** 24d 21h 21m 51s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-924) · [Qualification](SOURCE_PUBLICATION_924.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 923 — Match 2.5-pixel Feather on aligned RGB8 masks
 
 The RGB8 renderer now uses the measured four-pass response at 2.5 pixels of Feather on aligned layer masks. The layer mask stays editable, with its own bounds, Feather and Density.
@@ -4191,13 +4203,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:923 -->
+<!-- current-status-step:924 -->
 
-The RGB8 renderer now uses the measured four-pass response at 2.5 pixels of Feather on aligned layer masks. The layer mask stays editable, with its own bounds, Feather and Density.
+Photato reopens Photoshop pixel layers whose Warp invalidated their live shape controls. Their vector masks stay editable, including the path, linkage, Feather and Density.
 
-The saved PSD matched all 23,240 merged pixels in the owned Photoshop reference, including every one of the 1,332 affected pixels. Both optimized Mac architectures reproduced the result.
+Four Photoshop captures reopened in both PSD and PSB. For each format, both optimized builds matched all 17,762 editable raster pixels and retained the vector paths.
 
-[Development record](DEVLOG.md#dev-step-923) · [Qualification](SOURCE_PUBLICATION_923.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-924) · [Qualification](SOURCE_PUBLICATION_924.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5326,6 +5338,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 921 | [Keep unlinked vector masks fixed during Warp](DEVLOG.md#dev-step-921) |
 | 2026-11-30 | 922 | [Nudge Warp without resampling linked masks](DEVLOG.md#dev-step-922) |
 | 2026-11-30 | 923 | [Match 2.5-pixel Feather on aligned RGB8 masks](DEVLOG.md#dev-step-923) |
+| 2026-11-30 | 924 | [Reopen pixel layers with warped vector masks](DEVLOG.md#dev-step-924) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

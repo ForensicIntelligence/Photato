@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **923** · The 10 most recent entries, newest first.
+Source build **924** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 924 — Reopen pixel layers with warped vector masks
+
+Photato reopens Photoshop pixel layers whose Warp invalidated their live shape controls. Their vector masks stay editable, including the path, linkage, Feather and Density.
+
+Four Photoshop captures reopened in both PSD and PSB. For each format, both optimized builds matched all 17,762 editable raster pixels and retained the vector paths.
+
+Both architectures passed 871 selected tests. The output audit records 123 passes and 36 cases below the threshold. The signed Universal macOS 14+ package passed signature verification and offscreen launch on both architectures. SHA-256 346a377c387dcc0445f7960770474541bcf49352ab562ff81a70d8544abec731.
+
+**Development progress.** 24d 21h 21m 51s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-924) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_924.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 923 — Match 2.5-pixel Feather on aligned RGB8 masks
 
@@ -111,15 +123,3 @@ Both architectures passed 859 selected tests. The output audit recorded 106 pass
 **Development progress.** 24d 18h 58m 9s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-915) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_915.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 914 — Keep linked feathered masks editable when scaling
-
-Axis-aligned Bicubic Free Transform now stores eligible linked RGB8 masks on the resized raster layer grid. The scale keeps Feather editable and can be saved to PSD and PSB. The zoomed preview uses the same mask phase as commit.
-
-Two owned Photoshop 27.2.0 desktop captures reproduced all 11,542 stored mask bytes, 9,648 editable RGBA pixels and 66,816 merged pixels on both optimized architectures. The affected region accounted for 13,256 of the merged pixels. The native and authenticated API workflows agreed and Undo restored the originals.
-
-Both architectures passed 857 selected tests. The output audit recorded 106 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 e24a425ad02a400b7991e459982d6d68fce01a779311b1bf178d912e05ea296e.
-
-**Development progress.** 24d 18h 39m 54s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-914) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_914.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

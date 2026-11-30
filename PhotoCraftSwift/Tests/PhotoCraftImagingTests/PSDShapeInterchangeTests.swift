@@ -9,6 +9,49 @@ final class PSDShapeInterchangeTests: XCTestCase {
       .appendingPathComponent("Fixtures/PSDShapesInterop")
   }
 
+  func testInvalidatedOriginKeepsPixelLayerVectorMaskEditableAcrossPSDAndPSB() throws {
+    func origin(invalidated: Bool) throws -> Data {
+      let primitive = PSDDescriptor("null", items: [
+        .init("keyShapeInvalidated", .boolean(invalidated)),
+        .init("keyOriginIndex", .integer(0)),
+      ])
+      let outer = PSDDescriptor("null", items: [.init("keyDescriptorList", .list([.object(primitive)]))])
+      return try Data([0, 0, 0, 1]) + outer.encoded()
+    }
+
+    var document = try CraftDocument(width: 32, height: 32)
+    let raster = try Surface(width: 32, height: 32, fill: .white)
+    var layer = Layer(name: "Warped pixels", content: .raster(raster))
+    let path = try ShapeGeometry(width: 16, height: 8).path().transformed(.translation(4, 6))
+    var mask = VectorMask(path: path)
+    mask.density = 0.8
+    mask.feather = 2.5
+    layer.vectorMask = mask
+    let validOrigin = try origin(invalidated: true)
+    layer.sourceTags = ["vogk": validOrigin]
+    document.layers = [layer]
+    document.activeLayerID = layer.id
+
+    for format in [PSDFileFormat.psd, .psb] {
+      var reopened = try PSDCodec.read(PSDCodec.writeRasterLayers(document, format: format))
+      let saved = try XCTUnwrap(reopened.layers.first)
+      guard case .raster(let savedRaster) = saved.content else { return XCTFail("Expected a pixel layer.") }
+      XCTAssertEqual(savedRaster, raster)
+      XCTAssertNil(saved.shape)
+      XCTAssertEqual(saved.vectorMask, mask)
+      XCTAssertTrue(PSDLiveShape.hasInvalidatedMaskOrigin(try XCTUnwrap(saved.sourceTags?["vogk"])))
+
+      reopened.layers[0].vectorMask = nil
+      let afterRemoval = try PSDCodec.read(PSDCodec.writeRasterLayers(reopened, format: format))
+      XCTAssertNil(afterRemoval.layers.first?.vectorMask)
+      XCTAssertNil(afterRemoval.layers.first?.sourceTags?["vogk"])
+
+      var unsupported = document
+      unsupported.layers[0].sourceTags?["vogk"] = try origin(invalidated: false)
+      XCTAssertThrowsError(try PSDCodec.read(PSDCodec.writeRasterLayers(unsupported, format: format)))
+    }
+  }
+
   func testRGB8NormalShapeOpacityMatchesAuthoredCompositeSamples() throws {
     let samples: [([(Pixel, UInt8)], [UInt8])] = [
       // psd-tools fixture stroke.psd, Rectangle 1 at (45,44).

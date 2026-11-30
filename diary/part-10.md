@@ -1,29 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-11.md) · [Next page](part-09.md)
 
-## 2026-11-30 — Step 913 — Copy mapped viewport crops by tile rows
-
-Large crops from mapped documents now copy stored tile rows into the output. The crop skips output tiles that match the implicit pixel and owns its samples after the source mapping is released.
-
-For 768 × 512 mapped crops on Apple Silicon, the median Debug benchmark dropped from 233.19 to 53.83 ms when aligned to the tile grid, and from 232.49 to 55.59 ms when unaligned. The before and after Float32 hashes match.
-
-Both architectures passed 855 selected tests. The output audit recorded 100 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 92c23145e76294d4074795545a12fe97b6211eafdedce32b1b6ae4ba39929212.
-
-**Development progress.** 24d 18h 7m 4s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-913) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_913.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 912 — Speed up close Free Transform previews
-
-Close Free Transform previews now sample the visible source region and copy stored viewport rows in spans. Aligned crops can share whole resident tiles. A crop from mapped storage owns its samples so the original mapping can be released.
-
-For a 768 × 512 viewport with a cutout outside the visible region, the optimized headless render went from 63.23 to 26.72 ms on Apple Silicon and from 84.62 to 44.15 ms under Rosetta. Display bytes were identical. The separate Debug crop benchmark went from 155.68 to 5.54 ms for an unaligned resident crop and preserved every stored Float32 bit.
-
-Both architectures passed 853 selected tests. The output audit recorded 100 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 e34c7dedbe9399a31a6203f62d631af06ead586048ee9509d264f3021f5e13f7.
-
-**Development progress.** 24d 17h 47m 23s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-912) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_912.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
 ## 2026-11-30 — Step 911 — Limit transform sampling to the visible region
 
 The close transform sampler uses the source rows and columns required by the visible portion of the canvas. The headless comparison reproduced the same display bytes on native Apple Silicon and Rosetta. This checkpoint is included in the build 912 Universal package. [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_912.md).
@@ -1289,5 +1265,33 @@ Xcode built the app. Thirteen focused application checks passed. The new cases v
 RAW filmstrip ratings, Grid, Stacks and Adobe output comparisons remain open. The authenticated ZIP uses the advertised transfer budget. Desktop export stages each file on disk.
 
 [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-806) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_806.md).
+
+## 2026-11-28 — Step 805 — Open and synchronize multiple Camera Raw photos
+
+Select several Camera RAW files in File → Open to edit them together. The filmstrip keeps an independent settings draft for each source, applies changed controls to the selection, and copies chosen settings groups from the active photo.
+
+Command-A selected the three owned DNGs. Option-S opened Synchronize Settings, and Command-Option-O opened three editable RGB16 Background tabs. The RAWs and existing sidecar kept their original hashes. The focused tests also check selected-copy pixels, Undo and Redo, and atomic API validation.
+
+The selected and active controls follow the documented Adobe multi-image editing workflow. [Adobe Camera Raw filmstrip](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/navigate-open-save-images-camera.html).
+
+Xcode built the app. All eleven focused application tests passed. Both optimized architectures passed all 388 selected cases, including the filmstrip and authenticated API checks. Intel ran under Rosetta. Both signed Universal slices rendered offscreen.
+
+The filmstrip opens when every selected file is Camera RAW. Batch developed-image export, rating and stacking controls, and the direct Adobe pixel comparison remain open.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-805) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_805.md).
+
+## 2026-11-28 — Step 804 — Apply Dehaze to full-size Camera Raw images
+
+Camera Raw Dehaze now applies to supported sensor images above 36 megapixels. All existing Photato spatial Camera Raw controls have a paged path in this build.
+
+The production RAW development command applied Dehaze to the owned 8,192 × 5,120 DNG with contrast and returned 10,240 mapped tiles. Five inspected RGB samples changed, including adjacent rows across a band boundary. The sampled alpha and all source-file bytes were retained. Using the same native decoder and opening path, a separate build 801 Debug probe retained the full 16,000 × 10,000 sensor and original bytes of a canonical DNG.
+
+The exact comparisons use the existing Photato renderer. Adobe Dehaze and RAW output comparisons remain open.
+
+Xcode built the app. All seven focused core tests passed. The new case verifies every stored sample of positive and negative Dehaze in RGB16 and linear Float32, including a combination with local tone and Detail. Both optimized architectures passed all 386 selected cases, including authenticated capability discovery. Intel ran under Rosetta. Both signed Universal slices rendered offscreen.
+
+The camera and RAW layout must be supported at full size by the Apple decoder. The 65,000-pixel side and 512-megapixel area are admission bounds. The installed decoder does not return full-size rasters for the tested canonical DNGs at those two bounds.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-804) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_804.md).
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-11.md) · [Next page](part-09.md)
