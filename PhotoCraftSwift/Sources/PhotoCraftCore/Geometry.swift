@@ -43,6 +43,16 @@ public struct Transform2D: Codable, Equatable, Sendable {
       let x = Int(exactly: tx), let y = Int(exactly: ty) else { return nil }
     return (x, y)
   }
+  /// An integer translation, quarter turn or reflection preserves the
+  /// one-to-one correspondence between source and destination pixel centers.
+  var mapsPixelGrid: Bool {
+    let axes = [a, b, c, d]
+    guard axes.allSatisfy({ $0 == -1 || $0 == 0 || $0 == 1 }),
+      abs(a) + abs(c) == 1, abs(b) + abs(d) == 1,
+      abs(a) + abs(b) == 1, abs(c) + abs(d) == 1
+    else { return false }
+    return Int(exactly: tx) != nil && Int(exactly: ty) != nil
+  }
   /// Admits a one-pixel result from the maximum document, with rounding headroom.
   public static let minimumDeterminant = 0.5 / Double(Surface.maxPixels)
   public func validated() throws {
@@ -336,9 +346,10 @@ public enum DocumentGeometry {
       }
       let bounds = try rasterScale ?? full.bounds(width: surface.width, height: surface.height)
       try Task.checkCancellation()
+      let sampling: Resampling = committingRasterScale && full.mapsPixelGrid ? .nearest : method
       if full.integralTranslation == nil {
         if let native = layer.nativeMode {
-          let transformed = try native.transformed(by: full, bounds: bounds, method: method, clampEdges: clampRasterEdges)
+          let transformed = try native.transformed(by: full, bounds: bounds, method: sampling, clampEdges: clampRasterEdges)
           result.nativeMode = transformed
           result.content = .raster(try transformed.surface())
         } else if let rasterScale {
@@ -346,11 +357,11 @@ public enum DocumentGeometry {
             filtersVerticalBorderColor: scalesLinkedMask))
         } else {
           result.content = .raster(try RasterGeometry.render(surface, transform: full, bounds: bounds,
-            method: method, clampEdges: clampRasterEdges))
+            method: sampling, clampEdges: clampRasterEdges))
         }
         if let mask = layer.mask, layer.maskProperties == nil {
           result.mask = try RasterGeometry.render(
-            mask, transform: full, bounds: bounds, method: method, clampEdges: true)
+            mask, transform: full, bounds: bounds, method: sampling, clampEdges: true)
         }
       }
       result.x = bounds.x
@@ -363,22 +374,35 @@ public enum DocumentGeometry {
       result.affine = Transform2D.translation(-Double(result.x), -Double(result.y)) * full
     }
     try transformMaskPlacement(from: layer, on: &result, by: delta,
-      includingUnlinked: includingUnlinkedMasks, rasterScale: rasterScale)
+      includingUnlinked: includingUnlinkedMasks, rasterScale: rasterScale,
+      commitsRasterGrid: committingRasterScale)
     return result
   }
 
   private static func transformMaskPlacement(from layer: Layer, on result: inout Layer, by delta: Transform2D,
-    includingUnlinked: Bool = false, rasterScale: IntRect? = nil, viewport: IntRect? = nil) throws {
-    if layer.mask != nil, layer.maskProperties != nil {
+    includingUnlinked: Bool = false, rasterScale: IntRect? = nil, viewport: IntRect? = nil,
+    commitsRasterGrid: Bool = false) throws {
+    if let source = layer.mask, layer.maskProperties != nil {
       var properties = layer.effectiveMaskProperties
-      let target: Transform2D
+      let followsLayer = properties.linked || includingUnlinked
+      var target = followsLayer ? delta * layer.maskCoordinateTransform : layer.maskCoordinateTransform
       if let rasterScale, let (mask, placement) = try BicubicLayerScale.linkedMask(layer,
         scaledRaster: rasterScale, visible: viewport) {
         result.mask = mask
         target = placement
-      } else {
-        target = properties.linked || includingUnlinked
-          ? delta * layer.maskCoordinateTransform : layer.maskCoordinateTransform
+      } else if commitsRasterGrid, followsLayer, case .raster = layer.content,
+        layer.smartObject == nil, layer.video == nil, !layer.hasGeometryKeyframes,
+        target.mapsPixelGrid, target.integralTranslation == nil {
+        let bounds = try target.bounds(width: source.width, height: source.height)
+        let support = Int(ceil(MaskSampler.featherDamageRadius(properties.feather))) + 1
+        let halo = viewport.map { IntRect(x: $0.x - support, y: $0.y - support,
+          width: $0.width + 2 * support, height: $0.height + 2 * support) }
+        let outside = properties.outside
+        result.mask = try viewportRaster(in: bounds, visible: halo, like: source,
+          fill: Pixel(outside, outside, outside)) { clip in
+          try RasterGeometry.render(source, transform: target, bounds: clip, method: .nearest, clampEdges: false)
+        }
+        target = .translation(Double(bounds.x), Double(bounds.y))
       }
       properties.transform = try result.coordinateTransform.inverted() * target
       result.maskProperties = properties
@@ -431,6 +455,7 @@ public enum DocumentGeometry {
     let axisScale = document.colorMode == .rgb && method == .bicubic && !layer.isBackground
       ? try BicubicLayerScale.bounds(for: full, source: source, allowsFractionalPlacement: scalesLinkedMask) : nil
     let bounds = try axisScale ?? full.bounds(width: source.width, height: source.height)
+    let sampling: Resampling = full.mapsPixelGrid ? .nearest : method
     var result = layer
     result.affine = nil
     result.x = bounds.x
@@ -442,7 +467,7 @@ public enum DocumentGeometry {
         return try BicubicLayerScale.renderRegion(source, width: axisScale.width, height: axisScale.height,
           region: local, filtersVerticalBorderColor: scalesLinkedMask)
       }
-      return try RasterGeometry.render(source, transform: full, bounds: clip, method: method, clampEdges: true)
+      return try RasterGeometry.render(source, transform: full, bounds: clip, method: sampling, clampEdges: true)
     }
     if layer.mask != nil {
       result.content = .raster(try viewportRaster(in: bounds, visible: region, like: source, render: raster))
@@ -456,10 +481,11 @@ public enum DocumentGeometry {
     }
     if let mask = layer.mask, layer.maskProperties == nil, full.integralTranslation == nil {
       result.mask = try viewportRaster(in: bounds, visible: region, like: mask) { clip in
-        try RasterGeometry.render(mask, transform: full, bounds: clip, method: method, clampEdges: true)
+        try RasterGeometry.render(mask, transform: full, bounds: clip, method: sampling, clampEdges: true)
       }
     }
-    try transformMaskPlacement(from: layer, on: &result, by: delta, rasterScale: axisScale, viewport: region)
+    try transformMaskPlacement(from: layer, on: &result, by: delta,
+      rasterScale: axisScale, viewport: region, commitsRasterGrid: true)
     return result
   }
 

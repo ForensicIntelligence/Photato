@@ -1,3 +1,5 @@
+> **Source checkpoint 916.** Eligible linked raster masks remain editable after quarter turns. [Qualification](SOURCE_PUBLICATION_916.md)
+
 > **Source checkpoint 915.** Eligible large linked masks remain editable after Bicubic scaling. [Qualification](SOURCE_PUBLICATION_915.md)
 
 > **Source checkpoint 914.** Eligible linked raster masks remain editable after Bicubic scaling. [Qualification](SOURCE_PUBLICATION_914.md)

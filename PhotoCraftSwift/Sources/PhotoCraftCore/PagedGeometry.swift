@@ -6,11 +6,7 @@ import Foundation
 struct RasterGridMap {
   let a:Int,b:Int,c:Int,d:Int,x0:Int,y0:Int
   init?(_ t:Transform2D,inverse:Transform2D,width:Int,height:Int,bounds:IntRect, requiresComplete: Bool = true) {
-    let coefficients=[t.a,t.b,t.c,t.d]
-    guard coefficients.allSatisfy({[-1.0,0,1].contains($0)}),
-      abs(t.a)+abs(t.c)==1,abs(t.b)+abs(t.d)==1,
-      abs(t.a)+abs(t.b)==1,abs(t.c)+abs(t.d)==1,
-      t.tx == t.tx.rounded(),t.ty == t.ty.rounded(),
+    guard t.mapsPixelGrid,
       !requiresComplete || (try? t.bounds(width:width,height:height)) == bounds else {return nil}
     a=Int(inverse.a);b=Int(inverse.b);c=Int(inverse.c);d=Int(inverse.d)
     let p=inverse.point(Double(bounds.x)+0.5,Double(bounds.y)+0.5)

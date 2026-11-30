@@ -249,30 +249,8 @@ extension PSDTests {
         "58ee3e69d506f0a9f31a48258706559e8b0d2ba71bf354cc24e17fc3012b847f"),
     ]
     for test in cases {
-      let source = try Surface(width: 81, height: 67).compositingPixels(
-        in: .init(x: 0, y: 0, width: 81, height: 67)
-      ) { x, y, _ in
-        Pixel(Float((x * 3 + y * 19) % 51) / 50, Float((x * 23 + y * 11) % 37) / 36,
-          Float((x * 43 + y * 7) % 89) / 88, Float((x + y) % 13 + 7) / 19)
-      }
-      let mask = try Surface(width: test.size.0, height: test.size.1).compositingPixels(
-        in: .init(x: 0, y: 0, width: test.size.0, height: test.size.1)
-      ) { x, y, _ in
-        let gray = Float((x * 11 + y * 19) % 47 + 4) / 51
-        return Pixel(gray, gray, gray)
-      }
-      var layer = Layer(name: "Owned transform pattern", content: .raster(source))
-      layer.x = 35
-      layer.y = 41
-      layer.mask = mask
-      var properties = MaskProperties()
-      properties.transform = .translation(test.offset.0, test.offset.1)
-      properties.outside = test.outside
-      properties.feather = 3.5
-      layer.maskProperties = properties
-      var original = try CraftDocument(width: 192, height: 174)
-      original.layers = [layer]
-      original.activeLayerID = layer.id
+      let original = try ownedMaskedRaster(size: test.size, offset: test.offset, outside: test.outside)
+      let layer = original.layers[0]
       var transformed = original
       let matrix = Transform2D.translation(75.5, 74.5)
         * .scale(test.scale.0, test.scale.1) * .translation(-75.5, -74.5)
@@ -318,4 +296,74 @@ extension PSDTests {
       }
     }
   }
+  func testLinkedFeatheredQuarterTurnKeepsTheDesktopSamplesAndEditableMask() throws {
+    let original = try ownedMaskedRaster(size: (89, 75), offset: (-4, -4), outside: 0)
+    let layer = original.layers[0]
+    let rotation = Transform2D.translation(75.5, 74.5)
+      * .rotation(90) * .translation(-75.5, -74.5)
+    var result = original
+    try Command.transformLayers(.init(layerIDs: [layer.id], matrix: rotation,
+      interpolation: .bicubic)).apply(to: &result)
+    let region = IntRect(x: 49, y: 42, width: 46, height: 51)
+    var preview = original
+    preview.layers = [try DocumentGeometry.transformedLayerViewport(layer, by: .init(rotation),
+      in: original, region: region, method: .bicubic)]
+    let committed = try Renderer.composite(result, region: region).rgbaData(depth: .u8)
+    XCTAssertEqual(try Renderer.composite(preview, region: region).rgbaData(depth: .u8), committed)
+    func sha(_ data: Data) -> String {
+      SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+    for format in [PSDFileFormat.psd, .psb] {
+      let document = try PSDCodec.read(PSDCodec.writeRasterLayers(result, format: format))
+      let stored = try XCTUnwrap(document.layers.first)
+      XCTAssertEqual(stored.x, 42)
+      XCTAssertEqual(stored.y, 34)
+      XCTAssertEqual(stored.maskCoordinateTransform, .translation(38, 30))
+      XCTAssertEqual(stored.effectiveMaskProperties.feather, 3.5)
+      XCTAssertTrue(stored.effectiveMaskProperties.linked)
+      let mask = try XCTUnwrap(stored.mask)
+      XCTAssertEqual(mask.width, 75)
+      XCTAssertEqual(mask.height, 89)
+      let rgba = try mask.rgbaData(depth: .u8)
+      let gray = Data(stride(from: 0, to: rgba.count, by: 4).map { rgba[$0] })
+      XCTAssertEqual(sha(gray), "00f23c5621df593755562f7613411a1e0725bb33943db255175cfe9cd1bb2349")
+      guard case let .raster(raster) = stored.content else {
+        return XCTFail("Expected an editable raster layer")
+      }
+      XCTAssertEqual(raster.width, 67)
+      XCTAssertEqual(raster.height, 81)
+      XCTAssertEqual(try sha(raster.rgbaData(depth: .u8)),
+        "0d34fec66d2ec9656c501aa67f6e620a3218e5e5c320959fb25c1fd4971d3db7")
+      XCTAssertEqual(try Renderer.composite(document, region: region).rgbaData(depth: .u8), committed)
+    }
+  }
+
+  private func ownedMaskedRaster(size: (Int, Int), offset: (Double, Double), outside: Float) throws -> CraftDocument {
+    let source = try Surface(width: 81, height: 67).compositingPixels(
+      in: .init(x: 0, y: 0, width: 81, height: 67)
+    ) { x, y, _ in
+      Pixel(Float((x * 3 + y * 19) % 51) / 50, Float((x * 23 + y * 11) % 37) / 36,
+        Float((x * 43 + y * 7) % 89) / 88, Float((x + y) % 13 + 7) / 19)
+    }
+    let mask = try Surface(width: size.0, height: size.1).compositingPixels(
+      in: .init(x: 0, y: 0, width: size.0, height: size.1)
+    ) { x, y, _ in
+      let gray = Float((x * 11 + y * 19) % 47 + 4) / 51
+      return Pixel(gray, gray, gray)
+    }
+    var layer = Layer(name: "Owned transform pattern", content: .raster(source))
+    layer.x = 35
+    layer.y = 41
+    layer.mask = mask
+    var properties = MaskProperties()
+    properties.transform = .translation(offset.0, offset.1)
+    properties.outside = outside
+    properties.feather = 3.5
+    layer.maskProperties = properties
+    var original = try CraftDocument(width: 192, height: 174)
+    original.layers = [layer]
+    original.activeLayerID = layer.id
+    return original
+  }
+
 }
