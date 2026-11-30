@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 927.** Rasterize Vector Mask converts paths to paintable layer masks with Undo. [Qualification](docs/SOURCE_PUBLICATION_927.md).
+
 **Source checkpoint 925.** Editable Photoshop vector masks retain their saved raster coverage. [Qualification](docs/SOURCE_PUBLICATION_925.md).
 
 **Source checkpoint 924.** Warped Photoshop pixel layers reopen with editable vector masks. [Qualification](docs/SOURCE_PUBLICATION_924.md).

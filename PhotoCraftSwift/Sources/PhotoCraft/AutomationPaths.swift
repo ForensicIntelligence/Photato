@@ -20,7 +20,7 @@ enum PathAPI {
     case "closed","workPath","stroke","simulatePressure","antiAlias","extend":return BrushAPI.flag
     case "brush":return BrushAPI.brush
     case "pathID","layerID","vectorMaskLayerID":return ["type":"string","format":"uuid"]
-    case "operation":return BrushAPI.enumeration(["save","delete","selection","vectorMask","vectorMaskProperties"])
+    case "operation":return BrushAPI.enumeration(["save","delete","selection","vectorMask","vectorMaskRevealAll","vectorMaskHideAll","vectorMaskProperties"])
     case "maskProperties":return vectorMaskPropertiesSchema
     case "method":return BrushAPI.enumeration(["freeform","curvature"])
     case "tool":return BrushAPI.enumeration(["pen","freeformPen","curvaturePen","pathSelection","directSelection"])
@@ -95,6 +95,16 @@ extension AutomationCommand {
         let mode=try ShapeAPI.decode(SelectionMode.self,parameters["selectionMode"],schema:PathAPI.schema("selectionMode"),base:.replace),feather=try parameters["feather"].map{_ in try number("feather",range:0...100)} ?? 0
         return .selectionCoverage(try VectorRasterizer.coverage(resolved(),width:document.width,height:document.height,antiAlias:pathFlag("antiAlias",true),emptyRevealsAll:selectedIsVectorMask && parameters["pathID"]==nil).feathered(radius:feather),mode)
       case "vectorMask":try pathFields(["operation","layerID"],["pathID"]);return .vectorMask(try actionUUID("layerID"),VectorMask(path:try resolved()))
+      case "vectorMaskRevealAll", "vectorMaskHideAll":
+        try pathFields(["operation", "layerID"], [])
+        let id = try actionUUID("layerID")
+        guard let layer = document.layers.first(where: { $0.id == id }) else {
+          throw AutomationFailure(status: 404, message: "Layer not found.")
+        }
+        guard layer.vectorMask == nil else {
+          throw AutomationFailure(status: 422, message: "The layer already has a vector mask.")
+        }
+        return .vectorMask(id, VectorMask(path: VectorPath(inverted: operation == "vectorMaskHideAll")))
       case "vectorMaskProperties":
         try pathFields(["operation", "layerID", "maskProperties"], [])
         let id = try actionUUID("layerID")

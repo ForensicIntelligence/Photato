@@ -5094,6 +5094,10 @@ Send `POST /v1/preferences/menus` with the latest revision and all settings. Tur
 
 An old revision returns HTTP 409, unsupported items return HTTP 422, and a successful request returns the persisted settings and new revision. These changes leave document history intact. [Menu qualification](SOURCE_PUBLICATION_899.md).
 
+### Rasterize Vector Mask (build 927)
+
+Use `mask.manage` with `target: vectorMask`, `operation: rasterize` and a layer UUID. This runs the same undoable operation as Layer → Rasterize → Vector Mask. [Qualification](SOURCE_PUBLICATION_927.md).
+
 ### Saved Photoshop vector-mask coverage (build 925)
 
 PSD/PSB import, export and native archive 121 preserve the optional Photoshop RGB8 vector-mask coverage alongside the editable path. Whole-pixel movement retains this plane. Edits that deform the path regenerate it. [Qualification](SOURCE_PUBLICATION_925.md).

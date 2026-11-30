@@ -182,3 +182,131 @@ public struct LayerMaskSampler: Sendable {
       sampleDepth: atCenter ? linkedPreviewMaskDepth : nil) ?? 1) * coverage
   }
 }
+
+extension VectorRasterizer {
+  /// Render editable mask coverage before committing the layer change. The mask
+  /// rectangle and its outside value are independent, as in a Photoshop file.
+  package static func rasterizeMasks(in document: CraftDocument, layerIDs: Set<UUID>) throws -> Command {
+    guard !layerIDs.isEmpty else { throw CraftError.invalid("Select a layer with a vector mask.") }
+    var edits: [RasterizedVectorMask] = []
+    for layer in document.layers where layerIDs.contains(layer.id) {
+      guard let vector = layer.vectorMask, !document.isLocked(layer.id) else {
+        throw CraftError.invalid("Choose an unlocked layer with a vector mask.")
+      }
+      try Task.checkCancellation()
+      let (samples, properties) = try rasterizedMask(vector, on: layer, in: document)
+      edits.append(.init(layerID: layer.id, samples: samples, properties: properties))
+    }
+    guard edits.count == layerIDs.count else { throw CraftError.invalid("A mask layer is no longer available.") }
+    return .rasterizeVectorMasks(edits)
+  }
+
+  private static func rasterizedMask(_ vector: VectorMask, on layer: Layer,
+    in document: CraftDocument) throws -> (Surface, MaskProperties)
+  {
+    let pixelProperties = layer.effectiveMaskProperties
+    if let pixel = layer.mask, !vector.enabled {
+      return (pixel, pixelProperties)
+    }
+    let rgb8 = document.colorMode == .rgb && document.depth == .u8
+    let imported = vector.rawCoverage(in: document)
+    let region = try VectorPathGeometry.filledRegion(vector.path)
+    let outside: Float = imported?.outside ?? (vector.path.isEmpty
+      ? (vector.path.inverted ? 0 : 1) : (region.inverted ? 1 : 0))
+    let outline = region.path.boundingBoxOfPath
+    let rawBounds: IntRect?
+    if let imported {
+      rawBounds = IntRect(x: imported.x, y: imported.y,
+        width: imported.samples.width, height: imported.samples.height)
+    } else if outline.isNull || outline.isEmpty {
+      rawBounds = nil
+    } else {
+      let left = Int(floor(outline.minX)), top = Int(floor(outline.minY))
+      rawBounds = IntRect(x: left, y: top,
+        width: Int(ceil(outline.maxX)) - left, height: Int(ceil(outline.maxY)) - top)
+    }
+    let margin = vector.feather == 0 ? 0 : rgb8 && vector.feather == 2.5
+      ? 7 : Int(MaskSampler.featherDamageRadius(vector.feather))
+    func padded(_ rect: IntRect, by amount: Int) -> IntRect {
+      IntRect(x: rect.x - amount, y: rect.y - amount,
+        width: rect.width + 2 * amount, height: rect.height + 2 * amount)
+    }
+    let pixel = pixelProperties.enabled ? layer.mask : nil
+    let pixelBounds = try pixel.map { samples in
+      let amount = Int(MaskSampler.featherDamageRadius(pixelProperties.feather))
+      let pad = pixelProperties.feather > 0 ? amount : 0
+      let origin = layer.maskCoordinateTransform * .translation(-Double(pad), -Double(pad))
+      return try origin.bounds(width: samples.width + 2 * pad, height: samples.height + 2 * pad)
+    }
+    let vectorBounds = rawBounds.map { padded($0, by: margin) }
+    let pixelOutside = pixel == nil ? 1 : (pixelProperties.inverted ? 1 - pixelProperties.outside : pixelProperties.outside)
+    // When the existing pixel mask has a transparent exterior, the vector mask
+    // cannot make that exterior visible. Retain the existing mask's footprint.
+    let pixelConfinesCoverage = pixelBounds != nil && pixelOutside == 0 && pixelProperties.density == 1
+    let bounds = try (pixelConfinesCoverage ? pixelBounds : LayerLayout.union([vectorBounds, pixelBounds].compactMap { $0 }))
+      ?? IntRect(x: 0, y: 0, width: 1, height: 1)
+    var properties = MaskProperties()
+    properties.enabled = vector.enabled
+    properties.linked = layer.mask == nil ? vector.linked : pixelProperties.linked
+    properties.transform = try layer.coordinateTransform.inverted() * .translation(Double(bounds.x), Double(bounds.y))
+    if layer.smartObject != nil && layer.warp != nil { properties.storedAfterWarp = true }
+    properties.outside = pixelOutside * outside
+
+    let raw = try rawBounds.map { rect in
+      if let imported { return imported.samples }
+      return try pagedCoverage(vector.path, width: rect.width, height: rect.height,
+        origin: PathPoint(Double(rect.x), Double(rect.y)), emptyRevealsAll: true)
+    }
+    if let raw, pixel == nil, vector.feather == 0, vector.density == 1 {
+      return (try raw.quantizedStoredDepth(document.depth), properties)
+    }
+    let vectorSampler = raw.flatMap { source in
+      rawBounds.map { MaskSampler(vectorCoverage: source, mask: vector, x: $0.x, y: $0.y, outside: outside, rgb8: rgb8) }
+    }
+    let pixelSampler = try pixel.map { _ in
+      try MaskSampler(layer: layer, canvasSize: (document.width, document.height))
+    }
+    let effectiveOutside = 1 - vector.density * (1 - outside)
+    let placement = layer.maskCoordinateTransform
+    let aligned = placement.a == 1 && placement.b == 0 && placement.c == 0 && placement.d == 1
+      && placement.tx.rounded() == placement.tx && placement.ty.rounded() == placement.ty
+    let constantPixelPlane = pixel?.tileCount == 0 && pixelBounds == bounds && aligned
+      && pixelProperties.feather == 0
+    let pixelDefault = constantPixelPlane
+      ? pixelSampler?.coverage(x: Double(bounds.x) + 0.5, y: Double(bounds.y) + 0.5) ?? pixelOutside
+      : pixelOutside
+    let fill = document.depth.quantize(pixelDefault * effectiveOutside)
+    let background = Pixel(fill, fill, fill)
+    let template = try Surface(width: bounds.width, height: bounds.height, depth: document.depth, fill: background)
+    let spread = constantPixelPlane ? vectorBounds : bounds
+    guard let spread else { return (template, properties) }
+    let affected = IntRect(x: spread.x - bounds.x, y: spread.y - bounds.y, width: spread.width, height: spread.height)
+      .clipped(toWidth: bounds.width, height: bounds.height)
+    guard affected.width > 0, affected.height > 0 else { return (template, properties) }
+    let builder = try Surface.PagedBuilder(template: template)
+    let block = Surface.tileSide
+    let x0 = affected.x / block * block
+    let y0 = affected.y / block * block
+    let x1 = affected.x + affected.width
+    let y1 = affected.y + affected.height
+    for y in stride(from: y0, to: y1, by: block) {
+      for x in stride(from: x0, to: x1, by: block) {
+        try Task.checkCancellation()
+        let width = min(block, bounds.width - x), height = min(block, bounds.height - y)
+        var patch = try Surface(width: width, height: height, depth: document.depth, fill: background)
+        for row in 0..<height {
+          for column in 0..<width {
+            let dx = Double(bounds.x + x + column) + 0.5
+            let dy = Double(bounds.y + y + row) + 0.5
+            let vectorValue = vectorSampler?.coverage(x: dx, y: dy,
+              roundingDensityAsByte: rgb8 && vector.feather == 2.5) ?? effectiveOutside
+            let value = document.depth.quantize(vectorValue * (pixelSampler?.coverage(x: dx, y: dy) ?? 1))
+            if value != fill { patch.setPixel(x: column, y: row, Pixel(value, value, value)) }
+          }
+        }
+        try builder.append(patch, atX: x, atY: y)
+      }
+    }
+    return (try builder.finish(), properties)
+  }
+}

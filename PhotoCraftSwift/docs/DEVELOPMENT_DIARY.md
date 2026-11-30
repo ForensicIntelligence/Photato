@@ -1,3 +1,23 @@
+## 2026-11-30 — Step 927 — Keep pixel-mask bounds when rasterizing vector masks
+
+Layer → Rasterize → Vector Mask preserves an existing pixel mask’s authored bounds when the full vector coverage is available. Reveal All and Hide All can also attach vector masks to a locked Background, converting it to Layer 0 in one Undo.
+
+With full stored vector coverage, each PSD and PSB export matched all 2,016 mask samples, 3,901 editable layer pixels and 23,240 merged pixels. The standalone and Reveal All conversions also matched 28,541 mask samples, 7,802 editable pixels and 46,480 merged pixels per format.
+
+Both architectures passed 878 selected tests. The signed Universal macOS 14+ download passed verification and offscreen launch on both architectures. SHA-256 acf0e11eb9d6a74d9061ea756c1bb8daaf88b8ceea659a6765307d9f01aa5aa7.
+
+**Development progress.** 24d 22h 43m 0s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-927) · [Qualification](SOURCE_PUBLICATION_927.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-30 — Step 926 — Implement Rasterize Vector Mask and record qualification failure
+
+Layer › Rasterize › Vector Mask and the Photato API converted an editable vector mask to a paintable layer mask in one Undo. Both optimized architectures matched the Photoshop standalone and Reveal All fixtures, including all 28,541 mask samples per format.
+
+Intel passed 876 selected tests. Apple Silicon passed 875 of 876. The Workflow Guide test for highlighting Save Selection controls failed on two attempts. This candidate was held. Build 927 reran the check successfully on both architectures and includes the feature.
+
+[Build 927 qualification](SOURCE_PUBLICATION_927.md)
+
 ## 2026-11-30 — Step 925 — Preserve Photoshop vector-mask coverage through editable saves
 
 Photato keeps the raster coverage saved with an editable Photoshop vector mask. The mask path stays editable. Whole-pixel moves carry the saved coverage with the path, and geometry changes regenerate the coverage.
@@ -4215,13 +4235,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:925 -->
+<!-- current-status-step:927 -->
 
-Photato keeps the raster coverage saved with an editable Photoshop vector mask. The mask path stays editable. Whole-pixel moves carry the saved coverage with the path, and geometry changes regenerate the coverage.
+Layer → Rasterize → Vector Mask preserves an existing pixel mask’s authored bounds when the full vector coverage is available. Reveal All and Hide All can also attach vector masks to a locked Background, converting it to Layer 0 in one Undo.
 
-Four Photoshop RGB8 captures matched in PSD and PSB on both architectures. Each format matched all 17,762 editable raster pixels, 14,013 stored mask samples and 92,960 merged pixels. A separate reopen and nudge matched the vector path, stored mask and all 23,240 merged pixels in each format.
+With full stored vector coverage, each PSD and PSB export matched all 2,016 mask samples, 3,901 editable layer pixels and 23,240 merged pixels. The standalone and Reveal All conversions also matched 28,541 mask samples, 7,802 editable pixels and 46,480 merged pixels per format.
 
-[Development record](DEVLOG.md#dev-step-925) · [Qualification](SOURCE_PUBLICATION_925.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-927) · [Qualification](SOURCE_PUBLICATION_927.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5352,6 +5372,8 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 923 | [Match 2.5-pixel Feather on aligned RGB8 masks](DEVLOG.md#dev-step-923) |
 | 2026-11-30 | 924 | [Reopen pixel layers with warped vector masks](DEVLOG.md#dev-step-924) |
 | 2026-11-30 | 925 | [Preserve Photoshop vector-mask coverage through editable saves](DEVLOG.md#dev-step-925) |
+| 2026-11-30 | 926 | [Implement Rasterize Vector Mask and record qualification failure](DEVLOG.md#dev-step-926) |
+| 2026-11-30 | 927 | [Keep pixel-mask bounds when rasterizing vector masks](DEVLOG.md#dev-step-927) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

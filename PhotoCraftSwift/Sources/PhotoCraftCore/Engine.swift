@@ -88,6 +88,7 @@ public indirect enum Command: Sendable {
   case deleteMask(UUID)
   case maskProperties(UUID, MaskProperties)
   case vectorMask(UUID, VectorMask?)
+  case rasterizeVectorMasks([RasterizedVectorMask])
   case savePath(NamedPath)
   case deletePath(UUID)
   case selection(IntRect?)
@@ -250,6 +251,7 @@ public indirect enum Command: Sendable {
     case .applyMask: "Apply Layer Mask"
     case .deleteMask: "Delete Layer Mask"
     case .maskProperties: "Mask Properties"
+    case .rasterizeVectorMasks: "Rasterize Vector Mask"
     case .vectorMask: "Vector Mask"
     case .savePath: "Edit Path"
     case .deletePath: "Delete Path"
@@ -331,7 +333,7 @@ public indirect enum Command: Sendable {
   }
   public func apply(to d: inout CraftDocument) throws {
     if case .fitImage(let options) = self { try options.apply(to: &d); return }
-    let linkEdit:Bool;switch self{case .pixelPaint,.layerLinks,.moveLayers:linkEdit=true;default:linkEdit=false}
+    let linkEdit:Bool;switch self{case .pixelPaint,.layerLinks,.moveLayers,.rasterizeVectorMasks,.vectorMask:linkEdit=true;default:linkEdit=false}
     if linkEdit || d.requiresLayerLinkArchive || d.restrictedMode != nil || d.inkMode != nil || d.animation != nil || d.videoTimeline != nil || d.variables != nil || d.layerComps != nil || d.requiresSmartObjectLayerCompArchive {
       // A layer/geometry operation may be rejected by restricted-mode invariants.
       // Keep direct Command callers just as atomic as EditorSession/PreparedEdit.
@@ -458,7 +460,7 @@ public indirect enum Command: Sendable {
     case .addLayer,.newPixelLayer,.deleteLayers,.deleteLayer,.duplicateLayer,.duplicateLayers,.duplicateLayersFrom,.renameLayer,.layerColor,.layerVisibility,.visibility,.lock,.protection: try applyLayerStructurePrimitive(to:&d)
     case .opacity,.blend,.layoutLayers,.move,.stackLayers,.reorder,.relocate,.groupLayers,.newGroup,.ungroup,.groupProperties,.clipping,.blendClippedAsGroup: try applyLayerPropertiesPrimitive(to:&d)
     case .importedType,.editType,.replaceContent,.rasterize,.embedSmartObject,.smartObjectStack,.replaceSmartObject,.resetSmartObjectTransform: try applyLayerContentPrimitive(to:&d)
-    case .mask,.createMask,.applyMask,.deleteMask,.maskProperties,.vectorMask,.savePath,.deletePath,.selection,.selectShape,.selectionCoverage,.colorRange,.magneticSelection,.modifiedSelection,.reselectedSelection,.transformedSelection: try applyMaskPathPrimitive(to:&d)
+    case .mask,.createMask,.applyMask,.deleteMask,.maskProperties,.vectorMask,.rasterizeVectorMasks,.savePath,.deletePath,.selection,.selectShape,.selectionCoverage,.colorRange,.magneticSelection,.modifiedSelection,.reselectedSelection,.transformedSelection: try applyMaskPathPrimitive(to:&d)
     case .vanishingPoint,.maskAllObjects,.skyReplacement,.warp,.contentAwareScale,.photoAlign,.photoBlend,.adjustmentBrush,.painting,.regionRetouch,.contentAwareFill,.selectionRefinement,.focusArea,.selectSubject,.removeBackground: try applyPreparedRasterPrimitive(to:&d)
     case .magicWand,.paintBucket,.paintGradient,.invertSelection,.featherSelection,.maskStroke,.maskFill,.invertMask,.focus,.toning,.spotHealing,.healingBrush,.cloneStamp,.stroke,.clear,.fill,.fillComponents: try applyPaintingPrimitive(to:&d)
     case .layerStyle,.cropDocument,.crop,.flip,.transform,.resolution,.canvasSize,.imageSize,.rotateCanvas: try applyGeometryPrimitive(to:&d)

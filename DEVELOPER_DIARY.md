@@ -2,7 +2,27 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **925** · The 10 most recent entries, newest first.
+Source build **927** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 927 — Keep pixel-mask bounds when rasterizing vector masks
+
+Layer → Rasterize → Vector Mask preserves an existing pixel mask’s authored bounds when the full vector coverage is available. Reveal All and Hide All can also attach vector masks to a locked Background, converting it to Layer 0 in one Undo.
+
+With full stored vector coverage, each PSD and PSB export matched all 2,016 mask samples, 3,901 editable layer pixels and 23,240 merged pixels. The standalone and Reveal All conversions also matched 28,541 mask samples, 7,802 editable pixels and 46,480 merged pixels per format.
+
+Both architectures passed 878 selected tests. The signed Universal macOS 14+ download passed verification and offscreen launch on both architectures. SHA-256 acf0e11eb9d6a74d9061ea756c1bb8daaf88b8ceea659a6765307d9f01aa5aa7.
+
+**Development progress.** 24d 22h 43m 0s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-927) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_927.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-30 — Step 926 — Implement Rasterize Vector Mask and record qualification failure
+
+Layer › Rasterize › Vector Mask and the Photato API converted an editable vector mask to a paintable layer mask in one Undo. Both optimized architectures matched the Photoshop standalone and Reveal All fixtures, including all 28,541 mask samples per format.
+
+Intel passed 876 selected tests. Apple Silicon passed 875 of 876. The Workflow Guide test for highlighting Save Selection controls failed on two attempts. This candidate was held. Build 927 reran the check successfully on both architectures and includes the feature.
+
+[Build 927 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_927.md)
 
 ## 2026-11-30 — Step 925 — Preserve Photoshop vector-mask coverage through editable saves
 
@@ -99,27 +119,3 @@ Both architectures passed 863 selected tests. The output audit still records 112
 **Development progress.** 24d 19h 44m 3s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-918) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_918.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 917 — Export earlier rotated masks with editable Feather
-
-Earlier Photato documents could keep a quarter turn or reflection as transform metadata on a linked feathered mask. The PSD and PSB writers now place eligible stored samples on the destination grid and render the merged preview from that same export copy.
-
-Reopening an owned native archive in the earlier representation and exporting it reproduced all 5,427 editable layer RGBA pixels, 6,675 mask samples, and 33,408 merged pixels from the captured Photoshop RGB8 quarter turn on both optimized architectures. PSD and PSB retained 3.5 px editable Feather.
-
-Both architectures passed 861 selected tests. The output audit recorded 112 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 972a1635b0654f6996b3720bb0528e78c9ac838598412b3b8b5b6419f64c9f5c.
-
-**Development progress.** 24d 19h 24m 10s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-917) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_917.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 916 — Keep linked feathered masks editable after quarter turns
-
-Free Transform now reorients eligible linked raster masks with the pixel layer at grid-aligned quarter turns and reflections. The editable Feather setting remains on the destination mask grid. The native and Photato API paths share the transform.
-
-Both optimized architectures matched all 5,427 editable layer RGBA pixels, 6,675 mask samples, and 33,408 merged pixels in the owned Photoshop 27.2.0 quarter-turn capture. All 6,364 affected merged pixels matched. The PSD and PSB reopened with 3.5 px Feather.
-
-Both architectures passed 860 selected tests. The output audit recorded 109 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 7e71ba189ef9c21f9fc15096442bea9d68b1f7ee7745aa648b98919afc0af512.
-
-**Development progress.** 24d 19h 15m 0s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-916) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_916.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

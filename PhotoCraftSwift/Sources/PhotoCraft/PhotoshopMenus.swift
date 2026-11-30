@@ -25,6 +25,7 @@ import PhotoCraftCore
       "File > Print…": #selector(printDocument),
       "File > Print One Copy": #selector(printOneCopy),
       "Layer > Rasterize > Shape": #selector(rasterizeShape),
+      "Layer > Rasterize > Vector Mask": #selector(rasterizeVectorMask),
       "Edit > Find and Replace Text…": #selector(findReplaceText),
       "Type > Warp Text…": #selector(warpType),
       "Window > Styles": #selector(stylesPanel),

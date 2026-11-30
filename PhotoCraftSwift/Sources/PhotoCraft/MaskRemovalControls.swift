@@ -1,5 +1,6 @@
 import AppKit
 import PhotoCraftCore
+import PhotoCraftImaging
 
 enum ManagedMaskTarget: String, CaseIterable, Sendable {
   case layerMask, vectorMask, smartFilterMask
@@ -13,7 +14,7 @@ enum ManagedMaskTarget: String, CaseIterable, Sendable {
 }
 
 struct MaskManagementRequest: Sendable {
-  enum Operation: String, Sendable { case apply, delete }
+  enum Operation: String, Sendable { case apply, delete, rasterize }
   let layerID: UUID
   let target: ManagedMaskTarget
   let operation: Operation
@@ -32,6 +33,8 @@ struct MaskManagementRequest: Sendable {
         throw CraftError.unsupported("This layer's pixel mask cannot be applied. Delete it or keep it editable.")
       }
       return .applyMask(layerID)
+    case (.vectorMask, .rasterize):
+      return try VectorRasterizer.rasterizeMasks(in: document, layerIDs: [layerID])
     case (.vectorMask, .delete):
       guard layer.vectorMask != nil else { throw CraftError.invalid("Vector mask not found.") }
       return .vectorMask(layerID, nil)
@@ -42,7 +45,7 @@ struct MaskManagementRequest: Sendable {
       stack.mask = nil
       return .smartFilters(layerID, stack)
     default:
-      throw CraftError.unsupported("Only a supported pixel layer mask can be applied here.")
+      throw CraftError.unsupported("This operation is unavailable for the selected mask type.")
     }
   }
 }
@@ -128,7 +131,33 @@ enum MaskRemovalChoice { case apply, delete, cancel }
     performGeometry(label: choice == .apply ? "Apply Layer Mask" : "Delete \(target.title)",
       prepare: { try request.command(in: $0) }, onSuccess: { [weak self] in self?.finishMaskRemoval(request) })
   }
+  var vectorMaskRasterizationTargets: Set<UUID> {
+    guard canBeginLayerCreation, !editingComponent, !aiBusy else { return [] }
+    let selected = groupSelectionIDs
+    let ids = document.layers.filter { selected.contains($0.id) && $0.vectorMask != nil }.map(\.id)
+    return ids.allSatisfy { !document.isLocked($0) } ? Set(ids) : []
+  }
+
+  func rasterizeVectorMask() {
+    finishLayerName()
+    let targets = vectorMaskRasterizationTargets
+    guard !targets.isEmpty else { return }
+    let selection = groupSelectionIDs
+    performGeometry(label: "Rasterize Vector Mask", prepare: {
+      try VectorRasterizer.rasterizeMasks(in: $0, layerIDs: targets)
+    }, onSuccess: { [weak self] in
+      guard let self, self.groupSelectionIDs == selection, let layer = self.activeLayer,
+        targets.contains(layer.id) else { return }
+      if targets.count == 1 { self.selectMask(layer.id) }
+      else if case .vectorMask = self.pathTarget { self.selectPath(nil) }
+    })
+  }
+
   func finishMaskRemoval(_ request: MaskManagementRequest) {
+    if request.operation == .rasterize {
+      if activeLayer?.id == request.layerID { selectMask(request.layerID) }
+      return
+    }
     guard activeLayer?.id == request.layerID,
       footerMaskTarget == request.target || (request.target == .smartFilterMask && smartFilterMaskEditing)
     else { return }

@@ -1,5 +1,17 @@
 import Foundation
 
+public struct RasterizedVectorMask: Sendable {
+  let layerID: UUID
+  let samples: Surface
+  let properties: MaskProperties
+
+  package init(layerID: UUID, samples: Surface, properties: MaskProperties) {
+    self.layerID = layerID
+    self.samples = samples
+    self.properties = properties
+  }
+}
+
 public enum LayerMaskCreation: Sendable, Codable {
   case revealAll, hideAll, revealSelection, hideSelection, fromTransparency
 }

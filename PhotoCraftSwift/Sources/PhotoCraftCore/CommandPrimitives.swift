@@ -395,7 +395,19 @@ extension Command {
     case .vectorMask(let id, let mask):
       let i = try index(id)
       try mask?.validate()
+      if mask != nil && d.layers[i].isBackground {
+        try BackgroundLayer.apply(.toLayer(id, .init(name: "Layer 0")), to: &d)
+      }
       d.layers[i].vectorMask = mask
+    case .rasterizeVectorMasks(let edits):
+      for edit in edits {
+        let i = try index(edit.layerID)
+        guard d.layers[i].vectorMask != nil else { throw CraftError.invalid("Vector mask not found.") }
+        try edit.properties.validate()
+        d.layers[i].mask = edit.samples
+        d.layers[i].maskProperties = edit.properties
+        d.layers[i].vectorMask = nil
+      }
     case .savePath(let path):
       try path.path.validate()
       var paths = d.paths ?? []

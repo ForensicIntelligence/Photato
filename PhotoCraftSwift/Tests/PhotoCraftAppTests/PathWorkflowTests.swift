@@ -51,6 +51,7 @@ final class PathWorkflowTests: XCTestCase {
     s.addVectorMask(reveal: true)
     s.pathToSelection()
     XCTAssertEqual(s.document.selection, IntRect(x: 0, y: 0, width: 100, height: 80))
+    s.deleteSelectedPath()
     s.addVectorMask(reveal: false)
     s.pathToSelection()
     XCTAssertNil(s.document.selection)
@@ -164,6 +165,7 @@ final class PathWorkflowTests: XCTestCase {
     XCTAssertEqual(s.document.selectionCoverage(x: 90, y: 70), 0)
     s.makeVectorMask()
     let original = try XCTUnwrap(s.activeLayer?.vectorMask)
+    s.tool = .directSelection
     s.beginPath(at: PathPoint(10, 10), tolerance: 2)
     s.dragPath(to: PathPoint(25, 20))
     XCTAssertEqual(s.activeLayer?.vectorMask, original)
@@ -174,5 +176,56 @@ final class PathWorkflowTests: XCTestCase {
     s.beginPath(at: PathPoint(10, 10), tolerance: 2)
     XCTAssertNil(s.pathGesture)
     s.renderTask?.cancel()
+  }
+}
+
+extension PathWorkflowTests {
+  @MainActor func testBackgroundVectorMaskCreationUsesOneNativeAndHTTPUndo() async throws {
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      var source = try CraftDocument(width: 160, height: 120)
+      source.layers[0].content = .raster(try Surface(width: 160, height: 120, fill: .white))
+      source.layers[0].background = true
+      source.layers[0].name = "Background"
+      try source.validate()
+      let id = source.layers[0].id
+      for reveal in [true, false] {
+        let native = EditorStore(document: source)
+        defer { native.renderTask?.cancel() }
+        native.tool = .marquee
+        native.layersTab = .layers
+        XCTAssertTrue(native.canCreateVectorMask)
+        native.addVectorMask(reveal: reveal)
+        XCTAssertNil(native.error)
+        XCTAssertEqual(native.activeLayer?.name, "Layer 0")
+        XCTAssertEqual(native.activeLayer?.id, id)
+        XCTAssertEqual(native.activeLayer?.isBackground, false)
+        XCTAssertEqual(native.activeLayer?.content, source.layers[0].content)
+        XCTAssertEqual(native.activeLayer?.vectorMask?.path, VectorPath(inverted: !reveal))
+        XCTAssertEqual(native.tool, .marquee)
+        XCTAssertEqual(native.layersTab, .layers)
+        XCTAssertFalse(native.canCreateVectorMask)
+        XCTAssertEqual(native.session.undoStack.count, 1)
+        let composed = try LayerMaskSampler(layer: XCTUnwrap(native.activeLayer), document: native.document)
+        XCTAssertEqual(composed.coverage(x: 55.5, y: 44.5), reveal ? 1 : 0)
+
+        shared.store.session = EditorSession(document: source)
+        if service.shares.isEmpty { try service.share(shared) }
+        let parameters = ["operation": reveal ? "vectorMaskRevealAll" : "vectorMaskHideAll", "layerID": id.uuidString]
+        let applied = try await helper.edit(service, shared, "path.edit", parameters)
+        XCTAssertEqual(applied, 200)
+        XCTAssertEqual(shared.store.document, native.document)
+        let repeated = try await helper.edit(service, shared, "path.edit", parameters)
+        XCTAssertEqual(repeated, 422)
+        XCTAssertEqual(shared.store.session.undoStack.count, 1)
+        let undo = try await helper.edit(service, shared, "history.undo")
+        XCTAssertEqual(undo, 200)
+        await native.undo()
+        XCTAssertEqual(shared.store.document, source)
+        XCTAssertEqual(native.document, source)
+        await native.redo()
+        XCTAssertEqual(native.activeLayer?.name, "Layer 0")
+      }
+    }
   }
 }

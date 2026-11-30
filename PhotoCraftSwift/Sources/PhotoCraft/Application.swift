@@ -289,6 +289,9 @@ import SwiftUI
     if [#selector(convertTypeShape), #selector(rasterizeType)].contains(item.action) {
       return store?.editableType != nil && store?.canEditType == true && store?.typeEditingDraft == nil
     }
+    if item.action == #selector(rasterizeVectorMask) {
+      return NSApp.modalWindow == nil && store?.vectorMaskRasterizationTargets.isEmpty == false
+    }
     if item.action == #selector(rasterizeShape) {return store?.activeLayer?.shape != nil && store?.canPerformLayerPanel(.rasterize) == true}
     if item.action == #selector(rasterize) {
       return store?.canPerformLayerPanel(.rasterize) == true
@@ -464,9 +467,11 @@ import SwiftUI
       guard let store, let layer = store.activeLayer, !store.document.isLocked(layer.id),
         !store.geometryBusy, store.transformDraft == nil
       else { return false }
-      if item.action == #selector(vectorCurrentPath) { return store.selectedVectorPath != nil }
+      if item.action == #selector(vectorCurrentPath) {
+        return NSApp.modalWindow == nil && store.canCreateVectorMask && store.selectedVectorPath != nil
+      }
       if item.action == #selector(vectorRevealAll) || item.action == #selector(vectorHideAll) {
-        return layer.vectorMask == nil
+        return NSApp.modalWindow == nil && store.canCreateVectorMask
       }
       if item.action == #selector(vectorEnabled) {
         item.title = layer.vectorMask?.enabled == true ? "Disable" : "Enable"
@@ -639,6 +644,10 @@ import SwiftUI
   }
   @objc func duplicate() { store?.beginDuplicate() }
   @objc func delete() { store?.requestLayerDeletion() }
+  @objc func rasterizeVectorMask() {
+    guard NSApp.modalWindow == nil else { return }
+    store?.rasterizeVectorMask()
+  }
   @objc func vectorRevealAll() { store?.addVectorMask(reveal: true) }
   @objc func vectorHideAll() { store?.addVectorMask(reveal: false) }
   @objc func vectorCurrentPath() { store?.makeVectorMask() }

@@ -385,7 +385,7 @@ Layer > Rasterize,submenu,submenuAction:,,0,structure only
 Layer > Rasterize > Type,command,unavailable,,0,disabled placeholder
 Layer > Rasterize > Shape,command,rasterizeShape,,0,partial native operation
 Layer > Rasterize > Fill Content,command,unavailable,,0,disabled placeholder
-Layer > Rasterize > Vector Mask,command,unavailable,,0,disabled placeholder
+Layer > Rasterize > Vector Mask,command,rasterizeVectorMask,,0,partial native operation
 Layer > Rasterize > Smart Object,command,rasterize,,0,partial native operation
 Layer > Rasterize > Generative,command,unavailable,,0,disabled placeholder
 Layer > Rasterize > Video,command,unavailable,,0,disabled placeholder

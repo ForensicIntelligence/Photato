@@ -200,6 +200,8 @@ final class PhotoshopMenuTests: XCTestCase {
         try item("File > Export > Export As…").keyEquivalentModifierMask,
         [.command, .option, .shift])
       XCTAssertEqual(try item("File > Export > Export As…").keyEquivalent, "w")
+      XCTAssertEqual(try item("Layer > Rasterize > Vector Mask").action, #selector(AppDelegate.rasterizeVectorMask))
+      XCTAssertTrue(try item("Layer > Rasterize > Vector Mask").keyEquivalent.isEmpty)
       XCTAssertEqual(try item("Layer > Merge Visible").action, #selector(AppDelegate.mergeVisible))
       XCTAssertEqual(try item("Layer > Merge Visible").keyEquivalent, "e")
       XCTAssertEqual(

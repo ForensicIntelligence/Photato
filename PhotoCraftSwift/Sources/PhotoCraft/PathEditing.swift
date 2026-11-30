@@ -134,21 +134,22 @@ extension EditorStore {
     }
     if selectedVectorPath == nil { selectPath(nil) }
   }
+  var canCreateVectorMask: Bool {
+    guard let layer = activeLayer else { return false }
+    return layer.vectorMask == nil && !document.isLocked(layer.id) && canBeginLayerCreation
+      && !editingComponent && !aiBusy && pathGesture == nil && freeformGesture == nil
+  }
   func addVectorMask(reveal: Bool) {
-    guard let layer = activeLayer else { return }
-    perform(.vectorMask(layer.id, VectorMask(path: VectorPath(inverted: !reveal))))
-    if activeLayer?.vectorMask != nil {
-      selectPath(.vectorMask(layer.id))
-      tool = .directSelection
-    }
+    createVectorMask(path: VectorPath(inverted: !reveal))
   }
   func makeVectorMask() {
-    guard let layer = activeLayer, let path = selectedVectorPath else { return }
+    guard let path = selectedVectorPath else { return }
+    createVectorMask(path: path)
+  }
+  private func createVectorMask(path: VectorPath) {
+    guard canCreateVectorMask, let layer = activeLayer else { return }
     perform(.vectorMask(layer.id, VectorMask(path: path)))
-    if document.layers.first(where: { $0.id == layer.id })?.vectorMask != nil {
-      selectPath(.vectorMask(layer.id))
-      tool = .directSelection
-    }
+    if activeLayer?.vectorMask != nil { selectPath(.vectorMask(layer.id), revealPanel: false) }
   }
   func updateVectorMask(_ id: UUID, _ update: (inout VectorMask) -> Void) {
     guard var mask = document.layers.first(where: { $0.id == id })?.vectorMask else { return }

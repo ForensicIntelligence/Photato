@@ -191,3 +191,132 @@ final class MaskRemovalWorkflowTests: XCTestCase {
     }
   }
 }
+
+extension MaskRemovalWorkflowTests {
+  private func rasterizationFixture(depth: PixelDepth = .u8, existingPixelMask: Bool = false,
+    side: Int = 80) throws -> CraftDocument
+  {
+    var document = try CraftDocument(width: side, height: side, depth: depth)
+    document.layers[0].background = nil
+    document.layers[0].x = 16
+    document.layers[0].y = 19
+    document.layers[0].content = .raster(try Surface(width: 33, height: 26, depth: depth, fill: .white))
+    let path = VectorPath(components: [PathComponent(knots: [
+      PathKnot(PathPoint(23, 27)), PathKnot(PathPoint(39, 27)),
+      PathKnot(PathPoint(39, 37)), PathKnot(PathPoint(23, 37)),
+    ], closed: true)])
+    var mask = VectorMask(path: path)
+    mask.density = 0.8
+    mask.feather = 2.5
+    mask.linked = false
+    document.layers[0].vectorMask = mask
+    if existingPixelMask { try Command.createMask(document.layers[0].id, .revealAll).apply(to: &document) }
+    return document
+  }
+
+  @MainActor func testRasterizeVectorMaskSharesHTTPTransactionAndSelectsNewMask() async throws {
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      for existing in [false, true] {
+        let source = try rasterizationFixture(existingPixelMask: existing)
+        let id = source.layers[0].id
+        shared.store.session = EditorSession(document: source)
+        shared.store.selectedLayerIDs = [id]
+        if service.shares.isEmpty { try service.share(shared) }
+        let native = EditorStore(document: source)
+        defer { native.renderTask?.cancel() }
+        native.selectPath(.vectorMask(id), revealPanel: false)
+        XCTAssertEqual(native.vectorMaskRasterizationTargets, [id])
+        native.rasterizeVectorMask()
+        await native.geometryTask?.value
+        XCTAssertNil(native.error)
+        XCTAssertEqual(native.footerMaskTarget, .layerMask)
+        let converted = native.document.layers[0]
+        XCTAssertEqual(converted.content, source.layers[0].content)
+        XCTAssertNil(converted.vectorMask)
+        let mask = try XCTUnwrap(converted.mask)
+        let properties = converted.effectiveMaskProperties
+        XCTAssertEqual(properties.density, 1)
+        XCTAssertEqual(properties.feather, 0)
+        XCTAssertEqual(properties.linked, existing)
+        XCTAssertEqual(mask.width, existing ? 80 : 30)
+        XCTAssertEqual(mask.height, existing ? 80 : 24)
+        XCTAssertEqual(mask.pixel(x: 0, y: 0).r, 51.0 / 255.0)
+        let vectorSamples = try LayerMaskSampler(layer: source.layers[0], document: source)
+        XCTAssertEqual(try MaskSampler(layer: converted).coverage(x: 31.5, y: 32.5),
+          vectorSamples.coverage(x: 31.5, y: 32.5))
+        XCTAssertEqual(native.session.undoStack.count, 1)
+        let status = try await helper.edit(service, shared, MaskManagementAPI.command,
+          ["layerID": id.uuidString, "target": "vectorMask", "operation": "rasterize"])
+        XCTAssertEqual(status, 200)
+        XCTAssertEqual(shared.store.document, native.document)
+        XCTAssertEqual(shared.store.footerMaskTarget, .layerMask)
+        let archive = try NativeArchive.encodeChunked(native.document)
+        XCTAssertEqual(try NativeArchive.decode(archive), native.document)
+        await native.undo()
+        XCTAssertEqual(native.document, source)
+        let undoStatus = try await helper.edit(service, shared, "history.undo")
+        XCTAssertEqual(undoStatus, 200)
+        XCTAssertEqual(shared.store.document, source)
+      }
+    }
+  }
+
+  func testRasterizedVectorMaskKeepsMaximumCanvasPixelMaskSparse() throws {
+    var document = try rasterizationFixture(existingPixelMask: true, side: Surface.maxDimension)
+    let id = document.layers[0].id
+    try VectorRasterizer.rasterizeMasks(in: document, layerIDs: [id]).apply(to: &document)
+    let layer = document.layers[0]
+    let mask = try XCTUnwrap(layer.mask)
+    XCTAssertEqual(mask.width, Surface.maxDimension)
+    XCTAssertEqual(mask.height, Surface.maxDimension)
+    XCTAssertLessThanOrEqual(mask.tileCount, 1)
+    let sampler = try MaskSampler(layer: layer)
+    XCTAssertEqual(sampler.coverage(x: 299_999.5, y: 299_999.5), 51.0 / 255.0)
+    XCTAssertGreaterThan(sampler.coverage(x: 31.5, y: 32.5), 0.9)
+  }
+
+  func testRasterizedVectorMaskForSparseLargeCanvasAndAllDepths() throws {
+    for depth in PixelDepth.allCases {
+      var document = try rasterizationFixture(depth: depth, side: Surface.maxDimension)
+      let id = document.layers[0].id
+      let original = document.layers[0].content
+      try VectorRasterizer.rasterizeMasks(in: document, layerIDs: [id]).apply(to: &document)
+      let layer = document.layers[0]
+      let mask = try XCTUnwrap(layer.mask)
+      XCTAssertEqual(layer.content, original)
+      XCTAssertEqual(mask.depth, depth)
+      XCTAssertLessThan(mask.width * mask.height, 1_000)
+      XCTAssertLessThanOrEqual(mask.tileCount, 1)
+      XCTAssertEqual(try MaskSampler(layer: layer).coverage(x: 299_999.5, y: 299_999.5), 0)
+      XCTAssertNil(layer.vectorMask)
+      try document.validate()
+    }
+  }
+}
+
+extension MaskRemovalWorkflowTests {
+  func testRasterizeVectorMaskPreservesBlackExteriorMaskRectangle() throws {
+    var source = try rasterizationFixture()
+    let id = source.layers[0].id
+    var properties = MaskProperties()
+    properties.transform = try source.layers[0].coordinateTransform.inverted() * .translation(26, 31)
+    source.layers[0].mask = try Surface(width: 9, height: 6, fill: .white)
+    source.layers[0].maskProperties = properties
+    let before = try LayerMaskSampler(layer: source.layers[0], document: source)
+    try VectorRasterizer.rasterizeMasks(in: source, layerIDs: [id]).apply(to: &source)
+    let layer = source.layers[0]
+    let after = try MaskSampler(layer: layer)
+    XCTAssertNil(layer.vectorMask)
+    XCTAssertEqual(layer.maskCoordinateTransform, .translation(26, 31))
+    XCTAssertEqual(layer.mask?.width, 9)
+    XCTAssertEqual(layer.mask?.height, 6)
+    XCTAssertEqual(layer.effectiveMaskProperties.outside, 0)
+    for y in 25..<45 {
+      for x in 20..<45 {
+        let px = Double(x) + 0.5, py = Double(y) + 0.5
+        XCTAssertEqual(after.coverage(x: px, y: py), before.coverage(x: px, y: py))
+      }
+    }
+  }
+}
