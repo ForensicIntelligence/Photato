@@ -81,28 +81,41 @@ extension Layer {
       }
       result.content = .raster(pixels)
       result.mask = coverage
-    } else {
-      let selection = kind == .revealSelection || kind == .hideSelection
-      guard !selection || document.selection != nil else {
-        throw CraftError.invalid("Make a selection first.")
-      }
-      let outside: Float = kind == .revealAll || kind == .hideSelection ? 1 : 0
-      var coverage = try Surface(
-        width: document.width, height: document.height, depth: document.depth,
-        fill: Pixel(outside, outside, outside))
-      if selection, let bounds = document.selection {
-        for y in bounds.y..<bounds.y + bounds.height {
-          try Task.checkCancellation()
-          for x in bounds.x..<bounds.x + bounds.width {
-            let selected = document.selectionCoverage(x: x, y: y)
-            let value = kind == .hideSelection ? 1 - selected : selected
-            if value != outside { coverage.setPixel(x: x, y: y, Pixel(value, value, value)) }
+    } else if kind == .revealSelection || kind == .hideSelection {
+      guard let bounds = document.selection else { throw CraftError.invalid("Make a selection first.") }
+      let hides = kind == .hideSelection
+      let storedDefault: Float = hides ? 0 : 1
+      properties.outside = 1 - storedDefault
+      properties.transform = try coordinateTransform.inverted() * .translation(Double(bounds.x), Double(bounds.y))
+      if let selection = document.selectionMask, selection.isPaged {
+        let region = try selection.coverageSurface().cropped(to: bounds)
+        let samples = hides ? try region.mappedStoredSamples { pixel in
+          let value = 1 - pixel.r
+          return Pixel(value, value, value)
+        } : region
+        result.mask = try samples.quantizedStoredDepth(document.depth)
+      } else {
+        var samples = try Surface(width: bounds.width, height: bounds.height, depth: document.depth,
+          fill: Pixel(storedDefault, storedDefault, storedDefault))
+        // A plain rectangular selection is uniform inside its bounds.
+        if let selection = document.selectionMask {
+          for y in 0..<bounds.height {
+            try Task.checkCancellation()
+            for x in 0..<bounds.width {
+              let selected = selection.coverage(x: x + bounds.x, y: y + bounds.y)
+              let value = hides ? 1 - selected : selected
+              if value != storedDefault { samples.setPixel(x: x, y: y, Pixel(value, value, value)) }
+            }
           }
         }
+        result.mask = samples
       }
+    } else {
+      let outside: Float = kind == .revealAll ? 1 : 0
       properties.outside = outside
       properties.transform = try coordinateTransform.inverted()
-      result.mask = coverage
+      result.mask = try Surface(width: document.width, height: document.height, depth: document.depth,
+        fill: Pixel(outside, outside, outside))
     }
     result.maskProperties = properties
     return result

@@ -1,5 +1,17 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-10.md)
 
+## 2026-11-30 — Step 928 — Preserve the bounds of masks made from selections
+
+Reveal Selection and Hide Selection create paintable pixel masks in the selection’s document-space bounds. Photato’s authenticated API exposes the five native layer-mask creation commands with shared Undo and targeting.
+
+The matched Photoshop workflow created a 56 × 36 pixel mask, rasterized the existing vector mask, and exported PSD and PSB. Each format matched 2,016 stored mask values, 3,901 editable layer pixels and 23,240 merged pixels.
+
+Both architectures passed 882 selected tests. The signed Universal macOS 14+ download passed verification and offscreen launch on both architectures. SHA-256 062126ab044a61e6099113df735b2c7c0ca1643c08b7e6eccdd8f4e65b95692c.
+
+**Development progress.** 24d 23h 0m 15s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-928) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_928.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 927 — Keep pixel-mask bounds when rasterizing vector masks
 
 Layer → Rasterize → Vector Mask preserves an existing pixel mask’s authored bounds when the full vector coverage is available. Reveal All and Hide All can also attach vector masks to a locked Background, converting it to Layer 0 in one Undo.

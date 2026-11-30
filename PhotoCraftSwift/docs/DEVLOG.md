@@ -946,7 +946,26 @@ For a readable account of the project from the beginning, see [Photato developme
 | 925 | 2026-11-30 | [Preserve Photoshop vector-mask coverage through editable saves](#dev-step-925) |
 | 926 | 2026-11-30 | [Implement Rasterize Vector Mask and record qualification failure](#dev-step-926) |
 | 927 | 2026-11-30 | [Keep pixel-mask bounds when rasterizing vector masks](#dev-step-927) |
+| 928 | 2026-11-30 | [Preserve the bounds of masks made from selections](#dev-step-928) |
 <!-- history-index:end -->
+
+<a id="dev-step-928"></a>
+
+## 2026-11-30 — Step 928 — Preserve the bounds of masks made from selections
+
+Reveal Selection and Hide Selection create paintable pixel masks in the selection’s document-space bounds. Photato’s authenticated API exposes the five native layer-mask creation commands with shared Undo and targeting.
+
+The matched Photoshop workflow created a 56 × 36 pixel mask, rasterized the existing vector mask, and exported PSD and PSB. Each format matched 2,016 stored mask values, 3,901 editable layer pixels and 23,240 merged pixels.
+
+Both architectures passed 882 selected tests. The signed Universal macOS 14+ download passed verification and offscreen launch on both architectures. SHA-256 062126ab044a61e6099113df735b2c7c0ca1643c08b7e6eccdd8f4e65b95692c.
+
+**Development progress.** 24d 23h 0m 15s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-928) · [Qualification](SOURCE_PUBLICATION_928.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+A simple rectangular mask uses constant storage up to 300,000 × 300,000 pixels. Soft masks transfer only the selected region, and painting outside a new mask preserves its earlier coverage.
+
+The Photoshop comparison covers Reveal Selection. The exported representation of Hide Selection still needs a separate reference. Reopening the older mixed-mask Adobe source still leaves 124 one-value differences in the affected coverage.
 
 <a id="dev-step-927"></a>
 

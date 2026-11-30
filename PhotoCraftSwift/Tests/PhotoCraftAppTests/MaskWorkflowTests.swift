@@ -89,7 +89,7 @@ final class MaskWorkflowTests: XCTestCase {
     let layer = NSApp.mainMenu?.item(withTitle: "Layer")?.submenu
     let mask = layer?.item(withTitle: "Layer Mask")?.submenu
     XCTAssertEqual(
-      mask?.items.filter { !$0.isSeparatorItem }.map(\.title),
+      mask?.items.filter { !$0.isSeparatorItem && $0.action != #selector(AppDelegate.showAllMenuItems(_:)) }.map(\.title),
       [
         "Reveal All", "Hide All", "Reveal Selection", "Hide Selection", "From Transparency",
         "Delete", "Apply", "Enable", "Unlink",
@@ -166,5 +166,58 @@ final class MaskWorkflowTests: XCTestCase {
     XCTAssertEqual(s.previewDocument.layers[1].maskCoordinateTransform, .translation(4, 4))
     s.cancelTransform()
     s.renderTask?.cancel()
+  }
+}
+
+extension MaskWorkflowTests {
+  @MainActor func testNativeAndHTTPPixelMaskCreationUseSameTargetAndOneUndo() async throws {
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      for operation in MaskManagementRequest.Operation.allCases {
+        guard let kind = operation.creation else { continue }
+        var source = try CraftDocument(width: 8, height: 6)
+        source.layers[0].content = .raster(try Surface(width: 8, height: 6, fill: Pixel(0.3, 0.4, 0.5, 0.75)))
+        if kind == .revealSelection || kind == .hideSelection {
+          source.selection = IntRect(x: 3, y: 2, width: 2, height: 3)
+        }
+        let id = source.layers[0].id
+        let native = EditorStore(document: source)
+        defer { native.renderTask?.cancel() }
+        native.createMask(kind)
+        await native.geometryTask?.value
+        XCTAssertTrue(native.editingMask)
+        let mask = try XCTUnwrap(native.activeLayer?.mask)
+        XCTAssertEqual(mask.width, source.selection?.width ?? 8)
+        XCTAssertEqual(mask.height, source.selection?.height ?? 6)
+        XCTAssertEqual(native.session.undoStack.count, 1)
+        if let selection = source.selection {
+          XCTAssertEqual(native.activeLayer?.maskCoordinateTransform, .translation(Double(selection.x), Double(selection.y)))
+          XCTAssertNil(native.document.selection)
+          XCTAssertEqual(mask.tileCount, 0)
+        }
+
+        shared.store.session = EditorSession(document: source)
+        shared.store.maskEditingLayerID = nil
+        if service.shares.isEmpty { try service.share(shared) }
+        let parameters = ["layerID": id.uuidString, "operation": operation.rawValue]
+        var invalid = parameters
+        invalid["target"] = "vectorMask"
+        let wrongTarget = try await helper.edit(service, shared, MaskManagementAPI.command, invalid)
+        XCTAssertEqual(wrongTarget, 422)
+        XCTAssertEqual(shared.store.document, source)
+        let created = try await helper.edit(service, shared, MaskManagementAPI.command, parameters)
+        XCTAssertEqual(created, 200)
+        XCTAssertEqual(shared.store.document, native.document)
+        XCTAssertEqual(shared.store.footerMaskTarget, .layerMask)
+        let repeatCreation = try await helper.edit(service, shared, MaskManagementAPI.command, parameters)
+        XCTAssertEqual(repeatCreation, 422)
+        XCTAssertEqual(shared.store.session.undoStack.count, 1)
+        let undone = try await helper.edit(service, shared, "history.undo")
+        XCTAssertEqual(undone, 200)
+        XCTAssertEqual(shared.store.document, source)
+        await native.undo()
+        XCTAssertEqual(native.document, source)
+      }
+    }
   }
 }

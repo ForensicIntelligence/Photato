@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **927** · The 10 most recent entries, newest first.
+Source build **928** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 928 — Preserve the bounds of masks made from selections
+
+Reveal Selection and Hide Selection create paintable pixel masks in the selection’s document-space bounds. Photato’s authenticated API exposes the five native layer-mask creation commands with shared Undo and targeting.
+
+The matched Photoshop workflow created a 56 × 36 pixel mask, rasterized the existing vector mask, and exported PSD and PSB. Each format matched 2,016 stored mask values, 3,901 editable layer pixels and 23,240 merged pixels.
+
+Both architectures passed 882 selected tests. The signed Universal macOS 14+ download passed verification and offscreen launch on both architectures. SHA-256 062126ab044a61e6099113df735b2c7c0ca1643c08b7e6eccdd8f4e65b95692c.
+
+**Development progress.** 24d 23h 0m 15s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-928) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_928.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 927 — Keep pixel-mask bounds when rasterizing vector masks
 
@@ -107,15 +119,3 @@ Both architectures passed 864 selected tests. The output audit still records 112
 **Development progress.** 24d 19h 55m 10s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-919) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_919.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 918 — Render the visible area of warped Smart Objects during Free Transform
-
-Free Transform now renders the visible region of a warped Smart Object before committing the full edit. The preview preserves the editable Warp and uses the linked mask’s feathering around the viewport.
-
-In a 160 × 128 viewport on a 1,536 × 1,152 raster, all 20,480 samples matched the full rendering. Median Core time in Xcode Debug dropped from 13.56 seconds to 0.91 seconds, and the renderer stored nine tiles instead of 432.
-
-Both architectures passed 863 selected tests. The output audit still records 112 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 0f5b5453e3de2a730d45cc20a8f76865cd218d02e8958a2abb3c4d2671e230db.
-
-**Development progress.** 24d 19h 44m 3s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-918) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_918.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

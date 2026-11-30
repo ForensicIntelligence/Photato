@@ -14,7 +14,21 @@ enum ManagedMaskTarget: String, CaseIterable, Sendable {
 }
 
 struct MaskManagementRequest: Sendable {
-  enum Operation: String, Sendable { case apply, delete, rasterize }
+  enum Operation: String, CaseIterable, Sendable {
+    case apply, delete, rasterize
+    case revealAll, hideAll, revealSelection, hideSelection, fromTransparency
+
+    var creation: LayerMaskCreation? {
+      switch self {
+      case .revealAll: .revealAll
+      case .hideAll: .hideAll
+      case .revealSelection: .revealSelection
+      case .hideSelection: .hideSelection
+      case .fromTransparency: .fromTransparency
+      default: nil
+      }
+    }
+  }
   let layerID: UUID
   let target: ManagedMaskTarget
   let operation: Operation
@@ -23,7 +37,16 @@ struct MaskManagementRequest: Sendable {
     guard let layer = document.layers.first(where: { $0.id == layerID }) else {
       throw CraftError.invalid("The mask layer is no longer available.")
     }
-    guard !document.isLocked(layerID) else { throw CraftError.invalid("Unlock the layer before removing its mask.") }
+    guard !document.isLocked(layerID) else { throw CraftError.invalid("Unlock the layer before editing its mask.") }
+    if let creation = operation.creation {
+      guard target == .layerMask, layer.mask == nil, !layer.isBackground else {
+        throw CraftError.invalid("Choose a regular layer without a pixel mask.")
+      }
+      if creation == .fromTransparency && document.isImageLocked(layerID) {
+        throw CraftError.invalid("Unlock the layer's pixels before using From Transparency.")
+      }
+      return .createMask(layerID, creation)
+    }
     switch (target, operation) {
     case (.layerMask, .delete):
       guard layer.mask != nil else { throw CraftError.invalid("Layer mask not found.") }
@@ -129,7 +152,7 @@ enum MaskRemovalChoice { case apply, delete, cancel }
     guard choice != .apply || canApply else { return }
     let request = MaskManagementRequest(layerID: layerID, target: target, operation: choice == .apply ? .apply : .delete)
     performGeometry(label: choice == .apply ? "Apply Layer Mask" : "Delete \(target.title)",
-      prepare: { try request.command(in: $0) }, onSuccess: { [weak self] in self?.finishMaskRemoval(request) })
+      prepare: { try request.command(in: $0) }, onSuccess: { [weak self] in self?.finishMaskManagement(request) })
   }
   var vectorMaskRasterizationTargets: Set<UUID> {
     guard canBeginLayerCreation, !editingComponent, !aiBusy else { return [] }
@@ -153,8 +176,8 @@ enum MaskRemovalChoice { case apply, delete, cancel }
     })
   }
 
-  func finishMaskRemoval(_ request: MaskManagementRequest) {
-    if request.operation == .rasterize {
+  func finishMaskManagement(_ request: MaskManagementRequest) {
+    if request.operation == .rasterize || request.operation.creation != nil {
       if activeLayer?.id == request.layerID { selectMask(request.layerID) }
       return
     }

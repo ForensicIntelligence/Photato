@@ -189,3 +189,70 @@ final class MaskCommandTests: XCTestCase {
     }
   }
 }
+
+extension MaskCommandTests {
+  func testSelectionMaskUsesItsRectangleWithoutAllocatingMaximumCanvas() throws {
+    let size = Surface.maxDimension
+    var source = try CraftDocument(width: size, height: size)
+    source.selection = IntRect(x: 2, y: 3, width: size - 5, height: size - 7)
+    let id = source.layers[0].id
+    for kind in [LayerMaskCreation.revealSelection, .hideSelection] {
+      var document = source
+      try Command.createMask(id, kind).apply(to: &document)
+      let layer = document.layers[0]
+      let mask = try XCTUnwrap(layer.mask)
+      XCTAssertEqual(mask.width, size - 5)
+      XCTAssertEqual(mask.height, size - 7)
+      XCTAssertEqual(mask.tileCount, 0)
+      XCTAssertEqual(layer.maskCoordinateTransform, .translation(2, 3))
+      let sampler = try MaskSampler(layer: layer)
+      XCTAssertEqual(sampler.coverage(x: 2.5, y: 3.5), kind == .revealSelection ? 1 : 0)
+      XCTAssertEqual(sampler.coverage(x: 0.5, y: 0.5), kind == .revealSelection ? 0 : 1)
+      XCTAssertNil(document.selection)
+    }
+  }
+
+  func testPaintingOutsideNewSelectionMaskRetainsItsExistingCoverage() throws {
+    var document = try CraftDocument(width: 25, height: 20)
+    document.selection = IntRect(x: 9, y: 8, width: 5, height: 5)
+    let id = document.layers[0].id
+    try Command.createMask(id, .revealSelection).apply(to: &document)
+    XCTAssertEqual(document.layers[0].maskCoordinateTransform, .translation(9, 8))
+    var brush = Brush()
+    brush.color = .white
+    brush.size = 2
+    brush.hardness = 1
+    try Command.maskStroke(id, [.init(x: 4.5, y: 9.5)], brush).apply(to: &document)
+    let sampler = try MaskSampler(layer: document.layers[0])
+    XCTAssertEqual(sampler.coverage(x: 4.5, y: 9.5), 1)
+    XCTAssertEqual(sampler.coverage(x: 10.5, y: 9.5), 1)
+    XCTAssertEqual(sampler.coverage(x: 20.5, y: 18.5), 0)
+  }
+
+  func testPagedSoftSelectionUsesCroppedStorageAtEachDepth() throws {
+    let extent = Surface.maxDimension
+    let region = IntRect(x: 288_997, y: 177_052, width: 3, height: 2)
+    let selection = try SelectionMask.sampledCoverage(width: extent, height: extent, regions: [region]) { x, y in
+      region.contains(x, y) ? [64, 128, 255][x - region.x] : 0
+    }
+    XCTAssertTrue(selection.isPaged)
+    for depth in PixelDepth.allCases {
+      for kind in [LayerMaskCreation.revealSelection, .hideSelection] {
+        var document = try CraftDocument(width: extent, height: extent, depth: depth)
+        document.setCoverageSelection(selection)
+        try Command.createMask(document.layers[0].id, kind).apply(to: &document)
+        let layer = document.layers[0]
+        let mask = try XCTUnwrap(layer.mask)
+        XCTAssertEqual(mask.depth, depth)
+        XCTAssertEqual(mask.width, 3)
+        XCTAssertEqual(mask.height, 2)
+        XCTAssertEqual(layer.maskCoordinateTransform, .translation(Double(region.x), Double(region.y)))
+        for x in 0..<region.width {
+          let coverage = Float([64, 128, 255][x]) / 255
+          XCTAssertEqual(mask.pixel(x: x, y: 0).r,
+            depth.quantize(kind == .revealSelection ? coverage : 1 - coverage))
+        }
+      }
+    }
+  }
+}

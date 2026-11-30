@@ -5094,6 +5094,10 @@ Send `POST /v1/preferences/menus` with the latest revision and all settings. Tur
 
 An old revision returns HTTP 409, unsupported items return HTTP 422, and a successful request returns the persisted settings and new revision. These changes leave document history intact. [Menu qualification](SOURCE_PUBLICATION_899.md).
 
+### Create pixel masks (build 928)
+
+Use `mask.manage` with `target: layerMask` and `operation` set to `revealAll`, `hideAll`, `revealSelection`, `hideSelection` or `fromTransparency`. Selection-based operations retain the selected rectangle in document coordinates and match native Undo back to the active selection. [Qualification](SOURCE_PUBLICATION_928.md).
+
 ### Rasterize Vector Mask (build 927)
 
 Use `mask.manage` with `target: vectorMask`, `operation: rasterize` and a layer UUID. This runs the same undoable operation as Layer → Rasterize → Vector Mask. [Qualification](SOURCE_PUBLICATION_927.md).

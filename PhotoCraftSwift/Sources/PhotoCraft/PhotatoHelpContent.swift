@@ -90,6 +90,7 @@ enum PhotatoHelpContent {
       keywords: "layer mask black white grey alpha non destructive clipping invert feather",
       steps: [
         "Select an eligible layer and choose Layer › Layer Mask › Reveal All, or use the Add Mask button in Layers.",
+        "To turn a selection into a mask, choose Reveal Selection or Hide Selection from Layer › Layer Mask.",
         "Click the mask thumbnail. Use Brush with black to hide pixels and white to reveal them.",
         "Use Properties for supported mask controls such as Density and Feather. Click the image thumbnail to edit pixels again."
       ], related: ["layers", "selection", "channels"], lesson: "add-layer-mask", target: "Layer > Layer Mask > Reveal All"),

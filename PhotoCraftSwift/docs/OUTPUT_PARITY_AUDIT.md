@@ -4,7 +4,7 @@ Build 893 registers 812 primary menu paths, 56 tools and 309 native API commands
 3,143 control constructions across 249 application files.
 Dynamic menus, conditional controls and supported settings still need reconciliation. [Inventory record](OUTPUT_CONTROL_INVENTORY_893.json)
 
-All 177 ledger cases were checked with both optimized build 927 architectures. 140 passed and 37 fell below the threshold. The measured cases cover a subset of Photoshop controls and settings.
+All 180 ledger cases were checked with both optimized build 928 architectures. 143 passed and 37 fell below the threshold. The measured cases cover a subset of Photoshop controls and settings.
 
 | Measured operation | Cases | Evidence |
 | --- | ---: | --- |
@@ -26,7 +26,7 @@ All 177 ledger cases were checked with both optimized build 927 architectures. 1
 | Oblique RGB16 canvas rotation | 11 | Matching dimensions and remaining RGB16 sample differences, including eight line and impulse charts |
 
 Coverage still needs the context-dependent settings, additional formats and the two API entry points wherever supported.
-[Build 927 qualification](SOURCE_PUBLICATION_927.md) · [Rotation comparison](ROTATION_REFERENCE_METHODS_897.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
+[Build 928 qualification](SOURCE_PUBLICATION_928.md) · [Rotation comparison](ROTATION_REFERENCE_METHODS_897.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
 
 ## Acceptance
 

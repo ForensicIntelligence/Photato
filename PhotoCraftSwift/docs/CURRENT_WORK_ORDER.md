@@ -1,6 +1,6 @@
 **Output acceptance.** Require more than 99% exact agreement against the same Photoshop 2026 operation under matched conditions. Check the whole output and the affected area in raster comparisons. Rebuild and retest operations that fall below the threshold. [Output audit and cases](OUTPUT_PARITY_AUDIT.md).
 
-**Raster transform and filter coverage.** Build 927 preserves authored pixel-mask bounds when full vector coverage is available. Reopened mixed masks and fresh curved coverage still need work. [Qualification](SOURCE_PUBLICATION_927.md)
+**Raster transform and filter coverage.** Build 928 retains bounds when creating a pixel mask from a selection. Reopened mixed masks and Hide Selection exports still need separate comparison. [Qualification](SOURCE_PUBLICATION_928.md)
 
 **Shape Blur output audit.** Continue with independent curved and narrow presets, 16-bit samples, and the remaining antialiased edges. Compare editable layers and stored previews independently. Panel appearance and saved workspace checks remain open. [Build 900 qualification](SOURCE_PUBLICATION_900.md).
 

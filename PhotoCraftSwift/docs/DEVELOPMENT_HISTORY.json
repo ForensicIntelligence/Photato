@@ -11745,6 +11745,13 @@
       "link": "DEVLOG.md#dev-step-927",
       "section_sha256": "1f54554d2e8d78400542b065a4ea87178f09bc3b173395273c84a8e88781aae8",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-928",
+      "title": "2026-11-30 \u2014 Step 928 \u2014 Preserve the bounds of masks made from selections",
+      "link": "DEVLOG.md#dev-step-928",
+      "section_sha256": "9c5163b0751dd42777caeb2e98b5f61895db890d1dcd737ea155c7661c2c73b1",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14580,8 +14587,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "9eae69eb03050f9aeb001a766977eb3e513eca0744141e2154b71e5544fcefaf",
-      "bytes": 205326,
+      "sha256": "0b3991634ca12bc50a45f420e68a20777a3ea79d8a08f785ac5893291bcb031b",
+      "bytes": 205476,
       "rolling_current_snapshot": false
     },
     {
@@ -16302,8 +16309,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "3b9e96fce7f432b35e9a88344fdcc5ff838be65d223a6438b3cbb484eb175687",
-      "bytes": 826555,
+      "sha256": "27e417ae90d0b25770ef8a404a3d7aef6f7cb586a42dd01df3b3e15ed10ff7b0",
+      "bytes": 826917,
       "rolling_current_snapshot": false
     },
     {
@@ -17244,8 +17251,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "c6436c7f1cb2c819798e6b6e0b8e4b39e10d5bf9584243efb4d260b15289e36e",
-      "bytes": 249805,
+      "sha256": "f8c214c2ec4aa8ff82e720372aaab527e226db7c8267d3d3ce46a3495c88070a",
+      "bytes": 249804,
       "rolling_current_snapshot": false
     },
     {
@@ -17322,14 +17329,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "6a55bd480a959e69bcc9af16aaf17f2f73d9452276bf1a5ebeedaaf7b02f1b39",
-      "bytes": 1257203,
+      "sha256": "6debdaf68ea60f7229090c22b323dc10fc1f2063f94263c811bf0c250a3b20fa",
+      "bytes": 1258233,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "63eff4762442a9fa94e295943816e335dade97a7ced180bbec72a753d7466510",
-      "bytes": 5461987,
+      "sha256": "f080eb787dc8a96fe80bd2614a02379cca73bcfe581f4a3a15b75e2eb419575d",
+      "bytes": 5463545,
       "rolling_current_snapshot": false
     },
     {
@@ -20478,14 +20485,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "ea49cc10806aee272249c7d66b665551edf9bd61a53ecaa8a78eae7d474e7b33",
+      "sha256": "7f065f50fdcc8d60ea8832976629ae1a2c31255cba1b5e5794bfd1d706d755b8",
       "bytes": 4983,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "da9db8402cc55c0725e40cdcadbcd602079243eaba8baa0755db492f4511e502",
-      "bytes": 150309,
+      "sha256": "133b1da51fce87cfaf22915db24a16186880b5c4f1afc2c68eb28c31dd89c235",
+      "bytes": 153252,
       "rolling_current_snapshot": false
     },
     {
@@ -26495,6 +26502,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_928.json",
+      "sha256": "ea3447d0b4da3b9a6c7c4600cbe830efeeee4bfbcfcd3fdb8002902563e86497",
+      "bytes": 617026,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_928.md",
+      "sha256": "41c90a682ca4189c998b888988209dd2d13d2e7988284fb6268dc8790ad078ce",
+      "bytes": 1467,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -27054,8 +27073,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "d84c1b5916d7a56ee2a5c84539205e3238b8e5f43efe8ee6694f857020f9edae",
-      "bytes": 550472,
+      "sha256": "ba8b43631ce3268a6426b95abf8113e67557f99e5e97d9dac9d48698a4115930",
+      "bytes": 550618,
       "rolling_current_snapshot": false
     },
     {
@@ -29568,8 +29587,8 @@
     }
   ],
   "counts": {
-    "milestones": 927,
-    "evidence_files": 2500,
+    "milestones": 928,
+    "evidence_files": 2502,
     "logs": 0,
     "missing_explicit_references": 704
   }

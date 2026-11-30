@@ -9,7 +9,7 @@ enum MaskManagementAPI {
     case "radius": BrushAPI.number(MaskProperties.layerFeatherRange.lowerBound, MaskProperties.layerFeatherRange.upperBound)
     case "layerID": ["type": "string", "format": "uuid"]
     case "target": ["type": "string", "enum": ManagedMaskTarget.allCases.map(\.rawValue), "default": "layerMask"]
-    default: ["type": "string", "enum": ["apply", "delete", "rasterize"]]
+    default: ["type": "string", "enum": MaskManagementRequest.Operation.allCases.map(\.rawValue)]
     }
   }
   static var stateSchema: [String: Any] {
@@ -23,10 +23,10 @@ enum MaskManagementAPI {
       "resultSchema": ["type": "object", "required": ["revision", "maskManagement"],
         "properties": ["revision": ["type": "string"], "maskManagement": stateSchema], "additionalProperties": true],
       "targets": ManagedMaskTarget.allCases.map(\.rawValue),
-      "operations": ["apply", "delete", "rasterize"],
-      "behavior": "Apply supported pixel layer masks, delete pixel, vector or Smart Filter masks, or rasterize a vector mask to a paintable layer mask. The rasterize operation combines an existing enabled layer mask with vector coverage. Each edit uses one prepared Undo transaction. Explicit API operations do not open native confirmation dialogs.",
+      "operations": MaskManagementRequest.Operation.allCases.map(\.rawValue),
+      "behavior": "Create a pixel mask using Reveal All, Hide All, Reveal Selection, Hide Selection or From Transparency. Selection masks keep the selection bounds and the independent outside color. Apply supported pixel layer masks, delete pixel, vector or Smart Filter masks, or rasterize a vector mask to a paintable layer mask. The rasterize operation combines an existing enabled layer mask with vector coverage. Each edit uses one prepared Undo transaction. Explicit API operations do not open native confirmation dialogs.",
       "native": "Layers trash follows the selected mask target, including a final remaining layer. Content selection retains whole-layer deletion. Pixel-mask prompt offers Apply/Delete/Cancel; other masks Delete/Cancel. Option-click deletes the selected target without prompting. Properties trash uses the pixel-mask prompt; explicit menu actions retain their semantics.",
-      "guards": "Requires an existing unlocked mask. Rasterize accepts only target vectorMask. Apply accepts suitable pixel layers. Existing busy/stale/revocation/transaction/resource limits apply. Native confirmation blocks API edits and rejects changed document, selection, target, session, generation or attachment.",
+      "guards": "Requires an unlocked layer. Creation accepts target layerMask on regular layers without a pixel mask. Rasterize accepts only target vectorMask. Apply accepts suitable pixel layers. Existing busy/stale/revocation/transaction/resource limits apply. Native confirmation blocks API edits and rejects changed document, selection, target, session, generation or attachment.",
       "modifiers": "All16Control/Command/Option/Shift combinations use the same footer target. Only Option bypasses confirmation. Standard native button arrow; canvas tools/cursors unchanged.",
       "adobe": "No dedicated route or new action descriptor in the pinned published Adobe v2 contract; none invented. Existing document serializers/jobs retain supported mask changes.",
       "qualification": "Full mask transforms/clipboard/matting/Photoshop pixel/default/physical/platform/performance acceptance remains open. Historical dialog evidence does not establish current2026alert/default equivalence."]

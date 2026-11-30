@@ -2020,7 +2020,7 @@ import UniformTypeIdentifiers
         let request = try command.maskManagementRequest(in: store.document)
         try await executePreparedOperation(document: document, shareID: id, revision: command.revision,
           allowAuxiliary: true) { try request.command(in: $0) }
-        store.finishMaskRemoval(request)
+        store.finishMaskManagement(request)
       } else if command.name == GradientFillAPI.command {
         guard !store.editingComponent else {
           throw AutomationFailure(status: 422, message: "Leave component editing before changing a Gradient Fill.")
