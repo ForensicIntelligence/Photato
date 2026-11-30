@@ -1,3 +1,5 @@
+> **Source checkpoint 912.** Close Free Transform samples its visible region and copies viewport rows more efficiently. [Qualification](SOURCE_PUBLICATION_912.md)
+
 > **Source checkpoint 910.** Zoomed Free Transform handles eligible masks and resolved Smart Objects. [Qualification](SOURCE_PUBLICATION_910.md)
 
 > **Source checkpoint 909.** Close Free Transform previews retain the visible detail of eligible large RGB layers. [Qualification](SOURCE_PUBLICATION_909.md)

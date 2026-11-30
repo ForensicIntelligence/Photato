@@ -56,6 +56,25 @@ final class PagedRuntimeSurfaceTests:XCTestCase {
       XCTAssertTrue(area.pixel.hasSameBits(as:whole.pixel))
     }
   }
+  func testAlignedCropOwnsMappedTilesAndKeepsResidentSamplesIndependent() throws {
+    let original = try grid(.f32, width: 195, height: 193)
+    XCTAssertGreaterThan(original.mappedTileCount, 0)
+    let region = IntRect(x: 64, y: 64, width: 131, height: 129)
+    let crop = try original.cropped(to: region)
+    XCTAssertEqual(crop.mappedTileCount, 0)
+    let residentRegion = IntRect(x: 0, y: 0, width: 131, height: 66)
+    var edited = try crop.cropped(to: residentRegion)
+    for y in 0..<residentRegion.height {
+      for x in 0..<residentRegion.width {
+        XCTAssertTrue(edited.linearPixel(x: x, y: y).hasSameBits(
+          as: expected(x + region.x, y + region.y, .f32)))
+      }
+    }
+    edited.setLinearPixel(x: 0, y: 0, .white)
+    XCTAssertTrue(crop.linearPixel(x: 0, y: 0).hasSameBits(as: expected(64, 64, .f32)))
+    XCTAssertEqual(edited.linearPixel(x: 0, y: 0), .white)
+  }
+
   func testStrokeHistoryChangedBoundsAutomaticIndexedSaveAndReopen() throws {
     let pixels=try grid(.f32);var document=try CraftDocument(width:pixels.width,height:pixels.height,depth:.f32,name:"Owned paged runtime workflow")
     document.layers[0].content = .raster(pixels);var session=EditorSession(document:document)

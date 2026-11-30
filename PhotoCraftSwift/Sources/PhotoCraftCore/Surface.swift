@@ -344,21 +344,21 @@ public struct Surface: Codable, Equatable, Sendable {
       }
       return try builder.finish()
     }
+    let side = Self.tileSide
     for (key, tile) in tilesIntersecting(bounds) {
       try Task.checkCancellation()
-      let left = key % columns * Self.tileSide
-      let top = key / columns * Self.tileSide
-      let x0 = max(left, bounds.x)
-      let y0 = max(top, bounds.y)
-      let x1 = min(left + Self.tileSide, bounds.x + bounds.width)
-      let y1 = min(top + Self.tileSide, bounds.y + bounds.height)
-      guard x1 > x0, y1 > y0 else { continue }
-      for y in y0..<y1 {
-        for x in x0..<x1 {
-          output.setStoredPixel(
-            x: x - bounds.x, y: y - bounds.y,
-            tile[(y - top) * Self.tileSide + x - left])
-        }
+      let left = key % columns * side
+      let top = key / columns * side
+      let xs = max(0, bounds.x - left)..<min(side, bounds.x + bounds.width - left)
+      let ys = max(0, bounds.y - top)..<min(side, bounds.y + bounds.height - top)
+      let dx = left - bounds.x
+      let dy = top - bounds.y
+      if !tile.isBacked, xs.count == side, ys.count == side, dx % side == 0, dy % side == 0 {
+        output.tiles[(dy / side) * output.columns + dx / side] = tile
+      } else {
+        // An ordinary crop owns its mapped input samples so a small view does
+        // not retain the backing store of a large temporary canvas.
+        try output.copyStoredTileRegion(tile, columns: xs, rows: ys, tileX: dx, tileY: dy)
       }
     }
     try Task.checkCancellation()
@@ -939,32 +939,36 @@ public struct Surface: Codable, Equatable, Sendable {
         let newKey = ((y0 + oy) / Self.tileSide) * output.columns + (x0 + ox) / Self.tileSide
         output.tiles[newKey] = pixels
       } else {
-        for y in 0..<h {
-          try Task.checkCancellation()
-          let dy = y0 + oy + y
-          var x = 0
-          while x < w {
-            let dx = x0 + ox + x
-            let side = Self.tileSide
-            let count = min(w - x, side - dx % side)
-            let sourceStart = y * side + x
-            let destinationStart = dy % side * side + dx % side
-            let key = dy / side * output.columns + dx / side
-            // Mutate the dictionary's array in place, copying a contiguous row segment.
-            // This preserves bits and avoids one dictionary lookup per copied sample.
-            output.tiles[
-              key, default: RasterTile(repeating: output.storedDefaultPixel, count: side * side)
-            ]
-            .replaceSubrange(
-              destinationStart..<destinationStart + count,
-              with: pixels[sourceStart..<sourceStart + count])
-            x += count
-          }
-        }
+        try output.copyStoredTileRegion(pixels, columns: 0..<w, rows: 0..<h, tileX: x0 + ox, tileY: y0 + oy)
       }
     }
     return output
   }
+  /// Transfer a stored tile rectangle in row spans. A span stops at the
+  /// destination tile boundary, preserving the original components and padding.
+  private mutating func copyStoredTileRegion(_ tile: RasterTile, columns xs: Range<Int>, rows ys: Range<Int>,
+    tileX: Int, tileY: Int) throws {
+    let side = Self.tileSide
+    try tile.withUnsafeBufferPointer { samples in
+      for y in ys {
+        try Task.checkCancellation()
+        let destinationY = tileY + y
+        var x = xs.lowerBound
+        while x < xs.upperBound {
+          let destinationX = tileX + x
+          let count = min(xs.upperBound - x, side - destinationX % side)
+          let sourceStart = y * side + x
+          let targetStart = (destinationY % side) * side + destinationX % side
+          let key = (destinationY / side) * columns + destinationX / side
+          tiles[key, default: RasterTile(repeating: storedDefaultPixel, count: side * side)]
+            .replaceSubrange(targetStart..<targetStart + count,
+              with: UnsafeBufferPointer(rebasing: samples[sourceStart..<sourceStart + count]))
+          x += count
+        }
+      }
+    }
+  }
+
   public func validated() throws {
     guard width > 0, height > 0, width <= Self.maxDimension, height <= Self.maxDimension,
       width <= Self.maxPixels / height, storedDefaultPixel.isFinite,

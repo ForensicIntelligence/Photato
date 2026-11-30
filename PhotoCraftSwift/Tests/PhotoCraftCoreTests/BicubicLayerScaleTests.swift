@@ -182,6 +182,33 @@ final class BicubicLayerScaleTests: XCTestCase {
     XCTAssertEqual(patch.height, 20)
   }
 
+  func testBicubicViewportUsesVisibleTapsAndPreservesDistantHiddenColor() throws {
+    let sourceWidth = 256, sourceHeight = 192
+    var source = try Surface(width: sourceWidth, height: sourceHeight, fill: Pixel(0.80, 0.29, 0.51))
+    try source.mapPixels(in: .init(x: 17, y: 31, width: 76, height: 105)) { x, y, _ in
+      Pixel(Float((x * 3 + y * 7) % 61) / 60, 0.38, 0.72, 0.81)
+    }
+    try source.mapPixels(in: .init(x: 129, y: 44, width: 102, height: 115)) { _, _, _ in
+      Pixel(0.16, 0.19, 0.21, 0)
+    }
+    for (width, height) in [(315, 155), (173, 248)] {
+      let rendered = try BicubicLayerScale.render(source, width: width, height: height)
+      let projections = [
+        IntRect(x: 21, y: 27, width: 42, height: 40),
+        IntRect(x: 0, y: height - 29, width: 29, height: 29),
+        IntRect(x: width * 7 / 10, y: height / 2, width: 14, height: 15)
+      ]
+      for region in projections {
+        let viewport = try BicubicLayerScale.renderRegion(source, width: width, height: height, region: region)
+        let reference = try rendered.cropped(to: region)
+        XCTAssertEqual(try viewport.rgbaData(depth: .u8), try reference.rgbaData(depth: .u8))
+      }
+      let hidden = rendered.pixel(x: projections[2].x, y: projections[2].y)
+      XCTAssertEqual(hidden.a, 0)
+      XCTAssertEqual(hidden.r, source.defaultPixel.r)
+    }
+  }
+
   func testCommittedLayerScalePreservesExistingNonBicubicModes() throws {
     let source = try raster("Wide-rgb8", width: 53, height: 47)
     let layer = Layer(name: "Legacy entry points", content: .raster(source))

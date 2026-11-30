@@ -1,5 +1,21 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
 
+## 2026-11-30 — Step 912 — Speed up close Free Transform previews
+
+Close Free Transform previews now sample the visible source region and copy stored viewport rows in spans. Aligned crops can share whole resident tiles. A crop from mapped storage owns its samples so the original mapping can be released.
+
+For a 768 × 512 viewport with a cutout outside the visible region, the optimized headless render went from 63.23 to 26.72 ms on Apple Silicon and from 84.62 to 44.15 ms under Rosetta. Display bytes were identical. The separate Debug crop benchmark went from 155.68 to 5.54 ms for an unaligned resident crop and preserved every stored Float32 bit.
+
+Both architectures passed 853 selected tests. The output audit recorded 100 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 e34c7dedbe9399a31a6203f62d631af06ead586048ee9509d264f3021f5e13f7.
+
+**Development progress.** 24d 17h 47m 23s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-912) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_912.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-30 — Step 911 — Limit transform sampling to the visible region
+
+The close transform sampler uses the source rows and columns required by the visible portion of the canvas. The headless comparison reproduced the same display bytes on native Apple Silicon and Rosetta. This checkpoint is included in the build 912 Universal package. [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_912.md).
+
 ## 2026-11-30 — Step 910 — Preview masked layers and Smart Objects at high zoom
 
 Zoomed Free Transform now shows eligible groups, pixel and vector masks, and resolved Smart Objects in the visible canvas region. Linked masks follow the transform, including a margin for feathering. Unlinked masks retain their document position.

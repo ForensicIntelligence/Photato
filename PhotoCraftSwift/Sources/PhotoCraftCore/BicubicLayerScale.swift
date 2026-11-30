@@ -98,6 +98,14 @@ enum BicubicLayerScale {
         hiddenColors: sparseHiddenColors(source, in: tileRects), horizontal: horizontal, vertical: vertical,
         xWeights: horizontal.map(coverageWeight), yWeights: vertical.map(coverageWeight), cacheRows: cache)
     }
+    let columns = sourceRange(horizontal)
+    let lines = sourceRange(vertical)
+    let sourceRegion = IntRect(x: columns.lowerBound, y: lines.lowerBound, width: columns.count, height: lines.count)
+    if sourceRegion.width * sourceRegion.height <= source.width * source.height / 2,
+      let local = try renderVisibleSourceRegion(source, sourceRegion: sourceRegion, output: patch,
+        horizontal: horizontal, vertical: vertical, cacheRows: cache) {
+      return local
+    }
     var bytes = try source.rgbaData(depth: .u8)
     let visible = try bytes.withUnsafeMutableBytes { (raw: UnsafeMutableRawBufferPointer) in
       try extendHiddenColor(raw.bindMemory(to: SIMD4<UInt8>.self), width: source.width, height: source.height)
@@ -108,6 +116,39 @@ enum BicubicLayerScale {
       var rows: [Int: [SIMD4<UInt8>]] = [:]
       return try renderPatch(patch, fill: .clear, horizontal: horizontal, vertical: vertical,
                              rows: &rows, keepRows: cache) { x, y in pixels[y * source.width + x] }
+    }
+  }
+
+  private static func sourceRange(_ footprints: [[Tap]]) -> Range<Int> {
+    var lower = Int.max
+    var upper = 0
+    for taps in footprints {
+      for tap in taps {
+        lower = min(lower, tap.index)
+        upper = max(upper, tap.index + 1)
+      }
+    }
+    return lower..<upper
+  }
+
+  /// Nonzero alpha taps already carry their final straight RGB. Transparent
+  /// taps need the existing whole-layer color propagation because the nearest
+  /// visible sample can lie beyond this window.
+  private static func renderVisibleSourceRegion(_ source: Surface, sourceRegion: IntRect, output: IntRect,
+    horizontal: [[Tap]], vertical: [[Tap]], cacheRows: Bool) throws -> Surface? {
+    let rowBytes = sourceRegion.width * 4
+    var bytes = Data(count: rowBytes * sourceRegion.height)
+    try bytes.withUnsafeMutableBytes {
+      try source.writeDisplayRGBA8(sourceRegion, to: $0, bytesPerRow: rowBytes)
+    }
+    return try bytes.withUnsafeBytes { raw in
+      let pixels = raw.bindMemory(to: SIMD4<UInt8>.self)
+      guard pixels.allSatisfy({ $0.w != 0 }) else { return nil }
+      var rows: [Int: [SIMD4<UInt8>]] = [:]
+      return try renderPatch(output, fill: .clear, horizontal: horizontal, vertical: vertical,
+                             rows: &rows, keepRows: cacheRows) { x, y in
+        pixels[(y - sourceRegion.y) * sourceRegion.width + x - sourceRegion.x]
+      }
     }
   }
 

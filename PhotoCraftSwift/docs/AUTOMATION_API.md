@@ -5094,6 +5094,10 @@ Send `POST /v1/preferences/menus` with the latest revision and all settings. Tur
 
 An old revision returns HTTP 409, unsupported items return HTTP 422, and a successful request returns the persisted settings and new revision. These changes leave document history intact. [Menu qualification](SOURCE_PUBLICATION_899.md).
 
+### Free Transform viewport performance (build 912)
+
+Close previews use the same visible-region sampler and row-copy path for desktop and Photato API transforms. The existing transform requests and preview response fields apply. [Qualification](SOURCE_PUBLICATION_912.md).
+
 ### Masked Free Transform preview (build 910)
 
 The Photato layer collection state can report a `previewRegion` for eligible masked rasters, groups and resolved undeformed Smart Objects. The transform and state fields remain compatible with build 909. [Qualification](SOURCE_PUBLICATION_910.md).

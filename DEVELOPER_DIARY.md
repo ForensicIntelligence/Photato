@@ -2,7 +2,23 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **910** · The 10 most recent entries, newest first.
+Source build **912** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 912 — Speed up close Free Transform previews
+
+Close Free Transform previews now sample the visible source region and copy stored viewport rows in spans. Aligned crops can share whole resident tiles. A crop from mapped storage owns its samples so the original mapping can be released.
+
+For a 768 × 512 viewport with a cutout outside the visible region, the optimized headless render went from 63.23 to 26.72 ms on Apple Silicon and from 84.62 to 44.15 ms under Rosetta. Display bytes were identical. The separate Debug crop benchmark went from 155.68 to 5.54 ms for an unaligned resident crop and preserved every stored Float32 bit.
+
+Both architectures passed 853 selected tests. The output audit recorded 100 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 e34c7dedbe9399a31a6203f62d631af06ead586048ee9509d264f3021f5e13f7.
+
+**Development progress.** 24d 17h 47m 23s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-912) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_912.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-30 — Step 911 — Limit transform sampling to the visible region
+
+The close transform sampler uses the source rows and columns required by the visible portion of the canvas. The headless comparison reproduced the same display bytes on native Apple Silicon and Rosetta. This checkpoint is included in the build 912 Universal package. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_912.md).
 
 ## 2026-11-30 — Step 910 — Preview masked layers and Smart Objects at high zoom
 
@@ -101,27 +117,3 @@ The Xcode Debug app built and passed the focused core tests. All 768 selected op
 **Development progress.** 24d 12h 43m 26s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-903) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_903.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 902 — Match Photoshop’s Blur More and keep the filter editable
-
-Blur More now uses the measured Photoshop operation at RGB8, RGB16 and RGB32. The filter stays editable in PSD and PSB and works through the native editor and both local APIs.
-
-All 93,540 pixels and all 41,870 affected pixels match across eleven owned Photoshop examples. They include an RGB8 selection, dense HDR colour, translucent layers and sparse RGB32 opacity. All four Smart Filter controls match the 1,280-pixel reference. Build 901 matched zero pixels while the filter was visible or its black mask bypassed.
-
-The Xcode Debug app and all 765 selected optimized tests passed on Apple Silicon and translated Intel. Each optimized architecture passed 128 recent checks and 12 additional layer placement and trimming checks. Independent replay verified both slices against the same Photoshop samples. The signed Universal macOS 14+ ZIP passed both offscreen launches. SHA-256 `788b9f02c64418298b7103e2d897c093f1e51da269750c4e16ed9aeb1afbfe89`.
-
-**Development progress.** 24d 11h 28m 10s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-902) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_902.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-29 — Step 901 — Preserve exact pixels when Smart Filters are hidden
-
-Hiding a Smart Filter stack or fully masking it now preserves the exact unfiltered Smart Object composite. The filters and mask stay editable and can be restored without reapplying them.
-
-On the 1,280-pixel translucent reference, both controls match the stored Photoshop RGB8 and alpha samples across the full image. Build 900 already matched those stored samples. The new build also preserves all 1,280 internal Float32 pixels, up from 1,232. Visible Blur More and bypassing its black mask both remain below the output threshold.
-
-The Xcode Debug build and all 764 selected optimized tests passed on Apple Silicon and translated Intel. Each architecture passed 127 recent checks, including the new identity test and the two checks that failed in build 900. The two separate strict Shape Blur triangle comparisons still fail. The signed Universal macOS 14+ ZIP passed extraction and both offscreen launch checks. SHA-256 `3a43e2b4942c2e9276161a281cd5ccde01cab01400183cd9d82c6198acab60cb`.
-
-**Development progress.** 24d 10h 24m 31s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-901) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_901.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

@@ -153,14 +153,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:910 -->
+<!-- current-status-step:912 -->
 
-Zoomed Free Transform now shows eligible groups, pixel and vector masks, and resolved Smart Objects in the visible canvas region. Linked masks follow the transform, including a margin for feathering. Unlinked masks retain their document position.
+Close Free Transform previews now sample the visible source region and copy stored viewport rows in spans. Aligned crops can share whole resident tiles. A crop from mapped storage owns its samples so the original mapping can be released.
 
-The native Debug test compared 35,802 display pixels with the normal Photato commit across 18 combinations. The fixtures include an inverted feathered pixel mask, an inverted cubic vector mask, and a Smart Object that began in perspective. Five retained Photoshop scale comparisons reproduced all 27,385 editable RGBA pixels and their layer bounds on both architectures.
+For a 768 × 512 viewport with a cutout outside the visible region, the optimized headless render went from 63.23 to 26.72 ms on Apple Silicon and from 84.62 to 44.15 ms under Rosetta. Display bytes were identical. The separate Debug crop benchmark went from 155.68 to 5.54 ms for an unaligned resident crop and preserved every stored Float32 bit.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-910) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_910.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-912) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_912.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1276,5 +1275,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 908 | [Scale edited sparse layers at the maximum document size](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-908) |
 | 2026-11-30 | 909 | [Keep close Free Transform previews sharp on large canvases](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-909) |
 | 2026-11-30 | 910 | [Preview masked layers and Smart Objects at high zoom](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-910) |
+| 2026-11-30 | 911 | [Limit transform sampling to the visible region](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-911) |
+| 2026-11-30 | 912 | [Speed up close Free Transform previews](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-912) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
