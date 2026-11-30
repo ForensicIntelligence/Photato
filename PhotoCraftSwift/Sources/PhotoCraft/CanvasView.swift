@@ -569,9 +569,18 @@ struct CanvasHost: NSViewRepresentable {
     let cell: CGFloat = max(2, 8 * scale)
     checkerboard.draw(in: c, viewport: bounds, imageRect: r, cell: cell,
       backing: CGFloat(window?.backingScaleFactor ?? 1))
-    if store.transformDraft?.selectedPixels == true,let image=store.selectionTransform?.pixelPreview?.image {
-      c.saveGState();c.translateBy(x:r.minX,y:r.maxY);c.scaleBy(x:1,y:-1);c.interpolationQuality = .high
-      c.draw(image,in:CGRect(origin:.zero,size:r.size));c.restoreGState()
+    if store.transformDraft?.selectedPixels == true,
+       let preview = store.selectionTransform?.pixelPreview,
+       preview.documentRegion == nil || preview.documentRegion == viewport.largeCanvasRequest.region {
+      let target = preview.documentRegion.map {
+        CGRect(x: r.minX + CGFloat($0.x) * scale, y: r.minY + CGFloat($0.y) * scale,
+               width: CGFloat($0.width) * scale, height: CGFloat($0.height) * scale)
+      } ?? r
+      c.saveGState()
+      c.translateBy(x: target.minX, y: target.maxY); c.scaleBy(x: 1, y: -1)
+      c.interpolationQuality = preview.documentRegion != nil && viewport.resolvedZoom >= 1 ? .none : .high
+      c.draw(preview.image, in: CGRect(origin: .zero, size: target.size))
+      c.restoreGState()
     } else if let preview = store.canvasRasterPreview {
       c.saveGState(); c.translateBy(x: r.minX, y: r.minY); c.scaleBy(x: scale, y: scale)
       c.interpolationQuality = viewport.resolvedZoom >= 1 ? .none : .high

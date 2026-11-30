@@ -158,6 +158,30 @@ final class BicubicLayerScaleTests: XCTestCase {
     XCTAssertEqual(result.pixel(x: 0, y: 0), sparse.pixel(x: 149_999, y: 149_999))
   }
 
+  func testViewportBicubicUsesFullLayerPhaseAndTransparentEdge() throws {
+    let source = try raster("Transparent-rgb8", width: 88, height: 71)
+    var layer = Layer(name: "Owned window scale", content: .raster(source))
+    layer.x = 24; layer.y = 17
+    var document = try CraftDocument(width: 300_000, height: 300_000)
+    document.layers = [layer]; document.activeLayerID = layer.id
+    let scale = Transform2D.translation(24, 17) * .scale(1.25, 0.75) * .translation(-24, -17)
+    let region = IntRect(x: 107, y: 50, width: 35, height: 28)
+    let clipped = try DocumentGeometry.transformedLayerViewport(layer, by: .init(scale),
+      in: document, region: region, method: .bicubic)
+    try Command.transform(layer.id, scale, .bicubic).apply(to: &document)
+    let full = document.layers[0]
+    guard case let .raster(patch) = clipped.content, case let .raster(rendered) = full.content else {
+      return XCTFail("Expected transformed RGBA layers.")
+    }
+    let local = IntRect(x: clipped.x - full.x, y: clipped.y - full.y, width: patch.width, height: patch.height)
+    let reference = try rendered.cropped(to: local)
+    XCTAssertEqual(try patch.rgbaData(depth: .u8), try reference.rgbaData(depth: .u8))
+    XCTAssertEqual(clipped.x, 107)
+    XCTAssertEqual(clipped.y, 50)
+    XCTAssertEqual(patch.width, 27)
+    XCTAssertEqual(patch.height, 20)
+  }
+
   func testCommittedLayerScalePreservesExistingNonBicubicModes() throws {
     let source = try raster("Wide-rgb8", width: 53, height: 47)
     let layer = Layer(name: "Legacy entry points", content: .raster(source))

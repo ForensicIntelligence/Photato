@@ -20,6 +20,8 @@ import PhotoCraftImaging
   private let pixelLayerID:UUID?
   private let pixelBackgroundColor:Pixel?
   private let collectionLayerIDs:[UUID]?
+  private let regionalSource: LayerCollectionTransformViewport?
+  private var viewportRequest: RasterPreviewRequest?
   private let channelTarget:ChannelPlaneTarget?
   private let channelBackgroundValue:Float
   private let channelOverlay:Bool
@@ -36,7 +38,8 @@ import PhotoCraftImaging
   private var latest:TransformDraft
   private var generation=0
   private(set) var closed=false
-  init(_ document: CraftDocument, draft: TransformDraft, warp: WarpWorkspace? = nil) {
+  init(_ document: CraftDocument, draft: TransformDraft, warp: WarpWorkspace? = nil,
+       viewportRequest: RasterPreviewRequest? = nil) {
     original = document
     latest = draft
     warpModel = warp
@@ -46,6 +49,8 @@ import PhotoCraftImaging
     pixelLayerID = draft.selectedPixels ? draft.layerID : nil
     pixelBackgroundColor = draft.selectedPixelsBackgroundColor
     collectionLayerIDs = draft.collectionLayerIDs
+    regionalSource = draft.collectionLayerIDs.flatMap { LayerCollectionTransformViewport(document, layerIDs: $0) }
+    self.viewportRequest = viewportRequest
     channelTarget = draft.channelTarget
     channelBackgroundValue = draft.channelBackgroundValue
     channelOverlay = draft.channelOverlay
@@ -53,7 +58,16 @@ import PhotoCraftImaging
     maskViewMode = draft.pixelMaskViewMode
     initialBounds = draft.bounds
   }
+  func setTransformViewport(_ request: RasterPreviewRequest?) {
+    guard let regionalSource else { return }
+    let next = request.flatMap { regionalSource.supports($0) ? $0 : nil }
+    guard viewportRequest != next else { return }
+    viewportRequest = next
+    refresh(latest)
+  }
+
   func prepare()async {
+    let isRegional = viewportRequest.map { regionalSource?.supports($0) == true } ?? false
     let original=original,pixels=warpSeed == nil && pixelLayerID != nil,pixelMask=pixelMask,channelTarget=channelTarget,collectionLayerIDs=collectionLayerIDs,initialBounds=initialBounds,pathTarget=latest.pathTarget
     do {
       let worker=Task.detached(priority:.userInitiated) { ()throws->(SelectionContour,SelectedPixelTransformPreviewSource?) in
@@ -63,7 +77,11 @@ import PhotoCraftImaging
           return (SelectionContour(CGPath(rect: box, transform: nil)),
                   pixels ? try SelectedPixelTransformPreviewSource.prepare(original) : nil)
         }
-        if collectionLayerIDs != nil || pixelMask || (channelTarget != nil && original.selection==nil){let path=CGPath(rect:CGRect(x:initialBounds.x,y:initialBounds.y,width:initialBounds.width,height:initialBounds.height),transform:nil);return(SelectionContour(path),try SelectedPixelTransformPreviewSource.prepare(original))}
+        if collectionLayerIDs != nil || pixelMask || (channelTarget != nil && original.selection == nil) {
+          let box = CGRect(x: initialBounds.x, y: initialBounds.y, width: initialBounds.width, height: initialBounds.height)
+          return (SelectionContour(CGPath(rect: box, transform: nil)),
+                  isRegional ? nil : try SelectedPixelTransformPreviewSource.prepare(original))
+        }
         guard let mask=try original.coverageSelection(),let bounds=mask.bounds else{throw CraftError.invalid("The selection is empty.")}
         let path=try SelectionOutline.boundedPath(mask,region:bounds,sampleStep:max(1,(max(bounds.width,bounds.height)+511)/512))
         return (path,pixels ? try SelectedPixelTransformPreviewSource.prepare(original):nil)
@@ -77,15 +95,19 @@ import PhotoCraftImaging
     latest=draft;generation+=1
     guard !closed,!committing,!loading,!previewBusy,let originalPath else{return}
     if let warpSeed { refreshFollowUp(draft, base: warpSeed); return }
-    let generation=generation,pixelSource=pixelSource,pixelLayerID=pixelLayerID,pixelBackgroundColor=pixelBackgroundColor,pixelMask=pixelMask,maskViewMode=maskViewMode,channelTarget=channelTarget,channelBackgroundValue=channelBackgroundValue,channelOverlay=channelOverlay,collectionLayerIDs=collectionLayerIDs,original=original;previewBusy=true
+    let generation=generation,pixelSource=pixelSource,pixelLayerID=pixelLayerID,pixelBackgroundColor=pixelBackgroundColor,pixelMask=pixelMask,maskViewMode=maskViewMode,channelTarget=channelTarget,channelBackgroundValue=channelBackgroundValue,channelOverlay=channelOverlay,collectionLayerIDs=collectionLayerIDs,original=original
+    let regionalSource = regionalSource
+    let viewport = viewportRequest.flatMap { regionalSource?.supports($0) == true ? $0 : nil }
+    previewBusy = true
     task=Task { [weak self] in
       do {
-        let worker=Task.detached(priority:.userInitiated) { ()throws->(SelectionContour,SelectedPixelTransformPreviewImage?,[PathTransformGeometry]) in
+        let worker = Task.detached(priority: .userInitiated) {
+          () throws -> (SelectionContour, SelectedPixelTransformPreviewImage?, [PathTransformGeometry], SelectedPixelTransformPreviewSource?) in
           let projection=try draft.selectionProjection
           if draft.pathTarget != nil {
             let request = PathTransformGroupRequest(choices: draft.pathChoices, matrix: projection)
             let vector = try PathTransform.geometry(request, in: original)
-            return (originalPath, try pixelSource?.pathImage(request), vector)
+            return (originalPath, try pixelSource?.pathImage(request), vector, nil)
           }
           let contour:SelectionContour
           if let affine=try projection.affineValue() {
@@ -103,11 +125,30 @@ import PhotoCraftImaging
           }
           if let failure{throw failure};contour=SelectionContour(path)
           }
-          let preview=try pixelLayerID.flatMap{id in try pixelSource?.image(layerID:id,matrix:projection,interpolation:draft.interpolation,backgroundColor:pixelBackgroundColor,copy:draft.copySelectedPixels,pixelMask:pixelMask,maskViewMode:maskViewMode,channelTarget:channelTarget,channelBackgroundValue:channelBackgroundValue,channelOverlay:channelOverlay,collectionLayerIDs:collectionLayerIDs,collectionCopy:draft.movingLayers && draft.copyWholeLayers)}
-          return (contour,preview,[])
+          let copyLayers = draft.movingLayers && draft.copyWholeLayers
+          if let viewport, let regionalSource {
+            let image = try regionalSource.image(viewport, projection: projection,
+                                                 method: draft.interpolation, copy: copyLayers)
+            return (contour, image, [], nil)
+          }
+          guard let pixelLayerID else { return (contour, nil, [], nil) }
+          let source = try pixelSource ?? SelectedPixelTransformPreviewSource.prepare(original)
+          let image = try source.image(layerID: pixelLayerID, matrix: projection, interpolation: draft.interpolation,
+            backgroundColor: pixelBackgroundColor, copy: draft.copySelectedPixels, pixelMask: pixelMask,
+            maskViewMode: maskViewMode, channelTarget: channelTarget, channelBackgroundValue: channelBackgroundValue,
+            channelOverlay: channelOverlay, collectionLayerIDs: collectionLayerIDs, collectionCopy: copyLayers)
+          return (contour, image, [], pixelSource == nil ? source : nil)
         }
         let path=try await withTaskCancellationHandler {try await worker.value} onCancel:{worker.cancel()};try Task.checkCancellation()
-        if let self,!self.closed,!self.committing,self.generation==generation{self.previewPath=path.0.path;self.pixelPreview=path.1;self.vectorPreviews=path.2;self.error=nil}
+        if let self, !self.closed, !self.committing {
+          if let source = path.3 { self.pixelSource = source }
+          if self.generation == generation {
+            self.previewPath = path.0.path
+            self.pixelPreview = path.1
+            self.vectorPreviews = path.2
+            self.error = nil
+          }
+        }
       }catch{if let self,!self.closed,!self.committing,self.generation==generation,!Task.isCancelled{self.error=error.localizedDescription}}
       guard let self else{return};self.previewBusy=false;if !Task.isCancelled,!self.closed,self.generation != generation{self.refresh(self.latest)}
     }

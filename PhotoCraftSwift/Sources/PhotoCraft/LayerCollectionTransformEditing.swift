@@ -29,7 +29,10 @@ extension TransformDraft{
       var draft = try TransformDraft(layerID: active, bounds: bounds, artwork: artwork, projectiveFrame: projective)
       draft.collectionLayerIDs=ids;draft.collectionViewIDs=groupSelectionIDs;draft.collectionProjective=ProjectiveLayerTransform.available(document,layerIDs:ids);draft.selection=true;draft.selectedPixels=true
       if artwork == nil, projective == nil { draft.selectionQuad = draft.selectionCorners }
-      let session=SelectionTransformSession(document,draft:draft);selectionTransform=session;transformDraft=draft;tool = .move;session.task=Task{await session.prepare()};status="Free Transform layers · Return applies · Escape cancels"
+      let session = SelectionTransformSession(document, draft: draft, viewportRequest: transformViewportRequest)
+      selectionTransform = session; transformDraft = draft; tool = .move
+      session.task = Task { await session.prepare() }
+      status = "Free Transform layers · Return applies · Escape cancels"
     }catch{self.error=error.localizedDescription}
   }
   func transformLayerCollection(angle:Double,horizontal:Bool,vertical:Bool){

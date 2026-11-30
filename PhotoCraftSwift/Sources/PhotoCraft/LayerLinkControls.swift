@@ -35,7 +35,7 @@ import PhotoCraftCore
   func beginWholeLayerMove(modifiers:NSEvent.ModifierFlags)->Bool{
     guard canBeginWholeLayerMove(copy:modifiers.contains(.option)),let active=document.activeLayerID else{return false}
     do{finishNumericField();finishLayerName();let ids=wholeLayerMoveIDs;var draft=TransformDraft(layerID:active,bounds:try layerCollectionBounds(ids));draft.collectionLayerIDs=ids;draft.collectionViewIDs=groupSelectionIDs;draft.selection=true;draft.selectedPixels=true;draft.movingLayers=true;draft.copyWholeLayers=modifiers.contains(.option);draft.selectionQuad=draft.selectionCorners
-      let session=SelectionTransformSession(document,draft:draft);selectionTransform=session;transformDraft=draft;session.task=Task{await session.prepare()};status=draft.copyWholeLayers ? "Copy layers":"Move layers";return true
+      let session=SelectionTransformSession(document,draft:draft,viewportRequest:transformViewportRequest);selectionTransform=session;transformDraft=draft;session.task=Task{await session.prepare()};status=draft.copyWholeLayers ? "Copy layers":"Move layers";return true
     }catch{self.error=error.localizedDescription;return false}
   }
   @discardableResult func nudgeWholeLayers(keyCode:UInt16,modifiers:NSEvent.ModifierFlags)->Bool{guard tool == .move,[123,124,125,126].contains(keyCode),!modifiers.contains(.command),!modifiers.contains(.control),canBeginWholeLayerMove(copy:modifiers.contains(.option)) else{return false};let step=modifiers.contains(.shift) ? 10:1;performGeometry(.moveLayers(.init(layerIDs:wholeLayerMoveIDs,dx:keyCode==123 ? -step:keyCode==124 ? step:0,dy:keyCode==125 ? step:keyCode==126 ? -step:0,copy:modifiers.contains(.option))));return true}

@@ -1,3 +1,15 @@
+## 2026-11-30 — Step 909 — Keep close Free Transform previews sharp on large canvases
+
+Free Transform now draws the visible region of eligible large RGB raster documents when zoomed in. Pan, zoom and window resizing update the view while the original pixels remain available for the final commit.
+
+The native test moved a raster stamp on a 300,000 × 300,000 canvas and matched the committed display after changes to pan, zoom and viewport size. A separate test compared 36,540 displayed pixels across axis scaling, affine rotation, perspective and three interpolators. Five retained Photoshop desktop scale comparisons also reproduced all 27,385 editable RGBA pixels and layer bounds on both architectures.
+
+Both architectures passed 847 selected tests. The output audit recorded 100 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 d883e65458ce56fcf166418cc943f5e79de4ae81d7d0ad995ee448d04dbe8eaa.
+
+**Development progress.** 24d 17h 14m 54s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-909) · [Qualification](SOURCE_PUBLICATION_909.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 908 — Scale edited sparse layers at the maximum document size
 
 Free Transform can resample eligible nonuniform RGB8 layers at 300,000 pixels per side. The tiled Bicubic path preserves the implicit fill and the edited tiles, including transparent areas across tile boundaries. The native layer and Photato API commit use the same sampler.
@@ -4019,13 +4031,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:908 -->
+<!-- current-status-step:909 -->
 
-Free Transform can resample eligible nonuniform RGB8 layers at 300,000 pixels per side. The tiled Bicubic path preserves the implicit fill and the edited tiles, including transparent areas across tile boundaries. The native layer and Photato API commit use the same sampler.
+Free Transform now draws the visible region of eligible large RGB raster documents when zoomed in. Pan, zoom and window resizing update the view while the original pixels remain available for the final commit.
 
-The 75% scale matched 20,725 RGBA samples against bounded dense reference crops, including the true layer edges. A reduction to one pixel retained the sample selected by the normalized filter weights. All five earlier Photoshop desktop comparisons retained matching editable bounds and all 27,385 RGBA pixels on both architectures.
+The native test moved a raster stamp on a 300,000 × 300,000 canvas and matched the committed display after changes to pan, zoom and viewport size. A separate test compared 36,540 displayed pixels across axis scaling, affine rotation, perspective and three interpolators. Five retained Photoshop desktop scale comparisons also reproduced all 27,385 editable RGBA pixels and layer bounds on both architectures.
 
-[Development record](DEVLOG.md#dev-step-908) · [Qualification](SOURCE_PUBLICATION_908.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-909) · [Qualification](SOURCE_PUBLICATION_909.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <!-- current-status:end -->
 
@@ -5140,6 +5152,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 906 | [Keep editable raster samples intact during whole-pixel moves](DEVLOG.md#dev-step-906) |
 | 2026-11-30 | 907 | [Match Photoshop bicubic output during editable layer scaling](DEVLOG.md#dev-step-907) |
 | 2026-11-30 | 908 | [Scale edited sparse layers at the maximum document size](DEVLOG.md#dev-step-908) |
+| 2026-11-30 | 909 | [Keep close Free Transform previews sharp on large canvases](DEVLOG.md#dev-step-909) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

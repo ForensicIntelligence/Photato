@@ -30,6 +30,74 @@ final class ProjectiveLayerTransformWorkflowTests:XCTestCase {
   @MainActor func testCoalescedProjectivePreviewIsBoundedAndReadClosesSession()async throws {
     var source=try fixture();try Command.imageSize(4096,3072,source.pixelsPerInch,.nearest).apply(to:&source);let doc=CraftNSDocument(model:source),s=doc.store;defer{s.cancelTransform();s.renderTask?.cancel();doc.updateChangeCount(.changeCleared);doc.close()};select(s);s.beginTransform();let session=try XCTUnwrap(s.selectionTransform),draft=try XCTUnwrap(s.transformDraft);for i in 1...20{var next=draft;next.selectionQuad![0].x+=Double(i)*5;s.updateTransform(next)};await SelectedPixelTransformWorkflowTests().settle(session);XCTAssertNotNil(session.pixelPreview);XCTAssertEqual(session.pixelPreview?.image.width,1024);XCTAssertNil(session.error);XCTAssertEqual(s.document,source);XCTAssertTrue(s.session.undoStack.isEmpty);try doc.read(from:NativeArchive.encodeChunked(source),ofType:CraftNSDocument.nativeType);XCTAssertTrue(session.closed)
   }
+  @MainActor func testZoomedLargeLayerTransformPreviewFollowsTheViewportAndMatchesCommit() async throws {
+    let side = Surface.maxDimension
+    let red = Pixel(1, 0, 0)
+    var pixels = try Surface(width: side, height: side, fill: .white)
+    for y in 149_970..<149_990 {
+      for x in 149_970..<149_990 { pixels.setPixel(x: x, y: y, red) }
+    }
+    let layer = Layer(name: "Owned red stamp", content: .raster(pixels))
+    var source = try CraftDocument(width: side, height: side)
+    source.layers = [layer]
+    source.activeLayerID = layer.id
+    let store = EditorStore(document: source)
+    defer { store.cancelTransform(); store.renderTask?.cancel(); store.geometryTask?.cancel() }
+    store.updateViewport(size: CGSize(width: 180, height: 160), backingScale: 1)
+    store.setZoom(1, center: true)
+    store.beginTransform()
+    let session = try XCTUnwrap(store.selectionTransform)
+    let draft = try XCTUnwrap(store.transformDraft)
+    let move = Transform2D.translation(37, -21)
+    let moved = draft.selectionApplying(move)
+    guard try moved.selectionProjection.affineValue() == move else {
+      return XCTFail("A whole-pixel move at maximum extent must retain exact unit coefficients.")
+    }
+    store.updateTransform(moved)
+    await SelectedPixelTransformWorkflowTests().settle(session)
+
+    let first = try XCTUnwrap(session.pixelPreview)
+    XCTAssertNil(session.error)
+    XCTAssertEqual(first.documentRegion, store.transformViewportRequest?.region)
+    XCTAssertEqual(first.image.width, 180)
+    XCTAssertEqual(first.image.height, 160)
+    XCTAssertTrue(store.session.undoStack.isEmpty)
+    XCTAssertEqual(store.document, source)
+    let before = (try XCTUnwrap(first.image.dataProvider?.data) as Data).count
+    XCTAssertEqual(before, 180 * 160 * 4)
+
+    store.pan = CGSize(width: 19, height: 11)
+    store.setZoom(2, center: false)
+    store.updateViewport(size: CGSize(width: 198, height: 168), backingScale: 1)
+    await SelectedPixelTransformWorkflowTests().settle(session)
+    let preview = try XCTUnwrap(session.pixelPreview)
+    let request = try XCTUnwrap(store.transformViewportRequest)
+    let region = try XCTUnwrap(preview.documentRegion)
+    XCTAssertNotEqual(region, first.documentRegion)
+    XCTAssertEqual(region, request.region)
+    XCTAssertEqual(preview.image.width, request.width)
+    XCTAssertEqual(preview.image.height, request.height)
+    XCTAssertEqual(store.layerCollectionTransformState["previewRegion"] as? [String: Int], [
+      "x": region.x, "y": region.y, "width": region.width, "height": region.height,
+    ])
+
+    store.commitTransform()
+    let commit = try XCTUnwrap(session.commitTask)
+    await commit.value
+    XCTAssertNil(session.error)
+    XCTAssertFalse(store.geometryBusy)
+    XCTAssertEqual(store.session.undoStack.count, 1)
+    let expected = try RasterViewportPreview(store.document, request: request).imageSamples(request)
+    let displayed = try ColorManagement.displayImage(expected, in: store.document)
+    XCTAssertEqual(preview.image.dataProvider?.data as Data?, displayed.dataProvider?.data as Data?)
+    let stampX = 149_980 + 37 - region.x, stampY = 149_980 - 21 - region.y
+    XCTAssertTrue(region.contains(149_980 + 37, 149_980 - 21))
+    XCTAssertEqual(expected.pixel(x: stampX, y: stampY), red)
+    let undone = await store.undo()
+    XCTAssertTrue(undone)
+    XCTAssertEqual(store.document, source)
+  }
+
   func testProjectiveOwnedOutputsCapturedForIndependentRGBAReader()throws {
     let matrices:[[Double]]=[[1,0.1,2,0.05,1,1,0.01,0.005,1],[1,0,3,0,1,2,0.02,0,1],[1,0.2,-1,0,1,2,0,0.01,1],[1,0,1,0.1,1,-2,-0.005,0.002,1]];var rows:[[String:Any]]=[]
     for smart in [false,true]{for matrix in matrices{var d=try CraftDocument(width:20,height:16),a=Layer(name:"A",content:.raster(try Surface(width:3,height:2,fill:Pixel(1,0,0)))),b=Layer(name:"B",content:.raster(try Surface(width:4,height:3,fill:Pixel(0,0,1))));a.x=2;a.y=3;b.x=9;b.y=6;if smart{a.smartObject=try SmartObject(fileName:"owned.png",mediaType:"image/png",data:Data([1,2,3]),width:3,height:2);var mask=try Surface(width:3,height:2,fill:.black);for y in 0..<2{for x in 0..<2{mask.setPixel(x:x,y:y,.white)}};a.mask=mask;a.maskProperties=MaskProperties()};d.layers=[a,b];d.activeLayerID=b.id;try Command.transformLayers(.init(layerIDs:d.layers.map(\.id),projection:ProjectiveTransform(matrix),interpolation:.nearest)).apply(to:&d);let out=try Renderer.render(d).surface;var rgba:[Int]=[];for y in 0..<16{for x in 0..<20{let p=out.pixel(x:x,y:y);rgba += [p.r,p.g,p.b,p.a].map{Int((unit($0)*255).rounded())}}};rows.append(["matrix":matrix,"smartMasked":smart,"rgba":rgba])}}

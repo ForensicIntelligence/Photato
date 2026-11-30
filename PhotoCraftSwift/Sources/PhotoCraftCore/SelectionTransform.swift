@@ -3,6 +3,18 @@ import Foundation
 public enum SelectionTransform {
   public static func projection(bounds:IntRect,corners:[PathPoint])throws->ProjectiveTransform {
     guard bounds.width>0,bounds.height>0,PerspectiveSettings.validQuad(corners) else {throw CraftError.invalid("Transform Selection requires a finite convex quadrilateral.")}
+    let topLeft = corners[0], topRight = corners[1], bottomRight = corners[2], bottomLeft = corners[3]
+    // A rectangle stays affine in this coordinate system. Divide its extent
+    // directly so a large whole-pixel move keeps exact unit coefficients.
+    // The equalities are exact, preserving genuine skew and perspective.
+    if topLeft.y == topRight.y, bottomLeft.y == bottomRight.y,
+       topLeft.x == bottomLeft.x, topRight.x == bottomRight.x {
+      let xScale = (topRight.x - topLeft.x) / Double(bounds.width)
+      let yScale = (bottomLeft.y - topLeft.y) / Double(bounds.height)
+      let affine = Transform2D(a: xScale, d: yScale,
+        tx: topLeft.x - xScale * Double(bounds.x), ty: topLeft.y - yScale * Double(bounds.y))
+      if (try? affine.validated()) != nil { return ProjectiveTransform(affine) }
+    }
     let unit=try PerspectiveMap.homography(corners)
     return try ProjectiveTransform(unit.m).preceded(by:.scale(1/Double(bounds.width),1/Double(bounds.height)) * .translation(-Double(bounds.x),-Double(bounds.y)))
   }

@@ -854,6 +854,7 @@ struct CanvasRenderRequest: Sendable {
     }
   }
   func render(isAnimationPlayback: Bool = false, startWorkerImmediately: Bool = false) {
+    if let selectionTransform { selectionTransform.setTransformViewport(transformViewportRequest) }
     validatePathIsolation()
     layerContentFilter.refreshIfNeeded(in: self)
     if let draft = layerOpacityDraft, !draft.matches(self) { layerOpacityDraft = nil }

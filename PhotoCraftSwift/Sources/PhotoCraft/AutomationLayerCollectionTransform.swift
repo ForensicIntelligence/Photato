@@ -4,10 +4,27 @@ import PhotoCraftCore
 enum LayerCollectionTransformAPI{
   static let name="layers.transform"
   static func schema(_ key:String)->[String:Any]{key=="layerIDs" ? ["type":"array","minItems":1,"maxItems":LayerLimits.maximumLayers,"uniqueItems":true,"items":["type":"string","format":"uuid"]]:SelectionTransformAPI.schema(key)}
-  static var stateSchema:[String:Any]{var result=SelectionTransformAPI.stateSchema,properties=result["properties"] as! [String:Any],required=result["required"] as! [String];properties["layerIDs"]=["type":"array","items":["type":"string","format":"uuid"]];properties["rootIDs"]=properties["layerIDs"];properties["affineOnly"]=BrushAPI.flag;properties["supportedModes"]=["type":"array","maxItems":6,"items":BrushAPI.enumeration(["Free Transform","Scale","Rotate","Skew","Distort","Perspective"])];required += ["layerIDs","rootIDs","affineOnly","supportedModes"];result["properties"]=properties;result["required"]=required;return result}
+  static var stateSchema: [String: Any] {
+    var result = SelectionTransformAPI.stateSchema
+    var properties = result["properties"] as! [String: Any]
+    var required = result["required"] as! [String]
+    properties["layerIDs"] = ["type": "array", "items": ["type": "string", "format": "uuid"]]
+    properties["rootIDs"] = properties["layerIDs"]
+    properties["affineOnly"] = BrushAPI.flag
+    properties["supportedModes"] = ["type": "array", "maxItems": 6, "items": BrushAPI.enumeration(SelectionTransformMode.allCases.map(\.rawValue))]
+    let origin: [String: Any] = ["type": "integer", "minimum": 0, "maximum": Surface.maxDimension]
+    let extent: [String: Any] = ["type": "integer", "minimum": 1, "maximum": Surface.maxDimension]
+    let rectangle = BrushAPI.object(["x": origin, "y": origin, "width": extent, "height": extent],
+                                    required: ["x", "y", "width", "height"])
+    properties["previewRegion"] = ["anyOf": [["type": "null"], rectangle]]
+    required += ["layerIDs", "rootIDs", "affineOnly", "supportedModes", "previewRegion"]
+    result["properties"] = properties
+    result["required"] = required
+    return result
+  }
   static var capabilities:[String:Any]{[
     "command":name,"stateSchema":stateSchema,"resultSchema":["type":"object","required":["revision","layerCollectionTransform"],"properties":["revision":["type":"string"],"layerCollectionTransform":stateSchema]],
-    "native":"Select multiple whole layers or a group and use Command-T. A shared bounding box/reference/numeric controls applies translate/scale/rotate/skew/fixed rotations/flips once to each descendant. Coalesced1024-side document proxy, original samples on Apply, one Undo. Return applies; Escape/tool/focus/read/close cancel. Ordinary RGB pixels, resolved Smart Objects and their groups also use Distort/Perspective and captured Command/Command-Option-Shift modifier modes; unsupported target modes show unavailable feedback.",
+    "native":"Select multiple whole layers or a group and use Command-T. A shared bounding box/reference/numeric controls applies translate/scale/rotate/skew/fixed rotations/flips once to each descendant. Coalesced preview. Close views of supported large RGB layer collections retain the visible document region at its display resolution. Other collections use a bounded overview. Apply samples original pixels and records one Undo. Return applies; Escape/tool/focus/read/close cancel. Ordinary RGB pixels, resolved Smart Objects and their groups also use Distort/Perspective and captured Command/Command-Option-Shift modifier modes; unsupported target modes show unavailable feedback.",
     "matrix":"Nine row-major document-coordinate coefficients; affine or projective; finite nonsingular placement without a horizon across the shared source bounding rectangle. Affine calls retain the existing exact path. Interpolation defaults Bicubic. Enabled linked partners and descendants expand transitively; parent+child targets normalize to root subtrees, with each member transformed once from the immutable source. Retain hierarchy/order/IDs/active selection, editable type/shapes/Smart Object source bytes, linked/unlinked mask coordinates, style parameters and profiles. No automatic effect scaling. Selection, position locks and unsupported artboard geometry fail atomically.",
     "history":"Semantic affine Actions37 and projective Actions38 retain portable layer references; older operation minimum versions and older native formats retained; linked graphs require native84. Native/API use shared geometry/preparation/history/source/revision/busy/stale/revoke/cancel validation. No additional8MP/36MP admission cap; existing raster/type/Smart/mode/format/resource budgets still apply.",
     "pdfPerspective":"Retained PDF pages rerender at a source density chosen from the projected magnification, within the existing PDF budget. PSD and PSB keep editable perspective on embedded and linked PDF pages. Transform and manifest coordinates address the original page geometry.",
@@ -25,6 +42,17 @@ extension AutomationCommand{
 }
 @MainActor extension EditorStore{
   var layerCollectionTransformState:[String:Any]{let draft=transformDraft?.collectionLayerIDs != nil ? transformDraft:nil,ids=draft?.collectionLayerIDs ?? layerCollectionIDs,roots=(try? LayerCollectionTransform.roots(document,layerIDs:ids)) ?? []
-    return selectionTransformState.merging(["target":"layers","available":canBeginLayerCollectionTransform,"active":draft != nil,"layerIDs":ids.map(\.uuidString),"rootIDs":roots.map{$0.id.uuidString},"affineOnly":!(draft?.collectionProjective ?? canBeginProjectiveLayerTransform),"supportedModes":SelectionTransformMode.allCases.filter{draft?.supportsSelectionMode($0) ?? (canBeginProjectiveLayerTransform || [.free,.scale,.rotate,.skew].contains($0))}.map(\.rawValue)]){_,b in b}
+    let previewRegion = draft.flatMap { _ in selectionTransform?.pixelPreview?.documentRegion }.map {
+      ["x": $0.x, "y": $0.y, "width": $0.width, "height": $0.height]
+    }
+    return selectionTransformState.merging([
+      "target": "layers", "available": canBeginLayerCollectionTransform, "active": draft != nil,
+      "layerIDs": ids.map(\.uuidString), "rootIDs": roots.map { $0.id.uuidString },
+      "affineOnly": !(draft?.collectionProjective ?? canBeginProjectiveLayerTransform),
+      "supportedModes": SelectionTransformMode.allCases.filter {
+        draft?.supportsSelectionMode($0) ?? (canBeginProjectiveLayerTransform || [.free, .scale, .rotate, .skew].contains($0))
+      }.map(\.rawValue),
+      "previewRegion": previewRegion as Any? ?? NSNull(),
+    ]) { _, value in value }
   }
 }

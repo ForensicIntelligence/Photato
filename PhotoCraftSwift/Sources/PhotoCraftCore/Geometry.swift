@@ -375,6 +375,50 @@ public enum DocumentGeometry {
     }
     return result
   }
+  /// A presentation-only crop of a transformed ordinary raster. The broader
+  /// editing transaction and original raster remain independent of this crop.
+  package static func transformedLayerViewport(_ layer: Layer, by projection: ProjectiveTransform,
+    in document: CraftDocument, region: IntRect, method: Resampling) throws -> Layer {
+    guard case let .raster(source) = layer.content else {
+      throw CraftError.invalid("The transform viewport requires an ordinary raster.")
+    }
+    let affine = try projection.affineValue().map { $0 * layer.coordinateTransform }
+    let placed = try (layer.sourceProjection ?? .identity)
+      .followed(by: layer.coordinateTransform).followed(by: projection)
+    let axisScale: IntRect?
+    if let affine, document.colorMode == .rgb, method == .bicubic, !layer.isBackground {
+      axisScale = try BicubicLayerScale.bounds(for: affine, source: source)
+    } else {
+      axisScale = nil
+    }
+    let bounds: IntRect
+    if let axisScale { bounds = axisScale }
+    else if let affine { bounds = try affine.bounds(width: source.width, height: source.height) }
+    else { bounds = try placed.bounds(width: source.width, height: source.height) }
+    let local = IntRect(x: region.x - bounds.x, y: region.y - bounds.y,
+                        width: region.width, height: region.height).clipped(toWidth: bounds.width, height: bounds.height)
+    let clipped = IntRect(x: local.x + bounds.x, y: local.y + bounds.y, width: local.width, height: local.height)
+    var result = layer
+    result.affine = nil
+    result.sourceProjection = nil
+    result.x = clipped.x
+    result.y = clipped.y
+    if clipped.width == 0 || clipped.height == 0 {
+      result.content = .raster(try Surface(width: 1, height: 1, depth: source.depth, colorEncoding: source.colorEncoding))
+    } else if affine?.integralTranslation != nil {
+      result.content = .raster(try source.cropped(to: local))
+    } else if let axisScale {
+      result.content = .raster(try BicubicLayerScale.renderRegion(source, width: axisScale.width,
+                                                                  height: axisScale.height, region: local))
+    } else if let affine {
+      result.content = .raster(try RasterGeometry.render(source, transform: affine, bounds: clipped,
+                                                         method: method, clampEdges: true))
+    } else {
+      result.content = .raster(try ProjectiveRaster.renderPaged(source, placement: placed, bounds: clipped, method: method))
+    }
+    return result
+  }
+
   public static func mapSelection(_ selection: IntRect?, by t: Transform2D, width: Int, height: Int)
     throws -> IntRect?
   {

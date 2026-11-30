@@ -74,6 +74,43 @@ enum BicubicLayerScale {
     return output
   }
 
+  /// Sample a window of the final layer using its global output dimensions,
+  /// so shrinking the preview viewport never changes the sampling phase.
+  static func renderRegion(_ source: Surface, width: Int, height: Int, region: IntRect) throws -> Surface {
+    guard region == region.clipped(toWidth: width, height: height), region.width > 0, region.height > 0 else {
+      throw CraftError.invalid("The raster preview region exceeds the layer bounds.")
+    }
+    let x = region.x..<(region.x + region.width)
+    let y = region.y..<(region.y + region.height)
+    let horizontal = try footprints(input: source.width, output: width, indices: x)
+    let vertical = try footprints(input: source.height, output: height, indices: y)
+    let patch = IntRect(x: 0, y: 0, width: region.width, height: region.height)
+    let cache = (vertical.map(\.count).max() ?? 1) <= 4_194_304 / region.width
+    if source.tileCount == 0 || source.width > Surface.maximumDensePixels / source.height {
+      if source.defaultPixel.a == 0 {
+        guard source.tileCount == 0 else {
+          throw CraftError.unsupported("Separable scaling of a large sparse raster requires a visible implicit color.")
+        }
+        return try Surface(width: region.width, height: region.height)
+      }
+      let tileRects = storedTileRects(source)
+      return try renderSparsePatch(patch, source: source, sourceRows: storedRows(tileRects),
+        hiddenColors: sparseHiddenColors(source, in: tileRects), horizontal: horizontal, vertical: vertical,
+        xWeights: horizontal.map(coverageWeight), yWeights: vertical.map(coverageWeight), cacheRows: cache)
+    }
+    var bytes = try source.rgbaData(depth: .u8)
+    let visible = try bytes.withUnsafeMutableBytes { (raw: UnsafeMutableRawBufferPointer) in
+      try extendHiddenColor(raw.bindMemory(to: SIMD4<UInt8>.self), width: source.width, height: source.height)
+    }
+    guard visible else { return try Surface(width: region.width, height: region.height) }
+    return try bytes.withUnsafeBytes { raw in
+      let pixels = raw.bindMemory(to: SIMD4<UInt8>.self)
+      var rows: [Int: [SIMD4<UInt8>]] = [:]
+      return try renderPatch(patch, fill: .clear, horizontal: horizontal, vertical: vertical,
+                             rows: &rows, keepRows: cache) { x, y in pixels[y * source.width + x] }
+    }
+  }
+
   private static func renderPatch(_ region: IntRect, fill: Pixel, horizontal: [[Tap]], vertical: [[Tap]],
     rows: inout [Int: [SIMD4<UInt8>]], keepRows: Bool, source: (Int, Int) -> SIMD4<UInt8>) throws -> Surface
   {
@@ -129,10 +166,10 @@ enum BicubicLayerScale {
     SIMD4(roundedSample(sum.x), roundedSample(sum.y), roundedSample(sum.z), roundedSample(sum.w))
   }
 
-  private static func footprints(input: Int, output: Int) throws -> [[Tap]] {
+  private static func footprints(input: Int, output: Int, indices: Range<Int>? = nil) throws -> [[Tap]] {
     let dilation = min(1, Double(output) / Double(input))
     let radius = 2 / dilation
-    return try (0..<output).map { index in
+    return try (indices ?? 0..<output).map { index in
       if index.isMultiple(of: 1024) { try Task.checkCancellation() }
       let center = (Double(index) + 0.5) * Double(input) / Double(output) - 0.5
       if center < 0 || center > Double(input - 1) {
@@ -294,18 +331,9 @@ enum BicubicLayerScale {
       }
     }
 
-    let sourceColumns = (source.width + side - 1) / side
-    let sourceTiles = source.storedTileKeys.map { key -> IntRect in
-      let left = key % sourceColumns * side, top = key / sourceColumns * side
-      return .init(x: left, y: top, width: min(side, source.width - left), height: min(side, source.height - top))
-    }
+    let sourceTiles = storedTileRects(source)
     let sourceColor = try sparseHiddenColors(source, in: sourceTiles)
-    var sourceRows: [Int: [Range<Int>]] = [:]
-    for tile in sourceTiles {
-      for y in tile.y..<(tile.y + tile.height) {
-        sourceRows[y, default: []].append(tile.x..<(tile.x + tile.width))
-      }
-    }
+    let sourceRows = storedRows(sourceTiles)
     let supports = sourceTiles.map { tile in
       let x = destinationSupport(start: tile.x, length: tile.width, input: source.width, output: width)
       let y = destinationSupport(start: tile.y, length: tile.height, input: source.height, output: height)
@@ -331,6 +359,25 @@ enum BicubicLayerScale {
       try appendImplicit(row: row, columns: first..<columns)
     }
     return try output.finish()
+  }
+
+  private static func storedTileRects(_ source: Surface) -> [IntRect] {
+    let side = Surface.tileSide
+    let columns = (source.width + side - 1) / side
+    return source.storedTileKeys.map { key in
+      let left = key % columns * side, top = key / columns * side
+      return .init(x: left, y: top, width: min(side, source.width - left), height: min(side, source.height - top))
+    }
+  }
+
+  private static func storedRows(_ tiles: [IntRect]) -> [Int: [Range<Int>]] {
+    var rows: [Int: [Range<Int>]] = [:]
+    for tile in tiles {
+      for y in tile.y..<(tile.y + tile.height) {
+        rows[y, default: []].append(tile.x..<(tile.x + tile.width))
+      }
+    }
+    return rows
   }
 
   /// Accumulate differences from the implicit color before each Q14 rounding

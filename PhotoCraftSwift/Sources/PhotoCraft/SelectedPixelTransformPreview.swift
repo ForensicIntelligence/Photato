@@ -29,4 +29,67 @@ struct SelectedPixelTransformPreviewSource:Sendable {
     return SelectedPixelTransformPreviewImage(image,maskImage:maskImage)
   }
 }
-struct SelectedPixelTransformPreviewImage:@unchecked Sendable {let image:CGImage;let maskImage:CGImage?;init(_ image:CGImage,maskImage:CGImage? = nil){self.image=image;self.maskImage=maskImage}}
+/// The regional renderer is available for large, static RGB documents with
+/// ordinary raster targets. It retains placement, clipping relationships and
+/// the untransformed layers in document coordinates throughout the preview.
+struct LayerCollectionTransformViewport: Sendable {
+  let document: CraftDocument
+  let layerIDs: [UUID]
+  private let members: Set<UUID>
+
+  init?(_ document: CraftDocument, layerIDs: [UUID]) {
+    guard document.width > Surface.maximumDensePixels / document.height,
+          document.colorMode == .rgb,
+          let members = try? LayerCollectionTransform.members(document, layerIDs: layerIDs),
+          document.layers.filter({ members.contains($0.id) }).allSatisfy(Self.acceptsLayer)
+    else { return nil }
+    self.document = document
+    self.layerIDs = layerIDs
+    self.members = members
+  }
+
+  private static func acceptsLayer(_ layer: Layer) -> Bool {
+    guard case .raster = layer.content else { return false }
+    return !layer.isBackground && layer.mask == nil && layer.vectorMask == nil
+      && layer.style == nil && layer.smartObject == nil && layer.smartFilters == nil
+      && layer.warp == nil && layer.sourceProjection == nil && layer.nativeMode == nil
+      && layer.video == nil && !layer.hasGeometryKeyframes
+  }
+
+  func supports(_ request: RasterPreviewRequest) -> Bool {
+    RasterViewportPreview.supports(document, request: request)
+  }
+
+  func image(_ request: RasterPreviewRequest, projection: ProjectiveTransform,
+    method: Resampling, copy: Bool) throws -> SelectedPixelTransformPreviewImage {
+    var preview = document
+    let targets: Set<UUID>
+    if copy {
+      try Command.duplicateLayers(Set(layerIDs)).apply(to: &preview)
+      targets = Set(preview.layers.map(\.id)).subtracting(document.layers.map(\.id))
+    } else {
+      targets = members
+    }
+    for index in preview.layers.indices where targets.contains(preview.layers[index].id) {
+      try Task.checkCancellation()
+      preview.layers[index] = try DocumentGeometry.transformedLayerViewport(preview.layers[index],
+        by: projection, in: document, region: request.region, method: method)
+    }
+    let viewport = try RasterViewportPreview(preview, request: request)
+    let samples = try viewport.imageSamples(request)
+    let image = try ColorManagement.displayImage(samples, in: preview)
+    return SelectedPixelTransformPreviewImage(image, documentRegion: request.region)
+  }
+}
+
+struct SelectedPixelTransformPreviewImage: @unchecked Sendable {
+  let image: CGImage
+  let maskImage: CGImage?
+  let documentRegion: IntRect?
+
+  init(_ image: CGImage, maskImage: CGImage? = nil, documentRegion: IntRect? = nil) {
+    self.image = image
+    self.maskImage = maskImage
+    self.documentRegion = documentRegion
+  }
+}

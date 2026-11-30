@@ -3585,5 +3585,10 @@
     "build": 908,
     "qualification": "SOURCE_PUBLICATION_908.md",
     "scope": "The enhanced tiled Bicubic raster scale is available through the native engine and Photato layer.transform. Adobe Firefly ActionJSON transform coverage remains open."
+  },
+  "layer_transform_viewport_build909": {
+    "build": 909,
+    "qualification": "SOURCE_PUBLICATION_909.md",
+    "scope": "Photato reports previewRegion in the native layers.transform state. The published Adobe Firefly transport has no equivalent interactive canvas preview."
   }
 }

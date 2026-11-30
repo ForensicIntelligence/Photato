@@ -3,6 +3,24 @@ import XCTest
 @testable import PhotoCraftCore
 
 final class GeometryTests: XCTestCase {
+  func testMaximumExtentTransformRectanglePreservesExactTranslationAndFractionalPlacement() throws {
+    let bounds = IntRect(x: 21, y: -47, width: 300_000, height: 300_000)
+    let corners = [
+      PathPoint(Double(bounds.x), Double(bounds.y)),
+      PathPoint(Double(bounds.x + bounds.width), Double(bounds.y)),
+      PathPoint(Double(bounds.x + bounds.width), Double(bounds.y + bounds.height)),
+      PathPoint(Double(bounds.x), Double(bounds.y + bounds.height)),
+    ]
+    for (dx, dy) in [(37.0, -21.0), (-0.25, 0.125)] {
+      let moved = corners.map { PathPoint($0.x + dx, $0.y + dy) }
+      let projected = try SelectionTransform.projection(bounds: bounds, corners: moved)
+      XCTAssertEqual(try projected.affineValue(), .translation(dx, dy))
+    }
+    var perspective = corners
+    perspective[2].x += 0.1
+    XCTAssertNil(try SelectionTransform.projection(bounds: bounds, corners: perspective).affineValue())
+  }
+
   func asymmetric(_ depth: PixelDepth = .f32) throws -> CraftDocument {
     var doc = try CraftDocument(width: 4, height: 3, depth: depth)
     var surface = try Surface(width: 3, height: 2, depth: depth)

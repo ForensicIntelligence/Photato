@@ -1,5 +1,6 @@
 import Foundation
 import PhotoCraftCore
+import PhotoCraftImaging
 
 /// Display geometry only: zoom is backing pixels per image pixel; pan is in AppKit points.
 struct CanvasViewport {
@@ -86,6 +87,11 @@ extension EditorStore {
       documentSize: CGSize(width: document.width, height: document.height),
       size: viewportSize, backingScale: viewportBackingScale, zoom: zoom, pan: pan)
   }
+  var transformViewportRequest: RasterPreviewRequest? {
+    guard document.width > Surface.maximumDensePixels / document.height else { return nil }
+    let request = viewport.largeCanvasRequest
+    return try? RasterPreviewRequest(region: request.region, width: request.width, height: request.height)
+  }
   var effectiveZoom: Double { viewport.resolvedZoom }
   func updateViewport(size: CGSize, backingScale: Double) {
     let priorScale = min(1, effectiveZoom)
@@ -103,6 +109,7 @@ extension EditorStore {
     // The initial render may still be preparing a different fit scale. Replace
     // it now so the first visible preview and first edit use this viewport.
     if priorScale != min(1, effectiveZoom) || (priorSize != size && document.width * document.height > Surface.maximumDensePixels) { render() }
+    selectionTransform?.setTransformViewport(transformViewportRequest)
   }
   func setZoom(_ value: Double, anchoredAt point: CGPoint? = nil, center: Bool = false) {
     let priorScale = min(1, effectiveZoom)
@@ -116,6 +123,7 @@ extension EditorStore {
     zoom = next
     measuredZoom = next
     if priorScale != min(1, effectiveZoom) { render() }
+    selectionTransform?.setTransformViewport(transformViewportRequest)
   }
   func stepZoom(inward: Bool, anchoredAt point: CGPoint? = nil) {
     setZoom(CanvasViewport.step(from: effectiveZoom, inward: inward), anchoredAt: point)
