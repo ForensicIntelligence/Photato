@@ -1,3 +1,15 @@
+## 2026-11-30 — Step 925 — Preserve Photoshop vector-mask coverage through editable saves
+
+Photato keeps the raster coverage saved with an editable Photoshop vector mask. The mask path stays editable. Whole-pixel moves carry the saved coverage with the path, and geometry changes regenerate the coverage.
+
+Four Photoshop RGB8 captures matched in PSD and PSB on both architectures. Each format matched all 17,762 editable raster pixels, 14,013 stored mask samples and 92,960 merged pixels. A separate reopen and nudge matched the vector path, stored mask and all 23,240 merged pixels in each format.
+
+Both architectures passed 873 selected tests. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 cfe5a31239a2fe33b4d3b359ce5840d591b3e92eb78da737b9f7d11231e24991.
+
+**Development progress.** 24d 21h 38m 9s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-925) · [Qualification](SOURCE_PUBLICATION_925.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 924 — Reopen pixel layers with warped vector masks
 
 Photato reopens Photoshop pixel layers whose Warp invalidated their live shape controls. Their vector masks stay editable, including the path, linkage, Feather and Density.
@@ -4203,13 +4215,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:924 -->
+<!-- current-status-step:925 -->
 
-Photato reopens Photoshop pixel layers whose Warp invalidated their live shape controls. Their vector masks stay editable, including the path, linkage, Feather and Density.
+Photato keeps the raster coverage saved with an editable Photoshop vector mask. The mask path stays editable. Whole-pixel moves carry the saved coverage with the path, and geometry changes regenerate the coverage.
 
-Four Photoshop captures reopened in both PSD and PSB. For each format, both optimized builds matched all 17,762 editable raster pixels and retained the vector paths.
+Four Photoshop RGB8 captures matched in PSD and PSB on both architectures. Each format matched all 17,762 editable raster pixels, 14,013 stored mask samples and 92,960 merged pixels. A separate reopen and nudge matched the vector path, stored mask and all 23,240 merged pixels in each format.
 
-[Development record](DEVLOG.md#dev-step-924) · [Qualification](SOURCE_PUBLICATION_924.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-925) · [Qualification](SOURCE_PUBLICATION_925.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5339,6 +5351,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 922 | [Nudge Warp without resampling linked masks](DEVLOG.md#dev-step-922) |
 | 2026-11-30 | 923 | [Match 2.5-pixel Feather on aligned RGB8 masks](DEVLOG.md#dev-step-923) |
 | 2026-11-30 | 924 | [Reopen pixel layers with warped vector masks](DEVLOG.md#dev-step-924) |
+| 2026-11-30 | 925 | [Preserve Photoshop vector-mask coverage through editable saves](DEVLOG.md#dev-step-925) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

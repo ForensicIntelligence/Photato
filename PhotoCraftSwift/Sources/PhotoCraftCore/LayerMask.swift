@@ -53,22 +53,22 @@ public struct MaskSampler: Sendable {
   private let inverse: Transform2D
   private let properties: MaskProperties
 
-  /// Vector coverage is already in document coordinates with a padded border.
-  /// It has its own Feather response and shares the scalar interpolation path.
-  package init(vectorCoverage source: Surface, mask vector: VectorMask, padding: Int, outside: Float) {
+  /// Vector coverage has an independent footprint in document coordinates.
+  package init(vectorCoverage source: Surface, mask vector: VectorMask, x: Int, y: Int,
+    outside: Float, rgb8: Bool
+  ) {
     var properties = MaskProperties()
     properties.density = vector.density
     properties.outside = outside
     properties.feather = vector.feather
     self.properties = properties
     mask = source
-    sourceToDocument = .translation(-Double(padding), -Double(padding))
+    sourceToDocument = .translation(Double(x), Double(y))
     let result = vector.feather > 0
-      ? FeatheredMask(vectorPlane: FeatherSamplePlane(source), radius: vector.feather, outside: outside)
+      ? FeatheredMask(vectorPlane: FeatherSamplePlane(source), radius: vector.feather, outside: outside, rgb8: rgb8)
       : nil
     feathered = result
-    inverse = .translation(Double(padding - (result?.origin.x ?? 0)),
-      Double(padding - (result?.origin.y ?? 0)))
+    inverse = .translation(-Double(x) - Double(result?.origin.x ?? 0), -Double(y) - Double(result?.origin.y ?? 0))
   }
 
   public init(

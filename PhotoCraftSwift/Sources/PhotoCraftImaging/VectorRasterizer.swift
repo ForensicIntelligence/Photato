@@ -60,6 +60,7 @@ public struct LayerMaskSampler: Sendable {
   private var pixel: MaskSampler?
   private let roundsShapeMaskDensity: Bool
   private let linkedPreviewMaskDepth: PixelDepth?
+  private let roundsRGB8VectorDensity: Bool
   private var vector: MaskSampler?
   private var featheredVector: VectorFeatherCoverage?
   var vectorFeatherSupport: [IntRect]? { featheredVector?.support }
@@ -122,8 +123,15 @@ public struct LayerMaskSampler: Sendable {
     roundsShapeMaskDensity = document.colorMode == .rgb && layer.shape != nil
       && document.depth == .u8 && layer.mask?.depth == .u8 && layer.effectiveMaskProperties.feather == 0
       && t.a == 1 && t.b == 0 && t.c == 0 && t.d == 1 && t.tx == t.tx.rounded() && t.ty == t.ty.rounded()
+    let rgb8 = document.colorMode == .rgb && document.depth == .u8
+    roundsRGB8VectorDensity = rgb8 && layer.vectorMask?.feather == 2.5
     guard let mask = layer.vectorMask, mask.enabled else { return }
     try mask.validate()
+    if let imported = mask.rawCoverage(in: document) {
+      vector = MaskSampler(vectorCoverage: imported.samples, mask: mask, x: imported.x, y: imported.y,
+        outside: imported.outside, rgb8: rgb8)
+      return
+    }
     let outside: Float = mask.path.isEmpty
       ? (mask.path.inverted ? 0 : 1)
       : (try VectorPathGeometry.filledRegion(mask.path).inverted ? 1 : 0)
@@ -135,7 +143,7 @@ public struct LayerMaskSampler: Sendable {
     if useBounded {
       if mask.feather > 0 {
         featheredVector = try VectorFeatherCoverage(mask: mask, width: document.width,
-          height: document.height, outside: outside, viewport: vectorViewport)
+          height: document.height, outside: outside, viewport: vectorViewport, rgb8: rgb8)
       } else {
         let surface = try VectorRasterizer.pagedCoverage(mask.path, width: document.width,
           height: document.height, emptyRevealsAll: true)
@@ -163,12 +171,13 @@ public struct LayerMaskSampler: Sendable {
         if value != outside { surface.setPixel(x: x, y: y, Pixel(value, value, value)) }
       }
     }
-    vector = MaskSampler(vectorCoverage: surface, mask: mask, padding: pad, outside: outside)
+    vector = MaskSampler(vectorCoverage: surface, mask: mask, x: -pad, y: -pad, outside: outside, rgb8: rgb8)
   }
   public func coverage(x: Double, y: Double) -> Float {
-    let coverage = featheredVector?.coverage(x: x, y: y) ?? vector?.coverage(x: x, y: y) ?? 1
-    let atCenter = (roundsShapeMaskDensity || linkedPreviewMaskDepth != nil)
+    let atCenter = (roundsShapeMaskDensity || linkedPreviewMaskDepth != nil || roundsRGB8VectorDensity)
       && x - floor(x) == 0.5 && y - floor(y) == 0.5
+    let coverage = featheredVector?.coverage(x: x, y: y)
+      ?? vector?.coverage(x: x, y: y, roundingDensityAsByte: roundsRGB8VectorDensity && atCenter) ?? 1
     return (pixel?.coverage(x: x, y: y, roundingDensityAsByte: roundsShapeMaskDensity && atCenter,
       sampleDepth: atCenter ? linkedPreviewMaskDepth : nil) ?? 1) * coverage
   }

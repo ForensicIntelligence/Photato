@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 925.** Editable Photoshop vector masks retain their saved raster coverage. [Qualification](docs/SOURCE_PUBLICATION_925.md).
+
 **Source checkpoint 924.** Warped Photoshop pixel layers reopen with editable vector masks. [Qualification](docs/SOURCE_PUBLICATION_924.md).
 
 **Source checkpoint 923.** Aligned RGB8 layer masks match the measured 2.5-pixel Feather response. [Qualification](docs/SOURCE_PUBLICATION_923.md).

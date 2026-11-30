@@ -5094,6 +5094,10 @@ Send `POST /v1/preferences/menus` with the latest revision and all settings. Tur
 
 An old revision returns HTTP 409, unsupported items return HTTP 422, and a successful request returns the persisted settings and new revision. These changes leave document history intact. [Menu qualification](SOURCE_PUBLICATION_899.md).
 
+### Saved Photoshop vector-mask coverage (build 925)
+
+PSD/PSB import, export and native archive 121 preserve the optional Photoshop RGB8 vector-mask coverage alongside the editable path. Whole-pixel movement retains this plane. Edits that deform the path regenerate it. [Qualification](SOURCE_PUBLICATION_925.md).
+
 ### Opening Photoshop layers with warped vector masks (build 924)
 
 PSD/PSB import through the desktop and the Photato and Adobe-compatible routes keeps the editable mask when Photoshop marks the old live shape controls invalid. [Qualification](SOURCE_PUBLICATION_924.md).

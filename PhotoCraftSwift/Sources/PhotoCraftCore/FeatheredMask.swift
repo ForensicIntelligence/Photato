@@ -344,8 +344,11 @@ package final class FeatheredMask: Sendable {
       area: area, cacheSide: Self.side, cacheSlots: Self.slots)
   }
 
-  package convenience init(vectorPlane: FeatherSamplePlane, radius: Double, outside: Float) {
-    let area = AreaMaskFeather(wideRadius: radius, width: vectorPlane.width, height: vectorPlane.height)
+  package convenience init(vectorPlane: FeatherSamplePlane, radius: Double, outside: Float, rgb8: Bool = false) {
+    let rgb8Area = rgb8
+      ? AreaMaskFeather(rgb8VectorRadius: radius, width: vectorPlane.width, height: vectorPlane.height)
+      : nil
+    let area = rgb8Area ?? AreaMaskFeather(wideRadius: radius, width: vectorPlane.width, height: vectorPlane.height)
     self.init(source: vectorPlane, radius: radius, outside: outside, edges: [], area: area,
       cacheSide: Self.vectorTileSide(radius: radius), cacheSlots: area == nil ? Self.slots : 16,
       measuredWeights: Self.measuredVectorWeights(radius))

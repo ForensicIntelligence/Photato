@@ -66,7 +66,10 @@ final class CompositionFacts {
       total += MaskSampler.maximumFeatherCacheBytes
     }
     if let vector=layer.vectorMask,vector.enabled {
-      if let bytes = sampler?.vectorFeatherBytes { total += bytes }
+      if vector.rawCoverage(in: document) != nil {
+        if vector.feather > 0 { total += MaskSampler.maximumFeatherCacheBytes }
+      }
+      else if let bytes = sampler?.vectorFeatherBytes { total += bytes }
       else if let source=sampler?.vectorTileSource {total += source.allocatedBytes}
       else if document.width<=Surface.maximumDensePixels/document.height {
         let pad=2*Int(ceil(vector.feather*3))

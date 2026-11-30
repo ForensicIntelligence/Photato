@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **924** · The 10 most recent entries, newest first.
+Source build **925** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 925 — Preserve Photoshop vector-mask coverage through editable saves
+
+Photato keeps the raster coverage saved with an editable Photoshop vector mask. The mask path stays editable. Whole-pixel moves carry the saved coverage with the path, and geometry changes regenerate the coverage.
+
+Four Photoshop RGB8 captures matched in PSD and PSB on both architectures. Each format matched all 17,762 editable raster pixels, 14,013 stored mask samples and 92,960 merged pixels. A separate reopen and nudge matched the vector path, stored mask and all 23,240 merged pixels in each format.
+
+Both architectures passed 873 selected tests. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 cfe5a31239a2fe33b4d3b359ce5840d591b3e92eb78da737b9f7d11231e24991.
+
+**Development progress.** 24d 21h 38m 9s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-925) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_925.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 924 — Reopen pixel layers with warped vector masks
 
@@ -111,15 +123,3 @@ Both architectures passed 860 selected tests. The output audit recorded 109 pass
 **Development progress.** 24d 19h 15m 0s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-916) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_916.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 915 — Resize large linked feathered masks
-
-Bicubic Free Transform now resizes eligible linked raster masks in tiles. The same scaling phase applies to the visible preview and the saved mask. Feather remains editable.
-
-A 300,000 × 300,000 native document reopened with an editable 225,000 × 225,000 mask and the original 3.5 px Feather. An 8,128 × 8,128 PSB reopened with an exact 6,096 × 6,096 mask. Both optimized slices also reproduced the two previously captured Photoshop RGB8 scales.
-
-Both architectures passed 859 selected tests. The output audit recorded 106 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 f342f410e59a95125d3cb68bbf91459111d6446c818c4d7d27dd9c398ba31db8.
-
-**Development progress.** 24d 18h 58m 9s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-915) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_915.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

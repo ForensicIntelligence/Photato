@@ -283,6 +283,7 @@ extension CraftDocument {
       bytes += layer.nativeMode?.mappedComponentSampleBytes ?? 0
       if case .raster(let s) = layer.content { account(s) }
       if let s = layer.mask { account(s) }
+      if let coverage = layer.vectorMask?.importedCoverage { account(coverage.samples) }
       if let s = layer.smartFilters?.mask { account(s) }
       for s in layer.video?.frames.storedSurfaces ?? [] { account(s) }
     }
@@ -304,6 +305,7 @@ extension CraftDocument {
       bytes += layer.nativeMode?.mappedComponentIndexBytes ?? 0
       if case .raster(let s)=layer.content {account(s)}
       if let s=layer.mask {account(s)};if let s=layer.smartFilters?.mask {account(s)}
+      if let coverage = layer.vectorMask?.importedCoverage { account(coverage.samples) }
       for s in layer.video?.frames.storedSurfaces ?? [] {account(s)}
     }
     for c in alphaChannels ?? [] {account(c.pixels)}

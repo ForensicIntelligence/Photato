@@ -122,6 +122,18 @@ struct AreaMaskFeather: Sendable {
     }
   }
 
+  init?(rgb8VectorRadius radius: Double, width: Int, height: Int) {
+    guard radius == 2.5, let widths = Self.measuredFractionalWidths(at: radius) else { return nil }
+    self.widths = widths
+    integerDepth = .u8
+    taps = nil
+    quarterPixel = false
+    streamed = false
+    extendEdges = false
+    let pad = widths.reduce(0) { $0 + $1 / 2 }
+    bounds = .init(x: -pad, y: -pad, width: width + 2 * pad, height: height + 2 * pad)
+  }
+
   init?(wideRadius radius: Double, width: Int, height: Int) {
     guard radius > 100, let widths = Self.widths(at: radius) else { return nil }
     self.widths = widths

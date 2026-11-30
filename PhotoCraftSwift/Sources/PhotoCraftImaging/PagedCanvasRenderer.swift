@@ -506,7 +506,8 @@ enum PagedCanvasRenderer {
           layer.sourceProjection == nil, layer.coordinateTransform == .identity, layer.blendMode != .dissolve
         else { return nil }
         if let vector = layer.vectorMask, vector.enabled, vector.density > 0 {
-          guard vector.feather > 0, let rect = VectorRasterizer.integerRectangle(vector.path) else { return nil }
+          guard vector.rawCoverage(in: document) == nil, vector.feather > 0,
+            let rect = VectorRasterizer.integerRectangle(vector.path) else { return nil }
           let cacheSide = FeatheredMask.vectorTileSide(radius: vector.feather)
           let radius = Int(MaskSampler.featherDamageRadius(vector.feather)) + 1
           shapes.append((rect, radius + cacheSide, cacheSide / Surface.tileSide))

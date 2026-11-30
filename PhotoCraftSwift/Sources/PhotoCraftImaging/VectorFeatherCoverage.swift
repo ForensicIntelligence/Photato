@@ -17,8 +17,11 @@ struct VectorFeatherCoverage: Sendable {
   var isIdentity: Bool { density == 0 || (!isRegionLimited && plane.isConstantOutside && adjustedOutside == 1) }
   var adjustedOutside: Float { adjusted(plane.implicitInterior) }
 
-  init(mask: VectorMask, width: Int, height: Int, outside: Float, viewport: IntRect? = nil) throws {
+  private let roundsRGB8Density: Bool
+
+  init(mask: VectorMask, width: Int, height: Int, outside: Float, viewport: IntRect? = nil, rgb8: Bool = false) throws {
     density = mask.density
+    roundsRGB8Density = rgb8 && mask.feather == 2.5
     isRegionLimited = viewport != nil
     let radius = Int(MaskSampler.featherDamageRadius(mask.feather))
     // Bilinear sampling at a document edge can touch one additional position.
@@ -64,7 +67,7 @@ struct VectorFeatherCoverage: Sendable {
       rawSupport = pieces.rawSupport
       prefersUniformTiles = window == nil && pieces.solidTiles >= 256
     }
-    plane = FeatheredMask(vectorPlane: source, radius: mask.feather, outside: outside)
+    plane = FeatheredMask(vectorPlane: source, radius: mask.feather, outside: outside, rgb8: rgb8)
     maximumResidentBytes = residentBytes + plane.maximumResidentBytes
     if !hasSamples {
       support = []
@@ -88,14 +91,15 @@ struct VectorFeatherCoverage: Sendable {
 
   func coverage(x: Double, y: Double) -> Float {
     if density == 0 { return 1 }
-    return adjusted(plane.sampleInSource(x: x + Double(padding), y: y + Double(padding)))
+    return adjusted(plane.sampleInSource(x: x + Double(padding), y: y + Double(padding)),
+      atPixelCenter: x - floor(x) == 0.5 && y - floor(y) == 0.5)
   }
 
   func constantCoverage(in region: IntRect) -> Float? {
     if density == 0 { return 1 }
     guard !isRegionLimited else { return nil }
     let padded = IntRect(x: region.x + padding, y: region.y + padding, width: region.width, height: region.height)
-    return plane.constantVectorCoverage(in: padded).map(adjusted)
+    return plane.constantVectorCoverage(in: padded).map { adjusted($0) }
   }
 
   func tileSignature(in region: IntRect) -> FeatheredMask.VectorTileSignature? {
@@ -126,8 +130,11 @@ struct VectorFeatherCoverage: Sendable {
     }
   }
 
-  private func adjusted(_ raw: Float) -> Float {
-    density == 1 ? raw : 1 - density * (1 - raw)
+  private func adjusted(_ raw: Float, atPixelCenter: Bool = true) -> Float {
+    if roundsRGB8Density && atPixelCenter {
+      return NormalLayerComposite.clippedMaskCoverage(raw, density: density, depth: .u8)
+    }
+    return density == 1 ? raw : 1 - density * (1 - raw)
   }
 
   private struct RawSupport {

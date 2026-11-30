@@ -148,15 +148,78 @@ public struct NamedPath: Codable, Equatable, Identifiable, Sendable {
     self.isWorkPath = isWorkPath
   }
 }
+/// Raw coverage saved by the source application, before Density or Feather.
+package struct ImportedVectorMaskCoverage: Codable, Equatable, Sendable {
+  package static let archiveVersion = 121
+  package let samples: Surface
+  package private(set) var x: Int
+  package private(set) var y: Int
+  package let outside: Float
+  let canvasWidth: Int
+  let canvasHeight: Int
+
+  package init(samples: Surface, x: Int, y: Int, outside: Float, canvasWidth: Int, canvasHeight: Int) {
+    self.samples = samples
+    self.x = x
+    self.y = y
+    self.outside = outside
+    self.canvasWidth = canvasWidth
+    self.canvasHeight = canvasHeight
+  }
+
+  private var validBounds: Bool {
+    [Double(x), Double(y), Double(x) + Double(samples.width), Double(y) + Double(samples.height)]
+      .allSatisfy { abs($0) <= 1_000_000 }
+  }
+
+  func validate() throws {
+    guard validBounds, samples.depth == .u8, samples.colorEncoding == .sRGB,
+      outside == 0 || outside == 1, (1...Surface.maxDimension).contains(canvasWidth),
+      (1...Surface.maxDimension).contains(canvasHeight)
+    else { throw CraftError.invalid("Invalid imported vector mask coverage.") }
+    try samples.validated()
+  }
+
+  func following(_ old: VectorPath, to new: VectorPath) -> Self? {
+    if old == new { return self }
+    guard let from = old.components.lazy.compactMap({ $0.knots.first?.anchor }).first,
+      let to = new.components.lazy.compactMap({ $0.knots.first?.anchor }).first
+    else { return nil }
+    let dx = (to.x - from.x).rounded(), dy = (to.y - from.y).rounded()
+    guard abs(dx) <= 2_000_000, abs(dy) <= 2_000_000,
+      old.transformed(.translation(dx, dy)) == new
+    else { return nil }
+    var moved = self
+    moved.x += Int(dx)
+    moved.y += Int(dy)
+    return moved.validBounds ? moved : nil
+  }
+}
+
 public struct VectorMask: Codable, Equatable, Sendable {
   public static let featherRange: ClosedRange<Double> = 0...1000
 
-  public var path: VectorPath
+  public var path: VectorPath {
+    didSet {
+      if let importedCoverage {
+        self.importedCoverage = importedCoverage.following(oldValue, to: path)
+      }
+    }
+  }
+  package var importedCoverage: ImportedVectorMaskCoverage?
   public var enabled = true
   public var linked = true
   public var density: Float = 1
   public var feather: Double = 0
   public init(path: VectorPath = VectorPath()) { self.path = path }
+
+  package func rawCoverage(in document: CraftDocument) -> ImportedVectorMaskCoverage? {
+    guard let importedCoverage, document.colorMode == .rgb, document.depth == .u8,
+      document.width == importedCoverage.canvasWidth, document.height == importedCoverage.canvasHeight
+    else { return nil }
+    return importedCoverage
+  }
+
   public func validate() throws {
     try path.validate()
     guard density.isFinite, (0...1).contains(density), feather.isFinite, Self.featherRange.contains(feather)

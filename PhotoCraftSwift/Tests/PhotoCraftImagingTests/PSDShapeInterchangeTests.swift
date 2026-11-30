@@ -52,6 +52,87 @@ final class PSDShapeInterchangeTests: XCTestCase {
     }
   }
 
+  func testImportedVectorCoverageSurvivesEditableSavesAndIntegralWarp() throws {
+    var document = try CraftDocument(width: 32, height: 32)
+    let raster = try Surface(width: 18, height: 18, fill: .white)
+    var layer = Layer(name: "Raster with authored path coverage", content: .raster(raster))
+    layer.x = 2
+    layer.y = 3
+    let path = try ShapeGeometry(width: 7, height: 5).path().transformed(.translation(7, 9))
+    var vector = VectorMask(path: path)
+    vector.feather = 2.5
+    vector.density = 0.8
+    let coverage = try Surface(width: 7, height: 5).compositingPixels(
+      in: .init(x: 0, y: 0, width: 7, height: 5)
+    ) { x, y, _ in
+      let value = Float((x * 26 + y * 41 + 13) % 256) / 255
+      return Pixel(value, value, value)
+    }
+    vector.importedCoverage = .init(samples: coverage, x: 7, y: 9, outside: 0, canvasWidth: 32, canvasHeight: 32)
+    layer.vectorMask = vector
+    document.layers = [layer]
+    document.activeLayerID = layer.id
+    XCTAssertEqual(document.minimumArchiveVersion, 121)
+    let preview = try Renderer.composite(document)
+    let samples = (2..<18).map { UInt8((preview.pixel(x: $0, y: 11).a * 255).rounded()) }
+    XCTAssertEqual(samples, [53, 57, 61, 69, 79, 90, 101, 108, 112, 110, 104, 95, 84, 73, 65, 58])
+
+    var translucent = document
+    var partialRaster = raster
+    partialRaster.setPixel(x: 8, y: 8, Pixel(1, 1, 1, 197 / 255))
+    translucent.layers[0].content = .raster(partialRaster)
+    let partialPreview = try Renderer.composite(translucent)
+    // The saved RGB8 mask byte is rounded before multiplication by source alpha.
+    XCTAssertEqual(UInt8((partialPreview.pixel(x: 10, y: 11).a * 255).rounded()), 87)
+
+    let native = try NativeArchive.decode(NativeArchive.encode(document))
+    XCTAssertEqual(native, document)
+    for format in [PSDFileFormat.psd, .psb] {
+      let reopened = try PSDCodec.read(PSDCodec.writeRasterLayers(document, compression: .rle, format: format))
+      XCTAssertNil(reopened.layers[0].mask)
+      XCTAssertEqual(reopened.layers[0].vectorMask, vector)
+      XCTAssertEqual(try Renderer.composite(reopened), preview)
+    }
+
+    var warp = try WarpDefinition().custom(width: 18, height: 18)
+    let mesh = try XCTUnwrap(warp.mesh)
+    warp.mesh?.points = mesh.points.map { PathPoint($0.x + 3, $0.y + 1) }
+    let moved = try WarpEdit.prepare(document, layerID: layer.id, warp: warp).result
+    let translated = try XCTUnwrap(moved.layers[0].vectorMask?.importedCoverage)
+    XCTAssertEqual([translated.x, translated.y], [10, 10])
+    XCTAssertEqual(translated.samples, coverage)
+
+    var edited = moved
+    edited.layers[0].vectorMask?.path = vector.path.transformed(.translation(3.25, 1))
+    XCTAssertNil(edited.layers[0].vectorMask?.importedCoverage)
+    XCTAssertNotNil(edited.layers[0].vectorMask)
+    XCTAssertLessThan(edited.minimumArchiveVersion, 121)
+  }
+
+  func testImportedVectorCoverageRendersOnlyVisibleRegionOnMaximumCanvas() throws {
+    let side = Surface.maxDimension
+    var document = try CraftDocument(width: side, height: side)
+    let origin = PathPoint(200_000, 100_000)
+    var layer = Layer(name: "Small layer on large canvas", content: .raster(try Surface(width: 18, height: 18, fill: .white)))
+    layer.x = Int(origin.x)
+    layer.y = Int(origin.y)
+    let path = try ShapeGeometry(width: 7, height: 5).path().transformed(.translation(origin.x + 4, origin.y + 4))
+    var mask = VectorMask(path: path)
+    mask.feather = 2.5
+    let plane = try Surface(width: 7, height: 5, fill: .white)
+    mask.importedCoverage = .init(samples: plane, x: layer.x + 4, y: layer.y + 4, outside: 0,
+      canvasWidth: side, canvasHeight: side)
+    layer.vectorMask = mask
+    document.layers = [layer]
+    document.activeLayerID = layer.id
+
+    let viewport = IntRect(x: layer.x, y: layer.y, width: 18, height: 18)
+    let rendered = try Renderer.composite(document, region: viewport)
+    XCTAssertGreaterThan(rendered.pixel(x: layer.x + 7, y: layer.y + 6).a, 0.5)
+    XCTAssertLessThan(rendered.pixel(x: layer.x + 7, y: layer.y + 6).a, 1)
+    XCTAssertLessThan(rendered.allocatedBytes, 200_000)
+  }
+
   func testRGB8NormalShapeOpacityMatchesAuthoredCompositeSamples() throws {
     let samples: [([(Pixel, UInt8)], [UInt8])] = [
       // psd-tools fixture stroke.psd, Rectangle 1 at (45,44).

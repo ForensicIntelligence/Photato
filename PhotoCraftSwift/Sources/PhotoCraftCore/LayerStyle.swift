@@ -176,6 +176,9 @@ public struct LayerStyle: Codable, Equatable, Sendable {
 extension CraftDocument {
   public var requiresLayerStylesArchive: Bool { layers.contains { $0.style != nil } }
   public var minimumArchiveVersion: Int {
+    if layers.contains(where: { $0.vectorMask?.importedCoverage != nil }) {
+      return ImportedVectorMaskCoverage.archiveVersion
+    }
     if requiresVectorMaskWarpArchive { return WarpEdit.vectorMaskArchiveVersion }
     if requiresCircularArchArchive { return ArchWarpGeometry.archiveVersion }
     var lensVersion = 0
