@@ -1,3 +1,15 @@
+## 2026-11-30 — Step 902 — Match Photoshop’s Blur More and keep the filter editable
+
+Blur More now uses the measured Photoshop operation at RGB8, RGB16 and RGB32. The filter stays editable in PSD and PSB and works through the native editor and both local APIs.
+
+All 93,540 pixels and all 41,870 affected pixels match across eleven owned Photoshop examples. They include an RGB8 selection, dense HDR colour, translucent layers and sparse RGB32 opacity. All four Smart Filter controls match the 1,280-pixel reference. Build 901 matched zero pixels while the filter was visible or its black mask bypassed.
+
+The Xcode Debug app and all 765 selected optimized tests passed on Apple Silicon and translated Intel. Each optimized architecture passed 128 recent checks and 12 additional layer placement and trimming checks. Independent replay verified both slices against the same Photoshop samples. The signed Universal macOS 14+ ZIP passed both offscreen launches. SHA-256 `788b9f02c64418298b7103e2d897c093f1e51da269750c4e16ed9aeb1afbfe89`.
+
+**Development progress.** 24d 11h 28m 10s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-902) · [Qualification](SOURCE_PUBLICATION_902.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-29 — Step 901 — Preserve exact pixels when Smart Filters are hidden
 
 Hiding a Smart Filter stack or fully masking it now preserves the exact unfiltered Smart Object composite. The filters and mask stay editable and can be restored without reapplying them.
@@ -3933,13 +3945,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:901 -->
+<!-- current-status-step:902 -->
 
-Hiding a Smart Filter stack or fully masking it now preserves the exact unfiltered Smart Object composite. The filters and mask stay editable and can be restored without reapplying them.
+Blur More now uses the measured Photoshop operation at RGB8, RGB16 and RGB32. The filter stays editable in PSD and PSB and works through the native editor and both local APIs.
 
-On the 1,280-pixel translucent reference, both controls match the stored Photoshop RGB8 and alpha samples across the full image. Build 900 already matched those stored samples. The new build also preserves all 1,280 internal Float32 pixels, up from 1,232. Visible Blur More and bypassing its black mask both remain below the output threshold.
+All 93,540 pixels and all 41,870 affected pixels match across eleven owned Photoshop examples. They include an RGB8 selection, dense HDR colour, translucent layers and sparse RGB32 opacity. All four Smart Filter controls match the 1,280-pixel reference. Build 901 matched zero pixels while the filter was visible or its black mask bypassed.
 
-[Development record](DEVLOG.md#dev-step-901) · [Qualification](SOURCE_PUBLICATION_901.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-902) · [Qualification](SOURCE_PUBLICATION_902.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <!-- current-status:end -->
 
@@ -5047,6 +5059,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 899 | [Customize application menu visibility and colors](DEVLOG.md#dev-step-899) |
 | 2026-11-29 | 900 | [Match the Shape Blur footprint for non-square presets](DEVLOG.md#dev-step-900) |
 | 2026-11-29 | 901 | [Preserve exact pixels when Smart Filters are hidden](DEVLOG.md#dev-step-901) |
+| 2026-11-30 | 902 | [Match Photoshop’s Blur More and keep the filter editable](DEVLOG.md#dev-step-902) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

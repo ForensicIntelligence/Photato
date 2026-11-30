@@ -1,5 +1,6 @@
 import Foundation
 import PhotoCraftCore
+import PhotoCraftImaging
 
 extension SmartFilterStack {
   var apiState: [String: Any] {
@@ -50,8 +51,10 @@ extension SmartFilterStack {
         "limits":"Other filter families, non-RGB and Warp retain separate limits. Mask Feather affects the projected support of sparse RGB stacks. Embedded source64MiB and owned-content256MiB remain independent; dense capacity, RSS, throughput and Photoshop/platform parity remain open."],
       "order": "filters is application order, bottom first. set replaces the list, permitting edit, reorder, remove and per-filter enable/blend/opacity. null clears the stack.",
       "masks": "First filter creates a white mask, or uses current selection. Mask painting uses document coordinates and respects selection. Feather accepts 0–1,000 px. Read layers[].smartFilters for state; set accepts enabled, filters and mask settings only.",
-      "persistence": "Native15 archives retain editable stacks. Supported PSD filters use filterFX/FEid. Raster exports render the result.",
-      "limitations": "See filters.kinds for the current native catalogue; Photoshop pixel equality and independent Smart Filter interchange remain unqualified. Average has no qualified PSD descriptor and rejects layered export. Unsupported mask tools reject."]
+      "photoshopInterchange": ["formats": ["psd", "psb"], "filterKinds": PSDCodec.supportedSmartFilterKinds.map(\.rawValue),
+        "metadata": "Editable filterFX/FEid records. Additional mask and linked-source restrictions apply."],
+      "persistence": "Native archives retain editable stacks. Eligible Photoshop files retain supported filters. Raster exports render the result.",
+      "limitations": "See filters.kinds for the native catalogue. Average has no qualified PSD descriptor and rejects layered export. Unsupported mask tools reject."]
   }
 }
 

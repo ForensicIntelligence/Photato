@@ -368,14 +368,14 @@ public struct PhotoshopActionProgram: Sendable {
       return .colorLookup(.init(lut:try ColorLUTFile.read(bytes,name:filename),interpolation:.tetrahedral,dither:fields["dither"]?.boolean ?? true))
     }
     if let adjustment = try classicAdjustment(event, fields: fields, metadata: metadata) { return .adjustment(adjustment) }
-    let filterAliases: [String: RasterFilter.Kind] = ["$Avrg": .average, "boxblur": .boxBlur]
+    let filterAliases: [String: RasterFilter.Kind] = ["$Avrg": .average, "boxblur": .boxBlur, "$BlrM": .blurMore]
     if let kind = filterAliases[event] ?? RasterFilter.Kind(rawValue: event) {
       guard kind != .perspectiveWarp else { throw CraftError.unsupported("Adobe Perspective Warp action descriptors are not implemented. Use Photato filter.apply with plane settings.") }
       guard kind != .puppetWarp else { throw CraftError.unsupported("Adobe Puppet Warp action descriptors are not implemented. Use Photato filter.apply with a pin program.") }
       guard kind != .cameraRaw else { throw CraftError.unsupported("Adobe Camera Raw action descriptors are not supported. Use the published /v2/edit subset or Photato filter.apply.") }
       guard kind != .liquify else { throw CraftError.unsupported("Adobe Liquify mesh descriptors are not supported. Use Photato filter.apply with a Liquify program.") }
       var filter = RasterFilter(kind)
-      let parameters = kind.parameters.subtracting(["seed"])
+      let parameters: Set<String> = kind == .blurMore ? [] : kind.parameters.subtracting(["seed"])
       try known(fields, keys: metadata.union(parameters))
       func number(_ name: String, unit: String? = nil) throws -> Double {
         if let unit {
@@ -410,7 +410,8 @@ public struct PhotoshopActionProgram: Sendable {
         default: throw CraftError.unsupported("Unknown noise distribution.")
         }
       case .shadowsHighlights:throw CraftError.unsupported("Shadows/Highlights ActionJSON descriptors remain unqualified; use the Photato API.")
-      case .blur, .blurMore, .radialBlur, .shapeBlur, .smartBlur, .surfaceBlur, .despeckle, .dustAndScratches, .median, .sharpen, .sharpenEdges, .sharpenMore: throw CraftError.unsupported("These Blur/Noise/Sharpen ActionJSON descriptors are not qualified; use the Photato API.")
+      case .blurMore: break
+      case .blur, .radialBlur, .shapeBlur, .smartBlur, .surfaceBlur, .despeckle, .dustAndScratches, .median, .sharpen, .sharpenEdges, .sharpenMore: throw CraftError.unsupported("These Blur/Noise/Sharpen ActionJSON descriptors are not qualified; use the Photato API.")
       case .customFilter, .hsbHsl, .maximum, .minimum, .offset, .deInterlace, .ntscColors: throw CraftError.unsupported("Other/Video ActionJSON descriptors are not qualified; use the Photato API.")
       case .clouds, .differenceClouds, .fibers, .lensFlare: throw CraftError.unsupported("Render actionJSON descriptors are not qualified; use the Photato API.")
       case .diffuse, .emboss, .extrude, .findEdges, .oilPaint, .solarize, .tiles, .traceContour, .wind: throw CraftError.unsupported("Stylize actionJSON descriptors are not qualified; use the Photato API.")

@@ -1,0 +1,176 @@
+{
+  "source": "Owned test charts opened, filtered and saved by Photoshop 2026",
+  "encoding": "Straight RGBA. RGB32 samples are linear IEEE Float32. RGB16 and RGB32 words use little endian.",
+  "filter": "Filter > Blur > Blur More",
+  "method": "Open the independent chart, save an unfiltered copy, apply Blur More and save an edited copy. Extract editable layer planes when present. Opaque flat PSDs use stored RGB and reconstructed full alpha. Pixels outside the recorded layer rectangle are transparent black. Hidden RGB values in stored samples are retained.",
+  "cases": [
+    {
+      "name": "rgba8",
+      "width": 83,
+      "height": 57,
+      "depth": 8,
+      "files": {
+        "Unfiltered": {
+          "file": "rgba8-input.rgba",
+          "rawSHA256": "3f1c099a41ac26094e61d44fdbb9ead6d8a264b0b829a7c7c1cb0bfda4ed0cd0",
+          "adobeDocumentSHA256": "43f0894191f9c2ece8332615e575be3c475d010b80c738ce54640e3b94f29e44"
+        },
+        "BlurMore": {
+          "file": "rgba8-reference.rgba",
+          "rawSHA256": "fb77a32353acca54effb1fe843c99a0d1e037ebe5ffc8351cb4549c2c11e1c78",
+          "adobeDocumentSHA256": "edc34816f05e01b3a565b9234e5ccd81f71ba05191aa93f3db8602ec3a760f78"
+        }
+      }
+    },
+    {
+      "name": "rgba16",
+      "width": 83,
+      "height": 57,
+      "depth": 16,
+      "files": {
+        "Unfiltered": {
+          "file": "rgba16-input.rgba",
+          "rawSHA256": "20579fc8b46b4b9b5fda367332d8dccc66501b8253b518425f8183288bb1e1cb",
+          "adobeDocumentSHA256": "b23d9aef94ff68154cabf9263aae705e62c8d755af5d507807c4bd8195159c7a"
+        },
+        "BlurMore": {
+          "file": "rgba16-reference.rgba",
+          "rawSHA256": "9acecf9b395d99807b9118c8a7e3237eb03c62e6e60b126639728c7b5e15e176",
+          "adobeDocumentSHA256": "0c41d1da9999aa8780dc55df67a5191b1d04654f23e0a9ff6c203edc565163b0"
+        }
+      }
+    },
+    {
+      "name": "edges-rgb8",
+      "width": 83,
+      "height": 57,
+      "depth": 8,
+      "files": {
+        "Unfiltered": {
+          "file": "edges-rgb8-input.rgba",
+          "rawSHA256": "f9b7c2034f7c589a11187f8f6558d9258017e1b4c05728f8ece630b9152f0070",
+          "adobeDocumentSHA256": "87d14e3d149d242494563787afba3524f76217329d49cc5ee1d8f64a592990a5"
+        },
+        "BlurMore": {
+          "file": "edges-rgb8-reference.rgba",
+          "rawSHA256": "80a2e9271c9c7804a71c63e66be555604919909f38083910659bf409c3905cbe",
+          "adobeDocumentSHA256": "9347085aa4575305f446eb0fa03b86a3b6dbd3bf317493c622200e77f7b4ff38"
+        }
+      }
+    },
+    {
+      "name": "impulse-rgb32",
+      "width": 100,
+      "height": 100,
+      "depth": 32,
+      "files": {
+        "Unfiltered": {
+          "file": "impulse-rgb32-input.rgba",
+          "rawSHA256": "03d6028429517289b0c4ac03f491839eba785274fb9950fbf799fb901e5dc907",
+          "adobeDocumentSHA256": "f154d82494d671f6c5a479600ee95ef53bb858b3890400e918cfa790caa713c0"
+        },
+        "BlurMore": {
+          "file": "impulse-rgb32-reference.rgba",
+          "rawSHA256": "32545e7060ef3d95924462d008ee8d25f21e354fda14f0925d9b78306dcfe209",
+          "adobeDocumentSHA256": "34f91758afd1065b5a1a84e84e0a51a3203fdff189823f7d11b6e46a95c3af82"
+        }
+      }
+    },
+    {
+      "name": "dense-opaque-rgb32",
+      "width": 113,
+      "height": 71,
+      "depth": 32,
+      "files": {
+        "Unfiltered": {
+          "file": "dense-opaque-rgb32-input.rgba",
+          "rawSHA256": "c706b896543c729039e9c11144157a858893ed9ff702dd15fa93244a566b1d4b",
+          "adobeDocumentSHA256": "d6e60d973abf752a03ec4080bf238ff06a35f2f720b9e9b456d46ccff3274fd4"
+        },
+        "BlurMore": {
+          "file": "dense-opaque-rgb32-reference.rgba",
+          "rawSHA256": "94e0af64ca68622b025a8e462745f0a1474e7ef19dace0f1a33f5035131b2f5f",
+          "adobeDocumentSHA256": "491dbfcda789af004227540aa5c492de07175370e50a2b919199d0d61df0efe2"
+        }
+      }
+    },
+    {
+      "name": "dense-alpha-rgb32",
+      "width": 113,
+      "height": 71,
+      "depth": 32,
+      "files": {
+        "Unfiltered": {
+          "file": "dense-alpha-rgb32-input.rgba",
+          "rawSHA256": "cdd81dae0a9f312d7d4dc4b56e54cfa4176afeb7f26c8c72cd17b52de8cd447c",
+          "adobeDocumentSHA256": "f8c1f960ae041f4ee23d935a0b33ef22c928dea221ac61dcf609db45a0bbd53d"
+        },
+        "BlurMore": {
+          "file": "dense-alpha-rgb32-reference.rgba",
+          "rawSHA256": "55b80b31f68764648424623e4cde718b5bd699dc272496d44a02387c824799f1",
+          "adobeDocumentSHA256": "a1a1daf950c75fcbc6051426f6582d41d378a0dbd054c34bb678081a5439e24c"
+        }
+      }
+    },
+    {
+      "name": "isolated-color-rgb32",
+      "width": 115,
+      "height": 87,
+      "depth": 32,
+      "files": {
+        "Unfiltered": {
+          "file": "isolated-color-rgb32-input.rgba",
+          "rawSHA256": "042c7816dcb188a61b19adce184c9c0595083c91fa62ee2981166630eb07ccdd",
+          "adobeDocumentSHA256": "6020887925134ee025ed947cc190660fe70767403f481096a4c5cd4473b8631b"
+        },
+        "BlurMore": {
+          "file": "isolated-color-rgb32-reference.rgba",
+          "rawSHA256": "32bf0e24eb6c7c69e3bbb6a122f64ac108006b9d0b55688e01dd36eeb2b13f2d",
+          "adobeDocumentSHA256": "05f6e42a40d6bfceafd6e141b60a3abd4bf260614a1ec704b2d1162987b217a7"
+        }
+      }
+    },
+    {
+      "name": "paired-color-rgb32",
+      "width": 169,
+      "height": 141,
+      "depth": 32,
+      "files": {
+        "Unfiltered": {
+          "file": "paired-color-rgb32-input.rgba",
+          "rawSHA256": "49f78ca0a613fcd4381a4ccaa4c4d1af59b188fb21cfa883facd0e9b33a8bf91",
+          "adobeDocumentSHA256": "6e0b1a8bc382241edf14db9a0aaf68d5705a6c6460487985cc96b8c729024834"
+        },
+        "BlurMore": {
+          "file": "paired-color-rgb32-reference.rgba",
+          "rawSHA256": "36705a13f773df915377582c5c8f8e831d92501f8a0948023fc2d17444b10100",
+          "adobeDocumentSHA256": "69f5f051916270b86488c4e769fc8a251c21ba6ea0d2deb160d1368e930da44b"
+        }
+      }
+    },
+    {
+      "name": "sparse-opacity-rgb32",
+      "width": 115,
+      "height": 87,
+      "depth": 32,
+      "files": {
+        "Unfiltered": {
+          "file": "sparse-opacity-rgb32-input.rgba",
+          "rawSHA256": "a2a7ef05d9c8dbaff1f8eec5195ba4657f9aa93f89d70be867bcbf51f20e53be",
+          "adobeDocumentSHA256": "bf6675b0666e411f82dbd2b0e578a88f486f4875a0378614ae8490e6989d0c03"
+        },
+        "BlurMore": {
+          "file": "sparse-opacity-rgb32-reference.rgba",
+          "rawSHA256": "18d589352e903dd7fea3b41b1bbfe0f9c98a0c09298c952f1312bb2cda419861",
+          "adobeDocumentSHA256": "995fe406690bcb82c1babd8fcd5dd4ae3b400af2c2de467481427b0e46414988"
+        }
+      },
+      "storedLayerBounds": {
+        "x": 3,
+        "y": 3,
+        "width": 105,
+        "height": 81
+      }
+    }
+  ]
+}

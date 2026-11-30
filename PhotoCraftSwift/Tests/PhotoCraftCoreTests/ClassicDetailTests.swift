@@ -17,11 +17,96 @@ final class ClassicDetailTests:XCTestCase {
       let f=try RasterFilter.decodeJSON(JSONSerialization.data(withJSONObject:row["filter"]!)),name=row["name"] as! String
       let actual=try ClassicDetailEngine.render(source,kind:f.kind,settings:f.classicDetail!).rgbaData(depth:.u8),expected=try Data(contentsOf:root.appendingPathComponent(name+".rgba"))
       let diffs=zip(actual,expected).map{abs(Int($0)-Int($1))},count=diffs.filter{$0>0}.count,maxDiff=diffs.max() ?? 0
-      measurements.append(["name":name,"differentSamples":count,"maximumByteDifference":maxDiff]);XCTAssertEqual(actual.count,expected.count);XCTAssertEqual(count,0,"\(name), max \(maxDiff)")
+      measurements.append(["name":name,"differentSamples":count,"maximumByteDifference":maxDiff])
+      XCTAssertEqual(actual.count,expected.count)
+      if f.kind == .blurMore {
+        // This one Rust fixture records the former Gaussian approximation.
+        // The current operation is checked against owned Photoshop captures below.
+        XCTAssertGreaterThan(count,0,"Blur More still uses the legacy Gaussian output")
+      } else {
+        XCTAssertEqual(count,0,"\(name), max \(maxDiff)")
+      }
     }
     let folder=URL(fileURLWithPath:#filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("artifacts/classic-detail-oracle-comparisons");try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
     try JSONSerialization.data(withJSONObject:measurements,options:[.prettyPrinted,.sortedKeys]).write(to:folder.appendingPathComponent(UUID().uuidString+".json"))
   }
+  func testBlurMoreMatchesOwnedPhotoshopPixelsAtAllDepths() throws {
+    struct Fixture: Decodable {
+      struct Samples: Decodable { let file: String }
+      let name: String
+      let width: Int
+      let height: Int
+      let depth: Int
+      let files: [String: Samples]
+      let storedLayerBounds: IntRect?
+    }
+    struct References: Decodable { let cases: [Fixture] }
+    let file = try XCTUnwrap(Bundle.module.url(forResource:"provenance", withExtension:"json",
+                                              subdirectory:"Fixtures/BlurMoreOwned"))
+    let references = try JSONDecoder().decode(References.self, from:Data(contentsOf:file))
+    let directory = file.deletingLastPathComponent()
+    XCTAssertEqual(references.cases.map(\.depth).sorted(), [8,8,16,32,32,32,32,32,32])
+    for fixture in references.cases {
+      let depth: PixelDepth = fixture.depth == 8 ? .u8 : fixture.depth == 16 ? .u16 : .f32
+      let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+      let unfiltered = try XCTUnwrap(fixture.files["Unfiltered"])
+      let filtered = try XCTUnwrap(fixture.files["BlurMore"])
+      let initial = try Data(contentsOf:directory.appendingPathComponent(unfiltered.file))
+      let expected = try Data(contentsOf:directory.appendingPathComponent(filtered.file))
+      let sampleBytes = fixture.depth/8
+      XCTAssertEqual(initial.count,fixture.width*fixture.height*4*sampleBytes)
+      XCTAssertEqual(initial.count,expected.count)
+      var pixels = try Surface(width:fixture.width,height:fixture.height,depth:depth,colorEncoding:encoding)
+      initial.withUnsafeBytes { bytes in
+        func channel(_ index:Int) -> Float {
+          if depth == .u8 { return Float(bytes[index]) / 255 }
+          if depth == .u16 {
+            let word = bytes.loadUnaligned(fromByteOffset:index*2,as:UInt16.self)
+            return Float(UInt16(littleEndian:word)) / 65535
+          }
+          let word = bytes.loadUnaligned(fromByteOffset:index*4,as:UInt32.self)
+          return Float(bitPattern:UInt32(littleEndian:word))
+        }
+        for y in 0..<fixture.height {
+          for x in 0..<fixture.width {
+            let i = 4*(y*fixture.width+x)
+            let pixel = Pixel(channel(i),channel(i+1),channel(i+2),channel(i+3))
+            if depth == .f32 { pixels.setLinearPixel(x:x,y:y,pixel) }
+            else { pixels.setPixel(x:x,y:y,pixel) }
+          }
+        }
+      }
+      XCTAssertEqual(try pixels.rgbaData(depth:depth,colorEncoding:encoding),initial,fixture.name)
+      let settings = ClassicDetailSettings(kind:.blurMore)
+      let actual = try ClassicDetailEngine.render(pixels,kind:.blurMore,settings:settings)
+      XCTAssertEqual(try actual.rgbaData(depth:depth,colorEncoding:encoding),expected,fixture.name)
+      if let bounds = fixture.storedLayerBounds {
+        var document = try CraftDocument(width: fixture.width, height: fixture.height, depth: depth)
+        document.layers[0].content = .raster(pixels)
+        document.layers[0].mask = try Surface(width: 11, height: 13, fill: .white)
+        let maskTransform = document.layers[0].maskCoordinateTransform
+        let filter = RasterFilter(.blurMore)
+        try RasterFilterEngine.apply(filter, to: document.layers[0].id, in: &document)
+        let layer = document.layers[0]
+        guard case .raster(let stored) = layer.content else { return XCTFail("Expected raster storage") }
+        XCTAssertEqual(IntRect(x: layer.x, y: layer.y, width: stored.width, height: stored.height), bounds)
+        XCTAssertEqual(layer.maskCoordinateTransform, maskTransform)
+        let full = IntRect(x: -layer.x, y: -layer.y, width: fixture.width, height: fixture.height)
+        XCTAssertEqual(try stored.expanded(to: full, fill: .clear).rgbaData(depth: depth, colorEncoding: encoding), expected)
+      }
+      let area = IntRect(x:7,y:9,width:fixture.width-15,height:fixture.height-18)
+      let partial = try ClassicDetailEngine.render(pixels,kind:.blurMore,settings:settings,area:area)
+      for y in 0..<fixture.height {
+        for x in 0..<fixture.width {
+          let inside = x>=area.x && x<area.x+area.width && y>=area.y && y<area.y+area.height
+          let reference = inside ? actual:pixels
+          XCTAssertTrue(partial.linearPixel(x:x,y:y).hasSameBits(as:reference.linearPixel(x:x,y:y)),
+                        "\(fixture.name) (\(x), \(y))")
+        }
+      }
+    }
+  }
+
   func testMedianAndDustAgainstIndependentSortedNeighborhoods()throws {
     for depth in [PixelDepth.u8,.u16] {let source=try fixture(depth)
       for radius in [1,3] {for threshold in [Float?.none,Float(30)/255] {

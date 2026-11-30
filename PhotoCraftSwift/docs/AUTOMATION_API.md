@@ -5093,3 +5093,7 @@ Targets in the **Taskspaces** scope use IDs such as `taskspace:selectMask:refine
 Send `POST /v1/preferences/menus` with the latest revision and all settings. Turn on preference changes in the native API window before updating. Settings have **sets**, **selectedSetID**, and **showColors**. Each set has an **id**, **name**, and **items**. An item maps a target ID to **hidden**, plus an optional **color**. Use `null` for **selectedSetID** to show defaults while preserving named sets. An omitted item inherits default visibility and color.
 
 An old revision returns HTTP 409, unsupported items return HTTP 422, and a successful request returns the persisted settings and new revision. These changes leave document history intact. [Menu qualification](SOURCE_PUBLICATION_899.md).
+
+### Blur More (build 902)
+
+Use `filter.apply` or `smartFilter.set` with `blurMore`. The operation takes no filter settings. The PSD and PSB interchange list includes Blur More, and the local Adobe-compatible Execute Actions endpoint accepts `blurMore` and `$BlrM`. Both interfaces use the same RGB8, RGB16 and RGB32 pixel operation and keep compatible Smart Filter stacks editable. [Qualification](SOURCE_PUBLICATION_902.md)

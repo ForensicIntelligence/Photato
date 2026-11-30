@@ -1,3 +1,5 @@
+> **Source checkpoint 902.** Blur More now uses the measured Photoshop operation at RGB8, RGB16 and RGB32. The filter stays editable in PSD and PSB and works through the native editor and both local APIs. [Qualification](SOURCE_PUBLICATION_902.md).
+
 > **Source checkpoint 901.** Keep the unfiltered Smart Object composite exact when its filter stack has no visible effect. [Qualification](SOURCE_PUBLICATION_901.md).
 
 > **Source checkpoint 900.** Map non-square Shape Blur presets across the kernel square. [Qualification](SOURCE_PUBLICATION_900.md).

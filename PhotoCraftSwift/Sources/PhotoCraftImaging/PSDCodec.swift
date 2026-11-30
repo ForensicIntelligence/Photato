@@ -127,6 +127,7 @@ public enum PSDCodec {
   package static let promptEditVariationVersion = 6
   package static let referenceFillVariationVersion = 7
   package static let fillContextTag = "PtFC"
+  package static var supportedSmartFilterKinds: [RasterFilter.Kind] { PSDSmartFilters.classes.keys.sorted { $0.rawValue < $1.rawValue } }
   public static let maximumInputBytes = 512 * 1024 * 1024
   /// Implementation admission, not a claim about the PSB format's upper size.
   public static let maximumFileBytes = 4_398_046_511_104

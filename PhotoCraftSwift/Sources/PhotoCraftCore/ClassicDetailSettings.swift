@@ -106,7 +106,9 @@ public struct ClassicDetailSettings: Codable, Equatable, Sendable {
   public static var apiCapabilities:[String:Any] {
     ["kinds":RasterFilter.Kind.allCases.filter(\.isClassicDetail).map(\.rawValue),"nativeVersion":44,"actionsVersion":17,"customShapeNativeVersion":87,"customShapeActionsVersion":52,"customShapeKernels":true,"customShapeSnapshot":"The embedded path stays independent of the preset library. Its filled bounds map onto both axes of the odd-sized square kernel. Coverage has 32 levels and uses weighted convolution. Photoshop edge rounding still differs on some paths.",
      "depthsByKind":Dictionary(uniqueKeysWithValues:RasterFilter.Kind.allCases.filter(\.isClassicDetail).map{kind in (kind.rawValue,depths(kind).map{$0 == .u8 ? 8:$0 == .u16 ? 16:32})}),
-     "algorithm":"Licensed PhotoCraft blur/noise/sharpen kernels in Swift; exact Photoshop output/defaults and Adobe descriptors remain unqualified. Radial Good/Draft reduce the source Best sample budget.",
+     "blurMore":["operation":"filter.apply","filter":["kind":"blurMore"],"radiusControl":false,
+                  "support":"The fixed three-by-three neighborhood repeats the image edge. Raster and Smart Filter routes share the same kernel."],
+     "algorithm":"Native Swift filter kernels. Blur More uses a fixed Photoshop-derived neighborhood. Other exact outputs and defaults remain under qualification. Radial Good/Draft reduce the source Best sample budget.",
      "limits":"8,388,608 pixels and268,435,456 estimated neighborhood visits. Nine built-in Shape Blur kernels plus saved native custom vector shapes; Adobe CSH preset transport remains unsupported. Custom-kernel geometry sampling also uses the268,435,456work budget."]
   }
 }

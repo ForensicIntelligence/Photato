@@ -1478,4 +1478,10 @@ The initial 22 focused Debug tests pass. Final combined qualification is recorde
 
 [Detailed record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-525) · [Contour preparation](../PhotoCraftSwift/docs/SELECTION_CONTOURS.md).
 
+## Source update — 2026-11-09, build 524
+
+Selection borders support dragging and arrow keys; replacement feedback starts on press. Canvas Size retains zoom/pan. Debug and normal optimized ARM/translated Intel each pass 65 selected methods, including all 13 new methods. Universal package checks pass; live UI inspection is unavailable this session.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-524) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_524.md).
+
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)

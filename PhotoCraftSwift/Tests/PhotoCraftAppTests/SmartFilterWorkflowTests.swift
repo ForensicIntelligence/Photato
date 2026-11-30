@@ -200,13 +200,26 @@ final class SmartFilterWorkflowTests: XCTestCase {
     let transport = FilterTransport(try PSDCodec.writeRasterLayers(d))
     try await AutomationTests().withService(pressedMouseButtons: { 0 }, resourceTransport: transport) { service, shared in
       let unchanged = shared.store.document; service.setResourceJobsEnabled(true)
-      let action = #"[{"_obj":"select","_target":[{"_ref":"layer","_name":"Artwork"}]},{"_obj":"gaussianBlur","radius":{"_unit":"pixelsUnit","_value":12}}]"#
-      let payload: [String: Any] = ["image": ["source": ["url": "https://example.test/smart.psd"]],
-        "options": ["actions": [["source": ["content": action, "contentType": "application/json"]]]], "outputs": [["mediaType": "image/vnd.adobe.photoshop", "destination": ["validityPeriod": 60]]]]
-      let result = try await AutomationActionJobsTests().output(service, submit: "/v2/execute-actions", payload: payload)
-      let reopened = try PSDCodec.read(result.2)
-      XCTAssertEqual(reopened.layers[0].smartFilters?.filters.first?.filter.radius, 12)
-      XCTAssertNotNil(reopened.layers[0].smartObject)
+      for filter in [RasterFilter(.gaussianBlur), RasterFilter(.blurMore)] {
+        let action = filter.kind == .gaussianBlur
+          ? #"[{"_obj":"select","_target":[{"_ref":"layer","_name":"Artwork"}]},{"_obj":"gaussianBlur","radius":{"_unit":"pixelsUnit","_value":12}}]"#
+          : #"[{"_obj":"select","_target":[{"_ref":"layer","_name":"Artwork"}]},{"_obj":"blurMore"}]"#
+        let payload: [String: Any] = [
+          "image": ["source": ["url": "https://example.test/smart.psd"]],
+          "options": ["actions": [["source": ["content": action, "contentType": "application/json"]]]],
+          "outputs": [["mediaType": "image/vnd.adobe.photoshop", "destination": ["validityPeriod": 60]]]
+        ]
+        let result = try await AutomationActionJobsTests().output(service, submit: "/v2/execute-actions", payload: payload)
+        let reopened = try PSDCodec.read(result.2)
+        XCTAssertEqual(reopened.layers[0].smartFilters?.filters.first?.filter.kind, filter.kind)
+        XCTAssertNotNil(reopened.layers[0].smartObject)
+        var expectedFilter = filter
+        if filter.kind == .gaussianBlur { expectedFilter.radius = 12 }
+        var native = d
+        try Command.applyFilter(d.layers[0].id,expectedFilter).apply(to:&native)
+        XCTAssertEqual(reopened.layers[0].smartFilters?.filters.first?.filter, expectedFilter)
+        XCTAssertEqual(try Renderer.composite(reopened).rgbaData(depth:.u8),try Renderer.composite(native).rgbaData(depth:.u8))
+      }
       XCTAssertEqual(shared.store.document, unchanged)
     }
   }

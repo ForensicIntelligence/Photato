@@ -247,17 +247,20 @@ public enum LayerLayout {
         candidate.layers[i].vectorMask?.path = old.vectorMask!.path.transformed(
           .translation(Double(move.dx), Double(move.dy)))
       }
-      try trimMovedRaster(&candidate.layers[i])
+      try trimRasterStorage(&candidate.layers[i])
     }
     try Task.checkCancellation()
     try candidate.validate()
     document = candidate
   }
 
-  /// Photoshop recomputes moved raster storage bounds. This matters for subsequent
-  /// selection/canvas alignment, which uses the current storage extent.
-  static func trimMovedRaster(_ layer: inout Layer) throws {
-    guard layer.smartObject == nil, case .raster(let pixels) = layer.content, let bounds = try pixels.contentBounds(),
+  /// Reframe raster storage while preserving the layer's document-space mask.
+  static func trimRasterStorage(_ layer: inout Layer, preservingHiddenRGB: Bool = false) throws {
+    guard layer.smartObject == nil, case .raster(let pixels) = layer.content else { return }
+    let storedBounds = try preservingHiddenRGB
+      ? pixels.matchingBounds { !$0.hasSameBits(as: .clear) }
+      : pixels.contentBounds()
+    guard let bounds = storedBounds,
       bounds != IntRect(x: 0, y: 0, width: pixels.width, height: pixels.height)
     else { return }
     let old = layer

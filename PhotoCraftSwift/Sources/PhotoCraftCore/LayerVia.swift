@@ -98,7 +98,7 @@ public enum LayerVia {
       if let native = original.nativeMode {
         candidate.layers[index].nativeMode = try native.reconciled(with: remaining, previous: source)
       }
-      try LayerLayout.trimMovedRaster(&candidate.layers[index])
+      try LayerLayout.trimRasterStorage(&candidate.layers[index])
     }
     var number = 1
     let names = Set(document.layers.map(\.name))

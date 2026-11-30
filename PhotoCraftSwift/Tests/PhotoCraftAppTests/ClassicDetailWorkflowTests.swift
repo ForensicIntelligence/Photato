@@ -43,7 +43,18 @@ final class ClassicDetailWorkflowTests:XCTestCase {
       XCTAssertEqual(d.layers[0].content,original.layers[0].content);XCTAssertEqual(d.layers[0].smartObject,original.layers[0].smartObject);XCTAssertEqual(d.minimumArchiveVersion,44)
       for bytes in [try NativeArchive.encode(d),try NativeArchive.encodeChunked(d)] {let decoded=try NativeArchive.decode(bytes);XCTAssertEqual(decoded,d);XCTAssertEqual(try Renderer.composite(decoded),image)}
       var old=try PropertyListSerialization.propertyList(from:NativeArchive.encode(d),format:nil) as! [String:Any];old["version"]=43;XCTAssertThrowsError(try NativeArchive.decode(PropertyListSerialization.data(fromPropertyList:old,format:.binary,options:0)))
-      XCTAssertThrowsError(try DocumentIO.encode(d,format:.psd));XCTAssertThrowsError(try PhotoshopActionProgram(actionJSON:"[{\"_obj\":\"\(kind.rawValue)\"}]"))
+      let descriptor = "[{\"_obj\":\"\(kind.rawValue)\"}]"
+      if kind == .blurMore {
+        let program = try PhotoshopActionProgram(actionJSON:descriptor)
+        XCTAssertEqual(program.steps,[.filter(f)])
+        let reopened = try PSDCodec.read(DocumentIO.encode(d,format:.psd))
+        let stack = try XCTUnwrap(reopened.layers[0].smartFilters)
+        XCTAssertEqual(stack.filters.map(\.filter),[f])
+        XCTAssertEqual(try Renderer.composite(reopened).rgbaData(depth:.u8),try image.rgbaData(depth:.u8))
+      } else {
+        XCTAssertThrowsError(try DocumentIO.encode(d,format:.psd))
+        XCTAssertThrowsError(try PhotoshopActionProgram(actionJSON:descriptor))
+      }
       for operation in [ActionOperation.filter(.active,f),.filters(.active,d.layers[0].smartFilters)] {
         let action=RecordedAction(name:kind.title,steps:[.init(name:kind.title,operation:operation)]),bytes=try ActionLibraryFile(actions:[action]).encoded(),loaded=try ActionLibraryFile.decode(bytes)
         XCTAssertEqual(loaded.version,17);var replay=original;try XCTUnwrap(loaded.actions[0].steps[0].operation.command(in:replay)).apply(to:&replay);XCTAssertEqual(try Renderer.composite(replay),image)

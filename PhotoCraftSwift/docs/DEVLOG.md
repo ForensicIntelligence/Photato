@@ -920,7 +920,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 899 | 2026-11-29 | [Customize application menu visibility and colors](#dev-step-899) |
 | 900 | 2026-11-29 | [Match the Shape Blur footprint for non-square presets](#dev-step-900) |
 | 901 | 2026-11-29 | [Preserve exact pixels when Smart Filters are hidden](#dev-step-901) |
+| 902 | 2026-11-30 | [Match Photoshop’s Blur More and keep the filter editable](#dev-step-902) |
 <!-- history-index:end -->
+
+<a id="dev-step-902"></a>
+
+## 2026-11-30 — Step 902 — Match Photoshop’s Blur More and keep the filter editable
+
+Blur More now uses the measured Photoshop operation at RGB8, RGB16 and RGB32. The filter stays editable in PSD and PSB and works through the native editor and both local APIs.
+
+All 93,540 pixels and all 41,870 affected pixels match across eleven owned Photoshop examples. They include an RGB8 selection, dense HDR colour, translucent layers and sparse RGB32 opacity. All four Smart Filter controls match the 1,280-pixel reference. Build 901 matched zero pixels while the filter was visible or its black mask bypassed.
+
+The Xcode Debug app and all 765 selected optimized tests passed on Apple Silicon and translated Intel. Each optimized architecture passed 128 recent checks and 12 additional layer placement and trimming checks. Independent replay verified both slices against the same Photoshop samples. The signed Universal macOS 14+ ZIP passed both offscreen launches. SHA-256 `788b9f02c64418298b7103e2d897c093f1e51da269750c4e16ed9aeb1afbfe89`.
+
+**Development progress.** 24d 11h 28m 10s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-902) · [Qualification](SOURCE_PUBLICATION_902.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+The measured file comparisons cover stored layer samples and bounds. Whole-file encoding and additional layer profiles remain open. Blur More still uses the existing 8,388,608-pixel preparation limit. The two strict Shape Blur triangle comparisons still fall short.
 
 <a id="dev-step-901"></a>
 

@@ -3516,5 +3516,20 @@
     "photatoCommand": "vanishingPoint.export",
     "publishedAdobeContractChanges": [],
     "reference": "docs/VANISHING_POINT_REFERENCES.json"
+  },
+  "blur_more_build902": {
+    "build": 902,
+    "photatoCommands": [
+      "filter.apply",
+      "smartFilter.set"
+    ],
+    "adobeEndpoint": "POST /v2/execute-actions",
+    "adobeEvents": [
+      "blurMore",
+      "$BlrM"
+    ],
+    "editablePSDPSB": true,
+    "parameters": [],
+    "qualification": "SOURCE_PUBLICATION_902.md"
   }
 }

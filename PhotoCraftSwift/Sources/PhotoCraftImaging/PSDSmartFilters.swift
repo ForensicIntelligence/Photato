@@ -5,8 +5,9 @@ import PhotoCraftCore
 /// Unsupported filter descriptors reject instead of substituting a cached appearance.
 enum PSDSmartFilters {
   static let maximumRetainedCacheBytes=8*1_024*1_024
+  private static let blurMoreID: Int32 = 0x426C724D // BlrM
   static let classes: [RasterFilter.Kind: String] = [.gaussianBlur: "GsnB", .boxBlur: "boxblur", .motionBlur: "MtnB",
-    .unsharpMask: "UnsM", .highPass: "HghP", .addNoise: "AdNs", .mosaic: "Msc ", .emboss: "Embs"]
+    .unsharpMask: "UnsM", .highPass: "HghP", .addNoise: "AdNs", .mosaic: "Msc ", .emboss: "Embs", .blurMore: "BlrM"]
   static func number(_ d: PSDDescriptor, _ key: String, unit: String? = nil) throws -> Double {
     let result: Double?
     if let unit, case .unit(let code, let bits) = d[key], code == Data(unit.utf8) { result = Double(bitPattern: bits) }
@@ -31,14 +32,24 @@ enum PSDSmartFilters {
     stack.maskProperties.linked = try flag(d, "filterMaskLinked", false)
     stack.maskProperties.outside = try flag(d, "filterMaskExtendWithWhite", true) ? 1 : 0
     stack.filters = try list.map { value in
-      guard case .object(let item) = value, case .object(let f) = item["Fltr"],
-        let kind = classes.first(where: { $0.value == f.classID.text })?.key else {
+      guard case .object(let item) = value else { throw CraftError.invalid("Invalid Smart Filter item.") }
+      let f: PSDDescriptor
+      if case .object(let settings) = item["Fltr"] {
+        f = settings
+      } else if item["Fltr"] == nil, item["filterID"] == .integer(blurMoreID) {
+        // Photoshop stores Blur More as an event ID without a Fltr subdescriptor.
+        f = PSDDescriptor("BlrM")
+      } else {
+        throw CraftError.unsupported("This Photoshop Smart Filter is not implemented yet.")
+      }
+      guard let kind = classes.first(where: { $0.value == f.classID.text })?.key else {
         throw CraftError.unsupported("This Photoshop Smart Filter is not implemented yet.")
       }
       var filter = RasterFilter(kind)
       let known: Set<String>
       switch kind {
       case .lightingEffects: throw CraftError.unsupported("Lighting Effects Photoshop descriptors are not qualified; retain editable settings in Photato format.")
+      case .blurMore: known = []
       case .gaussianBlur, .boxBlur, .highPass:
         known = ["Rds "]; filter.radius = try number(f, "Rds ", unit: "#Pxl")
       case .motionBlur:
@@ -60,7 +71,7 @@ enum PSDSmartFilters {
         filter.distribution = distribution.text == "Gsn " ? .gaussian : .uniform
         if case .integer(let seed) = f["FlRs"] { filter.seed = UInt32(bitPattern: seed) }
       case .cameraRaw: throw CraftError.unsupported("Save editable Camera Raw filters in native Photato format; Photoshop Camera Raw descriptor interchange is not implemented.")
-      case .relight, .shadowsHighlights, .blur, .blurMore, .radialBlur, .shapeBlur, .smartBlur, .surfaceBlur, .despeckle, .dustAndScratches, .median, .sharpen, .sharpenEdges, .sharpenMore, .customFilter, .hsbHsl, .maximum, .minimum, .offset, .deInterlace, .ntscColors, .clouds, .differenceClouds, .fibers, .lensFlare, .diffuse, .extrude, .findEdges, .oilPaint, .solarize, .tiles, .traceContour, .wind: throw CraftError.unsupported("Stylize Photoshop descriptors are not qualified; retain editable settings in Photato format.")
+      case .relight, .shadowsHighlights, .blur, .radialBlur, .shapeBlur, .smartBlur, .surfaceBlur, .despeckle, .dustAndScratches, .median, .sharpen, .sharpenEdges, .sharpenMore, .customFilter, .hsbHsl, .maximum, .minimum, .offset, .deInterlace, .ntscColors, .clouds, .differenceClouds, .fibers, .lensFlare, .diffuse, .extrude, .findEdges, .oilPaint, .solarize, .tiles, .traceContour, .wind: throw CraftError.unsupported("Stylize Photoshop descriptors are not qualified; retain editable settings in Photato format.")
       case .colorHalftone, .crystallize, .facet, .fragment, .mezzotint, .pointillize: throw CraftError.unsupported("Pixelate Photoshop descriptors are not qualified; retain editable settings in Photato format.")
       case .displace, .shear, .wave, .pinch, .spherize, .twirl, .ripple, .polarCoordinates, .zigzag: throw CraftError.unsupported("Distortion Photoshop descriptors are not qualified; retain editable settings in Photato format.")
       case .lensBlur: throw CraftError.unsupported("Lens Blur Photoshop descriptors are not qualified; retain editable settings in Photato format.")
@@ -100,6 +111,7 @@ enum PSDSmartFilters {
       switch f.kind {
       case .lightingEffects: throw CraftError.unsupported("Save editable Lighting Effects in Photato format or rasterize before PSD/PSB export.")
       case .relight: throw CraftError.unsupported("Save editable Photato Relight in native format or rasterize before PSD/PSB export.")
+      case .blurMore: break
       case .gaussianBlur, .boxBlur, .highPass: settings = [.init("Rds ", u(f.radius, "#Pxl"))]
       case .motionBlur:
         guard f.angle.rounded() == f.angle else { throw CraftError.unsupported("PSD Motion Blur requires an integer angle.") }
@@ -111,15 +123,24 @@ enum PSDSmartFilters {
       case .mosaic: settings = [.init("ClSz", u(f.cellSize, "#Pxl"))]
       case .addNoise: settings = [.init("Dstr", .enumerated(PSDID("Dstr"), PSDID(f.distribution == .gaussian ? "Gsn " : "Unfr"))),
         .init("Nose", u(f.amount, "#Prc")), .init("Mnch", .boolean(f.monochromatic)), .init("FlRs", .integer(Int32(bitPattern: f.seed)))]
-      case .shadowsHighlights, .blur, .blurMore, .radialBlur, .shapeBlur, .smartBlur, .surfaceBlur, .despeckle, .dustAndScratches, .median, .sharpen, .sharpenEdges, .sharpenMore, .customFilter, .hsbHsl, .maximum, .minimum, .offset, .deInterlace, .ntscColors, .clouds, .differenceClouds, .fibers, .lensFlare, .diffuse, .extrude, .findEdges, .oilPaint, .solarize, .tiles, .traceContour, .wind, .colorHalftone, .crystallize, .facet, .fragment, .mezzotint, .pointillize, .displace, .shear, .wave, .pinch, .spherize, .twirl, .ripple, .polarCoordinates, .zigzag, .average, .liquify, .cameraRaw, .puppetWarp, .perspectiveWarp, .blurGallery, .lensCorrection, .adaptiveWideAngle, .filterGallery, .smartSharpen, .reduceNoise, .lensBlur: break
+      case .shadowsHighlights, .blur, .radialBlur, .shapeBlur, .smartBlur, .surfaceBlur, .despeckle, .dustAndScratches, .median, .sharpen, .sharpenEdges, .sharpenMore, .customFilter, .hsbHsl, .maximum, .minimum, .offset, .deInterlace, .ntscColors, .clouds, .differenceClouds, .fibers, .lensFlare, .diffuse, .extrude, .findEdges, .oilPaint, .solarize, .tiles, .traceContour, .wind, .colorHalftone, .crystallize, .facet, .fragment, .mezzotint, .pointillize, .displace, .shear, .wave, .pinch, .spherize, .twirl, .ripple, .polarCoordinates, .zigzag, .average, .liquify, .cameraRaw, .puppetWarp, .perspectiveWarp, .blurGallery, .lensCorrection, .adaptiveWideAngle, .filterGallery, .smartSharpen, .reduceNoise, .lensBlur: break
       }
       let filterID = f.kind == .boxBlur ? Int32(840) : Int32(bitPattern: code.utf8.reduce(UInt32(0)) { $0 << 8 | UInt32($1) })
-      return .object(PSDDescriptor("filterFX", items: [.init("Nm  ", .text(Array((f.kind.title + "...\0").utf16))),
+      let label = f.kind == .blurMore ? f.kind.title : f.kind.title + "..."
+      var fields: [PSDDescriptor.Item] = [
+        .init("Nm  ", .text(Array((label + "\0").utf16))),
         .init("enab", .boolean(item.enabled)), .init("hasoptions", .boolean(true)),
         .init("FrgC", try PSDLayerStyles.color(.black)), .init("BckC", try PSDLayerStyles.color(.white)),
-        .init("blendOptions", .object(PSDDescriptor("blendOptions", items: [.init("Opct", u(Double(item.opacity) * 100, "#Prc")),
-          .init("Md  ", .enumerated(PSDID("BlnM"), PSDID(PSDLayerStyles.blends[BlendMode.allCases.firstIndex(of: item.blendMode)!])))]))),
-        .init("Fltr", .object(PSDDescriptor(code, items: settings))), .init("filterID", .integer(filterID))]))
+        .init("blendOptions", .object(PSDDescriptor("blendOptions", items: [
+          .init("Opct", u(Double(item.opacity) * 100, "#Prc")),
+          .init("Md  ", .enumerated(PSDID("BlnM"), PSDID(PSDLayerStyles.blends[BlendMode.allCases.firstIndex(of: item.blendMode)!])))
+        ])))
+      ]
+      if f.kind != .blurMore {
+        fields.append(.init("Fltr", .object(PSDDescriptor(code, items: settings))))
+      }
+      fields.append(.init("filterID", .integer(filterID)))
+      return .object(PSDDescriptor("filterFX", items: fields))
     }
     return .object(PSDDescriptor("filterFXStyle", items: [.init("enab", .boolean(stack.enabled)), .init("validAtPosition", .boolean(true)),
       .init("filterMaskEnable", .boolean(stack.maskProperties.enabled)), .init("filterMaskLinked", .boolean(stack.maskProperties.linked)),
