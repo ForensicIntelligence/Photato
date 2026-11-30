@@ -220,3 +220,114 @@ final class BicubicLayerScaleTests: XCTestCase {
     XCTAssertEqual(document.layers[0], old)
   }
 }
+
+extension BicubicLayerScaleTests {
+  func testLinkedMaskScalesSparseMaximumExtentWithTheDenseSamplingPhase() throws {
+    let extent = Surface.maxDimension
+    let window = 256
+    let scaled = 225_000
+    let scaledWindow = 192
+    let original = try Surface(width: 160, height: 128, fill: Pixel(0.2, 0.5, 0.7))
+    for whiteExterior in [false, true] {
+      let outside: Float = whiteExterior ? 1 : 0
+      let initial: Float = whiteExterior ? 0.65 : 0.35
+      let implicit = Pixel(initial, initial, initial)
+      var large = try Surface(width: extent, height: extent, fill: implicit)
+      var small = try Surface(width: window, height: window, fill: implicit)
+      for anchor in [59, 189] {
+        for y in anchor..<(anchor + 12) {
+          for x in (anchor + 1)..<(anchor + 11) {
+            let gray = Float((x * 17 + y * 23) % 251) / 255
+            let cell = Pixel(gray, gray, gray)
+            small.setPixel(x: x, y: y, cell)
+            large.setPixel(x: x, y: y, cell)
+            large.setPixel(x: x + extent - window, y: y + extent - window, cell)
+          }
+        }
+      }
+      let offset: (Double, Double) = whiteExterior ? (3, -11) : (-4, -8)
+      var maskProperties = MaskProperties()
+      maskProperties.transform = .translation(offset.0, offset.1)
+      maskProperties.outside = outside
+      maskProperties.feather = 3.5
+      var layer = Layer(name: "Owned maximum mask", content: .raster(original))
+      layer.x = 20
+      layer.y = 16
+      layer.maskProperties = maskProperties
+      layer.mask = large
+      let frame = IntRect(x: 15, y: 12, width: 120, height: 96)
+      let (result, placement) = try XCTUnwrap(BicubicLayerScale.linkedMask(layer, scaledRaster: frame, visible: nil))
+      XCTAssertEqual(result.width, scaled)
+      XCTAssertEqual(result.height, scaled)
+      XCTAssertEqual(result.defaultPixel, large.defaultPixel)
+      XCTAssertGreaterThan(result.mappedTileCount, 0)
+      XCTAssertLessThan(result.tileCount, 16_000)
+
+      layer.mask = small
+      let (dense, densePlacement) = try XCTUnwrap(
+        BicubicLayerScale.linkedMask(layer, scaledRaster: frame, visible: nil))
+      XCTAssertEqual(placement, densePlacement)
+      XCTAssertEqual(dense.width, scaledWindow)
+      XCTAssertEqual(dense.height, scaledWindow)
+      for (smallOrigin, largeOrigin) in [(0, 0), (scaledWindow - 112, scaled - 112)] {
+        let left = Int(placement.tx) + largeOrigin + 24
+        let top = Int(placement.ty) + largeOrigin + 24
+        let viewport = IntRect(x: left, y: top, width: 46, height: 46)
+        layer.mask = large
+        let (partial, partialPlacement) = try XCTUnwrap(
+          BicubicLayerScale.linkedMask(layer, scaledRaster: frame, visible: viewport))
+        XCTAssertEqual(partialPlacement, placement)
+        XCTAssertEqual(partial.width, scaled)
+        XCTAssertLessThan(partial.tileCount, 36)
+
+        for y in 0..<112 {
+          for x in 0..<112 {
+            let full = result.pixel(x: x + largeOrigin, y: y + largeOrigin)
+            XCTAssertEqual(full, dense.pixel(x: x + smallOrigin, y: y + smallOrigin))
+            if (24..<70).contains(x) && (24..<70).contains(y) {
+              XCTAssertEqual(full, partial.pixel(x: x + largeOrigin, y: y + largeOrigin))
+            }
+          }
+        }
+      }
+    }
+  }
+  func testPagedLinkedMaskReductionMatchesDenseAccumulationAcrossStoredTileRows() throws {
+    let extent = 8_192
+    let crop = 256
+    let source = try Surface(width: 128, height: 128, fill: .white)
+    let implicit = Pixel(0.4, 0.4, 0.4)
+    var large = try Surface(width: extent, height: extent, fill: implicit)
+    var small = try Surface(width: crop, height: crop, fill: implicit)
+    for y in 123..<143 {
+      for x in 121..<141 {
+        let value = Float((x * 19 + y * 31) % 256) / 255
+        let pixel = Pixel(value, value, value)
+        small.setPixel(x: x, y: y, pixel)
+        large.setPixel(x: x + 4_096, y: y + 4_096, pixel)
+      }
+    }
+    var layer = Layer(name: "Owned strongly reduced mask", content: .raster(source))
+    layer.mask = large
+    var properties = MaskProperties()
+    properties.transform = .translation(20, -9)
+    layer.maskProperties = properties
+    let frame = IntRect(x: 0, y: 0, width: 16, height: 32)
+    let (output, placement) = try XCTUnwrap(BicubicLayerScale.linkedMask(layer, scaledRaster: frame, visible: nil))
+    let viewport = IntRect(x: Int(placement.tx) + 522, y: Int(placement.ty) + 1_048, width: 12, height: 16)
+    let (partial, _) = try XCTUnwrap(BicubicLayerScale.linkedMask(layer, scaledRaster: frame, visible: viewport))
+    layer.mask = small
+    let (dense, _) = try XCTUnwrap(BicubicLayerScale.linkedMask(layer, scaledRaster: frame, visible: nil))
+    XCTAssertEqual(output.width, 1_024)
+    XCTAssertEqual(output.height, 2_048)
+    XCTAssertNotEqual(output.pixel(x: 528, y: 1_056), implicit)
+    for y in 24..<40 {
+      for x in 10..<22 {
+        let pixel = output.pixel(x: 512 + x, y: 1_024 + y)
+        XCTAssertEqual(pixel, dense.pixel(x: x, y: y))
+        XCTAssertEqual(pixel, partial.pixel(x: 512 + x, y: 1_024 + y))
+      }
+    }
+  }
+
+}

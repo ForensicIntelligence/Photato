@@ -3610,5 +3610,10 @@
     "build": 914,
     "qualification": "SOURCE_PUBLICATION_914.md",
     "scope": "Photato affine transform shares its native RGB8 Bicubic resize and preserves eligible linked raster masks with editable Feather."
+  },
+  "layer_transform_linked_mask_build915": {
+    "build": 915,
+    "qualification": "SOURCE_PUBLICATION_915.md",
+    "scope": "Photato affine transform shares its native paged RGB8 Bicubic resize and preserves eligible linked raster masks with editable Feather."
   }
 }

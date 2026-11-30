@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **914** · The 10 most recent entries, newest first.
+Source build **915** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 915 — Resize large linked feathered masks
+
+Bicubic Free Transform now resizes eligible linked raster masks in tiles. The same scaling phase applies to the visible preview and the saved mask. Feather remains editable.
+
+A 300,000 × 300,000 native document reopened with an editable 225,000 × 225,000 mask and the original 3.5 px Feather. An 8,128 × 8,128 PSB reopened with an exact 6,096 × 6,096 mask. Both optimized slices also reproduced the two previously captured Photoshop RGB8 scales.
+
+Both architectures passed 859 selected tests. The output audit recorded 106 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 f342f410e59a95125d3cb68bbf91459111d6446c818c4d7d27dd9c398ba31db8.
+
+**Development progress.** 24d 18h 58m 9s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-915) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_915.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 914 — Keep linked feathered masks editable when scaling
 
@@ -103,15 +115,3 @@ Both architectures passed 822 selected tests. The output audit recorded 95 passe
 **Development progress.** 24d 15h 23m 19s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-906) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_906.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 905 — Keep saved alpha channels in layered Photoshop files
-
-Layered Photoshop files can list merged transparency before saved alpha in their metadata. Photato opens the saved channel as editable coverage and keeps the transparency attached to the image preview when exporting PSD or PSB. Older files with saved-only channel metadata continue to open.
-
-The Apple Silicon and translated Intel builds matched the saved layer bounds and every stored and merged RGBA sample in six Photoshop Blur More comparisons. The inputs were saved Photoshop raster layers after scale, rotation, and a fractional move. For each input, Photato reproduced the whole-layer result and the result inside the same saved selection. Free Transform interpolation remains a separate comparison.
-
-Both architectures passed all 776 selected tests. The output audit recorded 67 passes and 31 cases below the threshold. The Universal macOS 14+ ZIP passed signature, extraction and offscreen launch checks on both slices. SHA-256 7d9718ee7f00237afaca41102f33d15542cbfc2f3cb2cc0ebe327cc007f3f12c.
-
-**Development progress.** 24d 15h 5m 58s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-905) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_905.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

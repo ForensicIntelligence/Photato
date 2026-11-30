@@ -11654,6 +11654,13 @@
       "link": "DEVLOG.md#dev-step-914",
       "section_sha256": "dade8b9e8cd81915f7a531671f01260e89b7668c459aaf6df6e1a7d115e5bb25",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-915",
+      "title": "2026-11-30 \u2014 Step 915 \u2014 Resize large linked feathered masks",
+      "link": "DEVLOG.md#dev-step-915",
+      "section_sha256": "776c59524605f0054d3b26bc77a43d3387efad548eb75c92f7eb8a2b1587be3f",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14489,8 +14496,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "30be191742c915baa1c9f2f733fdbdee6cb35b828288d47a3350c0e00e7a690d",
-      "bytes": 203578,
+      "sha256": "8d2c89f3ff810c26d93506faae68d346055c8d9c5a71d3bbe850fe2f9bfa7c1e",
+      "bytes": 203731,
       "rolling_current_snapshot": false
     },
     {
@@ -16055,8 +16062,8 @@
     },
     {
       "path": "docs/ADOBE_API_COMPATIBILITY.json",
-      "sha256": "5a3958b36a64e60609e78d2e2b18410435fc5a143c23e1886cd53cd46739b94d",
-      "bytes": 202754,
+      "sha256": "b4df45dcb90e6c2d9cd7ca9ae922e6e9ac41e857f42abb59df1da12105270960",
+      "bytes": 203021,
       "rolling_current_snapshot": false
     },
     {
@@ -16211,8 +16218,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "8f7dfe7ccd1c567b9e9b57021fc0bab6beacfaf14bf8c9fc443fc5eba3d4f603",
-      "bytes": 823286,
+      "sha256": "a9a946ba11210db2d55c43f8c5e911e8cb767c77f1c8b77c3488f4f8fd033758",
+      "bytes": 823547,
       "rolling_current_snapshot": false
     },
     {
@@ -17033,8 +17040,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "286bfae90794d6acea9969c6a08d8f8a78094cd53291488ae8f4216b89928185",
-      "bytes": 416302,
+      "sha256": "a7f4c1c7b6d0db20689a54a466e0f1d2eaae8da99cb7639fe60cd08b82f27828",
+      "bytes": 416420,
       "rolling_current_snapshot": false
     },
     {
@@ -17153,7 +17160,7 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "48851e7780a83afacfdd1e01e1fab94ba5872514c03d77b6723a252f973de8e4",
+      "sha256": "2b44aec9558d06b6c47f866bf164f94034c6e7c517a999ef8a847da0914d82b9",
       "bytes": 249802,
       "rolling_current_snapshot": false
     },
@@ -17231,14 +17238,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "653acdf75e328e38927c42c283c9752efb8ab3c96b599f9d97e871aa59aae33b",
-      "bytes": 1242270,
+      "sha256": "8ea2f0c45d85102dd10f0ec5f4f5d0f426b8733ab3ede8a6aec0befee40979b9",
+      "bytes": 1243324,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "b0038ec8f92c1f3b7137f4a6244791d5725772d51ec4c4dfbbaa6b5ddb23a404",
-      "bytes": 5441517,
+      "sha256": "d03700656b4610b1e857ac8611c0e28db4da93e5c6ff28d82f22b8dfb95a2ca5",
+      "bytes": 5443139,
       "rolling_current_snapshot": false
     },
     {
@@ -20387,14 +20394,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "fb22486d0b0a64a31b23cffcd212524dd856d41c700ea4b2e8ce87b3ecf9a1ff",
+      "sha256": "d663480b87bdf09b9ec04b343ff535abf310e7c63d2924b1f2bc22d545d70c84",
       "bytes": 4977,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "c2e4ac0bceb9ef02b925360b5593fde984b20da043406c6ae6e5095bd3c75898",
-      "bytes": 114544,
+      "sha256": "9187d89f0ef86f7f29e87e4077e45bac7eed66e539fbc383fb73a0044b65cd66",
+      "bytes": 114612,
       "rolling_current_snapshot": false
     },
     {
@@ -26260,6 +26267,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_915.json",
+      "sha256": "f3925cbb1fd0848ef62a8f15be5052091840d139484d4504af8e44292747cbc4",
+      "bytes": 424973,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_915.md",
+      "sha256": "e7c5c55fcb5cf64b4133af10dbdc8b6d053cce93b031d91b4a017094242410da",
+      "bytes": 1564,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26819,8 +26838,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "aaf4cc82a53ac429d8969738d57e80385b337821f99f01864b463817758959dc",
-      "bytes": 548797,
+      "sha256": "dc3f8c2bf702ad0614fb4d920ba4da3e1fa4d0723b7355f6275d0c256aa6cc09",
+      "bytes": 548937,
       "rolling_current_snapshot": false
     },
     {
@@ -29333,8 +29352,8 @@
     }
   ],
   "counts": {
-    "milestones": 914,
-    "evidence_files": 2476,
+    "milestones": 915,
+    "evidence_files": 2478,
     "logs": 0,
     "missing_explicit_references": 704
   }

@@ -1,3 +1,5 @@
+> **Source checkpoint 915.** Eligible large linked masks remain editable after Bicubic scaling. [Qualification](SOURCE_PUBLICATION_915.md)
+
 > **Source checkpoint 914.** Eligible linked raster masks remain editable after Bicubic scaling. [Qualification](SOURCE_PUBLICATION_914.md)
 
 > **Source checkpoint 913.** Large mapped crops transfer stored values by tile rows. [Qualification](SOURCE_PUBLICATION_913.md)

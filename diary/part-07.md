@@ -153,13 +153,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:914 -->
+<!-- current-status-step:915 -->
 
-Axis-aligned Bicubic Free Transform now stores eligible linked RGB8 masks on the resized raster layer grid. The scale keeps Feather editable and can be saved to PSD and PSB. The zoomed preview uses the same mask phase as commit.
+Bicubic Free Transform now resizes eligible linked raster masks in tiles. The same scaling phase applies to the visible preview and the saved mask. Feather remains editable.
 
-Two owned Photoshop 27.2.0 desktop captures reproduced all 11,542 stored mask bytes, 9,648 editable RGBA pixels and 66,816 merged pixels on both optimized architectures. The affected region accounted for 13,256 of the merged pixels. The native and authenticated API workflows agreed and Undo restored the originals.
+A 300,000 × 300,000 native document reopened with an editable 225,000 × 225,000 mask and the original 3.5 px Feather. An 8,128 × 8,128 PSB reopened with an exact 6,096 × 6,096 mask. Both optimized slices also reproduced the two previously captured Photoshop RGB8 scales.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-914) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_914.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-915) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_915.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1279,5 +1279,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 912 | [Speed up close Free Transform previews](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-912) |
 | 2026-11-30 | 913 | [Copy mapped viewport crops by tile rows](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-913) |
 | 2026-11-30 | 914 | [Keep linked feathered masks editable when scaling](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-914) |
+| 2026-11-30 | 915 | [Resize large linked feathered masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-915) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

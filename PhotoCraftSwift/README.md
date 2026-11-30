@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 915.** Paged Bicubic scaling keeps large linked raster masks and editable Feather. [Qualification](docs/SOURCE_PUBLICATION_915.md).
+
 **Source checkpoint 914.** Bicubic scaling preserves eligible linked raster masks and their Feather settings. [Qualification](docs/SOURCE_PUBLICATION_914.md).
 
 **Source checkpoint 913.** Large mapped crops transfer stored values by tile rows. [Qualification](docs/SOURCE_PUBLICATION_913.md).

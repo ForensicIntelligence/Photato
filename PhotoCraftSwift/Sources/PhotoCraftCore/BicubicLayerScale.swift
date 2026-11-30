@@ -58,75 +58,153 @@ enum BicubicLayerScale {
     let width = max(1, Int((Double(mask.width) * horizontalScale).rounded()))
     let height = max(1, Int((Double(mask.height) * verticalScale).rounded()))
     guard width <= Surface.maxDimension, height <= Surface.maxDimension,
-      width <= Surface.maximumDensePixels / height else { return nil }
+      width <= Surface.maxPixels / height else { return nil }
 
     let left = Double(scaledRaster.x) + (Double(origin.x) - old.tx) * horizontalScale
     let top = Double(scaledRaster.y) + (Double(origin.y) - old.ty) * verticalScale
     guard abs(left) <= 1_000_000, abs(top) <= 1_000_000 else { return nil }
     let bounds = IntRect(x: Int(left.rounded()), y: Int(top.rounded()), width: width, height: height)
-    let xBias = (Double(bounds.x) - left) / horizontalScale
-    let yBias = (Double(bounds.y) - top) / verticalScale
+    let gridX = (ratio: 1 / horizontalScale, bias: (Double(bounds.x) - left) / horizontalScale)
+    let gridY = (ratio: 1 / verticalScale, bias: (Double(bounds.y) - top) / verticalScale)
     let outside = layer.effectiveMaskProperties.outside
     let fill = Pixel(outside, outside, outside)
-    // Crop the work to the same viewport halo used by the feather sampler.
-    // The resulting logical rectangle is still the complete stored mask.
+    let sourceIsPaged = mask.mappedBytes > 0 || mask.width > Surface.maximumDensePixels / mask.height
+    // Feather can reach across the viewport boundary. Preserve the complete
+    // logical mask rectangle while rendering only the samples in its halo.
     let support = Int(ceil(MaskSampler.featherDamageRadius(layer.effectiveMaskProperties.feather))) + 1
     let halo = visible.map { IntRect(x: $0.x - support, y: $0.y - support,
       width: $0.width + support * 2, height: $0.height + support * 2) }
-    let output = try DocumentGeometry.viewportRaster(in: bounds, visible: halo, like: mask, fill: fill) { clip in
-      let x = clip.x - bounds.x
-      let y = clip.y - bounds.y
-      let columns = try footprints(input: mask.width, output: width, indices: x..<(x + clip.width),
-        maskSampling: (1 / horizontalScale, xBias))
-      let rows = try footprints(input: mask.height, output: height, indices: y..<(y + clip.height),
-        maskSampling: (1 / verticalScale, yBias))
-      return try renderMask(mask, width: clip.width, height: clip.height,
-        outside: outside, columns: columns, rows: rows)
+    let localHalo = halo.map {
+      IntRect(x: $0.x - bounds.x, y: $0.y - bounds.y, width: $0.width, height: $0.height)
+        .clipped(toWidth: width, height: height)
+    }
+    let regionWidth = localHalo?.width ?? width
+    let regionHeight = localHalo?.height ?? height
+    let regionIsPaged = regionHeight > 0 && regionWidth > Surface.maximumDensePixels / regionHeight
+    let output: Surface
+    if regionIsPaged || (visible == nil && sourceIsPaged) {
+      output = try renderPagedMask(mask, width: width, height: height, outside: outside,
+        gridX: gridX, gridY: gridY)
+    } else {
+      let occupied = sourceIsPaged ? storedRows(storedTileRects(mask)) : nil
+      output = try DocumentGeometry.viewportRaster(in: bounds, visible: halo, like: mask, fill: fill) { clip in
+        let x = clip.x - bounds.x, y = clip.y - bounds.y
+        let columns = try footprints(input: mask.width, output: width, indices: x..<(x + clip.width),
+          maskSampling: gridX)
+        let rows = try footprints(input: mask.height, output: height, indices: y..<(y + clip.height),
+          maskSampling: gridY)
+        return try renderMask(mask, width: clip.width, height: clip.height, outside: outside,
+          columns: columns[...], rows: rows[...], fill: fill, occupied: occupied)
+      }
     }
     return (output, .translation(Double(bounds.x), Double(bounds.y)))
   }
 
   private static func renderMask(_ mask: Surface, width: Int, height: Int, outside: Float,
-    columns: [[Tap]], rows: [[Tap]]) throws -> Surface {
-    let fill = Pixel(outside, outside, outside)
+    columns: ArraySlice<[Tap]>, rows: ArraySlice<[Tap]>, fill: Pixel,
+    occupied: [Int: [Range<Int>]]?) throws -> Surface {
     let output = try Surface(width: width, height: height, fill: fill)
+    let implicit = maskDistance(mask.defaultPixel.r, outside: outside)
+    let horizontalBase = occupied == nil ? [] : columns.map { implicit * coverageWeight($0) }
+    let roundedBase = horizontalBase.map { Int32(roundedSample($0)) }
     var samples = [UInt8](repeating: 0, count: width * height)
-    var cache: [Int: [UInt8]] = [:]
+    var cache: [Int: [Int32]] = [:]
     let cacheRows = (rows.map(\.count).max() ?? 1) <= 4_194_304 / width
     var sums = [Int32](repeating: 0, count: width)
-    for y in rows.indices {
+    for (y, footprints) in rows.enumerated() {
       try Task.checkCancellation()
-      let vertical = rows[y].filter(\.inside)
+      let vertical = footprints.filter(\.inside)
       if cacheRows {
         let needed = Set(vertical.map(\.index))
         cache = cache.filter { needed.contains($0.key) }
       }
-      sums.withUnsafeMutableBufferPointer { $0.update(repeating: 0) }
+      if occupied == nil {
+        sums.withUnsafeMutableBufferPointer { $0.update(repeating: 0) }
+      } else {
+        let weight = coverageWeight(footprints)
+        for x in sums.indices { sums[x] = roundedBase[x] * weight }
+      }
       for tap in vertical {
-        let line: [UInt8]
+        let line: [Int32]
         if let cached = cache[tap.index] {
           line = cached
+        } else if let occupied {
+          guard let ranges = occupied[tap.index] else { continue }
+          line = columns.enumerated().map { x, horizontal in
+            var sum = horizontalBase[x]
+            for range in ranges {
+              for i in firstTap(in: horizontal, atOrAfter: range.lowerBound)..<firstTap(in: horizontal, atOrAfter: range.upperBound) {
+                let sample = horizontal[i]
+                guard sample.inside else { continue }
+                let word = maskDistance(mask.pixel(x: sample.index, y: tap.index).r, outside: outside)
+                sum += (word - implicit) * sample.weight
+              }
+            }
+            return Int32(roundedSample(sum)) - roundedBase[x]
+          }
+          if cacheRows { cache[tap.index] = line }
         } else {
           line = columns.map { horizontal in
             var sum: Int32 = 0
             for sample in horizontal where sample.inside {
-              let value = mask.pixel(x: sample.index, y: tap.index).r
-              let coverage = outside == 1 ? 1 - value : value
-              sum += Int32((unit(coverage) * 255).rounded()) * sample.weight
+              let value = maskDistance(mask.pixel(x: sample.index, y: tap.index).r, outside: outside)
+              sum += value * sample.weight
             }
-            return roundedSample(sum)
+            return Int32(roundedSample(sum))
           }
           if cacheRows { cache[tap.index] = line }
         }
-        for x in line.indices { sums[x] += Int32(line[x]) * tap.weight }
+        for x in line.indices { sums[x] += line[x] * tap.weight }
       }
       for x in sums.indices { samples[y * width + x] = roundedSample(sums[x]) }
     }
     let quantized = samples
     return try output.compositingPixels(in: .init(x: 0, y: 0, width: width, height: height)) { x, y, _ in
-      let distance = Float(quantized[y * width + x]) / 255
-      let coverage = outside == 1 ? 1 - distance : distance
-      return Pixel(coverage, coverage, coverage)
+      maskPixel(quantized[y * width + x], outside: outside)
+    }
+  }
+
+  private static func maskDistance(_ value: Float, outside: Float) -> Int32 {
+    Int32((unit(outside == 1 ? 1 - value : value) * 255).rounded())
+  }
+
+  private static func maskPixel(_ value: UInt8, outside: Float) -> Pixel {
+    let code = outside == 1 ? 255 - value : value
+    let coverage = Float(code) / 255
+    return Pixel(coverage, coverage, coverage)
+  }
+
+  private static func renderPagedMask(_ mask: Surface, width: Int, height: Int, outside: Float,
+    gridX: (ratio: Double, bias: Double), gridY: (ratio: Double, bias: Double)) throws -> Surface {
+    let implicit = maskDistance(mask.defaultPixel.r, outside: outside)
+    let fill = maskPixel(UInt8(implicit), outside: outside)
+    let template = try Surface(width: width, height: height, fill: fill)
+    if implicit == 0 && mask.tileCount == 0 { return template }
+    let columns = try footprints(input: mask.width, output: width, maskSampling: gridX)
+    let rows = try footprints(input: mask.height, output: height, maskSampling: gridY)
+    let xWeights = implicit == 0 ? [Int32](repeating: precision, count: width) : columns.map(coverageWeight)
+    let yWeights = implicit == 0 ? [Int32](repeating: precision, count: height) : rows.map(coverageWeight)
+    let tiles = storedTileRects(mask)
+    let occupied = storedRows(tiles)
+    let regions = tiles.map { tile in
+      let x = destinationSupport(start: tile.x, length: tile.width, input: mask.width, output: width,
+        ratio: gridX.ratio, bias: gridX.bias)
+      let y = destinationSupport(start: tile.y, length: tile.height, input: mask.height, output: height,
+        ratio: gridY.ratio, bias: gridY.bias)
+      return IntRect(x: x.lowerBound, y: y.lowerBound, width: x.count, height: y.count)
+    }
+    return try renderPagedGrid(template, xWeights: xWeights, yWeights: yWeights, supports: regions) { weights in
+      let tileWidth = weights.horizontal.count, tileHeight = weights.vertical.count
+      return try Surface(width: tileWidth, height: tileHeight, fill: fill).compositingPixels(
+        in: .init(x: 0, y: 0, width: tileWidth, height: tileHeight)
+      ) { x, y, _ in
+        let h = roundedSample(implicit * weights.horizontal[x])
+        return maskPixel(roundedSample(Int32(h) * weights.vertical[y]), outside: outside)
+      }
+    } renderPatch: { patch in
+      try renderMask(mask, width: patch.width, height: patch.height, outside: outside,
+        columns: columns[patch.x..<(patch.x + patch.width)], rows: rows[patch.y..<(patch.y + patch.height)],
+        fill: fill, occupied: occupied)
     }
   }
 
@@ -444,50 +522,7 @@ enum BicubicLayerScale {
     let vertical = try footprints(input: source.height, output: height, filtersVerticalBorderColor: filtersVerticalBorderColor)
     let xWeights = horizontal.map(coverageWeight)
     let yWeights = vertical.map(coverageWeight)
-    let side = Surface.tileSide
-    let columns = (width + side - 1) / side
-    let rows = (height + side - 1) / side
-    let xEdges = Set(xWeights.indices.lazy.filter { xWeights[$0] != precision }.map { $0 / side })
-    let yEdges = Set(yWeights.indices.lazy.filter { yWeights[$0] != precision }.map { $0 / side })
     let template = try Surface(width: width, height: height, fill: fill)
-    if xEdges.isEmpty && yEdges.isEmpty && source.tileCount == 0 { return template }
-    let output = try Surface.PagedBuilder(template: template)
-
-    var uniqueTiles: [ImplicitTileCoverage: Surface.PagedBuilder.PreparedTile] = [:]
-    func appendImplicit(row: Int, columns: Range<Int>) throws {
-      let top = row * side
-      let tileHeight = min(side, height - top)
-      let sampleRows = Array(yWeights[top..<(top + tileHeight)])
-      var column = columns.lowerBound
-      while column < columns.upperBound {
-        let selected = xEdges.contains(column)
-        if !selected && !yEdges.contains(row) { column += 1; continue }
-        let left = column * side
-        let tileWidth = min(side, width - left)
-        let weights = ImplicitTileCoverage(horizontal: Array(xWeights[left..<(left + tileWidth)]), vertical: sampleRows)
-        let tile: Surface.PagedBuilder.PreparedTile
-        if let existing = uniqueTiles[weights] {
-          tile = existing
-        } else {
-          let patch = try Surface(width: tileWidth, height: tileHeight, fill: fill)
-            .compositingPixels(in: .init(x: 0, y: 0, width: tileWidth, height: tileHeight)) { x, y, _ in
-              let horizontal = Int32(roundedSample(alpha * weights.horizontal[x]))
-              let coverage = roundedSample(horizontal * weights.vertical[y])
-              if coverage == alpha { return nil }
-              return Pixel(fill.r, fill.g, fill.b, Float(coverage) / 255)
-            }
-          tile = try output.prepareTile(patch)
-          uniqueTiles[weights] = tile
-        }
-        var end = column + 1
-        if !selected && tileWidth == side {
-          while end < columns.upperBound, (end + 1) * side <= width, !xEdges.contains(end) { end += 1 }
-        }
-        try output.append(tile, row: row, columns: column..<end)
-        column = end
-      }
-    }
-
     let sourceTiles = storedTileRects(source)
     let sourceColor = try sparseHiddenColors(source, in: sourceTiles)
     let sourceRows = storedRows(sourceTiles)
@@ -496,9 +531,73 @@ enum BicubicLayerScale {
       let y = destinationSupport(start: tile.y, length: tile.height, input: source.height, output: height)
       return IntRect(x: x.lowerBound, y: y.lowerBound, width: x.count, height: y.count)
     }
+    let maxVerticalTaps = vertical.map(\.count).max() ?? 1
+    return try renderPagedGrid(template, xWeights: xWeights, yWeights: yWeights, supports: supports) { weights in
+      let tileWidth = weights.horizontal.count, tileHeight = weights.vertical.count
+      return try Surface(width: tileWidth, height: tileHeight, fill: fill).compositingPixels(
+        in: .init(x: 0, y: 0, width: tileWidth, height: tileHeight)
+      ) { x, y, _ in
+        let horizontal = Int32(roundedSample(alpha * weights.horizontal[x]))
+        let coverage = roundedSample(horizontal * weights.vertical[y])
+        if coverage == alpha { return nil }
+        return Pixel(fill.r, fill.g, fill.b, Float(coverage) / 255)
+      }
+    } renderPatch: { patch in
+      try renderSparsePatch(patch, source: source, sourceRows: sourceRows, hiddenColors: sourceColor,
+        horizontal: horizontal, vertical: vertical, xWeights: xWeights, yWeights: yWeights,
+        cacheRows: maxVerticalTaps <= 4_194_304 / patch.width)
+    }
+  }
+
+  /// Write the changed footprints and the exterior bands in row-major order.
+  /// Constant tiles that repeat along a boundary share their mapped samples.
+  private static func renderPagedGrid(_ template: Surface, xWeights: [Int32], yWeights: [Int32],
+    supports: [IntRect], implicitTile: (ImplicitTileCoverage) throws -> Surface,
+    renderPatch: (IntRect) throws -> Surface) throws -> Surface {
+    let width = template.width, height = template.height
+    let side = Surface.tileSide
+    let columns = (width + side - 1) / side
+    let rows = (height + side - 1) / side
+    let xEdges = Set(xWeights.indices.lazy.filter { xWeights[$0] != precision }.map { $0 / side })
+    let yEdges = Set(yWeights.indices.lazy.filter { yWeights[$0] != precision }.map { $0 / side })
+    if xEdges.isEmpty && yEdges.isEmpty && supports.isEmpty { return template }
+    let output = try Surface.PagedBuilder(template: template)
+    let edgeColumns = xEdges.sorted()
+    var uniqueTiles: [ImplicitTileCoverage: Surface.PagedBuilder.PreparedTile] = [:]
+
+    func appendImplicit(row: Int, columns: Range<Int>) throws {
+      let top = row * side
+      let sampleRows = Array(yWeights[top..<min(top + side, height)])
+      func append(_ range: Range<Int>) throws {
+        let left = range.lowerBound * side
+        let weights = ImplicitTileCoverage(horizontal: Array(xWeights[left..<min(left + side, width)]),
+          vertical: sampleRows)
+        let tile: Surface.PagedBuilder.PreparedTile
+        if let existing = uniqueTiles[weights] {
+          tile = existing
+        } else {
+          tile = try output.prepareTile(implicitTile(weights))
+          uniqueTiles[weights] = tile
+        }
+        try output.append(tile, row: row, columns: range)
+      }
+      if !yEdges.contains(row) {
+        for column in edgeColumns where columns.contains(column) { try append(column..<(column + 1)) }
+        return
+      }
+      var column = columns.lowerBound
+      while column < columns.upperBound {
+        var end = column + 1
+        if !xEdges.contains(column) && (column + 1) * side <= width {
+          while end < columns.upperBound, (end + 1) * side <= width, !xEdges.contains(end) { end += 1 }
+        }
+        try append(column..<end)
+        column = end
+      }
+    }
+
     let regions = GeometryPatchRegions(width: width, height: height, rectangles: supports).makeIterator()
     var region = regions.next()
-    let maxVerticalTaps = vertical.map(\.count).max() ?? 1
     for row in 0..<rows {
       try Task.checkCancellation()
       if region?.y != row * side && !yEdges.contains(row) && xEdges.isEmpty { continue }
@@ -506,10 +605,7 @@ enum BicubicLayerScale {
       while let next = region, next.y == row * side {
         let start = next.x / side
         try appendImplicit(row: row, columns: first..<start)
-        let patch = try renderSparsePatch(next, source: source, sourceRows: sourceRows,
-          hiddenColors: sourceColor, horizontal: horizontal, vertical: vertical, xWeights: xWeights,
-          yWeights: yWeights, cacheRows: maxVerticalTaps <= 4_194_304 / next.width)
-        try output.append(patch, atX: next.x, atY: next.y)
+        try output.append(renderPatch(next), atX: next.x, atY: next.y)
         first = start + (next.width + side - 1) / side
         region = regions.next()
       }
@@ -612,12 +708,14 @@ enum BicubicLayerScale {
 
   /// Conservative inverse support for a materialized source tile. The radius
   /// includes quantized phase and pixel-center offsets before clipping.
-  private static func destinationSupport(start: Int, length: Int, input: Int, output: Int) -> Range<Int> {
-    let factor = Double(output) / Double(input)
+  private static func destinationSupport(start: Int, length: Int, input: Int, output: Int,
+    ratio: Double? = nil, bias: Double = 0) -> Range<Int> {
+    let factor = ratio.map { 1 / $0 } ?? Double(output) / Double(input)
     let halo = ceil(2 / min(1, factor)) + 1
-    let low = max(0, Int(floor((Double(start) - halo) * factor - 1)))
-    let high = min(output, Int(ceil((Double(start + length) + halo) * factor + 1)))
-    return low..<high
+    let low = start == 0 ? 0 : max(0, Int(floor((Double(start) - halo - bias) * factor - 1)))
+    let high = start + length == input ? output
+      : min(output, Int(ceil((Double(start + length) + halo - bias) * factor + 1)))
+    return min(low, output)..<max(min(low, output), high)
   }
 
   private struct HiddenColor {
