@@ -1,3 +1,5 @@
+> **Source checkpoint 931.** Reveal Selection and Hide Selection retain both stored mask planes in the qualified PSD and PSB outputs. [Qualification](SOURCE_PUBLICATION_931.md)
+
 > **Source checkpoint 930.** Preserve empty and painted Photoshop user-mask channels. [Qualification](SOURCE_PUBLICATION_930.md)
 
 > **Source checkpoint 929.** Rasterize editable fill content while keeping both masks. [Qualification](SOURCE_PUBLICATION_929.md)

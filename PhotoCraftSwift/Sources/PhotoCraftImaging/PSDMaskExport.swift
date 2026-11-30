@@ -100,6 +100,34 @@ extension PSDMaskExport {
     let y = Int(transform.ty)
     let bounds = [y, x, y + (userSamples?.height ?? 0), x + (userSamples?.width ?? 0)]
 
+    if case .raster = layer.content, let vector, vector.enabled, vector.linked,
+      let generated = vector.rawCoverage(in: document), generated.outside == 0,
+      let userSamples, userSamples.depth == .u8,
+      flags == 0, properties.density == 1, properties.feather == 0,
+      let combined = try rectangularSelectionCoverage(userSamples, atX: x, y: y,
+        outside: properties.outside, vector: generated)
+    {
+      let rectangle = combined.bounds
+      for coordinate in [rectangle.y, rectangle.x, rectangle.y + rectangle.height, rectangle.x + rectangle.width] {
+        record.n(coordinate, 4)
+      }
+      record.n(0, 1)
+      let hasParameters = vector.density != 1 || vector.feather != 0
+      record.n(hasParameters ? 24 : 8, 1)
+      record.n(flags, 1)
+      record.n(outside, 1)
+      for coordinate in bounds { record.n(coordinate, 4) }
+      if hasParameters {
+        record.n(12, 1)
+        record.n(Int((vector.density * 255).rounded()), 1)
+        record.n(Int(truncatingIfNeeded: vector.feather.bitPattern), 8)
+        record.n(0, 2)
+      }
+      return Plan(data: record.data, channels: [
+        Channel(id: -2, samples: combined.samples), Channel(id: -3, samples: userSamples),
+      ])
+    }
+
     if mask != nil, case .raster = layer.content, let vector,
       vector.path.isEmpty, !vector.path.inverted, vector.enabled, vector.linked, vector.density == 1, vector.feather == 0,
       outside == 255, flags == 0, properties.density == 1, properties.feather == 0
@@ -135,5 +163,27 @@ extension PSDMaskExport {
     }
     let channels = mask == nil ? [] : [Channel(id: -2, samples: userSamples)]
     return Plan(data: record.data, channels: channels)
+  }
+
+  /// The generated channel combines unmodulated vector coverage with the binary selection mask.
+  /// Keep the independent pixel mask and its original rectangle in channel -3.
+  private static func rectangularSelectionCoverage(_ user: Surface, atX x: Int, y: Int,
+    outside: Float, vector: ImportedVectorMaskCoverage) throws -> (bounds: IntRect, samples: Surface)?
+  {
+    let value = 1 - outside
+    guard try user.allStoredSamplesSatisfy({ $0.r == value }) else { return nil }
+    let full = IntRect(x: 0, y: 0, width: vector.samples.width, height: vector.samples.height)
+    let local = IntRect(x: x - vector.x, y: y - vector.y, width: user.width, height: user.height)
+    let affected = local.clipped(toWidth: full.width, height: full.height)
+    if outside == 0 {
+      guard affected == local else { return nil }
+      return (IntRect(x: x, y: y, width: user.width, height: user.height),
+        try vector.samples.cropped(to: local))
+    }
+    guard affected.width > 0, affected.height > 0, affected != full else { return nil }
+    let hidden = try vector.samples.compositingPixels(in: affected) { _, _, sample in
+      sample.r == 0 ? nil : .black
+    }
+    return (IntRect(x: vector.x, y: vector.y, width: full.width, height: full.height), hidden)
   }
 }
