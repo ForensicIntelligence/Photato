@@ -183,6 +183,32 @@ final class LayerMaskTests: XCTestCase {
     l.maskProperties?.enabled = false
     XCTAssertEqual(try MaskSampler(layer: l).coverage(x: 7.5, y: 5.5), 1)
   }
+  func testRGB8FeatherTwoPointFiveMatchesPhotoshopForAnOffsetMask() throws {
+    let artwork = try Surface(width: 83, height: 47, depth: .u8, fill: .white)
+    var layer = Layer(name: "Feathered gradient", content: .raster(artwork))
+    layer.x = 47; layer.y = 45
+    layer.mask = try Surface(width: 27, height: 23, depth: .u8)
+      .compositingPixels(in: .init(x: 0, y: 0, width: 27, height: 23)) { x, y, _ in
+        let value = (Float(x) + 2 * Float(y)) / 70 + 0.06
+        return Pixel(value, value, value, 1)
+      }
+    var properties = MaskProperties()
+    properties.transform = .translation(11, 7)
+    properties.feather = 2.5
+    layer.maskProperties = properties
+    let sampler = try MaskSampler(layer: layer, canvasSize: (166, 140))
+    // Alpha bytes from the Adobe Photoshop 27.2.0 RGB8 PSD export.
+    let row: [Int] = [0, 0, 1, 4, 9, 17, 29, 43, 59, 74, 88, 98, 106, 112, 117, 121,
+      125, 128, 132, 136, 139, 143, 146, 150, 154, 157, 161, 165, 168, 169, 168, 161, 149, 129,
+      105, 79, 54, 32, 17, 8, 3, 1, 0]
+    let column: [Int] = [0, 1, 3, 6, 12, 21, 31, 43, 56, 69, 80, 90, 98, 106, 114, 121, 128,
+      136, 143, 150, 157, 165, 172, 179, 183, 184, 180, 167, 147, 120, 90, 62, 37, 20, 9, 3, 1, 0, 0]
+    let horizontal = (50..<93).map { Int((255 * sampler.coverage(x: Double($0) + 0.5, y: 63.5)).rounded()) }
+    let vertical = (45..<84).map { Int((255 * sampler.coverage(x: 71.5, y: Double($0) + 0.5)).rounded()) }
+    XCTAssertEqual(horizontal, row)
+    XCTAssertEqual(vertical, column)
+  }
+
   func testFeatherUsesGaussianSigmaAndExtendsAcrossMaskBounds() throws {
     var l = try layer()
     l.mask = try Surface(width: 1, height: 1, fill: .white)

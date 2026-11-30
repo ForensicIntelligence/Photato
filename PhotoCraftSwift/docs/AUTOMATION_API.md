@@ -5094,6 +5094,10 @@ Send `POST /v1/preferences/menus` with the latest revision and all settings. Tur
 
 An old revision returns HTTP 409, unsupported items return HTTP 422, and a successful request returns the persisted settings and new revision. These changes leave document history intact. [Menu qualification](SOURCE_PUBLICATION_899.md).
 
+### RGB8 layer-mask Feather (build 923)
+
+The existing pixel-mask Feather controls and PSD/PSB exports share the measured 2.5-pixel RGB8 renderer. [Qualification](SOURCE_PUBLICATION_923.md).
+
 ### Whole-pixel Custom Warp nudges (build 922)
 
 An unprojected, grid-aligned `layer.warp` mesh with a whole-pixel offset preserves stored raster and linked pixel-mask samples. The linked vector path follows the layer. [Qualification](SOURCE_PUBLICATION_922.md).

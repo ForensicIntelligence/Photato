@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **922** · The 10 most recent entries, newest first.
+Source build **923** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 923 — Match 2.5-pixel Feather on aligned RGB8 masks
+
+The RGB8 renderer now uses the measured four-pass response at 2.5 pixels of Feather on aligned layer masks. The layer mask stays editable, with its own bounds, Feather and Density.
+
+The saved PSD matched all 23,240 merged pixels in the owned Photoshop reference, including every one of the 1,332 affected pixels. Both optimized Mac architectures reproduced the result.
+
+Both architectures passed 870 selected tests. The output audit records 122 passes and 35 cases below the threshold. The signed Universal macOS 14+ package passed signature verification and offscreen launch on both architectures. SHA-256 755318ee5ac211a4e23a5ee1133b3844ec2a31abb36499c8082638173de51e9e.
+
+**Development progress.** 24d 21h 6m 33s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-923) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_923.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 922 — Nudge Warp without resampling linked masks
 
@@ -111,15 +123,3 @@ Both architectures passed 857 selected tests. The output audit recorded 106 pass
 **Development progress.** 24d 18h 39m 54s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-914) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_914.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 913 — Copy mapped viewport crops by tile rows
-
-Large crops from mapped documents now copy stored tile rows into the output. The crop skips output tiles that match the implicit pixel and owns its samples after the source mapping is released.
-
-For 768 × 512 mapped crops on Apple Silicon, the median Debug benchmark dropped from 233.19 to 53.83 ms when aligned to the tile grid, and from 232.49 to 55.59 ms when unaligned. The before and after Float32 hashes match.
-
-Both architectures passed 855 selected tests. The output audit recorded 100 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 92c23145e76294d4074795545a12fe97b6211eafdedce32b1b6ae4ba39929212.
-
-**Development progress.** 24d 18h 7m 4s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-913) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_913.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

@@ -17,8 +17,8 @@ struct AreaMaskFeather: Sendable {
   ]
 
   // Photoshop's two builds select different discrete windows at some fractional
-  // settings. These sequences come from matching saved RGB32 mask samples.
-  private static func fractionalRGB32Widths(at radius: Double) -> [Int]? {
+  // settings. The 2.5 px sequence also matches saved, integer-rounded RGB8 samples.
+  private static func measuredFractionalWidths(at radius: Double) -> [Int]? {
     switch radius {
     case 0.125: return [1]
     case 0.25: return [3]
@@ -54,7 +54,7 @@ struct AreaMaskFeather: Sendable {
   }
 
   static func squareSupport(at radius: Double) -> Int {
-    (fractionalRGB32Widths(at: radius) ?? widths(at: radius))?.reduce(0) { $0 + $1 / 2 } ?? 0
+    (measuredFractionalWidths(at: radius) ?? widths(at: radius))?.reduce(0) { $0 + $1 / 2 } ?? 0
   }
 
   static func widths(at radius: Double) -> [Int]? {
@@ -100,7 +100,8 @@ struct AreaMaskFeather: Sendable {
       ? source.depth : nil
     let rgb32 = source.depth == .f32 && raster?.depth == .f32
     let taps = integerDepth == nil ? nil : Self.dyadicTaps[radius]
-    let measuredFractional = rgb32 ? Self.fractionalRGB32Widths(at: radius)
+    let usesMeasuredFractional = rgb32 || (integerDepth == .u8 && radius == 2.5)
+    let measuredFractional = usesMeasuredFractional ? Self.measuredFractionalWidths(at: radius)
       : integerDepth != nil && radius == 3.5 ? [7, 7, 7, 3] : nil
     guard let widths = taps.map({ [$0.count] }) ?? measuredFractional ?? Self.widths(at: radius),
       wide || integerDepth != nil || rgb32

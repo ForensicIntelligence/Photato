@@ -1,3 +1,15 @@
+## 2026-11-30 — Step 923 — Match 2.5-pixel Feather on aligned RGB8 masks
+
+The RGB8 renderer now uses the measured four-pass response at 2.5 pixels of Feather on aligned layer masks. The layer mask stays editable, with its own bounds, Feather and Density.
+
+The saved PSD matched all 23,240 merged pixels in the owned Photoshop reference, including every one of the 1,332 affected pixels. Both optimized Mac architectures reproduced the result.
+
+Both architectures passed 870 selected tests. The output audit records 122 passes and 35 cases below the threshold. The signed Universal macOS 14+ package passed signature verification and offscreen launch on both architectures. SHA-256 755318ee5ac211a4e23a5ee1133b3844ec2a31abb36499c8082638173de51e9e.
+
+**Development progress.** 24d 21h 6m 33s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-923) · [Qualification](SOURCE_PUBLICATION_923.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 922 — Nudge Warp without resampling linked masks
 
 Focus the Custom Warp canvas and use an arrow key to nudge the mesh by one pixel. Hold Shift to move it by ten. A whole-pixel move preserves the original artwork and an independently bounded linked pixel mask. Linked vector paths follow the layer, and unlinked paths stay fixed. The native workspace and `layer.warp` share the edit.
@@ -4179,13 +4191,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:922 -->
+<!-- current-status-step:923 -->
 
-Focus the Custom Warp canvas and use an arrow key to nudge the mesh by one pixel. Hold Shift to move it by ten. A whole-pixel move preserves the original artwork and an independently bounded linked pixel mask. Linked vector paths follow the layer, and unlinked paths stay fixed. The native workspace and `layer.warp` share the edit.
+The RGB8 renderer now uses the measured four-pass response at 2.5 pixels of Feather on aligned layer masks. The layer mask stays editable, with its own bounds, Feather and Density.
 
-Four Photoshop references matched all 17,130 editable RGBA pixels, 7,296 stored mask samples and both vector paths. The oversized-mask reference matched all 33,408 merged pixels. Undo restored the original position in the native app.
+The saved PSD matched all 23,240 merged pixels in the owned Photoshop reference, including every one of the 1,332 affected pixels. Both optimized Mac architectures reproduced the result.
 
-[Development record](DEVLOG.md#dev-step-922) · [Qualification](SOURCE_PUBLICATION_922.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-923) · [Qualification](SOURCE_PUBLICATION_923.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5313,6 +5325,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 920 | [Keep Adobe Arch Warp editable in Smart Objects](DEVLOG.md#dev-step-920) |
 | 2026-11-30 | 921 | [Keep unlinked vector masks fixed during Warp](DEVLOG.md#dev-step-921) |
 | 2026-11-30 | 922 | [Nudge Warp without resampling linked masks](DEVLOG.md#dev-step-922) |
+| 2026-11-30 | 923 | [Match 2.5-pixel Feather on aligned RGB8 masks](DEVLOG.md#dev-step-923) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

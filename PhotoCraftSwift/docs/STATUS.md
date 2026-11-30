@@ -1,3 +1,5 @@
+> **Source checkpoint 923.** Aligned RGB8 layer masks match the measured 2.5-pixel Feather response. [Qualification](SOURCE_PUBLICATION_923.md)
+
 > **Source checkpoint 922.** Custom Warp supports whole-pixel nudges with editable linked masks. [Qualification](SOURCE_PUBLICATION_922.md)
 
 > **Source checkpoint 921.** Warp keeps unlinked vector masks fixed and editable. [Qualification](SOURCE_PUBLICATION_921.md)

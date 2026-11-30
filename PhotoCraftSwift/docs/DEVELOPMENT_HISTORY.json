@@ -11710,6 +11710,13 @@
       "link": "DEVLOG.md#dev-step-922",
       "section_sha256": "c5d2be649aa280ad48dad8dd5932268dacdf4161108830571a58a2a33fd6c320",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-923",
+      "title": "2026-11-30 \u2014 Step 923 \u2014 Match 2.5-pixel Feather on aligned RGB8 masks",
+      "link": "DEVLOG.md#dev-step-923",
+      "section_sha256": "e1a112ab1204c4d1ef3bb88503f8b48ca709233e690d79a848f52b6ee39eb036",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14545,8 +14552,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "4fd0f4f630d554685b3780e1183a8d21a6c83e37b2f3a4e8774dd97ca9bf1b87",
-      "bytes": 204740,
+      "sha256": "3d6a5f61d3b0ae83053ba7fd6e0d86defc1e07e8077c405f3b4c5c2d2abfe0e0",
+      "bytes": 204889,
       "rolling_current_snapshot": false
     },
     {
@@ -16267,8 +16274,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "1a3c90edf157ace3c349ba48d56d39b87f69b730d3f613fe6b1839f143e22601",
-      "bytes": 825528,
+      "sha256": "0030210ca71b089ebe7219afe6ff82a66f949b1859a39c91a7b6f7075958d2c7",
+      "bytes": 825719,
       "rolling_current_snapshot": false
     },
     {
@@ -17089,8 +17096,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "cbdd539fdd41c560a9c04b3b98da1c6823a2aa2c6650f4069eeec673e8c90f88",
-      "bytes": 417229,
+      "sha256": "4f7e98985431c968e34bdbcb5ad7f71bc7ce1f58c536b55ca83baae5edf6a813",
+      "bytes": 417343,
       "rolling_current_snapshot": false
     },
     {
@@ -17209,8 +17216,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "b5d286e244fb1175acb638bb8ff161e60145f3c43be0da064651caa4dff39dfb",
-      "bytes": 249813,
+      "sha256": "cd18236e95fefd0a7f0abbc05f4704309bce81762237d683c4f786b7a511daa5",
+      "bytes": 249791,
       "rolling_current_snapshot": false
     },
     {
@@ -17287,14 +17294,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "7ce673683969682b8d7038d3632b3982c01130b7ceab51742aa2f896a2f15dea",
-      "bytes": 1251898,
+      "sha256": "717e480f55f005e7dfb9b1b9f05f4f86d9bfa207d27ae40b40b77ad3c4a99844",
+      "bytes": 1252797,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "3b210aeba60e5127dc7b385cac27b69fed037ca251f50e31cf92438198dcb520",
-      "bytes": 5454819,
+      "sha256": "81cb797e4eec4c01a124e7a888836bdf8fdd4107a8214f377268dca7d48d0276",
+      "bytes": 5456285,
       "rolling_current_snapshot": false
     },
     {
@@ -20443,14 +20450,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "c7081d0f953dcfa5df469936f961dbc1c98d3037698d9c58af0e1e9239318531",
+      "sha256": "00693a4c59c8e0bb9248c0a4dbeb66381554101772e1be91df1f41bbf29feace",
       "bytes": 4983,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "a20d661a8ebf6d6af01dea84ded8f164f0733326eb74c9da44b44f8ed7e5cf9c",
-      "bytes": 131702,
+      "sha256": "d1ef0f9433ce90a7570a745217ed020bf8c157134be66e23fcbad3184a19de18",
+      "bytes": 131592,
       "rolling_current_snapshot": false
     },
     {
@@ -26412,6 +26419,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_923.json",
+      "sha256": "4d443ef6d59150040499556a0e58703a2dfa5ace2a013a942a9205ea505bcc19",
+      "bytes": 533823,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_923.md",
+      "sha256": "07980f58e3eb682b52435f1d66f15f096f2a13dfeb694ad70e8bbbde2ffc07d2",
+      "bytes": 1405,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26971,8 +26990,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "440a4b12fa27a79cff1053f429b7bd4607ad58680a46602d714ca07d34b1063e",
-      "bytes": 549902,
+      "sha256": "2e539a42de07709d16bc73d0e7f511a1b97db930718a9d1121488f5b44b11955",
+      "bytes": 550047,
       "rolling_current_snapshot": false
     },
     {
@@ -29485,8 +29504,8 @@
     }
   ],
   "counts": {
-    "milestones": 922,
-    "evidence_files": 2492,
+    "milestones": 923,
+    "evidence_files": 2494,
     "logs": 0,
     "missing_explicit_references": 704
   }
