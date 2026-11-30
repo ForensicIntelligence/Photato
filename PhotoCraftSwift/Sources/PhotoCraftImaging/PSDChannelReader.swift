@@ -13,6 +13,7 @@ final class PSDChannelReader {
   private let width: Int
   private let depth: Int
   private let compression: Int
+  private let finishesZIP: Bool
   private var zip: PSDZIPReader?
   private(set) var remainingRows: Int
   var hasSeekableRows: Bool { compression == 0 || compression == 1 }
@@ -30,6 +31,7 @@ final class PSDChannelReader {
     remainingRows = height * channels
     rowLengthBytes = format.rowLengthBytes
     compression = try self.source.u16()
+    finishesZIP = true
     switch compression {
     case 0: break
     case 1:
@@ -41,7 +43,8 @@ final class PSDChannelReader {
     }
   }
 
-  private init(plane: PSDReader, lengths: PSDReader?, parent: PSDChannelReader, height: Int) {
+  private init(plane: PSDReader, lengths: PSDReader?, parent: PSDChannelReader, height: Int,
+    zipCheckpoint: PSDZIPReader? = nil) {
     source = plane
     self.lengths = lengths
     rowLengthBytes = parent.rowLengthBytes
@@ -49,7 +52,31 @@ final class PSDChannelReader {
     width = parent.width
     depth = parent.depth
     compression = parent.compression
+    zip = zipCheckpoint
+    finishesZIP = zipCheckpoint == nil
     remainingRows = height
+  }
+
+  /// Retain RGB witnesses around the mask crop and leave the main stream at
+  /// alpha. A ZIP checkpoint holds one inflate window, not a decoded plane.
+  func detachMergedRGBPlanes(height: Int, rows: Range<Int>) throws -> [PSDChannelReader] {
+    guard height > 0, height <= remainingRows / 3, !rows.isEmpty,
+      rows.lowerBound >= 0, rows.upperBound <= height
+    else { throw CraftError.invalid("Invalid Photoshop merged color rows.") }
+    if hasSeekableRows {
+      let planes = try detachSeekablePlanes(count: 3, height: height)
+      for plane in planes { try plane.discardRows(rows.lowerBound) }
+      return planes
+    }
+    guard let zip else { throw CraftError.invalid("Missing Photoshop merged ZIP stream.") }
+    var planes: [PSDChannelReader] = []
+    for _ in 0..<3 {
+      try discardRows(rows.lowerBound)
+      planes.append(try PSDChannelReader(plane: source, lengths: nil, parent: self,
+        height: rows.count, zipCheckpoint: zip.checkpoint()))
+      try discardRows(height - rows.lowerBound)
+    }
+    return planes
   }
 
   /// Move past the merged process planes while retaining independent bounded
@@ -189,7 +216,7 @@ final class PSDChannelReader {
   private func finishIfAtEnd() throws {
     guard remainingRows == 0 else { return }
     if let zip {
-      try zip.finish()
+      if finishesZIP { try zip.finish() }
     } else if source.remaining != 0 {
       throw CraftError.invalid("Unexpected PSD channel bytes.")
     }
@@ -261,6 +288,22 @@ final class PSDZIPReader {
     }
     initialized = true
   }
+
+  private init(copying original: PSDZIPReader) throws {
+    source = original.source
+    input = original.input
+    inputOffset = original.inputOffset
+    decoded = original.decoded
+    expected = original.expected
+    guard !original.ended, inflateCopy(&stream, &original.stream) == Z_OK else {
+      throw CraftError.invalid("Cannot retain Photoshop merged ZIP rows.")
+    }
+    initialized = true
+  }
+
+  /// The main reader advances over every byte and validates the checksum and
+  /// end marker. A checkpoint can replay a row range independently.
+  func checkpoint() throws -> PSDZIPReader { try PSDZIPReader(copying: self) }
 
   deinit {
     if initialized { inflateEnd(&stream) }

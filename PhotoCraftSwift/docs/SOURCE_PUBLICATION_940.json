@@ -1,0 +1,4743 @@
+{
+  "build": 940,
+  "base": "0274dd9dbb552c04477e3d815493cc1ae7f3c826",
+  "baseSourceBuild": 937,
+  "inputCount": 9791,
+  "inputDigest": "ab7618cc1be78f89ac1a082cba39c5237c0eeb3dd5f90e0a53b3daace123c219",
+  "changedSource": [
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/PSDChannelReader.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/PSDCodec.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftAppTests/MaskWorkflowTests.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Rasterized-Stacked-Masks.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Stacked-Masks.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/README.md",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/PSDSelectionMaskTests.swift",
+    "PhotoCraftSwift/scripts/Info.plist"
+  ],
+  "addedSource": [
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Rasterized-Stacked-Masks.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Stacked-Masks.psd"
+  ],
+  "developmentProgress": {
+    "recordedWorkSeconds": 2169133,
+    "desktopParityEstimatePercent": 55
+  },
+  "qualification": {
+    "arm64": {
+      "architecture": "arm64",
+      "expected": 906,
+      "passed": 906,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "bb80988c18afdf30700b0ea98968f48675444d4d77366bcd7f891e42ab20f8ed"
+    },
+    "x86_64": {
+      "architecture": "x86_64",
+      "expected": 906,
+      "passed": 906,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "7422ba3e4a053db699d15a4ab48b5391376caa0d461c264e881e33b3008855b1"
+    }
+  },
+  "intermediateQualification": {
+    "938": {
+      "arm64": 905,
+      "x86_64": 905
+    },
+    "939": {
+      "arm64": 905,
+      "x86_64": 905
+    }
+  },
+  "preview": {
+    "build": 940,
+    "archive": "Photato-universal.zip",
+    "archiveSHA256": "447aa1f6371871f14cf8ee5a70c068847cb5dd47abad0c1b7d74c64a9da601f5",
+    "archiveBytes": 103810400,
+    "gitPath": "downloads/Photato-universal.zip",
+    "bundleID": "ca.forensicintelligence.photato.preview",
+    "signing": "ad-hoc",
+    "localSymbolsStripped": true,
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "minimumSystemVersion": "14.0",
+    "configuration": "Release",
+    "release": false,
+    "binarySHA256": "62ccb7db91e3cda9519baa40a844508557ecbcbd347290d5760938fc434cd60d",
+    "architectureInputsSHA256": {
+      "arm64": "cfeb64290aeac25fcb352d76fd62d91189dffbcee4c0f6e0b942de2798f78935",
+      "x86_64": "a6d444d458c26690938c6ae515ae5e4bd6c52a2a80dd6948834236ded499db50"
+    },
+    "extractedSignatureVerified": true,
+    "bundledModelSHA256": {
+      "LocalUpscale": {
+        "metadata.json": "9ccc4468cadcdcdad6034c71511d52c6be724a5fe67b9cc9f4637dbbdb90254f",
+        "model.mil": "0e23b10f4e0cd4ff1776254a978c974cfbe1f916212fa0286ec63b395e38c576",
+        "coremldata.bin": "8a7ca045b236629a9aaed14124f8b909dce02bb0fbaac031ebf0fa725af71b33",
+        "weights/weight.bin": "7a6088b2ee537938f380b9049fae2b85dad57b251d047ab8f5afd256417838ec",
+        "analytics/coremldata.bin": "505068f4bebac2a0637876384103e5367fa57011edacb17801943d40da2c48d6",
+        "LocalUpscale.provenance.json": "d204b4859fe2c0cbe0c20bb1a4b54061a10e04637e2a451ae7ee5fd67d249690"
+      },
+      "PeopleParts": {
+        "metadata.json": "364e57315a21c784e53576717afc834e08e3b8c22dab19a2b9cdd5cdda129202",
+        "model.mil": "32ff0a5d0d8803f678444f8e4b790c2c32718bda969a82008b6d9dc517604d98",
+        "coremldata.bin": "840dbc62cb8bf33fb949579d6e856a33a2019fcdf896afeb5939c2563a2bae5d",
+        "weights/weight.bin": "e0c69dd23a85bb83e43e20068dcc2487f5e30e4fb85eaed9895ca82eac72c133",
+        "analytics/coremldata.bin": "468e072fd5d57d956ce7d56b2f3635a0ec243b38b8b9e68ce44eae1013b41e18",
+        "PeopleParts.provenance.json": "22948c270001a006199c6d74da52fda51c7de472a98c2ab4244ddf77483e4e86"
+      },
+      "SkySegSmall": {
+        "metadata.json": "53a706e654cf9d2ee5ef01fa8d49c8ac4868f1d487c358612036c18b81bb9592",
+        "model.mil": "418875001c7f6fed0fa78951c9229f24f097fc5c044cf8074d6d16a7d6320630",
+        "coremldata.bin": "89cfe1b5ac6bf1627e9636cfe456e424da573c4786677e89290f805005e4155c",
+        "weights/weight.bin": "5df3feebcc15a77480fabb9896b96036e5acc38dc043af414f09dc5b1d296efb",
+        "analytics/coremldata.bin": "8f2ada55cc68a5aba1aa13687175988c9ee4529e282a2f1557e661f8bcd195ad",
+        "SkySegSmall.provenance.json": "be03fb96a0999b5f0018b5378888d833d5d0ca24b84c0abc732dc7dad4356073",
+        "LICENSE-SkySeg": "d5bf18adf43d9688ed2908a916fe707882acc844cb51a393c91213d87bbf43ca"
+      },
+      "LandscapeSmall": {
+        "metadata.json": "bbbb5dc89f448797553c3e75dbe208695bb5d54e29de6db7ee9d4d10f5bbe7c6",
+        "model.mil": "a5d09efebf2beb4ea8c9d7468adc2647ae0ac117f4d2eb7b9de72cc74bb84c15",
+        "coremldata.bin": "f19e211737fa7a6cfe8d25c586af5b8d53035d539ea03d8631c2023b47fece53",
+        "weights/weight.bin": "aecf8cb605b1af21e8e0b241e19af504a30223b3bf971f767435314fb3f5477e",
+        "analytics/coremldata.bin": "ec1955226e20725b34abfef2cae3ca6a6c04806241a74e11ee31434980d49a2b",
+        "LandscapeSmall.provenance.json": "c0a492c6681b3ec0a45cc5054198d00b6e1c5cc330452eac7290adbe7515c7fa",
+        "LICENSE-EoMT": "0299d15a2f1a7f03c2577fecb7bac793ac558a29e89bec9f6bddf29c850a2812",
+        "LICENSE-DINOv2": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+      }
+    },
+    "verifiedEntitlementArchs": [
+      "arm64",
+      "x86_64"
+    ],
+    "relatedRAWXMPType": "org.photato.camera-raw-xmp",
+    "archiveMethod": "ditto with libdeflate level-10 executable and level-9 Deflate resources",
+    "previousCommit": "0274dd9dbb552c04477e3d815493cc1ae7f3c826"
+  },
+  "offscreenLaunch": {
+    "arm64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "97bbcf6a4ff9559b32b7b72d2a2122a6a39d0bafc445dfd9b8fef54e508af63e"
+    },
+    "x86_64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "7413d64d3a07461cadae028968ba5361de12438e92321c2946a33eef9f7c10a9"
+    }
+  },
+  "zippedMaskCoverage": {
+    "build": 940,
+    "inputDigest": "ab7618cc1be78f89ac1a082cba39c5237c0eeb3dd5f90e0a53b3daace123c219",
+    "lanes": {
+      "arm64": {
+        "productionSHA256": "cfeb64290aeac25fcb352d76fd62d91189dffbcee4c0f6e0b942de2798f78935",
+        "testExecutableSHA256": "bb80988c18afdf30700b0ea98968f48675444d4d77366bcd7f891e42ab20f8ed",
+        "comparisons": {
+          "input-zip-prediction.psb": {
+            "Reopened.psb": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": false,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 3476,
+                      "pixels": 3476,
+                      "max": 0
+                    },
+                    "-3": {
+                      "exact": 2204,
+                      "pixels": 2204,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Reopened.psd": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": false,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 3476,
+                      "pixels": 3476,
+                      "max": 0
+                    },
+                    "-3": {
+                      "exact": 2204,
+                      "pixels": 2204,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Rasterized.psb": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 23225,
+                      "pixels": 23240,
+                      "max": 1
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Rasterized.psd": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 23225,
+                      "pixels": 23240,
+                      "max": 1
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "input-zip-prediction.psd": {
+            "Reopened.psb": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": false,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 3476,
+                      "pixels": 3476,
+                      "max": 0
+                    },
+                    "-3": {
+                      "exact": 2204,
+                      "pixels": 2204,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Reopened.psd": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": false,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 3476,
+                      "pixels": 3476,
+                      "max": 0
+                    },
+                    "-3": {
+                      "exact": 2204,
+                      "pixels": 2204,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Rasterized.psb": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 23225,
+                      "pixels": 23240,
+                      "max": 1
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Rasterized.psd": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 23225,
+                      "pixels": 23240,
+                      "max": 1
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "input-zip.psb": {
+            "Reopened.psb": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": false,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 3476,
+                      "pixels": 3476,
+                      "max": 0
+                    },
+                    "-3": {
+                      "exact": 2204,
+                      "pixels": 2204,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Reopened.psd": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": false,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 3476,
+                      "pixels": 3476,
+                      "max": 0
+                    },
+                    "-3": {
+                      "exact": 2204,
+                      "pixels": 2204,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Rasterized.psb": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 23225,
+                      "pixels": 23240,
+                      "max": 1
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Rasterized.psd": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 23225,
+                      "pixels": 23240,
+                      "max": 1
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "input-zip.psd": {
+            "Reopened.psb": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": false,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 3476,
+                      "pixels": 3476,
+                      "max": 0
+                    },
+                    "-3": {
+                      "exact": 2204,
+                      "pixels": 2204,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Reopened.psd": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": false,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 3476,
+                      "pixels": 3476,
+                      "max": 0
+                    },
+                    "-3": {
+                      "exact": 2204,
+                      "pixels": 2204,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Rasterized.psb": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 23225,
+                      "pixels": 23240,
+                      "max": 1
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Rasterized.psd": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 23225,
+                      "pixels": 23240,
+                      "max": 1
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "x86_64": {
+        "productionSHA256": "a6d444d458c26690938c6ae515ae5e4bd6c52a2a80dd6948834236ded499db50",
+        "testExecutableSHA256": "7422ba3e4a053db699d15a4ab48b5391376caa0d461c264e881e33b3008855b1",
+        "comparisons": {
+          "input-zip-prediction.psb": {
+            "Reopened.psb": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": false,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 3476,
+                      "pixels": 3476,
+                      "max": 0
+                    },
+                    "-3": {
+                      "exact": 2204,
+                      "pixels": 2204,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Reopened.psd": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": false,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 3476,
+                      "pixels": 3476,
+                      "max": 0
+                    },
+                    "-3": {
+                      "exact": 2204,
+                      "pixels": 2204,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Rasterized.psb": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 23225,
+                      "pixels": 23240,
+                      "max": 1
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Rasterized.psd": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 23225,
+                      "pixels": 23240,
+                      "max": 1
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "input-zip-prediction.psd": {
+            "Reopened.psb": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": false,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 3476,
+                      "pixels": 3476,
+                      "max": 0
+                    },
+                    "-3": {
+                      "exact": 2204,
+                      "pixels": 2204,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Reopened.psd": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": false,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 3476,
+                      "pixels": 3476,
+                      "max": 0
+                    },
+                    "-3": {
+                      "exact": 2204,
+                      "pixels": 2204,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Rasterized.psb": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 23225,
+                      "pixels": 23240,
+                      "max": 1
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Rasterized.psd": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 23225,
+                      "pixels": 23240,
+                      "max": 1
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "input-zip.psb": {
+            "Reopened.psb": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": false,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 3476,
+                      "pixels": 3476,
+                      "max": 0
+                    },
+                    "-3": {
+                      "exact": 2204,
+                      "pixels": 2204,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Reopened.psd": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": false,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 3476,
+                      "pixels": 3476,
+                      "max": 0
+                    },
+                    "-3": {
+                      "exact": 2204,
+                      "pixels": 2204,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Rasterized.psb": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 23225,
+                      "pixels": 23240,
+                      "max": 1
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Rasterized.psd": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 23225,
+                      "pixels": 23240,
+                      "max": 1
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "input-zip.psd": {
+            "Reopened.psb": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": false,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 3476,
+                      "pixels": 3476,
+                      "max": 0
+                    },
+                    "-3": {
+                      "exact": 2204,
+                      "pixels": 2204,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Reopened.psd": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": false,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 3476,
+                      "pixels": 3476,
+                      "max": 0
+                    },
+                    "-3": {
+                      "exact": 2204,
+                      "pixels": 2204,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Rasterized.psb": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 23225,
+                      "pixels": 23240,
+                      "max": 1
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            },
+            "Rasterized.psd": {
+              "rgb": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "alpha": {
+                "exact": 23240,
+                "pixels": 23240,
+                "max": 0
+              },
+              "layers": {
+                "Owned lower translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned coordinate gradient": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 3901,
+                      "pixels": 3901,
+                      "max": 0
+                    },
+                    "-2": {
+                      "exact": 23225,
+                      "pixels": 23240,
+                      "max": 1
+                    }
+                  }
+                },
+                "Owned upper translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                },
+                "Owned top translucent raster": {
+                  "sameState": true,
+                  "tagsEqual": {
+                    "vmsk": true,
+                    "vsms": true
+                  },
+                  "channels": {
+                    "-1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "0": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "1": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    },
+                    "2": {
+                      "exact": 2058,
+                      "pixels": 2058,
+                      "max": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "zipRecoding": {
+    "input-zip.psd": {
+      "source": "Adobe-Stacked-Masks.psd",
+      "sourceSHA256": "e1ea792e360ebdccadd290d8f8a730c66a0ef76e8a8b210be153a0ec876f1b08",
+      "outputSHA256": "60c50edaae267a5a6b025903c80b9e0b96019f11319316c16dea9c5166f8fd57",
+      "compression": 2,
+      "unchangedPlanes": 4,
+      "matchingSamples": 92960
+    },
+    "input-zip-prediction.psd": {
+      "source": "Adobe-Stacked-Masks.psd",
+      "sourceSHA256": "e1ea792e360ebdccadd290d8f8a730c66a0ef76e8a8b210be153a0ec876f1b08",
+      "outputSHA256": "69d0233c82f20b453d841108d40fef405025f2fcd4882428542bba7d7ea95fac",
+      "compression": 3,
+      "unchangedPlanes": 4,
+      "matchingSamples": 92960
+    },
+    "input-zip.psb": {
+      "source": "Reopened.psb",
+      "sourceSHA256": "6e32c641ec0c03ce2c6416232f54b08436fcad5f3fe38b9b7523cde17f6857db",
+      "outputSHA256": "91c7b0d3ee7516d0072677398d76eb5443f6fa1de64a171c4903eb7a87caa0be",
+      "compression": 2,
+      "unchangedPlanes": 4,
+      "matchingSamples": 92960
+    },
+    "input-zip-prediction.psb": {
+      "source": "Reopened.psb",
+      "sourceSHA256": "6e32c641ec0c03ce2c6416232f54b08436fcad5f3fe38b9b7523cde17f6857db",
+      "outputSHA256": "07d109dee2c04e2700c28d39823241e283ac98a57323513f816dcbeb5f818d02",
+      "compression": 3,
+      "unchangedPlanes": 4,
+      "matchingSamples": 92960
+    }
+  },
+  "rasterizedAffectedMaskArea": [
+    {
+      "path": "Rasterized.psb",
+      "affectedPixels": 3901,
+      "affectedExactPixels": 3886,
+      "unchangedOutsideRaster": true
+    },
+    {
+      "path": "Rasterized.psd",
+      "affectedPixels": 3901,
+      "affectedExactPixels": 3886,
+      "unchangedOutsideRaster": true
+    },
+    {
+      "path": "Rasterized.psb",
+      "affectedPixels": 3901,
+      "affectedExactPixels": 3886,
+      "unchangedOutsideRaster": true
+    },
+    {
+      "path": "Rasterized.psd",
+      "affectedPixels": 3901,
+      "affectedExactPixels": 3886,
+      "unchangedOutsideRaster": true
+    },
+    {
+      "path": "Rasterized.psb",
+      "affectedPixels": 3901,
+      "affectedExactPixels": 3886,
+      "unchangedOutsideRaster": true
+    },
+    {
+      "path": "Rasterized.psd",
+      "affectedPixels": 3901,
+      "affectedExactPixels": 3886,
+      "unchangedOutsideRaster": true
+    },
+    {
+      "path": "Rasterized.psb",
+      "affectedPixels": 3901,
+      "affectedExactPixels": 3886,
+      "unchangedOutsideRaster": true
+    },
+    {
+      "path": "Rasterized.psd",
+      "affectedPixels": 3901,
+      "affectedExactPixels": 3886,
+      "unchangedOutsideRaster": true
+    },
+    {
+      "path": "Rasterized.psb",
+      "affectedPixels": 3901,
+      "affectedExactPixels": 3886,
+      "unchangedOutsideRaster": true
+    },
+    {
+      "path": "Rasterized.psd",
+      "affectedPixels": 3901,
+      "affectedExactPixels": 3886,
+      "unchangedOutsideRaster": true
+    },
+    {
+      "path": "Rasterized.psb",
+      "affectedPixels": 3901,
+      "affectedExactPixels": 3886,
+      "unchangedOutsideRaster": true
+    },
+    {
+      "path": "Rasterized.psd",
+      "affectedPixels": 3901,
+      "affectedExactPixels": 3886,
+      "unchangedOutsideRaster": true
+    },
+    {
+      "path": "Rasterized.psb",
+      "affectedPixels": 3901,
+      "affectedExactPixels": 3886,
+      "unchangedOutsideRaster": true
+    },
+    {
+      "path": "Rasterized.psd",
+      "affectedPixels": 3901,
+      "affectedExactPixels": 3886,
+      "unchangedOutsideRaster": true
+    },
+    {
+      "path": "Rasterized.psb",
+      "affectedPixels": 3901,
+      "affectedExactPixels": 3886,
+      "unchangedOutsideRaster": true
+    },
+    {
+      "path": "Rasterized.psd",
+      "affectedPixels": 3901,
+      "affectedExactPixels": 3886,
+      "unchangedOutsideRaster": true
+    }
+  ],
+  "outputAudit": {
+    "reopened-rgb": {
+      "pixels": 23240,
+      "exactPixels": 23240,
+      "maximumComponentError": 0
+    },
+    "reopened-alpha": {
+      "pixels": 23240,
+      "exactPixels": 23240,
+      "maximumComponentError": 0
+    },
+    "reopened-mask-2": {
+      "pixels": 3476,
+      "exactPixels": 3476,
+      "maximumComponentError": 0
+    },
+    "reopened-mask-3": {
+      "pixels": 2204,
+      "exactPixels": 2204,
+      "maximumComponentError": 0
+    },
+    "rasterized-rgb": {
+      "pixels": 23240,
+      "exactPixels": 23240,
+      "maximumComponentError": 0
+    },
+    "rasterized-alpha": {
+      "pixels": 23240,
+      "exactPixels": 23240,
+      "maximumComponentError": 0
+    },
+    "rasterized-mask-2": {
+      "pixels": 23240,
+      "exactPixels": 23225,
+      "maximumComponentError": 1,
+      "affectedPixels": 3901,
+      "affectedExactPixels": 3886
+    }
+  }
+}

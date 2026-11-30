@@ -1,5 +1,31 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-10.md)
 
+## 2026-11-30 — Step 940 — Read mask coverage from ZIP-compressed Photoshop previews
+
+Photato now recovers editable vector mask coverage from Raw, PackBits, ZIP and predicted ZIP merged previews in eligible layered RGB8 files.
+
+The four-layer Photoshop reference matched all 23,240 merged RGB pixels and alpha samples in PSD and PSB, before and after rasterizing the center vector mask. The ZIP tests recoded the saved Photoshop preview and retained the same original samples.
+
+The rasterized editable mask differs by one byte at 15 samples. More than one original mask value can reproduce the saved color and alpha at those positions. Other stack structures, mask settings and color modes still need qualification.
+
+Both optimized Mac slices passed 906 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `447aa1f6371871f14cf8ee5a70c068847cb5dd47abad0c1b7d74c64a9da601f5`.
+
+**Development progress.** 25d 2h 32m 13s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-940) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_940.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-30 — Step 939 — Use merged color to resolve visible mask differences
+
+Check candidate mask values against the stored RGB when the saved alpha permits multiple values. The two visible differences in the four-layer reference are resolved with Raw and PackBits merged previews. Both optimized architectures passed 905 selected checks.
+
+[Build 940 qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_940.md).
+
+## 2026-11-30 — Step 938 — Recover mask coverage between translucent raster layers
+
+Recover the range of valid mask values in layer order with partially opaque rasters above and below the target. Both optimized architectures passed 905 selected checks. The four-layer comparison matched all merged alpha samples and differed by one byte at two merged RGB pixels.
+
+[Build 940 qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_940.md).
+
 ## 2026-11-30 — Step 937 — Match masked RGB8 Normal layer composition
 
 Normal RGB8 raster stacks with eligible editable masks use the integer compositor for display and PSD or PSB export.
@@ -285,5 +311,21 @@ Both architectures passed 853 selected tests. The output audit recorded 100 pass
 **Development progress.** 24d 17h 47m 23s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-912) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_912.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-30 — Step 911 — Limit transform sampling to the visible region
+
+The close transform sampler uses the source rows and columns required by the visible portion of the canvas. The headless comparison reproduced the same display bytes on native Apple Silicon and Rosetta. This checkpoint is included in the build 912 Universal package. [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_912.md).
+
+## 2026-11-30 — Step 910 — Preview masked layers and Smart Objects at high zoom
+
+Zoomed Free Transform now shows eligible groups, pixel and vector masks, and resolved Smart Objects in the visible canvas region. Linked masks follow the transform, including a margin for feathering. Unlinked masks retain their document position.
+
+The native Debug test compared 35,802 display pixels with the normal Photato commit across 18 combinations. The fixtures include an inverted feathered pixel mask, an inverted cubic vector mask, and a Smart Object that began in perspective. Five retained Photoshop scale comparisons reproduced all 27,385 editable RGBA pixels and their layer bounds on both architectures.
+
+Both architectures passed 848 selected tests. The output audit recorded 100 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 8e24a5ccce5408cf695a773c8c0d01488f7b4fca3d7b5e77e25996352736835b.
+
+**Development progress.** 24d 17h 31m 44s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-910) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_910.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-10.md)

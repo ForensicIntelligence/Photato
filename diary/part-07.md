@@ -1,11 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## Source update — 9 November 2026 UTC, build 517
-
-Generated-image alternatives now remain in one native layer, with a Properties thumbnail chooser, deletion, Undo/Redo and offline save/reopen. All54 selected tests and9 new tests pass in Debug, optimized Apple Silicon and translated Intel. Actual native UI and universal static checks pass. Test images are owned synthetic fixtures; no actual provider generation or Photoshop-output equality is claimed. Full AI07 and prior failures remain open. Next: SP01 timeline/video, major stillneeded.
-
-[517 — Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-517) · [Workflow/API](../PhotoCraftSwift/docs/GENERATED_VARIATIONS.md) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_517.md).
-
 ## Source update — 9 November 2026 UTC, build 516
 
 Editable RGB PSD/PSB artboards now retain geometry, backgrounds, presets, children, origins and scoped guides. Debug and optimized Apple Silicon pass 74/74 selected tests; translated Intel passes 73/74, with the same older nine-assertion paging failure reproduced on retained public515. All 11 new methods and exact owned Photoshop merged references pass in every configuration. Native save/reopen, Photoshop reopen and universal static checks pass. Full I04/L07, prior failures and full parity remain open.
@@ -135,13 +129,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:937 -->
+<!-- current-status-step:940 -->
 
-Normal RGB8 raster stacks with eligible editable masks use the integer compositor for display and PSD or PSB export.
+Photato now recovers editable vector mask coverage from Raw, PackBits, ZIP and predicted ZIP merged previews in eligible layered RGB8 files.
 
-Both formats reproduce every merged RGB pixel and alpha sample in the overlapping selection fixture before and after rasterization. A second reference with layer opacity at 58% and a translated grayscale mask also matches every merged RGB and alpha sample.
+The four-layer Photoshop reference matched all 23,240 merged RGB pixels and alpha samples in PSD and PSB, before and after rasterizing the center vector mask. The ZIP tests recoded the saved Photoshop preview and retained the same original samples.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-937) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_937.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-940) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_940.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1284,5 +1278,8 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 935 | [Recover selection-mask coverage with disjoint visible layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-935) |
 | 2026-11-30 | 936 | [Keep recoverable mask coverage under overlapping rasters](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-936) |
 | 2026-11-30 | 937 | [Match masked RGB8 Normal layer composition](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-937) |
+| 2026-11-30 | 938 | [Recover mask coverage between translucent raster layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-938) |
+| 2026-11-30 | 939 | [Use merged color to resolve visible mask differences](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-939) |
+| 2026-11-30 | 940 | [Read mask coverage from ZIP-compressed Photoshop previews](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-940) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

@@ -269,7 +269,9 @@ extension MaskWorkflowTests {
   @MainActor func testOpaqueRasterMaskUsesNativeArchive124AndSharedMaskTransaction() async throws {
     let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
       .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
-    for (name, version) in [("Adobe-Hide-Selection", 124), ("Adobe-Disjoint-Masks", 124), ("Adobe-Overlap-Masks", 125)] {
+    let fixtures = [("Adobe-Hide-Selection", 124), ("Adobe-Disjoint-Masks", 124),
+      ("Adobe-Overlap-Masks", 125), ("Adobe-Stacked-Masks", 125)]
+    for (name, version) in fixtures {
       var source = try PSDCodec.read(directory.appendingPathComponent(name + ".psd"))
       let index = try XCTUnwrap(source.layers.firstIndex { $0.vectorMask != nil })
       let id = source.layers[index].id

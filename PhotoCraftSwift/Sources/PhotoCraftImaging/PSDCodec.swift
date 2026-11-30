@@ -1300,42 +1300,108 @@ public enum PSDCodec {
     let layerX: Int
     let layerY: Int
     let pixels: Surface?
+    let opacity: Int
+
+    func alpha(x: Int, y: Int, in pixels: Surface) -> Int {
+      let sample = Int((pixels.pixel(x: x - layerX, y: y - layerY).a * 255).rounded())
+      return (sample * opacity + 127) / 255
+    }
+
+    func sample(x: Int, y: Int) -> (pixel: Pixel, opacity: Float)? {
+      guard region.contains(x, y), let pixels else { return nil }
+      let pixel = pixels.pixel(x: x - layerX, y: y - layerY)
+      return (pixel, Float(opacity) / 255)
+    }
   }
 
-  /// Invert Photoshop's rounded RGB8 source-over alpha. More than one mask
-  /// byte can yield the same saved byte. A covered pixel may allow every value.
-  private static func maskAlphaLimits(merged: UInt8, sibling: Int16) -> (UInt8, UInt8) {
-    let overlay = Int(sibling)
-    let uncovered = 255 - overlay
-    let remaining = Int(merged) - overlay
-    guard overlay >= 0, uncovered > 0, remaining >= 0 else { return (0, 255) }
-    let low = UInt8(clamping: (remaining * 255 - 127 + uncovered - 1) / uncovered)
-    let high = UInt8(clamping: (remaining * 255 + 127) / uncovered)
-    return low <= high ? (low, high) : (0, 255)
+  /// Undo one rounded RGB8 source-over alpha step. An empty range marks a
+  /// sample whose stored composite cannot establish the original coverage.
+  private static func maskAlphaLimits(lower: UInt8, upper: UInt8, sibling: Int) -> (UInt8, UInt8) {
+    guard lower <= upper, Int(upper) >= sibling else { return (255, 0) }
+    let uncovered = 255 - sibling
+    guard uncovered > 0 else { return (0, 255) }
+    let first = max(0, (Int(lower) - sibling) * 255 - 127)
+    let last = (Int(upper) - sibling) * 255 + 127
+    return (UInt8(clamping: (first + uncovered - 1) / uncovered),
+      UInt8(clamping: last / uncovered))
   }
 
   private static func layerAlphaLimits(_ merged: [UInt8], canvasY: Int, crop: IntRect,
-    overlaps: [MergedAlphaOverlap]
+    below: [MergedAlphaOverlap], above: [MergedAlphaOverlap]
   ) -> (lower: [UInt8], upper: [UInt8]) {
-    var coverage = [Int16](repeating: 0, count: crop.width)
-    for overlap in overlaps where canvasY >= overlap.region.y && canvasY < overlap.region.y + overlap.region.height {
-      let end = overlap.region.x + overlap.region.width
-      for x in overlap.region.x..<end {
+    var lower = merged, upper = merged
+    for overlap in above.reversed()
+    where canvasY >= overlap.region.y && canvasY < overlap.region.y + overlap.region.height {
+      for x in overlap.region.x..<(overlap.region.x + overlap.region.width) {
         let column = x - crop.x
         guard let pixels = overlap.pixels else {
-          coverage[column] = -1
+          (lower[column], upper[column]) = (255, 0)
           continue
         }
-        let alpha = Int16((pixels.pixel(x: x - overlap.layerX, y: canvasY - overlap.layerY).a * 255).rounded())
-        guard alpha != 0 else { continue }
-        coverage[column] = coverage[column] == 0 ? alpha : -1
+        let alpha = overlap.alpha(x: x, y: canvasY, in: pixels)
+        guard alpha > 0 else { continue }
+        (lower[column], upper[column]) = maskAlphaLimits(
+          lower: lower[column], upper: upper[column], sibling: alpha)
       }
     }
-    var lower = merged, upper = merged
-    for x in coverage.indices where coverage[x] != 0 {
-      (lower[x], upper[x]) = maskAlphaLimits(merged: merged[x], sibling: coverage[x])
+    if !below.isEmpty {
+      var backdrop = [Int16](repeating: 0, count: crop.width)
+      for overlap in below
+      where canvasY >= overlap.region.y && canvasY < overlap.region.y + overlap.region.height {
+        for x in overlap.region.x..<(overlap.region.x + overlap.region.width) {
+          let column = x - crop.x
+          guard let pixels = overlap.pixels else {
+            backdrop[column] = -1
+            continue
+          }
+          let existing = Int(backdrop[column])
+          guard existing >= 0 else { continue }
+          let alpha = overlap.alpha(x: x, y: canvasY, in: pixels)
+          backdrop[column] = Int16(existing + alpha - (existing * alpha + 127) / 255)
+        }
+      }
+      for column in backdrop.indices where backdrop[column] != 0 {
+        (lower[column], upper[column]) = backdrop[column] < 0 ? (255, 0) : maskAlphaLimits(
+          lower: lower[column], upper: upper[column], sibling: Int(backdrop[column]))
+      }
+    }
+    for column in lower.indices where lower[column] > upper[column] {
+      (lower[column], upper[column]) = (0, 255)
     }
     return (lower, upper)
+  }
+
+  /// Alpha may leave several candidates at a translucent overlap. Keep the
+  /// contiguous range that also reproduces the stored white-matted RGB.
+  private static func maskAlphaLimitsMatchingRGB(_ range: ClosedRange<UInt8>, raster: Pixel,
+    expected: SIMD3<UInt8>, x: Int, y: Int,
+    below: [MergedAlphaOverlap], above: [MergedAlphaOverlap]
+  ) -> ClosedRange<UInt8>? {
+    let backdrop = below.reduce(Pixel.clear) { result, overlap in
+      guard let sample = overlap.sample(x: x, y: y) else { return result }
+      return NormalLayerComposite.composite(backdrop: result, source: sample.pixel,
+        opacity: sample.opacity, depth: .u8)
+    }
+    let foreground = above.compactMap { $0.sample(x: x, y: y) }
+    func storedByte(_ value: Float) -> UInt8 { UInt8((value * 255).rounded()) }
+    var first: UInt8?, last: UInt8?, count = 0
+    for value in range {
+      var source = raster
+      source.a = Float(value) / 255
+      let base = NormalLayerComposite.composite(backdrop: backdrop, source: source, depth: .u8)
+      let composited = foreground.reduce(base) { result, sample in
+        NormalLayerComposite.composite(backdrop: result, source: sample.pixel,
+          opacity: sample.opacity, depth: .u8)
+      }
+      let matte = PSDMergedSample.encode(composited, depth: 8)
+      guard SIMD3(storedByte(matte.r), storedByte(matte.g), storedByte(matte.b)) == expected
+      else { continue }
+      first = first ?? value
+      last = value
+      count += 1
+    }
+    guard let first, let last, Int(last) - Int(first) + 1 == count else { return nil }
+    return first...last
   }
 
   /// Recover the mask where an opaque raster contributes to the saved merged
@@ -1346,7 +1412,7 @@ public enum PSDCodec {
     guard !PSDArtboards.keys.contains(where: { document.sourceMetadata?["psdGlobal_" + $0] != nil }),
       !document.layers.contains(where: { layer in PSDArtboards.keys.contains { layer.sourceTags?[$0] != nil } })
     else { return }
-    let visible = document.layers.indices.filter { document.layers[$0].visible }
+    let visible = document.layers.indices.filter { document.layers[$0].visible && document.layers[$0].opacity > 0 }
     let candidates = visible.filter { document.layers[$0].vectorMask?.importedCoverage?.extent != nil }
     guard candidates.count == 1, let index = candidates.first else { return }
     let layer = document.layers[index]
@@ -1385,7 +1451,8 @@ public enum PSDCodec {
     let siblings = visible.filter { $0 != index }
     let right = crop.x + crop.width
     let bottom = crop.y + crop.height
-    var overlaps: [MergedAlphaOverlap] = []
+    var lowerOverlaps: [MergedAlphaOverlap] = []
+    var upperOverlaps: [MergedAlphaOverlap] = []
     for sibling in siblings {
       let other = document.layers[sibling]
       guard other.parentID == nil, !other.isClipped, other.style == nil, other.affine == nil,
@@ -1398,10 +1465,13 @@ public enum PSDCodec {
       let intersection = IntRect(x: left, y: top, width: min(bounds.x + bounds.width, right) - left,
         height: min(bounds.y + bounds.height, bottom) - top)
       if intersection.width > 0 && intersection.height > 0 {
-        let alphaIsKnown = other.opacity == 1 && other.blendMode == .normal
+        let alphaIsKnown = other.blendMode == .normal && pixels.depth == .u8
           && other.mask == nil && other.vectorMask == nil && other.video == nil
-        overlaps.append(.init(region: intersection, layerX: other.x, layerY: other.y,
-          pixels: alphaIsKnown ? pixels : nil))
+          && other.shape == nil && other.sourceProjection == nil
+        let overlap = MergedAlphaOverlap(region: intersection, layerX: other.x, layerY: other.y,
+          pixels: alphaIsKnown ? pixels : nil, opacity: NormalLayerComposite.clippingOpacity(other.opacity, depth: .u8))
+        if sibling < index { lowerOverlaps.append(overlap) }
+        else { upperOverlaps.append(overlap) }
       }
     }
     let cost = storageBytes(width: crop.width, height: crop.height)
@@ -1410,7 +1480,15 @@ public enum PSDCodec {
     } else {
       guard cost <= remainingHeapBytes else { return }
     }
-    try merged.discardRows(3 * document.height)
+    let constrained = !lowerOverlaps.isEmpty || !upperOverlaps.isEmpty
+    let colorPlanes: [PSDChannelReader]
+    if constrained, Renderer.usesIntegerNormalRasterComposite(document),
+      lowerOverlaps.allSatisfy({ $0.pixels != nil }), upperOverlaps.allSatisfy({ $0.pixels != nil }) {
+      colorPlanes = try merged.detachMergedRGBPlanes(height: document.height, rows: crop.y..<bottom)
+    } else {
+      colorPlanes = []
+      try merged.discardRows(3 * document.height)
+    }
     func clearRows(_ count: Int) throws -> Bool {
       for _ in 0..<count {
         try Task.checkCancellation()
@@ -1433,13 +1511,29 @@ public enum PSDCodec {
       }
       return Array(row[crop.x..<right])
     }
-    let constrained = !overlaps.isEmpty
     var hasInformation = !constrained
     var containsIntervals = false
     func nextPlanes(_ localY: Int) throws -> [[UInt8]] {
       let row = try nextCropRow()
       guard constrained else { return [row] }
-      let limits = layerAlphaLimits(row, canvasY: crop.y + localY, crop: crop, overlaps: overlaps)
+      let y = crop.y + localY
+      var limits = layerAlphaLimits(row, canvasY: y, crop: crop,
+        below: lowerOverlaps, above: upperOverlaps)
+      if !colorPlanes.isEmpty {
+        let rgb = try colorPlanes.map { try $0.nextRow() }
+        for column in limits.lower.indices {
+          let low = limits.lower[column], high = limits.upper[column]
+          guard low < high, low != 0 || high != 255 else { continue }
+          let x = crop.x + column
+          let expected = SIMD3(rgb[0][x], rgb[1][x], rgb[2][x])
+          if let range = maskAlphaLimitsMatchingRGB(low...high,
+            raster: raster.pixel(x: x - layer.x, y: y - layer.y), expected: expected, x: x, y: y,
+            below: lowerOverlaps, above: upperOverlaps) {
+            limits.lower[column] = range.lowerBound
+            limits.upper[column] = range.upperBound
+          }
+        }
+      }
       for (low, high) in zip(limits.lower, limits.upper) {
         hasInformation = hasInformation || low != 0 || high != 255
         containsIntervals = containsIntervals || low != high
@@ -1467,6 +1561,7 @@ public enum PSDCodec {
       }
       samples = surface
     }
+    for plane in colorPlanes { try plane.discardRemaining() }
     if validateExterior {
       guard outsideClear, try clearRows(document.height - bottom) else { return }
     }

@@ -1,3 +1,29 @@
+## 2026-11-30 — Step 940 — Read mask coverage from ZIP-compressed Photoshop previews
+
+Photato now recovers editable vector mask coverage from Raw, PackBits, ZIP and predicted ZIP merged previews in eligible layered RGB8 files.
+
+The four-layer Photoshop reference matched all 23,240 merged RGB pixels and alpha samples in PSD and PSB, before and after rasterizing the center vector mask. The ZIP tests recoded the saved Photoshop preview and retained the same original samples.
+
+The rasterized editable mask differs by one byte at 15 samples. More than one original mask value can reproduce the saved color and alpha at those positions. Other stack structures, mask settings and color modes still need qualification.
+
+Both optimized Mac slices passed 906 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `447aa1f6371871f14cf8ee5a70c068847cb5dd47abad0c1b7d74c64a9da601f5`.
+
+**Development progress.** 25d 2h 32m 13s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-940) · [Qualification](SOURCE_PUBLICATION_940.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-30 — Step 939 — Use merged color to resolve visible mask differences
+
+Check candidate mask values against the stored RGB when the saved alpha permits multiple values. The two visible differences in the four-layer reference are resolved with Raw and PackBits merged previews. Both optimized architectures passed 905 selected checks.
+
+[Build 940 qualification](SOURCE_PUBLICATION_940.md).
+
+## 2026-11-30 — Step 938 — Recover mask coverage between translucent raster layers
+
+Recover the range of valid mask values in layer order with partially opaque rasters above and below the target. Both optimized architectures passed 905 selected checks. The four-layer comparison matched all merged alpha samples and differed by one byte at two merged RGB pixels.
+
+[Build 940 qualification](SOURCE_PUBLICATION_940.md).
+
 ## 2026-11-30 — Step 937 — Match masked RGB8 Normal layer composition
 
 Normal RGB8 raster stacks with eligible editable masks use the integer compositor for display and PSD or PSB export.
@@ -4333,13 +4359,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:937 -->
+<!-- current-status-step:940 -->
 
-Normal RGB8 raster stacks with eligible editable masks use the integer compositor for display and PSD or PSB export.
+Photato now recovers editable vector mask coverage from Raw, PackBits, ZIP and predicted ZIP merged previews in eligible layered RGB8 files.
 
-Both formats reproduce every merged RGB pixel and alpha sample in the overlapping selection fixture before and after rasterization. A second reference with layer opacity at 58% and a translated grayscale mask also matches every merged RGB and alpha sample.
+The four-layer Photoshop reference matched all 23,240 merged RGB pixels and alpha samples in PSD and PSB, before and after rasterizing the center vector mask. The ZIP tests recoded the saved Photoshop preview and retained the same original samples.
 
-[Development record](DEVLOG.md#dev-step-937) · [Qualification](SOURCE_PUBLICATION_937.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-940) · [Qualification](SOURCE_PUBLICATION_940.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5482,6 +5508,9 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 935 | [Recover selection-mask coverage with disjoint visible layers](DEVLOG.md#dev-step-935) |
 | 2026-11-30 | 936 | [Keep recoverable mask coverage under overlapping rasters](DEVLOG.md#dev-step-936) |
 | 2026-11-30 | 937 | [Match masked RGB8 Normal layer composition](DEVLOG.md#dev-step-937) |
+| 2026-11-30 | 938 | [Recover mask coverage between translucent raster layers](DEVLOG.md#dev-step-938) |
+| 2026-11-30 | 939 | [Use merged color to resolve visible mask differences](DEVLOG.md#dev-step-939) |
+| 2026-11-30 | 940 | [Read mask coverage from ZIP-compressed Photoshop previews](DEVLOG.md#dev-step-940) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

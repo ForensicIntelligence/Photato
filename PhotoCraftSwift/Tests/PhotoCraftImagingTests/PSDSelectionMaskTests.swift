@@ -331,6 +331,21 @@ extension PSDSelectionMaskTests {
 }
 
 extension PSDSelectionMaskTests {
+  private func mergedImageStart(_ bytes: Data, format: PSDFileFormat) throws -> Int {
+    var reader = PSDReader(data: bytes, offset: 26)
+    _ = try reader.section()
+    _ = try reader.section()
+    let length = try reader.length(format == .psd ? 4 : 8)
+    _ = try reader.view(length)
+    return reader.offset
+  }
+
+  private func mergedRGB8(_ bytes: Data, format: PSDFileFormat, width: Int, height: Int) throws -> [UInt8] {
+    let start = try mergedImageStart(bytes, format: format)
+    return try PSDChannelCodec.decode(Data(bytes.dropFirst(start)), width: width, height: height,
+      depth: 8, channels: 4, format: format)
+  }
+
   func testRGB8NormalMaskedRasterStackMatchesSavedPhotoshopPreview() throws {
     let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
       .appendingPathComponent("Fixtures/PSDSelectionMasks/Adobe-Masked-Normal.psd")
@@ -343,22 +358,142 @@ extension PSDSelectionMaskTests {
     XCTAssertEqual(masked.effectiveMaskProperties.transform, .translation(4, 2))
     XCTAssertTrue(Renderer.usesIntegerNormalRasterComposite(document))
 
-    func merged(_ bytes: Data, format: PSDFileFormat) throws -> [UInt8] {
-      var reader = PSDReader(data: bytes, offset: 26)
-      _ = try reader.section()
-      _ = try reader.section()
-      let length = try reader.length(format == .psd ? 4 : 8)
-      _ = try reader.view(length)
-      return try PSDChannelCodec.decode(reader.bytes(reader.remaining),
-        width: document.width, height: document.height, depth: 8, channels: 4)
-    }
-    let reference = try merged(source, format: .psd)
+    let reference = try mergedRGB8(source, format: .psd, width: document.width, height: document.height)
     for format in [PSDFileFormat.psd, .psb] {
       let written = try PSDCodec.writeRasterLayers(document, compression: .raw, format: format)
-      XCTAssertEqual(try merged(written, format: format), reference)
+      XCTAssertEqual(try mergedRGB8(written, format: format, width: document.width, height: document.height), reference)
       let reopened = try PSDCodec.read(written)
       XCTAssertEqual(reopened.layers.map(\.content), document.layers.map(\.content))
       XCTAssertEqual(reopened.layers.last?.mask, masked.mask)
+    }
+  }
+}
+
+extension PSDSelectionMaskTests {
+  func testMergedZIPCheckpointsKeepAlphaAndAuxiliaryPlanesReadable() throws {
+    let width = 769, height = 127, planeCount = 5
+    let selectedRows = 37..<91
+    var seed: UInt32 = 141
+    let bytes = (0..<(width * height * planeCount)).map { _ -> UInt8 in
+      seed = 1_664_525 &* seed &+ 1_013_904_223
+      return UInt8(truncatingIfNeeded: seed >> 24)
+    }
+    func samples(_ row: Int) -> [UInt8] {
+      Array(bytes[(row * width)..<((row + 1) * width)])
+    }
+    for compression in [PSDCompression.zip, .zipPrediction] {
+      let output = PSDOutput()
+      try PSDChannelWriter.write(width: width, height: height, depth: 8, compression: compression,
+        channels: planeCount, format: .psb, to: output, row: samples)
+      XCTAssertGreaterThan(output.data.count, 3 * PSDZIPReader.inputChunkBytes)
+      let reader = try PSDChannelReader(PSDReader(data: output.data), width: width, height: height,
+        depth: 8, channels: planeCount, format: .psb)
+      let rgb = try reader.detachMergedRGBPlanes(height: height, rows: selectedRows)
+      XCTAssertEqual(reader.remainingRows, 2 * height)
+      // Read past the checkpoints on the main stream before replaying RGB.
+      for row in (3 * height)..<(planeCount * height) {
+        XCTAssertEqual(try reader.nextRow(), samples(row))
+      }
+      for row in selectedRows {
+        for (channel, plane) in rgb.enumerated() {
+          XCTAssertEqual(try plane.nextRow(), samples(channel * height + row))
+        }
+      }
+      XCTAssertTrue(rgb.allSatisfy { $0.remainingRows == 0 })
+    }
+  }
+
+  func testReopenedVectorMaskRecoversCoverageThroughOrderedTranslucentRasters() throws {
+    let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    let source = try PSDCodec.read(fixtures.appendingPathComponent("Adobe-Stacked-Masks.psd"))
+    let reference = try PSDCodec.read(fixtures.appendingPathComponent("Adobe-Rasterized-Stacked-Masks.psd"))
+    let targetIndex = 1
+    XCTAssertEqual(source.layers.count, 4)
+    XCTAssertEqual(source.layers.map(\.opacity), [186, 255, 148, 110].map { Float($0) / 255 })
+    let target = source.layers[targetIndex]
+    let cached = try XCTUnwrap(target.vectorMask?.importedCoverage?.mergedSelection)
+    XCTAssertEqual(cached.containsIntervals, true)
+    let raster = try XCTUnwrap(cached.opaqueRaster)
+    let mask = try XCTUnwrap(reference.layers[targetIndex].mask)
+    let expectedComposite = try Renderer.composite(reference)
+    let before = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-Stacked-Masks.psd"))
+    let after = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-Rasterized-Stacked-Masks.psd"))
+    let beforePreview = try mergedRGB8(before, format: .psd, width: source.width, height: source.height)
+    let afterPreview = try mergedRGB8(after, format: .psd, width: source.width, height: source.height)
+    let witness = cached.samples.pixel(x: 56 - target.x, y: 43 - target.y)
+    XCTAssertEqual(witness.r, Float(52) / 255)
+    XCTAssertEqual(witness.g, Float(53) / 255)
+
+    let encodings: [(PSDFileFormat, PSDCompression)] = [(.psd, .raw), (.psb, .raw), (.psb, .rle)]
+    for (format, encoding) in encodings {
+      let bytes = try PSDCodec.writeRasterLayers(source, compression: .raw, format: format,
+        compositeCompression: encoding)
+      XCTAssertEqual(try mergedRGB8(bytes, format: format, width: source.width, height: source.height), beforePreview)
+      var reopened = try PSDCodec.readPaged(bytes)
+      let limits = try XCTUnwrap(reopened.layers[targetIndex].vectorMask?.importedCoverage?.mergedSelection?.samples)
+      XCTAssertEqual(limits, cached.samples)
+      try VectorRasterizer.rasterizeMasks(in: reopened, layerIDs: [reopened.layers[targetIndex].id])
+        .apply(to: &reopened)
+      let result = try XCTUnwrap(reopened.layers[targetIndex].mask)
+      let actualComposite = try Renderer.composite(reopened)
+      let rasterized = try PSDCodec.writeRasterLayers(reopened, compression: .raw, format: format,
+        compositeCompression: encoding)
+      XCTAssertEqual(try mergedRGB8(rasterized, format: format, width: source.width, height: source.height), afterPreview)
+      XCTAssertNil(reopened.layers[targetIndex].vectorMask)
+      XCTAssertEqual(result.width, mask.width)
+      XCTAssertEqual(result.height, mask.height)
+      XCTAssertEqual(reopened.layers.map(\.content), reference.layers.map(\.content))
+
+      var exactInOverlap = 0
+      for y in 0..<raster.bounds.height {
+        for x in 0..<raster.bounds.width {
+          let canvasX = x + target.x, canvasY = y + target.y
+          let expected = mask.pixel(x: canvasX, y: canvasY).r
+          let range = limits.pixel(x: x, y: y)
+          XCTAssertGreaterThanOrEqual(expected, range.r)
+          XCTAssertLessThanOrEqual(expected, range.g)
+          if range.r == range.g {
+            XCTAssertEqual(result.pixel(x: canvasX, y: canvasY).r, expected)
+            if (40..<83).contains(canvasX), (43..<79).contains(canvasY) {
+              exactInOverlap += 1
+            }
+          }
+          XCTAssertLessThanOrEqual(abs(result.pixel(x: canvasX, y: canvasY).r - expected), 1.01 / 255)
+          XCTAssertEqual(PixelDepth.u8.quantize(actualComposite.pixel(x: canvasX, y: canvasY).a),
+            PixelDepth.u8.quantize(expectedComposite.pixel(x: canvasX, y: canvasY).a))
+        }
+      }
+      XCTAssertGreaterThan(exactInOverlap, 500)
+    }
+
+    let stablePSB = try PSDCodec.writeRasterLayers(source, compression: .raw, format: .psb)
+    let files: [(Data, PSDFileFormat)] = [(before, .psd), (stablePSB, .psb)]
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    for (sourceBytes, format) in files {
+      let start = try mergedImageStart(sourceBytes, format: format)
+      for compression in [PSDCompression.zip, .zipPrediction] {
+        let block = try PSDChannelCodec.encode(beforePreview, width: source.width, height: source.height * 4,
+          depth: 8, compression: compression, format: format)
+        let zipped = Data(sourceBytes.prefix(start)) + block
+        XCTAssertEqual(try mergedRGB8(zipped, format: format, width: source.width, height: source.height), beforePreview)
+        let fileExtension = format == .psd ? "psd" : "psb"
+        let url = folder.appendingPathComponent("Photoshop-\(compression).\(fileExtension)")
+        try zipped.write(to: url, options: .withoutOverwriting)
+        var reopened = try PSDCodec.read(url)
+        let retained = try XCTUnwrap(reopened.layers[targetIndex].vectorMask?.importedCoverage?.mergedSelection)
+        XCTAssertEqual(retained.samples, cached.samples)
+        let id = reopened.layers[targetIndex].id
+        try VectorRasterizer.rasterizeMasks(in: reopened, layerIDs: [id]).apply(to: &reopened)
+        let rasterized = try PSDCodec.writeRasterLayers(reopened, compression: .raw, format: format)
+        XCTAssertEqual(try mergedRGB8(rasterized, format: format, width: source.width, height: source.height), afterPreview)
+        var invalidChecksum = zipped
+        invalidChecksum[invalidChecksum.count - 1] ^= 1
+        XCTAssertThrowsError(try PSDCodec.readPaged(invalidChecksum))
+        XCTAssertThrowsError(try PSDCodec.readPaged(zipped + Data([0])))
+      }
     }
   }
 }

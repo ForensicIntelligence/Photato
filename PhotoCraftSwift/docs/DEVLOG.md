@@ -956,7 +956,42 @@ For a readable account of the project from the beginning, see [Photato developme
 | 935 | 2026-11-30 | [Recover selection-mask coverage with disjoint visible layers](#dev-step-935) |
 | 936 | 2026-11-30 | [Keep recoverable mask coverage under overlapping rasters](#dev-step-936) |
 | 937 | 2026-11-30 | [Match masked RGB8 Normal layer composition](#dev-step-937) |
+| 938 | 2026-11-30 | [Recover mask coverage between translucent raster layers](#dev-step-938) |
+| 939 | 2026-11-30 | [Use merged color to resolve visible mask differences](#dev-step-939) |
+| 940 | 2026-11-30 | [Read mask coverage from ZIP-compressed Photoshop previews](#dev-step-940) |
 <!-- history-index:end -->
+
+<a id="dev-step-940"></a>
+
+## 2026-11-30 — Step 940 — Read mask coverage from ZIP-compressed Photoshop previews
+
+Photato now recovers editable vector mask coverage from Raw, PackBits, ZIP and predicted ZIP merged previews in eligible layered RGB8 files.
+
+The four-layer Photoshop reference matched all 23,240 merged RGB pixels and alpha samples in PSD and PSB, before and after rasterizing the center vector mask. The ZIP tests recoded the saved Photoshop preview and retained the same original samples.
+
+The rasterized editable mask differs by one byte at 15 samples. More than one original mask value can reproduce the saved color and alpha at those positions. Other stack structures, mask settings and color modes still need qualification.
+
+Both optimized Mac slices passed 906 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `447aa1f6371871f14cf8ee5a70c068847cb5dd47abad0c1b7d74c64a9da601f5`.
+
+**Development progress.** 25d 2h 32m 13s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-940) · [Qualification](SOURCE_PUBLICATION_940.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+<a id="dev-step-939"></a>
+
+## 2026-11-30 — Step 939 — Use merged color to resolve visible mask differences
+
+Check candidate mask values against the stored RGB when the saved alpha permits multiple values. The two visible differences in the four-layer reference are resolved with Raw and PackBits merged previews. Both optimized architectures passed 905 selected checks.
+
+[Build 940 qualification](SOURCE_PUBLICATION_940.md).
+
+<a id="dev-step-938"></a>
+
+## 2026-11-30 — Step 938 — Recover mask coverage between translucent raster layers
+
+Recover the range of valid mask values in layer order with partially opaque rasters above and below the target. Both optimized architectures passed 905 selected checks. The four-layer comparison matched all merged alpha samples and differed by one byte at two merged RGB pixels.
+
+[Build 940 qualification](SOURCE_PUBLICATION_940.md).
 
 <a id="dev-step-937"></a>
 
