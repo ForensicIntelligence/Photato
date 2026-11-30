@@ -148,6 +148,89 @@ final class WarpWorkflowTests:XCTestCase {
     d.selection=IntRect(x:0,y:0,width:2,height:2);XCTAssertThrowsError(try WarpEdit.prepare(d,layerID:id,warp:w))
     var changed=edit.source;changed.name="Changed";XCTAssertThrowsError(try edit.applied(to:changed))
   }
+  @MainActor func testWarpKeepsUnlinkedVectorMaskEditableInNativeWorkspaceAndAPI() async throws {
+    let contour = PathComponent(knots: [
+      PathKnot(.init(12, 15), outgoing: .init(18, 10)),
+      PathKnot(.init(36, 15), incoming: .init(30, 10)),
+      PathKnot(.init(36, 30), outgoing: .init(30, 35)),
+      PathKnot(.init(12, 30), incoming: .init(18, 35)),
+    ], closed: true)
+    var mask = VectorMask(path: VectorPath(components: [contour]))
+    mask.linked = false
+    mask.feather = 2.5
+    mask.density = 0.8
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      service.setDocumentTransfersEnabled(true)
+      try service.share(shared)
+      let share = try XCTUnwrap(service.shares.first?.id)
+      for smart in [false, true] {
+        var source = try fixture(smart: smart)
+        source.layers[0].vectorMask = mask
+        let id = source.layers[0].id
+        let store = EditorStore(document: source)
+        defer { store.cancelWarp(); store.renderTask?.cancel() }
+        XCTAssertTrue(store.canBeginWarp)
+        store.beginWarp()
+        let workspace = try XCTUnwrap(store.warpDraft)
+        workspace.change(arch())
+        await workspace.task?.value
+        XCTAssertTrue(workspace.ready, workspace.error ?? "Warp preview is unavailable")
+        let preview = try XCTUnwrap(workspace.edit?.result)
+        XCTAssertEqual(preview.layers[0].vectorMask, mask)
+        XCTAssertNotEqual(try Renderer.composite(preview), try Renderer.composite(source))
+
+        store.commitWarp()
+        await store.geometryTask?.value
+        XCTAssertEqual(store.document, preview)
+        let undone = await store.undo()
+        XCTAssertTrue(undone)
+        XCTAssertEqual(store.document, source)
+        let redone = await store.redo()
+        XCTAssertTrue(redone)
+        XCTAssertEqual(store.document, preview)
+
+        shared.store.session = EditorSession(document: source)
+        let status = try await helper.edit(service, shared, "layer.warp", [
+          "layerID": id.uuidString, "settings": ["style": "arch", "bend": 50],
+        ])
+        XCTAssertEqual(status, 200)
+        XCTAssertEqual(shared.store.document, preview)
+        for format in ["psd", "psb"] {
+          let (response, bytes) = try await helper.request(service, path: "/v1/documents/\(share)/file.\(format)")
+          XCTAssertEqual(response.statusCode, 200)
+          let reopened = try PSDCodec.read(bytes)
+          XCTAssertEqual(reopened.layers[0].vectorMask, mask)
+          XCTAssertEqual(reopened.layers[0].warp, preview.layers[0].warp)
+        }
+        let native = try NativeArchive.decode(NativeArchive.encodeChunked(preview))
+        XCTAssertEqual(native, preview)
+        if smart {
+          XCTAssertEqual(preview.minimumArchiveVersion, WarpEdit.vectorMaskArchiveVersion)
+          let route = "/v1/documents/\(share)/file.photato"
+          let older = try await helper.request(service, path: route, headers: ["X-Photato-Archive-Version": "119"])
+          XCTAssertEqual(older.0.statusCode, 422)
+          let current = try await helper.request(service, path: route, headers: [
+            "X-Photato-Archive-Version": String(WarpEdit.vectorMaskArchiveVersion),
+          ])
+          XCTAssertEqual(current.0.statusCode, 200)
+          XCTAssertEqual(try NativeArchive.decode(current.1), preview)
+          var relinked = preview
+          var linkedMask = mask
+          linkedMask.linked = true
+          try Command.vectorMask(id, linkedMask).apply(to: &relinked)
+          try relinked.validate()
+          XCTAssertEqual(relinked.layers[0].vectorMask, linkedMask)
+          XCTAssertEqual(relinked.layers[0].warp, preview.layers[0].warp)
+        }
+
+        var linked = source
+        linked.layers[0].vectorMask?.linked = true
+        XCTAssertThrowsError(try SmartObjectIO.prepareWarp(linked, layerID: id, warp: arch()))
+      }
+    }
+  }
+
   func testRasterWarpRetainsDisabledMaskPixelsAndEditableSettings() throws {
     for depth in PixelDepth.allCases {
       var d=try fixture(depth),mask=try Surface(width:24,height:20,depth:depth,fill:.white)

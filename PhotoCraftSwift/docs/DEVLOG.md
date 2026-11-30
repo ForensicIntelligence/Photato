@@ -939,7 +939,26 @@ For a readable account of the project from the beginning, see [Photato developme
 | 918 | 2026-11-30 | [Render the visible area of warped Smart Objects during Free Transform](#dev-step-918) |
 | 919 | 2026-11-30 | [Keep Warp previews moving during a drag](#dev-step-919) |
 | 920 | 2026-11-30 | [Keep Adobe Arch Warp editable in Smart Objects](#dev-step-920) |
+| 921 | 2026-11-30 | [Keep unlinked vector masks fixed during Warp](#dev-step-921) |
 <!-- history-index:end -->
+
+<a id="dev-step-921"></a>
+
+## 2026-11-30 — Step 921 — Keep unlinked vector masks fixed during Warp
+
+Warp now leaves an unlinked vector mask fixed and editable while reshaping the artwork on supported pixel layers and Smart Objects. The native workspace and `layer.warp` use the same edit. Native archive version 120 records a retained Smart Object Warp with a vector mask.
+
+All 190 normalized vector-mask bytes from the owned Photoshop reference matched on both optimized Mac architectures. The saved PSD and PSB kept the original path, Feather and Density.
+
+Both architectures passed 868 selected tests. The output audit now records 114 passes and 33 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 adbd972679e58e5eb97744b8e0572d6819a2afd06abcfad7f02be7f48b124ec6.
+
+**Development progress.** 24d 17h 46m 44s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-921) · [Qualification](SOURCE_PUBLICATION_921.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+A fresh linked Photoshop vector mask changed from four to six anchors. Its unlinked counterpart kept its editable coordinates exactly. The initial Photato test identified a second restriction in document validation. The revised test passed desktop preview and commitment, Undo and Redo, native save, and HTTP parity.
+
+Fresh Arch Warp matched 1,122 of 4,013 affected editable RGBA pixels in the opaque reference and 143 of 682 affected linked-mask samples. The uncropped raster edges, linked pixel-mask sampling and linked vector deformation remain open.
 
 <a id="dev-step-920"></a>
 

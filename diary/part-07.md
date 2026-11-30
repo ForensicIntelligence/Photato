@@ -147,13 +147,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:920 -->
+<!-- current-status-step:921 -->
 
-Photato now opens the Adobe Arch Warp mesh as an editable preset on supported Smart Objects. New Arch edits use the observed circular geometry. Earlier Photato documents keep their original preset geometry.
+Warp now leaves an unlinked vector mask fixed and editable while reshaping the artwork on supported pixel layers and Smart Objects. The native workspace and `layer.warp` use the same edit. Native archive version 120 records a retained Smart Object Warp with a vector mask.
 
-Both optimized builds preserved all 33,408 stored layer RGBA16 pixels in each of two owned Photoshop captures on PSD export. A separate PSB reopened in Photoshop with editable vertical Arch at −60%.
+All 190 normalized vector-mask bytes from the owned Photoshop reference matched on both optimized Mac architectures. The saved PSD and PSB kept the original path, Feather and Density.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-920) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_920.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-921) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_921.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1279,5 +1279,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 918 | [Render the visible area of warped Smart Objects during Free Transform](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-918) |
 | 2026-11-30 | 919 | [Keep Warp previews moving during a drag](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-919) |
 | 2026-11-30 | 920 | [Keep Adobe Arch Warp editable in Smart Objects](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-920) |
+| 2026-11-30 | 921 | [Keep unlinked vector masks fixed during Warp](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-921) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

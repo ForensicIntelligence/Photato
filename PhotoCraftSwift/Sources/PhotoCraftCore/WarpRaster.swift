@@ -183,12 +183,17 @@ public enum WarpRaster {
 }
 
 public struct WarpEdit: Sendable {
+  public static let vectorMaskArchiveVersion = 120
   public let source:CraftDocument,result:CraftDocument
   public static func target(_ document:CraftDocument,layerID:UUID) throws -> Layer {
     guard let layer=document.layers.first(where:{$0.id == layerID}),case .raster=layer.content,
       !document.isImageLocked(layerID),!document.isPositionLocked(layerID),!document.isTransparencyLocked(layerID),document.selection == nil,
-      layer.vectorMask == nil,document.colorMode == .rgb,document.inkMode == nil,document.restrictedMode == nil,layer.nativeMode == nil else {
-      throw CraftError.unsupported("Warp currently needs an unlocked RGB pixel layer or Smart Object, without a selection or vector mask. Convert groups/type/shapes to a Smart Object first.")
+      document.colorMode == .rgb,document.inkMode == nil,document.restrictedMode == nil,layer.nativeMode == nil else {
+      throw CraftError.unsupported("Warp currently needs an unlocked RGB pixel layer or Smart Object without an active selection. Convert groups/type/shapes to a Smart Object first.")
+    }
+    // An unlinked vector mask already stores its path in document coordinates.
+    guard layer.vectorMask?.linked != true else {
+      throw CraftError.unsupported("Unlink the vector mask before warping the artwork.")
     }
     guard try layer.linkedSmartObjectPreview() == nil else {
       throw CraftError.unsupported("Relink the artwork before changing its Warp.")

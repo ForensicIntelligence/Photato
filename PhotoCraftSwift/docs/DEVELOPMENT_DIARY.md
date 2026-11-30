@@ -1,3 +1,15 @@
+## 2026-11-30 — Step 921 — Keep unlinked vector masks fixed during Warp
+
+Warp now leaves an unlinked vector mask fixed and editable while reshaping the artwork on supported pixel layers and Smart Objects. The native workspace and `layer.warp` use the same edit. Native archive version 120 records a retained Smart Object Warp with a vector mask.
+
+All 190 normalized vector-mask bytes from the owned Photoshop reference matched on both optimized Mac architectures. The saved PSD and PSB kept the original path, Feather and Density.
+
+Both architectures passed 868 selected tests. The output audit now records 114 passes and 33 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 adbd972679e58e5eb97744b8e0572d6819a2afd06abcfad7f02be7f48b124ec6.
+
+**Development progress.** 24d 17h 46m 44s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-921) · [Qualification](SOURCE_PUBLICATION_921.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 920 — Keep Adobe Arch Warp editable in Smart Objects
 
 Photato now opens the Adobe Arch Warp mesh as an editable preset on supported Smart Objects. New Arch edits use the observed circular geometry. Earlier Photato documents keep their original preset geometry.
@@ -4155,13 +4167,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:920 -->
+<!-- current-status-step:921 -->
 
-Photato now opens the Adobe Arch Warp mesh as an editable preset on supported Smart Objects. New Arch edits use the observed circular geometry. Earlier Photato documents keep their original preset geometry.
+Warp now leaves an unlinked vector mask fixed and editable while reshaping the artwork on supported pixel layers and Smart Objects. The native workspace and `layer.warp` use the same edit. Native archive version 120 records a retained Smart Object Warp with a vector mask.
 
-Both optimized builds preserved all 33,408 stored layer RGBA16 pixels in each of two owned Photoshop captures on PSD export. A separate PSB reopened in Photoshop with editable vertical Arch at −60%.
+All 190 normalized vector-mask bytes from the owned Photoshop reference matched on both optimized Mac architectures. The saved PSD and PSB kept the original path, Feather and Density.
 
-[Development record](DEVLOG.md#dev-step-920) · [Qualification](SOURCE_PUBLICATION_920.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-921) · [Qualification](SOURCE_PUBLICATION_921.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5287,6 +5299,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 918 | [Render the visible area of warped Smart Objects during Free Transform](DEVLOG.md#dev-step-918) |
 | 2026-11-30 | 919 | [Keep Warp previews moving during a drag](DEVLOG.md#dev-step-919) |
 | 2026-11-30 | 920 | [Keep Adobe Arch Warp editable in Smart Objects](DEVLOG.md#dev-step-920) |
+| 2026-11-30 | 921 | [Keep unlinked vector masks fixed during Warp](DEVLOG.md#dev-step-921) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

@@ -472,8 +472,8 @@ public struct CraftDocument: Codable, Equatable, Sendable {
       }
       if let warp = l.warp {
         // A neutral Warp can store the interpolation for a projective placement.
-        guard l.smartObject != nil, warp.isIdentity || l.vectorMask == nil else {
-          throw CraftError.invalid("Editable Warp requires a Smart Object without a vector mask.")
+        guard l.smartObject != nil else {
+          throw CraftError.invalid("Editable Warp requires a Smart Object.")
         }
         try warp.validate(); bytes += (warp.mesh?.points.count ?? 0)*16
       }

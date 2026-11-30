@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **920** · The 10 most recent entries, newest first.
+Source build **921** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 921 — Keep unlinked vector masks fixed during Warp
+
+Warp now leaves an unlinked vector mask fixed and editable while reshaping the artwork on supported pixel layers and Smart Objects. The native workspace and `layer.warp` use the same edit. Native archive version 120 records a retained Smart Object Warp with a vector mask.
+
+All 190 normalized vector-mask bytes from the owned Photoshop reference matched on both optimized Mac architectures. The saved PSD and PSB kept the original path, Feather and Density.
+
+Both architectures passed 868 selected tests. The output audit now records 114 passes and 33 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 adbd972679e58e5eb97744b8e0572d6819a2afd06abcfad7f02be7f48b124ec6.
+
+**Development progress.** 24d 17h 46m 44s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-921) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_921.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 920 — Keep Adobe Arch Warp editable in Smart Objects
 
@@ -111,7 +123,3 @@ Both architectures passed 853 selected tests. The output audit recorded 100 pass
 **Development progress.** 24d 17h 47m 23s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-912) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_912.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 911 — Limit transform sampling to the visible region
-
-The close transform sampler uses the source rows and columns required by the visible portion of the canvas. The headless comparison reproduced the same display bytes on native Apple Silicon and Rosetta. This checkpoint is included in the build 912 Universal package. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_912.md).

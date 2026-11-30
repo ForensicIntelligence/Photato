@@ -1,3 +1,5 @@
+> **Source checkpoint 921.** Warp keeps unlinked vector masks fixed and editable. [Qualification](SOURCE_PUBLICATION_921.md)
+
 > **Source checkpoint 920.** Supported Adobe Arch Warp stays editable on Smart Objects. [Qualification](SOURCE_PUBLICATION_920.md)
 
 > **Source checkpoint 919.** The Warp canvas updates during a drag and commits the latest change. [Qualification](SOURCE_PUBLICATION_919.md)

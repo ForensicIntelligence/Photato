@@ -1,6 +1,6 @@
 **Output acceptance.** Require more than 99% exact agreement against the same Photoshop 2026 operation under matched conditions. Check the whole output and the affected area in raster comparisons. Rebuild and retest operations that fall below the threshold. [Output audit and cases](OUTPUT_PARITY_AUDIT.md).
 
-**Raster transform and filter coverage.** Build 920 qualifies editable Adobe Arch Warp round trips. Continue exact raster and linked-mask sampling comparisons. [Qualification](SOURCE_PUBLICATION_920.md)
+**Raster transform and filter coverage.** Build 921 verifies editable unlinked vector masks during Warp. Continue linked-mask and edge sampling comparisons. [Qualification](SOURCE_PUBLICATION_921.md)
 
 **Shape Blur output audit.** Continue with independent curved and narrow presets, 16-bit samples, and the remaining antialiased edges. Compare editable layers and stored previews independently. Panel appearance and saved workspace checks remain open. [Build 900 qualification](SOURCE_PUBLICATION_900.md).
 

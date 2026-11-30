@@ -89,6 +89,11 @@ extension CraftDocument {
                          payload: { $0.sourceProjection != nil || $0.importedSmartAppearance != nil })
   }
 
+  var requiresVectorMaskWarpArchive: Bool {
+    containsLayerProgram(layer: { $0.vectorMask != nil && $0.warp?.isIdentity == false },
+                         payload: { _ in false })
+  }
+
   var requiresCircularArchArchive: Bool {
     containsLayerProgram(layer: { layer in
       layer.warp?.archGeometry == .circular || layer.importedSmartAppearance?.reference.warp?.archGeometry == .circular
