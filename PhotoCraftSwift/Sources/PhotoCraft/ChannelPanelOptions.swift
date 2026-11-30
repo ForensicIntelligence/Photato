@@ -120,23 +120,77 @@ struct ChannelPanelOptionsSheet: View {
   }
 }
 
+enum ChannelPanelAction: String, CaseIterable {
+  case newChannel, duplicate, delete, newSpot, mergeSpot, options, split, merge, panelOptions
+
+  var title: String {
+    switch self {
+    case .newChannel: "New Channel…"
+    case .duplicate: "Duplicate Channel…"
+    case .delete: "Delete Channels"
+    case .newSpot: "New Spot Channel…"
+    case .mergeSpot: "Merge Spot Channel"
+    case .options: "Channel Options…"
+    case .split: "Split Channels"
+    case .merge: "Merge Channels…"
+    case .panelOptions: "Panel Options…"
+    }
+  }
+}
+
+extension EditorStore {
+  func canPerformChannelPanel(_ action: ChannelPanelAction) -> Bool {
+    switch action {
+    case .newChannel: canEditChannels
+    case .duplicate: canDuplicateChannel(selectedDuplicateChannel)
+    case .delete: canDeleteSelectedChannel
+    case .newSpot: canEditChannels && !document.colorMode.isRestricted && document.colorMode != .duotone
+    case .mergeSpot: canMergeSpotChannel(alphaEditingID)
+    case .options: canEditChannels && editingChannel != nil
+    case .split: canSplitChannels
+    case .merge: canMergeChannels
+    case .panelOptions: canBeginLayerCreation
+    }
+  }
+
+  func performChannelPanel(_ action: ChannelPanelAction) {
+    guard canPerformChannelPanel(action) else { return }
+    switch action {
+    case .newChannel: newAlphaChannel()
+    case .duplicate: beginDuplicateChannel(selectedDuplicateChannel)
+    case .delete: deleteSelectedChannel()
+    case .newSpot:
+      if document.colorMode == .multichannel { beginInkChannelOptions() }
+      else { beginChannelDialog(.newSpot) }
+    case .mergeSpot: requestSpotChannelMerge(alphaEditingID)
+    case .options: beginChannelDialog(.options)
+    case .split: splitChannels()
+    case .merge: beginMergeChannels()
+    case .panelOptions: beginChannelPanelOptions()
+    }
+  }
+}
+
 struct ChannelsMenu: View {
   @Bindable var store: EditorStore
+
+  func button(_ action: ChannelPanelAction) -> some View {
+    Button(store.panelMenuTitle(action.title, shortcut: .channel(action))) { store.performChannelPanel(action) }
+      .disabled(!store.canPerformChannelPanel(action))
+  }
+
   var body: some View {
-    Button("New Channel…") { store.newAlphaChannel() }.disabled(!store.canEditChannels)
-    Button("Duplicate Channel…") { store.beginDuplicateChannel(store.selectedDuplicateChannel) }
-      .disabled(!store.canDuplicateChannel(store.selectedDuplicateChannel))
-    Button("Delete Channels") { store.deleteSelectedChannel() }.disabled(!store.canDeleteSelectedChannel)
+    button(.newChannel)
+    button(.duplicate)
+    button(.delete)
     Divider()
-    Button("New Spot Channel…") {if store.document.colorMode == .multichannel {store.beginInkChannelOptions()}else{store.beginChannelDialog(.newSpot)}}.disabled(!store.canEditChannels || store.document.colorMode.isRestricted || store.document.colorMode == .duotone)
-    Button("Merge Spot Channel") { store.requestSpotChannelMerge(store.alphaEditingID) }
-      .disabled(!store.canMergeSpotChannel(store.alphaEditingID))
+    button(.newSpot)
+    button(.mergeSpot)
     Divider()
-    Button("Channel Options…") { store.beginChannelDialog(.options) }.disabled(!store.canEditChannels || store.editingChannel == nil)
-    Button("Split Channels") {store.splitChannels()}.disabled(!store.canSplitChannels)
-    Button("Merge Channels…") { store.beginMergeChannels() }.disabled(!store.canMergeChannels)
+    button(.options)
+    button(.split)
+    button(.merge)
     Divider()
-    Button("Panel Options…") { store.beginChannelPanelOptions() }
-      .disabled(!store.canBeginLayerCreation)
+    button(.panelOptions)
   }
 }

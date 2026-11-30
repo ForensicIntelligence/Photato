@@ -5074,12 +5074,14 @@ RGBA16 and grayscale 16-bit PNG through `/v1/documents/import` share the desktop
 
 ### Keyboard shortcut sets
 
-`GET /v1/preferences/keyboard-shortcuts` returns **revision**, **settings**, **targets**, and **canUpdate**. Each target has a stable **id**, name, group, scope, factory shortcut, and any factory aliases. The shortcut sets cover implemented application menu commands, native tools, and commands in Select and Mask and Content-Aware Fill. The editor is available from **Edit → Keyboard Shortcuts…**.
+`GET /v1/preferences/keyboard-shortcuts` returns **revision**, **settings**, **targets**, and **canUpdate**. Each target has a stable **id**, **assignmentID**, name, group, scope, factory shortcut, and any factory aliases. The shortcut sets cover implemented application menu commands, Layers and Channels panel commands, native tools, and supported taskspace commands. The editor is available from **Edit → Keyboard Shortcuts…**.
 
 Send `POST /v1/preferences/keyboard-shortcuts` with the current revision and a complete settings object. The native API window must allow editing preference changes. Send an empty `sets` array to remove custom sets or set `selectedSetID` to `null` to use defaults without deleting saved sets. Each named set has an **id**, **name**, **assignments**, and **shiftCyclesTools**. Assignments map target IDs to a shortcut object with **key** and **modifierBits**, or `null` to clear the shortcut. An omitted assignment uses the factory shortcut for that target.
 
 Menu shortcuts accept Command and Control chords and function keys. Tool assignments use one letter. A conflict rejects the whole update. To move a shortcut, clear its original assignment in the same update. A stale revision returns HTTP 409. The desktop editor and API share the same validation and persistence, and updates leave document history intact.
 
+In the **Panel Menus** scope, commands such as `panel:channels:newChannel` have their own assignment. `panel:layers:newLayer` shares the `Layer > New > Layer…` assignment. Use the `assignmentID` as the stored key. POST also accepts the displayed target ID. Two different shortcuts for one assignment reject the request with HTTP 422. A successful update returns the canonical assignment IDs.
+
 Targets in the **Taskspaces** scope use IDs such as `taskspace:selectMask:refineEdge` and `taskspace:contentAwareFill:lasso`. Their group names identify the active workspace. Reuse a binding in another workspace or in the main editor. Choose a letter, bracket, function key, or a chord with Command or Control. Workspace dispatch uses the focused canvas. This is a Photato desktop preference.
 
-[Shortcut editor validation](SOURCE_PUBLICATION_896.md) · [Taskspace validation](SOURCE_PUBLICATION_897.md).
+[Shortcut editor validation](SOURCE_PUBLICATION_896.md) · [Taskspace validation](SOURCE_PUBLICATION_897.md) · [Panel shortcut validation](SOURCE_PUBLICATION_898.md).

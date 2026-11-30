@@ -8,15 +8,16 @@ import AppKit
   }
 
   private let rows: [Row]
-  var targets: [KeyboardShortcutTarget] { rows.map(\.target) }
+  let targets: [KeyboardShortcutTarget]
 
-  init(menu: NSMenu) {
+  init(menu: NSMenu, panelOwner: AppDelegate? = nil) {
     func leaves(_ menu: NSMenu) -> [NSMenuItem] {
       menu.items.flatMap { item -> [NSMenuItem] in
         if let submenu = item.submenu {
           return submenu === NSApp.servicesMenu ? [] : leaves(submenu)
         }
-        return item.action == nil || item.identifier == nil ? [] : [item]
+        return item.action == nil || item.identifier == nil || item.action == #selector(AppDelegate.runPanelShortcut(_:))
+          ? [] : [item]
       }
     }
     let items = leaves(menu)
@@ -28,7 +29,7 @@ import AppKit
       .init(key: item.keyEquivalent, modifiers: item.keyEquivalentModifierMask)
     }
     var registered = Set<String>()
-    rows = items.compactMap { item in
+    let applicationRows: [Row] = items.compactMap { item in
       guard let id = item.identifier?.rawValue, !id.hasPrefix(prefix), registered.insert(id).inserted
       else { return nil }
       let paths = id.replacingOccurrences(of: "stamp:", with: "").components(separatedBy: " > ")
@@ -39,11 +40,39 @@ import AppKit
         factory: key(item), factoryAliases: alternateItems.compactMap(key))
       return Row(target: target, item: item, aliases: alternateItems)
     }
+    let applicationTargets = applicationRows.map(\.target)
+    var panelTargets: [KeyboardShortcutTarget] = []
+    var independentRows: [Row] = []
+    if let panelOwner, let windowMenu = menu.item(withTitle: "Window")?.submenu {
+      let applicationByID = Dictionary(uniqueKeysWithValues: applicationTargets.map { ($0.id, $0) })
+      for command in PanelShortcutCommand.all {
+        let target = command.shortcutTarget(applicationTargets: applicationByID)
+        panelTargets.append(target)
+        guard target.sharedAssignmentID == nil else { continue }
+        let item = NSMenuItem(title: target.title, action: #selector(AppDelegate.runPanelShortcut(_:)),
+          keyEquivalent: "")
+        item.identifier = NSUserInterfaceItemIdentifier(target.id)
+        item.target = panelOwner
+        item.representedObject = command
+        item.isHidden = true
+        windowMenu.addItem(item)
+        independentRows.append(Row(target: target, item: item, aliases: []))
+      }
+    }
+    rows = applicationRows + independentRows
+    targets = applicationTargets + panelTargets
   }
 
   func apply(_ profile: KeyboardShortcutSet?) {
     for row in rows {
-      switch profile?.assignments[row.target.id] {
+      let assignment = profile?.assignments[row.target.assignmentID]
+      if row.target.scope == .panelMenus {
+        row.item.allowsKeyEquivalentWhenHidden = switch assignment {
+        case .key: true
+        default: false
+        }
+      }
+      switch assignment {
       case .key(let key):
         install(key, on: row.item)
         for alias in row.aliases { install(nil, on: alias) }
@@ -97,7 +126,7 @@ extension KeyboardShortcutPreferences {
 @MainActor extension AppDelegate {
   func bindKeyboardShortcuts(to menu: NSMenu) {
     let preferences = controller.keyboardShortcuts
-    let bindings = KeyboardShortcutMenuBindings(menu: menu)
+    let bindings = KeyboardShortcutMenuBindings(menu: menu, panelOwner: self)
     shortcutMenuBindings = bindings
     preferences.targets = bindings.targets + KeyboardShortcutPreferences.toolTargets + TaskspaceShortcutContext.targets
     bindings.apply(preferences.settings.selectedSet)

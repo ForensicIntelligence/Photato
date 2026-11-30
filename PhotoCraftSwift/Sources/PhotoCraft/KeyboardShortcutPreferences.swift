@@ -59,6 +59,7 @@ struct EditorKeyEquivalent: Codable, Equatable, Hashable, Sendable {
 struct KeyboardShortcutTarget: Equatable, Identifiable {
   enum Scope: String, CaseIterable {
     case menus = "Application Menus"
+    case panelMenus = "Panel Menus"
     case tools = "Tools"
     case taskspaces = "Taskspaces"
   }
@@ -69,10 +70,13 @@ struct KeyboardShortcutTarget: Equatable, Identifiable {
   let scope: Scope
   let factory: EditorKeyEquivalent?
   var factoryAliases: [EditorKeyEquivalent] = []
+  var sharedAssignmentID: String? = nil
+
+  var assignmentID: String { sharedAssignmentID ?? id }
 
   func accepts(_ key: EditorKeyEquivalent) -> Bool {
     switch scope {
-    case .menus: return key.canAssignToMenu
+    case .menus, .panelMenus: return key.canAssignToMenu
     case .tools: return key.isToolLetter
     case .taskspaces:
       return key.canAssignToMenu || key.isToolLetter
@@ -82,7 +86,7 @@ struct KeyboardShortcutTarget: Equatable, Identifiable {
 
   var recordingInstruction: String {
     switch scope {
-    case .menus: "Use a function key or include Command or Control."
+    case .menus, .panelMenus: "Use a function key or include Command or Control."
     case .tools: "Use a single letter for a tool."
     case .taskspaces: "Use a letter, bracket, function key, or a shortcut with Command or Control."
     }
@@ -139,13 +143,25 @@ struct KeyboardShortcutSettings: Codable, Equatable, Sendable {
   }
 
   func replace(_ value: KeyboardShortcutSettings, targets: [KeyboardShortcutTarget]) throws {
+    var value = value
+    let byID = Dictionary(uniqueKeysWithValues: targets.map { ($0.id, $0) })
+    for index in value.sets.indices {
+      var assignments: [String: KeyboardShortcutAssignment] = [:]
+      for (id, assignment) in value.sets[index].assignments {
+        let assignmentID = byID[id]?.assignmentID ?? id
+        if let other = assignments[assignmentID], assignment != other {
+          throw CraftError.invalid("Two menu entries for the same command have different shortcuts.")
+        }
+        assignments[assignmentID] = assignment
+      }
+      value.sets[index].assignments = assignments
+    }
     guard value != settings else { return }
     let ids = Set(value.sets.map(\.id))
     let names = Set(value.sets.map { $0.name.lowercased() })
     guard ids.count == value.sets.count, names.count == value.sets.count,
       !names.contains("defaults"), value.selectedSetID.map(ids.contains) ?? true
     else { throw CraftError.invalid("Each shortcut set needs a unique name and identifier.") }
-    let byID = Dictionary(uniqueKeysWithValues: targets.map { ($0.id, $0) })
     for set in value.sets {
       guard !set.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
         throw CraftError.invalid("Enter a name for each shortcut set.")
@@ -178,7 +194,7 @@ struct KeyboardShortcutSettings: Codable, Equatable, Sendable {
 
 extension KeyboardShortcutSet {
   func bindings(for target: KeyboardShortcutTarget) -> [EditorKeyEquivalent] {
-    switch assignments[target.id] {
+    switch assignments[target.assignmentID] {
     case .key(let binding): return [binding]
     case .clear: return []
     case nil: return [target.factory].compactMap { $0 } + target.factoryAliases
@@ -187,15 +203,16 @@ extension KeyboardShortcutSet {
 
   func conflicts(for binding: EditorKeyEquivalent, assigning target: KeyboardShortcutTarget,
     among targets: [KeyboardShortcutTarget]) -> [KeyboardShortcutTarget] {
-    targets.filter { other in
-      guard other.id != target.id else { return false }
+    var seen = Set<String>()
+    return targets.filter { other in
+      guard other.assignmentID != target.assignmentID else { return false }
       if target.scope == .taskspaces || other.scope == .taskspaces {
         guard target.scope == other.scope, target.group == other.group else { return false }
       }
       if target.scope == .tools && other.scope == .tools && target.group == other.group {
         return false
       }
-      return bindings(for: other).contains(binding)
+      return bindings(for: other).contains(binding) && seen.insert(other.assignmentID).inserted
     }
   }
 }

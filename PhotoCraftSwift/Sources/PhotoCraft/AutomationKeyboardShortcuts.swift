@@ -13,7 +13,9 @@ extension AutomationService {
     "readMethod": "GET",
     "updateMethod": "POST",
     "nativeMenu": "Edit > Keyboard Shortcuts…",
-    "scopes": ["Application Menus", "Tools", "Taskspaces"],
+    "scopes": KeyboardShortcutTarget.Scope.allCases.map(\.rawValue),
+    "panelMenus": ["Layers", "Channels"],
+    "panelBindings": "Targets with the same assignmentID share one shortcut.",
     "taskspaces": ["Select and Mask", "Content-Aware Fill"],
     "taskspaceBindings": "Scoped to the focused workspace canvas",
     "permission": "Allow editing preference changes in the native API window.",
@@ -46,7 +48,7 @@ extension AutomationService {
     let settings = try JSONSerialization.jsonObject(with: encoder.encode(preferences.settings))
     let targets: [[String: Any]] = preferences.targets.map { target in
       [
-        "id": target.id, "title": target.title, "group": target.group, "scope": target.scope.rawValue,
+        "id": target.id, "assignmentID": target.assignmentID, "title": target.title, "group": target.group, "scope": target.scope.rawValue,
         "default": [target.factory].compactMap { $0 }.map { ["key": $0.key, "modifierBits": $0.modifierBits] },
         "aliases": target.factoryAliases.map { ["key": $0.key, "modifierBits": $0.modifierBits] },
       ]

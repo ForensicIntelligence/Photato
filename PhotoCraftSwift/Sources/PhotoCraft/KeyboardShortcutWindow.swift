@@ -74,15 +74,15 @@ import UniformTypeIdentifiers
 
   func propose(_ assignment: KeyboardShortcutAssignment?, on target: Target) {
     let set = draft.selectedSet ?? .init(name: "")
-    guard set.assignments[target.id] != assignment else { return }
+    guard set.assignments[target.assignmentID] != assignment else { return }
     var updated = set
-    updated.assignments[target.id] = assignment
+    updated.assignments[target.assignmentID] = assignment
     let collisions = updated.bindings(for: target).flatMap {
       set.conflicts(for: $0, assigning: target, among: targets)
     }
-    let ids = Set(collisions.map(\.id))
-    let change = Change(id: target.id, assignment: assignment,
-      conflicts: targets.filter { ids.contains($0.id) })
+    var seen = Set<String>()
+    let change = Change(id: target.assignmentID, assignment: assignment,
+      conflicts: collisions.filter { seen.insert($0.assignmentID).inserted })
     message = nil
     if change.conflicts.isEmpty {
       apply(change)
@@ -94,7 +94,7 @@ import UniformTypeIdentifiers
   func apply(_ change: Change) {
     editSet { set in
       set.assignments[change.id] = change.assignment
-      for entry in change.conflicts { set.assignments[entry.id] = .clear }
+      for entry in change.conflicts { set.assignments[entry.assignmentID] = .clear }
     }
     conflict = nil
   }

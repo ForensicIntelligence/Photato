@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 898.** The shortcut editor covers supported Layers and Channels panel commands. [Qualification](docs/SOURCE_PUBLICATION_898.md).
+
 **Source checkpoint 897.** The shortcut editor covers supported Select and Mask and Content-Aware Fill commands. [Qualification](docs/SOURCE_PUBLICATION_897.md).
 
 **Source checkpoint 896.** Named keyboard shortcut sets cover application menu commands and tools. [Qualification](docs/SOURCE_PUBLICATION_896.md).

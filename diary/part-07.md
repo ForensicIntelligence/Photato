@@ -171,13 +171,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:897 -->
+<!-- current-status-step:898 -->
 
-The Taskspaces category in Edit › Keyboard Shortcuts covers available commands in Select and Mask and Content-Aware Fill. Each workspace has its own bindings. The focused canvas uses the active shortcut set and restores the original preview when the hold key is released.
+The Panel Menus category in Edit › Keyboard Shortcuts covers 28 implemented commands in Layers and Channels. New Layer and other commands shared with the application menu use one assignment. The Channels shortcuts act on the active document, including when the Channels panel is hidden.
 
-The live test assigned K to Refine Edge in Select and Mask and to Lasso in Content-Aware Fill. Both commands worked from their own canvas. The authenticated Photato API uses the same validated sets and leaves document history intact. Panel Menus and Neural Filters shortcuts remain open.
+The native test exercised a custom New Channel shortcut and observed one alpha channel. The API lists the shared assignment IDs and rejects conflicting entries in one update. Other panel menus, Neural Filters shortcuts, and menu visibility settings remain open.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-897) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_897.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-898) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_898.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 <!-- current-status:end -->
 
@@ -1281,5 +1281,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 895 | [Match RGB16 and grayscale PNG transparency imports](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-895) |
 | 2026-11-29 | 896 | [Add the native Keyboard Shortcuts editor](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-896) |
 | 2026-11-29 | 897 | [Customize shortcuts inside Select and Mask and Content-Aware Fill](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-897) |
+| 2026-11-29 | 898 | [Customize Layers and Channels panel shortcuts](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-898) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

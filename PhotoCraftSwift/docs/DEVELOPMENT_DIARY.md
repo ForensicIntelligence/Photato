@@ -1,3 +1,15 @@
+## 2026-11-29 — Step 898 — Customize Layers and Channels panel shortcuts
+
+The Panel Menus category in Edit › Keyboard Shortcuts covers 28 implemented commands in Layers and Channels. New Layer and other commands shared with the application menu use one assignment. The Channels shortcuts act on the active document, including when the Channels panel is hidden.
+
+The native test exercised a custom New Channel shortcut and observed one alpha channel. The API lists the shared assignment IDs and rejects conflicting entries in one update. Other panel menus, Neural Filters shortcuts, and menu visibility settings remain open.
+
+The Xcode Debug build and 32 focused tests passed. All 714 selected optimized tests passed on Apple Silicon and translated Intel, including 118 recent tests on each architecture. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `4ac9d6e6668a88be46a09bd392ccb85e1523cbcceed13e6228e358ce8c3d4135`.
+
+**Development progress.** 24d 7h 18m 43s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-898) · [Qualification](SOURCE_PUBLICATION_898.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-29 — Step 897 — Customize shortcuts inside Select and Mask and Content-Aware Fill
 
 The Taskspaces category in Edit › Keyboard Shortcuts covers available commands in Select and Mask and Content-Aware Fill. Each workspace has its own bindings. The focused canvas uses the active shortcut set and restores the original preview when the hold key is released.
@@ -3885,13 +3897,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:897 -->
+<!-- current-status-step:898 -->
 
-The Taskspaces category in Edit › Keyboard Shortcuts covers available commands in Select and Mask and Content-Aware Fill. Each workspace has its own bindings. The focused canvas uses the active shortcut set and restores the original preview when the hold key is released.
+The Panel Menus category in Edit › Keyboard Shortcuts covers 28 implemented commands in Layers and Channels. New Layer and other commands shared with the application menu use one assignment. The Channels shortcuts act on the active document, including when the Channels panel is hidden.
 
-The live test assigned K to Refine Edge in Select and Mask and to Lasso in Content-Aware Fill. Both commands worked from their own canvas. The authenticated Photato API uses the same validated sets and leaves document history intact. Panel Menus and Neural Filters shortcuts remain open.
+The native test exercised a custom New Channel shortcut and observed one alpha channel. The API lists the shared assignment IDs and rejects conflicting entries in one update. Other panel menus, Neural Filters shortcuts, and menu visibility settings remain open.
 
-[Development record](DEVLOG.md#dev-step-897) · [Qualification](SOURCE_PUBLICATION_897.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-898) · [Qualification](SOURCE_PUBLICATION_898.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <!-- current-status:end -->
 
@@ -4995,6 +5007,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 895 | [Match RGB16 and grayscale PNG transparency imports](DEVLOG.md#dev-step-895) |
 | 2026-11-29 | 896 | [Add the native Keyboard Shortcuts editor](DEVLOG.md#dev-step-896) |
 | 2026-11-29 | 897 | [Customize shortcuts inside Select and Mask and Content-Aware Fill](DEVLOG.md#dev-step-897) |
+| 2026-11-29 | 898 | [Customize Layers and Channels panel shortcuts](DEVLOG.md#dev-step-898) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

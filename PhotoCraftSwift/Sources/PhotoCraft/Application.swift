@@ -157,6 +157,7 @@ import SwiftUI
   }
   func buildMenus() { installPhotoshopMenus() }
   func validateMenuItem(_ item: NSMenuItem) -> Bool {
+    if item.action == #selector(runPanelShortcut(_:)) { return panelShortcutStore(item) != nil }
     if item.action == #selector(showKeyboardShortcuts) { return NSApp.modalWindow == nil }
     if item.action == #selector(toggleWorkflowGuide) {
       item.state = controller.workflowGuidePreferences.isShown ? .on : .off

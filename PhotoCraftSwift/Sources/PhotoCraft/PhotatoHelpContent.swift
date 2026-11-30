@@ -41,6 +41,14 @@ enum PhotatoHelpContent {
         "Open a copy of a sample PSD or PSB and check its layers, masks, color profile and effects before using it for production. Keep the original. Check the Workspace Feature Map for the commands and behaviors this build supports.",
         "Open Workflow Guide with the lightbulb next to Export As, or choose Window › Workflow Guide. To automate edits, see the optional local Automation API."
       ], related: ["workspace", "save", "automation", "help-reference"], target: "Help > Workspace Feature Map…"),
+    .init(id: "panel-shortcuts", category: "Getting Started", title: "Customize Layers and Channels shortcuts",
+      keywords: "keyboard shortcuts panel menus layers channels alpha channel key bind",
+      steps: [
+        "Choose Edit › Keyboard Shortcuts and select Panel Menus in Shortcuts For.",
+        "Find a Layers or Channels command. Choose Record Shortcut, press the keys, and confirm with OK.",
+        "Commands such as New Layer share their assignment with the application menu. Reassign a shortcut in either place to update both.",
+        "Panel commands act on the current document. A shortcut is available when its command is enabled."
+      ], related: ["layers", "workspace", "help-reference"], target: "Edit > Keyboard Shortcuts…"),
     .init(id: "taskspace-shortcuts", category: "Getting Started", title: "Customize shortcuts in editing workspaces",
       keywords: "keyboard shortcuts taskspaces Select and Mask Content-Aware Fill custom key bind",
       steps: [

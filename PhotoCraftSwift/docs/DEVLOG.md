@@ -916,7 +916,22 @@ For a readable account of the project from the beginning, see [Photato developme
 | 895 | 2026-11-29 | [Match RGB16 and grayscale PNG transparency imports](#dev-step-895) |
 | 896 | 2026-11-29 | [Add the native Keyboard Shortcuts editor](#dev-step-896) |
 | 897 | 2026-11-29 | [Customize shortcuts inside Select and Mask and Content-Aware Fill](#dev-step-897) |
+| 898 | 2026-11-29 | [Customize Layers and Channels panel shortcuts](#dev-step-898) |
 <!-- history-index:end -->
+
+<a id="dev-step-898"></a>
+
+## 2026-11-29 — Step 898 — Customize Layers and Channels panel shortcuts
+
+The Panel Menus category in Edit › Keyboard Shortcuts covers 28 implemented commands in Layers and Channels. New Layer and other commands shared with the application menu use one assignment. The Channels shortcuts act on the active document, including when the Channels panel is hidden.
+
+The native test exercised a custom New Channel shortcut and observed one alpha channel. The API lists the shared assignment IDs and rejects conflicting entries in one update. Other panel menus, Neural Filters shortcuts, and menu visibility settings remain open.
+
+The Xcode Debug build and 32 focused tests passed. All 714 selected optimized tests passed on Apple Silicon and translated Intel, including 118 recent tests on each architecture. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `4ac9d6e6668a88be46a09bd392ccb85e1523cbcceed13e6228e358ce8c3d4135`.
+
+**Development progress.** 24d 7h 18m 43s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-898) · [Qualification](SOURCE_PUBLICATION_898.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-897"></a>
 

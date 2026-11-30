@@ -11535,6 +11535,13 @@
       "link": "DEVLOG.md#dev-step-897",
       "section_sha256": "4db18a4325a1afaeaca2d5391a0b1321122282ceb2926743bb6e17c252c700f0",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-898",
+      "title": "2026-11-29 \u2014 Step 898 \u2014 Customize Layers and Channels panel shortcuts",
+      "link": "DEVLOG.md#dev-step-898",
+      "section_sha256": "7f98ecec8cb3216de3363ad6a7d8ca63ba5bed05d5d9dc9c718207bf0408a955",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14370,8 +14377,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "d991888bfd2de6733a311eeb7f1713e7cd0d6c681f66479b6e854fe39e2db3cb",
-      "bytes": 200929,
+      "sha256": "83b0065eb4d90d6218494185c9a8e607b1d73eed2f31f40e0a717fc16129a03b",
+      "bytes": 201079,
       "rolling_current_snapshot": false
     },
     {
@@ -16092,8 +16099,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "b07d8af06da4d3dce8ede589c490033bae58e25e6a34396134582b8551da8830",
-      "bytes": 817926,
+      "sha256": "e332100231968d2f276017fa4a7ad3a15fee06e98ec5773bcaa7c3d4695169d0",
+      "bytes": 818411,
       "rolling_current_snapshot": false
     },
     {
@@ -16914,8 +16921,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "617849e4a1c70cd48216cf31eb6ccbee69c51e3bd18a9451777e0790cccc8e98",
-      "bytes": 413252,
+      "sha256": "90440f1fd9c5f2807553dab205bc8bf840ca59a281c6766cb7cd6e132e722e0f",
+      "bytes": 413246,
       "rolling_current_snapshot": false
     },
     {
@@ -17034,8 +17041,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "6f12280be8b232df525f5024eb6b9c26951e81d6b8fbea5bedd3e89225f36980",
-      "bytes": 248787,
+      "sha256": "c437bdf45087448c455035667bf50cdd493359d29c19c6f8fa9f7849992ccc6f",
+      "bytes": 249030,
       "rolling_current_snapshot": false
     },
     {
@@ -17112,14 +17119,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "9a154714e725284bb33d33feac46023a23d81943c58dbd65c32452cf05408b1c",
-      "bytes": 1219756,
+      "sha256": "de8af8826a63027860015a43a9802d7cecd111bd9baade36c591cc1c288dfe4f",
+      "bytes": 1221055,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "10ef98058ab47de536e9b2ef72683efe4a055a403ec0ba079bafde16f121279d",
-      "bytes": 5407740,
+      "sha256": "5e6475d7caf1003527775280a5185d582f702bd093cfd35b1b2254bdcac83708",
+      "bytes": 5409068,
       "rolling_current_snapshot": false
     },
     {
@@ -20268,14 +20275,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "31a7cfc3f59179c5d6ad0a82ff0cccf5da466f9c1521dbba9e6f21c574732a11",
-      "bytes": 3733,
+      "sha256": "0f21573bd3ddc67f6932520237e1e23c23c276d84e2e9dbb32875b7e1790cf77",
+      "bytes": 3831,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "17a5dd742e0c83e796489186b2d453b0c884976e642263974997a533ec2f0f2e",
-      "bytes": 37722,
+      "sha256": "383ee3069ea1de992af451779db451c7fbe0c649e2f0d6fc4507c5e130afc87f",
+      "bytes": 40742,
       "rolling_current_snapshot": false
     },
     {
@@ -25949,6 +25956,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_898.json",
+      "sha256": "b6fb510c8150ca9ff194bfd72d365105f4980e7f2bbe6ba25374554691107790",
+      "bytes": 199671,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_898.md",
+      "sha256": "637ecd04ee2a3429d1eeef469aceca957dbc15d0d4b32ffe693b17cb8554f494",
+      "bytes": 3941,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26508,8 +26527,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "11e4785c1402e4c9652e5a88671ef9e2fe9bd2710a769efaeea89716392e5c7c",
-      "bytes": 545942,
+      "sha256": "03ca545dd082620eaeb8024bf3230959c01dc5674564cb8e2f44c78ca81de5fc",
+      "bytes": 546089,
       "rolling_current_snapshot": false
     },
     {
@@ -29022,8 +29041,8 @@
     }
   ],
   "counts": {
-    "milestones": 897,
-    "evidence_files": 2444,
+    "milestones": 898,
+    "evidence_files": 2446,
     "logs": 0,
     "missing_explicit_references": 704
   }

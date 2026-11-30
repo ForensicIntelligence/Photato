@@ -41,7 +41,7 @@ final class PhotoshopMenuTests: XCTestCase {
       NSApp.helpMenu = help
       NSApp.servicesMenu = services
     }
-    let app = AppDelegate()
+    let app = AppDelegate(workspaces: WorkspaceLibrary())
     app.buildMenus()
     try check(app, XCTUnwrap(NSApp.mainMenu))
   }

@@ -5,6 +5,53 @@ import SwiftUI
 enum LayerPanelAction: String, CaseIterable {
   case newLayer, newGroup, groupFromLayers, duplicate, delete, rename, ungroup
   case maskAllObjects, rasterize, clipping, addMask, toggleMask, applyMask, deleteMask, merge, mergeVisible
+  case flatten, collapseGroups, panelOptions
+
+  var shortcutTitle: String {
+    switch self {
+    case .newLayer: "New Layer…"
+    case .newGroup: "New Group…"
+    case .groupFromLayers: "New Group from Layers…"
+    case .duplicate: "Duplicate Layer (Group)…"
+    case .delete: "Delete Layer (Group)"
+    case .rename: "Rename Layer…"
+    case .ungroup: "Ungroup Layers"
+    case .maskAllObjects: "Mask All Objects"
+    case .rasterize: "Rasterize Layer"
+    case .clipping: "Create/Release Clipping Mask"
+    case .addMask: "Add Layer Mask"
+    case .toggleMask: "Enable/Disable Layer Mask"
+    case .applyMask: "Apply Layer Mask"
+    case .deleteMask: "Delete Layer Mask"
+    case .merge: "Merge Layers"
+    case .mergeVisible: "Merge Visible"
+    case .flatten: "Flatten Image"
+    case .collapseGroups: "Collapse All Groups"
+    case .panelOptions: "Panel Options…"
+    }
+  }
+
+  var applicationShortcutID: String? {
+    switch self {
+    case .newLayer: "Layer > New > Layer…"
+    case .newGroup: "Layer > New > Group…"
+    case .groupFromLayers: "Layer > New > Group from Layers…"
+    case .duplicate: "Layer > Duplicate Layer…"
+    case .delete: "Layer > Delete > Layer"
+    case .rename: "Layer > Rename Layer…"
+    case .ungroup: "Layer > Ungroup Layers"
+    case .maskAllObjects: "Layer > Mask All Objects"
+    case .rasterize: "Layer > Rasterize > Layer"
+    case .clipping: "Layer > Create Clipping Mask"
+    case .toggleMask: "Layer > Layer Mask > Enable"
+    case .applyMask: "Layer > Layer Mask > Apply"
+    case .deleteMask: "Layer > Layer Mask > Delete"
+    case .merge: "Layer > Merge Layers"
+    case .mergeVisible: "Layer > Merge Visible"
+    case .flatten: "Layer > Flatten Image"
+    case .addMask, .collapseGroups, .panelOptions: nil
+    }
+  }
 }
 
 extension EditorStore {
@@ -20,9 +67,6 @@ extension EditorStore {
     let ids = layerPanelSelection(context)
     let layer = layerPanelSingle(context)
     switch action {
-    case .newLayer: return "New Layer…"
-    case .newGroup: return "New Group…"
-    case .groupFromLayers: return "New Group from Layers…"
     case .duplicate:
       let groups =
         !ids.isEmpty && document.layers.filter { ids.contains($0.id) }.allSatisfy(\.isGroup)
@@ -32,20 +76,14 @@ extension EditorStore {
       return ids.count > 1
         ? "Delete Layers" : (layer?.isGroup == true ? "Delete Group" : "Delete Layer")
     case .rename: return layer?.isBackground == true ? "Layer from Background…":layer?.isGroup == true ? "Rename Group…" : "Rename Layer…"
-    case .ungroup: return "Ungroup Layers"
-    case .maskAllObjects: return "Mask All Objects"
-    case .rasterize: return "Rasterize Layer"
     case .clipping:
       return layer?.isClipped == true ? "Release Clipping Mask" : "Create Clipping Mask"
-    case .addMask: return "Add Layer Mask"
     case .toggleMask:
       return layer?.effectiveMaskProperties.enabled == false
         ? "Enable Layer Mask" : "Disable Layer Mask"
-    case .applyMask: return "Apply Layer Mask"
-    case .deleteMask: return "Delete Layer Mask"
     case .merge:
       return LayerMergeIntent.singleGroup(ids,in:document) ? "Merge Group":LayerMergeIntent.operation(ids,in:document).rawValue
-    case .mergeVisible: return "Merge Visible"
+    default: return action.shortcutTitle
     }
   }
   func canPerformLayerPanel(_ action: LayerPanelAction, context: UUID? = nil) -> Bool {
@@ -87,6 +125,9 @@ extension EditorStore {
     case .mergeVisible:
       let operation: LayerMergeOperation = NSEvent.modifierFlags.contains(.option) ? .stampVisible : .visible
       return LayerMerge.canApply(operation, layerIDs: ids, in: document)
+    case .flatten: return canFlattenImage
+    case .collapseGroups: return canChangeGroupDisclosure()
+    case .panelOptions: return true
     }
   }
   func performLayerPanel(_ action: LayerPanelAction, context: UUID? = nil) {
@@ -112,6 +153,9 @@ extension EditorStore {
     case .deleteMask: deleteMask()
     case .merge: merge(menuMergeOperation)
     case .mergeVisible: merge(NSEvent.modifierFlags.contains(.option) ? .stampVisible : .visible)
+    case .flatten: requestFlattenImage()
+    case .collapseGroups: collapseAllLayerGroups()
+    case .panelOptions: beginLayerPanelOptions()
     }
   }
 }
@@ -120,9 +164,11 @@ struct LayerEditingMenu: View {
   @Bindable var store: EditorStore
   var contextLayer: UUID? = nil
   @ViewBuilder func layerPanelButton(_ action: LayerPanelAction, context: UUID?) -> some View {
-    Button(store.layerPanelTitle(action, context: context)) {
+    let title = store.layerPanelTitle(action, context: context)
+    Button(context == nil ? store.panelMenuTitle(title, shortcut: .layer(action)) : title) {
       store.performLayerPanel(action, context: context)
-    }.disabled(!store.canPerformLayerPanel(action, context: context))
+    }
+    .disabled(!store.canPerformLayerPanel(action, context: context))
   }
   var body: some View {
     if contextLayer == nil {
@@ -181,7 +227,9 @@ struct LayerEditingMenu: View {
     Divider()
     layerPanelButton(.merge, context: contextLayer)
     layerPanelButton(.mergeVisible, context: contextLayer)
-    Button("Flatten Image") {store.requestFlattenImage()}.disabled(!store.canFlattenImage)
+    Button(contextLayer == nil ? store.panelMenuTitle("Flatten Image", shortcut: .layer(.flatten)) : "Flatten Image") {
+      store.requestFlattenImage()
+    }.disabled(!store.canFlattenImage)
     if let contextLayer, let layer = store.document.layers.first(where: { $0.id == contextLayer }) {
       Divider()
       LayerColorChoices(store: store, context: contextLayer)
@@ -210,10 +258,8 @@ struct LayerEditingMenu: View {
       }.disabled(!store.canBeginLayerCreation || store.layerPanelSelection(contextLayer).count != 1)
     } else {
       Divider()
-      Button("Collapse All Groups") { store.collapseAllLayerGroups() }
-        .disabled(!store.canChangeGroupDisclosure())
-      Button("Panel Options…") { store.beginLayerPanelOptions() }
-        .disabled(!store.canBeginLayerCreation)
+      layerPanelButton(.collapseGroups, context: nil)
+      layerPanelButton(.panelOptions, context: nil)
     }
   }
   private func moveLayer(_ layer: Layer, by delta: Int) {
