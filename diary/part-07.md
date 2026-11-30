@@ -1,11 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## Source update — 9 November 2026 UTC, build 518
-
-Video keyframes now support multi-selection, an immutable clipboard and atomic paste, delete, move, duplicate and interpolation edits through native controls and the optional API. All 46 selected tests and 12 new tests pass in Debug, optimized Apple Silicon and translated Intel. Actual native group editing, save/reopen and universal static checks pass. Photoshop 2026 supplied the observed menu and single-layer timing/value reference; full SP01 and earlier failures remain open. Next: AI09, major stillneeded.
-
-[518 — Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-518) · [Workflow/API](../PhotoCraftSwift/docs/KEYFRAME_GROUP_EDITING.md) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_518.md).
-
 ## Source update — 9 November 2026 UTC, build 517
 
 Generated-image alternatives now remain in one native layer, with a Properties thumbnail chooser, deletion, Undo/Redo and offline save/reopen. All54 selected tests and9 new tests pass in Debug, optimized Apple Silicon and translated Intel. Actual native UI and universal static checks pass. Test images are owned synthetic fixtures; no actual provider generation or Photoshop-output equality is claimed. Full AI07 and prior failures remain open. Next: SP01 timeline/video, major stillneeded.
@@ -141,13 +135,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:931 -->
+<!-- current-status-step:934 -->
 
-Reveal Selection and Hide Selection keep both mask channels when saving PSD and PSB with an existing vector mask and its complete recorded coverage.
+Reopened Reveal Selection and Hide Selection PSDs keep both editable masks. Rasterize Vector Mask now matches the saved Photoshop mask for both owned references.
 
-The Reveal Selection reference matched 2,016 generated and 2,016 editable samples. The Hide Selection reference matched 3,397 generated and 2,204 editable samples. Each export matched all 3,901 editable RGBA pixels and 23,240 merged RGB pixels.
+Both stored mask channels, the editable layer pixels, the flattened image and merged alpha match in PSD and PSB. The rasterized Hide Selection case matches all 23,240 mask samples and stores the mask at the canvas origin. Native archive 124 preserves the required coverage.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-931) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_931.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-934) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_934.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1284,5 +1278,8 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 929 | [Rasterize fill content and keep its masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-929) |
 | 2026-11-30 | 930 | [Preserve empty and painted Photoshop mask channels](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-930) |
 | 2026-11-30 | 931 | [Keep both Photoshop selection mask channels](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-931) |
+| 2026-11-30 | 932 | [Preserve cropped vector coverage after reopening Photoshop files](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-932) |
+| 2026-11-30 | 933 | [Recover isolated Reveal Selection coverage from saved alpha](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-933) |
+| 2026-11-30 | 934 | [Match reopened Photoshop selection mask rasterization](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-934) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

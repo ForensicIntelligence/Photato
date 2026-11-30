@@ -1,3 +1,27 @@
+## 2026-11-30 — Step 934 — Match reopened Photoshop selection mask rasterization
+
+Reopened Reveal Selection and Hide Selection PSDs keep both editable masks. Rasterize Vector Mask now matches the saved Photoshop mask for both owned references.
+
+Both stored mask channels, the editable layer pixels, the flattened image and merged alpha match in PSD and PSB. The rasterized Hide Selection case matches all 23,240 mask samples and stores the mask at the canvas origin. Native archive 124 preserves the required coverage.
+
+Both optimized Mac slices passed 901 selected tests. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `0e868f1dfe6c23a95480eeb85f4ca688c0cbf0ba38a9f07aa70c49ac8618a201`.
+
+**Development progress.** 25d 0h 48m 16s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-934) · [Qualification](SOURCE_PUBLICATION_934.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-30 — Step 933 — Recover isolated Reveal Selection coverage from saved alpha
+
+The saved composite alpha recovers the exact mask inside the measured opaque layer. Both optimized reference replays passed. The Intel broad suite had one Camera Raw Landscape abort, so this checkpoint stayed in testing.
+
+[Build 934 qualification](SOURCE_PUBLICATION_934.md).
+
+## 2026-11-30 — Step 932 — Preserve cropped vector coverage after reopening Photoshop files
+
+Keep the recorded part of Photoshop’s generated vector mask when a selection leaves a crop or an excluded region. The optimized suite passed 897 checks on each architecture. The first rasterized Reveal Selection comparison still had 32 one-value differences.
+
+[Build 934 qualification](SOURCE_PUBLICATION_934.md).
+
 ## 2026-11-30 — Step 931 — Keep both Photoshop selection mask channels
 
 Reveal Selection and Hide Selection keep both mask channels when saving PSD and PSB with an existing vector mask and its complete recorded coverage.
@@ -4283,13 +4307,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:931 -->
+<!-- current-status-step:934 -->
 
-Reveal Selection and Hide Selection keep both mask channels when saving PSD and PSB with an existing vector mask and its complete recorded coverage.
+Reopened Reveal Selection and Hide Selection PSDs keep both editable masks. Rasterize Vector Mask now matches the saved Photoshop mask for both owned references.
 
-The Reveal Selection reference matched 2,016 generated and 2,016 editable samples. The Hide Selection reference matched 3,397 generated and 2,204 editable samples. Each export matched all 3,901 editable RGBA pixels and 23,240 merged RGB pixels.
+Both stored mask channels, the editable layer pixels, the flattened image and merged alpha match in PSD and PSB. The rasterized Hide Selection case matches all 23,240 mask samples and stores the mask at the canvas origin. Native archive 124 preserves the required coverage.
 
-[Development record](DEVLOG.md#dev-step-931) · [Qualification](SOURCE_PUBLICATION_931.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-934) · [Qualification](SOURCE_PUBLICATION_934.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5426,6 +5450,9 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 929 | [Rasterize fill content and keep its masks](DEVLOG.md#dev-step-929) |
 | 2026-11-30 | 930 | [Preserve empty and painted Photoshop mask channels](DEVLOG.md#dev-step-930) |
 | 2026-11-30 | 931 | [Keep both Photoshop selection mask channels](DEVLOG.md#dev-step-931) |
+| 2026-11-30 | 932 | [Preserve cropped vector coverage after reopening Photoshop files](DEVLOG.md#dev-step-932) |
+| 2026-11-30 | 933 | [Recover isolated Reveal Selection coverage from saved alpha](DEVLOG.md#dev-step-933) |
+| 2026-11-30 | 934 | [Match reopened Photoshop selection mask rasterization](DEVLOG.md#dev-step-934) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

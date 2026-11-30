@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 931.** Keep the generated and editable mask channels when saving a supported selection mask beside a vector mask. [Qualification](docs/SOURCE_PUBLICATION_931.md).
+**Source checkpoint 934.** Reopened RGB8 selection masks retain both planes and match the two qualified vector rasterization references. [Qualification](docs/SOURCE_PUBLICATION_934.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

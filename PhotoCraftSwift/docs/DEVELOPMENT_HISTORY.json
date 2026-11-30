@@ -11773,6 +11773,27 @@
       "link": "DEVLOG.md#dev-step-931",
       "section_sha256": "bdad92f6a801e4fa4ef6b9de1fd9a8ac6714d5047aaece4ee8fcfe479f63c329",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-932",
+      "title": "2026-11-30 \u2014 Step 932 \u2014 Preserve cropped vector coverage after reopening Photoshop files",
+      "link": "DEVLOG.md#dev-step-932",
+      "section_sha256": "0552e9d4a3206460cf5bef5210f199c3ca73fe96c3e55c5fc35e496010b29154",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-933",
+      "title": "2026-11-30 \u2014 Step 933 \u2014 Recover isolated Reveal Selection coverage from saved alpha",
+      "link": "DEVLOG.md#dev-step-933",
+      "section_sha256": "c26e4597b696c8abe9cdada5c2ffce3849c4605af8ec1b7e2f39b1eea0cec502",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-934",
+      "title": "2026-11-30 \u2014 Step 934 \u2014 Match reopened Photoshop selection mask rasterization",
+      "link": "DEVLOG.md#dev-step-934",
+      "section_sha256": "e72b2f673811341bfc845465e9df82e83f959b18fbee5d29b17c961c30401451",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14608,8 +14629,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "fa3ea219fa650597ca49f7ee43c77501157619e921f96e6e4e17e4cd1d4103ec",
-      "bytes": 205933,
+      "sha256": "26ba8695b8007702fc4b0260c38e500b30575918fcbe9bf850129c0050166ec7",
+      "bytes": 205936,
       "rolling_current_snapshot": false
     },
     {
@@ -17272,8 +17293,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "ca61ed97793ad8bec6ab7511f90551199f3d3108786e05868ccdd3101df0eca2",
-      "bytes": 249778,
+      "sha256": "cd431f2891821248e1c43dd5fbba2ab6fa6ca2f6de2da752aa369fbbea881fa7",
+      "bytes": 249792,
       "rolling_current_snapshot": false
     },
     {
@@ -17350,14 +17371,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "da547b198814de7c585099a86fca74c05480b00c51159e6c069a708c241b0ab5",
-      "bytes": 1261341,
+      "sha256": "14ef0c525795347d581f8a9df9fd58fa7ff87d98b63704ca8dc5f2638a77a6d9",
+      "bytes": 1263480,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "8e55015897ecbd7aabbc726d94ba2cd25bca3db67c2143b6df510fa5adfb50b1",
-      "bytes": 5468648,
+      "sha256": "2c23a35533c3de37ed45d0cf5c16a3c7238959d9b6c9c3b51b5ef84c4589cd6d",
+      "bytes": 5470799,
       "rolling_current_snapshot": false
     },
     {
@@ -20506,14 +20527,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "cbe54e0199fbcc9ac4e0e98854ee292e56d0b27dc27c66761b70cc14e7d45eb6",
-      "bytes": 4983,
+      "sha256": "a215eb364d4b0691a4b938df0564003cb40df81207c87fd1a9bf30497acac568",
+      "bytes": 5072,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "3ea535e6fd8daf8672ee338021819b4d256a672e3720ff4ea8137351ab656c77",
-      "bytes": 167812,
+      "sha256": "ad11622c6db70e7b0a06c91f5bd3b424c035bedd69083c58400b71d5a1ea09c9",
+      "bytes": 186498,
       "rolling_current_snapshot": false
     },
     {
@@ -26571,6 +26592,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_934.json",
+      "sha256": "9d1f663c2a9812c49e08284a2d9de6110a183574cd6ccce86060921ef2e9ce7d",
+      "bytes": 27493,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_934.md",
+      "sha256": "7b78f38349b8f680e18e18715850ee9843faaed0799f21d6b5e583b28369a5e8",
+      "bytes": 1261,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -27130,8 +27163,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "7b78aebd1c2bd0812933fc6b240cf9167f4ffcff7f06a7629ef6314605866c71",
-      "bytes": 551057,
+      "sha256": "d11e269267861a7b103e15c5934f9aae90e80944345dff6f1fadfe7e2399c397",
+      "bytes": 551292,
       "rolling_current_snapshot": false
     },
     {
@@ -29644,8 +29677,8 @@
     }
   ],
   "counts": {
-    "milestones": 931,
-    "evidence_files": 2508,
+    "milestones": 934,
+    "evidence_files": 2510,
     "logs": 0,
     "missing_explicit_references": 704
   }

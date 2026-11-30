@@ -151,15 +151,69 @@ public struct NamedPath: Codable, Equatable, Identifiable, Sendable {
 /// Raw coverage saved by the source application, before Density or Feather.
 package struct ImportedVectorMaskCoverage: Codable, Equatable, Sendable {
   package static let archiveVersion = 121
+  package static let partialArchiveVersion = 122
+  package static let mergedSelectionArchiveVersion = 123
+  package static let opaqueRasterMaskArchiveVersion = 124
+
+  /// The rectangle stored with the channel may omit samples hidden by the user mask.
+  /// An exclusion is expressed in the stored plane's local coordinates.
+  package enum Extent: Codable, Equatable, Sendable {
+    case cropped
+    case excluding(IntRect)
+  }
+
+  /// Stored merged alpha coincides with the final mask for a fully opaque, isolated layer.
+  package struct MergedSelection: Codable, Equatable, Sendable {
+    package struct OpaqueRaster: Codable, Equatable, Sendable {
+      package let bounds: IntRect
+      package let userMaskBounds: IntRect
+      package var canvasX = 0
+      package var canvasY = 0
+
+      package init(bounds: IntRect, userMaskBounds: IntRect) {
+        self.bounds = bounds
+        self.userMaskBounds = userMaskBounds
+      }
+
+      func validate(samples: Surface, canvasWidth: Int, canvasHeight: Int) throws {
+        try LayerLayout.validate(bounds)
+        try LayerLayout.validate(userMaskBounds)
+        try LayerLayout.validate(IntRect(x: canvasX, y: canvasY, width: canvasWidth, height: canvasHeight))
+        guard bounds.width == samples.width, bounds.height == samples.height,
+          userMaskBounds.width <= Surface.maxDimension, userMaskBounds.height <= Surface.maxDimension
+        else { throw CraftError.invalid("Invalid imported opaque raster mask bounds.") }
+      }
+    }
+
+    package let samples: Surface
+    package let density: Float
+    package let feather: Double
+    package var opaqueRaster: OpaqueRaster?
+
+    package init(samples: Surface, mask: VectorMask, opaqueRaster: OpaqueRaster? = nil) {
+      self.samples = samples
+      self.density = mask.density
+      self.feather = mask.feather
+      self.opaqueRaster = opaqueRaster
+    }
+  }
+
   package let samples: Surface
+  package let extent: Extent?
+  package var mergedSelection: MergedSelection?
+
+  var allocatedBytes: Int { samples.allocatedBytes + (mergedSelection?.samples.allocatedBytes ?? 0) }
   package private(set) var x: Int
   package private(set) var y: Int
   package let outside: Float
   let canvasWidth: Int
   let canvasHeight: Int
 
-  package init(samples: Surface, x: Int, y: Int, outside: Float, canvasWidth: Int, canvasHeight: Int) {
+  package init(samples: Surface, x: Int, y: Int, outside: Float, canvasWidth: Int, canvasHeight: Int,
+    extent: Extent? = nil
+  ) {
     self.samples = samples
+    self.extent = extent
     self.x = x
     self.y = y
     self.outside = outside
@@ -177,7 +231,28 @@ package struct ImportedVectorMaskCoverage: Codable, Equatable, Sendable {
       outside == 0 || outside == 1, (1...Surface.maxDimension).contains(canvasWidth),
       (1...Surface.maxDimension).contains(canvasHeight)
     else { throw CraftError.invalid("Invalid imported vector mask coverage.") }
+    if case .excluding(let excluded) = extent {
+      guard excluded.width > 0, excluded.height > 0,
+        excluded == excluded.clipped(toWidth: samples.width, height: samples.height),
+        excluded.width != samples.width || excluded.height != samples.height
+      else { throw CraftError.invalid("Invalid excluded vector-mask coverage rectangle.") }
+    }
     try samples.validated()
+    if let mergedSelection {
+      guard mergedSelection.samples.depth == .u8, mergedSelection.samples.colorEncoding == .sRGB,
+        (0...1).contains(mergedSelection.density), VectorMask.featherRange.contains(mergedSelection.feather)
+      else { throw CraftError.invalid("Invalid merged selection mask coverage.") }
+      switch (extent, mergedSelection.opaqueRaster) {
+      case (.cropped, nil) where mergedSelection.samples.width == samples.width &&
+        mergedSelection.samples.height == samples.height:
+        break
+      case (.excluding, let raster?):
+        try raster.validate(samples: mergedSelection.samples, canvasWidth: canvasWidth, canvasHeight: canvasHeight)
+      default:
+        throw CraftError.invalid("Invalid merged selection mask extent.")
+      }
+      try mergedSelection.samples.validated()
+    }
   }
 
   func following(_ old: VectorPath, to new: VectorPath) -> Self? {
@@ -192,6 +267,13 @@ package struct ImportedVectorMaskCoverage: Codable, Equatable, Sendable {
     var moved = self
     moved.x += Int(dx)
     moved.y += Int(dy)
+    if var raster = moved.mergedSelection?.opaqueRaster {
+      raster.canvasX += Int(dx)
+      raster.canvasY += Int(dy)
+      let bounds = IntRect(x: raster.canvasX, y: raster.canvasY, width: canvasWidth, height: canvasHeight)
+      guard (try? LayerLayout.validate(bounds)) != nil else { return nil }
+      moved.mergedSelection?.opaqueRaster = raster
+    }
     return moved.validBounds ? moved : nil
   }
 }
@@ -214,6 +296,11 @@ public struct VectorMask: Codable, Equatable, Sendable {
   public init(path: VectorPath = VectorPath()) { self.path = path }
 
   package func rawCoverage(in document: CraftDocument) -> ImportedVectorMaskCoverage? {
+    guard let captured = savedCoverage(in: document), captured.extent == nil else { return nil }
+    return captured
+  }
+
+  package func savedCoverage(in document: CraftDocument) -> ImportedVectorMaskCoverage? {
     guard let importedCoverage, document.colorMode == .rgb, document.depth == .u8,
       document.width == importedCoverage.canvasWidth, document.height == importedCoverage.canvasHeight
     else { return nil }

@@ -1,0 +1,725 @@
+{
+  "build": 934,
+  "base": "1be217b44cc586fb111a01e40e886c37bde3a329",
+  "baseSourceBuild": 931,
+  "inputCount": 9784,
+  "inputDigest": "a7cfbee470aa8545164d25e5946b807112ad8a3d76a713628f4a16d9fe138ec6",
+  "changedSource": [
+    "PhotoCraftSwift/Sources/PhotoCraft/AutomationDocumentTransfers.swift",
+    "PhotoCraftSwift/Sources/PhotoCraft/AutomationMaskManagement.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/Document.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/LayerStyle.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/NativeChunkedArchive.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/RasterTileStorage.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/VectorPath.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/PSDCodec.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/PSDMask.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/PSDMaskExport.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/VectorFeatherCoverage.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/VectorRasterizer.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftAppTests/MaskWorkflowTests.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Rasterized-Hide-Selection.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Rasterized-Reveal-Selection.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/README.md",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/PSDSelectionMaskTests.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/PSDShapeInterchangeTests.swift",
+    "PhotoCraftSwift/scripts/Info.plist"
+  ],
+  "addedSource": [
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Rasterized-Hide-Selection.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Rasterized-Reveal-Selection.psd"
+  ],
+  "developmentProgress": {
+    "recordedWorkSeconds": 2162896,
+    "desktopParityEstimatePercent": 55
+  },
+  "qualification": {
+    "arm64": {
+      "architecture": "arm64",
+      "expected": 901,
+      "passed": 901,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "467b8e50112e763d9d8c1ced746f1f4610cd39fdc90572eff2bb3f045e889a27"
+    },
+    "x86_64": {
+      "architecture": "x86_64",
+      "expected": 901,
+      "passed": 901,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "2b998f974ed27251c94f0f0466229a0bbd509566a7fff35bba48a94562afed4d"
+    }
+  },
+  "preview": {
+    "build": 934,
+    "archive": "Photato-universal.zip",
+    "archiveSHA256": "0e868f1dfe6c23a95480eeb85f4ca688c0cbf0ba38a9f07aa70c49ac8618a201",
+    "archiveBytes": 103794119,
+    "gitPath": "downloads/Photato-universal.zip",
+    "bundleID": "ca.forensicintelligence.photato.preview",
+    "signing": "ad-hoc",
+    "localSymbolsStripped": true,
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "minimumSystemVersion": "14.0",
+    "configuration": "Release",
+    "release": false,
+    "binarySHA256": "4b660c52890b125d7b768f77bb51e0a5c22ca8b500ae0aef01a4776f87b75b3f",
+    "architectureInputsSHA256": {
+      "arm64": "866cdc2f184ccd0a97894caadf5556f9529f304c3560305f218600ac0a66a75a",
+      "x86_64": "c9e42d252bb4b6bb0a5734f9d8ed2397f4d8639d56095bf0976354973f3a1fc8"
+    },
+    "extractedSignatureVerified": true,
+    "bundledModelSHA256": {
+      "LocalUpscale": {
+        "metadata.json": "9ccc4468cadcdcdad6034c71511d52c6be724a5fe67b9cc9f4637dbbdb90254f",
+        "model.mil": "0e23b10f4e0cd4ff1776254a978c974cfbe1f916212fa0286ec63b395e38c576",
+        "coremldata.bin": "8a7ca045b236629a9aaed14124f8b909dce02bb0fbaac031ebf0fa725af71b33",
+        "weights/weight.bin": "7a6088b2ee537938f380b9049fae2b85dad57b251d047ab8f5afd256417838ec",
+        "analytics/coremldata.bin": "505068f4bebac2a0637876384103e5367fa57011edacb17801943d40da2c48d6",
+        "LocalUpscale.provenance.json": "d204b4859fe2c0cbe0c20bb1a4b54061a10e04637e2a451ae7ee5fd67d249690"
+      },
+      "PeopleParts": {
+        "metadata.json": "364e57315a21c784e53576717afc834e08e3b8c22dab19a2b9cdd5cdda129202",
+        "model.mil": "32ff0a5d0d8803f678444f8e4b790c2c32718bda969a82008b6d9dc517604d98",
+        "coremldata.bin": "840dbc62cb8bf33fb949579d6e856a33a2019fcdf896afeb5939c2563a2bae5d",
+        "weights/weight.bin": "e0c69dd23a85bb83e43e20068dcc2487f5e30e4fb85eaed9895ca82eac72c133",
+        "analytics/coremldata.bin": "468e072fd5d57d956ce7d56b2f3635a0ec243b38b8b9e68ce44eae1013b41e18",
+        "PeopleParts.provenance.json": "22948c270001a006199c6d74da52fda51c7de472a98c2ab4244ddf77483e4e86"
+      },
+      "SkySegSmall": {
+        "metadata.json": "53a706e654cf9d2ee5ef01fa8d49c8ac4868f1d487c358612036c18b81bb9592",
+        "model.mil": "418875001c7f6fed0fa78951c9229f24f097fc5c044cf8074d6d16a7d6320630",
+        "coremldata.bin": "89cfe1b5ac6bf1627e9636cfe456e424da573c4786677e89290f805005e4155c",
+        "weights/weight.bin": "5df3feebcc15a77480fabb9896b96036e5acc38dc043af414f09dc5b1d296efb",
+        "analytics/coremldata.bin": "8f2ada55cc68a5aba1aa13687175988c9ee4529e282a2f1557e661f8bcd195ad",
+        "SkySegSmall.provenance.json": "be03fb96a0999b5f0018b5378888d833d5d0ca24b84c0abc732dc7dad4356073",
+        "LICENSE-SkySeg": "d5bf18adf43d9688ed2908a916fe707882acc844cb51a393c91213d87bbf43ca"
+      },
+      "LandscapeSmall": {
+        "metadata.json": "bbbb5dc89f448797553c3e75dbe208695bb5d54e29de6db7ee9d4d10f5bbe7c6",
+        "model.mil": "a5d09efebf2beb4ea8c9d7468adc2647ae0ac117f4d2eb7b9de72cc74bb84c15",
+        "coremldata.bin": "f19e211737fa7a6cfe8d25c586af5b8d53035d539ea03d8631c2023b47fece53",
+        "weights/weight.bin": "aecf8cb605b1af21e8e0b241e19af504a30223b3bf971f767435314fb3f5477e",
+        "analytics/coremldata.bin": "ec1955226e20725b34abfef2cae3ca6a6c04806241a74e11ee31434980d49a2b",
+        "LandscapeSmall.provenance.json": "c0a492c6681b3ec0a45cc5054198d00b6e1c5cc330452eac7290adbe7515c7fa",
+        "LICENSE-EoMT": "0299d15a2f1a7f03c2577fecb7bac793ac558a29e89bec9f6bddf29c850a2812",
+        "LICENSE-DINOv2": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+      }
+    },
+    "verifiedEntitlementArchs": [
+      "arm64",
+      "x86_64"
+    ],
+    "relatedRAWXMPType": "org.photato.camera-raw-xmp",
+    "archiveMethod": "ditto with libdeflate level-10 executable and level-9 Deflate resources",
+    "previousCommit": "1be217b44cc586fb111a01e40e886c37bde3a329"
+  },
+  "offscreenLaunch": {
+    "arm64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "97bbcf6a4ff9559b32b7b72d2a2122a6a39d0bafc445dfd9b8fef54e508af63e"
+    },
+    "x86_64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "7413d64d3a07461cadae028968ba5361de12438e92321c2946a33eef9f7c10a9"
+    }
+  },
+  "reopenedSelectionMasks": {
+    "build": 934,
+    "inputDigest": "a7cfbee470aa8545164d25e5946b807112ad8a3d76a713628f4a16d9fe138ec6",
+    "lanes": {
+      "arm64": {
+        "productionSHA256": "866cdc2f184ccd0a97894caadf5556f9529f304c3560305f218600ac0a66a75a",
+        "testExecutableSHA256": "467b8e50112e763d9d8c1ced746f1f4610cd39fdc90572eff2bb3f045e889a27",
+        "comparisons": {
+          "Reopened-Reveal": {
+            "photoshopSHA256": "54a3e0e84ae23c741a1d6f73e93a90d7120532fd33324a0eebc9cd546189c6a9",
+            "exports": {
+              "psd": {
+                "masks": {
+                  "-2": {
+                    "pixels": 2016,
+                    "exactPixels": 2016,
+                    "maximumComponentError": 0
+                  },
+                  "-3": {
+                    "pixels": 2016,
+                    "exactPixels": 2016,
+                    "maximumComponentError": 0
+                  }
+                },
+                "rgba": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "composite": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "compositeAlpha": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "exactMaskMetadata": true,
+                "exactRasterBounds": true,
+                "exactPath": true,
+                "photatoSHA256": "afd2a4fb2a513ec6a2e40e25c6f5215fe9cc08c4dd583bd2ac834c2162553b25"
+              },
+              "psb": {
+                "masks": {
+                  "-2": {
+                    "pixels": 2016,
+                    "exactPixels": 2016,
+                    "maximumComponentError": 0
+                  },
+                  "-3": {
+                    "pixels": 2016,
+                    "exactPixels": 2016,
+                    "maximumComponentError": 0
+                  }
+                },
+                "rgba": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "composite": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "compositeAlpha": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "exactMaskMetadata": true,
+                "exactRasterBounds": true,
+                "exactPath": true,
+                "photatoSHA256": "5eea6f13bfa6f995512667624e01a8630c299ee99c0d700b3426ad059bfbe163"
+              }
+            }
+          },
+          "Reopened-Hide": {
+            "photoshopSHA256": "cb4aa60110046b33bed32f915edee6af44906952b53ac37fccaccd3011673dea",
+            "exports": {
+              "psd": {
+                "masks": {
+                  "-2": {
+                    "pixels": 3397,
+                    "exactPixels": 3397,
+                    "maximumComponentError": 0
+                  },
+                  "-3": {
+                    "pixels": 2204,
+                    "exactPixels": 2204,
+                    "maximumComponentError": 0
+                  }
+                },
+                "rgba": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "composite": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "compositeAlpha": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "exactMaskMetadata": true,
+                "exactRasterBounds": true,
+                "exactPath": true,
+                "photatoSHA256": "c62f6bca2c50dcadfe552819e86ba66ea1da262a92f22e362ab835f3c0665bc0"
+              },
+              "psb": {
+                "masks": {
+                  "-2": {
+                    "pixels": 3397,
+                    "exactPixels": 3397,
+                    "maximumComponentError": 0
+                  },
+                  "-3": {
+                    "pixels": 2204,
+                    "exactPixels": 2204,
+                    "maximumComponentError": 0
+                  }
+                },
+                "rgba": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "composite": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "compositeAlpha": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "exactMaskMetadata": true,
+                "exactRasterBounds": true,
+                "exactPath": true,
+                "photatoSHA256": "bf7c42c1bfb8c50f5f054710c27c80848e52a403d289c5c2a1fb2ceee065ea80"
+              }
+            }
+          },
+          "Rasterized-Reveal": {
+            "photoshopSHA256": "b0e2406ffebc0bc26e553c47894caf745112f1dc62c5d5aa63ca3fb08392ab27",
+            "exports": {
+              "psd": {
+                "masks": {
+                  "-2": {
+                    "pixels": 2016,
+                    "exactPixels": 2016,
+                    "maximumComponentError": 0
+                  }
+                },
+                "rgba": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "composite": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "compositeAlpha": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "exactMaskMetadata": true,
+                "exactRasterBounds": true,
+                "exactPath": true,
+                "photatoSHA256": "a719e18dc9770a3fdb8fc23763c178ff26794418022923574c2db5a01d327859"
+              },
+              "psb": {
+                "masks": {
+                  "-2": {
+                    "pixels": 2016,
+                    "exactPixels": 2016,
+                    "maximumComponentError": 0
+                  }
+                },
+                "rgba": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "composite": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "compositeAlpha": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "exactMaskMetadata": true,
+                "exactRasterBounds": true,
+                "exactPath": true,
+                "photatoSHA256": "3d1fd0ddcf6ac80bbd7af57dd7a2c7c3b7b6fe3407787ed4cbcc8fffd90a0a9d"
+              }
+            }
+          },
+          "Rasterized-Hide": {
+            "photoshopSHA256": "c2dad7b529007b01d36453a8892de716c4373a7e45cfb0d33bcf479534bf68b5",
+            "exports": {
+              "psd": {
+                "masks": {
+                  "-2": {
+                    "pixels": 23240,
+                    "exactPixels": 23240,
+                    "maximumComponentError": 0
+                  }
+                },
+                "rgba": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "composite": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "compositeAlpha": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "exactMaskMetadata": true,
+                "exactRasterBounds": true,
+                "exactPath": true,
+                "photatoSHA256": "6ae73e7c6374900fd99849714b0692d6165f2967da73a350da0871695cff5e08",
+                "opaqueRasterMask": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "outsideRasterMask": {
+                  "pixels": 19339,
+                  "exactPixels": 19339,
+                  "maximumComponentError": 0
+                }
+              },
+              "psb": {
+                "masks": {
+                  "-2": {
+                    "pixels": 23240,
+                    "exactPixels": 23240,
+                    "maximumComponentError": 0
+                  }
+                },
+                "rgba": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "composite": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "compositeAlpha": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "exactMaskMetadata": true,
+                "exactRasterBounds": true,
+                "exactPath": true,
+                "photatoSHA256": "e68e23fcb16824aca6b7f0277cea1d6389743a9fa148495e35b90a0364ebfcdd",
+                "opaqueRasterMask": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "outsideRasterMask": {
+                  "pixels": 19339,
+                  "exactPixels": 19339,
+                  "maximumComponentError": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "x86_64": {
+        "productionSHA256": "c9e42d252bb4b6bb0a5734f9d8ed2397f4d8639d56095bf0976354973f3a1fc8",
+        "testExecutableSHA256": "2b998f974ed27251c94f0f0466229a0bbd509566a7fff35bba48a94562afed4d",
+        "comparisons": {
+          "Reopened-Reveal": {
+            "photoshopSHA256": "54a3e0e84ae23c741a1d6f73e93a90d7120532fd33324a0eebc9cd546189c6a9",
+            "exports": {
+              "psd": {
+                "masks": {
+                  "-2": {
+                    "pixels": 2016,
+                    "exactPixels": 2016,
+                    "maximumComponentError": 0
+                  },
+                  "-3": {
+                    "pixels": 2016,
+                    "exactPixels": 2016,
+                    "maximumComponentError": 0
+                  }
+                },
+                "rgba": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "composite": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "compositeAlpha": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "exactMaskMetadata": true,
+                "exactRasterBounds": true,
+                "exactPath": true,
+                "photatoSHA256": "afd2a4fb2a513ec6a2e40e25c6f5215fe9cc08c4dd583bd2ac834c2162553b25"
+              },
+              "psb": {
+                "masks": {
+                  "-2": {
+                    "pixels": 2016,
+                    "exactPixels": 2016,
+                    "maximumComponentError": 0
+                  },
+                  "-3": {
+                    "pixels": 2016,
+                    "exactPixels": 2016,
+                    "maximumComponentError": 0
+                  }
+                },
+                "rgba": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "composite": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "compositeAlpha": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "exactMaskMetadata": true,
+                "exactRasterBounds": true,
+                "exactPath": true,
+                "photatoSHA256": "5eea6f13bfa6f995512667624e01a8630c299ee99c0d700b3426ad059bfbe163"
+              }
+            }
+          },
+          "Reopened-Hide": {
+            "photoshopSHA256": "cb4aa60110046b33bed32f915edee6af44906952b53ac37fccaccd3011673dea",
+            "exports": {
+              "psd": {
+                "masks": {
+                  "-2": {
+                    "pixels": 3397,
+                    "exactPixels": 3397,
+                    "maximumComponentError": 0
+                  },
+                  "-3": {
+                    "pixels": 2204,
+                    "exactPixels": 2204,
+                    "maximumComponentError": 0
+                  }
+                },
+                "rgba": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "composite": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "compositeAlpha": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "exactMaskMetadata": true,
+                "exactRasterBounds": true,
+                "exactPath": true,
+                "photatoSHA256": "c62f6bca2c50dcadfe552819e86ba66ea1da262a92f22e362ab835f3c0665bc0"
+              },
+              "psb": {
+                "masks": {
+                  "-2": {
+                    "pixels": 3397,
+                    "exactPixels": 3397,
+                    "maximumComponentError": 0
+                  },
+                  "-3": {
+                    "pixels": 2204,
+                    "exactPixels": 2204,
+                    "maximumComponentError": 0
+                  }
+                },
+                "rgba": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "composite": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "compositeAlpha": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "exactMaskMetadata": true,
+                "exactRasterBounds": true,
+                "exactPath": true,
+                "photatoSHA256": "bf7c42c1bfb8c50f5f054710c27c80848e52a403d289c5c2a1fb2ceee065ea80"
+              }
+            }
+          },
+          "Rasterized-Reveal": {
+            "photoshopSHA256": "b0e2406ffebc0bc26e553c47894caf745112f1dc62c5d5aa63ca3fb08392ab27",
+            "exports": {
+              "psd": {
+                "masks": {
+                  "-2": {
+                    "pixels": 2016,
+                    "exactPixels": 2016,
+                    "maximumComponentError": 0
+                  }
+                },
+                "rgba": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "composite": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "compositeAlpha": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "exactMaskMetadata": true,
+                "exactRasterBounds": true,
+                "exactPath": true,
+                "photatoSHA256": "a719e18dc9770a3fdb8fc23763c178ff26794418022923574c2db5a01d327859"
+              },
+              "psb": {
+                "masks": {
+                  "-2": {
+                    "pixels": 2016,
+                    "exactPixels": 2016,
+                    "maximumComponentError": 0
+                  }
+                },
+                "rgba": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "composite": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "compositeAlpha": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "exactMaskMetadata": true,
+                "exactRasterBounds": true,
+                "exactPath": true,
+                "photatoSHA256": "3d1fd0ddcf6ac80bbd7af57dd7a2c7c3b7b6fe3407787ed4cbcc8fffd90a0a9d"
+              }
+            }
+          },
+          "Rasterized-Hide": {
+            "photoshopSHA256": "c2dad7b529007b01d36453a8892de716c4373a7e45cfb0d33bcf479534bf68b5",
+            "exports": {
+              "psd": {
+                "masks": {
+                  "-2": {
+                    "pixels": 23240,
+                    "exactPixels": 23240,
+                    "maximumComponentError": 0
+                  }
+                },
+                "rgba": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "composite": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "compositeAlpha": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "exactMaskMetadata": true,
+                "exactRasterBounds": true,
+                "exactPath": true,
+                "photatoSHA256": "6ae73e7c6374900fd99849714b0692d6165f2967da73a350da0871695cff5e08",
+                "opaqueRasterMask": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "outsideRasterMask": {
+                  "pixels": 19339,
+                  "exactPixels": 19339,
+                  "maximumComponentError": 0
+                }
+              },
+              "psb": {
+                "masks": {
+                  "-2": {
+                    "pixels": 23240,
+                    "exactPixels": 23240,
+                    "maximumComponentError": 0
+                  }
+                },
+                "rgba": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "composite": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "compositeAlpha": {
+                  "pixels": 23240,
+                  "exactPixels": 23240,
+                  "maximumComponentError": 0
+                },
+                "exactMaskMetadata": true,
+                "exactRasterBounds": true,
+                "exactPath": true,
+                "photatoSHA256": "e68e23fcb16824aca6b7f0277cea1d6389743a9fa148495e35b90a0364ebfcdd",
+                "opaqueRasterMask": {
+                  "pixels": 3901,
+                  "exactPixels": 3901,
+                  "maximumComponentError": 0
+                },
+                "outsideRasterMask": {
+                  "pixels": 19339,
+                  "exactPixels": 19339,
+                  "maximumComponentError": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

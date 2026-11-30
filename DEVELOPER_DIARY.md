@@ -2,7 +2,31 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **931** · The 10 most recent entries, newest first.
+Source build **934** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 934 — Match reopened Photoshop selection mask rasterization
+
+Reopened Reveal Selection and Hide Selection PSDs keep both editable masks. Rasterize Vector Mask now matches the saved Photoshop mask for both owned references.
+
+Both stored mask channels, the editable layer pixels, the flattened image and merged alpha match in PSD and PSB. The rasterized Hide Selection case matches all 23,240 mask samples and stores the mask at the canvas origin. Native archive 124 preserves the required coverage.
+
+Both optimized Mac slices passed 901 selected tests. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `0e868f1dfe6c23a95480eeb85f4ca688c0cbf0ba38a9f07aa70c49ac8618a201`.
+
+**Development progress.** 25d 0h 48m 16s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-934) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_934.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-30 — Step 933 — Recover isolated Reveal Selection coverage from saved alpha
+
+The saved composite alpha recovers the exact mask inside the measured opaque layer. Both optimized reference replays passed. The Intel broad suite had one Camera Raw Landscape abort, so this checkpoint stayed in testing.
+
+[Build 934 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_934.md).
+
+## 2026-11-30 — Step 932 — Preserve cropped vector coverage after reopening Photoshop files
+
+Keep the recorded part of Photoshop’s generated vector mask when a selection leaves a crop or an excluded region. The optimized suite passed 897 checks on each architecture. The first rasterized Reveal Selection comparison still had 32 one-value differences.
+
+[Build 934 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_934.md).
 
 ## 2026-11-30 — Step 931 — Keep both Photoshop selection mask channels
 
@@ -83,39 +107,3 @@ Both architectures passed 873 selected tests. The signed Universal macOS 14+ pac
 **Development progress.** 24d 21h 38m 9s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-925) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_925.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 924 — Reopen pixel layers with warped vector masks
-
-Photato reopens Photoshop pixel layers whose Warp invalidated their live shape controls. Their vector masks stay editable, including the path, linkage, Feather and Density.
-
-Four Photoshop captures reopened in both PSD and PSB. For each format, both optimized builds matched all 17,762 editable raster pixels and retained the vector paths.
-
-Both architectures passed 871 selected tests. The output audit records 123 passes and 36 cases below the threshold. The signed Universal macOS 14+ package passed signature verification and offscreen launch on both architectures. SHA-256 346a377c387dcc0445f7960770474541bcf49352ab562ff81a70d8544abec731.
-
-**Development progress.** 24d 21h 21m 51s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-924) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_924.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 923 — Match 2.5-pixel Feather on aligned RGB8 masks
-
-The RGB8 renderer now uses the measured four-pass response at 2.5 pixels of Feather on aligned layer masks. The layer mask stays editable, with its own bounds, Feather and Density.
-
-The saved PSD matched all 23,240 merged pixels in the owned Photoshop reference, including every one of the 1,332 affected pixels. Both optimized Mac architectures reproduced the result.
-
-Both architectures passed 870 selected tests. The output audit records 122 passes and 35 cases below the threshold. The signed Universal macOS 14+ package passed signature verification and offscreen launch on both architectures. SHA-256 755318ee5ac211a4e23a5ee1133b3844ec2a31abb36499c8082638173de51e9e.
-
-**Development progress.** 24d 21h 6m 33s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-923) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_923.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 922 — Nudge Warp without resampling linked masks
-
-Focus the Custom Warp canvas and use an arrow key to nudge the mesh by one pixel. Hold Shift to move it by ten. A whole-pixel move preserves the original artwork and an independently bounded linked pixel mask. Linked vector paths follow the layer, and unlinked paths stay fixed. The native workspace and `layer.warp` share the edit.
-
-Four Photoshop references matched all 17,130 editable RGBA pixels, 7,296 stored mask samples and both vector paths. The oversized-mask reference matched all 33,408 merged pixels. Undo restored the original position in the native app.
-
-Both architectures passed 869 selected tests. The output audit records 121 passes and 36 cases below the threshold. The signed Universal macOS 14+ package passed signature verification and offscreen launch on both architectures. SHA-256 bbbe644ab0a816a8e0afed1e37d6b6dc7e5391db372347e2e3b31f26ef6f37be.
-
-**Development progress.** 24d 20h 51m 26s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-922) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_922.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

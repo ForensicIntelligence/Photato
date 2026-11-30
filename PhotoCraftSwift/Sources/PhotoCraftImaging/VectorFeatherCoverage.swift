@@ -19,7 +19,9 @@ struct VectorFeatherCoverage: Sendable {
 
   private let roundsRGB8Density: Bool
 
-  init(mask: VectorMask, width: Int, height: Int, outside: Float, viewport: IntRect? = nil, rgb8: Bool = false) throws {
+  init(mask: VectorMask, width: Int, height: Int, outside: Float, viewport: IntRect? = nil,
+    rgb8: Bool = false, captured: ImportedVectorMaskCoverage? = nil
+  ) throws {
     density = mask.density
     roundsRGB8Density = rgb8 && mask.feather == 2.5
     isRegionLimited = viewport != nil
@@ -43,7 +45,7 @@ struct VectorFeatherCoverage: Sendable {
     let residentBytes: Int
     let hasSamples: Bool
     let rawSupport: [IntRect]?
-    let integerRectangle = VectorRasterizer.integerRectangle(mask.path)
+    let integerRectangle = captured == nil ? VectorRasterizer.integerRectangle(mask.path) : nil
     globalRectangle = viewport == nil ? integerRectangle : nil
     if let rectangle = integerRectangle {
       let scope = window ?? IntRect(x: 0, y: 0, width: rawWidth, height: rawHeight)
@@ -59,7 +61,7 @@ struct VectorFeatherCoverage: Sendable {
       prefersUniformTiles = false
     } else {
       let pieces = try Self.preparePieces(contours, mask: mask, region: region, padding: pad,
-        fill: fill, window: window)
+        fill: fill, window: window, captured: captured)
       source = FeatherSamplePlane(width: rawWidth, height: rawHeight, outside: outside, pieces: pieces.samples)
       residentBytes = pieces.residentBytes
       transferredInputPixels = pieces.transferredPixels
@@ -222,7 +224,8 @@ struct VectorFeatherCoverage: Sendable {
   }
 
   private static func preparePieces(_ contours: [IntRect], mask: VectorMask,
-    region: VectorPathGeometry.FilledRegion, padding: Int, fill: Pixel, window: IntRect?
+    region: VectorPathGeometry.FilledRegion, padding: Int, fill: Pixel, window: IntRect?,
+    captured: ImportedVectorMaskCoverage?
   ) throws -> (samples: [FeatherSamplePlane.Piece], residentBytes: Int, transferredPixels: Int,
     rawSupport: [IntRect]?, solidTiles: Int) {
     let block = FeatherSamplePlane.vectorPieceSide
@@ -270,8 +273,12 @@ struct VectorFeatherCoverage: Sendable {
       let scopeBounds = CGRect(x: origin.x + Double(scope.x), y: origin.y + Double(scope.y),
         width: Double(scope.width), height: Double(scope.height))
       let inside = constantCoverage?.contains(scopeBounds)
-      if inside == false { continue }
-      let sampleRect = inside == true
+      let scopeInDocument = IntRect(x: rect.x - padding + scope.x, y: rect.y - padding + scope.y,
+        width: scope.width, height: scope.height)
+      let overlap = captured?.overlap(with: scopeInDocument)
+      let preservesSamples = (overlap?.width ?? 0) > 0 && (overlap?.height ?? 0) > 0
+      if inside == false && !preservesSamples { continue }
+      let sampleRect = inside != nil
         ? IntRect(x: rect.x + scope.x, y: rect.y + scope.y, width: scope.width, height: scope.height)
         : rect
       var surface = try Surface(width: sampleRect.width, height: sampleRect.height, fill: fill)
@@ -281,6 +288,8 @@ struct VectorFeatherCoverage: Sendable {
       ) {
         let value = 1 - fill.r
         surface = try Surface(width: sampleRect.width, height: sampleRect.height, fill: Pixel(value, value, value))
+      } else if inside == false {
+        // The generated surface is already filled with the outside value.
       } else if rect.width * rect.height > 1_048_576 {
         surface = try VectorRasterizer.pagedCoverage(region, template: surface, origin: origin,
           window: scope == entire ? nil : scope, clipRectangle: rectangle, compactTransfer: window == nil,
@@ -300,6 +309,10 @@ struct VectorFeatherCoverage: Sendable {
           }
         }
         transferredPixels += rect.width * rect.height
+      }
+      if preservesSamples, let captured {
+        surface = try captured.overlay(on: surface, atX: sampleRect.x - padding, y: sampleRect.y - padding)
+        binaryTiles = nil
       }
       if surface.tileCount != 0 || surface.defaultPixel.r != fill.r {
         samples.append(.init(x: sampleRect.x, y: sampleRect.y, samples: surface, binaryTiles: binaryTiles))

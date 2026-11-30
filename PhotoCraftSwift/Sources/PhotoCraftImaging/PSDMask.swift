@@ -4,7 +4,7 @@ import PhotoCraftCore
 /// User/real raster-mask records. Photoshop writes both documented parameter ordering and
 /// real-mask-first ordering; lengths and parameter flags disambiguate them.
 struct PSDMaskRecord {
-  struct Bounds {
+  struct Bounds: Equatable {
     var x: Int, y: Int, width: Int, height: Int
     var empty: Bool { width == 0 || height == 0 }
     static func read(_ r: inout PSDReader) throws -> Self {
@@ -74,6 +74,23 @@ struct PSDMaskRecord {
     }
     return result
   }
+  /// In the measured Photoshop selection masks, channel -2 keeps the original
+  /// vector samples wherever the unfeathered binary user mask passes them.
+  func preservedVectorExtent(userMask: Surface) throws -> ImportedVectorMaskCoverage.Extent? {
+    guard (flags == 8 || flags == 24), background == 0, !bounds.empty,
+      let real, !real.bounds.empty, real.flags == 0, density == 255, feather == 0
+    else { return nil }
+    let interior: Float = real.background == 0 ? 1 : 0
+    guard try userMask.allStoredSamplesSatisfy({ $0.r == interior }) else { return nil }
+    if real.background == 0 { return bounds == real.bounds ? .cropped : nil }
+
+    let hole = IntRect(x: real.bounds.x - bounds.x, y: real.bounds.y - bounds.y,
+      width: real.bounds.width, height: real.bounds.height).clipped(toWidth: bounds.width, height: bounds.height)
+    guard hole.width > 0, hole.height > 0, hole.width != bounds.width || hole.height != bounds.height
+    else { return nil }
+    return .excluding(hole)
+  }
+
   func selected(_ channel: Int) throws -> (Bounds, MaskProperties) {
     var p = MaskProperties()
     let b: Bounds

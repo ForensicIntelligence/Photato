@@ -55,6 +55,71 @@ public enum VectorRasterizer {
   }
 }
 
+extension ImportedVectorMaskCoverage {
+  func overlap(with destination: IntRect) -> IntRect {
+    IntRect(x: x - destination.x, y: y - destination.y, width: samples.width, height: samples.height)
+      .clipped(toWidth: destination.width, height: destination.height)
+  }
+
+  struct ResolvedSelection: Sendable {
+    let samples: Surface
+    let x: Int
+    let y: Int
+    let coversWholeMask: Bool
+
+    func coverage(x positionX: Double, y positionY: Double) -> Float? {
+      let localX = positionX - Double(x), localY = positionY - Double(y)
+      guard localX >= 0.5, localY >= 0.5,
+        localX <= Double(samples.width) - 0.5, localY <= Double(samples.height) - 0.5
+      else { return nil }
+      return MaskSampler.sample(samples, x: localX, y: localY, outside: 0)
+    }
+  }
+
+  /// Edits to the mask controls or to the editable selection invalidate the
+  /// saved result. An integral move of both masks can keep it.
+  func resolvedSelection(on layer: Layer, vector: VectorMask) -> ResolvedSelection? {
+    let properties = layer.effectiveMaskProperties
+    guard let mergedSelection, vector.enabled, vector.linked,
+      vector.density == mergedSelection.density, vector.feather == mergedSelection.feather,
+      properties.enabled, properties.linked, !properties.inverted,
+      properties.density == 1, properties.feather == 0, let user = layer.mask,
+      user.depth == .u8, user.tileCount == 0
+    else { return nil }
+
+    let raster = mergedSelection.opaqueRaster
+    let userBounds = raster?.userMaskBounds ?? IntRect(x: 0, y: 0, width: samples.width, height: samples.height)
+    let outside: Float = raster == nil ? 0 : 1
+    guard user.width == userBounds.width, user.height == userBounds.height,
+      properties.outside == outside, user.defaultPixel.r == 1 - outside,
+      layer.maskCoordinateTransform == .translation(Double(x + userBounds.x), Double(y + userBounds.y))
+    else { return nil }
+    return .init(samples: mergedSelection.samples, x: x + (raster?.bounds.x ?? 0),
+      y: y + (raster?.bounds.y ?? 0), coversWholeMask: raster == nil)
+  }
+
+  /// Replace only samples the PSD actually preserved before feather and density.
+  func overlay(on generated: Surface, atX originX: Int, y originY: Int) throws -> Surface {
+    let window = IntRect(x: originX, y: originY, width: generated.width, height: generated.height)
+    let region = overlap(with: window)
+    guard region.width > 0, region.height > 0 else { return generated }
+
+    let offsetX = originX - x, offsetY = originY - y
+    let excluded: IntRect?
+    if case .excluding(let hole) = extent { excluded = hole } else { excluded = nil }
+    if region.width == generated.width && region.height == generated.height && excluded == nil {
+      return try samples.cropped(to: IntRect(x: offsetX, y: offsetY,
+        width: region.width, height: region.height))
+    }
+    return try generated.compositingPixels(in: region) { x, y, fallback in
+      let sourceX = x + offsetX, sourceY = y + offsetY
+      if excluded?.contains(sourceX, sourceY) == true { return nil }
+      let saved = samples.pixel(x: sourceX, y: sourceY).r
+      return saved == fallback.r ? nil : Pixel(saved, saved, saved)
+    }
+  }
+}
+
 /// Pixel and vector masks retain independent density/feather controls and multiply coverage.
 public struct LayerMaskSampler: Sendable {
   private var pixel: MaskSampler?
@@ -63,6 +128,7 @@ public struct LayerMaskSampler: Sendable {
   private let roundsRGB8VectorDensity: Bool
   private var vector: MaskSampler?
   private var featheredVector: VectorFeatherCoverage?
+  private var partialSelection: ImportedVectorMaskCoverage.ResolvedSelection?
   var vectorFeatherSupport: [IntRect]? { featheredVector?.support }
   var vectorFeatherBytes: Int? { featheredVector?.maximumResidentBytes }
   var vectorFeatherOutside: Float? { featheredVector?.adjustedOutside }
@@ -94,7 +160,7 @@ public struct LayerMaskSampler: Sendable {
   {
     guard layer.mask != nil || layer.vectorMask != nil else { return nil }
     let sampler = try Self(layer: layer, document: document, vectorViewport: vectorViewport)
-    if let region = pixelRegion,
+    if let region = pixelRegion, sampler.partialSelection == nil,
       (sampler.pixel?.isIdentity(over: region) ?? true)
         && (sampler.vector?.isIdentity(over: region) ?? true)
         && (sampler.featheredVector?.isIdentity ?? true)
@@ -127,7 +193,17 @@ public struct LayerMaskSampler: Sendable {
     roundsRGB8VectorDensity = rgb8 && layer.vectorMask?.feather == 2.5
     guard let mask = layer.vectorMask, mask.enabled else { return }
     try mask.validate()
-    if let imported = mask.rawCoverage(in: document) {
+    let imported = mask.savedCoverage(in: document)
+    if let resolved = imported?.resolvedSelection(on: layer, vector: mask) {
+      if resolved.coversWholeMask {
+        pixel = nil
+        vector = MaskSampler(vectorCoverage: resolved.samples, mask: VectorMask(), x: resolved.x,
+          y: resolved.y, outside: 0, rgb8: rgb8)
+        return
+      }
+      partialSelection = resolved
+    }
+    if let imported, imported.extent == nil {
       vector = MaskSampler(vectorCoverage: imported.samples, mask: mask, x: imported.x, y: imported.y,
         outside: imported.outside, rgb8: rgb8)
       return
@@ -143,10 +219,11 @@ public struct LayerMaskSampler: Sendable {
     if useBounded {
       if mask.feather > 0 {
         featheredVector = try VectorFeatherCoverage(mask: mask, width: document.width,
-          height: document.height, outside: outside, viewport: vectorViewport, rgb8: rgb8)
+          height: document.height, outside: outside, viewport: vectorViewport, rgb8: rgb8, captured: imported)
       } else {
-        let surface = try VectorRasterizer.pagedCoverage(mask.path, width: document.width,
+        let generated = try VectorRasterizer.pagedCoverage(mask.path, width: document.width,
           height: document.height, emptyRevealsAll: true)
+        let surface = try imported?.overlay(on: generated, atX: 0, y: 0) ?? generated
         var prepared = Layer(name: "Paged vector coverage", content: .fill(.clear))
         var properties = MaskProperties()
         properties.density = mask.density
@@ -171,9 +248,11 @@ public struct LayerMaskSampler: Sendable {
         if value != outside { surface.setPixel(x: x, y: y, Pixel(value, value, value)) }
       }
     }
-    vector = MaskSampler(vectorCoverage: surface, mask: mask, x: -pad, y: -pad, outside: outside, rgb8: rgb8)
+    let merged = try imported?.overlay(on: surface, atX: -pad, y: -pad) ?? surface
+    vector = MaskSampler(vectorCoverage: merged, mask: mask, x: -pad, y: -pad, outside: outside, rgb8: rgb8)
   }
   public func coverage(x: Double, y: Double) -> Float {
+    if let saved = partialSelection?.coverage(x: x, y: y) { return saved }
     let atCenter = (roundsShapeMaskDensity || linkedPreviewMaskDepth != nil || roundsRGB8VectorDensity)
       && x - floor(x) == 0.5 && y - floor(y) == 0.5
     let coverage = featheredVector?.coverage(x: x, y: y)
@@ -209,13 +288,13 @@ extension VectorRasterizer {
       return (pixel, pixelProperties)
     }
     let rgb8 = document.colorMode == .rgb && document.depth == .u8
-    let imported = vector.rawCoverage(in: document)
+    let imported = vector.savedCoverage(in: document)
     let region = try VectorPathGeometry.filledRegion(vector.path)
     let outside: Float = imported?.outside ?? (vector.path.isEmpty
       ? (vector.path.inverted ? 0 : 1) : (region.inverted ? 1 : 0))
     let outline = region.path.boundingBoxOfPath
     let rawBounds: IntRect?
-    if let imported {
+    if let imported, imported.extent == nil {
       rawBounds = IntRect(x: imported.x, y: imported.y,
         width: imported.samples.width, height: imported.samples.height)
     } else if outline.isNull || outline.isEmpty {
@@ -243,7 +322,14 @@ extension VectorRasterizer {
     // When the existing pixel mask has a transparent exterior, the vector mask
     // cannot make that exterior visible. Retain the existing mask's footprint.
     let pixelConfinesCoverage = pixelBounds != nil && pixelOutside == 0 && pixelProperties.density == 1
-    let bounds = try (pixelConfinesCoverage ? pixelBounds : LayerLayout.union([vectorBounds, pixelBounds].compactMap { $0 }))
+    let geometry = try (pixelConfinesCoverage ? pixelBounds : LayerLayout.union([vectorBounds, pixelBounds].compactMap { $0 }))
+    let resolved = imported?.resolvedSelection(on: layer, vector: vector)
+    // Photoshop stores a canvas-sized mask when the effective exterior sample
+    // is fractional and the pixel mask does not confine it to a rectangle.
+    let canvasMask = !pixelConfinesCoverage && outside == 0 && vector.density > 0 && vector.density < 1
+      ? imported?.mergedSelection?.opaqueRaster : nil
+    let bounds = canvasMask.map { IntRect(x: $0.canvasX, y: $0.canvasY,
+      width: document.width, height: document.height) } ?? geometry
       ?? IntRect(x: 0, y: 0, width: 1, height: 1)
     var properties = MaskProperties()
     properties.enabled = vector.enabled
@@ -252,10 +338,14 @@ extension VectorRasterizer {
     if layer.smartObject != nil && layer.warp != nil { properties.storedAfterWarp = true }
     properties.outside = pixelOutside * outside
 
+    if let resolved, resolved.coversWholeMask {
+      return (resolved.samples, properties)
+    }
     let raw = try rawBounds.map { rect in
-      if let imported { return imported.samples }
-      return try pagedCoverage(vector.path, width: rect.width, height: rect.height,
+      if let imported, imported.extent == nil { return imported.samples }
+      let generated = try pagedCoverage(vector.path, width: rect.width, height: rect.height,
         origin: PathPoint(Double(rect.x), Double(rect.y)), emptyRevealsAll: true)
+      return try imported?.overlay(on: generated, atX: rect.x, y: rect.y) ?? generated
     }
     if let raw, pixel == nil, vector.feather == 0, vector.density == 1 {
       return (try raw.quantizedStoredDepth(document.depth), properties)
@@ -278,7 +368,7 @@ extension VectorRasterizer {
     let fill = document.depth.quantize(pixelDefault * effectiveOutside)
     let background = Pixel(fill, fill, fill)
     let template = try Surface(width: bounds.width, height: bounds.height, depth: document.depth, fill: background)
-    let spread = constantPixelPlane ? vectorBounds : bounds
+    let spread = canvasMask != nil ? geometry : (constantPixelPlane ? vectorBounds : bounds)
     guard let spread else { return (template, properties) }
     let affected = IntRect(x: spread.x - bounds.x, y: spread.y - bounds.y, width: spread.width, height: spread.height)
       .clipped(toWidth: bounds.width, height: bounds.height)
@@ -298,9 +388,14 @@ extension VectorRasterizer {
           for column in 0..<width {
             let dx = Double(bounds.x + x + column) + 0.5
             let dy = Double(bounds.y + y + row) + 0.5
-            let vectorValue = vectorSampler?.coverage(x: dx, y: dy,
-              roundingDensityAsByte: rgb8 && vector.feather == 2.5) ?? effectiveOutside
-            let value = document.depth.quantize(vectorValue * (pixelSampler?.coverage(x: dx, y: dy) ?? 1))
+            let value: Float
+            if let saved = resolved?.coverage(x: dx, y: dy) {
+              value = saved
+            } else {
+              let vectorValue = vectorSampler?.coverage(x: dx, y: dy,
+                roundingDensityAsByte: rgb8 && vector.feather == 2.5) ?? effectiveOutside
+              value = document.depth.quantize(vectorValue * (pixelSampler?.coverage(x: dx, y: dy) ?? 1))
+            }
             if value != fill { patch.setPixel(x: column, y: row, Pixel(value, value, value)) }
           }
         }

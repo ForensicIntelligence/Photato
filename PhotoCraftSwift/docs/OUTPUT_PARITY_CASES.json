@@ -4762,6 +4762,498 @@
         "psd",
         "composite"
       ]
+    },
+    {
+      "id": "build934-reopened-reveal-masks-minus-2",
+      "build": 934,
+      "command": "layer.layerMask.revealSelection",
+      "control": "Layer > Layer Mask > Reveal Selection",
+      "affectedArea": "whole output",
+      "adobeReference": "Photoshop 27.2.0 saved or rasterized the owned selection mask reference.",
+      "photatoReference": "Both optimized build 934 architectures reproduced the stored samples in PSD and PSB.",
+      "source": "Owned RGB8 coordinate gradient with linked vector and selection masks. Comparisons cover mask channel -2.",
+      "settings": {
+        "vectorDensity": 0.8,
+        "vectorFeather": 2.5,
+        "case": "Reopened-Reveal"
+      },
+      "receipt": "SOURCE_PUBLICATION_934.json",
+      "photoshopPSDSHA256": "54a3e0e84ae23c741a1d6f73e93a90d7120532fd33324a0eebc9cd546189c6a9",
+      "receiptResult": [
+        "reopenedSelectionMasks",
+        "lanes",
+        "arm64",
+        "comparisons",
+        "Reopened-Reveal",
+        "exports",
+        "psd",
+        "masks",
+        "-2"
+      ]
+    },
+    {
+      "id": "build934-reopened-reveal-masks-minus-3",
+      "build": 934,
+      "command": "layer.layerMask.revealSelection",
+      "control": "Layer > Layer Mask > Reveal Selection",
+      "affectedArea": "whole output",
+      "adobeReference": "Photoshop 27.2.0 saved or rasterized the owned selection mask reference.",
+      "photatoReference": "Both optimized build 934 architectures reproduced the stored samples in PSD and PSB.",
+      "source": "Owned RGB8 coordinate gradient with linked vector and selection masks. Comparisons cover mask channel -3.",
+      "settings": {
+        "vectorDensity": 0.8,
+        "vectorFeather": 2.5,
+        "case": "Reopened-Reveal"
+      },
+      "receipt": "SOURCE_PUBLICATION_934.json",
+      "photoshopPSDSHA256": "54a3e0e84ae23c741a1d6f73e93a90d7120532fd33324a0eebc9cd546189c6a9",
+      "receiptResult": [
+        "reopenedSelectionMasks",
+        "lanes",
+        "arm64",
+        "comparisons",
+        "Reopened-Reveal",
+        "exports",
+        "psd",
+        "masks",
+        "-3"
+      ]
+    },
+    {
+      "id": "build934-reopened-reveal-rgba",
+      "build": 934,
+      "command": "layer.layerMask.revealSelection",
+      "control": "Layer > Layer Mask > Reveal Selection",
+      "affectedArea": "whole output",
+      "adobeReference": "Photoshop 27.2.0 saved or rasterized the owned selection mask reference.",
+      "photatoReference": "Both optimized build 934 architectures reproduced the stored samples in PSD and PSB.",
+      "source": "Owned RGB8 coordinate gradient with linked vector and selection masks. Comparisons cover editable RGBA.",
+      "settings": {
+        "vectorDensity": 0.8,
+        "vectorFeather": 2.5,
+        "case": "Reopened-Reveal"
+      },
+      "receipt": "SOURCE_PUBLICATION_934.json",
+      "photoshopPSDSHA256": "54a3e0e84ae23c741a1d6f73e93a90d7120532fd33324a0eebc9cd546189c6a9",
+      "receiptResult": [
+        "reopenedSelectionMasks",
+        "lanes",
+        "arm64",
+        "comparisons",
+        "Reopened-Reveal",
+        "exports",
+        "psd",
+        "rgba"
+      ]
+    },
+    {
+      "id": "build934-reopened-reveal-composite",
+      "build": 934,
+      "command": "layer.layerMask.revealSelection",
+      "control": "Layer > Layer Mask > Reveal Selection",
+      "affectedArea": "whole output",
+      "adobeReference": "Photoshop 27.2.0 saved or rasterized the owned selection mask reference.",
+      "photatoReference": "Both optimized build 934 architectures reproduced the stored samples in PSD and PSB.",
+      "source": "Owned RGB8 coordinate gradient with linked vector and selection masks. Comparisons cover merged RGB.",
+      "settings": {
+        "vectorDensity": 0.8,
+        "vectorFeather": 2.5,
+        "case": "Reopened-Reveal"
+      },
+      "receipt": "SOURCE_PUBLICATION_934.json",
+      "photoshopPSDSHA256": "54a3e0e84ae23c741a1d6f73e93a90d7120532fd33324a0eebc9cd546189c6a9",
+      "receiptResult": [
+        "reopenedSelectionMasks",
+        "lanes",
+        "arm64",
+        "comparisons",
+        "Reopened-Reveal",
+        "exports",
+        "psd",
+        "composite"
+      ]
+    },
+    {
+      "id": "build934-reopened-reveal-compositeAlpha",
+      "build": 934,
+      "command": "layer.layerMask.revealSelection",
+      "control": "Layer > Layer Mask > Reveal Selection",
+      "affectedArea": "whole output",
+      "adobeReference": "Photoshop 27.2.0 saved or rasterized the owned selection mask reference.",
+      "photatoReference": "Both optimized build 934 architectures reproduced the stored samples in PSD and PSB.",
+      "source": "Owned RGB8 coordinate gradient with linked vector and selection masks. Comparisons cover merged alpha.",
+      "settings": {
+        "vectorDensity": 0.8,
+        "vectorFeather": 2.5,
+        "case": "Reopened-Reveal"
+      },
+      "receipt": "SOURCE_PUBLICATION_934.json",
+      "photoshopPSDSHA256": "54a3e0e84ae23c741a1d6f73e93a90d7120532fd33324a0eebc9cd546189c6a9",
+      "receiptResult": [
+        "reopenedSelectionMasks",
+        "lanes",
+        "arm64",
+        "comparisons",
+        "Reopened-Reveal",
+        "exports",
+        "psd",
+        "compositeAlpha"
+      ]
+    },
+    {
+      "id": "build934-reopened-hide-masks-minus-2",
+      "build": 934,
+      "command": "layer.layerMask.hideSelection",
+      "control": "Layer > Layer Mask > Hide Selection",
+      "affectedArea": "whole output",
+      "adobeReference": "Photoshop 27.2.0 saved or rasterized the owned selection mask reference.",
+      "photatoReference": "Both optimized build 934 architectures reproduced the stored samples in PSD and PSB.",
+      "source": "Owned RGB8 coordinate gradient with linked vector and selection masks. Comparisons cover mask channel -2.",
+      "settings": {
+        "vectorDensity": 0.8,
+        "vectorFeather": 2.5,
+        "case": "Reopened-Hide"
+      },
+      "receipt": "SOURCE_PUBLICATION_934.json",
+      "photoshopPSDSHA256": "cb4aa60110046b33bed32f915edee6af44906952b53ac37fccaccd3011673dea",
+      "receiptResult": [
+        "reopenedSelectionMasks",
+        "lanes",
+        "arm64",
+        "comparisons",
+        "Reopened-Hide",
+        "exports",
+        "psd",
+        "masks",
+        "-2"
+      ]
+    },
+    {
+      "id": "build934-reopened-hide-masks-minus-3",
+      "build": 934,
+      "command": "layer.layerMask.hideSelection",
+      "control": "Layer > Layer Mask > Hide Selection",
+      "affectedArea": "whole output",
+      "adobeReference": "Photoshop 27.2.0 saved or rasterized the owned selection mask reference.",
+      "photatoReference": "Both optimized build 934 architectures reproduced the stored samples in PSD and PSB.",
+      "source": "Owned RGB8 coordinate gradient with linked vector and selection masks. Comparisons cover mask channel -3.",
+      "settings": {
+        "vectorDensity": 0.8,
+        "vectorFeather": 2.5,
+        "case": "Reopened-Hide"
+      },
+      "receipt": "SOURCE_PUBLICATION_934.json",
+      "photoshopPSDSHA256": "cb4aa60110046b33bed32f915edee6af44906952b53ac37fccaccd3011673dea",
+      "receiptResult": [
+        "reopenedSelectionMasks",
+        "lanes",
+        "arm64",
+        "comparisons",
+        "Reopened-Hide",
+        "exports",
+        "psd",
+        "masks",
+        "-3"
+      ]
+    },
+    {
+      "id": "build934-reopened-hide-rgba",
+      "build": 934,
+      "command": "layer.layerMask.hideSelection",
+      "control": "Layer > Layer Mask > Hide Selection",
+      "affectedArea": "whole output",
+      "adobeReference": "Photoshop 27.2.0 saved or rasterized the owned selection mask reference.",
+      "photatoReference": "Both optimized build 934 architectures reproduced the stored samples in PSD and PSB.",
+      "source": "Owned RGB8 coordinate gradient with linked vector and selection masks. Comparisons cover editable RGBA.",
+      "settings": {
+        "vectorDensity": 0.8,
+        "vectorFeather": 2.5,
+        "case": "Reopened-Hide"
+      },
+      "receipt": "SOURCE_PUBLICATION_934.json",
+      "photoshopPSDSHA256": "cb4aa60110046b33bed32f915edee6af44906952b53ac37fccaccd3011673dea",
+      "receiptResult": [
+        "reopenedSelectionMasks",
+        "lanes",
+        "arm64",
+        "comparisons",
+        "Reopened-Hide",
+        "exports",
+        "psd",
+        "rgba"
+      ]
+    },
+    {
+      "id": "build934-reopened-hide-composite",
+      "build": 934,
+      "command": "layer.layerMask.hideSelection",
+      "control": "Layer > Layer Mask > Hide Selection",
+      "affectedArea": "whole output",
+      "adobeReference": "Photoshop 27.2.0 saved or rasterized the owned selection mask reference.",
+      "photatoReference": "Both optimized build 934 architectures reproduced the stored samples in PSD and PSB.",
+      "source": "Owned RGB8 coordinate gradient with linked vector and selection masks. Comparisons cover merged RGB.",
+      "settings": {
+        "vectorDensity": 0.8,
+        "vectorFeather": 2.5,
+        "case": "Reopened-Hide"
+      },
+      "receipt": "SOURCE_PUBLICATION_934.json",
+      "photoshopPSDSHA256": "cb4aa60110046b33bed32f915edee6af44906952b53ac37fccaccd3011673dea",
+      "receiptResult": [
+        "reopenedSelectionMasks",
+        "lanes",
+        "arm64",
+        "comparisons",
+        "Reopened-Hide",
+        "exports",
+        "psd",
+        "composite"
+      ]
+    },
+    {
+      "id": "build934-reopened-hide-compositeAlpha",
+      "build": 934,
+      "command": "layer.layerMask.hideSelection",
+      "control": "Layer > Layer Mask > Hide Selection",
+      "affectedArea": "whole output",
+      "adobeReference": "Photoshop 27.2.0 saved or rasterized the owned selection mask reference.",
+      "photatoReference": "Both optimized build 934 architectures reproduced the stored samples in PSD and PSB.",
+      "source": "Owned RGB8 coordinate gradient with linked vector and selection masks. Comparisons cover merged alpha.",
+      "settings": {
+        "vectorDensity": 0.8,
+        "vectorFeather": 2.5,
+        "case": "Reopened-Hide"
+      },
+      "receipt": "SOURCE_PUBLICATION_934.json",
+      "photoshopPSDSHA256": "cb4aa60110046b33bed32f915edee6af44906952b53ac37fccaccd3011673dea",
+      "receiptResult": [
+        "reopenedSelectionMasks",
+        "lanes",
+        "arm64",
+        "comparisons",
+        "Reopened-Hide",
+        "exports",
+        "psd",
+        "compositeAlpha"
+      ]
+    },
+    {
+      "id": "build934-rasterized-reveal-masks-minus-2",
+      "build": 934,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "affectedArea": "whole output",
+      "adobeReference": "Photoshop 27.2.0 saved or rasterized the owned selection mask reference.",
+      "photatoReference": "Both optimized build 934 architectures reproduced the stored samples in PSD and PSB.",
+      "source": "Owned RGB8 coordinate gradient with linked vector and selection masks. Comparisons cover mask channel -2.",
+      "settings": {
+        "vectorDensity": 0.8,
+        "vectorFeather": 2.5,
+        "case": "Rasterized-Reveal"
+      },
+      "receipt": "SOURCE_PUBLICATION_934.json",
+      "photoshopPSDSHA256": "b0e2406ffebc0bc26e553c47894caf745112f1dc62c5d5aa63ca3fb08392ab27",
+      "receiptResult": [
+        "reopenedSelectionMasks",
+        "lanes",
+        "arm64",
+        "comparisons",
+        "Rasterized-Reveal",
+        "exports",
+        "psd",
+        "masks",
+        "-2"
+      ]
+    },
+    {
+      "id": "build934-rasterized-reveal-rgba",
+      "build": 934,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "affectedArea": "whole output",
+      "adobeReference": "Photoshop 27.2.0 saved or rasterized the owned selection mask reference.",
+      "photatoReference": "Both optimized build 934 architectures reproduced the stored samples in PSD and PSB.",
+      "source": "Owned RGB8 coordinate gradient with linked vector and selection masks. Comparisons cover editable RGBA.",
+      "settings": {
+        "vectorDensity": 0.8,
+        "vectorFeather": 2.5,
+        "case": "Rasterized-Reveal"
+      },
+      "receipt": "SOURCE_PUBLICATION_934.json",
+      "photoshopPSDSHA256": "b0e2406ffebc0bc26e553c47894caf745112f1dc62c5d5aa63ca3fb08392ab27",
+      "receiptResult": [
+        "reopenedSelectionMasks",
+        "lanes",
+        "arm64",
+        "comparisons",
+        "Rasterized-Reveal",
+        "exports",
+        "psd",
+        "rgba"
+      ]
+    },
+    {
+      "id": "build934-rasterized-reveal-composite",
+      "build": 934,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "affectedArea": "whole output",
+      "adobeReference": "Photoshop 27.2.0 saved or rasterized the owned selection mask reference.",
+      "photatoReference": "Both optimized build 934 architectures reproduced the stored samples in PSD and PSB.",
+      "source": "Owned RGB8 coordinate gradient with linked vector and selection masks. Comparisons cover merged RGB.",
+      "settings": {
+        "vectorDensity": 0.8,
+        "vectorFeather": 2.5,
+        "case": "Rasterized-Reveal"
+      },
+      "receipt": "SOURCE_PUBLICATION_934.json",
+      "photoshopPSDSHA256": "b0e2406ffebc0bc26e553c47894caf745112f1dc62c5d5aa63ca3fb08392ab27",
+      "receiptResult": [
+        "reopenedSelectionMasks",
+        "lanes",
+        "arm64",
+        "comparisons",
+        "Rasterized-Reveal",
+        "exports",
+        "psd",
+        "composite"
+      ]
+    },
+    {
+      "id": "build934-rasterized-reveal-compositeAlpha",
+      "build": 934,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "affectedArea": "whole output",
+      "adobeReference": "Photoshop 27.2.0 saved or rasterized the owned selection mask reference.",
+      "photatoReference": "Both optimized build 934 architectures reproduced the stored samples in PSD and PSB.",
+      "source": "Owned RGB8 coordinate gradient with linked vector and selection masks. Comparisons cover merged alpha.",
+      "settings": {
+        "vectorDensity": 0.8,
+        "vectorFeather": 2.5,
+        "case": "Rasterized-Reveal"
+      },
+      "receipt": "SOURCE_PUBLICATION_934.json",
+      "photoshopPSDSHA256": "b0e2406ffebc0bc26e553c47894caf745112f1dc62c5d5aa63ca3fb08392ab27",
+      "receiptResult": [
+        "reopenedSelectionMasks",
+        "lanes",
+        "arm64",
+        "comparisons",
+        "Rasterized-Reveal",
+        "exports",
+        "psd",
+        "compositeAlpha"
+      ]
+    },
+    {
+      "id": "build934-rasterized-hide-masks-minus-2",
+      "build": 934,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "affectedArea": "whole output",
+      "adobeReference": "Photoshop 27.2.0 saved or rasterized the owned selection mask reference.",
+      "photatoReference": "Both optimized build 934 architectures reproduced the stored samples in PSD and PSB.",
+      "source": "Owned RGB8 coordinate gradient with linked vector and selection masks. Comparisons cover mask channel -2.",
+      "settings": {
+        "vectorDensity": 0.8,
+        "vectorFeather": 2.5,
+        "case": "Rasterized-Hide"
+      },
+      "receipt": "SOURCE_PUBLICATION_934.json",
+      "photoshopPSDSHA256": "c2dad7b529007b01d36453a8892de716c4373a7e45cfb0d33bcf479534bf68b5",
+      "receiptResult": [
+        "reopenedSelectionMasks",
+        "lanes",
+        "arm64",
+        "comparisons",
+        "Rasterized-Hide",
+        "exports",
+        "psd",
+        "masks",
+        "-2"
+      ]
+    },
+    {
+      "id": "build934-rasterized-hide-rgba",
+      "build": 934,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "affectedArea": "whole output",
+      "adobeReference": "Photoshop 27.2.0 saved or rasterized the owned selection mask reference.",
+      "photatoReference": "Both optimized build 934 architectures reproduced the stored samples in PSD and PSB.",
+      "source": "Owned RGB8 coordinate gradient with linked vector and selection masks. Comparisons cover editable RGBA.",
+      "settings": {
+        "vectorDensity": 0.8,
+        "vectorFeather": 2.5,
+        "case": "Rasterized-Hide"
+      },
+      "receipt": "SOURCE_PUBLICATION_934.json",
+      "photoshopPSDSHA256": "c2dad7b529007b01d36453a8892de716c4373a7e45cfb0d33bcf479534bf68b5",
+      "receiptResult": [
+        "reopenedSelectionMasks",
+        "lanes",
+        "arm64",
+        "comparisons",
+        "Rasterized-Hide",
+        "exports",
+        "psd",
+        "rgba"
+      ]
+    },
+    {
+      "id": "build934-rasterized-hide-composite",
+      "build": 934,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "affectedArea": "whole output",
+      "adobeReference": "Photoshop 27.2.0 saved or rasterized the owned selection mask reference.",
+      "photatoReference": "Both optimized build 934 architectures reproduced the stored samples in PSD and PSB.",
+      "source": "Owned RGB8 coordinate gradient with linked vector and selection masks. Comparisons cover merged RGB.",
+      "settings": {
+        "vectorDensity": 0.8,
+        "vectorFeather": 2.5,
+        "case": "Rasterized-Hide"
+      },
+      "receipt": "SOURCE_PUBLICATION_934.json",
+      "photoshopPSDSHA256": "c2dad7b529007b01d36453a8892de716c4373a7e45cfb0d33bcf479534bf68b5",
+      "receiptResult": [
+        "reopenedSelectionMasks",
+        "lanes",
+        "arm64",
+        "comparisons",
+        "Rasterized-Hide",
+        "exports",
+        "psd",
+        "composite"
+      ]
+    },
+    {
+      "id": "build934-rasterized-hide-compositeAlpha",
+      "build": 934,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "affectedArea": "whole output",
+      "adobeReference": "Photoshop 27.2.0 saved or rasterized the owned selection mask reference.",
+      "photatoReference": "Both optimized build 934 architectures reproduced the stored samples in PSD and PSB.",
+      "source": "Owned RGB8 coordinate gradient with linked vector and selection masks. Comparisons cover merged alpha.",
+      "settings": {
+        "vectorDensity": 0.8,
+        "vectorFeather": 2.5,
+        "case": "Rasterized-Hide"
+      },
+      "receipt": "SOURCE_PUBLICATION_934.json",
+      "photoshopPSDSHA256": "c2dad7b529007b01d36453a8892de716c4373a7e45cfb0d33bcf479534bf68b5",
+      "receiptResult": [
+        "reopenedSelectionMasks",
+        "lanes",
+        "arm64",
+        "comparisons",
+        "Rasterized-Hide",
+        "exports",
+        "psd",
+        "compositeAlpha"
+      ]
     }
   ]
 }

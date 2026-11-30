@@ -101,7 +101,7 @@ extension PSDMaskExport {
     let bounds = [y, x, y + (userSamples?.height ?? 0), x + (userSamples?.width ?? 0)]
 
     if case .raster = layer.content, let vector, vector.enabled, vector.linked,
-      let generated = vector.rawCoverage(in: document), generated.outside == 0,
+      let generated = vector.savedCoverage(in: document), generated.outside == 0,
       let userSamples, userSamples.depth == .u8,
       flags == 0, properties.density == 1, properties.feather == 0,
       let combined = try rectangularSelectionCoverage(userSamples, atX: x, y: y,
@@ -177,10 +177,25 @@ extension PSDMaskExport {
     let affected = local.clipped(toWidth: full.width, height: full.height)
     if outside == 0 {
       guard affected == local else { return nil }
+      if case .excluding(let hole) = vector.extent {
+        let overlap = IntRect(x: hole.x - local.x, y: hole.y - local.y,
+          width: hole.width, height: hole.height).clipped(toWidth: local.width, height: local.height)
+        if overlap.width > 0 && overlap.height > 0 { return nil }
+      }
       return (IntRect(x: x, y: y, width: user.width, height: user.height),
         try vector.samples.cropped(to: local))
     }
     guard affected.width > 0, affected.height > 0, affected != full else { return nil }
+    switch vector.extent {
+    case .cropped:
+      return nil
+    case .excluding(let hole):
+      guard affected.contains(hole.x, hole.y),
+        affected.contains(hole.x + hole.width - 1, hole.y + hole.height - 1)
+      else { return nil }
+    case nil:
+      break
+    }
     let hidden = try vector.samples.compositingPixels(in: affected) { _, _, sample in
       sample.r == 0 ? nil : .black
     }

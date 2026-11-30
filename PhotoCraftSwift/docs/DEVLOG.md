@@ -950,7 +950,40 @@ For a readable account of the project from the beginning, see [Photato developme
 | 929 | 2026-11-30 | [Rasterize fill content and keep its masks](#dev-step-929) |
 | 930 | 2026-11-30 | [Preserve empty and painted Photoshop mask channels](#dev-step-930) |
 | 931 | 2026-11-30 | [Keep both Photoshop selection mask channels](#dev-step-931) |
+| 932 | 2026-11-30 | [Preserve cropped vector coverage after reopening Photoshop files](#dev-step-932) |
+| 933 | 2026-11-30 | [Recover isolated Reveal Selection coverage from saved alpha](#dev-step-933) |
+| 934 | 2026-11-30 | [Match reopened Photoshop selection mask rasterization](#dev-step-934) |
 <!-- history-index:end -->
+
+<a id="dev-step-934"></a>
+
+## 2026-11-30 — Step 934 — Match reopened Photoshop selection mask rasterization
+
+Reopened Reveal Selection and Hide Selection PSDs keep both editable masks. Rasterize Vector Mask now matches the saved Photoshop mask for both owned references.
+
+Both stored mask channels, the editable layer pixels, the flattened image and merged alpha match in PSD and PSB. The rasterized Hide Selection case matches all 23,240 mask samples and stores the mask at the canvas origin. Native archive 124 preserves the required coverage.
+
+Both optimized Mac slices passed 901 selected tests. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `0e868f1dfe6c23a95480eeb85f4ca688c0cbf0ba38a9f07aa70c49ac8618a201`.
+
+**Development progress.** 25d 0h 48m 16s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-934) · [Qualification](SOURCE_PUBLICATION_934.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+<a id="dev-step-933"></a>
+
+## 2026-11-30 — Step 933 — Recover isolated Reveal Selection coverage from saved alpha
+
+The saved composite alpha recovers the exact mask inside the measured opaque layer. Both optimized reference replays passed. The Intel broad suite had one Camera Raw Landscape abort, so this checkpoint stayed in testing.
+
+[Build 934 qualification](SOURCE_PUBLICATION_934.md).
+
+<a id="dev-step-932"></a>
+
+## 2026-11-30 — Step 932 — Preserve cropped vector coverage after reopening Photoshop files
+
+Keep the recorded part of Photoshop’s generated vector mask when a selection leaves a crop or an excluded region. The optimized suite passed 897 checks on each architecture. The first rasterized Reveal Selection comparison still had 32 one-value differences.
+
+[Build 934 qualification](SOURCE_PUBLICATION_934.md).
 
 <a id="dev-step-931"></a>
 

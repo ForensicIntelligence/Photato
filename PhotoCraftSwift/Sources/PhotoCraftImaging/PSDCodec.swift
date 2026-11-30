@@ -1113,6 +1113,19 @@ public enum PSDCodec {
         layer.maskProperties = properties
         layer.maskProperties?.transform = .translation(Double(b.x - layer.x), Double(b.y - layer.y))
         if b.width == 0 && b.height == 0 { layer.maskProperties?.psdEmptyUserMask = true }
+        if id == -3, depth == 8, colorMode == .rgb, rasterRows > 0,
+          let channel = planes[-2], let userMask = layer.mask, var vector = layer.vectorMask,
+          vector.enabled, vector.linked, !vector.path.isEmpty, !vector.path.inverted,
+          let extent = try metadata.preservedVectorExtent(userMask: userMask),
+          try !VectorPathGeometry.filledRegion(vector.path).inverted
+        {
+          let crop = metadata.bounds
+          let samples = try readMaskSurface(channel, bounds: crop, depth: depth, pixelDepth: pixelDepth,
+            outside: 0, paging: paging)
+          vector.importedCoverage = ImportedVectorMaskCoverage(samples: samples, x: crop.x, y: crop.y,
+            outside: 0, canvasWidth: doc.width, canvasHeight: doc.height, extent: extent)
+          layer.vectorMask = vector
+        }
       } else if depth == 8, colorMode == .rgb, rasterRows > 0, let metadata = record.mask,
         metadata.real == nil, metadata.flags == 8 || metadata.flags == 24,
         !metadata.bounds.empty, let channel = planes[-2], var vector = layer.vectorMask, !vector.path.isEmpty
@@ -1269,7 +1282,11 @@ public enum PSDCodec {
       doc.layers = [layer]
       doc.activeLayerID = layer.id
     }
-    // Layered inputs do not use the merged process cache, but it remains validated.
+    if !hasNoMergedImage, depth == 8, colorMode == .rgb, mergedTransparency, count == 1 {
+      try retainMergedSelectionMask(merged, document: &doc, paging: paging,
+        remainingHeapBytes: max(0, 512 * 1024 * 1024 - decodedBudget))
+    }
+    // Preserve saved auxiliary planes after validating the remaining merged rows.
     try merged.discardRows(merged.remainingRows - auxiliaryCount * height)
     let namedTransparency = tiffComposite == nil && mergedTransparency
       && PSDAuxiliaryChannels.hasNamedTransparency(resourceBlocks, savedCount: auxiliaryCount)
@@ -1278,6 +1295,92 @@ public enum PSDCodec {
     try merged.discardRemaining()
     return DecodedDocument(document: doc, placedLayers: deferred, readArtboards: true)
   }
+  /// An isolated opaque raster has no other source of transparency. Its saved
+  /// merged alpha is the final mask where the raster lies inside the canvas.
+  private static func retainMergedSelectionMask(_ merged: PSDChannelReader, document: inout CraftDocument,
+    paging: PSDRasterPaging.Context?, remainingHeapBytes: Int
+  ) throws {
+    guard document.layers.count == 1, let layer = document.layers.first,
+      layer.visible, layer.opacity == 1, layer.blendMode == .normal, !layer.isClipped, layer.style == nil,
+      layer.affine == nil, layer.smartObject == nil, case .raster(let raster) = layer.content,
+      let userMask = layer.mask, var mask = layer.vectorMask, var captured = mask.savedCoverage(in: document),
+      let extent = captured.extent, try raster.isOpaque()
+    else { return }
+
+    let rasterBounds = IntRect(x: layer.x, y: layer.y, width: raster.width, height: raster.height)
+      .clipped(toWidth: document.width, height: document.height)
+    let crop: IntRect
+    let opaqueRaster: ImportedVectorMaskCoverage.MergedSelection.OpaqueRaster?
+    let userValue: Pixel
+    switch extent {
+    case .cropped:
+      crop = IntRect(x: captured.x, y: captured.y, width: captured.samples.width, height: captured.samples.height)
+      guard rasterBounds.contains(crop.x, crop.y),
+        rasterBounds.contains(crop.x + crop.width - 1, crop.y + crop.height - 1)
+      else { return }
+      opaqueRaster = nil
+      userValue = .white
+    case .excluding:
+      let transform = layer.maskCoordinateTransform
+      crop = rasterBounds
+      guard crop.width > 0, crop.height > 0, transform.mapsPixelGrid,
+        transform.a == 1, transform.b == 0, transform.c == 0, transform.d == 1
+      else { return }
+      let userBounds = IntRect(x: Int(transform.tx) - captured.x, y: Int(transform.ty) - captured.y,
+        width: userMask.width, height: userMask.height)
+      opaqueRaster = .init(bounds: IntRect(x: crop.x - captured.x, y: crop.y - captured.y,
+        width: crop.width, height: crop.height), userMaskBounds: userBounds)
+      userValue = .black
+    }
+    let cost = storageBytes(width: crop.width, height: crop.height)
+    if let paging {
+      guard paging.backing.hasCapacity(for: cost), (try? paging.admitRaster(bytes: cost)) != nil else { return }
+    } else {
+      guard cost <= remainingHeapBytes else { return }
+    }
+    let right = crop.x + crop.width
+    let bottom = crop.y + crop.height
+    try merged.discardRows(3 * document.height)
+    func clearRows(_ count: Int) throws -> Bool {
+      for _ in 0..<count {
+        try Task.checkCancellation()
+        guard try merged.nextRow().allSatisfy({ $0 == 0 }) else { return false }
+      }
+      return true
+    }
+    guard try clearRows(crop.y) else { return }
+    var outsideClear = true
+    func nextCropRow() throws -> [UInt8] {
+      let row = try merged.nextRow()
+      if !row[..<crop.x].allSatisfy({ $0 == 0 }) || !row[right...].allSatisfy({ $0 == 0 }) {
+        outsideClear = false
+      }
+      return Array(row[crop.x..<right])
+    }
+    let samples: Surface
+    if let paging {
+      samples = try PSDRasterPaging.layer(width: crop.width, height: crop.height,
+        depth: .u8, components: 1, fill: .black, mask: true, context: paging) { _ in [try nextCropRow()] }
+    } else {
+      var surface = try Surface(width: crop.width, height: crop.height, fill: .black)
+      for y in 0..<surface.height {
+        try Task.checkCancellation()
+        let row = try nextCropRow()
+        for (x, value) in row.enumerated() where value != 0 {
+          let sample = Float(value) / 255
+          surface.setPixel(x: x, y: y, Pixel(sample, sample, sample))
+        }
+      }
+      samples = surface
+    }
+    guard outsideClear, try clearRows(document.height - bottom) else { return }
+    captured.mergedSelection = .init(samples: samples, mask: mask, opaqueRaster: opaqueRaster)
+    mask.importedCoverage = captured
+    document.layers[0].vectorMask = mask
+    // The importer proved a uniform user mask while extracting the vector data.
+    document.layers[0].mask = try Surface(width: userMask.width, height: userMask.height, fill: userValue)
+  }
+
   /// Editable layer documents whose process preview can be omitted.
   public static func canOmitMergedImage(_ doc: CraftDocument) -> Bool {
     doc.colorMode == .rgb && doc.inkMode == nil && doc.restrictedMode == nil

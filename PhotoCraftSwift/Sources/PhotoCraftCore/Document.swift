@@ -324,7 +324,7 @@ public struct CraftDocument: Codable, Equatable, Sendable {
       }
       let lookup: Int
       if case .adjustment(.colorLookup(let a)) = layer.content { lookup = a.lut?.estimatedBytes ?? 0 } else { lookup = 0 }
-      let vectorCoverage = layer.vectorMask?.importedCoverage?.samples.allocatedBytes ?? 0
+      let vectorCoverage = layer.vectorMask?.importedCoverage?.allocatedBytes ?? 0
       return total + vectorCoverage + (layer.video?.estimatedBytes ?? 0) + layer.keyframeBytes + lookup + raster + (layer.nativeMode?.estimatedBytes ?? 0) + (layer.mask?.allocatedBytes ?? 0)
         + (layer.smartObject?.data.count ?? 0) + (layer.smartObject?.layerComps?.estimatedBytes ?? 0)
         + (layer.smartFilters?.mask?.allocatedBytes ?? 0) + (layer.smartFilters?.programBytes ?? 0)
@@ -360,7 +360,10 @@ public struct CraftDocument: Codable, Equatable, Sendable {
       if case .raster(let pixels) = layer.content { account(pixels) }
       for frame in layer.video?.frames.storedSurfaces ?? [] { account(frame) }
       if let mask = layer.mask { account(mask) }
-      if let coverage = layer.vectorMask?.importedCoverage { account(coverage.samples) }
+      if let coverage = layer.vectorMask?.importedCoverage {
+        account(coverage.samples)
+        if let selection = coverage.mergedSelection { account(selection.samples) }
+      }
       if let mask = layer.smartFilters?.mask { account(mask) }
     }
     for image in variables?.images ?? [] { account(image.pixels) }
@@ -500,7 +503,7 @@ public struct CraftDocument: Codable, Equatable, Sendable {
       try l.vectorMask?.validate()
       if let coverage = l.vectorMask?.importedCoverage {
         try coverage.validate()
-        bytes += coverage.samples.allocatedBytes
+        bytes += coverage.allocatedBytes
       }
       try l.coordinateTransform.validated()
       guard l.opacity.isFinite, (0...1).contains(l.opacity), abs(Double(l.x)) <= 1_000_000,

@@ -710,3 +710,31 @@ final class PSDShapeInterchangeTests: XCTestCase {
     }
   }
 }
+
+extension PSDShapeInterchangeTests {
+  func testPartialVectorCoverageUsesBoundedFeatherOnMaximumCanvas() throws {
+    let side = Surface.maxDimension
+    var document = try CraftDocument(width: side, height: side)
+    let x = 200_000, y = 100_000
+    var layer = Layer(name: "Small raster on a large canvas",
+      content: .raster(try Surface(width: 36, height: 36, fill: .white)))
+    layer.x = x
+    layer.y = y
+    let path = try ShapeGeometry(width: 24, height: 24).path().transformed(.translation(Double(x+6), Double(y+6)))
+    var mask = VectorMask(path: path)
+    mask.feather = 2.5
+    layer.vectorMask = mask
+    document.layers = [layer]
+    document.activeLayerID = layer.id
+    let region = IntRect(x: x+8, y: y+8, width: 20, height: 20)
+    let withoutCapture = try Renderer.composite(document, region: region)
+
+    mask.importedCoverage = .init(samples: try Surface(width: 6, height: 6, fill: .black),
+      x: x+15, y: y+15, outside: 0, canvasWidth: side, canvasHeight: side, extent: .cropped)
+    document.layers[0].vectorMask = mask
+    let withCapture = try Renderer.composite(document, region: region)
+    XCTAssertLessThan(withCapture.pixel(x: x+18, y: y+18).a, withoutCapture.pixel(x: x+18, y: y+18).a)
+    XCTAssertEqual(withCapture.pixel(x: x+9, y: y+9), withoutCapture.pixel(x: x+9, y: y+9))
+    XCTAssertLessThan(withCapture.allocatedBytes, 200_000)
+  }
+}

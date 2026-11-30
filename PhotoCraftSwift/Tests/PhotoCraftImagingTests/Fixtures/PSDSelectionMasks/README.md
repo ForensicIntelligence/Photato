@@ -9,3 +9,7 @@ These files contain a synthetic coordinate gradient made for Photato and exercis
 | Adobe-Hide-Selection.psd | Hide the rectangle at (51, 49) with size 58 × 38 and save both masks | cb4aa60110046b33bed32f915edee6af44906952b53ac37fccaccd3011673dea |
 
 Coordinates and dimensions come from the actual saved mask records. In the Hide Selection fixture the generated channel has the vector coverage footprint (34, 43, 79 × 43). Its samples are zero inside the black pixel mask and match the original generated coverage everywhere else in that rectangle. The editable channel holds the full 58 × 38 black mask and a white exterior. Photoshop ends the vector block with two zero padding bytes.
+
+`Adobe-Rasterized-Reveal-Selection.psd` records Photoshop’s Rasterize Vector Mask operation on the revealed selection with SHA-256 `b0e2406ffebc0bc26e553c47894caf745112f1dc62c5d5aa63ca3fb08392ab27`. It retains one editable pixel mask and the original raster layer.
+
+`Adobe-Rasterized-Hide-Selection.psd` records Photoshop’s Rasterize Vector Mask operation after reopening an exact copy of the authored Hide Selection PSD. Photoshop rendered a 166 × 140 pixel mask at the document origin. It saved a separate canvas-sized mask when the same operation was run on the live source before reopening, but that mask was located at its earlier (−10, −2) session offset. The reopened reference SHA-256 is `c2dad7b529007b01d36453a8892de716c4373a7e45cfb0d33bcf479534bf68b5`.

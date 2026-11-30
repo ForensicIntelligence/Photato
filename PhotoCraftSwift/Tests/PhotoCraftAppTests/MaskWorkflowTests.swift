@@ -221,3 +221,83 @@ extension MaskWorkflowTests {
     }
   }
 }
+
+extension MaskWorkflowTests {
+  @MainActor func testOpenedMixedMaskCoverageSurvivesHTTPArchiveAndRasterizeUndo() async throws {
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Reveal-Selection.psd")
+    var source = try PSDCodec.read(fixture)
+    let id = try XCTUnwrap(source.layers.first?.id)
+    source.activeLayerID = id
+    let native = EditorStore(document: source)
+    defer { native.renderTask?.cancel() }
+    native.rasterizeVectorMask()
+    await native.geometryTask?.value
+    XCTAssertNil(native.error)
+    XCTAssertNil(native.document.layers[0].vectorMask)
+
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: source)
+      try service.share(shared)
+      service.setDocumentTransfersEnabled(true)
+      let share = try XCTUnwrap(service.shares.first)
+      let path = "/v1/documents/\(share.id)/file.photato"
+      let rejected = try await helper.request(service, path: path, headers: ["X-Photato-Archive-Version": "122"])
+      XCTAssertEqual(rejected.0.statusCode, 422)
+      let downloaded = try await helper.request(service, path: path, headers: ["X-Photato-Archive-Version": "123"])
+      XCTAssertEqual(downloaded.0.statusCode, 200)
+      XCTAssertEqual(try NativeArchive.decode(downloaded.1), source)
+      let capabilities = try XCTUnwrap(AutomationService.documentTransferCapabilities["nativeArchives"] as? [String: Any])
+      XCTAssertEqual(capabilities["partialVectorMaskCoverageVersion"] as? Int, 122)
+      XCTAssertEqual(capabilities["mergedSelectionMaskCoverageVersion"] as? Int, 123)
+      XCTAssertEqual(capabilities["opaqueRasterMaskCoverageVersion"] as? Int, 124)
+
+      let status = try await helper.edit(service, shared, MaskManagementAPI.command,
+        ["layerID": id.uuidString, "target": "vectorMask", "operation": "rasterize"])
+      XCTAssertEqual(status, 200)
+      XCTAssertEqual(shared.store.document, native.document)
+      let undone = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undone, 200)
+      XCTAssertEqual(shared.store.document, source)
+    }
+  }
+}
+
+extension MaskWorkflowTests {
+  @MainActor func testOpaqueRasterMaskUsesNativeArchive124AndSharedMaskTransaction() async throws {
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Hide-Selection.psd")
+    var source = try PSDCodec.read(fixture)
+    let id = try XCTUnwrap(source.layers.first?.id)
+    source.activeLayerID = id
+    let native = EditorStore(document: source)
+    defer { native.renderTask?.cancel() }
+    native.rasterizeVectorMask()
+    await native.geometryTask?.value
+    XCTAssertNil(native.error)
+    XCTAssertNil(native.document.layers[0].vectorMask)
+
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: source)
+      try service.share(shared)
+      service.setDocumentTransfersEnabled(true)
+      let share = try XCTUnwrap(service.shares.first)
+      let path = "/v1/documents/\(share.id)/file.photato"
+      let rejected = try await helper.request(service, path: path, headers: ["X-Photato-Archive-Version": "123"])
+      XCTAssertEqual(rejected.0.statusCode, 422)
+      let downloaded = try await helper.request(service, path: path, headers: ["X-Photato-Archive-Version": "124"])
+      XCTAssertEqual(downloaded.0.statusCode, 200)
+      XCTAssertEqual(try NativeArchive.decode(downloaded.1), source)
+
+      let state = try await helper.edit(service, shared, MaskManagementAPI.command,
+        ["layerID": id.uuidString, "target": "vectorMask", "operation": "rasterize"])
+      XCTAssertEqual(state, 200)
+      XCTAssertEqual(shared.store.document, native.document)
+      let undone = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undone, 200)
+      XCTAssertEqual(shared.store.document, source)
+    }
+  }
+}
