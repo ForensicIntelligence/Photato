@@ -3605,5 +3605,10 @@
     "build": 913,
     "qualification": "SOURCE_PUBLICATION_913.md",
     "scope": "Photato preview crops share the new mapped tile-row path. Existing request and result schemas apply."
+  },
+  "layer_transform_linked_mask_build914": {
+    "build": 914,
+    "qualification": "SOURCE_PUBLICATION_914.md",
+    "scope": "Photato affine transform shares its native RGB8 Bicubic resize and preserves eligible linked raster masks with editable Feather."
   }
 }

@@ -313,6 +313,7 @@ public enum DocumentGeometry {
     freezeTextLayout(&result, document: document)
     let full = delta * layer.coordinateTransform
     try full.validated()
+    var rasterScale: IntRect?
     if var group = layer.group, var board = group.artboard {
       guard abs(delta.a * delta.c) < 1e-9, abs(delta.b * delta.d) < 1e-9 else { throw CraftError.unsupported("Artboards support axis-aligned resizing and canvas quarter turns.") }
       let bounds = try full.bounds(width: board.width, height: board.height)
@@ -329,21 +330,20 @@ public enum DocumentGeometry {
       group.artboard = board; result.content = .group(group)
       result.x = bounds.x; result.y = bounds.y; result.affine = nil
     } else if case .raster(let surface) = layer.content, layer.smartObject == nil, layer.video == nil, !layer.hasGeometryKeyframes {
-      let axisScale: IntRect?
+      let scalesLinkedMask = BicubicLayerScale.linkedMaskOrigin(layer) != nil
       if committingRasterScale, document.colorMode == .rgb, method == .bicubic, clampRasterEdges, layer.nativeMode == nil, !layer.isBackground {
-        axisScale = try BicubicLayerScale.bounds(for: full, source: surface)
-      } else {
-        axisScale = nil
+        rasterScale = try BicubicLayerScale.bounds(for: full, source: surface, allowsFractionalPlacement: scalesLinkedMask)
       }
-      let bounds = try axisScale ?? full.bounds(width: surface.width, height: surface.height)
+      let bounds = try rasterScale ?? full.bounds(width: surface.width, height: surface.height)
       try Task.checkCancellation()
       if full.integralTranslation == nil {
         if let native = layer.nativeMode {
           let transformed = try native.transformed(by: full, bounds: bounds, method: method, clampEdges: clampRasterEdges)
           result.nativeMode = transformed
           result.content = .raster(try transformed.surface())
-        } else if let axisScale {
-          result.content = .raster(try BicubicLayerScale.render(surface, width: axisScale.width, height: axisScale.height))
+        } else if let rasterScale {
+          result.content = .raster(try BicubicLayerScale.render(surface, width: rasterScale.width, height: rasterScale.height,
+            filtersVerticalBorderColor: scalesLinkedMask))
         } else {
           result.content = .raster(try RasterGeometry.render(surface, transform: full, bounds: bounds,
             method: method, clampEdges: clampRasterEdges))
@@ -362,16 +362,24 @@ public enum DocumentGeometry {
       result.y = Int(floor(full.ty))
       result.affine = Transform2D.translation(-Double(result.x), -Double(result.y)) * full
     }
-    try transformMaskPlacement(from: layer, on: &result, by: delta, includingUnlinked: includingUnlinkedMasks)
+    try transformMaskPlacement(from: layer, on: &result, by: delta,
+      includingUnlinked: includingUnlinkedMasks, rasterScale: rasterScale)
     return result
   }
 
   private static func transformMaskPlacement(from layer: Layer, on result: inout Layer, by delta: Transform2D,
-    includingUnlinked: Bool = false) throws {
+    includingUnlinked: Bool = false, rasterScale: IntRect? = nil, viewport: IntRect? = nil) throws {
     if layer.mask != nil, layer.maskProperties != nil {
       var properties = layer.effectiveMaskProperties
-      let target = properties.linked || includingUnlinked
-        ? delta * layer.maskCoordinateTransform : layer.maskCoordinateTransform
+      let target: Transform2D
+      if let rasterScale, let (mask, placement) = try BicubicLayerScale.linkedMask(layer,
+        scaledRaster: rasterScale, visible: viewport) {
+        result.mask = mask
+        target = placement
+      } else {
+        target = properties.linked || includingUnlinked
+          ? delta * layer.maskCoordinateTransform : layer.maskCoordinateTransform
+      }
       properties.transform = try result.coordinateTransform.inverted() * target
       result.maskProperties = properties
     }
@@ -419,8 +427,9 @@ public enum DocumentGeometry {
       throw CraftError.invalid("The transform viewport requires raster content.")
     }
     let full = delta * layer.coordinateTransform
+    let scalesLinkedMask = BicubicLayerScale.linkedMaskOrigin(layer) != nil
     let axisScale = document.colorMode == .rgb && method == .bicubic && !layer.isBackground
-      ? try BicubicLayerScale.bounds(for: full, source: source) : nil
+      ? try BicubicLayerScale.bounds(for: full, source: source, allowsFractionalPlacement: scalesLinkedMask) : nil
     let bounds = try axisScale ?? full.bounds(width: source.width, height: source.height)
     var result = layer
     result.affine = nil
@@ -430,7 +439,8 @@ public enum DocumentGeometry {
       let local = IntRect(x: clip.x - bounds.x, y: clip.y - bounds.y, width: clip.width, height: clip.height)
       if full.integralTranslation != nil { return try source.cropped(to: local) }
       if let axisScale {
-        return try BicubicLayerScale.renderRegion(source, width: axisScale.width, height: axisScale.height, region: local)
+        return try BicubicLayerScale.renderRegion(source, width: axisScale.width, height: axisScale.height,
+          region: local, filtersVerticalBorderColor: scalesLinkedMask)
       }
       return try RasterGeometry.render(source, transform: full, bounds: clip, method: method, clampEdges: true)
     }
@@ -449,7 +459,7 @@ public enum DocumentGeometry {
         try RasterGeometry.render(mask, transform: full, bounds: clip, method: method, clampEdges: true)
       }
     }
-    try transformMaskPlacement(from: layer, on: &result, by: delta)
+    try transformMaskPlacement(from: layer, on: &result, by: delta, rasterScale: axisScale, viewport: region)
     return result
   }
 

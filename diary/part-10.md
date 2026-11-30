@@ -1,4 +1,4 @@
-[Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
+[Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-11.md) · [Next page](part-09.md)
 
 ## 2026-11-30 — Step 913 — Copy mapped viewport crops by tile rows
 
@@ -1290,4 +1290,4 @@ RAW filmstrip ratings, Grid, Stacks and Adobe output comparisons remain open. Th
 
 [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-806) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_806.md).
 
-[Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-09.md)
+[Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-11.md) · [Next page](part-09.md)

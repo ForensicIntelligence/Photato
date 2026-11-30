@@ -1,4 +1,5 @@
 import CoreGraphics
+import CryptoKit
 import ImageIO
 import PhotoCraftCore
 import XCTest
@@ -229,5 +230,92 @@ extension PSDTests {
       }
     }
     XCTAssertLessThanOrEqual(maximum, 2.0 / 255)
+  }
+}
+
+extension PSDTests {
+  func testLinkedFeatheredScaleStoresDesktopMaskSamplesInPSDAndPSB() throws {
+    // Independent Photoshop 27.2.0 Free Transform captures used Bicubic, the
+    // raster center, and 75% by 125% or 143% by 58% with an offset white mask.
+    let cases: [(scale: (Double, Double), size: (Int, Int), offset: (Double, Double),
+      outside: Float, raster: IntRect, mask: IntRect, maskHash: String, rasterHash: String)] = [
+      ((0.75, 1.25), (89, 75), (-4, -4), 0,
+        .init(x: 45, y: 33, width: 61, height: 84), .init(x: 42, y: 28, width: 67, height: 94),
+        "e10800c1400de973d69e6bdbb7a4b33aa24ee559fa408b447a34a449f36dbc17",
+        "9c029868e369cae8a6e98e0a1634e71a83390bbc3e84b3a735f36a0129c20e67"),
+      ((1.43, 0.58), (64, 98), (14, -17), 1,
+        .init(x: 18, y: 55, width: 116, height: 39), .init(x: 38, y: 45, width: 92, height: 57),
+        "c13bb77ed67d69cc8c8c5fd71ad7cb7713ce61c997ed2a7e02ffc5d05e89ae63",
+        "58ee3e69d506f0a9f31a48258706559e8b0d2ba71bf354cc24e17fc3012b847f"),
+    ]
+    for test in cases {
+      let source = try Surface(width: 81, height: 67).compositingPixels(
+        in: .init(x: 0, y: 0, width: 81, height: 67)
+      ) { x, y, _ in
+        Pixel(Float((x * 3 + y * 19) % 51) / 50, Float((x * 23 + y * 11) % 37) / 36,
+          Float((x * 43 + y * 7) % 89) / 88, Float((x + y) % 13 + 7) / 19)
+      }
+      let mask = try Surface(width: test.size.0, height: test.size.1).compositingPixels(
+        in: .init(x: 0, y: 0, width: test.size.0, height: test.size.1)
+      ) { x, y, _ in
+        let gray = Float((x * 11 + y * 19) % 47 + 4) / 51
+        return Pixel(gray, gray, gray)
+      }
+      var layer = Layer(name: "Owned transform pattern", content: .raster(source))
+      layer.x = 35
+      layer.y = 41
+      layer.mask = mask
+      var properties = MaskProperties()
+      properties.transform = .translation(test.offset.0, test.offset.1)
+      properties.outside = test.outside
+      properties.feather = 3.5
+      layer.maskProperties = properties
+      var original = try CraftDocument(width: 192, height: 174)
+      original.layers = [layer]
+      original.activeLayerID = layer.id
+      var transformed = original
+      let matrix = Transform2D.translation(75.5, 74.5)
+        * .scale(test.scale.0, test.scale.1) * .translation(-75.5, -74.5)
+      try Command.transformLayers(.init(layerIDs: [layer.id], matrix: matrix,
+        interpolation: .bicubic)).apply(to: &transformed)
+
+      let result = try XCTUnwrap(transformed.layers.first)
+      XCTAssertEqual(result.x, test.raster.x)
+      XCTAssertEqual(result.y, test.raster.y)
+      XCTAssertEqual(result.maskCoordinateTransform, .translation(Double(test.mask.x), Double(test.mask.y)))
+      let bounds = IntRect(x: 54, y: 61, width: 41, height: 29)
+      let visibleLayer = try DocumentGeometry.transformedLayerViewport(layer, by: .init(matrix),
+        in: original, region: bounds, method: .bicubic)
+      var preview = original
+      preview.layers = [visibleLayer]
+      let rendered = try Renderer.composite(transformed, region: bounds).rgbaData(depth: .u8)
+      XCTAssertEqual(try Renderer.composite(preview, region: bounds).rgbaData(depth: .u8), rendered)
+
+      for format in [PSDFileFormat.psd, .psb] {
+        let reopened = try PSDCodec.read(PSDCodec.writeRasterLayers(transformed, format: format))
+        let output = try XCTUnwrap(reopened.layers.first)
+        XCTAssertEqual(output.maskProperties, result.maskProperties)
+        XCTAssertEqual(output.maskCoordinateTransform, result.maskCoordinateTransform)
+        XCTAssertEqual(output.effectiveMaskProperties.feather, 3.5)
+        XCTAssertEqual(output.effectiveMaskProperties.outside, test.outside)
+        XCTAssertTrue(output.effectiveMaskProperties.linked)
+        let channel = try XCTUnwrap(output.mask)
+        XCTAssertEqual(channel.width, test.mask.width)
+        XCTAssertEqual(channel.height, test.mask.height)
+        let rgba = try channel.rgbaData(depth: .u8)
+        let gray = Data(stride(from: 0, to: rgba.count, by: 4).map { rgba[$0] })
+        func digest(_ data: Data) -> String {
+          SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        }
+        XCTAssertEqual(digest(gray), test.maskHash)
+        guard case let .raster(raster) = output.content else {
+          return XCTFail("Expected editable pixel layer")
+        }
+        XCTAssertEqual(raster.width, test.raster.width)
+        XCTAssertEqual(raster.height, test.raster.height)
+        XCTAssertEqual(try digest(raster.rgbaData(depth: .u8)), test.rasterHash)
+        XCTAssertEqual(try Renderer.composite(reopened, region: bounds).rgbaData(depth: .u8), rendered)
+      }
+    }
   }
 }

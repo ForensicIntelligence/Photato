@@ -9,9 +9,17 @@ enum BicubicLayerScale {
     let index: Int
     let weight: Int32
     let inside: Bool
+    let alphaWeight: Int32
+
+    init(index: Int, weight: Int32, inside: Bool, alphaWeight: Int32? = nil) {
+      self.index = index
+      self.weight = weight
+      self.inside = inside
+      self.alphaWeight = alphaWeight ?? (inside ? weight : 0)
+    }
   }
 
-  static func bounds(for transform: Transform2D, source: Surface) throws -> IntRect? {
+  static func bounds(for transform: Transform2D, source: Surface, allowsFractionalPlacement: Bool = false) throws -> IntRect? {
     let x = transform.tx.rounded()
     let y = transform.ty.rounded()
     guard source.depth == .u8, source.colorEncoding == .sRGB,
@@ -19,7 +27,8 @@ enum BicubicLayerScale {
             || (source.defaultPixel.a > 0 && source.tileCount <= RasterGeometry.sparseGridSourceTileLimit),
           transform.b == 0, transform.c == 0, transform.a > 0, transform.d > 0,
           transform.a != 1 || transform.d != 1,
-          abs(x - transform.tx) < 1e-9, abs(y - transform.ty) < 1e-9 else { return nil }
+          allowsFractionalPlacement || (abs(x - transform.tx) < 1e-9 && abs(y - transform.ty) < 1e-9)
+    else { return nil }
     let w = max(1, Int(floor(Double(source.width) * transform.a + 0.5)))
     let h = max(1, Int(floor(Double(source.height) * transform.d + 0.5)))
     guard w <= Surface.maxDimension, h <= Surface.maxDimension, w * h <= Surface.maxPixels,
@@ -29,9 +38,102 @@ enum BicubicLayerScale {
     return .init(x: Int(x), y: Int(y), width: w, height: h)
   }
 
-  static func render(_ source: Surface, width: Int, height: Int) throws -> Surface {
+  static func linkedMaskOrigin(_ layer: Layer) -> (x: Int, y: Int)? {
+    guard let mask = layer.mask, mask.depth == .u8, mask.colorEncoding == .sRGB,
+      let properties = layer.maskProperties, properties.linked,
+      properties.outside == 0 || properties.outside == 1,
+      layer.coordinateTransform.integralTranslation != nil
+    else { return nil }
+    return layer.maskCoordinateTransform.integralTranslation
+  }
+
+  /// Round the stored mask bounds on the committed layer's pixel grid. The
+  /// mask taps keep the layer's scale and the phase of the rounded mask origin.
+  static func linkedMask(_ layer: Layer, scaledRaster: IntRect, visible: IntRect?) throws -> (Surface, Transform2D)? {
+    guard case let .raster(raster) = layer.content, let mask = layer.mask,
+      let origin = linkedMaskOrigin(layer) else { return nil }
+    let old = layer.coordinateTransform
+    let horizontalScale = Double(scaledRaster.width) / Double(raster.width)
+    let verticalScale = Double(scaledRaster.height) / Double(raster.height)
+    let width = max(1, Int((Double(mask.width) * horizontalScale).rounded()))
+    let height = max(1, Int((Double(mask.height) * verticalScale).rounded()))
+    guard width <= Surface.maxDimension, height <= Surface.maxDimension,
+      width <= Surface.maximumDensePixels / height else { return nil }
+
+    let left = Double(scaledRaster.x) + (Double(origin.x) - old.tx) * horizontalScale
+    let top = Double(scaledRaster.y) + (Double(origin.y) - old.ty) * verticalScale
+    guard abs(left) <= 1_000_000, abs(top) <= 1_000_000 else { return nil }
+    let bounds = IntRect(x: Int(left.rounded()), y: Int(top.rounded()), width: width, height: height)
+    let xBias = (Double(bounds.x) - left) / horizontalScale
+    let yBias = (Double(bounds.y) - top) / verticalScale
+    let outside = layer.effectiveMaskProperties.outside
+    let fill = Pixel(outside, outside, outside)
+    // Crop the work to the same viewport halo used by the feather sampler.
+    // The resulting logical rectangle is still the complete stored mask.
+    let support = Int(ceil(MaskSampler.featherDamageRadius(layer.effectiveMaskProperties.feather))) + 1
+    let halo = visible.map { IntRect(x: $0.x - support, y: $0.y - support,
+      width: $0.width + support * 2, height: $0.height + support * 2) }
+    let output = try DocumentGeometry.viewportRaster(in: bounds, visible: halo, like: mask, fill: fill) { clip in
+      let x = clip.x - bounds.x
+      let y = clip.y - bounds.y
+      let columns = try footprints(input: mask.width, output: width, indices: x..<(x + clip.width),
+        maskSampling: (1 / horizontalScale, xBias))
+      let rows = try footprints(input: mask.height, output: height, indices: y..<(y + clip.height),
+        maskSampling: (1 / verticalScale, yBias))
+      return try renderMask(mask, width: clip.width, height: clip.height,
+        outside: outside, columns: columns, rows: rows)
+    }
+    return (output, .translation(Double(bounds.x), Double(bounds.y)))
+  }
+
+  private static func renderMask(_ mask: Surface, width: Int, height: Int, outside: Float,
+    columns: [[Tap]], rows: [[Tap]]) throws -> Surface {
+    let fill = Pixel(outside, outside, outside)
+    let output = try Surface(width: width, height: height, fill: fill)
+    var samples = [UInt8](repeating: 0, count: width * height)
+    var cache: [Int: [UInt8]] = [:]
+    let cacheRows = (rows.map(\.count).max() ?? 1) <= 4_194_304 / width
+    var sums = [Int32](repeating: 0, count: width)
+    for y in rows.indices {
+      try Task.checkCancellation()
+      let vertical = rows[y].filter(\.inside)
+      if cacheRows {
+        let needed = Set(vertical.map(\.index))
+        cache = cache.filter { needed.contains($0.key) }
+      }
+      sums.withUnsafeMutableBufferPointer { $0.update(repeating: 0) }
+      for tap in vertical {
+        let line: [UInt8]
+        if let cached = cache[tap.index] {
+          line = cached
+        } else {
+          line = columns.map { horizontal in
+            var sum: Int32 = 0
+            for sample in horizontal where sample.inside {
+              let value = mask.pixel(x: sample.index, y: tap.index).r
+              let coverage = outside == 1 ? 1 - value : value
+              sum += Int32((unit(coverage) * 255).rounded()) * sample.weight
+            }
+            return roundedSample(sum)
+          }
+          if cacheRows { cache[tap.index] = line }
+        }
+        for x in line.indices { sums[x] += Int32(line[x]) * tap.weight }
+      }
+      for x in sums.indices { samples[y * width + x] = roundedSample(sums[x]) }
+    }
+    let quantized = samples
+    return try output.compositingPixels(in: .init(x: 0, y: 0, width: width, height: height)) { x, y, _ in
+      let distance = Float(quantized[y * width + x]) / 255
+      let coverage = outside == 1 ? 1 - distance : distance
+      return Pixel(coverage, coverage, coverage)
+    }
+  }
+
+  static func render(_ source: Surface, width: Int, height: Int,
+    filtersVerticalBorderColor: Bool = false) throws -> Surface {
     if source.tileCount == 0 || source.width > Surface.maximumDensePixels / source.height {
-      return try renderSparse(source, width: width, height: height)
+      return try renderSparse(source, width: width, height: height, filtersVerticalBorderColor: filtersVerticalBorderColor)
     }
 
     var bytes = try source.rgbaData(depth: .u8)
@@ -41,7 +143,7 @@ enum BicubicLayerScale {
     var output = try Surface(width: width, height: height)
     guard hasVisibleColor else { return output }
     let horizontal = try footprints(input: source.width, output: width)
-    let vertical = try footprints(input: source.height, output: height)
+    let vertical = try footprints(input: source.height, output: height, filtersVerticalBorderColor: filtersVerticalBorderColor)
     let paged = width > Surface.maximumDensePixels / height || source.mappedBytes > 0
     let disk = paged ? try Surface.PagedBuilder(template: output) : nil
     let side = Surface.tileSide
@@ -76,14 +178,15 @@ enum BicubicLayerScale {
 
   /// Sample a window of the final layer using its global output dimensions,
   /// so shrinking the preview viewport never changes the sampling phase.
-  static func renderRegion(_ source: Surface, width: Int, height: Int, region: IntRect) throws -> Surface {
+  static func renderRegion(_ source: Surface, width: Int, height: Int, region: IntRect,
+    filtersVerticalBorderColor: Bool = false) throws -> Surface {
     guard region == region.clipped(toWidth: width, height: height), region.width > 0, region.height > 0 else {
       throw CraftError.invalid("The raster preview region exceeds the layer bounds.")
     }
     let x = region.x..<(region.x + region.width)
     let y = region.y..<(region.y + region.height)
     let horizontal = try footprints(input: source.width, output: width, indices: x)
-    let vertical = try footprints(input: source.height, output: height, indices: y)
+    let vertical = try footprints(input: source.height, output: height, indices: y, filtersVerticalBorderColor: filtersVerticalBorderColor)
     let patch = IntRect(x: 0, y: 0, width: region.width, height: region.height)
     let cache = (vertical.map(\.count).max() ?? 1) <= 4_194_304 / region.width
     if source.tileCount == 0 || source.width > Surface.maximumDensePixels / source.height {
@@ -194,9 +297,7 @@ enum BicubicLayerScale {
   }
 
   @inline(__always) private static func contribution(_ sample: SIMD4<UInt8>, _ tap: Tap) -> SIMD4<Int32> {
-    var value = SIMD4<Int32>(clamping: sample)
-    if !tap.inside { value.w = 0 }
-    return value &* SIMD4(repeating: tap.weight)
+    SIMD4<Int32>(clamping: sample) &* scaleWeights(tap)
   }
 
   @inline(__always) private static func roundedSample(_ sample: Int32) -> UInt8 {
@@ -207,14 +308,24 @@ enum BicubicLayerScale {
     SIMD4(roundedSample(sum.x), roundedSample(sum.y), roundedSample(sum.z), roundedSample(sum.w))
   }
 
-  private static func footprints(input: Int, output: Int, indices: Range<Int>? = nil) throws -> [[Tap]] {
-    let dilation = min(1, Double(output) / Double(input))
+  private static func footprints(input: Int, output: Int, indices: Range<Int>? = nil,
+    maskSampling: (ratio: Double, bias: Double)? = nil, filtersVerticalBorderColor: Bool = false) throws -> [[Tap]] {
+    let dilation = min(1, maskSampling.map { 1 / $0.ratio } ?? Double(output) / Double(input))
     let radius = 2 / dilation
     return try (indices ?? 0..<output).map { index in
       if index.isMultiple(of: 1024) { try Task.checkCancellation() }
-      let center = (Double(index) + 0.5) * Double(input) / Double(output) - 0.5
-      if center < 0 || center > Double(input - 1) {
-        return [Tap(index: center < 0 ? 0 : input - 1, weight: precision, inside: true)]
+      let center: Double
+      var border: Int?
+      if let maskSampling {
+        let location = (Double(index) + 0.5) * maskSampling.ratio - 0.5 + maskSampling.bias
+        center = min(Double(input - 1), max(0, location))
+      } else {
+        center = (Double(index) + 0.5) * Double(input) / Double(output) - 0.5
+        if center < 0 || center > Double(input - 1) {
+          let nearest = center < 0 ? 0 : input - 1
+          if !filtersVerticalBorderColor { return [Tap(index: nearest, weight: precision, inside: true)] }
+          border = nearest
+        }
       }
       let origin = floor(center)
       let phase = ((center - origin) * 128).rounded(.toNearestOrEven) / 128
@@ -228,9 +339,13 @@ enum BicubicLayerScale {
       let peak = location - floor(location) == 0.5 ? closest - 1 : closest
       codes[peak - first] += precision - codes.reduce(0, +)
       return codes.enumerated().compactMap { offset, weight in
-        guard weight != 0 else { return nil }
         let i = first + offset
-        return Tap(index: min(input - 1, max(0, i)), weight: weight, inside: (0..<input).contains(i))
+        // For linked desktop transforms, straight RGB filters clamped colors
+        // at the border while the alpha plane uses the closest in-bounds sample.
+        let alphaWeight = border.map { i == $0 ? precision : 0 }
+        guard weight != 0 || (alphaWeight ?? 0) != 0 else { return nil }
+        return Tap(index: min(input - 1, max(0, i)), weight: weight,
+          inside: (0..<input).contains(i), alphaWeight: alphaWeight)
       }
     }
   }
@@ -315,7 +430,8 @@ enum BicubicLayerScale {
     let vertical: [Int32]
   }
 
-  private static func renderSparse(_ source: Surface, width: Int, height: Int) throws -> Surface {
+  private static func renderSparse(_ source: Surface, width: Int, height: Int,
+    filtersVerticalBorderColor: Bool) throws -> Surface {
     let fill = source.defaultPixel
     if fill.a == 0 {
       guard source.tileCount == 0 else {
@@ -325,7 +441,7 @@ enum BicubicLayerScale {
     }
     let alpha = Int32((fill.a * 255).rounded())
     let horizontal = try footprints(input: source.width, output: width)
-    let vertical = try footprints(input: source.height, output: height)
+    let vertical = try footprints(input: source.height, output: height, filtersVerticalBorderColor: filtersVerticalBorderColor)
     let xWeights = horizontal.map(coverageWeight)
     let yWeights = vertical.map(coverageWeight)
     let side = Surface.tileSide
@@ -480,7 +596,7 @@ enum BicubicLayerScale {
   }
 
   @inline(__always) private static func scaleWeights(_ tap: Tap) -> SIMD4<Int32> {
-    SIMD4(tap.weight, tap.weight, tap.weight, tap.inside ? tap.weight : 0)
+    SIMD4(tap.weight, tap.weight, tap.weight, tap.alphaWeight)
   }
 
   private static func firstTap(in taps: [Tap], atOrAfter index: Int) -> Int {
@@ -569,6 +685,6 @@ enum BicubicLayerScale {
   }
 
   private static func coverageWeight(_ taps: [Tap]) -> Int32 {
-    taps.reduce(0) { $0 + ($1.inside ? $1.weight : 0) }
+    taps.reduce(0) { $0 + $1.alphaWeight }
   }
 }

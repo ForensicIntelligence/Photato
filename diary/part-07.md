@@ -153,13 +153,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:913 -->
+<!-- current-status-step:914 -->
 
-Large crops from mapped documents now copy stored tile rows into the output. The crop skips output tiles that match the implicit pixel and owns its samples after the source mapping is released.
+Axis-aligned Bicubic Free Transform now stores eligible linked RGB8 masks on the resized raster layer grid. The scale keeps Feather editable and can be saved to PSD and PSB. The zoomed preview uses the same mask phase as commit.
 
-For 768 × 512 mapped crops on Apple Silicon, the median Debug benchmark dropped from 233.19 to 53.83 ms when aligned to the tile grid, and from 232.49 to 55.59 ms when unaligned. The before and after Float32 hashes match.
+Two owned Photoshop 27.2.0 desktop captures reproduced all 11,542 stored mask bytes, 9,648 editable RGBA pixels and 66,816 merged pixels on both optimized architectures. The affected region accounted for 13,256 of the merged pixels. The native and authenticated API workflows agreed and Undo restored the originals.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-913) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_913.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-914) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_914.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1278,5 +1278,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 911 | [Limit transform sampling to the visible region](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-911) |
 | 2026-11-30 | 912 | [Speed up close Free Transform previews](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-912) |
 | 2026-11-30 | 913 | [Copy mapped viewport crops by tile rows](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-913) |
+| 2026-11-30 | 914 | [Keep linked feathered masks editable when scaling](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-914) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
