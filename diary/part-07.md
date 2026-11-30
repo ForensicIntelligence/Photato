@@ -1,11 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## Source update — 9 November 2026 UTC, build 519
-
-Large Sky selection/replacement now retains working-resolution masks/output and visible full-detail previews. Scrolling/zooming imagery stays inside the viewport. Legacy previews, true 100% zoom, existing View shortcuts and read-only API viewport state are tested. Current Debug passes 15 focused checks/all 9 new viewport-display methods; optimized Apple Silicon and translated Intel each pass 63/all 34 new increment methods. Universal static checks pass; actual Sky sheet verification remains open after native inspection disconnected. Full AI09 and earlier failures remain open. Next: B08, major stillneeded.
-
-[519 — Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-519) · [Workflow/API](../PhotoCraftSwift/docs/LARGE_SKY_WORKSPACE.md) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_519.md).
-
 ## Source update — 9 November 2026 UTC, build 518
 
 Video keyframes now support multi-selection, an immutable clipboard and atomic paste, delete, move, duplicate and interpolation edits through native controls and the optional API. All 46 selected tests and 12 new tests pass in Debug, optimized Apple Silicon and translated Intel. Actual native group editing, save/reopen and universal static checks pass. Photoshop 2026 supplied the observed menu and single-layer timing/value reference; full SP01 and earlier failures remain open. Next: AI09, major stillneeded.
@@ -147,13 +141,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:921 -->
+<!-- current-status-step:922 -->
 
-Warp now leaves an unlinked vector mask fixed and editable while reshaping the artwork on supported pixel layers and Smart Objects. The native workspace and `layer.warp` use the same edit. Native archive version 120 records a retained Smart Object Warp with a vector mask.
+Focus the Custom Warp canvas and use an arrow key to nudge the mesh by one pixel. Hold Shift to move it by ten. A whole-pixel move preserves the original artwork and an independently bounded linked pixel mask. Linked vector paths follow the layer, and unlinked paths stay fixed. The native workspace and `layer.warp` share the edit.
 
-All 190 normalized vector-mask bytes from the owned Photoshop reference matched on both optimized Mac architectures. The saved PSD and PSB kept the original path, Feather and Density.
+Four Photoshop references matched all 17,130 editable RGBA pixels, 7,296 stored mask samples and both vector paths. The oversized-mask reference matched all 33,408 merged pixels. Undo restored the original position in the native app.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-921) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_921.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-922) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_922.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1280,5 +1274,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 919 | [Keep Warp previews moving during a drag](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-919) |
 | 2026-11-30 | 920 | [Keep Adobe Arch Warp editable in Smart Objects](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-920) |
 | 2026-11-30 | 921 | [Keep unlinked vector masks fixed during Warp](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-921) |
+| 2026-11-30 | 922 | [Nudge Warp without resampling linked masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-922) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

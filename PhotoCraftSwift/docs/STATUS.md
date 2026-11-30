@@ -1,3 +1,5 @@
+> **Source checkpoint 922.** Custom Warp supports whole-pixel nudges with editable linked masks. [Qualification](SOURCE_PUBLICATION_922.md)
+
 > **Source checkpoint 921.** Warp keeps unlinked vector masks fixed and editable. [Qualification](SOURCE_PUBLICATION_921.md)
 
 > **Source checkpoint 920.** Supported Adobe Arch Warp stays editable on Smart Objects. [Qualification](SOURCE_PUBLICATION_920.md)

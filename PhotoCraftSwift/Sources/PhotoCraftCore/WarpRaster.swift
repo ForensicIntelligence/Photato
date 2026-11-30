@@ -74,6 +74,7 @@ public enum WarpRaster {
   public static func baked(_ layer:Layer,in document:CraftDocument,samples:Surface?=nil) throws -> Layer {
     if let resolved = try simplePlacement(layer, samples: samples, viewport: nil) { return resolved }
     guard case .raster(let source) = layer.content, let warp = layer.warp else { return layer }
+    if samples == nil, let placed = try integerMeshPlacement(layer, source: source, warp: warp) { return placed }
     let paged = try PagedWarpRaster.mapping(warp, width: source.width, height: source.height,
                                              transform: layer.coordinateTransform, projection: layer.sourceProjection)
     return try baked(layer, in: document, using: paged, method: warp.interpolation, samples: samples)
@@ -85,9 +86,29 @@ public enum WarpRaster {
           layer.sourceProjection == nil || !layer.warpsLinkedPixelMask else {
       throw CraftError.unsupported("The regional preview requires a supported Smart Object placement.")
     }
+    if let placed = try integerMeshPlacement(layer, source: source, warp: warp) { return placed }
     let mapping = try PagedWarpRaster.mapping(warp, width: source.width, height: source.height,
                                               transform: layer.coordinateTransform, projection: layer.sourceProjection)
     return try PagedWarpRaster.baked(layer, using: mapping, method: warp.interpolation, viewport: viewport)
+  }
+
+  private static func integerMeshPlacement(_ layer: Layer, source: Surface, warp: WarpDefinition) throws -> Layer? {
+    guard warp.style == .custom, layer.sourceProjection == nil,
+      let origin = layer.coordinateTransform.integralTranslation,
+      let displacement = try warp.integerTranslation(width: source.width, height: source.height) else { return nil }
+    let x = origin.x + displacement.x, y = origin.y + displacement.y
+    guard x >= -1_000_000, y >= -1_000_000, x + source.width <= 1_000_000, y + source.height <= 1_000_000 else {
+      throw CraftError.invalid("Warp exceeds supported coordinates.")
+    }
+    var placed = layer
+    placed.x = x; placed.y = y; placed.affine = nil
+    placed.warp = nil; placed.importedSmartAppearance = nil
+    if layer.mask != nil, !layer.warpsLinkedPixelMask {
+      var properties = layer.effectiveMaskProperties
+      properties.transform = try placed.coordinateTransform.inverted() * layer.maskCoordinateTransform
+      placed.maskProperties = properties
+    }
+    return placed
   }
 
   private static func simplePlacement(_ layer: Layer, samples: Surface?, viewport: IntRect?) throws -> Layer? {
@@ -182,6 +203,36 @@ public enum WarpRaster {
   }
 }
 
+private extension WarpDefinition {
+  func integerTranslation(width: Int, height: Int) throws -> (x: Int, y: Int)? {
+    if isIdentity { return (0, 0) }
+    guard style == .custom, let mesh else { return nil }
+    try validate()
+    if let frame = sourceBounds {
+      guard frame.x == 0, frame.y == 0, frame.width == Double(width), frame.height == Double(height) else { return nil }
+    }
+    let origin = mesh.points[0]
+    guard let dx = Int(exactly: origin.x), let dy = Int(exactly: origin.y) else { return nil }
+    func coordinates(_ splits: [Double], extent: Int, offset: Double) -> [Double] {
+      var points: [Double] = []
+      for (low, high) in zip(splits, splits.dropFirst()) {
+        for step in 0..<3 {
+          let coordinate = low + (high - low) * (Double(step) / 3)
+          points.append(offset + Double(extent) * coordinate)
+        }
+      }
+      points.append(offset + Double(extent))
+      return points
+    }
+    let xs = coordinates(mesh.us, extent: width, offset: origin.x)
+    let ys = coordinates(mesh.vs, extent: height, offset: origin.y)
+    let translated = mesh.points.enumerated().allSatisfy { index, point in
+      abs(point.x - xs[index % xs.count]) <= 1e-8 && abs(point.y - ys[index / xs.count]) <= 1e-8
+    }
+    return translated ? (dx, dy) : nil
+  }
+}
+
 public struct WarpEdit: Sendable {
   public static let vectorMaskArchiveVersion = 120
   public let source:CraftDocument,result:CraftDocument
@@ -190,10 +241,6 @@ public struct WarpEdit: Sendable {
       !document.isImageLocked(layerID),!document.isPositionLocked(layerID),!document.isTransparencyLocked(layerID),document.selection == nil,
       document.colorMode == .rgb,document.inkMode == nil,document.restrictedMode == nil,layer.nativeMode == nil else {
       throw CraftError.unsupported("Warp currently needs an unlocked RGB pixel layer or Smart Object without an active selection. Convert groups/type/shapes to a Smart Object first.")
-    }
-    // An unlinked vector mask already stores its path in document coordinates.
-    guard layer.vectorMask?.linked != true else {
-      throw CraftError.unsupported("Unlink the vector mask before warping the artwork.")
     }
     guard try layer.linkedSmartObjectPreview() == nil else {
       throw CraftError.unsupported("Relink the artwork before changing its Warp.")
@@ -207,6 +254,18 @@ public struct WarpEdit: Sendable {
     try warp.validate();var layer=try target(document,layerID:layerID),result=document
     if layer.warp == warp { return Self(source: document, result: document) }
     if layer.smartObject == nil && warp.isIdentity { return Self(source:document,result:document) }
+    if var mask = layer.vectorMask, mask.linked {
+      guard case .raster(let source) = layer.content, layer.sourceProjection == nil,
+        layer.coordinateTransform.integralTranslation != nil,
+        let from = try (layer.warp ?? WarpDefinition()).integerTranslation(width: source.width, height: source.height),
+        let to = try warp.integerTranslation(width: source.width, height: source.height) else {
+        throw CraftError.unsupported("Linked vector masks support whole-pixel Warp translations. Unlink the mask for curved Warp edits.")
+      }
+      // The mask is stored in document coordinates. Replacing an editable
+      // Warp must apply only the difference from its previous translation.
+      mask.path = mask.path.transformed(.translation(Double(to.x - from.x), Double(to.y - from.y)))
+      layer.vectorMask = mask
+    }
     layer.warp=warp.isIdentity ? nil:warp
     if layer.smartObject == nil { layer=try WarpRaster.baked(layer,in:document) }
     else if layer.warp != nil { try renderSmartObject(layer, document) }

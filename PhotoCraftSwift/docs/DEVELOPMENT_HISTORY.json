@@ -11703,6 +11703,13 @@
       "link": "DEVLOG.md#dev-step-921",
       "section_sha256": "b678a4da9b445090de060e2e886f3b9d33413d340e45c466a09a714785b5d83b",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-922",
+      "title": "2026-11-30 \u2014 Step 922 \u2014 Nudge Warp without resampling linked masks",
+      "link": "DEVLOG.md#dev-step-922",
+      "section_sha256": "c5d2be649aa280ad48dad8dd5932268dacdf4161108830571a58a2a33fd6c320",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14538,8 +14545,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "172d053abc7c06259fac8efde1f21f69a557d467c789aaa932c728f378700b6d",
-      "bytes": 204595,
+      "sha256": "4fd0f4f630d554685b3780e1183a8d21a6c83e37b2f3a4e8774dd97ca9bf1b87",
+      "bytes": 204740,
       "rolling_current_snapshot": false
     },
     {
@@ -16260,8 +16267,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "0a5073cf2386c910c68a85f7b89ee003eaeae7437e5884b7f81a9375e2c7b27f",
-      "bytes": 825265,
+      "sha256": "1a3c90edf157ace3c349ba48d56d39b87f69b730d3f613fe6b1839f143e22601",
+      "bytes": 825528,
       "rolling_current_snapshot": false
     },
     {
@@ -17082,8 +17089,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "f81bbd33b30130924544adfab9f9430ad2597a9dcbfc77d6bfe50572e030121d",
-      "bytes": 417119,
+      "sha256": "cbdd539fdd41c560a9c04b3b98da1c6823a2aa2c6650f4069eeec673e8c90f88",
+      "bytes": 417229,
       "rolling_current_snapshot": false
     },
     {
@@ -17202,8 +17209,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "5469ab1b78d3b4d6017e224fdae617d7d6d564449caece1d0165513c4d7df8f2",
-      "bytes": 249769,
+      "sha256": "b5d286e244fb1175acb638bb8ff161e60145f3c43be0da064651caa4dff39dfb",
+      "bytes": 249813,
       "rolling_current_snapshot": false
     },
     {
@@ -17280,14 +17287,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "8ffc214d88920dadefa35701bd02c7f0583047b3a5e9089ca3e03ffc63083e6e",
-      "bytes": 1250496,
+      "sha256": "7ce673683969682b8d7038d3632b3982c01130b7ceab51742aa2f896a2f15dea",
+      "bytes": 1251898,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "ffefd2ed4ca3738ad58396f45755f7b18cc6716c2f29662daadf33602f15e579",
-      "bytes": 5453106,
+      "sha256": "3b210aeba60e5127dc7b385cac27b69fed037ca251f50e31cf92438198dcb520",
+      "bytes": 5454819,
       "rolling_current_snapshot": false
     },
     {
@@ -20436,14 +20443,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "153cf5f17e273d83a9d2326a952a6cbce2a4ced21ecd396c191c9a29470d0980",
-      "bytes": 4977,
+      "sha256": "c7081d0f953dcfa5df469936f961dbc1c98d3037698d9c58af0e1e9239318531",
+      "bytes": 4983,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "6f24d176ee1289acb8918f34e1f924dbfd8936ed274b40a76155f4108cd04f88",
-      "bytes": 123140,
+      "sha256": "a20d661a8ebf6d6af01dea84ded8f164f0733326eb74c9da44b44f8ed7e5cf9c",
+      "bytes": 131702,
       "rolling_current_snapshot": false
     },
     {
@@ -26393,6 +26400,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_922.json",
+      "sha256": "6dcb24748c3e4262cef58dada612b7fba63c1f2fab927fb63174dac715d66aaa",
+      "bytes": 516649,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_922.md",
+      "sha256": "bbf0cf4ba401fff9ea20d48269f0b8148aac4e0b622fb615e991e40b265a21c6",
+      "bytes": 1655,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26952,8 +26971,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "814f4713b18aaa3c2e4033633ee877e4270261b5c3b98e5d6fd93509a1e87129",
-      "bytes": 549761,
+      "sha256": "440a4b12fa27a79cff1053f429b7bd4607ad58680a46602d714ca07d34b1063e",
+      "bytes": 549902,
       "rolling_current_snapshot": false
     },
     {
@@ -29466,8 +29485,8 @@
     }
   ],
   "counts": {
-    "milestones": 921,
-    "evidence_files": 2490,
+    "milestones": 922,
+    "evidence_files": 2492,
     "logs": 0,
     "missing_explicit_references": 704
   }

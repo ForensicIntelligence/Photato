@@ -231,6 +231,68 @@ final class WarpWorkflowTests:XCTestCase {
     }
   }
 
+  @MainActor func testWholePixelWarpNudgePreservesIndependentMasksAndMatchesHTTP() async throws {
+    var mask = try Surface(width: 31, height: 27, fill: .white)
+    mask.setPixel(x: 2, y: 3, Pixel(0.37, 0.37, 0.37, 1))
+    mask.setPixel(x: 18, y: 16, .black)
+    var properties = MaskProperties()
+    properties.transform = .translation(-4, -3)
+    properties.feather = 2.5
+    properties.outside = 1
+    let path = VectorPath(components: [PathComponent(knots: [
+      PathKnot(.init(6, 10)), PathKnot(.init(36, 10)),
+      PathKnot(.init(36, 30)), PathKnot(.init(6, 30)),
+    ], closed: true)])
+    let vector = VectorMask(path: path)
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      try service.share(shared)
+      for smart in [false, true] {
+        var original = try fixture(smart: smart)
+        original.layers[0].mask = mask
+        original.layers[0].maskProperties = properties
+        original.layers[0].vectorMask = vector
+        let id = original.layers[0].id
+        let store = EditorStore(document: original)
+        defer { store.cancelWarp(); store.renderTask?.cancel() }
+        store.beginLayerWarp()
+        let workspace = try XCTUnwrap(store.warpDraft)
+        XCTAssertTrue(workspace.canNudgeMesh)
+        workspace.nudgeMesh(x: 10, y: 0)
+        workspace.nudgeMesh(x: 0, y: 1)
+        while workspace.rendering { await workspace.task?.value }
+        let new = try XCTUnwrap(workspace.edit?.result, workspace.error ?? "Warp nudge failed")
+        let display = try SmartFilterEngine.renderedLayer(new.layers[0], in: new)
+        XCTAssertEqual(display.x, original.layers[0].x + 10)
+        XCTAssertEqual(display.y, original.layers[0].y + 1)
+        XCTAssertEqual(display.content, original.layers[0].content)
+        XCTAssertEqual(display.mask, mask)
+        XCTAssertEqual(display.maskProperties, properties)
+        XCTAssertEqual(display.maskCoordinateTransform, .translation(10, 1) * original.layers[0].maskCoordinateTransform)
+        XCTAssertEqual(display.vectorMask?.path, path.transformed(.translation(10, 1)))
+
+        store.commitWarp()
+        await store.geometryTask?.value
+        XCTAssertEqual(store.document, new)
+        XCTAssertEqual(store.session.undoStack.count, 1)
+        let undone = await store.undo()
+        XCTAssertTrue(undone)
+        XCTAssertEqual(store.document, original)
+
+        shared.store.session = EditorSession(document: original)
+        let status = try await helper.edit(service, shared, "layer.warp", [
+          "layerID": id.uuidString, "settings": try XCTUnwrap(workspace.settings.apiState as? [String: Any]),
+        ])
+        XCTAssertEqual(status, 200)
+        XCTAssertEqual(shared.store.document, new)
+        if smart {
+          let reset = try SmartObjectIO.prepareWarp(new, layerID: id, warp: WarpDefinition()).result
+          XCTAssertEqual(reset, original)
+        }
+      }
+    }
+  }
+
   func testRasterWarpRetainsDisabledMaskPixelsAndEditableSettings() throws {
     for depth in PixelDepth.allCases {
       var d=try fixture(depth),mask=try Surface(width:24,height:20,depth:depth,fill:.white)

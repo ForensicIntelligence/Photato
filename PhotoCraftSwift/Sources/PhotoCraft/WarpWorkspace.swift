@@ -163,6 +163,22 @@ enum CylinderHandle: CaseIterable {
     value.cylinder = cylinder
     change(value, remember: false)
   }
+  var canNudgeMesh: Bool {
+    layer != nil && layer?.sourceProjection == nil && settings.cylinder == nil
+  }
+  func nudgeMesh(x: Double, y: Double) {
+    guard canNudgeMesh, let layer, !closed else { return }
+    do {
+      let inverse = try layer.coordinateTransform.inverted()
+      let origin = inverse.point(0, 0), destination = inverse.point(x, y)
+      let dx = destination.x - origin.x, dy = destination.y - origin.y
+      var value = try settings.mesh == nil ? settings.custom(width: width, height: height) : settings
+      guard var mesh = value.mesh else { return }
+      mesh.points = mesh.points.map { PathPoint($0.x + dx, $0.y + dy) }
+      value.mesh = mesh
+      change(value)
+    } catch { self.error = error.localizedDescription }
+  }
   func drag(_ index:Int,to point:PathPoint) {
     do { beginGesture();var value=settings
       if value.mesh == nil { value=try value.custom(width:width,height:height) }
@@ -315,8 +331,9 @@ struct WarpSheet:View {
           }
           Picker("Interpolation",selection:Binding(get:{model.settings.interpolation},set:{n in var value=model.settings;value.interpolation=n;model.change(value)})) { ForEach(Resampling.allCases,id:\.self) { Text($0.rawValue).tag($0) } }
           Toggle("Show Guides",isOn:$model.showGuides);Toggle("Preview",isOn:$model.preview)
-          Text(model.settings.cylinder == nil
-               ? "Drag the control points to reshape. Smart Objects retain their original pixels."
+          Text(model.canNudgeMesh
+               ? "Focus the preview and use the arrow keys to move the mesh. Hold Shift for 10 pixels."
+               : model.settings.cylinder == nil ? "Drag the control points to reshape."
                : "Drag the corners to resize. Hold Shift to keep the proportions.")
             .font(.caption).foregroundStyle(.secondary)
         }.frame(width:260)
@@ -338,6 +355,7 @@ struct WarpPreview:View {
   @State private var dragged:Int?
   @State private var cylinderDrag: CylinderHandle?
   @State private var hoverCylinderHandle: CylinderHandle?
+  @FocusState private var canvasFocused: Bool
 
   private struct PreviewCoordinates {
     let origin: CGPoint
@@ -397,9 +415,21 @@ struct WarpPreview:View {
         guard cylinder != nil, model.showGuides else { return .arrow }
         return ToolCursor.cylinderWarp(cylinderDrag ?? hoverCylinderHandle, dragging: cylinderDrag != nil, flags: flags)
       }
-      .accessibilityLabel(cylinder == nil
-                          ? "Warp preview. Drag a control point to reshape the image."
-                          : "Cylinder preview. Adjust the curvature, perspective or bounds using the controls.")
+      .focusable(model.canNudgeMesh)
+      .focused($canvasFocused)
+      .simultaneousGesture(TapGesture().onEnded { if model.canNudgeMesh { canvasFocused = true } })
+      .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow], phases: [.down, .repeat]) { key in
+        guard model.canNudgeMesh, key.modifiers.intersection([.command, .control, .option]).isEmpty else { return .ignored }
+        let step: Double = key.modifiers.contains(.shift) ? 10 : 1
+        let x = key.key == .leftArrow ? -step : key.key == .rightArrow ? step : 0
+        let y = key.key == .upArrow ? -step : key.key == .downArrow ? step : 0
+        model.nudgeMesh(x: x, y: y)
+        return .handled
+      }
+      .accessibilityLabel(cylinder == nil ? "Warp preview" : "Cylinder preview")
+      .accessibilityHint(model.canNudgeMesh ? "Arrow keys move the mesh by one pixel. Hold Shift for ten pixels."
+                         : cylinder == nil ? "Drag a point to reshape the image."
+                         : "Adjust curvature, perspective or bounds using the controls.")
   }
 
   private func paint(_ context: GraphicsContext, size: CGSize, coordinates: PreviewCoordinates,

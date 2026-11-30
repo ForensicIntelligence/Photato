@@ -5094,6 +5094,10 @@ Send `POST /v1/preferences/menus` with the latest revision and all settings. Tur
 
 An old revision returns HTTP 409, unsupported items return HTTP 422, and a successful request returns the persisted settings and new revision. These changes leave document history intact. [Menu qualification](SOURCE_PUBLICATION_899.md).
 
+### Whole-pixel Custom Warp nudges (build 922)
+
+An unprojected, grid-aligned `layer.warp` mesh with a whole-pixel offset preserves stored raster and linked pixel-mask samples. The linked vector path follows the layer. [Qualification](SOURCE_PUBLICATION_922.md).
+
 ### Unlinked vector masks during Warp (build 921)
 
 `layer.warp` keeps an unlinked vector mask in document coordinates on supported RGB pixel layers and Smart Objects. Editable Smart Object Warp with a vector mask requires native archive version 120. [Qualification](SOURCE_PUBLICATION_921.md).

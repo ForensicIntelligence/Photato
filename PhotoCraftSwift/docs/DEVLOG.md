@@ -940,7 +940,26 @@ For a readable account of the project from the beginning, see [Photato developme
 | 919 | 2026-11-30 | [Keep Warp previews moving during a drag](#dev-step-919) |
 | 920 | 2026-11-30 | [Keep Adobe Arch Warp editable in Smart Objects](#dev-step-920) |
 | 921 | 2026-11-30 | [Keep unlinked vector masks fixed during Warp](#dev-step-921) |
+| 922 | 2026-11-30 | [Nudge Warp without resampling linked masks](#dev-step-922) |
 <!-- history-index:end -->
+
+<a id="dev-step-922"></a>
+
+## 2026-11-30 — Step 922 — Nudge Warp without resampling linked masks
+
+Focus the Custom Warp canvas and use an arrow key to nudge the mesh by one pixel. Hold Shift to move it by ten. A whole-pixel move preserves the original artwork and an independently bounded linked pixel mask. Linked vector paths follow the layer, and unlinked paths stay fixed. The native workspace and `layer.warp` share the edit.
+
+Four Photoshop references matched all 17,130 editable RGBA pixels, 7,296 stored mask samples and both vector paths. The oversized-mask reference matched all 33,408 merged pixels. Undo restored the original position in the native app.
+
+Both architectures passed 869 selected tests. The output audit records 121 passes and 36 cases below the threshold. The signed Universal macOS 14+ package passed signature verification and offscreen launch on both architectures. SHA-256 bbbe644ab0a816a8e0afed1e37d6b6dc7e5391db372347e2e3b31f26ef6f37be.
+
+**Development progress.** 24d 20h 51m 26s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-922) · [Qualification](SOURCE_PUBLICATION_922.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+Photoshop shifted the complete mesh without a selected anchor. The native Photato check used Shift–Right Arrow and Down Arrow, then verified that arrows in the Split field affected the field while leaving the mesh fixed.
+
+The smaller feathered mask and both vector masks still differ in their merged previews. Fresh curved Warp still needs more work on edges, sampling and linked vector deformation.
 
 <a id="dev-step-921"></a>
 
