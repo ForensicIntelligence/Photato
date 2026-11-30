@@ -75,6 +75,52 @@ final class PagedRuntimeSurfaceTests:XCTestCase {
     XCTAssertEqual(edited.linearPixel(x: 0, y: 0), .white)
   }
 
+  func testPagedCropCopiesExactTileRowsAndKeepsDefaultOnlyTilesImplicit() throws {
+    let side = Surface.maxDimension
+    var source = try Surface(width: side, height: side, depth: .f32, colorEncoding: .linearRGB)
+    let edits = [
+      (150_019, 150_017, Pixel(-0.0, 2.5, -0.25, 0.5)),
+      (150_220, 150_155, Pixel(0.77, -0.0, 3, 0.25)),
+      (150_557, 150_311, Pixel(4, -0.23, 0.12, 0)),
+      (150_640, 150_521, Pixel(0, 0.84, -0.0, 1)),
+      (299_999, 299_999, Pixel(-0.0, 1.7, 2, 1))
+    ]
+    for (x, y, value) in edits { source.setLinearPixel(x: x, y: y, value) }
+    source.setLinearPixel(x: 150_370, y: 150_220, .white)
+    source.setLinearPixel(x: 150_370, y: 150_220, .clear)
+    let mapped = try source.spillingTiles(to: RasterTileStore())
+    XCTAssertEqual(mapped.mappedTileCount, edits.count + 1)
+    let viewport = IntRect(x: 150_003, y: 150_005, width: 768, height: 512 + 37)
+    let crop = try mapped.cropped(to: viewport)
+    let reference = try source.cropped(to: viewport)
+    XCTAssertEqual(crop.tileCount, edits.count - 1)
+    XCTAssertEqual(crop.mappedTileCount, crop.tileCount)
+    XCTAssertEqual(try crop.rgbaData(depth: .f32, colorEncoding: .linearRGB),
+                   try reference.rgbaData(depth: .f32, colorEncoding: .linearRGB))
+
+    let full = try mapped.cropped(to: .init(x: 1, y: 1, width: side - 1, height: side - 1))
+    XCTAssertEqual(full.tileCount, edits.count)
+    XCTAssertEqual(full.mappedTileCount, full.tileCount)
+    for (x, y, value) in edits {
+      XCTAssertTrue(full.linearPixel(x: x - 1, y: y - 1).hasSameBits(as: value))
+    }
+  }
+
+  func testLargeMapIndexedCropFindsAllPartialTileRows() throws {
+    let source = try grid(.u16)
+    XCTAssertGreaterThan(source.mappedTileIndexBytes, 0)
+    let region = IntRect(x: 3_309, y: 1_723, width: 790, height: 390)
+    let crop = try source.cropped(to: region)
+    XCTAssertGreaterThan(crop.mappedTileCount, 0)
+    XCTAssertEqual(crop.width, region.width)
+    XCTAssertEqual(crop.height, region.height)
+    for y in 0..<region.height {
+      for x in 0..<region.width {
+        XCTAssertTrue(crop.pixel(x: x, y: y).hasSameBits(as: expected(x + region.x, y + region.y, .u16)))
+      }
+    }
+  }
+
   func testStrokeHistoryChangedBoundsAutomaticIndexedSaveAndReopen() throws {
     let pixels=try grid(.f32);var document=try CraftDocument(width:pixels.width,height:pixels.height,depth:.f32,name:"Owned paged runtime workflow")
     document.layers[0].content = .raster(pixels);var session=EditorSession(document:document)

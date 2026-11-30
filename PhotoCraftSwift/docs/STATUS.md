@@ -1,3 +1,5 @@
+> **Source checkpoint 913.** Large mapped crops transfer stored values by tile rows. [Qualification](SOURCE_PUBLICATION_913.md)
+
 > **Source checkpoint 912.** Close Free Transform samples its visible region and copies viewport rows more efficiently. [Qualification](SOURCE_PUBLICATION_912.md)
 
 > **Source checkpoint 910.** Zoomed Free Transform handles eligible masks and resolved Smart Objects. [Qualification](SOURCE_PUBLICATION_910.md)

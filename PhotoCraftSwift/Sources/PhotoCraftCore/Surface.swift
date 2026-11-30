@@ -329,21 +329,36 @@ public struct Surface: Codable, Equatable, Sendable {
       colorEncoding: colorEncoding)
     output.storedDefaultPixel = storedDefaultPixel
     output.tilesAreKnownFinite = tilesAreKnownFinite && storedDefaultPixel.isFinite
-    if bounds.width*bounds.height > Self.maximumDensePixels || (mappedBytes > 0 && bounds.width*bounds.height > RasterGeometry.maximumPatchPixels) {
-      let builder=try PagedBuilder(template:output)
-      let local=IntRect(x:0,y:0,width:bounds.width,height:bounds.height)
-      let support=tileCount<=RasterGeometry.sparseGridSourceTileLimit
-        ? try projectedGeometrySupport(.translation(-Double(bounds.x),-Double(bounds.y)),bounds:local,halo:0):[local]
-      for region in GeometryPatchRegions(width:bounds.width,height:bounds.height,rectangles:support) {
-        var patch=try output.reframedImplicitValue(width:region.width,height:region.height)
-        for y in 0..<region.height {try Task.checkCancellation();for x in 0..<region.width {
-          let value=storedPixel(x:bounds.x+region.x+x,y:bounds.y+region.y+y)
-          if !value.hasSameBits(as:storedDefaultPixel) {patch.setStoredPixel(x:x,y:y,value)}
-        }}
-        try builder.append(patch,atX:region.x,atY:region.y)
+    if bounds.width > Self.maximumDensePixels / bounds.height
+      || (mappedBytes > 0 && bounds.width > RasterGeometry.maximumPatchPixels / bounds.height) {
+      let builder = try PagedBuilder(template: output)
+      let local = IntRect(x: 0, y: 0, width: bounds.width, height: bounds.height)
+      let support = tileCount <= RasterGeometry.sparseGridSourceTileLimit
+        ? try projectedGeometrySupport(.translation(-Double(bounds.x), -Double(bounds.y)), bounds: local, halo: 0)
+        : [local]
+      for region in GeometryPatchRegions(width: bounds.width, height: bounds.height, rectangles: support) {
+        try Task.checkCancellation()
+        let source = IntRect(x: bounds.x + region.x, y: bounds.y + region.y,
+                             width: region.width, height: region.height)
+        var patch = try output.reframedImplicitValue(width: region.width, height: region.height)
+        try copyStoredCrop(source, to: &patch)
+        // A source tile can overlap the patch even when none of its edits do.
+        // Keep those destination tiles implicit before the pager writes them.
+        for (key, tile) in patch.tiles where tile.withUnsafeBufferPointer({
+          $0.allSatisfy { $0.hasSameBits(as: storedDefaultPixel) }
+        }) {
+          patch.tiles[key] = nil
+        }
+        try builder.append(patch, atX: region.x, atY: region.y)
       }
       return try builder.finish()
     }
+    try copyStoredCrop(bounds, to: &output)
+    return output
+  }
+
+  private func copyStoredCrop(_ bounds: IntRect, to output: inout Surface) throws {
+    output.tilesAreKnownFinite = tilesAreKnownFinite && storedDefaultPixel.isFinite
     let side = Self.tileSide
     for (key, tile) in tilesIntersecting(bounds) {
       try Task.checkCancellation()
@@ -362,7 +377,6 @@ public struct Surface: Codable, Equatable, Sendable {
       }
     }
     try Task.checkCancellation()
-    return output
   }
   public init(
     width: Int, height: Int, depth: PixelDepth = .u8, fill: Pixel = .clear,

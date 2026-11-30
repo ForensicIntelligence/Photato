@@ -3600,5 +3600,10 @@
     "build": 912,
     "qualification": "SOURCE_PUBLICATION_912.md",
     "scope": "Photato close previews share the optimized sampler and crop path across desktop and its own API. Existing request and result schemas apply."
+  },
+  "layer_transform_viewport_build913": {
+    "build": 913,
+    "qualification": "SOURCE_PUBLICATION_913.md",
+    "scope": "Photato preview crops share the new mapped tile-row path. Existing request and result schemas apply."
   }
 }
