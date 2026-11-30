@@ -436,7 +436,7 @@ public enum DocumentGeometry {
                                                           width: bounds.width, height: bounds.height), fill: fill)
   }
 
-  private static func localViewport(_ visible: IntRect, in bounds: IntRect) -> IntRect {
+  static func localViewport(_ visible: IntRect, in bounds: IntRect) -> IntRect {
     IntRect(x: visible.x - bounds.x, y: visible.y - bounds.y,
             width: visible.width, height: visible.height).clipped(toWidth: bounds.width, height: bounds.height)
   }
@@ -451,7 +451,7 @@ public enum DocumentGeometry {
     }
     if layer.isGroup || layer.smartObject != nil {
       let transformed = try transformLayer(layer, by: delta, in: document, method: method, committingRasterScale: true)
-      guard transformed.sourceProjection != nil else { return transformed }
+      guard transformed.sourceProjection != nil || transformed.warp != nil else { return transformed }
       var prepared = try WarpRaster.baked(transformed, viewport: region)
       prepared.smartObject = nil
       return prepared

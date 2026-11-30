@@ -30,7 +30,7 @@ public struct MaskProperties: Codable, Equatable, Sendable {
 
 extension Layer {
   public var effectiveMaskProperties: MaskProperties { maskProperties ?? MaskProperties() }
-  var warpsLinkedPixelMask: Bool {
+  package var warpsLinkedPixelMask: Bool {
     mask != nil && effectiveMaskProperties.linked && effectiveMaskProperties.storedAfterWarp != true
   }
   public var maskCoordinateTransform: Transform2D {

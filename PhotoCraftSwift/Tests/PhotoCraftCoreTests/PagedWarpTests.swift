@@ -119,6 +119,26 @@ final class PagedWarpTests: XCTestCase {
     XCTAssertGreaterThan(try XCTUnwrap(edit.result.layers[0].mask).mappedBytes,0)
     XCTAssertEqual(document.layers[0].content,.raster(source))
   }
+  func testWarpViewportKeepsMaximumLogicalBoundsWithFewTiles() throws {
+    let side = Surface.maxDimension
+    let pixels = try Surface(width: side, height: side, fill: Pixel(0.2, 0.4, 0.8))
+    var layer = Layer(name: "Maximum Warp", content: .raster(pixels))
+    var warp = try WarpDefinition().custom(width: side, height: side)
+    warp.mesh?.points[5].x += 50
+    warp.mesh?.points[5].y += 100
+    layer.warp = warp
+    let region = IntRect(x: side / 2 - 5, y: side / 2 + 31, width: 117, height: 98)
+    let preview = try WarpRaster.baked(layer, viewport: region)
+    guard case .raster(let raster) = preview.content else { return XCTFail("Expected a raster viewport") }
+    XCTAssertEqual(raster.width, side)
+    XCTAssertEqual(raster.height, side)
+    XCTAssertLessThanOrEqual(raster.tileCount, 9)
+    XCTAssertEqual(raster.pixel(x: region.x - preview.x, y: region.y - preview.y), pixels.defaultPixel)
+    XCTAssertEqual(raster.pixel(x: 0, y: 0), .clear)
+    XCTAssertEqual(layer.content, .raster(pixels))
+    XCTAssertEqual(layer.warp, warp)
+  }
+
   func testCancelledPagedWarpDoesNotPublishAndInvalidGeometryRejects() async throws {
     let source=try fixture(),warp=try translation(width:source.width,height:source.height)
     let task=Task {

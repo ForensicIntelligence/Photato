@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **917** · The 10 most recent entries, newest first.
+Source build **918** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 918 — Render the visible area of warped Smart Objects during Free Transform
+
+Free Transform now renders the visible region of a warped Smart Object before committing the full edit. The preview preserves the editable Warp and uses the linked mask’s feathering around the viewport.
+
+In a 160 × 128 viewport on a 1,536 × 1,152 raster, all 20,480 samples matched the full rendering. Median Core time in Xcode Debug dropped from 13.56 seconds to 0.91 seconds, and the renderer stored nine tiles instead of 432.
+
+Both architectures passed 863 selected tests. The output audit still records 112 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 0f5b5453e3de2a730d45cc20a8f76865cd218d02e8958a2abb3c4d2671e230db.
+
+**Development progress.** 24d 19h 44m 3s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-918) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_918.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 917 — Export earlier rotated masks with editable Feather
 
@@ -103,15 +115,3 @@ Both architectures passed 847 selected tests. The output audit recorded 100 pass
 **Development progress.** 24d 17h 14m 54s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-909) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_909.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 908 — Scale edited sparse layers at the maximum document size
-
-Free Transform can resample eligible nonuniform RGB8 layers at 300,000 pixels per side. The tiled Bicubic path preserves the implicit fill and the edited tiles, including transparent areas across tile boundaries. The native layer and Photato API commit use the same sampler.
-
-The 75% scale matched 20,725 RGBA samples against bounded dense reference crops, including the true layer edges. A reduction to one pixel retained the sample selected by the normalized filter weights. All five earlier Photoshop desktop comparisons retained matching editable bounds and all 27,385 RGBA pixels on both architectures.
-
-Both architectures passed 844 selected tests. The output audit recorded 100 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 de971b16277955801b540b7f5cdd0407ca931799de895d9b8de1d5f91c1db43a.
-
-**Development progress.** 24d 16h 57m 22s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-908) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_908.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

@@ -11675,6 +11675,13 @@
       "link": "DEVLOG.md#dev-step-917",
       "section_sha256": "aeec9aa96519cf46fec76ec31d340f63ffe60d2e2e35ff3162c3afadc6e5b628",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-918",
+      "title": "2026-11-30 \u2014 Step 918 \u2014 Render the visible area of warped Smart Objects during Free Transform",
+      "link": "DEVLOG.md#dev-step-918",
+      "section_sha256": "0ad0f5a2d86a3e5c60ef3beb4c4ced42bfd6ddab086fe9b952085cc081536fce",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14510,8 +14517,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "39a515d11ac38b36610609351605623a68410246c9e1496a9500984cd6b1a8fa",
-      "bytes": 204041,
+      "sha256": "92407dc47f01e89a7abdbacfa5e3d60426eab00d2227043287b4951df1540e90",
+      "bytes": 204183,
       "rolling_current_snapshot": false
     },
     {
@@ -16232,8 +16239,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "991ee21f8c8f443aa36d1b8e2a0582c7990cee7514bddbf248c1674b6c6fc824",
-      "bytes": 824123,
+      "sha256": "fd425c646c0d5330afc4b780f01f90c5d67f1bfece67e41d9fde5c3fe0e3a37d",
+      "bytes": 824417,
       "rolling_current_snapshot": false
     },
     {
@@ -17054,8 +17061,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "013535643df900f667eb468c38682824eb415e8c7d77d97d4eedcafa8c379d6b",
-      "bytes": 416698,
+      "sha256": "b62e491b4bed5dea0032e03a7394e2ffaf14223c52c7ed6cd647846140aaf964",
+      "bytes": 416816,
       "rolling_current_snapshot": false
     },
     {
@@ -17174,8 +17181,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "3dd81f46fa2a47ea57447ce25ef8031b43e7c30a62cf0778ac7cd6477ce04ade",
-      "bytes": 249817,
+      "sha256": "f86a31f7866436a8bcb526293efb95154e3bfd0986071584cea3ba2ef5e8eb1b",
+      "bytes": 249790,
       "rolling_current_snapshot": false
     },
     {
@@ -17252,14 +17259,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "4a818b952bd09192064030d2c6cff9f72a8d78be17f5a5205cb1dfdeac7d66d4",
-      "bytes": 1245969,
+      "sha256": "0a451a0bb692ed366095d0569fa559ca14884d47feae63ab5f2ef88a4c306eeb",
+      "bytes": 1247051,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "71cdf8b569f870b671116c8be845a886768087edd5813180b7951bd14e4df9e1",
-      "bytes": 5446523,
+      "sha256": "1bfc4a0f909efb2d50c4f84f0753c4a46befad149dee424050a5ea0d3d1eda71",
+      "bytes": 5448198,
       "rolling_current_snapshot": false
     },
     {
@@ -20408,14 +20415,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "9e5755b43b6d5ea39ec8a06be51612ad84c721fb96f95107ea4a7e23006aa615",
+      "sha256": "f2b3d6802e0e2d6865fcaacefc362e7fe7741df048f1a553d421176f48a34525",
       "bytes": 4977,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "3f486cc8c298866e58d4ac0c44d2e0f42734b70ed62204a5c816f294ca964627",
-      "bytes": 119712,
+      "sha256": "30c1d0aa87f37a044c71b42637673e34fdb61278c1dd9fc32daa037ce8aa4498",
+      "bytes": 119641,
       "rolling_current_snapshot": false
     },
     {
@@ -26317,6 +26324,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_918.json",
+      "sha256": "9bcaaa69ede6cd676a2d848b4b3ece5ff6031157f5ad1dd5e0a1111eff502007",
+      "bytes": 440920,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_918.md",
+      "sha256": "f54bd49f9fcf3efc275a56927a03602cfc36b10a7da5186c9819ec4066749b5b",
+      "bytes": 1583,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26876,8 +26895,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "d739e022414e4458be72e25f2791bb79307b2abf9f49bcc4418bcdac0a0d993b",
-      "bytes": 549223,
+      "sha256": "e91868f27f799ac89328068ffa987b2f320c5dcfcfa4bdf729ad65e07441f97e",
+      "bytes": 549361,
       "rolling_current_snapshot": false
     },
     {
@@ -29390,8 +29409,8 @@
     }
   ],
   "counts": {
-    "milestones": 917,
-    "evidence_files": 2482,
+    "milestones": 918,
+    "evidence_files": 2484,
     "logs": 0,
     "missing_explicit_references": 704
   }

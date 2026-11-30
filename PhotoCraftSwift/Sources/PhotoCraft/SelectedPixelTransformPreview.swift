@@ -30,7 +30,7 @@ struct SelectedPixelTransformPreviewSource:Sendable {
   }
 }
 /// The regional renderer is available for large, static RGB documents with
-/// raster and resolved, undeformed Smart Object targets. It retains hierarchy,
+/// raster and resolved Smart Object targets. It retains hierarchy,
 /// masks and untransformed layers in document coordinates during the preview.
 struct LayerCollectionTransformViewport: Sendable {
   let document: CraftDocument
@@ -48,14 +48,14 @@ struct LayerCollectionTransformViewport: Sendable {
     self.members = members
   }
 
-  private static func acceptsLayer(_ layer: Layer) -> Bool {
+  static func acceptsLayer(_ layer: Layer) -> Bool {
     guard !layer.isBackground, layer.style == nil, layer.smartFilters == nil, layer.nativeMode == nil,
           layer.video == nil, !layer.hasGeometryKeyframes, layer.importedSmartAppearance == nil else { return false }
     if let group = layer.group { return group.artboard == nil }
     guard case .raster = layer.content else { return false }
     guard let object = layer.smartObject else { return layer.sourceProjection == nil && layer.warp == nil }
     return object.pdfSource == nil
-      && (layer.warp == nil || (layer.warp?.isIdentity == true && layer.sourceProjection != nil))
+      && !(layer.sourceProjection != nil && layer.warp?.isIdentity == false && layer.warpsLinkedPixelMask)
       && (try? layer.linkedSmartObjectPreview() == nil) == true
   }
 

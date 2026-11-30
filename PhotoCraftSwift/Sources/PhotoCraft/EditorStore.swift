@@ -888,6 +888,9 @@ struct CanvasRenderRequest: Sendable {
     revision += 1
     let request = revision
     let doc = previewDocument
+    let warpedArtworkID = transformDraft.flatMap { draft in
+      !draft.selection && !draft.contentAware ? draft.layerID : nil
+    }
     // The editing composition can strip video metadata. Ghosts need the retained
     // Timeline at the displayed playhead, while the current frame keeps its drafts.
     let onionSource: CraftDocument?
@@ -1034,7 +1037,17 @@ struct CanvasRenderRequest: Sendable {
         let displayDocument = lightPreview.project(doc)
         let patternPreview = try rgbViewport == nil ? nil : PatternCanvasPreview(displayDocument)
         let regionalPreview: RasterViewportPreview?
-        if let rgbViewport, patternPreview == nil,
+        if let rgbViewport, ordinaryDisplay, let warpedArtworkID,
+          let index = displayDocument.layers.firstIndex(where: { $0.id == warpedArtworkID }),
+          displayDocument.layers[index].warp?.isIdentity == false,
+          LayerCollectionTransformViewport.acceptsLayer(displayDocument.layers[index]),
+          RasterViewportPreview.supports(displayDocument, request: rgbViewport, preparedLayerIDs: [warpedArtworkID]) {
+          var regionDocument = displayDocument
+          var artwork = try WarpRaster.baked(regionDocument.layers[index], viewport: rgbViewport.region)
+          artwork.smartObject = nil
+          regionDocument.layers[index] = artwork
+          regionalPreview = try RasterViewportPreview(regionDocument, request: rgbViewport)
+        } else if let rgbViewport, patternPreview == nil,
           try RasterViewportPreview.useForPatternEditing(displayDocument, request: rgbViewport) {
           regionalPreview = try RasterViewportPreview(displayDocument, request: rgbViewport, allowPagedReduction: true)
         } else { regionalPreview = nil }

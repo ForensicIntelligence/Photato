@@ -23,9 +23,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 917.** Earlier eligible rotated masks can be exported to PSD and PSB with editable Feather. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_917.md).
+**Development alpha — source build 918.** Free Transform renders the visible area of warped Smart Objects. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_918.md).
 
-**Development progress.** 24d 19h 24m 10s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 24d 19h 44m 3s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 

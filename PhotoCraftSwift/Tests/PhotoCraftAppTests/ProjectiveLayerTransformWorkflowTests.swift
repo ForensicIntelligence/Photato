@@ -186,6 +186,87 @@ final class ProjectiveLayerTransformWorkflowTests:XCTestCase {
     }
   }
 
+  @MainActor func testWarpedSmartObjectViewportMatchesCommitAndKeepsTheEditableWarp() async throws {
+    let side = Surface.maxDimension, origin = side / 2 - 70
+    var pixels = try Surface(width: 174, height: 161, fill: Pixel(0.08, 0.31, 0.65, 0.75))
+    for y in 30..<140 { for x in 40..<147 where (x + y) % 9 == 0 {
+      pixels.setPixel(x: x, y: y, Pixel(0.76, 0.14, 0.17, 0.9))
+    } }
+    var mask = try Surface(width: 112, height: 109, fill: Pixel(0.62, 0.62, 0.62))
+    for y in 25..<75 { for x in 30..<65 { mask.setPixel(x: x, y: y, .black) } }
+    var properties = MaskProperties()
+    properties.transform = .translation(18, 4)
+    properties.inverted = true
+    properties.density = 0.85
+    properties.feather = 12
+    properties.outside = 0.26
+    var layer = Layer(name: "Owned split Warp", content: .raster(pixels))
+    layer.x = origin; layer.y = origin
+    layer.mask = mask; layer.maskProperties = properties
+    layer.smartObject = try SmartObject(fileName: "Owned texture.png", mediaType: "image/png",
+      data: RasterIO.encoded(pixels), width: pixels.width, height: pixels.height)
+    var warp = try WarpDefinition().custom(width: pixels.width, height: pixels.height, columns: 2, rows: 2)
+    warp.mesh?.points[24] = .init(103, 69)
+    XCTAssertFalse(warp.isIdentity)
+    layer.warp = warp
+    var source = try CraftDocument(width: side, height: side)
+    source.layers = [layer]; source.activeLayerID = layer.id
+    let store = EditorStore(document: source)
+    defer { store.cancelTransform(); store.renderTask?.cancel(); store.geometryTask?.cancel() }
+    store.updateViewport(size: CGSize(width: 103, height: 93), backingScale: 1)
+    store.setZoom(2, center: true)
+    store.beginTransform()
+    var draft = try XCTUnwrap(store.transformDraft)
+    XCTAssertFalse(draft.selection)
+    XCTAssertNil(store.selectionTransform)
+    draft.centerX += 8
+    draft.centerY -= 7
+    store.updateTransform(draft)
+    await store.renderTask?.value
+    let preview = try XCTUnwrap(store.canvasRasterPreview)
+    let region = try XCTUnwrap(preview.documentRegion)
+    XCTAssertEqual(region, store.transformViewportRequest?.region)
+    XCTAssertNil(store.renderSnapshot)
+    XCTAssertEqual(store.document, source)
+    XCTAssertTrue(store.session.undoStack.isEmpty)
+    store.commitTransform()
+    await (try XCTUnwrap(store.geometryTask)).value
+    XCTAssertEqual(store.session.undoStack.count, 1)
+    XCTAssertEqual(store.document.layers.first?.warp, warp)
+    XCTAssertEqual(store.document.layers.first?.smartObject, layer.smartObject)
+    let request = try RasterPreviewRequest(region: region, width: preview.base.width, height: preview.base.height)
+    try assertWarpedViewportMatches(.init(preview.base, documentRegion: region), request: request, committed: store.document)
+    let undone = await store.undo()
+    XCTAssertTrue(undone)
+    XCTAssertEqual(store.document, source)
+
+    source.layers[0].maskProperties?.linked = false
+    let local = Transform2D.translation(-Double(origin), -Double(origin))
+    let perspective = try ProjectiveTransform([1.07, 0.15, 8, 0.11, 0.94, -7, 0.002, -0.001, 1])
+      .preceded(by: local).followed(by: .translation(Double(origin), Double(origin)))
+    let viewport = try XCTUnwrap(LayerCollectionTransformViewport(source, layerIDs: [layer.id]))
+    let offCenter = IntRect(x: origin + 33, y: origin + 81, width: 97, height: 44)
+    let projectiveRequest = try RasterPreviewRequest(region: offCenter, width: 97, height: 44)
+    XCTAssertTrue(viewport.supports(projectiveRequest))
+    let perspectivePreview = try viewport.image(projectiveRequest, projection: perspective, method: .bilinear, copy: false)
+    var committed = source
+    try Command.transformLayers(.init(layerIDs: [layer.id], projection: perspective,
+                                       interpolation: .bilinear)).apply(to: &committed)
+    XCTAssertEqual(committed.layers[0].warpsLinkedPixelMask, false)
+    XCTAssertNotNil(committed.layers[0].sourceProjection)
+    try assertWarpedViewportMatches(perspectivePreview, request: projectiveRequest, committed: committed)
+  }
+
+  private func assertWarpedViewportMatches(_ preview: SelectedPixelTransformPreviewImage,
+    request: RasterPreviewRequest, committed: CraftDocument, file: StaticString = #filePath, line: UInt = #line) throws {
+    let rendered = try Renderer.composite(committed, region: request.region).cropped(to: request.region)
+    let local = IntRect(x: 0, y: 0, width: request.region.width, height: request.region.height)
+    let reduced = try rendered.reducedPreview(in: local, width: request.width, height: request.height)
+    let expected = try ColorManagement.displayImage(reduced, in: committed)
+    XCTAssertEqual(preview.documentRegion, request.region, file: file, line: line)
+    XCTAssertEqual(preview.image.dataProvider?.data as Data?, expected.dataProvider?.data as Data?, file: file, line: line)
+  }
+
   func testProjectiveOwnedOutputsCapturedForIndependentRGBAReader()throws {
     let matrices:[[Double]]=[[1,0.1,2,0.05,1,1,0.01,0.005,1],[1,0,3,0,1,2,0.02,0,1],[1,0.2,-1,0,1,2,0,0.01,1],[1,0,1,0.1,1,-2,-0.005,0.002,1]];var rows:[[String:Any]]=[]
     for smart in [false,true]{for matrix in matrices{var d=try CraftDocument(width:20,height:16),a=Layer(name:"A",content:.raster(try Surface(width:3,height:2,fill:Pixel(1,0,0)))),b=Layer(name:"B",content:.raster(try Surface(width:4,height:3,fill:Pixel(0,0,1))));a.x=2;a.y=3;b.x=9;b.y=6;if smart{a.smartObject=try SmartObject(fileName:"owned.png",mediaType:"image/png",data:Data([1,2,3]),width:3,height:2);var mask=try Surface(width:3,height:2,fill:.black);for y in 0..<2{for x in 0..<2{mask.setPixel(x:x,y:y,.white)}};a.mask=mask;a.maskProperties=MaskProperties()};d.layers=[a,b];d.activeLayerID=b.id;try Command.transformLayers(.init(layerIDs:d.layers.map(\.id),projection:ProjectiveTransform(matrix),interpolation:.nearest)).apply(to:&d);let out=try Renderer.render(d).surface;var rgba:[Int]=[];for y in 0..<16{for x in 0..<20{let p=out.pixel(x:x,y:y);rgba += [p.r,p.g,p.b,p.a].map{Int((unit($0)*255).rounded())}}};rows.append(["matrix":matrix,"smartMasked":smart,"rgba":rgba])}}

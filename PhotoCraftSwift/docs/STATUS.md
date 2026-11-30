@@ -1,3 +1,5 @@
+> **Source checkpoint 918.** Free Transform renders the visible area of warped Smart Objects. [Qualification](SOURCE_PUBLICATION_918.md)
+
 > **Source checkpoint 917.** Earlier eligible rotated masks remain editable during PSD and PSB export. [Qualification](SOURCE_PUBLICATION_917.md)
 
 > **Source checkpoint 916.** Eligible linked raster masks remain editable after quarter turns. [Qualification](SOURCE_PUBLICATION_916.md)

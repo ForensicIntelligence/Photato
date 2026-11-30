@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 918.** Free Transform renders the visible area of warped Smart Objects. [Qualification](docs/SOURCE_PUBLICATION_918.md).
+
 **Source checkpoint 917.** Earlier eligible rotated masks retain editable Feather during PSD and PSB export. [Qualification](docs/SOURCE_PUBLICATION_917.md).
 
 **Source checkpoint 916.** Quarter turns preserve eligible linked raster masks and editable Feather. [Qualification](docs/SOURCE_PUBLICATION_916.md).

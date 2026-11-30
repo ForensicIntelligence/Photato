@@ -233,6 +233,10 @@ public enum PagedWarpRaster {
   }
   public static func baked(_ layer: Layer, in document: CraftDocument, using mapping: Mapping, method: Resampling,
                            maskInputTransform: Transform2D? = nil) throws -> Layer {
+    try baked(layer, using: mapping, method: method, maskInputTransform: maskInputTransform)
+  }
+  static func baked(_ layer: Layer, using mapping: Mapping, method: Resampling,
+                    maskInputTransform: Transform2D? = nil, viewport: IntRect? = nil) throws -> Layer {
     guard case .raster(let source) = layer.content, layer.nativeMode == nil else {
       throw CraftError.unsupported("Paged Warp needs RGB raster samples without native component planes.")
     }
@@ -241,9 +245,17 @@ public enum PagedWarpRaster {
     raw.maskProperties = layer.effectiveMaskProperties
     raw.maskProperties?.enabled = true; raw.maskProperties?.inverted = false
     raw.maskProperties?.density = 1; raw.maskProperties?.feather = 0
-    let mask = try linked ? MaskSampler(layer: raw, feather: false, canvasSize: (document.width, document.height)) : nil
+    let mask = try linked ? MaskSampler(layer: raw, feather: false) : nil
+    let visible = viewport.map { region in
+      // Preserve the real mask extent and its feather inputs beyond the viewport.
+      let feather = layer.effectiveMaskProperties.feather
+      guard linked, feather > 0 else { return region }
+      let halo = Int(ceil(MaskSampler.featherDamageRadius(feather))) + 1
+      return IntRect(x: region.x - halo, y: region.y - halo,
+                     width: region.width + 2 * halo, height: region.height + 2 * halo)
+    }
     let output = try output(source, mapping: mapping, method: method, clampEdges: true,
-      mask: mask.map { ($0, maskInputTransform ?? layer.coordinateTransform, layer.mask!.depth) })
+      mask: mask.map { ($0, maskInputTransform ?? layer.coordinateTransform, layer.mask!.depth) }, viewport: visible)
     var result = layer; result.content = .raster(output.0)
     result.x = mapping.bounds.x; result.y = mapping.bounds.y
     result.affine = nil; result.warp = nil; result.sourceProjection = nil; result.importedSmartAppearance = nil
@@ -258,16 +270,23 @@ public enum PagedWarpRaster {
     return result
   }
   private static func output(_ source: Surface, mapping: Mapping, method: Resampling, clampEdges: Bool,
-    mask: (MaskSampler, Transform2D, PixelDepth)?) throws -> (Surface, Surface?) {
+    mask: (MaskSampler, Transform2D, PixelDepth)?, viewport: IntRect? = nil) throws -> (Surface, Surface?) {
     try Task.checkCancellation(); try source.validated()
     let bounds = mapping.bounds, encoding: SurfaceColorEncoding = source.depth == .f32 ? .linearRGB : .sRGB
     let builder = try Surface.PagedBuilder(width: bounds.width, height: bounds.height, depth: source.depth, colorEncoding: encoding)
     let masks = try mask.map { try Surface.PagedBuilder(width: bounds.width, height: bounds.height, depth: $0.2, fill: .black) }
-    let supports = try mapping.support(source, method: method, clampEdges: clampEdges, full: mask != nil)
-    let index=try supports.isEmpty ? nil:Index(mapping.triangles.map(\.output))
+    let supports: [IntRect]
+    if let viewport {
+      let clip = DocumentGeometry.localViewport(viewport, in: bounds)
+      supports = clip.width > 0 && clip.height > 0 ? [clip] : []
+    } else {
+      supports = try mapping.support(source, method: method, clampEdges: clampEdges, full: mask != nil)
+    }
+    guard !supports.isEmpty else { return try (builder.finish(), masks?.finish()) }
+    let index = try Index(mapping.triangles.map(\.output))
     for region in GeometryPatchRegions(width: bounds.width, height: bounds.height, rectangles: supports) {
       let world = IntRect(x: bounds.x+region.x, y: bounds.y+region.y, width: region.width, height: region.height)
-      let uv = try mapping.patch(world,index:index!)
+      let uv = try mapping.patch(world,index:index)
       var patch = try Surface(width: region.width, height: region.height, depth: source.depth, colorEncoding: encoding)
       var maskPatch = try mask.map { try Surface(width: region.width, height: region.height, depth: $0.2, fill: .black) }
       for y in 0..<region.height {

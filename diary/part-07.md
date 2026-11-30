@@ -147,13 +147,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:917 -->
+<!-- current-status-step:918 -->
 
-Earlier Photato documents could keep a quarter turn or reflection as transform metadata on a linked feathered mask. The PSD and PSB writers now place eligible stored samples on the destination grid and render the merged preview from that same export copy.
+Free Transform now renders the visible region of a warped Smart Object before committing the full edit. The preview preserves the editable Warp and uses the linked mask’s feathering around the viewport.
 
-Reopening an owned native archive in the earlier representation and exporting it reproduced all 5,427 editable layer RGBA pixels, 6,675 mask samples, and 33,408 merged pixels from the captured Photoshop RGB8 quarter turn on both optimized architectures. PSD and PSB retained 3.5 px editable Feather.
+In a 160 × 128 viewport on a 1,536 × 1,152 raster, all 20,480 samples matched the full rendering. Median Core time in Xcode Debug dropped from 13.56 seconds to 0.91 seconds, and the renderer stored nine tiles instead of 432.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-917) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_917.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-918) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_918.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1276,5 +1276,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 915 | [Resize large linked feathered masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-915) |
 | 2026-11-30 | 916 | [Keep linked feathered masks editable after quarter turns](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-916) |
 | 2026-11-30 | 917 | [Export earlier rotated masks with editable Feather](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-917) |
+| 2026-11-30 | 918 | [Render the visible area of warped Smart Objects during Free Transform](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-918) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

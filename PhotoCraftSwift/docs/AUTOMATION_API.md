@@ -5094,6 +5094,10 @@ Send `POST /v1/preferences/menus` with the latest revision and all settings. Tur
 
 An old revision returns HTTP 409, unsupported items return HTTP 422, and a successful request returns the persisted settings and new revision. These changes leave document history intact. [Menu qualification](SOURCE_PUBLICATION_899.md).
 
+### Regional preview for warped Smart Objects (build 918)
+
+Free Transform on supported warped Smart Objects renders the visible region during native interaction. The geometry command still commits the full document through the existing transaction. [Qualification](SOURCE_PUBLICATION_918.md).
+
 ### Export older rotated feathered masks (build 917)
 
 PSD export uses the native PSD writer for eligible earlier documents that store the linked rotation as metadata. The mask keeps its Feather property and can be written to PSD or PSB. [Qualification](SOURCE_PUBLICATION_917.md).

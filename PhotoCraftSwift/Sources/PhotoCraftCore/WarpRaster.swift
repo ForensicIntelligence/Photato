@@ -79,11 +79,15 @@ public enum WarpRaster {
     return try baked(layer, in: document, using: paged, method: warp.interpolation, samples: samples)
   }
 
-  static func baked(_ layer: Layer, viewport: IntRect) throws -> Layer {
-    guard let resolved = try simplePlacement(layer, samples: nil, viewport: viewport) else {
-      throw CraftError.unsupported("The regional preview requires undeformed Smart Object pixels.")
+  package static func baked(_ layer: Layer, viewport: IntRect) throws -> Layer {
+    if let resolved = try simplePlacement(layer, samples: nil, viewport: viewport) { return resolved }
+    guard case .raster(let source) = layer.content, let warp = layer.warp,
+          layer.sourceProjection == nil || !layer.warpsLinkedPixelMask else {
+      throw CraftError.unsupported("The regional preview requires a supported Smart Object placement.")
     }
-    return resolved
+    let mapping = try PagedWarpRaster.mapping(warp, width: source.width, height: source.height,
+                                              transform: layer.coordinateTransform, projection: layer.sourceProjection)
+    return try PagedWarpRaster.baked(layer, using: mapping, method: warp.interpolation, viewport: viewport)
   }
 
   private static func simplePlacement(_ layer: Layer, samples: Surface?, viewport: IntRect?) throws -> Layer? {
