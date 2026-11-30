@@ -2,7 +2,7 @@ import Foundation
 
 public enum RasterFilterEngine {
   public static let maximumPixels = 8_388_608
-  public static var pagedFilterKinds:[RasterFilter.Kind] {PagedRasterFilters.kinds}
+  public static var pagedFilterKinds:[RasterFilter.Kind] {PagedRasterFilters.kinds + [.blurMore]}
   public static var maximumPagedScratchPlaneBytes:Int {PagedRasterFilters.maximumPlaneBytes}
   typealias Sample = SIMD4<Double>
 
@@ -13,6 +13,11 @@ public enum RasterFilterEngine {
       case .raster(let source) = document.layers[index].content
     else { throw CraftError.invalid("Filters require an unlocked pixel layer.") }
     if filter.relight?.isIdentity==true{return}
+    if filter.kind == .blurMore, let settings = filter.classicDetail, document.colorMode == .rgb,
+      document.inkMode == nil, document.restrictedMode == nil {
+      try BlurMoreEngine.apply(settings, source: source, layerID: layerID, index: index, document: &document)
+      return
+    }
     if source.width > maximumPixels/source.height {
       if let settings = filter.cameraRaw, document.colorMode == .rgb,
         document.inkMode == nil, document.restrictedMode == nil {
@@ -22,7 +27,7 @@ public enum RasterFilterEngine {
         try applyCameraRaw(settings, source: source, index: index, document: &document, paged: true)
         return
       }
-      guard pagedFilterKinds.contains(filter.kind),document.colorMode == .rgb,
+      guard PagedRasterFilters.kinds.contains(filter.kind),document.colorMode == .rgb,
         document.inkMode==nil,document.restrictedMode==nil else {
         throw CraftError.unsupported("This filter or mode retains its 8,388,608-pixel preparation limit.")
       }

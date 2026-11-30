@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **902** · The 10 most recent entries, newest first.
+Source build **903** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 903 — Run Blur More on large documents
+
+Blur More now applies to large RGB layers and editable Smart Filters. The renderer reads a one-pixel border around each patch, so it keeps the same samples across tile boundaries. Rectangular selections use the same calculation and preserve the source outside the selection.
+
+Two 4,097 × 3,073 Photoshop PSDs matched all 12,590,081 stored pixels each, including the opaque and translucent cases. The two selected-area comparisons use the full Photoshop result inside the rectangle and the original outside. Both optimized architectures also passed native and HTTP tests for 300,000 × 300,000 sparse raster layers and Smart Objects.
+
+The Xcode Debug app built and passed the focused core tests. All 768 selected optimized tests passed on Apple Silicon and translated Intel. Both slices separately replayed the large Photoshop examples and the smaller Blur More references. The Universal macOS 14+ ZIP passed signature, extraction and both offscreen launch checks. SHA-256 `47368b8eee20f72083a377bfeab5f1367c3281b5ef7fd536499bd53721b46132`.
+
+**Development progress.** 24d 12h 43m 26s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-903) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_903.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 902 — Match Photoshop’s Blur More and keep the filter editable
 
@@ -113,15 +125,3 @@ The Xcode Debug build and 14 focused checks passed. All 698 selected optimized t
 **Development progress.** 24d 5h 1m 56s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-894) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_894.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-29 — Step 893 — Add arbitrary canvas rotation and audit RGB16 output
-
-The Arbitrary canvas rotation sheet accepts an angle and direction, previews the expanded size and commits one undoable edit. The native API and Actions use the same rotation. Quarter turns preserve existing pixel positions without interpolation.
-
-The native Debug build and seven focused checks passed. All 696 selected optimized tests passed on each architecture, including 100 recent checks. The signed Universal macOS 14+ ZIP passed extraction, signature and both launch checks. SHA-256 `3c7864e674a5c28071a76896cc45891d781fe562b2977f02d60fea12b0865453`.
-
-Three oblique RGB16 references match the Photoshop canvas dimensions and fall below the exact output threshold. The full-range RGB16 PNG chart also exposed an import-to-output working-sample difference even when the edit only permutes pixels. Unedited Photoshop and Photato each preserve their own output samples across the exact quarter turn.
-
-**Development progress.** 24d 4h 45m 28s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-893) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_893.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

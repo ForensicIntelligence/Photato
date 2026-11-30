@@ -359,6 +359,10 @@ public enum SmartFilterEngine {
   }
 
   public static func renderBounds(_ layer: Layer, in document: CraftDocument) throws -> IntRect {
+    try renderBounds(layer, in: document, allowPagedRaster: false)
+  }
+
+  static func renderBounds(_ layer: Layer, in document: CraftDocument, allowPagedRaster: Bool) throws -> IntRect {
     if let cached=try layer.originalSmartAppearanceLayer(),case .raster(let pixels)=cached.content{return try cached.coordinateTransform.bounds(width:pixels.width,height:pixels.height)}
     guard case .raster(let source) = layer.content else { throw CraftError.invalid("Missing Smart Object source pixels.") }
     let placed = try layer.sourceProjection.map{try $0.followed(by:layer.coordinateTransform).bounds(width:source.width,height:source.height)} ?? layer.coordinateTransform.bounds(width: source.width, height: source.height)
@@ -366,7 +370,8 @@ public enum SmartFilterEngine {
     let bounds = IntRect(x: x, y: y, width: max(document.width, placed.x + placed.width) - x,
       height: max(document.height, placed.y + placed.height) - y)
     _ = try Surface(width:bounds.width,height:bounds.height)
-    if bounds.width > RasterFilterEngine.maximumPixels / bounds.height {
+    if bounds.width > RasterFilterEngine.maximumPixels / bounds.height,
+      !(allowPagedRaster && layer.smartObject == nil) {
       guard layer.smartObject != nil,document.colorMode == .rgb,document.inkMode==nil,document.restrictedMode==nil,layer.warp==nil,
         layer.smartFilters?.enabled != true || layer.smartFilters!.filters.allSatisfy({
           !$0.enabled || $0.opacity == 0 || RasterFilterEngine.pagedFilterKinds.contains($0.filter.kind)

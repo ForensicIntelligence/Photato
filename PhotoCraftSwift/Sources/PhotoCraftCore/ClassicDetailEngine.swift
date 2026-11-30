@@ -32,110 +32,6 @@ public enum ClassicDetailEngine {
     for y in 0..<h {try Task.checkCancellation();for x in 0..<w {var p=Sample.zero;for i in kernel.indices {p+=temp[(y+i)*w+x]*kernel[i]};result[y*w+x]=straight(p)}}
     return result
   }
-  private static func blurMoreFloat(_ source: Surface, area: IntRect) throws -> Surface {
-    guard let occupied = try source.contentBounds() else { return source }
-    let footprint = IntRect(x: occupied.x - 1, y: occupied.y - 1,
-                            width: occupied.width + 2, height: occupied.height + 2)
-    let columns = (area.x - 1)...(area.x + area.width)
-    let scale: Float = 1.0 / 14.0
-    let transparentWhite = Pixel(1, 1, 1, 0)
-
-    func row(_ y: Int) throws -> [Sample] {
-      let clippedY = min(source.height - 1, max(0, y))
-      return try columns.map { x in
-        let clippedX = min(source.width - 1, max(0, x))
-        let p = source.linearPixel(x: clippedX, y: clippedY)
-        guard p.isFinite, max(abs(p.r), abs(p.g), abs(p.b)) <= 1e12 else {
-          throw CraftError.invalid("Filter input exceeds the supported numeric range.")
-        }
-        return Sample(p.r * p.a, p.g * p.a, p.b * p.a, p.a)
-      }
-    }
-
-    var result = source
-    var above = try row(area.y - 1)
-    var middle = try row(area.y)
-    for y in area.y..<(area.y + area.height) {
-      try Task.checkCancellation()
-      let below = try row(y + 1)
-      for x in 0..<area.width {
-        let center = x + 1
-        // Independent RGB32 references distinguish this grouping from a flat sum.
-        let left = (above[x] + below[x]) + middle[x] * 2
-        let right = (above[x + 2] + below[x + 2]) + middle[x + 2] * 2
-        let centerColumn = ((above[center] + below[center]) + middle[center] * 2) - middle[center]
-        let filtered = ((left + right) + centerColumn * 2) * scale
-        let targetX = area.x + x
-        let pixel: Pixel
-        if filtered.w > 0 {
-          pixel = Pixel(filtered.x / filtered.w, filtered.y / filtered.w, filtered.z / filtered.w, filtered.w)
-        } else {
-          pixel = footprint.contains(targetX, y) ? transparentWhite : .clear
-        }
-        result.setLinearPixel(x: targetX, y: y, pixel)
-      }
-      above = middle
-      middle = below
-    }
-    return result
-  }
-
-  // Blur More extends the image at its edges and weights the neighborhood
-  // [1, 2, 1; 2, 2, 2; 1, 2, 1] before normalizing by fourteen.
-  private static func blurMore(_ source: Surface, area: IntRect) throws -> Surface {
-    if source.depth == .f32 { return try blurMoreFloat(source, area: area) }
-    var result = source
-    let width = source.width, height = source.height
-    let paddedColumns = (area.x - 1)...(area.x + area.width)
-    // RGB16 uses a 0...32768 working grid. Convert both endpoints with
-    // integers so Float rounding near an odd 16-bit file sample cannot shift it.
-    let range: Int32 = source.depth == .u8 ? 255 : 32768
-    func rounded(_ sum: Int32, _ divisor: Int32) -> Int32 { (sum + divisor/2)/divisor }
-    func sample(_ value: Float) -> Int32 {
-      if source.depth == .u8 { return Int32((value*255).rounded()) }
-      return rounded(Int32((value*65535).rounded())*range, 65535)
-    }
-    func output(_ value: Int32) -> Float {
-      if source.depth == .u8 { return Float(value)/255 }
-      return Float(rounded(value*65535,range))/65535
-    }
-    func row(_ y: Int) -> [SIMD4<Int32>] {
-      let y = min(height - 1, max(0, y))
-      return paddedColumns.map { x in
-        let p = source.pixel(x: min(width - 1, max(0, x)), y: y)
-        let a = sample(p.a)
-        return SIMD4(rounded(sample(p.r)*a, range),
-                     rounded(sample(p.g)*a, range),
-                     rounded(sample(p.b)*a, range), a)
-      }
-    }
-    var above = row(area.y-1), middle = row(area.y)
-    for y in area.y..<(area.y+area.height) {
-      try Task.checkCancellation()
-      let below = row(y+1)
-      for x in 0..<area.width {
-        let c = x+1
-        let sum = above[x] &+ (above[c] &* 2) &+ above[x+2]
-            &+ ((middle[x] &+ middle[c] &+ middle[x+2]) &* 2)
-            &+ below[x] &+ (below[c] &* 2) &+ below[x+2]
-        let alpha = rounded(sum.w, 14)
-        let p: Pixel
-        if alpha > 0 {
-          func channel(_ total: Int32) -> Float {
-            output(min(range,rounded(rounded(total,14)*range,alpha)))
-          }
-          p = Pixel(channel(sum.x),channel(sum.y),channel(sum.z),output(alpha))
-        } else {
-          p = .clear
-        }
-        result.setPixel(x: area.x+x, y: y, p)
-      }
-      above = middle
-      middle = below
-    }
-    return result
-  }
-
   static func radial(_ input:Input,settings s:ClassicDetailSettings,area b:IntRect)throws->[Sample] {
     let cap=s.radialQuality == .draft ? 16:s.radialQuality == .good ? 32:64
     try budget(b.width*b.height*(cap+1));let cx=Float(b.x)+Float(b.width)*Float(s.centerX),cy=Float(b.y)+Float(b.height)*Float(s.centerY),amount=Float(s.amount)
@@ -282,8 +178,8 @@ public enum ClassicDetailEngine {
     try s.validate(kind:kind)
     guard ClassicDetailSettings.depths(kind).contains(source.depth) else {throw CraftError.unsupported("\(kind.title) is unavailable at this document depth.")}
     let w=source.width,h=source.height,b=(area ?? IntRect(x:0,y:0,width:w,height:h)).clipped(toWidth:w,height:h),linear=source.depth == .f32
+    if kind == .blurMore { return try BlurMoreEngine.render(source, area: b) }
     guard w<=RasterFilterEngine.maximumPixels/h else{throw CraftError.unsupported("This filter supports up to8,388,608 pixels.")};if b.width==0 || b.height==0{return source}
-    if kind == .blurMore { return try blurMore(source, area: b) }
     var pixels=[Sample]();pixels.reserveCapacity(w*h)
     for y in 0..<h{try Task.checkCancellation();for x in 0..<w{let p=linear ? source.linearPixel(x:x,y:y):source.pixel(x:x,y:y);guard p.isFinite,max(abs(p.r),max(abs(p.g),abs(p.b)))<=1e12 else {throw CraftError.invalid("Filter input exceeds the supported numeric range.")};pixels.append(Sample(p.r,p.g,p.b,p.a))}}
     let input=Input(pixels:pixels,width:w,height:h);var output:[Sample]

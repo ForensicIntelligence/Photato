@@ -4,7 +4,7 @@ Build 893 registers 812 primary menu paths, 56 tools and 309 native API commands
 3,143 control constructions across 249 application files.
 Dynamic menus, conditional controls and supported settings still need reconciliation. [Inventory record](OUTPUT_CONTROL_INVENTORY_893.json)
 
-Build 902 has 81 recorded cases. Fifty pass and thirty-one fall below the threshold.
+The ledger has 83 recorded cases. Build 903 passes 35 retested cases across Blur More, Smart Filter controls, RGB8 Fill, saved selections and the Field Blur mask. The other 48 need current-build comparison. Build 902 recorded fifty passes and thirty-one cases below the threshold.
 
 | Measured operation | Cases | Evidence |
 | --- | ---: | --- |
@@ -14,7 +14,7 @@ Build 902 has 81 recorded cases. Fifty pass and thirty-one fall below the thresh
 | Field Blur at 5 pixels | 1 | All 10,000 output mask samples exact |
 | Custom Shape Blur and RGB32 merged PSD pixels | 17 | Five pass. The concave L matches RGB8, the editable RGB32 layer, and the stored RGB32 preview. The original two radius-five strict failures remain. |
 | Smart Filter visibility, mask and bypass | 4 | All 1,280 stored RGBA8 pixels match in each state, including visible Blur More and mask bypass. |
-| Blur More on ordinary pixel layers | 11 | All 93,540 pixels and 41,870 affected pixels match across RGB8, RGB16 and RGB32. |
+| Blur More on ordinary pixel layers | 13 | All 93,540 small-example pixels and all 25,180,162 pixels in two large RGB8 layers match. |
 | RGB8 Color Lookup adjustment layers | 3 | All color samples match for two owned LUTs and two inputs |
 | Opaque RGB16 PNG round trip, clockwise quarter turn and TIFF copy | 3 | All 65,536 output pixels exact in each case |
 | RGB16 and grayscale PNG with explicit opacity or transparency keys | 6 | Exact decoded colour and opacity in all six cases, including a reopened RGBA16 copy |
@@ -22,7 +22,7 @@ Build 902 has 81 recorded cases. Fifty pass and thirty-one fall below the thresh
 | Oblique RGB16 canvas rotation | 11 | Matching dimensions and remaining RGB16 sample differences, including eight line and impulse charts |
 
 Coverage still needs the context-dependent settings, additional formats and the two API entry points wherever supported.
-[Build 902 qualification](SOURCE_PUBLICATION_902.md) · [Rotation comparison](ROTATION_REFERENCE_METHODS_897.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
+[Build 903 qualification](SOURCE_PUBLICATION_903.md) · [Rotation comparison](ROTATION_REFERENCE_METHODS_897.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
 
 ## Acceptance
 

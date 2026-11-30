@@ -73,7 +73,10 @@ extension RasterFilter {
      "liquify": LiquifySettings.apiCapabilities,
      "cameraRaw": CameraRawSettings.apiCapabilities,
      "maximumLayerPixels": RasterFilterEngine.maximumPixels,
-     "largeBasicRasterFilters":["kinds":RasterFilterEngine.pagedFilterKinds.map(\.rawValue),
+     "largeBlurMore":["maximumDimension":Surface.maxDimension,"logicalMaximumPixels":Surface.maxPixels,
+       "workingDepths":[8,16,32],"sourceHaloPixels":1,
+       "behavior":"Uses the same RGB stencil for ordinary raster layers and editable Smart Filters. Bounded output patches retain selection coverage, transparency locks and stored samples outside the selection."],
+     "largeBasicRasterFilters":["kinds":RasterFilterEngine.pagedFilterKinds.filter{$0 != .blurMore}.map(\.rawValue),
        "maximumDimension":Surface.maxDimension,"logicalMaximumPixels":Surface.maxPixels,
        "maximumScratchPlaneBytes":RasterFilterEngine.maximumPagedScratchPlaneBytes,
        "scratchSampleBytes":32,"maximumTransferBytes":65_536,"maximumOutputPatchPixels":131_072,
@@ -81,7 +84,7 @@ extension RasterFilter {
        "limits":"The generic maximumLayerPixels value remains the common preparation limit for other filter families; auxiliary channels expose filtering under channels. smartFilters.largeRGBStacks describes editable large stacks. Per-plane4TiB is file admission, separate from simultaneous planes, final raster scratch, physical disk/RSS and mapped residency. Full dense90GP/performance/Photoshop kernels/platform qualification remain open."],
      "targets": "Image pixels by default or explicit target=pixels; explicit layerMask/smartFilterMask use maskTargets. Single unlocked raster layer or Smart Object, RGB composite; RGB8/16 encoded samples, RGB32 linear samples except Lens Blur (RGB8/16 only). Selection coverage and transparency locks are respected.",
      "history": "One cancellable prepared native edit. Preview never edits the document; Cancel discards it.",
-     "persistence": "Raster layers bake pixels; Smart Objects append editable filters in native15 archives (native19 for Liquify, native21 for Camera Raw, native25 for Puppet Warp, native26 for Perspective Warp, native29 for Blur Gallery, native30 for Lens Correction, native31 for Adaptive Wide Angle, native36 for Filter Gallery, native37 for photo detail, native38 for Lens Blur, native39 for distortions, native40 for Pixelate, native41 for Stylize, native42 for Render, native43 for Other/Video, native44 for Blur/Noise/Sharpen, native45 for Shadows/Highlights) and supported PSD/PSB descriptors. Liquify, Camera Raw, Puppet Warp, Perspective Warp Blur Gallery Lens Correction Adaptive Wide Angle Filter Gallery Smart Sharpen Reduce Noise Lens Blur distortion Pixelate Stylize (except Emboss) Render, Other/Video, Blur/Noise/Sharpen and Shadows/Highlights editable interchange with PSD/PSB is unsupported.",
+     "persistence": "Raster layers bake pixels; Smart Objects append editable filters in native15 archives (native19 for Liquify, native21 for Camera Raw, native25 for Puppet Warp, native26 for Perspective Warp, native29 for Blur Gallery, native30 for Lens Correction, native31 for Adaptive Wide Angle, native36 for Filter Gallery, native37 for photo detail, native38 for Lens Blur, native39 for distortions, native40 for Pixelate, native41 for Stylize, native42 for Render, native43 for Other/Video, native44 for Blur/Noise/Sharpen, native45 for Shadows/Highlights) and supported PSD/PSB descriptors. Liquify, Camera Raw, Puppet Warp, Perspective Warp Blur Gallery Lens Correction Adaptive Wide Angle Filter Gallery Smart Sharpen Reduce Noise Lens Blur distortion Pixelate Stylize (except Emboss) Render, Other/Video, Blur/Noise/Sharpen (except Blur More) and Shadows/Highlights editable interchange with PSD/PSB is unsupported.",
      "limitations": "Photoshop pixel equality unqualified. Gaussian uses three running-box passes; Motion Blur uses at most257 samples. Mask targets are limited to the eight kinds in maskTargets; other target/mode limits remain. Noise seed is a Photato parameter; Adobe actionJSON uses a fixed local seed."]
   }
 }

@@ -69,7 +69,7 @@ final class LargeSmartFilterWorkflowTests:XCTestCase {
       XCTAssertEqual(preview.0.statusCode,200)
       XCTAssertEqual(try LargeCompositionWorkflowTests().pixels(preview.1),try RasterIO.surface(XCTUnwrap(native.image)))
       let undo=try await helper.edit(service,shared,"history.undo");XCTAssertEqual(undo,200);XCTAssertEqual(shared.store.document,d)
-      let cap=try XCTUnwrap(SmartFilterStack.apiCapabilities["largeRGBStacks"]as?[String:Any]);XCTAssertEqual((cap["kinds"]as?[String])?.count,8)
+      let cap=try XCTUnwrap(SmartFilterStack.apiCapabilities["largeRGBStacks"]as?[String:Any]);XCTAssertEqual(cap["kinds"] as? [String], RasterFilterEngine.pagedFilterKinds.map(\.rawValue))
       XCTAssertEqual((SmartObject.apiCapabilities["largeRGBSources"]as?[String:Any])?["logicalMaximumPixels"]as?Int,Surface.maxPixels)
       XCTAssertEqual(EmbeddedSourceAPI.capabilities["maximumRGBSourcePixels"]as?Int,Surface.maxPixels)
     }

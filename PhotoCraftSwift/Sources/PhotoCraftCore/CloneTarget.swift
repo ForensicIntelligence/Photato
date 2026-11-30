@@ -41,7 +41,7 @@ extension ClonePainter {
   /// Shared storage expansion for a bounded paint operation, including region fills.
   package static func paintTarget(
     mask: Bool, bounds: IntRect?, on layer: inout Layer, clipping: IntRect,
-    preserveTransparency: Bool = false,
+    preserveTransparency: Bool = false, pagedStorage: Bool = false,
     render: (inout Surface, Transform2D, IntRect) throws -> Bool
   ) throws -> Bool {
     let original: Surface
@@ -69,7 +69,8 @@ extension ClonePainter {
     let storage = IntRect(x: x, y: y, width: right - x, height: bottom - y)
     let outside = mask ? layer.effectiveMaskProperties.outside : 0
     let fill = mask ? Pixel(outside, outside, outside) : Pixel.clear
-    var pixels = try original.expanded(to: storage, fill: fill, preservingFillBits: mask)
+    var pixels = pagedStorage && !mask ? try original.reframedExactly(bounds: storage, fill: fill)
+      : try original.expanded(to: storage, fill: fill, preservingFillBits: mask)
     let offset = Transform2D.translation(Double(x), Double(y))
     let grownTransform = transform * offset
     guard try render(&pixels, grownTransform, clipping) else { return false }

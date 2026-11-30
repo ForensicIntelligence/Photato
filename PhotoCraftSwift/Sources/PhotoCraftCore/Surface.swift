@@ -1857,7 +1857,9 @@ extension Surface {
     let rows=r.y/Self.tileSide...(r.y+r.height-1)/Self.tileSide
     return AnySequence(rows.lazy.flatMap { row in tiles.entries(in:(row*columns+firstColumn)..<(row*columns+lastColumn+1)) })
   }
-  func hasFeatherSamples(in region: IntRect) -> Bool {
+  func hasFeatherSamples(in region: IntRect) -> Bool { hasStoredTiles(in: region) }
+
+  func hasStoredTiles(in region: IntRect) -> Bool {
     tileCount > 0 && tilesIntersecting(region).first(where: { _ in true }) != nil
   }
 

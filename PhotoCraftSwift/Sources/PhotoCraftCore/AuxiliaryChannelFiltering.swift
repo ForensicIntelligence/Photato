@@ -3,7 +3,7 @@ import Foundation
 /// Scalar coverage preparation around the existing eight basic raster kernels.
 /// Display indication and spot-color metadata do not change stored filter input.
 public enum AuxiliaryChannelFiltering {
-  public static var kinds:[RasterFilter.Kind] {RasterFilterEngine.pagedFilterKinds}
+  public static var kinds:[RasterFilter.Kind] {PagedRasterFilters.kinds}
   public static let legacyBoundedAPIKinds:[RasterFilter.Kind] = [.liquify]
   public static func available(_ document:CraftDocument,target:ChannelPlaneTarget,kind:RasterFilter.Kind?=nil)->Bool {
     guard (try? document.channel(target)) != nil else{return false}

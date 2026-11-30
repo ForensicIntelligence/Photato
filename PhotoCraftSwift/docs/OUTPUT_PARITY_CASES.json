@@ -218,17 +218,17 @@
     },
     {
       "id": "rgb8-red-channel-normal-fill-component-red-white",
-      "build": 902,
+      "build": 903,
       "command": "edit.fill",
       "control": "Channels > Red, Edit > Fill > Normal",
       "adobeReference": "Photoshop 2026 version 27.2.0, saved PSD layer planes",
-      "photatoReference": "Photato build 902, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
       "settings": {
         "opacity": 1,
         "value": 1,
         "bitsPerChannel": 8
       },
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "rgb8RedChannelFill",
         "cases",
@@ -237,17 +237,17 @@
     },
     {
       "id": "rgb8-red-channel-normal-fill-component-red-white-50",
-      "build": 902,
+      "build": 903,
       "command": "edit.fill",
       "control": "Channels > Red, Edit > Fill > Normal",
       "adobeReference": "Photoshop 2026 version 27.2.0, saved PSD layer planes",
-      "photatoReference": "Photato build 902, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
       "settings": {
         "opacity": 0.5,
         "value": 1,
         "bitsPerChannel": 8
       },
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "rgb8RedChannelFill",
         "cases",
@@ -256,17 +256,17 @@
     },
     {
       "id": "rgb8-red-channel-normal-fill-ramp-red-white-50",
-      "build": 902,
+      "build": 903,
       "command": "edit.fill",
       "control": "Channels > Red, Edit > Fill > Normal",
       "adobeReference": "Photoshop 2026 version 27.2.0, saved PSD layer planes",
-      "photatoReference": "Photato build 902, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
       "settings": {
         "opacity": 0.5,
         "value": 1,
         "bitsPerChannel": 8
       },
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "rgb8RedChannelFill",
         "cases",
@@ -275,17 +275,17 @@
     },
     {
       "id": "rgb8-red-channel-normal-fill-ramp-red-white-33",
-      "build": 902,
+      "build": 903,
       "command": "edit.fill",
       "control": "Channels > Red, Edit > Fill > Normal",
       "adobeReference": "Photoshop 2026 version 27.2.0, saved PSD layer planes",
-      "photatoReference": "Photato build 902, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
       "settings": {
         "opacity": 0.33,
         "value": 1,
         "bitsPerChannel": 8
       },
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "rgb8RedChannelFill",
         "cases",
@@ -294,17 +294,17 @@
     },
     {
       "id": "rgb8-red-channel-normal-fill-ramp-red-black-50",
-      "build": 902,
+      "build": 903,
       "command": "edit.fill",
       "control": "Channels > Red, Edit > Fill > Normal",
       "adobeReference": "Photoshop 2026 version 27.2.0, saved PSD layer planes",
-      "photatoReference": "Photato build 902, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
       "settings": {
         "opacity": 0.5,
         "value": 0,
         "bitsPerChannel": 8
       },
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "rgb8RedChannelFill",
         "cases",
@@ -388,16 +388,16 @@
     },
     {
       "id": "saved-selection-load-add-8",
-      "build": 902,
+      "build": 903,
       "command": "select.loadSelection",
       "control": "Select > Load Selection > Add",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 902, quantized selection coverage, both architectures",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
       "settings": {
         "mode": "add",
         "documentDepth": 8
       },
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "load-add-8"
@@ -405,16 +405,16 @@
     },
     {
       "id": "saved-selection-load-subtract-8",
-      "build": 902,
+      "build": 903,
       "command": "select.loadSelection",
       "control": "Select > Load Selection > Subtract",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 902, quantized selection coverage, both architectures",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
       "settings": {
         "mode": "subtract",
         "documentDepth": 8
       },
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "load-subtract-8"
@@ -422,16 +422,16 @@
     },
     {
       "id": "saved-selection-load-intersect-8",
-      "build": 902,
+      "build": 903,
       "command": "select.loadSelection",
       "control": "Select > Load Selection > Intersect",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 902, quantized selection coverage, both architectures",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
       "settings": {
         "mode": "intersect",
         "documentDepth": 8
       },
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "load-intersect-8"
@@ -439,16 +439,16 @@
     },
     {
       "id": "saved-selection-load-add-16",
-      "build": 902,
+      "build": 903,
       "command": "select.loadSelection",
       "control": "Select > Load Selection > Add",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 902, quantized selection coverage, both architectures",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
       "settings": {
         "mode": "add",
         "documentDepth": 16
       },
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "load-add-16"
@@ -456,16 +456,16 @@
     },
     {
       "id": "saved-selection-load-subtract-16",
-      "build": 902,
+      "build": 903,
       "command": "select.loadSelection",
       "control": "Select > Load Selection > Subtract",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 902, quantized selection coverage, both architectures",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
       "settings": {
         "mode": "subtract",
         "documentDepth": 16
       },
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "load-subtract-16"
@@ -473,16 +473,16 @@
     },
     {
       "id": "saved-selection-load-intersect-16",
-      "build": 902,
+      "build": 903,
       "command": "select.loadSelection",
       "control": "Select > Load Selection > Intersect",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 902, quantized selection coverage, both architectures",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
       "settings": {
         "mode": "intersect",
         "documentDepth": 16
       },
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "load-intersect-16"
@@ -490,16 +490,16 @@
     },
     {
       "id": "saved-selection-load-add-32",
-      "build": 902,
+      "build": 903,
       "command": "select.loadSelection",
       "control": "Select > Load Selection > Add",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 902, quantized selection coverage, both architectures",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
       "settings": {
         "mode": "add",
         "documentDepth": 32
       },
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "load-add-32"
@@ -507,16 +507,16 @@
     },
     {
       "id": "saved-selection-load-subtract-32",
-      "build": 902,
+      "build": 903,
       "command": "select.loadSelection",
       "control": "Select > Load Selection > Subtract",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 902, quantized selection coverage, both architectures",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
       "settings": {
         "mode": "subtract",
         "documentDepth": 32
       },
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "load-subtract-32"
@@ -524,16 +524,16 @@
     },
     {
       "id": "saved-selection-load-intersect-32",
-      "build": 902,
+      "build": 903,
       "command": "select.loadSelection",
       "control": "Select > Load Selection > Intersect",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 902, quantized selection coverage, both architectures",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
       "settings": {
         "mode": "intersect",
         "documentDepth": 32
       },
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "load-intersect-32"
@@ -541,16 +541,16 @@
     },
     {
       "id": "saved-selection-save-add-8",
-      "build": 902,
+      "build": 903,
       "command": "select.saveSelection",
       "control": "Select > Save Selection > Add",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 902, quantized selection coverage, both architectures",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
       "settings": {
         "mode": "add",
         "documentDepth": 8
       },
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "save-add-8"
@@ -558,16 +558,16 @@
     },
     {
       "id": "saved-selection-save-subtract-8",
-      "build": 902,
+      "build": 903,
       "command": "select.saveSelection",
       "control": "Select > Save Selection > Subtract",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 902, quantized selection coverage, both architectures",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
       "settings": {
         "mode": "subtract",
         "documentDepth": 8
       },
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "save-subtract-8"
@@ -575,16 +575,16 @@
     },
     {
       "id": "saved-selection-save-intersect-8",
-      "build": 902,
+      "build": 903,
       "command": "select.saveSelection",
       "control": "Select > Save Selection > Intersect",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 902, quantized selection coverage, both architectures",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
       "settings": {
         "mode": "intersect",
         "documentDepth": 8
       },
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "save-intersect-8"
@@ -592,16 +592,16 @@
     },
     {
       "id": "field-blur-save-mask-5",
-      "build": 902,
+      "build": 903,
       "command": "filter.blurGallery.fieldBlur",
       "control": "Field Blur > Save Mask to Channels",
-      "adobeReference": "Photoshop 2026, owned 100 × 100 test",
-      "photatoReference": "Photato build 902, mask samples, both architectures",
+      "adobeReference": "Photoshop 2026, owned 100 \u00d7 100 test",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
       "settings": {
         "amount": 5
       },
       "affectedArea": "whole output",
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "field-5"
@@ -612,7 +612,7 @@
       "build": 902,
       "command": "image.rotation.arbitrary",
       "control": "Image > Image Rotation > Arbitrary",
-      "source": "Owned 960 × 640 RGB16 chart",
+      "source": "Owned 960 \u00d7 640 RGB16 chart",
       "settings": {
         "signedDegrees": 30,
         "profile": "sRGB IEC61966-2.1",
@@ -637,7 +637,7 @@
       "build": 902,
       "command": "image.rotation.arbitrary",
       "control": "Image > Image Rotation > Arbitrary",
-      "source": "Owned 960 × 640 RGB16 chart",
+      "source": "Owned 960 \u00d7 640 RGB16 chart",
       "settings": {
         "signedDegrees": -30,
         "profile": "sRGB IEC61966-2.1",
@@ -662,7 +662,7 @@
       "build": 902,
       "command": "image.rotation.arbitrary",
       "control": "Image > Image Rotation > Arbitrary",
-      "source": "Owned 960 × 640 RGB16 chart",
+      "source": "Owned 960 \u00d7 640 RGB16 chart",
       "settings": {
         "signedDegrees": 17.5,
         "profile": "sRGB IEC61966-2.1",
@@ -687,7 +687,7 @@
       "build": 902,
       "command": "file.open",
       "control": "File > Open and Save a Copy",
-      "source": "Owned 256 × 256 RGB16 chart with every component level",
+      "source": "Owned 256 \u00d7 256 RGB16 chart with every component level",
       "settings": {
         "profile": "sRGB IEC61966-2.1",
         "depth": 16
@@ -706,8 +706,8 @@
       "id": "rgb16-png-clockwise90",
       "build": 902,
       "command": "image.imageRotation.90cw",
-      "control": "Image > Image Rotation > 90° Clockwise",
-      "source": "Owned 256 × 256 RGB16 chart with every component level",
+      "control": "Image > Image Rotation > 90\u00b0 Clockwise",
+      "source": "Owned 256 \u00d7 256 RGB16 chart with every component level",
       "settings": {
         "profile": "sRGB IEC61966-2.1",
         "depth": 16
@@ -727,7 +727,7 @@
       "build": 902,
       "command": "file.saveACopy",
       "control": "File > Save a Copy > TIFF",
-      "source": "Owned 256 × 256 opaque RGB16 PNG chart",
+      "source": "Owned 256 \u00d7 256 opaque RGB16 PNG chart",
       "settings": {
         "depth": 16,
         "profile": "sRGB IEC61966-2.1",
@@ -750,7 +750,7 @@
       "build": 902,
       "command": "file.open",
       "control": "File > Open and Save a Copy > RGBA16 PNG",
-      "source": "Owned 256 × 256 RGB16 PNG with an explicit opacity plane",
+      "source": "Owned 256 \u00d7 256 RGB16 PNG with an explicit opacity plane",
       "settings": {
         "depth": 16,
         "profile": "sRGB IEC61966-2.1",
@@ -877,7 +877,7 @@
       "build": 902,
       "command": "image.rotation.arbitrary",
       "control": "Image > Image Rotation > Arbitrary",
-      "source": "Owned 256 × 192 RGB16 impulse and line chart",
+      "source": "Owned 256 \u00d7 192 RGB16 impulse and line chart",
       "settings": {
         "signedDegrees": 30.0,
         "profile": "sRGB IEC61966-2.1",
@@ -902,7 +902,7 @@
       "build": 902,
       "command": "image.rotation.arbitrary",
       "control": "Image > Image Rotation > Arbitrary",
-      "source": "Owned 256 × 192 RGB16 impulse and line chart",
+      "source": "Owned 256 \u00d7 192 RGB16 impulse and line chart",
       "settings": {
         "signedDegrees": -30.0,
         "profile": "sRGB IEC61966-2.1",
@@ -927,7 +927,7 @@
       "build": 902,
       "command": "image.rotation.arbitrary",
       "control": "Image > Image Rotation > Arbitrary",
-      "source": "Owned 257 × 193 RGB16 impulse and line chart",
+      "source": "Owned 257 \u00d7 193 RGB16 impulse and line chart",
       "settings": {
         "signedDegrees": 30.0,
         "profile": "sRGB IEC61966-2.1",
@@ -952,7 +952,7 @@
       "build": 902,
       "command": "image.rotation.arbitrary",
       "control": "Image > Image Rotation > Arbitrary",
-      "source": "Owned 257 × 193 RGB16 impulse and line chart",
+      "source": "Owned 257 \u00d7 193 RGB16 impulse and line chart",
       "settings": {
         "signedDegrees": -30.0,
         "profile": "sRGB IEC61966-2.1",
@@ -977,7 +977,7 @@
       "build": 902,
       "command": "image.rotation.arbitrary",
       "control": "Image > Image Rotation > Arbitrary",
-      "source": "Owned 256 × 192 RGB16 impulse and line chart",
+      "source": "Owned 256 \u00d7 192 RGB16 impulse and line chart",
       "settings": {
         "signedDegrees": 17.5,
         "profile": "sRGB IEC61966-2.1",
@@ -1002,7 +1002,7 @@
       "build": 902,
       "command": "image.rotation.arbitrary",
       "control": "Image > Image Rotation > Arbitrary",
-      "source": "Owned 256 × 192 RGB16 impulse and line chart",
+      "source": "Owned 256 \u00d7 192 RGB16 impulse and line chart",
       "settings": {
         "signedDegrees": -17.5,
         "profile": "sRGB IEC61966-2.1",
@@ -1027,7 +1027,7 @@
       "build": 902,
       "command": "image.rotation.arbitrary",
       "control": "Image > Image Rotation > Arbitrary",
-      "source": "Owned 256 × 192 RGB16 impulse and line chart",
+      "source": "Owned 256 \u00d7 192 RGB16 impulse and line chart",
       "settings": {
         "signedDegrees": 45.0,
         "profile": "sRGB IEC61966-2.1",
@@ -1052,7 +1052,7 @@
       "build": 902,
       "command": "image.rotation.arbitrary",
       "control": "Image > Image Rotation > Arbitrary",
-      "source": "Owned 256 × 192 RGB16 impulse and line chart",
+      "source": "Owned 256 \u00d7 192 RGB16 impulse and line chart",
       "settings": {
         "signedDegrees": -45.0,
         "profile": "sRGB IEC61966-2.1",
@@ -1077,7 +1077,7 @@
       "build": 902,
       "command": "layer.newAdjustmentLayer.colorLookup",
       "control": "Layer > New Adjustment Layer > Color Lookup",
-      "source": "Owned 256 × 128 opaque RGB8 Photoshop-saved synthetic image",
+      "source": "Owned 256 \u00d7 128 opaque RGB8 Photoshop-saved synthetic image",
       "settings": {
         "interpolation": "tetrahedral",
         "dither": false,
@@ -1100,7 +1100,7 @@
       "build": 902,
       "command": "layer.newAdjustmentLayer.colorLookup",
       "control": "Layer > New Adjustment Layer > Color Lookup",
-      "source": "Owned 256 × 128 opaque RGB8 Photoshop-saved synthetic image",
+      "source": "Owned 256 \u00d7 128 opaque RGB8 Photoshop-saved synthetic image",
       "settings": {
         "interpolation": "tetrahedral",
         "dither": false,
@@ -1123,7 +1123,7 @@
       "build": 902,
       "command": "layer.newAdjustmentLayer.colorLookup",
       "control": "Layer > New Adjustment Layer > Color Lookup",
-      "source": "Owned 256 × 128 opaque RGB8 Photoshop-saved synthetic image",
+      "source": "Owned 256 \u00d7 128 opaque RGB8 Photoshop-saved synthetic image",
       "settings": {
         "interpolation": "tetrahedral",
         "dither": false,
@@ -1146,7 +1146,7 @@
       "build": 902,
       "command": "filter.blur.shapeBlur",
       "control": "Filter > Blur > Shape Blur",
-      "source": "Owned 100 × 100 black RGB canvas with an opaque white impulse at (50, 50)",
+      "source": "Owned 100 \u00d7 100 black RGB canvas with an opaque white impulse at (50, 50)",
       "settings": {
         "radius": 5,
         "bitDepth": 8,
@@ -1180,7 +1180,7 @@
       "build": 902,
       "command": "filter.blur.shapeBlur",
       "control": "Filter > Blur > Shape Blur",
-      "source": "Owned 100 × 100 black RGB canvas with an opaque white impulse at (50, 50)",
+      "source": "Owned 100 \u00d7 100 black RGB canvas with an opaque white impulse at (50, 50)",
       "settings": {
         "radius": 5,
         "bitDepth": 32,
@@ -1214,7 +1214,7 @@
       "build": 902,
       "command": "filter.blur.shapeBlur",
       "control": "Filter > Blur > Shape Blur",
-      "source": "Owned 100 × 100 black RGB canvas with an opaque white impulse at (50, 50)",
+      "source": "Owned 100 \u00d7 100 black RGB canvas with an opaque white impulse at (50, 50)",
       "settings": {
         "radius": 5,
         "bitDepth": 8,
@@ -1261,7 +1261,7 @@
       "build": 902,
       "command": "filter.blur.shapeBlur",
       "control": "Filter > Blur > Shape Blur",
-      "source": "Owned 100 × 100 black RGB canvas with an opaque white impulse at (50, 50)",
+      "source": "Owned 100 \u00d7 100 black RGB canvas with an opaque white impulse at (50, 50)",
       "settings": {
         "radius": 5,
         "bitDepth": 8,
@@ -1296,7 +1296,7 @@
       "build": 902,
       "command": "filter.blur.shapeBlur",
       "control": "Filter > Blur > Shape Blur",
-      "source": "Owned 100 × 100 black RGB canvas with an opaque white impulse at (50, 50)",
+      "source": "Owned 100 \u00d7 100 black RGB canvas with an opaque white impulse at (50, 50)",
       "settings": {
         "radius": 6,
         "bitDepth": 8,
@@ -1331,7 +1331,7 @@
       "build": 902,
       "command": "filter.blur.shapeBlur",
       "control": "Filter > Blur > Shape Blur",
-      "source": "Owned 100 × 100 black RGB canvas with an opaque white impulse at (50, 50)",
+      "source": "Owned 100 \u00d7 100 black RGB canvas with an opaque white impulse at (50, 50)",
       "settings": {
         "radius": 7,
         "bitDepth": 8,
@@ -1370,7 +1370,7 @@
       "build": 902,
       "command": "filter.blur.shapeBlur",
       "control": "Filter > Blur > Shape Blur and Save a Copy",
-      "source": "Owned 100 × 100 black RGB canvas with an opaque white impulse at (50, 50)",
+      "source": "Owned 100 \u00d7 100 black RGB canvas with an opaque white impulse at (50, 50)",
       "settings": {
         "radius": 5,
         "bitDepth": 32,
@@ -1405,7 +1405,7 @@
       "build": 902,
       "command": "filter.blur.shapeBlur",
       "control": "Filter > Blur > Shape Blur",
-      "source": "Owned 100 × 100 black RGB canvas with an opaque white impulse at (50, 50)",
+      "source": "Owned 100 \u00d7 100 black RGB canvas with an opaque white impulse at (50, 50)",
       "settings": {
         "radius": 6,
         "bitDepth": 32,
@@ -1440,7 +1440,7 @@
       "build": 902,
       "command": "filter.blur.shapeBlur",
       "control": "Filter > Blur > Shape Blur and Save a Copy",
-      "source": "Owned 100 × 100 black RGB canvas with an opaque white impulse at (50, 50)",
+      "source": "Owned 100 \u00d7 100 black RGB canvas with an opaque white impulse at (50, 50)",
       "settings": {
         "radius": 6,
         "bitDepth": 32,
@@ -1475,7 +1475,7 @@
       "build": 902,
       "command": "filter.blur.shapeBlur",
       "control": "Filter > Blur > Shape Blur",
-      "source": "Owned 100 × 100 black RGB canvas with an opaque white impulse at (50, 50)",
+      "source": "Owned 100 \u00d7 100 black RGB canvas with an opaque white impulse at (50, 50)",
       "settings": {
         "radius": 17,
         "bitDepth": 32,
@@ -1510,7 +1510,7 @@
       "build": 902,
       "command": "filter.blur.shapeBlur",
       "control": "Filter > Blur > Shape Blur and Save a Copy",
-      "source": "Owned 100 × 100 black RGB canvas with an opaque white impulse at (50, 50)",
+      "source": "Owned 100 \u00d7 100 black RGB canvas with an opaque white impulse at (50, 50)",
       "settings": {
         "radius": 17,
         "bitDepth": 32,
@@ -1545,7 +1545,7 @@
       "build": 902,
       "command": "filter.blur.shapeBlur",
       "control": "Filter > Blur > Shape Blur",
-      "source": "Owned 100 × 100 black RGB canvas with an opaque white impulse at (50, 50)",
+      "source": "Owned 100 \u00d7 100 black RGB canvas with an opaque white impulse at (50, 50)",
       "settings": {
         "radius": 5,
         "bitDepth": 32,
@@ -1580,7 +1580,7 @@
       "build": 902,
       "command": "filter.blur.shapeBlur",
       "control": "Filter > Blur > Shape Blur and Save a Copy",
-      "source": "Owned 100 × 100 black RGB canvas with an opaque white impulse at (50, 50)",
+      "source": "Owned 100 \u00d7 100 black RGB canvas with an opaque white impulse at (50, 50)",
       "settings": {
         "radius": 5,
         "bitDepth": 32,
@@ -1615,7 +1615,7 @@
       "build": 902,
       "command": "filter.blur.shapeBlur",
       "control": "Filter > Blur > Shape Blur",
-      "source": "Owned 100 × 100 black RGB canvas with an opaque white impulse at (50, 50)",
+      "source": "Owned 100 \u00d7 100 black RGB canvas with an opaque white impulse at (50, 50)",
       "settings": {
         "radius": 7,
         "bitDepth": 32,
@@ -1654,7 +1654,7 @@
       "build": 902,
       "command": "filter.blur.shapeBlur",
       "control": "Filter > Blur > Shape Blur and Save a Copy",
-      "source": "Owned 100 × 100 black RGB canvas with an opaque white impulse at (50, 50)",
+      "source": "Owned 100 \u00d7 100 black RGB canvas with an opaque white impulse at (50, 50)",
       "settings": {
         "radius": 7,
         "bitDepth": 32,
@@ -1693,7 +1693,7 @@
       "build": 902,
       "command": "filter.blur.shapeBlur",
       "control": "Filter > Blur > Shape Blur",
-      "source": "Owned 100 × 100 black RGB canvas with an opaque white impulse at (50, 50)",
+      "source": "Owned 100 \u00d7 100 black RGB canvas with an opaque white impulse at (50, 50)",
       "settings": {
         "radius": 5,
         "bitDepth": 32,
@@ -1740,7 +1740,7 @@
       "build": 902,
       "command": "filter.blur.shapeBlur",
       "control": "Filter > Blur > Shape Blur and Save a Copy",
-      "source": "Owned 100 × 100 black RGB canvas with an opaque white impulse at (50, 50)",
+      "source": "Owned 100 \u00d7 100 black RGB canvas with an opaque white impulse at (50, 50)",
       "settings": {
         "radius": 5,
         "bitDepth": 32,
@@ -1784,18 +1784,18 @@
     },
     {
       "id": "smart-filter-blur-more-stack-disabled",
-      "build": 902,
+      "build": 903,
       "command": "layer.smartFilter.disableSmartFilters",
       "control": "Disable Smart Filters",
-      "source": "Owned 40 × 32 RGB8 color chart with opaque and translucent pixels in an embedded Smart Object",
+      "source": "Owned 40 \u00d7 32 RGB8 color chart with opaque and translucent pixels in an embedded Smart Object",
       "settings": {
         "filter": "Blur More",
         "state": "Stack-Disabled",
         "domain": "Stored RGB8 and alpha in a flattened comparison copy"
       },
       "adobeReference": "Photoshop 2026 desktop Smart Filters and Save a Copy as PSD",
-      "photatoReference": "Both Photato 902 optimized slices, shared Command, Renderer and PSDCodec output",
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "smartFilterControls",
         "storedMergedRGBA8",
@@ -1804,18 +1804,18 @@
     },
     {
       "id": "smart-filter-blur-more-black-mask",
-      "build": 902,
+      "build": 903,
       "command": "filter.blur.blurMore",
       "control": "Blur More with a fully black enabled Filter Mask",
-      "source": "Owned 40 × 32 RGB8 color chart with opaque and translucent pixels in an embedded Smart Object",
+      "source": "Owned 40 \u00d7 32 RGB8 color chart with opaque and translucent pixels in an embedded Smart Object",
       "settings": {
         "filter": "Blur More",
         "state": "Black-Mask",
         "domain": "Stored RGB8 and alpha in a flattened comparison copy"
       },
       "adobeReference": "Photoshop 2026 desktop Smart Filters and Save a Copy as PSD",
-      "photatoReference": "Both Photato 902 optimized slices, shared Command, Renderer and PSDCodec output",
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "smartFilterControls",
         "storedMergedRGBA8",
@@ -1824,18 +1824,18 @@
     },
     {
       "id": "smart-filter-blur-more-visible",
-      "build": 902,
+      "build": 903,
       "command": "filter.blur.blurMore",
       "control": "Visible Blur More Smart Filter",
-      "source": "Owned 40 × 32 RGB8 color chart with opaque and translucent pixels in an embedded Smart Object",
+      "source": "Owned 40 \u00d7 32 RGB8 color chart with opaque and translucent pixels in an embedded Smart Object",
       "settings": {
         "filter": "Blur More",
         "state": "Visible",
         "domain": "Stored RGB8 and alpha in a flattened comparison copy"
       },
       "adobeReference": "Photoshop 2026 desktop Smart Filters and Save a Copy as PSD",
-      "photatoReference": "Both Photato 902 optimized slices, shared Command, Renderer and PSDCodec output",
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "smartFilterControls",
         "storedMergedRGBA8",
@@ -1844,18 +1844,18 @@
     },
     {
       "id": "smart-filter-blur-more-black-mask-bypassed",
-      "build": 902,
+      "build": 903,
       "command": "layer.smartFilter.disableFilterMask",
       "control": "Disable Filter Mask over Blur More",
-      "source": "Owned 40 × 32 RGB8 color chart with opaque and translucent pixels in an embedded Smart Object",
+      "source": "Owned 40 \u00d7 32 RGB8 color chart with opaque and translucent pixels in an embedded Smart Object",
       "settings": {
         "filter": "Blur More",
         "state": "Black-Mask-Bypassed",
         "domain": "Stored RGB8 and alpha in a flattened comparison copy"
       },
       "adobeReference": "Photoshop 2026 desktop Smart Filters and Save a Copy as PSD",
-      "photatoReference": "Both Photato 902 optimized slices, shared Command, Renderer and PSDCodec output",
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "smartFilterControls",
         "storedMergedRGBA8",
@@ -1864,7 +1864,7 @@
     },
     {
       "id": "blur-more-raster-alpha16",
-      "build": 902,
+      "build": 903,
       "command": "filter.blur.blurMore",
       "control": "Blur More on RGB16 translucent chart",
       "source": "Owned RGB16 translucent chart",
@@ -1874,8 +1874,8 @@
         "selection": "Full layer"
       },
       "adobeReference": "Photoshop 2026 pixel layer in Save a Copy PSD, independently decoded",
-      "photatoReference": "Both Photato 902 optimized slices, RasterFilterEngine and editable layer samples",
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "blurMore",
         "pixelLayers",
@@ -1884,7 +1884,7 @@
     },
     {
       "id": "blur-more-raster-alpha8",
-      "build": 902,
+      "build": 903,
       "command": "filter.blur.blurMore",
       "control": "Blur More on RGB8 translucent chart",
       "source": "Owned RGB8 translucent chart",
@@ -1894,8 +1894,8 @@
         "selection": "Full layer"
       },
       "adobeReference": "Photoshop 2026 pixel layer in Save a Copy PSD, independently decoded",
-      "photatoReference": "Both Photato 902 optimized slices, RasterFilterEngine and editable layer samples",
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "blurMore",
         "pixelLayers",
@@ -1904,7 +1904,7 @@
     },
     {
       "id": "blur-more-raster-atlas-alpha32",
-      "build": 902,
+      "build": 903,
       "command": "filter.blur.blurMore",
       "control": "Blur More on RGB32 sparse opacity impulses",
       "source": "Owned RGB32 sparse opacity impulses",
@@ -1914,8 +1914,8 @@
         "selection": "Full layer"
       },
       "adobeReference": "Photoshop 2026 pixel layer in Save a Copy PSD, independently decoded",
-      "photatoReference": "Both Photato 902 optimized slices, RasterFilterEngine and editable layer samples",
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "blurMore",
         "pixelLayers",
@@ -1924,7 +1924,7 @@
     },
     {
       "id": "blur-more-raster-atlas-opaque32",
-      "build": 902,
+      "build": 903,
       "command": "filter.blur.blurMore",
       "control": "Blur More on RGB32 isolated colour impulses",
       "source": "Owned RGB32 isolated colour impulses",
@@ -1934,8 +1934,8 @@
         "selection": "Full layer"
       },
       "adobeReference": "Photoshop 2026 pixel layer in Save a Copy PSD, independently decoded",
-      "photatoReference": "Both Photato 902 optimized slices, RasterFilterEngine and editable layer samples",
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "blurMore",
         "pixelLayers",
@@ -1944,7 +1944,7 @@
     },
     {
       "id": "blur-more-raster-atlas-pairs32",
-      "build": 902,
+      "build": 903,
       "command": "filter.blur.blurMore",
       "control": "Blur More on RGB32 paired colour impulses",
       "source": "Owned RGB32 paired colour impulses",
@@ -1954,8 +1954,8 @@
         "selection": "Full layer"
       },
       "adobeReference": "Photoshop 2026 pixel layer in Save a Copy PSD, independently decoded",
-      "photatoReference": "Both Photato 902 optimized slices, RasterFilterEngine and editable layer samples",
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "blurMore",
         "pixelLayers",
@@ -1964,7 +1964,7 @@
     },
     {
       "id": "blur-more-raster-dense-alpha32",
-      "build": 902,
+      "build": 903,
       "command": "filter.blur.blurMore",
       "control": "Blur More on RGB32 dense translucent chart",
       "source": "Owned RGB32 dense translucent chart",
@@ -1974,8 +1974,8 @@
         "selection": "Full layer"
       },
       "adobeReference": "Photoshop 2026 pixel layer in Save a Copy PSD, independently decoded",
-      "photatoReference": "Both Photato 902 optimized slices, RasterFilterEngine and editable layer samples",
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "blurMore",
         "pixelLayers",
@@ -1984,7 +1984,7 @@
     },
     {
       "id": "blur-more-raster-dense-opaque32",
-      "build": 902,
+      "build": 903,
       "command": "filter.blur.blurMore",
       "control": "Blur More on RGB32 dense opaque chart",
       "source": "Owned RGB32 dense opaque chart",
@@ -1994,8 +1994,8 @@
         "selection": "Full layer"
       },
       "adobeReference": "Photoshop 2026 pixel layer in Save a Copy PSD, independently decoded",
-      "photatoReference": "Both Photato 902 optimized slices, RasterFilterEngine and editable layer samples",
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "blurMore",
         "pixelLayers",
@@ -2004,7 +2004,7 @@
     },
     {
       "id": "blur-more-raster-impulse32",
-      "build": 902,
+      "build": 903,
       "command": "filter.blur.blurMore",
       "control": "Blur More on RGB32 opaque impulse",
       "source": "Owned RGB32 opaque impulse",
@@ -2014,8 +2014,8 @@
         "selection": "Full layer"
       },
       "adobeReference": "Photoshop 2026 pixel layer in Save a Copy PSD, independently decoded",
-      "photatoReference": "Both Photato 902 optimized slices, RasterFilterEngine and editable layer samples",
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "blurMore",
         "pixelLayers",
@@ -2024,7 +2024,7 @@
     },
     {
       "id": "blur-more-raster-impulse8",
-      "build": 902,
+      "build": 903,
       "command": "filter.blur.blurMore",
       "control": "Blur More on RGB8 impulse",
       "source": "Owned RGB8 impulse",
@@ -2034,8 +2034,8 @@
         "selection": "Full layer"
       },
       "adobeReference": "Photoshop 2026 pixel layer in Save a Copy PSD, independently decoded",
-      "photatoReference": "Both Photato 902 optimized slices, RasterFilterEngine and editable layer samples",
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "blurMore",
         "pixelLayers",
@@ -2044,7 +2044,7 @@
     },
     {
       "id": "blur-more-raster-selected8",
-      "build": 902,
+      "build": 903,
       "command": "filter.blur.blurMore",
       "control": "Blur More on RGB8 rectangular selection",
       "source": "Owned RGB8 rectangular selection",
@@ -2059,8 +2059,8 @@
         }
       },
       "adobeReference": "Photoshop 2026 pixel layer in Save a Copy PSD, independently decoded",
-      "photatoReference": "Both Photato 902 optimized slices, RasterFilterEngine and editable layer samples",
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "blurMore",
         "pixelLayers",
@@ -2069,7 +2069,7 @@
     },
     {
       "id": "blur-more-raster-sparse8",
-      "build": 902,
+      "build": 903,
       "command": "filter.blur.blurMore",
       "control": "Blur More on RGB8 sparse transparency",
       "source": "Owned RGB8 sparse transparency",
@@ -2079,12 +2079,56 @@
         "selection": "Full layer"
       },
       "adobeReference": "Photoshop 2026 pixel layer in Save a Copy PSD, independently decoded",
-      "photatoReference": "Both Photato 902 optimized slices, RasterFilterEngine and editable layer samples",
-      "receipt": "SOURCE_PUBLICATION_902.json",
+      "photatoReference": "Both Photato 903 optimized slices replayed the same reference",
+      "receipt": "SOURCE_PUBLICATION_903.json",
       "receiptResult": [
         "blurMore",
         "pixelLayers",
         "Adobe-Sparse8"
+      ]
+    },
+    {
+      "id": "blur-more-raster-large-opaque",
+      "build": 903,
+      "command": "filter.blur.blurMore",
+      "control": "Blur More on a large opaque RGB8 layer",
+      "source": "Owned 4097 by 3073 sRGB opaque RGB8 chart",
+      "settings": {
+        "filter": "Blur More",
+        "depth": 8,
+        "selection": "Full layer"
+      },
+      "adobeReference": "Photoshop 2026 Save a Copy PSD decoded independently",
+      "photatoReference": "Both optimized Photato 903 slices, including stored samples in the exported PSD",
+      "receipt": "SOURCE_PUBLICATION_903.json",
+      "receiptResult": [
+        "largeBlurMore",
+        "captures",
+        "Opaque",
+        "cases",
+        "Whole"
+      ]
+    },
+    {
+      "id": "blur-more-raster-large-opacity",
+      "build": 903,
+      "command": "filter.blur.blurMore",
+      "control": "Blur More on a large translucent RGB8 layer",
+      "source": "Owned 4097 by 3073 sRGB translucent RGB8 chart",
+      "settings": {
+        "filter": "Blur More",
+        "depth": 8,
+        "selection": "Full layer"
+      },
+      "adobeReference": "Photoshop 2026 Save a Copy PSD decoded independently",
+      "photatoReference": "Both optimized Photato 903 slices, including stored samples in the exported PSD",
+      "receipt": "SOURCE_PUBLICATION_903.json",
+      "receiptResult": [
+        "largeBlurMore",
+        "captures",
+        "Opacity",
+        "cases",
+        "Whole"
       ]
     }
   ]
