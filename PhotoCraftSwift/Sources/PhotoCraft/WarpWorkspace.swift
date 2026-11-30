@@ -189,20 +189,41 @@ enum CylinderHandle: CaseIterable {
     guard !closed else{return}
     if let pathContext { refreshPaths(pathContext); return }
     guard let layer else { return }
-    task?.cancel();edit=nil;error=nil;rendering=true;generation += 1
-    let token=generation,source=source,layerID=layer.id,value=settings,needOriginal=originalImage == nil
-    task=Task { [weak self] in
+    edit = nil
+    error = nil
+    generation += 1
+    // A drag can submit controls faster than a render completes. Publish the
+    // frame in flight, then render the most recent controls once.
+    if !rendering { prepareLayer(layer.id) }
+  }
+  private func prepareLayer(_ layerID: UUID) {
+    rendering = true
+    let token = generation, source = source, value = settings
+    let needOriginal = originalImage == nil
+    task = Task { [weak self] in
       do {
-        try await Task.sleep(for:.milliseconds(80))
-        let worker=Task.detached(priority:.userInitiated) { () throws -> (WarpEdit,CGImage,CGImage?) in
-          let edit=try SmartObjectIO.prepareWarp(source,layerID:layerID,warp:value)
-          let bounds=try RasterPreviewRequest.overview(width:source.width,height:source.height)
-          return (edit,try ColorManagement.displayImage(bounds.reducing(Renderer.composite(edit.result)),in:source),needOriginal ? try ColorManagement.displayImage(bounds.reducing(Renderer.composite(source)),in:source):nil)
+        let worker = Task.detached(priority: .userInitiated) { () throws -> (WarpEdit, CGImage, CGImage?) in
+          let edit = try SmartObjectIO.prepareWarp(source, layerID: layerID, warp: value)
+          let bounds = try RasterPreviewRequest.overview(width: source.width, height: source.height)
+          let frame = try ColorManagement.displayImage(bounds.reducing(Renderer.composite(edit.result)), in: source)
+          let original = needOriginal ? try ColorManagement.displayImage(bounds.reducing(Renderer.composite(source)), in: source) : nil
+          return (edit, frame, original)
         }
-        let result=try await withTaskCancellationHandler { try await worker.value } onCancel:{worker.cancel()}
-        try Task.checkCancellation();guard let self,!self.closed,self.generation == token else { return }
-        self.edit=result.0;self.image=result.1;if let before=result.2 { self.originalImage=before };self.rendering=false
-      } catch { guard let self,!self.closed,self.generation == token else { return };self.rendering=false;if !Task.isCancelled { self.error=error.localizedDescription } }
+        let result = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+        try Task.checkCancellation()
+        guard let self, !self.closed else { return }
+        // Only the newest draft may become an undoable document edit.
+        if self.generation == token { self.edit = result.0 }
+        self.image = result.1
+        if let before = result.2 { self.originalImage = before }
+      } catch {
+        if let self, !self.closed, !Task.isCancelled, self.generation == token {
+          self.error = error.localizedDescription
+        }
+      }
+      guard let self, !self.closed, !Task.isCancelled else { return }
+      self.rendering = false
+      if self.generation != token { self.prepareLayer(layerID) }
     }
   }
   private func refreshPaths(_ context: PathWarpContext) {

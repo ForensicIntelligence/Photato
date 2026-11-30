@@ -1,3 +1,5 @@
+> **Source checkpoint 919.** The Warp canvas updates during a drag and commits the latest change. [Qualification](SOURCE_PUBLICATION_919.md)
+
 > **Source checkpoint 918.** Free Transform renders the visible area of warped Smart Objects. [Qualification](SOURCE_PUBLICATION_918.md)
 
 > **Source checkpoint 917.** Earlier eligible rotated masks remain editable during PSD and PSB export. [Qualification](SOURCE_PUBLICATION_917.md)

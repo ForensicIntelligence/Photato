@@ -5094,6 +5094,10 @@ Send `POST /v1/preferences/menus` with the latest revision and all settings. Tur
 
 An old revision returns HTTP 409, unsupported items return HTTP 422, and a successful request returns the persisted settings and new revision. These changes leave document history intact. [Menu qualification](SOURCE_PUBLICATION_899.md).
 
+### Continuous Warp preview (build 919)
+
+The native workspace finishes preview frames while accepting newer controls. `layer.warp` still prepares and commits the requested Warp settings through the shared edit implementation. [Qualification](SOURCE_PUBLICATION_919.md).
+
 ### Regional preview for warped Smart Objects (build 918)
 
 Free Transform on supported warped Smart Objects renders the visible region during native interaction. The geometry command still commits the full document through the existing transaction. [Qualification](SOURCE_PUBLICATION_918.md).

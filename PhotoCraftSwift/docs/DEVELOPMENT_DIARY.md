@@ -1,3 +1,15 @@
+## 2026-11-30 — Step 919 — Keep Warp previews moving during a drag
+
+During a Warp drag, the workspace now finishes the render in progress and keeps the newest pending controls. The canvas can update while the pointer is moving, and Commit applies the latest completed edit.
+
+Three focused Xcode Debug tests covered continuous controls, the final preview, Commit, Undo and the authenticated Photato API. Both optimized architectures passed the focused Warp tests.
+
+Both architectures passed 864 selected tests. The output audit still records 112 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 59d4ffc334609a0c1470ead1892ccbb6f511c3f3a6cf028d9862ead3b48936a9.
+
+**Development progress.** 24d 19h 55m 10s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-919) · [Qualification](SOURCE_PUBLICATION_919.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 918 — Render the visible area of warped Smart Objects during Free Transform
 
 Free Transform now renders the visible region of a warped Smart Object before committing the full edit. The preview preserves the editable Warp and uses the linked mask’s feathering around the viewport.
@@ -4131,13 +4143,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:918 -->
+<!-- current-status-step:919 -->
 
-Free Transform now renders the visible region of a warped Smart Object before committing the full edit. The preview preserves the editable Warp and uses the linked mask’s feathering around the viewport.
+During a Warp drag, the workspace now finishes the render in progress and keeps the newest pending controls. The canvas can update while the pointer is moving, and Commit applies the latest completed edit.
 
-In a 160 × 128 viewport on a 1,536 × 1,152 raster, all 20,480 samples matched the full rendering. Median Core time in Xcode Debug dropped from 13.56 seconds to 0.91 seconds, and the renderer stored nine tiles instead of 432.
+Three focused Xcode Debug tests covered continuous controls, the final preview, Commit, Undo and the authenticated Photato API. Both optimized architectures passed the focused Warp tests.
 
-[Development record](DEVLOG.md#dev-step-918) · [Qualification](SOURCE_PUBLICATION_918.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-919) · [Qualification](SOURCE_PUBLICATION_919.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5261,6 +5273,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 916 | [Keep linked feathered masks editable after quarter turns](DEVLOG.md#dev-step-916) |
 | 2026-11-30 | 917 | [Export earlier rotated masks with editable Feather](DEVLOG.md#dev-step-917) |
 | 2026-11-30 | 918 | [Render the visible area of warped Smart Objects during Free Transform](DEVLOG.md#dev-step-918) |
+| 2026-11-30 | 919 | [Keep Warp previews moving during a drag](DEVLOG.md#dev-step-919) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

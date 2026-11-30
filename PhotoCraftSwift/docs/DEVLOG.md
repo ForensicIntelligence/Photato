@@ -937,7 +937,26 @@ For a readable account of the project from the beginning, see [Photato developme
 | 916 | 2026-11-30 | [Keep linked feathered masks editable after quarter turns](#dev-step-916) |
 | 917 | 2026-11-30 | [Export earlier rotated masks with editable Feather](#dev-step-917) |
 | 918 | 2026-11-30 | [Render the visible area of warped Smart Objects during Free Transform](#dev-step-918) |
+| 919 | 2026-11-30 | [Keep Warp previews moving during a drag](#dev-step-919) |
 <!-- history-index:end -->
+
+<a id="dev-step-919"></a>
+
+## 2026-11-30 — Step 919 — Keep Warp previews moving during a drag
+
+During a Warp drag, the workspace now finishes the render in progress and keeps the newest pending controls. The canvas can update while the pointer is moving, and Commit applies the latest completed edit.
+
+Three focused Xcode Debug tests covered continuous controls, the final preview, Commit, Undo and the authenticated Photato API. Both optimized architectures passed the focused Warp tests.
+
+Both architectures passed 864 selected tests. The output audit still records 112 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 59d4ffc334609a0c1470ead1892ccbb6f511c3f3a6cf028d9862ead3b48936a9.
+
+**Development progress.** 24d 19h 55m 10s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-919) · [Qualification](SOURCE_PUBLICATION_919.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+The live panel used to cancel each frame and wait 80 ms after every control change. The workspace now replaces queued values while a worker finishes its frame. Cancel retires the worker, and the native and API commands share the same edit implementation.
+
+The RGB8 Photoshop Arch 35% capture matched 559 of 6,071 affected merged pixels in a separate Debug comparison. Physical display pacing, exact Warp sampling and linked-mask geometry remain open.
 
 <a id="dev-step-918"></a>
 

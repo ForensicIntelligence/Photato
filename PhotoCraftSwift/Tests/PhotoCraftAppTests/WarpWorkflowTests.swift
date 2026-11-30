@@ -13,6 +13,50 @@ final class WarpWorkflowTests:XCTestCase {
     if smart { try SmartObjectIO.convert(in:d,selected:[layer.id]).apply(to:&d) };return d
   }
   func arch()->WarpDefinition { var w=WarpDefinition();w.style = .arch;w.bend=50;return w }
+  @MainActor func testLayerWarpCoalescesDragFramesAndCommitsOnlyTheLatest() async throws {
+    let source = try fixture(smart: true)
+    let store = EditorStore(document: source)
+    defer { store.cancelWarp(); store.renderTask?.cancel() }
+    store.beginLayerWarp()
+    let model = try XCTUnwrap(store.warpDraft)
+    let layerID = try XCTUnwrap(source.activeLayerID)
+    var first = arch()
+    first.bend = 15
+    model.beginGesture()
+    model.change(first, remember: false)
+    let active = try XCTUnwrap(model.task)
+    var final = first
+    for bend in [27.0, 40, 55, 71] {
+      final.bend = bend
+      model.change(final, remember: false)
+    }
+    XCTAssertFalse(active.isCancelled)
+    XCTAssertTrue(model.rendering)
+    XCTAssertFalse(model.ready)
+    store.commitWarp()
+    XCTAssertEqual(store.document, source)
+    XCTAssertTrue(store.session.undoStack.isEmpty)
+
+    await active.value
+    XCTAssertNotNil(model.image)
+    await model.task?.value
+    XCTAssertTrue(model.ready, model.error ?? "No preview for the final drag position")
+    model.endGesture()
+    XCTAssertEqual(model.undoStates.count, 1)
+    let expected = try SmartObjectIO.prepareWarp(source, layerID: layerID, warp: final).result
+    XCTAssertEqual(model.edit?.result, expected)
+    let expectedImage = try ColorManagement.displayImage(Renderer.composite(expected), in: expected)
+    XCTAssertEqual(model.image?.dataProvider?.data as Data?, expectedImage.dataProvider?.data as Data?)
+    XCTAssertNotNil(model.originalImage)
+    store.commitWarp()
+    await store.geometryTask?.value
+    XCTAssertEqual(store.document, expected)
+    XCTAssertEqual(store.session.undoStack.count, 1)
+    let undone = await store.undo()
+    XCTAssertTrue(undone)
+    XCTAssertEqual(store.document, source)
+  }
+
   func testPresetsMatchOriginalRustBothOrientations() throws {
     let url=Bundle.module.resourceURL!.appendingPathComponent("Fixtures/Warp/original.json")
     let oracle=try JSONDecoder().decode([String:[ [Double] ]].self,from:Data(contentsOf:url))
