@@ -919,7 +919,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 898 | 2026-11-29 | [Customize Layers and Channels panel shortcuts](#dev-step-898) |
 | 899 | 2026-11-29 | [Customize application menu visibility and colors](#dev-step-899) |
 | 900 | 2026-11-29 | [Match the Shape Blur footprint for non-square presets](#dev-step-900) |
+| 901 | 2026-11-29 | [Preserve exact pixels when Smart Filters are hidden](#dev-step-901) |
 <!-- history-index:end -->
+
+<a id="dev-step-901"></a>
+
+## 2026-11-29 — Step 901 — Preserve exact pixels when Smart Filters are hidden
+
+Hiding a Smart Filter stack or fully masking it now preserves the exact unfiltered Smart Object composite. The filters and mask stay editable and can be restored without reapplying them.
+
+On the 1,280-pixel translucent reference, both controls match the stored Photoshop RGB8 and alpha samples across the full image. Build 900 already matched those stored samples. The new build also preserves all 1,280 internal Float32 pixels, up from 1,232. Visible Blur More and bypassing its black mask both remain below the output threshold.
+
+The Xcode Debug build and all 764 selected optimized tests passed on Apple Silicon and translated Intel. Each architecture passed 127 recent checks, including the new identity test and the two checks that failed in build 900. The two separate strict Shape Blur triangle comparisons still fail. The signed Universal macOS 14+ ZIP passed extraction and both offscreen launch checks. SHA-256 `3a43e2b4942c2e9276161a281cd5ccde01cab01400183cd9d82c6198acab60cb`.
+
+**Development progress.** 24d 10h 24m 31s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-901) · [Qualification](SOURCE_PUBLICATION_901.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+The shared renderer keeps a no-effect stack on the ordinary Smart Object rendering path. Linked sources and imported appearances keep their existing preparation paths. Tests cover three depths, affine and projective placement, the dense and paged compositors, mask bypass, partial density, and a single revealed pixel. The authenticated API checks mask editing and Undo using the same renderer.
 
 <a id="dev-step-900"></a>
 

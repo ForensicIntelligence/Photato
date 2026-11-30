@@ -1,6 +1,6 @@
 import AppKit
 import PhotoCraftCore
-import PhotoCraftImaging
+@testable import PhotoCraftImaging
 import XCTest
 @testable import PhotoCraft
 
@@ -17,6 +17,68 @@ final class SmartFilterWorkflowTests: XCTestCase {
     try SmartObjectIO.convert(in: d, selected: [d.layers[0].id]).apply(to: &d)
     return d
   }
+  func testInactiveSmartFiltersPreserveExactCompositeAcrossPlacementAndStorage() throws {
+    let region = IntRect(x: 4, y: 3, width: 27, height: 19)
+    let bounds = IntRect(x: 0, y: 0, width: 40, height: 32)
+    for depth in PixelDepth.allCases {
+      let original = try BlurGalleryWorkflowTests().fixture(depth, smart: true)
+      for placement in ["ordinary", "affine", "projective"] {
+        var source = original
+        if placement == "affine" {
+          source.layers[0].affine = .translation(1.75, -0.5) * .scale(0.91, 0.86)
+        } else if placement == "projective" {
+          source.layers[0].sourceProjection = try SelectionTransform.projection(bounds: bounds,
+            corners: [.init(1, 2), .init(38, 1), .init(37, 29), .init(4, 31)])
+        }
+        let base = try Renderer.composite(source)
+        let baseRegion = try Renderer.composite(source, region: region)
+        let basePaged = try Renderer.compositePaged(source)
+        let id = source.layers[0].id
+        var filtered = source
+        try Command.applyFilter(id, RasterFilter(.blur)).apply(to: &filtered)
+        try Command.applyFilter(id, RasterFilter(.shapeBlur)).apply(to: &filtered)
+        let visible = try Renderer.composite(filtered)
+        XCTAssertNotEqual(visible, base, "\(depth) \(placement) active filters")
+
+        var disabled = filtered
+        disabled.layers[0].smartFilters?.enabled = false
+        var inactiveItems = filtered
+        inactiveItems.layers[0].smartFilters?.filters[0].enabled = false
+        inactiveItems.layers[0].smartFilters?.filters[1].opacity = 0
+        var blackMask = filtered
+        try Command.smartFilterMask(id, .maskFill(id, 0)).apply(to: &blackMask)
+        var invertedMask = filtered
+        invertedMask.layers[0].smartFilters?.maskProperties.inverted = true
+        var translatedFeather = blackMask
+        translatedFeather.layers[0].smartFilters?.maskProperties.transform = .translation(5.25, -3.5)
+        translatedFeather.layers[0].smartFilters?.maskProperties.feather = 2
+
+        for variant in [disabled, inactiveItems, blackMask, invertedMask, translatedFeather] {
+          let message = "\(depth) \(placement)"
+          XCTAssertEqual(try Renderer.composite(variant), base, message)
+          XCTAssertEqual(try Renderer.composite(variant, region: region), baseRegion, message)
+          XCTAssertEqual(try Renderer.compositePaged(variant), basePaged, message)
+          XCTAssertEqual(variant.layers[0].smartObject, source.layers[0].smartObject, message)
+          XCTAssertEqual(variant.layers[0].smartFilters?.filters.count, 2, message)
+        }
+
+        var blended = blackMask
+        blended.layers[0].smartFilters?.maskProperties.density = 0.5
+        XCTAssertNotEqual(try Renderer.composite(blended), base, "Partial density must reveal the filter")
+        var disabledMask = blackMask
+        disabledMask.layers[0].smartFilters?.maskProperties.enabled = false
+        XCTAssertEqual(try Renderer.composite(disabledMask), visible)
+        var visiblePixel = blackMask
+        visiblePixel.layers[0].smartFilters?.mask?.setPixel(x: 20, y: 16, .white)
+        XCTAssertNotEqual(try Renderer.composite(visiblePixel), base, "A single covered pixel must be rendered")
+        var visibleOutside = blackMask
+        visibleOutside.layers[0].smartFilters?.maskProperties.transform = .translation(200, 200)
+        visibleOutside.layers[0].smartFilters?.maskProperties.outside = 1
+        XCTAssertEqual(try Renderer.composite(visibleOutside), visible)
+      }
+    }
+  }
+
   @MainActor func testDraftCancelEditBlendMaskAndUndo() async throws {
     let d = try fixture(), id = d.layers[0].id, store = EditorStore(document: d)
     defer { store.renderTask?.cancel() }
@@ -82,7 +144,11 @@ final class SmartFilterWorkflowTests: XCTestCase {
       XCTAssertEqual(bad, 400); XCTAssertEqual(shared.store.document, before)
       let filled = try await helper.edit(service, shared, "smartFilter.maskFill", ["layerID": id.uuidString, "value": 0])
       XCTAssertEqual(filled, 200)
-      XCTAssertEqual(try Renderer.composite(shared.store.document).rgbaData(depth: .u8), try Renderer.composite(d).rgbaData(depth: .u8))
+      XCTAssertEqual(try Renderer.composite(shared.store.document), try Renderer.composite(d))
+      XCTAssertNotNil(shared.store.document.layers[0].smartFilters?.mask)
+      let undone = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undone, 200)
+      XCTAssertEqual(shared.store.document, before)
     }
   }
   @MainActor func testFeatherRangeThroughPropertiesHTTPNativeSaveAndUndo() async throws {

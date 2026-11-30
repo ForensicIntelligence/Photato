@@ -84,8 +84,20 @@ final class ShapeBlurKernelWorkflowTests:XCTestCase {
       kernel["filename"]="forbidden";settings["kernel"]=kernel;raw["classicDetail"]=settings
       let bad=try await h.edit(service,document,"filter.apply",["layerID":id.uuidString,"filter":raw]);XCTAssertEqual(bad,400);XCTAssertEqual(document.store.document,expected)
       let undo=try await h.edit(service,document,"history.undo");XCTAssertEqual(undo,200);XCTAssertEqual(document.store.document,source)
-      let caps=ClassicDetailSettings.apiCapabilities;XCTAssertEqual(caps["customShapeNativeVersion"] as? Int,87);XCTAssertEqual(caps["customShapeActionsVersion"] as? Int,52)
-      XCTAssertEqual(AutomationCommand.definitions.count,267)
+      let reply = try await h.request(service, path: "/v1/capabilities")
+      XCTAssertEqual(reply.0.statusCode, 200)
+      let catalogue = try XCTUnwrap(JSONSerialization.jsonObject(with: reply.1) as? [String: Any])
+      let filters = try XCTUnwrap(catalogue["filters"] as? [String: Any])
+      let detail = try XCTUnwrap(filters["classicDetail"] as? [String: Any])
+      XCTAssertEqual(detail["customShapeNativeVersion"] as? Int, 87)
+      XCTAssertEqual(detail["customShapeActionsVersion"] as? Int, 52)
+      XCTAssertEqual(detail["customShapeKernels"] as? Bool, true)
+      XCTAssertTrue((detail["customShapeSnapshot"] as? String ?? "").contains("square kernel"))
+      let commands = try XCTUnwrap(catalogue["commands"] as? [[String: Any]])
+      for name in ["filter.apply", "smartFilter.set", "history.undo"] {
+        let command = try XCTUnwrap(commands.first { $0["command"] as? String == name })
+        XCTAssertNotNil(command["schema"] as? [String: Any], name)
+      }
     }
   }
   @MainActor func testHostedNativeChooserAndAPIExposeSameEmbeddedGeometry()async throws {

@@ -276,6 +276,13 @@ public enum Renderer {
       d.layers[i] = try PDFSmartObjectIO.renderedLayer(d.layers[i],in:d)
     }
     for i in d.layers.indices where d.layers[i].smartFilters != nil || d.layers[i].warp != nil || d.layers[i].sourceProjection != nil || d.layers[i].importedSmartAppearance != nil {
+      // Keep the Smart Object on the same composition path as the unfiltered
+      // source. This copy can still prepare its placement, warp, or PDF source.
+      if let stack = d.layers[i].smartFilters, d.layers[i].importedSmartAppearance == nil,
+        d.layers[i].smartObject?.linkedSource == nil, try stack.hasNoVisibleEffect() {
+        d.layers[i].smartFilters = nil
+        if d.layers[i].warp == nil && d.layers[i].sourceProjection == nil { continue }
+      }
       d.layers[i] = try SmartFilterEngine.renderedLayer(d.layers[i], in: d)
     }
     return (d,videoTransitions)

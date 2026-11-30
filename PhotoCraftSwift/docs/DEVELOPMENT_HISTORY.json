@@ -11556,6 +11556,13 @@
       "link": "DEVLOG.md#dev-step-900",
       "section_sha256": "faf8e647c30686adfae49ec5623073e0956b762892d5d65288895866b990aa04",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-901",
+      "title": "2026-11-29 \u2014 Step 901 \u2014 Preserve exact pixels when Smart Filters are hidden",
+      "link": "DEVLOG.md#dev-step-901",
+      "section_sha256": "f54a19c377238dda29e12330dad3a58639aa3f901414de65a8c6fdb32d56e43a",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14391,8 +14398,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "e1ae933d70d42d146019ac71d9364072139c6752a4a4dcb2764d7a315d3c8f0b",
-      "bytes": 201350,
+      "sha256": "4337a811b9332255af63272b4c7ca7eb572ab78c0c182bdc37d7bac7faf3dfff",
+      "bytes": 201521,
       "rolling_current_snapshot": false
     },
     {
@@ -16935,8 +16942,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "04da05f2b46f1ce1aa2dd46336e37c18df611280886aab584d294ca03753aa2f",
-      "bytes": 413612,
+      "sha256": "f07b7b19cdd2502541e64c3cfa8fd303727b564546fae081c34e9847f3b7cec6",
+      "bytes": 414092,
       "rolling_current_snapshot": false
     },
     {
@@ -17055,8 +17062,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "195352e67ccf3a7a6bdf1329e18126d665cd152715e1b5df3031a988f917805d",
-      "bytes": 249568,
+      "sha256": "2d296eaae1e6d89c94dee57bf85549d0f5d9dbd76c380786187ab7f22d61f77e",
+      "bytes": 249845,
       "rolling_current_snapshot": false
     },
     {
@@ -17133,14 +17140,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "f74127bc7cecd3d869449eb1173cc4742cdf166c40a30d49036da65bb92a8e50",
-      "bytes": 1223805,
+      "sha256": "c346bf199c907fe70669a9ce3d7b674747cbc224f0d99990357a16bf60d2bec2",
+      "bytes": 1225207,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "b4b2c38e830f8cadd0bbd4907253168f68d78e24e816acd6199fa8fd6b4f3dd6",
-      "bytes": 5416184,
+      "sha256": "93333fcb634bd0a0e1c85b468e0593397c8e4f0675a2377fd239c66d09229e1a",
+      "bytes": 5418025,
       "rolling_current_snapshot": false
     },
     {
@@ -20289,14 +20296,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "19dbe96ab7278cca70464d2121101aaa5821664b3fbe1169d294014d0d132c3c",
-      "bytes": 4043,
+      "sha256": "b7a2bd8255436d8cfd1700c6efd2fa248f4e6bfd165a89fbc115b665a1ada118",
+      "bytes": 4210,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "352874f251b184fe7f144941ebfd3d71bfb5c0ee4dd4e9904e538847f56a5a74",
-      "bytes": 59279,
+      "sha256": "283e3e9f8557f060cd940b7cfc1822554f76550fcff227c7c770ffd2296d7c2f",
+      "bytes": 62594,
       "rolling_current_snapshot": false
     },
     {
@@ -26006,6 +26013,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_901.json",
+      "sha256": "1759f7fa91ac3821c194c22d91d02edc096ae156e1422f5ff89aa1b70023c2de",
+      "bytes": 273227,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_901.md",
+      "sha256": "f876077a1df75c82571069d4b9bbb7fd1519c886e803860fa055b3f0cf3631e9",
+      "bytes": 2256,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26565,8 +26584,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "6174d5a0011b904a0b493b2d54e110c5ce7bd551152127510cdd62b89e6f3bea",
-      "bytes": 546354,
+      "sha256": "f872865effc1b1174578d5cd9649fffb29da32e4cea32884925a6a35d03203b1",
+      "bytes": 546522,
       "rolling_current_snapshot": false
     },
     {
@@ -29079,8 +29098,8 @@
     }
   ],
   "counts": {
-    "milestones": 900,
-    "evidence_files": 2450,
+    "milestones": 901,
+    "evidence_files": 2452,
     "logs": 0,
     "missing_explicit_references": 704
   }

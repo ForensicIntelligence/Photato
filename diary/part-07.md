@@ -171,13 +171,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:900 -->
+<!-- current-status-step:901 -->
 
-Custom Shape Blur now maps the filled bounds of a preset onto both axes of its kernel. The asymmetric test trapezoid and the concave L match every Photoshop RGB8 pixel for the tested radii. The concave L also matches the editable RGB32 layer and the merged RGB samples saved to a PSD.
+Hiding a Smart Filter stack or fully masking it now preserves the exact unfiltered Smart Object composite. The filters and mask stay editable and can be restored without reapplying them.
 
-Photoshop stores distinct Float32 samples in the editable layer and the merged preview. Extracting both showed that their difference came from the merged-image matte rounding. The tested Photato PSD has a fourth, fully opaque merged plane. Photoshop’s copy has three.
+On the 1,280-pixel translucent reference, both controls match the stored Photoshop RGB8 and alpha samples across the full image. Build 900 already matched those stored samples. The new build also preserves all 1,280 internal Float32 pixels, up from 1,232. Visible Blur More and bypassing its black mask both remain below the output threshold.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-900) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_900.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-901) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_901.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 <!-- current-status:end -->
 
@@ -1284,5 +1284,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 898 | [Customize Layers and Channels panel shortcuts](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-898) |
 | 2026-11-29 | 899 | [Customize application menu visibility and colors](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-899) |
 | 2026-11-29 | 900 | [Match the Shape Blur footprint for non-square presets](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-900) |
+| 2026-11-29 | 901 | [Preserve exact pixels when Smart Filters are hidden](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-901) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

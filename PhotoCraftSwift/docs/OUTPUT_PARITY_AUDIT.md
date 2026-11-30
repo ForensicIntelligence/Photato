@@ -4,7 +4,7 @@ Build 893 registers 812 primary menu paths, 56 tools and 309 native API commands
 3,143 control constructions across 249 application files.
 Dynamic menus, conditional controls and supported settings still need reconciliation. [Inventory record](OUTPUT_CONTROL_INVENTORY_893.json)
 
-Build 900 has 66 recorded cases. Thirty-five pass and thirty-one fall below the threshold.
+Build 901 has 70 recorded cases. Thirty-seven pass and thirty-three fall below the threshold.
 
 | Measured operation | Cases | Evidence |
 | --- | ---: | --- |
@@ -13,6 +13,7 @@ Build 900 has 66 recorded cases. Thirty-five pass and thirty-one fall below the 
 | Add, Subtract and Intersect on Save Selection | 3 | Exact RGB8 channel coverage |
 | Field Blur at 5 pixels | 1 | All 10,000 output mask samples exact |
 | Custom Shape Blur and RGB32 merged PSD pixels | 17 | Five pass. The concave L matches RGB8, the editable RGB32 layer, and the stored RGB32 preview. The original two radius-five strict failures remain. |
+| Smart Filter visibility, mask and bypass | 4 | Hidden and fully masked match every stored RGBA8 pixel. Visible Blur More and bypass remain below the threshold. |
 | RGB8 Color Lookup adjustment layers | 3 | All color samples match for two owned LUTs and two inputs |
 | Opaque RGB16 PNG round trip, clockwise quarter turn and TIFF copy | 3 | All 65,536 output pixels exact in each case |
 | RGB16 and grayscale PNG with explicit opacity or transparency keys | 6 | Exact decoded colour and opacity in all six cases, including a reopened RGBA16 copy |
@@ -20,7 +21,7 @@ Build 900 has 66 recorded cases. Thirty-five pass and thirty-one fall below the 
 | Oblique RGB16 canvas rotation | 11 | Matching dimensions and remaining RGB16 sample differences, including eight line and impulse charts |
 
 Coverage still needs the context-dependent settings, additional formats and the two API entry points wherever supported.
-[Build 900 qualification](SOURCE_PUBLICATION_900.md) · [Rotation comparison](ROTATION_REFERENCE_METHODS_897.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
+[Build 901 qualification](SOURCE_PUBLICATION_901.md) · [Rotation comparison](ROTATION_REFERENCE_METHODS_897.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
 
 ## Acceptance
 

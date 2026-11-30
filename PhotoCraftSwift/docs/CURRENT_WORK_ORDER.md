@@ -1,5 +1,7 @@
 **Output acceptance.** Require more than 99% exact agreement against the same Photoshop 2026 operation under matched conditions. Check the whole output and the affected area in raster comparisons. Rebuild and retest operations that fall below the threshold. [Output audit and cases](OUTPUT_PARITY_AUDIT.md).
 
+**Smart Filter output audit.** Compare Blur More on independent opaque, translucent and higher-depth inputs. Keep the exact-comparison gate open for the visible result, the filter mask bypass and editable PSD interchange. [Build 901 qualification](SOURCE_PUBLICATION_901.md).
+
 **Shape Blur output audit.** Continue with independent curved and narrow presets, 16-bit samples, and the remaining antialiased edges. Compare editable layers and stored previews independently. Panel appearance and saved workspace checks remain open. [Build 900 qualification](SOURCE_PUBLICATION_900.md).
 
 **Menu appearance and output audit.** Continue with panel visibility and colors, workspace capture of menu sets, and the new mixed-parity, wide and transparent rotation inputs. [Build 899 qualification](SOURCE_PUBLICATION_899.md).

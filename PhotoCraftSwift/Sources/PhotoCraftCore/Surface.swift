@@ -211,6 +211,30 @@ public struct Surface: Codable, Equatable, Sendable {
     opaqueProof.establish()
     return true
   }
+  /// A coverage proof visits stored pixels and ignores unused edge-tile samples.
+  func hasUniformMaskCoverage(_ value: Float) throws -> Bool {
+    try Task.checkCancellation()
+    let side = Self.tileSide
+    let columns = self.columns
+    let capacity = columns * ((height + side - 1) / side)
+    if storedDefaultPixel.r != value && tiles.count < capacity { return false }
+    for (key, tile) in tiles {
+      try Task.checkCancellation()
+      let visibleWidth = min(side, width - (key % columns) * side)
+      let visibleHeight = min(side, height - (key / columns) * side)
+      let matches = tile.withUnsafeBufferPointer { samples in
+        for y in 0..<visibleHeight {
+          let start = y * side
+          for i in start..<(start + visibleWidth) where samples[i].r != value {
+            return false
+          }
+        }
+        return true
+      }
+      if !matches { return false }
+    }
+    return true
+  }
   public var tileCount: Int { tiles.count }
   /// Ordered allocated tile keys, including paged bases and COW edits. A caller can
   /// merge several grids without constructing a whole-canvas Set or descriptor array.

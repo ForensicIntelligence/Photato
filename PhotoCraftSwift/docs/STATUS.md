@@ -1,3 +1,5 @@
+> **Source checkpoint 901.** Keep the unfiltered Smart Object composite exact when its filter stack has no visible effect. [Qualification](SOURCE_PUBLICATION_901.md).
+
 > **Source checkpoint 900.** Map non-square Shape Blur presets across the kernel square. [Qualification](SOURCE_PUBLICATION_900.md).
 
 > **Source checkpoint 899.** Save and restore application menu visibility and colors. [Qualification](SOURCE_PUBLICATION_899.md).

@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 901.** Keep the unfiltered Smart Object composite exact when its filter stack has no visible effect. [Qualification](docs/SOURCE_PUBLICATION_901.md).
+
 **Source checkpoint 900.** Map non-square Shape Blur presets across the kernel square. [Qualification](docs/SOURCE_PUBLICATION_900.md).
 
 **Source checkpoint 899.** Save and restore application menu visibility and colors. [Qualification](docs/SOURCE_PUBLICATION_899.md).

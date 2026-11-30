@@ -35,6 +35,16 @@ public struct SmartFilterStack: Codable, Equatable, Sendable {
     }
     try mask?.validated(); try maskProperties.validate(featherRange: MaskProperties.filterFeatherRange)
   }
+  /// An inactive stack leaves the Smart Object's original appearance in place.
+  package func hasNoVisibleEffect() throws -> Bool {
+    guard enabled && filters.contains(where: { $0.enabled && $0.opacity > 0 }) else { return true }
+    guard let mask, maskProperties.enabled, maskProperties.density == 1 else { return false }
+    let hiddenSample: Float = maskProperties.inverted ? 1 : 0
+    // The mask has to hide even newly added pixels beyond the stored mask.
+    guard maskProperties.outside == hiddenSample else { return false }
+    return try mask.hasUniformMaskCoverage(hiddenSample)
+  }
+
   public mutating func createMask(in document: CraftDocument, selection: Bool = false, value: Float = 1) throws {
     guard value.isFinite, (0...1).contains(value) else { throw CraftError.invalid("Invalid filter mask value.") }
     var pixels = try Surface(width: document.width, height: document.height, depth: .u8,
