@@ -1,8 +1,10 @@
 # Photoshop 2026 output audit
 
-The audit started with build 891. Its compiled registry contains 812 primary menu paths, 56 tools and 308 native API command schemas. The source scan found 3,139 control constructions across 248 application files. Dynamic menus, conditional controls and the supported settings of each control remain to be reconciled. [Inventory record](OUTPUT_CONTROL_INVENTORY_891.json)
+Build 893 registers 812 primary menu paths, 56 tools and 309 native API commands. The source scan found
+3,143 control constructions across 249 application files.
+Dynamic menus, conditional controls and supported settings still need reconciliation. [Inventory record](OUTPUT_CONTROL_INVENTORY_893.json)
 
-Build 892 has 26 recorded cases. Eighteen pass and eight fall below the threshold.
+Build 893 has 31 recorded cases. Eighteen pass and thirteen fall below the threshold.
 
 | Measured operation | Cases | Evidence |
 | --- | ---: | --- |
@@ -11,8 +13,11 @@ Build 892 has 26 recorded cases. Eighteen pass and eight fall below the threshol
 | Add, Subtract and Intersect on Save Selection | 3 | Exact RGB8 channel coverage |
 | Field Blur at 5 pixels | 1 | All 10,000 output mask samples exact |
 | HEIC Camera Raw import and Lens Blur | 8 | Below the exact threshold |
+| Arbitrary RGB16 canvas rotation | 3 | Matching canvas dimensions and RGB16 sample differences at all angles tested |
+| RGB16 PNG Open and Save a Copy, with and without a quarter turn | 2 | Below the exact threshold. Both editors preserve the samples across their own quarter turns |
 
-The replays use independent Photoshop references and the current optimized binaries. The mask comparison covers Save Mask to Channels. Desktop, API, file interchange and further input cases still need separate evidence. [Build 892 qualification](SOURCE_PUBLICATION_892.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
+Prior matching cases were replayed on both optimized architectures. Independent RGB16 cases used the Apple Silicon candidate.
+Desktop, API, file interchange and further input cases still need evidence. [Build 893 qualification](SOURCE_PUBLICATION_893.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
 
 ## Acceptance
 

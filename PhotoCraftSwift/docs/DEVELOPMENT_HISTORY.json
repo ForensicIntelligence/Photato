@@ -11500,6 +11500,13 @@
       "link": "DEVLOG.md#dev-step-892",
       "section_sha256": "66ae90b0b000fb17ad54880d32213b7f93efb4c5a671bf4ea5c391b73a429bb2",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-893",
+      "title": "2026-11-29 \u2014 Step 893 \u2014 Add arbitrary canvas rotation and audit RGB16 output",
+      "link": "DEVLOG.md#dev-step-893",
+      "section_sha256": "5443d7d3df07636cbf446fedff354f237d9caf14fe0bfa3dc3b810d973e4beb1",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14335,8 +14342,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "83586125f787c26224a2565be829cf2b211c939d0d5ceb512ca1cecd5311c43f",
-      "bytes": 200168,
+      "sha256": "5477b573e21d07df8a85b6aba03191df8a141abc28d35ce73b11121eeb9d60af",
+      "bytes": 200316,
       "rolling_current_snapshot": false
     },
     {
@@ -16057,8 +16064,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "d28817f0a67ac4b9a0e045bfcb4939d996f50659fc6aaea8d4d8e548ce4f97ab",
-      "bytes": 814834,
+      "sha256": "1864cba2fd828c892936b106371bf39415b5aa72f8644f495743fd20614a0ecd",
+      "bytes": 815673,
       "rolling_current_snapshot": false
     },
     {
@@ -16879,8 +16886,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "f6ecdc0fb9c163b42320e1f18a937c7a520ef50347d7f9df25e4590be4f4e5a2",
-      "bytes": 412714,
+      "sha256": "a2ad3704d3850fb1b1319505007b3a8bdc6293b041617b90b10f41fdce51d779",
+      "bytes": 413036,
       "rolling_current_snapshot": false
     },
     {
@@ -16999,8 +17006,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "9b0f4472c7f3a5f4694fc2b9322fa83e1935c2844d37b3242df62579640526b6",
-      "bytes": 247605,
+      "sha256": "c9fa6ddbb625fe97570c2508780f70b2b3527c5df0cb50b89a237fc8d0d7a756",
+      "bytes": 247840,
       "rolling_current_snapshot": false
     },
     {
@@ -17077,14 +17084,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "7f852a9970ea754a773834b2d32eccc9bc0a398255e2ef29c811396b02de395a",
-      "bytes": 1213419,
+      "sha256": "52f1a6da13d5fa7eb03dcac25284121f23a2e336aaf0ec086ec3194eb8e8bc08",
+      "bytes": 1214711,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "534fcd30a9dae7dc8ceb9c2622e6021bfff9f5e07e80f048ab113d21a02def2c",
-      "bytes": 5401233,
+      "sha256": "41ac6fcd962d95b777195b3aadf4058d155421c3b64e02f45fef281bdd29c9fe",
+      "bytes": 5402594,
       "rolling_current_snapshot": false
     },
     {
@@ -19999,8 +20006,8 @@
     },
     {
       "path": "docs/MENU_PARITY.csv",
-      "sha256": "0262e98839bc8c4c0061c24096d95aa8b2c9dfe2ff51b8da213b061949eeaa84",
-      "bytes": 64748,
+      "sha256": "5c2fcbc0080b1a4299e2cda7567039fa323d4a39452fd7b0cd2e8d63a16719ca",
+      "bytes": 64762,
       "rolling_current_snapshot": false
     },
     {
@@ -20226,15 +20233,21 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/OUTPUT_CONTROL_INVENTORY_893.json",
+      "sha256": "c5ef84e8e5e48a2fec29d8eb103eeb4a23c42083590a9bc838a29852fb7a9c7c",
+      "bytes": 2019,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "5b864145e631fbcab82a511e99637b9c23fae8d7f275e540b779850e1504dadf",
-      "bytes": 3423,
+      "sha256": "34694786f699c19926366dbf2793b461c5b53c7b2b2de5232a94f236e4e29c65",
+      "bytes": 3623,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "3e1854fbf79012bbd299cd84ebe4e051a19d83ac6fe72366c8a360fc90977817",
-      "bytes": 20825,
+      "sha256": "b134a548661e1a8cac7088d60caceb9ba31337f5c587601df139551db212833e",
+      "bytes": 25005,
       "rolling_current_snapshot": false
     },
     {
@@ -25842,6 +25855,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_893.json",
+      "sha256": "9206134849afb286eadf2ba689292dd40417f9933e85b26479dd4d8b59f365ba",
+      "bytes": 102701,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_893.md",
+      "sha256": "e94c2529867627fae41a96d59364400be5ea20fbc08beff01503310ca82a423f",
+      "bytes": 2874,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26401,8 +26426,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "63642062b8cc315b510fdea1eb2dd8d604d9930a229fde31e866fe04edb38eb2",
-      "bytes": 545196,
+      "sha256": "cc9442e914d00a331c0b4ae3673675c9abd695e9f1df78c504b40d7ecf311adf",
+      "bytes": 545341,
       "rolling_current_snapshot": false
     },
     {
@@ -28915,8 +28940,8 @@
     }
   ],
   "counts": {
-    "milestones": 892,
-    "evidence_files": 2432,
+    "milestones": 893,
+    "evidence_files": 2435,
     "logs": 0,
     "missing_explicit_references": 704
   }

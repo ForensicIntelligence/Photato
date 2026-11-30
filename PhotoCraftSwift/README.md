@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 893.** Arbitrary canvas rotation supports signed angles, Undo and API replay. [Qualification](docs/SOURCE_PUBLICATION_893.md).
+
 **Source checkpoint 892.** Lens Blur uses a revised aperture for new recipes. [Qualification](docs/SOURCE_PUBLICATION_892.md).
 
 **Source checkpoint 891.** Camera Raw opens HEIC photos at 16-bit working depth. [Qualification](docs/SOURCE_PUBLICATION_891.md).

@@ -2,7 +2,7 @@ import Foundation
 import PhotoCraftCore
 
 enum GeometryAPI {
-  static let commands = ["document.resize", "document.fitImage", "document.canvasSize", "document.rotate", "document.resolution"]
+  static let commands = ["document.resize", "document.fitImage", "document.canvasSize", "document.rotate", "document.rotateArbitrary", "document.resolution"]
   static let preparedCommands = commands + SelectionGeometryAPI.commands
   static let methods: [String: Resampling] = ["nearest": .nearest, "bilinear": .bilinear, "bicubic": .bicubic]
   static let turns: [String: CanvasTurn] = ["clockwise": .clockwise, "counterclockwise": .counterclockwise, "half": .half, "horizontal": .horizontal, "vertical": .vertical]
@@ -32,6 +32,8 @@ enum GeometryAPI {
     case "dontEnlarge": return ["type":"boolean", "default":false]
     case "anchor": return ["type": "string", "enum": CanvasAnchor.allCases.map(\.rawValue), "default": "center"]
     case "turn": return ["type": "string", "enum": turns.keys.sorted()]
+    case "degrees": return ["type": "number", "minimum": -359.99, "maximum": 359.99]
+    case "backgroundColor": return BackgroundLayerAPI.schema(key)
     case "fill": return ["type": "array", "minItems": 4, "maxItems": 4, "items": ["type": "number", "minimum": 0, "maximum": 1], "description": "RGBA; omitted uses transparency where supported, otherwise white quantized to the current palette."]
     default: return [:]
     }
@@ -98,6 +100,9 @@ extension AutomationCommand {
     case "document.rotate":
       guard let turn = GeometryAPI.turns[try string("turn")] else { throw AutomationFailure(status: 400, message: "Unknown canvas turn.") }
       return .rotateCanvas(turn)
+    case "document.rotateArbitrary":
+      return .rotateCanvasAngle(ArbitraryCanvasRotation(degrees: try number("degrees", range: -359.99...359.99),
+        background: try backgroundColor(default: .white)))
     case "document.resolution": return .resolution(try number("resolution", range: 1...100000))
     default: throw AutomationFailure(status: 400, message: "Unknown document geometry command.")
     }

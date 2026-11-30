@@ -1627,7 +1627,9 @@ import UniformTypeIdentifiers
       }
       if GeometryAPI.preparedCommands.contains(command.name) {
         let fit = command.name == "document.fitImage"
-        try await executePreparedOperation(document: document, shareID: id, revision: command.revision, allowFitImage:fit, allowAuxiliary:fit) { original in try command.geometryCommand(in: original) }
+        let rotate = command.name == "document.rotateArbitrary"
+        try await executePreparedOperation(document: document, shareID: id, revision: command.revision,
+          allowFitImage: fit, allowAuxiliary: fit || rotate) { original in try command.geometryCommand(in: original) }
         return .json(state(share, document: document))
       }
       if command.name == "document.crop" {

@@ -183,6 +183,7 @@ extension CraftDocument {
       case .imageSize(let w, let h, _, _):
         delta = .scale(Double(w) / Double(before.width), Double(h) / Double(before.height))
       case .rotateCanvas(let turn): delta = turn.transform(width: before.width, height: before.height)
+      case .rotateCanvasAngle(let rotation): delta = try rotation.plan(width: before.width, height: before.height).transform
       case .transform(let id, let transform, _) where before.subtreeIDs(id).contains(old.id): delta = transform
       case .flip(let id, let horizontal) where id == old.id:
         guard case .raster(let surface) = old.content else { continue }

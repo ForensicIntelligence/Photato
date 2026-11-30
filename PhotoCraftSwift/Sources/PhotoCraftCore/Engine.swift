@@ -157,6 +157,7 @@ public indirect enum Command: Sendable {
   case fitImage(FitImageOptions)
   case resolution(Double)
   case rotateCanvas(CanvasTurn)
+  case rotateCanvasAngle(ArbitraryCanvasRotation)
   public var label: String {
     switch self {
     case .layerStyles:"Layer Style"
@@ -325,7 +326,7 @@ public indirect enum Command: Sendable {
     case .imageSize: "Image Size"
     case .fitImage: "Fit Image"
     case .resolution: "Image Resolution"
-    case .rotateCanvas: "Image Rotation"
+    case .rotateCanvas, .rotateCanvasAngle: "Image Rotation"
     }
   }
   public func apply(to d: inout CraftDocument) throws {
@@ -375,6 +376,7 @@ public indirect enum Command: Sendable {
     case .artboard(let command):try command.apply(to:&d)
     case .action(let action,let limits):try action.apply(to:&d,validate:{try limits?.validate($0)})
     case .canvasEdges(let edit): d = try edit.applied(to:d)
+    case .rotateCanvasAngle(let edit): d = try edit.applied(to: d)
     case .flattenImage(let edit): d = try edit.applied(to: d)
     case .mergeSpotChannel(let edit): d = try edit.applied(to: d)
     case .preparedLayerMerge(let edit): d = try edit.applied(to:d)
@@ -451,7 +453,7 @@ public indirect enum Command: Sendable {
     case .toneAdjustment(let request):try ClassicToneEngine.apply(request,to:&d)
     case .hdrToning(let edit):d=try edit.applied(to:d)
     case .proceduralRender(let request):try ProceduralRenderEngine.apply(request,to:&d)
-    case .fitImage,.preparedLayerMerge,.canvasEdges,.flattenImage,.mergeSpotChannel,.layerComp,.guides,.variables,.addGradientFill,.addPatternFill,.independentSmartObjectCopy,.autoCorrection,.desaturate,.video, .animation,.frame,.shape,.artboard,.action,.preparedAction,.channel,.inkChannel,.smartFilterMask,.documentMode,.preparedDocumentMode,.preparedColorProfile,.modeChannel,.modeComponents:throw CraftError.invalid("Unexpected modular command routing.")
+    case .fitImage,.preparedLayerMerge,.canvasEdges,.rotateCanvasAngle,.flattenImage,.mergeSpotChannel,.layerComp,.guides,.variables,.addGradientFill,.addPatternFill,.independentSmartObjectCopy,.autoCorrection,.desaturate,.video, .animation,.frame,.shape,.artboard,.action,.preparedAction,.channel,.inkChannel,.smartFilterMask,.documentMode,.preparedDocumentMode,.preparedColorProfile,.modeChannel,.modeComponents:throw CraftError.invalid("Unexpected modular command routing.")
     case .paste,.layerVia,.cut,.setGradientFill,.setPatternFill: try applyClipboardPrimitive(to:&d)
     case .addLayer,.newPixelLayer,.deleteLayers,.deleteLayer,.duplicateLayer,.duplicateLayers,.duplicateLayersFrom,.renameLayer,.layerColor,.layerVisibility,.visibility,.lock,.protection: try applyLayerStructurePrimitive(to:&d)
     case .opacity,.blend,.layoutLayers,.move,.stackLayers,.reorder,.relocate,.groupLayers,.newGroup,.ungroup,.groupProperties,.clipping,.blendClippedAsGroup: try applyLayerPropertiesPrimitive(to:&d)

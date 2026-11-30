@@ -148,6 +148,7 @@ public enum ActionOperation: Codable, Sendable {
   case replaceText(RecordedTextReplacement)
   case resolution(Double)
   case rotate(CanvasTurn)
+  case rotateAngle(ArbitraryCanvasRotation)
 
   public var quickMaskVisibilityError: String? {
     let paintMessage = "Show the target Quick Mask before painting."
@@ -368,6 +369,7 @@ public enum ActionOperation: Codable, Sendable {
     case .fitImage(let options): self = .fitImage(options)
     case .resolution(let v): self = .resolution(v)
     case .rotateCanvas(let v): self = .rotate(v)
+    case .rotateCanvasAngle(let rotation): self = .rotateAngle(rotation)
     default: self = .unsupported("\(command.label) is not yet recordable. Remove or disable this step before playback.")
     }
   }
@@ -509,6 +511,7 @@ public enum ActionOperation: Codable, Sendable {
     case .fitImage(let options): return .fitImage(options)
     case .resolution(let v): return .resolution(v)
     case .rotate(let v): return .rotateCanvas(v)
+    case .rotateAngle(let rotation): return .rotateCanvasAngle(rotation)
     }
   }
 }

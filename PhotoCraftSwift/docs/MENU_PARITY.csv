@@ -223,7 +223,7 @@ Image > Image Rotation,submenu,submenuAction:,,0,structure only
 Image > Image Rotation > 180°,command,rotateCanvas:,,0,partial native operation
 Image > Image Rotation > 90° Clockwise,command,rotateCanvas:,,0,partial native operation
 Image > Image Rotation > 90° Counter Clockwise,command,rotateCanvas:,,0,partial native operation
-Image > Image Rotation > Arbitrary…,command,unavailable,,0,disabled placeholder
+Image > Image Rotation > Arbitrary…,command,rotateArbitraryCanvas,,0,partial native operation
 Image > Image Rotation > Flip Canvas Horizontal,command,rotateCanvas:,,0,partial native operation
 Image > Image Rotation > Flip Canvas Vertical,command,rotateCanvas:,,0,partial native operation
 Image > Crop,command,crop,,0,partial native operation

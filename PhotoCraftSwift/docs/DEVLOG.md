@@ -911,7 +911,22 @@ For a readable account of the project from the beginning, see [Photato developme
 | 890 | 2026-11-29 | [Set Camera Raw Bokeh Boost to 50](#dev-step-890) |
 | 891 | 2026-11-29 | [Open HEIC in Camera Raw at 16-bit working depth](#dev-step-891) |
 | 892 | 2026-11-29 | [Refine Lens Blur defocus and expand the output audit](#dev-step-892) |
+| 893 | 2026-11-29 | [Add arbitrary canvas rotation and audit RGB16 output](#dev-step-893) |
 <!-- history-index:end -->
+
+<a id="dev-step-893"></a>
+
+## 2026-11-29 — Step 893 — Add arbitrary canvas rotation and audit RGB16 output
+
+The Arbitrary canvas rotation sheet accepts an angle and direction, previews the expanded size and commits one undoable edit. The native API and Actions use the same rotation. Quarter turns preserve existing pixel positions without interpolation.
+
+The native Debug build and seven focused checks passed. All 696 selected optimized tests passed on each architecture, including 100 recent checks. The signed Universal macOS 14+ ZIP passed extraction, signature and both launch checks. SHA-256 `3c7864e674a5c28071a76896cc45891d781fe562b2977f02d60fea12b0865453`.
+
+Three oblique RGB16 references match the Photoshop canvas dimensions and fall below the exact output threshold. The full-range RGB16 PNG chart also exposed an import-to-output working-sample difference even when the edit only permutes pixels. Unedited Photoshop and Photato each preserve their own output samples across the exact quarter turn.
+
+**Development progress.** 24d 4h 45m 28s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-893) · [Qualification](SOURCE_PUBLICATION_893.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-892"></a>
 

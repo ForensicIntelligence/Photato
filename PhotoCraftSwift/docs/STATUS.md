@@ -1,3 +1,5 @@
+> **Source checkpoint 893.** Arbitrary canvas rotation supports signed angles, Undo and API replay. [Qualification](SOURCE_PUBLICATION_893.md).
+
 > **Source checkpoint 892.** Lens Blur uses a revised aperture for new recipes. [Qualification](SOURCE_PUBLICATION_892.md).
 
 > **Source checkpoint 891.** HEIC photos can open in Camera Raw with 16-bit working depth and embedded device depth. [Qualification](SOURCE_PUBLICATION_891.md).

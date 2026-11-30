@@ -147,6 +147,8 @@ struct WorkspaceView: View {
     .sheet(item: $store.geometrySheet) { kind in
       if kind == .fitImage {
         if let draft = store.fitImageDraft { FitImageSheet(store: store, draft: draft) }
+      } else if kind == .arbitraryRotation {
+        ArbitraryRotationSheet(store: store)
       } else { GeometrySheet(store: store, kind: kind) }
     }
     .sheet(item: $store.levelsDraft, onDismiss: { store.render() }) { _ in LevelsSheet(store: store)

@@ -171,13 +171,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:892 -->
+<!-- current-status-step:893 -->
 
-New Camera Raw Lens Blur recipes use a narrower aperture. Defocus grows more gradually away from the focus range. Earlier recipes retain their appearance. The desktop and authenticated API preserve the model when copying settings.
+The Arbitrary canvas rotation sheet accepts an angle and direction, previews the expanded size and commits one undoable edit. The native API and Actions use the same rotation. Quarter turns preserve existing pixel positions without interpolation.
 
-At matched inputs the new renderer lowers mean RGB16 error across all four original active references. The whole HEIC-to-output comparisons remain below the exact threshold. On the holdout, Adobe’s active Amount 0 matches its neutral render exactly. Amount 1 matches just 5,255 of 614,400 unchanged baseline pixels. The audit now includes exact reference replays for saved selections and the Field Blur mask.
+Three oblique RGB16 references match the Photoshop canvas dimensions and fall below the exact output threshold. The full-range RGB16 PNG chart also exposed an import-to-output working-sample difference even when the edit only permutes pixels. Unedited Photoshop and Photato each preserve their own output samples across the exact quarter turn.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-892) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_892.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-893) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_893.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 <!-- current-status:end -->
 
@@ -1276,5 +1276,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 890 | [Set Camera Raw Bokeh Boost to 50](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-890) |
 | 2026-11-29 | 891 | [Open HEIC in Camera Raw at 16-bit working depth](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-891) |
 | 2026-11-29 | 892 | [Refine Lens Blur defocus and expand the output audit](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-892) |
+| 2026-11-29 | 893 | [Add arbitrary canvas rotation and audit RGB16 output](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-893) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

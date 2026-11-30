@@ -15,6 +15,7 @@ import PhotoCraftCore
       "Filter > Last Filter": #selector(repeatLastFilter(_:)),
       "File > File Info…": #selector(fileInfoDialog),
       "Image > Apply Image…": #selector(applyImageDialog),
+      "Image > Image Rotation > Arbitrary…": #selector(rotateArbitraryCanvas),
       "Image > Calculations…": #selector(calculationsDialog),
       "Image > Variables > Define…": #selector(defineVariables),
       "Image > Variables > Data Sets…": #selector(editVariableDataSets),

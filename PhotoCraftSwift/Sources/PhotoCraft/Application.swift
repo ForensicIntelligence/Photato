@@ -499,7 +499,9 @@ import SwiftUI
     }
     if item.action == #selector(findReplaceText) { return store?.canBeginTextFind == true }
     if item.action == #selector(generativeUpscale) {return store?.canBeginUpscale == true}
-    if item.action == #selector(fitImage) { return store?.canBeginFitImage == true }
+    if item.action == #selector(fitImage) || item.action == #selector(rotateArbitraryCanvas) {
+      return store?.canBeginFitImage == true
+    }
     if item.action == #selector(rulers) { item.state = store?.showRulers == true ? .on : .off }
     if [
       #selector(about), #selector(help), #selector(showWelcomeTour), #selector(showPortStatusHelp),
@@ -518,6 +520,10 @@ import SwiftUI
   @objc func rotateLayer180() { store?.transformLayer(angle: 180) }
   @objc func rotateLayerCW() { store?.transformLayer(angle: 90) }
   @objc func rotateLayerCCW() { store?.transformLayer(angle: -90) }
+  @objc func rotateArbitraryCanvas() {
+    guard let store, store.canBeginFitImage else { return }
+    store.geometrySheet = .arbitraryRotation
+  }
   @objc func rotateCanvas(_ sender: NSMenuItem) {
     guard CanvasTurn.allCases.indices.contains(sender.tag) else { return }
     store?.performGeometry(.rotateCanvas(CanvasTurn.allCases[sender.tag]))

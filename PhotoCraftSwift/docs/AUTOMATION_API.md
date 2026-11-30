@@ -5061,3 +5061,9 @@ The local Exposure adjustment uses the same calibrated RGB8 and RGB16 sRGB rende
 ### Camera Raw Lens Blur optical models
 
 Prepared Lens Blur recipes include the optional opticalModel field with value `nonlinearDefocus`. The narrower aperture is used by the native workspace, the Camera Raw filter and authenticated API operations. Requests and saved recipes that omit opticalModel use the original aperture. Copy, paste and filmstrip synchronization carry the model and retain the recipient's depth and brush refinements. Editable native files that contain the model require archive version 118.
+
+### Arbitrary canvas rotation
+
+Send `document.rotateArbitrary` to the authenticated Photato command route with signed `degrees` between −359.99 and 359.99. Positive angles turn clockwise. An optional opaque `backgroundColor` array provides four RGBA components, each between 0 and 1. Its default is white. It fills newly exposed pixels of a Background layer. Ordinary layers retain transparency.
+
+The command uses the same expanded-canvas geometry and prepared Undo transaction as Image Rotation > Arbitrary. The existing orthogonal `document.rotate` requests remain available. Oblique transforms require the active document’s guides and artboards to be representable in the rotated coordinates. Bitmap and Indexed rotation retain their existing nearest-neighbour geometry. Rotation is available in native recorded Actions format 82.
