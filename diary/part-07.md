@@ -1,11 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## Source update — 9 November 2026 UTC, build 520
-
-Color and vibrance now works with Adjustment Brush through native painting, editable Properties, masks, history, archive, Actions 61 and the optional API. Debug and each optimized architecture pass 46 selected methods/all 12 new. Actual native save/reopen/normal Quit and universal static checks pass. Independent Photoshop output still differs; full B08/A04 and all earlier failures remain open. Next: Q03, major stillneeded.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-520) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_520.md).
-
 ## Source update — 9 November 2026 UTC, build 519
 
 Large Sky selection/replacement now retains working-resolution masks/output and visible full-detail previews. Scrolling/zooming imagery stays inside the viewport. Legacy previews, true 100% zoom, existing View shortcuts and read-only API viewport state are tested. Current Debug passes 15 focused checks/all 9 new viewport-display methods; optimized Apple Silicon and translated Intel each pass 63/all 34 new increment methods. Universal static checks pass; actual Sky sheet verification remains open after native inspection disconnected. Full AI09 and earlier failures remain open. Next: B08, major stillneeded.
@@ -153,13 +147,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:916 -->
+<!-- current-status-step:917 -->
 
-Free Transform now reorients eligible linked raster masks with the pixel layer at grid-aligned quarter turns and reflections. The editable Feather setting remains on the destination mask grid. The native and Photato API paths share the transform.
+Earlier Photato documents could keep a quarter turn or reflection as transform metadata on a linked feathered mask. The PSD and PSB writers now place eligible stored samples on the destination grid and render the merged preview from that same export copy.
 
-Both optimized architectures matched all 5,427 editable layer RGBA pixels, 6,675 mask samples, and 33,408 merged pixels in the owned Photoshop 27.2.0 quarter-turn capture. All 6,364 affected merged pixels matched. The PSD and PSB reopened with 3.5 px Feather.
+Reopening an owned native archive in the earlier representation and exporting it reproduced all 5,427 editable layer RGBA pixels, 6,675 mask samples, and 33,408 merged pixels from the captured Photoshop RGB8 quarter turn on both optimized architectures. PSD and PSB retained 3.5 px editable Feather.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-916) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_916.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-917) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_917.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1281,5 +1275,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 914 | [Keep linked feathered masks editable when scaling](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-914) |
 | 2026-11-30 | 915 | [Resize large linked feathered masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-915) |
 | 2026-11-30 | 916 | [Keep linked feathered masks editable after quarter turns](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-916) |
+| 2026-11-30 | 917 | [Export earlier rotated masks with editable Feather](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-917) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

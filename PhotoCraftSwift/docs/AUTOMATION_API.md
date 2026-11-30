@@ -5094,6 +5094,10 @@ Send `POST /v1/preferences/menus` with the latest revision and all settings. Tur
 
 An old revision returns HTTP 409, unsupported items return HTTP 422, and a successful request returns the persisted settings and new revision. These changes leave document history intact. [Menu qualification](SOURCE_PUBLICATION_899.md).
 
+### Export older rotated feathered masks (build 917)
+
+PSD export uses the native PSD writer for eligible earlier documents that store the linked rotation as metadata. The mask keeps its Feather property and can be written to PSD or PSB. [Qualification](SOURCE_PUBLICATION_917.md).
+
 ### Grid-aligned linked raster masks (build 916)
 
 Photato `layer.transform` shares the native grid-aligned mask transform and retains eligible linked mask samples after rotation. The mask keeps its Feather property and can be written to PSD or PSB. [Qualification](SOURCE_PUBLICATION_916.md).

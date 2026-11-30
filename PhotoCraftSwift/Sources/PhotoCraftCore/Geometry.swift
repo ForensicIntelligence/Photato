@@ -45,7 +45,7 @@ public struct Transform2D: Codable, Equatable, Sendable {
   }
   /// An integer translation, quarter turn or reflection preserves the
   /// one-to-one correspondence between source and destination pixel centers.
-  var mapsPixelGrid: Bool {
+  package var mapsPixelGrid: Bool {
     let axes = [a, b, c, d]
     guard axes.allSatisfy({ $0 == -1 || $0 == 0 || $0 == 1 }),
       abs(a) + abs(c) == 1, abs(b) + abs(d) == 1,
@@ -392,17 +392,9 @@ public enum DocumentGeometry {
         target = placement
       } else if commitsRasterGrid, followsLayer, case .raster = layer.content,
         layer.smartObject == nil, layer.video == nil, !layer.hasGeometryKeyframes,
-        target.mapsPixelGrid, target.integralTranslation == nil {
-        let bounds = try target.bounds(width: source.width, height: source.height)
-        let support = Int(ceil(MaskSampler.featherDamageRadius(properties.feather))) + 1
-        let halo = viewport.map { IntRect(x: $0.x - support, y: $0.y - support,
-          width: $0.width + 2 * support, height: $0.height + 2 * support) }
-        let outside = properties.outside
-        result.mask = try viewportRaster(in: bounds, visible: halo, like: source,
-          fill: Pixel(outside, outside, outside)) { clip in
-          try RasterGeometry.render(source, transform: target, bounds: clip, method: .nearest, clampEdges: false)
-        }
-        target = .translation(Double(bounds.x), Double(bounds.y))
+        let grid = try rasterMaskOnPixelGrid(source, worldTransform: target, properties: properties, viewport: viewport) {
+        result.mask = grid.mask
+        target = grid.placement
       }
       properties.transform = try result.coordinateTransform.inverted() * target
       result.maskProperties = properties
@@ -410,6 +402,23 @@ public enum DocumentGeometry {
     if let mask = layer.vectorMask, mask.linked || includingUnlinked {
       result.vectorMask?.path = mask.path.transformed(delta)
     }
+  }
+
+  /// Materialize a grid-aligned rotation or reflection without filtering
+  /// the stored mask channel. Feather remains a property of the new grid.
+  package static func rasterMaskOnPixelGrid(_ mask: Surface, worldTransform: Transform2D,
+    properties: MaskProperties, viewport: IntRect? = nil) throws -> (mask: Surface, placement: Transform2D)? {
+    guard worldTransform.mapsPixelGrid, worldTransform.integralTranslation == nil else { return nil }
+    let bounds = try worldTransform.bounds(width: mask.width, height: mask.height)
+    let support = Int(ceil(MaskSampler.featherDamageRadius(properties.feather))) + 1
+    let halo = viewport.map { IntRect(x: $0.x - support, y: $0.y - support,
+      width: $0.width + 2 * support, height: $0.height + 2 * support) }
+    let outside = properties.outside
+    let oriented = try viewportRaster(in: bounds, visible: halo, like: mask,
+      fill: Pixel(outside, outside, outside)) { clip in
+      try RasterGeometry.render(mask, transform: worldTransform, bounds: clip, method: .nearest, clampEdges: false)
+    }
+    return (oriented, .translation(Double(bounds.x), Double(bounds.y)))
   }
 
   /// A regional sample with the real raster bounds. Keeping the transparent

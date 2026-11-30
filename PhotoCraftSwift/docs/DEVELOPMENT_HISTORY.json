@@ -11668,6 +11668,13 @@
       "link": "DEVLOG.md#dev-step-916",
       "section_sha256": "cced8cf4e44b840a6657c2b227c625e086c272b887b9510f41384cdd6db6edef",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-917",
+      "title": "2026-11-30 \u2014 Step 917 \u2014 Export earlier rotated masks with editable Feather",
+      "link": "DEVLOG.md#dev-step-917",
+      "section_sha256": "aeec9aa96519cf46fec76ec31d340f63ffe60d2e2e35ff3162c3afadc6e5b628",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14503,8 +14510,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "f35c04e087f9d70d87fc830c21e74ea226bcd9616fb322643b6b47b8175a5ce5",
-      "bytes": 203882,
+      "sha256": "39a515d11ac38b36610609351605623a68410246c9e1496a9500984cd6b1a8fa",
+      "bytes": 204041,
       "rolling_current_snapshot": false
     },
     {
@@ -16069,8 +16076,8 @@
     },
     {
       "path": "docs/ADOBE_API_COMPATIBILITY.json",
-      "sha256": "d772f02b8f914b025fa5f8474019c4de309d5d38e2a50b8469f326249ff268cd",
-      "bytes": 203278,
+      "sha256": "e40be925dd0317ab84e0a517d75e0aec1bcff2bb70581cb2374db4fe26e6a2a2",
+      "bytes": 203521,
       "rolling_current_snapshot": false
     },
     {
@@ -16225,8 +16232,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "74460492bfdbc7f65a74510297d49d9909f4b7acf42c47adfcf962a184f518c3",
-      "bytes": 823841,
+      "sha256": "991ee21f8c8f443aa36d1b8e2a0582c7990cee7514bddbf248c1674b6c6fc824",
+      "bytes": 824123,
       "rolling_current_snapshot": false
     },
     {
@@ -17047,8 +17054,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "9345263b5979e02b99dbe6dcd1462d998cf8b66271bedf95121ff18a0be6aa41",
-      "bytes": 416556,
+      "sha256": "013535643df900f667eb468c38682824eb415e8c7d77d97d4eedcafa8c379d6b",
+      "bytes": 416698,
       "rolling_current_snapshot": false
     },
     {
@@ -17167,8 +17174,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "746ee599ec5af7b0400422b41bd616e5794959f6c0f31235c1a5fca71016e4eb",
-      "bytes": 249824,
+      "sha256": "3dd81f46fa2a47ea57447ce25ef8031b43e7c30a62cf0778ac7cd6477ce04ade",
+      "bytes": 249817,
       "rolling_current_snapshot": false
     },
     {
@@ -17245,14 +17252,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "a4d317e57a1f82cd9d2a692976317becb365b04eb3f630215bc89d3ebb8930ed",
-      "bytes": 1244632,
+      "sha256": "4a818b952bd09192064030d2c6cff9f72a8d78be17f5a5205cb1dfdeac7d66d4",
+      "bytes": 1245969,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "ef542cad9f58240d3737490bc4b2149b892abb435518abaf39eea043bea98f42",
-      "bytes": 5444830,
+      "sha256": "71cdf8b569f870b671116c8be845a886768087edd5813180b7951bd14e4df9e1",
+      "bytes": 5446523,
       "rolling_current_snapshot": false
     },
     {
@@ -20401,14 +20408,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "292f955374b7f8412504653174c26762b5a08b237538a0f610431a5bb7d61104",
+      "sha256": "9e5755b43b6d5ea39ec8a06be51612ad84c721fb96f95107ea4a7e23006aa615",
       "bytes": 4977,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "24c565fc618028ee77212eac8f2f003c7b2b7ff93ed1d2c2af272f7e5ebb9d71",
-      "bytes": 117019,
+      "sha256": "3f486cc8c298866e58d4ac0c44d2e0f42734b70ed62204a5c816f294ca964627",
+      "bytes": 119712,
       "rolling_current_snapshot": false
     },
     {
@@ -26298,6 +26305,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_917.json",
+      "sha256": "27803bf02c352e5fe4145f13775256a6ef743e34cad0a0ecae439597961acc6a",
+      "bytes": 438682,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_917.md",
+      "sha256": "0093fae24f8967e82ce8060ac0009e332f94f6eb18dfe82d3b78488f16002fbb",
+      "bytes": 1620,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26857,8 +26876,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "deb1344df87c5cb1b1347ee8dce8109589507561bbebb00fd1ac2b499070f0ba",
-      "bytes": 549076,
+      "sha256": "d739e022414e4458be72e25f2791bb79307b2abf9f49bcc4418bcdac0a0d993b",
+      "bytes": 549223,
       "rolling_current_snapshot": false
     },
     {
@@ -29371,8 +29390,8 @@
     }
   ],
   "counts": {
-    "milestones": 916,
-    "evidence_files": 2480,
+    "milestones": 917,
+    "evidence_files": 2482,
     "logs": 0,
     "missing_explicit_references": 704
   }

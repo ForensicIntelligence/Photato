@@ -3620,5 +3620,10 @@
     "build": 916,
     "qualification": "SOURCE_PUBLICATION_916.md",
     "scope": "Photato affine transform shares native grid-aligned rotation and preserves eligible linked raster masks with editable Feather."
+  },
+  "legacy_rotated_mask_export_build917": {
+    "build": 917,
+    "qualification": "SOURCE_PUBLICATION_917.md",
+    "scope": "Photato PSD and PSB use the same normalization for eligible earlier rotated linked masks with editable Feather."
   }
 }

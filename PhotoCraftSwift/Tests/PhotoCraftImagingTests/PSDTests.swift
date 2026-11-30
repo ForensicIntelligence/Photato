@@ -338,6 +338,43 @@ extension PSDTests {
     }
   }
 
+  func testLegacyFeatheredQuarterTurnExportsTheSameMaskAndCompositeAsACommittedTurn() throws {
+    let original = try ownedMaskedRaster(size: (89, 75), offset: (-4, -4), outside: 0)
+    let layer = original.layers[0]
+    let rotation = Transform2D.translation(75.5, 74.5)
+      * .rotation(90) * .translation(-75.5, -74.5)
+    var expected = original
+    try Command.transformLayers(.init(layerIDs: [layer.id], matrix: rotation,
+      interpolation: .bicubic)).apply(to: &expected)
+
+    var before = expected
+    var properties = layer.effectiveMaskProperties
+    properties.transform = try before.layers[0].coordinateTransform.inverted() * rotation * layer.maskCoordinateTransform
+    before.layers[0].mask = layer.mask
+    before.layers[0].maskProperties = properties
+    let archive = try NativeArchive.encode(before)
+    let legacy = try NativeArchive.decode(archive)
+    XCTAssertEqual(legacy.layers[0].mask?.width, 89)
+    XCTAssertEqual(legacy.layers[0].mask?.height, 75)
+    XCTAssertEqual(legacy.layers[0].maskCoordinateTransform.a, 0)
+    XCTAssertEqual(legacy.layers[0].maskCoordinateTransform.b, 1)
+
+    for format in [PSDFileFormat.psd, .psb] {
+      let reference = try PSDCodec.writeRasterLayers(expected, compression: .raw, format: format)
+      let exported = try PSDCodec.writeRasterLayers(legacy, compression: .raw, format: format)
+      XCTAssertEqual(exported, reference)
+      let reopened = try PSDCodec.read(exported)
+      let stored = reopened.layers[0]
+      XCTAssertEqual(stored.mask, expected.layers[0].mask)
+      XCTAssertEqual(stored.maskCoordinateTransform, .translation(38, 30))
+      XCTAssertEqual(stored.effectiveMaskProperties.feather, 3.5)
+      XCTAssertTrue(stored.effectiveMaskProperties.linked)
+    }
+    XCTAssertEqual(try PSDCodec.writeEmbeddedSmartObject(legacy), try PSDCodec.writeEmbeddedSmartObject(expected))
+    XCTAssertEqual(try NativeArchive.decode(archive), legacy)
+    XCTAssertEqual(legacy, before)
+  }
+
   private func ownedMaskedRaster(size: (Int, Int), offset: (Double, Double), outside: Float) throws -> CraftDocument {
     let source = try Surface(width: 81, height: 67).compositingPixels(
       in: .init(x: 0, y: 0, width: 81, height: 67)

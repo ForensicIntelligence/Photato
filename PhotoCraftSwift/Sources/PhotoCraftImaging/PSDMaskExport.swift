@@ -2,6 +2,25 @@ import Foundation
 import PhotoCraftCore
 
 enum PSDMaskExport {
+  /// Older Photato documents can store a feathered mask's quarter turn
+  /// as a transform. Export both the editable channel and the composite
+  /// from the same normalized copy.
+  static func preparingFeatheredGridMasks(_ source: CraftDocument) throws -> CraftDocument {
+    var document = source
+    for i in source.layers.indices {
+      let layer = source.layers[i]
+      guard let mask = layer.mask, var properties = layer.maskProperties, properties.feather > 0,
+        layer.coordinateTransform.mapsPixelGrid, layer.warp == nil, layer.sourceProjection == nil,
+        let grid = try DocumentGeometry.rasterMaskOnPixelGrid(mask, worldTransform: layer.maskCoordinateTransform,
+          properties: properties)
+      else { continue }
+      properties.transform = try layer.coordinateTransform.inverted() * grid.placement
+      document.layers[i].mask = grid.mask
+      document.layers[i].maskProperties = properties
+    }
+    return document
+  }
+
   /// PSD raster masks have integer document-space rectangles. Project only the
   /// export copy into that representation; never overwrite the native source mask.
   static func prepared(_ layer: Layer) throws -> Layer {

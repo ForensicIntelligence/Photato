@@ -1355,10 +1355,11 @@ public enum PSDCodec {
 
   @inline(never)
   private static func writeContainer(
-    _ doc: CraftDocument, compression: PSDCompression, format: PSDFileFormat,
+    _ source: CraftDocument, compression: PSDCompression, format: PSDFileFormat,
     compositeCompression requestedCompositeCompression: PSDCompression, output: PSDOutput,
     includeComposite: Bool, maximizeCompatibility: Bool, linkedSources: [Data]?
   ) throws {
+    let doc = try includeComposite ? PSDMaskExport.preparingFeatheredGridMasks(source) : source
     // Photoshop rejects ZIP markers in the final Image Data section.
     // Preserve RLE and raw requests, and retain Bitmap's predictor validation.
     let compositeCompression: PSDCompression
