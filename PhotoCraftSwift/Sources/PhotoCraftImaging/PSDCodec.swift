@@ -592,8 +592,11 @@ public enum PSDCodec {
       let left = try info.i32()
       let bottom = try info.i32()
       let right = try info.i32()
+      // Photoshop 2026 can store a procedural fill without a layer preview
+      // as (top: 0, left: 0, bottom: -1, right: 0). Check its type below.
+      let emptyFillPreview = top == 0 && left == 0 && bottom == -1 && right == 0
       let w = right - left
-      let h = bottom - top
+      let h = emptyFillPreview ? 0 : bottom - top
       guard w >= 0, h >= 0, (w == 0) == (h == 0) else {
         throw CraftError.invalid("Invalid PSD layer bounds.")
       }
@@ -835,6 +838,12 @@ public enum PSDCodec {
       guard section == 0 || contentBlocks.isEmpty, contentBlocks.count <= 1
       else {
         throw CraftError.invalid("Conflicting PSD layer content blocks.")
+      }
+      if emptyFillPreview {
+        let fillTags = ["SoCo", "GdFl", "PtFl"]
+        guard section == 0, contentBlocks.count == 1, fillTags.contains(contentBlocks[0]),
+          !PSDLiveShape.hasDefinition(tags), channelInfo.allSatisfy({ $0.0 < -1 || $0.1 == 2 })
+        else { throw CraftError.invalid("Invalid PSD layer bounds.") }
       }
       guard !(tags["vmsk"] != nil && tags["vsms"] != nil) else {
         throw CraftError.invalid("Duplicate PSD vector masks.")

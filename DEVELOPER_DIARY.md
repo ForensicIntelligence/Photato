@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **928** · The 10 most recent entries, newest first.
+Source build **929** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 929 — Rasterize fill content and keep its masks
+
+Layer → Rasterize → Fill Content converts Solid Color, Gradient Fill and Pattern Fill layers to pixels while keeping their pixel and vector masks. Undo restores the editable fill.
+
+Both optimized Mac slices matched all 19,200 editable RGBA pixels, 19,200 merged RGB pixels and 60 vector path bytes against the captured Photoshop RGB8 Solid Color result in PSD and PSB.
+
+Both slices passed 888 selected tests. The signed Universal macOS 14+ application passed signature and offscreen launch checks. The ZIP SHA-256 is `4b1471caee511b6fdc6fd5b84b1d66e1ee01c6fd607ac00d72f2ac1c3357ebc1`.
+
+**Development progress.** 24d 23h 27m 10s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-929) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_929.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 928 — Preserve the bounds of masks made from selections
 
@@ -107,15 +119,3 @@ Both architectures passed 867 selected tests. The output audit records 114 passe
 **Development progress.** 24d 18h 14m 41s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-920) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_920.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 919 — Keep Warp previews moving during a drag
-
-During a Warp drag, the workspace now finishes the render in progress and keeps the newest pending controls. The canvas can update while the pointer is moving, and Commit applies the latest completed edit.
-
-Three focused Xcode Debug tests covered continuous controls, the final preview, Commit, Undo and the authenticated Photato API. Both optimized architectures passed the focused Warp tests.
-
-Both architectures passed 864 selected tests. The output audit still records 112 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 59d4ffc334609a0c1470ead1892ccbb6f511c3f3a6cf028d9862ead3b48936a9.
-
-**Development progress.** 24d 19h 55m 10s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-919) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_919.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

@@ -94,6 +94,13 @@ enum PhotatoHelpContent {
         "Click the mask thumbnail. Use Brush with black to hide pixels and white to reveal them.",
         "Use Properties for supported mask controls such as Density and Feather. Click the image thumbnail to edit pixels again."
       ], related: ["layers", "selection", "channels"], lesson: "add-layer-mask", target: "Layer > Layer Mask > Reveal All"),
+    .init(id: "rasterize-fill-content", category: "Editing", title: "Convert a fill layer to pixels",
+      keywords: "rasterize fill content solid color gradient pattern pixel mask vector mask",
+      steps: [
+        "Select a Solid Color, Gradient Fill, or Pattern Fill layer.",
+        "Choose Layer › Rasterize › Fill Content. The fill becomes paintable pixels and its masks stay editable.",
+        "Choose Edit › Undo Rasterize Fill Content to restore the fill controls."
+      ], related: ["layers", "masks", "rasterize-vector-mask"], target: "Layer > Rasterize > Fill Content"),
     .init(id: "rasterize-vector-mask", category: "Editing", title: "Convert a vector mask to pixels",
       keywords: "vector mask layer mask rasterize paint density feather path",
       steps: [

@@ -947,7 +947,26 @@ For a readable account of the project from the beginning, see [Photato developme
 | 926 | 2026-11-30 | [Implement Rasterize Vector Mask and record qualification failure](#dev-step-926) |
 | 927 | 2026-11-30 | [Keep pixel-mask bounds when rasterizing vector masks](#dev-step-927) |
 | 928 | 2026-11-30 | [Preserve the bounds of masks made from selections](#dev-step-928) |
+| 929 | 2026-11-30 | [Rasterize fill content and keep its masks](#dev-step-929) |
 <!-- history-index:end -->
+
+<a id="dev-step-929"></a>
+
+## 2026-11-30 — Step 929 — Rasterize fill content and keep its masks
+
+Layer → Rasterize → Fill Content converts Solid Color, Gradient Fill and Pattern Fill layers to pixels while keeping their pixel and vector masks. Undo restores the editable fill.
+
+Both optimized Mac slices matched all 19,200 editable RGBA pixels, 19,200 merged RGB pixels and 60 vector path bytes against the captured Photoshop RGB8 Solid Color result in PSD and PSB.
+
+Both slices passed 888 selected tests. The signed Universal macOS 14+ application passed signature and offscreen launch checks. The ZIP SHA-256 is `4b1471caee511b6fdc6fd5b84b1d66e1ee01c6fd607ac00d72f2ac1c3357ebc1`.
+
+**Development progress.** 24d 23h 27m 10s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-929) · [Qualification](SOURCE_PUBLICATION_929.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+Photoshop wrote an empty preview rectangle with bottom −1 on the original fill. The reader accepts that sentinel only for a recognized fill descriptor with empty image planes. The native menu and authenticated `layer.rasterize` share the same transaction and keep existing API requests compatible. Manual testing confirmed the Fill Content menu entry, editable vector thumbnail, Undo and Redo.
+
+This comparison covers one Solid Color layer. The empty mask records differ at the file-format level. Independent captures for Gradient Fill and Pattern Fill and the other sample depths remain open. The output ledger recorded 145 passing cases and 37 below threshold across the measured controls.
 
 <a id="dev-step-928"></a>
 

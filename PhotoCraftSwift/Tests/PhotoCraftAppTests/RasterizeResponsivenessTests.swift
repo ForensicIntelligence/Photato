@@ -82,21 +82,23 @@ extension RasterizeResponsivenessTests {
       try Command.rasterize(layer.id, Renderer.layerSurface(layer, in: original)).apply(to: &expected)
       let native = EditorStore(document: original, actions: ActionLibrary())
       defer { native.geometryTask?.cancel(); native.renderTask?.cancel() }
+      let changesLayer = kind != "raster"
+      XCTAssertEqual(expected != original, changesLayer)
       native.rasterize()
       XCTAssertTrue(native.geometryBusy); XCTAssertEqual(native.document, original)
       await native.geometryTask?.value
       XCTAssertNil(native.error); XCTAssertEqual(native.document, expected, "\(kind)/\(depth)")
-      XCTAssertEqual(native.session.undoStack.count, 1); XCTAssertFalse(native.geometryBusy)
+      XCTAssertEqual(native.session.undoStack.count, changesLayer ? 1 : 0); XCTAssertFalse(native.geometryBusy)
       XCTAssertEqual(try NativeArchive.encodeChunked(native.document), try NativeArchive.encodeChunked(expected))
-      let undo = await native.requestHistory(redo: false).value; XCTAssertTrue(undo); XCTAssertEqual(native.document, original)
-      let redo = await native.requestHistory(redo: true).value; XCTAssertTrue(redo); XCTAssertEqual(native.document, expected)
+      let undo = await native.requestHistory(redo: false).value; XCTAssertEqual(undo, changesLayer); XCTAssertEqual(native.document, original)
+      let redo = await native.requestHistory(redo: true).value; XCTAssertEqual(redo, changesLayer); XCTAssertEqual(native.document, expected)
       let helper = AutomationTests()
       try await helper.withService(actions: ActionLibrary(), pressedMouseButtons: { 0 }) { service, document in
         document.store.session = EditorSession(document: original); try service.share(document)
         let status = try await helper.edit(service, document, "layer.rasterize", ["layerID": layer.id.uuidString])
         XCTAssertEqual(status, 200); XCTAssertEqual(document.store.document, expected)
         XCTAssertEqual(try NativeArchive.encodeChunked(document.store.document), try NativeArchive.encodeChunked(expected))
-        XCTAssertEqual(document.store.session.undoStack.count, 1)
+        XCTAssertEqual(document.store.session.undoStack.count, changesLayer ? 1 : 0)
         let undone = try await helper.edit(service, document, "history.undo"); XCTAssertEqual(undone, 200); XCTAssertEqual(document.store.document, original)
         let redone = try await helper.edit(service, document, "history.redo"); XCTAssertEqual(redone, 200); XCTAssertEqual(document.store.document, expected)
       }
@@ -134,7 +136,105 @@ extension RasterizeResponsivenessTests {
       XCTAssertEqual(document.store.document, original); XCTAssertTrue(document.store.session.undoStack.isEmpty)
       XCTAssertNotNil(SmartObject.apiCapabilities["rasterizationPreparation"])
       XCTAssertNoThrow(try JSONSerialization.data(withJSONObject: SmartObject.apiCapabilities))
-      XCTAssertEqual(AutomationCommand.definitions.count, 267)
+      XCTAssertEqual(AutomationCommand.definitions.count, AutomationTests.expectedCommandCount)
     }
+  }
+}
+
+extension RasterizeResponsivenessTests {
+  @MainActor func testFillContentMenuAndAuthenticatedCommandPreserveEditableMasks() async throws {
+    let helper = AutomationTests()
+    try await helper.withService(actions: ActionLibrary(), pressedMouseButtons: { 0 }) { service, shared in
+      for depth in PixelDepth.allCases {
+        for kind in ["fill", "gradient", "pattern"] {
+          var original = try fixture(kind, depth: depth)
+          if kind == "pattern" {
+            var tile = try Surface(width: 2, height: 3, depth: depth, fill: .white)
+            tile.setPixel(x: 0, y: 1, Pixel(0.2, 0.4, 0.7))
+            let pattern = try RasterPattern(name: "Owned tile", surface: tile, id: "fill-rasterization")
+            let id = try original.installPattern(pattern)
+            original.layers[0].content = .patternFill(PatternFill(patternID: id))
+          }
+          original.layers[0].vectorMask = VectorMask(path: VectorPath(components: [
+            .init(knots: [.init(.init(3, 4)), .init(.init(22, 4)), .init(.init(22, 17)), .init(.init(3, 17))], closed: true)
+          ]))
+          original.selection = IntRect(x: 2, y: 2, width: 6, height: 7)
+          let layer = original.layers[0]
+          let expectedSamples = try Renderer.layerSurface(layer, in: original).converted(to: depth)
+          let store = EditorStore(document: original, actions: ActionLibrary())
+          defer { store.renderTask?.cancel() }
+          XCTAssertTrue(store.canRasterizeFillContent, "\(kind)/\(depth)")
+          store.rasterize(fillContentOnly: true)
+          await store.geometryTask?.value
+          XCTAssertNil(store.error)
+          let rasterized = store.document
+          let converted = try XCTUnwrap(store.activeLayer)
+          guard case .raster(let surface) = converted.content else { return XCTFail("Fill is still live.") }
+          XCTAssertEqual(surface.depth, depth)
+          XCTAssertEqual(converted.id, layer.id)
+          XCTAssertEqual(converted.mask, layer.mask)
+          XCTAssertEqual(converted.maskCoordinateTransform, layer.maskCoordinateTransform)
+          XCTAssertEqual(converted.vectorMask, layer.vectorMask)
+          XCTAssertEqual(converted.opacity, layer.opacity)
+          XCTAssertEqual(rasterized.selection, original.selection)
+          XCTAssertNil(try surface.changedTileBounds(comparedTo: expectedSamples), "\(kind)/\(depth)")
+          XCTAssertEqual(store.session.undoStack.count, 1)
+          XCTAssertEqual(store.session.undoStack.last?.label, "Rasterize Fill Content")
+          XCTAssertFalse(store.canRasterizeFillContent)
+          let undo = await store.requestHistory(redo: false).value
+          XCTAssertTrue(undo)
+          XCTAssertEqual(store.document, original)
+
+          shared.store.session = EditorSession(document: original)
+          shared.store.selectedLayerIDs = [layer.id]
+          if service.shares.isEmpty { try service.share(shared) }
+          let parameters: [String: Any] = ["layerID": layer.id.uuidString, "fillContentOnly": true]
+          let status = try await helper.edit(service, shared, "layer.rasterize", parameters)
+          XCTAssertEqual(status, 200)
+          XCTAssertEqual(shared.store.document, rasterized)
+          let rejected = try await helper.edit(service, shared, "layer.rasterize", parameters)
+          XCTAssertGreaterThanOrEqual(rejected, 400)
+          XCTAssertEqual(shared.store.document, rasterized)
+          XCTAssertEqual(shared.store.session.undoStack.count, 1)
+          let undone = try await helper.edit(service, shared, "history.undo")
+          XCTAssertEqual(undone, 200)
+          XCTAssertEqual(shared.store.document, original)
+        }
+      }
+    }
+    let oldMenu = NSApp.mainMenu
+    let oldWindowsMenu = NSApp.windowsMenu
+    let oldHelpMenu = NSApp.helpMenu
+    defer {
+      NSApp.mainMenu = oldMenu
+      NSApp.windowsMenu = oldWindowsMenu
+      NSApp.helpMenu = oldHelpMenu
+    }
+    let delegate = AppDelegate(workspaces: WorkspaceLibrary())
+    delegate.buildMenus()
+    let item = try XCTUnwrap(NSApp.mainMenu?.item(withTitle: "Layer")?.submenu?
+      .item(withTitle: "Rasterize")?.submenu?.item(withTitle: "Fill Content"))
+    XCTAssertEqual(item.action, #selector(AppDelegate.rasterizeFillContent))
+    XCTAssertEqual(item.keyEquivalent, "")
+    XCTAssertFalse(delegate.validateMenuItem(item))
+  }
+
+  func testFillContentPreservesMaximumSolidCanvasAndRejectsUnrelatedLayers() throws {
+    var original = try CraftDocument(width: Surface.maxDimension, height: Surface.maxDimension)
+    original.layers[0].content = .fill(Pixel(0.25, 0.5, 0.75))
+    let id = original.layers[0].id
+    let before = original
+    try SmartObjectIO.rasterizationCommand(original.layers[0], in: original, fillContentOnly: true)
+      .apply(to: &original)
+    guard case .raster(let pixels) = original.layers[0].content else { return XCTFail("Missing raster fill.") }
+    XCTAssertEqual(pixels.width, Surface.maxDimension)
+    XCTAssertEqual(pixels.height, Surface.maxDimension)
+    XCTAssertEqual(pixels.tileCount, 0)
+    XCTAssertEqual(pixels.pixel(x: Surface.maxDimension - 1, y: Surface.maxDimension - 1), Pixel(64/255, 128/255, 191/255))
+    XCTAssertEqual(original.layers[0].id, id)
+    XCTAssertThrowsError(try SmartObjectIO.rasterizationCommand(original.layers[0], in: original, fillContentOnly: true))
+    var locked = before
+    locked.layers[0].locked = true
+    XCTAssertThrowsError(try SmartObjectIO.rasterizationCommand(locked.layers[0], in: locked, fillContentOnly: true))
   }
 }

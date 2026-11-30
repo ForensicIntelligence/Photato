@@ -76,7 +76,7 @@ public indirect enum Command: Sendable {
   case replaceContent(UUID, LayerContent)
   case editType(UUID, TextContent, originDelta: PathPoint)
   case importedType(ImportedTypeTransition)
-  case rasterize(UUID, Surface, placement: Transform2D? = nil)
+  case rasterize(UUID, Surface, placement: Transform2D? = nil, fillContentOnly: Bool = false)
   case embedSmartObject(Set<UUID>, Layer)
   case replaceSmartObject(UUID, SmartObject, Surface, preserveSize: Bool, allInstances: Bool, instancePixels: [UUID: Surface] = [:])
   case smartObjectStack(UUID, ImageStackMode?, Surface)
@@ -239,7 +239,7 @@ public indirect enum Command: Sendable {
     case .replaceContent: "Edit Layer"
     case .editType,.importedType: "Edit Type"
     case .maskFilter(let request): request.filter.kind.title
-    case .rasterize: "Rasterize Layer"
+    case .rasterize(_, _, _, let fillContentOnly): fillContentOnly ? "Rasterize Fill Content" : "Rasterize Layer"
     case .embedSmartObject: "Convert to Smart Object"
     case .smartObjectStack(_, let mode, _): "Stack Mode: " + (mode?.title ?? "None")
     case .replaceSmartObject(_,let source,_,_,_,_): source.rawDevelopment == nil ? "Replace Smart Object Contents" : "Develop RAW Source"

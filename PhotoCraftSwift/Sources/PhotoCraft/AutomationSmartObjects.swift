@@ -166,7 +166,7 @@ extension AutomationCommand {
     case "layer.rasterize":
       let layerID = try id()
       let layer = document.layers.first { $0.id == layerID }!
-      return try SmartObjectIO.rasterizationCommand(layer,in:document)
+      return try SmartObjectIO.rasterizationCommand(layer, in: document, fillContentOnly: flag("fillContentOnly", false))
     default: throw AutomationFailure(status: 422, message: "Unsupported Smart Object command.")
     }
   }

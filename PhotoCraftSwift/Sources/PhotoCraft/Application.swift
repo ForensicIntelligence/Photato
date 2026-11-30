@@ -292,6 +292,9 @@ import SwiftUI
     if item.action == #selector(rasterizeVectorMask) {
       return NSApp.modalWindow == nil && store?.vectorMaskRasterizationTargets.isEmpty == false
     }
+    if item.action == #selector(rasterizeFillContent) {
+      return NSApp.modalWindow == nil && store?.canRasterizeFillContent == true
+    }
     if item.action == #selector(rasterizeShape) {return store?.activeLayer?.shape != nil && store?.canPerformLayerPanel(.rasterize) == true}
     if item.action == #selector(rasterize) {
       return store?.canPerformLayerPanel(.rasterize) == true
@@ -679,6 +682,10 @@ import SwiftUI
   @objc func ungroupLayers() { store?.ungroup() }
   @objc func clippingMask() { store?.toggleClipping() }
   @objc func rasterize() { store?.rasterize() }
+  @objc func rasterizeFillContent() {
+    guard NSApp.modalWindow == nil else { return }
+    store?.rasterize(fillContentOnly: true)
+  }
   @objc func maskRevealAll() { store?.createMask(.revealAll) }
   @objc func maskHideAll() { store?.createMask(.hideAll) }
   @objc func maskRevealSelection() { store?.createMask(.revealSelection) }

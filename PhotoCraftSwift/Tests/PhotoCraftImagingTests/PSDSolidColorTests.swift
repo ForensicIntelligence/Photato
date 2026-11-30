@@ -261,3 +261,36 @@ extension PSDSolidColorTests {
     XCTAssertEqual(result.changed, 0)
   }
 }
+
+extension PSDSolidColorTests {
+  func testPhotoshopFillWithoutRasterPreviewImportsAndRasterizesWithItsVectorMask() throws {
+    let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDFillRasterize", isDirectory: true)
+    let input = directory.appendingPathComponent("Owned-Fill929-Before.psd")
+    let expected = try PSDCodec.read(directory.appendingPathComponent("Adobe-Fill929-After.psd"))
+    var model = try PSDCodec.read(input)
+    let fill = try XCTUnwrap(model.layers.first(where: { $0.name == "Color Fill 1" }))
+    let mask = try XCTUnwrap(fill.vectorMask)
+    XCTAssertTrue(fill.isCanvasFill)
+    XCTAssertNotNil(fill.sourceTags?["SoCo"])
+    let referenceLayer = try XCTUnwrap(expected.layers.first(where: { $0.name == fill.name }))
+    XCTAssertEqual(referenceLayer.vectorMask?.path, mask.path)
+    let command = try SmartObjectIO.rasterizationCommand(fill, in: model, fillContentOnly: true)
+    XCTAssertEqual(command.label, "Rasterize Fill Content")
+    try command.apply(to: &model)
+    let result = try XCTUnwrap(model.layers.first(where: { $0.id == fill.id }))
+    XCTAssertEqual(result.vectorMask, mask)
+    XCTAssertNil(result.sourceTags?["SoCo"])
+    for format in [PSDFileFormat.psd, .psb] {
+      let bytes = try PSDCodec.writeRasterLayers(model, compression: .raw, format: format)
+      let decoded = try PSDCodec.read(bytes)
+      let layer = try XCTUnwrap(decoded.layers.first(where: { $0.name == fill.name }))
+      XCTAssertEqual(layer.vectorMask?.path, mask.path)
+      let actual = try Renderer.layerSurface(layer, in: decoded)
+      let wanted = try Renderer.layerSurface(referenceLayer, in: expected)
+      XCTAssertNil(try actual.changedTileBounds(comparedTo: wanted))
+      let merged = try Renderer.composite(decoded)
+      XCTAssertNil(try merged.changedTileBounds(comparedTo: Renderer.composite(expected)))
+    }
+  }
+}

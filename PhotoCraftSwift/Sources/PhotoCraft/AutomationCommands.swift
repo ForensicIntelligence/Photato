@@ -206,6 +206,10 @@ struct AutomationCommand: Sendable {
         if name == "channel.edit", let schema = ChannelAPI.parameterSchema(key) { properties[key] = schema; continue }
         if name == "filter.apply",key == "target" {properties[key] = ["type":"string","enum":["pixels","layerMask","smartFilterMask"],"default":"pixels"];continue}
         if name == "channel.view" {properties[key] = ["overlay","visible"].contains(key) ? ["type":"boolean"]:key=="layerID" ? ["type":"string","format":"uuid"]:["type":"string","description":"RGB, quickMask, auxiliary UUID, layerMask or smartFilterMask"];continue}
+        if name == "layer.rasterize", key == "fillContentOnly" {
+          properties[key] = ["type": "boolean", "default": false]
+          continue
+        }
         if name == "layer.transform", key != "layerID" {
           properties[key] = ["type": "number", "minimum": -1_000_000, "maximum": 1_000_000]
           continue
@@ -511,7 +515,7 @@ struct AutomationCommand: Sendable {
     .init(name: "smartObject.replace", parameters: ["layerID": "Smart Object UUID", "sourceDocumentID": "shared source UUID", "sourceRevision": "current source revision", "preserveSize": "boolean, default true", "allInstances": "boolean, default true", "contentPlacement": "Fit or fill a preserved frame with a nested Smart Object"], description: "Replace embedded content from a shared document. Content placement retains the frame and editable nested source. Omit preserveSize when using contentPlacement.", optionalParameters: ["preserveSize", "allInstances", "contentPlacement"]),
     .init(name: "smartObject.copy", parameters: ["layerID": "Smart Object UUID"], description: "New Smart Object via Copy, with independent source content."),
     .init(name: "smartObject.resetTransform", parameters: ["layerID": "Smart Object UUID"], description: "Restore source dimensions and rotation, retaining the integer layer origin."),
-    .init(name: "layer.rasterize", parameters: ["layerID": "editable layer UUID"], description: "Rasterize an editable layer including Smart Objects. Source contents are discarded in the new state, recoverable with Undo."),
+    .init(name: "layer.rasterize", parameters: ["layerID": "Editable layer UUID", "fillContentOnly": "Require a Solid Color, Gradient Fill or Pattern Fill; preserve editable masks"], description: "Rasterize an editable layer. Set fillContentOnly for Layer > Rasterize > Fill Content. Undo restores the editable source.", optionalParameters: ["fillContentOnly"]),
     .init(name:"selection.sky",parameters:["layerID":"Optional current source layer UUID","sampleAllLayers":"Sample visible composite, default true","settings":"Sky threshold/softness","mode":"replace, add, subtract or intersect"],description:"Select the sky through native classical segmentation; no-sky errors preserve the current selection.",optionalParameters:["layerID","sampleAllLayers","settings","mode"]),
     .init(name:"sky.replace",parameters:["skyID":"Imported sky library UUID","sourceLayerID":"Existing raster source layer UUID instead of skyID","settings":"Replacement placement/blending/output settings","strokes":"Manual sky mask refinement strokes","useSelection":"Use current selection instead of sky detection"],description:"Replace the sky with editable native layers or a duplicate merged layer in one Undo transaction.",optionalParameters:["skyID","sourceLayerID","settings","strokes","useSelection"]),
     SkyLibraryAPI.definition,

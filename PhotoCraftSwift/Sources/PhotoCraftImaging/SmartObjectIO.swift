@@ -194,7 +194,13 @@ public enum SmartObjectIO {
     try sizing.center(&layer, source: object, in: parent, fit: fit)
     return layer
   }
-  public static func rasterizationCommand(_ layer: Layer, in document: CraftDocument) throws -> Command {
+  public static func rasterizationCommand(_ layer: Layer, in document: CraftDocument,
+                                          fillContentOnly: Bool = false) throws -> Command {
+    if fillContentOnly {
+      guard layer.isCanvasFill, !document.isImageLocked(layer.id) else {
+        throw CraftError.invalid("Select an unlocked Solid Color, Gradient Fill, or Pattern Fill layer.")
+      }
+    }
     if layer.smartObject?.pdfSource != nil, layer.warp != nil || layer.sourceProjection != nil,
        case .raster(let source) = layer.content {
       let samples = try PDFSmartObjectIO.rasterizationSamples(layer, in: document) ?? source
@@ -205,7 +211,7 @@ public enum SmartObjectIO {
       return .rasterize(layer.id, try Renderer.layerSurface(projected, in: document), placement: projected.coordinateTransform)
     }
     let input = try PDFSmartObjectIO.renderedLayer(layer,in:document)
-    return .rasterize(layer.id,try Renderer.layerSurface(input,in:document))
+    return .rasterize(layer.id, try Renderer.layerSurface(input, in: document), fillContentOnly: fillContentOnly)
   }
   public static func renderedLayer(_ layer: Layer, in document: CraftDocument) throws -> Layer {
     let input = try ShapeRenderer.rasterInput(layer, in: document)

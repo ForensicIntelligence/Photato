@@ -1,3 +1,5 @@
+> **Source checkpoint 929.** Rasterize editable fill content while keeping both masks. [Qualification](SOURCE_PUBLICATION_929.md)
+
 > **Source checkpoint 928.** Reveal Selection and Hide Selection preserve editable pixel-mask bounds. [Qualification](SOURCE_PUBLICATION_928.md)
 
 > **Source checkpoint 927.** Rasterize Vector Mask converts paths to paintable layer masks with Undo. [Qualification](SOURCE_PUBLICATION_927.md)

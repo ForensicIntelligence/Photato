@@ -5094,6 +5094,10 @@ Send `POST /v1/preferences/menus` with the latest revision and all settings. Tur
 
 An old revision returns HTTP 409, unsupported items return HTTP 422, and a successful request returns the persisted settings and new revision. These changes leave document history intact. [Menu qualification](SOURCE_PUBLICATION_899.md).
 
+### Rasterize fill content (build 929)
+
+Use `layer.rasterize` with the selected `layerID` and `fillContentOnly: true` to rasterize an editable Solid Color, Gradient or Pattern Fill. The operation preserves pixel and vector masks and is one native Undo step. [Qualification](SOURCE_PUBLICATION_929.md).
+
 ### Create pixel masks (build 928)
 
 Use `mask.manage` with `target: layerMask` and `operation` set to `revealAll`, `hideAll`, `revealSelection`, `hideSelection` or `fromTransparency`. Selection-based operations retain the selected rectangle in document coordinates and match native Undo back to the active selection. [Qualification](SOURCE_PUBLICATION_928.md).

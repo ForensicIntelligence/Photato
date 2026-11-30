@@ -1235,13 +1235,18 @@ struct CanvasRenderRequest: Sendable {
     else { return }
     perform(.replaceContent(id, .fill(Pixel(color.r, color.g, color.b))))
   }
-  func rasterize() {
-    guard let id = activeLayer?.id else { return }
-    performGeometry(label: "Rasterize Layer", prepare: { original in
+  var canRasterizeFillContent: Bool {
+    guard let layer = activeLayer, layer.isCanvasFill, !document.isImageLocked(layer.id) else { return false }
+    return !editingComponent && canPerformLayerPanel(.rasterize)
+  }
+  func rasterize(fillContentOnly: Bool = false) {
+    guard !fillContentOnly || canRasterizeFillContent, let id = activeLayer?.id else { return }
+    let title = fillContentOnly ? "Rasterize Fill Content" : "Rasterize Layer"
+    performGeometry(label: title, prepare: { original in
       guard let layer = original.layers.first(where: { $0.id == id }) else {
         throw CraftError.invalid("Layer unavailable.")
       }
-      return try SmartObjectIO.rasterizationCommand(layer, in: original)
+      return try SmartObjectIO.rasterizationCommand(layer, in: original, fillContentOnly: fillContentOnly)
     })
   }
   func deleteLayer() {
