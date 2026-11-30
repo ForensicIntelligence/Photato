@@ -913,7 +913,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 892 | 2026-11-29 | [Refine Lens Blur defocus and expand the output audit](#dev-step-892) |
 | 893 | 2026-11-29 | [Add arbitrary canvas rotation and audit RGB16 output](#dev-step-893) |
 | 894 | 2026-11-29 | [Match opaque RGB16 PNG imports to Photoshop samples](#dev-step-894) |
+| 895 | 2026-11-29 | [Match RGB16 and grayscale PNG transparency imports](#dev-step-895) |
 <!-- history-index:end -->
+
+<a id="dev-step-895"></a>
+
+## 2026-11-29 — Step 895 — Match RGB16 and grayscale PNG transparency imports
+
+Photato now matches Photoshop's 16-bit PNG import for explicit opacity in RGB and grayscale. The desktop and Photato API share this behavior. PNGs with a 16-bit transparency key open opaque in both editors.
+
+The RGB and grayscale charts match every decoded sample, including all 65,536 possible 16-bit opacity inputs. The RGB16 reopen and both transparency-key cases also match. PNG container bytes and profile tags remain separate checks.
+
+The Xcode Debug build and 19 focused checks passed. All 701 selected optimized tests passed on each architecture, including 105 recent tests. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `b34c1728910e49ffa7aa5adb747159da1e15f4c60feff34ec51545fd3220a76c`.
+
+The first Intel run stalled inside a Workflow Guide menu-tracking test. The test passed in its own AppKit process. The rerun validated all 701 checks against the same optimized executable.
+
+**Development progress.** 24d 5h 41m 56s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-895) · [Qualification](SOURCE_PUBLICATION_895.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-894"></a>
 

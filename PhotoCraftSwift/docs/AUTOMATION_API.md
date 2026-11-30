@@ -5069,3 +5069,5 @@ Send `document.rotateArbitrary` to the authenticated Photato command route with 
 The command uses the same expanded-canvas geometry and prepared Undo transaction as Image Rotation > Arbitrary. The existing orthogonal `document.rotate` requests remain available. Oblique transforms require the active document’s guides and artboards to be representable in the rotated coordinates. Bitmap and Indexed rotation retain their existing nearest-neighbour geometry. Rotation is available in native recorded Actions format 82.
 
 Opaque RGB16 PNG imports through `/v1/documents/import` share the desktop PNG working sample conversion. The supported Adobe-compatible action input still accepts RGB8 PNG. [RGB16 qualification](SOURCE_PUBLICATION_894.md).
+
+RGBA16 and grayscale 16-bit PNG through `/v1/documents/import` share the desktop sample and transparency rules. [RGB16 and grayscale qualification](SOURCE_PUBLICATION_895.md).

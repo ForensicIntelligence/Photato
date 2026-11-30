@@ -55,6 +55,12 @@ enum PNGRestrictedStorage {
     }
     return result
   }
+  /// Convert incoming PNG16 words to the stored representation of Photoshop’s 15-bit working grid.
+  static func workingSample16(_ source: UInt16) -> UInt16 {
+    let working = UInt32(source >> 1)
+    return UInt16((working * 65_535 + 16_384) / 32_768)
+  }
+
   static func passes(_ interlaced: Bool) -> [(Int, Int, Int, Int)] {
     interlaced ? [(0,0,8,8),(4,0,8,8),(0,4,4,8),(2,0,4,4),(0,2,2,4),(1,0,2,2),(0,1,1,2)] : [(0,0,1,1)]
   }

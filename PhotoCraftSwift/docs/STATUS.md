@@ -1,3 +1,5 @@
+> **Source checkpoint 895.** RGB16 and grayscale PNG imports match the measured opacity and colour samples. [Qualification](SOURCE_PUBLICATION_895.md).
+
 > **Source checkpoint 894.** Opaque RGB16 PNG opens with the tested Photoshop sample conversion. [Qualification](SOURCE_PUBLICATION_894.md).
 
 > **Source checkpoint 893.** Arbitrary canvas rotation supports signed angles, Undo and API replay. [Qualification](SOURCE_PUBLICATION_893.md).

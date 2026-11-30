@@ -20,8 +20,10 @@ enum PNGGrayscaleStorage {
     // alpha for both an explicit opacity plane and a PNG transparency key.
     let depth: PixelDepth = data[24] == 16 ? .u16 : .u8
     let bytesPerSample = depth == .u16 ? 2 : 1
-    let hasAlpha = image.alphaInfo == .last
-    let bytesPerPixel = bytesPerSample * (hasAlpha ? 2 : 1)
+    let decodedAlpha = image.alphaInfo == .last
+    // Grayscale PNG16 uses an explicit opacity plane. Its transparency key does not add opacity.
+    let hasAlpha = decodedAlpha && (depth != .u16 || data[25] == 4)
+    let bytesPerPixel = bytesPerSample * (decodedAlpha ? 2 : 1)
     let byteOrder = image.bitmapInfo.intersection(.byteOrderMask)
     let width = image.width, height = image.height, rowBytes = image.bytesPerRow
     guard width > 0, height > 0, image.bitsPerComponent == bytesPerSample * 8,
@@ -46,7 +48,8 @@ enum PNGGrayscaleStorage {
       func word(at index: Int) -> UInt32 {
         if bytesPerSample == 1 { return UInt32(bytes[index]) }
         let sample = bytes.loadUnaligned(fromByteOffset: index, as: UInt16.self)
-        return UInt32(byteOrder == .byteOrder16Little ? UInt16(littleEndian: sample) : UInt16(bigEndian: sample))
+        let value = byteOrder == .byteOrder16Little ? UInt16(littleEndian: sample) : UInt16(bigEndian: sample)
+        return UInt32(PNGRestrictedStorage.workingSample16(value))
       }
       var gray = [UInt32](repeating: 0, count: width)
       var alpha = hasAlpha ? gray : []

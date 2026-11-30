@@ -132,11 +132,19 @@ final class AutomationOpeningTests: XCTestCase {
         pixels.setPixel(x: 0, y: 0, Pixel(206 / 255, 173 / 255, 204 / 255, 0))
         pixels.setPixel(x: 1, y: 0, Pixel(25 / 255, 197 / 255, 51 / 255, minimumOpacity))
         let png = try RasterIO.encoded(pixels, options: .init(pngInterlaced: true))
-        let expected = try pixels.rgbaData(depth: depth)
+        let expected: Data
+        if depth == .u16 {
+          let workingWords: [UInt16] = [
+            52941, 44459, 52427, 0, 6424, 50627, 13106, 0,
+          ] + Array(repeating: 0, count: 16)
+          expected = workingWords.map(\.littleEndian).withUnsafeBytes { Data($0) }
+        } else {
+          expected = try pixels.rgbaData(depth: depth)
+        }
         func check(_ model: CraftDocument) throws {
           XCTAssertEqual(model.depth, depth)
           guard case .raster(let raster) = try XCTUnwrap(model.layers.first).content else {
-            XCTFail("Expected raw PNG samples on a raster layer.")
+            XCTFail("Expected editable PNG samples on a raster layer.")
             return
           }
           XCTAssertEqual(try raster.rgbaData(depth: depth), expected)
@@ -204,18 +212,22 @@ final class AutomationOpeningTests: XCTestCase {
         XCTAssertEqual(imported.0.statusCode, 201, String(decoding: imported.1, as: UTF8.self))
         let share = try XCTUnwrap(service.shares.last)
         let opened = try XCTUnwrap(share.document?.store.document)
-        func check(_ document: CraftDocument) throws {
+        func check(_ document: CraftDocument, gray: [UInt32], alpha: [UInt32]) throws {
           XCTAssertEqual(document.colorMode, .grayscale)
           XCTAssertEqual(document.depth, depth)
           let native = try XCTUnwrap(document.layers.first?.nativeMode)
           XCTAssertEqual(gray.indices.map { native.rawWord(component: 0, index: $0) }, gray)
           XCTAssertEqual(alpha.indices.map { native.rawWord(component: 1, index: $0) }, alpha)
         }
-        try check(opened)
-        if depth == .u8 { try check(AdobeActionAssets.decode(input)) }
+        let importedGray: [UInt32] = depth == .u16 ? [65523, 32766, 2] : gray
+        let importedAlpha: [UInt32] = depth == .u16 ? [0, 0, 65533] : alpha
+        try check(opened, gray: importedGray, alpha: importedAlpha)
+        if depth == .u8 { try check(AdobeActionAssets.decode(input), gray: gray, alpha: alpha) }
         let download = try await helper.request(service, path: "/v1/documents/\(share.id)/file.png")
         XCTAssertEqual(download.0.statusCode, 200)
-        try check(RasterIO.read(download.1))
+        let reopenedGray: [UInt32] = depth == .u16 ? [65521, 32766, 2] : gray
+        let reopenedAlpha: [UInt32] = depth == .u16 ? [0, 0, 65531] : alpha
+        try check(RasterIO.read(download.1), gray: reopenedGray, alpha: reopenedAlpha)
 
         var top = Layer(name: "Top gray", content: .raster(try raster.surface()))
         top.nativeMode = raster
@@ -231,7 +243,7 @@ final class AutomationOpeningTests: XCTestCase {
         XCTAssertEqual(layeredDownload.0.statusCode, 200)
         XCTAssertEqual(layeredDownload.1, try DocumentIO.encode(layeredDocument, format: .png))
         let flattened = try XCTUnwrap(RasterIO.read(layeredDownload.1).layers.first?.nativeMode)
-        XCTAssertEqual(flattened.rawWord(component: 0, index: 0), maximum)
+        XCTAssertEqual(flattened.rawWord(component: 0, index: 0), depth == .u16 ? 65533 : maximum)
         XCTAssertEqual(flattened.rawWord(component: 1, index: 0), 0)
 
         for format in [DocumentIO.Format.psd, .psb] {

@@ -88,7 +88,10 @@ final class RasterEncodingOptionsTests: XCTestCase {
       .appendingPathComponent("Fixtures/png-straight-alpha")
     for fixture in ["rgb8", "rgb16", "offset"] {
       let source = try RasterIO.read(root.appendingPathComponent("\(fixture).psd"))
-      let expected = try Data(contentsOf: root.appendingPathComponent("\(fixture).rgba"))
+      let pngSamples = try Data(contentsOf: root.appendingPathComponent("\(fixture).rgba"))
+      let expectedDigest = source.depth == .u16
+        ? "70fcb2ab4f1631339ab738bc0fc576549c1675c28020dde0a0aba5706288bcd7"
+        : sampleDigest(pngSamples)
       for interlaced in [false, true] {
         let png = try RasterIO.encoded(source, options: .init(pngInterlaced: interlaced))
         let imported = try RasterIO.read(png)
@@ -108,37 +111,51 @@ final class RasterEncodingOptionsTests: XCTestCase {
               bytes[offset + 1] = low
             }
           }
-          XCTAssertEqual(bytes, expected, "\(fixture), Adam7 \(interlaced)")
+          XCTAssertEqual(sampleDigest(bytes), expectedDigest, "\(fixture), Adam7 \(interlaced)")
         }
-        XCTAssertEqual(try straightPNGSamples(RasterIO.encoded(restored)), expected)
+        // RGB16 Save a Copy writes transparent white outside the visible bounds.
+        let savedDigest = source.depth == .u16
+          ? "d3ac987348bd85e2a3eb39dcffd38de01ab5fd3eda50d9bac99b9c9dba24474c"
+          : expectedDigest
+        XCTAssertEqual(try sampleDigest(straightPNGSamples(RasterIO.encoded(restored))), savedDigest)
       }
     }
   }
 
-  func testOpaqueRGB16PNGRoundTripAndExactRotationMatchPhotoshop() throws {
-    // Owned 256 × 256 chart with all 65,536 codes in each component,
-    // captured through Photoshop 2026 Save a Copy.
+  private func sampleDigest(_ samples: Data) -> String {
+    SHA256.hash(data: samples).map { String(format: "%02x", $0) }.joined()
+  }
+
+  private func rgb16Chart(includeOpacity: Bool) throws -> Data {
+    // Owned chart covering all 65,536 sample codes in each component.
     let side = 256
     let header = PNGRestrictedStorage.number(side) + PNGRestrictedStorage.number(side)
-      + Data([16, 2, 0, 0, 0])
+      + Data([16, includeOpacity ? 6 : 2, 0, 0, 0])
     let profile = try XCTUnwrap(RasterIO.colorSpace().copyICCData()) as Data
     let compressedProfile = try RestrictedRasterCompression.deflate(profile)
-    var rows = Data(capacity: side * (1 + side * 6))
+    var rows = Data(capacity: side * (1 + side * (includeOpacity ? 8 : 6)))
     for y in 0..<side {
       rows.append(0)
       for x in 0..<side {
         let code = y * side + x
-        for value in [code, (code * 445 + 17161) % 65536, 65535 - code] {
+        var words = [code, (code * 445 + 17161) % 65536, 65535 - code]
+        if includeOpacity { words.append((code * 389 + 7) % 65536) }
+        for value in words {
           rows.append(UInt8(value >> 8))
           rows.append(UInt8(value & 255))
         }
       }
     }
-    let png = PNGRestrictedStorage.signature
+    return PNGRestrictedStorage.signature
       + PNGRestrictedStorage.chunk("IHDR", header)
       + PNGRestrictedStorage.chunk("iCCP", Data("sRGB IEC61966-2.1".utf8) + Data([0, 0]) + compressedProfile)
       + PNGRestrictedStorage.chunk("IDAT", try RestrictedRasterCompression.deflate(rows))
       + PNGRestrictedStorage.chunk("IEND", Data())
+  }
+
+  func testOpaqueRGB16PNGRoundTripAndExactRotationMatchPhotoshop() throws {
+    let side = 256
+    let png = try rgb16Chart(includeOpacity: false)
     let document = try RasterIO.read(png)
     XCTAssertEqual(document.depth, .u16)
     XCTAssertEqual(document.workingICC, try XCTUnwrap(image(png).colorSpace?.copyICCData()) as Data)
@@ -158,7 +175,7 @@ final class RasterEncodingOptionsTests: XCTestCase {
       } else {
         XCTAssertEqual(colorType, 2)
       }
-      return SHA256.hash(data: rgb).map { String(format: "%02x", $0) }.joined()
+      return sampleDigest(rgb)
     }
     XCTAssertEqual(try digestRGB(document), "85ba36ac6e594070fe0aa749649c684987d0fbcc91a8a2d8f435ca5053ce0250")
     var rotated = document
@@ -166,16 +183,44 @@ final class RasterEncodingOptionsTests: XCTestCase {
     XCTAssertEqual(try digestRGB(rotated), "f9f2ed7b62ef6537920aaf42eb788523bf8bd20bfae4201929d4d70332b039f9")
   }
 
+  func testStraightRGB16PNGRoundTripMatchesPhotoshopAcrossAllOpacityCodes() throws {
+    let png = try rgb16Chart(includeOpacity: true)
+    let document = try RasterIO.read(png)
+    XCTAssertEqual(document.depth, .u16)
+    XCTAssertEqual(document.workingICC, try XCTUnwrap(image(png).colorSpace?.copyICCData()) as Data)
+    let layer = try XCTUnwrap(document.layers.first)
+    guard case .raster(let pixels) = layer.content else {
+      return XCTFail("Expected one editable RGB16 layer.")
+    }
+
+    // Decoded interleaved RGBA from Photoshop 2026 Save a Copy, big-endian.
+    let photoshop = "25141ac8445558b8cb2eacbf187d292d2f6258f08b57fe6728e0fbab81fea764"
+    let working = try pixels.rgbaData(depth: .u16)
+    var bigEndian = working
+    for index in stride(from: 0, to: working.count, by: 2) {
+      bigEndian[index] = working[index + 1]
+      bigEndian[index + 1] = working[index]
+    }
+    XCTAssertEqual(sampleDigest(bigEndian), photoshop)
+
+    let restored = try NativeArchive.decode(NativeArchive.encode(document))
+    for interlaced in [false, true] {
+      let output = try RasterIO.encoded(restored, options: .init(pngInterlaced: interlaced))
+      XCTAssertEqual(try sampleDigest(straightPNGSamples(output)), photoshop)
+    }
+  }
+
   func testGrayscalePNGKeepsGrayAndOpacityThroughOpenArchiveAndSave() throws {
     let controls: [(bits: UInt8, type: UInt8, input: [UInt8], transparent: [UInt8]?,
-      saved: [UInt8], savedType: UInt8)] = [
-      (2, 0, [0b11011000], nil, [255, 85, 170], 0),
-      (4, 0, [0x81, 0xa0], [0, 8], [136, 0, 17, 255, 170, 255], 4),
-      (8, 4, [195, 0, 113, 1, 9, 255], nil, [195, 0, 113, 1, 9, 255], 4),
-      (16, 0, [0xc3, 0x81, 0x11, 0x59, 0xd4, 0xff], nil,
-        [0xc3, 0x81, 0x11, 0x59, 0xd4, 0xff], 0),
+      saved: [UInt8], savedType: UInt8, reopened: [UInt8]?)] = [
+      (2, 0, [0b11011000], nil, [255, 85, 170], 0, nil),
+      (4, 0, [0x81, 0xa0], [0, 8], [136, 0, 17, 255, 170, 255], 4, nil),
+      (8, 4, [195, 0, 113, 1, 9, 255], nil, [195, 0, 113, 1, 9, 255], 4, nil),
+      (16, 0, [0xc3, 0x81, 0x11, 0x59, 0xd4, 0xff], [0xc3, 0x81],
+        [0xc3, 0x7f, 0x11, 0x58, 0xd4, 0xfd], 0, [0xc3, 0x7d, 0x11, 0x58, 0xd4, 0xfb]),
       (16, 4, [0xc3, 0x81, 0, 0, 0x11, 0x59, 0, 1, 0xd4, 0xff, 255, 255], nil,
-        [0xc3, 0x81, 0, 0, 0x11, 0x59, 0, 1, 0xd4, 0xff, 255, 255], 4),
+        [0xc3, 0x7f, 0, 0, 0x11, 0x58, 0, 0, 0xd4, 0xfd, 255, 253], 4,
+        [0xc3, 0x7d, 0, 0, 0x11, 0x58, 0, 0, 0xd4, 0xfb, 255, 251]),
     ]
     for control in controls {
       let header = PNGRestrictedStorage.number(3) + PNGRestrictedStorage.number(1)
@@ -197,9 +242,77 @@ final class RasterEncodingOptionsTests: XCTestCase {
         XCTAssertEqual(try straightPNGSamples(encoded, colorType: control.savedType), Data(control.saved))
         XCTAssertEqual(try UntaggedOutput.hasProfile(encoded), false)
         let reopened = try RasterIO.read(encoded)
-        XCTAssertEqual(reopened.layers.first?.nativeMode, raster)
+        if let expected = control.reopened {
+          let twiceSaved = try RasterIO.encoded(reopened)
+          XCTAssertEqual(try straightPNGSamples(twiceSaved, colorType: control.savedType), Data(expected))
+        } else {
+          XCTAssertEqual(reopened.layers.first?.nativeMode, raster)
+        }
       }
     }
+  }
+
+  func testGrayscalePNG16MatchesPhotoshopWorkingSamplesWithStraightOpacityAndColorKey() throws {
+    let side = 256
+    let expected: [(colorType: UInt8, transparent: Bool, digest: String)] = [
+      (0, false, "ffe68317d7ab6021880b80c41a8b38e84c04821f3f96b56e91e22cc115afd503"),
+      (0, true, "ffe68317d7ab6021880b80c41a8b38e84c04821f3f96b56e91e22cc115afd503"),
+      (4, false, "0d647d9e466b2415958a9fbd69ca30b6d94143b43253da987754af4c6e7b2540"),
+    ]
+    for control in expected {
+      let header = PNGRestrictedStorage.number(side) + PNGRestrictedStorage.number(side)
+        + Data([16, control.colorType, 0, 0, 0])
+      var rows = Data()
+      for y in 0..<side {
+        rows.append(0)
+        for x in 0..<side {
+          let code = y * side + x
+          let words = control.colorType == 4 ? [code, (291 * code + 509) % 65536] : [code]
+          for word in words {
+            rows.append(UInt8(word >> 8))
+            rows.append(UInt8(word & 255))
+          }
+        }
+      }
+      var png = PNGRestrictedStorage.signature + PNGRestrictedStorage.chunk("IHDR", header)
+      if control.transparent { png += PNGRestrictedStorage.chunk("tRNS", Data([0xd4, 0x31])) }
+      png += PNGRestrictedStorage.chunk("IDAT", try RestrictedRasterCompression.deflate(rows))
+        + PNGRestrictedStorage.chunk("IEND", Data())
+      let document = try RasterIO.read(png)
+      XCTAssertEqual(document.colorMode, .grayscale)
+      XCTAssertEqual(document.depth, .u16)
+      let output = try RasterIO.encoded(document)
+      XCTAssertEqual(try sampleDigest(straightPNGSamples(output, colorType: control.colorType)), control.digest)
+    }
+  }
+
+  func testRGB16PNGWithTransparencyKeyMatchesPhotoshopOpaqueSamples() throws {
+    let key: [UInt16] = [4215, 31655, 61121]
+    let rows: [[[UInt16]]] = [
+      [[13, 32765, 65535], [22, 32769, 65535], key, [52211, 0, 21117]],
+      [[2431, 60981, 4], key, [20, 12, 2621], [65535, 1, 254]],
+    ]
+    let header = PNGRestrictedStorage.number(4) + PNGRestrictedStorage.number(2) + Data([16, 2, 0, 0, 0])
+    let samples = Data(rows.flatMap { [0] + $0.flatMap { $0.flatMap { [UInt8($0 >> 8), UInt8($0 & 255)] } } })
+    let transparency = Data(key.flatMap { [UInt8($0 >> 8), UInt8($0 & 255)] })
+    let png = PNGRestrictedStorage.signature + PNGRestrictedStorage.chunk("IHDR", header)
+      + PNGRestrictedStorage.chunk("sRGB", Data([0]))
+      + PNGRestrictedStorage.chunk("tRNS", transparency)
+      + PNGRestrictedStorage.chunk("IDAT", try RestrictedRasterCompression.deflate(samples))
+      + PNGRestrictedStorage.chunk("IEND", Data())
+    let opened = try RasterIO.read(png)
+    let layer = try XCTUnwrap(opened.layers.first)
+    guard case .raster(let pixels) = layer.content else { return XCTFail("Expected RGB16 raster.") }
+    XCTAssertTrue(try pixels.isOpaque())
+    let words = try pixels.rgbaData(depth: .u16)
+    var rgb = Data(capacity: 4 * 2 * 6)
+    for pixel in stride(from: 0, to: words.count, by: 8) {
+      for component in [0, 2, 4] {
+        rgb.append(words[pixel + component + 1])
+        rgb.append(words[pixel + component])
+      }
+    }
+    XCTAssertEqual(sampleDigest(rgb), "23fd2b10572ec4d8b3c68a0a92c560d7d942acd1306b9618224b782207466aae")
   }
 
   func testGrayscalePNGPreservesItsDeclaredTransferCurve() throws {

@@ -1,3 +1,17 @@
+## 2026-11-29 — Step 895 — Match RGB16 and grayscale PNG transparency imports
+
+Photato now matches Photoshop's 16-bit PNG import for explicit opacity in RGB and grayscale. The desktop and Photato API share this behavior. PNGs with a 16-bit transparency key open opaque in both editors.
+
+The RGB and grayscale charts match every decoded sample, including all 65,536 possible 16-bit opacity inputs. The RGB16 reopen and both transparency-key cases also match. PNG container bytes and profile tags remain separate checks.
+
+The Xcode Debug build and 19 focused checks passed. All 701 selected optimized tests passed on each architecture, including 105 recent tests. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `b34c1728910e49ffa7aa5adb747159da1e15f4c60feff34ec51545fd3220a76c`.
+
+The first Intel run stalled inside a Workflow Guide menu-tracking test. The test passed in its own AppKit process. The rerun validated all 701 checks against the same optimized executable.
+
+**Development progress.** 24d 5h 41m 56s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-895) · [Qualification](SOURCE_PUBLICATION_895.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-29 — Step 894 — Match opaque RGB16 PNG imports to Photoshop samples
 
 Opening an opaque RGB16 PNG now uses the measured Photoshop working sample conversion. The desktop and authenticated Photato import route share the native decoder.
@@ -3847,13 +3861,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:894 -->
+<!-- current-status-step:895 -->
 
-Opening an opaque RGB16 PNG now uses the measured Photoshop working sample conversion. The desktop and authenticated Photato import route share the native decoder.
+Photato now matches Photoshop's 16-bit PNG import for explicit opacity in RGB and grayscale. The desktop and Photato API share this behavior. PNGs with a 16-bit transparency key open opaque in both editors.
 
-The full-range test matches all 65,536 pixels in the unedited PNG, the 90° clockwise rotation and a TIFF copy. Separate checks found remaining RGB16 transparency and oblique rotation differences.
+The RGB and grayscale charts match every decoded sample, including all 65,536 possible 16-bit opacity inputs. The RGB16 reopen and both transparency-key cases also match. PNG container bytes and profile tags remain separate checks.
 
-[Development record](DEVLOG.md#dev-step-894) · [Qualification](SOURCE_PUBLICATION_894.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-895) · [Qualification](SOURCE_PUBLICATION_895.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <!-- current-status:end -->
 
@@ -4954,6 +4968,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 892 | [Refine Lens Blur defocus and expand the output audit](DEVLOG.md#dev-step-892) |
 | 2026-11-29 | 893 | [Add arbitrary canvas rotation and audit RGB16 output](DEVLOG.md#dev-step-893) |
 | 2026-11-29 | 894 | [Match opaque RGB16 PNG imports to Photoshop samples](DEVLOG.md#dev-step-894) |
+| 2026-11-29 | 895 | [Match RGB16 and grayscale PNG transparency imports](DEVLOG.md#dev-step-895) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

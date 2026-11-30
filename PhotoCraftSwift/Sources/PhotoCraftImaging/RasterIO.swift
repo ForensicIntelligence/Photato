@@ -203,7 +203,8 @@ public enum RasterIO {
     let nativeTIFF = embedded != nil && embedded == working
       ? try TIFFStorage.surface(data, depth: depth, encoding: encoding,
         space: workingSpace) : nil
-    let straightPNG = completePNG ? try straightPNGSurface(image, depth: depth, space: workingSpace) : nil
+    let straightPNG = completePNG ? try straightPNGSurface(image, depth: depth, space: workingSpace,
+      hasExplicitOpacity: data.dropFirst(25).first == 6) : nil
     let nativeHEIF: Surface?
     if highPrecisionHEIF, image.bitsPerComponent == 8, embedded == working,
       [CGImageAlphaInfo.none, .noneSkipFirst, .noneSkipLast].contains(image.alphaInfo) {
@@ -249,7 +250,8 @@ public enum RasterIO {
   }
 
   /// ImageIO exposes unassociated integer PNG samples, including RGB under zero alpha.
-  private static func straightPNGSurface(_ image: CGImage, depth: PixelDepth, space: CGColorSpace) throws -> Surface? {
+  private static func straightPNGSurface(_ image: CGImage, depth: PixelDepth, space: CGColorSpace,
+    hasExplicitOpacity: Bool) throws -> Surface? {
     let hasAlpha = image.alphaInfo == .last
     let opaqueRGB16 = depth == .u16 && image.alphaInfo == .none
     guard (depth == .u8 || depth == .u16) && (hasAlpha || opaqueRGB16),
@@ -272,18 +274,15 @@ public enum RasterIO {
       let data = image.dataProvider?.data as Data?, data.count >= rowBytes * (height - 1) + width * pixelBytes
     else { return nil }
 
+    // Photoshop preserves explicit RGBA16 opacity and ignores a truecolour PNG16 transparency key.
+    let useOpacity = hasAlpha && (depth == .u8 || hasExplicitOpacity)
     return try data.withUnsafeBytes { bytes in
       func sample(_ offset: Int) -> Float {
         if depth == .u8 { return Float(bytes[offset]) / 255 }
         let word = bytes.loadUnaligned(fromByteOffset: offset, as: UInt16.self)
         let value = order == .byteOrder16Little ? UInt16(littleEndian: word) : UInt16(bigEndian: word)
-        if opaqueRGB16 {
-          // An exhaustive Photoshop RGB16 PNG round trip maps all 65,536 codes
-          // to its working grid by truncation, including 65,535 to 32,767.
-          let working = Int(value >> 1)
-          return Float((working * 65_535 + 16_384) / 32_768) / 65_535
-        }
-        return Float(value) / 65_535
+        // Decode before compositing to retain RGB under zero opacity.
+        return Float(PNGRestrictedStorage.workingSample16(value)) / 65_535
       }
       func patch(_ area: IntRect) throws -> Surface {
         var result = try Surface(width: area.width, height: area.height, depth: depth)
@@ -293,7 +292,7 @@ public enum RasterIO {
           for x in 0..<area.width {
             let offset = row + x * pixelBytes
             let pixel = Pixel(sample(offset), sample(offset + componentBytes),
-              sample(offset + 2 * componentBytes), hasAlpha ? sample(offset + 3 * componentBytes) : 1)
+              sample(offset + 2 * componentBytes), useOpacity ? sample(offset + 3 * componentBytes) : 1)
             if pixel != .clear { result.setPixel(x: x, y: y, pixel) }
           }
         }
