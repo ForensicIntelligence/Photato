@@ -1,0 +1,64 @@
+{
+  "source": "Photoshop 2026 Shape Blur applied through the desktop Filter menu to project-owned artwork.",
+  "input": "An opaque 100 × 100 sRGB image with one white pixel at (50, 50) on black. The editable PSD contains project-authored named paths.",
+  "inputPSD_SHA256": "5c560d1c2656cc155a1a812e8d90ef1a152e1ef566619ec2cd966dc6ccec1d3a",
+  "unfilteredPSD_SHA256": "8d73ebebc0b5712cd071d560125e5f4df744c35198bfc2ae70bced211599269f",
+  "extraction": "Merged RGB PackBits scanlines from independent Photoshop PSD copies, interleaved with opaque alpha.",
+  "license": "MIT OR Apache-2.0",
+  "fixtures": {
+    "concave-l-radius5-rgb8.rgba": {
+      "radius": 5,
+      "vertices": [
+        [
+          19,
+          17
+        ],
+        [
+          58,
+          17
+        ],
+        [
+          58,
+          56
+        ],
+        [
+          80,
+          56
+        ],
+        [
+          80,
+          86
+        ],
+        [
+          19,
+          86
+        ]
+      ],
+      "photoshopPSD_SHA256": "91c287030d0f7f4289d164b2f4c50497576c02a7fcbaeee50e02b3e69d70231d",
+      "rgba_SHA256": "6a4cfa6d798e8ccc20cb2e654ec81f8639736ebe59432e4b321de504d82fd694"
+    },
+    "offset-trapezoid-radius7-rgb8.rgba": {
+      "radius": 7,
+      "vertices": [
+        [
+          18,
+          19
+        ],
+        [
+          81,
+          14
+        ],
+        [
+          94,
+          70
+        ],
+        [
+          23,
+          89
+        ]
+      ],
+      "photoshopPSD_SHA256": "5f55bab4dccebffa23e1b7c6504d569c4639e7a44282662c62adb44bf356edda",
+      "rgba_SHA256": "3217ed850a46a5aa5aeab0827a932d19e1f6d7e573cd5d6c0eaee3b3d08c41bf"
+    }
+  }
+}

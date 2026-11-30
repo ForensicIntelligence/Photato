@@ -1,3 +1,15 @@
+## 2026-11-29 — Step 900 — Match the Shape Blur footprint for non-square presets
+
+Custom Shape Blur now maps the filled bounds of a preset onto both axes of its kernel. The asymmetric test trapezoid and the concave L match every Photoshop RGB8 pixel for the tested radii. The concave L also matches the editable RGB32 layer and the merged RGB samples saved to a PSD.
+
+Photoshop stores distinct Float32 samples in the editable layer and the merged preview. Extracting both showed that their difference came from the merged-image matte rounding. The tested Photato PSD has a fourth, fully opaque merged plane. Photoshop’s copy has three.
+
+The Xcode Debug build and 13 focused tests passed. Of 745 selected optimized tests, 743 passed on each architecture, including the new custom Shape Blur pixel checks. Two broader tests reproduced failures seen in build 899. The original triangle’s two exact tests still fail on both slices and were recorded separately. The signed Universal macOS 14+ ZIP passed extraction and both offscreen launch checks. SHA-256 `04f1b66c1fe886008ee7de38a25297c86743b35822a7a0fa9e9e871b15262eca`.
+
+**Development progress.** 24d 9h 25m 58s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-900) · [Qualification](SOURCE_PUBLICATION_900.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-29 — Step 899 — Customize application menu visibility and colors
 
 Edit › Menus can hide or color application commands. Save named menu sets and switch back to Defaults to restore their initial visibility. Hidden commands still accept their assigned shortcuts. Show All Menu Items brings back hidden commands for one opening.
@@ -3909,13 +3921,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:899 -->
+<!-- current-status-step:900 -->
 
-Edit › Menus can hide or color application commands. Save named menu sets and switch back to Defaults to restore their initial visibility. Hidden commands still accept their assigned shortcuts. Show All Menu Items brings back hidden commands for one opening.
+Custom Shape Blur now maps the filled bounds of a preset onto both axes of its kernel. The asymmetric test trapezoid and the concave L match every Photoshop RGB8 pixel for the tested radii. The concave L also matches the editable RGB32 layer and the merged RGB samples saved to a PSD.
 
-An isolated run used a hidden Zoom In shortcut, then selected Zoom In from Show All Menu Items. The ordinary View menu hid it again after the popup closed. Panel menu appearance and capture of menu sets in saved workspaces remain open.
+Photoshop stores distinct Float32 samples in the editable layer and the merged preview. Extracting both showed that their difference came from the merged-image matte rounding. The tested Photato PSD has a fourth, fully opaque merged plane. Photoshop’s copy has three.
 
-[Development record](DEVLOG.md#dev-step-899) · [Qualification](SOURCE_PUBLICATION_899.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-900) · [Qualification](SOURCE_PUBLICATION_900.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <!-- current-status:end -->
 
@@ -5021,6 +5033,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 897 | [Customize shortcuts inside Select and Mask and Content-Aware Fill](DEVLOG.md#dev-step-897) |
 | 2026-11-29 | 898 | [Customize Layers and Channels panel shortcuts](DEVLOG.md#dev-step-898) |
 | 2026-11-29 | 899 | [Customize application menu visibility and colors](DEVLOG.md#dev-step-899) |
+| 2026-11-29 | 900 | [Match the Shape Blur footprint for non-square presets](DEVLOG.md#dev-step-900) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

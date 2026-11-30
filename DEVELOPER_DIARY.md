@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **899** · The 10 most recent entries, newest first.
+Source build **900** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 900 — Match the Shape Blur footprint for non-square presets
+
+Custom Shape Blur now maps the filled bounds of a preset onto both axes of its kernel. The asymmetric test trapezoid and the concave L match every Photoshop RGB8 pixel for the tested radii. The concave L also matches the editable RGB32 layer and the merged RGB samples saved to a PSD.
+
+Photoshop stores distinct Float32 samples in the editable layer and the merged preview. Extracting both showed that their difference came from the merged-image matte rounding. The tested Photato PSD has a fourth, fully opaque merged plane. Photoshop’s copy has three.
+
+The Xcode Debug build and 13 focused tests passed. Of 745 selected optimized tests, 743 passed on each architecture, including the new custom Shape Blur pixel checks. Two broader tests reproduced failures seen in build 899. The original triangle’s two exact tests still fail on both slices and were recorded separately. The signed Universal macOS 14+ ZIP passed extraction and both offscreen launch checks. SHA-256 `04f1b66c1fe886008ee7de38a25297c86743b35822a7a0fa9e9e871b15262eca`.
+
+**Development progress.** 24d 9h 25m 58s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-900) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_900.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-29 — Step 899 — Customize application menu visibility and colors
 
@@ -113,9 +125,3 @@ Neutral RGB16 error fell from 241.44 to 33.76 levels on the calibration chart. T
 **Development progress.** 24d 3h 27m 30s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-891) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_891.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-29 — Step 890 — Set Camera Raw Bokeh Boost to 50
-
-New Camera Raw Lens Blur recipes start at Bokeh Boost 50. Saved recipes retain their existing value. Photoshop Camera Raw 18.1.1 showed the same defaults for Circle bokeh, Blur Amount and Cat Eye on the owned device-depth chart. The native Debug build and 15 focused checks passed for this step. Build 891 includes this change.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-890) · [Qualification](PhotoCraftSwift/docs/BUILD_890_VALIDATION.md).

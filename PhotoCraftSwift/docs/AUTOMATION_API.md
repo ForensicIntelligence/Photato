@@ -3752,7 +3752,7 @@ Adobe's [published Smart Filter workflow](https://developer.adobe.com/firefly-se
 | --- | --- |
 | `blur`, `blurMore`, `despeckle`, `sharpen`, `sharpenEdges`, `sharpenMore` | No settings; send an empty `classicDetail` object or omit it. Each uses its fixed source settings and distinct history label. |
 | `radialBlur` | `amount` integer1–100(default10); `method:spin/zoom`(spin); `radialQuality:draft/good/best`(good); `centerX`, `centerY` normalized0–1(default0.5 each). Desktop preview dragging changes the same center coordinates. |
-| `shapeBlur` | `radius` integer5–1000(default10); `shape:circle/ring/square/diamond/triangle/hexagon/star/heart/cross`(circle). Imported Photoshop shape presets remain unsupported. |
+| `shapeBlur` | `radius` accepts 5–1000 in whole pixels and defaults to 10. The built-in shapes are circle, ring, square, diamond, triangle, hexagon, star, heart and cross. Supply `classicDetail.kernel` for a native path. The desktop and API map its filled bounds onto a square. [Custom kernel schema and limits](CUSTOM_SHAPE_BLUR.md). |
 | `smartBlur` | `radius` and `threshold` number0.1–100(default3 and25); `quality:low/medium/high`(high); `mode:normal/edgeOnly/overlayEdge`(normal). |
 | `surfaceBlur` | `radius` integer1–100(default5); `threshold` integer2–255(default15). |
 | `median` | `radius` integer1–500(default1). |

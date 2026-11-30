@@ -17,24 +17,27 @@ public struct ShapeBlurKernel:Codable,Equatable,Sendable {
       throw CraftError.invalid("The custom Shape Blur kernel has no filled area.")
     }
   }
-  /// Preserve aspect ratio and center the filled bounds in the radius square.
-  func scaledPath(radius:Double)throws->CGPath {
+  /// Fill the kernel square using the bounds of the resolved shape.
+  func rasterPath(side: Double) throws -> CGPath {
     try validate()
-    let filled=try VectorPathGeometry.filledPath(path),bounds=filled.boundingBoxOfPath
-    let scale=2*radius/max(bounds.width,bounds.height)
-    var transform=CGAffineTransform(a:scale,b:0,c:0,d:scale,tx:-bounds.midX*scale,ty:-bounds.midY*scale)
-    guard let result=filled.copy(using:&transform) else {throw CraftError.invalid("Cannot scale the custom Shape Blur kernel.")}
+    let filled = try VectorPathGeometry.filledPath(path)
+    let bounds = filled.boundingBoxOfPath
+    let scaleX = side / bounds.width
+    let scaleY = side / bounds.height
+    var transform = CGAffineTransform(a: scaleX, b: 0, c: 0, d: scaleY,
+                                      tx: -bounds.minX * scaleX, ty: -bounds.minY * scaleY)
+    guard let result = filled.copy(using: &transform) else {
+      throw CraftError.invalid("Cannot scale the custom Shape Blur kernel.")
+    }
     return result
   }
   /// Pixel cells cover the whole odd-sized footprint. Keep fractional edge area.
   /// The observed Photoshop reference uses 32 coverage levels expanded to 8 bits.
-  /// Core Graphics edge rounding still has a measured reference residual.
   func coverage(radius:Int)throws->[UInt8] {
     guard (5...1000).contains(radius) else {throw CraftError.invalid("Invalid custom Shape Blur radius.")}
     let side=2*radius+1
-    let centered=try scaledPath(radius:Double(radius)+0.5)
-    var placement=CGAffineTransform(translationX:Double(side)/2,y:Double(side)/2)
-    guard let shape=centered.copy(using:&placement),let context=CGContext(data:nil,width:side,height:side,bitsPerComponent:8,bytesPerRow:side,space:CGColorSpaceCreateDeviceGray(),bitmapInfo:CGImageAlphaInfo.none.rawValue),let storage=context.data else {throw CraftError.invalid("Cannot prepare custom Shape Blur coverage.")}
+    let shape = try rasterPath(side: Double(side))
+    guard let context=CGContext(data:nil,width:side,height:side,bitsPerComponent:8,bytesPerRow:side,space:CGColorSpaceCreateDeviceGray(),bitmapInfo:CGImageAlphaInfo.none.rawValue),let storage=context.data else {throw CraftError.invalid("Cannot prepare custom Shape Blur coverage.")}
     context.setAllowsAntialiasing(true);context.setShouldAntialias(true)
     context.translateBy(x:0,y:Double(side));context.scaleBy(x:1,y:-1)
     context.setFillColor(gray:1,alpha:1);context.addPath(shape);context.fillPath()

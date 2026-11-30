@@ -171,13 +171,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:899 -->
+<!-- current-status-step:900 -->
 
-Edit › Menus can hide or color application commands. Save named menu sets and switch back to Defaults to restore their initial visibility. Hidden commands still accept their assigned shortcuts. Show All Menu Items brings back hidden commands for one opening.
+Custom Shape Blur now maps the filled bounds of a preset onto both axes of its kernel. The asymmetric test trapezoid and the concave L match every Photoshop RGB8 pixel for the tested radii. The concave L also matches the editable RGB32 layer and the merged RGB samples saved to a PSD.
 
-An isolated run used a hidden Zoom In shortcut, then selected Zoom In from Show All Menu Items. The ordinary View menu hid it again after the popup closed. Panel menu appearance and capture of menu sets in saved workspaces remain open.
+Photoshop stores distinct Float32 samples in the editable layer and the merged preview. Extracting both showed that their difference came from the merged-image matte rounding. The tested Photato PSD has a fourth, fully opaque merged plane. Photoshop’s copy has three.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-899) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_899.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-900) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_900.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 <!-- current-status:end -->
 
@@ -1283,5 +1283,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 897 | [Customize shortcuts inside Select and Mask and Content-Aware Fill](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-897) |
 | 2026-11-29 | 898 | [Customize Layers and Channels panel shortcuts](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-898) |
 | 2026-11-29 | 899 | [Customize application menu visibility and colors](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-899) |
+| 2026-11-29 | 900 | [Match the Shape Blur footprint for non-square presets](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-900) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

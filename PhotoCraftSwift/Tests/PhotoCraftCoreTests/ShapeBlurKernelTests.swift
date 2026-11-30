@@ -60,6 +60,32 @@ final class ShapeBlurKernelTests:XCTestCase {
     XCTAssertEqual(badAlpha,0);try captureComparison(actual,expected,name:"RGB32")
     XCTAssertEqual(actual,expected,"Independent Photoshop Float32 words remain an exact gate.")
   }
+  func testPhotoshopNonSquareKernelRGB8References() throws {
+    let references: [(name: String, radius: Double, vertices: [PathPoint])] = [
+      ("concave-l-radius5-rgb8", 5, [.init(19, 17), .init(58, 17), .init(58, 56),
+                                  .init(80, 56), .init(80, 86), .init(19, 86)]),
+      ("offset-trapezoid-radius7-rgb8", 7, [.init(18, 19), .init(81, 14), .init(94, 70), .init(23, 89)])
+    ]
+    var document = try CraftDocument(width: 100, height: 100, depth: .u8, name: "Shape Blur impulse")
+    var source = try Surface(width: 100, height: 100, depth: .u8, fill: Pixel(0, 0, 0, 1))
+    source.setPixel(x: 50, y: 50, .white)
+    document.layers[0].content = .raster(source)
+
+    for reference in references {
+      let shape = VectorPath(components: [.init(knots: reference.vertices.map { PathKnot($0) }, closed: true)])
+      var settings = ClassicDetailSettings(kind: .shapeBlur)
+      settings.radius = reference.radius
+      settings.kernel = try ShapeBlurKernel(name: reference.name, path: shape)
+      var filter = RasterFilter(.shapeBlur)
+      filter.classicDetail = settings
+      var result = document
+      try Command.applyFilter(result.layers[0].id, filter).apply(to: &result)
+      guard case .raster(let pixels) = result.layers[0].content else {
+        return XCTFail("Shape Blur must keep the editable raster layer.")
+      }
+      XCTAssertEqual(try pixels.rgbaData(depth: .u8), try self.reference(reference.name, "rgba"), reference.name)
+    }
+  }
   func testSettingsRoundTripOldNilEncodingAndStrictNestedAPI()throws {
     let old=ClassicDetailSettings(kind:.shapeBlur),oldData=try JSONEncoder().encode(old)
     XCTAssertFalse(String(decoding:oldData,as:UTF8.self).contains("kernel"))
@@ -72,15 +98,22 @@ final class ShapeBlurKernelTests:XCTestCase {
     var incompatible=s;incompatible.shape = .heart;XCTAssertThrowsError(try incompatible.validate(kind:.shapeBlur))
     XCTAssertThrowsError(try s.validate(kind:.radialBlur))
   }
-  func testBooleanHoleAspectAndInvalidGeometry()throws {
+  func testRasterFootprintAndPreviewPreserveResolvedHole()throws {
     func box(_ x:Double,_ y:Double,_ w:Double,_ h:Double,_ operation:PathOperation = .combine)->PathComponent {
       .init(knots:[PathPoint(x,y),.init(x+w,y),.init(x+w,y+h),.init(x,y+h)].map{PathKnot($0)},closed:true,operation:operation)
     }
     let kernel=try ShapeBlurKernel(name:"Owned frame",path:.init(components:[box(10,20,20,10),box(15,22,10,6,.subtract)]))
-    let scaled=try kernel.scaledPath(radius:10)
-    XCTAssertEqual(scaled.boundingBoxOfPath.width,20,accuracy:1e-9);XCTAssertEqual(scaled.boundingBoxOfPath.height,10,accuracy:1e-9)
-    XCTAssertFalse(scaled.contains(.zero));XCTAssertTrue(scaled.contains(CGPoint(x:8,y:0)))
-    let preview=try VectorPathGeometry.filledPath(kernel.previewPath()).boundingBoxOfPath;XCTAssertEqual(preview.width,1,accuracy:1e-12);XCTAssertEqual(preview.height,0.5,accuracy:1e-12);XCTAssertEqual(preview.minY,0.25,accuracy:1e-12)
+    let raster = try kernel.rasterPath(side: 20)
+    XCTAssertEqual(raster.boundingBoxOfPath.minX, 0, accuracy: 1e-9)
+    XCTAssertEqual(raster.boundingBoxOfPath.minY, 0, accuracy: 1e-9)
+    XCTAssertEqual(raster.boundingBoxOfPath.width, 20, accuracy: 1e-9)
+    XCTAssertEqual(raster.boundingBoxOfPath.height, 20, accuracy: 1e-9)
+    XCTAssertFalse(raster.contains(CGPoint(x: 10, y: 10)))
+    XCTAssertTrue(raster.contains(CGPoint(x: 18, y: 10)))
+    let preview = try VectorPathGeometry.filledPath(kernel.previewPath()).boundingBoxOfPath
+    XCTAssertEqual(preview.width, 1, accuracy: 1e-12)
+    XCTAssertEqual(preview.height, 0.5, accuracy: 1e-12)
+    XCTAssertEqual(preview.minY, 0.25, accuracy: 1e-12)
     XCTAssertThrowsError(try ShapeBlurKernel(name:"Empty",path:.init()))
     XCTAssertThrowsError(try ShapeBlurKernel(name:"Outside",path:.init(components:[box(0,0,1,1)],inverted:true)))
     XCTAssertThrowsError(try ShapeBlurKernel(name:"",path:kernel.path))
