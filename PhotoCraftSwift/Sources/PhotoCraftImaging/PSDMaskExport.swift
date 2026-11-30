@@ -148,15 +148,20 @@ extension PSDMaskExport {
 
     for coordinate in bounds { record.n(coordinate, 4) }
     record.n(outside, 1)
-    let parameters = properties.density != 1 || properties.feather != 0 || vector != nil
-    record.n(flags | (parameters ? 16 : 0), 1)
-    if parameters {
-      record.n(vector == nil ? 3 : 15, 1)
-      record.n(Int((properties.density * 255).rounded()), 1)
-      record.n(Int(truncatingIfNeeded: properties.feather.bitPattern), 8)
+    let density = Int((properties.density * 255).rounded())
+    let parameterFlags = vector == nil
+      ? (density == 255 ? 0 : 1) | (properties.feather == 0 ? 0 : 2)
+      : 15
+    record.n(flags | (parameterFlags == 0 ? 0 : 16), 1)
+    if parameterFlags != 0 {
+      record.n(parameterFlags, 1)
+      if parameterFlags & 1 != 0 { record.n(density, 1) }
+      if parameterFlags & 2 != 0 { record.n(Int(truncatingIfNeeded: properties.feather.bitPattern), 8) }
       if let vector {
         record.n(Int((vector.density * 255).rounded()), 1)
         record.n(Int(truncatingIfNeeded: vector.feather.bitPattern), 8)
+      } else if record.data.count % 2 != 0 {
+        record.n(0, 1)
       }
     } else {
       record.n(0, 2)

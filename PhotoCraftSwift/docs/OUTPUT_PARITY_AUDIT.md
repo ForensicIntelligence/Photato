@@ -4,7 +4,7 @@ Build 893 registers 812 primary menu paths, 56 tools and 309 native API commands
 3,143 control constructions across 249 application files.
 Dynamic menus, conditional controls and supported settings still need reconciliation. [Inventory record](OUTPUT_CONTROL_INVENTORY_893.json)
 
-Build 940 matches merged RGB and alpha in the recoded four-layer Photoshop reference. Its rasterized editable mask has 15 one-byte differences. The 221 earlier cases retain their own build receipts, including 37 below threshold from build 931. Other controls remain open.
+Build 945 matches the merged RGB in 32 opaque two-mask PSD and PSB comparisons. Rasterized mask values differ by one byte at 26–37 samples per mask. The earlier cases retain their original build receipts. Other controls remain open.
 
 | Measured operation | Cases | Evidence |
 | --- | ---: | --- |
@@ -26,7 +26,7 @@ Build 940 matches merged RGB and alpha in the recoded four-layer Photoshop refer
 | Oblique RGB16 canvas rotation | 11 | Matching dimensions and remaining RGB16 sample differences, including eight line and impulse charts |
 
 Coverage still needs the context-dependent settings, additional formats and the two API entry points wherever supported.
-[Build 940 qualification](SOURCE_PUBLICATION_940.md) · [Build 937 qualification](SOURCE_PUBLICATION_937.md) · [Build 934 qualification](SOURCE_PUBLICATION_934.md) · [Build 931 qualification](SOURCE_PUBLICATION_931.md) · [Rotation comparison](ROTATION_REFERENCE_METHODS_897.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
+[Build 945 qualification](SOURCE_PUBLICATION_945.md) · [Build 940 qualification](SOURCE_PUBLICATION_940.md) · [Build 937 qualification](SOURCE_PUBLICATION_937.md) · [Build 934 qualification](SOURCE_PUBLICATION_934.md) · [Build 931 qualification](SOURCE_PUBLICATION_931.md) · [Rotation comparison](ROTATION_REFERENCE_METHODS_897.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
 
 ## Acceptance
 

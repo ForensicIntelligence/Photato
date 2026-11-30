@@ -270,7 +270,9 @@ extension MaskWorkflowTests {
     let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
       .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
     let fixtures = [("Adobe-Hide-Selection", 124), ("Adobe-Disjoint-Masks", 124),
-      ("Adobe-Overlap-Masks", 125), ("Adobe-Stacked-Masks", 125)]
+      ("Adobe-Overlap-Masks", 125), ("Adobe-Stacked-Masks", 125),
+      ("Adobe-Translucent-Masks", 125), ("Adobe-Adjacent-Masks", 125),
+      ("Adobe-Filtered-Siblings", 125)]
     for (name, version) in fixtures {
       var source = try PSDCodec.read(directory.appendingPathComponent(name + ".psd"))
       let index = try XCTUnwrap(source.layers.firstIndex { $0.vectorMask != nil })
@@ -300,6 +302,43 @@ extension MaskWorkflowTests {
           ["layerID": id.uuidString, "target": "vectorMask", "operation": "rasterize"])
         XCTAssertEqual(state, 200)
         XCTAssertEqual(shared.store.document, native.document)
+        let undone = try await helper.edit(service, shared, "history.undo")
+        XCTAssertEqual(undone, 200)
+        XCTAssertEqual(shared.store.document, source)
+      }
+    }
+  }
+}
+
+extension MaskWorkflowTests {
+  @MainActor func testAuthenticatedRasterizeOfEitherPairedMaskKeepsPreviewAndUndo() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    let source = try PSDCodec.read(fixtures.appendingPathComponent("Adobe-Paired-Overlap.psd"))
+    let masks = source.layers.filter { $0.vectorMask != nil }
+    XCTAssertEqual(masks.count, 2)
+    guard masks.count == 2 else { return }
+    let originalPreview = try Renderer.composite(source)
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: source)
+      try service.share(shared)
+      service.setDocumentTransfersEnabled(true)
+      let share = try XCTUnwrap(service.shares.first)
+      let path = "/v1/documents/\(share.id)/file.photato"
+      let rejected = try await helper.request(service, path: path, headers: ["X-Photato-Archive-Version": "124"])
+      XCTAssertEqual(rejected.0.statusCode, 422)
+      let downloaded = try await helper.request(service, path: path, headers: ["X-Photato-Archive-Version": "125"])
+      XCTAssertEqual(downloaded.0.statusCode, 200)
+      XCTAssertEqual(try NativeArchive.decode(downloaded.1), source)
+      for (chosen, preserved) in [(masks[0], masks[1]), (masks[1], masks[0])] {
+        let status = try await helper.edit(service, shared, MaskManagementAPI.command,
+          ["layerID": chosen.id.uuidString, "target": "vectorMask", "operation": "rasterize"])
+        XCTAssertEqual(status, 200)
+        let actual = shared.store.document
+        XCTAssertNil(actual.layers.first { $0.id == chosen.id }?.vectorMask)
+        XCTAssertEqual(actual.layers.first { $0.id == preserved.id }, preserved)
+        XCTAssertEqual(try Renderer.composite(actual), originalPreview)
         let undone = try await helper.edit(service, shared, "history.undo")
         XCTAssertEqual(undone, 200)
         XCTAssertEqual(shared.store.document, source)

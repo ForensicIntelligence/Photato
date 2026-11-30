@@ -340,9 +340,20 @@ extension VectorRasterizer {
     // is fractional and the pixel mask does not confine it to a rectangle.
     let canvasMask = !pixelConfinesCoverage && outside == 0 && vector.density > 0 && vector.density < 1
       ? imported?.mergedSelection?.opaqueRaster : nil
-    let bounds = canvasMask.map { IntRect(x: $0.canvasX, y: $0.canvasY,
-      width: document.width, height: document.height) } ?? geometry
-      ?? IntRect(x: 0, y: 0, width: 1, height: 1)
+    var canvasBounds = canvasMask.map { IntRect(x: $0.canvasX, y: $0.canvasY,
+      width: document.width, height: document.height) }
+    if let canvas = canvasBounds, let imported, layer.affine == nil, layer.warp == nil,
+      case .raster(let pixels) = layer.content {
+      let layerBounds = IntRect(x: layer.x, y: layer.y, width: pixels.width, height: pixels.height)
+      let savedBounds = IntRect(x: imported.x, y: imported.y,
+        width: imported.samples.width, height: imported.samples.height)
+      if let union = try LayerLayout.union([canvas, layerBounds, savedBounds]),
+        union.width <= Surface.maxDimension, union.height <= Surface.maxDimension,
+        union.width <= Surface.maxPixels / union.height {
+        canvasBounds = union
+      }
+    }
+    let bounds = canvasBounds ?? geometry ?? IntRect(x: 0, y: 0, width: 1, height: 1)
     var properties = MaskProperties()
     properties.enabled = vector.enabled
     properties.linked = layer.mask == nil ? vector.linked : pixelProperties.linked

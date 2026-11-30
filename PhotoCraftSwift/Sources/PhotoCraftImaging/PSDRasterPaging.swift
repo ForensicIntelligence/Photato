@@ -226,6 +226,13 @@ enum PSDRasterPaging {
     }
     return try builder.finish()
   }
+  static func appendMaskIntervalBand(_ planes: PSDPlaneScratch, to builder: Surface.PagedBuilder,
+    width: Int, y: Int, height: Int
+  ) throws {
+    try appendBand(planes, to: builder, width: width, originY: y, storedY: 0, height: height,
+      depth: .u8, fill: Pixel(0, 1, 0), mask: false, merged: false, skipImplicitDefault: true)
+  }
+
   private static func appendBand(_ planes:PSDPlaneScratch,to builder:Surface.PagedBuilder,
     width:Int,originY:Int,storedY:Int,height:Int,depth:PixelDepth,fill:Pixel,mask:Bool,merged:Bool,clampMask:Bool = true,skipImplicitDefault:Bool = false) throws {
     let linear=depth == .f32 && !mask

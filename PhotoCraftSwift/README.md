@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 940.** Reopen masked RGB8 stacks with ZIP-compressed previews. [Qualification](docs/SOURCE_PUBLICATION_940.md).
+**Source checkpoint 945.** Preserve two editable masks in overlapping RGB8 layers. [Qualification](docs/SOURCE_PUBLICATION_945.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

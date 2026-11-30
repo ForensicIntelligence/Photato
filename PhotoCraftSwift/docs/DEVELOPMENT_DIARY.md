@@ -1,3 +1,41 @@
+## 2026-11-30 — Step 945 — Recover both masks in overlapping RGB8 layers
+
+Photato preserves the saved RGB8 composite when two editable masks overlap over an opaque backdrop.
+
+Four owned Photoshop references cover overlapping layers and masks that cross the right, lower, or upper-left canvas edge. All 23,240 merged RGB pixels match in each of 32 PSD and PSB comparisons, including after rasterizing either mask or both.
+
+The rasterized lower masks differ by one byte at 36–37 samples per reference. The upper masks differ by one byte at 26–33 samples. Thirty differences are outside the merged preview. Enumerating the compatible values confirms that both editable values yield the same saved color inside the preview. Full editable mask byte agreement and translucent or more complex stacks remain open at this checkpoint.
+
+Both optimized Mac slices passed 913 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `67c38eaa7e3aaf832ad90de4f8d2df8069758c2cd789b4e46e0c2bf0400efdee`. The Workflow Guide tests that failed in the intermediate builds passed as part of this checkpoint.
+
+**Development progress.** 25d 3h 54m 36s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-945) · [Qualification](SOURCE_PUBLICATION_945.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-30 — Step 944 — Read saved mask coverage over opaque backgrounds
+
+Recover coverage from three-channel Photoshop previews with a proven opaque backdrop. Keep named alpha channels and restore merged transparency if the backdrop is hidden. Both independent optimized replays matched the saved pixels. The broader Intel test hit the same Workflow Guide check.
+
+[Build 945 qualification](SOURCE_PUBLICATION_945.md).
+
+## 2026-11-30 — Step 943 — Match filtered pixel masks in layered RGB8 output
+
+Use translated RGB8 pixel-mask coverage after density and feather. Both independent optimized replays matched the merged reference. The broader Intel test had a Workflow Guide popup failure. It passed three isolated reruns on the same binary.
+
+[Build 945 qualification](SOURCE_PUBLICATION_945.md).
+
+## 2026-11-30 — Step 942 — Use the pixel masks on neighboring raster layers
+
+Use translated unfeathered grayscale neighbor masks in the saved layer order. Both architectures passed 908 checks and preserved the neighboring mask planes and merged samples.
+
+[Build 945 qualification](SOURCE_PUBLICATION_945.md).
+
+## 2026-11-30 — Step 941 — Recover editable masks on layers with translucent pixels
+
+Reverse the separate raw-pixel alpha and layer-opacity steps. The Photoshop layer uses varying stored alpha and 82% opacity. Both architectures passed 907 checks and matched each merged pixel on the reference.
+
+[Build 945 qualification](SOURCE_PUBLICATION_945.md).
+
 ## 2026-11-30 — Step 940 — Read mask coverage from ZIP-compressed Photoshop previews
 
 Photato now recovers editable vector mask coverage from Raw, PackBits, ZIP and predicted ZIP merged previews in eligible layered RGB8 files.
@@ -4359,13 +4397,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:940 -->
+<!-- current-status-step:945 -->
 
-Photato now recovers editable vector mask coverage from Raw, PackBits, ZIP and predicted ZIP merged previews in eligible layered RGB8 files.
+Photato preserves the saved RGB8 composite when two editable masks overlap over an opaque backdrop.
 
-The four-layer Photoshop reference matched all 23,240 merged RGB pixels and alpha samples in PSD and PSB, before and after rasterizing the center vector mask. The ZIP tests recoded the saved Photoshop preview and retained the same original samples.
+Four owned Photoshop references cover overlapping layers and masks that cross the right, lower, or upper-left canvas edge. All 23,240 merged RGB pixels match in each of 32 PSD and PSB comparisons, including after rasterizing either mask or both.
 
-[Development record](DEVLOG.md#dev-step-940) · [Qualification](SOURCE_PUBLICATION_940.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-945) · [Qualification](SOURCE_PUBLICATION_945.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5511,6 +5549,11 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 938 | [Recover mask coverage between translucent raster layers](DEVLOG.md#dev-step-938) |
 | 2026-11-30 | 939 | [Use merged color to resolve visible mask differences](DEVLOG.md#dev-step-939) |
 | 2026-11-30 | 940 | [Read mask coverage from ZIP-compressed Photoshop previews](DEVLOG.md#dev-step-940) |
+| 2026-11-30 | 941 | [Recover editable masks on layers with translucent pixels](DEVLOG.md#dev-step-941) |
+| 2026-11-30 | 942 | [Use the pixel masks on neighboring raster layers](DEVLOG.md#dev-step-942) |
+| 2026-11-30 | 943 | [Match filtered pixel masks in layered RGB8 output](DEVLOG.md#dev-step-943) |
+| 2026-11-30 | 944 | [Read saved mask coverage over opaque backgrounds](DEVLOG.md#dev-step-944) |
+| 2026-11-30 | 945 | [Recover both masks in overlapping RGB8 layers](DEVLOG.md#dev-step-945) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

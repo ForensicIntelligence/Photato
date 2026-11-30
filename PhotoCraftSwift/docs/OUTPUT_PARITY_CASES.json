@@ -5556,6 +5556,646 @@
         "outputAudit",
         "rasterized-mask-2"
       ]
+    },
+    {
+      "id": "build945-overlap-editable-psb-merged-rgb",
+      "build": 945,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Overlap placement.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "5fc02e33c1a1c38ceec3f0bff75120f2a742d3032625ae817557c6ee509bbf0d",
+      "receiptResult": [
+        "outputAudit",
+        "overlap-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-overlap-editable-psd-merged-rgb",
+      "build": 945,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Overlap placement.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "5fc02e33c1a1c38ceec3f0bff75120f2a742d3032625ae817557c6ee509bbf0d",
+      "receiptResult": [
+        "outputAudit",
+        "overlap-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-overlap-lower-psb-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Overlap placement.",
+      "settings": {
+        "operation": "Lower",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "d9a79b1b2f22ee78a3a277ce6e860c02f281b8b125295b5182fd10b03031cff1",
+      "receiptResult": [
+        "outputAudit",
+        "overlap-lower-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-overlap-lower-psd-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Overlap placement.",
+      "settings": {
+        "operation": "Lower",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "d9a79b1b2f22ee78a3a277ce6e860c02f281b8b125295b5182fd10b03031cff1",
+      "receiptResult": [
+        "outputAudit",
+        "overlap-lower-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-overlap-upper-psb-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Overlap placement.",
+      "settings": {
+        "operation": "Upper",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "7afa1432aee32eff1f6e2835346eff43aca1c1b3ba4223781ac3bdcf3a4302b9",
+      "receiptResult": [
+        "outputAudit",
+        "overlap-upper-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-overlap-upper-psd-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Overlap placement.",
+      "settings": {
+        "operation": "Upper",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "7afa1432aee32eff1f6e2835346eff43aca1c1b3ba4223781ac3bdcf3a4302b9",
+      "receiptResult": [
+        "outputAudit",
+        "overlap-upper-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-overlap-both-psb-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Overlap placement.",
+      "settings": {
+        "operation": "Both",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "ed5b4e88505095bb0e7e3b084596e8f28024fff09327fd0980f90e3309e26882",
+      "receiptResult": [
+        "outputAudit",
+        "overlap-both-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-overlap-both-psd-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Overlap placement.",
+      "settings": {
+        "operation": "Both",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "ed5b4e88505095bb0e7e3b084596e8f28024fff09327fd0980f90e3309e26882",
+      "receiptResult": [
+        "outputAudit",
+        "overlap-both-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-offset-editable-psb-merged-rgb",
+      "build": 945,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Offset placement.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "02834d0a663523ebb22b02261f9c9249aafd953f73e9e48151591430891cf1a1",
+      "receiptResult": [
+        "outputAudit",
+        "offset-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-offset-editable-psd-merged-rgb",
+      "build": 945,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Offset placement.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "02834d0a663523ebb22b02261f9c9249aafd953f73e9e48151591430891cf1a1",
+      "receiptResult": [
+        "outputAudit",
+        "offset-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-offset-lower-psb-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Offset placement.",
+      "settings": {
+        "operation": "Lower",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "ed87fbbbb363f63e7c10b036ee848f16872a85fd85610df1d2b84b6238f46dfc",
+      "receiptResult": [
+        "outputAudit",
+        "offset-lower-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-offset-lower-psd-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Offset placement.",
+      "settings": {
+        "operation": "Lower",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "ed87fbbbb363f63e7c10b036ee848f16872a85fd85610df1d2b84b6238f46dfc",
+      "receiptResult": [
+        "outputAudit",
+        "offset-lower-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-offset-upper-psb-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Offset placement.",
+      "settings": {
+        "operation": "Upper",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "e48fc29a658c201f5870a4302711d8e7b7ca8be7db42bf1e1ee92004a869101c",
+      "receiptResult": [
+        "outputAudit",
+        "offset-upper-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-offset-upper-psd-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Offset placement.",
+      "settings": {
+        "operation": "Upper",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "e48fc29a658c201f5870a4302711d8e7b7ca8be7db42bf1e1ee92004a869101c",
+      "receiptResult": [
+        "outputAudit",
+        "offset-upper-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-offset-both-psb-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Offset placement.",
+      "settings": {
+        "operation": "Both",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "7c1708c874267d176a4fcbc007bf81620902b9f0aec191c32f9198d084dfc88d",
+      "receiptResult": [
+        "outputAudit",
+        "offset-both-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-offset-both-psd-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Offset placement.",
+      "settings": {
+        "operation": "Both",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "7c1708c874267d176a4fcbc007bf81620902b9f0aec191c32f9198d084dfc88d",
+      "receiptResult": [
+        "outputAudit",
+        "offset-both-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-negative-editable-psb-merged-rgb",
+      "build": 945,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Negative placement.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "1ff2d293092aacddd623b4786c2642b019e491f82bc8089ff2e4c16d88afbf86",
+      "receiptResult": [
+        "outputAudit",
+        "negative-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-negative-editable-psd-merged-rgb",
+      "build": 945,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Negative placement.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "1ff2d293092aacddd623b4786c2642b019e491f82bc8089ff2e4c16d88afbf86",
+      "receiptResult": [
+        "outputAudit",
+        "negative-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-negative-lower-psb-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Negative placement.",
+      "settings": {
+        "operation": "Lower",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "8e6d4d27522c9d506dcd0ff76bf35dceacf1c4f4ef7883078e09dffdc783bbad",
+      "receiptResult": [
+        "outputAudit",
+        "negative-lower-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-negative-lower-psd-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Negative placement.",
+      "settings": {
+        "operation": "Lower",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "8e6d4d27522c9d506dcd0ff76bf35dceacf1c4f4ef7883078e09dffdc783bbad",
+      "receiptResult": [
+        "outputAudit",
+        "negative-lower-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-negative-upper-psb-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Negative placement.",
+      "settings": {
+        "operation": "Upper",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "63cc1d71a96727f2d129b20cb7fa0250bba994124ff5038f0449b07b3c927cbb",
+      "receiptResult": [
+        "outputAudit",
+        "negative-upper-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-negative-upper-psd-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Negative placement.",
+      "settings": {
+        "operation": "Upper",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "63cc1d71a96727f2d129b20cb7fa0250bba994124ff5038f0449b07b3c927cbb",
+      "receiptResult": [
+        "outputAudit",
+        "negative-upper-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-negative-both-psb-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Negative placement.",
+      "settings": {
+        "operation": "Both",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "78d406efded20b1a80dfd3dcf429886033da3d8e66d4ea4f020ebae6f037f0d1",
+      "receiptResult": [
+        "outputAudit",
+        "negative-both-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-negative-both-psd-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Negative placement.",
+      "settings": {
+        "operation": "Both",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "78d406efded20b1a80dfd3dcf429886033da3d8e66d4ea4f020ebae6f037f0d1",
+      "receiptResult": [
+        "outputAudit",
+        "negative-both-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-bottom-editable-psb-merged-rgb",
+      "build": 945,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Bottom placement.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "d770cf33c62bafa741f4bf90a46edb2b986d76b0835f94decfc3abed566a0d35",
+      "receiptResult": [
+        "outputAudit",
+        "bottom-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-bottom-editable-psd-merged-rgb",
+      "build": 945,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Bottom placement.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "d770cf33c62bafa741f4bf90a46edb2b986d76b0835f94decfc3abed566a0d35",
+      "receiptResult": [
+        "outputAudit",
+        "bottom-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-bottom-lower-psb-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Bottom placement.",
+      "settings": {
+        "operation": "Lower",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "77b1b9519c73c071d0bd0db7ef81de01697f7d5e1950be2784ea80d637682b44",
+      "receiptResult": [
+        "outputAudit",
+        "bottom-lower-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-bottom-lower-psd-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Bottom placement.",
+      "settings": {
+        "operation": "Lower",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "77b1b9519c73c071d0bd0db7ef81de01697f7d5e1950be2784ea80d637682b44",
+      "receiptResult": [
+        "outputAudit",
+        "bottom-lower-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-bottom-upper-psb-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Bottom placement.",
+      "settings": {
+        "operation": "Upper",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "5f1c4d00ab6709a5aa7a60724244ce0c6cd8d478dd72626bb7e29627a7727c0d",
+      "receiptResult": [
+        "outputAudit",
+        "bottom-upper-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-bottom-upper-psd-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Bottom placement.",
+      "settings": {
+        "operation": "Upper",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "5f1c4d00ab6709a5aa7a60724244ce0c6cd8d478dd72626bb7e29627a7727c0d",
+      "receiptResult": [
+        "outputAudit",
+        "bottom-upper-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-bottom-both-psb-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Bottom placement.",
+      "settings": {
+        "operation": "Both",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "256b44524b909789d5a7b77c7f55227931ee69dfe78631acc2b2863f4663237b",
+      "receiptResult": [
+        "outputAudit",
+        "bottom-both-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build945-bottom-both-psd-merged-rgb",
+      "build": 945,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged RGB on both optimized architectures.",
+      "source": "Two independently editable masks over an opaque backdrop, Bottom placement.",
+      "settings": {
+        "operation": "Both",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_945.json",
+      "photoshopPSDSHA256": "256b44524b909789d5a7b77c7f55227931ee69dfe78631acc2b2863f4663237b",
+      "receiptResult": [
+        "outputAudit",
+        "bottom-both-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
     }
   ]
 }

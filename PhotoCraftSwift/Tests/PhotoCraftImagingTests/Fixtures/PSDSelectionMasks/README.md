@@ -21,3 +21,39 @@ A second owned document has a hidden 166 × 140 underlay and a visible 9 × 7 ma
 `Adobe-Masked-Normal.psd` is a second, independent masked raster reference. Photoshop 27.2.0 changed the upper layer’s opacity from 57% to 58% and saved the file. Its 43 × 37 document has a translucent lower raster and a colored upper raster with independent transparency and a translated grayscale layer mask. The saved SHA-256 is `eecbde772b7551e4d233233db358e1bb77d90ff548e6b6ab99fb7395e62f7afb`.
 
 `Adobe-Stacked-Masks.psd` puts three translucent rasters around the same masked gradient, with one underneath and two above. Photoshop 27.2.0 changed the top layer opacity from 44% to 43% and saved the editable document. Photoshop reopened it, applied Rasterize Vector Mask to the gradient and saved `Adobe-Rasterized-Stacked-Masks.psd`. The saved SHA-256 values are `e1ea792e360ebdccadd290d8f8a730c66a0ef76e8a8b210be153a0ec876f1b08` and `961d13e75a50a2d93a5a0674de39d88aa15e8460d17a78d033e89a2f59dec2c1`, respectively.
+
+`Adobe-Translucent-Masks.psd` gives the gradient in the four-layer test independently varying raw alpha, including fully transparent pixels. Photoshop 27.2.0 set the gradient's layer opacity to 82% and saved the editable document. Photoshop reopened the saved file, rasterized the gradient's vector mask and wrote `Adobe-Rasterized-Translucent-Masks.psd`. Their SHA-256 values are `ed0a9b18cca0a52674d3f01b780c194ec2f3a9452c537f5f92610c102b1d1093` and `a36bb1a37a4c6fff51e9a06a51280f1f624cd77fa8d101bcdb60041a5533f30b`, respectively.
+
+`Adobe-Adjacent-Masks.psd` puts separate translated grayscale masks on the uppermost and lowest rasters of the 82%-opacity gradient stack. One mask reveals its exterior and the other hides its exterior. Photoshop 27.2.0 set the upper layer to 47% opacity, saved, reopened the document and rasterized the center vector mask in `Adobe-Rasterized-Adjacent-Masks.psd`. Their SHA-256 values are `a4ae70829767616cbfb0d9cf6f132fbea4022a5ec79baa961e114756caa51e7f` and `cdf5b664d6142cb68dd765d8f5088f4a3c9b67ded2f78c08429a5825f1e2268a`, respectively.
+
+`Adobe-Filtered-Siblings.psd` adds 73% density to the uppermost pixel mask and 2.5 px feather to the lowest pixel mask of the adjacent-mask stack. Photoshop 27.2.0 applied both settings, saved the document and reopened it before rasterizing the gradient's vector mask in `Adobe-Rasterized-Filtered-Siblings.psd`. Their SHA-256 values are `cff5e285ea4b9af004eeeaedc1d26ea2b4f002292dbfde73ae3ec72e7db451c2` and `e0bf7aef221e6fe5c5e42f1f7ffe1aab1bca3faece2f08b8b82b8edf114a694d`, respectively.
+
+In the opaque-backdrop fixtures, Photoshop 27.2.0 opened the owned editable stack over a coordinate grid, saved a PSD, then saved a separate copy after running Rasterize Vector Mask on the middle layer. The partial grid leaves a transparent border and a merged alpha plane. The full grid makes the document opaque and Photoshop saves only three merged RGB process planes.
+
+| Reference | SHA-256 |
+| --- | --- |
+| Adobe-Opaque-Full.psd | `144393c807811a62dd4625e105a641e9ba2925f283fc63bb42a06b84f5581636` |
+| Adobe-Opaque-Partial.psd | `bd5a992b9c5a05c7659a235a5840ed95b45a751974952194d30d0bc0a3262381` |
+| Adobe-Rasterized-Opaque-Full.psd | `2e90d96241d8ee49e97d61f1c46b7857eef2890997b009976d49b6f06f2746bf` |
+| Adobe-Rasterized-Opaque-Partial.psd | `ad2e7923516351e890898ddf3a92b58a15dd29567f588316e75c514403240612` |
+
+Photoshop 27.2.0 reopened four owned RGB8 stacks containing two editable vector masks over the same opaque coordinate grid. The second raster overlaps the first, extends beyond the right edge, extends beyond the left and top edges, or extends beyond the bottom edge. Photoshop saved editable copies, then captured the lower mask, the upper mask and both masks rasterized. Each one-mask operation leaves the other vector mask editable.
+
+| Reference | SHA-256 |
+| --- | --- |
+| Adobe-Paired-Bottom.psd | `d770cf33c62bafa741f4bf90a46edb2b986d76b0835f94decfc3abed566a0d35` |
+| Adobe-Paired-Negative.psd | `1ff2d293092aacddd623b4786c2642b019e491f82bc8089ff2e4c16d88afbf86` |
+| Adobe-Paired-Offset.psd | `02834d0a663523ebb22b02261f9c9249aafd953f73e9e48151591430891cf1a1` |
+| Adobe-Paired-Overlap.psd | `5fc02e33c1a1c38ceec3f0bff75120f2a742d3032625ae817557c6ee509bbf0d` |
+| Adobe-Rasterized-Both-Bottom.psd | `256b44524b909789d5a7b77c7f55227931ee69dfe78631acc2b2863f4663237b` |
+| Adobe-Rasterized-Both-Negative.psd | `78d406efded20b1a80dfd3dcf429886033da3d8e66d4ea4f020ebae6f037f0d1` |
+| Adobe-Rasterized-Both-Offset.psd | `7c1708c874267d176a4fcbc007bf81620902b9f0aec191c32f9198d084dfc88d` |
+| Adobe-Rasterized-Both-Overlap.psd | `ed5b4e88505095bb0e7e3b084596e8f28024fff09327fd0980f90e3309e26882` |
+| Adobe-Rasterized-Lower-Bottom.psd | `77b1b9519c73c071d0bd0db7ef81de01697f7d5e1950be2784ea80d637682b44` |
+| Adobe-Rasterized-Lower-Negative.psd | `8e6d4d27522c9d506dcd0ff76bf35dceacf1c4f4ef7883078e09dffdc783bbad` |
+| Adobe-Rasterized-Lower-Offset.psd | `ed87fbbbb363f63e7c10b036ee848f16872a85fd85610df1d2b84b6238f46dfc` |
+| Adobe-Rasterized-Lower-Overlap.psd | `d9a79b1b2f22ee78a3a277ce6e860c02f281b8b125295b5182fd10b03031cff1` |
+| Adobe-Rasterized-Upper-Bottom.psd | `5f1c4d00ab6709a5aa7a60724244ce0c6cd8d478dd72626bb7e29627a7727c0d` |
+| Adobe-Rasterized-Upper-Negative.psd | `63cc1d71a96727f2d129b20cb7fa0250bba994124ff5038f0449b07b3c927cbb` |
+| Adobe-Rasterized-Upper-Offset.psd | `e48fc29a658c201f5870a4302711d8e7b7ca8be7db42bf1e1ee92004a869101c` |
+| Adobe-Rasterized-Upper-Overlap.psd | `7afa1432aee32eff1f6e2835346eff43aca1c1b3ba4223781ac3bdcf3a4302b9` |

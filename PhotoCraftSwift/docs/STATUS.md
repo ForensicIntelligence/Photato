@@ -1,3 +1,5 @@
+> **Source checkpoint 945.** Photato preserves the saved RGB8 composite when two editable masks overlap over an opaque backdrop. [Qualification](SOURCE_PUBLICATION_945.md)
+
 > **Source checkpoint 940.** Photato now recovers editable vector mask coverage from Raw, PackBits, ZIP and predicted ZIP merged previews in eligible layered RGB8 files. [Qualification](SOURCE_PUBLICATION_940.md)
 
 > **Source checkpoint 937.** Normal RGB8 raster stacks with eligible editable masks use the integer compositor for display and PSD or PSB export. [Qualification](SOURCE_PUBLICATION_937.md)

@@ -584,13 +584,19 @@ public enum Renderer {
     if x0 >= x1 || y0 >= y1 { return output }
     if d.depth != .f32 {
       let area = IntRect(x: x0, y: y0, width: x1-x0, height: y1-y0)
+      let quantizePixelMask = integerNormalRaster && d.depth == .u8 && layer.vectorMask?.enabled != true
       let shapeOpacity: Int? = if d.depth == .u8, d.colorMode == .rgb,
         layer.shape != nil, mask == nil, layer.clipped != true, layer.style == nil, layer.blendMode == .normal {
         Int((layer.opacity * 255).rounded())
       } else { nil }
       output = try (consume output).compositingPixels(in: area) { x, y, backdrop in
         var p = surface.pixel(x: x - ox, y: y - oy)
-        p.a *= mask?.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5) ?? 1
+        if let mask {
+          let coverage = mask.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5)
+          // Photoshop rounds the prepared RGB8 pixel mask before multiplying
+          // by raw raster transparency.
+          p.a *= quantizePixelMask ? PixelDepth.u8.quantize(coverage) : coverage
+        }
         guard p.a > 0 else { return nil }
         if integerNormalRaster {
           return compositeIntegerNormalRaster(backdrop: backdrop, source: p, opacity: layer.opacity, depth: d.depth)

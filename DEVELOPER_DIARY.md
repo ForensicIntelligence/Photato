@@ -2,7 +2,45 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **940** · The 10 most recent entries, newest first.
+Source build **945** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 945 — Recover both masks in overlapping RGB8 layers
+
+Photato preserves the saved RGB8 composite when two editable masks overlap over an opaque backdrop.
+
+Four owned Photoshop references cover overlapping layers and masks that cross the right, lower, or upper-left canvas edge. All 23,240 merged RGB pixels match in each of 32 PSD and PSB comparisons, including after rasterizing either mask or both.
+
+The rasterized lower masks differ by one byte at 36–37 samples per reference. The upper masks differ by one byte at 26–33 samples. Thirty differences are outside the merged preview. Enumerating the compatible values confirms that both editable values yield the same saved color inside the preview. Full editable mask byte agreement and translucent or more complex stacks remain open at this checkpoint.
+
+Both optimized Mac slices passed 913 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `67c38eaa7e3aaf832ad90de4f8d2df8069758c2cd789b4e46e0c2bf0400efdee`. The Workflow Guide tests that failed in the intermediate builds passed as part of this checkpoint.
+
+**Development progress.** 25d 3h 54m 36s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-945) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_945.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-30 — Step 944 — Read saved mask coverage over opaque backgrounds
+
+Recover coverage from three-channel Photoshop previews with a proven opaque backdrop. Keep named alpha channels and restore merged transparency if the backdrop is hidden. Both independent optimized replays matched the saved pixels. The broader Intel test hit the same Workflow Guide check.
+
+[Build 945 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_945.md).
+
+## 2026-11-30 — Step 943 — Match filtered pixel masks in layered RGB8 output
+
+Use translated RGB8 pixel-mask coverage after density and feather. Both independent optimized replays matched the merged reference. The broader Intel test had a Workflow Guide popup failure. It passed three isolated reruns on the same binary.
+
+[Build 945 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_945.md).
+
+## 2026-11-30 — Step 942 — Use the pixel masks on neighboring raster layers
+
+Use translated unfeathered grayscale neighbor masks in the saved layer order. Both architectures passed 908 checks and preserved the neighboring mask planes and merged samples.
+
+[Build 945 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_945.md).
+
+## 2026-11-30 — Step 941 — Recover editable masks on layers with translucent pixels
+
+Reverse the separate raw-pixel alpha and layer-opacity steps. The Photoshop layer uses varying stored alpha and 82% opacity. Both architectures passed 907 checks and matched each merged pixel on the reference.
+
+[Build 945 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_945.md).
 
 ## 2026-11-30 — Step 940 — Read mask coverage from ZIP-compressed Photoshop previews
 
@@ -49,45 +87,3 @@ Both optimized Mac slices passed 904 selected checks. The signed Universal macOS
 Editable coverage retains the valid interval implied by Photoshop’s saved alpha under a single overlapping normal raster. Native archive 125 preserves those intervals. Both optimized architectures passed 903 selected checks. The Intel Landscape analysis uses the CPU path.
 
 [Build 937 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_937.md).
-
-## 2026-11-30 — Step 935 — Recover selection-mask coverage with disjoint visible layers
-
-Recovery now accepts disjoint visible raster siblings and ignores hidden layers. An owned three-layer document matches its Photoshop merged output and both editable masks in PSD and PSB. Both optimized architectures passed 902 selected checks.
-
-[Build 937 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_937.md).
-
-## 2026-11-30 — Step 934 — Match reopened Photoshop selection mask rasterization
-
-Reopened Reveal Selection and Hide Selection PSDs keep both editable masks. Rasterize Vector Mask now matches the saved Photoshop mask for both owned references.
-
-Both stored mask channels, the editable layer pixels, the flattened image and merged alpha match in PSD and PSB. The rasterized Hide Selection case matches all 23,240 mask samples and stores the mask at the canvas origin. Native archive 124 preserves the required coverage.
-
-Both optimized Mac slices passed 901 selected tests. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `0e868f1dfe6c23a95480eeb85f4ca688c0cbf0ba38a9f07aa70c49ac8618a201`.
-
-**Development progress.** 25d 0h 48m 16s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-934) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_934.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 933 — Recover isolated Reveal Selection coverage from saved alpha
-
-The saved composite alpha recovers the exact mask inside the measured opaque layer. Both optimized reference replays passed. The Intel broad suite had one Camera Raw Landscape abort, so this checkpoint stayed in testing.
-
-[Build 934 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_934.md).
-
-## 2026-11-30 — Step 932 — Preserve cropped vector coverage after reopening Photoshop files
-
-Keep the recorded part of Photoshop’s generated vector mask when a selection leaves a crop or an excluded region. The optimized suite passed 897 checks on each architecture. The first rasterized Reveal Selection comparison still had 32 one-value differences.
-
-[Build 934 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_934.md).
-
-## 2026-11-30 — Step 931 — Keep both Photoshop selection mask channels
-
-Reveal Selection and Hide Selection keep both mask channels when saving PSD and PSB with an existing vector mask and its complete recorded coverage.
-
-The Reveal Selection reference matched 2,016 generated and 2,016 editable samples. The Hide Selection reference matched 3,397 generated and 2,204 editable samples. Each export matched all 3,901 editable RGBA pixels and 23,240 merged RGB pixels.
-
-Both optimized Mac slices passed 892 selected tests. The signed Universal macOS 14+ app passed signature and offscreen launch checks. The ZIP SHA-256 is `0fa7ab7f245261fc07d550ba77760bd1ed7f81f4dbd5c73d5cf1cf9709ef0439`.
-
-**Development progress.** 25d 0h 1m 27s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-931) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_931.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
