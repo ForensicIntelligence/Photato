@@ -36,10 +36,34 @@ enum BlurMoreEngine {
     document: inout CraftDocument) throws {
     let original = document
     var layer = original.layers[index]
-    if layer.affine == nil, layer.sourceProjection == nil, layer.nativeMode == nil,
-      layer.x != 0 || layer.y != 0 || source.width != original.width || source.height != original.height {
-      try applyOffsetRaster(source, layerID: layerID, index: index, document: &document)
-      return
+    let placement = layer.coordinateTransform
+    if layer.sourceProjection == nil, layer.nativeMode == nil, let offset = placement.integralTranslation {
+      let input = IntRect(x: offset.x, y: offset.y, width: source.width, height: source.height)
+      if offset.x != 0 || offset.y != 0 || source.width != original.width || source.height != original.height {
+        try placement.validated()
+        try applyOffsetRaster(source, input: input, layerID: layerID, index: index, document: &document)
+        return
+      }
+      if layer.affine != nil {
+        // Equivalent placement can be stored as an affine in older native files.
+        // Keep that representation for edits with no effect.
+        var normalized = original
+        let maskPlacement = layer.maskCoordinateTransform
+        layer.x = 0
+        layer.y = 0
+        layer.affine = nil
+        if layer.mask != nil {
+          var properties = layer.effectiveMaskProperties
+          properties.transform = maskPlacement
+          layer.maskProperties = properties
+        }
+        normalized.layers[index] = layer
+        try apply(settings, source: source, layerID: layerID, index: index, document: &normalized)
+        if normalized.layers[index] != layer {
+          document.layers[index] = normalized.layers[index]
+        }
+        return
+      }
     }
     let extent = try SmartFilterEngine.renderBounds(layer, in: original, allowPagedRaster: true)
     if extent.width <= RasterFilterEngine.maximumPixels / extent.height {
@@ -384,12 +408,10 @@ enum BlurMoreEngine {
 
   /// The sampling domain can be wider than a document. It is a coordinate
   /// rectangle, not a surface. Only the affected layer footprint is rendered.
-  private static func applyOffsetRaster(_ source: Surface, layerID: UUID, index: Int,
+  private static func applyOffsetRaster(_ source: Surface, input: IntRect, layerID: UUID, index: Int,
     document: inout CraftDocument) throws {
     let original = document
     var layer = original.layers[index]
-    try layer.coordinateTransform.validated()
-    let input = IntRect(x: layer.x, y: layer.y, width: source.width, height: source.height)
     let canvas = IntRect(x: 0, y: 0, width: original.width, height: original.height)
     let samplingBounds = union(input, canvas)
     let selection = original.selectionMask?.bounds ?? original.selection
@@ -460,6 +482,7 @@ enum BlurMoreEngine {
     layer.content = .raster(pixels)
     layer.x = targetBounds.x
     layer.y = targetBounds.y
+    layer.affine = nil
     if layer.mask != nil {
       var properties = layer.effectiveMaskProperties
       properties.transform = try layer.coordinateTransform.inverted() * oldMaskCoordinates

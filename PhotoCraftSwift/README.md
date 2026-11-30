@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 906.** Whole-pixel raster placement preserves exact component values. Blur More follows whole-pixel transforms stored in older documents. [Qualification](docs/SOURCE_PUBLICATION_906.md).
+
 **Source checkpoint 905.** Layered PSD and PSB keep selectable saved alpha channels alongside merged transparency. [Qualification](docs/SOURCE_PUBLICATION_905.md).
 
 **Source checkpoint 904.** Blur More filters shifted layers beyond the canvas and preserves the unselected samples. [Qualification](docs/SOURCE_PUBLICATION_904.md).

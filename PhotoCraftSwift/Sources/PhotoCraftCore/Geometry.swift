@@ -38,6 +38,11 @@ public struct Transform2D: Codable, Equatable, Sendable {
   public func point(_ x: Double, _ y: Double) -> (x: Double, y: Double) {
     (a * x + c * y + tx, b * x + d * y + ty)
   }
+  var integralTranslation: (x: Int, y: Int)? {
+    guard a == 1, b == 0, c == 0, d == 1,
+      let x = Int(exactly: tx), let y = Int(exactly: ty) else { return nil }
+    return (x, y)
+  }
   /// Admits a one-pixel result from the maximum document, with rounding headroom.
   public static let minimumDeterminant = 0.5 / Double(Surface.maxPixels)
   public func validated() throws {
@@ -324,15 +329,20 @@ public enum DocumentGeometry {
       result.x = bounds.x; result.y = bounds.y; result.affine = nil
     } else if case .raster(let surface) = layer.content, layer.smartObject == nil, layer.video == nil, !layer.hasGeometryKeyframes {
       let bounds = try full.bounds(width: surface.width, height: surface.height)
-      if let native = layer.nativeMode {
-        let transformed = try native.transformed(by: full, bounds: bounds, method: method, clampEdges: clampRasterEdges)
-        result.nativeMode = transformed; result.content = .raster(try transformed.surface())
-      } else {
-        result.content = .raster(try RasterGeometry.render(surface,transform:full,bounds:bounds,method:method,clampEdges:clampRasterEdges))
-      }
-      if let mask = layer.mask, layer.maskProperties == nil {
-        result.mask = try RasterGeometry.render(
-          mask, transform: full, bounds: bounds, method: method, clampEdges: true)
+      try Task.checkCancellation()
+      if full.integralTranslation == nil {
+        if let native = layer.nativeMode {
+          let transformed = try native.transformed(by: full, bounds: bounds, method: method, clampEdges: clampRasterEdges)
+          result.nativeMode = transformed
+          result.content = .raster(try transformed.surface())
+        } else {
+          result.content = .raster(try RasterGeometry.render(surface, transform: full, bounds: bounds,
+            method: method, clampEdges: clampRasterEdges))
+        }
+        if let mask = layer.mask, layer.maskProperties == nil {
+          result.mask = try RasterGeometry.render(
+            mask, transform: full, bounds: bounds, method: method, clampEdges: true)
+        }
       }
       result.x = bounds.x
       result.y = bounds.y

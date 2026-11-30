@@ -1,3 +1,5 @@
+> **Source checkpoint 906.** Whole-pixel placement retains original layer samples and matches 28 Photoshop comparisons on both optimized slices. [Qualification](SOURCE_PUBLICATION_906.md)
+
 > **Source checkpoint 905.** Layered Photoshop files open with named transparency and saved alpha. The six committed-layer Blur More comparisons match both optimized Mac slices. [Qualification](SOURCE_PUBLICATION_905.md)
 
 > **Source checkpoint 904.** Shifted Blur More matches eight Photoshop PSDs and one editable Smart Filter capture. Native and HTTP commands handle selected maximum-width edits with shifted layer storage. [Qualification](SOURCE_PUBLICATION_904.md)

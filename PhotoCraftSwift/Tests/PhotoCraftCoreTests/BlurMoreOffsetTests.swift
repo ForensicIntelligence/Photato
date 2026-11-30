@@ -45,6 +45,93 @@ final class BlurMoreOffsetTests: XCTestCase {
     }
   }
 
+  func testIntegralAffineBlurMoreMatchesOrdinaryOffsetsAtBothAxisLimits() throws {
+    let limit = Surface.maxDimension
+    let placements = [(limit, 9, 1, 0), (limit, 9, -1, 0), (9, limit, 0, 1), (9, limit, 0, -1)]
+    for (width, height, dx, dy) in placements {
+      for depth in [PixelDepth.u8, .u16, .f32] {
+        let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+        var layer = try Surface(width: width, height: height, depth: depth, colorEncoding: encoding)
+        let x = min(70, width / 2)
+        let y = min(70, height / 2)
+        if depth == .f32 {
+          layer.setLinearPixel(x: x, y: y, Pixel(2.5, 0.5, 0.25, 1))
+        } else {
+          layer.setPixel(x: x, y: y, Pixel(0.8, 0.5, 0.25, 1))
+        }
+        var ordinary = try CraftDocument(width: width, height: height, depth: depth)
+        ordinary.layers[0].content = .raster(layer)
+        ordinary.layers[0].x = dx
+        ordinary.layers[0].y = dy
+        ordinary.layers[0].mask = try Surface(width: 5, height: 7, fill: .white)
+        var mask = MaskProperties()
+        mask.linked = false
+        mask.transform = .translation(Double(x), Double(y))
+        ordinary.layers[0].maskProperties = mask
+        ordinary.selection = IntRect(x: x + dx - 2, y: y + dy - 2, width: 5, height: 5)
+        var legacy = ordinary
+        legacy.layers[0].x = 2
+        legacy.layers[0].y = -4
+        legacy.layers[0].affine = .translation(Double(dx - 2), Double(dy + 4))
+        let expectedMask = legacy.layers[0].maskCoordinateTransform
+        XCTAssertEqual(expectedMask, ordinary.layers[0].maskCoordinateTransform)
+        let id = ordinary.layers[0].id
+        let filter = RasterFilter(.blurMore)
+        try RasterFilterEngine.apply(filter, to: id, in: &ordinary)
+        try RasterFilterEngine.apply(filter, to: id, in: &legacy)
+        XCTAssertEqual(legacy, ordinary, "\(width) × \(height) at \(dx), \(dy), \(depth)")
+        XCTAssertEqual(legacy.layers[0].maskCoordinateTransform, expectedMask)
+        XCTAssertNotEqual(legacy.layers[0].content, .raster(layer))
+      }
+    }
+  }
+
+  func testIdentityAffineBlurMoreUsesOrdinaryAlignedLayer() throws {
+    var ordinary = try CraftDocument(width: 13, height: 11)
+    var pixels = try Surface(width: 13, height: 11)
+    pixels.setPixel(x: 5, y: 6, .white)
+    ordinary.layers[0].content = .raster(pixels)
+    ordinary.selection = IntRect(x: 3, y: 4, width: 5, height: 5)
+    var legacy = ordinary
+    legacy.layers[0].x = -2
+    legacy.layers[0].y = 1
+    legacy.layers[0].affine = .translation(2, -1)
+    let id = ordinary.layers[0].id
+    let filter = RasterFilter(.blurMore)
+    try RasterFilterEngine.apply(filter, to: id, in: &ordinary)
+    try RasterFilterEngine.apply(filter, to: id, in: &legacy)
+    XCTAssertEqual(legacy, ordinary)
+    XCTAssertNotEqual(legacy.layers[0].content, .raster(pixels))
+  }
+
+  func testFreeTransformWholePixelMoveRetainsStoredSamplesAndWorldMasks() throws {
+    let delta = Transform2D.translation(-3, 4)
+    for interpolation in Resampling.allCases {
+      var document = try CraftDocument(width: 20, height: 16)
+      var pixels = try Surface(width: 7, height: 9)
+      pixels.setPixel(x: 1, y: 2, Pixel(0.5, 0.25, 0.75, 0))
+      pixels.setPixel(x: 3, y: 4, Pixel(0.75, 0.5, 0.25, 0.5))
+      var maskPixels = try Surface(width: 5, height: 4, fill: .white)
+      maskPixels.setPixel(x: 1, y: 2, Pixel(0.5, 0.5, 0.5))
+      let id = document.layers[0].id
+      document.layers[0].content = .raster(pixels)
+      document.layers[0].x = 4
+      document.layers[0].y = 5
+      document.layers[0].mask = maskPixels
+      let old = document
+      var session = EditorSession(document: document)
+      try session.execute(.transform(id, delta, interpolation))
+      let actual = session.document.layers[0]
+      XCTAssertEqual([actual.x, actual.y], [1, 9])
+      XCTAssertNil(actual.affine)
+      XCTAssertEqual(actual.content, .raster(pixels))
+      XCTAssertEqual(actual.mask, maskPixels)
+      XCTAssertEqual(actual.maskCoordinateTransform, delta * old.layers[0].maskCoordinateTransform)
+      try session.undo()
+      XCTAssertEqual(session.document, old)
+    }
+  }
+
   func testShiftedSmartBlurMoreMatchesRenderedPhotoshopAppearance() throws {
     let manifest = try XCTUnwrap(Bundle.module.url(forResource: "provenance", withExtension: "json",
       subdirectory: "Fixtures/BlurMoreOffsetOwned"))

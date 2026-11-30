@@ -3570,5 +3570,10 @@
     "build": 905,
     "qualification": "SOURCE_PUBLICATION_905.md",
     "scope": "Shared layered Photoshop decoder and PSD output encoder for supported document transfers."
+  },
+  "whole_pixel_raster_geometry_build906": {
+    "build": 906,
+    "qualification": "SOURCE_PUBLICATION_906.md",
+    "scope": "Whole-pixel transforms preserve raster samples where an existing supported route uses the shared Swift command."
   }
 }
