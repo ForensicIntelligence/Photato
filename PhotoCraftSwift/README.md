@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 934.** Reopened RGB8 selection masks retain both planes and match the two qualified vector rasterization references. [Qualification](docs/SOURCE_PUBLICATION_934.md).
+**Source checkpoint 937.** Eligible RGB8 Normal masked rasters use the integer compositor. [Qualification](docs/SOURCE_PUBLICATION_937.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

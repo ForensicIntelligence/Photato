@@ -1,0 +1,1057 @@
+{
+  "build": 937,
+  "base": "a1b6d484192613b10e9b2715aebaa9692883d852",
+  "baseSourceBuild": 934,
+  "inputCount": 9789,
+  "inputDigest": "7e368da668197be843829035bc6d3ac1bb7ea5a103eb50b787bea5be5965cffa",
+  "changedSource": [
+    "PhotoCraftSwift/Sources/PhotoCraft/AutomationDocumentTransfers.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/LayerStyle.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/NativeChunkedArchive.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/VectorPath.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/PSDCodec.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/RawLandscapeDetector.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/Renderer.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/VectorRasterizer.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftAppTests/MaskWorkflowTests.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Disjoint-Masks.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Masked-Normal.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Overlap-Masks.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Rasterized-Disjoint-Masks.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Rasterized-Overlap-Masks.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/README.md",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/PSDSelectionMaskTests.swift",
+    "PhotoCraftSwift/scripts/Info.plist"
+  ],
+  "addedSource": [
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Disjoint-Masks.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Masked-Normal.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Overlap-Masks.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Rasterized-Disjoint-Masks.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Rasterized-Overlap-Masks.psd"
+  ],
+  "developmentProgress": {
+    "recordedWorkSeconds": 2165640,
+    "desktopParityEstimatePercent": 55
+  },
+  "qualification": {
+    "arm64": {
+      "architecture": "arm64",
+      "expected": 904,
+      "passed": 904,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "27fd6823056cbe89a9eb9a14867d9c581a66ef1aa282895bbe00ee8533fefc34"
+    },
+    "x86_64": {
+      "architecture": "x86_64",
+      "expected": 904,
+      "passed": 904,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "9f3d4dcaf5523c880c16e9684347ea36134219aa59b95bc576a16c9f50219688"
+    }
+  },
+  "preview": {
+    "build": 937,
+    "archive": "Photato-universal.zip",
+    "archiveSHA256": "d7c021ef2ff006cac765a17d17356d79717469e87360e71e3b4ea2c3fc8114b6",
+    "archiveBytes": 103802029,
+    "gitPath": "downloads/Photato-universal.zip",
+    "bundleID": "ca.forensicintelligence.photato.preview",
+    "signing": "ad-hoc",
+    "localSymbolsStripped": true,
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "minimumSystemVersion": "14.0",
+    "configuration": "Release",
+    "release": false,
+    "binarySHA256": "2442dcaa1bf6d9ff4b32e29aaa9527b5b207827801bdc4b68c90983f516daccf",
+    "architectureInputsSHA256": {
+      "arm64": "1e211b9ea9f92ea978e37f9621bd6b044c13971cea07609cd7d7160d978ef142",
+      "x86_64": "6a56330c9a9f7a4a9e49009c05ac24d11f12a62a5db7b679d55aed319feca200"
+    },
+    "extractedSignatureVerified": true,
+    "bundledModelSHA256": {
+      "LocalUpscale": {
+        "metadata.json": "9ccc4468cadcdcdad6034c71511d52c6be724a5fe67b9cc9f4637dbbdb90254f",
+        "model.mil": "0e23b10f4e0cd4ff1776254a978c974cfbe1f916212fa0286ec63b395e38c576",
+        "coremldata.bin": "8a7ca045b236629a9aaed14124f8b909dce02bb0fbaac031ebf0fa725af71b33",
+        "weights/weight.bin": "7a6088b2ee537938f380b9049fae2b85dad57b251d047ab8f5afd256417838ec",
+        "analytics/coremldata.bin": "505068f4bebac2a0637876384103e5367fa57011edacb17801943d40da2c48d6",
+        "LocalUpscale.provenance.json": "d204b4859fe2c0cbe0c20bb1a4b54061a10e04637e2a451ae7ee5fd67d249690"
+      },
+      "PeopleParts": {
+        "metadata.json": "364e57315a21c784e53576717afc834e08e3b8c22dab19a2b9cdd5cdda129202",
+        "model.mil": "32ff0a5d0d8803f678444f8e4b790c2c32718bda969a82008b6d9dc517604d98",
+        "coremldata.bin": "840dbc62cb8bf33fb949579d6e856a33a2019fcdf896afeb5939c2563a2bae5d",
+        "weights/weight.bin": "e0c69dd23a85bb83e43e20068dcc2487f5e30e4fb85eaed9895ca82eac72c133",
+        "analytics/coremldata.bin": "468e072fd5d57d956ce7d56b2f3635a0ec243b38b8b9e68ce44eae1013b41e18",
+        "PeopleParts.provenance.json": "22948c270001a006199c6d74da52fda51c7de472a98c2ab4244ddf77483e4e86"
+      },
+      "SkySegSmall": {
+        "metadata.json": "53a706e654cf9d2ee5ef01fa8d49c8ac4868f1d487c358612036c18b81bb9592",
+        "model.mil": "418875001c7f6fed0fa78951c9229f24f097fc5c044cf8074d6d16a7d6320630",
+        "coremldata.bin": "89cfe1b5ac6bf1627e9636cfe456e424da573c4786677e89290f805005e4155c",
+        "weights/weight.bin": "5df3feebcc15a77480fabb9896b96036e5acc38dc043af414f09dc5b1d296efb",
+        "analytics/coremldata.bin": "8f2ada55cc68a5aba1aa13687175988c9ee4529e282a2f1557e661f8bcd195ad",
+        "SkySegSmall.provenance.json": "be03fb96a0999b5f0018b5378888d833d5d0ca24b84c0abc732dc7dad4356073",
+        "LICENSE-SkySeg": "d5bf18adf43d9688ed2908a916fe707882acc844cb51a393c91213d87bbf43ca"
+      },
+      "LandscapeSmall": {
+        "metadata.json": "bbbb5dc89f448797553c3e75dbe208695bb5d54e29de6db7ee9d4d10f5bbe7c6",
+        "model.mil": "a5d09efebf2beb4ea8c9d7468adc2647ae0ac117f4d2eb7b9de72cc74bb84c15",
+        "coremldata.bin": "f19e211737fa7a6cfe8d25c586af5b8d53035d539ea03d8631c2023b47fece53",
+        "weights/weight.bin": "aecf8cb605b1af21e8e0b241e19af504a30223b3bf971f767435314fb3f5477e",
+        "analytics/coremldata.bin": "ec1955226e20725b34abfef2cae3ca6a6c04806241a74e11ee31434980d49a2b",
+        "LandscapeSmall.provenance.json": "c0a492c6681b3ec0a45cc5054198d00b6e1c5cc330452eac7290adbe7515c7fa",
+        "LICENSE-EoMT": "0299d15a2f1a7f03c2577fecb7bac793ac558a29e89bec9f6bddf29c850a2812",
+        "LICENSE-DINOv2": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+      }
+    },
+    "verifiedEntitlementArchs": [
+      "arm64",
+      "x86_64"
+    ],
+    "relatedRAWXMPType": "org.photato.camera-raw-xmp",
+    "archiveMethod": "ditto with libdeflate level-10 executable and level-9 Deflate resources",
+    "previousCommit": "a1b6d484192613b10e9b2715aebaa9692883d852"
+  },
+  "offscreenLaunch": {
+    "arm64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "97bbcf6a4ff9559b32b7b72d2a2122a6a39d0bafc445dfd9b8fef54e508af63e"
+    },
+    "x86_64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "7413d64d3a07461cadae028968ba5361de12438e92321c2946a33eef9f7c10a9"
+    }
+  },
+  "maskedNormalComposition": {
+    "build": 937,
+    "inputDigest": "7e368da668197be843829035bc6d3ac1bb7ea5a103eb50b787bea5be5965cffa",
+    "lanes": {
+      "arm64": {
+        "productionSHA256": "1e211b9ea9f92ea978e37f9621bd6b044c13971cea07609cd7d7160d978ef142",
+        "testExecutableSHA256": "27fd6823056cbe89a9eb9a14867d9c581a66ef1aa282895bbe00ee8533fefc34",
+        "comparisons": {
+          "Reopened": {
+            "referenceSHA256": "ec4cf294126d569141b22ddf727329555a8a3c80628042811cb5285d3a595774",
+            "exports": {
+              "psd": {
+                "layers": {
+                  "Owned hidden underlay": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 23240,
+                      "exact": 23240,
+                      "maximumError": 0
+                    },
+                    "masks": {},
+                    "maskBounds": null
+                  },
+                  "Owned coordinate gradient": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 3901,
+                      "exact": 3901,
+                      "maximumError": 0
+                    },
+                    "masks": {
+                      "-2": {
+                        "pixels": 3476,
+                        "exact": 3476,
+                        "maximumError": 0
+                      },
+                      "-3": {
+                        "pixels": 2204,
+                        "exact": 2204,
+                        "maximumError": 0
+                      }
+                    },
+                    "maskBounds": [
+                      42,
+                      34,
+                      86,
+                      113
+                    ]
+                  },
+                  "Owned overlapping marker": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 648,
+                      "exact": 648,
+                      "maximumError": 0
+                    },
+                    "masks": {},
+                    "maskBounds": null
+                  }
+                },
+                "mergedRGB": {
+                  "pixels": 23240,
+                  "exact": 23240,
+                  "maximumError": 0
+                },
+                "mergedAlpha": {
+                  "pixels": 23240,
+                  "exact": 23240,
+                  "maximumError": 0
+                },
+                "sha256": "ad35e516d123608436f16eb35a38d394c89781d92299a8c9564256f11e608339"
+              },
+              "psb": {
+                "layers": {
+                  "Owned hidden underlay": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 23240,
+                      "exact": 23240,
+                      "maximumError": 0
+                    },
+                    "masks": {},
+                    "maskBounds": null
+                  },
+                  "Owned coordinate gradient": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 3901,
+                      "exact": 3901,
+                      "maximumError": 0
+                    },
+                    "masks": {
+                      "-2": {
+                        "pixels": 3476,
+                        "exact": 3476,
+                        "maximumError": 0
+                      },
+                      "-3": {
+                        "pixels": 2204,
+                        "exact": 2204,
+                        "maximumError": 0
+                      }
+                    },
+                    "maskBounds": [
+                      42,
+                      34,
+                      86,
+                      113
+                    ]
+                  },
+                  "Owned overlapping marker": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 648,
+                      "exact": 648,
+                      "maximumError": 0
+                    },
+                    "masks": {},
+                    "maskBounds": null
+                  }
+                },
+                "mergedRGB": {
+                  "pixels": 23240,
+                  "exact": 23240,
+                  "maximumError": 0
+                },
+                "mergedAlpha": {
+                  "pixels": 23240,
+                  "exact": 23240,
+                  "maximumError": 0
+                },
+                "sha256": "404f44167ae52b102dee6b79a04be4842bc3f5b0303694125264ef81d5849b60"
+              }
+            }
+          },
+          "Rasterized": {
+            "referenceSHA256": "7c099d241c08c4d3388b49fa19d44073e2871df2fd705fcee2884f034c78e35b",
+            "exports": {
+              "psd": {
+                "layers": {
+                  "Owned hidden underlay": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 23240,
+                      "exact": 23240,
+                      "maximumError": 0
+                    },
+                    "masks": {},
+                    "maskBounds": null
+                  },
+                  "Owned coordinate gradient": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 3901,
+                      "exact": 3901,
+                      "maximumError": 0
+                    },
+                    "masks": {
+                      "-2": {
+                        "pixels": 23240,
+                        "exact": 23226,
+                        "maximumError": 1
+                      }
+                    },
+                    "maskBounds": [
+                      0,
+                      0,
+                      140,
+                      166
+                    ]
+                  },
+                  "Owned overlapping marker": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 648,
+                      "exact": 648,
+                      "maximumError": 0
+                    },
+                    "masks": {},
+                    "maskBounds": null
+                  }
+                },
+                "mergedRGB": {
+                  "pixels": 23240,
+                  "exact": 23240,
+                  "maximumError": 0
+                },
+                "mergedAlpha": {
+                  "pixels": 23240,
+                  "exact": 23240,
+                  "maximumError": 0
+                },
+                "sha256": "c8f7db16ed969db47a0cce68e09924d7dbd6b0e7b31e2c6301643febbd11e72e"
+              },
+              "psb": {
+                "layers": {
+                  "Owned hidden underlay": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 23240,
+                      "exact": 23240,
+                      "maximumError": 0
+                    },
+                    "masks": {},
+                    "maskBounds": null
+                  },
+                  "Owned coordinate gradient": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 3901,
+                      "exact": 3901,
+                      "maximumError": 0
+                    },
+                    "masks": {
+                      "-2": {
+                        "pixels": 23240,
+                        "exact": 23226,
+                        "maximumError": 1
+                      }
+                    },
+                    "maskBounds": [
+                      0,
+                      0,
+                      140,
+                      166
+                    ]
+                  },
+                  "Owned overlapping marker": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 648,
+                      "exact": 648,
+                      "maximumError": 0
+                    },
+                    "masks": {},
+                    "maskBounds": null
+                  }
+                },
+                "mergedRGB": {
+                  "pixels": 23240,
+                  "exact": 23240,
+                  "maximumError": 0
+                },
+                "mergedAlpha": {
+                  "pixels": 23240,
+                  "exact": 23240,
+                  "maximumError": 0
+                },
+                "sha256": "fb21e5638fb966752efd60ea22bc17aa9e86b423955b34d5c25ef5e763bc9477"
+              }
+            }
+          }
+        },
+        "independentOpacityHoldout": {
+          "referenceSHA256": "eecbde772b7551e4d233233db358e1bb77d90ff548e6b6ab99fb7395e62f7afb",
+          "builds": {
+            "independent-masked-normal": {
+              "psb": {
+                "rgb": {
+                  "exact": 1591,
+                  "pixels": 1591,
+                  "max": 0
+                },
+                "alpha": {
+                  "exact": 1591,
+                  "pixels": 1591,
+                  "max": 0
+                },
+                "layers": {
+                  "Owned lower RGB8 raster": {
+                    "maskMetadata": true,
+                    "channels": {
+                      "-1": {
+                        "exact": 1591,
+                        "pixels": 1591,
+                        "max": 0
+                      },
+                      "0": {
+                        "exact": 1591,
+                        "pixels": 1591,
+                        "max": 0
+                      },
+                      "1": {
+                        "exact": 1591,
+                        "pixels": 1591,
+                        "max": 0
+                      },
+                      "2": {
+                        "exact": 1591,
+                        "pixels": 1591,
+                        "max": 0
+                      }
+                    }
+                  },
+                  "Owned masked RGB8 raster": {
+                    "maskMetadata": true,
+                    "channels": {
+                      "-1": {
+                        "exact": 696,
+                        "pixels": 696,
+                        "max": 0
+                      },
+                      "0": {
+                        "exact": 696,
+                        "pixels": 696,
+                        "max": 0
+                      },
+                      "1": {
+                        "exact": 696,
+                        "pixels": 696,
+                        "max": 0
+                      },
+                      "2": {
+                        "exact": 696,
+                        "pixels": 696,
+                        "max": 0
+                      },
+                      "-2": {
+                        "exact": 396,
+                        "pixels": 396,
+                        "max": 0
+                      }
+                    }
+                  }
+                }
+              },
+              "psd": {
+                "rgb": {
+                  "exact": 1591,
+                  "pixels": 1591,
+                  "max": 0
+                },
+                "alpha": {
+                  "exact": 1591,
+                  "pixels": 1591,
+                  "max": 0
+                },
+                "layers": {
+                  "Owned lower RGB8 raster": {
+                    "maskMetadata": true,
+                    "channels": {
+                      "-1": {
+                        "exact": 1591,
+                        "pixels": 1591,
+                        "max": 0
+                      },
+                      "0": {
+                        "exact": 1591,
+                        "pixels": 1591,
+                        "max": 0
+                      },
+                      "1": {
+                        "exact": 1591,
+                        "pixels": 1591,
+                        "max": 0
+                      },
+                      "2": {
+                        "exact": 1591,
+                        "pixels": 1591,
+                        "max": 0
+                      }
+                    }
+                  },
+                  "Owned masked RGB8 raster": {
+                    "maskMetadata": true,
+                    "channels": {
+                      "-1": {
+                        "exact": 696,
+                        "pixels": 696,
+                        "max": 0
+                      },
+                      "0": {
+                        "exact": 696,
+                        "pixels": 696,
+                        "max": 0
+                      },
+                      "1": {
+                        "exact": 696,
+                        "pixels": 696,
+                        "max": 0
+                      },
+                      "2": {
+                        "exact": 696,
+                        "pixels": 696,
+                        "max": 0
+                      },
+                      "-2": {
+                        "exact": 396,
+                        "pixels": 396,
+                        "max": 0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "x86_64": {
+        "productionSHA256": "6a56330c9a9f7a4a9e49009c05ac24d11f12a62a5db7b679d55aed319feca200",
+        "testExecutableSHA256": "9f3d4dcaf5523c880c16e9684347ea36134219aa59b95bc576a16c9f50219688",
+        "comparisons": {
+          "Reopened": {
+            "referenceSHA256": "ec4cf294126d569141b22ddf727329555a8a3c80628042811cb5285d3a595774",
+            "exports": {
+              "psd": {
+                "layers": {
+                  "Owned hidden underlay": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 23240,
+                      "exact": 23240,
+                      "maximumError": 0
+                    },
+                    "masks": {},
+                    "maskBounds": null
+                  },
+                  "Owned coordinate gradient": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 3901,
+                      "exact": 3901,
+                      "maximumError": 0
+                    },
+                    "masks": {
+                      "-2": {
+                        "pixels": 3476,
+                        "exact": 3476,
+                        "maximumError": 0
+                      },
+                      "-3": {
+                        "pixels": 2204,
+                        "exact": 2204,
+                        "maximumError": 0
+                      }
+                    },
+                    "maskBounds": [
+                      42,
+                      34,
+                      86,
+                      113
+                    ]
+                  },
+                  "Owned overlapping marker": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 648,
+                      "exact": 648,
+                      "maximumError": 0
+                    },
+                    "masks": {},
+                    "maskBounds": null
+                  }
+                },
+                "mergedRGB": {
+                  "pixels": 23240,
+                  "exact": 23240,
+                  "maximumError": 0
+                },
+                "mergedAlpha": {
+                  "pixels": 23240,
+                  "exact": 23240,
+                  "maximumError": 0
+                },
+                "sha256": "ad35e516d123608436f16eb35a38d394c89781d92299a8c9564256f11e608339"
+              },
+              "psb": {
+                "layers": {
+                  "Owned hidden underlay": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 23240,
+                      "exact": 23240,
+                      "maximumError": 0
+                    },
+                    "masks": {},
+                    "maskBounds": null
+                  },
+                  "Owned coordinate gradient": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 3901,
+                      "exact": 3901,
+                      "maximumError": 0
+                    },
+                    "masks": {
+                      "-2": {
+                        "pixels": 3476,
+                        "exact": 3476,
+                        "maximumError": 0
+                      },
+                      "-3": {
+                        "pixels": 2204,
+                        "exact": 2204,
+                        "maximumError": 0
+                      }
+                    },
+                    "maskBounds": [
+                      42,
+                      34,
+                      86,
+                      113
+                    ]
+                  },
+                  "Owned overlapping marker": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 648,
+                      "exact": 648,
+                      "maximumError": 0
+                    },
+                    "masks": {},
+                    "maskBounds": null
+                  }
+                },
+                "mergedRGB": {
+                  "pixels": 23240,
+                  "exact": 23240,
+                  "maximumError": 0
+                },
+                "mergedAlpha": {
+                  "pixels": 23240,
+                  "exact": 23240,
+                  "maximumError": 0
+                },
+                "sha256": "404f44167ae52b102dee6b79a04be4842bc3f5b0303694125264ef81d5849b60"
+              }
+            }
+          },
+          "Rasterized": {
+            "referenceSHA256": "7c099d241c08c4d3388b49fa19d44073e2871df2fd705fcee2884f034c78e35b",
+            "exports": {
+              "psd": {
+                "layers": {
+                  "Owned hidden underlay": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 23240,
+                      "exact": 23240,
+                      "maximumError": 0
+                    },
+                    "masks": {},
+                    "maskBounds": null
+                  },
+                  "Owned coordinate gradient": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 3901,
+                      "exact": 3901,
+                      "maximumError": 0
+                    },
+                    "masks": {
+                      "-2": {
+                        "pixels": 23240,
+                        "exact": 23226,
+                        "maximumError": 1
+                      }
+                    },
+                    "maskBounds": [
+                      0,
+                      0,
+                      140,
+                      166
+                    ]
+                  },
+                  "Owned overlapping marker": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 648,
+                      "exact": 648,
+                      "maximumError": 0
+                    },
+                    "masks": {},
+                    "maskBounds": null
+                  }
+                },
+                "mergedRGB": {
+                  "pixels": 23240,
+                  "exact": 23240,
+                  "maximumError": 0
+                },
+                "mergedAlpha": {
+                  "pixels": 23240,
+                  "exact": 23240,
+                  "maximumError": 0
+                },
+                "sha256": "c8f7db16ed969db47a0cce68e09924d7dbd6b0e7b31e2c6301643febbd11e72e"
+              },
+              "psb": {
+                "layers": {
+                  "Owned hidden underlay": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 23240,
+                      "exact": 23240,
+                      "maximumError": 0
+                    },
+                    "masks": {},
+                    "maskBounds": null
+                  },
+                  "Owned coordinate gradient": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 3901,
+                      "exact": 3901,
+                      "maximumError": 0
+                    },
+                    "masks": {
+                      "-2": {
+                        "pixels": 23240,
+                        "exact": 23226,
+                        "maximumError": 1
+                      }
+                    },
+                    "maskBounds": [
+                      0,
+                      0,
+                      140,
+                      166
+                    ]
+                  },
+                  "Owned overlapping marker": {
+                    "exactBounds": true,
+                    "exactMask": true,
+                    "exactVectorPath": true,
+                    "exactVisibility": true,
+                    "rgba": {
+                      "pixels": 648,
+                      "exact": 648,
+                      "maximumError": 0
+                    },
+                    "masks": {},
+                    "maskBounds": null
+                  }
+                },
+                "mergedRGB": {
+                  "pixels": 23240,
+                  "exact": 23240,
+                  "maximumError": 0
+                },
+                "mergedAlpha": {
+                  "pixels": 23240,
+                  "exact": 23240,
+                  "maximumError": 0
+                },
+                "sha256": "fb21e5638fb966752efd60ea22bc17aa9e86b423955b34d5c25ef5e763bc9477"
+              }
+            }
+          }
+        },
+        "independentOpacityHoldout": {
+          "referenceSHA256": "eecbde772b7551e4d233233db358e1bb77d90ff548e6b6ab99fb7395e62f7afb",
+          "builds": {
+            "independent-masked-normal": {
+              "psb": {
+                "rgb": {
+                  "exact": 1591,
+                  "pixels": 1591,
+                  "max": 0
+                },
+                "alpha": {
+                  "exact": 1591,
+                  "pixels": 1591,
+                  "max": 0
+                },
+                "layers": {
+                  "Owned lower RGB8 raster": {
+                    "maskMetadata": true,
+                    "channels": {
+                      "-1": {
+                        "exact": 1591,
+                        "pixels": 1591,
+                        "max": 0
+                      },
+                      "0": {
+                        "exact": 1591,
+                        "pixels": 1591,
+                        "max": 0
+                      },
+                      "1": {
+                        "exact": 1591,
+                        "pixels": 1591,
+                        "max": 0
+                      },
+                      "2": {
+                        "exact": 1591,
+                        "pixels": 1591,
+                        "max": 0
+                      }
+                    }
+                  },
+                  "Owned masked RGB8 raster": {
+                    "maskMetadata": true,
+                    "channels": {
+                      "-1": {
+                        "exact": 696,
+                        "pixels": 696,
+                        "max": 0
+                      },
+                      "0": {
+                        "exact": 696,
+                        "pixels": 696,
+                        "max": 0
+                      },
+                      "1": {
+                        "exact": 696,
+                        "pixels": 696,
+                        "max": 0
+                      },
+                      "2": {
+                        "exact": 696,
+                        "pixels": 696,
+                        "max": 0
+                      },
+                      "-2": {
+                        "exact": 396,
+                        "pixels": 396,
+                        "max": 0
+                      }
+                    }
+                  }
+                }
+              },
+              "psd": {
+                "rgb": {
+                  "exact": 1591,
+                  "pixels": 1591,
+                  "max": 0
+                },
+                "alpha": {
+                  "exact": 1591,
+                  "pixels": 1591,
+                  "max": 0
+                },
+                "layers": {
+                  "Owned lower RGB8 raster": {
+                    "maskMetadata": true,
+                    "channels": {
+                      "-1": {
+                        "exact": 1591,
+                        "pixels": 1591,
+                        "max": 0
+                      },
+                      "0": {
+                        "exact": 1591,
+                        "pixels": 1591,
+                        "max": 0
+                      },
+                      "1": {
+                        "exact": 1591,
+                        "pixels": 1591,
+                        "max": 0
+                      },
+                      "2": {
+                        "exact": 1591,
+                        "pixels": 1591,
+                        "max": 0
+                      }
+                    }
+                  },
+                  "Owned masked RGB8 raster": {
+                    "maskMetadata": true,
+                    "channels": {
+                      "-1": {
+                        "exact": 696,
+                        "pixels": 696,
+                        "max": 0
+                      },
+                      "0": {
+                        "exact": 696,
+                        "pixels": 696,
+                        "max": 0
+                      },
+                      "1": {
+                        "exact": 696,
+                        "pixels": 696,
+                        "max": 0
+                      },
+                      "2": {
+                        "exact": 696,
+                        "pixels": 696,
+                        "max": 0
+                      },
+                      "-2": {
+                        "exact": 396,
+                        "pixels": 396,
+                        "max": 0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "outputAudit": {
+    "reopened-mergedRGB": {
+      "pixels": 23240,
+      "exactPixels": 23240,
+      "maximumComponentError": 0
+    },
+    "reopened-mergedAlpha": {
+      "pixels": 23240,
+      "exactPixels": 23240,
+      "maximumComponentError": 0
+    },
+    "reopened-mask-2": {
+      "pixels": 3476,
+      "exactPixels": 3476,
+      "maximumComponentError": 0
+    },
+    "reopened-mask-3": {
+      "pixels": 2204,
+      "exactPixels": 2204,
+      "maximumComponentError": 0
+    },
+    "rasterized-mergedRGB": {
+      "pixels": 23240,
+      "exactPixels": 23240,
+      "maximumComponentError": 0
+    },
+    "rasterized-mergedAlpha": {
+      "pixels": 23240,
+      "exactPixels": 23240,
+      "maximumComponentError": 0
+    },
+    "rasterized-mask-2": {
+      "pixels": 23240,
+      "exactPixels": 23226,
+      "maximumComponentError": 1,
+      "affectedPixels": 3901,
+      "affectedExactPixels": 3887
+    },
+    "normal-opacity-rgb": {
+      "pixels": 1591,
+      "exactPixels": 1591,
+      "maximumComponentError": 0
+    },
+    "normal-opacity-alpha": {
+      "pixels": 1591,
+      "exactPixels": 1591,
+      "maximumComponentError": 0
+    }
+  }
+}

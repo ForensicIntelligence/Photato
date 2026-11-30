@@ -135,13 +135,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:934 -->
+<!-- current-status-step:937 -->
 
-Reopened Reveal Selection and Hide Selection PSDs keep both editable masks. Rasterize Vector Mask now matches the saved Photoshop mask for both owned references.
+Normal RGB8 raster stacks with eligible editable masks use the integer compositor for display and PSD or PSB export.
 
-Both stored mask channels, the editable layer pixels, the flattened image and merged alpha match in PSD and PSB. The rasterized Hide Selection case matches all 23,240 mask samples and stores the mask at the canvas origin. Native archive 124 preserves the required coverage.
+Both formats reproduce every merged RGB pixel and alpha sample in the overlapping selection fixture before and after rasterization. A second reference with layer opacity at 58% and a translated grayscale mask also matches every merged RGB and alpha sample.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-934) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_934.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-937) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_937.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1281,5 +1281,8 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 932 | [Preserve cropped vector coverage after reopening Photoshop files](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-932) |
 | 2026-11-30 | 933 | [Recover isolated Reveal Selection coverage from saved alpha](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-933) |
 | 2026-11-30 | 934 | [Match reopened Photoshop selection mask rasterization](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-934) |
+| 2026-11-30 | 935 | [Recover selection-mask coverage with disjoint visible layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-935) |
+| 2026-11-30 | 936 | [Keep recoverable mask coverage under overlapping rasters](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-936) |
+| 2026-11-30 | 937 | [Match masked RGB8 Normal layer composition](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-937) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

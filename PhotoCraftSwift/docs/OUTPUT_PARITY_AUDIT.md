@@ -4,7 +4,7 @@ Build 893 registers 812 primary menu paths, 56 tools and 309 native API commands
 3,143 control constructions across 249 application files.
 Dynamic menus, conditional controls and supported settings still need reconciliation. [Inventory record](OUTPUT_CONTROL_INVENTORY_893.json)
 
-Build 934 passes 18 current comparisons for reopened selection masks. The 194 earlier cases retain build 931 receipts. That build passed 157 cases and had 37 below threshold. Other Photoshop controls and settings remain open.
+Build 937 was byte-exact for merged RGB and alpha in both measured RGB8 masked stacks, with 14 one-byte differences in one rasterized editable mask. The earlier 18 selection-mask comparisons retain build 934 receipts. The 194 earlier comparisons retain build 931 receipts, including 37 below threshold. Other controls remain open.
 
 | Measured operation | Cases | Evidence |
 | --- | ---: | --- |
@@ -26,7 +26,7 @@ Build 934 passes 18 current comparisons for reopened selection masks. The 194 ea
 | Oblique RGB16 canvas rotation | 11 | Matching dimensions and remaining RGB16 sample differences, including eight line and impulse charts |
 
 Coverage still needs the context-dependent settings, additional formats and the two API entry points wherever supported.
-[Build 934 qualification](SOURCE_PUBLICATION_934.md) · [Build 931 qualification](SOURCE_PUBLICATION_931.md) · [Rotation comparison](ROTATION_REFERENCE_METHODS_897.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
+[Build 937 qualification](SOURCE_PUBLICATION_937.md) · [Build 934 qualification](SOURCE_PUBLICATION_934.md) · [Build 931 qualification](SOURCE_PUBLICATION_931.md) · [Rotation comparison](ROTATION_REFERENCE_METHODS_897.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
 
 ## Acceptance
 

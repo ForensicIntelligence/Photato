@@ -1282,7 +1282,7 @@ public enum PSDCodec {
       doc.layers = [layer]
       doc.activeLayerID = layer.id
     }
-    if !hasNoMergedImage, depth == 8, colorMode == .rgb, mergedTransparency, count == 1 {
+    if !hasNoMergedImage, depth == 8, colorMode == .rgb, mergedTransparency, placedIndices.isEmpty {
       try retainMergedSelectionMask(merged, document: &doc, paging: paging,
         remainingHeapBytes: max(0, 512 * 1024 * 1024 - decodedBudget))
     }
@@ -1295,14 +1295,64 @@ public enum PSDCodec {
     try merged.discardRemaining()
     return DecodedDocument(document: doc, placedLayers: deferred, readArtboards: true)
   }
-  /// An isolated opaque raster has no other source of transparency. Its saved
-  /// merged alpha is the final mask where the raster lies inside the canvas.
+  private struct MergedAlphaOverlap {
+    let region: IntRect
+    let layerX: Int
+    let layerY: Int
+    let pixels: Surface?
+  }
+
+  /// Invert Photoshop's rounded RGB8 source-over alpha. More than one mask
+  /// byte can yield the same saved byte. A covered pixel may allow every value.
+  private static func maskAlphaLimits(merged: UInt8, sibling: Int16) -> (UInt8, UInt8) {
+    let overlay = Int(sibling)
+    let uncovered = 255 - overlay
+    let remaining = Int(merged) - overlay
+    guard overlay >= 0, uncovered > 0, remaining >= 0 else { return (0, 255) }
+    let low = UInt8(clamping: (remaining * 255 - 127 + uncovered - 1) / uncovered)
+    let high = UInt8(clamping: (remaining * 255 + 127) / uncovered)
+    return low <= high ? (low, high) : (0, 255)
+  }
+
+  private static func layerAlphaLimits(_ merged: [UInt8], canvasY: Int, crop: IntRect,
+    overlaps: [MergedAlphaOverlap]
+  ) -> (lower: [UInt8], upper: [UInt8]) {
+    var coverage = [Int16](repeating: 0, count: crop.width)
+    for overlap in overlaps where canvasY >= overlap.region.y && canvasY < overlap.region.y + overlap.region.height {
+      let end = overlap.region.x + overlap.region.width
+      for x in overlap.region.x..<end {
+        let column = x - crop.x
+        guard let pixels = overlap.pixels else {
+          coverage[column] = -1
+          continue
+        }
+        let alpha = Int16((pixels.pixel(x: x - overlap.layerX, y: canvasY - overlap.layerY).a * 255).rounded())
+        guard alpha != 0 else { continue }
+        coverage[column] = coverage[column] == 0 ? alpha : -1
+      }
+    }
+    var lower = merged, upper = merged
+    for x in coverage.indices where coverage[x] != 0 {
+      (lower[x], upper[x]) = maskAlphaLimits(merged: merged[x], sibling: coverage[x])
+    }
+    return (lower, upper)
+  }
+
+  /// Recover the mask where an opaque raster contributes to the saved merged
+  /// alpha. For an overlapping raster, keep the range of possible samples.
   private static func retainMergedSelectionMask(_ merged: PSDChannelReader, document: inout CraftDocument,
     paging: PSDRasterPaging.Context?, remainingHeapBytes: Int
   ) throws {
-    guard document.layers.count == 1, let layer = document.layers.first,
-      layer.visible, layer.opacity == 1, layer.blendMode == .normal, !layer.isClipped, layer.style == nil,
-      layer.affine == nil, layer.smartObject == nil, case .raster(let raster) = layer.content,
+    guard !PSDArtboards.keys.contains(where: { document.sourceMetadata?["psdGlobal_" + $0] != nil }),
+      !document.layers.contains(where: { layer in PSDArtboards.keys.contains { layer.sourceTags?[$0] != nil } })
+    else { return }
+    let visible = document.layers.indices.filter { document.layers[$0].visible }
+    let candidates = visible.filter { document.layers[$0].vectorMask?.importedCoverage?.extent != nil }
+    guard candidates.count == 1, let index = candidates.first else { return }
+    let layer = document.layers[index]
+    guard layer.parentID == nil, layer.opacity == 1, layer.blendMode == .normal, !layer.isClipped,
+      layer.style == nil, layer.affine == nil, layer.warp == nil, layer.smartFilters == nil,
+      layer.smartObject == nil, case .raster(let raster) = layer.content,
       let userMask = layer.mask, var mask = layer.vectorMask, var captured = mask.savedCoverage(in: document),
       let extent = captured.extent, try raster.isOpaque()
     else { return }
@@ -1332,14 +1382,34 @@ public enum PSDCodec {
         width: crop.width, height: crop.height), userMaskBounds: userBounds)
       userValue = .black
     }
+    let siblings = visible.filter { $0 != index }
+    let right = crop.x + crop.width
+    let bottom = crop.y + crop.height
+    var overlaps: [MergedAlphaOverlap] = []
+    for sibling in siblings {
+      let other = document.layers[sibling]
+      guard other.parentID == nil, !other.isClipped, other.style == nil, other.affine == nil,
+        other.warp == nil, other.smartFilters == nil, other.smartObject == nil,
+        case .raster(let pixels) = other.content
+      else { return }
+      let bounds = IntRect(x: other.x, y: other.y, width: pixels.width, height: pixels.height)
+        .clipped(toWidth: document.width, height: document.height)
+      let left = max(bounds.x, crop.x), top = max(bounds.y, crop.y)
+      let intersection = IntRect(x: left, y: top, width: min(bounds.x + bounds.width, right) - left,
+        height: min(bounds.y + bounds.height, bottom) - top)
+      if intersection.width > 0 && intersection.height > 0 {
+        let alphaIsKnown = other.opacity == 1 && other.blendMode == .normal
+          && other.mask == nil && other.vectorMask == nil && other.video == nil
+        overlaps.append(.init(region: intersection, layerX: other.x, layerY: other.y,
+          pixels: alphaIsKnown ? pixels : nil))
+      }
+    }
     let cost = storageBytes(width: crop.width, height: crop.height)
     if let paging {
       guard paging.backing.hasCapacity(for: cost), (try? paging.admitRaster(bytes: cost)) != nil else { return }
     } else {
       guard cost <= remainingHeapBytes else { return }
     }
-    let right = crop.x + crop.width
-    let bottom = crop.y + crop.height
     try merged.discardRows(3 * document.height)
     func clearRows(_ count: Int) throws -> Bool {
       for _ in 0..<count {
@@ -1348,37 +1418,65 @@ public enum PSDCodec {
       }
       return true
     }
-    guard try clearRows(crop.y) else { return }
+    let validateExterior = siblings.isEmpty
+    if validateExterior {
+      guard try clearRows(crop.y) else { return }
+    } else {
+      try merged.discardRows(crop.y)
+    }
     var outsideClear = true
     func nextCropRow() throws -> [UInt8] {
       let row = try merged.nextRow()
-      if !row[..<crop.x].allSatisfy({ $0 == 0 }) || !row[right...].allSatisfy({ $0 == 0 }) {
+      if validateExterior,
+        (!row[..<crop.x].allSatisfy({ $0 == 0 }) || !row[right...].allSatisfy({ $0 == 0 })) {
         outsideClear = false
       }
       return Array(row[crop.x..<right])
     }
+    let constrained = !overlaps.isEmpty
+    var hasInformation = !constrained
+    var containsIntervals = false
+    func nextPlanes(_ localY: Int) throws -> [[UInt8]] {
+      let row = try nextCropRow()
+      guard constrained else { return [row] }
+      let limits = layerAlphaLimits(row, canvasY: crop.y + localY, crop: crop, overlaps: overlaps)
+      for (low, high) in zip(limits.lower, limits.upper) {
+        hasInformation = hasInformation || low != 0 || high != 255
+        containsIntervals = containsIntervals || low != high
+      }
+      return [limits.lower, limits.upper, limits.lower]
+    }
     let samples: Surface
     if let paging {
       samples = try PSDRasterPaging.layer(width: crop.width, height: crop.height,
-        depth: .u8, components: 1, fill: .black, mask: true, context: paging) { _ in [try nextCropRow()] }
+        depth: .u8, components: constrained ? 3 : 1, fill: .black, mask: !constrained, context: paging,
+        rows: nextPlanes)
     } else {
       var surface = try Surface(width: crop.width, height: crop.height, fill: .black)
       for y in 0..<surface.height {
         try Task.checkCancellation()
-        let row = try nextCropRow()
-        for (x, value) in row.enumerated() where value != 0 {
-          let sample = Float(value) / 255
-          surface.setPixel(x: x, y: y, Pixel(sample, sample, sample))
+        let planes = try nextPlanes(y)
+        for x in 0..<surface.width {
+          let low = planes[0][x]
+          let high = constrained ? planes[1][x] : low
+          if low != 0 || high != 0 {
+            let lower = Float(low) / 255
+            surface.setPixel(x: x, y: y, Pixel(lower, Float(high) / 255, lower))
+          }
         }
       }
       samples = surface
     }
-    guard outsideClear, try clearRows(document.height - bottom) else { return }
-    captured.mergedSelection = .init(samples: samples, mask: mask, opaqueRaster: opaqueRaster)
+    if validateExterior {
+      guard outsideClear, try clearRows(document.height - bottom) else { return }
+    }
+    guard hasInformation || opaqueRaster != nil else { return }
+    captured.mergedSelection = .init(samples: samples, mask: mask, opaqueRaster: opaqueRaster,
+      containsIntervals: containsIntervals ? true : nil)
     mask.importedCoverage = captured
-    document.layers[0].vectorMask = mask
+    document.layers[index].vectorMask = mask
     // The importer proved a uniform user mask while extracting the vector data.
-    document.layers[0].mask = try Surface(width: userMask.width, height: userMask.height, fill: userValue)
+    document.layers[index].mask = try Surface(width: userMask.width, height: userMask.height, fill: userValue)
   }
 
   /// Editable layer documents whose process preview can be omitted.

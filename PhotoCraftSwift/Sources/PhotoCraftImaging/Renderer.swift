@@ -117,11 +117,16 @@ public enum Renderer {
         guard !layer.isGroup, layer.parentID == nil, !layer.isClipped else { return false }
         guard layer.visible, layer.opacity > 0 else { return true }
         guard case .raster(let source) = layer.content else { return false }
-        return source.depth == document.depth && layer.blendMode == .normal && layer.affine == nil
-          && layer.style == nil && layer.shape == nil && layer.smartObject == nil
-          && layer.warp == nil && layer.smartFilters == nil && layer.sourceProjection == nil
-          && layer.vectorMask == nil && layer.effectiveMaskProperties == MaskProperties()
-          && (document.depth == .u8 || layer.mask == nil)
+        guard source.depth == document.depth, layer.blendMode == .normal, layer.affine == nil,
+          layer.style == nil, layer.shape == nil, layer.smartObject == nil,
+          layer.warp == nil, layer.smartFilters == nil, layer.sourceProjection == nil
+        else { return false }
+        // Normal RGB8 raster layers combine their mask coverage with raw
+        // alpha before the same byte-domain blend used by unmasked layers.
+        if document.depth == .u8 {
+          return layer.mask.map { $0.depth == .u8 && layer.maskCoordinateTransform.mapsPixelGrid } ?? true
+        }
+        return layer.vectorMask == nil && layer.mask == nil && layer.effectiveMaskProperties == MaskProperties()
       }
   }
 

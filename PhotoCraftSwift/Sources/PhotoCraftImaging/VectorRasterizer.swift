@@ -66,13 +66,19 @@ extension ImportedVectorMaskCoverage {
     let x: Int
     let y: Int
     let coversWholeMask: Bool
+    let containsIntervals: Bool
 
-    func coverage(x positionX: Double, y positionY: Double) -> Float? {
+    func sample(x positionX: Double, y positionY: Double, fallback: () -> Float) -> Float {
       let localX = positionX - Double(x), localY = positionY - Double(y)
       guard localX >= 0.5, localY >= 0.5,
         localX <= Double(samples.width) - 0.5, localY <= Double(samples.height) - 0.5
-      else { return nil }
-      return MaskSampler.sample(samples, x: localX, y: localY, outside: 0)
+      else { return fallback() }
+      guard containsIntervals else { return MaskSampler.sample(samples, x: localX, y: localY, outside: 0) }
+      let column = Int(localX), row = Int(localY)
+      guard localX == Double(column) + 0.5, localY == Double(row) + 0.5 else { return fallback() }
+      let limits = samples.pixel(x: column, y: row)
+      guard limits.r <= limits.g else { return fallback() }
+      return limits.r == limits.g ? limits.r : min(limits.g, max(limits.r, fallback()))
     }
   }
 
@@ -94,8 +100,10 @@ extension ImportedVectorMaskCoverage {
       properties.outside == outside, user.defaultPixel.r == 1 - outside,
       layer.maskCoordinateTransform == .translation(Double(x + userBounds.x), Double(y + userBounds.y))
     else { return nil }
+    let containsIntervals = mergedSelection.containsIntervals == true
     return .init(samples: mergedSelection.samples, x: x + (raster?.bounds.x ?? 0),
-      y: y + (raster?.bounds.y ?? 0), coversWholeMask: raster == nil)
+      y: y + (raster?.bounds.y ?? 0), coversWholeMask: raster == nil && !containsIntervals,
+      containsIntervals: containsIntervals)
   }
 
   /// Replace only samples the PSD actually preserved before feather and density.
@@ -252,7 +260,11 @@ public struct LayerMaskSampler: Sendable {
     vector = MaskSampler(vectorCoverage: merged, mask: mask, x: -pad, y: -pad, outside: outside, rgb8: rgb8)
   }
   public func coverage(x: Double, y: Double) -> Float {
-    if let saved = partialSelection?.coverage(x: x, y: y) { return saved }
+    partialSelection?.sample(x: x, y: y, fallback: { calculatedCoverage(x: x, y: y) })
+      ?? calculatedCoverage(x: x, y: y)
+  }
+
+  private func calculatedCoverage(x: Double, y: Double) -> Float {
     let atCenter = (roundsShapeMaskDensity || linkedPreviewMaskDepth != nil || roundsRGB8VectorDensity)
       && x - floor(x) == 0.5 && y - floor(y) == 0.5
     let coverage = featheredVector?.coverage(x: x, y: y)
@@ -388,14 +400,12 @@ extension VectorRasterizer {
           for column in 0..<width {
             let dx = Double(bounds.x + x + column) + 0.5
             let dy = Double(bounds.y + y + row) + 0.5
-            let value: Float
-            if let saved = resolved?.coverage(x: dx, y: dy) {
-              value = saved
-            } else {
+            func calculatedCoverage() -> Float {
               let vectorValue = vectorSampler?.coverage(x: dx, y: dy,
                 roundingDensityAsByte: rgb8 && vector.feather == 2.5) ?? effectiveOutside
-              value = document.depth.quantize(vectorValue * (pixelSampler?.coverage(x: dx, y: dy) ?? 1))
+              return document.depth.quantize(vectorValue * (pixelSampler?.coverage(x: dx, y: dy) ?? 1))
             }
+            let value = resolved?.sample(x: dx, y: dy, fallback: calculatedCoverage) ?? calculatedCoverage()
             if value != fill { patch.setPixel(x: column, y: row, Pixel(value, value, value)) }
           }
         }

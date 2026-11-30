@@ -2,7 +2,33 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **934** · The 10 most recent entries, newest first.
+Source build **937** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 937 — Match masked RGB8 Normal layer composition
+
+Normal RGB8 raster stacks with eligible editable masks use the integer compositor for display and PSD or PSB export.
+
+Both formats reproduce every merged RGB pixel and alpha sample in the overlapping selection fixture before and after rasterization. A second reference with layer opacity at 58% and a translated grayscale mask also matches every merged RGB and alpha sample.
+
+The overlapping fixture has 14 one-byte differences in its rasterized editable mask. Its saved merged color and alpha admit more than one original mask value at those positions. Other stack structures, mask settings and color modes still need qualification.
+
+Both optimized Mac slices passed 904 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `d7c021ef2ff006cac765a17d17356d79717469e87360e71e3b4ea2c3fc8114b6`.
+
+**Development progress.** 25d 1h 34m 0s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-937) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_937.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-30 — Step 936 — Keep recoverable mask coverage under overlapping rasters
+
+Editable coverage retains the valid interval implied by Photoshop’s saved alpha under a single overlapping normal raster. Native archive 125 preserves those intervals. Both optimized architectures passed 903 selected checks. The Intel Landscape analysis uses the CPU path.
+
+[Build 937 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_937.md).
+
+## 2026-11-30 — Step 935 — Recover selection-mask coverage with disjoint visible layers
+
+Recovery now accepts disjoint visible raster siblings and ignores hidden layers. An owned three-layer document matches its Photoshop merged output and both editable masks in PSD and PSB. Both optimized architectures passed 902 selected checks.
+
+[Build 937 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_937.md).
 
 ## 2026-11-30 — Step 934 — Match reopened Photoshop selection mask rasterization
 
@@ -75,35 +101,3 @@ Both architectures passed 882 selected tests. The signed Universal macOS 14+ dow
 **Development progress.** 24d 23h 0m 15s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-928) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_928.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 927 — Keep pixel-mask bounds when rasterizing vector masks
-
-Layer → Rasterize → Vector Mask preserves an existing pixel mask’s authored bounds when the full vector coverage is available. Reveal All and Hide All can also attach vector masks to a locked Background, converting it to Layer 0 in one Undo.
-
-With full stored vector coverage, each PSD and PSB export matched all 2,016 mask samples, 3,901 editable layer pixels and 23,240 merged pixels. The standalone and Reveal All conversions also matched 28,541 mask samples, 7,802 editable pixels and 46,480 merged pixels per format.
-
-Both architectures passed 878 selected tests. The signed Universal macOS 14+ download passed verification and offscreen launch on both architectures. SHA-256 acf0e11eb9d6a74d9061ea756c1bb8daaf88b8ceea659a6765307d9f01aa5aa7.
-
-**Development progress.** 24d 22h 43m 0s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-927) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_927.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 926 — Implement Rasterize Vector Mask and record qualification failure
-
-Layer › Rasterize › Vector Mask and the Photato API converted an editable vector mask to a paintable layer mask in one Undo. Both optimized architectures matched the Photoshop standalone and Reveal All fixtures, including all 28,541 mask samples per format.
-
-Intel passed 876 selected tests. Apple Silicon passed 875 of 876. The Workflow Guide test for highlighting Save Selection controls failed on two attempts. This candidate was held. Build 927 reran the check successfully on both architectures and includes the feature.
-
-[Build 927 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_927.md)
-
-## 2026-11-30 — Step 925 — Preserve Photoshop vector-mask coverage through editable saves
-
-Photato keeps the raster coverage saved with an editable Photoshop vector mask. The mask path stays editable. Whole-pixel moves carry the saved coverage with the path, and geometry changes regenerate the coverage.
-
-Four Photoshop RGB8 captures matched in PSD and PSB on both architectures. Each format matched all 17,762 editable raster pixels, 14,013 stored mask samples and 92,960 merged pixels. A separate reopen and nudge matched the vector path, stored mask and all 23,240 merged pixels in each format.
-
-Both architectures passed 873 selected tests. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 cfe5a31239a2fe33b4d3b359ce5840d591b3e92eb78da737b9f7d11231e24991.
-
-**Development progress.** 24d 21h 38m 9s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-925) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_925.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

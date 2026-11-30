@@ -154,6 +154,7 @@ package struct ImportedVectorMaskCoverage: Codable, Equatable, Sendable {
   package static let partialArchiveVersion = 122
   package static let mergedSelectionArchiveVersion = 123
   package static let opaqueRasterMaskArchiveVersion = 124
+  package static let overlappingMaskArchiveVersion = 125
 
   /// The rectangle stored with the channel may omit samples hidden by the user mask.
   /// An exclusion is expressed in the stored plane's local coordinates.
@@ -162,7 +163,7 @@ package struct ImportedVectorMaskCoverage: Codable, Equatable, Sendable {
     case excluding(IntRect)
   }
 
-  /// Stored merged alpha coincides with the final mask for a fully opaque, isolated layer.
+  /// Mask coverage recoverable from the saved merged alpha of an opaque raster.
   package struct MergedSelection: Codable, Equatable, Sendable {
     package struct OpaqueRaster: Codable, Equatable, Sendable {
       package let bounds: IntRect
@@ -189,12 +190,18 @@ package struct ImportedVectorMaskCoverage: Codable, Equatable, Sendable {
     package let density: Float
     package let feather: Double
     package var opaqueRaster: OpaqueRaster?
+    // When true, the red and green samples bound the possible mask byte.
+    // Older files hold exact grayscale coverage.
+    package let containsIntervals: Bool?
 
-    package init(samples: Surface, mask: VectorMask, opaqueRaster: OpaqueRaster? = nil) {
+    package init(samples: Surface, mask: VectorMask, opaqueRaster: OpaqueRaster? = nil,
+      containsIntervals: Bool? = nil
+    ) {
       self.samples = samples
       self.density = mask.density
       self.feather = mask.feather
       self.opaqueRaster = opaqueRaster
+      self.containsIntervals = containsIntervals
     }
   }
 

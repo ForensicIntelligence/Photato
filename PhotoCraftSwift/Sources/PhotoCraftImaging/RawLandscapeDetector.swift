@@ -82,7 +82,12 @@ actor RawLandscapeDetector {
     #endif
     guard let url else { throw CraftError.unavailable("The local Landscape model is unavailable.") }
     let configuration = MLModelConfiguration()
+    #if arch(x86_64)
+    // Core ML's Intel MPSGraph path rejects the model's padded tensors.
+    configuration.computeUnits = .cpuOnly
+    #else
     configuration.computeUnits = .all
+    #endif
     let model = try MLModel(contentsOf: url, configuration: configuration)
     self.model = model
     return model

@@ -252,6 +252,7 @@ extension MaskWorkflowTests {
       XCTAssertEqual(capabilities["partialVectorMaskCoverageVersion"] as? Int, 122)
       XCTAssertEqual(capabilities["mergedSelectionMaskCoverageVersion"] as? Int, 123)
       XCTAssertEqual(capabilities["opaqueRasterMaskCoverageVersion"] as? Int, 124)
+      XCTAssertEqual(capabilities["overlappingMaskCoverageVersion"] as? Int, 125)
 
       let status = try await helper.edit(service, shared, MaskManagementAPI.command,
         ["layerID": id.uuidString, "target": "vectorMask", "operation": "rasterize"])
@@ -266,38 +267,41 @@ extension MaskWorkflowTests {
 
 extension MaskWorkflowTests {
   @MainActor func testOpaqueRasterMaskUsesNativeArchive124AndSharedMaskTransaction() async throws {
-    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Hide-Selection.psd")
-    var source = try PSDCodec.read(fixture)
-    let id = try XCTUnwrap(source.layers.first?.id)
-    source.activeLayerID = id
-    let native = EditorStore(document: source)
-    defer { native.renderTask?.cancel() }
-    native.rasterizeVectorMask()
-    await native.geometryTask?.value
-    XCTAssertNil(native.error)
-    XCTAssertNil(native.document.layers[0].vectorMask)
+    let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    for (name, version) in [("Adobe-Hide-Selection", 124), ("Adobe-Disjoint-Masks", 124), ("Adobe-Overlap-Masks", 125)] {
+      var source = try PSDCodec.read(directory.appendingPathComponent(name + ".psd"))
+      let index = try XCTUnwrap(source.layers.firstIndex { $0.vectorMask != nil })
+      let id = source.layers[index].id
+      source.activeLayerID = id
+      let native = EditorStore(document: source)
+      defer { native.renderTask?.cancel() }
+      native.rasterizeVectorMask()
+      await native.geometryTask?.value
+      XCTAssertNil(native.error)
+      XCTAssertNil(native.document.layers[index].vectorMask)
 
-    let helper = AutomationTests()
-    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
-      shared.store.session = EditorSession(document: source)
-      try service.share(shared)
-      service.setDocumentTransfersEnabled(true)
-      let share = try XCTUnwrap(service.shares.first)
-      let path = "/v1/documents/\(share.id)/file.photato"
-      let rejected = try await helper.request(service, path: path, headers: ["X-Photato-Archive-Version": "123"])
-      XCTAssertEqual(rejected.0.statusCode, 422)
-      let downloaded = try await helper.request(service, path: path, headers: ["X-Photato-Archive-Version": "124"])
-      XCTAssertEqual(downloaded.0.statusCode, 200)
-      XCTAssertEqual(try NativeArchive.decode(downloaded.1), source)
+      let helper = AutomationTests()
+      try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+        shared.store.session = EditorSession(document: source)
+        try service.share(shared)
+        service.setDocumentTransfersEnabled(true)
+        let share = try XCTUnwrap(service.shares.first)
+        let path = "/v1/documents/\(share.id)/file.photato"
+        let rejected = try await helper.request(service, path: path, headers: ["X-Photato-Archive-Version": String(version - 1)])
+        XCTAssertEqual(rejected.0.statusCode, 422)
+        let downloaded = try await helper.request(service, path: path, headers: ["X-Photato-Archive-Version": String(version)])
+        XCTAssertEqual(downloaded.0.statusCode, 200)
+        XCTAssertEqual(try NativeArchive.decode(downloaded.1), source)
 
-      let state = try await helper.edit(service, shared, MaskManagementAPI.command,
-        ["layerID": id.uuidString, "target": "vectorMask", "operation": "rasterize"])
-      XCTAssertEqual(state, 200)
-      XCTAssertEqual(shared.store.document, native.document)
-      let undone = try await helper.edit(service, shared, "history.undo")
-      XCTAssertEqual(undone, 200)
-      XCTAssertEqual(shared.store.document, source)
+        let state = try await helper.edit(service, shared, MaskManagementAPI.command,
+          ["layerID": id.uuidString, "target": "vectorMask", "operation": "rasterize"])
+        XCTAssertEqual(state, 200)
+        XCTAssertEqual(shared.store.document, native.document)
+        let undone = try await helper.edit(service, shared, "history.undo")
+        XCTAssertEqual(undone, 200)
+        XCTAssertEqual(shared.store.document, source)
+      }
     }
   }
 }

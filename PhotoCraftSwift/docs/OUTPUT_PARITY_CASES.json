@@ -5254,6 +5254,176 @@
         "psd",
         "compositeAlpha"
       ]
+    },
+    {
+      "id": "build937-reopened-mergedRGB",
+      "build": 937,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned layered RGB8 reference.",
+      "photatoReference": "Independent PSD and PSB comparisons on both optimized Mac architectures.",
+      "source": "Overlapping vector and pixel masks, mergedRGB",
+      "settings": {
+        "case": "reopened-mergedRGB"
+      },
+      "receipt": "SOURCE_PUBLICATION_937.json",
+      "photoshopPSDSHA256": "ec4cf294126d569141b22ddf727329555a8a3c80628042811cb5285d3a595774",
+      "receiptResult": [
+        "outputAudit",
+        "reopened-mergedRGB"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build937-reopened-mergedAlpha",
+      "build": 937,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned layered RGB8 reference.",
+      "photatoReference": "Independent PSD and PSB comparisons on both optimized Mac architectures.",
+      "source": "Overlapping vector and pixel masks, mergedAlpha",
+      "settings": {
+        "case": "reopened-mergedAlpha"
+      },
+      "receipt": "SOURCE_PUBLICATION_937.json",
+      "photoshopPSDSHA256": "ec4cf294126d569141b22ddf727329555a8a3c80628042811cb5285d3a595774",
+      "receiptResult": [
+        "outputAudit",
+        "reopened-mergedAlpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build937-reopened-mask-2",
+      "build": 937,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned layered RGB8 reference.",
+      "photatoReference": "Independent PSD and PSB comparisons on both optimized Mac architectures.",
+      "source": "Editable mask plane -2",
+      "settings": {
+        "case": "reopened-mask-2"
+      },
+      "receipt": "SOURCE_PUBLICATION_937.json",
+      "photoshopPSDSHA256": "ec4cf294126d569141b22ddf727329555a8a3c80628042811cb5285d3a595774",
+      "receiptResult": [
+        "outputAudit",
+        "reopened-mask-2"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build937-reopened-mask-3",
+      "build": 937,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned layered RGB8 reference.",
+      "photatoReference": "Independent PSD and PSB comparisons on both optimized Mac architectures.",
+      "source": "Editable mask plane -3",
+      "settings": {
+        "case": "reopened-mask-3"
+      },
+      "receipt": "SOURCE_PUBLICATION_937.json",
+      "photoshopPSDSHA256": "ec4cf294126d569141b22ddf727329555a8a3c80628042811cb5285d3a595774",
+      "receiptResult": [
+        "outputAudit",
+        "reopened-mask-3"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build937-rasterized-mergedRGB",
+      "build": 937,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned layered RGB8 reference.",
+      "photatoReference": "Independent PSD and PSB comparisons on both optimized Mac architectures.",
+      "source": "Overlapping vector and pixel masks, mergedRGB",
+      "settings": {
+        "case": "rasterized-mergedRGB"
+      },
+      "receipt": "SOURCE_PUBLICATION_937.json",
+      "photoshopPSDSHA256": "7c099d241c08c4d3388b49fa19d44073e2871df2fd705fcee2884f034c78e35b",
+      "receiptResult": [
+        "outputAudit",
+        "rasterized-mergedRGB"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build937-rasterized-mergedAlpha",
+      "build": 937,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned layered RGB8 reference.",
+      "photatoReference": "Independent PSD and PSB comparisons on both optimized Mac architectures.",
+      "source": "Overlapping vector and pixel masks, mergedAlpha",
+      "settings": {
+        "case": "rasterized-mergedAlpha"
+      },
+      "receipt": "SOURCE_PUBLICATION_937.json",
+      "photoshopPSDSHA256": "7c099d241c08c4d3388b49fa19d44073e2871df2fd705fcee2884f034c78e35b",
+      "receiptResult": [
+        "outputAudit",
+        "rasterized-mergedAlpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build937-rasterized-mask-2",
+      "build": 937,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned layered RGB8 reference.",
+      "photatoReference": "Independent PSD and PSB comparisons on both optimized Mac architectures.",
+      "source": "Editable mask plane -2",
+      "settings": {
+        "case": "rasterized-mask-2"
+      },
+      "receipt": "SOURCE_PUBLICATION_937.json",
+      "photoshopPSDSHA256": "7c099d241c08c4d3388b49fa19d44073e2871df2fd705fcee2884f034c78e35b",
+      "receiptResult": [
+        "outputAudit",
+        "rasterized-mask-2"
+      ]
+    },
+    {
+      "id": "build937-normal-opacity-rgb",
+      "build": 937,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned layered RGB8 reference.",
+      "photatoReference": "Independent PSD and PSB comparisons on both optimized Mac architectures.",
+      "source": "Translucent layers with translated grayscale mask and 58% upper layer opacity, merged rgb",
+      "settings": {
+        "case": "normal-opacity-rgb"
+      },
+      "receipt": "SOURCE_PUBLICATION_937.json",
+      "photoshopPSDSHA256": "eecbde772b7551e4d233233db358e1bb77d90ff548e6b6ab99fb7395e62f7afb",
+      "receiptResult": [
+        "outputAudit",
+        "normal-opacity-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build937-normal-opacity-alpha",
+      "build": 937,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned layered RGB8 reference.",
+      "photatoReference": "Independent PSD and PSB comparisons on both optimized Mac architectures.",
+      "source": "Translucent layers with translated grayscale mask and 58% upper layer opacity, merged alpha",
+      "settings": {
+        "case": "normal-opacity-alpha"
+      },
+      "receipt": "SOURCE_PUBLICATION_937.json",
+      "photoshopPSDSHA256": "eecbde772b7551e4d233233db358e1bb77d90ff548e6b6ab99fb7395e62f7afb",
+      "receiptResult": [
+        "outputAudit",
+        "normal-opacity-alpha"
+      ],
+      "affectedArea": "whole output"
     }
   ]
 }

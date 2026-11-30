@@ -1,3 +1,5 @@
+> **Source checkpoint 937.** Normal RGB8 raster stacks with eligible editable masks use the integer compositor for display and PSD or PSB export. [Qualification](SOURCE_PUBLICATION_937.md)
+
 > **Source checkpoint 934.** Reopened Reveal Selection and Hide Selection PSDs keep both editable masks. Rasterize Vector Mask now matches the saved Photoshop mask for both owned references. [Qualification](SOURCE_PUBLICATION_934.md)
 
 > **Source checkpoint 931.** Reveal Selection and Hide Selection retain both stored mask planes in the qualified PSD and PSB outputs. [Qualification](SOURCE_PUBLICATION_931.md)

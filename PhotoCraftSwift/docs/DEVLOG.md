@@ -953,7 +953,42 @@ For a readable account of the project from the beginning, see [Photato developme
 | 932 | 2026-11-30 | [Preserve cropped vector coverage after reopening Photoshop files](#dev-step-932) |
 | 933 | 2026-11-30 | [Recover isolated Reveal Selection coverage from saved alpha](#dev-step-933) |
 | 934 | 2026-11-30 | [Match reopened Photoshop selection mask rasterization](#dev-step-934) |
+| 935 | 2026-11-30 | [Recover selection-mask coverage with disjoint visible layers](#dev-step-935) |
+| 936 | 2026-11-30 | [Keep recoverable mask coverage under overlapping rasters](#dev-step-936) |
+| 937 | 2026-11-30 | [Match masked RGB8 Normal layer composition](#dev-step-937) |
 <!-- history-index:end -->
+
+<a id="dev-step-937"></a>
+
+## 2026-11-30 — Step 937 — Match masked RGB8 Normal layer composition
+
+Normal RGB8 raster stacks with eligible editable masks use the integer compositor for display and PSD or PSB export.
+
+Both formats reproduce every merged RGB pixel and alpha sample in the overlapping selection fixture before and after rasterization. A second reference with layer opacity at 58% and a translated grayscale mask also matches every merged RGB and alpha sample.
+
+The overlapping fixture has 14 one-byte differences in its rasterized editable mask. Its saved merged color and alpha admit more than one original mask value at those positions. Other stack structures, mask settings and color modes still need qualification.
+
+Both optimized Mac slices passed 904 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `d7c021ef2ff006cac765a17d17356d79717469e87360e71e3b4ea2c3fc8114b6`.
+
+**Development progress.** 25d 1h 34m 0s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-937) · [Qualification](SOURCE_PUBLICATION_937.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+<a id="dev-step-936"></a>
+
+## 2026-11-30 — Step 936 — Keep recoverable mask coverage under overlapping rasters
+
+Editable coverage retains the valid interval implied by Photoshop’s saved alpha under a single overlapping normal raster. Native archive 125 preserves those intervals. Both optimized architectures passed 903 selected checks. The Intel Landscape analysis uses the CPU path.
+
+[Build 937 qualification](SOURCE_PUBLICATION_937.md).
+
+<a id="dev-step-935"></a>
+
+## 2026-11-30 — Step 935 — Recover selection-mask coverage with disjoint visible layers
+
+Recovery now accepts disjoint visible raster siblings and ignores hidden layers. An owned three-layer document matches its Photoshop merged output and both editable masks in PSD and PSB. Both optimized architectures passed 902 selected checks.
+
+[Build 937 qualification](SOURCE_PUBLICATION_937.md).
 
 <a id="dev-step-934"></a>
 
