@@ -1238,7 +1238,10 @@ public enum PSDCodec {
     }
     // Layered inputs do not use the merged process cache, but it remains validated.
     try merged.discardRows(merged.remainingRows - auxiliaryCount * height)
-    try PSDAuxiliaryChannels.read(merged,first:imageChannels,count:auxiliaryCount,blocks:resourceBlocks,document:&doc,paging:paging)
+    let namedTransparency = tiffComposite == nil && mergedTransparency
+      && PSDAuxiliaryChannels.hasNamedTransparency(resourceBlocks, savedCount: auxiliaryCount)
+    try PSDAuxiliaryChannels.read(merged, first: imageChannels, count: auxiliaryCount,
+      blocks: resourceBlocks, document: &doc, paging: paging, leadingTransparency: namedTransparency)
     try merged.discardRemaining()
     return DecodedDocument(document: doc, placedLayers: deferred, readArtboards: true)
   }
@@ -1465,7 +1468,8 @@ public enum PSDCodec {
     resources.data = try PSDVanishingPoint.applying(to:preserved,document:doc)
     if !maximizeCompatibility { resources.data.append(PSDImageResources.versionInfo(hasRealMergedData: false)) }
     if let compResource = compOutput.resource { resources.data.append(compResource) }
-    resources.data.append(try PSDAuxiliaryChannels.resources(doc,first:colorChannels+(mergedTransparency ? 1:0)))
+    resources.data.append(try PSDAuxiliaryChannels.resources(doc,
+      first: colorChannels + (mergedTransparency ? 1 : 0), leadingTransparency: mergedTransparency))
     if let metadata = try RasterMetadata.metadata(
       doc.sourceMetadata, width: doc.width, height: doc.height, resolution: doc.pixelsPerInch,
       linear: doc.depth == .f32, profileName: doc.hasNativeModeStorage ? doc.colorMode.title : ColorManagement.name(doc),

@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 905.** Layered PSD and PSB keep selectable saved alpha channels alongside merged transparency. [Qualification](docs/SOURCE_PUBLICATION_905.md).
+
 **Source checkpoint 904.** Blur More filters shifted layers beyond the canvas and preserves the unselected samples. [Qualification](docs/SOURCE_PUBLICATION_904.md).
 
 **Source checkpoint 903.** Blur More uses bounded patches for large RGB layers and editable Smart Filters. [Qualification](docs/SOURCE_PUBLICATION_903.md).

@@ -3565,5 +3565,10 @@
     ],
     "qualification": "SOURCE_PUBLICATION_904.md",
     "scope": "The Adobe-compatible command shares the filter engine. The maximum-axis offset selection and Undo checks use the native and Photato HTTP commands."
+  },
+  "psd_channel_metadata_build905": {
+    "build": 905,
+    "qualification": "SOURCE_PUBLICATION_905.md",
+    "scope": "Shared layered Photoshop decoder and PSD output encoder for supported document transfers."
   }
 }

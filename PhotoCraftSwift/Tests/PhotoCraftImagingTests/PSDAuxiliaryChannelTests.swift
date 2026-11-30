@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import XCTest
 @testable import PhotoCraftCore
@@ -15,6 +16,46 @@ final class PSDAuxiliaryChannelTests:XCTestCase {
       XCTAssertEqual(actual,try data(expected[index]),"Unchanged gray words \(row["file"]!) channel\(index)",file:file,line:line)
     }
   }
+  func testPhotoshopMergedTransparencyMetadataKeepsSavedAlpha() throws {
+    let source = try data("Adobe-MergedTransparency-Alpha1.psd")
+    let document = try RasterIO.read(source, name: "Adobe-MergedTransparency-Alpha1.psd")
+    let layer = try XCTUnwrap(document.layers.first)
+    guard case .raster(let pixels) = layer.content else { return XCTFail("Expected an editable pixel layer.") }
+    let expected = "f6f14e24a5661f84101716e71fcb78673385c5282805dd32cfe2a61c7656e7b8"
+    let words = try pixels.rgbaData(depth: .u8)
+    XCTAssertEqual(SHA256.hash(data: words).map { String(format: "%02x", $0) }.joined(), expected)
+    XCTAssertEqual([layer.x, layer.y, pixels.width, pixels.height], [38, 23, 131, 97])
+
+    func verifyAlpha(_ image: CraftDocument) throws {
+      let channel = try XCTUnwrap(image.alphaChannels?.first)
+      XCTAssertEqual(image.alphaChannels?.count, 1)
+      XCTAssertEqual(channel.name, "Alpha 1")
+      XCTAssertEqual(channel.psdIdentifier, 3)
+      XCTAssertNil(channel.spot)
+      var coverage = try Surface(width: 218, height: 178, fill: .black)
+      for y in 31..<78 {
+        for x in 48..<109 { coverage.setPixel(x: x, y: y, .white) }
+      }
+      XCTAssertEqual(try channel.pixels.rgbaData(depth: .u8), try coverage.rgbaData(depth: .u8))
+    }
+
+    try verifyAlpha(document)
+    for format in [PSDFileFormat.psd, .psb] {
+      let saved = try PSDCodec.writeRasterLayers(document, compression: .raw, format: format)
+      var reader = PSDReader(data: saved)
+      _ = try reader.bytes(26)
+      _ = try reader.section()
+      var resource = try reader.section()
+      let blocks = try PSDImageResources.blocks(resource.bytes(resource.remaining))
+      XCTAssertEqual(try PSDAuxiliaryChannels.names(blocks, count: 2), ["Transparency", "Alpha 1"])
+      let reopened = try PSDCodec.read(saved)
+      try verifyAlpha(reopened)
+      let restored = try XCTUnwrap(reopened.layers.first)
+      guard case .raster(let raster) = restored.content else { return XCTFail("Expected editable output.") }
+      XCTAssertEqual(try raster.rgbaData(depth: .u8), words)
+    }
+  }
+
   func testAllIndependentCompressedPlanesAndNative77PreserveEveryWord()throws {
     let cases=try rows();XCTAssertEqual(cases.count,81)
     for row in cases {

@@ -4,7 +4,7 @@ Build 893 registers 812 primary menu paths, 56 tools and 309 native API commands
 3,143 control constructions across 249 application files.
 Dynamic menus, conditional controls and supported settings still need reconciliation. [Inventory record](OUTPUT_CONTROL_INVENTORY_893.json)
 
-All 92 ledger cases were run on both optimized build 904 architectures. 61 passed and 31 fell below the threshold. The measured cases cover a subset of Photoshop controls and settings.
+All 98 ledger cases were run on both optimized build 905 architectures. 67 passed and 31 fell below the threshold. The measured cases cover a subset of Photoshop controls and settings.
 
 | Measured operation | Cases | Evidence |
 | --- | ---: | --- |
@@ -16,6 +16,7 @@ All 92 ledger cases were run on both optimized build 904 architectures. 61 passe
 | Smart Filter visibility, mask and bypass | 4 | All 1,280 stored RGBA8 pixels match in each state, including visible Blur More and mask bypass. |
 | Blur More on ordinary pixel layers | 13 | All 93,540 small-example pixels and all 25,180,162 pixels in two large RGB8 layers match. |
 | Blur More on shifted layers | 9 | All 12,936 stored pixels match in each of eight raster cases and one editable Smart Filter case. |
+| Blur More after opening a Photoshop-committed raster transform | 6 | Layer bounds and every stored and merged RGB8 sample match the six saved outputs. |
 | RGB8 Color Lookup adjustment layers | 3 | All color samples match for two owned LUTs and two inputs |
 | Opaque RGB16 PNG round trip, clockwise quarter turn and TIFF copy | 3 | All 65,536 output pixels exact in each case |
 | RGB16 and grayscale PNG with explicit opacity or transparency keys | 6 | Exact decoded colour and opacity in all six cases, including a reopened RGBA16 copy |
@@ -23,7 +24,7 @@ All 92 ledger cases were run on both optimized build 904 architectures. 61 passe
 | Oblique RGB16 canvas rotation | 11 | Matching dimensions and remaining RGB16 sample differences, including eight line and impulse charts |
 
 Coverage still needs the context-dependent settings, additional formats and the two API entry points wherever supported.
-[Build 904 qualification](SOURCE_PUBLICATION_904.md) · [Rotation comparison](ROTATION_REFERENCE_METHODS_897.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
+[Build 905 qualification](SOURCE_PUBLICATION_905.md) · [Rotation comparison](ROTATION_REFERENCE_METHODS_897.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
 
 ## Acceptance
 

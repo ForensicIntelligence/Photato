@@ -33,6 +33,17 @@ enum PSDAuxiliaryChannels {
     if names.isEmpty {return (0..<count).map{"Alpha \($0+1)"}}
     guard names.count==count,names.allSatisfy({!$0.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty && $0.utf8.count<=1024})else{throw CraftError.invalid("Auxiliary channel names disagree with the plane count.")};return names
   }
+  /// Photoshop can include merged transparency in the resource lists that precede saved channels.
+  static func hasNamedTransparency(_ blocks: [PSDImageResources.Block], savedCount: Int) -> Bool {
+    guard savedCount > 0 else { return false }
+    let count = savedCount + 1
+    if let identifiers = blocks.first(where: { $0.id == 1053 }),
+       identifiers.data.count == count * 4, identifiers.data.prefix(4).allSatisfy({ $0 == 0 }) {
+      return true
+    }
+    return (try? names(blocks, count: count))?.first == "Transparency"
+  }
+
   /// Resource1022 addresses a zero-based merged plane, including process/ink planes.
   static func quickMaskInfo(_ blocks:[PSDImageResources.Block],first:Int,count:Int)throws->(index:Int?,initiallyEmpty:Bool?) {
     let entries=blocks.filter{$0.id==1022}
@@ -71,7 +82,7 @@ enum PSDAuxiliaryChannels {
     if hasDisplay {displays=try PSDInkChannels.displays(blocks,count:metadataCount)}
     else {displays=(0..<metadataCount).map{_ in .init(color:Pixel(1,0,0),opacity:0.5,kind:1,raw:Data())}}
     if leadingTransparency, displays[0].kind == 2 {
-      throw CraftError.invalid("TIFF merged transparency cannot be a spot channel.")
+      throw CraftError.invalid("Merged transparency cannot be a spot channel.")
     }
     var identifiers:[UInt32]=[]
     if let block=blocks.first(where:{$0.id==1053}) {
@@ -168,8 +179,7 @@ enum PSDAuxiliaryChannels {
       let bytes=Data((name.data(using:.macOSRoman,allowLossyConversion:true) ?? Data("Channel".utf8)).prefix(255));legacy.n(bytes.count,1);legacy.data+=bytes
     }
     if leadingTransparency {
-      // Photoshop TIFF's MTrn names the first extra sample in these resources.
-      // It uses ID zero and a red 100% masked-area display entry.
+      // Photoshop names the merged transparency sample first and assigns it ID zero.
       appendName("Transparency")
       for word in [0, 65535, 0, 0, 0, 100] { display.n(word,2) }
       display.n(1,1)

@@ -5094,6 +5094,10 @@ Send `POST /v1/preferences/menus` with the latest revision and all settings. Tur
 
 An old revision returns HTTP 409, unsupported items return HTTP 422, and a successful request returns the persisted settings and new revision. These changes leave document history intact. [Menu qualification](SOURCE_PUBLICATION_899.md).
 
+### Saved alpha with layered PSD and PSB (build 905)
+
+Desktop Open and the supported document import routes share the decoder for merged transparency followed by saved alpha. The PSD and PSB encoders preserve the named transparency metadata when writing saved channels. [Qualification](SOURCE_PUBLICATION_905.md)
+
 ### Blur More (build 904)
 
 Use `filter.apply` or `smartFilter.set` with `blurMore`. The operation takes no filter settings. The PSD and PSB interchange list includes Blur More, and the local Adobe-compatible Execute Actions endpoint accepts `blurMore` and `$BlrM`. Both interfaces use the same RGB8, RGB16 and RGB32 pixel operation and keep compatible Smart Filter stacks editable. The native capabilities document advertises `largeBlurMore`, the three supported RGB depths and `integerOffsetRasterSelection`. The RGB raster command can sample beyond the canvas and apply a selection where the resulting layer storage stays within the 300,000-pixel axis limit. [Qualification](SOURCE_PUBLICATION_904.md)

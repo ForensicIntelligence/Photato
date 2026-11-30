@@ -11584,6 +11584,13 @@
       "link": "DEVLOG.md#dev-step-904",
       "section_sha256": "465dd601e1ee81cc13cf89b76386ec46efc5542f6dcf183e57fdb3de14ba01f3",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-905",
+      "title": "2026-11-30 \u2014 Step 905 \u2014 Keep saved alpha channels in layered Photoshop files",
+      "link": "DEVLOG.md#dev-step-905",
+      "section_sha256": "d1152b1b3f52cf4c31008180b1ebaabe3d94b967bd9725cac67448721d205ffc",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14419,8 +14426,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "5284e337eab23471898cf0e531b642604216ddea6209dfe63317aa2414fcec73",
-      "bytes": 202097,
+      "sha256": "44f642adb28261266415699794dfeb711091d1ced924efd3dff9a7adb3156ecf",
+      "bytes": 202262,
       "rolling_current_snapshot": false
     },
     {
@@ -15985,8 +15992,8 @@
     },
     {
       "path": "docs/ADOBE_API_COMPATIBILITY.json",
-      "sha256": "0b112b3970ed1d55497a82174ea703db634518078ea304250fa152ca176dff9a",
-      "bytes": 200396,
+      "sha256": "975bf6e5a6ac5ea21d50533c496e12d552f98619f372c548f37e6ba4c677b355",
+      "bytes": 200611,
       "rolling_current_snapshot": false
     },
     {
@@ -16141,8 +16148,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "ed57982289bff8cf57b8fd1614ec20bd5cd92643c15e7f87318eee0a5f081faa",
-      "bytes": 820313,
+      "sha256": "dbba2fb60df09237fedf415cb3501874e2726cc78fa61d32c0d8e19c907c3041",
+      "bytes": 820627,
       "rolling_current_snapshot": false
     },
     {
@@ -16963,8 +16970,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "4654786305ab963556dac2579ec772a65b63bd91548b6df0e0d674ed4d69ae36",
-      "bytes": 414853,
+      "sha256": "5f7ae507188a2ffd6fa9b943d022a996f4f7db48dec24727d117eb3faa1049d4",
+      "bytes": 415192,
       "rolling_current_snapshot": false
     },
     {
@@ -17083,8 +17090,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "1eec5902428fc18fa77b2fab819268389688c80c0f59c2c6c28599fffd0927b6",
-      "bytes": 249833,
+      "sha256": "60622d24fd21d71eaeff2e753b47bf0963ec031054efa6a526d218ccfd49595c",
+      "bytes": 249868,
       "rolling_current_snapshot": false
     },
     {
@@ -17161,14 +17168,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "4a4ad6dd9f6dc4678d7f647b06145fcce2b6a856cf9cd6487fd6184268cf8cc5",
-      "bytes": 1230136,
+      "sha256": "5fd36150274f5e24de10623481b7083ecc2913ed3354f80453cf575d38b3b330",
+      "bytes": 1231366,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "8607ed7bae48c5a6f1f7357b3065a9a372ad635d4b94b37d6f3f6b54103cde55",
-      "bytes": 5423316,
+      "sha256": "ef473640536693227e55fd39ba5abe418c6612f630f316f8881bffb6deed7297",
+      "bytes": 5424992,
       "rolling_current_snapshot": false
     },
     {
@@ -20317,14 +20324,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "c441b036c237e3a06eb4138b050b24c5da49f24cbd69dc88695948be74344730",
-      "bytes": 4555,
+      "sha256": "4ea96b2be82ca71a8d065aa9f99ace1d266c1b5d972d9fb0bdf57cc3a9340920",
+      "bytes": 4710,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "f434027afe5aba42580450dbee975fd6c04471df426ae4df73a0a384b30b26ac",
-      "bytes": 77372,
+      "sha256": "f547babbaa8549f8215cb1fe0268a60229ba07a250f0b46f94aee2f8874bf523",
+      "bytes": 82483,
       "rolling_current_snapshot": false
     },
     {
@@ -26082,6 +26089,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_905.json",
+      "sha256": "644ab8475242e7b96288eea4edb11f82aa0b2cf8d3e8632df8d5f70d8a36fd0a",
+      "bytes": 300200,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_905.md",
+      "sha256": "2b82c82ccb9110b02c02e54071ead075bdf89a3ea7c91b9426a3e18c29fef8e6",
+      "bytes": 1557,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26641,8 +26660,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "5db01a7debf60e564ed75477327cbce65c5d1952e038907249eb06e2af82906e",
-      "bytes": 547286,
+      "sha256": "19e7a5cc21a3f8c19da156ce52dc6c3e260aaf551bb2f2e21d8462d1fe836793",
+      "bytes": 547508,
       "rolling_current_snapshot": false
     },
     {
@@ -29155,8 +29174,8 @@
     }
   ],
   "counts": {
-    "milestones": 904,
-    "evidence_files": 2458,
+    "milestones": 905,
+    "evidence_files": 2460,
     "logs": 0,
     "missing_explicit_references": 704
   }

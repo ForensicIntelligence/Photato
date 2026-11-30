@@ -1,3 +1,5 @@
+> **Source checkpoint 905.** Layered Photoshop files open with named transparency and saved alpha. The six committed-layer Blur More comparisons match both optimized Mac slices. [Qualification](SOURCE_PUBLICATION_905.md)
+
 > **Source checkpoint 904.** Shifted Blur More matches eight Photoshop PSDs and one editable Smart Filter capture. Native and HTTP commands handle selected maximum-width edits with shifted layer storage. [Qualification](SOURCE_PUBLICATION_904.md)
 
 > **Source checkpoint 903.** Blur More applies to large RGB layers and editable Smart Filters. Both large Photoshop examples match through PSD export and the native and HTTP commands pass for maximum-size sparse canvases. [Qualification](SOURCE_PUBLICATION_903.md)
