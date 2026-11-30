@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **893** · The 10 most recent entries, newest first.
+Source build **894** · The 10 most recent entries, newest first.
+
+## 2026-11-29 — Step 894 — Match opaque RGB16 PNG imports to Photoshop samples
+
+Opening an opaque RGB16 PNG now uses the measured Photoshop working sample conversion. The desktop and authenticated Photato import route share the native decoder.
+
+The full-range test matches all 65,536 pixels in the unedited PNG, the 90° clockwise rotation and a TIFF copy. Separate checks found remaining RGB16 transparency and oblique rotation differences.
+
+The Xcode Debug build and 14 focused checks passed. All 698 selected optimized tests passed on each architecture, including 102 recent tests. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `b34445c25f9ec23f670df1a42d2e7081cd73634560cd1060e18d03aabbf81728`.
+
+**Development progress.** 24d 5h 1m 56s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-894) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_894.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-29 — Step 893 — Add arbitrary canvas rotation and audit RGB16 output
 
@@ -97,13 +109,3 @@ The 15 focused Debug checks and 673 optimized checks per architecture passed. Th
 **Development progress.** 24d 0h 57m 03s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-885) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_885.md).
-
-## 2026-11-29 — Step 884 — Improve Camera Raw sharpening across the Radius range
-
-Global sharpening changes smoothly with Radius. Sixteen measured settings moved closer to Adobe Camera Raw across two owned charts. At Radius 3, mean error on the held-out chart fell from 4.890 to 1.991 RGB8 levels. The established positive local sharpening response remained byte-identical on the two measured cases. The widest settings still amplify some fine textures too strongly.
-
-The 15 focused Debug checks and 673 optimized checks per architecture passed. The Intel lane ran under Rosetta. The signed Universal macOS 14+ ZIP passed both launch checks. It contains 104,391,737 bytes with SHA-256 `740cb339cc20cdbd44faf875add2f0acd61cdc8929082aeedeb2cd33c1279591`.
-
-**Development progress.** 24d 0h 15m 14s of recorded work · 50% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-884) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_884.md).

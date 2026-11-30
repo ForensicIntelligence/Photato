@@ -4,20 +4,21 @@ Build 893 registers 812 primary menu paths, 56 tools and 309 native API commands
 3,143 control constructions across 249 application files.
 Dynamic menus, conditional controls and supported settings still need reconciliation. [Inventory record](OUTPUT_CONTROL_INVENTORY_893.json)
 
-Build 893 has 31 recorded cases. Eighteen pass and thirteen fall below the threshold.
+Build 894 has 33 recorded cases. Twenty-one pass and twelve fall below the threshold.
 
 | Measured operation | Cases | Evidence |
 | --- | ---: | --- |
 | RGB8 red-channel Normal Fill | 5 | All 30,720 layer pixels exact on both architectures |
-| Add, Subtract and Intersect on Load Selection | 9 | Exact quantized coverage at document depths 8, 16 and 32 |
+| Add, Subtract and Intersect on Load Selection | 9 | Exact coverage at document depths 8, 16 and 32 |
 | Add, Subtract and Intersect on Save Selection | 3 | Exact RGB8 channel coverage |
 | Field Blur at 5 pixels | 1 | All 10,000 output mask samples exact |
+| Opaque RGB16 PNG round trip, clockwise quarter turn and TIFF copy | 3 | All 65,536 output pixels exact in each case |
 | HEIC Camera Raw import and Lens Blur | 8 | Below the exact threshold |
-| Arbitrary RGB16 canvas rotation | 3 | Matching canvas dimensions and RGB16 sample differences at all angles tested |
-| RGB16 PNG Open and Save a Copy, with and without a quarter turn | 2 | Below the exact threshold. Both editors preserve the samples across their own quarter turns |
+| Oblique RGB16 canvas rotation | 3 | Matching dimensions and remaining RGB16 sample differences |
+| RGB16 PNG with explicit opacity | 1 | Import-to-export sample differences |
 
-Prior matching cases were replayed on both optimized architectures. Independent RGB16 cases used the Apple Silicon candidate.
-Desktop, API, file interchange and further input cases still need evidence. [Build 893 qualification](SOURCE_PUBLICATION_893.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
+Coverage still needs the context-dependent settings, additional formats and the two API entry points wherever supported.
+[Build 894 qualification](SOURCE_PUBLICATION_894.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
 
 ## Acceptance
 

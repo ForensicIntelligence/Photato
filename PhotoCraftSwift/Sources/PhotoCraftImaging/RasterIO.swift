@@ -248,19 +248,20 @@ public enum RasterIO {
     try PNGRestrictedStorage.read(data, name: name, requirePagedRGB: true)
   }
 
-  /// ImageIO exposes straight integer PNG samples. Reading them directly keeps
-  /// RGB under zero alpha, which drawing into a premultiplied context discards.
+  /// ImageIO exposes unassociated integer PNG samples, including RGB under zero alpha.
   private static func straightPNGSurface(_ image: CGImage, depth: PixelDepth, space: CGColorSpace) throws -> Surface? {
-    guard depth == .u8 || depth == .u16, let sourceSpace = image.colorSpace,
-      sourceSpace.model == .rgb, space.model == .rgb, image.decode == nil,
-      !image.isMask, image.alphaInfo == .last, !image.bitmapInfo.contains(.floatComponents)
+    let hasAlpha = image.alphaInfo == .last
+    let opaqueRGB16 = depth == .u16 && image.alphaInfo == .none
+    guard (depth == .u8 || depth == .u16) && (hasAlpha || opaqueRGB16),
+      let sourceSpace = image.colorSpace, sourceSpace.model == .rgb, space.model == .rgb,
+      image.decode == nil, !image.isMask, !image.bitmapInfo.contains(.floatComponents)
     else { return nil }
     if sourceSpace != space {
       guard let sourceProfile = sourceSpace.copyICCData() as Data?, let targetProfile = space.copyICCData() as Data?,
         sourceProfile == targetProfile else { return nil }
     }
     let componentBytes = depth == .u8 ? 1 : 2
-    let pixelBytes = 4 * componentBytes
+    let pixelBytes = (hasAlpha ? 4 : 3) * componentBytes
     let order = image.bitmapInfo.intersection(.byteOrderMask)
     guard image.bitsPerComponent == componentBytes * 8, image.bitsPerPixel == pixelBytes * 8,
       depth == .u8 || order == .byteOrder16Little || order == .byteOrder16Big else { return nil }
@@ -275,7 +276,14 @@ public enum RasterIO {
       func sample(_ offset: Int) -> Float {
         if depth == .u8 { return Float(bytes[offset]) / 255 }
         let word = bytes.loadUnaligned(fromByteOffset: offset, as: UInt16.self)
-        return Float(order == .byteOrder16Little ? UInt16(littleEndian: word) : UInt16(bigEndian: word)) / 65535
+        let value = order == .byteOrder16Little ? UInt16(littleEndian: word) : UInt16(bigEndian: word)
+        if opaqueRGB16 {
+          // An exhaustive Photoshop RGB16 PNG round trip maps all 65,536 codes
+          // to its working grid by truncation, including 65,535 to 32,767.
+          let working = Int(value >> 1)
+          return Float((working * 65_535 + 16_384) / 32_768) / 65_535
+        }
+        return Float(value) / 65_535
       }
       func patch(_ area: IntRect) throws -> Surface {
         var result = try Surface(width: area.width, height: area.height, depth: depth)
@@ -285,7 +293,7 @@ public enum RasterIO {
           for x in 0..<area.width {
             let offset = row + x * pixelBytes
             let pixel = Pixel(sample(offset), sample(offset + componentBytes),
-              sample(offset + 2 * componentBytes), sample(offset + 3 * componentBytes))
+              sample(offset + 2 * componentBytes), hasAlpha ? sample(offset + 3 * componentBytes) : 1)
             if pixel != .clear { result.setPixel(x: x, y: y, pixel) }
           }
         }

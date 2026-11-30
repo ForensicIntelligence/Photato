@@ -149,6 +149,39 @@ final class AutomationOpeningTests: XCTestCase {
       }
     }
   }
+  @MainActor func testOpaqueRGB16PNGUsesTheSameWorkingSamplesOnDesktopAndHTTP() async throws {
+    // Independent RGB16 PNG with samples on both sides of the half-grid and white endpoint.
+    let png = try XCTUnwrap(Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAQAAAABEAIAAAAmzkTZAAAAAXNSR0IArs4c6QAAACBJREFUeJwFwYEBACAIw7AC/u0e15JApZRO+6+BAY5vAW47CQPo0J0RAAAAAElFTkSuQmCC"))
+    let expectedWords: [UInt16] = [
+      0, 32768, 65533, 65535, 2, 32769, 65533, 65535,
+      32766, 32768, 2, 65535, 0, 4, 65531, 65535,
+    ]
+    let expectedBytes = expectedWords.map(\.littleEndian).withUnsafeBytes { Data($0) }
+    let url = FileManager.default.temporaryDirectory
+      .appendingPathComponent("Photato-\(UUID()).png")
+    try png.write(to: url, options: .withoutOverwriting)
+    defer { try? FileManager.default.removeItem(at: url) }
+
+    func check(_ model: CraftDocument) throws {
+      XCTAssertEqual(model.depth, .u16)
+      XCTAssertEqual(model.width, 4)
+      XCTAssertEqual(model.height, 1)
+      guard case .raster(let pixels) = try XCTUnwrap(model.layers.first).content else {
+        return XCTFail("Expected one editable RGB16 layer.")
+      }
+      XCTAssertEqual(try pixels.rgbaData(depth: .u16), expectedBytes)
+    }
+
+    try check(PreparedLocalDocument.read(url, format: .automatic).model)
+    try await AutomationTests().withService(pressedMouseButtons: { 0 }) { service, original in
+      defer { for document in service.controller.documents where document !== original { document.close() } }
+      service.setDocumentTransfersEnabled(true)
+      let reply = try await upload(service, bytes: png, type: "image/png", format: "png")
+      XCTAssertEqual(reply.0.statusCode, 201, String(decoding: reply.1, as: UTF8.self))
+      try check(XCTUnwrap(service.shares.last?.document?.store.document))
+    }
+  }
+
   @MainActor func testGrayscalePNGImportAndDownloadPreserveTheNativePlanes() async throws {
     let helper = AutomationTests()
     try await helper.withService(pressedMouseButtons: { 0 }) { service, original in

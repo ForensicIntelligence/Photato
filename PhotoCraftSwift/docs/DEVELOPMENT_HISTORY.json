@@ -11507,6 +11507,13 @@
       "link": "DEVLOG.md#dev-step-893",
       "section_sha256": "5443d7d3df07636cbf446fedff354f237d9caf14fe0bfa3dc3b810d973e4beb1",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-894",
+      "title": "2026-11-29 \u2014 Step 894 \u2014 Match opaque RGB16 PNG imports to Photoshop samples",
+      "link": "DEVLOG.md#dev-step-894",
+      "section_sha256": "74c20d676188573274327a0de563e3c0927178834ca4b2c93c5a77e02f43ca84",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14342,8 +14349,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "5477b573e21d07df8a85b6aba03191df8a141abc28d35ce73b11121eeb9d60af",
-      "bytes": 200316,
+      "sha256": "61d0ed54a7950a634371a481e745418507535ad5fc628340e45e0e85095106cc",
+      "bytes": 200461,
       "rolling_current_snapshot": false
     },
     {
@@ -16064,8 +16071,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "1864cba2fd828c892936b106371bf39415b5aa72f8644f495743fd20614a0ecd",
-      "bytes": 815673,
+      "sha256": "29f3c77b163c2e1f2beae76d8fb8ad43e8921b598f241e2a1642dde0f35f2e9d",
+      "bytes": 815897,
       "rolling_current_snapshot": false
     },
     {
@@ -17006,8 +17013,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "c9fa6ddbb625fe97570c2508780f70b2b3527c5df0cb50b89a237fc8d0d7a756",
-      "bytes": 247840,
+      "sha256": "d07bd41f9c8f3a98589775c987a209eb3c09a7d7e1c2da084d689941b91f4f01",
+      "bytes": 248088,
       "rolling_current_snapshot": false
     },
     {
@@ -17084,14 +17091,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "52f1a6da13d5fa7eb03dcac25284121f23a2e336aaf0ec086ec3194eb8e8bc08",
-      "bytes": 1214711,
+      "sha256": "c6f8b4e9400a4ef67d9b101f765207fc902dfbdba9172b1e470220131684fa2b",
+      "bytes": 1215575,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "41ac6fcd962d95b777195b3aadf4058d155421c3b64e02f45fef281bdd29c9fe",
-      "bytes": 5402594,
+      "sha256": "3c74b5d7d09a57f89526aca1306d4a56b5dc9e0716ff453252f76ae22fd3e152",
+      "bytes": 5403706,
       "rolling_current_snapshot": false
     },
     {
@@ -20240,14 +20247,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "34694786f699c19926366dbf2793b461c5b53c7b2b2de5232a94f236e4e29c65",
-      "bytes": 3623,
+      "sha256": "bdf16ba0fd06967f047ab1c87d69b74caf58510794eb25f7ebc09df29cf663d5",
+      "bytes": 3544,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "b134a548661e1a8cac7088d60caceb9ba31337f5c587601df139551db212833e",
-      "bytes": 25005,
+      "sha256": "25355067296c1fd79fe19734c1c8134d145eec1fe35c87428eb2d0e8c23cb622",
+      "bytes": 26588,
       "rolling_current_snapshot": false
     },
     {
@@ -25867,6 +25874,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_894.json",
+      "sha256": "e2ab58aaea1da97dd23d4657110fecd389364de9ca6e16f636afdae3b148ad4b",
+      "bytes": 103064,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_894.md",
+      "sha256": "8110a98180b1dedb1f88df1ac49b2e53f5c5476580f1af228709e166e30c0322",
+      "bytes": 1940,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26426,8 +26445,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "cc9442e914d00a331c0b4ae3673675c9abd695e9f1df78c504b40d7ecf311adf",
-      "bytes": 545341,
+      "sha256": "a04fa4dab1a94688daf21a97371fe19e131613981c2ee87a7b6f281d502ccfaa",
+      "bytes": 545483,
       "rolling_current_snapshot": false
     },
     {
@@ -28940,8 +28959,8 @@
     }
   ],
   "counts": {
-    "milestones": 893,
-    "evidence_files": 2435,
+    "milestones": 894,
+    "evidence_files": 2437,
     "logs": 0,
     "missing_explicit_references": 704
   }

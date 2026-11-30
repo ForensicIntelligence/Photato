@@ -171,13 +171,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:893 -->
+<!-- current-status-step:894 -->
 
-The Arbitrary canvas rotation sheet accepts an angle and direction, previews the expanded size and commits one undoable edit. The native API and Actions use the same rotation. Quarter turns preserve existing pixel positions without interpolation.
+Opening an opaque RGB16 PNG now uses the measured Photoshop working sample conversion. The desktop and authenticated Photato import route share the native decoder.
 
-Three oblique RGB16 references match the Photoshop canvas dimensions and fall below the exact output threshold. The full-range RGB16 PNG chart also exposed an import-to-output working-sample difference even when the edit only permutes pixels. Unedited Photoshop and Photato each preserve their own output samples across the exact quarter turn.
+The full-range test matches all 65,536 pixels in the unedited PNG, the 90° clockwise rotation and a TIFF copy. Separate checks found remaining RGB16 transparency and oblique rotation differences.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-893) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_893.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-894) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_894.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 <!-- current-status:end -->
 
@@ -1277,5 +1277,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 891 | [Open HEIC in Camera Raw at 16-bit working depth](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-891) |
 | 2026-11-29 | 892 | [Refine Lens Blur defocus and expand the output audit](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-892) |
 | 2026-11-29 | 893 | [Add arbitrary canvas rotation and audit RGB16 output](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-893) |
+| 2026-11-29 | 894 | [Match opaque RGB16 PNG imports to Photoshop samples](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-894) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

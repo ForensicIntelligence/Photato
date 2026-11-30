@@ -1,3 +1,15 @@
+## 2026-11-29 — Step 894 — Match opaque RGB16 PNG imports to Photoshop samples
+
+Opening an opaque RGB16 PNG now uses the measured Photoshop working sample conversion. The desktop and authenticated Photato import route share the native decoder.
+
+The full-range test matches all 65,536 pixels in the unedited PNG, the 90° clockwise rotation and a TIFF copy. Separate checks found remaining RGB16 transparency and oblique rotation differences.
+
+The Xcode Debug build and 14 focused checks passed. All 698 selected optimized tests passed on each architecture, including 102 recent tests. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `b34445c25f9ec23f670df1a42d2e7081cd73634560cd1060e18d03aabbf81728`.
+
+**Development progress.** 24d 5h 1m 56s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-894) · [Qualification](SOURCE_PUBLICATION_894.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-29 — Step 893 — Add arbitrary canvas rotation and audit RGB16 output
 
 The Arbitrary canvas rotation sheet accepts an angle and direction, previews the expanded size and commits one undoable edit. The native API and Actions use the same rotation. Quarter turns preserve existing pixel positions without interpolation.
@@ -3835,13 +3847,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:893 -->
+<!-- current-status-step:894 -->
 
-The Arbitrary canvas rotation sheet accepts an angle and direction, previews the expanded size and commits one undoable edit. The native API and Actions use the same rotation. Quarter turns preserve existing pixel positions without interpolation.
+Opening an opaque RGB16 PNG now uses the measured Photoshop working sample conversion. The desktop and authenticated Photato import route share the native decoder.
 
-Three oblique RGB16 references match the Photoshop canvas dimensions and fall below the exact output threshold. The full-range RGB16 PNG chart also exposed an import-to-output working-sample difference even when the edit only permutes pixels. Unedited Photoshop and Photato each preserve their own output samples across the exact quarter turn.
+The full-range test matches all 65,536 pixels in the unedited PNG, the 90° clockwise rotation and a TIFF copy. Separate checks found remaining RGB16 transparency and oblique rotation differences.
 
-[Development record](DEVLOG.md#dev-step-893) · [Qualification](SOURCE_PUBLICATION_893.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-894) · [Qualification](SOURCE_PUBLICATION_894.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <!-- current-status:end -->
 
@@ -4941,6 +4953,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-29 | 891 | [Open HEIC in Camera Raw at 16-bit working depth](DEVLOG.md#dev-step-891) |
 | 2026-11-29 | 892 | [Refine Lens Blur defocus and expand the output audit](DEVLOG.md#dev-step-892) |
 | 2026-11-29 | 893 | [Add arbitrary canvas rotation and audit RGB16 output](DEVLOG.md#dev-step-893) |
+| 2026-11-29 | 894 | [Match opaque RGB16 PNG imports to Photoshop samples](DEVLOG.md#dev-step-894) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

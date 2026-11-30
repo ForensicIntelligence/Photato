@@ -912,7 +912,22 @@ For a readable account of the project from the beginning, see [Photato developme
 | 891 | 2026-11-29 | [Open HEIC in Camera Raw at 16-bit working depth](#dev-step-891) |
 | 892 | 2026-11-29 | [Refine Lens Blur defocus and expand the output audit](#dev-step-892) |
 | 893 | 2026-11-29 | [Add arbitrary canvas rotation and audit RGB16 output](#dev-step-893) |
+| 894 | 2026-11-29 | [Match opaque RGB16 PNG imports to Photoshop samples](#dev-step-894) |
 <!-- history-index:end -->
+
+<a id="dev-step-894"></a>
+
+## 2026-11-29 — Step 894 — Match opaque RGB16 PNG imports to Photoshop samples
+
+Opening an opaque RGB16 PNG now uses the measured Photoshop working sample conversion. The desktop and authenticated Photato import route share the native decoder.
+
+The full-range test matches all 65,536 pixels in the unedited PNG, the 90° clockwise rotation and a TIFF copy. Separate checks found remaining RGB16 transparency and oblique rotation differences.
+
+The Xcode Debug build and 14 focused checks passed. All 698 selected optimized tests passed on each architecture, including 102 recent tests. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `b34445c25f9ec23f670df1a42d2e7081cd73634560cd1060e18d03aabbf81728`.
+
+**Development progress.** 24d 5h 1m 56s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-894) · [Qualification](SOURCE_PUBLICATION_894.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-893"></a>
 

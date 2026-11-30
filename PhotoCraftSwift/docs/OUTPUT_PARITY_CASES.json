@@ -32,14 +32,14 @@
   "cases": [
     {
       "id": "camera-raw-heic-calibration-neutral",
-      "build": 893,
+      "build": 894,
       "command": "file.open",
       "control": "File > Open > Camera Raw",
       "adobeReference": "Photoshop 2026, Camera Raw 18.1.1, RGB16 sRGB export",
-      "photatoReference": "Photato build 893, Apple Silicon native engine",
+      "photatoReference": "Photato build 894, Apple Silicon native engine",
       "source": "Calibration",
       "settings": {},
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "adobePNG_SHA256": "3becf4b395b62ed349de83dc1e505d4a29cd5c33de8fc551aafe95963376ad96",
       "affectedArea": "whole output",
       "receiptResult": [
@@ -51,11 +51,11 @@
     },
     {
       "id": "camera-raw-heic-calibration-circle25",
-      "build": 893,
+      "build": 894,
       "command": "filter.cameraRaw",
       "control": "Camera Raw > Lens Blur > Blur Amount",
       "adobeReference": "Photoshop 2026, Camera Raw 18.1.1, RGB16 sRGB export",
-      "photatoReference": "Photato build 893, Apple Silicon native engine",
+      "photatoReference": "Photato build 894, Apple Silicon native engine",
       "source": "Calibration",
       "settings": {
         "Version": "1",
@@ -77,7 +77,7 @@
         "BokehRotation": "0",
         "SphericalAberration": "0"
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "adobePNG_SHA256": "f1058967e5a15f4545bc291c228ad3bb5bba98fe61bbf05210ffaf3558a05d3a",
       "receiptResult": [
         "opticalComparison",
@@ -88,11 +88,11 @@
     },
     {
       "id": "camera-raw-heic-calibration-circle50",
-      "build": 893,
+      "build": 894,
       "command": "filter.cameraRaw",
       "control": "Camera Raw > Lens Blur > Blur Amount",
       "adobeReference": "Photoshop 2026, Camera Raw 18.1.1, RGB16 sRGB export",
-      "photatoReference": "Photato build 893, Apple Silicon native engine",
+      "photatoReference": "Photato build 894, Apple Silicon native engine",
       "source": "Calibration",
       "settings": {
         "Version": "1",
@@ -114,7 +114,7 @@
         "BokehRotation": "0",
         "SphericalAberration": "0"
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "adobePNG_SHA256": "66ab06e0b83388f38fa7d540b0eeb9745fffd4a85d90732b25b3fb1ad1718fcf",
       "receiptResult": [
         "opticalComparison",
@@ -125,11 +125,11 @@
     },
     {
       "id": "camera-raw-heic-calibration-circle100",
-      "build": 893,
+      "build": 894,
       "command": "filter.cameraRaw",
       "control": "Camera Raw > Lens Blur > Blur Amount",
       "adobeReference": "Photoshop 2026, Camera Raw 18.1.1, RGB16 sRGB export",
-      "photatoReference": "Photato build 893, Apple Silicon native engine",
+      "photatoReference": "Photato build 894, Apple Silicon native engine",
       "source": "Calibration",
       "settings": {
         "Version": "1",
@@ -151,7 +151,7 @@
         "BokehRotation": "0",
         "SphericalAberration": "0"
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "adobePNG_SHA256": "f0d645bc8637f7faa79b9f62c774148f932d2ec20b1c3ca6a4bf9ca884f315e1",
       "receiptResult": [
         "opticalComparison",
@@ -162,14 +162,14 @@
     },
     {
       "id": "camera-raw-heic-holdout-neutral",
-      "build": 893,
+      "build": 894,
       "command": "file.open",
       "control": "File > Open > Camera Raw",
       "adobeReference": "Photoshop 2026, Camera Raw 18.1.1, RGB16 sRGB export",
-      "photatoReference": "Photato build 893, Apple Silicon native engine",
+      "photatoReference": "Photato build 894, Apple Silicon native engine",
       "source": "Holdout",
       "settings": {},
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "adobePNG_SHA256": "d704b78a1e167313d5acdc915296532dd4bf6e2f625619806e7c9c300a8aa3e5",
       "affectedArea": "whole output",
       "receiptResult": [
@@ -181,11 +181,11 @@
     },
     {
       "id": "camera-raw-heic-holdout-circle50",
-      "build": 893,
+      "build": 894,
       "command": "filter.cameraRaw",
       "control": "Camera Raw > Lens Blur > Blur Amount",
       "adobeReference": "Photoshop 2026, Camera Raw 18.1.1, RGB16 sRGB export",
-      "photatoReference": "Photato build 893, Apple Silicon native engine",
+      "photatoReference": "Photato build 894, Apple Silicon native engine",
       "source": "Holdout",
       "settings": {
         "Version": "1",
@@ -207,7 +207,7 @@
         "BokehRotation": "0",
         "SphericalAberration": "0"
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "adobePNG_SHA256": "9186528502a00964a1f5d4fe3b5fb7687e3730f814b2c9f026cbc172cc4b09df",
       "receiptResult": [
         "opticalComparison",
@@ -218,17 +218,17 @@
     },
     {
       "id": "rgb8-red-channel-normal-fill-component-red-white",
-      "build": 893,
+      "build": 894,
       "command": "edit.fill",
       "control": "Channels > Red, Edit > Fill > Normal",
       "adobeReference": "Photoshop 2026 version 27.2.0, saved PSD layer planes",
-      "photatoReference": "Photato build 893, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
+      "photatoReference": "Photato build 894, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
       "settings": {
         "opacity": 1,
         "value": 1,
         "bitsPerChannel": 8
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "rgb8RedChannelFill",
         "cases",
@@ -237,17 +237,17 @@
     },
     {
       "id": "rgb8-red-channel-normal-fill-component-red-white-50",
-      "build": 893,
+      "build": 894,
       "command": "edit.fill",
       "control": "Channels > Red, Edit > Fill > Normal",
       "adobeReference": "Photoshop 2026 version 27.2.0, saved PSD layer planes",
-      "photatoReference": "Photato build 893, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
+      "photatoReference": "Photato build 894, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
       "settings": {
         "opacity": 0.5,
         "value": 1,
         "bitsPerChannel": 8
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "rgb8RedChannelFill",
         "cases",
@@ -256,17 +256,17 @@
     },
     {
       "id": "rgb8-red-channel-normal-fill-ramp-red-white-50",
-      "build": 893,
+      "build": 894,
       "command": "edit.fill",
       "control": "Channels > Red, Edit > Fill > Normal",
       "adobeReference": "Photoshop 2026 version 27.2.0, saved PSD layer planes",
-      "photatoReference": "Photato build 893, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
+      "photatoReference": "Photato build 894, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
       "settings": {
         "opacity": 0.5,
         "value": 1,
         "bitsPerChannel": 8
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "rgb8RedChannelFill",
         "cases",
@@ -275,17 +275,17 @@
     },
     {
       "id": "rgb8-red-channel-normal-fill-ramp-red-white-33",
-      "build": 893,
+      "build": 894,
       "command": "edit.fill",
       "control": "Channels > Red, Edit > Fill > Normal",
       "adobeReference": "Photoshop 2026 version 27.2.0, saved PSD layer planes",
-      "photatoReference": "Photato build 893, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
+      "photatoReference": "Photato build 894, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
       "settings": {
         "opacity": 0.33,
         "value": 1,
         "bitsPerChannel": 8
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "rgb8RedChannelFill",
         "cases",
@@ -294,17 +294,17 @@
     },
     {
       "id": "rgb8-red-channel-normal-fill-ramp-red-black-50",
-      "build": 893,
+      "build": 894,
       "command": "edit.fill",
       "control": "Channels > Red, Edit > Fill > Normal",
       "adobeReference": "Photoshop 2026 version 27.2.0, saved PSD layer planes",
-      "photatoReference": "Photato build 893, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
+      "photatoReference": "Photato build 894, optimized native Fill engine on Apple Silicon and Intel under Rosetta",
       "settings": {
         "opacity": 0.5,
         "value": 0,
         "bitsPerChannel": 8
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "rgb8RedChannelFill",
         "cases",
@@ -313,7 +313,7 @@
     },
     {
       "id": "camera-raw-heic-holdout-circle0active",
-      "build": 893,
+      "build": 894,
       "command": "filter.cameraRaw",
       "control": "Camera Raw > Lens Blur > Blur Amount",
       "source": "Holdout",
@@ -338,9 +338,9 @@
         "SphericalAberration": "0"
       },
       "adobeReference": "Photoshop 2026, Camera Raw 18.1.1, RGB16 sRGB export",
-      "photatoReference": "Photato build 893, Apple Silicon native engine",
+      "photatoReference": "Photato build 894, Apple Silicon native engine",
       "adobePNG_SHA256": "3fbe0ed2b2bf5122d2119a6c52ed1c751a923e3b29f27545f4dd59546512f5e2",
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "opticalComparison",
         "Owned-Lens-Depth-Holdout",
@@ -351,7 +351,7 @@
     },
     {
       "id": "camera-raw-heic-holdout-circle1active",
-      "build": 893,
+      "build": 894,
       "command": "filter.cameraRaw",
       "control": "Camera Raw > Lens Blur > Blur Amount",
       "source": "Holdout",
@@ -376,9 +376,9 @@
         "SphericalAberration": "0"
       },
       "adobeReference": "Photoshop 2026, Camera Raw 18.1.1, RGB16 sRGB export",
-      "photatoReference": "Photato build 893, Apple Silicon native engine",
+      "photatoReference": "Photato build 894, Apple Silicon native engine",
       "adobePNG_SHA256": "2116deaf81fb828ba30044378ef2fe3b9c5bc7f935ac599994f894ae0018344a",
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "opticalComparison",
         "Owned-Lens-Depth-Holdout",
@@ -388,16 +388,16 @@
     },
     {
       "id": "saved-selection-load-add-8",
-      "build": 893,
+      "build": 894,
       "command": "select.loadSelection",
       "control": "Select > Load Selection > Add",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 893, quantized selection coverage, both architectures",
+      "photatoReference": "Photato build 894, quantized selection coverage, both architectures",
       "settings": {
         "mode": "add",
         "documentDepth": 8
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "load-add-8"
@@ -405,16 +405,16 @@
     },
     {
       "id": "saved-selection-load-subtract-8",
-      "build": 893,
+      "build": 894,
       "command": "select.loadSelection",
       "control": "Select > Load Selection > Subtract",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 893, quantized selection coverage, both architectures",
+      "photatoReference": "Photato build 894, quantized selection coverage, both architectures",
       "settings": {
         "mode": "subtract",
         "documentDepth": 8
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "load-subtract-8"
@@ -422,16 +422,16 @@
     },
     {
       "id": "saved-selection-load-intersect-8",
-      "build": 893,
+      "build": 894,
       "command": "select.loadSelection",
       "control": "Select > Load Selection > Intersect",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 893, quantized selection coverage, both architectures",
+      "photatoReference": "Photato build 894, quantized selection coverage, both architectures",
       "settings": {
         "mode": "intersect",
         "documentDepth": 8
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "load-intersect-8"
@@ -439,16 +439,16 @@
     },
     {
       "id": "saved-selection-load-add-16",
-      "build": 893,
+      "build": 894,
       "command": "select.loadSelection",
       "control": "Select > Load Selection > Add",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 893, quantized selection coverage, both architectures",
+      "photatoReference": "Photato build 894, quantized selection coverage, both architectures",
       "settings": {
         "mode": "add",
         "documentDepth": 16
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "load-add-16"
@@ -456,16 +456,16 @@
     },
     {
       "id": "saved-selection-load-subtract-16",
-      "build": 893,
+      "build": 894,
       "command": "select.loadSelection",
       "control": "Select > Load Selection > Subtract",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 893, quantized selection coverage, both architectures",
+      "photatoReference": "Photato build 894, quantized selection coverage, both architectures",
       "settings": {
         "mode": "subtract",
         "documentDepth": 16
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "load-subtract-16"
@@ -473,16 +473,16 @@
     },
     {
       "id": "saved-selection-load-intersect-16",
-      "build": 893,
+      "build": 894,
       "command": "select.loadSelection",
       "control": "Select > Load Selection > Intersect",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 893, quantized selection coverage, both architectures",
+      "photatoReference": "Photato build 894, quantized selection coverage, both architectures",
       "settings": {
         "mode": "intersect",
         "documentDepth": 16
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "load-intersect-16"
@@ -490,16 +490,16 @@
     },
     {
       "id": "saved-selection-load-add-32",
-      "build": 893,
+      "build": 894,
       "command": "select.loadSelection",
       "control": "Select > Load Selection > Add",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 893, quantized selection coverage, both architectures",
+      "photatoReference": "Photato build 894, quantized selection coverage, both architectures",
       "settings": {
         "mode": "add",
         "documentDepth": 32
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "load-add-32"
@@ -507,16 +507,16 @@
     },
     {
       "id": "saved-selection-load-subtract-32",
-      "build": 893,
+      "build": 894,
       "command": "select.loadSelection",
       "control": "Select > Load Selection > Subtract",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 893, quantized selection coverage, both architectures",
+      "photatoReference": "Photato build 894, quantized selection coverage, both architectures",
       "settings": {
         "mode": "subtract",
         "documentDepth": 32
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "load-subtract-32"
@@ -524,16 +524,16 @@
     },
     {
       "id": "saved-selection-load-intersect-32",
-      "build": 893,
+      "build": 894,
       "command": "select.loadSelection",
       "control": "Select > Load Selection > Intersect",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 893, quantized selection coverage, both architectures",
+      "photatoReference": "Photato build 894, quantized selection coverage, both architectures",
       "settings": {
         "mode": "intersect",
         "documentDepth": 32
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "load-intersect-32"
@@ -541,16 +541,16 @@
     },
     {
       "id": "saved-selection-save-add-8",
-      "build": 893,
+      "build": 894,
       "command": "select.saveSelection",
       "control": "Select > Save Selection > Add",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 893, quantized selection coverage, both architectures",
+      "photatoReference": "Photato build 894, quantized selection coverage, both architectures",
       "settings": {
         "mode": "add",
         "documentDepth": 8
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "save-add-8"
@@ -558,16 +558,16 @@
     },
     {
       "id": "saved-selection-save-subtract-8",
-      "build": 893,
+      "build": 894,
       "command": "select.saveSelection",
       "control": "Select > Save Selection > Subtract",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 893, quantized selection coverage, both architectures",
+      "photatoReference": "Photato build 894, quantized selection coverage, both architectures",
       "settings": {
         "mode": "subtract",
         "documentDepth": 8
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "save-subtract-8"
@@ -575,16 +575,16 @@
     },
     {
       "id": "saved-selection-save-intersect-8",
-      "build": 893,
+      "build": 894,
       "command": "select.saveSelection",
       "control": "Select > Save Selection > Intersect",
       "adobeReference": "Photoshop 2026 version 27.2.0, owned saved selection comparison",
-      "photatoReference": "Photato build 893, quantized selection coverage, both architectures",
+      "photatoReference": "Photato build 894, quantized selection coverage, both architectures",
       "settings": {
         "mode": "intersect",
         "documentDepth": 8
       },
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "save-intersect-8"
@@ -592,16 +592,16 @@
     },
     {
       "id": "field-blur-save-mask-5",
-      "build": 893,
+      "build": 894,
       "command": "filter.blurGallery.fieldBlur",
       "control": "Field Blur > Save Mask to Channels",
       "adobeReference": "Photoshop 2026, owned 100 \u00d7 100 test",
-      "photatoReference": "Photato build 893, mask samples, both architectures",
+      "photatoReference": "Photato build 894, mask samples, both architectures",
       "settings": {
         "amount": 5
       },
       "affectedArea": "whole output",
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "savedSelectionAndFieldMasks",
         "field-5"
@@ -609,7 +609,7 @@
     },
     {
       "id": "rotation-rgb16-clockwise30",
-      "build": 893,
+      "build": 894,
       "command": "image.rotation.arbitrary",
       "control": "Image > Image Rotation > Arbitrary",
       "source": "Owned 960 \u00d7 640 RGB16 chart",
@@ -622,9 +622,9 @@
         "resolutionPPI": 300
       },
       "adobeReference": "Photoshop 2026 lossless RGB16 sRGB Save a Copy",
-      "photatoReference": "Photato build 893 native Swift sampling and RGB16 rendering on Apple Silicon",
+      "photatoReference": "Photato build 894 native Swift sampling and RGB16 rendering on Apple Silicon",
       "adobePNG_SHA256": "e8a7ad98e46b98f72f77c8cc2bf1202a5af5ff0c37e1e30ef81907592f39015e",
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "arbitraryRotation",
         "results",
@@ -634,7 +634,7 @@
     },
     {
       "id": "rotation-rgb16-counterclockwise30",
-      "build": 893,
+      "build": 894,
       "command": "image.rotation.arbitrary",
       "control": "Image > Image Rotation > Arbitrary",
       "source": "Owned 960 \u00d7 640 RGB16 chart",
@@ -647,9 +647,9 @@
         "resolutionPPI": 300
       },
       "adobeReference": "Photoshop 2026 lossless RGB16 sRGB Save a Copy",
-      "photatoReference": "Photato build 893 native Swift sampling and RGB16 rendering on Apple Silicon",
+      "photatoReference": "Photato build 894 native Swift sampling and RGB16 rendering on Apple Silicon",
       "adobePNG_SHA256": "a29812d804fe0602c689aea31988a3f3b1898ddee3b72795190df825bfbeeb0a",
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "arbitraryRotation",
         "results",
@@ -659,7 +659,7 @@
     },
     {
       "id": "rotation-rgb16-clockwise17p5",
-      "build": 893,
+      "build": 894,
       "command": "image.rotation.arbitrary",
       "control": "Image > Image Rotation > Arbitrary",
       "source": "Owned 960 \u00d7 640 RGB16 chart",
@@ -672,9 +672,9 @@
         "resolutionPPI": 300
       },
       "adobeReference": "Photoshop 2026 lossless RGB16 sRGB Save a Copy",
-      "photatoReference": "Photato build 893 native Swift sampling and RGB16 rendering on Apple Silicon",
+      "photatoReference": "Photato build 894 native Swift sampling and RGB16 rendering on Apple Silicon",
       "adobePNG_SHA256": "c78b91035704e9a9157941787b6b5b0ebad9722952d2c616019ef30072271153",
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "arbitraryRotation",
         "results",
@@ -684,7 +684,7 @@
     },
     {
       "id": "rgb16-png-unedited",
-      "build": 893,
+      "build": 894,
       "command": "file.open",
       "control": "File > Open and Save a Copy",
       "source": "Owned 256 \u00d7 256 RGB16 chart with every component level",
@@ -693,18 +693,18 @@
         "depth": 16
       },
       "adobeReference": "Photoshop 2026 RGB16 Save a Copy",
-      "photatoReference": "Photato build 893 Swift RGB16 renderer on Apple Silicon",
+      "photatoReference": "Photato build 894 Swift RGB16 renderer on Apple Silicon",
       "adobePNG_SHA256": "d63c3491c52275d4fe3cbf0e78e45556468d832295035b54b5e81295c6688639",
       "affectedArea": "whole output",
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "exhaustivePNG16",
-        "adobeVersusPhotato"
+        "Unedited"
       ]
     },
     {
       "id": "rgb16-png-clockwise90",
-      "build": 893,
+      "build": 894,
       "command": "image.imageRotation.90cw",
       "control": "Image > Image Rotation > 90\u00b0 Clockwise",
       "source": "Owned 256 \u00d7 256 RGB16 chart with every component level",
@@ -713,13 +713,57 @@
         "depth": 16
       },
       "adobeReference": "Photoshop 2026 RGB16 Save a Copy",
-      "photatoReference": "Photato build 893 Swift RGB16 renderer on Apple Silicon",
+      "photatoReference": "Photato build 894 Swift RGB16 renderer on Apple Silicon",
       "adobePNG_SHA256": "0b9caa754194c2ec5b142a64348a9da3786000cf8d4ee29f8006835ad3882c7a",
       "affectedArea": "whole output",
-      "receipt": "SOURCE_PUBLICATION_893.json",
+      "receipt": "SOURCE_PUBLICATION_894.json",
       "receiptResult": [
         "exhaustivePNG16",
-        "adobeVersusPhotato"
+        "Clockwise90"
+      ]
+    },
+    {
+      "id": "rgb16-formats-tiff",
+      "build": 894,
+      "command": "file.saveACopy",
+      "control": "File > Save a Copy > TIFF",
+      "source": "Owned 256 \u00d7 256 opaque RGB16 PNG chart",
+      "settings": {
+        "depth": 16,
+        "profile": "sRGB IEC61966-2.1",
+        "compression": "none",
+        "packing": "interleaved",
+        "byteOrder": "bigEndian"
+      },
+      "adobeReference": "Photoshop 2026, lossless full-range sample reference",
+      "photatoReference": "Photato build 894, native Swift file output on Apple Silicon",
+      "adobeFileSHA256": "087709541f4c0d2cc9b67ed3886ad0e4213bc2cc620e59aded12e2265fbe4a40",
+      "affectedArea": "whole output",
+      "receipt": "SOURCE_PUBLICATION_894.json",
+      "receiptResult": [
+        "formatOutputs",
+        "tiff"
+      ]
+    },
+    {
+      "id": "rgb16-formats-rgbapng",
+      "build": 894,
+      "command": "file.open",
+      "control": "File > Open and Save a Copy > RGBA16 PNG",
+      "source": "Owned 256 \u00d7 256 RGB16 PNG with an explicit opacity plane",
+      "settings": {
+        "depth": 16,
+        "profile": "sRGB IEC61966-2.1",
+        "alpha": true
+      },
+      "adobeReference": "Photoshop 2026, lossless full-range sample reference",
+      "photatoReference": "Photato build 894, native Swift file output on Apple Silicon",
+      "adobeFileSHA256": "a143e0b06593cf2d772d0925ea559a1520199f51e4feee4ca64363ba682beb55",
+      "affectedArea": "whole output",
+      "receipt": "SOURCE_PUBLICATION_894.json",
+      "receiptResult": [
+        "formatOutputs",
+        "rgbaPNG"
       ]
     }
   ]

@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 894.** Opaque RGB16 PNG opens with the tested Photoshop sample conversion. [Qualification](docs/SOURCE_PUBLICATION_894.md).
+
 **Source checkpoint 893.** Arbitrary canvas rotation supports signed angles, Undo and API replay. [Qualification](docs/SOURCE_PUBLICATION_893.md).
 
 **Source checkpoint 892.** Lens Blur uses a revised aperture for new recipes. [Qualification](docs/SOURCE_PUBLICATION_892.md).

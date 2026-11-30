@@ -115,6 +115,57 @@ final class RasterEncodingOptionsTests: XCTestCase {
     }
   }
 
+  func testOpaqueRGB16PNGRoundTripAndExactRotationMatchPhotoshop() throws {
+    // Owned 256 × 256 chart with all 65,536 codes in each component,
+    // captured through Photoshop 2026 Save a Copy.
+    let side = 256
+    let header = PNGRestrictedStorage.number(side) + PNGRestrictedStorage.number(side)
+      + Data([16, 2, 0, 0, 0])
+    let profile = try XCTUnwrap(RasterIO.colorSpace().copyICCData()) as Data
+    let compressedProfile = try RestrictedRasterCompression.deflate(profile)
+    var rows = Data(capacity: side * (1 + side * 6))
+    for y in 0..<side {
+      rows.append(0)
+      for x in 0..<side {
+        let code = y * side + x
+        for value in [code, (code * 445 + 17161) % 65536, 65535 - code] {
+          rows.append(UInt8(value >> 8))
+          rows.append(UInt8(value & 255))
+        }
+      }
+    }
+    let png = PNGRestrictedStorage.signature
+      + PNGRestrictedStorage.chunk("IHDR", header)
+      + PNGRestrictedStorage.chunk("iCCP", Data("sRGB IEC61966-2.1".utf8) + Data([0, 0]) + compressedProfile)
+      + PNGRestrictedStorage.chunk("IDAT", try RestrictedRasterCompression.deflate(rows))
+      + PNGRestrictedStorage.chunk("IEND", Data())
+    let document = try RasterIO.read(png)
+    XCTAssertEqual(document.depth, .u16)
+    XCTAssertEqual(document.workingICC, try XCTUnwrap(image(png).colorSpace?.copyICCData()) as Data)
+    func digestRGB(_ document: CraftDocument) throws -> String {
+      let encoded = try RasterIO.encoded(document)
+      let colorType = encoded[25]
+      let words = try straightPNGSamples(encoded, colorType: colorType)
+      var rgb = words
+      if colorType == 6 {
+        rgb = Data(capacity: side * side * 6)
+        for offset in stride(from: 0, to: words.count, by: 8) {
+          guard words[offset + 6] == 255, words[offset + 7] == 255 else {
+            throw CraftError.invalid("The opaque PNG round trip added transparency.")
+          }
+          rgb.append(words[offset..<(offset + 6)])
+        }
+      } else {
+        XCTAssertEqual(colorType, 2)
+      }
+      return SHA256.hash(data: rgb).map { String(format: "%02x", $0) }.joined()
+    }
+    XCTAssertEqual(try digestRGB(document), "85ba36ac6e594070fe0aa749649c684987d0fbcc91a8a2d8f435ca5053ce0250")
+    var rotated = document
+    try Command.rotateCanvasAngle(.init(degrees: 90)).apply(to: &rotated)
+    XCTAssertEqual(try digestRGB(rotated), "f9f2ed7b62ef6537920aaf42eb788523bf8bd20bfae4201929d4d70332b039f9")
+  }
+
   func testGrayscalePNGKeepsGrayAndOpacityThroughOpenArchiveAndSave() throws {
     let controls: [(bits: UInt8, type: UInt8, input: [UInt8], transparent: [UInt8]?,
       saved: [UInt8], savedType: UInt8)] = [
@@ -304,7 +355,14 @@ final class RasterEncodingOptionsTests: XCTestCase {
     let height = PNGRestrictedStorage.integer(header, 4)
     XCTAssertEqual(header[9], colorType)
     XCTAssertTrue([8, 16].contains(header[8]))
-    let channels = colorType == 6 ? 4 : colorType == 4 ? 2 : 1
+    let channels: Int
+    switch colorType {
+    case 0: channels = 1
+    case 2: channels = 3
+    case 4: channels = 2
+    case 6: channels = 4
+    default: throw CraftError.invalid("Unexpected PNG reference colour type.")
+    }
     let pixelBytes = Int(header[8]) / 8 * channels
     let passes = PNGRestrictedStorage.passes(header[12] == 1)
       .filter { width > $0.0 && height > $0.1 }

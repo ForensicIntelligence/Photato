@@ -5067,3 +5067,5 @@ Prepared Lens Blur recipes include the optional opticalModel field with value `n
 Send `document.rotateArbitrary` to the authenticated Photato command route with signed `degrees` between −359.99 and 359.99. Positive angles turn clockwise. An optional opaque `backgroundColor` array provides four RGBA components, each between 0 and 1. Its default is white. It fills newly exposed pixels of a Background layer. Ordinary layers retain transparency.
 
 The command uses the same expanded-canvas geometry and prepared Undo transaction as Image Rotation > Arbitrary. The existing orthogonal `document.rotate` requests remain available. Oblique transforms require the active document’s guides and artboards to be representable in the rotated coordinates. Bitmap and Indexed rotation retain their existing nearest-neighbour geometry. Rotation is available in native recorded Actions format 82.
+
+Opaque RGB16 PNG imports through `/v1/documents/import` share the desktop PNG working sample conversion. The supported Adobe-compatible action input still accepts RGB8 PNG. [RGB16 qualification](SOURCE_PUBLICATION_894.md).
