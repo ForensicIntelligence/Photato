@@ -11542,6 +11542,13 @@
       "link": "DEVLOG.md#dev-step-898",
       "section_sha256": "7f98ecec8cb3216de3363ad6a7d8ca63ba5bed05d5d9dc9c718207bf0408a955",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-899",
+      "title": "2026-11-29 \u2014 Step 899 \u2014 Customize application menu visibility and colors",
+      "link": "DEVLOG.md#dev-step-899",
+      "section_sha256": "ca1040418220ca2720522afdd7aa163d521aacbef95df247537d19e980e05770",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14377,8 +14384,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "83b0065eb4d90d6218494185c9a8e607b1d73eed2f31f40e0a717fc16129a03b",
-      "bytes": 201079,
+      "sha256": "eea96491103acfb30b085d6529dcf02a68dd8200b859570ef55f207185febc94",
+      "bytes": 201213,
       "rolling_current_snapshot": false
     },
     {
@@ -16099,8 +16106,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "e332100231968d2f276017fa4a7ad3a15fee06e98ec5773bcaa7c3d4695169d0",
-      "bytes": 818411,
+      "sha256": "06a18716d2353491186a4f5b7d614939eb4cf6e0b36c4a6ff586db19b471941b",
+      "bytes": 819454,
       "rolling_current_snapshot": false
     },
     {
@@ -16921,8 +16928,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "90440f1fd9c5f2807553dab205bc8bf840ca59a281c6766cb7cd6e132e722e0f",
-      "bytes": 413246,
+      "sha256": "92ac97ea4b3436c4d19bc487618bbd1d30e97d291d4f887c8b1c431e9e47a357",
+      "bytes": 413398,
       "rolling_current_snapshot": false
     },
     {
@@ -17041,8 +17048,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "c437bdf45087448c455035667bf50cdd493359d29c19c6f8fa9f7849992ccc6f",
-      "bytes": 249030,
+      "sha256": "71e0cc694a7f688871e531530fe5a307ce19c740f81e91b2db9bc0f8a2ba6a0a",
+      "bytes": 249262,
       "rolling_current_snapshot": false
     },
     {
@@ -17119,14 +17126,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "de8af8826a63027860015a43a9802d7cecd111bd9baade36c591cc1c288dfe4f",
-      "bytes": 1221055,
+      "sha256": "b95808358374d65b6cbedd65988ae76fe42b7a48b63f3db02b53c4abd765cd24",
+      "bytes": 1222264,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "5e6475d7caf1003527775280a5185d582f702bd093cfd35b1b2254bdcac83708",
-      "bytes": 5409068,
+      "sha256": "a1f0098c357d84df1957da342247f7ef64d48361cefbac9458270735b213983d",
+      "bytes": 5410349,
       "rolling_current_snapshot": false
     },
     {
@@ -20275,14 +20282,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "0f21573bd3ddc67f6932520237e1e23c23c276d84e2e9dbb32875b7e1790cf77",
-      "bytes": 3831,
+      "sha256": "1bddc1f2291f38c6701a3f93ff3f48fe15e4b0997b9a4f7c7c642f4a470e3c6f",
+      "bytes": 3951,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "383ee3069ea1de992af451779db451c7fbe0c649e2f0d6fc4507c5e130afc87f",
-      "bytes": 40742,
+      "sha256": "83880aa057f05bf1e03110ea7deda4b97523b803790ea9eac180da14ba90dcdf",
+      "bytes": 42717,
       "rolling_current_snapshot": false
     },
     {
@@ -25968,6 +25975,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_899.json",
+      "sha256": "35e1ed8a17ce46524ad72fed10c2dd91673f0d717f159fed2b2580d329a92cdb",
+      "bytes": 220076,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_899.md",
+      "sha256": "08f8b7689799ad4b9a9ac75102f31c9136c1b2301a92979fc1c851f031e6d1c1",
+      "bytes": 4683,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -26527,8 +26546,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "03ca545dd082620eaeb8024bf3230959c01dc5674564cb8e2f44c78ca81de5fc",
-      "bytes": 546089,
+      "sha256": "d98d0796a522bcee1dab737e5652de49eefa291d53a304d319fbdf966b866f66",
+      "bytes": 546220,
       "rolling_current_snapshot": false
     },
     {
@@ -29041,8 +29060,8 @@
     }
   ],
   "counts": {
-    "milestones": 898,
-    "evidence_files": 2446,
+    "milestones": 899,
+    "evidence_files": 2448,
     "logs": 0,
     "missing_explicit_references": 704
   }

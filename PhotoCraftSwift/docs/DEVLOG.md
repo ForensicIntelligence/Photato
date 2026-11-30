@@ -917,7 +917,22 @@ For a readable account of the project from the beginning, see [Photato developme
 | 896 | 2026-11-29 | [Add the native Keyboard Shortcuts editor](#dev-step-896) |
 | 897 | 2026-11-29 | [Customize shortcuts inside Select and Mask and Content-Aware Fill](#dev-step-897) |
 | 898 | 2026-11-29 | [Customize Layers and Channels panel shortcuts](#dev-step-898) |
+| 899 | 2026-11-29 | [Customize application menu visibility and colors](#dev-step-899) |
 <!-- history-index:end -->
+
+<a id="dev-step-899"></a>
+
+## 2026-11-29 — Step 899 — Customize application menu visibility and colors
+
+Edit › Menus can hide or color application commands. Save named menu sets and switch back to Defaults to restore their initial visibility. Hidden commands still accept their assigned shortcuts. Show All Menu Items brings back hidden commands for one opening.
+
+An isolated run used a hidden Zoom In shortcut, then selected Zoom In from Show All Menu Items. The ordinary View menu hid it again after the popup closed. Panel menu appearance and capture of menu sets in saved workspaces remain open.
+
+The Xcode Debug build and 36 focused tests passed. All 721 optimized tests passed on Apple Silicon and translated Intel, including 125 selected recent checks on each architecture. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `c20f02e3a21059475a75135ebda5c6965041fb99ef60e8ac51323ed6530fa072`.
+
+**Development progress.** 24d 8h 30m 57s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-899) · [Qualification](SOURCE_PUBLICATION_899.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-898"></a>
 

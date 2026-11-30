@@ -1,10 +1,30 @@
 import AppKit
 
 @MainActor extension AppDelegate: NSMenuDelegate {
-  func menuWillOpen(_ menu: NSMenu) { workflowGuideWindow?.menuWillOpen(menu) }
-  func menuDidClose(_ menu: NSMenu) { workflowGuideWindow?.menuDidClose(menu) }
+  func menuWillOpen(_ menu: NSMenu) {
+    menuAppearanceBindings?.willOpen(menu)
+    workflowGuideWindow?.menuWillOpen(menu)
+  }
+
+  func menuDidClose(_ menu: NSMenu) {
+    workflowGuideWindow?.menuDidClose(menu)
+    if menuAppearanceBindings?.closeTracking(menu) == true {
+      DispatchQueue.main.async { [weak self, weak menu] in
+        guard let self, let menu else { return }
+        self.menuAppearanceBindings?.apply(self.controller.menuAppearance.settings, to: menu)
+      }
+    }
+  }
 
   func menuNeedsUpdate(_ menu: NSMenu) {
+    defer {
+      let commandClick = NSApp.currentEvent.map { event in
+        // System menu-bar tracking can deliver an AppKit-defined event.
+        [.leftMouseDown, .leftMouseUp, .appKitDefined].contains(event.type)
+          && (event.modifierFlags.contains(.command) || NSEvent.modifierFlags.contains(.command))
+      } ?? false
+      menuAppearanceBindings?.update(menu, settings: controller.menuAppearance.settings, revealWithCommand: commandClick)
+    }
     if let transform = menu.items.first(where: { $0.identifier?.rawValue == "Edit > Transform" }) {
       let title = store.flatMap {
         $0.pathTarget == nil ? nil : ($0.transformDraft?.pathTransformTitle ??

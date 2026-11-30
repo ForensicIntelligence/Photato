@@ -5085,3 +5085,11 @@ In the **Panel Menus** scope, commands such as `panel:channels:newChannel` have 
 Targets in the **Taskspaces** scope use IDs such as `taskspace:selectMask:refineEdge` and `taskspace:contentAwareFill:lasso`. Their group names identify the active workspace. Reuse a binding in another workspace or in the main editor. Choose a letter, bracket, function key, or a chord with Command or Control. Workspace dispatch uses the focused canvas. This is a Photato desktop preference.
 
 [Shortcut editor validation](SOURCE_PUBLICATION_896.md) · [Taskspace validation](SOURCE_PUBLICATION_897.md) · [Panel shortcut validation](SOURCE_PUBLICATION_898.md).
+
+### Application menu appearance
+
+`GET /v1/preferences/menus` returns **revision**, **settings**, **targets**, and **canUpdate**. Each target has a stable **id**, **title**, and **group**. The targets list contains the static commands shown in **Edit → Menus…**. Colors are listed in the `menuAppearance` section of `GET /v1/capabilities`.
+
+Send `POST /v1/preferences/menus` with the latest revision and all settings. Turn on preference changes in the native API window before updating. Settings have **sets**, **selectedSetID**, and **showColors**. Each set has an **id**, **name**, and **items**. An item maps a target ID to **hidden**, plus an optional **color**. Use `null` for **selectedSetID** to show defaults while preserving named sets. An omitted item inherits default visibility and color.
+
+An old revision returns HTTP 409, unsupported items return HTTP 422, and a successful request returns the persisted settings and new revision. These changes leave document history intact. [Menu qualification](SOURCE_PUBLICATION_899.md).

@@ -91,6 +91,7 @@ import PhotoCraftCore
       "Photato > Settings… > Camera Raw…": #selector(cameraRawPreferences),
       "Edit > Color Settings…": #selector(colorSettingsDialog),
       "Edit > Keyboard Shortcuts…": #selector(showKeyboardShortcuts),
+      "Edit > Menus…": #selector(showMenuAppearance),
       "Window > Workspace > Keyboard Shortcuts & Menus…": #selector(showKeyboardShortcuts),
       "Edit > Customize Save Dialog File Formats": #selector(customizeSaveDialogFileFormats),
       "Photato > Hide Photato": #selector(hide),
@@ -432,6 +433,7 @@ import PhotoCraftCore
     workspaceMenu = documentWindowMenu?.item(withTitle: "Workspace")?.submenu
     recentDocumentsMenu = main.item(withTitle: "File")?.submenu?.item(withTitle: "Open Recent")?.submenu
     bindKeyboardShortcuts(to: main)
+    bindMenuAppearance(to: main)
   }
 
   @objc func layerViaCopy() { store?.layerVia(.copy) }

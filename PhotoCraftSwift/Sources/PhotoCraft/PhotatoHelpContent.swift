@@ -41,6 +41,14 @@ enum PhotatoHelpContent {
         "Open a copy of a sample PSD or PSB and check its layers, masks, color profile and effects before using it for production. Keep the original. Check the Workspace Feature Map for the commands and behaviors this build supports.",
         "Open Workflow Guide with the lightbulb next to Export As, or choose Window › Workflow Guide. To automate edits, see the optional local Automation API."
       ], related: ["workspace", "save", "automation", "help-reference"], target: "Help > Workspace Feature Map…"),
+    .init(id: "menu-appearance", category: "Getting Started", title: "Customize the application menus",
+      keywords: "menu visibility colors show hide appearance menu set",
+      steps: [
+        "Choose Edit › Menus. Use the search field to find a command or submenu.",
+        "Turn off Visible to hide an item. Choose a color to make the command easier to find.",
+        "Choose Save As to name a set, or choose Defaults to use the original menu layout.",
+        "Use Show All Menu Items or Command-click a menu to see its hidden items temporarily."
+      ], related: ["workspace", "panel-shortcuts", "help-reference"], target: "Edit > Menus…"),
     .init(id: "panel-shortcuts", category: "Getting Started", title: "Customize Layers and Channels shortcuts",
       keywords: "keyboard shortcuts panel menus layers channels alpha channel key bind",
       steps: [

@@ -107,7 +107,7 @@ edit.colorSettings,Edit,Color Settings…,Shift+Cmd+K,partial,"Step226 native Sh
 edit.assignProfile,Edit,Assign Profile…,,partial,"dev-step-225: native preview/Cancel/Undo, profile samples, Photato API and Adobe output ICC;60 focused tests. Color Settings/policy/Actions/exact/live/platform gates remain open; docs/COLOR_PROFILE_REFERENCES.json."
 edit.convertToProfile,Edit,Convert to Profile…,,partial,"dev-step-225: native preview/Cancel/Undo, profile samples, Photato API and Adobe output ICC;60 focused tests. Color Settings/policy/Actions/exact/live/platform gates remain open; docs/COLOR_PROFILE_REFERENCES.json."
 edit.keyboardShortcuts,Edit,Keyboard Shortcuts…,Alt+Shift+Cmd+K,partial,Step 898 adds supported Layers and Channels panel menu shortcuts to the existing named sets and authenticated preference access. Other panels and Neural Filters shortcuts remain open. SOURCE_PUBLICATION_898.md.
-edit.menus,Edit,Menus…,Alt+Shift+Cmd+M,pending,
+edit.menus,Edit,Menus…,Alt+Shift+Cmd+M,partial,Application menu visibility and named color sets with native API support. Panel appearance and workspace capture are pending. SOURCE_PUBLICATION_899.md.
 edit.toolbar,Edit,Toolbar…,,pending,
 edit.preferences.general,Photato > Settings…,General…,Cmd+K,partial,Step655 General binds Command–K and persists the three placement preferences. Native and API regression tests pass. The other General settings and live Photoshop comparison remain open. Step657 applies Resize Image During Place after converting source print size.
 edit.preferences.integrations,Edit > Preferences,AI Integrations…,,pending,

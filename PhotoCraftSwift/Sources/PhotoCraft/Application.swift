@@ -14,21 +14,23 @@ import SwiftUI
       printPreferences: PrintPreferences(defaults: .standard),
       artworkPlacementPreferences: ArtworkPlacementPreferences(defaults: .standard),
       cameraRawPreferences: CameraRawPreferences(defaults: .standard),
-      keyboardShortcuts: KeyboardShortcutPreferences(defaults: .standard), welcomeTourDefaults: .standard)
+      keyboardShortcuts: KeyboardShortcutPreferences(defaults: .standard),
+      menuAppearance: MenuAppearancePreferences(defaults: .standard), welcomeTourDefaults: .standard)
   }
   init(workspaces: WorkspaceLibrary, recoveryPreferences: RecoveryPreferencesStore? = nil,
     recoveryIndex: RecoveryIndexStore? = nil, colorSettings: ColorSettingsStore? = nil, paintPalette: PaintPalette? = nil, eyedropperPreferences:EyedropperPreferences? = nil,
     liquifyMeshes: LiquifyMeshLibrary? = nil, lensDefaults: LensDefaultLibrary? = nil, scriptEvents: ScriptEventsStore? = nil,
     workflowGuidePreferences: WorkflowGuidePreferences? = nil, printPreferences: PrintPreferences? = nil,
     artworkPlacementPreferences: ArtworkPlacementPreferences? = nil, cameraRawPreferences: CameraRawPreferences? = nil,
-    keyboardShortcuts: KeyboardShortcutPreferences? = nil, welcomeTourDefaults: UserDefaults? = nil) {
+    keyboardShortcuts: KeyboardShortcutPreferences? = nil, menuAppearance: MenuAppearancePreferences? = nil,
+    welcomeTourDefaults: UserDefaults? = nil) {
     self.welcomeTourDefaults = welcomeTourDefaults
     controller = CraftDocumentController(
       workspaces: workspaces, recoveryPreferences: recoveryPreferences, recoveryIndex: recoveryIndex,
       colorSettings: colorSettings, paintPalette: paintPalette, eyedropperPreferences: eyedropperPreferences,
       scriptEvents: scriptEvents, workflowGuidePreferences: workflowGuidePreferences, printPreferences: printPreferences,
       artworkPlacementPreferences: artworkPlacementPreferences, cameraRawPreferences: cameraRawPreferences,
-      keyboardShortcuts: keyboardShortcuts)
+      keyboardShortcuts: keyboardShortcuts, menuAppearance: menuAppearance)
     super.init()
     controller.filterRecall.liquifyMeshes = liquifyMeshes ?? LiquifyMeshLibrary()
     controller.filterRecall.lensDefaults = lensDefaults ?? LensDefaultLibrary()
@@ -48,6 +50,8 @@ import SwiftUI
   var generalPlacementPreferencesWindow: NSWindowController?
   var cameraRawPreferencesWindow: NSWindowController?
   var keyboardShortcutWindow: KeyboardShortcutWindow?
+  var menuAppearanceWindow: MenuAppearanceWindow?
+  var menuAppearanceBindings: MenuAppearanceBindings?
   var shortcutMenuBindings: KeyboardShortcutMenuBindings?
   var scriptEventsWindow: ScriptEventsWindow?
   var layerCompsWindow: NSWindowController?
@@ -158,7 +162,8 @@ import SwiftUI
   func buildMenus() { installPhotoshopMenus() }
   func validateMenuItem(_ item: NSMenuItem) -> Bool {
     if item.action == #selector(runPanelShortcut(_:)) { return panelShortcutStore(item) != nil }
-    if item.action == #selector(showKeyboardShortcuts) { return NSApp.modalWindow == nil }
+    if item.action == #selector(showKeyboardShortcuts) || item.action == #selector(showMenuAppearance)
+      || item.action == #selector(showAllMenuItems(_:)) { return NSApp.modalWindow == nil }
     if item.action == #selector(toggleWorkflowGuide) {
       item.state = controller.workflowGuidePreferences.isShown ? .on : .off
       return true
@@ -1450,6 +1455,7 @@ import SwiftUI
       scriptEvents: isolatedSession ? ScriptEventsStore() : .shared,
       workflowGuidePreferences: WorkflowGuidePreferences(defaults: isolatedSession ? nil : .standard),
       keyboardShortcuts: KeyboardShortcutPreferences(defaults: isolatedSession ? nil : shortcutDefaults),
+      menuAppearance: MenuAppearancePreferences(defaults: isolatedSession ? nil : .standard),
       welcomeTourDefaults: isolatedSession ? nil : .standard)
   }
 }

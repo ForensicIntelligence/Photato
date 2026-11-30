@@ -181,6 +181,7 @@ struct KeyboardShortcutEditorView: View {
   let done: () -> Void
   let cancel: () -> Void
   let summarize: () -> Void
+  var showMenus: (() -> Void)? = nil
 
   var body: some View {
     VStack(spacing: 12) {
@@ -254,6 +255,7 @@ struct KeyboardShortcutEditorView: View {
       Divider()
       HStack {
         Button("Summarize…", action: summarize)
+        if let showMenus { Button("Menus…", action: showMenus) }
         Spacer()
         Button("Cancel", action: cancel).keyboardShortcut(.cancelAction)
         Button("OK", action: done).keyboardShortcut(.defaultAction)
@@ -291,7 +293,7 @@ struct KeyboardShortcutEditorView: View {
   private var monitor: Any?
   private var capturedKeyCode: UInt16?
 
-  init(targets: [KeyboardShortcutTarget], preferences: KeyboardShortcutPreferences) {
+  init(targets: [KeyboardShortcutTarget], preferences: KeyboardShortcutPreferences, showMenus: (() -> Void)? = nil) {
     editor = KeyboardShortcutEditor(targets: targets, preferences: preferences)
     let window = PhotatoWindow(contentRect: NSRect(x: 0, y: 0, width: 790, height: 550),
       styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
@@ -302,7 +304,7 @@ struct KeyboardShortcutEditorView: View {
     window.delegate = self
     window.contentViewController = NSHostingController(rootView: KeyboardShortcutEditorView(
       model: editor, done: { [weak self] in self?.accept() }, cancel: { [weak self] in self?.close() },
-      summarize: { [weak self] in self?.saveSummary() }))
+      summarize: { [weak self] in self?.saveSummary() }, showMenus: showMenus))
     window.setContentSize(NSSize(width: 790, height: 550))
     window.center()
   }

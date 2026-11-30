@@ -1,5 +1,7 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
+**Source checkpoint 899.** Save and restore application menu visibility and colors. [Qualification](docs/SOURCE_PUBLICATION_899.md).
+
 **Source checkpoint 898.** The shortcut editor covers supported Layers and Channels panel commands. [Qualification](docs/SOURCE_PUBLICATION_898.md).
 
 **Source checkpoint 897.** The shortcut editor covers supported Select and Mask and Content-Aware Fill commands. [Qualification](docs/SOURCE_PUBLICATION_897.md).

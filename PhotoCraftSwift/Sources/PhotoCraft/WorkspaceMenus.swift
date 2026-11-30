@@ -60,7 +60,13 @@ import AppKit
   }
 
   @objc func selectEssentialsWorkspace() {
-    performWorkspaceChange { try $0.select("Essentials") }
+    performWorkspaceChange { library in
+      try library.select("Essentials")
+      let preferences = controller.menuAppearance
+      var settings = preferences.settings
+      settings.selectedSetID = nil
+      try preferences.replace(settings)
+    }
   }
 
   @objc func selectSavedWorkspace(_ item: NSMenuItem) {

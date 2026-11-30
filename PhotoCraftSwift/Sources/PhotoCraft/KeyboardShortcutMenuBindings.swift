@@ -140,7 +140,8 @@ extension KeyboardShortcutPreferences {
     guard NSApp.modalWindow == nil else { return }
     let preferences = controller.keyboardShortcuts
     if keyboardShortcutWindow?.window?.isVisible != true {
-      keyboardShortcutWindow = KeyboardShortcutWindow(targets: preferences.targets, preferences: preferences)
+      keyboardShortcutWindow = KeyboardShortcutWindow(targets: preferences.targets, preferences: preferences,
+        showMenus: { [weak self] in self?.showMenuAppearance() })
     }
     keyboardShortcutWindow?.showWindow(nil)
   }

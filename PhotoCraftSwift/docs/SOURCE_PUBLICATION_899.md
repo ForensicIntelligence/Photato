@@ -1,0 +1,23 @@
+# Application menu visibility and colors
+
+Edit › Menus can hide or color application commands. Save named menu sets and switch back to Defaults to restore their initial visibility. Hidden commands still accept their assigned shortcuts. Show All Menu Items brings back hidden commands for one opening.
+
+Photoshop 2026 exposes separate Application Menus and Panel Menus categories. Both have visibility toggles and a palette from None to Gray. I hid View › Zoom In and marked it Red in a draft, then cancelled. Reopening showed Photoshop Defaults. The Channels panel listed New Channel and New Spot Channel as visible without colors.
+
+Photato uses a separate native Menus window with a searchable table, a set picker and Save As. The visibility controls preserve AppKit shortcuts and the normal command targets. Selecting the Essentials workspace restores the default set while keeping named sets. The authenticated Photato API reads the same settings and validates edits against the current revision.
+
+The broader menu tests caught duplicate identifiers on Show All Menu Items. AppKit gave the rows their common action name when no identifier was assigned. Each row now has an identifier specific to its menu. The reveal action builds a detached native menu for one opening and immediately restores the regular menu state. An isolated Debug session ran the shortcut for a hidden Zoom In command. A second run chose the exposed command from Show All Menu Items, observed the zoom change from 100% to 200%, and confirmed the ordinary View menu hid the entry again. The trace checked that the temporary menu exposed Zoom In when it started tracking.
+
+The live automation could not perform a modified click on the macOS menu bar. The menu-delegate test covers the temporary reveal state and restoration. Live Command-click, panel menu colors and visibility, and capture of menu sets in saved workspaces remain open.
+
+The Xcode Debug build and 36 focused tests passed. All 721 optimized tests passed on Apple Silicon and translated Intel, including 125 selected recent checks on each architecture. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `c20f02e3a21059475a75135ebda5c6965041fb99ef60e8ac51323ed6530fa072`.
+
+The exact-sample audit covers 51 cases. Thirty are above 99% agreement and twenty-one remain below it. The two newly registered Shape Blur results reproduce the previous checkpoint’s known difference on both architectures. The owned RGB8 triangle matches 9,999 of 10,000 pixels overall and 69 of 70 affected pixels. The RGB32 triangle matches 9,927 of 10,000 pixels overall and loses agreement in all 73 affected pixels. One kernel cell is 90 in Photato and 82 in the independent reference. That value changes the kernel’s normalizing sum. A floating-point area experiment initially reproduced all 121 kernel cells. Exact rational arithmetic exposed two cells on coverage boundaries. The reference places one below its boundary and the other at it, so one floor rule still misses a cell. Independent shapes and radii are needed to distinguish the candidate sampling rules. Both optimized slices reproduced all seven retained opaque Color Lookup composites. The RGB16 impulse rotations and the Camera Raw Lens Blur comparisons reproduced the previous samples. Menu preference tests verify application state and API behavior. [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+For arbitrary rotation, 864 quantization and rounding combinations were compared on the blue stripe channel. The rule selected on two 30° charts matched all 35,290 held-out samples within one neighboring phase, up from 35,180. In the two-pass experiment, half-up sample rounding brought the diagnostic phase-cell upper bound to 397,351 of 398,422 affected pixels. All affected pixels were obtainable on the four 30° charts. Fixed placement matched 358,365 pixels. The best of 724 coordinate arithmetic models in calibration lost 255 exact blue samples on the holdouts. The production rotation code and its audit counts are unchanged.
+
+The optional People model conversion environment no longer installs the unused Pillow package. A fresh environment passed dependency checks, verified five compiled file hashes and agreed on all classes across eight synthetic tensor checks. The largest observed logit difference was 0.0000863672. The preview retains its existing compiled model resources. The fresh conversion was verified separately.
+
+- [Qualification receipts](SOURCE_PUBLICATION_899.json)
+- [Menu appearance API](AUTOMATION_API.md#application-menu-appearance)
+- [Adobe menu customization reference](https://helpx.adobe.com/photoshop/using/panels-menus.html)
