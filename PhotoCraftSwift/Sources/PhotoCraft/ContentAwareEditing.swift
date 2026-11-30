@@ -12,7 +12,7 @@ extension EditorStore {
   }
   func beginContentAwareFill() {
     guard canBeginContentAwareFill,let id = activeLayer?.id else { return }
-    let draft = ContentAwareWorkspace(),original = document; contentAwareDraft = draft
+    let draft = ContentAwareWorkspace(shortcutPreferences: documentController?.keyboardShortcuts),original = document; contentAwareDraft = draft
     draft.task = Task { await draft.prepare(original,layerID:id) }
   }
   func cancelContentAwareFill() { contentAwareDraft?.close(); contentAwareDraft = nil; render() }

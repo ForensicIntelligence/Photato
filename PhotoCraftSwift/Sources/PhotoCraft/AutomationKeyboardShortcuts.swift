@@ -13,7 +13,9 @@ extension AutomationService {
     "readMethod": "GET",
     "updateMethod": "POST",
     "nativeMenu": "Edit > Keyboard Shortcuts…",
-    "scopes": ["Application Menus", "Tools"],
+    "scopes": ["Application Menus", "Tools", "Taskspaces"],
+    "taskspaces": ["Select and Mask", "Content-Aware Fill"],
+    "taskspaceBindings": "Scoped to the focused workspace canvas",
     "permission": "Allow editing preference changes in the native API window.",
     "modifiers": ["command": 1048576, "option": 524288, "shift": 131072, "control": 262144],
   ]

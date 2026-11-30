@@ -15,6 +15,11 @@ struct SelectMaskState: Equatable, Sendable {
 enum SelectMaskView: String, CaseIterable, Sendable { case onion = "Onion Skin", overlay = "Overlay", black = "On Black", white = "On White", mask = "Black & White", layers = "On Layers" }
 @MainActor @Observable final class SelectMaskWorkspace: Identifiable {
   let id = UUID()
+  let shortcutPreferences: KeyboardShortcutPreferences?
+
+  init(shortcutPreferences: KeyboardShortcutPreferences? = nil) {
+    self.shortcutPreferences = shortcutPreferences
+  }
   var state = SelectMaskState()
   var tool: SelectionRefinementStroke.Tool = .add
   var size = 30.0

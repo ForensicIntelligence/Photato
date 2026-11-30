@@ -4,7 +4,7 @@ Build 893 registers 812 primary menu paths, 56 tools and 309 native API commands
 3,143 control constructions across 249 application files.
 Dynamic menus, conditional controls and supported settings still need reconciliation. [Inventory record](OUTPUT_CONTROL_INVENTORY_893.json)
 
-Build 896 has 38 recorded cases. Twenty-seven pass and eleven fall below the threshold.
+Build 897 has 46 recorded cases. Twenty-seven pass and nineteen fall below the threshold.
 
 | Measured operation | Cases | Evidence |
 | --- | ---: | --- |
@@ -15,10 +15,10 @@ Build 896 has 38 recorded cases. Twenty-seven pass and eleven fall below the thr
 | Opaque RGB16 PNG round trip, clockwise quarter turn and TIFF copy | 3 | All 65,536 output pixels exact in each case |
 | RGB16 and grayscale PNG with explicit opacity or transparency keys | 6 | Exact decoded colour and opacity in all six cases, including a reopened RGBA16 copy |
 | HEIC Camera Raw import and Lens Blur | 8 | Below the exact threshold |
-| Oblique RGB16 canvas rotation | 3 | Matching dimensions and remaining RGB16 sample differences |
+| Oblique RGB16 canvas rotation | 11 | Matching dimensions and remaining RGB16 sample differences, including eight line and impulse charts |
 
 Coverage still needs the context-dependent settings, additional formats and the two API entry points wherever supported.
-[Build 896 qualification](SOURCE_PUBLICATION_896.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
+[Build 897 qualification](SOURCE_PUBLICATION_897.md) · [Rotation comparison](ROTATION_REFERENCE_METHODS_897.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
 
 ## Acceptance
 

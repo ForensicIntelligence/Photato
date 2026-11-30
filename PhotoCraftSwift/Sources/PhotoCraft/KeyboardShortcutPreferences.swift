@@ -18,8 +18,9 @@ struct EditorKeyEquivalent: Codable, Equatable, Hashable, Sendable {
     modifierBits = (upperCase ? supported.union(.shift) : supported).rawValue
   }
 
-  init?(event: NSEvent) {
-    guard !event.isARepeat, let key = event.charactersIgnoringModifiers else { return nil }
+  init?(event: NSEvent, allowRepeat: Bool = false) {
+    guard allowRepeat || !event.isARepeat,
+      let key = event.charactersIgnoringModifiers else { return nil }
     self.init(key: key, modifiers: event.modifierFlags)
   }
 
@@ -59,6 +60,7 @@ struct KeyboardShortcutTarget: Equatable, Identifiable {
   enum Scope: String, CaseIterable {
     case menus = "Application Menus"
     case tools = "Tools"
+    case taskspaces = "Taskspaces"
   }
 
   let id: String
@@ -67,6 +69,24 @@ struct KeyboardShortcutTarget: Equatable, Identifiable {
   let scope: Scope
   let factory: EditorKeyEquivalent?
   var factoryAliases: [EditorKeyEquivalent] = []
+
+  func accepts(_ key: EditorKeyEquivalent) -> Bool {
+    switch scope {
+    case .menus: return key.canAssignToMenu
+    case .tools: return key.isToolLetter
+    case .taskspaces:
+      return key.canAssignToMenu || key.isToolLetter
+        || (key.modifiers.isEmpty && ["[", "]"].contains(key.key))
+    }
+  }
+
+  var recordingInstruction: String {
+    switch scope {
+    case .menus: "Use a function key or include Command or Control."
+    case .tools: "Use a single letter for a tool."
+    case .taskspaces: "Use a letter, bracket, function key, or a shortcut with Command or Control."
+    }
+  }
 }
 
 enum KeyboardShortcutAssignment: Codable, Equatable, Sendable {
@@ -137,7 +157,7 @@ struct KeyboardShortcutSettings: Codable, Equatable, Sendable {
         }
         guard case .key(let key) = assignment else { continue }
         guard EditorKeyEquivalent(key: key.key, modifiers: key.modifiers) == key,
-          target.scope == .tools ? key.isToolLetter : key.canAssignToMenu
+          target.accepts(key)
         else { throw CraftError.invalid("The shortcut for \(target.title) is invalid.") }
         guard set.conflicts(for: key, assigning: target, among: targets).isEmpty else {
           throw CraftError.invalid("Resolve the shortcut conflict for \(target.title).")
@@ -168,9 +188,13 @@ extension KeyboardShortcutSet {
   func conflicts(for binding: EditorKeyEquivalent, assigning target: KeyboardShortcutTarget,
     among targets: [KeyboardShortcutTarget]) -> [KeyboardShortcutTarget] {
     targets.filter { other in
-      guard other.id != target.id,
-        !(target.scope == .tools && other.scope == .tools && target.group == other.group)
-      else { return false }
+      guard other.id != target.id else { return false }
+      if target.scope == .taskspaces || other.scope == .taskspaces {
+        guard target.scope == other.scope, target.group == other.group else { return false }
+      }
+      if target.scope == .tools && other.scope == .tools && target.group == other.group {
+        return false
+      }
       return bindings(for: other).contains(binding)
     }
   }

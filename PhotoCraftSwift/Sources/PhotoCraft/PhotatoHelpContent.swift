@@ -41,6 +41,14 @@ enum PhotatoHelpContent {
         "Open a copy of a sample PSD or PSB and check its layers, masks, color profile and effects before using it for production. Keep the original. Check the Workspace Feature Map for the commands and behaviors this build supports.",
         "Open Workflow Guide with the lightbulb next to Export As, or choose Window › Workflow Guide. To automate edits, see the optional local Automation API."
       ], related: ["workspace", "save", "automation", "help-reference"], target: "Help > Workspace Feature Map…"),
+    .init(id: "taskspace-shortcuts", category: "Getting Started", title: "Customize shortcuts in editing workspaces",
+      keywords: "keyboard shortcuts taskspaces Select and Mask Content-Aware Fill custom key bind",
+      steps: [
+        "Choose Edit › Keyboard Shortcuts and select Taskspaces in Shortcuts For.",
+        "Find the command in Select and Mask or Content-Aware Fill. Click Record Shortcut, press the keys, and confirm with OK.",
+        "Focus the editing canvas before using the shortcut. A key can have a different assignment in each workspace.",
+        "Hold the assigned Show Original key to check the source temporarily. Release it to return to your previous preview."
+      ], related: ["workspace", "help-reference"], target: "Edit > Keyboard Shortcuts…"),
     .init(id: "workspace", category: "Getting Started", title: "Find tools, options and panels",
       keywords: "toolbar options bar dock tabs fit zoom pan panels workspace shortcut",
       steps: [

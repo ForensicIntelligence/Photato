@@ -11,6 +11,11 @@ struct ContentAwareState: Equatable, Sendable {
 }
 @MainActor @Observable final class ContentAwareWorkspace: Identifiable {
   let id = UUID()
+  let shortcutPreferences: KeyboardShortcutPreferences?
+
+  init(shortcutPreferences: KeyboardShortcutPreferences? = nil) {
+    self.shortcutPreferences = shortcutPreferences
+  }
   var state = ContentAwareState()
   var input: ContentAwareInput?
   var tool: ContentAwareStroke.Target = .sampling

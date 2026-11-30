@@ -10,7 +10,7 @@ struct SelectMaskCanvas: NSViewRepresentable {
     view.model = model; view.needsDisplay = true; view.refreshToolCursor()
   }
 }
-@MainActor final class SelectMaskCanvasView: ModifierCursorView {
+@MainActor final class SelectMaskCanvasView: TaskspaceShortcutCanvas {
   override var toolCursor: ToolCursor {
     guard let model else { return .unavailable }
     if (panning && cursorPointerDown) || (!cursorPointerDown && (spaceHeld || model.panTool)) { return cursorPointerDown ? .closedHand : .openHand }
@@ -84,30 +84,48 @@ struct SelectMaskCanvas: NSViewRepresentable {
     else { m.pan.width -= event.scrollingDeltaX; m.pan.height -= event.scrollingDeltaY }; needsDisplay = true
   }
   override func magnify(with event: NSEvent) { if let m = model { m.zoom = min(16,max(0.125,m.zoom*(1+event.magnification))) } }
-  override func performKeyEquivalent(with event: NSEvent) -> Bool {
-    guard window?.firstResponder === self,event.modifierFlags.contains(.command),event.charactersIgnoringModifiers?.lowercased() == "z" else { return super.performKeyEquivalent(with:event) }
-    if event.modifierFlags.contains(.shift) { model?.redo() } else { model?.undo() }; return true
+  override var shortcutContext: TaskspaceShortcutContext? { .selectMask }
+  override var shortcutPreferences: KeyboardShortcutPreferences? {
+    model?.isFocus == false ? model?.shortcutPreferences : nil
   }
-  override func keyDown(with event: NSEvent) {
-    updateCursorModifiers(event.modifierFlags); defer { refreshToolCursor() }
-    guard let m = model, let key = event.charactersIgnoringModifiers?.lowercased() else { return }
-    switch key {
-    case " ": spaceHeld = true
-    case "h": m.panTool = true
-    case "b": m.tool = .add; m.panTool = false
-    case "r": if !m.isFocus{m.tool = .refine; m.panTool = false}
-    case "e": m.tool = m.isFocus ? .subtract:.eraseRefinement; m.panTool = false
-    case "l": if !m.isFocus{m.tool = .lassoAdd; m.panTool = false}
-    case "[": m.size = max(1,m.size/1.1)
-    case "]": m.size = min(5000,m.size*1.1)
-    case "f": let views = SelectMaskView.allCases; m.view = views[((views.firstIndex(of:m.view) ?? 0)+1)%views.count]; m.refresh()
-    case "x": m.showOriginal = true; m.refresh()
-    default: super.keyDown(with:event)
-    }; needsDisplay = true
+  override var originalPreviewVisible: Bool { model?.showOriginal == true }
+
+  override func changeOriginalPreview(_ visible: Bool) {
+    guard let model, model.showOriginal != visible else { return }
+    model.showOriginal = visible
+    model.refresh()
+    needsDisplay = true
   }
-  override func keyUp(with event: NSEvent) {
-    if event.charactersIgnoringModifiers == " " { spaceHeld = false }
-    else if event.charactersIgnoringModifiers?.lowercased() == "x" { model?.showOriginal = false; model?.refresh() }
-    else { super.keyUp(with:event) }; needsDisplay = true
+
+  override func performTaskspaceCommand(_ command: TaskspaceShortcutContext.Command) -> Bool {
+    guard let model else { return false }
+    switch command {
+    case .hand:
+      model.panTool = true
+    case .brush:
+      model.tool = .add
+      model.panTool = false
+    case .refineEdge:
+      guard !model.isFocus else { return false }
+      model.tool = .refine
+      model.panTool = false
+    case .eraseRefinement:
+      model.tool = model.isFocus ? .subtract : .eraseRefinement
+      model.panTool = false
+    case .lasso:
+      guard !model.isFocus else { return false }
+      model.tool = .lassoAdd
+      model.panTool = false
+    case .smallerBrush: model.size = max(1, model.size / 1.1)
+    case .largerBrush: model.size = min(5000, model.size * 1.1)
+    case .nextView:
+      let views = SelectMaskView.allCases
+      model.view = views[((views.firstIndex(of: model.view) ?? 0) + 1) % views.count]
+      model.refresh()
+    case .undo: model.undo()
+    case .redo: model.redo()
+    case .swapBrushMode, .showOriginal: return false
+    }
+    return true
   }
 }

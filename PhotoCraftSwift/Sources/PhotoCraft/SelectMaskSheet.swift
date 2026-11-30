@@ -4,6 +4,28 @@ import SwiftUI
 struct SelectMaskSheet: View {
   @Bindable var store: EditorStore
   @Bindable var model: SelectMaskWorkspace
+
+  private var shortcutSet: KeyboardShortcutSet? {
+    model.isFocus ? nil : model.shortcutPreferences?.settings.selectedSet
+  }
+
+  private func shortcutHelp(_ title: String, _ command: TaskspaceShortcutContext.Command) -> String {
+    TaskspaceShortcutContext.selectMask.help(title, command: command, set: shortcutSet)
+  }
+
+  private var canvasKeyHint: String {
+    let context = TaskspaceShortcutContext.selectMask
+    let smaller = context.shortcut(for: .smallerBrush, set: shortcutSet)?.title
+    let larger = context.shortcut(for: .largerBrush, set: shortcutSet)?.title
+    let base = "⌥ Subtract · Space Pan"
+    switch (smaller, larger) {
+    case let (decrease?, increase?): return base + " · \(decrease) \(increase) Brush Size"
+    case let (decrease?, nil): return base + " · \(decrease) Smaller Brush"
+    case let (nil, increase?): return base + " · \(increase) Larger Brush"
+    case (nil, nil): return base
+    }
+  }
+
   private func number(_ title: String,_ key: WritableKeyPath<SelectionRefinement,Double>,_ range: ClosedRange<Double>) -> some View {
     VStack(alignment:.leading,spacing:4) {
       HStack {
@@ -53,9 +75,14 @@ struct SelectMaskSheet: View {
             GroupBox("View Mode") {
               VStack(alignment:.leading,spacing:10) {
                 Picker("View",selection:$model.view) { ForEach(SelectMaskView.allCases,id:\.self) { Text($0.rawValue).tag($0) } }
+                  .help(shortcutHelp("Next View Mode", .nextView))
                   .onChange(of:model.view) { _,_ in model.refresh() }
                 if model.isFocus{Toggle("Preview",isOn:Binding(get:{!model.showOriginal},set:{model.showOriginal = !$0;model.refresh()}))}
-                else{Toggle("Show Original",isOn:$model.showOriginal).onChange(of:model.showOriginal) { _,_ in model.refresh() }}
+                else {
+                  Toggle("Show Original", isOn: $model.showOriginal)
+                    .help(shortcutHelp("Show Original While Held", .showOriginal))
+                    .onChange(of: model.showOriginal) { _, _ in model.refresh() }
+                }
                 HStack { Text("Opacity"); Slider(value:$model.opacity,in:0...1).onChange(of:model.opacity) { _,_ in model.refresh() } }
               }.padding(5)
             }
@@ -125,10 +152,12 @@ struct SelectMaskSheet: View {
       Divider()
       HStack {
         Button("Undo") { model.undo() }.disabled(model.undoStates.isEmpty || !model.ready)
+          .help(shortcutHelp("Undo", .undo))
         Button("Redo") { model.redo() }.disabled(model.redoStates.isEmpty || !model.ready)
+          .help(shortcutHelp("Redo", .redo))
         Button("Reset") { model.reset() }.disabled(!model.ready)
         Button("Fit") { model.zoom = 1; model.pan = .zero }
-        Text("⌥ Subtract · Space Pan · [ ] Brush Size").font(.caption).foregroundStyle(.secondary)
+        Text(canvasKeyHint).font(.caption).foregroundStyle(.secondary)
         Spacer()
         Button("Cancel") { store.cancelSelectMask() }.keyboardShortcut(.cancelAction)
         Button("OK") { store.commitSelectMask() }.keyboardShortcut(.defaultAction)

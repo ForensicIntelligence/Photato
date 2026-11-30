@@ -915,7 +915,22 @@ For a readable account of the project from the beginning, see [Photato developme
 | 894 | 2026-11-29 | [Match opaque RGB16 PNG imports to Photoshop samples](#dev-step-894) |
 | 895 | 2026-11-29 | [Match RGB16 and grayscale PNG transparency imports](#dev-step-895) |
 | 896 | 2026-11-29 | [Add the native Keyboard Shortcuts editor](#dev-step-896) |
+| 897 | 2026-11-29 | [Customize shortcuts inside Select and Mask and Content-Aware Fill](#dev-step-897) |
 <!-- history-index:end -->
+
+<a id="dev-step-897"></a>
+
+## 2026-11-29 — Step 897 — Customize shortcuts inside Select and Mask and Content-Aware Fill
+
+The Taskspaces category in Edit › Keyboard Shortcuts covers available commands in Select and Mask and Content-Aware Fill. Each workspace has its own bindings. The focused canvas uses the active shortcut set and restores the original preview when the hold key is released.
+
+The live test assigned K to Refine Edge in Select and Mask and to Lasso in Content-Aware Fill. Both commands worked from their own canvas. The authenticated Photato API uses the same validated sets and leaves document history intact. Panel Menus and Neural Filters shortcuts remain open.
+
+The Xcode Debug build and nine focused tests passed. All 708 selected optimized tests passed on each architecture, including 112 recent tests. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `14b199fa21b2a7d4e1b6bd26c6ba2ccdd680e7347fb074a5076ff9c421156dea`.
+
+**Development progress.** 24d 6h 15m 33s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-897) · [Qualification](SOURCE_PUBLICATION_897.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-896"></a>
 

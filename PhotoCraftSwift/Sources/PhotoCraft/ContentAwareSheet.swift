@@ -5,6 +5,12 @@ import SwiftUI
 struct ContentAwareSheet: View {
   @Bindable var store: EditorStore
   @Bindable var model: ContentAwareWorkspace
+
+  private func shortcutHelp(_ title: String, _ command: TaskspaceShortcutContext.Command) -> String {
+    TaskspaceShortcutContext.contentAwareFill.help(title, command: command,
+      set: model.shortcutPreferences?.settings.selectedSet)
+  }
+
   private func setting<T>(_ key: WritableKeyPath<ContentAwareSettings,T>) -> Binding<T> {
     Binding(get:{ model.state.settings[keyPath:key] },set:{ var next = model.state; next.settings[keyPath:key] = $0; model.change(next) })
   }
@@ -21,6 +27,7 @@ struct ContentAwareSheet: View {
         }
         TextField("Size",value:$model.size,format:.number).frame(width:50).textFieldStyle(.roundedBorder).help("Brush diameter in pixels; Option temporarily reverses Add/Subtract")
         Toggle("Hand",isOn:$model.panTool).toggleStyle(.button)
+          .help(shortcutHelp("Hand", .hand))
         Spacer(); if model.loading || model.rendering || model.committing { ProgressView().controlSize(.small).accessibilityLabel(model.committing ? "Applying Content-Aware Fill":"Preparing fill preview") }
       }.padding(12).disabled(model.committing)
       Divider()
@@ -68,6 +75,7 @@ struct ContentAwareSheet: View {
               Picker("Output To",selection:Binding(get:{ model.state.output },set:{ var next = model.state; next.output = $0; model.change(next) })) { ForEach(ContentAwareOutput.allCases,id:\.self) { Text($0.title).tag($0) } }.padding(5)
             }
             Toggle("Show Original",isOn:$model.showOriginal)
+              .help(shortcutHelp("Show Original While Held", .showOriginal))
           }.padding(10).disabled(!model.ready)
         }.frame(width:290)
       }.frame(minHeight:460)
@@ -75,7 +83,9 @@ struct ContentAwareSheet: View {
       Divider()
       HStack {
         Button("Undo") { model.undo() }.disabled(model.undoStates.isEmpty || !model.ready)
+          .help(shortcutHelp("Undo", .undo))
         Button("Redo") { model.redo() }.disabled(model.redoStates.isEmpty || !model.ready)
+          .help(shortcutHelp("Redo", .redo))
         Button("Reset") { model.reset() }.disabled(!model.ready)
         Button("Fit") { model.zoom = 1; model.pan = .zero }
         Slider(value:$model.zoom,in:0.125...4).frame(width:120).accessibilityLabel("Zoom")

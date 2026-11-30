@@ -99,7 +99,7 @@ extension KeyboardShortcutPreferences {
     let preferences = controller.keyboardShortcuts
     let bindings = KeyboardShortcutMenuBindings(menu: menu)
     shortcutMenuBindings = bindings
-    preferences.targets = bindings.targets + KeyboardShortcutPreferences.toolTargets
+    preferences.targets = bindings.targets + KeyboardShortcutPreferences.toolTargets + TaskspaceShortcutContext.targets
     bindings.apply(preferences.settings.selectedSet)
     preferences.didChange = { [weak self] in
       guard let self else { return }

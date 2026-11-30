@@ -12,7 +12,7 @@ extension EditorStore {
   var canBeginFocusArea: Bool { canBeginSelectMask && activeLayer?.smartObject == nil }
   func beginSelectMask(fromMask: Bool = false,focus:Bool=false) {
     guard focus ? canBeginFocusArea : canBeginSelectMask, let id = activeLayer?.id else { return }
-    let draft = SelectMaskWorkspace(); selectMaskDraft = draft
+    let draft = SelectMaskWorkspace(shortcutPreferences: documentController?.keyboardShortcuts); selectMaskDraft = draft
     let original = document
     draft.task = Task { await draft.prepare(original,layerID:id,fromMask:fromMask,focus:focus) }
   }

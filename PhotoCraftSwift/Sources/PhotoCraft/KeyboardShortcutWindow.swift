@@ -63,10 +63,8 @@ import UniformTypeIdentifiers
       return true
     }
     let key = EditorKeyEquivalent(event: event)
-    guard let key, target.scope == .tools ? key.isToolLetter : key.canAssignToMenu else {
-      message = target.scope == .tools
-        ? "Use a single letter for a tool."
-        : "Use a function key or include Command or Control."
+    guard let key, target.accepts(key) else {
+      message = target.recordingInstruction
       return true
     }
     recordingID = nil
