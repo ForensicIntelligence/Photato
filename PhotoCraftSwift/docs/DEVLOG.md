@@ -993,7 +993,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 972 | 2026-12-01 | [Match RGB16 custom Shape Blur arithmetic and layer bounds](#dev-step-972) |
 | 973 | 2026-12-01 | [Run Shape Blur on paged RGB documents](#dev-step-973) |
 | 974 | 2026-12-01 | [Skip redundant full-coverage Shape Blur blending](#dev-step-974) |
+| 975 | 2026-12-01 | [Inspect actual Shape Blur pixels](#dev-step-975) |
 <!-- history-index:end -->
+
+<a id="dev-step-975"></a>
+
+## 2026-12-01 — Step 975 — Inspect actual Shape Blur pixels
+
+Shape Blur opens at actual document pixels on large images.
+
+The native preview uses a clipped viewport that pans and zooms with the image. At 100% the sample buffer has one backing pixel per document pixel. Photato also offers Fit and retains the shared filter and Undo paths. On both optimized Mac slices, the earlier RGB16 Photoshop capture again matched all 12,590,081 editable pixels, including the 103 changed pixels.
+
+The first viewport still waits for the full composite in this build. Earlier strict triangle and trapezoid differences remain.
+
+Both optimized Mac slices passed 968 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `aa54cf02c05395b9320e02d8b69f388c78c2dfd4b660efa3ee7860a526ce13da`.
+
+**Development progress.** 25d 12h 20m 26s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-975) · [Qualification](SOURCE_PUBLICATION_975.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-974"></a>
 

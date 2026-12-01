@@ -9,7 +9,8 @@ import UniformTypeIdentifiers
   var filter=RasterFilter(.radialBlur)
   var image:CGImage?
   var originalImage:CGImage?
-  var preview=true
+  var preview=true { didSet { shapePreview.show(preview) } }
+  let shapePreview = ShapeBlurPreview()
   var rendering=false
   var fit=true
   var zoom=1.0
@@ -24,8 +25,16 @@ import UniformTypeIdentifiers
   private var gestureStart:RasterFilter?
   var ready:Bool { image != nil && !rendering && error == nil }
   var apiState:[String:Any] {
-    ["filter":filter.apiState,"preview":preview,"zoom":zoom,"fit":fit,"canUndo":!undoStates.isEmpty,"canRedo":!redoStates.isEmpty,"error":error as Any? ?? NSNull()] }
-  func prepare(document:CraftDocument,draft:FilterDraft) async { self.document=document;self.draft=draft;filter=draft.filter;closed=false;refresh();await task?.value }
+    let shape = filter.kind == .shapeBlur
+    return ["filter":filter.apiState,"preview":preview,"zoom":shape ? shapePreview.viewport.resolvedZoom : zoom,
+      "fit":shape ? shapePreview.fit : fit,"canUndo":!undoStates.isEmpty,"canRedo":!redoStates.isEmpty,
+      "error":error as Any? ?? NSNull(),"viewport":shape ? shapePreview.apiState as Any : NSNull()]
+  }
+  func prepare(document:CraftDocument,draft:FilterDraft) async {
+    self.document=document;self.draft=draft;filter=draft.filter;closed=false
+    if filter.kind == .shapeBlur { shapePreview.prepare(document, showFiltered: preview) }
+    refresh();await task?.value
+  }
   func remember(_ f:RasterFilter) { undoStates.append(f);if undoStates.count>100 { undoStates.removeFirst() };redoStates=[] }
   func change(_ f:RasterFilter,remember:Bool=true) {
     do { guard f.kind.isClassicDetail else {throw CraftError.invalid("Missing Blur/Noise/Sharpen kind.")};try f.validate();guard f.kind==filter.kind else { throw CraftError.invalid("Cannot change Blur/Noise/Sharpen workspace kind.") } } catch { self.error=error.localizedDescription;return }
@@ -50,26 +59,34 @@ import UniformTypeIdentifiers
     draft.filter=filter;let request=draft;rendering=true;error=nil
     task=Task { [weak self] in
       do { try await Task.sleep(for:.milliseconds(80))
-        let worker=Task.detached(priority:.userInitiated) { ()throws->(CGImage,CGImage?) in
+        let worker=Task.detached(priority:.userInitiated) {
           var edited=document;try request.command(in:document).apply(to:&edited)
-          func preview(_ state: CraftDocument) throws -> CGImage {
+          let useOverview = request.filter.kind == .shapeBlur
+            && document.width > RasterFilterEngine.maximumPixels / document.height
+          func preview(_ state: CraftDocument) throws -> (image: CGImage, source: Surface?) {
             let composite = try Renderer.composite(state)
-            if request.filter.kind == .shapeBlur && state.width > RasterFilterEngine.maximumPixels / state.height {
+            if useOverview {
               let overview = try RasterPreviewRequest.overview(width: state.width, height: state.height)
-              return try ColorManagement.displayImage(overview.reducing(composite), in: state)
+              return (try ColorManagement.displayImage(overview.reducing(composite), in: state), composite)
             }
-            return try ColorManagement.displayImage(composite, in: state)
+            return (try ColorManagement.displayImage(composite, in: state), nil)
           }
-          return (try preview(edited), needOriginal ? try preview(document) : nil)
+          return (edited: try preview(edited), original: needOriginal ? try preview(document) : nil)
         }
         let result=try await withTaskCancellationHandler { try await worker.value } onCancel:{worker.cancel()};try Task.checkCancellation()
-        guard let self,!self.closed,self.generation==token else{return};self.image=result.0;if let image=result.1 { self.originalImage=image };self.rendering=false
+        guard let self,!self.closed,self.generation==token else{return}
+        self.image=result.edited.image
+        if let original=result.original { self.originalImage=original.image }
+        if let source = result.edited.source {
+          self.shapePreview.updateSources(document: document, edited: source, original: result.original?.source)
+        }
+        self.rendering=false
       } catch { guard let self,!self.closed,self.generation==token else{return};self.rendering=false;if !Task.isCancelled { self.error=error.localizedDescription } }
     }
   }
   var documentWidth:Int {document?.width ?? 1}
   var documentHeight:Int {document?.height ?? 1}
-  func close() { closed=true;generation+=1;task?.cancel();task=nil;rendering=false }
+  func close() { closed=true;generation+=1;task?.cancel();task=nil;shapePreview.close();rendering=false }
 }
 
 struct ClassicDetailSheet:View {
@@ -86,9 +103,20 @@ struct ClassicDetailSheet:View {
       }
       HStack {
         Toggle("Preview",isOn:$model.preview)
-        Button("−"){model.fit=false;model.zoom=max(0.125,model.zoom/1.5)}
-        Button("+"){model.fit=false;model.zoom=min(8,model.zoom*1.5)}
-        Button("100%"){model.fit=false;model.zoom=1};Button("Fit"){model.fit=true}
+        if model.filter.kind == .shapeBlur {
+          Button { model.shapePreview.stepZoom(inward: false) } label: { Label("Zoom Out", systemImage: "minus.magnifyingglass") }
+            .labelStyle(.iconOnly).help("Zoom Out")
+          Button { model.shapePreview.stepZoom(inward: true) } label: { Label("Zoom In", systemImage: "plus.magnifyingglass") }
+            .labelStyle(.iconOnly).help("Zoom In")
+          Button("100%") { model.shapePreview.setZoom(1) }.help("Show actual pixels")
+          Button("Fit") { model.shapePreview.fitImage() }.help("Fit the image in the preview")
+          let zoom = CanvasViewport.percentage(model.shapePreview.viewport.resolvedZoom)
+          Text(zoom).monospacedDigit().accessibilityLabel("Preview zoom").accessibilityValue(zoom)
+        } else {
+          Button("−"){model.fit=false;model.zoom=max(0.125,model.zoom/1.5)}
+          Button("+"){model.fit=false;model.zoom=min(8,model.zoom*1.5)}
+          Button("100%"){model.fit=false;model.zoom=1};Button("Fit"){model.fit=true}
+        }
         Button("Undo"){model.undo()}.disabled(model.undoStates.isEmpty).keyboardShortcut("z",modifiers:.command)
         Button("Redo"){model.redo()}.disabled(model.redoStates.isEmpty).keyboardShortcut("z",modifiers:[.command,.shift])
         Spacer();Button("Cancel"){model.close();store.cancelFilter()}.keyboardShortcut(.cancelAction)
@@ -99,7 +127,23 @@ struct ClassicDetailSheet:View {
     .task {store.classicDetailWorkspace=model;guard model.image==nil,!model.rendering,let draft=store.filterDraft else{return};await model.prepare(document:store.document,draft:draft)}
     .onDisappear {model.close();if store.classicDetailWorkspace === model {store.classicDetailWorkspace=nil}}
   }
-  var preview:some View {
+  @ViewBuilder var preview:some View {
+    if model.filter.kind == .shapeBlur {
+      ShapeBlurPreviewCanvas(workspace: model)
+        .clipped()
+        .overlay(alignment: .topLeading) {
+          if model.shapePreview.detailBusy {
+            ProgressView().controlSize(.small).padding(8).accessibilityLabel("Rendering preview detail")
+              .allowsHitTesting(false)
+          } else if let detailError = model.shapePreview.detailError {
+            Text(detailError).font(.caption).padding(6).background(.regularMaterial)
+          }
+        }
+    } else {
+      conventionalPreview
+    }
+  }
+  var conventionalPreview:some View {
     GeometryReader {g in ScrollView([.horizontal,.vertical]) {
       if let image=model.preview ? model.image:model.originalImage {
         let scale=model.fit ? min((g.size.width-24)/Double(image.width),(g.size.height-24)/Double(image.height)):model.zoom

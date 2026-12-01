@@ -1,3 +1,5 @@
+> **Source checkpoint 975.** Shape Blur opens at actual document pixels on large images. [Qualification](SOURCE_PUBLICATION_975.md)
+
 > **Source checkpoint 974.** Shape Blur skips redundant blending when the entire raster is selected. [Qualification](SOURCE_PUBLICATION_974.md)
 
 > **Source checkpoint 973.** Shape Blur now runs on paged RGB documents. [Qualification](SOURCE_PUBLICATION_973.md)

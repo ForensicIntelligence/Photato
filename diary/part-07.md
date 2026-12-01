@@ -101,13 +101,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:974 -->
+<!-- current-status-step:975 -->
 
-Shape Blur skips redundant blending when the entire raster is selected.
+Shape Blur opens at actual document pixels on large images.
 
-The optimized Apple Silicon and Intel slices again matched all 12,590,081 editable RGB16 pixels against the owned 4,097 × 3,073 Photoshop 27.2.0 capture, including the 103 changed pixels. The result has the same RGBA SHA-256 as build 973. A new regression test checks opaque and transparent inputs with transparency locked, including hidden RGB.
+The native preview uses a clipped viewport that pans and zooms with the image. At 100% the sample buffer has one backing pixel per document pixel. Photato also offers Fit and retains the shared filter and Undo paths. On both optimized Mac slices, the earlier RGB16 Photoshop capture again matched all 12,590,081 editable pixels, including the 103 changed pixels.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-974) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_974.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-975) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_975.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1287,5 +1287,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 972 | [Match RGB16 custom Shape Blur arithmetic and layer bounds](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-972) |
 | 2026-12-01 | 973 | [Run Shape Blur on paged RGB documents](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-973) |
 | 2026-12-01 | 974 | [Skip redundant full-coverage Shape Blur blending](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-974) |
+| 2026-12-01 | 975 | [Inspect actual Shape Blur pixels](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-975) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

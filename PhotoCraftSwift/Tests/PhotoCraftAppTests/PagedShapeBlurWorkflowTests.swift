@@ -76,4 +76,71 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
       }
     }
   }
+
+  @MainActor func testActualPixelShapeBlurPreviewMatchesCommitAndPansWithoutEditing() async throws {
+    let size = CGSize(width: 360, height: 240)
+    let width = 4097, height = 3073
+    var document = try CraftDocument(width: width, height: height, depth: .u16)
+    var source = try Surface(width: width, height: height, depth: .u16, fill: .white)
+    source.setPixel(x: width / 2, y: height / 2, .black)
+    source.setPixel(x: width - 23, y: 16, Pixel(0.1, 0.3, 0.8))
+    document.layers[0].content = .raster(source)
+    let store = EditorStore(document: document)
+    let model = ClassicDetailWorkspace()
+    let preview = model.shapePreview
+    defer { model.close(); store.renderTask?.cancel(); store.cancelFilter() }
+    store.beginFilter(.shapeBlur)
+    let draft = try XCTUnwrap(store.filterDraft)
+    preview.updateViewport(size: size, backingScale: 2)
+    await model.prepare(document: document, draft: draft)
+    await preview.task?.value
+    XCTAssertTrue(model.ready, model.error ?? "")
+    XCTAssertEqual(preview.viewport.resolvedZoom, 1)
+    let first = try XCTUnwrap(preview.detail)
+    XCTAssertTrue((720...721).contains(first.request.width))
+    XCTAssertTrue((480...481).contains(first.request.height))
+    XCTAssertEqual(first.request.width, first.request.region.width)
+    XCTAssertEqual(first.request.height, first.request.region.height)
+    XCTAssertEqual(preview.rect(for: first.request.region).size.width * 2, Double(first.image.width))
+
+    var edited = document
+    try draft.command(in: document).apply(to: &edited)
+    let filtered = try Renderer.composite(edited)
+    let original = try Renderer.composite(document)
+    func pixels(_ surface: Surface, in region: IntRect) throws -> Data? {
+      try ColorManagement.displayImage(surface.cropped(to: region), in: document).dataProvider?.data as Data?
+    }
+    XCTAssertEqual(first.image.dataProvider?.data as Data?, try pixels(filtered, in: first.request.region))
+
+    model.preview = false
+    await preview.task?.value
+    let before = try XCTUnwrap(preview.detail)
+    XCTAssertEqual(before.request, first.request)
+    XCTAssertEqual(before.image.dataProvider?.data as Data?, try pixels(original, in: before.request.region))
+    XCTAssertNotEqual(before.image.dataProvider?.data as Data?, first.image.dataProvider?.data as Data?)
+
+    preview.stepZoom(inward: true)
+    XCTAssertEqual(preview.viewport.resolvedZoom, 2)
+    preview.move(by: CGSize(width: -1_000_000, height: 1_000_000))
+    preview.setZoom(1)
+    preview.move(by: CGSize(width: -1_000_000, height: 1_000_000))
+    model.preview = true
+    await preview.task?.value
+    let edge = try XCTUnwrap(preview.detail)
+    XCTAssertEqual(edge.request.region.x + edge.request.region.width, width)
+    XCTAssertEqual(edge.request.region.y, 0)
+    XCTAssertNotEqual(edge.request, first.request)
+    XCTAssertEqual(edge.image.dataProvider?.data as Data?, try pixels(filtered, in: edge.request.region))
+
+    let report = try XCTUnwrap(model.apiState["viewport"] as? [String: Any])
+    XCTAssertEqual(report["zoom"] as? Double, 1)
+    let detail = try XCTUnwrap(report["detail"] as? [String: Int])
+    XCTAssertEqual(detail["pixelWidth"], edge.request.region.width)
+    XCTAssertNoThrow(try JSONSerialization.data(withJSONObject: model.apiState))
+    preview.fitImage()
+    XCTAssertNil(preview.detail)
+    XCTAssertTrue(preview.fit)
+    XCTAssertEqual(store.document, document)
+    XCTAssertTrue(store.session.undoStack.isEmpty)
+  }
 }

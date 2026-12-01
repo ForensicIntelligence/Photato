@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 974.** Skip redundant full-coverage Shape Blur blending. [Qualification](docs/SOURCE_PUBLICATION_974.md).
+**Source checkpoint 975.** Inspect actual Shape Blur pixels. [Qualification](docs/SOURCE_PUBLICATION_975.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

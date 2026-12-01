@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **974** · The 10 most recent entries, newest first.
+Source build **975** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 975 — Inspect actual Shape Blur pixels
+
+Shape Blur opens at actual document pixels on large images.
+
+The native preview uses a clipped viewport that pans and zooms with the image. At 100% the sample buffer has one backing pixel per document pixel. Photato also offers Fit and retains the shared filter and Undo paths. On both optimized Mac slices, the earlier RGB16 Photoshop capture again matched all 12,590,081 editable pixels, including the 103 changed pixels.
+
+The first viewport still waits for the full composite in this build. Earlier strict triangle and trapezoid differences remain.
+
+Both optimized Mac slices passed 968 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `aa54cf02c05395b9320e02d8b69f388c78c2dfd4b660efa3ee7860a526ce13da`.
+
+**Development progress.** 25d 12h 20m 26s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-975) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_975.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-12-01 — Step 974 — Skip redundant full-coverage Shape Blur blending
 
@@ -129,17 +143,3 @@ Both optimized Mac slices passed 951 selected checks. The signed Universal macOS
 **Development progress.** 25d 9h 26m 43s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-966) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_966.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 965 — Preserve editable L, U and stepped folder masks
-
-Photato preserves editable L, U and stepped vector-mask outlines on Pass Through folders.
-
-The eight new RGB8 references cover straight right-angle paths, inward corners, inversion, intersections, XOR, off-canvas contours, and live density and feather. The desktop and authenticated Rasterize Vector Mask workflow preserve the same rendered result and support Undo. Both optimized architectures matched 64 new PSD and PSB comparisons and 368 earlier ones.
-
-Slanted and curved paths, and wider coverage at other colour depths, remain under audit.
-
-Both optimized Mac slices passed 949 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `1dc1e7609ed31b6b2db927cb08e4c488b3591859aebfde7bc93f181f89fc2461`.
-
-**Development progress.** 25d 9h 17m 3s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-965) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_965.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
