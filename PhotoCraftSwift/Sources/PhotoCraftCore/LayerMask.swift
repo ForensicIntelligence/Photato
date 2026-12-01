@@ -306,6 +306,23 @@ public struct MaskSampler: Sendable {
       rectangles: rectangles, aligned: aligned)
   }
 
+  /// Check the affected tiles of an aligned feathered mask with unit exterior.
+  /// Other masks still use the compositing caller's existing coverage check.
+  package func unitCoverageOfFeatheredMask(in bounds: IntRect) throws -> Bool? {
+    guard let support = try pagedFeatherSupport(in: bounds),
+      support.aligned, support.defaultCoverage == 1 else { return nil }
+    if support.rectangles.isEmpty { return true }
+    for patch in GeometryPatchRegions(width: bounds.width, height: bounds.height, rectangles: support.rectangles) {
+      try Task.checkCancellation()
+      for y in patch.y..<(patch.y + patch.height) {
+        for x in patch.x..<(patch.x + patch.width) {
+          if coverage(x: Double(bounds.x + x) + 0.5, y: Double(bounds.y + y) + 0.5) != 1 { return false }
+        }
+      }
+    }
+    return true
+  }
+
   package var featherSupport: Int { feathered?.support ?? 0 }
   package var implicitFeatherInterior: Float { feathered?.implicitInterior ?? unit(mask.defaultPixel.r) }
 

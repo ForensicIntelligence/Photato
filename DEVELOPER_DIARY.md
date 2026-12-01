@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **986** · The 10 most recent entries, newest first.
+Source build **987** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 987 — Preview feathered and independently positioned masks during Shape Blur
+
+Shape Blur now previews pixel masks with their own integer position and feather settings.
+
+The early viewport keeps mask bounds, density, inversion, and outside coverage. The tests compare the early viewport samples with Apply at all three RGB depths. A separate RGB32 case checks how feathered mask samples outside the viewport affect blending.
+
+The preview tests compare against Photato Apply. Adobe comparisons for the positioned feathered operation remain open. Both optimized Mac slices still match all 12,590,081 pixels in the separate Photoshop concave L reference.
+
+Both optimized Mac slices passed 991 selected checks. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `1b20c1762e4a05a72a83b367000ead4475757e8a20c95f28ccf7cdafa6077386`.
+
+**Development progress.** 25d 15h 57m 31s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-987) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_987.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-12-01 — Step 986 — Preview grouped and clipped layers during Shape Blur
 
@@ -129,17 +143,3 @@ Both optimized Mac slices passed 974 selected checks. The ad hoc-signed Universa
 **Development progress.** 25d 13h 24m 9s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-978) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_978.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-12-01 — Step 977 — Keep selections in the early Shape Blur preview
-
-The early Shape Blur preview respects rectangular and graded pixel selections.
-
-Large aligned RGB raster layers show the selection before the full composite finishes. The viewport reads neighbouring source pixels for the filter halo and applies the same coverage as the committed edit. The new checks compare actual viewport and committed samples including a soft edge and alpha-locked pixels. Both optimized architectures again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
-
-This build still requires a single opaque raster for the early preview. Transparent sources and multilayer previews are in later checkpoints. The earlier strict Photoshop triangle and trapezoid differences remain.
-
-Both optimized Mac slices passed 972 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `d568a41fcc4e533a151eb693bcdb84eff94251c0048b0f8d0c687fbffed24ca1`.
-
-**Development progress.** 25d 13h 0m 0s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-977) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_977.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

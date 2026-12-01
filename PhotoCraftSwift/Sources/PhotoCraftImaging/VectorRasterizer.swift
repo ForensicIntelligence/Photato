@@ -323,6 +323,10 @@ public struct LayerMaskSampler: Sendable {
   func featheredVectorCoverage(x: Int, y: Int) -> Float {
     featheredVector?.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5) ?? 1
   }
+  func unitCoverageOfFeatheredPixelMask(in bounds: IntRect) throws -> Bool? {
+    guard vector == nil, featheredVector == nil, partialSelection == nil else { return nil }
+    return try pixel?.unitCoverageOfFeatheredMask(in: bounds)
+  }
   /// Available only for aligned, unfeathered paged vector coverage.
   var vectorTileSource: Surface?
   /// `pixelRegion` permits identity elision only for integer pixel-center renders.

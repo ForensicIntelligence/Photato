@@ -491,7 +491,7 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
       XCTAssertTrue(RasterStackPreview.supports(document))
       var feathered = document
       feathered.layers[1].maskProperties?.feather = 2.5
-      XCTAssertFalse(RasterStackPreview.supports(feathered))
+      XCTAssertTrue(RasterStackPreview.supports(feathered))
 
       let draft = FilterDraft(id: target.id, filter: RasterFilter(.shapeBlur))
       let viewport = ShapeBlurPreview()
@@ -622,9 +622,9 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
             try full.cropped(to: region).rgbaData(depth: .f32, colorEncoding: encoding),
             "\(width), \(depth), \(mode.rawValue)")
         }
-        var unsupported = document
-        unsupported.layers[1].maskProperties?.feather = 1
-        XCTAssertFalse(RasterStackPreview.supports(unsupported))
+        var subpixelMask = document
+        subpixelMask.layers[1].maskProperties?.transform = .translation(0.5, 0)
+        XCTAssertFalse(RasterStackPreview.supports(subpixelMask))
       }
     }
   }
@@ -873,10 +873,158 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
         XCTAssertEqual(try originalPreview.rgbaData(depth: .f32, colorEncoding: encoding),
           try originalFull.rgbaData(depth: .f32, colorEncoding: encoding), "\(width), \(depth)")
         var unsupported = document
-        unsupported.layers[4].maskProperties?.feather = 2.5
+        unsupported.layers[4].maskProperties?.transform = .translation(0.5, 0)
         XCTAssertFalse(RasterStackPreview.supports(unsupported))
       }
     }
+  }
+
+  func testPositionedPixelMaskViewportMatchesFullLayerAcrossRGBDepths() throws {
+    let limit = Surface.maxDimension
+    for (width, height) in [(117, 109), (limit, limit)] {
+      for depth: PixelDepth in [.u8, .u16, .f32] {
+        let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+        let x = width / 2, y = height / 2
+        let region = IntRect(x: x - 9, y: y - 7, width: 21, height: 17)
+        let bottom = try Surface(width: width, height: height, depth: depth,
+          fill: Pixel(0.21, 0.46, 0.72), colorEncoding: encoding)
+        let original = try Surface(width: width, height: height, depth: depth,
+          fill: Pixel(0.78, 0.19, 0.31, 0.57), colorEncoding: encoding)
+        var edited = original
+        edited.setPixel(x: x, y: y, Pixel(0.13, 0.69, 0.84, 0.78))
+        var mask = try Surface(width: 16, height: 13, depth: depth,
+          fill: Pixel(0.75, 0.75, 0.75), colorEncoding: encoding)
+        for row in 0..<mask.height {
+          mask.setPixel(x: 5, y: row, Pixel(0.25, 0.25, 0.25))
+        }
+        var target = Layer(name: "Positioned mask", content: .raster(original))
+        target.mask = mask
+        var properties = MaskProperties()
+        properties.linked = false
+        properties.transform = .translation(Double(x - 3), Double(y - 4))
+        properties.outside = 0.12
+        properties.density = 0.83
+        properties.inverted = true
+
+        var doc = try CraftDocument(width: width, height: height, depth: depth)
+        for feather in [0.0, 3.25] {
+          properties.feather = feather
+          target.maskProperties = properties
+          doc.layers = [Layer(name: "Backdrop", content: .raster(bottom)), target]
+          doc.activeLayerID = target.id
+          XCTAssertTrue(RasterStackPreview.supports(doc))
+          var applied = doc
+          applied.layers[1].content = .raster(edited)
+          let actual = try XCTUnwrap(RasterStackPreview.composite(doc, region: region, replacing: target.id,
+            with: edited.cropped(to: region)))
+          let reference = width == limit ? try Renderer.composite(applied, region: region)
+            : try Renderer.composite(applied)
+          XCTAssertEqual(actual, try reference.cropped(to: region), "\(width), \(depth), \(feather)")
+          let before = try XCTUnwrap(RasterStackPreview.composite(doc, region: region,
+            replacing: target.id, with: nil))
+          XCTAssertNotEqual(before, actual)
+        }
+      }
+    }
+
+    // A disabled mask must leave the paged RGB16 opaque-copy path intact.
+    let region = IntRect(x: limit / 2, y: limit / 2, width: 17, height: 13)
+    let source = try Surface(width: limit, height: limit, depth: .u16, fill: Pixel(0.31, 0.16, 0.54))
+    var target = Layer(name: "Opaque layer with disabled mask", content: .raster(source))
+    target.mask = try Surface(width: 9, height: 7, depth: .u16, fill: .black)
+    var properties = MaskProperties()
+    properties.enabled = false
+    properties.transform = .translation(Double(region.x) + 0.5, Double(region.y))
+    properties.feather = 4.75
+    target.maskProperties = properties
+    var doc = try CraftDocument(width: limit, height: limit, depth: .u16)
+    doc.layers = [target]
+    doc.activeLayerID = target.id
+    XCTAssertTrue(RasterStackPreview.supports(doc))
+    let actual = try XCTUnwrap(RasterStackPreview.composite(doc, region: region, replacing: target.id,
+      with: source.cropped(to: region)))
+    XCTAssertEqual(actual, try Renderer.composite(doc).cropped(to: region))
+
+    let accent = try Surface(width: limit, height: limit, depth: .u16, fill: Pixel(0.23, 0.79, 0.64, 0.68))
+    doc.layers.append(Layer(name: "Accent above disabled mask", content: .raster(accent)))
+    let blended = try XCTUnwrap(RasterStackPreview.composite(doc, region: region, replacing: target.id,
+      with: source.cropped(to: region)))
+    XCTAssertEqual(blended, try Renderer.composite(doc).cropped(to: region))
+  }
+
+  func testSparseFeatherBeyondTheViewportPreservesRGB32OpacityArithmetic() throws {
+    let width = Surface.maxDimension, height = width
+    let region = IntRect(x: width / 2, y: height / 2, width: 12, height: 9)
+    let black = try Surface(width: width, height: height, depth: .f32, fill: .black, colorEncoding: .linearRGB)
+    let white = try Surface(width: width, height: height, depth: .f32, fill: .white, colorEncoding: .linearRGB)
+    var top = Layer(name: "Upper raster", content: .raster(white))
+    top.opacity = 3 / 255
+    let base = Layer(name: "Background", content: .raster(black))
+    var doc = try CraftDocument(width: width, height: height, depth: .f32)
+    doc.layers = [base, top]
+    doc.activeLayerID = top.id
+    let fullOpacity = try Renderer.composite(doc, region: region).cropped(to: region)
+    var translucent = black
+    translucent.setLinearPixel(x: width - 60, y: height - 59, Pixel(0, 0, 0, 0.75))
+    doc.layers[0].content = .raster(translucent)
+    let distantAlpha = try Renderer.composite(doc, region: region).cropped(to: region)
+    XCTAssertNotEqual(fullOpacity, distantAlpha)
+
+    doc.layers[0] = base
+    doc.layers[0].mask = try Surface(width: 16, height: 13, depth: .f32,
+      fill: .black, colorEncoding: .linearRGB)
+    var properties = MaskProperties()
+    properties.transform = .translation(Double(width - 65), Double(height - 64))
+    properties.outside = 1
+    properties.feather = 3.25
+    doc.layers[0].maskProperties = properties
+    XCTAssertTrue(RasterStackPreview.supports(doc))
+    let preview = try XCTUnwrap(RasterStackPreview.composite(doc, region: region,
+      replacing: top.id, with: white.cropped(to: region)))
+    XCTAssertEqual(preview, distantAlpha)
+  }
+
+  @MainActor func testShapeBlurShowsAFeatheredPositionedMaskBeforeApply() async throws {
+    let width = 4097, height = 2053, x = width / 2, y = height / 2
+    let bottom = try Surface(width: width, height: height, depth: .u8, fill: Pixel(0.16, 0.45, 0.69))
+    var source = try Surface(width: width, height: height, depth: .u8, fill: Pixel(0.72, 0.15, 0.45))
+    for row in (y - 10)..<(y + 10) {
+      for column in (x - 8)..<x {
+        source.setPixel(x: column, y: row, Pixel(0.26, 0.79, 0.43, 0.45))
+      }
+    }
+    var target = Layer(name: "Independently positioned mask", content: .raster(source))
+    let mask = try Surface(width: 19, height: 17, depth: .u8, fill: .white)
+    var properties = MaskProperties()
+    properties.linked = false
+    properties.transform = .translation(Double(x - 5), Double(y - 9))
+    properties.feather = 4.75
+    properties.outside = 0
+    properties.density = 0.92
+    target.mask = mask
+    target.maskProperties = properties
+
+    var doc = try CraftDocument(width: width, height: height, depth: .u8)
+    doc.layers = [Layer(name: "Backdrop", content: .raster(bottom)), target]
+    doc.activeLayerID = target.id
+    doc.selection = IntRect(x: x - 18, y: y - 15, width: 34, height: 32)
+    let draft = FilterDraft(id: target.id, filter: RasterFilter(.shapeBlur))
+    let preview = ShapeBlurPreview()
+    defer { preview.close() }
+    preview.prepare(doc, showFiltered: true)
+    preview.updateViewport(size: CGSize(width: 96, height: 83), backingScale: 2)
+    preview.beginRender(document: doc, draft: draft)
+    await preview.task?.value
+    let early = try XCTUnwrap(preview.detail)
+    XCTAssertTrue(early.regional)
+
+    var applied = doc
+    try draft.command(in: doc).apply(to: &applied)
+    XCTAssertEqual(applied.layers[1].mask, mask)
+    XCTAssertEqual(applied.layers[1].maskProperties, properties)
+    let composite = try Renderer.composite(applied)
+    let expected = try ColorManagement.displayImage(early.request.reducing(composite), in: doc)
+    XCTAssertEqual(early.image.dataProvider?.data as Data?, expected.dataProvider?.data as Data?)
   }
 
   func testRGB32GroupPreviewWaitsWhenOffscreenAlphaChangesVisibleBlend() throws {

@@ -161,6 +161,11 @@ final class CompositionFacts {
     let p=layer.effectiveMaskProperties
     if !p.enabled || p.density==0 {return true}
     let t=layer.maskCoordinateTransform
+    if p.feather > 0, layer.vectorMask == nil {
+      guard let sampler = try mask(layer) else { return true }
+      return try sampler.unitCoverageOfFeatheredPixelMask(
+        in: IntRect(x: 0, y: 0, width: document.width, height: document.height))
+    }
     guard p.feather==0,t.a==1,t.b==0,t.c==0,t.d==1,
       t.tx==t.tx.rounded(),t.ty==t.ty.rounded(),t.tx>=0,t.ty>=0,
       t.tx+Double(source.width)<=Double(document.width),

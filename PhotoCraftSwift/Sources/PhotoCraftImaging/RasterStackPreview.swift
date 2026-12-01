@@ -11,9 +11,22 @@ package enum RasterStackPreview {
     document.layers.contains { $0.isGroup || $0.parentID != nil || $0.isClipped }
   }
 
+  private static func usesDocumentMaskGeometry(_ layer: Layer, in document: CraftDocument) -> Bool {
+    guard let mask = layer.mask, layer.effectiveMaskProperties.enabled else { return false }
+    return mask.width != document.width || mask.height != document.height
+      || layer.maskCoordinateTransform != .identity || layer.effectiveMaskProperties.feather > 0
+  }
+
+  private static func requiresDocumentComposition(_ document: CraftDocument, layers: [Layer]) -> Bool {
+    hasHierarchy(document) || layers.contains {
+      $0.blendMode == .dissolve || usesDocumentMaskGeometry($0, in: document)
+    }
+  }
+
   package static func supports(_ document: CraftDocument) -> Bool {
-    let needsAlignedRGB32 = document.depth == .f32 && !hasHierarchy(document) &&
-      document.layers.filter(visible).allSatisfy { $0.blendMode == .normal }
+    let layers = document.layers.filter(visible)
+    let needsAlignedRGB32 = document.depth == .f32 && !requiresDocumentComposition(document, layers: layers)
+      && layers.allSatisfy { $0.blendMode == .normal }
     return document.layers.allSatisfy { layer in
       // Legacy adjustments can quantize stored samples at zero opacity.
       if layer.visible, case .adjustment(.source) = layer.content { return false }
@@ -23,9 +36,10 @@ package enum RasterStackPreview {
         layer.smartFilters == nil, layer.importedSmartAppearance == nil,
         layer.warp == nil, layer.sourceProjection == nil, layer.nativeMode == nil,
         layer.video == nil else { return false }
-      if let mask = layer.mask {
-        guard mask.width == document.width, mask.height == document.height,
-          layer.maskCoordinateTransform == .identity, layer.effectiveMaskProperties.feather == 0 else { return false }
+      if layer.mask != nil, layer.effectiveMaskProperties.enabled {
+        let transform = layer.maskCoordinateTransform
+        guard transform.a == 1, transform.b == 0, transform.c == 0, transform.d == 1,
+          Int(exactly: transform.tx) != nil, Int(exactly: transform.ty) != nil else { return false }
       }
       if let group = layer.group { return group.artboard == nil && group.frame == nil }
       guard case let .raster(source) = layer.content, source.depth == document.depth,
@@ -43,7 +57,8 @@ package enum RasterStackPreview {
   private static func singleRasterCopy(_ layer: Layer, edited: Surface?) throws -> SingleRasterCopy {
     guard layer.opacity == 1, layer.blendMode == .normal,
       case let .raster(source) = layer.content else { return .disabled }
-    if layer.mask != nil, try !MaskSampler(layer: layer).hasFullCoverageAtStoredCenters() { return .disabled }
+    if layer.mask != nil, layer.effectiveMaskProperties.enabled,
+      try !MaskSampler(layer: layer).hasFullCoverageAtStoredCenters() { return .disabled }
     if try source.isOpaque() { return .allowed }
     return edited == nil ? .disabled : .uncertain
   }
@@ -53,7 +68,7 @@ package enum RasterStackPreview {
   {
     let layers = document.layers.filter(visible)
     let paged = document.width > Surface.maximumDensePixels / document.height
-    if hasHierarchy(document) || layers.contains(where: { $0.blendMode == .dissolve }) {
+    if requiresDocumentComposition(document, layers: layers) {
       return try compositeInDocument(document, region: region, replacing: layerID, with: edited, paged: paged)
     }
     let normalStack = layers.allSatisfy { $0.blendMode == .normal }
@@ -95,7 +110,7 @@ package enum RasterStackPreview {
         local.x = 0
         local.y = 0
         local.content = .raster(samples)
-        if let mask = layer.mask {
+        if let mask = layer.mask, layer.effectiveMaskProperties.enabled {
           local.mask = try mask.cropped(to: bounds)
           var properties = layer.effectiveMaskProperties
           properties.transform = .identity
@@ -185,7 +200,7 @@ package enum RasterStackPreview {
     let canvas = IntRect(x: 0, y: 0, width: document.width, height: document.height)
     let base = layers.first
     let maskAllowsOpaqueBase: Bool
-    if let base, base.opacity == 1, base.mask != nil {
+    if let base, base.opacity == 1, base.mask != nil, base.effectiveMaskProperties.enabled {
       maskAllowsOpaqueBase = try MaskSampler(layer: base).hasFullCoverageAtStoredCenters()
     } else {
       maskAllowsOpaqueBase = base?.opacity == 1

@@ -1,3 +1,17 @@
+## 2026-12-01 — Step 987 — Preview feathered and independently positioned masks during Shape Blur
+
+Shape Blur now previews pixel masks with their own integer position and feather settings.
+
+The early viewport keeps mask bounds, density, inversion, and outside coverage. The tests compare the early viewport samples with Apply at all three RGB depths. A separate RGB32 case checks how feathered mask samples outside the viewport affect blending.
+
+The preview tests compare against Photato Apply. Adobe comparisons for the positioned feathered operation remain open. Both optimized Mac slices still match all 12,590,081 pixels in the separate Photoshop concave L reference.
+
+Both optimized Mac slices passed 991 selected checks. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `1b20c1762e4a05a72a83b367000ead4475757e8a20c95f28ccf7cdafa6077386`.
+
+**Development progress.** 25d 15h 57m 31s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-987) · [Qualification](SOURCE_PUBLICATION_987.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-12-01 — Step 986 — Preview grouped and clipped layers during Shape Blur
 
 Shape Blur now previews eligible groups and clipping layers before Apply.
@@ -4959,13 +4973,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:986 -->
+<!-- current-status-step:987 -->
 
-Shape Blur now previews eligible groups and clipping layers before Apply.
+Shape Blur now previews pixel masks with their own integer position and feather settings.
 
-The early viewport shows nested isolated and Pass Through raster groups with their masks, group opacity, and clipping order. The AppKit tests compare the preview with Apply at all three RGB depths. The RGB32 test also checks a mask outside the viewport that changes the visible result.
+The early viewport keeps mask bounds, density, inversion, and outside coverage. The tests compare the early viewport samples with Apply at all three RGB depths. A separate RGB32 case checks how feathered mask samples outside the viewport affect blending.
 
-[Development record](DEVLOG.md#dev-step-986) · [Qualification](SOURCE_PUBLICATION_986.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-987) · [Qualification](SOURCE_PUBLICATION_987.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6157,6 +6171,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 984 | [Preview Shape Blur with raster blend modes](DEVLOG.md#dev-step-984) |
 | 2026-12-01 | 985 | [Keep Dissolve fixed when panning the Shape Blur preview](DEVLOG.md#dev-step-985) |
 | 2026-12-01 | 986 | [Preview grouped and clipped layers during Shape Blur](DEVLOG.md#dev-step-986) |
+| 2026-12-01 | 987 | [Preview feathered and independently positioned masks during Shape Blur](DEVLOG.md#dev-step-987) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

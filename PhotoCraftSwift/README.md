@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 986.** Preview grouped and clipped layers during Shape Blur. [Qualification](docs/SOURCE_PUBLICATION_986.md).
+**Source checkpoint 987.** Preview feathered and independently positioned masks during Shape Blur. [Qualification](docs/SOURCE_PUBLICATION_987.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

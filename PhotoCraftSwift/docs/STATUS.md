@@ -1,3 +1,5 @@
+> **Source checkpoint 987.** Shape Blur now previews pixel masks with their own integer position and feather settings. [Qualification](SOURCE_PUBLICATION_987.md)
+
 > **Source checkpoint 986.** Shape Blur now previews eligible groups and clipping layers before Apply. [Qualification](SOURCE_PUBLICATION_986.md)
 
 > **Source checkpoint 985.** Shape Blur now previews Dissolve at the same document coordinates used by Apply. [Qualification](SOURCE_PUBLICATION_985.md)
