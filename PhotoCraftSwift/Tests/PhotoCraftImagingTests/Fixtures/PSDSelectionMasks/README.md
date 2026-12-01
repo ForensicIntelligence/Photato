@@ -148,3 +148,5 @@ Build 952 adds six owned Photoshop 27.2.0 references with a Pass Through folder 
 Build 953 adds six owned Photoshop 27.2.0 sources with a translated top raster above the Pass Through folder. The editable and all-mask rasterized references include a hidden root, a varying-alpha root, a second attenuated folder nested inside the first, and an attenuated folder above its sibling.
 
 Build 955 adds six owned Photoshop 27.2.0 cases with pixel masks created from feathered selections on Pass Through folders. The saved masks contain the rasterized edge coverage. Folder opacity varies between 33%, 57%, 80%, and 100%. One case hides the root and one adds a second nested folder mask and a translated foreground raster.
+
+Build 956 preserves two additional folder-mask settings with the same owned Photoshop 27.2.0 source. The density references use 33% and 67% with no live feather. Separate native property updates recorded 2.5 px feather at 100% and 67% density. These PSDs store the live mask settings separately from the unchanged raster coverage.

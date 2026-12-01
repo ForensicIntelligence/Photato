@@ -1,3 +1,5 @@
+> **Source checkpoint 956.** Photato preserves live pixel-mask density and 2.5 px feather on Pass Through folders in PSD and PSB. [Qualification](SOURCE_PUBLICATION_956.md)
+
 > **Source checkpoint 955.** Photato preserves editable pixel masks on Pass Through folders in PSD and PSB. [Qualification](SOURCE_PUBLICATION_955.md)
 
 > **Source checkpoint 954.** Photato writes Photoshop-compatible structural closing records for layer groups in PSD and PSB. [Qualification](SOURCE_PUBLICATION_954.md)

@@ -1112,9 +1112,17 @@ extension PSDSelectionMaskTests {
   }
 
   func testPassThroughFolderPixelMasksMatchMergedColorAndAlpha() throws {
+    try checkPassThroughFolderMasks(["Feather33", "Feather57", "Feather80", "Feather100",
+      "Transparent57", "Nested57"])
+  }
+
+  func testPassThroughFolderDensityAndLiveFeatherMatchPhotoshop() throws {
+    try checkPassThroughFolderMasks(["Density33", "Density67", "LiveFeather2p5", "Density67Feather2p5"])
+  }
+
+  private func checkPassThroughFolderMasks(_ cases: [String]) throws {
     let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
       .appendingPathComponent("Fixtures/PSDSelectionMasks")
-    let cases = ["Feather33", "Feather57", "Feather80", "Feather100", "Transparent57", "Nested57"]
     for label in cases {
       let editable = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-Group-PixelMask-\(label).psd"))
       let rasterized = try Data(contentsOf: fixtures.appendingPathComponent(
@@ -1124,6 +1132,13 @@ extension PSDSelectionMaskTests {
       XCTAssertTrue(plan.hasGroupOpacity)
       let foldersWithMasks = source.layers.filter { $0.isGroup && $0.mask != nil }
       XCTAssertEqual(foldersWithMasks.count, label == "Nested57" ? 2 : 1)
+      if label.hasPrefix("Density") || label.hasPrefix("LiveFeather") {
+        let folder = try XCTUnwrap(foldersWithMasks.first { $0.name == "Owned outer folder" })
+        let properties = folder.effectiveMaskProperties
+        let density: Float = label == "Density33" ? 84.0 / 255 : label.hasPrefix("Density67") ? 171.0 / 255 : 1
+        XCTAssertEqual(properties.density, density, accuracy: 0.00001)
+        XCTAssertEqual(properties.feather, label.contains("Feather2p5") ? 2.5 : 0)
+      }
       let restored = try NativeArchive.decode(NativeArchive.encode(source))
       XCTAssertEqual(restored, source)
       let targets = restored.layers.filter { $0.vectorMask?.importedCoverage?.extent != nil }

@@ -96,8 +96,11 @@ struct AreaMaskFeather: Sendable {
     } else {
       envelope = nil
     }
-    let integerDepth = roundsIntegerStages && envelope != nil && raster?.depth == source.depth && source.depth != .f32
-      ? source.depth : nil
+    // A Pass Through folder has no raster of its own. Its aligned RGB8 mask
+    // still selects the measured integer window at 2.5 px.
+    let rgb8Folder = layer.group?.passThrough == true && source.depth == .u8 && radius == 2.5
+    let integerDepth = roundsIntegerStages && envelope != nil && source.depth != .f32
+      && (raster?.depth == source.depth || rgb8Folder) ? source.depth : nil
     let rgb32 = source.depth == .f32 && raster?.depth == .f32
     let taps = integerDepth == nil ? nil : Self.dyadicTaps[radius]
     let usesMeasuredFractional = rgb32 || (integerDepth == .u8 && radius == 2.5)

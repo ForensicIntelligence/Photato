@@ -371,6 +371,31 @@ extension MaskWorkflowTests {
     }
   }
 
+  @MainActor func testAuthenticatedFeatherOnPassThroughFolderMatchesNativePreviewAndUndo() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    let source = try PSDCodec.read(fixtures.appendingPathComponent("Adobe-Group-PixelMask-Rasterized-All-Feather57.psd"))
+    let adobe = try PSDCodec.read(fixtures.appendingPathComponent("Adobe-Group-PixelMask-Rasterized-All-LiveFeather2p5.psd"))
+    let folder = try XCTUnwrap(source.layers.first { $0.name == "Owned outer folder" })
+    var native = source
+    var properties = folder.effectiveMaskProperties
+    properties.feather = 2.5
+    try Command.maskProperties(folder.id, properties).apply(to: &native)
+    XCTAssertEqual(try Renderer.composite(native), try Renderer.composite(adobe))
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: source)
+      try service.share(shared)
+      let applied = try await helper.edit(service, shared, MaskManagementAPI.featherCommand,
+        ["layerID": folder.id.uuidString, "radius": 2.5])
+      XCTAssertEqual(applied, 200)
+      XCTAssertEqual(shared.store.document, native)
+      let undone = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undone, 200)
+      XCTAssertEqual(shared.store.document, source)
+    }
+  }
+
   @MainActor private func checkAuthenticatedMasks(_ source: CraftDocument, expected: Int) async throws {
     let masks = source.layers.filter { $0.vectorMask != nil && $0.mask != nil }
     XCTAssertEqual(masks.count, expected)

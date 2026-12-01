@@ -209,7 +209,7 @@ public enum Renderer {
           if let mask = layer.mask {
             let properties = layer.effectiveMaskProperties
             guard mask.depth == .u8, layer.maskCoordinateTransform.mapsPixelGrid,
-              properties.density == 1, properties.feather == 0 else { return false }
+              (properties.feather == 0 || properties.feather == 2.5) else { return false }
           }
           let hasAttenuation = layer.opacity != 1 || layer.mask != nil
           if hasAttenuation { operations.append(.beginGroup) }

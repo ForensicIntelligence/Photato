@@ -131,7 +131,7 @@ extension ImportedVectorMaskCoverage {
 /// Pixel and vector masks retain independent density/feather controls and multiply coverage.
 public struct LayerMaskSampler: Sendable {
   private var pixel: MaskSampler?
-  private let roundsShapeMaskDensity: Bool
+  private let roundsRGB8PixelMaskDensity: Bool
   private let linkedPreviewMaskDepth: PixelDepth?
   private let roundsRGB8VectorDensity: Bool
   private var vector: MaskSampler?
@@ -192,10 +192,13 @@ public struct LayerMaskSampler: Sendable {
     } else {
       linkedPreviewMaskDepth = nil
     }
-    // Photoshop applies density on the stored mask byte before combining it
-    // with shape alpha. The measured case is an aligned, unfeathered RGB8 mask.
-    roundsShapeMaskDensity = document.colorMode == .rgb && layer.shape != nil
-      && document.depth == .u8 && layer.mask?.depth == .u8 && layer.effectiveMaskProperties.feather == 0
+    // For aligned RGB8 shape and Pass Through folder masks, Photoshop rounds
+    // the density-adjusted sample before combining it with downstream coverage.
+    let feather = layer.effectiveMaskProperties.feather
+    let alignedFolderMask = layer.group?.passThrough == true && (feather == 0 || feather == 2.5)
+    roundsRGB8PixelMaskDensity = document.colorMode == .rgb
+      && ((layer.shape != nil && feather == 0) || alignedFolderMask)
+      && document.depth == .u8 && layer.mask?.depth == .u8
       && t.a == 1 && t.b == 0 && t.c == 0 && t.d == 1 && t.tx == t.tx.rounded() && t.ty == t.ty.rounded()
     let rgb8 = document.colorMode == .rgb && document.depth == .u8
     roundsRGB8VectorDensity = rgb8 && layer.vectorMask?.feather == 2.5
@@ -265,11 +268,11 @@ public struct LayerMaskSampler: Sendable {
   }
 
   private func calculatedCoverage(x: Double, y: Double) -> Float {
-    let atCenter = (roundsShapeMaskDensity || linkedPreviewMaskDepth != nil || roundsRGB8VectorDensity)
+    let atCenter = (roundsRGB8PixelMaskDensity || linkedPreviewMaskDepth != nil || roundsRGB8VectorDensity)
       && x - floor(x) == 0.5 && y - floor(y) == 0.5
     let coverage = featheredVector?.coverage(x: x, y: y)
       ?? vector?.coverage(x: x, y: y, roundingDensityAsByte: roundsRGB8VectorDensity && atCenter) ?? 1
-    return (pixel?.coverage(x: x, y: y, roundingDensityAsByte: roundsShapeMaskDensity && atCenter,
+    return (pixel?.coverage(x: x, y: y, roundingDensityAsByte: roundsRGB8PixelMaskDensity && atCenter,
       sampleDepth: atCenter ? linkedPreviewMaskDepth : nil) ?? 1) * coverage
   }
 }

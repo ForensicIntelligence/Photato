@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 955.** Preserve editable pixel masks on Pass Through folders. [Qualification](docs/SOURCE_PUBLICATION_955.md).
+**Source checkpoint 956.** Preserve live density and feather on folder masks. [Qualification](docs/SOURCE_PUBLICATION_956.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 
