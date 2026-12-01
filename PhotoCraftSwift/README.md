@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 984.** Preview Shape Blur with raster blend modes. [Qualification](docs/SOURCE_PUBLICATION_984.md).
+**Source checkpoint 985.** Keep Dissolve fixed when panning the Shape Blur preview. [Qualification](docs/SOURCE_PUBLICATION_985.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

@@ -26,7 +26,7 @@ import SwiftUI
         document.videoTimeline == nil, !document.isChannelOnly,
         document.width > RasterFilterEngine.maximumPixels / document.height,
         let layer = document.layers.first(where: { $0.id == draft.id }),
-        layer.visible, layer.opacity > 0, layer.blendMode != .dissolve, !layer.isClipped,
+        layer.visible, layer.opacity > 0, !layer.isClipped,
         !document.isImageLocked(layer.id), !layer.isGroup, layer.parentID == nil,
         layer.coordinateTransform == .identity, layer.affine == nil,
         layer.sourceProjection == nil, layer.nativeMode == nil,

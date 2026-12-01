@@ -1,3 +1,5 @@
+> **Source checkpoint 985.** Shape Blur now previews Dissolve at the same document coordinates used by Apply. [Qualification](SOURCE_PUBLICATION_985.md)
+
 > **Source checkpoint 984.** Shape Blur now shows eligible flat raster stacks with additional layer blend modes in the early viewport. [Qualification](SOURCE_PUBLICATION_984.md)
 
 > **Source checkpoint 983.** The early Shape Blur preview now accounts for an editable pixel mask on a single large raster layer. [Qualification](SOURCE_PUBLICATION_983.md)

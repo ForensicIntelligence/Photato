@@ -1003,7 +1003,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 982 | 2026-12-01 | [Preview RGB32 pixel masks during Shape Blur](#dev-step-982) |
 | 983 | 2026-12-01 | [Match the Shape Blur preview for a single masked layer](#dev-step-983) |
 | 984 | 2026-12-01 | [Preview Shape Blur with raster blend modes](#dev-step-984) |
+| 985 | 2026-12-01 | [Keep Dissolve fixed when panning the Shape Blur preview](#dev-step-985) |
 <!-- history-index:end -->
+
+<a id="dev-step-985"></a>
+
+## 2026-12-01 — Step 985 — Keep Dissolve fixed when panning the Shape Blur preview
+
+Shape Blur now previews Dissolve at the same document coordinates used by Apply.
+
+The preview keeps Dissolve samples fixed while panning. The overlapping viewport checks compare stored samples at all three RGB depths. The native dialog test checks two positions against Apply. Both optimized architectures matched all 12,590,081 editable RGB16 pixels in the separate Photoshop concave L case.
+
+The Photoshop radius-nine trapezoid still matches 57 of 303 affected pixels exactly. Photato’s Dissolve pattern matched 2,925 of 5,865 overlay pixels in the independent 50% opacity case. Feathered and vector masks, groups, and clipping use the completed composite in this build.
+
+Both optimized Mac slices passed 985 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `4b2e4c90995c3369970836bfe7fd4e0da3faf55dcc70a582b53a99c68fc36f67`.
+
+**Development progress.** 25d 15h 4m 49s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-985) · [Qualification](SOURCE_PUBLICATION_985.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-984"></a>
 

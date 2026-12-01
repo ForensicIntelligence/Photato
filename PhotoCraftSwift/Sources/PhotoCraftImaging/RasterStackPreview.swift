@@ -12,10 +12,12 @@ package enum RasterStackPreview {
       document.layers.filter(visible).allSatisfy { $0.blendMode == .normal }
     return document.layers.allSatisfy { layer in
       guard !layer.isGroup, layer.parentID == nil, !layer.isClipped else { return false }
+      // Legacy adjustments can quantize stored samples at zero opacity.
+      if layer.visible, case .adjustment(.source) = layer.content { return false }
       guard visible(layer) else { return true }
       guard case let .raster(source) = layer.content, source.depth == document.depth,
         source.colorEncoding == (document.depth == .f32 ? .linearRGB : .sRGB),
-        layer.affine == nil, layer.blendMode != .dissolve,
+        layer.affine == nil,
         layer.vectorMask == nil, layer.style == nil, layer.smartObject == nil,
         layer.smartFilters == nil, layer.importedSmartAppearance == nil,
         layer.warp == nil, layer.sourceProjection == nil, layer.nativeMode == nil,
@@ -47,6 +49,9 @@ package enum RasterStackPreview {
   {
     let layers = document.layers.filter(visible)
     let paged = document.width > Surface.maximumDensePixels / document.height
+    if layers.contains(where: { $0.blendMode == .dissolve }) {
+      return try compositeDissolve(document, region: region, replacing: layerID, with: edited, paged: paged)
+    }
     let normalStack = layers.allSatisfy { $0.blendMode == .normal }
     let usesSparseComposition = paged && (!normalStack || layers.contains { $0.mask != nil })
     let singleCopy: SingleRasterCopy
@@ -128,6 +133,35 @@ package enum RasterStackPreview {
       try builder.append(composite, atX: rect.x, atY: rect.y)
     }
     return try builder.finish()
+  }
+
+  private static func compositeDissolve(_ document: CraftDocument, region: IntRect,
+    replacing layerID: UUID, with edited: Surface?, paged: Bool) throws -> Surface?
+  {
+    // Dissolve uses the document position when deciding which pixels to draw.
+    // Replace only the edited raster samples in a private render snapshot.
+    var snapshot = document
+    if let edited {
+      guard edited.width == region.width, edited.height == region.height,
+        let index = snapshot.layers.firstIndex(where: { $0.id == layerID }) else { return nil }
+      var layer = snapshot.layers[index]
+      let maskPosition = layer.maskCoordinateTransform
+      layer.x = region.x
+      layer.y = region.y
+      layer.content = .raster(edited)
+      if layer.mask != nil {
+        var properties = layer.effectiveMaskProperties
+        properties.transform = try layer.coordinateTransform.inverted() * maskPosition
+        layer.maskProperties = properties
+      }
+      snapshot.layers[index] = layer
+    }
+    let preview = if paged {
+      try PagedCanvasRenderer.composite(snapshot, region: region)
+    } else {
+      try Renderer.compositePrepared(snapshot, region: region)
+    }
+    return try preview.cropped(to: region)
   }
 
   private static func alphaFacts(_ document: CraftDocument, layers: [Layer], target: UUID,

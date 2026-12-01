@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **984** · The 10 most recent entries, newest first.
+Source build **985** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 985 — Keep Dissolve fixed when panning the Shape Blur preview
+
+Shape Blur now previews Dissolve at the same document coordinates used by Apply.
+
+The preview keeps Dissolve samples fixed while panning. The overlapping viewport checks compare stored samples at all three RGB depths. The native dialog test checks two positions against Apply. Both optimized architectures matched all 12,590,081 editable RGB16 pixels in the separate Photoshop concave L case.
+
+The Photoshop radius-nine trapezoid still matches 57 of 303 affected pixels exactly. Photato’s Dissolve pattern matched 2,925 of 5,865 overlay pixels in the independent 50% opacity case. Feathered and vector masks, groups, and clipping use the completed composite in this build.
+
+Both optimized Mac slices passed 985 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `4b2e4c90995c3369970836bfe7fd4e0da3faf55dcc70a582b53a99c68fc36f67`.
+
+**Development progress.** 25d 15h 4m 49s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-985) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_985.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-12-01 — Step 984 — Preview Shape Blur with raster blend modes
 
@@ -129,17 +143,3 @@ Both optimized Mac slices passed 970 selected checks. The ad hoc-signed Universa
 **Development progress.** 25d 12h 44m 42s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-976) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_976.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-12-01 — Step 975 — Inspect actual Shape Blur pixels
-
-Shape Blur opens at actual document pixels on large images.
-
-The native preview uses a clipped viewport that pans and zooms with the image. At 100% the sample buffer has one backing pixel per document pixel. Photato also offers Fit and retains the shared filter and Undo paths. On both optimized Mac slices, the earlier RGB16 Photoshop capture again matched all 12,590,081 editable pixels, including the 103 changed pixels.
-
-The first viewport still waits for the full composite in this build. Earlier strict triangle and trapezoid differences remain.
-
-Both optimized Mac slices passed 968 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `aa54cf02c05395b9320e02d8b69f388c78c2dfd4b660efa3ee7860a526ce13da`.
-
-**Development progress.** 25d 12h 20m 26s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-975) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_975.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

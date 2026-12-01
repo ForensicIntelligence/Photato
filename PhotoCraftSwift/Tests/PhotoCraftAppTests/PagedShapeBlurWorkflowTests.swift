@@ -622,8 +622,9 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
             try full.cropped(to: region).rgbaData(depth: .f32, colorEncoding: encoding),
             "\(width), \(depth), \(mode.rawValue)")
         }
-        document.layers[2].blendMode = .dissolve
-        XCTAssertFalse(RasterStackPreview.supports(document))
+        var unsupported = document
+        unsupported.layers[1].maskProperties?.feather = 1
+        XCTAssertFalse(RasterStackPreview.supports(unsupported))
       }
     }
   }
@@ -687,6 +688,132 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
       XCTAssertEqual(original.image.dataProvider?.data as Data?, originalExpected.dataProvider?.data as Data?)
       XCTAssertNotEqual(original.image.dataProvider?.data as Data?, early.image.dataProvider?.data as Data?)
     }
+  }
+
+  func testDissolvePreviewKeepsDocumentCoordinatesAcrossOverlappingViews() throws {
+    let limit = Surface.maxDimension
+    for (width, height) in [(147, 133), (limit, limit)] {
+      for depth: PixelDepth in [.u8, .u16, .f32] {
+        let x = width / 2, y = height / 2
+        let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+        let background = try Surface(width: width, height: height, depth: depth,
+          fill: Pixel(0.53, 0.22, 0.68), colorEncoding: encoding)
+        let original = try Surface(width: width, height: height, depth: depth,
+          fill: Pixel(0.12, 0.71, 0.46, 0.58), colorEncoding: encoding)
+        var mask = try Surface(width: width, height: height, depth: depth,
+          fill: Pixel(0.72, 0.72, 0.72), colorEncoding: encoding)
+        for row in (y - 2)...(y + 4) { mask.setPixel(x: x, y: row, Pixel(0.24, 0.24, 0.24)) }
+        var target = Layer(name: "Selected raster", content: .raster(original))
+        target.mask = mask
+        target.opacity = 0.74
+        var settings = MaskProperties()
+        settings.density = 0.67
+        settings.linked = depth != .u16
+        target.maskProperties = settings
+        let overlay = try Surface(width: 13, height: 7, depth: depth,
+          fill: Pixel(0.92, 0.31, 0.23, 0.63), colorEncoding: encoding)
+        var above = Layer(name: "Offset overlay", content: .raster(overlay))
+        above.x = x - 3
+        above.y = y - 1
+        above.opacity = 0.69
+
+        var edited = original
+        for row in (y - 2)...(y + 6) {
+          for col in (x - 1)...(x + 4) { edited.setPixel(x: col, y: row, Pixel(0.88, 0.55, 0.24, 0.79)) }
+        }
+        let first = IntRect(x: x - 16, y: y - 13, width: 29, height: 24)
+        let second = IntRect(x: x - 6, y: y - 4, width: 22, height: 17)
+        let overlap = IntRect(x: second.x, y: second.y, width: 19, height: 15)
+        for dissolveTarget in [true, false] {
+          target.blendMode = dissolveTarget ? .dissolve : .normal
+          above.blendMode = dissolveTarget ? .multiply : .dissolve
+          var document = try CraftDocument(width: width, height: height, depth: depth)
+          document.layers = [Layer(name: "Backdrop", content: .raster(background)), target, above]
+          document.activeLayerID = target.id
+          XCTAssertTrue(RasterStackPreview.supports(document))
+
+          var committed = document
+          committed.layers[1].content = .raster(edited)
+          let projected = try [first, second].map { region in
+            let before = try XCTUnwrap(RasterStackPreview.composite(document, region: region,
+              replacing: target.id, with: nil))
+            let originalSample = try Renderer.composite(document, region: region).cropped(to: region)
+            XCTAssertEqual(try before.rgbaData(depth: .f32, colorEncoding: encoding),
+              try originalSample.rgbaData(depth: .f32, colorEncoding: encoding))
+            let after = try XCTUnwrap(RasterStackPreview.composite(document, region: region,
+              replacing: target.id, with: edited.cropped(to: region)))
+            let expected = try Renderer.composite(committed, region: region).cropped(to: region)
+            XCTAssertEqual(try after.rgbaData(depth: .f32, colorEncoding: encoding),
+              try expected.rgbaData(depth: .f32, colorEncoding: encoding), "\(width), \(depth), \(dissolveTarget)")
+            return try after.cropped(to: IntRect(x: overlap.x - region.x, y: overlap.y - region.y,
+              width: overlap.width, height: overlap.height)).rgbaData(depth: .f32, colorEncoding: encoding)
+          }
+          XCTAssertEqual(projected[0], projected[1])
+          XCTAssertEqual(document.layers[1].maskProperties, settings)
+        }
+      }
+    }
+  }
+
+  @MainActor func testShapeBlurDissolveDraftMatchesApplyBeforeAndAfterPanning() async throws {
+    let width = 4097, height = 2053
+    let x = width / 2, y = height / 2
+    let background = try Surface(width: width, height: height, depth: .u16, fill: Pixel(0.25, 0.42, 0.73))
+    var samples = try Surface(width: width, height: height, depth: .u16, fill: Pixel(0.72, 0.13, 0.64, 0.47))
+    var mask = try Surface(width: width, height: height, depth: .u16, fill: Pixel(0.81, 0.81, 0.81))
+    for row in (y - 9)...(y + 9) {
+      for col in (x - 8)...x { samples.setPixel(x: col, y: row, Pixel(0.18, 0.86, 0.62, 0.67)) }
+      mask.setPixel(x: x + 1, y: row, Pixel(0.27, 0.27, 0.27))
+    }
+    var target = Layer(name: "Dissolve", content: .raster(samples))
+    target.blendMode = .dissolve
+    target.mask = mask
+    target.opacity = 0.79
+    var document = try CraftDocument(width: width, height: height, depth: .u16)
+    document.layers = [Layer(name: "Backdrop", content: .raster(background)), target]
+    document.activeLayerID = target.id
+    document.selection = IntRect(x: x - 15, y: y - 15, width: 31, height: 31)
+
+    let draft = FilterDraft(id: target.id, filter: RasterFilter(.shapeBlur))
+    let viewport = ShapeBlurPreview()
+    defer { viewport.close() }
+    viewport.prepare(document, showFiltered: true)
+    viewport.updateViewport(size: CGSize(width: 96, height: 75), backingScale: 2)
+    viewport.beginRender(document: document, draft: draft)
+    await viewport.task?.value
+    let first = try XCTUnwrap(viewport.detail)
+    XCTAssertTrue(first.regional)
+    viewport.move(by: CGSize(width: 9, height: -5))
+    await viewport.task?.value
+    let panned = try XCTUnwrap(viewport.detail)
+    XCTAssertTrue(panned.regional)
+    XCTAssertNotEqual(first.request.region, panned.request.region)
+
+    var committed = document
+    try draft.command(in: document).apply(to: &committed)
+    XCTAssertEqual(committed.layers[1].mask, mask)
+    XCTAssertEqual(committed.layers[1].blendMode, .dissolve)
+    let composite = try Renderer.composite(committed)
+    for detail in [first, panned] {
+      let expected = try ColorManagement.displayImage(detail.request.reducing(composite), in: document)
+      XCTAssertEqual(detail.image.dataProvider?.data as Data?, expected.dataProvider?.data as Data?)
+    }
+  }
+
+  func testRasterPreviewPreservesLegacyQuantizationAtZeroAdjustmentOpacity() throws {
+    let pixels = try Surface(width: 5, height: 5, depth: .u16, fill: Pixel(0.42, 0.37, 0.58))
+    var target = Layer(name: "Raster", content: .raster(pixels))
+    target.blendMode = .dissolve
+    var legacy = Layer(name: "Imported adjustment", content: .adjustment(.source(SourceAdjustment(.invert))))
+    legacy.opacity = 0
+    var document = try CraftDocument(width: 5, height: 5, depth: .u16)
+    document.layers = [target, legacy]
+    document.activeLayerID = target.id
+    XCTAssertFalse(RasterStackPreview.supports(document))
+    let quantized = try Renderer.composite(document)
+    document.layers[1].visible = false
+    XCTAssertTrue(RasterStackPreview.supports(document))
+    XCTAssertNotEqual(quantized, try Renderer.composite(document))
   }
 
   func testRGB32StackPreviewRetainsMasksOutsideTheViewportForBothCompositors() throws {
