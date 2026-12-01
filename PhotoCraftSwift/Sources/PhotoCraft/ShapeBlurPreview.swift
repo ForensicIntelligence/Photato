@@ -9,6 +9,62 @@ import SwiftUI
   struct Detail {
     let request: RasterPreviewRequest
     let image: CGImage
+    let regional: Bool
+  }
+
+  private struct RasterInput: Sendable {
+    let pixels: Surface
+    let settings: ClassicDetailSettings
+
+    init?(document: CraftDocument, draft: FilterDraft) {
+      guard draft.filter.kind == .shapeBlur, draft.channelTarget == nil, draft.maskTarget == nil,
+        draft.modeComponents.isEmpty, draft.inkTargets.isEmpty, draft.filterID == nil,
+        draft.rawDevelopment == nil, !draft.saveMaskToChannels,
+        document.colorMode == .rgb, document.inkMode == nil, document.restrictedMode == nil,
+        document.videoTimeline == nil, document.selection == nil, document.selectionMask == nil,
+        document.width > RasterFilterEngine.maximumPixels / document.height,
+        document.layers.count == 1, let layer = document.layers.first, layer.id == draft.id,
+        layer.visible, layer.opacity == 1, layer.blendMode == .normal, !layer.isClipped,
+        !document.isImageLocked(layer.id), !layer.isGroup, layer.parentID == nil,
+        layer.coordinateTransform == .identity, layer.sourceProjection == nil, layer.nativeMode == nil,
+        layer.warp == nil, layer.smartObject == nil, layer.smartFilters == nil,
+        layer.importedSmartAppearance == nil, layer.mask == nil, layer.vectorMask == nil, layer.style == nil,
+        case let .raster(pixels) = layer.content,
+        pixels.width == document.width, pixels.height == document.height, pixels.depth == document.depth,
+        pixels.colorEncoding == (document.depth == .f32 ? .linearRGB : .sRGB),
+        let settings = draft.filter.classicDetail else { return nil }
+      self.pixels = pixels
+      self.settings = settings
+    }
+
+    func render(_ request: RasterPreviewRequest, in document: CraftDocument, filtered: Bool) throws -> CGImage? {
+      try settings.validate(kind: .shapeBlur)
+      guard try pixels.isOpaque() else { return nil }
+      let region = request.region
+      let view: Surface
+      if filtered {
+        view = try PagedShapeBlur.preview(pixels, settings: settings, region: region)
+      } else {
+        view = try pixels.cropped(to: region)
+      }
+      let composite: Surface
+      if document.width > Surface.maximumDensePixels / document.height {
+        // The paged compositor shares a single opaque raster's stored samples.
+        composite = try view.floatingStorageView()
+      } else {
+        // Below the compositor's paging boundary, Normal uses the document's
+        // desktop blending precision even for an opaque layer on transparency.
+        var patchDocument = try CraftDocument(width: region.width, height: region.height, depth: document.depth)
+        var layer = document.layers[0]
+        layer.content = .raster(view)
+        patchDocument.layers = [layer]
+        patchDocument.activeLayerID = layer.id
+        composite = try Renderer.composite(patchDocument)
+      }
+      let local = try RasterPreviewRequest(region: IntRect(x: 0, y: 0, width: region.width, height: region.height),
+        width: request.width, height: request.height)
+      return try ColorManagement.displayImage(local.reducing(composite), in: document)
+    }
   }
 
   private(set) var detail: Detail?
@@ -24,6 +80,7 @@ import SwiftUI
   @ObservationIgnored private var document: CraftDocument?
   @ObservationIgnored private var original: Surface?
   @ObservationIgnored private var filtered: Surface?
+  @ObservationIgnored private var rasterInput: RasterInput?
   @ObservationIgnored private var requested: RasterPreviewRequest?
   @ObservationIgnored private var sequence = 0
   @ObservationIgnored private(set) var task: Task<Void, Never>?
@@ -46,7 +103,8 @@ import SwiftUI
     var state: [String: Any] = [
       "zoom": view.resolvedZoom, "fit": fit, "panX": pan.width, "panY": pan.height,
       "backingScale": view.backing, "detailBusy": detailBusy,
-      "detailError": detailError as Any? ?? NSNull()
+      "detailError": detailError as Any? ?? NSNull(),
+      "detailSource": detail.map { $0.regional ? "region" : "composite" } as Any? ?? NSNull()
     ]
     if let r = detail?.request {
       state["detail"] = ["x": r.region.x, "y": r.region.y, "width": r.region.width, "height": r.region.height,
@@ -116,6 +174,14 @@ import SwiftUI
     schedule()
   }
 
+  func beginRender(document: CraftDocument, draft: FilterDraft) {
+    self.document = document
+    rasterInput = RasterInput(document: document, draft: draft)
+    filtered = nil
+    if showFiltered { invalidate() }
+    schedule()
+  }
+
   func updateSources(document: CraftDocument, edited: Surface?, original: Surface?) {
     self.document = document
     self.filtered = edited
@@ -131,6 +197,7 @@ import SwiftUI
     document = nil
     original = nil
     filtered = nil
+    rasterInput = nil
   }
 
   private func clampedPan(_ value: CGSize) -> CGSize {
@@ -153,12 +220,18 @@ import SwiftUI
   private func schedule() {
     let view = viewport
     let baseDensity = min(1, 2048 / max(documentSize.width, documentSize.height))
-    guard canNavigate, let document, let source = showFiltered ? filtered : original,
-      view.resolvedZoom > baseDensity else {
+    let displayFiltered = showFiltered
+    let source = displayFiltered ? filtered : original
+    let raster = rasterInput
+    guard canNavigate, let document, source != nil || raster != nil, view.resolvedZoom > baseDensity else {
       if requested != nil { invalidate() }
       return
     }
     let geometry = view.largeCanvasRequest
+    if source == nil, geometry.region.width > RasterPreviewRequest.maximumPixels / geometry.region.height {
+      if requested != nil { invalidate() }
+      return
+    }
     guard let request = try? RasterPreviewRequest(region: geometry.region, width: geometry.width, height: geometry.height),
       requested != request else { return }
     sequence += 1
@@ -171,17 +244,19 @@ import SwiftUI
       // Keep panning responsive and coalesce requests while the pointer moves.
       do {
         try await Task.sleep(for: .milliseconds(35))
-        let worker = Task.detached(priority: .userInitiated) {
-          try ColorManagement.displayImage(request.reducing(source), in: document)
+        let worker = Task.detached(priority: .userInitiated) { () throws -> CGImage? in
+          if let source { return try ColorManagement.displayImage(request.reducing(source), in: document) }
+          return try raster?.render(request, in: document, filtered: displayFiltered)
         }
         let image = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
         try Task.checkCancellation()
         guard let self, self.sequence == current else { return }
-        self.detail = Detail(request: request, image: image)
+        if let image { self.detail = Detail(request: request, image: image, regional: source == nil) }
         self.detailBusy = false
       } catch {
         guard let self, self.sequence == current, !Task.isCancelled else { return }
-        self.detailError = error.localizedDescription
+        // A full render may succeed even when the early detail cannot be prepared.
+        if source != nil { self.detailError = error.localizedDescription }
         self.detailBusy = false
       }
     }
@@ -270,7 +345,7 @@ struct ShapeBlurPreviewCanvas: NSViewRepresentable {
     let background = NSColor(calibratedWhite: 0.12, alpha: 1)
     background.setFill()
     bounds.fill()
-    guard let workspace, let image = workspace.preview ? workspace.image : workspace.originalImage else { return }
+    guard let workspace else { return }
     let preview = workspace.shapePreview
     let viewport = preview.viewport
     context.interpolationQuality = viewport.resolvedZoom >= 1 ? .none : .high
@@ -281,7 +356,9 @@ struct ShapeBlurPreviewCanvas: NSViewRepresentable {
       context.draw(image, in: CGRect(origin: .zero, size: rect.size))
       context.restoreGState()
     }
-    draw(image, in: viewport.imageRect)
+    if let image = workspace.preview ? workspace.image : workspace.originalImage {
+      draw(image, in: viewport.imageRect)
+    }
     if let detail = preview.detail {
       let rect = preview.rect(for: detail.request.region)
       if rect.intersects(bounds) {

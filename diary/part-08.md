@@ -1498,4 +1498,12 @@ All seven new tests pass in Debug and both optimized architectures. Broader runs
 
 [513 — Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-513) · [Workflow/API](../PhotoCraftSwift/docs/APPLE_RGB_PROOF.md) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_513.md).
 
+## Source update — 9 November 2026 UTC, build 512
+
+Merge Channels now works through the native Channels panel and the optional API. Assign grayscale images to RGB, CMYK, Lab or Multichannel output. The result opens as a new document; only the chosen sources close.
+
+All 15 new tests pass in Debug and both optimized architectures. The broader run passes 68/69, with the same legacy Multichannel failure reproduced on public build 511. Actual RGB16 and Multichannel16 saves reopen correctly and match all 960 Photoshop reference component values. Full parity and the recorded cleanup work remain open.
+
+[512 — Merge Channels](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-512) · [Usage/API](../PhotoCraftSwift/docs/MERGE_CHANNELS.md) · [Validation](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_512.md).
+
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)

@@ -57,6 +57,7 @@ import UniformTypeIdentifiers
   func refresh() {
     guard !closed,let document,var draft else{return};task?.cancel();generation+=1;let token=generation,needOriginal=originalImage==nil
     draft.filter=filter;let request=draft;rendering=true;error=nil
+    if filter.kind == .shapeBlur { shapePreview.beginRender(document: document, draft: request) }
     task=Task { [weak self] in
       do { try await Task.sleep(for:.milliseconds(80))
         let worker=Task.detached(priority:.userInitiated) {

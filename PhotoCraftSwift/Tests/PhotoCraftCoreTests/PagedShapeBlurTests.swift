@@ -106,4 +106,38 @@ final class PagedShapeBlurTests: XCTestCase {
       XCTAssertEqual(result.pixel(x: size - 1, y: size - 1), .white)
     }
   }
+
+  func testVisibleShapeBlurMatchesCanonicalCommitPatchesAcrossDepths() throws {
+    let width = 4101, height = 2053
+    let full = IntRect(x: 0, y: 0, width: width, height: height)
+    let regions = [IntRect(x: 0, y: 0, width: 69, height: 68),
+      IntRect(x: 2017, y: 57, width: 110, height: 134),
+      IntRect(x: 4013, y: 1966, width: 88, height: 87)]
+    let shape = [PathPoint(0, 0), .init(0.7, 0), .init(0.7, 0.37), .init(1, 0.37), .init(1, 1), .init(0, 1)]
+    for depth in PixelDepth.allCases {
+      let linear = depth == .f32
+      let encoding: SurfaceColorEncoding = linear ? .linearRGB : .sRGB
+      var source = try Surface(width: width, height: height, depth: depth, fill: Pixel(0.92, 0.61, 0.17),
+        colorEncoding: encoding)
+      for (x, y) in [(0, 0), (63, 64), (2047, 62), (2049, 66), (2087, 128), (4100, 2052)] {
+        let value = Pixel(0.13, 0.81, 0.33, 0.4)
+        if linear { source.setLinearPixel(x: x, y: y, value) }
+        else { source.setPixel(x: x, y: y, value) }
+      }
+      var settings = ClassicDetailSettings(kind: .shapeBlur)
+      settings.radius = 9
+      if depth != .u8 {
+        settings.kernel = try ShapeBlurKernel(name: "Owned concave L",
+          path: VectorPath(components: [.init(knots: shape.map { PathKnot($0) }, closed: true)]))
+      }
+      let committed = try PagedShapeBlur.render(source, settings: settings, area: full)
+      for region in regions {
+        let early = try PagedShapeBlur.preview(source, settings: settings, region: region)
+        let expected = try committed.cropped(to: region)
+        let samples = try early.rgbaData(depth: depth, colorEncoding: encoding)
+        XCTAssertEqual(samples, try expected.rgbaData(depth: depth, colorEncoding: encoding),
+          "Sample bytes at \(depth), region \(region)")
+      }
+    }
+  }
 }

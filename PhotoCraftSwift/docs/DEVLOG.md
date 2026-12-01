@@ -994,7 +994,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 973 | 2026-12-01 | [Run Shape Blur on paged RGB documents](#dev-step-973) |
 | 974 | 2026-12-01 | [Skip redundant full-coverage Shape Blur blending](#dev-step-974) |
 | 975 | 2026-12-01 | [Inspect actual Shape Blur pixels](#dev-step-975) |
+| 976 | 2026-12-01 | [Show visible Shape Blur pixels before the full composite](#dev-step-976) |
 <!-- history-index:end -->
+
+<a id="dev-step-976"></a>
+
+## 2026-12-01 — Step 976 — Show visible Shape Blur pixels before the full composite
+
+Large Shape Blur can show the visible pixels before it finishes the full composite.
+
+On supported single opaque raster layers, the viewport renders the same source pixels and filter halo as the committed edit. The overview continues to render in the background. The authenticated workspace state reports whether the visible samples came from the early region or the finished composite. Both optimized Mac slices again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
+
+Selections, transparent sources and ordinary raster stacks are covered by later checkpoints in qualification. The strict triangle and trapezoid comparisons still differ.
+
+Both optimized Mac slices passed 970 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `217985cca2d047b711681cae105cf49222d03cf1fce68ac7158fc84b286d9627`.
+
+**Development progress.** 25d 12h 44m 42s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-976) · [Qualification](SOURCE_PUBLICATION_976.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-975"></a>
 

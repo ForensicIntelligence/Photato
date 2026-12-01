@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **975** · The 10 most recent entries, newest first.
+Source build **976** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 976 — Show visible Shape Blur pixels before the full composite
+
+Large Shape Blur can show the visible pixels before it finishes the full composite.
+
+On supported single opaque raster layers, the viewport renders the same source pixels and filter halo as the committed edit. The overview continues to render in the background. The authenticated workspace state reports whether the visible samples came from the early region or the finished composite. Both optimized Mac slices again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
+
+Selections, transparent sources and ordinary raster stacks are covered by later checkpoints in qualification. The strict triangle and trapezoid comparisons still differ.
+
+Both optimized Mac slices passed 970 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `217985cca2d047b711681cae105cf49222d03cf1fce68ac7158fc84b286d9627`.
+
+**Development progress.** 25d 12h 44m 42s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-976) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_976.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-12-01 — Step 975 — Inspect actual Shape Blur pixels
 
@@ -129,17 +143,3 @@ Both optimized Mac slices passed 954 selected checks. The signed Universal macOS
 **Development progress.** 25d 10h 14m 38s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-967) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_967.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 966 — Preserve editable deep RGB folder masks
-
-Photato preserves editable vector-mask coverage in supported 16- and 32-bit RGB Pass Through folders.
-
-The renderer uses the matching working-grid conversion for each RGB depth. PSD and PSB retain the vector path and mask-channel declarations, and Rasterize Vector Mask keeps the proper raster-mask bounds. Native editing and the authenticated Photato API share the transaction and Undo. The optimized builds matched all 432 earlier RGB8 comparisons, and matched all merged Float32 words in the 16 unfeathered RGB32 comparisons.
-
-Across 48 high-bit-depth comparisons, all mask records and vector path bytes matched. The stored mask samples matched or were absent as expected in 40 cases. The RGB16 stack composite and live feathering still differ from Photoshop in the remaining cases.
-
-Both optimized Mac slices passed 951 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `e35cde086350360591ed8303d619f137af07d22b1fa3d738b1c806149dc1885c`.
-
-**Development progress.** 25d 9h 26m 43s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-966) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_966.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

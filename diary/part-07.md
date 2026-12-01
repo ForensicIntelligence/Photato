@@ -1,13 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## Source update — 9 November 2026 UTC, build 512
-
-Merge Channels now works through the native Channels panel and the optional API. Assign grayscale images to RGB, CMYK, Lab or Multichannel output. The result opens as a new document; only the chosen sources close.
-
-All 15 new tests pass in Debug and both optimized architectures. The broader run passes 68/69, with the same legacy Multichannel failure reproduced on public build 511. Actual RGB16 and Multichannel16 saves reopen correctly and match all 960 Photoshop reference component values. Full parity and the recorded cleanup work remain open.
-
-[512 — Merge Channels](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-512) · [Usage/API](../PhotoCraftSwift/docs/MERGE_CHANNELS.md) · [Validation](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_512.md).
-
 ## Source update — 8 November 2026, build 511
 
 Photoshop rejected our Gray32 PSD exports even though Photato could reopen them. The writer omitted HDR toning metadata for grayscale. That is fixed in the shared native and API export path.
@@ -101,13 +93,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:975 -->
+<!-- current-status-step:976 -->
 
-Shape Blur opens at actual document pixels on large images.
+Large Shape Blur can show the visible pixels before it finishes the full composite.
 
-The native preview uses a clipped viewport that pans and zooms with the image. At 100% the sample buffer has one backing pixel per document pixel. Photato also offers Fit and retains the shared filter and Undo paths. On both optimized Mac slices, the earlier RGB16 Photoshop capture again matched all 12,590,081 editable pixels, including the 103 changed pixels.
+On supported single opaque raster layers, the viewport renders the same source pixels and filter halo as the committed edit. The overview continues to render in the background. The authenticated workspace state reports whether the visible samples came from the early region or the finished composite. Both optimized Mac slices again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-975) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_975.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-976) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_976.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1288,5 +1280,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 973 | [Run Shape Blur on paged RGB documents](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-973) |
 | 2026-12-01 | 974 | [Skip redundant full-coverage Shape Blur blending](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-974) |
 | 2026-12-01 | 975 | [Inspect actual Shape Blur pixels](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-975) |
+| 2026-12-01 | 976 | [Show visible Shape Blur pixels before the full composite](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-976) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

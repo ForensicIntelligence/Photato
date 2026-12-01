@@ -2,10 +2,33 @@ import Foundation
 
 /// Run the same kernel on bounded raster patches, keeping the true input edge
 /// outside each patch. Sparse tiles outside the kernel's reach remain implicit.
-enum PagedShapeBlur {
-  static func render(_ source: Surface, settings: ClassicDetailSettings, area: IntRect) throws -> Surface {
+package enum PagedShapeBlur {
+  /// Render the same patches as the paged commit and return only the visible samples.
+  /// Keeping the original patch bounds retains the original Float64 prefix-sum order.
+  package static func preview(_ source: Surface, settings: ClassicDetailSettings, region: IntRect) throws -> Surface {
+    let canvas = IntRect(x: 0, y: 0, width: source.width, height: source.height)
+    guard region.width > 0, region.height > 0, intersection(region, canvas) == region else {
+      throw CraftError.invalid("The Shape Blur viewport must lie inside the source.")
+    }
+    let side = Surface.tileSide
+    let x = region.x / side * side, y = region.y / side * side
+    let right = min(canvas.width, (region.x + region.width + side - 1) / side * side)
+    let bottom = min(canvas.height, (region.y + region.height + side - 1) / side * side)
+    let aligned = IntRect(x: x, y: y, width: right - x, height: bottom - y)
+    guard aligned.width <= RasterFilterEngine.maximumPixels / aligned.height else {
+      throw CraftError.invalid("The Shape Blur viewport exceeds the bounded sample budget.")
+    }
+    let rendered = try render(source, settings: settings, area: canvas, window: aligned)
+    return try rendered.cropped(to: IntRect(x: region.x - x, y: region.y - y,
+      width: region.width, height: region.height))
+  }
+
+  static func render(_ source: Surface, settings: ClassicDetailSettings, area: IntRect,
+    window: IntRect? = nil) throws -> Surface
+  {
     guard area.width > 0, area.height > 0 else { return source }
     let canvas = IntRect(x: 0, y: 0, width: source.width, height: source.height)
+    let window = window ?? canvas
     let stencil = try ClassicDetailEngine.ShapeStencil(settings)
     let linear = source.colorEncoding == .linearRGB
     func stored(_ surface: Surface, _ x: Int = 0, _ y: Int = 0) -> Pixel {
@@ -19,7 +42,7 @@ enum PagedShapeBlur {
     let blurDefault = stored(filtered)
     let resultDefault = area == canvas ? blurDefault : sourceDefault
     let affected = area != canvas && !blurDefault.hasSameBits(as: sourceDefault) ? [area] : []
-    let template = try source.reframedImplicitValue(width: source.width, height: source.height,
+    let template = try source.reframedImplicitValue(width: window.width, height: window.height,
       sample: resultDefault, linear: linear)
     let builder = try Surface.PagedBuilder(template: template)
     let tiles = neighboringTileKeys(source, radius: stencil.radius)
@@ -27,11 +50,15 @@ enum PagedShapeBlur {
       tileKeys: tiles, rectangles: affected)
     {
       try Task.checkCancellation()
-      let output = intersection(rect, area)
+      if rect.y >= window.y + window.height { break }
+      let visible = intersection(rect, window)
+      guard visible.width > 0, visible.height > 0 else { continue }
+      let output = intersection(visible, area)
       var patch = try source.cropped(to: rect)
       if output.width > 0, output.height > 0 {
-        let halo = IntRect(x: output.x - stencil.radius, y: output.y - stencil.radius,
-          width: output.width + 2 * stencil.radius, height: output.height + 2 * stencil.radius)
+        let canonical = intersection(rect, area)
+        let halo = IntRect(x: canonical.x - stencil.radius, y: canonical.y - stencil.radius,
+          width: canonical.width + 2 * stencil.radius, height: canonical.height + 2 * stencil.radius)
           .clipped(toWidth: source.width, height: source.height)
         if source.hasStoredTiles(in: halo) {
           let input = try source.cropped(to: halo)
@@ -55,7 +82,11 @@ enum PagedShapeBlur {
           }
         }
       }
-      try builder.append(patch, atX: rect.x, atY: rect.y)
+      if visible != rect {
+        patch = try patch.cropped(to: IntRect(x: visible.x - rect.x, y: visible.y - rect.y,
+          width: visible.width, height: visible.height))
+      }
+      try builder.append(patch, atX: visible.x - window.x, atY: visible.y - window.y)
     }
     try Task.checkCancellation()
     return try builder.finish()

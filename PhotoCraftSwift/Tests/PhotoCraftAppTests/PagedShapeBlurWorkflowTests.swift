@@ -143,4 +143,85 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
     XCTAssertEqual(store.document, document)
     XCTAssertTrue(store.session.undoStack.isEmpty)
   }
+
+  @MainActor func testPagedShapeBlurPaintsVisibleDraftBeforeFullComposite() async throws {
+    let width = 4097, height = 3073
+    var document = try CraftDocument(width: width, height: height, depth: .u16)
+    var layer = try Surface(width: width, height: height, depth: .u16, fill: Pixel(0.35, 0.56, 0.72))
+    for y in 1503..<1559 {
+      for x in 1928..<2160 {
+        layer.setPixel(x: x, y: y, x < 2048 ? Pixel(0.65, 0.32, 0.1) : Pixel(0.33, 0.12, 0.78))
+      }
+    }
+    layer.setPixel(x: 4085, y: 12, .black)
+    document.layers[0].content = .raster(layer)
+    let draft = FilterDraft(id: document.layers[0].id, filter: RasterFilter(.shapeBlur))
+    let viewport = ShapeBlurPreview()
+    defer { viewport.close() }
+    viewport.prepare(document, showFiltered: true)
+    viewport.updateViewport(size: CGSize(width: 240, height: 200), backingScale: 2)
+    let clock = ContinuousClock()
+    let start = clock.now
+    viewport.beginRender(document: document, draft: draft)
+    await viewport.task?.value
+    let first = try XCTUnwrap(viewport.detail)
+    let firstTime = start.duration(to: clock.now)
+    XCTAssertTrue(first.regional)
+    XCTAssertEqual(viewport.apiState["detailSource"] as? String, "region")
+    XCTAssertEqual(first.image.width, first.request.region.width)
+
+    viewport.move(by: CGSize(width: -1_000_000, height: 1_000_000))
+    await viewport.task?.value
+    let edge = try XCTUnwrap(viewport.detail)
+    XCTAssertTrue(edge.regional)
+    XCTAssertEqual(edge.request.region.x + edge.request.region.width, width)
+    XCTAssertEqual(edge.request.region.y, 0)
+    viewport.show(false)
+    await viewport.task?.value
+    let original = try XCTUnwrap(viewport.detail)
+    XCTAssertEqual(original.request, edge.request)
+    let originalSurface = try Renderer.composite(document)
+    let originalImage = try ColorManagement.displayImage(edge.request.reducing(originalSurface), in: document)
+    XCTAssertEqual(original.image.dataProvider?.data as Data?, originalImage.dataProvider?.data as Data?)
+
+    let fullStart = clock.now
+    var edited = document
+    try draft.command(in: document).apply(to: &edited)
+    let composite = try Renderer.composite(edited)
+    let overview = try RasterPreviewRequest.overview(width: width, height: height)
+    _ = try ColorManagement.displayImage(overview.reducing(composite), in: document)
+    let fullTime = fullStart.duration(to: clock.now)
+    print("Shape Blur visible first: \(firstTime). Full filter and overview: \(fullTime).")
+
+    for detail in [first, edge] {
+      let expected = try ColorManagement.displayImage(detail.request.reducing(composite), in: document)
+      XCTAssertEqual(detail.image.dataProvider?.data as Data?, expected.dataProvider?.data as Data?)
+    }
+
+    viewport.show(true)
+    viewport.updateSources(document: document, edited: composite, original: originalSurface)
+    await viewport.task?.value
+    XCTAssertEqual(viewport.apiState["detailSource"] as? String, "composite")
+    XCTAssertEqual(viewport.detail?.image.dataProvider?.data as Data?, edge.image.dataProvider?.data as Data?)
+
+    // Exercise the other compositor above its paging boundary without
+    // allocating a fully populated maximum-size fixture.
+    let limit = Surface.maxDimension
+    var large = try CraftDocument(width: limit, height: limit, depth: .f32)
+    var linear = try Surface(width: limit, height: limit, depth: .f32, fill: Pixel(0.21, 0.34, 0.55),
+      colorEncoding: .linearRGB)
+    linear.setLinearPixel(x: limit / 2, y: limit / 2, Pixel(0.4, 0.9, 0.2))
+    large.layers[0].content = .raster(linear)
+    let largeDraft = FilterDraft(id: large.layers[0].id, filter: RasterFilter(.shapeBlur))
+    viewport.prepare(large, showFiltered: true)
+    viewport.beginRender(document: large, draft: largeDraft)
+    await viewport.task?.value
+    let sparse = try XCTUnwrap(viewport.detail)
+    XCTAssertTrue(sparse.regional)
+    var largeCommit = large
+    try largeDraft.command(in: large).apply(to: &largeCommit)
+    let expectedSparse = try ColorManagement.displayImage(sparse.request.reducing(Renderer.composite(largeCommit)),
+      in: large)
+    XCTAssertEqual(sparse.image.dataProvider?.data as Data?, expectedSparse.dataProvider?.data as Data?)
+  }
 }

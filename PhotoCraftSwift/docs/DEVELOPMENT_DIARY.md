@@ -1,3 +1,17 @@
+## 2026-12-01 — Step 976 — Show visible Shape Blur pixels before the full composite
+
+Large Shape Blur can show the visible pixels before it finishes the full composite.
+
+On supported single opaque raster layers, the viewport renders the same source pixels and filter halo as the committed edit. The overview continues to render in the background. The authenticated workspace state reports whether the visible samples came from the early region or the finished composite. Both optimized Mac slices again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
+
+Selections, transparent sources and ordinary raster stacks are covered by later checkpoints in qualification. The strict triangle and trapezoid comparisons still differ.
+
+Both optimized Mac slices passed 970 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `217985cca2d047b711681cae105cf49222d03cf1fce68ac7158fc84b286d9627`.
+
+**Development progress.** 25d 12h 44m 42s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-976) · [Qualification](SOURCE_PUBLICATION_976.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-12-01 — Step 975 — Inspect actual Shape Blur pixels
 
 Shape Blur opens at actual document pixels on large images.
@@ -4805,13 +4819,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:975 -->
+<!-- current-status-step:976 -->
 
-Shape Blur opens at actual document pixels on large images.
+Large Shape Blur can show the visible pixels before it finishes the full composite.
 
-The native preview uses a clipped viewport that pans and zooms with the image. At 100% the sample buffer has one backing pixel per document pixel. Photato also offers Fit and retains the shared filter and Undo paths. On both optimized Mac slices, the earlier RGB16 Photoshop capture again matched all 12,590,081 editable pixels, including the 103 changed pixels.
+On supported single opaque raster layers, the viewport renders the same source pixels and filter halo as the committed edit. The overview continues to render in the background. The authenticated workspace state reports whether the visible samples came from the early region or the finished composite. Both optimized Mac slices again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
 
-[Development record](DEVLOG.md#dev-step-975) · [Qualification](SOURCE_PUBLICATION_975.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-976) · [Qualification](SOURCE_PUBLICATION_976.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5992,6 +6006,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 973 | [Run Shape Blur on paged RGB documents](DEVLOG.md#dev-step-973) |
 | 2026-12-01 | 974 | [Skip redundant full-coverage Shape Blur blending](DEVLOG.md#dev-step-974) |
 | 2026-12-01 | 975 | [Inspect actual Shape Blur pixels](DEVLOG.md#dev-step-975) |
+| 2026-12-01 | 976 | [Show visible Shape Blur pixels before the full composite](DEVLOG.md#dev-step-976) |
 
 
 ## 2026-10-26 — Step158: editable layer effects
