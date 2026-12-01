@@ -1144,7 +1144,9 @@ public enum PSDCodec {
             outside: 0, canvasWidth: doc.width, canvasHeight: doc.height, extent: extent)
           layer.vectorMask = vector
         }
-      } else if depth == 8, colorMode == .rgb, rasterRows > 0 || layer.group?.passThrough == true,
+      } else if colorMode == .rgb,
+        (depth == 8 && (rasterRows > 0 || layer.group?.passThrough == true))
+          || (depth != 8 && layer.group?.passThrough == true),
         let metadata = record.mask,
         metadata.real == nil, metadata.flags == 8 || metadata.flags == 24,
         !metadata.bounds.empty, let channel = planes[-2], var vector = layer.vectorMask, !vector.path.isEmpty
@@ -2792,9 +2794,11 @@ public enum PSDCodec {
       try records.n(height == 0 ? 0 : originY + height, 4)
       try records.n(width == 0 ? 0 : originX + width, 4)
       let processChannels = Array(0..<colorChannels)
-      // Photoshop stores the zero-sized delimiter transparency channel first.
-      let channelIDs = section == 3 ? [-1] + processChannels
-        : processChannels + (layer.isBackground ? [] : [-1]) + maskPlan.channels.map(\.id)
+      // Photoshop stores the zero-sized delimiter and deep RGB folder
+      // transparency channels first. These records have no colour samples.
+      let processAndAlpha = depth != 8 && doc.colorMode == .rgb && layer.group?.passThrough == true
+        ? [-1] + processChannels : processChannels + (layer.isBackground ? [] : [-1])
+      let channelIDs = section == 3 ? [-1] + processChannels : processAndAlpha + maskPlan.channels.map(\.id)
       try records.n(channelIDs.count, 2)
       var lengths: [Int] = []
       for id in channelIDs {
@@ -2854,7 +2858,11 @@ public enum PSDCodec {
       if let mask = layer.vectorMask {
         extra.text("8BIM")
         extra.text("vmsk")
-        extra.section(try PSDPaths.writeMask(mask, width: doc.width, height: doc.height))
+        var data = try PSDPaths.writeMask(mask, width: doc.width, height: doc.height)
+        if depth != 8 && doc.colorMode == .rgb && layer.group?.passThrough == true {
+          data.append(contentsOf: repeatElement(0, count: (4 - data.count % 4) % 4))
+        }
+        extra.section(data)
       }
       for (key, data) in shapeTags {
         extra.text(format.tagSignature(key) + key)

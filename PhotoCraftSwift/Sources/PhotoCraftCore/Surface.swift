@@ -2193,6 +2193,16 @@ extension Surface {
 }
 
 extension Surface {
+  /// Convert byte mask coverage through the RGB16 working grid before storage.
+  package func promotingMaskBytesToRGB16() throws -> Surface {
+    let mapped = try mappedStoredSamples { sample in
+      let working = NormalLayerComposite.clippingOpacity(sample.r, depth: .u16)
+      let stored = NormalLayerComposite.normalized(working, depth: .u16)
+      return Pixel(stored, stored, stored)
+    }
+    return try mapped.retaggedCoverageStorage(depth: .u16)
+  }
+
   /// Quantize existing stored components without changing their sample encoding.
   /// Paged/implicit storage stays bounded; this is not a color-space conversion.
   public func quantizedStoredDepth(_ depth: PixelDepth) throws -> Surface {

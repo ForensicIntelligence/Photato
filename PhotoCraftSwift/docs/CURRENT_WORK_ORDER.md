@@ -1,6 +1,6 @@
 **Output acceptance.** Require more than 99% exact agreement against the same Photoshop 2026 operation under matched conditions. Check the whole output and the affected area in raster comparisons. Rebuild and retest operations that fall below the threshold. [Output audit and cases](OUTPUT_PARITY_AUDIT.md).
 
-**Raster transform and filter coverage.** Build 965 preserves RGB8 right-angle vector-mask contours in the tested PSD and PSB files. Deep-colour and slanted coverage remain under audit. [Qualification](SOURCE_PUBLICATION_965.md)
+**Raster transform and filter coverage.** Build 966 preserves tested RGB16 and RGB32 vector-mask storage in PSD and PSB. Merged RGB32 matches the unfeathered references. Wider feathering and slanted coverage remain under audit. [Qualification](SOURCE_PUBLICATION_966.md)
 
 **Shape Blur output audit.** Continue with independent curved and narrow presets, 16-bit samples, and the remaining antialiased edges. Compare editable layers and stored previews independently. Panel appearance and saved workspace checks remain open. [Build 900 qualification](SOURCE_PUBLICATION_900.md).
 

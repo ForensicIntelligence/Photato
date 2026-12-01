@@ -1,3 +1,5 @@
+> **Source checkpoint 966.** Photato preserves editable vector-mask coverage in supported 16- and 32-bit RGB Pass Through folders. [Qualification](SOURCE_PUBLICATION_966.md)
+
 > **Source checkpoint 965.** Photato preserves editable L, U and stepped vector-mask outlines on Pass Through folders. [Qualification](SOURCE_PUBLICATION_965.md)
 
 > **Source checkpoint 964.** Photato preserves editable folder masks when rectangular vector components overlap or white-exterior pixel masks share the same folder. [Qualification](SOURCE_PUBLICATION_964.md)

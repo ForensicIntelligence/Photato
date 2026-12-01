@@ -47956,6 +47956,646 @@
         "xoroffcanvas-imported-editable-psd-merged-alpha"
       ],
       "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-fractional-generated-baked-psb-merged-rgb",
+      "build": 966,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Fractional.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "30f02574e25a6a0cab6a7bc715a648e7b7695f4b98f34ca46cd542fef34b1827",
+      "receiptResult": [
+        "outputAudit",
+        "32-fractional-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-fractional-generated-baked-psb-merged-alpha",
+      "build": 966,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Fractional.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "30f02574e25a6a0cab6a7bc715a648e7b7695f4b98f34ca46cd542fef34b1827",
+      "receiptResult": [
+        "outputAudit",
+        "32-fractional-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-fractional-generated-baked-psd-merged-rgb",
+      "build": 966,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Fractional.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "30f02574e25a6a0cab6a7bc715a648e7b7695f4b98f34ca46cd542fef34b1827",
+      "receiptResult": [
+        "outputAudit",
+        "32-fractional-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-fractional-generated-baked-psd-merged-alpha",
+      "build": 966,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Fractional.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "30f02574e25a6a0cab6a7bc715a648e7b7695f4b98f34ca46cd542fef34b1827",
+      "receiptResult": [
+        "outputAudit",
+        "32-fractional-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-fractional-generated-editable-psb-merged-rgb",
+      "build": 966,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Fractional.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "0877b923aa96e211cd2cd67f7d02a8d7382e0eab72cd11b2ef59a5b2d464de8c",
+      "receiptResult": [
+        "outputAudit",
+        "32-fractional-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-fractional-generated-editable-psb-merged-alpha",
+      "build": 966,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Fractional.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "0877b923aa96e211cd2cd67f7d02a8d7382e0eab72cd11b2ef59a5b2d464de8c",
+      "receiptResult": [
+        "outputAudit",
+        "32-fractional-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-fractional-generated-editable-psd-merged-rgb",
+      "build": 966,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Fractional.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "0877b923aa96e211cd2cd67f7d02a8d7382e0eab72cd11b2ef59a5b2d464de8c",
+      "receiptResult": [
+        "outputAudit",
+        "32-fractional-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-fractional-generated-editable-psd-merged-alpha",
+      "build": 966,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Fractional.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "0877b923aa96e211cd2cd67f7d02a8d7382e0eab72cd11b2ef59a5b2d464de8c",
+      "receiptResult": [
+        "outputAudit",
+        "32-fractional-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-fractional-imported-baked-psb-merged-rgb",
+      "build": 966,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Fractional.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "30f02574e25a6a0cab6a7bc715a648e7b7695f4b98f34ca46cd542fef34b1827",
+      "receiptResult": [
+        "outputAudit",
+        "32-fractional-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-fractional-imported-baked-psb-merged-alpha",
+      "build": 966,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Fractional.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "30f02574e25a6a0cab6a7bc715a648e7b7695f4b98f34ca46cd542fef34b1827",
+      "receiptResult": [
+        "outputAudit",
+        "32-fractional-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-fractional-imported-baked-psd-merged-rgb",
+      "build": 966,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Fractional.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "30f02574e25a6a0cab6a7bc715a648e7b7695f4b98f34ca46cd542fef34b1827",
+      "receiptResult": [
+        "outputAudit",
+        "32-fractional-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-fractional-imported-baked-psd-merged-alpha",
+      "build": 966,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Fractional.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "30f02574e25a6a0cab6a7bc715a648e7b7695f4b98f34ca46cd542fef34b1827",
+      "receiptResult": [
+        "outputAudit",
+        "32-fractional-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-fractional-imported-editable-psb-merged-rgb",
+      "build": 966,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Fractional.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "0877b923aa96e211cd2cd67f7d02a8d7382e0eab72cd11b2ef59a5b2d464de8c",
+      "receiptResult": [
+        "outputAudit",
+        "32-fractional-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-fractional-imported-editable-psb-merged-alpha",
+      "build": 966,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Fractional.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "0877b923aa96e211cd2cd67f7d02a8d7382e0eab72cd11b2ef59a5b2d464de8c",
+      "receiptResult": [
+        "outputAudit",
+        "32-fractional-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-fractional-imported-editable-psd-merged-rgb",
+      "build": 966,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Fractional.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "0877b923aa96e211cd2cd67f7d02a8d7382e0eab72cd11b2ef59a5b2d464de8c",
+      "receiptResult": [
+        "outputAudit",
+        "32-fractional-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-fractional-imported-editable-psd-merged-alpha",
+      "build": 966,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Fractional.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "0877b923aa96e211cd2cd67f7d02a8d7382e0eab72cd11b2ef59a5b2d464de8c",
+      "receiptResult": [
+        "outputAudit",
+        "32-fractional-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-inverted-generated-baked-psb-merged-rgb",
+      "build": 966,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Inverted.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "8c0742b630bca8265f4e4058cdee40f10c232bf9197cae2bf3483664def528e5",
+      "receiptResult": [
+        "outputAudit",
+        "32-inverted-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-inverted-generated-baked-psb-merged-alpha",
+      "build": 966,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Inverted.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "8c0742b630bca8265f4e4058cdee40f10c232bf9197cae2bf3483664def528e5",
+      "receiptResult": [
+        "outputAudit",
+        "32-inverted-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-inverted-generated-baked-psd-merged-rgb",
+      "build": 966,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Inverted.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "8c0742b630bca8265f4e4058cdee40f10c232bf9197cae2bf3483664def528e5",
+      "receiptResult": [
+        "outputAudit",
+        "32-inverted-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-inverted-generated-baked-psd-merged-alpha",
+      "build": 966,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Inverted.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "8c0742b630bca8265f4e4058cdee40f10c232bf9197cae2bf3483664def528e5",
+      "receiptResult": [
+        "outputAudit",
+        "32-inverted-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-inverted-generated-editable-psb-merged-rgb",
+      "build": 966,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Inverted.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "794b08f2ca916304b76bc66348050e87c0240a1d3d77c7e05c983485dbd51de3",
+      "receiptResult": [
+        "outputAudit",
+        "32-inverted-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-inverted-generated-editable-psb-merged-alpha",
+      "build": 966,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Inverted.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "794b08f2ca916304b76bc66348050e87c0240a1d3d77c7e05c983485dbd51de3",
+      "receiptResult": [
+        "outputAudit",
+        "32-inverted-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-inverted-generated-editable-psd-merged-rgb",
+      "build": 966,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Inverted.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "794b08f2ca916304b76bc66348050e87c0240a1d3d77c7e05c983485dbd51de3",
+      "receiptResult": [
+        "outputAudit",
+        "32-inverted-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-inverted-generated-editable-psd-merged-alpha",
+      "build": 966,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Inverted.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "794b08f2ca916304b76bc66348050e87c0240a1d3d77c7e05c983485dbd51de3",
+      "receiptResult": [
+        "outputAudit",
+        "32-inverted-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-inverted-imported-baked-psb-merged-rgb",
+      "build": 966,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Inverted.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "8c0742b630bca8265f4e4058cdee40f10c232bf9197cae2bf3483664def528e5",
+      "receiptResult": [
+        "outputAudit",
+        "32-inverted-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-inverted-imported-baked-psb-merged-alpha",
+      "build": 966,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Inverted.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "8c0742b630bca8265f4e4058cdee40f10c232bf9197cae2bf3483664def528e5",
+      "receiptResult": [
+        "outputAudit",
+        "32-inverted-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-inverted-imported-baked-psd-merged-rgb",
+      "build": 966,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Inverted.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "8c0742b630bca8265f4e4058cdee40f10c232bf9197cae2bf3483664def528e5",
+      "receiptResult": [
+        "outputAudit",
+        "32-inverted-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-inverted-imported-baked-psd-merged-alpha",
+      "build": 966,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Inverted.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "8c0742b630bca8265f4e4058cdee40f10c232bf9197cae2bf3483664def528e5",
+      "receiptResult": [
+        "outputAudit",
+        "32-inverted-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-inverted-imported-editable-psb-merged-rgb",
+      "build": 966,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Inverted.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "794b08f2ca916304b76bc66348050e87c0240a1d3d77c7e05c983485dbd51de3",
+      "receiptResult": [
+        "outputAudit",
+        "32-inverted-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-inverted-imported-editable-psb-merged-alpha",
+      "build": 966,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Inverted.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "794b08f2ca916304b76bc66348050e87c0240a1d3d77c7e05c983485dbd51de3",
+      "receiptResult": [
+        "outputAudit",
+        "32-inverted-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-inverted-imported-editable-psd-merged-rgb",
+      "build": 966,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Inverted.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "794b08f2ca916304b76bc66348050e87c0240a1d3d77c7e05c983485dbd51de3",
+      "receiptResult": [
+        "outputAudit",
+        "32-inverted-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build966-32-inverted-imported-editable-psd-merged-alpha",
+      "build": 966,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned unfeathered RGB32 folder-mask fixture in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB32 Pass Through folder with mask setting 32-Inverted.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_966.json",
+      "photoshopPSDSHA256": "794b08f2ca916304b76bc66348050e87c0240a1d3d77c7e05c983485dbd51de3",
+      "receiptResult": [
+        "outputAudit",
+        "32-inverted-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
     }
   ]
 }

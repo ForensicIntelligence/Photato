@@ -27,13 +27,13 @@ public enum VectorRasterizer {
       bytes: coverageBytes(region, width: width, height: height, origin: origin, antiAlias: antiAlias))
   }
 
-  /// RGB8 orthogonal folder masks count 17 horizontal and 15 vertical samples per pixel.
+  /// Orthogonal folder masks count 17 horizontal and 15 vertical samples per pixel.
   /// The thresholds use integer 1/256-pixel coordinates. These positions were
   /// checked against independently exported edges and corners.
   static func folderRectangleCoverage(_ path: VectorPath, in document: CraftDocument) throws
     -> ImportedVectorMaskCoverage?
   {
-    guard document.depth == .u8, document.colorMode == .rgb, !path.inverted,
+    guard document.colorMode == .rgb, !path.inverted,
       let first = path.components.first
     else { return nil }
     try path.validate()
@@ -85,7 +85,20 @@ public enum VectorRasterizer {
       outside = region.inverted ? 1 : 0
       mask = samples
     }
-    return ImportedVectorMaskCoverage(samples: mask, x: x, y: y, outside: outside,
+    let samples: Surface
+    switch document.depth {
+    case .u8:
+      samples = mask
+    case .u16:
+      samples = try mask.promotingMaskBytesToRGB16()
+    case .f32:
+      // Photoshop promotes the coverage byte using a rounded Float32 reciprocal.
+      samples = try mask.mappedStoredSamples { sample in
+        let value = (sample.r * 255).rounded() * (Float(1) / 255)
+        return Pixel(value, value, value)
+      }
+    }
+    return ImportedVectorMaskCoverage(samples: samples, x: x, y: y, outside: outside,
       canvasWidth: document.width, canvasHeight: document.height)
   }
 
@@ -356,8 +369,9 @@ public struct LayerMaskSampler: Sendable {
       || layer.group?.passThrough == true)
     guard let mask = layer.vectorMask, mask.enabled else { return }
     try mask.validate()
+    let usesFolderCoverage = layer.group?.passThrough == true && (rgb8 || layer.mask == nil)
     let imported = try mask.savedCoverage(in: document)
-      ?? (layer.group?.passThrough == true ? VectorRasterizer.folderRectangleCoverage(mask.path, in: document) : nil)
+      ?? (usesFolderCoverage ? VectorRasterizer.folderRectangleCoverage(mask.path, in: document) : nil)
     if let resolved = imported?.resolvedSelection(on: layer, vector: mask) {
       if resolved.coversWholeMask {
         pixel = nil
@@ -456,11 +470,12 @@ extension VectorRasterizer {
         throw CraftError.invalid("Choose an unlocked layer with a vector mask.")
       }
       try Task.checkCancellation()
-      let folderCoverage = try layer.group?.passThrough == true && vector.enabled
+      let usesFolderCoverage = layer.group?.passThrough == true && (document.depth == .u8 || layer.mask == nil)
+      let folderCoverage = try usesFolderCoverage && vector.enabled
         ? vector.rawCoverage(in: document) ?? folderRectangleCoverage(vector.path, in: document) : nil
-      let hasFolderCoverage = folderCoverage != nil
+      let cropsFolderMask = folderCoverage != nil && document.depth != .u16
       let userProperties = layer.effectiveMaskProperties
-      let retainsUserSettings = hasFolderCoverage && layer.mask != nil && userProperties.enabled
+      let retainsUserSettings = cropsFolderMask && layer.mask != nil && userProperties.enabled
         && (userProperties.density != 1 || userProperties.feather != 0)
       var input = layer
       if let folderCoverage { input.vectorMask?.importedCoverage = folderCoverage }
@@ -477,7 +492,7 @@ extension VectorRasterizer {
         properties.density = userProperties.density
         properties.feather = userProperties.feather
       }
-      if hasFolderCoverage {
+      if cropsFolderMask {
         let outside = properties.outside
         if let content = try samples.matchingBounds({ $0.r != outside }) {
           if content != IntRect(x: 0, y: 0, width: samples.width, height: samples.height) {
@@ -547,11 +562,14 @@ extension VectorRasterizer {
     // is fractional and the pixel mask does not confine it to a rectangle.
     let canvasMask = !pixelConfinesCoverage && outside == 0 && vector.density > 0 && vector.density < 1
       ? imported?.mergedSelection?.opaqueRaster : nil
-    let folderNeedsCanvasMask = !pixelConfinesCoverage && rgb8 && layer.group?.passThrough == true
+    let byteOrFloat = rgb8 || (document.colorMode == .rgb && document.depth == .f32 && pixel == nil)
+    let folderNeedsCanvasMask = !pixelConfinesCoverage && byteOrFloat && layer.group?.passThrough == true
       && imported?.extent == nil && imported != nil && outside == 0 && vector.density > 0 && vector.density < 1
     var canvasBounds = canvasMask.map { IntRect(x: $0.canvasX, y: $0.canvasY,
       width: document.width, height: document.height) }
-    if folderNeedsCanvasMask {
+    let deepFolderCanvas = document.colorMode == .rgb && document.depth == .u16
+      && layer.group?.passThrough == true && pixel == nil && imported?.samples.depth == .u16
+    if folderNeedsCanvasMask || deepFolderCanvas {
       canvasBounds = IntRect(x: 0, y: 0, width: document.width, height: document.height)
     }
     if let canvas = canvasBounds, let imported, layer.affine == nil, layer.warp == nil,
@@ -582,7 +600,7 @@ extension VectorRasterizer {
         origin: PathPoint(Double(rect.x), Double(rect.y)), emptyRevealsAll: true)
       return try imported?.overlay(on: generated, atX: rect.x, y: rect.y) ?? generated
     }
-    if let raw, pixel == nil, vector.feather == 0, vector.density == 1 {
+    if let raw, pixel == nil, vector.feather == 0, vector.density == 1, bounds == rawBounds {
       return (try raw.quantizedStoredDepth(document.depth), properties)
     }
     let vectorSampler = raw.flatMap { source in

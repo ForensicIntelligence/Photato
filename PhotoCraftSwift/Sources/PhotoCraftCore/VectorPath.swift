@@ -234,7 +234,9 @@ package struct ImportedVectorMaskCoverage: Codable, Equatable, Sendable {
   }
 
   func validate() throws {
-    guard validBounds, samples.depth == .u8, samples.colorEncoding == .sRGB,
+    let supportedSamples = samples.depth == .u8
+      || (extent == nil && mergedSelection == nil)
+    guard validBounds, supportedSamples, samples.colorEncoding == .sRGB,
       outside == 0 || outside == 1, (1...Surface.maxDimension).contains(canvasWidth),
       (1...Surface.maxDimension).contains(canvasHeight)
     else { throw CraftError.invalid("Invalid imported vector mask coverage.") }
@@ -308,7 +310,7 @@ public struct VectorMask: Codable, Equatable, Sendable {
   }
 
   package func savedCoverage(in document: CraftDocument) -> ImportedVectorMaskCoverage? {
-    guard let importedCoverage, document.colorMode == .rgb, document.depth == .u8,
+    guard let importedCoverage, document.colorMode == .rgb, document.depth == importedCoverage.samples.depth,
       document.width == importedCoverage.canvasWidth, document.height == importedCoverage.canvasHeight
     else { return nil }
     return importedCoverage

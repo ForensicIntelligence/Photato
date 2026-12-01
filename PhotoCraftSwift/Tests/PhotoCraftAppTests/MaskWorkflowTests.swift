@@ -465,6 +465,17 @@ extension MaskWorkflowTests {
     }
   }
 
+  @MainActor func testAuthenticatedDeepRGBFolderMaskRasterizationMatchesNativeAndUndo() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    for label in ["16-Fractional", "32-Inverted"] {
+      try await checkAuthenticatedFolderVectorRasterization(
+        fixtures.appendingPathComponent("Adobe-Depth-Editable-\(label).psd"),
+        reference: fixtures.appendingPathComponent("Adobe-Depth-Baked-\(label).psd"),
+        regenerateCoverage: true)
+    }
+  }
+
   @MainActor private func checkAuthenticatedFolderVectorRasterization(_ input: URL, reference: URL,
     regenerateCoverage: Bool = false
   ) async throws {
@@ -490,8 +501,11 @@ extension MaskWorkflowTests {
     let adobe = try PSDCodec.read(reference)
     let adobeFolder = try XCTUnwrap(adobe.layers.first { $0.name == folder.name })
     XCTAssertEqual(native.document.layers.first { $0.id == folder.id }?.maskProperties, adobeFolder.maskProperties)
-    let actualSamples = try Renderer.composite(native.document).rgbaData(depth: .u8)
-    let adobeSamples = try Renderer.composite(adobe).rgbaData(depth: .u8)
+    let result = try XCTUnwrap(native.document.layers.first { $0.id == folder.id })
+    XCTAssertEqual(try result.mask?.rgbaData(depth: source.depth),
+      try adobeFolder.mask?.rgbaData(depth: source.depth))
+    let actualSamples = try Renderer.composite(native.document).rgbaData(depth: source.depth)
+    let adobeSamples = try Renderer.composite(adobe).rgbaData(depth: source.depth)
     XCTAssertTrue(actualSamples == adobeSamples, input.lastPathComponent)
 
     let helper = AutomationTests()

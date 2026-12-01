@@ -1326,6 +1326,62 @@ extension PSDSelectionMaskTests {
       "StepsWithNotch", "LAndUIntersect", "XOROffCanvas", "OffCanvasL"], regenerate: true)
   }
 
+  func testDeepRGBFolderMasksPreserveEditableCoverageAndExactUnfeatheredRasterization() throws {
+    for bits in [16, 32] {
+      for label in ["Fractional", "Inverted", "Orthogonal"] {
+        let source = try fixture("Adobe-Depth-Editable-\(bits)-\(label)")
+        let folderIndex = try XCTUnwrap(source.layers.firstIndex { $0.name == "Owned outer folder" })
+        let captured = source.layers[folderIndex]
+        let capturedVector = try XCTUnwrap(captured.vectorMask)
+        let expectedPlan = try PSDMaskExport.plan(for: captured, in: source)
+        if label == "Orthogonal" {
+          XCTAssertEqual(expectedPlan.channels.map(\.id), [-2])
+          let record = try XCTUnwrap(PSDMaskRecord.read(expectedPlan.data))
+          XCTAssertEqual(record.vectorDensity, 171)
+          XCTAssertEqual(record.vectorFeather, 2.5)
+          XCTAssertEqual(capturedVector.importedCoverage?.samples.depth, source.depth)
+        } else {
+          XCTAssertTrue(expectedPlan.data.isEmpty)
+          XCTAssertTrue(expectedPlan.channels.isEmpty)
+        }
+        for suppliedCoverage in [true, false] {
+          var editable = source
+          if !suppliedCoverage { editable.layers[folderIndex].vectorMask?.importedCoverage = nil }
+          let restored = try NativeArchive.decode(NativeArchive.encode(editable))
+          XCTAssertEqual(restored, editable)
+          let folder = restored.layers[folderIndex]
+          let actualPlan = try PSDMaskExport.plan(for: folder, in: restored)
+          XCTAssertEqual(actualPlan.data, expectedPlan.data)
+          XCTAssertEqual(actualPlan.channels.map(\.id), expectedPlan.channels.map(\.id))
+          XCTAssertEqual(try actualPlan.channels.first?.samples?.rgbaData(depth: source.depth),
+            try capturedVector.importedCoverage?.samples.rgbaData(depth: source.depth))
+          for format in [PSDFileFormat.psd, .psb] {
+            let bytes = try PSDCodec.writeRasterLayers(restored, compression: .raw, format: format)
+            let reopened = try PSDCodec.readPaged(bytes)
+            let layer = try XCTUnwrap(reopened.layers.first { $0.name == folder.name })
+            XCTAssertEqual(layer.vectorMask, capturedVector)
+          }
+          if label == "Orthogonal" { continue }
+          let reference = try fixture("Adobe-Depth-Baked-\(bits)-\(label)")
+          let referenceMask = try XCTUnwrap(reference.layers.first { $0.name == folder.name })
+          var rasterized = restored
+          try VectorRasterizer.rasterizeMasks(in: restored, layerIDs: [folder.id]).apply(to: &rasterized)
+          for format in [PSDFileFormat.psd, .psb] {
+            let bytes = try PSDCodec.writeRasterLayers(rasterized, compression: .raw, format: format)
+            let reopened = try PSDCodec.readPaged(bytes)
+            let layer = try XCTUnwrap(reopened.layers.first { $0.name == folder.name })
+            XCTAssertNil(layer.vectorMask)
+            XCTAssertEqual(layer.maskProperties, referenceMask.maskProperties)
+            XCTAssertEqual(layer.mask?.width, referenceMask.mask?.width)
+            XCTAssertEqual(layer.mask?.height, referenceMask.mask?.height)
+            XCTAssertEqual(try layer.mask?.rgbaData(depth: source.depth),
+              try referenceMask.mask?.rgbaData(depth: source.depth))
+          }
+        }
+      }
+    }
+  }
+
   private func checkFolderMaskExports(_ family: String, _ cases: [String], regenerate: Bool = false) throws {
     let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
       .appendingPathComponent("Fixtures/PSDSelectionMasks")

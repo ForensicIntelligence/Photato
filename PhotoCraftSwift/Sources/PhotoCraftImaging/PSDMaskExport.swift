@@ -66,12 +66,19 @@ extension PSDMaskExport {
     let vector = layer.vectorMask
     let mask = layer.mask
     var record = PSDWriter()
+    let deepRGBFolder = layer.group?.passThrough == true && document.depth != .u8 && document.colorMode == .rgb
     let rectangle: ImportedVectorMaskCoverage? = try vector.flatMap { vector in
-      guard layer.group?.passThrough == true, vector.rawCoverage(in: document) == nil else { return nil }
+      guard layer.group?.passThrough == true, !deepRGBFolder || mask == nil,
+        vector.rawCoverage(in: document) == nil else { return nil }
       return try VectorRasterizer.folderRectangleCoverage(vector.path, in: document)
     }
 
     if mask == nil, let vector, let generated = vector.rawCoverage(in: document) ?? rectangle {
+      // RGB16 and RGB32 vector-only folders omit the generated plane at default
+      // settings. Edited Density or Feather retains the unfiltered plane.
+      if deepRGBFolder && vector.density == 1 && vector.feather == 0 {
+        return Plan(data: Data(), channels: [])
+      }
       record.n(generated.y, 4)
       record.n(generated.x, 4)
       record.n(generated.y + generated.samples.height, 4)

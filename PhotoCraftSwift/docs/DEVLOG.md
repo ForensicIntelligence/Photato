@@ -984,7 +984,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 963 | 2026-11-30 | [Keep white-exterior pixel masks editable on Pass Through folders](#dev-step-963) |
 | 964 | 2026-11-30 | [Preserve editable overlapping rectangular folder masks](#dev-step-964) |
 | 965 | 2026-11-30 | [Preserve editable L, U and stepped folder masks](#dev-step-965) |
+| 966 | 2026-11-30 | [Preserve editable deep RGB folder masks](#dev-step-966) |
 <!-- history-index:end -->
+
+<a id="dev-step-966"></a>
+
+## 2026-11-30 — Step 966 — Preserve editable deep RGB folder masks
+
+Photato preserves editable vector-mask coverage in supported 16- and 32-bit RGB Pass Through folders.
+
+The renderer uses the matching working-grid conversion for each RGB depth. PSD and PSB retain the vector path and mask-channel declarations, and Rasterize Vector Mask keeps the proper raster-mask bounds. Native editing and the authenticated Photato API share the transaction and Undo. The optimized builds matched all 432 earlier RGB8 comparisons, and matched all merged Float32 words in the 16 unfeathered RGB32 comparisons.
+
+Across 48 high-bit-depth comparisons, all mask records and vector path bytes matched. The stored mask samples matched or were absent as expected in 40 cases. The RGB16 stack composite and live feathering still differ from Photoshop in the remaining cases.
+
+Both optimized Mac slices passed 951 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `e35cde086350360591ed8303d619f137af07d22b1fa3d738b1c806149dc1885c`.
+
+**Development progress.** 25d 9h 26m 43s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-966) · [Qualification](SOURCE_PUBLICATION_966.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-965"></a>
 
