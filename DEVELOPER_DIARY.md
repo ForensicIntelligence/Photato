@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **983** · The 10 most recent entries, newest first.
+Source build **984** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 984 — Preview Shape Blur with raster blend modes
+
+Shape Blur now shows eligible flat raster stacks with additional layer blend modes in the early viewport.
+
+The tests compared the 26 supported blend modes at all three RGB depths, with a mask and a moved foreground layer. A second check matched the viewport bytes against Apply on both dense and sparse canvases. Both optimized architectures matched all 12,590,081 editable RGB16 pixels in the separate Photoshop concave L case.
+
+The Photoshop radius-nine trapezoid still matches 57 of 303 affected pixels exactly. Dissolve, feathered and vector masks, groups, and clipping use the completed composite in this build.
+
+Both optimized Mac slices passed 982 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `06b8e418a3381a6a30b276c4943a02d0a2fc16a28c2ec39f310ce69df850f63d`.
+
+**Development progress.** 25d 14h 45m 41s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-984) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_984.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-12-01 — Step 983 — Match the Shape Blur preview for a single masked layer
 
@@ -129,17 +143,3 @@ Both optimized Mac slices passed 968 selected checks. The ad hoc-signed Universa
 **Development progress.** 25d 12h 20m 26s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-975) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_975.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-12-01 — Step 974 — Skip redundant full-coverage Shape Blur blending
-
-Shape Blur skips redundant blending when the entire raster is selected.
-
-The optimized Apple Silicon and Intel slices again matched all 12,590,081 editable RGB16 pixels against the owned 4,097 × 3,073 Photoshop 27.2.0 capture, including the 103 changed pixels. The result has the same RGBA SHA-256 as build 973. A new regression test checks opaque and transparent inputs with transparency locked, including hidden RGB.
-
-The earlier strict triangle and trapezoid differences remain. The actual-pixel preview and selection-aware preview are separate checkpoints in qualification.
-
-Both optimized Mac slices passed 967 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `de831e5b5da76414e2ea3a7d3044b2696afb1fe3342a2e972508ae50aadeebed`.
-
-**Development progress.** 25d 12h 2m 26s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-974) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_974.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

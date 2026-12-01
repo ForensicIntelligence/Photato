@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 983.** Match the Shape Blur preview for a single masked layer. [Qualification](docs/SOURCE_PUBLICATION_983.md).
+**Source checkpoint 984.** Preview Shape Blur with raster blend modes. [Qualification](docs/SOURCE_PUBLICATION_984.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

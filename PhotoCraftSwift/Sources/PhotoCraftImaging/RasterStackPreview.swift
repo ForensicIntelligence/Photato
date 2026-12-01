@@ -1,15 +1,21 @@
 import Foundation
 import PhotoCraftCore
 
-/// Compose a bounded preview in the same order and precision as a flat Normal stack.
-package enum NormalRasterPreview {
+/// Compose a bounded preview in the same order and precision as a flat raster stack.
+package enum RasterStackPreview {
+  private static func visible(_ layer: Layer) -> Bool {
+    layer.visible && layer.opacity > 0
+  }
+
   package static func supports(_ document: CraftDocument) -> Bool {
-    document.layers.allSatisfy { layer in
+    let needsRGB32AlphaFacts = document.depth == .f32 &&
+      document.layers.filter(visible).allSatisfy { $0.blendMode == .normal }
+    return document.layers.allSatisfy { layer in
       guard !layer.isGroup, layer.parentID == nil, !layer.isClipped else { return false }
-      guard layer.visible, layer.opacity > 0 else { return true }
+      guard visible(layer) else { return true }
       guard case let .raster(source) = layer.content, source.depth == document.depth,
         source.colorEncoding == (document.depth == .f32 ? .linearRGB : .sRGB),
-        layer.affine == nil, layer.blendMode == .normal,
+        layer.affine == nil, layer.blendMode != .dissolve,
         layer.vectorMask == nil, layer.style == nil, layer.smartObject == nil,
         layer.smartFilters == nil, layer.importedSmartAppearance == nil,
         layer.warp == nil, layer.sourceProjection == nil, layer.nativeMode == nil,
@@ -18,8 +24,8 @@ package enum NormalRasterPreview {
         guard mask.width == document.width, mask.height == document.height,
           layer.maskCoordinateTransform == .identity, layer.effectiveMaskProperties.feather == 0 else { return false }
       }
-      // An aligned RGB32 stack can share the full-canvas alpha decisions.
-      return document.depth != .f32 || (layer.x == 0 && layer.y == 0
+      // Only the optimized RGB32 Normal path uses global alpha decisions.
+      return !needsRGB32AlphaFacts || (layer.x == 0 && layer.y == 0
         && source.width == document.width && source.height == document.height)
     }
   }
@@ -29,7 +35,8 @@ package enum NormalRasterPreview {
   }
 
   private static func singleRasterCopy(_ layer: Layer, edited: Surface?) throws -> SingleRasterCopy {
-    guard layer.opacity == 1, case let .raster(source) = layer.content else { return .disabled }
+    guard layer.opacity == 1, layer.blendMode == .normal,
+      case let .raster(source) = layer.content else { return .disabled }
     if layer.mask != nil, try !MaskSampler(layer: layer).hasFullCoverageAtStoredCenters() { return .disabled }
     if try source.isOpaque() { return .allowed }
     return edited == nil ? .disabled : .uncertain
@@ -38,16 +45,17 @@ package enum NormalRasterPreview {
   package static func composite(_ document: CraftDocument, region: IntRect, replacing layerID: UUID,
     with edited: Surface?) throws -> Surface?
   {
-    let layers = document.layers.filter { $0.visible && $0.opacity > 0 }
+    let layers = document.layers.filter(visible)
     let paged = document.width > Surface.maximumDensePixels / document.height
-    let usesPagedMaskComposition = paged && layers.contains(where: { $0.mask != nil })
+    let normalStack = layers.allSatisfy { $0.blendMode == .normal }
+    let usesSparseComposition = paged && (!normalStack || layers.contains { $0.mask != nil })
     let singleCopy: SingleRasterCopy
-    if usesPagedMaskComposition, layers.count == 1, let layer = layers.first {
+    if usesSparseComposition, layers.count == 1, let layer = layers.first {
       singleCopy = try singleRasterCopy(layer, edited: edited)
     } else {
       singleCopy = .allowed
     }
-    let alpha = document.depth == .f32
+    let alpha = document.depth == .f32 && normalStack
       ? try alphaFacts(document, layers: layers, target: layerID, edited: edited, paged: paged) : nil
 
     let local = IntRect(x: 0, y: 0, width: region.width, height: region.height)
@@ -59,7 +67,7 @@ package enum NormalRasterPreview {
       var patch = try CraftDocument(width: rect.width, height: rect.height, depth: document.depth)
       patch.layers = try layers.map { layer in
         guard case let .raster(source) = layer.content else {
-          throw CraftError.invalid("The Normal preview requires raster layers.")
+          throw CraftError.invalid("The preview requires raster layers.")
         }
         let samples: Surface
         if let edited, layer.id == layerID {
@@ -110,9 +118,8 @@ package enum NormalRasterPreview {
         guard let primary = try render(alpha.primary) else { return nil }
         if let alternate = alpha.alternate, try primary != render(alternate) { return nil }
         composite = primary
-      } else if usesPagedMaskComposition {
-        // This path applies the mask before composing the stored raster
-        // samples. Keep the original document's depth and rounding order.
+      } else if usesSparseComposition {
+        // Keep the full sparse compositor's sample order for masks and non-Normal modes.
         guard let projected = try sparse() else { return nil }
         composite = projected
       } else {
@@ -140,7 +147,7 @@ package enum NormalRasterPreview {
     var mayHaveVariableTargetAlpha = false
     for layer in layers {
       guard case let .raster(source) = layer.content else {
-        throw CraftError.invalid("The Normal preview requires raster layers.")
+        throw CraftError.invalid("The preview requires raster layers.")
       }
       if layer.mask != nil {
         let hasMask = paged ? layer.effectiveMaskProperties.enabled

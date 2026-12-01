@@ -26,7 +26,7 @@ import SwiftUI
         document.videoTimeline == nil, !document.isChannelOnly,
         document.width > RasterFilterEngine.maximumPixels / document.height,
         let layer = document.layers.first(where: { $0.id == draft.id }),
-        layer.visible, layer.opacity > 0, layer.blendMode == .normal, !layer.isClipped,
+        layer.visible, layer.opacity > 0, layer.blendMode != .dissolve, !layer.isClipped,
         !document.isImageLocked(layer.id), !layer.isGroup, layer.parentID == nil,
         layer.coordinateTransform == .identity, layer.affine == nil,
         layer.sourceProjection == nil, layer.nativeMode == nil,
@@ -36,9 +36,10 @@ import SwiftUI
         pixels.width == document.width, pixels.height == document.height, pixels.depth == document.depth,
         pixels.colorEncoding == (document.depth == .f32 ? .linearRGB : .sRGB),
         let settings = draft.filter.classicDetail else { return nil }
-      let composesLayers = layer.mask != nil || document.layers.filter { $0.visible && $0.opacity > 0 }.count > 1
+      let composesLayers = layer.mask != nil || layer.blendMode != .normal ||
+        document.layers.filter { $0.visible && $0.opacity > 0 }.count > 1
       guard (document.layers.count == 1 && !composesLayers) ||
-        NormalRasterPreview.supports(document) else { return nil }
+        RasterStackPreview.supports(document) else { return nil }
       self.pixels = pixels
       self.settings = settings
       self.layer = layer
@@ -54,7 +55,7 @@ import SwiftUI
         preserveTransparency: protectedAlpha) : nil
       let composed: Surface?
       if composesLayers {
-        composed = try NormalRasterPreview.composite(document, region: region, replacing: layer.id, with: edited)
+        composed = try RasterStackPreview.composite(document, region: region, replacing: layer.id, with: edited)
       } else {
         let view = try edited ?? pixels.cropped(to: region)
         composed = try composite(view, layer: layer, in: document, filtered: filtered, protectedAlpha: protectedAlpha)

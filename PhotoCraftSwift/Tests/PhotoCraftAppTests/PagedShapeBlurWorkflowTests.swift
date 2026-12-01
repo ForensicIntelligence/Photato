@@ -410,7 +410,7 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
       let region = early.request.region
       guard case let .raster(output) = committed.layers[1].content else { return XCTFail("Expected edited raster") }
       let replacement = try output.cropped(to: region)
-      let patch = try XCTUnwrap(NormalRasterPreview.composite(document, region: region, replacing: target.id,
+      let patch = try XCTUnwrap(RasterStackPreview.composite(document, region: region, replacing: target.id,
         with: replacement))
       XCTAssertEqual(try patch.rgbaData(depth: .f32, colorEncoding: encoding),
         try composite.cropped(to: region).rgbaData(depth: .f32, colorEncoding: encoding), "\(depth) stored samples")
@@ -438,7 +438,7 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
     document.layers = [target, upper]
     document.activeLayerID = target.id
     let base = try Renderer.composite(document).cropped(to: region)
-    let ordinary = try XCTUnwrap(NormalRasterPreview.composite(document, region: region, replacing: target.id, with: nil))
+    let ordinary = try XCTUnwrap(RasterStackPreview.composite(document, region: region, replacing: target.id, with: nil))
     XCTAssertEqual(base, ordinary)
 
     var opaque = document
@@ -446,7 +446,7 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
     let other = try Renderer.composite(opaque).cropped(to: region)
     XCTAssertNotEqual(base, other, "Outside alpha changes Normal interpolation inside the viewport")
     let crop = try black.cropped(to: region)
-    XCTAssertNil(try NormalRasterPreview.composite(document, region: region, replacing: target.id, with: crop))
+    XCTAssertNil(try RasterStackPreview.composite(document, region: region, replacing: target.id, with: crop))
   }
 
   @MainActor func testMaskedShapeBlurStackMatchesDenseAndPagedNormalCompositing() async throws {
@@ -488,10 +488,10 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
       document.layers = [Layer(name: "Unfiltered backdrop", content: .raster(paper)), target, top]
       document.activeLayerID = target.id
       document.selection = IntRect(x: x - 24, y: y - 14, width: 49, height: 32)
-      XCTAssertTrue(NormalRasterPreview.supports(document))
+      XCTAssertTrue(RasterStackPreview.supports(document))
       var feathered = document
       feathered.layers[1].maskProperties?.feather = 2.5
-      XCTAssertFalse(NormalRasterPreview.supports(feathered))
+      XCTAssertFalse(RasterStackPreview.supports(feathered))
 
       let draft = FilterDraft(id: target.id, filter: RasterFilter(.shapeBlur))
       let viewport = ShapeBlurPreview()
@@ -512,7 +512,7 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
       XCTAssertEqual(early.image.dataProvider?.data as Data?, expected.dataProvider?.data as Data?, "\(width), \(depth)")
       let region = early.request.region
       guard case let .raster(output) = committed.layers[1].content else { return XCTFail("Expected raster output") }
-      let patch = try XCTUnwrap(NormalRasterPreview.composite(document, region: region, replacing: target.id,
+      let patch = try XCTUnwrap(RasterStackPreview.composite(document, region: region, replacing: target.id,
         with: output.cropped(to: region)))
       XCTAssertEqual(try patch.rgbaData(depth: .f32, colorEncoding: encoding),
         try full.cropped(to: region).rgbaData(depth: .f32, colorEncoding: encoding),
@@ -563,11 +563,129 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
         guard case let .raster(output) = committed.layers.first?.content else {
           return XCTFail("Expected the edited raster")
         }
-        let patch = try XCTUnwrap(NormalRasterPreview.composite(document, region: region, replacing: target.id,
+        let patch = try XCTUnwrap(RasterStackPreview.composite(document, region: region, replacing: target.id,
           with: output.cropped(to: region)))
         XCTAssertEqual(try patch.rgbaData(depth: .f32, colorEncoding: encoding),
           try full.cropped(to: region).rgbaData(depth: .f32, colorEncoding: encoding))
       }
+    }
+  }
+
+  func testFlatRasterViewportMatchesEveryPointwiseBlendMode() throws {
+    let limit = Surface.maxDimension
+    for (width, height) in [(89, 71), (limit, limit)] {
+      for depth: PixelDepth in [.u8, .u16, .f32] {
+        let x = width / 2, y = height / 2
+        let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+        let region = IntRect(x: x - 4, y: y - 3, width: 10, height: 9)
+        let base = try Surface(width: width, height: height, depth: depth,
+          fill: Pixel(0.19, 0.43, 0.79, 0.75), colorEncoding: encoding)
+        let original = try Surface(width: width, height: height, depth: depth,
+          fill: Pixel(0.82, 0.31, 0.14, 0.52), colorEncoding: encoding)
+        var mask = try Surface(width: width, height: height, depth: depth,
+          fill: Pixel(0.68, 0.68, 0.68), colorEncoding: encoding)
+        mask.setPixel(x: x, y: y, Pixel(0.21, 0.21, 0.21))
+        var target = Layer(name: "Filtered raster", content: .raster(original))
+        target.opacity = 0.79
+        target.mask = mask
+        var properties = MaskProperties()
+        properties.density = 0.53
+        properties.inverted = depth == .u16
+        target.maskProperties = properties
+
+        let stripe = try Surface(width: 7, height: 4, depth: depth,
+          fill: Pixel(0.12, 0.89, 0.64, 0.71), colorEncoding: encoding)
+        var above = Layer(name: "Translated screen layer", content: .raster(stripe))
+        above.x = x - 2
+        above.y = y + 1
+        above.blendMode = .screen
+        above.opacity = 0.67
+
+        var edited = original
+        for column in (x - 2)...(x + 1) {
+          edited.setPixel(x: column, y: y, Pixel(depth == .f32 ? 1.21 : 0.93, 0.47, 0.53, 0.63))
+        }
+        let patch = try edited.cropped(to: region)
+        var document = try CraftDocument(width: width, height: height, depth: depth)
+        document.activeLayerID = target.id
+        let background = Layer(name: "Unfiltered backdrop", content: .raster(base))
+        for mode in BlendMode.allCases where mode != .dissolve {
+          target.blendMode = mode
+          document.layers = [background, target, above]
+          XCTAssertTrue(RasterStackPreview.supports(document))
+          let regional = try XCTUnwrap(RasterStackPreview.composite(document, region: region,
+            replacing: target.id, with: patch))
+          var committed = document
+          committed.layers[1].content = .raster(edited)
+          let full = try Renderer.composite(committed)
+          XCTAssertEqual(try regional.rgbaData(depth: .f32, colorEncoding: encoding),
+            try full.cropped(to: region).rgbaData(depth: .f32, colorEncoding: encoding),
+            "\(width), \(depth), \(mode.rawValue)")
+        }
+        document.layers[2].blendMode = .dissolve
+        XCTAssertFalse(RasterStackPreview.supports(document))
+      }
+    }
+  }
+
+  @MainActor func testShapeBlurShowsTheEditedBlendInALayeredDocument() async throws {
+    let limit = Surface.maxDimension
+    for (width, height, depth): (Int, Int, PixelDepth) in [(4097, 2053, .u16), (limit, limit, .f32)] {
+      let x = width / 2, y = height / 2
+      let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+      let bottom = try Surface(width: width, height: height, depth: depth,
+        fill: Pixel(0.78, 0.52, 0.35, 0.88), colorEncoding: encoding)
+      var samples = try Surface(width: width, height: height, depth: depth,
+        fill: Pixel(0.58, 0.32, 0.82, 0.72), colorEncoding: encoding)
+      var mask = try Surface(width: width, height: height, depth: depth,
+        fill: Pixel(0.66, 0.66, 0.66), colorEncoding: encoding)
+      for row in (y - 7)...(y + 7) {
+        for column in (x - 4)...(x + 4) {
+          samples.setPixel(x: column, y: row, Pixel(0.21, 0.75, 0.38, 0.61))
+        }
+        mask.setPixel(x: x, y: row, Pixel(0.28, 0.28, 0.28))
+      }
+      var target = Layer(name: "Multiply with mask", content: .raster(samples))
+      target.blendMode = .multiply
+      target.opacity = 0.81
+      target.mask = mask
+      let accent = try Surface(width: 17, height: 13, depth: depth,
+        fill: Pixel(0.23, 0.59, 0.89, 0.48), colorEncoding: encoding)
+      var top = Layer(name: "Unfiltered offset accent", content: .raster(accent))
+      top.x = x + 3
+      top.y = y - 8
+      top.blendMode = .difference
+      var document = try CraftDocument(width: width, height: height, depth: depth)
+      document.layers = [Layer(name: "Paper", content: .raster(bottom)), target, top]
+      document.activeLayerID = target.id
+      document.selection = IntRect(x: x - 12, y: y - 10, width: 25, height: 21)
+
+      let draft = FilterDraft(id: target.id, filter: RasterFilter(.shapeBlur))
+      let viewport = ShapeBlurPreview()
+      defer { viewport.close() }
+      viewport.prepare(document, showFiltered: true)
+      viewport.updateViewport(size: CGSize(width: 96, height: 74), backingScale: 2)
+      viewport.beginRender(document: document, draft: draft)
+      await viewport.task?.value
+      let early = try XCTUnwrap(viewport.detail)
+      XCTAssertTrue(early.regional)
+
+      var committed = document
+      try draft.command(in: document).apply(to: &committed)
+      XCTAssertEqual(committed.layers[1].mask, mask)
+      XCTAssertEqual(committed.layers[1].blendMode, .multiply)
+      XCTAssertEqual(committed.layers[2], top)
+      let full = try Renderer.composite(committed)
+      let expected = try ColorManagement.displayImage(early.request.reducing(full), in: document)
+      XCTAssertEqual(early.image.dataProvider?.data as Data?, expected.dataProvider?.data as Data?)
+      viewport.show(false)
+      await viewport.task?.value
+      let original = try XCTUnwrap(viewport.detail)
+      XCTAssertTrue(original.regional)
+      let originalFull = try Renderer.composite(document)
+      let originalExpected = try ColorManagement.displayImage(original.request.reducing(originalFull), in: document)
+      XCTAssertEqual(original.image.dataProvider?.data as Data?, originalExpected.dataProvider?.data as Data?)
+      XCTAssertNotEqual(original.image.dataProvider?.data as Data?, early.image.dataProvider?.data as Data?)
     }
   }
 
@@ -587,7 +705,7 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
       document.layers = [target, upper]
       document.activeLayerID = target.id
       let reference = try Renderer.composite(document).cropped(to: region)
-      let early = try XCTUnwrap(NormalRasterPreview.composite(document, region: region, replacing: target.id,
+      let early = try XCTUnwrap(RasterStackPreview.composite(document, region: region, replacing: target.id,
         with: black.cropped(to: region)))
       XCTAssertEqual(reference, early)
       var unmasked = document
@@ -603,7 +721,7 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
       upper.mask = mask
       document.layers = [target, upper]
       let masked = try Renderer.composite(document).cropped(to: region)
-      let preserved = try XCTUnwrap(NormalRasterPreview.composite(document, region: region, replacing: target.id,
+      let preserved = try XCTUnwrap(RasterStackPreview.composite(document, region: region, replacing: target.id,
         with: nil))
       XCTAssertEqual(masked, preserved)
       unmasked = document
