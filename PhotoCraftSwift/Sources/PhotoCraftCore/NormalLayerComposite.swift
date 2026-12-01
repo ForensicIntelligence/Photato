@@ -40,7 +40,7 @@ public enum NormalLayerComposite {
     return SIMD3(channel(sample.r), channel(sample.g), channel(sample.b))
   }
 
-  private static func integerComposite(backdrop b: Pixel, source s: Pixel, sourceAlpha sa: Int, depth: PixelDepth) -> Pixel {
+  package static func integerComposite(backdrop b: Pixel, source s: Pixel, sourceAlpha sa: Int, depth: PixelDepth) -> Pixel {
     let maximum = depth == .u8 ? 255 : 32768
     func working(_ value: Float) -> Int { Self.working(value, depth: depth) }
     func normalized(_ value: Int) -> Float { Self.normalized(value, depth: depth) }
@@ -165,13 +165,13 @@ public enum NormalLayerComposite {
     return (working(alpha, depth: depth) * opacity + maximum / 2) / maximum
   }
 
-  static func working(_ value: Float, depth: PixelDepth) -> Int {
+  package static func working(_ value: Float, depth: PixelDepth) -> Int {
     if depth == .u8 { return Int((unit(value) * 255).rounded()) }
     let stored = Int((unit(value) * 65535).rounded())
     return (stored * 32768 + 32767) / 65535
   }
 
-  static func normalized(_ value: Int, depth: PixelDepth) -> Float {
+  package static func normalized(_ value: Int, depth: PixelDepth) -> Float {
     if depth == .u8 { return Float(value) / 255 }
     return Float((value * 65535 + 16384) / 32768) / 65535
   }

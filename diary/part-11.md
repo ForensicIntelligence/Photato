@@ -1,5 +1,17 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-10.md)
 
+## 2026-12-01 — Step 1009 — Add editable Blend If ranges to layers
+
+Photato can edit Blend If for pixel and adjustment layers through Blending Options and the authenticated API. Gray and RGB ranges remain editable in PSD and PSB files.
+
+A separate range for This Layer and Underlying Layer controls how the current layer blends into the artwork below. The Layers filter finds active ranges. The adjustment renderer preserves existing transparency, and 16-bit Posterize uses the corrected boundary calculation.
+
+Both optimized architectures passed 1,096 selected checks. The tested Photoshop references matched all 249,856 RGB8 and RGB16 raster pixels and 65,536 adjustment pixels in every saved channel. Four clear-backdrop RGB32 files also matched 16,384 alpha words.
+
+Full 32-bit Blend If compositing, knockout, layer effect interactions and other advanced blending cases still need qualification. These comparisons cover the documented fixtures.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1009) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1009.md) · [Reference notes](../PhotoCraftSwift/docs/BLEND_IF_1009.md)
+
 ## 2026-12-01 — Step 1008 — Filter grouped layers and advanced blending settings
 
 Photato’s Layers panel and authenticated API can filter folders and their descendants or find layers that use advanced blending settings.

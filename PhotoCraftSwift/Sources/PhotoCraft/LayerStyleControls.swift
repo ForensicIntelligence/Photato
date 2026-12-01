@@ -40,7 +40,7 @@ extension EditorStore {
   func canBeginBlendingOptions(for id:UUID?)->Bool {
     guard canBeginLayerCreation,!editingComponent,!editingMask,let id,let layer=document.layers.first(where:{$0.id==id}),!document.isLocked(id)else{return false}
     if case .adjustment = layer.content {
-      return document.colorMode == .rgb && (layer.style == nil || layer.style?.isChannelBlendingOnly == true)
+      return document.colorMode == .rgb && (layer.style == nil || layer.style?.isAdjustmentBlendingOnly == true)
     }
     return (layer.style ?? LayerStyle()).supportsLayerCanvas(document)
   }
@@ -60,15 +60,28 @@ extension EditorStore {
     if enabled{excluded.remove(channel)}else{excluded.insert(channel)}
     draft.style.restrictedChannels=excluded.sorted();layerStyleDraft=draft;render()
   }
-  var canCopyLayerStyle: Bool {(canBeginLayerStyle || (canBeginBlendingOptions && activeLayer?.style?.isChannelBlendingOnly==true)) && activeLayer?.style != nil }
+  var canEditBlendIf: Bool {
+    guard let draft = layerStyleDraft, !draft.globalLightOnly,
+      let target = document.layers.first(where: { $0.id == draft.id }) else { return false }
+    return draft.style.supportsBlendIf(on: target, in: document)
+  }
+  func setBlendIf(_ channel: BlendIfChannel, band: BlendIfBand) {
+    guard canEditBlendIf, var draft = layerStyleDraft else { return }
+    var settings = draft.style.blendIf ?? BlendIfSettings()
+    settings[channel] = band
+    draft.style.blendIf = settings.isDefault ? nil : settings
+    layerStyleDraft = draft
+    render()
+  }
+  var canCopyLayerStyle: Bool {(canBeginLayerStyle || (canBeginBlendingOptions && activeLayer?.style?.isAdjustmentBlendingOnly==true)) && activeLayer?.style != nil }
   var canPasteLayerStyle: Bool {
     guard let style = Self.copiedLayerStyle, style.restrictedChannels == nil || document.colorMode == .rgb,
       style.supportsLayerCanvas(document) else { return false }
-    return layerStyleTarget != nil || (style.isChannelBlendingOnly && canBeginBlendingOptions)
+    return layerStyleTarget != nil || (style.isAdjustmentBlendingOnly && canBeginBlendingOptions)
   }
   var canClearLayerStyle: Bool {
     let targets=document.layers.filter{groupSelectionIDs.contains($0.id) && $0.style != nil}
-    return !targets.isEmpty && (canBeginLayerStyle || (canBeginBlendingOptions && targets.allSatisfy{$0.style?.isChannelBlendingOnly==true}))
+    return !targets.isEmpty && (canBeginLayerStyle || (canBeginBlendingOptions && targets.allSatisfy{$0.style?.isAdjustmentBlendingOnly==true}))
   }
   func beginLayerStyle(_ kind: LayerEffect.Kind? = nil) {
     guard canBeginLayerStyle, let layer = activeLayer else { return }
@@ -182,6 +195,8 @@ extension EditorStore {
 
 struct LayerStyleSheet: View {
   @Bindable var store: EditorStore
+  @State private var blendIfChannel = BlendIfChannel.gray
+  @State private var showsBlendIf = false
   private var draft: LayerStyleDraft? { store.layerStyleDraft }
   private var selected: Int { draft?.selected ?? 0 }
   private var effect: LayerEffect? {
@@ -216,6 +231,33 @@ struct LayerStyleSheet: View {
       Slider(value: binding, in: range).accessibilityLabel(label)
       TextField(label, value: binding, format: .number.precision(.fractionLength(0...4)))
         .frame(width: 65).textFieldStyle(.roundedBorder)
+    }
+  }
+  private func blendIfRange(_ label: String, _ side: WritableKeyPath<BlendIfBand, BlendIfRange>) -> some View {
+    let band = draft?.style.blendIf?[blendIfChannel] ?? .full
+    let range = band[keyPath: side]
+    func endpoint(_ name: String, _ key: WritableKeyPath<BlendIfRange, UInt8>,
+      _ minimum: UInt8, _ maximum: UInt8) -> some View {
+      let binding = Binding<Double>(get: { Double(range[keyPath: key]) }, set: { value in
+        guard value.isFinite else { return }
+        var next = draft?.style.blendIf?[blendIfChannel] ?? .full
+        next[keyPath: side][keyPath: key] = UInt8(min(Double(maximum), max(Double(minimum), value.rounded())))
+        store.setBlendIf(blendIfChannel, band: next)
+      })
+      return HStack {
+        Text(name).frame(width: 115, alignment: .leading)
+        Slider(value: binding, in: 0...255, step: 1)
+          .accessibilityLabel(label + " " + name)
+        TextField(label + " " + name, value: binding, format: .number.precision(.fractionLength(0)))
+          .frame(width: 65).textFieldStyle(.roundedBorder)
+      }
+    }
+    return VStack(alignment: .leading, spacing: 4) {
+      Text(label).font(.subheadline.weight(.semibold)).accessibilityAddTraits(.isHeader)
+      endpoint("Black Start", \.blackStart, 0, range.blackEnd)
+      endpoint("Black End", \.blackEnd, range.blackStart, range.whiteStart)
+      endpoint("White Start", \.whiteStart, range.blackEnd, range.whiteEnd)
+      endpoint("White End", \.whiteEnd, range.whiteStart, 255)
     }
   }
   private func scalar(_ binding: Binding<Float>) -> Binding<Double> {
@@ -280,6 +322,19 @@ struct LayerStyleSheet: View {
                   }
                 }.padding(4)
               }else{Text("Channel-specific blending is not available for this color mode.").font(.caption).foregroundStyle(.secondary)}
+            }
+            if store.canEditBlendIf {
+              DisclosureGroup("Blend If", isExpanded: $showsBlendIf) {
+                VStack(alignment: .leading, spacing: 10) {
+                  Picker("Channel", selection: $blendIfChannel) {
+                    ForEach(BlendIfChannel.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
+                  }
+                  blendIfRange("This Layer", \.thisLayer)
+                  blendIfRange("Underlying Layer", \.underlyingLayer)
+                  Button("Reset Channel") { store.setBlendIf(blendIfChannel, band: .full) }
+                    .disabled(draft?.style.blendIf?[blendIfChannel] == nil || draft?.style.blendIf?[blendIfChannel] == .full)
+                }.padding(.vertical, 6)
+              }.onAppear { showsBlendIf = draft?.style.blendIf?.isDefault == false }
             }
             if draft?.blendingOnly==true {
               Text("Effect editing is not available for this document. Channel blending remains editable.").font(.caption).foregroundStyle(.secondary)

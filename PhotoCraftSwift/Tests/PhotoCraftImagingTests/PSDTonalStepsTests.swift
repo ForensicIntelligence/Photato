@@ -79,6 +79,31 @@ final class PSDTonalStepsTests: XCTestCase {
       }
     }
   }
+  func testRGB16PosterizeBinEdgesMatchPhotoshopAtFourLevels() throws {
+    for level in [4, 5, 7, 13] {
+      let subdirectory = "Fixtures/OwnedBlendIf1009"
+      let name = "Adobe-16-PosterizeGrid-\(level)"
+      let doc = try PSDCodec.read(XCTUnwrap(Bundle.module.url(forResource: name, withExtension: "psd", subdirectory: subdirectory)))
+      let expected = try Data(contentsOf: XCTUnwrap(Bundle.module.url(forResource: name, withExtension: "rgb16", subdirectory: subdirectory)))
+      let surface = try Renderer.composite(doc)
+      var pixels = Data()
+      for y in 0..<doc.height {
+        for x in 0..<doc.width {
+          let p = surface.pixel(x: x, y: y)
+          XCTAssertEqual(p.a, 1)
+          for value in [p.r, p.g, p.b] {
+            let working = NormalLayerComposite.working(value, depth: .u16)
+            var stored = UInt16((working * 65_535 + 16_384) / 32_768).bigEndian
+            withUnsafeBytes(of: &stored) { pixels.append(contentsOf: $0) }
+          }
+        }
+      }
+      let differing = zip(pixels, expected).filter { $0.0 != $0.1 }.count
+      XCTAssertEqual(pixels.count, expected.count, "Posterize level \(level)")
+      XCTAssertEqual(differing, 0, "Posterize level \(level)")
+    }
+  }
+
   func testPinnedPhotoshopRGB8AndRGB16CompositesAndSettings() throws {
     let fixtures: [(String, String, Float, Int)] = [
       (

@@ -16,7 +16,7 @@ public enum BlendChannelRestrictions {
 }
 extension LayerStyle {
   /// Explicit channel-only styles do not allocate effect maps or lower document capacity.
-  public var isChannelBlendingOnly:Bool {restrictedChannels != nil && effects.isEmpty && fillOpacity==1 && referenceOffset==nil && sourcePSDData==nil}
+  public var isChannelBlendingOnly:Bool {restrictedChannels != nil && blendIf == nil && effects.isEmpty && fillOpacity==1 && referenceOffset==nil && sourcePSDData==nil}
 }
 extension CraftDocument {
   public var requiresChannelBlendingArchive:Bool {

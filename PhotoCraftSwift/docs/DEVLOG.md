@@ -1027,7 +1027,22 @@ For a readable account of the project from the beginning, see [Photato developme
 | 1006 | 2026-12-01 | [Verify authored preview planes through both APIs](#dev-step-1006) |
 | 1007 | 2026-12-01 | [Preserve authored RGB32 previews and independent clipping](#dev-step-1007) |
 | 1008 | 2026-12-01 | [Filter grouped layers and advanced blending settings](#dev-step-1008) |
+| 1009 | 2026-12-01 | [Add editable Blend If ranges to layers](#dev-step-1009) |
 <!-- history-index:end -->
+
+<a id="dev-step-1009"></a>
+
+## 2026-12-01 — Step 1009 — Add editable Blend If ranges to layers
+
+Photato can edit Blend If for pixel and adjustment layers through Blending Options and the authenticated API. Gray and RGB ranges remain editable in PSD and PSB files.
+
+A separate range for This Layer and Underlying Layer controls how the current layer blends into the artwork below. The Layers filter finds active ranges. The adjustment renderer preserves existing transparency, and 16-bit Posterize uses the corrected boundary calculation.
+
+Both optimized architectures passed 1,096 selected checks. The tested Photoshop references matched all 249,856 RGB8 and RGB16 raster pixels and 65,536 adjustment pixels in every saved channel. Four clear-backdrop RGB32 files also matched 16,384 alpha words.
+
+Full 32-bit Blend If compositing, knockout, layer effect interactions and other advanced blending cases still need qualification. These comparisons cover the documented fixtures.
+
+[Development record](DEVLOG.md#dev-step-1009) · [Qualification](SOURCE_PUBLICATION_1009.md) · [Reference notes](BLEND_IF_1009.md)
 
 <a id="dev-step-1008"></a>
 

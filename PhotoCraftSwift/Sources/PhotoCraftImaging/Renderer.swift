@@ -578,6 +578,12 @@ public enum Renderer {
       patternPreparation: facts?.patternPreparation, integerNormalRaster: integerNormalRaster, rgb16Opacity: rgb16Opacity)
   }
 
+  static func compositeBlendIfAdjustment(_ layer: Layer, in document: CraftDocument, over backdrop: Surface,
+    region: IntRect, facts: CompositionFacts?) throws -> Surface {
+    try compositeFlatContent(layer, in: document, over: backdrop, region: region,
+      facts: facts, integerNormalRaster: false, rgb16Opacity: nil)
+  }
+
   // Mask preparation can itself allocate sizeable render state. Keep its
   // call frame separate from sampling the pixels of an ordinary layer.
   @inline(never)
@@ -591,6 +597,9 @@ public enum Renderer {
       return try SourceAdjustmentComposition.composite(settings,layer:layer,document:d,over:output,region:region,mask:mask)
     }
     if case .adjustment(let adjustment) = layer.content {
+      let blendIf: BlendIfRenderer? = if let style = layer.style, let settings = style.blendIf, !settings.isDefault {
+        BlendIfRenderer(settings, depth: d.depth, opacity: layer.opacity, fill: style.fillOpacity)
+      } else { nil }
       if d.depth == .f32,case .colorLookup(let settings)=adjustment,settings.interpolation == .tetrahedral {
         let transfer=try ColorLookupTransfer(settings,depth:.f32)
         for y in region.y..<region.y+region.height {
@@ -599,6 +608,14 @@ public enum Renderer {
             let amount=unit(layer.opacity*(mask?.coverage(x:Double(x)+0.5,y:Double(y)+0.5) ?? 1))
             if amount==0{continue}
             let before=output.linearPixel(x:x,y:y),after=transfer.applyLinear(before,x:x,y:y)
+            if let blendIf {
+              if let mixed = blendIf.adjust(after, over: before, mode: layer.blendMode,
+                mask: mask?.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5) ?? 1) {
+                guard mixed.isFinite else { throw CraftError.invalid("Adjustment result exceeds the floating-point range.") }
+                output.setLinearPixel(x: x, y: y, mixed)
+              }
+              continue
+            }
             let target=layer.blendMode == .normal ? after.rgb:layer.blendMode.rgb(before.rgb,after.rgb)
             let rgb=amount==1 ? target:before.rgb+(target-before.rgb)*amount
             let result=Pixel(rgb.x,rgb.y,rgb.z,before.a)
@@ -619,6 +636,14 @@ public enum Renderer {
         let amount = unit(layer.opacity * m)
         guard amount != 0 else { return nil }
         let p = evaluate(b, x, y)
+        if let blendIf {
+          let linear = d.depth == .f32 && documentTone
+          let before = linear ? SRGBTransfer.linear(b) : b
+          let edited = linear ? SRGBTransfer.linear(p) : p
+          guard let mixed = blendIf.adjust(edited, over: before, mode: layer.blendMode, mask: m) else { return nil }
+          guard mixed.isFinite else { throw CraftError.invalid("Adjustment result exceeds the floating-point range.") }
+          return linear ? SRGBTransfer.encoded(mixed) : mixed
+        }
         if documentTone, layer.blendMode == .normal {
           let mixed = LevelsTransfer.mix(b, with: p, coverage: amount, depth: d.depth)
           guard mixed.isFinite else {

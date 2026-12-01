@@ -205,6 +205,7 @@ public enum PSDCodec {
     var visible: Bool
     var protection: LayerProtection
     var mask: PSDMaskRecord?
+    var blendIf: BlendIfSettings?
     var tags: [String: Data]
     var section: Int
     var passThrough: Bool
@@ -661,12 +662,7 @@ public enum PSDCodec {
       guard mask != nil || (!ids.contains(-2) && !ids.contains(-3)) else {
         throw CraftError.invalid("PSD mask record and channels disagree.")
       }
-      let ranges = try extra.section().data
-      guard
-        ranges.isEmpty
-          || (ranges.count % 8 == 0
-            && ranges.enumerated().allSatisfy({ $0.element == ($0.offset % 4 < 2 ? 0 : 255) }))
-      else { throw CraftError.unsupported("PSD Blend If ranges are not ported yet.") }
+      let blendIf = try PSDBlendIf.read(extra.section().data, mode: colorMode)
       let length = Int(try extra.u8())
       var layerName = String(data: try extra.bytes(length), encoding: .macOSRoman) ?? "Layer"
       let padding = (4 - (length + 1) % 4) % 4
@@ -875,7 +871,7 @@ public enum PSDCodec {
           name: layerName, x: left, y: top, w: w, h: h, channels: channelInfo,
           blend: BlendMode.allCases[keys.firstIndex(of: sectionBlend) ?? 0], opacity: opacity,
           visible: flags & 2 == 0,
-          protection: protection, mask: mask, tags: tags, section: section,
+          protection: protection, mask: mask, blendIf: blendIf, tags: tags, section: section,
           passThrough: sectionBlend == "pass", clipped: clipping == 1, placedLayerID: placedLayerID))
     }
     let embeddedFiles = try PSDSmartObjects.files(doc,
@@ -1090,6 +1086,10 @@ public enum PSDCodec {
       if let fill = record.tags["iOpa"]?.first, fill != 255 {
         if layer.style == nil { layer.style = LayerStyle() }
         layer.style?.fillOpacity = Float(fill)/255
+      }
+      if let blendIf = record.blendIf {
+        if layer.style == nil { layer.style = LayerStyle() }
+        layer.style?.blendIf = blendIf
       }
       if let data=record.tags["brst"],colorMode == .rgb {
         if layer.style==nil{layer.style=LayerStyle()}
@@ -3466,7 +3466,7 @@ public enum PSDCodec {
       try records.n(0, 1)
       var extra = PSDWriter()
       extra.section(maskPlan.data)
-      extra.n(0, 4)
+      extra.section(PSDBlendIf.write(section == 3 ? nil : layer.style?.blendIf))
       let name = Data(layer.name.utf8.prefix(255))
       extra.n(name.count, 1)
       extra.data.append(name)

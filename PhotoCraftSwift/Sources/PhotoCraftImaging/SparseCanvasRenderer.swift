@@ -10,10 +10,21 @@ enum SparseCanvasRenderer {
     guard d.inkMode == nil, d.restrictedMode == nil, d.videoTimeline == nil,
       d.layers.allSatisfy({ !$0.isGroup && $0.parentID == nil && !$0.isClipped }) else { return nil }
     let layers = d.layers.filter { $0.visible && $0.opacity > 0 && $0.style?.restrictedChannels?.count != 3 }
+    let hasBlendIf = layers.contains { $0.style?.blendIf?.isDefault == false }
+    if hasBlendIf {
+      guard d.colorMode == .rgb, layers.allSatisfy({ layer in
+        guard case .raster(let source) = layer.content else { return false }
+        return source.depth == d.depth && source.width == d.width && source.height == d.height
+          && layer.coordinateTransform == .identity && layer.blendMode == .normal
+          && (layer.mask == nil || !layer.effectiveMaskProperties.enabled) && layer.sourceProjection == nil
+          && layer.importedSmartAppearance == nil
+      }) else { return nil }
+    }
     guard layers.allSatisfy({ layer in
       let t=layer.coordinateTransform
+      let pointwiseTone = layer.style?.blendIf?.isDefault == false && layer.style?.hasEffects == false
       guard t.a==1,t.b==0,t.c==0,t.d==1,t.tx==t.tx.rounded(),t.ty==t.ty.rounded(),layer.vectorMask == nil,
-        (layer.style == nil || layer.style?.isChannelBlendingOnly==true), layer.smartObject?.pdfSource == nil, layer.smartFilters == nil,
+        (layer.style == nil || layer.style?.isChannelBlendingOnly==true || pointwiseTone), layer.smartObject?.pdfSource == nil, layer.smartFilters == nil,
         layer.warp == nil, layer.blendMode != .dissolve else { return false }
       if let mask=layer.mask,layer.effectiveMaskProperties.enabled {
         guard mask.width==d.width,mask.height==d.height,
@@ -28,7 +39,7 @@ enum SparseCanvasRenderer {
       default: return false
       }
     }) else { return nil }
-    let linearNormal = d.depth == .f32 && layers.allSatisfy {
+    let linearNormal = !hasBlendIf && d.depth == .f32 && layers.allSatisfy {
       if case .raster = $0.content { return $0.blendMode == .normal }; return false
     }
     let whitePadding = linearNormal && RGB32NormalRenderer.usesWhitePadding(d)
@@ -58,7 +69,7 @@ enum SparseCanvasRenderer {
         var pixel=pixel;pixel.a *= coverage;return pixel
       }
     }
-    if permitsSingleOpaqueCopy, layers.count == 1, let layer = layers.first, layer.opacity == 1, layer.blendMode == .normal,
+    if permitsSingleOpaqueCopy, !hasBlendIf, layers.count == 1, let layer = layers.first, layer.opacity == 1, layer.blendMode == .normal,
       case .raster = layer.content,
       let source=sources.first,source.colorEncoding == (d.depth == .f32 ? .linearRGB : .sRGB) {
       let share = try source.allStoredSamplesSatisfy { $0.a == 1 }
@@ -83,7 +94,13 @@ enum SparseCanvasRenderer {
           encoding == .linearRGB ? SRGBTransfer.linear($0) : SRGBTransfer.encoded($0)
         }
       }
-      if linearNormal {
+      if let style = layer.style, let settings = style.blendIf, !settings.isDefault {
+        let blend = BlendIfRenderer(settings, depth: d.depth, opacity: layer.opacity, fill: style.fillOpacity)
+        output = try output.combiningStoredSamples(with: source) { backdrop, pixel in
+          guard let result = blend.composite(pixel, over: backdrop, mode: .normal, x: 0, y: 0) else { return backdrop }
+          return BlendChannelRestrictions.applying(style.restrictedChannels, after: result, before: backdrop)
+        }
+      } else if linearNormal {
         let opacity = RGB32NormalRenderer.expandedOpacity(layer.opacity, opaque: opaque)
         let unmasked = alphaFacts.map { !$0.maskedLayers.contains(layer.id) }
           ?? (layer.mask == nil || !layer.effectiveMaskProperties.enabled)

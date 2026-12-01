@@ -1,3 +1,5 @@
+> **Source checkpoint 1009.** Photato can edit Blend If for pixel and adjustment layers through Blending Options and the authenticated API. Gray and RGB ranges remain editable in PSD and PSB files. [Qualification](SOURCE_PUBLICATION_1009.md)
+
 > **Source checkpoint 1008.** Photato’s Layers panel and authenticated API can filter folders and their descendants or find layers that use advanced blending settings. [Qualification](SOURCE_PUBLICATION_1008.md)
 
 > **Source checkpoint 1007.** Photato preserves verified RGB32 preview arithmetic in eligible flat and grouped Photoshop documents. Normal clipping with Blend Clipped Layers as Group disabled now matches the measured Photoshop output at an empty stack start, inside an isolated Normal group, or over an opaque backdrop. [Qualification](SOURCE_PUBLICATION_1007.md)

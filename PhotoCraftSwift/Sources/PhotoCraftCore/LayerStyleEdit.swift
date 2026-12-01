@@ -39,7 +39,7 @@ public struct LayerStyleEdit:Sendable {
       if let style, !style.supportsLayerCanvas(candidate) {
         throw CraftError.unsupported("This layer style requires a whole-canvas effect map of at most 8,388,608 pixels.")
       }
-      if case .adjustment = document.layers[index].content,style != nil,style?.isChannelBlendingOnly != true {
+      if case .adjustment = document.layers[index].content,style != nil,style?.isAdjustmentBlendingOnly != true {
         throw CraftError.unsupported("Layer styles on adjustment layers are not available yet.")
       }
       if let option=blending?[id] {

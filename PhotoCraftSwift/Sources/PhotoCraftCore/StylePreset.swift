@@ -45,8 +45,10 @@ public struct StylePreset: Codable, Equatable, Sendable {
       var next=includesEffects ? captured:old
       if blending == nil {
         next.fillOpacity=old.fillOpacity; next.restrictedChannels=old.restrictedChannels
+        next.blendIf = old.blendIf
       } else {
         next.fillOpacity=captured.fillOpacity; next.restrictedChannels=captured.restrictedChannels
+        next.blendIf = captured.blendIf
         options[layer.id]=blending!
       }
       values.updateValue(next==LayerStyle() ? nil:next,forKey:layer.id)

@@ -5201,3 +5201,9 @@ Desktop Open and the supported document import routes share the decoder for merg
 ### Blur More (build 904)
 
 Use `filter.apply` or `smartFilter.set` with `blurMore`. The operation takes no filter settings. The PSD and PSB interchange list includes Blur More, and the local Adobe-compatible Execute Actions endpoint accepts `blurMore` and `$BlrM`. Both interfaces use the same RGB8, RGB16 and RGB32 pixel operation and keep compatible Smart Filter stacks editable. The native capabilities document advertises `largeBlurMore`, the three supported RGB depths and `integerOffsetRasterSelection`. The RGB raster command can sample beyond the canvas and apply a selection where the resulting layer storage stays within the 300,000-pixel axis limit. [Qualification](SOURCE_PUBLICATION_904.md)
+
+### Blend If ranges in Layer Style
+
+`layer.style` accepts `style.blendIf` and `layer.style.patch` accepts `patch.blendIf`. Use `gray`, `red`, `green`, or `blue`. Each channel can set `thisLayer` and `underlyingLayer` independently. Set `blackStart`, `blackEnd`, `whiteStart`, and `whiteEnd` to ascending integers from 0 to 255. The defaults are `0, 0, 255, 255`. Use `null` to clear one channel or the whole setting. Other channels are preserved by a patch. Non-RGB documents and unsupported layer combinations reject the edit before it commits.
+
+Built-in RGB adjustments can use the same ranges. Their ranges mix adjusted color into the composite while preserving the backdrop alpha. Native document transfers use archive version 127 and the Actions library uses version 83 when it contains ranges. Editable PSD and PSB use the existing Photoshop layer blending-ranges record. The native values are available in the layer style response. Use Photato’s native style commands for direct Blend If edits.

@@ -496,6 +496,9 @@ public struct CraftDocument: Codable, Equatable, Sendable {
         bytes += (stack.mask?.allocatedBytes ?? 0) + stack.programBytes
       }
       try l.style?.validate(in: self)
+      if let style = l.style, style.blendIf?.isDefault == false, !style.supportsBlendIf(on: l, in: self) {
+        throw CraftError.unsupported("Blend If requires a supported layer, RGB colors, and compatible effects and clipping settings.")
+      }
       try l.protection.validate()
       guard l.protectionFlags?.contains(.all) != true else {
         throw CraftError.invalid("Full layer protection must use the legacy lock field.")

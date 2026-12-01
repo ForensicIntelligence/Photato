@@ -51,7 +51,10 @@ public struct TonalStepsTransfer: Sendable {
         if depth == .f32 { return min(count - 1, floor(unit(v) * count)) / (count - 1) }
         let quantum: Float = depth == .u8 ? 255 : 32768
         let x = (unit(v) * quantum).rounded()
-        let bin = min(count - 1, floor(x * count / (quantum + 1)))
+        // RGB8 uses 256 input bins. RGB16 divides by its 32,768-unit
+        // working grid, including samples exactly at a tone boundary.
+        let extent = depth == .u8 ? quantum + 1 : quantum
+        let bin = min(count - 1, floor(x * count / extent))
         return floor(bin * quantum / (count - 1)) / quantum
       }
       rgb = SIMD3(channel(p.r), channel(p.g), channel(p.b))

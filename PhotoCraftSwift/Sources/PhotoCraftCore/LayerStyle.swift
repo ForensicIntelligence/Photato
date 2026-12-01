@@ -116,6 +116,7 @@ public struct LayerStyle: Codable, Equatable, Sendable {
   public var fillOpacity: Float = 1
   /// Native89: excluded RGB components,0=R/1=G/2=B. Nil retains older style semantics.
   public var restrictedChannels:[Int]?
+  public var blendIf: BlendIfSettings?
   public var scale: Double = 100
   public var lightAngle: Double = 120
   public var lightAltitude: Double = 30
@@ -128,8 +129,28 @@ public struct LayerStyle: Codable, Equatable, Sendable {
   }
   public var estimatedBytes: Int { (sourcePSDData?.count ?? 0) + effects.reduce(256) { $0 + 1024 + ($1.advanced?.estimatedBytes ?? 0) + ($1.gradient?.gradient.colors.count ?? 0) * 96 + ($1.gradient?.gradient.opacity.count ?? 0) * 32 } }
   public var hasEffects: Bool { enabled && effects.contains { $0.enabled && $0.opacity > 0 } }
+  package var isAdjustmentBlendingOnly: Bool {
+    isChannelBlendingOnly || (blendIf != nil && !hasEffects && sourcePSDData == nil && referenceOffset == nil)
+  }
+  public func supportsBlendIf(on layer: Layer, in document: CraftDocument) -> Bool {
+    guard document.colorMode == .rgb, document.inkMode == nil, document.restrictedMode == nil,
+      !hasEffects, layer.group?.passThrough != true else { return false }
+    let coversClippingBase: Bool
+    switch layer.content {
+    case .adjustment(.source): return false
+    case .adjustment: coversClippingBase = false
+    default: coversClippingBase = layer.clipsBlendAsGroup
+    }
+    if !layer.isClipped && !coversClippingBase {
+      let siblings = document.children(of: layer.parentID)
+      if let index = siblings.firstIndex(where: { $0.id == layer.id }),
+        index + 1 < siblings.endIndex, siblings[index + 1].isClipped { return false }
+    }
+    return true
+  }
   public func validate(in document: CraftDocument? = nil) throws {
     try BlendChannelRestrictions.validate(restrictedChannels,in:document)
+    try blendIf?.validate(in: document)
     guard fillOpacity.isFinite, (0...1).contains(fillOpacity),
       scale.isFinite, (1...1000).contains(scale), lightAngle.isFinite,
       (-360...360).contains(lightAngle), lightAltitude.isFinite, (0...90).contains(lightAltitude),
@@ -149,9 +170,12 @@ public struct LayerStyle: Codable, Equatable, Sendable {
       try JSONSerialization.jsonObject(with: encoder.encode(value)) as! [String: Any]
     }
     var merged = try defaults(Self())
-    guard Set(object.keys).isSubset(of: Set(merged.keys).union(["referenceOffset","sourcePSDData","restrictedChannels"])) else { throw CraftError.invalid("Unknown layer style parameter.") }
+    guard Set(object.keys).isSubset(of: Set(merged.keys).union(["referenceOffset","sourcePSDData","restrictedChannels","blendIf"])) else { throw CraftError.invalid("Unknown layer style parameter.") }
     if let point=object["referenceOffset"],!(point is NSNull){try AdvancedEffectJSON.point(point)}
     for (key, value) in object where key != "effects" { merged[key] = value }
+    if let blendIf = object["blendIf"], !(blendIf is NSNull) {
+      merged["blendIf"] = try BlendIfSettings.normalizedJSON(blendIf)
+    }
     if let effects = object["effects"] {
       guard let effects = effects as? [[String: Any]], effects.count <= 32 else { throw CraftError.invalid("Invalid effect array.") }
       merged["effects"] = try effects.map { fields in
@@ -167,7 +191,8 @@ public struct LayerStyle: Codable, Equatable, Sendable {
         return value
       }
     }
-    let result = try JSONDecoder().decode(Self.self, from: JSONSerialization.data(withJSONObject: merged))
+    var result = try JSONDecoder().decode(Self.self, from: JSONSerialization.data(withJSONObject: merged))
+    if result.blendIf?.isDefault == true { result.blendIf = nil }
     try result.validate()
     return result
   }
@@ -176,6 +201,7 @@ public struct LayerStyle: Codable, Equatable, Sendable {
 extension CraftDocument {
   public var requiresLayerStylesArchive: Bool { layers.contains { $0.style != nil } }
   public var minimumArchiveVersion: Int {
+    if requiresBlendIfArchive { return BlendIfSettings.archiveVersion }
     if layers.contains(where: { $0.vectorMask?.importedCoverage?.hasPartialRGB32Samples == true }) {
       return ImportedVectorMaskCoverage.partialRGB32ArchiveVersion
     }

@@ -79,7 +79,14 @@ enum PhotatoHelpContent {
         "Use the Opacity pop-up or percentage field to blend the active layer with what’s underneath. Choose a blend mode from the menu beside it.",
         "Choose Layer › Duplicate Layer to preserve the original before destructive changes. Use Layer › Group Layers (⌘G) to keep related layers together.",
         "In the Layers filter, choose Group to show folders and their contents. Choose Attribute › Advanced Blending to find layers with settings such as channel exclusions or independent clipping."
-      ], related: ["masks", "adjust", "smart"], lesson: "blend-opacity", target: "Window > Layers"),
+      ], related: ["masks", "adjust", "smart", "blend-if"], lesson: "blend-opacity", target: "Window > Layers"),
+    .init(id: "blend-if", category: "Editing", title: "Blend layers by tone",
+      keywords: "blend if gray RGB black white luminance split range highlights shadows advanced blending",
+      steps: [
+        "Select an eligible RGB layer, choose Layer › Layer Style › Blending Options, then expand Blend If.",
+        "Choose Gray or an RGB component. Adjust This Layer to hide its selected tones, or Underlying Layer to reveal those tones from below.",
+        "Keep each black or white pair together for a hard cutoff. Separate its two endpoints for a gradual transition. Reset Channel restores the selected channel’s defaults."
+      ], related: ["layers", "masks", "adjust"], target: "Layer > Layer Style > Blending Options…"),
     .init(id: "selection", category: "Editing", title: "Select part of the canvas",
       keywords: "marquee ellipse oval lasso rectangle magic wand object subject selection subtract feather",
       steps: [

@@ -163,6 +163,25 @@ enum LayerStyleRenderer {
     guard style.supportsLayerCanvas(document) else {
       throw CraftError.unsupported("This layer style requires a whole-canvas effect map of at most 8,388,608 pixels.")
     }
+    if let settings = style.blendIf, !settings.isDefault {
+      guard !style.hasEffects, layer.group?.passThrough != true,
+        clips.isEmpty || layer.clipsBlendAsGroup else {
+        throw CraftError.unsupported("Blend If with layer effects, Pass Through, or independent clipping is not yet supported.")
+      }
+      if case .adjustment = layer.content {
+        return try Renderer.compositeBlendIfAdjustment(layer, in: document, over: backdrop,
+          region: region, facts: cache.facts)
+      }
+      var plain = layer
+      plain.style = nil
+      let source = try styledContent(plain, clips: clips, in: document, cache: cache.window(region))
+      let blend = BlendIfRenderer(settings, depth: document.depth, opacity: layer.opacity, fill: style.fillOpacity)
+      let linear = document.depth == .f32
+      return try backdrop.compositingPixels(in: region, sampleEncoding: linear ? .linearRGB : .sRGB) { x, y, base in
+        let pixel = linear ? source.linearPixel(x: x, y: y) : source.pixel(x: x, y: y)
+        return blend.composite(pixel, over: base, mode: layer.blendMode, x: x, y: y)
+      }
+    }
     let work = regional ? region : IntRect(x: 0, y: 0, width: document.width, height: document.height)
     if regional, clips.contains(where: {
       if case .adjustment(.modern(let adjustment)) = $0.content { return adjustment.needsNeighborhood }

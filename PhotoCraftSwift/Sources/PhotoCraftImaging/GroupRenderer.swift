@@ -225,6 +225,26 @@ extension Renderer {
           [clip], in: d, over: result, inputTarget: cache.inputTarget, region: cache.region)
         continue
       }
+      if let settings = clip.style?.blendIf, !settings.isDefault {
+        guard let style = clip.style, !style.hasEffects, clip.group?.passThrough != true else {
+          throw CraftError.unsupported("Blend If with layer effects or clipped Pass Through is not yet supported.")
+        }
+        var plain = clip
+        plain.style = nil
+        let source = try isolatedContent(plain, in: d, cache: cache)
+        let blend = BlendIfRenderer(settings, depth: d.depth, opacity: clip.opacity, fill: style.fillOpacity)
+        let linear = d.depth == .f32
+        result = try result.compositingPixels(in: region, sampleEncoding: linear ? .linearRGB : .sRGB) { x, y, base in
+          guard base.a > 0 else { return nil }
+          let pixel = linear ? source.linearPixel(x: x, y: y) : source.pixel(x: x, y: y)
+          var opaque = base
+          opaque.a = 1
+          guard var mixed = blend.composite(pixel, over: opaque, mode: clip.blendMode, x: x, y: y) else { return nil }
+          mixed.a = base.a
+          return mixed
+        }
+        continue
+      }
       let source = try isolatedContent(clip, in: d, cache: cache)
       for y in region.y..<region.y + region.height {
         try Task.checkCancellation()
