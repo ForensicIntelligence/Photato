@@ -31,12 +31,12 @@ import SwiftUI
         layer.coordinateTransform == .identity, layer.affine == nil,
         layer.sourceProjection == nil, layer.nativeMode == nil,
         layer.warp == nil, layer.shape == nil, layer.smartObject == nil, layer.smartFilters == nil,
-        layer.importedSmartAppearance == nil, layer.vectorMask == nil, layer.style == nil,
+        layer.importedSmartAppearance == nil, layer.style == nil,
         case let .raster(pixels) = layer.content,
         pixels.width == document.width, pixels.height == document.height, pixels.depth == document.depth,
         pixels.colorEncoding == (document.depth == .f32 ? .linearRGB : .sRGB),
         let settings = draft.filter.classicDetail else { return nil }
-      let composesLayers = layer.mask != nil || layer.blendMode != .normal ||
+      let composesLayers = layer.mask != nil || layer.vectorMask != nil || layer.blendMode != .normal ||
         RasterStackPreview.hasHierarchy(document) ||
         document.layers.filter { $0.visible && $0.opacity > 0 }.count > 1
       guard (document.layers.count == 1 && !composesLayers) ||

@@ -1,3 +1,17 @@
+## 2026-12-01 — Step 988 — Preview Shape Blur through editable vector masks
+
+Shape Blur now includes editable vector masks on eligible layers and groups in its early preview.
+
+The preview keeps the vector mask in document coordinates with its density, feather, and paired pixel mask. A separate viewport check matched all 3,072 pixels against Photato Apply while retaining the editable mask.
+
+The Photoshop radius-nine trapezoid with an editable vector mask matched 57 of the 303 changed editable pixels. The separate large concave L case still matched all 12,590,081 RGB16 pixels on both optimized slices.
+
+Both optimized Mac slices passed 994 selected checks. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `f0b3c658e00214a24a8cb99f44d65431308b1c49d6e51a8b28f0c9dc304c668a`.
+
+**Development progress.** 25d 16h 23m 32s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-988) · [Qualification](SOURCE_PUBLICATION_988.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-12-01 — Step 987 — Preview feathered and independently positioned masks during Shape Blur
 
 Shape Blur now previews pixel masks with their own integer position and feather settings.
@@ -4973,13 +4987,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:987 -->
+<!-- current-status-step:988 -->
 
-Shape Blur now previews pixel masks with their own integer position and feather settings.
+Shape Blur now includes editable vector masks on eligible layers and groups in its early preview.
 
-The early viewport keeps mask bounds, density, inversion, and outside coverage. The tests compare the early viewport samples with Apply at all three RGB depths. A separate RGB32 case checks how feathered mask samples outside the viewport affect blending.
+The preview keeps the vector mask in document coordinates with its density, feather, and paired pixel mask. A separate viewport check matched all 3,072 pixels against Photato Apply while retaining the editable mask.
 
-[Development record](DEVLOG.md#dev-step-987) · [Qualification](SOURCE_PUBLICATION_987.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-988) · [Qualification](SOURCE_PUBLICATION_988.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6172,6 +6186,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 985 | [Keep Dissolve fixed when panning the Shape Blur preview](DEVLOG.md#dev-step-985) |
 | 2026-12-01 | 986 | [Preview grouped and clipped layers during Shape Blur](DEVLOG.md#dev-step-986) |
 | 2026-12-01 | 987 | [Preview feathered and independently positioned masks during Shape Blur](DEVLOG.md#dev-step-987) |
+| 2026-12-01 | 988 | [Preview Shape Blur through editable vector masks](DEVLOG.md#dev-step-988) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

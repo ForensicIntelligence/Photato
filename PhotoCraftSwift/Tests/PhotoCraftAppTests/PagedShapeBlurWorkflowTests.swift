@@ -1,6 +1,6 @@
 import AppKit
 import XCTest
-import PhotoCraftCore
+@testable import PhotoCraftCore
 @testable import PhotoCraftImaging
 @testable import PhotoCraft
 
@@ -1025,6 +1025,155 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
     let composite = try Renderer.composite(applied)
     let expected = try ColorManagement.displayImage(early.request.reducing(composite), in: doc)
     XCTAssertEqual(early.image.dataProvider?.data as Data?, expected.dataProvider?.data as Data?)
+  }
+
+  func testShapeBlurViewportMatchesVectorMaskedLayersAndGroupsAcrossRGBDepths() throws {
+    let limit = Surface.maxDimension
+    for (width, height) in [(99, 83), (limit, limit)] {
+      let x = width / 2, y = height / 2
+      let region = IntRect(x: x - 9, y: y - 7, width: 21, height: 17)
+      let outer = [PathPoint(Double(x) - 6.75, Double(y) - 9.25), .init(Double(x + 8), Double(y - 9)),
+        .init(Double(x + 8), Double(y + 8)), .init(Double(x - 3), Double(y + 6))]
+      let hole = [PathPoint(Double(x - 1), Double(y - 2)), .init(Double(x + 3), Double(y - 2)),
+        .init(Double(x + 3), Double(y + 4)), .init(Double(x - 1), Double(y + 4))]
+      let shape = PathComponent(knots: outer.map { PathKnot($0) }, closed: true)
+      let exclusion = PathComponent(knots: hole.map { PathKnot($0) }, closed: true, operation: .subtract)
+      for depth: PixelDepth in [.u8, .u16, .f32] {
+        let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+        let paper = try Surface(width: width, height: height, depth: depth,
+          fill: Pixel(0.29, 0.51, 0.67), colorEncoding: encoding)
+        let pixels = try Surface(width: width, height: height, depth: depth,
+          fill: Pixel(0.74, 0.18, 0.38, 0.53), colorEncoding: encoding)
+        var edited = pixels
+        for column in (x - 8)...(x + 7) {
+          edited.setPixel(x: column, y: y, Pixel(0.13, 0.69, 0.47, 0.79))
+        }
+        let backdrop = Layer(name: "Backdrop", content: .raster(paper))
+        let pixelMask = try Surface(width: 19, height: 13, depth: depth,
+          fill: Pixel(0.77, 0.77, 0.77), colorEncoding: encoding)
+        for feather in [0.0, 4.5] {
+          var mask = VectorMask(path: VectorPath(components: [shape, exclusion], inverted: depth == .f32))
+          mask.feather = feather
+          mask.density = 0.73
+          for grouped in [false, true] {
+            var target = Layer(name: "Edited raster", content: .raster(pixels))
+            var group = Layer(name: "Masked group", content: .group(.init(passThrough: depth == .u8)))
+            group.opacity = 0.76
+            var properties = MaskProperties()
+            properties.outside = 0.21
+            properties.linked = false
+            properties.transform = .translation(Double(x - 7), Double(y - 5))
+            target.mask = pixelMask
+            target.maskProperties = properties
+            if grouped {
+              target.parentID = group.id
+              group.vectorMask = mask
+            } else {
+              target.vectorMask = mask
+            }
+            var doc = try CraftDocument(width: width, height: height, depth: depth)
+            doc.layers = grouped ? [backdrop, target, group] : [backdrop, target]
+            doc.activeLayerID = target.id
+            XCTAssertTrue(RasterStackPreview.supports(doc))
+            var applied = doc
+            applied.layers[1].content = .raster(edited)
+            let preview = try XCTUnwrap(RasterStackPreview.composite(doc, region: region, replacing: target.id,
+              with: edited.cropped(to: region)))
+            let reference = width == limit ? try Renderer.composite(applied, region: region)
+              : try Renderer.composite(applied)
+            XCTAssertEqual(preview, try reference.cropped(to: region), "(width), (depth), (feather), (grouped)")
+            let original = try XCTUnwrap(RasterStackPreview.composite(doc, region: region,
+              replacing: target.id, with: nil))
+            XCTAssertNotEqual(preview, original)
+          }
+        }
+      }
+    }
+  }
+
+  @MainActor func testShapeBlurShowsSavedVectorCoverageBeforeApply() async throws {
+    let width = 4097, height = 2053, x = width / 2, y = height / 2
+    var pixels = try Surface(width: width, height: height, depth: .u8, fill: Pixel(0.79, 0.17, 0.44))
+    for row in (y - 12)..<(y + 12) {
+      for column in (x - 10)..<x {
+        pixels.setPixel(x: column, y: row, Pixel(0.27, 0.76, 0.54, 0.42))
+      }
+    }
+    let contour = [PathPoint(Double(x - 13), Double(y - 9)), .init(Double(x + 13), Double(y - 9)),
+      .init(Double(x + 13), Double(y + 9)), .init(Double(x - 13), Double(y + 9))]
+    var vector = VectorMask(path: VectorPath(components: [
+      PathComponent(knots: contour.map { PathKnot($0) }, closed: true),
+    ]))
+    vector.feather = 2.5
+    vector.density = 0.81
+    var coverage = try Surface(width: 21, height: 15, depth: .u8, fill: .white)
+    for row in 0..<coverage.height {
+      coverage.setPixel(x: 5, y: row, Pixel(0.17, 0.17, 0.17))
+    }
+    vector.importedCoverage = ImportedVectorMaskCoverage(samples: coverage, x: x - 5, y: y - 7,
+      outside: 0, canvasWidth: width, canvasHeight: height)
+    var layer = Layer(name: "Editable vector and retained coverage", content: .raster(pixels))
+    layer.vectorMask = vector
+    var doc = try CraftDocument(width: width, height: height, depth: .u8)
+    doc.layers = [layer]
+    doc.activeLayerID = layer.id
+    doc.selection = IntRect(x: x - 20, y: y - 16, width: 42, height: 33)
+    let draft = FilterDraft(id: layer.id, filter: RasterFilter(.shapeBlur))
+    let preview = ShapeBlurPreview()
+    defer { preview.close() }
+    preview.prepare(doc, showFiltered: true)
+    preview.updateViewport(size: CGSize(width: 96, height: 83), backingScale: 2)
+    preview.beginRender(document: doc, draft: draft)
+    await preview.task?.value
+    let detail = try XCTUnwrap(preview.detail)
+    XCTAssertTrue(detail.regional)
+    var applied = doc
+    try draft.command(in: doc).apply(to: &applied)
+    XCTAssertEqual(applied.layers[0].vectorMask, vector)
+    let complete = try Renderer.composite(applied)
+    let expected = try ColorManagement.displayImage(detail.request.reducing(complete), in: doc)
+    XCTAssertEqual(detail.image.dataProvider?.data as Data?, expected.dataProvider?.data as Data?)
+
+    let native = try LayerMaskSampler(layer: layer, document: doc)
+    var reconstructed = layer
+    reconstructed.vectorMask?.importedCoverage = nil
+    let rasterized = try LayerMaskSampler(layer: reconstructed, document: doc)
+    XCTAssertNotEqual(native.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5),
+      rasterized.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5))
+  }
+
+  func testShapeBlurKeepsOffscreenVectorCoverageInRGB32OpacityDecisions() throws {
+    let limit = Surface.maxDimension
+    let region = IntRect(x: limit / 2, y: limit / 2, width: 12, height: 9)
+    let dark = try Surface(width: limit, height: limit, depth: .f32, fill: .black, colorEncoding: .linearRGB)
+    let light = try Surface(width: limit, height: limit, depth: .f32, fill: .white, colorEncoding: .linearRGB)
+    var top = Layer(name: "Upper raster", content: .raster(light))
+    top.opacity = 3 / 255
+    var base = Layer(name: "Base image with offscreen cutout", content: .raster(dark))
+    let edge = Double(limit - 20)
+    let contour = [PathPoint(edge, edge), .init(edge + 8, edge), .init(edge + 8, edge + 8), .init(edge, edge + 8)]
+    var mask = VectorMask(path: VectorPath(components: [
+      PathComponent(knots: contour.map { PathKnot($0) }, closed: true),
+    ], inverted: true))
+    mask.feather = 4.5
+    base.vectorMask = mask
+    var doc = try CraftDocument(width: limit, height: limit, depth: .f32)
+    doc.layers = [base, top]
+    doc.activeLayerID = top.id
+    let regional = try XCTUnwrap(RasterStackPreview.composite(doc, region: region, replacing: top.id,
+      with: light.cropped(to: region)))
+    var expected = doc
+    expected.layers[0].vectorMask = nil
+    var translucent = dark
+    translucent.setLinearPixel(x: limit - 16, y: limit - 16, Pixel(0, 0, 0, 0.75))
+    expected.layers[0].content = .raster(translucent)
+    XCTAssertEqual(regional, try Renderer.composite(expected, region: region).cropped(to: region))
+
+    doc.layers[0].vectorMask?.enabled = false
+    let opaque = try XCTUnwrap(RasterStackPreview.composite(doc, region: region, replacing: top.id,
+      with: light.cropped(to: region)))
+    XCTAssertNotEqual(opaque, regional)
+    XCTAssertEqual(opaque, try Renderer.composite(doc).cropped(to: region))
   }
 
   func testRGB32GroupPreviewWaitsWhenOffscreenAlphaChangesVisibleBlend() throws {

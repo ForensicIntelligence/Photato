@@ -1,3 +1,5 @@
+> **Source checkpoint 988.** Shape Blur now includes editable vector masks on eligible layers and groups in its early preview. [Qualification](SOURCE_PUBLICATION_988.md)
+
 > **Source checkpoint 987.** Shape Blur now previews pixel masks with their own integer position and feather settings. [Qualification](SOURCE_PUBLICATION_987.md)
 
 > **Source checkpoint 986.** Shape Blur now previews eligible groups and clipping layers before Apply. [Qualification](SOURCE_PUBLICATION_986.md)

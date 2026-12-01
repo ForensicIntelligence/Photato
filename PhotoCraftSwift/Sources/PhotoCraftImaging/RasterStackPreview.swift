@@ -19,7 +19,7 @@ package enum RasterStackPreview {
 
   private static func requiresDocumentComposition(_ document: CraftDocument, layers: [Layer]) -> Bool {
     hasHierarchy(document) || layers.contains {
-      $0.blendMode == .dissolve || usesDocumentMaskGeometry($0, in: document)
+      $0.blendMode == .dissolve || $0.vectorMask != nil || usesDocumentMaskGeometry($0, in: document)
     }
   }
 
@@ -32,7 +32,7 @@ package enum RasterStackPreview {
       if layer.visible, case .adjustment(.source) = layer.content { return false }
       guard visible(layer) else { return true }
       guard layer.affine == nil,
-        layer.vectorMask == nil, layer.style == nil, layer.smartObject == nil,
+        layer.style == nil, layer.smartObject == nil,
         layer.smartFilters == nil, layer.importedSmartAppearance == nil,
         layer.warp == nil, layer.sourceProjection == nil, layer.nativeMode == nil,
         layer.video == nil else { return false }
