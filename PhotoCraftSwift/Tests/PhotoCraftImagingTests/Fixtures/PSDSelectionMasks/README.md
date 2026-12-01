@@ -176,3 +176,5 @@ The `Adobe-Feather` captures use synthetic RGB16 and RGB32 documents in Photosho
 The `Adobe-GroupBlend` references use owned RGB16 colour stripes with varying coverage and opacity, saved by Photoshop 27.2.0. They exercise Pass Through attenuation over a transparent or translucent backdrop, nesting, inverted masks, and the full and zero opacity endpoints. The editable and rasterized pairs retain the independent merged previews. The RGB16 rasterized Orthogonal reference from the earlier `Adobe-Depth` capture also covers aligned child masks with live Density and 2.5 px Feather.
 
 The Adobe-ShortFeather RGB32 files were authored in Photoshop 27.2.0 with 0.25, 0.5, 1, and 1.25 px Pass Through folder vector feather. The preserved sample pairs cover a single pixel, two placements of a fractional needle, an L path, a fractional rectangle, and an inverted contour.
+
+The Adobe-AdditionalFeather RGB32 PSD pairs capture six owned outlines at 0.125, 0.375, 0.75, 1.5, 1.75, and 2 px Pass Through folder vector feather in Photoshop 27.2.0. The larger radii exercise multiple fused Float32 terms and the stored mask bounds.

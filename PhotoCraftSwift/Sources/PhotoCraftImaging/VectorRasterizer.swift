@@ -529,7 +529,7 @@ extension VectorRasterizer {
     in document: CraftDocument
   ) -> Bool {
     document.colorMode == .rgb && document.depth == .f32 && layer.group?.passThrough == true
-      && layer.mask == nil && AreaMaskFeather.supportsRGB32FolderRadius(vector.feather)
+      && layer.mask == nil && AreaMaskFeather.rgb32FolderSupport(at: vector.feather) != nil
   }
 
   private static func rasterizedMask(_ vector: VectorMask, on layer: Layer,
@@ -558,8 +558,13 @@ extension VectorRasterizer {
       rawBounds = IntRect(x: left, y: top,
         width: Int(ceil(outline.maxX)) - left, height: Int(ceil(outline.maxY)) - top)
     }
-    let margin = vector.feather == 0 ? 0 : rgb8 && vector.feather == 2.5
-      ? 7 : Int(MaskSampler.featherDamageRadius(vector.feather))
+    let margin: Int
+    if usesRGB32FolderFeather, let support = AreaMaskFeather.rgb32FolderSupport(at: vector.feather) {
+      margin = support
+    } else {
+      margin = vector.feather == 0 ? 0 : rgb8 && vector.feather == 2.5
+        ? 7 : Int(MaskSampler.featherDamageRadius(vector.feather))
+    }
     func padded(_ rect: IntRect, by amount: Int) -> IntRect {
       IntRect(x: rect.x - amount, y: rect.y - amount,
         width: rect.width + 2 * amount, height: rect.height + 2 * amount)

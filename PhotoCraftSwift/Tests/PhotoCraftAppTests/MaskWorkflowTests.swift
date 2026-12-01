@@ -507,6 +507,17 @@ extension MaskWorkflowTests {
     }
   }
 
+  @MainActor func testAuthenticatedRGB32AdditionalFolderFeatherMatchesNativeAndUndo() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    for radius in ["0p125", "0p375", "0p75", "1p5", "1p75", "2"] {
+      try await checkAuthenticatedFolderVectorRasterization(
+        fixtures.appendingPathComponent("Adobe-AdditionalFeather-Editable-32-L-\(radius).psd"),
+        reference: fixtures.appendingPathComponent("Adobe-AdditionalFeather-Baked-32-L-\(radius).psd"),
+        regenerateCoverage: true)
+    }
+  }
+
   @MainActor private func checkAuthenticatedFolderVectorRasterization(_ input: URL, reference: URL,
     regenerateCoverage: Bool = false
   ) async throws {

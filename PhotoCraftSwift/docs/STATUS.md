@@ -1,3 +1,5 @@
+> **Source checkpoint 970.** Photato matches Photoshop’s measured RGB32 vector-mask feathering at six additional radii. [Qualification](SOURCE_PUBLICATION_970.md)
+
 > **Source checkpoint 969.** Photato matches Photoshop’s measured short vector-mask feather settings on RGB32 Pass Through folders. [Qualification](SOURCE_PUBLICATION_969.md)
 
 > **Source checkpoint 968.** Photato matches the measured 16-bit Pass Through folder composites, including partially transparent backdrops and nested groups. [Qualification](SOURCE_PUBLICATION_968.md)

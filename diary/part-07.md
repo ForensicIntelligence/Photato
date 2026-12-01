@@ -101,13 +101,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:969 -->
+<!-- current-status-step:970 -->
 
-Photato matches Photoshop’s measured short vector-mask feather settings on RGB32 Pass Through folders.
+Photato matches Photoshop’s measured RGB32 vector-mask feathering at six additional radii.
 
-The canvas and Rasterize Vector Mask share the measured Float32 filter and preserve the correct mask bounds. All 192 PSD and PSB comparisons match stored mask samples, editable path bytes, and merged colour and alpha before and after rasterization. The captures span four radii from 0.25 to 1.25 px and use six owned outlines, including a fractional rectangle and an inverted hole. The native and authenticated commands restore the same vector settings with Undo.
+Pass Through folders share the measured Float32 filter between live rendering and Rasterize Vector Mask. The 288 new PSD and PSB comparisons match stored mask words and bounds, editable vector data, and merged colour and alpha. The tests cover fractional rectangles, one-pixel impulses, an inverted hole and other owned outlines at 0.125, 0.375, 0.75, 1.5, 1.75 and 2 px. The authenticated command and Undo share the native transaction.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-969) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_969.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-970) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_970.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1282,5 +1282,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 967 | [Match RGB16 folder-mask Density and Feather](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-967) |
 | 2026-11-30 | 968 | [Match RGB16 Pass Through folder composites](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-968) |
 | 2026-11-30 | 969 | [Match short RGB32 folder-vector feathering](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-969) |
+| 2026-11-30 | 970 | [Match six more RGB32 folder-mask feather radii](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-970) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

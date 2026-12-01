@@ -22,14 +22,20 @@ package struct AreaMaskFeather: Sendable {
 
   // Store the center weight first, followed by symmetric pairs in increasing distance.
   private static let rgb32VectorTaps: [Double: [Int]] = [
+    0.125: [256],
     0.25: [206, 25],
+    0.375: [162, 47],
     0.5: [144, 55, 1],
+    0.75: [116, 61, 9],
     1: [96, 60, 18, 2],
     1.25: [78, 57, 25, 6, 1],
+    1.5: [66, 52, 29, 11, 3],
+    1.75: [58, 48, 31, 14, 5, 1],
+    2: [48, 44, 31, 17, 8, 3, 1],
   ]
 
-  package static func supportsRGB32FolderRadius(_ radius: Double) -> Bool {
-    rgb32VectorTaps[radius] != nil
+  package static func rgb32FolderSupport(at radius: Double) -> Int? {
+    rgb32VectorTaps[radius].map { $0.count - 1 }
   }
 
   package static func supportsRGB8FolderRadius(_ radius: Double) -> Bool {
@@ -154,7 +160,7 @@ package struct AreaMaskFeather: Sendable {
     let supported = switch depth {
     case .u8: radius == 2.5
     case .u16: radius == 2.25 || radius == 2.5 || radius == 3.5
-    case .f32: Self.supportsRGB32FolderRadius(radius)
+    case .f32: Self.rgb32FolderSupport(at: radius) != nil
     }
     let floating = depth == .f32 ? Self.rgb32VectorTaps[radius] : nil
     let windowWidths = floating.map { [2 * $0.count - 1] } ?? Self.measuredFractionalWidths(at: radius)
@@ -374,10 +380,11 @@ package struct AreaMaskFeather: Sendable {
       #endif
     case .vector(let weights):
       taps = weights
-      fuseOuterPair = weights.count == 2
+      fuseOuterPair = true
     }
     let weights = taps.map { Float($0) / 256 }
     let radius = weights.count - 1
+    guard radius > 0 else { return input }
     let columns = width - 2 * radius, rows = height - 2 * radius
 
     @inline(__always) func blend(_ samples: [Float], center: Int, stride: Int) -> Float {

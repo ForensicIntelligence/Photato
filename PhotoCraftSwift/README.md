@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 969.** Match short RGB32 folder-vector feathering. [Qualification](docs/SOURCE_PUBLICATION_969.md).
+**Source checkpoint 970.** Match six more RGB32 folder-mask feather radii. [Qualification](docs/SOURCE_PUBLICATION_970.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

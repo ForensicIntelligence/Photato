@@ -1433,12 +1433,24 @@ extension PSDSelectionMaskTests {
   }
 
   func testRGB32ShortFolderFeatherMatchesPhotoshop() throws {
-    let directory = URL(filePath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/PSDSelectionMasks")
     let shapes = ["Pulse", "Needle", "LShort", "FractionalShort", "HoleShort", "NeedleY1Short"]
     let labels = ["0p25", "0p5", "1", "1p25"].flatMap { radius in shapes.map { $0 + radius } }
-    for label in labels {
-      let editable = try Data(contentsOf: directory.appendingPathComponent("Adobe-ShortFeather-Editable-32-\(label).psd"))
-      let baked = try Data(contentsOf: directory.appendingPathComponent("Adobe-ShortFeather-Baked-32-\(label).psd"))
+    try checkRGB32FolderFeather("ShortFeather", cases: labels)
+  }
+
+  func testRGB32AdditionalFolderFeatherRadiiMatchPhotoshop() throws {
+    let shapes = ["Pulse", "Needle", "L", "Fractional", "Hole", "NeedleY1"]
+    let labels = ["0p125", "0p375", "0p75", "1p5", "1p75", "2"].flatMap { radius in
+      shapes.map { "\($0)-\(radius)" }
+    }
+    try checkRGB32FolderFeather("AdditionalFeather", cases: labels)
+  }
+
+  private func checkRGB32FolderFeather(_ group: String, cases: [String]) throws {
+    let directory = URL(filePath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/PSDSelectionMasks")
+    for label in cases {
+      let editable = try Data(contentsOf: directory.appendingPathComponent("Adobe-\(group)-Editable-32-\(label).psd"))
+      let baked = try Data(contentsOf: directory.appendingPathComponent("Adobe-\(group)-Baked-32-\(label).psd"))
       var document = try PSDCodec.readPaged(editable)
       let index = try XCTUnwrap(document.layers.firstIndex { $0.name == "Owned outer folder" })
       document.layers[index].vectorMask?.importedCoverage = nil

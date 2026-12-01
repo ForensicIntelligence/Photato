@@ -352,7 +352,7 @@ package final class FeatheredMask: Sendable {
     } ?? AreaMaskFeather(wideRadius: radius, width: vectorPlane.width, height: vectorPlane.height)
     self.init(source: vectorPlane, radius: radius, outside: outside, edges: [], area: area,
       cacheSide: Self.vectorTileSide(radius: radius), cacheSlots: area == nil ? Self.slots : 16,
-      measuredWeights: Self.measuredVectorWeights(radius))
+      measuredWeights: area == nil ? Self.measuredVectorWeights(radius) : nil)
   }
 
   package static func vectorTileSide(radius: Double) -> Int { radius > 100 ? 512 : side }

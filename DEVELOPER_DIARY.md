@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **969** · The 10 most recent entries, newest first.
+Source build **970** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 970 — Match six more RGB32 folder-mask feather radii
+
+Photato matches Photoshop’s measured RGB32 vector-mask feathering at six additional radii.
+
+Pass Through folders share the measured Float32 filter between live rendering and Rasterize Vector Mask. The 288 new PSD and PSB comparisons match stored mask words and bounds, editable vector data, and merged colour and alpha. The tests cover fractional rectangles, one-pixel impulses, an inverted hole and other owned outlines at 0.125, 0.375, 0.75, 1.5, 1.75 and 2 px. The authenticated command and Undo share the native transaction.
+
+Wider area-window feathering, other mask combinations and broader blend coverage remain under audit.
+
+Both optimized Mac slices passed 960 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `43802cc4ac49e0a54bf8e9ea9e1ea5894c97fa497ff83a21d7ea21b91547e780`.
+
+**Development progress.** 25d 10h 49m 19s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-970) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_970.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 969 — Match short RGB32 folder-vector feathering
 
@@ -123,17 +137,3 @@ Both optimized Mac slices passed 941 selected checks. The signed Universal macOS
 **Development progress.** 25d 8h 13m 16s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-961) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_961.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 960 — Match fractional rectangular vector masks
-
-Photato reproduces the measured subpixel coverage for fractional rectangular masks on Pass Through folders in PSD and PSB.
-
-Both Mac architectures matched every merged colour and alpha sample and all tested folder-mask records and bytes in 32 PSD and PSB comparisons. The tests cover reopening Photoshop files and regenerating the coverage from the editable paths, before and after rasterization.
-
-The tests cover fractional rectangles, combined pixel and vector masks, and live settings on either or both masks. Slanted and curved contours still show antialiasing differences in the independent audit.
-
-Both optimized Mac slices passed 939 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `9174004181fd0b69188e21f74e11348f73453d80273825fac53e4148da39d17e`.
-
-**Development progress.** 25d 7h 53m 1s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-960) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_960.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
