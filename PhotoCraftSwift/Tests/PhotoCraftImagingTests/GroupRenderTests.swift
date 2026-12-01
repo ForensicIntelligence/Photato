@@ -19,10 +19,74 @@ final class GroupRenderTests: XCTestCase {
     let source = try PSDCodec.writeRasterLayers(fixture())
     var broken = source
     let marker = try XCTUnwrap(
-      broken.range(of: Data([0x6c, 0x73, 0x63, 0x74, 0, 0, 0, 12, 0, 0, 0, 3])))
+      broken.range(of: Data([0x6c, 0x73, 0x63, 0x74, 0, 0, 0, 4, 0, 0, 0, 3])))
     broken[marker.lowerBound + 11] = 1
     XCTAssertThrowsError(try PSDCodec.read(broken))
   }
+  func testGroupEndRecordsMatchPhotoshopsStructuralFieldsInPSDAndPSB() throws {
+    func checkDelimiters(_ bytes: Data, format: PSDFileFormat) throws -> Int {
+      var file = PSDReader(data: bytes)
+      _ = try file.view(26)
+      _ = try file.section()
+      _ = try file.section()
+      var layers = try file.section(lengthBytes: format.sectionLengthBytes)
+      var records = try layers.section(lengthBytes: format.sectionLengthBytes)
+      let recordCount = abs(try records.i16())
+      var count = 0
+      for _ in 0..<recordCount {
+        let bounds = try records.bytes(16)
+        let channels = try (0..<(try records.u16())).map { _ in
+          try (records.i16(), records.length(format.sectionLengthBytes))
+        }
+        XCTAssertEqual(try records.string(4), "8BIM")
+        let blend = try records.string(4)
+        let flags = try records.bytes(4)
+        var extra = try records.section()
+        _ = try extra.section()
+        _ = try extra.section()
+        let nameCount = Int(try extra.u8())
+        _ = try extra.view(((nameCount + 4) & ~3) - 1)
+        var isDelimiter = false
+        var hasClippingFlag = false
+        while extra.remaining >= 12 {
+          let signature = try extra.string(4)
+          guard signature == "8BIM" || signature == "8B64" else { break }
+          let tag = try extra.string(4)
+          var value = try extra.section(lengthBytes: format.tagLengthBytes(tag))
+          if value.remaining.isMultiple(of: 2) == false { _ = try extra.view(1) }
+          if tag == "clbl" { hasClippingFlag = true }
+          if tag == "lsct", value.remaining >= 4, try value.u32() == 3 {
+            XCTAssertEqual(value.remaining, 0)
+            isDelimiter = true
+          }
+        }
+        guard isDelimiter else { continue }
+        count += 1
+        XCTAssertEqual(bounds, Data(repeating: 0, count: 16))
+        XCTAssertEqual(channels.map { $0.0 }, [-1, 0, 1, 2])
+        XCTAssertEqual(channels.map { $0.1 }, [2, 2, 2, 2])
+        XCTAssertEqual(blend, "norm")
+        XCTAssertEqual(flags, Data([255, 0, 24, 0]))
+        XCTAssertFalse(hasClippingFlag)
+      }
+      return count
+    }
+
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks/Adobe-Group-Opacity-Serial57.psd")
+    let adobe = try Data(contentsOf: fixture)
+    XCTAssertEqual(try checkDelimiters(adobe, format: .psd), 3)
+    let original = try PSDCodec.readPaged(adobe)
+    let restored = try NativeArchive.decode(NativeArchive.encode(original))
+    for format in [PSDFileFormat.psd, .psb] {
+      let bytes = try PSDCodec.writeRasterLayers(restored, compression: .raw, format: format)
+      XCTAssertEqual(try checkDelimiters(bytes, format: format), 3)
+      let reopened = try PSDCodec.readPaged(bytes)
+      XCTAssertEqual(reopened.layers.filter(\.isGroup).map(\.visible), [true, true, true])
+      XCTAssertEqual(try Renderer.composite(restored), try Renderer.composite(reopened))
+    }
+  }
+
   func testGroupTemporaryBudgetUsesWholeTilesForThinCanvases() throws {
     var d = try CraftDocument(width: 32768, height: 1)
     d.layers = []

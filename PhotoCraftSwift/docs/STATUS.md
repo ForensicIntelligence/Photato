@@ -1,3 +1,5 @@
+> **Source checkpoint 954.** Photato writes Photoshop-compatible structural closing records for layer groups in PSD and PSB. [Qualification](SOURCE_PUBLICATION_954.md)
+
 > **Source checkpoint 953.** Photato preserves editable masks in reduced-opacity Pass Through folders beneath other layers and in nested or successive folders. [Qualification](SOURCE_PUBLICATION_953.md)
 
 > **Source checkpoint 952.** Photato preserves editable masks in reduced-opacity Pass Through folders over translucent layers and transparency. [Qualification](SOURCE_PUBLICATION_952.md)

@@ -2535,7 +2535,7 @@ public enum PSDCodec {
       for layer in indexedChildren[parent] ?? [] {
         if let group = layer.group {
           var marker = Layer(name: "</Layer group>", content: .group(GroupContent()))
-          marker.visible = false;marker.sourceTags=["PhLF":layer.sourceTags?["PhLF"] ?? Data([1])]
+          marker.sourceTags = ["PhLF": layer.sourceTags?["PhLF"] ?? Data([1])]
           entries.append((marker, 3))
           collect(layer.id)
           entries.append((layer, group.expanded ? 1 : 2))
@@ -2715,7 +2715,10 @@ public enum PSDCodec {
       try records.n(width == 0 ? 0 : originX, 4)
       try records.n(height == 0 ? 0 : originY + height, 4)
       try records.n(width == 0 ? 0 : originX + width, 4)
-      let channelIDs = Array(0..<colorChannels) + (layer.isBackground ? [] : [-1]) + maskPlan.channels.map(\.id)
+      let processChannels = Array(0..<colorChannels)
+      // Photoshop stores the zero-sized delimiter transparency channel first.
+      let channelIDs = section == 3 ? [-1] + processChannels
+        : processChannels + (layer.isBackground ? [] : [-1]) + maskPlan.channels.map(\.id)
       try records.n(channelIDs.count, 2)
       var lengths: [Int] = []
       for id in channelIDs {
@@ -2733,7 +2736,7 @@ public enum PSDCodec {
       let pixelCacheFlags: Int
       switch layer.content {
       case .adjustment, .shape: pixelCacheFlags = 24
-      default: pixelCacheFlags = 0
+      default: pixelCacheFlags = section == 3 ? 24 : 0
       }
       try records.n((layer.visible ? 0 : 2) | (layer.protection.locksTransparency ? 1 : 0) | pixelCacheFlags, 1)
       try records.n(0, 1)
@@ -2754,8 +2757,10 @@ public enum PSDCodec {
       if section != 0 {
         var divider = PSDWriter()
         divider.n(section, 4)
-        divider.text("8BIM")
-        divider.text(blendKey)
+        if section != 3 {
+          divider.text("8BIM")
+          divider.text(blendKey)
+        }
         extra.text("8BIM")
         extra.text("lsct")
         extra.section(divider.data)
@@ -2765,9 +2770,11 @@ public enum PSDCodec {
         extra.section(data,lengthBytes:format.tagLengthBytes(key))
         if data.count%2 != 0 { extra.n(0,1) }
       }
-      extra.text("8BIM")
-      extra.text("clbl")
-      extra.section(Data([layer.clipsBlendAsGroup ? 1 : 0, 0, 0, 0]))
+      if section != 3 {
+        extra.text("8BIM")
+        extra.text("clbl")
+        extra.section(Data([layer.clipsBlendAsGroup ? 1 : 0, 0, 0, 0]))
+      }
       if let mask = layer.vectorMask {
         extra.text("8BIM")
         extra.text("vmsk")

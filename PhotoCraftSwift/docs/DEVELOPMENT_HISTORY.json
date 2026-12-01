@@ -11927,6 +11927,13 @@
       "link": "DEVLOG.md#dev-step-953",
       "section_sha256": "8d159dc4dd6a86ba2a764bd4a18994a419d5f5d8d8f4ed68d461b872a5c55f0c",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-954",
+      "title": "2026-11-30 \u2014 Step 954 \u2014 Match Photoshop group-end records in PSD and PSB",
+      "link": "DEVLOG.md#dev-step-954",
+      "section_sha256": "3a1d44481c10fd2a8341eaf3fe7a886885d8f6e8b578a46aef3d70e01a636c8e",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14762,8 +14769,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "fe42d9a8b0cb7e60624375dccfbadc5d3eb3ca8dc316ad63c6e74e3e6fe1bb23",
-      "bytes": 205915,
+      "sha256": "32fa082c8a9d49fe87dc57d478a43a1f95e5c47b37c26fb03dfc1e395b379413",
+      "bytes": 205876,
       "rolling_current_snapshot": false
     },
     {
@@ -17426,8 +17433,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "5131d0c0dd35568388ce7e718989a847902ebd022ce0f77f9db55176b105a5ea",
-      "bytes": 249823,
+      "sha256": "15305c62fe250cb4b08ef382738c8400c7dd018fd9311b092bdc5ece2e78f877",
+      "bytes": 249819,
       "rolling_current_snapshot": false
     },
     {
@@ -17504,14 +17511,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "46dfc46bb5152e1dbfef41a81ddcecd1abc617cee21013c3fdf5e1121ba0092b",
-      "bytes": 1281324,
+      "sha256": "3531c0c27abc6bf091a77df242f6733075b20a67566773a482cca20cb5eaf064",
+      "bytes": 1282519,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "4c1b05b53c85729b44f230d57921e23b53cacb8a7e935d131144e57d83e70c63",
-      "bytes": 5489392,
+      "sha256": "8016f54dc6cf32905821dbe7a8add4b837ed35879d1c74d5aad586bbed9d8532",
+      "bytes": 5490626,
       "rolling_current_snapshot": false
     },
     {
@@ -20660,14 +20667,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "a199ad081d8c3327bf57a030e159b6ce934d7f327b3fb0d7c839b857e2ed5032",
-      "bytes": 5647,
+      "sha256": "265e115594ba61b1d07ca37c7c1e982cc2ec233caae033200fb2907ba0f727c2",
+      "bytes": 5679,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "2653d475bde2b129dd6f2e985d99b69791a89fe0d9122f4ae7bbf5f1d3c7b5b7",
-      "bytes": 581529,
+      "sha256": "58b04b1ca6837c9ec9ee3f0ef25f4a2b66c3465d21d7cef1177c3050882ef59d",
+      "bytes": 687969,
       "rolling_current_snapshot": false
     },
     {
@@ -26869,6 +26876,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_954.json",
+      "sha256": "6bf44b4dc111d83768b7eed2adca5d14a2ec81e75ab0563f826c49a699ddb963",
+      "bytes": 1329035,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_954.md",
+      "sha256": "0fad412abf0a76a316235a66b5428f4ff4b30662318bae3437aebea30f26e97e",
+      "bytes": 1147,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -27428,8 +27447,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "fdfe90419151e8853df34a110c64f3d718e951a6e4a90d33db2359794e1779b5",
-      "bytes": 553129,
+      "sha256": "896dccce10ca3e96d4dfa13e60db11e4ede659199b684abed39c544d46550ce3",
+      "bytes": 553298,
       "rolling_current_snapshot": false
     },
     {
@@ -29942,8 +29961,8 @@
     }
   ],
   "counts": {
-    "milestones": 953,
-    "evidence_files": 2532,
+    "milestones": 954,
+    "evidence_files": 2534,
     "logs": 0,
     "missing_explicit_references": 704
   }
