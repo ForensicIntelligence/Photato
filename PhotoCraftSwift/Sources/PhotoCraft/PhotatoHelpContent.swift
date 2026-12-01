@@ -79,7 +79,14 @@ enum PhotatoHelpContent {
         "Use the Opacity pop-up or percentage field to blend the active layer with what’s underneath. Choose a blend mode from the menu beside it.",
         "Choose Layer › Duplicate Layer to preserve the original before destructive changes. Use Layer › Group Layers (⌘G) to keep related layers together.",
         "In the Layers filter, choose Group to show folders and their contents. Choose Attribute › Advanced Blending to find layers with settings such as channel exclusions or independent clipping."
-      ], related: ["masks", "adjust", "smart", "blend-if"], lesson: "blend-opacity", target: "Window > Layers"),
+      ], related: ["masks", "adjust", "smart", "blend-if", "knockout"], lesson: "blend-opacity", target: "Window > Layers"),
+    .init(id: "knockout", category: "Editing", title: "Reveal lower layers with Knockout",
+      keywords: "shallow deep fill opacity layers advanced blending knockout",
+      steps: [
+        "Select an eligible Normal RGB layer and choose Layer › Layer Style › Blending Options.",
+        "Choose Shallow to reveal the artwork below the nearest group or clipping boundary. Choose Deep to reach the Background or transparency.",
+        "Lower Fill Opacity to reveal more of the artwork. Preview the change and press OK to apply it."
+      ], related: ["layers", "blend-if", "masks"], target: "Layer > Layer Style > Blending Options…"),
     .init(id: "blend-if", category: "Editing", title: "Blend layers by tone",
       keywords: "blend if gray RGB black white luminance split range highlights shadows advanced blending",
       steps: [

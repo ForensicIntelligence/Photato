@@ -103,7 +103,7 @@ public struct LayerStyle: Codable, Equatable, Sendable {
   }
 
   package func supportsLayerCanvas(_ document: CraftDocument) -> Bool {
-    !Self.requiresRegionalEffects(in: document) || isChannelBlendingOnly
+    !Self.requiresRegionalEffects(in: document) || isChannelBlendingOnly || (knockout != nil && !hasEffects)
       || (supportsRegionalEffects && document.colorMode == .rgb
         && document.inkMode == nil && document.restrictedMode == nil)
   }
@@ -117,6 +117,7 @@ public struct LayerStyle: Codable, Equatable, Sendable {
   /// Native89: excluded RGB components,0=R/1=G/2=B. Nil retains older style semantics.
   public var restrictedChannels:[Int]?
   public var blendIf: BlendIfSettings?
+  public var knockout: LayerKnockout?
   public var scale: Double = 100
   public var lightAngle: Double = 120
   public var lightAltitude: Double = 30
@@ -134,7 +135,7 @@ public struct LayerStyle: Codable, Equatable, Sendable {
   }
   public func supportsBlendIf(on layer: Layer, in document: CraftDocument) -> Bool {
     guard document.colorMode == .rgb, document.inkMode == nil, document.restrictedMode == nil,
-      !hasEffects, layer.group?.passThrough != true else { return false }
+      knockout == nil, !hasEffects, layer.group?.passThrough != true else { return false }
     let coversClippingBase: Bool
     switch layer.content {
     case .adjustment(.source): return false
@@ -147,6 +148,14 @@ public struct LayerStyle: Codable, Equatable, Sendable {
         index + 1 < siblings.endIndex, siblings[index + 1].isClipped { return false }
     }
     return true
+  }
+  public func supportsKnockout(on layer: Layer, in document: CraftDocument) -> Bool {
+    guard document.colorMode == .rgb, document.inkMode == nil, document.restrictedMode == nil,
+      !layer.isBackground, layer.blendMode == .normal, !hasEffects, blendIf?.isDefault != false else { return false }
+    switch layer.content {
+    case .raster, .text, .shape, .fill, .gradientFill: return true
+    default: return false
+    }
   }
   public func validate(in document: CraftDocument? = nil) throws {
     try BlendChannelRestrictions.validate(restrictedChannels,in:document)
@@ -170,9 +179,10 @@ public struct LayerStyle: Codable, Equatable, Sendable {
       try JSONSerialization.jsonObject(with: encoder.encode(value)) as! [String: Any]
     }
     var merged = try defaults(Self())
-    guard Set(object.keys).isSubset(of: Set(merged.keys).union(["referenceOffset","sourcePSDData","restrictedChannels","blendIf"])) else { throw CraftError.invalid("Unknown layer style parameter.") }
+    guard Set(object.keys).isSubset(of: Set(merged.keys).union(["referenceOffset","sourcePSDData","restrictedChannels","blendIf","knockout"])) else { throw CraftError.invalid("Unknown layer style parameter.") }
     if let point=object["referenceOffset"],!(point is NSNull){try AdvancedEffectJSON.point(point)}
     for (key, value) in object where key != "effects" { merged[key] = value }
+    if object["knockout"] as? String == "none" { merged["knockout"] = NSNull() }
     if let blendIf = object["blendIf"], !(blendIf is NSNull) {
       merged["blendIf"] = try BlendIfSettings.normalizedJSON(blendIf)
     }
@@ -201,6 +211,7 @@ public struct LayerStyle: Codable, Equatable, Sendable {
 extension CraftDocument {
   public var requiresLayerStylesArchive: Bool { layers.contains { $0.style != nil } }
   public var minimumArchiveVersion: Int {
+    if requiresKnockoutArchive { return LayerKnockout.archiveVersion }
     if requiresBlendIfArchive { return BlendIfSettings.archiveVersion }
     if layers.contains(where: { $0.vectorMask?.importedCoverage?.hasPartialRGB32Samples == true }) {
       return ImportedVectorMaskCoverage.partialRGB32ArchiveVersion

@@ -786,10 +786,9 @@ public enum PSDCodec {
           else {
             throw CraftError.invalid("Invalid PSD blending flag.")
           }
-        // Effect/group flags have no rendering effect on these plain raster layers.
         case "knko":
-          guard content.count == 4, content.allSatisfy({ $0 == 0 }) else {
-            throw CraftError.unsupported("PSD knockout blending is not ported yet.")
+          guard content.count == 4, content[0] <= 2, content.dropFirst().allSatisfy({ $0 == 0 }) else {
+            throw CraftError.invalid("Invalid PSD knockout blending mode.")
           }
         case "lfx2", "lmfx":
           _ = try PSDLayerStyles.read(content)
@@ -1086,6 +1085,10 @@ public enum PSDCodec {
       if let fill = record.tags["iOpa"]?.first, fill != 255 {
         if layer.style == nil { layer.style = LayerStyle() }
         layer.style?.fillOpacity = Float(fill)/255
+      }
+      if let value = record.tags["knko"]?.first, let knockout = LayerKnockout(psdValue: value) {
+        if layer.style == nil { layer.style = LayerStyle() }
+        layer.style?.knockout = knockout
       }
       if let blendIf = record.blendIf {
         if layer.style == nil { layer.style = LayerStyle() }
@@ -3498,6 +3501,11 @@ public enum PSDCodec {
         extra.text("8BIM")
         extra.text("clbl")
         extra.section(Data([layer.clipsBlendAsGroup ? 1 : 0, 0, 0, 0]))
+        if let knockout = layer.style?.knockout {
+          extra.text("8BIMknko"); extra.section(Data([knockout.psdValue, 0, 0, 0]))
+        } else if layer.sourceTags?["knko"] == Data([0, 0, 0, 0]) {
+          extra.text("8BIMknko"); extra.section(Data([0, 0, 0, 0]))
+        }
       }
       if let mask = layer.vectorMask {
         extra.text("8BIM")
@@ -3623,7 +3631,7 @@ public enum PSDCodec {
       for (tag, content) in (layer.sourceTags ?? [:]).sorted(by: { $0.key < $1.key })
       where ![
         "PhLG", "PhLF", "PhFE", "artb", "artd", "abdd", "luni", "lspf", "lyid", "lsct", "lsdk", "clbl", "vmsk", "vsms", "SoCo", "levl", "curv",
-        "hue2", "blnc", "clrL", "vibA", "blwh", "phfl", "mixr", "selc", "expA", "thrs", "post", "grdm", "PtFl", "GdFl", "lfx2", "lmfx", "iOpa",
+        "hue2", "blnc", "clrL", "vibA", "blwh", "phfl", "mixr", "selc", "expA", "thrs", "post", "grdm", "PtFl", "GdFl", "lfx2", "lmfx", "iOpa", "knko",
       ]
       .contains(tag) && !shapeTags.contains(where: { $0.0 == tag }) {
         // RGB channel exclusions come from the editable style, even after clearing them.

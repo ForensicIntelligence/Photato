@@ -1,3 +1,5 @@
+> **Source checkpoint 1011.** Photato can edit Shallow and Deep Knockout in Blending Options and through the authenticated API. PSD and PSB preserve the setting. [Qualification](SOURCE_PUBLICATION_1011.md)
+
 > **Source checkpoint 1010.** Photato matches the tested Photoshop RGB32 Normal layer composites when either Blend If range is active, including mixed opacity and fill. [Qualification](SOURCE_PUBLICATION_1010.md)
 
 > **Source checkpoint 1009.** Photato can edit Blend If for pixel and adjustment layers through Blending Options and the authenticated API. Gray and RGB ranges remain editable in PSD and PSB files. [Qualification](SOURCE_PUBLICATION_1009.md)

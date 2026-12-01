@@ -448,9 +448,30 @@ public enum Renderer {
     video videoTransitions: VideoTransitionRenderContext? = nil, facts: CompositionFacts? = nil,
     forLayerOutput: Bool = false
   ) throws -> Surface {
-    let emptySample = forLayerOutput ? Pixel(1, 1, 1, 0) : .clear
+    let activeKnockout = d.layers.contains { $0.visible && $0.opacity > 0 && $0.style?.knockout != nil }
+    // A zero-fill raster without an active effect contributes no pixels. In a
+    // flat Normal stack, keep its style from changing neighboring layer math.
+    func zeroFill(_ layer: Layer) -> Bool {
+      guard let style = layer.style else { return false }
+      return style.fillOpacity == 0 && !style.hasEffects && style.knockout == nil
+        && style.restrictedChannels == nil && style.blendIf == nil
+    }
+    let skipZeroFill = !activeKnockout && inputTarget == nil && videoTransitions == nil
+      && d.colorMode == .rgb && d.layers.contains(where: zeroFill) && d.layers.allSatisfy { layer in
+        guard case .raster = layer.content, layer.parentID == nil, !layer.isClipped,
+          layer.blendMode == .normal, layer.nativeMode == nil else { return false }
+        return layer.style == nil || zeroFill(layer)
+      }
+    let useNormalStack = activeKnockout || skipZeroFill
+    let emptySample = forLayerOutput || useNormalStack ? RGB32NormalRenderer.transparentWhite : .clear
     var output = try emptyCanvas(d, fill: emptySample)
     guard region.width > 0, region.height > 0 else { return output }
+    if useNormalStack {
+      let cache = GroupRenderCache(inputTarget: inputTarget, region: region, video: videoTransitions,
+        facts: facts, knockoutActive: activeKnockout)
+      let roots = skipZeroFill ? d.layers.filter { !zeroFill($0) } : d.children(of: nil)
+      return try compositeStack(roots, in: d, over: output, cache: cache, knockoutScope: .root(d))
+    }
     if forLayerOutput, d.depth != .f32, d.layers.allSatisfy({ layer in
       !layer.isGroup && layer.parentID == nil && !layer.isClipped && layer.affine == nil && layer.style == nil
     }), let patch = try LayerMerge.integerModeComposite(d, region: region, emptySample: emptySample) {

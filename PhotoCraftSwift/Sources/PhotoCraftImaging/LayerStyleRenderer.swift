@@ -158,6 +158,7 @@ enum LayerStyleRenderer {
     over backdrop: Surface, region: IntRect, cache:GroupRenderCache = GroupRenderCache(),
     regionalEffects: Bool? = nil) throws -> Surface {
     guard let style = layer.style else { return backdrop }
+    guard style.knockout == nil else { throw CraftError.unsupported("This knockout blending context is not supported.") }
     try style.validate(in: document)
     let regional = regionalEffects ?? LayerStyle.requiresRegionalEffects(in: document)
     guard style.supportsLayerCanvas(document) else {

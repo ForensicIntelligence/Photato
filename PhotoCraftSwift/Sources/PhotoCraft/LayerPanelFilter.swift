@@ -133,7 +133,7 @@ struct LayerPanelFilter: Codable, Equatable, Sendable {
 
   private static func hasAdvancedBlending(_ layer: Layer) -> Bool {
     !layer.clipsBlendAsGroup || layer.style?.restrictedChannels?.isEmpty == false
-      || layer.style?.blendIf?.isDefault == false
+      || layer.style?.blendIf?.isDefault == false || layer.style?.knockout != nil
       || !layer.retainedEffectBlendingFlags.isEmpty
   }
 }

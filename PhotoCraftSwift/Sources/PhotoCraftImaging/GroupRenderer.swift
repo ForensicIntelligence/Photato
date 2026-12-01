@@ -7,16 +7,18 @@ final class GroupRenderCache {
   let video: VideoTransitionRenderContext?
   let facts: CompositionFacts?
   let disabledTransitions: Set<UUID>
-  func suppressing(_ id:UUID)->GroupRenderCache {GroupRenderCache(inputTarget:inputTarget,region:region,video:video,disabledTransitions:disabledTransitions.union([id]),facts:facts)}
-  func fullCanvas()->GroupRenderCache {GroupRenderCache(inputTarget:inputTarget,video:video,disabledTransitions:disabledTransitions,facts:facts)}
+  let knockoutActive: Bool
+  func suppressing(_ id:UUID)->GroupRenderCache {GroupRenderCache(inputTarget:inputTarget,region:region,video:video,disabledTransitions:disabledTransitions.union([id]),facts:facts,knockoutActive:knockoutActive)}
+  func fullCanvas()->GroupRenderCache {GroupRenderCache(inputTarget:inputTarget,video:video,disabledTransitions:disabledTransitions,facts:facts,knockoutActive:knockoutActive)}
   func window(_ bounds: IntRect) -> GroupRenderCache {
     if region == bounds { return self }
     return GroupRenderCache(inputTarget: inputTarget, region: bounds, video: video,
-      disabledTransitions: disabledTransitions, facts: facts)
+      disabledTransitions: disabledTransitions, facts: facts, knockoutActive: knockoutActive)
   }
   func crossfade(from id:UUID)->VideoTransitionRenderContext.Active? {video?.active.first{$0.transition.kind == .crossFade && $0.transition.previousLayerID==id && !disabledTransitions.contains($0.transition.id)}}
   func fade(on id:UUID)->VideoTransitionRenderContext.Active? {video?.active.first{$0.transition.kind != .crossFade && $0.transition.layerID==id && !disabledTransitions.contains($0.transition.id)}}
-  init(inputTarget: UUID? = nil, region: IntRect? = nil, video:VideoTransitionRenderContext?=nil, disabledTransitions:Set<UUID>=[],facts:CompositionFacts?=nil) {
+  init(inputTarget: UUID? = nil, region: IntRect? = nil, video:VideoTransitionRenderContext?=nil, disabledTransitions:Set<UUID>=[],facts:CompositionFacts?=nil,knockoutActive:Bool=false) {
+    self.knockoutActive = knockoutActive
     self.inputTarget = inputTarget
     self.region = region;self.video=video;self.disabledTransitions=disabledTransitions;self.facts=facts
   }
@@ -46,10 +48,12 @@ extension Renderer {
   }
   static func compositeStack(
     _ layers: [Layer], in d: CraftDocument, over backdrop: Surface,
-    cache: GroupRenderCache = GroupRenderCache()
+    cache: GroupRenderCache = GroupRenderCache(), knockoutScope: KnockoutScope? = nil
   ) throws -> Surface {
     let region = cache.bounds(d)
     var output = backdrop
+    var opaque = knockoutScope?.backdropOpaque ?? false
+    var empty = knockoutScope?.startsEmpty ?? false
     var index = 0
     while index < layers.count {
       try Task.checkCancellation()
@@ -72,17 +76,30 @@ extension Renderer {
       let transitionBackdrop=output
       if base.id == cache.inputTarget { throw AdjustmentInputReached(surface: output) }
       let clips = Array(layers[start..<index].filter { $0.visible && $0.opacity > 0 })
+      let scope = knockoutScope?.current(opaque: opaque, empty: empty)
+      empty = false
       if let channels=base.style?.restrictedChannels {
         let chain=[ChannelBlending.unrestricted(base)]+Array(layers[start..<index])
-        let rendered=try compositeStack(chain,in:d,over:output,cache:cache)
+        let rendered=try compositeStack(chain,in:d,over:output,cache:cache,knockoutScope:scope)
         output=try ChannelBlending.restore(rendered,over:output,channels:channels)
+        if base.style?.knockout != nil && channels.count != 3 { opaque = false }
         continue
       }
-      if base.style != nil {
+      let isAdjustment: Bool = if case .adjustment = base.content { true } else { false }
+      if let scope, base.blendMode == .normal, !isAdjustment, base.group?.passThrough != true,
+        (base.style == nil || base.style?.knockout != nil), (clips.isEmpty || base.clipsBlendAsGroup)
+      {
+        let rendered = try compositeKnockoutRaster(base, clips: clips, in: d, over: output,
+          scope: scope, cache: cache)
+        output = rendered.surface
+        opaque = rendered.opaque
+      } else if base.style != nil {
         output = try LayerStyleRenderer.composite(base, clips: clips, in: d, over: output, region: region, cache: cache)
       } else if let group = base.group, group.passThrough, group.artboard == nil, group.frame == nil {
         let before = output
-        output = try compositeStack(d.children(of: base.id), in: d, over: output, cache: cache)
+        output = try compositeStack(d.children(of: base.id), in: d, over: output, cache: cache,
+          knockoutScope: scope?.entering(before, opaque: opaque, empty: scope?.startsEmpty == true))
+        if scope?.deepOpaque == false { opaque = false }
         if !clips.isEmpty {
           let coverage = try rawGroupContent(base, in: d, cache: cache)
           var extracted = output
@@ -154,7 +171,9 @@ extension Renderer {
     if let pixels = cache.rawGroups[layer.id] { return pixels }
     let pixels: Surface
     if layer.frame != nil {
-      let children = try compositeStack(d.children(of: layer.id), in: d, over: emptyCanvas(d), cache: cache)
+      let clear: Pixel = cache.knockoutActive ? RGB32NormalRenderer.transparentWhite : .clear
+      let children = try compositeStack(d.children(of: layer.id), in: d, over: emptyCanvas(d, fill: clear),
+        cache: cache, knockoutScope: cache.knockoutActive ? .isolated : nil)
       pixels = try FrameRenderer.render(children, frame: layer, document: d, region: cache.bounds(d))
     } else if let board = layer.artboard, let bounds = layer.artboardBounds {
       let requested = cache.bounds(d)
@@ -179,10 +198,13 @@ extension Renderer {
         pixels=normal
       } else {
         pixels = try compositeStack(children, in: d, over: backdrop,
-          cache: GroupRenderCache(inputTarget: cache.inputTarget, region: region,facts:cache.facts))
+          cache: GroupRenderCache(inputTarget: cache.inputTarget, region: region, facts: cache.facts,
+            knockoutActive: cache.knockoutActive), knockoutScope: cache.knockoutActive ? .isolated : nil)
       }
     } else {
-      pixels = try compositeStack(d.children(of: layer.id), in: d, over: emptyCanvas(d), cache: cache)
+      let clear: Pixel = cache.knockoutActive ? RGB32NormalRenderer.transparentWhite : .clear
+      pixels = try compositeStack(d.children(of: layer.id), in: d, over: emptyCanvas(d, fill: clear),
+        cache: cache, knockoutScope: cache.knockoutActive ? .isolated : nil)
     }
     try cache.insert(pixels, for: layer.id)
     return pixels
@@ -223,6 +245,23 @@ extension Renderer {
       if case .adjustment = clip.content {
         result = try compositeFlat(
           [clip], in: d, over: result, inputTarget: cache.inputTarget, region: cache.region)
+        continue
+      }
+      if let style = clip.style, style.knockout != nil {
+        let source = try knockoutRasterInput(clip, in: d, cache: cache)
+        let renderer = LayerKnockoutRenderer(depth: d.depth)
+        let linear = d.depth == .f32
+        let encoding: SurfaceColorEncoding = linear ? .linearRGB : .sRGB
+        result = try result.compositingPixels(in: region, sampleEncoding: encoding) { x, y, before in
+          guard before.a > 0, source.contains(x, y) else { return nil }
+          let initial = linear ? base.linearPixel(x: x, y: y) : base.pixel(x: x, y: y)
+          let target = Pixel(initial.r, initial.g, initial.b, 1)
+          let opaque = Pixel(before.r, before.g, before.b, 1)
+          guard var mixed = try renderer.knockout(before: opaque, source: source.sample(x, y, linear: linear),
+            target: target, opacity: clip.opacity, fill: style.fillOpacity, targetOpaque: true) else { return nil }
+          mixed.a = before.a
+          return mixed
+        }
         continue
       }
       if let settings = clip.style?.blendIf, !settings.isDefault {

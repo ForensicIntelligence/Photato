@@ -32,6 +32,7 @@ extension LayerStyle {
     effect["properties"]=effectProperties
     return ["type": ["object", "null"], "additionalProperties": false, "properties": [
       "blendIf": blendIfSchema,
+      "knockout": ["type": ["string", "null"], "enum": ["none", "shallow", "deep", NSNull()] as [Any]],
       "restrictedChannels":["type":["array","null"],"maxItems":3,"uniqueItems":true,"items":["type":"integer","minimum":0,"maximum":2]],
       "enabled": ["type": "boolean"], "fillOpacity": number(0,1), "scale": number(1,1000),
       "lightAngle": number(-360,360), "lightAltitude": number(0,90),
@@ -40,10 +41,14 @@ extension LayerStyle {
     ]]
   }
   static var apiCapabilities: [String: Any] {
-    ["blendIf": ["field": "blendIf", "commands": ["layer.style", "layer.style.patch"],
+    ["knockout": ["field": "knockout", "commands": ["layer.style", "layer.style.patch"],
+       "modes": ["none", "shallow", "deep"], "nativeArchiveVersion": LayerKnockout.archiveVersion,
+       "actionsVersion": LayerKnockout.actionsVersion, "editableFiles": ["psd", "psb"],
+       "scope": "Normal RGB workflows with shallow and deep boundaries, Fill Opacity, groups and grouped clipping."],
+     "blendIf": ["field": "blendIf", "commands": ["layer.style", "layer.style.patch"],
        "channels": BlendIfChannel.allCases.map(\.rawValue), "nativeArchiveVersion": 127, "actionsVersion": 83,
        "editableFiles": ["psd", "psb"], "scope": "RGB tonality on supported pixel and adjustment layers. Layer effects, Pass Through folders, adjustment clipping bases and source-specific adjustments require additional qualification."],
-     "channelBlending":["field":"restrictedChannels","components":["0":"Red","1":"Green","2":"Blue"],"commands":["layer.style","layer.style.patch"],"nativeArchiveVersion":89,"ActionsVersion":56,"behavior":"Existing native Blending Options and style transactions; omitted/nil retains legacy rendering,[] explicitly enables all channels. Numeric RGB exclusions preserve backdrop components after layer/group/clipping composition; all excluded has no contribution. Alpha/transparent/effect/group/default Photoshop details remain unqualified.","capacity":"Channel-only settings do not require effect maps; sparse maximum geometry retained. Existing effect limits remain independent.","scope":"RGB8/16/32 only. Non-RGB component exclusion,knockout and other advanced flags remain functional gaps; no full L03 closure. No new Firefly route/descriptor support claimed."],"command": "layer.style", "schema": apiSchema,
+     "channelBlending":["field":"restrictedChannels","components":["0":"Red","1":"Green","2":"Blue"],"commands":["layer.style","layer.style.patch"],"nativeArchiveVersion":89,"ActionsVersion":56,"behavior":"Existing native Blending Options and style transactions; omitted/nil retains legacy rendering,[] explicitly enables all channels. Numeric RGB exclusions preserve backdrop components after layer/group/clipping composition; all excluded has no contribution. Alpha/transparent/effect/group/default Photoshop details remain unqualified.","capacity":"Channel-only settings do not require effect maps; sparse maximum geometry retained. Existing effect limits remain independent.","scope":"RGB8/16/32 only. Non-RGB component exclusion and further advanced flags remain functional gaps; no full L03 closure. No new Firefly route/descriptor support claimed."],"command": "layer.style", "schema": apiSchema,
       "maximumCanvasPixels": maximumWholeCanvasPixels,
       "maximumCanvasPixelsScope": "Whole-canvas effect preparation. Basic RGB Pattern Overlay, regional Drop Shadow and RGB channel-only styles retain document dimensions.",
       "maximumChannelCanvasDimension": Surface.maxDimension,

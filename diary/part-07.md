@@ -53,13 +53,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1010 -->
+<!-- current-status-step:1011 -->
 
-Photato matches the tested Photoshop RGB32 Normal layer composites when either Blend If range is active, including mixed opacity and fill.
+Photato can edit Shallow and Deep Knockout in Blending Options and through the authenticated API. PSD and PSB preserve the setting.
 
-Both optimized architectures passed 1,097 selected checks. The native RGB32 matrices matched 110,592 visible pixel and alpha samples in 27 Photoshop files. Nine files matched the decoded PSD composite and preserved their ranges and rendered samples through editable PSB.
+Both optimized architectures passed 1,100 selected checks. The Knockout matrices matched every stored composite sample in 51 owned Photoshop files, covering 208,896 pixels per architecture. Twelve holdouts passed editable PSD and PSB round trips.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1010) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1010.md) · [Reference notes](../PhotoCraftSwift/docs/BLEND_IF_1010.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1011) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1011.md) · [Reference notes](../PhotoCraftSwift/docs/KNOCKOUT_1011.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1275,5 +1275,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 1008 | [Filter grouped layers and advanced blending settings](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1008) |
 | 2026-12-01 | 1009 | [Add editable Blend If ranges to layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1009) |
 | 2026-12-01 | 1010 | [Match RGB32 Blend If composites on Normal layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1010) |
+| 2026-12-01 | 1011 | [Add editable Knockout to Normal RGB layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1011) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

@@ -5,12 +5,14 @@ import PhotoCraftCore
 struct ActionLibraryFile: Codable {
   var version = 1
   var actions: [RecordedAction] = []
-  static let maximumVersion = 83
+  static let maximumVersion = LayerKnockout.actionsVersion
   static let maximumBytes = 16 * 1024 * 1024
   var requiredVersion:Int {
     let paintVersion = actions.lazy.flatMap(\.steps).compactMap { step -> Int? in
       let mode: BrushPaintMode?, profile: BrushSettings.RoundTipProfile?
       switch step.operation {
+      case .style(_, let style) where style?.knockout != nil: return LayerKnockout.actionsVersion
+      case .layerStyles(let edit) where edit.styles.contains(where: { $0?.knockout != nil }): return LayerKnockout.actionsVersion
       case .style(_, let style) where style?.blendIf != nil: return 83
       case .layerStyles(let edit) where edit.styles.contains(where: { $0?.blendIf != nil }): return 83
       case .rotateAngle: return 82

@@ -5207,3 +5207,10 @@ Use `filter.apply` or `smartFilter.set` with `blurMore`. The operation takes no 
 `layer.style` accepts `style.blendIf` and `layer.style.patch` accepts `patch.blendIf`. Use `gray`, `red`, `green`, or `blue`. Each channel can set `thisLayer` and `underlyingLayer` independently. Set `blackStart`, `blackEnd`, `whiteStart`, and `whiteEnd` to ascending integers from 0 to 255. The defaults are `0, 0, 255, 255`. Use `null` to clear one channel or the whole setting. Other channels are preserved by a patch. Non-RGB documents and unsupported layer combinations reject the edit before it commits.
 
 Built-in RGB adjustments can use the same ranges. Their ranges mix adjusted color into the composite while preserving the backdrop alpha. Native document transfers use archive version 127 and the Actions library uses version 83 when it contains ranges. Editable PSD and PSB use the existing Photoshop layer blending-ranges record. The native values are available in the layer style response. Use Photato’s native style commands for direct Blend If edits.
+
+
+### Knockout in Layer Style
+
+Use `layer.style` with `style.knockout` to replace a style, or `layer.style.patch` with `patch.knockout` to update the mode in place. The allowed values are `shallow`, `deep`, and `none`. A patch with `null` also clears the mode. Undo, Redo, canvas preview, and exports use the same style. Knockout works on supported Normal layers in RGB documents. The native editing transaction rejects active layer effects and non-default Blend If ranges on the same layer.
+
+Native transfers use archive version 128 when the document contains an active Knockout. The Actions library uses version 84 for actions that store the mode. PSD and PSB store Knockout in the layer’s `knko` block. Adobe-compatible layer manifests report `blendOptions.knockout` as `none`, `shallow`, or `deep`. Use Photato’s layer-style endpoints for direct Knockout edits. [Adobe v2 manifest](https://developer.adobe.com/firefly-services/docs/photoshop/guides/photoshop-v2/manifest-response-reference)

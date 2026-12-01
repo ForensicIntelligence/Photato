@@ -23,9 +23,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 1010.** Match RGB32 Blend If composites on Normal layers. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1010.md).
+**Development alpha — source build 1011.** Add editable Knockout to Normal RGB layers. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1011.md).
 
-**Development progress.** 25d 23h 57m 55s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 26d 1h 24m 06s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 

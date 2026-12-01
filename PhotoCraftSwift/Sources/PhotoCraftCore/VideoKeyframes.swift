@@ -84,7 +84,8 @@ public struct VideoKeyframe:Codable,Equatable,Identifiable,Sendable {
   }
   private static func interpolateStyle(_ start:LayerStyle?,_ end:LayerStyle?,_ t:Double)->LayerStyle? {
     guard start != nil || end != nil else{return nil}
-    guard start?.restrictedChannels == end?.restrictedChannels, start?.blendIf == end?.blendIf else { return start }
+    guard start?.restrictedChannels == end?.restrictedChannels, start?.blendIf == end?.blendIf,
+      start?.knockout == end?.knockout else { return start }
     func faded(_ style:LayerStyle)->LayerStyle{var s=style;for i in s.effects.indices{s.effects[i].opacity=0};s.fillOpacity=1;return s}
     var a=start ?? faded(end!),b=end ?? faded(start!)
     if !a.enabled{a=faded(a);a.enabled=true};if !b.enabled{b=faded(b);b.enabled=true}

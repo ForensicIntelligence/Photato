@@ -49,7 +49,7 @@ public struct LayerStyleEdit:Sendable {
         candidate.layers[index].opacity=option.opacity;candidate.layers[index].blendMode=option.mode
       }
       candidate.layers[index].style = style
-      for tag in ["lfx2", "lmfx", "lrFX", "iOpa", "brst"] { candidate.layers[index].sourceTags?.removeValue(forKey: tag) }
+      for tag in ["lfx2", "lmfx", "lrFX", "iOpa", "brst", "knko"] { candidate.layers[index].sourceTags?.removeValue(forKey: tag) }
     }
     if let globalLight {candidate.globalLight=globalLight}
     // Styles belong to the current temporal composition. Capture that change

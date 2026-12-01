@@ -33,6 +33,7 @@ extension EditorStore {
   }
 
   func canAddLayerEffect(_ kind: LayerEffect.Kind) -> Bool {
+    if layerStyleDraft?.style.knockout != nil { return false }
     if requiresRegionalLayerEffects && kind != .patternOverlay && kind != .dropShadow { return false }
     return kind != .patternOverlay || document.patterns?.isEmpty == false
   }
@@ -60,6 +61,19 @@ extension EditorStore {
     if enabled{excluded.remove(channel)}else{excluded.insert(channel)}
     draft.style.restrictedChannels=excluded.sorted();layerStyleDraft=draft;render()
   }
+  var canEditKnockout: Bool {
+    guard let draft = layerStyleDraft, !draft.globalLightOnly,
+      let layer = draft.original.layers.first(where: { $0.id == draft.id }) else { return false }
+    return draft.style.supportsKnockout(on: layer, in: draft.original)
+  }
+
+  func setLayerKnockout(_ mode: LayerKnockout?) {
+    guard canEditKnockout, var draft = layerStyleDraft, draft.style.knockout != mode else { return }
+    draft.style.knockout = mode
+    layerStyleDraft = draft
+    render()
+  }
+
   var canEditBlendIf: Bool {
     guard let draft = layerStyleDraft, !draft.globalLightOnly,
       let target = document.layers.first(where: { $0.id == draft.id }) else { return false }
@@ -322,6 +336,19 @@ struct LayerStyleSheet: View {
                   }
                 }.padding(4)
               }else{Text("Channel-specific blending is not available for this color mode.").font(.caption).foregroundStyle(.secondary)}
+            }
+            if store.document.colorMode == .rgb {
+              Picker("Knockout", selection: Binding(
+                get: { draft?.style.knockout }, set: { store.setLayerKnockout($0) }
+              )) {
+                Text("None").tag(LayerKnockout?.none)
+                ForEach(LayerKnockout.allCases, id: \.self) { mode in
+                  Text(mode.rawValue.capitalized).tag(Optional(mode))
+                }
+              }
+              .pickerStyle(.menu)
+              .disabled(!store.canEditKnockout)
+              .help("Reveal lower artwork through the layer. Lower Fill Opacity to expose more of the result.")
             }
             if store.canEditBlendIf {
               DisclosureGroup("Blend If", isExpanded: $showsBlendIf) {

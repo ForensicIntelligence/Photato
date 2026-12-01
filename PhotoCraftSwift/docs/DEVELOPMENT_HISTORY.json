@@ -12305,6 +12305,34 @@
       "link": "DEVLOG.md#dev-step-1007",
       "section_sha256": "591a9448e45e3bb976bc461f41ce5378b45c02301a966ec1797f09c9ab48153f",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1008",
+      "title": "2026-12-01 \u2014 Step 1008 \u2014 Filter grouped layers and advanced blending settings",
+      "link": "DEVLOG.md#dev-step-1008",
+      "section_sha256": "b3136b42eb887cdfa02d86da9e7a5712c874d433fc1bbb3be7bd8bc2458724a4",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1009",
+      "title": "2026-12-01 \u2014 Step 1009 \u2014 Add editable Blend If ranges to layers",
+      "link": "DEVLOG.md#dev-step-1009",
+      "section_sha256": "ff7d04971b26bf9c346c97e184ef7a5c402f670ff59b1d488490cd06ca4c61ff",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1010",
+      "title": "2026-12-01 \u2014 Step 1010 \u2014 Match RGB32 Blend If composites on Normal layers",
+      "link": "DEVLOG.md#dev-step-1010",
+      "section_sha256": "26c4c014ae6c0f854444c37c8c0522e59adcd4d09246a95700dbc4a334294a0e",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1011",
+      "title": "2026-12-01 \u2014 Step 1011 \u2014 Add editable Knockout to Normal RGB layers",
+      "link": "DEVLOG.md#dev-step-1011",
+      "section_sha256": "8254a1d1d78a0aef409ade3cd3b25621481f9b0fa770a29d89666d6b2f8e3d29",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -15140,8 +15168,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "70a6fae805b314e2ff7259e2f0a723b520d2fa6de0876c2f41942a7f34189fef",
-      "bytes": 205887,
+      "sha256": "b5b4ebadb59dd82e88962a043b173a1497d0372d942119b2e7951f46ea365a2b",
+      "bytes": 205878,
       "rolling_current_snapshot": false
     },
     {
@@ -16862,8 +16890,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "0b8929296285f825d6e62edd16ce8ec1c778a2911495743427c9d400de1e2bd1",
-      "bytes": 831608,
+      "sha256": "97c019a284105690c0d1137d677c0d8a39a6748fb18581caf36dff857d90d27f",
+      "bytes": 833980,
       "rolling_current_snapshot": false
     },
     {
@@ -16942,6 +16970,18 @@
       "path": "docs/BLANK_VIDEO_LAYERS_476.json",
       "sha256": "b52da179cc9a852735ee43a527f52a42718c7a6963a0648f36cabd02bcb8cfb1",
       "bytes": 7392,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/BLEND_IF_1009.md",
+      "sha256": "3e8175ccf4b92540c584695ce53df92450e0ddebcd07db591f72978dbff99b9b",
+      "bytes": 6087,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/BLEND_IF_1010.md",
+      "sha256": "f6629d536c9079afeaa7034f65a76ce2230ce6aacb16a471de1de530af53fe95",
+      "bytes": 2004,
       "rolling_current_snapshot": false
     },
     {
@@ -17684,8 +17724,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "5b01c7d44294629e25c96a34485b40a8f75599957c75c02ff695efd068d34e22",
-      "bytes": 417797,
+      "sha256": "453fdeec9091331c0a9567ddc1adde2953078301c5a5ef9775289e46b3452acb",
+      "bytes": 417961,
       "rolling_current_snapshot": false
     },
     {
@@ -17882,14 +17922,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "cbea35502f6723c600657c9d22c9456c395994ac545b1fe7249d45f1d00509f5",
-      "bytes": 1342717,
+      "sha256": "7037bd12f46644602bbe6ee5c15fadba93017ccb6e44bd81b14f5aaa27479560",
+      "bytes": 1347139,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "42fe750042ba18f03e925ace16440fabe2b73e64957faf6017150867014b8544",
-      "bytes": 5551165,
+      "sha256": "10e5c933a28c6d2466ed008120499af3791e59c708fd701e6135e7561934493d",
+      "bytes": 5555846,
       "rolling_current_snapshot": false
     },
     {
@@ -20161,6 +20201,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/KNOCKOUT_1011.md",
+      "sha256": "c8da7a32c865738d0c8d06797a8d95a8580e9631b5d0c80fd084fbced995dafd",
+      "bytes": 4335,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/LARGE_CHANNEL_ARITHMETIC.md",
       "sha256": "ab210d3e62d0f95496f627ae2d89a69e352fffcdfb1b05b834746a1f7bfaa46a",
       "bytes": 2907,
@@ -20384,8 +20430,8 @@
     },
     {
       "path": "docs/LAYER_FILTER.md",
-      "sha256": "cdf46373d3bbba8a6b512d82c987c9df0dacf3f361f167017f23925fba092e0c",
-      "bytes": 5298,
+      "sha256": "bc2153f8c1e86cd0760b5dfdae7072f345b61291b051269a6df304c8717aac07",
+      "bytes": 5701,
       "rolling_current_snapshot": false
     },
     {
@@ -20404,6 +20450,12 @@
       "path": "docs/LAYER_FILTER_REFERENCES_424.json",
       "sha256": "d4b81fdae705e64660f952f8e093fa52dfd02a8b0d75f09f08b6ac5b3ab31323",
       "bytes": 2253,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/LAYER_GROUP_FILTER_1008.md",
+      "sha256": "bff56fc726e6972ca0ac5415512522c1d716947e93292c37409bde9722305b19",
+      "bytes": 3679,
       "rolling_current_snapshot": false
     },
     {
@@ -22966,6 +23018,54 @@
       "path": "docs/SOURCE_PUBLICATION_1007.md",
       "sha256": "26bad3585e87e4a4db4d14604c4e75837f62e4a8c90a1c75410a4522cba9cdcf",
       "bytes": 1184,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1008.json",
+      "sha256": "2437b7e3eb29e088d8ea3e7c9083c73843eefdebc9cb5c9aaa197c1491fe3e8b",
+      "bytes": 20640,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1008.md",
+      "sha256": "2ad1a31e8edc76d1189001f510072cef0e5f6b3b14958728ce74c3b61c101065",
+      "bytes": 1073,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1009.json",
+      "sha256": "690a375a1ed7eb5e094432807640b80e2dbf3732a83c6104768d385db91f9ed2",
+      "bytes": 45755,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1009.md",
+      "sha256": "459e431d62fc6a102b2d6e8bd3a42757f78dacd5c16a82573d7947deaac845d5",
+      "bytes": 1017,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1010.json",
+      "sha256": "76a422cfafece43c1c701347de97f025795afd9f2eaceb0f47f08f55390f2103",
+      "bytes": 40285,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1010.md",
+      "sha256": "10c5ddeae5ca0f3bb15b69885dc06d204e47d190b025a89750314cd9dc4bcc18",
+      "bytes": 905,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1011.json",
+      "sha256": "fb13aebdc47a1a5642b38b285ccfb83b5c4da7330c2b49d707747861c3545d4d",
+      "bytes": 232145,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1011.md",
+      "sha256": "69f0f05ff48380b6927582c47493d195856b65c55edb99414b584655bb93eac2",
+      "bytes": 828,
       "rolling_current_snapshot": false
     },
     {
@@ -28346,8 +28446,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "c2e6e94474331fbf101dbc9a6dfb93c4f81b80d02a139f3aa52478af7e57d936",
-      "bytes": 561130,
+      "sha256": "160799e5a8fbf3acd8d15ca131e42f9fe7b2fe9f3b909a5d0fe28fe0e4d35ec7",
+      "bytes": 562009,
       "rolling_current_snapshot": false
     },
     {
@@ -30860,8 +30960,8 @@
     }
   ],
   "counts": {
-    "milestones": 1007,
-    "evidence_files": 2622,
+    "milestones": 1011,
+    "evidence_files": 2634,
     "logs": 0,
     "missing_explicit_references": 704
   }

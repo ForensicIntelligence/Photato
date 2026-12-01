@@ -1,0 +1,461 @@
+[
+  {
+    "file": "Adobe-flat-bg0-ko0-op255-fill0.psd",
+    "mode": "none",
+    "depth": 8,
+    "background": false,
+    "scope": "flat",
+    "holdout": false,
+    "sha256": "d357896e3c65df6ad1d342c1eebed74d6c393845312841f091ad9351c7723dd5"
+  },
+  {
+    "file": "Adobe-flat-bg0-ko1-op255-fill0.psd",
+    "mode": "shallow",
+    "depth": 8,
+    "background": false,
+    "scope": "flat",
+    "holdout": false,
+    "sha256": "9dbbb2e5b3c759bf351adff43b7c0dbf67703aef8e5ccb9d38ce01ec460779f9"
+  },
+  {
+    "file": "Adobe-flat-bg0-ko2-op255-fill0.psd",
+    "mode": "deep",
+    "depth": 8,
+    "background": false,
+    "scope": "flat",
+    "holdout": false,
+    "sha256": "5bfe63ee222daffeaae3e6c164b1f8e692909ab529a7bc0515ceba850d4f6eae"
+  },
+  {
+    "file": "Adobe-flat-bg1-ko1-op255-fill0.psd",
+    "mode": "shallow",
+    "depth": 8,
+    "background": true,
+    "scope": "flat",
+    "holdout": false,
+    "sha256": "df227310c3d303389bc277949204533e40db2e50b3e7bcee3944caf2dfef7e7f"
+  },
+  {
+    "file": "Adobe-flat-bg1-ko2-op137-fill96.psd",
+    "mode": "deep",
+    "depth": 8,
+    "background": true,
+    "scope": "flat",
+    "holdout": false,
+    "sha256": "64c227072d3f9f5f202b1b5fc0b3796d4bbea04819fcdc9d0d8c2aa31b63156c"
+  },
+  {
+    "file": "Adobe-pass-bg0-ko1-op255-fill0.psd",
+    "mode": "shallow",
+    "depth": 8,
+    "background": false,
+    "scope": "pass",
+    "holdout": false,
+    "sha256": "06762adab964b936ab2375f95f59d411c70e3de31017d5cd0abed7851dc588ed"
+  },
+  {
+    "file": "Adobe-pass-bg0-ko2-op255-fill0.psd",
+    "mode": "deep",
+    "depth": 8,
+    "background": false,
+    "scope": "pass",
+    "holdout": false,
+    "sha256": "e8f41b8cb22c9cda0d6e03c0120e12f476a215fb8ba0b48722d713cc5d1bdc4b"
+  },
+  {
+    "file": "Adobe-pass-bg1-ko1-op137-fill96.psd",
+    "mode": "shallow",
+    "depth": 8,
+    "background": true,
+    "scope": "pass",
+    "holdout": false,
+    "sha256": "a58f478f88258b55064ebe833ebe7ad1100a904e049b4df5ff63f8448abe2786"
+  },
+  {
+    "file": "Adobe-pass-bg1-ko2-op137-fill96.psd",
+    "mode": "deep",
+    "depth": 8,
+    "background": true,
+    "scope": "pass",
+    "holdout": false,
+    "sha256": "da96ac5fb590b237e25a1d221cb8eaae75f07b1aa4b4b33f722a0028b60ec228"
+  },
+  {
+    "file": "Adobe-normal-bg1-ko1-op255-fill0.psd",
+    "mode": "shallow",
+    "depth": 8,
+    "background": true,
+    "scope": "normal",
+    "holdout": false,
+    "sha256": "5f82c446a551037edb960f05fc3ac82ec4cc837e44b707a8ef5447bddec3d7e5"
+  },
+  {
+    "file": "Adobe-normal-bg1-ko2-op255-fill0.psd",
+    "mode": "deep",
+    "depth": 8,
+    "background": true,
+    "scope": "normal",
+    "holdout": false,
+    "sha256": "e9947f0c7d276fc369493b2eab8e794f3eea16b9f30804b5dd4e4565d1dafe4b"
+  },
+  {
+    "file": "Adobe-clipped-bg1-ko1-op255-fill0.psd",
+    "mode": "shallow",
+    "depth": 8,
+    "background": true,
+    "scope": "clipped",
+    "holdout": false,
+    "sha256": "d7369bd5281a0696fdf4f00a1cd2cf5481c357e74a2b38de1416866e4e68c787"
+  },
+  {
+    "file": "Adobe-clipped-bg1-ko2-op137-fill96.psd",
+    "mode": "deep",
+    "depth": 8,
+    "background": true,
+    "scope": "clipped",
+    "holdout": false,
+    "sha256": "d4e07a18798a502f9569403b1bc4427c6e331cfa5b591ef505e49d4b50fdffea"
+  },
+  {
+    "file": "Adobe-flat-bg0-ko0-op255-fill0-d16.psd",
+    "mode": "none",
+    "depth": 16,
+    "background": false,
+    "scope": "flat",
+    "holdout": false,
+    "sha256": "0def5ce147dbd615be779d152e89ec5dc53c41e06e7f9f298eb95bee4b0ada6d"
+  },
+  {
+    "file": "Adobe-flat-bg0-ko1-op255-fill0-d16.psd",
+    "mode": "shallow",
+    "depth": 16,
+    "background": false,
+    "scope": "flat",
+    "holdout": false,
+    "sha256": "0349eb887a2646bf269ee4ca65da0ba9f4502c2ae786c32d204bb3826b5356f9"
+  },
+  {
+    "file": "Adobe-flat-bg0-ko2-op255-fill0-d16.psd",
+    "mode": "deep",
+    "depth": 16,
+    "background": false,
+    "scope": "flat",
+    "holdout": false,
+    "sha256": "8d2f44ba36ae5206a2aa29b5cdf171c994c2705394aaf6b3d43728631629cd7a"
+  },
+  {
+    "file": "Adobe-flat-bg1-ko1-op255-fill0-d16.psd",
+    "mode": "shallow",
+    "depth": 16,
+    "background": true,
+    "scope": "flat",
+    "holdout": false,
+    "sha256": "535c597581f8d400a979492151e9b4f24fc915b26eb8506bb91c2c01f73ddd2d"
+  },
+  {
+    "file": "Adobe-flat-bg1-ko2-op137-fill96-d16.psd",
+    "mode": "deep",
+    "depth": 16,
+    "background": true,
+    "scope": "flat",
+    "holdout": false,
+    "sha256": "1026a5768730c21ca6f4157d4186046762acf2cf84a061721bc8ef6c9346e772"
+  },
+  {
+    "file": "Adobe-pass-bg0-ko1-op255-fill0-d16.psd",
+    "mode": "shallow",
+    "depth": 16,
+    "background": false,
+    "scope": "pass",
+    "holdout": false,
+    "sha256": "576bec3cc8ed9bf2462f21a7ab038458d161e5926b41e0e06c0b8f219f58340b"
+  },
+  {
+    "file": "Adobe-pass-bg0-ko2-op255-fill0-d16.psd",
+    "mode": "deep",
+    "depth": 16,
+    "background": false,
+    "scope": "pass",
+    "holdout": false,
+    "sha256": "9bd2d114147b00aad1aa8a335970d052bc7e34a75d8cd523b0bc18fe8e1a1508"
+  },
+  {
+    "file": "Adobe-pass-bg1-ko1-op137-fill96-d16.psd",
+    "mode": "shallow",
+    "depth": 16,
+    "background": true,
+    "scope": "pass",
+    "holdout": false,
+    "sha256": "59e403e0696d038bdabaabd04f016f0ca065d1e16e27bd4c0696e13ba3abfc19"
+  },
+  {
+    "file": "Adobe-pass-bg1-ko2-op137-fill96-d16.psd",
+    "mode": "deep",
+    "depth": 16,
+    "background": true,
+    "scope": "pass",
+    "holdout": false,
+    "sha256": "beab90cd783ac4a3de6b841bfa21259beb360624245a93fefce4e502a6129cce"
+  },
+  {
+    "file": "Adobe-normal-bg1-ko1-op255-fill0-d16.psd",
+    "mode": "shallow",
+    "depth": 16,
+    "background": true,
+    "scope": "normal",
+    "holdout": false,
+    "sha256": "1c4015126446e91e94fc47d47eda389d8de90a45d100dbf7b1a5dfc9aa2d00cf"
+  },
+  {
+    "file": "Adobe-normal-bg1-ko2-op255-fill0-d16.psd",
+    "mode": "deep",
+    "depth": 16,
+    "background": true,
+    "scope": "normal",
+    "holdout": false,
+    "sha256": "23e21f3d4a0a9d612accb9de8c08712d4a526b02d54496c2b166689890e8fe24"
+  },
+  {
+    "file": "Adobe-clipped-bg1-ko1-op255-fill0-d16.psd",
+    "mode": "shallow",
+    "depth": 16,
+    "background": true,
+    "scope": "clipped",
+    "holdout": false,
+    "sha256": "ed25d9cb3294e92ddd52b7d8d90f00a36a7bab4068cf890a55843f9e8fcac0f7"
+  },
+  {
+    "file": "Adobe-clipped-bg1-ko2-op137-fill96-d16.psd",
+    "mode": "deep",
+    "depth": 16,
+    "background": true,
+    "scope": "clipped",
+    "holdout": false,
+    "sha256": "f7316c05be220280be86de9f1ad5f1b88d7f0aa378cbec7317ae56383fcd87d9"
+  },
+  {
+    "file": "Adobe-flat-bg0-ko0-op255-fill0-d32.psd",
+    "mode": "none",
+    "depth": 32,
+    "background": false,
+    "scope": "flat",
+    "holdout": false,
+    "sha256": "3bb1a121e883e362dc54cf1c7127120a424df58abfb2a95ac4ec3f558cf8d708"
+  },
+  {
+    "file": "Adobe-flat-bg0-ko1-op255-fill0-d32.psd",
+    "mode": "shallow",
+    "depth": 32,
+    "background": false,
+    "scope": "flat",
+    "holdout": false,
+    "sha256": "253b92c8bd15de903fbce0e91bb94ebe8228a47338e50bf8a2bcaac4378cc772"
+  },
+  {
+    "file": "Adobe-flat-bg0-ko2-op255-fill0-d32.psd",
+    "mode": "deep",
+    "depth": 32,
+    "background": false,
+    "scope": "flat",
+    "holdout": false,
+    "sha256": "dd8b33f8699523027e464467130789cca6f801e5148130dc95ce301ad8712ade"
+  },
+  {
+    "file": "Adobe-flat-bg1-ko1-op255-fill0-d32.psd",
+    "mode": "shallow",
+    "depth": 32,
+    "background": true,
+    "scope": "flat",
+    "holdout": false,
+    "sha256": "bce41ac33e435797a5f7b33c0a620d4cf3f6c5814cb318b1d18ce1e4e4d0e24d"
+  },
+  {
+    "file": "Adobe-flat-bg1-ko2-op137-fill96-d32.psd",
+    "mode": "deep",
+    "depth": 32,
+    "background": true,
+    "scope": "flat",
+    "holdout": false,
+    "sha256": "1e0e47ba6552ba873fab387e175dc51f67fafbf6a1b01675fdf6d9d9234e07ba"
+  },
+  {
+    "file": "Adobe-pass-bg0-ko1-op255-fill0-d32.psd",
+    "mode": "shallow",
+    "depth": 32,
+    "background": false,
+    "scope": "pass",
+    "holdout": false,
+    "sha256": "40dcf545108da35d65b242adc04f7c6de1cc05f2969282d9a32d4dc01263f0a7"
+  },
+  {
+    "file": "Adobe-pass-bg0-ko2-op255-fill0-d32.psd",
+    "mode": "deep",
+    "depth": 32,
+    "background": false,
+    "scope": "pass",
+    "holdout": false,
+    "sha256": "c25c0780851e5e9982cedc6fe06b94418d82989376f2d94098ad1aeab1515946"
+  },
+  {
+    "file": "Adobe-pass-bg1-ko1-op137-fill96-d32.psd",
+    "mode": "shallow",
+    "depth": 32,
+    "background": true,
+    "scope": "pass",
+    "holdout": false,
+    "sha256": "5b27655c3ef4c566a287fe764bd91702aeb39946792a6be7bd8887eec9b7005b"
+  },
+  {
+    "file": "Adobe-pass-bg1-ko2-op137-fill96-d32.psd",
+    "mode": "deep",
+    "depth": 32,
+    "background": true,
+    "scope": "pass",
+    "holdout": false,
+    "sha256": "baab03ac2070f1c685ddcd12a6357da1be9858c0228f614f02fe098b28861766"
+  },
+  {
+    "file": "Adobe-normal-bg1-ko1-op255-fill0-d32.psd",
+    "mode": "shallow",
+    "depth": 32,
+    "background": true,
+    "scope": "normal",
+    "holdout": false,
+    "sha256": "3b95bdad35145067338fc594523d927aa90d63f8d6c6157a0e824d564d8f371a"
+  },
+  {
+    "file": "Adobe-normal-bg1-ko2-op255-fill0-d32.psd",
+    "mode": "deep",
+    "depth": 32,
+    "background": true,
+    "scope": "normal",
+    "holdout": false,
+    "sha256": "189d002f03217053e1b23367a62918b489328fd2a12fed057a0631a4fc4412bb"
+  },
+  {
+    "file": "Adobe-clipped-bg1-ko1-op255-fill0-d32.psd",
+    "mode": "shallow",
+    "depth": 32,
+    "background": true,
+    "scope": "clipped",
+    "holdout": false,
+    "sha256": "3e5d636578bfdc617f8435033edc2e20d3789687f9568e27bdde2b8d77f66c7c"
+  },
+  {
+    "file": "Adobe-clipped-bg1-ko2-op137-fill96-d32.psd",
+    "mode": "deep",
+    "depth": 32,
+    "background": true,
+    "scope": "clipped",
+    "holdout": false,
+    "sha256": "68753d2e968b847a3919fc758ce72bbed350dbd4dfb99601dcc62b564b2bb9ac"
+  },
+  {
+    "file": "Adobe-Partial-flat-bg0-ko2-op173-fill96-d16.psd",
+    "mode": "deep",
+    "depth": 16,
+    "background": false,
+    "scope": "flat",
+    "holdout": true,
+    "sha256": "b98651f0440fe0e930f955c2b855eb9bd781566fac90c8ef1b822ed637420630"
+  },
+  {
+    "file": "Adobe-Partial-pass-bg0-ko1-op181-fill123-d16.psd",
+    "mode": "shallow",
+    "depth": 16,
+    "background": false,
+    "scope": "pass",
+    "holdout": true,
+    "sha256": "0fe38d81d9f01ca6b06f588dd63066992a10e41b657991b7af309267127c1f97"
+  },
+  {
+    "file": "Adobe-Partial-normal-bg0-ko1-op137-fill96-d16.psd",
+    "mode": "shallow",
+    "depth": 16,
+    "background": false,
+    "scope": "normal",
+    "holdout": true,
+    "sha256": "2c402048956f3c635992df7e6fe36d2d5ae4d39457a2d85b70ce5eb6ac2d0d94"
+  },
+  {
+    "file": "Adobe-Partial-clipped-bg0-ko2-op179-fill52-d16.psd",
+    "mode": "deep",
+    "depth": 16,
+    "background": false,
+    "scope": "clipped",
+    "holdout": true,
+    "sha256": "f6c27fbcb4a4afd405854c093fdd104883ed77fe1105fdd865a053f0d0b89117"
+  },
+  {
+    "file": "Adobe-Partial-flat-bg0-ko2-op173-fill96-d32.psd",
+    "mode": "deep",
+    "depth": 32,
+    "background": false,
+    "scope": "flat",
+    "holdout": true,
+    "sha256": "741caa08dff89ac3e854ad5aff0b8629e506d7e28b7d1911080197ebb08471e2"
+  },
+  {
+    "file": "Adobe-Partial-pass-bg0-ko1-op181-fill123-d32.psd",
+    "mode": "shallow",
+    "depth": 32,
+    "background": false,
+    "scope": "pass",
+    "holdout": true,
+    "sha256": "4f9ee277316a98fc43706f85a6b9b1ca74db25e00f71bdc5c3c53b7447306bed"
+  },
+  {
+    "file": "Adobe-Partial-normal-bg0-ko1-op137-fill96-d32.psd",
+    "mode": "shallow",
+    "depth": 32,
+    "background": false,
+    "scope": "normal",
+    "holdout": true,
+    "sha256": "0e71fcb8f8dad07b4cefc480293ebe069608d91011c1d6589a79ba74a4d51b54"
+  },
+  {
+    "file": "Adobe-Partial-clipped-bg0-ko2-op179-fill52-d32.psd",
+    "mode": "deep",
+    "depth": 32,
+    "background": false,
+    "scope": "clipped",
+    "holdout": true,
+    "sha256": "c3e4b99a1f23e1a6f53372c51885faf9384c1a344146b195cc8709dcb3c78080"
+  },
+  {
+    "file": "Adobe-Partial-flat-bg0-ko2-op173-fill96-d8.psd",
+    "mode": "deep",
+    "depth": 8,
+    "background": false,
+    "scope": "flat",
+    "holdout": true,
+    "sha256": "c88742ae8dfbf210d72e415b0ae5878668b21625a8aee2019caf4c5c073cfdde"
+  },
+  {
+    "file": "Adobe-Partial-pass-bg0-ko1-op181-fill123-d8.psd",
+    "mode": "shallow",
+    "depth": 8,
+    "background": false,
+    "scope": "pass",
+    "holdout": true,
+    "sha256": "a2bde85c1f60f0027b404c2ad43952e148f727b78730b197fc7b241924dc2bbb"
+  },
+  {
+    "file": "Adobe-Partial-normal-bg0-ko1-op137-fill96-d8.psd",
+    "mode": "shallow",
+    "depth": 8,
+    "background": false,
+    "scope": "normal",
+    "holdout": true,
+    "sha256": "19db831a6a8a907cf7e05469b8359f4cc7cda26979cefa4cdcf86e663ffa9fa7"
+  },
+  {
+    "file": "Adobe-Partial-clipped-bg0-ko2-op179-fill52-d8.psd",
+    "mode": "deep",
+    "depth": 8,
+    "background": false,
+    "scope": "clipped",
+    "holdout": true,
+    "sha256": "7a10beb5c4c789a80b7a0cc8f0c73ce88ce6cd932810b75dfcd9d0acad4298fd"
+  }
+]

@@ -1029,7 +1029,22 @@ For a readable account of the project from the beginning, see [Photato developme
 | 1008 | 2026-12-01 | [Filter grouped layers and advanced blending settings](#dev-step-1008) |
 | 1009 | 2026-12-01 | [Add editable Blend If ranges to layers](#dev-step-1009) |
 | 1010 | 2026-12-01 | [Match RGB32 Blend If composites on Normal layers](#dev-step-1010) |
+| 1011 | 2026-12-01 | [Add editable Knockout to Normal RGB layers](#dev-step-1011) |
 <!-- history-index:end -->
+
+<a id="dev-step-1011"></a>
+
+## 2026-12-01 — Step 1011 — Add editable Knockout to Normal RGB layers
+
+Photato can edit Shallow and Deep Knockout in Blending Options and through the authenticated API. PSD and PSB preserve the setting.
+
+Both optimized architectures passed 1,100 selected checks. The Knockout matrices matched every stored composite sample in 51 owned Photoshop files, covering 208,896 pixels per architecture. Twelve holdouts passed editable PSD and PSB round trips.
+
+The qualified Knockout paths cover Normal RGB layers, Fill Opacity, group boundaries and grouped clipping. Other blend modes, combined effects and maximum-size whole-canvas editing remain open.
+
+Recorded development time was 26d 1h 24m 06s. The overall Photoshop 2026 desktop workflow estimate remains 55%.
+
+[Development record](DEVLOG.md#dev-step-1011) · [Qualification](SOURCE_PUBLICATION_1011.md) · [Reference notes](KNOCKOUT_1011.md)
 
 <a id="dev-step-1010"></a>
 

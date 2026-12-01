@@ -8,7 +8,7 @@ import XCTest
 
 final class AutomationTests: XCTestCase {
   static let expectedCommandCount = 309
-  static let expectedActionVersion = 83
+  static let expectedActionVersion = 84
   func parse(_ text: String) throws -> AutomationRequest? {
     try AutomationRequest.parse(Data(text.utf8))
   }

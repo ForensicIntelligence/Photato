@@ -182,7 +182,7 @@ enum AdobeDocumentManifest {
       let blend: [String: Any] = [
         "opacity": percent(layer.opacity), "fillOpacity": percent(layer.style?.fillOpacity ?? 1),
         "blendMode": layer.group?.passThrough == true ? "pass_through" : blendName(layer.blendMode),
-        "clipped": clipped,
+        "clipped": clipped, "knockout": layer.style?.knockout?.rawValue ?? "none",
       ]
       var entry: [String: Any] = [
         "id": id, "index": index, "name": layer.name, "type": type, "visible": layer.visible,
