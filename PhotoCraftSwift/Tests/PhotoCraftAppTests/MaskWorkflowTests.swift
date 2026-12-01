@@ -314,7 +314,13 @@ extension MaskWorkflowTests {
   @MainActor func testAuthenticatedRasterizeOfEitherPairedMaskKeepsPreviewAndUndo() async throws {
     let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
       .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
-    let source = try PSDCodec.read(fixtures.appendingPathComponent("Adobe-Paired-Overlap.psd"))
+    for name in ["Overlap", "NoBackdrop", "Mixed"] {
+      let source = try PSDCodec.read(fixtures.appendingPathComponent("Adobe-Paired-\(name).psd"))
+      try await checkAuthenticatedPair(source)
+    }
+  }
+
+  @MainActor private func checkAuthenticatedPair(_ source: CraftDocument) async throws {
     let masks = source.layers.filter { $0.vectorMask != nil }
     XCTAssertEqual(masks.count, 2)
     guard masks.count == 2 else { return }

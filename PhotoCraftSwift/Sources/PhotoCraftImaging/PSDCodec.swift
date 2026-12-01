@@ -1405,12 +1405,12 @@ public enum PSDCodec {
     expected: SIMD3<UInt8>, foreground: [(pixel: Pixel, opacity: Float)]
   ) -> ClosedRange<UInt8>? {
     let foreground = foreground.map {
-      OpaqueRGB8Layer($0.pixel, opacity: OpaqueRGB8Layer.byte($0.opacity))
+      RGB8RasterSample($0.pixel, opacity: RGB8RasterSample.byte($0.opacity))
     }
     let stored = SIMD3<Int>(Int(expected.x), Int(expected.y), Int(expected.z))
     guard let input = opaqueColorLimits(before: foreground, expected: stored) else { return nil }
-    return OpaqueRGB8Layer(raster, opacity: opacity)
-      .invertedCoverage(given: input, over: OpaqueRGB8Layer.rgb(backdrop))
+    return RGB8RasterSample(raster, opacity: opacity)
+      .invertedCoverage(given: input, over: RGB8RasterSample.rgb(backdrop))
   }
 
   /// Use color alone when known layers below the editable mask are fully
@@ -1520,14 +1520,16 @@ public enum PSDCodec {
     }
   }
 
-  /// A known RGB8 source contribution over opaque color. Opacity and original
+  /// An RGB8 source contribution. Opacity and original
   /// pixel alpha are separate byte multiplications in Photoshop.
-  private struct OpaqueRGB8Layer {
+  private struct RGB8RasterSample {
+    let pixel: Pixel
     let channels: SIMD3<Int>
     let alpha: Int
     let opacity: Int
 
     init(_ pixel: Pixel, opacity: Int) {
+      self.pixel = pixel
       channels = Self.rgb(pixel)
       alpha = Self.byte(pixel.a)
       self.opacity = opacity
@@ -1540,8 +1542,16 @@ public enum PSDCodec {
 
     var coveredAlpha: Int { Self.scale(alpha, by: opacity) }
 
-    func over(_ backdrop: SIMD3<Int>, coverage: Int = 255) -> SIMD3<Int> {
-      let weight = Self.scale(Self.scale(alpha, by: coverage), by: opacity)
+    func maskedAlpha(_ coverage: Int) -> Int { Self.scale(Self.scale(alpha, by: coverage), by: opacity) }
+
+    func over(_ backdrop: Pixel, alpha: Int? = nil) -> Pixel {
+      var source = pixel
+      source.a = Float(alpha ?? coveredAlpha) / 255
+      return NormalLayerComposite.composite(backdrop: backdrop, source: source, depth: .u8)
+    }
+
+    func over(_ backdrop: SIMD3<Int>, alpha: Int? = nil) -> SIMD3<Int> {
+      let weight = alpha ?? coveredAlpha
       var color = backdrop
       for channel in 0..<3 {
         color[channel] = (channels[channel] * weight + backdrop[channel] * (255 - weight) + 127) / 255
@@ -1559,13 +1569,17 @@ public enum PSDCodec {
         low = max(low, possible.lowerBound)
         high = min(high, possible.upperBound)
       }
-      let unscaled = unscaleMaskAlpha(lower: low, upper: high, by: opacity)
+      return coverageLimits(lowerAlpha: low, upperAlpha: high)
+    }
+
+    func coverageLimits(lowerAlpha: Int, upperAlpha: Int) -> ClosedRange<UInt8>? {
+      let unscaled = unscaleMaskAlpha(lower: lowerAlpha, upper: upperAlpha, by: opacity)
       let result = unscaleMaskAlpha(lower: Int(unscaled.0), upper: Int(unscaled.1), by: alpha)
       return result.0 <= result.1 ? result.0...result.1 : nil
     }
   }
 
-  private static func opaqueColorLimits(before layers: [OpaqueRGB8Layer], expected: SIMD3<Int>)
+  private static func opaqueColorLimits(before layers: [RGB8RasterSample], expected: SIMD3<Int>)
     -> [ClosedRange<Int>]?
   {
     var unblended: [ClosedRange<Int>] = []
@@ -1583,41 +1597,100 @@ public enum PSDCodec {
     return unblended
   }
 
-  /// Search in order of distance from the two path-derived samples. For each
-  /// lower candidate, invert the known upper blends and solve a byte interval
-  /// for the second mask. The baseline pair is retained whenever it fits.
-  private static func pairedMaskCorrection(lower: OpaqueRGB8Layer, upper: OpaqueRGB8Layer,
-    backdrop: SIMD3<Int>, between: [OpaqueRGB8Layer], after: [OpaqueRGB8Layer],
-    preferred: SIMD2<UInt8>, expected: SIMD3<Int>
+  /// Visit the effective alpha values nearest to the original lower mask.
+  /// Multiple adjacent mask values can round to the same effective alpha.
+  private static func nearestPairedMaskBytes(_ preferred: SIMD2<UInt8>, lower: RGB8RasterSample,
+    matchingUpper: (_ lowerAlpha: Int, _ maximumDistance: Int) -> UInt8?
   ) -> SIMD2<UInt8>? {
-    func intermediate(_ value: Int) -> SIMD3<Int> {
-      between.reduce(lower.over(backdrop, coverage: value)) { $1.over($0) }
-    }
-    let defaultColor = upper.over(intermediate(Int(preferred.x)), coverage: Int(preferred.y))
-    guard after.reduce(defaultColor, { $1.over($0) }) != expected else { return nil }
-    guard let inputs = opaqueColorLimits(before: after, expected: expected) else { return nil }
     let first = Int(preferred.x), second = Int(preferred.y)
     var nearest: SIMD2<UInt8>?, distance = Int.max
+    var visited = Set<Int>()
     func consider(_ candidate: Int, radius: Int) {
-      guard (0...255).contains(candidate),
-        let possible = upper.invertedCoverage(given: inputs, over: intermediate(candidate))
+      guard (0...255).contains(candidate), radius < distance else { return }
+      let alpha = lower.maskedAlpha(candidate)
+      guard visited.insert(alpha).inserted,
+        let value = matchingUpper(alpha, min(255, distance - radius - 1))
       else { return }
-      let value = min(Int(possible.upperBound), max(second, Int(possible.lowerBound)))
-      let cost = radius + abs(value - second)
+      let cost = radius + abs(Int(value) - second)
       if cost < distance {
-        nearest = SIMD2(UInt8(candidate), UInt8(value))
+        nearest = SIMD2(UInt8(candidate), value)
         distance = cost
       }
     }
     consider(first, radius: 0)
-    // A transparent lower pixel cannot improve the result at another coverage.
+    // A transparent lower pixel cannot change at any other coverage.
     guard lower.coveredAlpha > 0 else { return nearest }
     for radius in 1...max(first, 255 - first) {
-      guard radius <= distance else { break }
+      guard radius < distance else { break }
       consider(first - radius, radius: radius)
       consider(first + radius, radius: radius)
     }
     return nearest
+  }
+
+  /// In an opaque stack each color is a rounded byte blend. Solve the upper
+  /// mask from the color interval for each possible lower alpha.
+  private static func pairedOpaqueMaskCorrection(lower: RGB8RasterSample, upper: RGB8RasterSample,
+    backdrop: SIMD3<Int>, between: [RGB8RasterSample], after: [RGB8RasterSample],
+    preferred: SIMD2<UInt8>, expected: SIMD3<Int>
+  ) -> SIMD2<UInt8>? {
+    func intermediate(_ alpha: Int) -> SIMD3<Int> {
+      between.reduce(lower.over(backdrop, alpha: alpha)) { $1.over($0) }
+    }
+    let base = intermediate(lower.maskedAlpha(Int(preferred.x)))
+    let direct = upper.over(base, alpha: upper.maskedAlpha(Int(preferred.y)))
+    guard after.reduce(direct, { $1.over($0) }) != expected,
+      let inputs = opaqueColorLimits(before: after, expected: expected)
+    else { return nil }
+    return nearestPairedMaskBytes(preferred, lower: lower) { alpha, _ in
+      guard let possible = upper.invertedCoverage(given: inputs, over: intermediate(alpha)) else { return nil }
+      return min(possible.upperBound, max(preferred.y, possible.lowerBound))
+    }
+  }
+
+  /// Reverse saved alpha through the known foreground, then search only the
+  /// upper alpha bytes still possible at each lower mask value.
+  private static func pairedTranslucentMaskCorrection(lower: RGB8RasterSample, upper: RGB8RasterSample,
+    backdrop: Pixel, between: [RGB8RasterSample], after: [RGB8RasterSample],
+    preferred: SIMD2<UInt8>, expected: SIMD3<Int>, observedAlpha: UInt8
+  ) -> SIMD2<UInt8>? {
+    func intermediate(_ alpha: Int) -> Pixel {
+      between.reduce(lower.over(backdrop, alpha: alpha)) { $1.over($0) }
+    }
+    func agrees(_ backdrop: Pixel, upperAlpha: Int) -> Bool {
+      let combined = after.reduce(upper.over(backdrop, alpha: upperAlpha)) { $1.over($0) }
+      guard RGB8RasterSample.byte(combined.a) == Int(observedAlpha) else { return false }
+      return RGB8RasterSample.rgb(PSDMergedSample.encode(combined, depth: 8)) == expected
+    }
+    let base = intermediate(lower.maskedAlpha(Int(preferred.x)))
+    guard !agrees(base, upperAlpha: upper.maskedAlpha(Int(preferred.y))) else { return nil }
+    var mergedLow = observedAlpha, mergedHigh = observedAlpha
+    for raster in after.reversed() {
+      let alpha = raster.coveredAlpha
+      guard alpha != 255 else { return nil }
+      (mergedLow, mergedHigh) = maskAlphaLimits(lower: mergedLow, upper: mergedHigh, sibling: alpha)
+      guard mergedLow <= mergedHigh else { return nil }
+    }
+    let preferredUpper = Int(preferred.y)
+    return nearestPairedMaskBytes(preferred, lower: lower) { lowerAlpha, maximumDistance in
+      let backdrop = intermediate(lowerAlpha)
+      let alpha = RGB8RasterSample.byte(backdrop.a)
+      let possible = maskAlphaLimits(lower: mergedLow, upper: mergedHigh, sibling: alpha)
+      let minimum = max(Int(possible.0), upper.maskedAlpha(max(0, preferredUpper - maximumDistance)))
+      let maximum = min(Int(possible.1), upper.maskedAlpha(min(255, preferredUpper + maximumDistance)))
+      guard minimum <= maximum else { return nil }
+      var nearest: UInt8?, distance = maximumDistance + 1
+      for candidate in minimum...maximum {
+        guard let coverage = upper.coverageLimits(lowerAlpha: candidate, upperAlpha: candidate) else { continue }
+        let value = min(coverage.upperBound, max(preferred.y, coverage.lowerBound))
+        let cost = abs(Int(value) - preferredUpper)
+        guard cost < distance, agrees(backdrop, upperAlpha: candidate) else { continue }
+        nearest = value
+        distance = cost
+        if cost == 0 { break }
+      }
+      return nearest
+    }
   }
 
   private struct MaskCorrectionRow {
@@ -1708,7 +1781,7 @@ public enum PSDCodec {
       else if index < secondIndex { between.append(overlap) }
       else { above.append(overlap) }
     }
-    guard !below.isEmpty else { return }
+    guard hasAlpha || !below.isEmpty else { return }
     let firstBytes = storageBytes(width: first.crop.width, height: first.crop.height)
     let secondBytes = storageBytes(width: second.crop.width, height: second.crop.height)
     if let paging {
@@ -1729,10 +1802,12 @@ public enum PSDCodec {
     let firstOpacity = NormalLayerComposite.clippingOpacity(first.layer.opacity, depth: .u8)
     let secondOpacity = NormalLayerComposite.clippingOpacity(second.layer.opacity, depth: .u8)
     let colorPlanes = try merged.detachMergedRGBPlanes(height: document.height, rows: window.y..<(window.y + window.height))
+    if hasAlpha { try merged.discardRows(window.y) }
 
     for y in window.y..<(window.y + window.height) {
       try Task.checkCancellation()
       let rgb = try colorPlanes.map { try $0.nextRow() }
+      let savedAlpha = try hasAlpha ? merged.nextRow() : nil
       var firstRow: MaskCorrectionRow?, secondRow: MaskCorrectionRow?
       for x in window.x..<(window.x + window.width) {
         let inFirst = first.crop.contains(x, y), inSecond = second.crop.contains(x, y)
@@ -1744,23 +1819,36 @@ public enum PSDCodec {
           guard let sample = overlap.sample(x: x, y: y) else { return result }
           return NormalLayerComposite.composite(backdrop: result, source: sample.pixel, opacity: sample.opacity, depth: .u8)
         }
-        guard backdrop.a == 1 else { continue }
-        func known(_ overlaps: [MergedAlphaOverlap]) -> [OpaqueRGB8Layer] {
+        if backdrop.a != 1, savedAlpha == nil { continue }
+        if backdrop.a == 1, let savedAlpha, savedAlpha[x] != 255 { continue }
+        func known(_ overlaps: [MergedAlphaOverlap]) -> [RGB8RasterSample] {
           overlaps.compactMap { overlap in
-            overlap.sample(x: x, y: y).map { OpaqueRGB8Layer($0.pixel, opacity: overlap.opacity) }
+            overlap.sample(x: x, y: y).map { RGB8RasterSample($0.pixel, opacity: overlap.opacity) }
           }
         }
         func preferred(_ sampler: LayerMaskSampler?, active: Bool) -> UInt8 {
           guard active else { return 0 }
           let value = sampler?.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5) ?? 1
-          return UInt8(OpaqueRGB8Layer.byte(value))
+          return UInt8(RGB8RasterSample.byte(value))
         }
         let baseline = SIMD2(preferred(firstMask, active: inFirst), preferred(secondMask, active: inSecond))
         let expected = SIMD3(Int(rgb[0][x]), Int(rgb[1][x]), Int(rgb[2][x]))
-        guard let found = pairedMaskCorrection(lower: .init(firstPixel, opacity: firstOpacity),
-          upper: .init(secondPixel, opacity: secondOpacity), backdrop: OpaqueRGB8Layer.rgb(backdrop),
-          between: known(between), after: known(above), preferred: baseline, expected: expected)
-        else { continue }
+        let lower = RGB8RasterSample(firstPixel, opacity: firstOpacity)
+        let upper = RGB8RasterSample(secondPixel, opacity: secondOpacity)
+        let middle = known(between), later = known(above)
+        let correction: SIMD2<UInt8>?
+        if backdrop.a == 1 {
+          correction = pairedOpaqueMaskCorrection(lower: lower, upper: upper,
+            backdrop: RGB8RasterSample.rgb(backdrop), between: middle, after: later,
+            preferred: baseline, expected: expected)
+        } else if let savedAlpha {
+          correction = pairedTranslucentMaskCorrection(lower: lower, upper: upper,
+            backdrop: backdrop, between: middle, after: later, preferred: baseline,
+            expected: expected, observedAlpha: savedAlpha[x])
+        } else {
+          correction = nil
+        }
+        guard let found = correction else { continue }
         if inFirst, found.x != baseline.x {
           if firstRow == nil { firstRow = MaskCorrectionRow(width: first.crop.width) }
           firstRow?.set(found.x, column: x - first.crop.x)

@@ -57,3 +57,20 @@ Photoshop 27.2.0 reopened four owned RGB8 stacks containing two editable vector 
 | Adobe-Rasterized-Upper-Negative.psd | `63cc1d71a96727f2d129b20cb7fa0250bba994124ff5038f0449b07b3c927cbb` |
 | Adobe-Rasterized-Upper-Offset.psd | `e48fc29a658c201f5870a4302711d8e7b7ca8be7db42bf1e1ee92004a869101c` |
 | Adobe-Rasterized-Upper-Overlap.psd | `7afa1432aee32eff1f6e2835346eff43aca1c1b3ba4223781ac3bdcf3a4302b9` |
+
+Photoshop 27.2.0 saved the two editable mask layers over three variations of their underlay. NoBackdrop hides the colored grid. Translucent gives the grid varying pixel alpha. Mixed leaves half the grid opaque and uses the same varying alpha on the other half. The previews all contain a merged alpha plane. Photoshop reopened each document and saved the lower-only, upper-only and both-mask rasterizations.
+
+| Reference | SHA-256 |
+| --- | --- |
+| Adobe-Paired-Mixed.psd | `a0e2489fcb6d713e742cf8829e291b959f9d30a8bd29dfe2a12ed1fd12fa1e9b` |
+| Adobe-Paired-NoBackdrop.psd | `d307c4f653b0131f26726dda152601ec80ec91600008f931cadc9cb402b01a22` |
+| Adobe-Paired-Translucent.psd | `9dd57be23f3193f2b8746f6572607243df44e7a36b0df18c08e2736cefb5bbcf` |
+| Adobe-Rasterized-Both-Mixed.psd | `8c7e609d8e439db1cd25d70e2f78ce99446ac43e6728370401327a8010002649` |
+| Adobe-Rasterized-Both-NoBackdrop.psd | `b4c09c640ec9010332e01c9aa06d9b6c519695b3a61a2c5f22a09696871c905c` |
+| Adobe-Rasterized-Both-Translucent.psd | `98aff6dd9e30794794de3169d98513324717dd4d34d8587c166b90a71911afae` |
+| Adobe-Rasterized-Lower-Mixed.psd | `4685605b38586a72f512365c885530ab9f7ec93a69167da8861dbf03784a6293` |
+| Adobe-Rasterized-Lower-NoBackdrop.psd | `c6fa9a45453624bd843a15b9d5a871f54b5135254b59f57c471f42f4e00f65a9` |
+| Adobe-Rasterized-Lower-Translucent.psd | `7dce952ccf3f97faa0f3ad055211160694e10c13bce9f5ba94f5165748ff2ec7` |
+| Adobe-Rasterized-Upper-Mixed.psd | `bbb9faac080e35af210d1d3baa6c591b2499ca0d49dc42b1c02c906a174e08f4` |
+| Adobe-Rasterized-Upper-NoBackdrop.psd | `eefce41c9a9088b1fa74c2ba3e519cbbd97f5ec7f64adaa8316d4763c7f7cfa0` |
+| Adobe-Rasterized-Upper-Translucent.psd | `b29cc7b17e79ebc14acff2c50de90ce8bfe29e3f718f2fb7a118e627ac9aea8c` |

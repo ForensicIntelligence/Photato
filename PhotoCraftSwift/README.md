@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 945.** Preserve two editable masks in overlapping RGB8 layers. [Qualification](docs/SOURCE_PUBLICATION_945.md).
+**Source checkpoint 946.** Preserve merged RGB and alpha with two editable masks over a translucent backdrop. [Qualification](docs/SOURCE_PUBLICATION_946.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

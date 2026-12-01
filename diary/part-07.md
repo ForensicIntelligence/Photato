@@ -1,11 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## Source update — 9 November 2026 UTC, build 516
-
-Editable RGB PSD/PSB artboards now retain geometry, backgrounds, presets, children, origins and scoped guides. Debug and optimized Apple Silicon pass 74/74 selected tests; translated Intel passes 73/74, with the same older nine-assertion paging failure reproduced on retained public515. All 11 new methods and exact owned Photoshop merged references pass in every configuration. Native save/reopen, Photoshop reopen and universal static checks pass. Full I04/L07, prior failures and full parity remain open.
-
-[516 — Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-516) · [Workflow/API](../PhotoCraftSwift/docs/PSD_ARTBOARDS.md) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_516.md).
-
 ## Source update — 9 November 2026 UTC, build 515
 
 Original artboard projects now open with editable bounds, backgrounds, presets and children. Reframing/export preserves saved source appearances. All 46 selected tests and all 10 new methods pass in Debug, optimized Apple Silicon and translated Intel. Native Properties, Cancel, history, Save As/reopen and normal Quit pass, as do universal static checks. Full I03, editable PSD/PSB artboard interchange and earlier failures remain open.
@@ -129,13 +123,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:945 -->
+<!-- current-status-step:946 -->
 
-Photato preserves the saved RGB8 composite when two editable masks overlap over an opaque backdrop.
+Photato preserves the saved RGB8 color and alpha when two editable masks overlap over transparent or translucent content.
 
-Four owned Photoshop references cover overlapping layers and masks that cross the right, lower, or upper-left canvas edge. All 23,240 merged RGB pixels match in each of 32 PSD and PSB comparisons, including after rasterizing either mask or both.
+Three owned Photoshop references cover a hidden underlay, a grid with varying opacity, and a grid that is opaque on half the canvas. All 23,240 merged RGB pixels and alpha samples match in each of 24 PSD and PSB comparisons, including when either mask or both masks are rasterized.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-945) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_945.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-946) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_946.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1286,5 +1280,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 943 | [Match filtered pixel masks in layered RGB8 output](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-943) |
 | 2026-11-30 | 944 | [Read saved mask coverage over opaque backgrounds](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-944) |
 | 2026-11-30 | 945 | [Recover both masks in overlapping RGB8 layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-945) |
+| 2026-11-30 | 946 | [Recover paired masks over translucent backdrops](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-946) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

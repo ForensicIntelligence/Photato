@@ -1,3 +1,17 @@
+## 2026-11-30 — Step 946 — Recover paired masks over translucent backdrops
+
+Photato preserves the saved RGB8 color and alpha when two editable masks overlap over transparent or translucent content.
+
+Three owned Photoshop references cover a hidden underlay, a grid with varying opacity, and a grid that is opaque on half the canvas. All 23,240 merged RGB pixels and alpha samples match in each of 24 PSD and PSB comparisons, including when either mask or both masks are rasterized.
+
+The rasterized lower masks differ by one byte at 33–36 samples per reference. The upper masks differ by one byte at 27–28 samples. Enumerating compatible coverage values confirms that both editable pairs produce the same saved color and alpha at the differing positions. Exact editable mask bytes and larger stacks require further checks.
+
+Both optimized Mac slices passed 915 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `4efecc939ca4a4c238be82e0160315617361fea2cc552a09b21e80a741d46f36`.
+
+**Development progress.** 25d 4h 9m 37s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-946) · [Qualification](SOURCE_PUBLICATION_946.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 945 — Recover both masks in overlapping RGB8 layers
 
 Photato preserves the saved RGB8 composite when two editable masks overlap over an opaque backdrop.
@@ -4397,13 +4411,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:945 -->
+<!-- current-status-step:946 -->
 
-Photato preserves the saved RGB8 composite when two editable masks overlap over an opaque backdrop.
+Photato preserves the saved RGB8 color and alpha when two editable masks overlap over transparent or translucent content.
 
-Four owned Photoshop references cover overlapping layers and masks that cross the right, lower, or upper-left canvas edge. All 23,240 merged RGB pixels match in each of 32 PSD and PSB comparisons, including after rasterizing either mask or both.
+Three owned Photoshop references cover a hidden underlay, a grid with varying opacity, and a grid that is opaque on half the canvas. All 23,240 merged RGB pixels and alpha samples match in each of 24 PSD and PSB comparisons, including when either mask or both masks are rasterized.
 
-[Development record](DEVLOG.md#dev-step-945) · [Qualification](SOURCE_PUBLICATION_945.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-946) · [Qualification](SOURCE_PUBLICATION_946.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5554,6 +5568,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 943 | [Match filtered pixel masks in layered RGB8 output](DEVLOG.md#dev-step-943) |
 | 2026-11-30 | 944 | [Read saved mask coverage over opaque backgrounds](DEVLOG.md#dev-step-944) |
 | 2026-11-30 | 945 | [Recover both masks in overlapping RGB8 layers](DEVLOG.md#dev-step-945) |
+| 2026-11-30 | 946 | [Recover paired masks over translucent backdrops](DEVLOG.md#dev-step-946) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

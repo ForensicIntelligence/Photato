@@ -721,9 +721,17 @@ extension PSDSelectionMaskTests {
 
 extension PSDSelectionMaskTests {
   func testPairedEditableMasksPreserveOpaquePreviewThroughIndependentRasterization() throws {
+    try checkPairedMaskRasterization(variants: ["Overlap", "Offset", "Negative", "Bottom"], channels: 3)
+  }
+
+  func testPairedEditableMasksMatchColorAndAlphaOnTranslucentBackdrops() throws {
+    try checkPairedMaskRasterization(variants: ["NoBackdrop", "Translucent", "Mixed"], channels: 4)
+  }
+
+  private func checkPairedMaskRasterization(variants: [String], channels: Int) throws {
     let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
       .appendingPathComponent("Fixtures/PSDSelectionMasks")
-    for variant in ["Overlap", "Offset", "Negative", "Bottom"] {
+    for variant in variants {
       let original = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-Paired-\(variant).psd"))
       let source = try PSDCodec.readPaged(original)
       let targetIndices = source.layers.indices.filter { source.layers[$0].vectorMask != nil }
@@ -743,7 +751,7 @@ extension PSDSelectionMaskTests {
       ]
       for (name, indices) in selections {
         let expected = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-\(name)-\(variant).psd"))
-        let preview = try mergedRGB8(expected, format: .psd, width: source.width, height: source.height, channels: 3)
+        let preview = try mergedRGB8(expected, format: .psd, width: source.width, height: source.height, channels: channels)
         let reference = try PSDCodec.read(expected)
         var actual = restored
         if !indices.isEmpty {
@@ -768,9 +776,9 @@ extension PSDSelectionMaskTests {
         for format in [PSDFileFormat.psd, .psb] {
           let bytes = try PSDCodec.writeRasterLayers(actual, compression: .raw, format: format,
             compositeCompression: format == .psb ? .zipPrediction : .raw)
-          XCTAssertEqual(bytes[13], 3)
-          let merged = try mergedRGB8(bytes, format: format, width: source.width, height: source.height, channels: 3)
-          XCTAssertTrue(merged == preview, "\(variant) \(name) \(format) merged RGB")
+          XCTAssertEqual(Int(bytes[13]), channels)
+          let merged = try mergedRGB8(bytes, format: format, width: source.width, height: source.height, channels: channels)
+          XCTAssertTrue(merged == preview, "\(variant) \(name) \(format) merged process samples")
           if name == "Paired" {
             let reopened = try PSDCodec.readPaged(bytes)
             for index in targetIndices {
@@ -781,6 +789,37 @@ extension PSDSelectionMaskTests {
             }
           }
         }
+      }
+    }
+  }
+}
+
+extension PSDSelectionMaskTests {
+  func testPairedTranslucentMaskRecoveryPreservesTheNamedAlphaFollowingThePreview() throws {
+    let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    let original = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-Paired-Translucent.psd"))
+    var source = try PSDCodec.readPaged(original)
+    let selection = Pixel(0.4, 0.4, 0.4)
+    let saved = try Surface(width: source.width, height: source.height, fill: selection)
+    source.alphaChannels = [AlphaChannel(name: "Retained selection", pixels: saved)]
+    let targetIndices = source.layers.indices.filter { source.layers[$0].vectorMask != nil }
+    XCTAssertEqual(targetIndices.count, 2)
+    for format in [PSDFileFormat.psd, .psb] {
+      for compression in [PSDCompression.rle, .zipPrediction] {
+        let exported = try PSDCodec.writeRasterLayers(source, format: format, compositeCompression: compression)
+        XCTAssertEqual(exported[13], 5)
+        let reopened = try PSDCodec.readPaged(exported)
+        XCTAssertEqual(reopened.alphaChannels?.count, 1)
+        let retained = try XCTUnwrap(reopened.alphaChannels?.first)
+        XCTAssertEqual(retained.name, "Retained selection")
+        XCTAssertEqual(retained.pixels.pixel(x: 17, y: 25), selection)
+        for index in targetIndices {
+          let mask = reopened.layers[index].vectorMask?.importedCoverage?.mergedSelection
+          XCTAssertNotNil(mask)
+          XCTAssertEqual(mask?.samples, source.layers[index].vectorMask?.importedCoverage?.mergedSelection?.samples)
+        }
+        XCTAssertEqual(try Renderer.composite(reopened), try Renderer.composite(source))
       }
     }
   }
