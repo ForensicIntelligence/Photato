@@ -63,7 +63,7 @@ public struct MaskSampler: Sendable {
 
   /// Vector coverage has an independent footprint in document coordinates.
   package init(vectorCoverage source: Surface, mask vector: VectorMask, x: Int, y: Int,
-    outside: Float, rgb8: Bool
+    outside: Float, rgb8: Bool, usesRGB32FolderFeather: Bool = false
   ) {
     var properties = MaskProperties()
     properties.density = vector.density
@@ -73,10 +73,13 @@ public struct MaskSampler: Sendable {
     mask = source
     sourceToDocument = .translation(Double(x), Double(y))
     usesRGB16Density = source.depth == .u16
-    let integerDepth: PixelDepth? = usesRGB16Density ? .u16 : (rgb8 ? .u8 : nil)
+    let maskDepth: PixelDepth? = if usesRGB16Density { .u16 }
+      else if rgb8 { .u8 }
+      else if usesRGB32FolderFeather && source.depth == .f32 { .f32 }
+      else { nil }
     let result = vector.feather > 0
       ? FeatheredMask(vectorPlane: FeatherSamplePlane(source), radius: vector.feather,
-        outside: outside, integerDepth: integerDepth)
+        outside: outside, maskDepth: maskDepth)
       : nil
     feathered = result
     inverse = .translation(-Double(x) - Double(result?.origin.x ?? 0), -Double(y) - Double(result?.origin.y ?? 0))

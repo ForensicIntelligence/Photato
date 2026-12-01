@@ -345,9 +345,9 @@ package final class FeatheredMask: Sendable {
   }
 
   package convenience init(vectorPlane: FeatherSamplePlane, radius: Double, outside: Float,
-    integerDepth: PixelDepth? = nil
+    maskDepth: PixelDepth? = nil
   ) {
-    let area = integerDepth.flatMap {
+    let area = maskDepth.flatMap {
       AreaMaskFeather(vectorRadius: radius, depth: $0, width: vectorPlane.width, height: vectorPlane.height)
     } ?? AreaMaskFeather(wideRadius: radius, width: vectorPlane.width, height: vectorPlane.height)
     self.init(source: vectorPlane, radius: radius, outside: outside, edges: [], area: area,

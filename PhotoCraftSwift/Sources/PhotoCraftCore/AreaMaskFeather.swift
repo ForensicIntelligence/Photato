@@ -8,13 +8,29 @@ package struct AreaMaskFeather: Sendable {
   private let streamed: Bool
   private let integerDepth: PixelDepth?
   private let taps: [Int]?
-  private let quarterPixel: Bool
+  private enum ShortFloatKernel {
+    case rasterQuarter
+    case vector([Int])
+  }
+  private let shortFloatKernel: ShortFloatKernel?
   var support: Int { widths.reduce(0) { $0 + $1 / 2 } }
 
   private static let dyadicTaps: [Double: [Int]] = [
     0.5: [1, 55, 144, 55, 1],
     1.25: [1, 6, 25, 57, 78, 57, 25, 6, 1],
   ]
+
+  // Store the center weight first, followed by symmetric pairs in increasing distance.
+  private static let rgb32VectorTaps: [Double: [Int]] = [
+    0.25: [206, 25],
+    0.5: [144, 55, 1],
+    1: [96, 60, 18, 2],
+    1.25: [78, 57, 25, 6, 1],
+  ]
+
+  package static func supportsRGB32FolderRadius(_ radius: Double) -> Bool {
+    rgb32VectorTaps[radius] != nil
+  }
 
   package static func supportsRGB8FolderRadius(_ radius: Double) -> Bool {
     radius == 0 || dyadicTaps[radius] != nil || radius == 2.5 || radius == 3.5
@@ -119,7 +135,7 @@ package struct AreaMaskFeather: Sendable {
     self.widths = widths
     self.integerDepth = integerDepth
     self.taps = taps
-    quarterPixel = rgb32 && radius == 0.25
+    shortFloatKernel = rgb32 && radius == 0.25 ? .rasterQuarter : nil
     streamed = wide
     if let envelope {
       bounds = envelope
@@ -133,15 +149,20 @@ package struct AreaMaskFeather: Sendable {
   }
 
   init?(vectorRadius radius: Double, depth: PixelDepth, width: Int, height: Int) {
-    // In the measured RGB16 folder paths, each square pass rounds to the
-    // 0...32768 working grid. RGB8 retains its existing qualified 2.5 px pass.
-    let supported = depth == .u8 ? radius == 2.5
-      : depth == .u16 && (radius == 2.25 || radius == 2.5 || radius == 3.5)
-    guard supported, let widths = Self.measuredFractionalWidths(at: radius) else { return nil }
-    self.widths = widths
-    integerDepth = depth
+    // RGB16 uses the working integer grid. The RGB32 quarter-pixel path
+    // retains a Float32 intermediate after the vertical pass.
+    let supported = switch depth {
+    case .u8: radius == 2.5
+    case .u16: radius == 2.25 || radius == 2.5 || radius == 3.5
+    case .f32: Self.supportsRGB32FolderRadius(radius)
+    }
+    let floating = depth == .f32 ? Self.rgb32VectorTaps[radius] : nil
+    let windowWidths = floating.map { [2 * $0.count - 1] } ?? Self.measuredFractionalWidths(at: radius)
+    guard supported, let windowWidths else { return nil }
+    widths = windowWidths
+    integerDepth = depth == .f32 ? nil : depth
     taps = nil
-    quarterPixel = false
+    shortFloatKernel = floating.map(ShortFloatKernel.vector)
     streamed = false
     extendEdges = false
     let pad = widths.reduce(0) { $0 + $1 / 2 }
@@ -153,7 +174,7 @@ package struct AreaMaskFeather: Sendable {
     self.widths = widths
     integerDepth = nil
     taps = nil
-    quarterPixel = false
+    shortFloatKernel = nil
     streamed = true
     extendEdges = false
     let pad = widths.reduce(0) { $0 + $1 / 2 }
@@ -327,8 +348,8 @@ package struct AreaMaskFeather: Sendable {
     if let taps {
       return outputSamples(Self.dyadicPass(data, width: w, height: h, taps: taps))
     }
-    if quarterPixel {
-      return (Self.quarterPixelPass(data, width: w, height: h), outside)
+    if let shortFloatKernel {
+      return (Self.shortFloatPass(data, width: w, height: h, kernel: shortFloatKernel), outside)
     }
     for k in widths where k > 1 {
       data = Self.pass(data, width: w, height: h, side: k, integerSamples: integerDepth != nil)
@@ -338,31 +359,51 @@ package struct AreaMaskFeather: Sendable {
     return outputSamples(data)
   }
 
-  private static func quarterPixelPass(_ input: [Float], width: Int, height: Int) -> [Float] {
-    let columns = width - 2, rows = height - 2
-    @inline(__always) func blend(_ first: Float, _ center: Float, _ last: Float) -> Float {
-      let pair = first + last
-      let middle = center * (206.0 / 256.0)
+  private static func shortFloatPass(_ input: [Float], width: Int, height: Int,
+    kernel: ShortFloatKernel
+  ) -> [Float] {
+    let taps: [Int]
+    let fuseOuterPair: Bool
+    switch kernel {
+    case .rasterQuarter:
+      taps = [206, 25]
       #if arch(x86_64)
-      return middle + pair * (25.0 / 256.0)
+      fuseOuterPair = false
       #else
-      return middle.addingProduct(pair, 25.0 / 256.0)
+      fuseOuterPair = true
       #endif
+    case .vector(let weights):
+      taps = weights
+      fuseOuterPair = weights.count == 2
     }
+    let weights = taps.map { Float($0) / 256 }
+    let radius = weights.count - 1
+    let columns = width - 2 * radius, rows = height - 2 * radius
+
+    @inline(__always) func blend(_ samples: [Float], center: Int, stride: Int) -> Float {
+      let centerTerm = samples[center] * weights[0]
+      let edge = radius * stride
+      let outerPair = samples[center - edge] + samples[center + edge]
+      var value = fuseOuterPair ? centerTerm.addingProduct(outerPair, weights[radius])
+        : centerTerm + outerPair * weights[radius]
+      for distance in (1..<radius).reversed() {
+        let offset = distance * stride
+        let pair = samples[center - offset] + samples[center + offset]
+        value = value.addingProduct(pair, weights[distance])
+      }
+      return value
+    }
+
     var vertical = [Float](repeating: 0, count: width * rows)
     for y in 0..<rows {
-      let row = y * width
       for x in 0..<width {
-        let i = row + x
-        vertical[i] = blend(input[i], input[i + width], input[i + 2 * width])
+        vertical[y * width + x] = blend(input, center: (y + radius) * width + x, stride: width)
       }
     }
     var output = [Float](repeating: 0, count: columns * rows)
     for y in 0..<rows {
-      let row = y * width, destination = y * columns
       for x in 0..<columns {
-        let i = row + x
-        output[destination + x] = blend(vertical[i], vertical[i + 1], vertical[i + 2])
+        output[y * columns + x] = blend(vertical, center: y * width + x + radius, stride: 1)
       }
     }
     return output

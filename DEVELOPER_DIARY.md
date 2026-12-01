@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **968** · The 10 most recent entries, newest first.
+Source build **969** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 969 — Match short RGB32 folder-vector feathering
+
+Photato matches Photoshop’s measured short vector-mask feather settings on RGB32 Pass Through folders.
+
+The canvas and Rasterize Vector Mask share the measured Float32 filter and preserve the correct mask bounds. All 192 PSD and PSB comparisons match stored mask samples, editable path bytes, and merged colour and alpha before and after rasterization. The captures span four radii from 0.25 to 1.25 px and use six owned outlines, including a fractional rectangle and an inverted hole. The native and authenticated commands restore the same vector settings with Undo.
+
+Wider RGB32 feather and other combinations of masks, transforms and blend modes remain under audit.
+
+Both optimized Mac slices passed 958 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `269533465f7fddb9e00c5624ddf04a746ea7d23bc124aed6715fda335ee898c9`.
+
+**Development progress.** 25d 10h 32m 49s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-969) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_969.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 968 — Match RGB16 Pass Through folder composites
 
@@ -123,17 +137,3 @@ Both optimized Mac slices passed 939 selected checks. The signed Universal macOS
 **Development progress.** 25d 7h 53m 1s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-960) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_960.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 959 — Preserve live settings for paired folder masks
-
-Photato preserves separate live density and feather settings for both masks on a Pass Through folder in PSD and PSB.
-
-Across both Mac architectures, all 60 editable folder-mask records and the corresponding stored mask channels matched Photoshop. The audit also matched 144 group-end records across the 72 PSD and PSB comparisons.
-
-Merged pixels matched exactly in 38 of 72 comparisons. Each remaining comparison differed by one sample value at up to two merged RGB pixels and two alpha samples. The lowest affected folder-mask result after baking a vector property was 99.644%. Rasterized child masks reached at least 99.824% exact agreement in the affected area, with a largest individual byte difference of 14.
-
-Both optimized Mac slices passed 937 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `ef770c867525d4f7f4da03008f426d5fd7758f63476664ebb1cfccfd93657bbd`.
-
-**Development progress.** 25d 7h 36m 19s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-959) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_959.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

@@ -496,6 +496,17 @@ extension MaskWorkflowTests {
       regenerateCoverage: true)
   }
 
+  @MainActor func testAuthenticatedRGB32ShortFolderFeatherMatchesNativeAndUndo() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    for radius in ["0p25", "0p5", "1", "1p25"] {
+      try await checkAuthenticatedFolderVectorRasterization(
+        fixtures.appendingPathComponent("Adobe-ShortFeather-Editable-32-LShort\(radius).psd"),
+        reference: fixtures.appendingPathComponent("Adobe-ShortFeather-Baked-32-LShort\(radius).psd"),
+        regenerateCoverage: true)
+    }
+  }
+
   @MainActor private func checkAuthenticatedFolderVectorRasterization(_ input: URL, reference: URL,
     regenerateCoverage: Bool = false
   ) async throws {

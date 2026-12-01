@@ -44,10 +44,16 @@ public enum VectorRasterizer {
       guard let bounds = orthogonalContourBounds(component) else { return nil }
       rectangle = rectangle.union(bounds)
     }
-    let x = Int(floor(rectangle.minX)) - 1
-    let y = Int(floor(rectangle.minY)) - 1
-    let width = Int(ceil(rectangle.maxX)) + 1 - x
-    let height = Int(ceil(rectangle.maxY)) + 1 - y
+    // The serialized path can move an integer edge fractionally across a pixel
+    // boundary. RGB32 rectangles use their sampling grid for the channel bounds.
+    let isSingleRectangle = path.components.count == 1 && axisAlignedRectangle(first) != nil
+    func storedEdge(_ value: Double) -> Double {
+      document.depth == .f32 && isSingleRectangle ? (value * 256).rounded() / 256 : value
+    }
+    let x = Int(floor(storedEdge(rectangle.minX))) - 1
+    let y = Int(floor(storedEdge(rectangle.minY))) - 1
+    let width = Int(ceil(storedEdge(rectangle.maxX))) + 1 - x
+    let height = Int(ceil(storedEdge(rectangle.maxY))) + 1 - y
     guard width <= Surface.maxDimension, height <= Surface.maxDimension,
       width <= Surface.maximumDensePixels / height
     else { return nil }
@@ -59,7 +65,7 @@ public enum VectorRasterizer {
 
     let mask: Surface
     let outside: Float
-    if path.components.count == 1, axisAlignedRectangle(first) != nil {
+    if isSingleRectangle {
       outside = first.operation == .subtract ? 1 : 0
       let columns = horizontal.coverage(from: rectangle.minX, to: rectangle.maxX, origin: x, count: width)
       let rows = vertical.coverage(from: rectangle.minY, to: rectangle.maxY, origin: y, count: height)
@@ -387,7 +393,8 @@ public struct LayerMaskSampler: Sendable {
     }
     if let imported, imported.extent == nil {
       vector = MaskSampler(vectorCoverage: imported.samples, mask: mask, x: imported.x, y: imported.y,
-        outside: imported.outside, rgb8: rgb8)
+        outside: imported.outside, rgb8: rgb8,
+        usesRGB32FolderFeather: VectorRasterizer.usesRGB32FolderFeather(mask, on: layer, in: document))
       return
     }
     let outside: Float = mask.path.isEmpty
@@ -518,6 +525,13 @@ extension VectorRasterizer {
     return .rasterizeVectorMasks(edits)
   }
 
+  fileprivate static func usesRGB32FolderFeather(_ vector: VectorMask, on layer: Layer,
+    in document: CraftDocument
+  ) -> Bool {
+    document.colorMode == .rgb && document.depth == .f32 && layer.group?.passThrough == true
+      && layer.mask == nil && AreaMaskFeather.supportsRGB32FolderRadius(vector.feather)
+  }
+
   private static func rasterizedMask(_ vector: VectorMask, on layer: Layer,
     in document: CraftDocument) throws -> (Surface, MaskProperties)
   {
@@ -526,7 +540,9 @@ extension VectorRasterizer {
       return (pixel, pixelProperties)
     }
     let rgb8 = document.colorMode == .rgb && document.depth == .u8
-    let imported = vector.savedCoverage(in: document)
+    let usesRGB32FolderFeather = Self.usesRGB32FolderFeather(vector, on: layer, in: document)
+    let imported = try vector.savedCoverage(in: document)
+      ?? (usesRGB32FolderFeather ? folderRectangleCoverage(vector.path, in: document) : nil)
     let region = try VectorPathGeometry.filledRegion(vector.path)
     let outside: Float = imported?.outside ?? (vector.path.isEmpty
       ? (vector.path.inverted ? 0 : 1) : (region.inverted ? 1 : 0))
@@ -608,7 +624,10 @@ extension VectorRasterizer {
       return (try raw.quantizedStoredDepth(document.depth), properties)
     }
     let vectorSampler = raw.flatMap { source in
-      rawBounds.map { MaskSampler(vectorCoverage: source, mask: vector, x: $0.x, y: $0.y, outside: outside, rgb8: rgb8) }
+      rawBounds.map {
+        MaskSampler(vectorCoverage: source, mask: vector, x: $0.x, y: $0.y, outside: outside,
+          rgb8: rgb8, usesRGB32FolderFeather: usesRGB32FolderFeather)
+      }
     }
     let pixelSampler = try pixel.map { _ in
       try MaskSampler(layer: layer, canvasSize: (document.width, document.height))

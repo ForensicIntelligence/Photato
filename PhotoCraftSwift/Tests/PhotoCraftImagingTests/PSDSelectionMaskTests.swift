@@ -1432,6 +1432,46 @@ extension PSDSelectionMaskTests {
     }
   }
 
+  func testRGB32ShortFolderFeatherMatchesPhotoshop() throws {
+    let directory = URL(filePath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/PSDSelectionMasks")
+    let shapes = ["Pulse", "Needle", "LShort", "FractionalShort", "HoleShort", "NeedleY1Short"]
+    let labels = ["0p25", "0p5", "1", "1p25"].flatMap { radius in shapes.map { $0 + radius } }
+    for label in labels {
+      let editable = try Data(contentsOf: directory.appendingPathComponent("Adobe-ShortFeather-Editable-32-\(label).psd"))
+      let baked = try Data(contentsOf: directory.appendingPathComponent("Adobe-ShortFeather-Baked-32-\(label).psd"))
+      var document = try PSDCodec.readPaged(editable)
+      let index = try XCTUnwrap(document.layers.firstIndex { $0.name == "Owned outer folder" })
+      document.layers[index].vectorMask?.importedCoverage = nil
+      let folderID = document.layers[index].id
+      let reopened = try NativeArchive.decode(NativeArchive.encode(document))
+      XCTAssertEqual(reopened, document, label)
+      var rasterized = reopened
+      try VectorRasterizer.rasterizeMasks(in: reopened, layerIDs: [folderID]).apply(to: &rasterized)
+      let adobeBaked = try PSDCodec.readPaged(baked)
+      let storage = try XCTUnwrap(adobeBaked.layers.first { $0.name == "Owned outer folder" })
+      XCTAssertEqual(rasterized.layers[index].maskProperties, storage.maskProperties, label)
+      XCTAssertEqual(try rasterized.layers[index].mask?.rgbaData(depth: .f32),
+        try storage.mask?.rgbaData(depth: .f32), label)
+      for (state, adobe) in [(reopened, editable), (rasterized, baked)] {
+        let channels = Int(adobe[13])
+        let expected = try PSDChannelCodec.decode(Data(adobe.dropFirst(mergedImageStart(adobe, format: .psd))),
+          width: state.width, height: state.height, depth: 32, channels: channels, format: .psd)
+        for format in [PSDFileFormat.psd, .psb] {
+          let output = try PSDCodec.writeRasterLayers(state, compression: .raw, format: format)
+          XCTAssertEqual(Int(output[13]), channels, label)
+          let reference = try PSDCodec.readPaged(adobe)
+          let actualFile = try PSDCodec.readPaged(output)
+          let expectedFolder = try XCTUnwrap(reference.layers.first { $0.name == "Owned outer folder" })
+          let actualFolder = try XCTUnwrap(actualFile.layers.first { $0.name == expectedFolder.name })
+          XCTAssertEqual(actualFolder.vectorMask?.importedCoverage, expectedFolder.vectorMask?.importedCoverage, label)
+          let actual = try PSDChannelCodec.decode(Data(output.dropFirst(mergedImageStart(output, format: format))),
+            width: state.width, height: state.height, depth: 32, channels: channels, format: format)
+          XCTAssertTrue(expected == actual, "\(label), \(format), vector: \(state.layers[index].vectorMask != nil)")
+        }
+      }
+    }
+  }
+
   func testRGB16PassThroughGroupCompositesMatchPhotoshop() throws {
     let cases = [
       ("GroupBlend", ["ChildOpacity", "TranslucentBackdrop", "Nested", "Inverted", "FullOpacity", "ZeroOpacity"]),

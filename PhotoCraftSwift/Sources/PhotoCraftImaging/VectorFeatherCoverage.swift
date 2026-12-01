@@ -70,7 +70,7 @@ struct VectorFeatherCoverage: Sendable {
       prefersUniformTiles = window == nil && pieces.solidTiles >= 256
     }
     plane = FeatheredMask(vectorPlane: source, radius: mask.feather, outside: outside,
-      integerDepth: rgb8 ? .u8 : nil)
+      maskDepth: rgb8 ? .u8 : nil)
     maximumResidentBytes = residentBytes + plane.maximumResidentBytes
     if !hasSamples {
       support = []
