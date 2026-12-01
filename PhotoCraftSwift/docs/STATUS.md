@@ -1,3 +1,5 @@
+> **Source checkpoint 991.** Photato now applies the measured Float32 feather and density arithmetic at additional radius settings for saved RGB32 vector masks. [Qualification](SOURCE_PUBLICATION_991.md)
+
 > **Source checkpoint 990.** Photato now retains Photoshop’s stored vector-mask coverage when opening supported RGB16 and RGB32 pixel layers in PSD and PSB. [Qualification](SOURCE_PUBLICATION_990.md)
 
 > **Source checkpoint 988.** Shape Blur now includes editable vector masks on eligible layers and groups in its early preview. [Qualification](SOURCE_PUBLICATION_988.md)

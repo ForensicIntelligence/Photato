@@ -1,15 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)
 
-## 2026-11-21 — Step 698 — Read raster alpha directly for regional Drop Shadows
-
-Regional Drop Shadow preparation reads coverage directly from eligible raster tiles and applies the same mask sampler as the layer compositor. The spread filter skips covered samples whose distance cannot be improved by a neighbor.
-
-The coverage copy matched the isolated compositor in RGB8, RGB16 and RGB32, including translated layers and feathered pixel masks. Dense noisy Fit fixtures with and without transparent holes matched each architecture's build 697 Float32 composite and soft-proof samples byte for byte.
-
-475 of 476 selected tests passed in arm64 Debug, optimized Apple Silicon and Intel under Rosetta. The original PhotoCraft effect fixture failed with the same assertions in build 697. Both signed preview slices opened offscreen. Noisy previews still require per-pixel evaluation. Whole-document Fit on a maximum-size dense file still needs further work. The local Photoshop document query timed out, so Adobe shadow pixels and Fit sampling remain unverified.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-698) · [Details](../PhotoCraftSwift/docs/DENSE_SHADOW_COVERAGE_698.md).
-
 ## 2026-11-21 — Step 697 — Reduce Fit and proof previews for large uniform Drop Shadows
 
 Large RGB previews reuse uniform Drop Shadow spans while rendering the edges and output affected by sparse raster or mask changes. Eligible reduced HTTP viewports use the same path.
@@ -1503,5 +1493,16 @@ Photoshop rejected our Gray32 PSD exports even though Photato could reopen them.
 All 32 selected tests pass in Debug and both optimized architectures. Photoshop opens all eight tested PSD/PSB compression variants. A separate Float32 merged-preview difference remains. Merge Channels reference work is recorded, but that command is still in progress.
 
 [511 — Gray32 Photoshop file export](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-511) · [Validation and remaining work](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_511.md).
+
+## Source update — 8 November 2026, build 510
+
+The diary now includes reviewed adjustment values, language/plugin audits and editable gradient profile conversion. The current workflow passes all14new tests in Debug and both optimized architectures, plus a native save/reopen check. The broader run has a known Intel failure, independently reproduced on public506; it remains required.
+
+- [507 — Reviewed adjustment values](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-507)
+- [508 — AI, language and plugin acceptance](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-508)
+- [509 — Plugin host requirements](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-509)
+- [510 — Editable gradient profiles](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-510)
+
+[Validation and remaining gaps](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_510.md).
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)

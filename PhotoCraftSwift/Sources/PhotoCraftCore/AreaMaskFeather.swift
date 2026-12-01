@@ -38,6 +38,18 @@ package struct AreaMaskFeather: Sendable {
     rgb32VectorTaps[radius].map { $0.count - 1 }
   }
 
+  package static func rgb32VectorSquareWindows(at radius: Double) -> [Int]? {
+    switch radius {
+    case 2.25: [5, 5, 3, 3]
+    case 2.5: [5, 5, 5, 3]
+    case 3.5: [7, 7, 7, 3]
+    case 12.25: [25, 25, 23, 5, 3, 3]
+    case 12.5: [25, 25, 25, 5]
+    case 13: [27, 25, 25, 7]
+    default: nil
+    }
+  }
+
   package static func supportsRGB8FolderRadius(_ radius: Double) -> Bool {
     radius == 0 || dyadicTaps[radius] != nil || radius == 2.5 || radius == 3.5
       || ((3...MaskProperties.layerFeatherRange.upperBound).contains(radius) && radius == radius.rounded())
@@ -159,18 +171,16 @@ package struct AreaMaskFeather: Sendable {
   }
 
   init?(vectorRadius radius: Double, depth: PixelDepth, width: Int, height: Int) {
-    // RGB16 uses the working integer grid. The RGB32 quarter-pixel path
-    // retains a Float32 intermediate after the vertical pass.
-    let supported = switch depth {
-    case .u8: radius == 2.5
-    case .u16: radius == 2.25 || radius == 2.5 || radius == 3.5
-    case .f32: radius == 2.5 || Self.rgb32FolderSupport(at: radius) != nil
-    }
+    // RGB16 uses the working integer grid. The Float32 vector kernels
+    // keep their own support and store a Float32 sample at each stage.
     let floating = depth == .f32 ? Self.rgb32VectorTaps[radius] : nil
-    // The 2.5 px RGB32 vector plane uses the same four square windows as RGB16,
-    // with each stage stored as Float32. Other short RGB32 settings use taps.
-    let windowWidths = floating.map { [2 * $0.count - 1] } ?? Self.measuredFractionalWidths(at: radius)
-    guard supported, let windowWidths else { return nil }
+    let windowWidths = switch depth {
+    case .u8: radius == 2.5 ? Self.measuredFractionalWidths(at: radius) : nil
+    case .u16: (radius == 2.25 || radius == 2.5 || radius == 3.5)
+      ? Self.measuredFractionalWidths(at: radius) : nil
+    case .f32: floating.map { [2 * $0.count - 1] } ?? Self.rgb32VectorSquareWindows(at: radius)
+    }
+    guard let windowWidths else { return nil }
     widths = windowWidths
     integerDepth = depth == .f32 ? nil : depth
     taps = nil

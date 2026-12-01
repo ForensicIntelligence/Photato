@@ -1,16 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## Source update — 8 November 2026, build 510
-
-The diary now includes reviewed adjustment values, language/plugin audits and editable gradient profile conversion. The current workflow passes all14new tests in Debug and both optimized architectures, plus a native save/reopen check. The broader run has a known Intel failure, independently reproduced on public506; it remains required.
-
-- [507 — Reviewed adjustment values](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-507)
-- [508 — AI, language and plugin acceptance](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-508)
-- [509 — Plugin host requirements](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-509)
-- [510 — Editable gradient profiles](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-510)
-
-[Validation and remaining gaps](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_510.md).
-
 ## Source update — 8 November 2026, build 506
 
 Photato now has a local learned upscaling workflow. Image > Generative Upscale creates a separate 2× or 4× document using an optional BSD-licensed Real-ESRGAN model. The original stays unchanged. Native progress, cancellation and API create/cancel share the same preparation.
@@ -85,13 +74,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:990 -->
+<!-- current-status-step:991 -->
 
-Photato now retains Photoshop’s stored vector-mask coverage when opening supported RGB16 and RGB32 pixel layers in PSD and PSB.
+Photato now applies the measured Float32 feather and density arithmetic at additional radius settings for saved RGB32 vector masks.
 
-Both optimized slices preserved all 24,966 stored RGB32 mask samples. Five owned PSDs matched all 50,000 RGBA pixels. The unfeathered path without a saved plane matched 9,809 of 10,000 pixels. A separate 12.25 px feather case kept the raw mask samples and still differed in the merged result.
+Both optimized builds preserved 62,469 saved coverage samples. Across 21 Photoshop references, 209,715 of 210,000 RGBA pixels matched exactly. The 12.25 px case at 72% density improved from zero to 9,998 of 10,000 exact pixels.
 
-[Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_990.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-991) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_991.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1287,5 +1276,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 988 | [Preview Shape Blur through editable vector masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-988) |
 | 2026-12-01 | 989 | [Retain saved RGB16 vector mask samples](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-989) |
 | 2026-12-01 | 990 | [Retain saved RGB32 vector mask samples](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-990) |
+| 2026-12-01 | 991 | [Match more saved RGB32 vector feather settings](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-991) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

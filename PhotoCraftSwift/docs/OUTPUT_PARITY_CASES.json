@@ -86975,6 +86975,468 @@
         "outputAudit",
         "rgb32-wide"
       ]
+    },
+    {
+      "id": "build991-rgb32-pixel12p25-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference Pixel12p25.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "Pixel12p25"
+      },
+      "photoshopPSDSHA256": "b286421f85f64f85b437dcefe5c149a3498459e9e8f11986822478c8ea156fed",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "Pixel12p25"
+      ]
+    },
+    {
+      "id": "build991-rgb32-pixel12p5-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference Pixel12p5.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "Pixel12p5"
+      },
+      "photoshopPSDSHA256": "d1e1a8c2ea4a257648155759cad0124a0316a66ac6dedfe0024b7425fad11413",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "Pixel12p5"
+      ]
+    },
+    {
+      "id": "build991-rgb32-pixel13-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference Pixel13.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "Pixel13"
+      },
+      "photoshopPSDSHA256": "bcb5df56855838931843ef5a1b75609f077f7503e06a4a3e63f47bab88558c41",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "Pixel13"
+      ]
+    },
+    {
+      "id": "build991-rgb32-pixel2p25-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference Pixel2p25.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "Pixel2p25"
+      },
+      "photoshopPSDSHA256": "54269c2fa9bbfa227503ab18160e4d1d66182e55a3f4a9d413fd362fcb9398f8",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "Pixel2p25"
+      ]
+    },
+    {
+      "id": "build991-rgb32-pixel2p5-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference Pixel2p5.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "Pixel2p5"
+      },
+      "photoshopPSDSHA256": "11ec14119e33d400f069393ffecedf497475ec609a6324db8c50f2ade85b46a2",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "Pixel2p5"
+      ]
+    },
+    {
+      "id": "build991-rgb32-pixel3p5-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference Pixel3p5.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "Pixel3p5"
+      },
+      "photoshopPSDSHA256": "d6f03fcca530ba2458302763411bdde658db053f96c6a1199de197ea01d2f0f3",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "Pixel3p5"
+      ]
+    },
+    {
+      "id": "build991-rgb32-combined-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference Combined.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "Combined"
+      },
+      "photoshopPSDSHA256": "23b619c6cf8b36772d315131fdd058fc4c9d6c37e79edc06904f00ee5714937f",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "Combined"
+      ]
+    },
+    {
+      "id": "build991-rgb32-default-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference Default.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "Default"
+      },
+      "photoshopPSDSHA256": "a02c0ffc72240db71b4c0f4cd3df494df97663112f1549f0c8f32119e6c6b419",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "Default"
+      ]
+    },
+    {
+      "id": "build991-rgb32-density-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference Density.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "Density"
+      },
+      "photoshopPSDSHA256": "a20bfe7661c403753ed9ad66d068c175a308200c2330aa9aa280bd84c0e34c35",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "Density"
+      ]
+    },
+    {
+      "id": "build991-rgb32-feather-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference Feather.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "Feather"
+      },
+      "photoshopPSDSHA256": "2fdd1b8aba478ab6de26f7d5b71f091ea2ee1977a3d6c1f1c5bd2855338ed31f",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "Feather"
+      ]
+    },
+    {
+      "id": "build991-rgb32-hole-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference Hole.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "Hole"
+      },
+      "photoshopPSDSHA256": "b8d867ebbf01b07c7b6be4e7161fff4e1385658720e87c3b487858e27126eb0a",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "Hole"
+      ]
+    },
+    {
+      "id": "build991-rgb32-rectangular-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference Rectangular.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "Rectangular"
+      },
+      "photoshopPSDSHA256": "c05cde12db2b8b6bc2bffb1f0564e911ab519a1914d88d569203516fdd13695f",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "Rectangular"
+      ]
+    },
+    {
+      "id": "build991-rgb32-wide-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference Wide.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "Wide"
+      },
+      "photoshopPSDSHA256": "ce679edf56e77c9d840646f0918bb6460b5649b1670b6e56c49506158df0a088",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "Wide"
+      ]
+    },
+    {
+      "id": "build991-rgb32-concavefeather12p25-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference ConcaveFeather12p25.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "ConcaveFeather12p25"
+      },
+      "photoshopPSDSHA256": "26ef59c34e793a2ab66726eeb8eb249cb617d9af00f22597ddf6f95d4612a02f",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "ConcaveFeather12p25"
+      ]
+    },
+    {
+      "id": "build991-rgb32-concavefeather12p5-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference ConcaveFeather12p5.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "ConcaveFeather12p5"
+      },
+      "photoshopPSDSHA256": "53868130716cf58f987c53489119cd34af9c4d2806f38899f1d24346d80b6456",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "ConcaveFeather12p5"
+      ]
+    },
+    {
+      "id": "build991-rgb32-concavefeather13-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference ConcaveFeather13.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "ConcaveFeather13"
+      },
+      "photoshopPSDSHA256": "33b95dd1d8eb8152b1da0f1d484bd1bb03be9cb27e9c55447407b420a05a2b3d",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "ConcaveFeather13"
+      ]
+    },
+    {
+      "id": "build991-rgb32-concavefeather2p25-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference ConcaveFeather2p25.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "ConcaveFeather2p25"
+      },
+      "photoshopPSDSHA256": "2aed3da22bbe974532c7f83310f296210f7ff8cd03faf3b49e594bde9b53f35a",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "ConcaveFeather2p25"
+      ]
+    },
+    {
+      "id": "build991-rgb32-plainfeather12p25-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference PlainFeather12p25.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "PlainFeather12p25"
+      },
+      "photoshopPSDSHA256": "ef6bd627c69628de1a8c86a019d67c9c2ae278db5ac2ea65d435aada578fdb64",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "PlainFeather12p25"
+      ]
+    },
+    {
+      "id": "build991-rgb32-rectanglefeather12p25-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference RectangleFeather12p25.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "RectangleFeather12p25"
+      },
+      "photoshopPSDSHA256": "f1b8c87708e9d35d576711f294ddededa218104d6c62cec43ff42c7c80717108",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "RectangleFeather12p25"
+      ]
+    },
+    {
+      "id": "build991-rgb32-rectanglefeather12p5-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference RectangleFeather12p5.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "RectangleFeather12p5"
+      },
+      "photoshopPSDSHA256": "20799bd723714692aa11ee820846e1fb44071e5206b8f227d75cc0dc9b4389d5",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "RectangleFeather12p5"
+      ]
+    },
+    {
+      "id": "build991-rgb32-rectanglefeather13-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference RectangleFeather13.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "RectangleFeather13"
+      },
+      "photoshopPSDSHA256": "18469af4bc616a7e2d33cb3f67f850b8d826072fae358264cbeb62ebd3857e1c",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "RectangleFeather13"
+      ]
+    },
+    {
+      "id": "build991-rgb32-rectanglefeather3p5-editable-psd",
+      "build": 991,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from both optimized builds.",
+      "source": "Owned 100 \u00d7 100 RGB32 vector-mask reference RectangleFeather3p5.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "reference": "RectangleFeather3p5"
+      },
+      "photoshopPSDSHA256": "cd30323fe741013c0f322f525217d741fa92555f3ae9240a893f0e9c3a99a495",
+      "receipt": "SOURCE_PUBLICATION_991.json",
+      "receiptResult": [
+        "outputAudit",
+        "RectangleFeather3p5"
+      ]
     }
   ]
 }

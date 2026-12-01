@@ -1009,7 +1009,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 988 | 2026-12-01 | [Preview Shape Blur through editable vector masks](#dev-step-988) |
 | 989 | 2026-12-01 | [Retain saved RGB16 vector mask samples](#dev-step-989) |
 | 990 | 2026-12-01 | [Retain saved RGB32 vector mask samples](#dev-step-990) |
+| 991 | 2026-12-01 | [Match more saved RGB32 vector feather settings](#dev-step-991) |
 <!-- history-index:end -->
+
+<a id="dev-step-991"></a>
+
+## 2026-12-01 — Step 991 — Match more saved RGB32 vector feather settings
+
+Photato now applies the measured Float32 feather and density arithmetic at additional radius settings for saved RGB32 vector masks.
+
+Both optimized builds preserved 62,469 saved coverage samples. Across 21 Photoshop references, 209,715 of 210,000 RGBA pixels matched exactly. The 12.25 px case at 72% density improved from zero to 9,998 of 10,000 exact pixels.
+
+Five translated viewports on a 300,000 × 300,000 document reproduced all 50,000 samples. Editable paths without a saved mask plane and the remaining feather sample differences are open.
+
+Both Mac architectures passed 998 selected checks. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `44959c3ed9e60d18a3b5ce633f8053a90a217961e0531b198c2435145f86542a`.
+
+**Development progress.** 25d 17h 11m 44s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-991) · [Qualification](SOURCE_PUBLICATION_991.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-990"></a>
 

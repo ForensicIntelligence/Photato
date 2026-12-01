@@ -74,10 +74,11 @@ public struct MaskSampler: Sendable {
     mask = source
     sourceToDocument = .translation(Double(x), Double(y))
     usesRGB16Density = source.depth == .u16
-    usesRGB32Density = usesRGB32FolderMath && source.depth == .f32
+    let floatWindows = AreaMaskFeather.rgb32VectorSquareWindows(at: vector.feather) != nil
+    usesRGB32Density = source.depth == .f32 && (usesRGB32FolderMath || floatWindows || vector.feather == 0)
     let maskDepth: PixelDepth? = if usesRGB16Density { .u16 }
       else if rgb8 { .u8 }
-      else if usesRGB32Density || (source.depth == .f32 && vector.feather == 2.5) { .f32 }
+      else if usesRGB32Density { .f32 }
       else { nil }
     let result = vector.feather > 0
       ? FeatheredMask(vectorPlane: FeatherSamplePlane(source), radius: vector.feather,

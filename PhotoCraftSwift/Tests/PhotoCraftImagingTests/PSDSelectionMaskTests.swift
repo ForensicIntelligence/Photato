@@ -1407,6 +1407,39 @@ extension PSDSelectionMaskTests {
     }
   }
 
+  func testRGB32SavedVectorFeatherKeepsMeasuredSupportAndSamples() throws {
+    var stored = try Surface(width: 3, height: 3, depth: .f32, fill: .black)
+    stored.setPixel(x: 1, y: 1, .white)
+    // Alpha words from Photoshop RGB32 PSDs saved with a one-pixel vector mask.
+    let references: [(radius: Double, reach: Int, center: UInt32, edge: UInt32, corner: UInt32)] = [
+      (2.25, 6, 0x3cdd8721, 0x3a3f9776, 0x37a5b36e),
+      (3.5, 10, 0x3c37d746, 0x38d7e2f7, 0x357d84a9),
+      (12.25, 39, 0x3a753a8c, 0x334b130c, 0x2c282a95),
+      (12.5, 38, 0x3a6a2bd9, 0x34cd6386, 0x2f3424dc),
+      (13, 40, 0x3a5c2017, 0x3483b3c5, 0x2e9d98ab),
+    ]
+    for reference in references {
+      var mask = VectorMask()
+      mask.feather = reference.radius
+      let sampler = MaskSampler(vectorCoverage: stored, mask: mask, x: 49, y: 49,
+        outside: 0, rgb8: false)
+      let center = 50.5
+      let edge = center + Double(reference.reach)
+      let label = "\(reference.radius) px vector feather"
+      XCTAssertEqual(sampler.coverage(x: center, y: center).bitPattern, reference.center, label)
+      XCTAssertEqual(sampler.coverage(x: edge, y: center).bitPattern, reference.edge, label)
+      XCTAssertEqual(sampler.coverage(x: edge, y: edge).bitPattern, reference.corner, label)
+      XCTAssertEqual(sampler.coverage(x: edge + 1, y: center), 0, label)
+    }
+
+    var attenuated = VectorMask()
+    attenuated.density = Float(219) / 255
+    attenuated.feather = 3.5
+    let sampler = MaskSampler(vectorCoverage: stored, mask: attenuated, x: 49, y: 49,
+      outside: 0, rgb8: false)
+    XCTAssertEqual(sampler.coverage(x: 0.5, y: 0.5).bitPattern, 0x3e10908c)
+  }
+
   private func checkRasterVectorChannel(depth: PixelDepth) throws {
     let width = 64, height = 64
     var captured = try Surface(width: 17, height: 13, depth: depth, fill: .white)

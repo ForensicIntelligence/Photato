@@ -1,3 +1,17 @@
+## 2026-12-01 — Step 991 — Match more saved RGB32 vector feather settings
+
+Photato now applies the measured Float32 feather and density arithmetic at additional radius settings for saved RGB32 vector masks.
+
+Both optimized builds preserved 62,469 saved coverage samples. Across 21 Photoshop references, 209,715 of 210,000 RGBA pixels matched exactly. The 12.25 px case at 72% density improved from zero to 9,998 of 10,000 exact pixels.
+
+Five translated viewports on a 300,000 × 300,000 document reproduced all 50,000 samples. Editable paths without a saved mask plane and the remaining feather sample differences are open.
+
+Both Mac architectures passed 998 selected checks. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `44959c3ed9e60d18a3b5ce633f8053a90a217961e0531b198c2435145f86542a`.
+
+**Development progress.** 25d 17h 11m 44s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-991) · [Qualification](SOURCE_PUBLICATION_991.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-12-01 — Step 990 — Retain saved RGB32 vector mask samples
 
 Photato now retains Photoshop’s stored vector-mask coverage when opening supported RGB16 and RGB32 pixel layers in PSD and PSB.
@@ -5005,13 +5019,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:990 -->
+<!-- current-status-step:991 -->
 
-Photato now retains Photoshop’s stored vector-mask coverage when opening supported RGB16 and RGB32 pixel layers in PSD and PSB.
+Photato now applies the measured Float32 feather and density arithmetic at additional radius settings for saved RGB32 vector masks.
 
-Both optimized slices preserved all 24,966 stored RGB32 mask samples. Five owned PSDs matched all 50,000 RGBA pixels. The unfeathered path without a saved plane matched 9,809 of 10,000 pixels. A separate 12.25 px feather case kept the raw mask samples and still differed in the merged result.
+Both optimized builds preserved 62,469 saved coverage samples. Across 21 Photoshop references, 209,715 of 210,000 RGBA pixels matched exactly. The 12.25 px case at 72% density improved from zero to 9,998 of 10,000 exact pixels.
 
-[Qualification](SOURCE_PUBLICATION_990.md).
+[Development record](DEVLOG.md#dev-step-991) · [Qualification](SOURCE_PUBLICATION_991.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6207,6 +6221,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 988 | [Preview Shape Blur through editable vector masks](DEVLOG.md#dev-step-988) |
 | 2026-12-01 | 989 | [Retain saved RGB16 vector mask samples](DEVLOG.md#dev-step-989) |
 | 2026-12-01 | 990 | [Retain saved RGB32 vector mask samples](DEVLOG.md#dev-step-990) |
+| 2026-12-01 | 991 | [Match more saved RGB32 vector feather settings](DEVLOG.md#dev-step-991) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

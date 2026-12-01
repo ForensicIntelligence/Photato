@@ -1,0 +1,684 @@
+{
+  "build": 991,
+  "base": "7dce1852d29c2b24dc5da5e7475be03ce55ddab2",
+  "baseSourceBuild": 990,
+  "inputCount": 10271,
+  "inputDigest": "f1c5d02f83d21564ba69bfc2c55dc811b81e04dcc31a81f4b1c0bb5ac4eb0829",
+  "changedSource": [
+    "PhotoCraftSwift/Sources/PhotoCraftCore/AreaMaskFeather.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/LayerMask.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/PSDSelectionMaskTests.swift",
+    "PhotoCraftSwift/scripts/Info.plist"
+  ],
+  "developmentProgress": {
+    "recordedWorkSeconds": 2221904,
+    "desktopParityEstimatePercent": 55
+  },
+  "qualification": {
+    "arm64": {
+      "architecture": "arm64",
+      "expected": 998,
+      "passed": 998,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "fa9410a73649c1cae6abf5c549688c93ba1f71cbb39ba008ffd02af6e2b9e4df"
+    },
+    "x86_64": {
+      "architecture": "x86_64",
+      "expected": 998,
+      "passed": 998,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "26a3aaa152c23092fb9a2af2085b457f721d93d5be0bfc4bc37d4ff0ae1a8596"
+    }
+  },
+  "preview": {
+    "build": 991,
+    "archive": "Photato-universal.zip",
+    "archiveSHA256": "44959c3ed9e60d18a3b5ce633f8053a90a217961e0531b198c2435145f86542a",
+    "archiveBytes": 104441515,
+    "gitPath": "downloads/Photato-universal.zip",
+    "bundleID": "ca.forensicintelligence.photato.preview",
+    "signing": "ad-hoc",
+    "localSymbolsStripped": true,
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "minimumSystemVersion": "14.0",
+    "configuration": "Release",
+    "release": false,
+    "binarySHA256": "802b77d52085521b03be4d50581e974d1173bcea59cfb6f535fdedb728da1fd6",
+    "architectureInputsSHA256": {
+      "arm64": "4ea339fca50918860517d035187c3cf38e6606a309f039fb3e7fab3442465e91",
+      "x86_64": "bc14daab1ca422dd61d9cab76fb069e5649853c872e8afc6bacca3f77643b9ab"
+    },
+    "extractedSignatureVerified": true,
+    "bundledModelSHA256": {
+      "LocalUpscale": {
+        "metadata.json": "9ccc4468cadcdcdad6034c71511d52c6be724a5fe67b9cc9f4637dbbdb90254f",
+        "model.mil": "0e23b10f4e0cd4ff1776254a978c974cfbe1f916212fa0286ec63b395e38c576",
+        "coremldata.bin": "8a7ca045b236629a9aaed14124f8b909dce02bb0fbaac031ebf0fa725af71b33",
+        "weights/weight.bin": "7a6088b2ee537938f380b9049fae2b85dad57b251d047ab8f5afd256417838ec",
+        "analytics/coremldata.bin": "505068f4bebac2a0637876384103e5367fa57011edacb17801943d40da2c48d6",
+        "LocalUpscale.provenance.json": "d204b4859fe2c0cbe0c20bb1a4b54061a10e04637e2a451ae7ee5fd67d249690"
+      },
+      "PeopleParts": {
+        "metadata.json": "364e57315a21c784e53576717afc834e08e3b8c22dab19a2b9cdd5cdda129202",
+        "model.mil": "32ff0a5d0d8803f678444f8e4b790c2c32718bda969a82008b6d9dc517604d98",
+        "coremldata.bin": "840dbc62cb8bf33fb949579d6e856a33a2019fcdf896afeb5939c2563a2bae5d",
+        "weights/weight.bin": "e0c69dd23a85bb83e43e20068dcc2487f5e30e4fb85eaed9895ca82eac72c133",
+        "analytics/coremldata.bin": "468e072fd5d57d956ce7d56b2f3635a0ec243b38b8b9e68ce44eae1013b41e18",
+        "PeopleParts.provenance.json": "22948c270001a006199c6d74da52fda51c7de472a98c2ab4244ddf77483e4e86"
+      },
+      "SkySegSmall": {
+        "metadata.json": "53a706e654cf9d2ee5ef01fa8d49c8ac4868f1d487c358612036c18b81bb9592",
+        "model.mil": "418875001c7f6fed0fa78951c9229f24f097fc5c044cf8074d6d16a7d6320630",
+        "coremldata.bin": "89cfe1b5ac6bf1627e9636cfe456e424da573c4786677e89290f805005e4155c",
+        "weights/weight.bin": "5df3feebcc15a77480fabb9896b96036e5acc38dc043af414f09dc5b1d296efb",
+        "analytics/coremldata.bin": "8f2ada55cc68a5aba1aa13687175988c9ee4529e282a2f1557e661f8bcd195ad",
+        "SkySegSmall.provenance.json": "be03fb96a0999b5f0018b5378888d833d5d0ca24b84c0abc732dc7dad4356073",
+        "LICENSE-SkySeg": "d5bf18adf43d9688ed2908a916fe707882acc844cb51a393c91213d87bbf43ca"
+      },
+      "LandscapeSmall": {
+        "metadata.json": "bbbb5dc89f448797553c3e75dbe208695bb5d54e29de6db7ee9d4d10f5bbe7c6",
+        "model.mil": "a5d09efebf2beb4ea8c9d7468adc2647ae0ac117f4d2eb7b9de72cc74bb84c15",
+        "coremldata.bin": "f19e211737fa7a6cfe8d25c586af5b8d53035d539ea03d8631c2023b47fece53",
+        "weights/weight.bin": "aecf8cb605b1af21e8e0b241e19af504a30223b3bf971f767435314fb3f5477e",
+        "analytics/coremldata.bin": "ec1955226e20725b34abfef2cae3ca6a6c04806241a74e11ee31434980d49a2b",
+        "LandscapeSmall.provenance.json": "c0a492c6681b3ec0a45cc5054198d00b6e1c5cc330452eac7290adbe7515c7fa",
+        "LICENSE-EoMT": "0299d15a2f1a7f03c2577fecb7bac793ac558a29e89bec9f6bddf29c850a2812",
+        "LICENSE-DINOv2": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+      }
+    },
+    "verifiedEntitlementArchs": [
+      "arm64",
+      "x86_64"
+    ],
+    "relatedRAWXMPType": "org.photato.camera-raw-xmp",
+    "archiveMethod": "ditto with libdeflate level-10 executable and level-9 Deflate resources",
+    "previousCommit": "7dce1852d29c2b24dc5da5e7475be03ce55ddab2"
+  },
+  "offscreenLaunch": {
+    "arm64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "97bbcf6a4ff9559b32b7b72d2a2122a6a39d0bafc445dfd9b8fef54e508af63e"
+    },
+    "x86_64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "7413d64d3a07461cadae028968ba5361de12438e92321c2946a33eef9f7c10a9"
+    }
+  },
+  "vectorFeather": {
+    "build": 991,
+    "inputDigest": "f1c5d02f83d21564ba69bfc2c55dc811b81e04dcc31a81f4b1c0bb5ac4eb0829",
+    "lanes": {
+      "arm64": {
+        "productionSHA256": "4ea339fca50918860517d035187c3cf38e6606a309f039fb3e7fab3442465e91",
+        "testExecutableSHA256": "fa9410a73649c1cae6abf5c549688c93ba1f71cbb39ba008ffd02af6e2b9e4df",
+        "vectorPSD32": {
+          "Pixel2p5": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 9,
+            "rgbaExact": 10000
+          },
+          "Pixel2p25": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 9,
+            "rgbaExact": 10000
+          },
+          "Pixel3p5": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 9,
+            "rgbaExact": 10000
+          },
+          "Pixel12p5": {
+            "alphaExact": 9972,
+            "maxAlphaError": 7.275957614183426e-12,
+            "pixels": 10000,
+            "preservedCoverageSamples": 9,
+            "rgbaExact": 9972
+          },
+          "Pixel12p25": {
+            "alphaExact": 9912,
+            "maxAlphaError": 3.637978807091713e-12,
+            "pixels": 10000,
+            "preservedCoverageSamples": 9,
+            "rgbaExact": 9912
+          },
+          "Pixel13": {
+            "alphaExact": 9966,
+            "maxAlphaError": 7.275957614183426e-12,
+            "pixels": 10000,
+            "preservedCoverageSamples": 9,
+            "rgbaExact": 9966
+          },
+          "Combined": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Default": {
+            "alphaExact": 9809,
+            "maxAlphaError": 0.011764734983444214,
+            "pixels": 10000,
+            "preservedCoverageSamples": 0,
+            "rgbaExact": 9809
+          },
+          "Density": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Feather": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Hole": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Rectangular": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Wide": {
+            "alphaExact": 9998,
+            "maxAlphaError": 5.960464477539063e-08,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 9998
+          },
+          "ConcaveFeather2p25": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "ConcaveFeather12p5": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "ConcaveFeather12p25": {
+            "alphaExact": 9956,
+            "maxAlphaError": 7.450580596923828e-09,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 9956
+          },
+          "ConcaveFeather13": {
+            "alphaExact": 9957,
+            "maxAlphaError": 5.960464477539063e-08,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 9957
+          },
+          "PlainFeather12p25": {
+            "alphaExact": 9975,
+            "maxAlphaError": 2.9802322387695312e-08,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 9975
+          },
+          "RectangleFeather3p5": {
+            "alphaExact": 9998,
+            "maxAlphaError": 5.960464477539063e-08,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 9998
+          },
+          "RectangleFeather12p5": {
+            "alphaExact": 9986,
+            "maxAlphaError": 2.9802322387695312e-08,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 9986
+          },
+          "RectangleFeather12p25": {
+            "alphaExact": 9999,
+            "maxAlphaError": 5.960464477539063e-08,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 9999
+          },
+          "RectangleFeather13": {
+            "alphaExact": 9996,
+            "maxAlphaError": 5.960464477539063e-08,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 9996
+          }
+        },
+        "maximumCanvas": {
+          "logicalCanvasWidth": 300000,
+          "viewports": [
+            {
+              "allocatedOutputBytes": 393216,
+              "exactPixels": 10000,
+              "name": "ConcaveFeather2p25"
+            },
+            {
+              "allocatedOutputBytes": 393216,
+              "exactPixels": 10000,
+              "name": "RectangleFeather3p5"
+            },
+            {
+              "allocatedOutputBytes": 393216,
+              "exactPixels": 10000,
+              "name": "ConcaveFeather12p25"
+            },
+            {
+              "allocatedOutputBytes": 393216,
+              "exactPixels": 10000,
+              "name": "ConcaveFeather12p5"
+            },
+            {
+              "allocatedOutputBytes": 393216,
+              "exactPixels": 10000,
+              "name": "RectangleFeather13"
+            }
+          ]
+        }
+      },
+      "x86_64": {
+        "productionSHA256": "bc14daab1ca422dd61d9cab76fb069e5649853c872e8afc6bacca3f77643b9ab",
+        "testExecutableSHA256": "26a3aaa152c23092fb9a2af2085b457f721d93d5be0bfc4bc37d4ff0ae1a8596",
+        "vectorPSD32": {
+          "Pixel2p5": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 9,
+            "rgbaExact": 10000
+          },
+          "Pixel2p25": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 9,
+            "rgbaExact": 10000
+          },
+          "Pixel3p5": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 9,
+            "rgbaExact": 10000
+          },
+          "Pixel12p5": {
+            "alphaExact": 9972,
+            "maxAlphaError": 7.275957614183426e-12,
+            "pixels": 10000,
+            "preservedCoverageSamples": 9,
+            "rgbaExact": 9972
+          },
+          "Pixel12p25": {
+            "alphaExact": 9912,
+            "maxAlphaError": 3.637978807091713e-12,
+            "pixels": 10000,
+            "preservedCoverageSamples": 9,
+            "rgbaExact": 9912
+          },
+          "Pixel13": {
+            "alphaExact": 9966,
+            "maxAlphaError": 7.275957614183426e-12,
+            "pixels": 10000,
+            "preservedCoverageSamples": 9,
+            "rgbaExact": 9966
+          },
+          "Combined": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Default": {
+            "alphaExact": 9809,
+            "maxAlphaError": 0.011764734983444214,
+            "pixels": 10000,
+            "preservedCoverageSamples": 0,
+            "rgbaExact": 9809
+          },
+          "Density": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Feather": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Hole": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Rectangular": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Wide": {
+            "alphaExact": 9998,
+            "maxAlphaError": 5.960464477539063e-08,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 9998
+          },
+          "ConcaveFeather2p25": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "ConcaveFeather12p5": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "ConcaveFeather12p25": {
+            "alphaExact": 9956,
+            "maxAlphaError": 7.450580596923828e-09,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 9956
+          },
+          "ConcaveFeather13": {
+            "alphaExact": 9957,
+            "maxAlphaError": 5.960464477539063e-08,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 9957
+          },
+          "PlainFeather12p25": {
+            "alphaExact": 9975,
+            "maxAlphaError": 2.9802322387695312e-08,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 9975
+          },
+          "RectangleFeather3p5": {
+            "alphaExact": 9998,
+            "maxAlphaError": 5.960464477539063e-08,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 9998
+          },
+          "RectangleFeather12p5": {
+            "alphaExact": 9986,
+            "maxAlphaError": 2.9802322387695312e-08,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 9986
+          },
+          "RectangleFeather12p25": {
+            "alphaExact": 9999,
+            "maxAlphaError": 5.960464477539063e-08,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 9999
+          },
+          "RectangleFeather13": {
+            "alphaExact": 9996,
+            "maxAlphaError": 5.960464477539063e-08,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 9996
+          }
+        },
+        "maximumCanvas": {
+          "logicalCanvasWidth": 300000,
+          "viewports": [
+            {
+              "allocatedOutputBytes": 393216,
+              "exactPixels": 10000,
+              "name": "ConcaveFeather2p25"
+            },
+            {
+              "allocatedOutputBytes": 393216,
+              "exactPixels": 10000,
+              "name": "RectangleFeather3p5"
+            },
+            {
+              "allocatedOutputBytes": 393216,
+              "exactPixels": 10000,
+              "name": "ConcaveFeather12p25"
+            },
+            {
+              "allocatedOutputBytes": 393216,
+              "exactPixels": 10000,
+              "name": "ConcaveFeather12p5"
+            },
+            {
+              "allocatedOutputBytes": 393216,
+              "exactPixels": 10000,
+              "name": "RectangleFeather13"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "outputAudit": {
+    "Pixel12p25": {
+      "pixels": 10000,
+      "exactPixels": 9912,
+      "affectedPixels": 10000,
+      "affectedExactPixels": 9912,
+      "maximumComponentError": 3.637978807091713e-12,
+      "adobePSDSHA256": "b286421f85f64f85b437dcefe5c149a3498459e9e8f11986822478c8ea156fed"
+    },
+    "Pixel12p5": {
+      "pixels": 10000,
+      "exactPixels": 9972,
+      "affectedPixels": 10000,
+      "affectedExactPixels": 9972,
+      "maximumComponentError": 7.275957614183426e-12,
+      "adobePSDSHA256": "d1e1a8c2ea4a257648155759cad0124a0316a66ac6dedfe0024b7425fad11413"
+    },
+    "Pixel13": {
+      "pixels": 10000,
+      "exactPixels": 9966,
+      "affectedPixels": 10000,
+      "affectedExactPixels": 9966,
+      "maximumComponentError": 7.275957614183426e-12,
+      "adobePSDSHA256": "bcb5df56855838931843ef5a1b75609f077f7503e06a4a3e63f47bab88558c41"
+    },
+    "Pixel2p25": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "affectedPixels": 10000,
+      "affectedExactPixels": 10000,
+      "maximumComponentError": 0.0,
+      "adobePSDSHA256": "54269c2fa9bbfa227503ab18160e4d1d66182e55a3f4a9d413fd362fcb9398f8"
+    },
+    "Pixel2p5": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "affectedPixels": 10000,
+      "affectedExactPixels": 10000,
+      "maximumComponentError": 0.0,
+      "adobePSDSHA256": "11ec14119e33d400f069393ffecedf497475ec609a6324db8c50f2ade85b46a2"
+    },
+    "Pixel3p5": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "affectedPixels": 10000,
+      "affectedExactPixels": 10000,
+      "maximumComponentError": 0.0,
+      "adobePSDSHA256": "d6f03fcca530ba2458302763411bdde658db053f96c6a1199de197ea01d2f0f3"
+    },
+    "Combined": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "affectedPixels": 9079,
+      "affectedExactPixels": 9079,
+      "maximumComponentError": 0.0,
+      "adobePSDSHA256": "23b619c6cf8b36772d315131fdd058fc4c9d6c37e79edc06904f00ee5714937f"
+    },
+    "Default": {
+      "pixels": 10000,
+      "exactPixels": 9809,
+      "affectedPixels": 7659,
+      "affectedExactPixels": 7468,
+      "maximumComponentError": 0.011764764785766602,
+      "adobePSDSHA256": "a02c0ffc72240db71b4c0f4cd3df494df97663112f1549f0c8f32119e6c6b419"
+    },
+    "Density": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "affectedPixels": 7659,
+      "affectedExactPixels": 7659,
+      "maximumComponentError": 0.0,
+      "adobePSDSHA256": "a20bfe7661c403753ed9ad66d068c175a308200c2330aa9aa280bd84c0e34c35"
+    },
+    "Feather": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "affectedPixels": 9079,
+      "affectedExactPixels": 9079,
+      "maximumComponentError": 0.0,
+      "adobePSDSHA256": "2fdd1b8aba478ab6de26f7d5b71f091ea2ee1977a3d6c1f1c5bd2855338ed31f"
+    },
+    "Hole": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "affectedPixels": 9810,
+      "affectedExactPixels": 9810,
+      "maximumComponentError": 0.0,
+      "adobePSDSHA256": "b8d867ebbf01b07c7b6be4e7161fff4e1385658720e87c3b487858e27126eb0a"
+    },
+    "Rectangular": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "affectedPixels": 7855,
+      "affectedExactPixels": 7855,
+      "maximumComponentError": 0.0,
+      "adobePSDSHA256": "c05cde12db2b8b6bc2bffb1f0564e911ab519a1914d88d569203516fdd13695f"
+    },
+    "Wide": {
+      "pixels": 10000,
+      "exactPixels": 9998,
+      "affectedPixels": 10000,
+      "affectedExactPixels": 9998,
+      "maximumComponentError": 5.960464477539063e-08,
+      "adobePSDSHA256": "ce679edf56e77c9d840646f0918bb6460b5649b1670b6e56c49506158df0a088"
+    },
+    "ConcaveFeather12p25": {
+      "pixels": 10000,
+      "exactPixels": 9956,
+      "affectedPixels": 10000,
+      "affectedExactPixels": 9956,
+      "maximumComponentError": 7.450580596923828e-09,
+      "adobePSDSHA256": "26ef59c34e793a2ab66726eeb8eb249cb617d9af00f22597ddf6f95d4612a02f"
+    },
+    "ConcaveFeather12p5": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "affectedPixels": 10000,
+      "affectedExactPixels": 10000,
+      "maximumComponentError": 0.0,
+      "adobePSDSHA256": "53868130716cf58f987c53489119cd34af9c4d2806f38899f1d24346d80b6456"
+    },
+    "ConcaveFeather13": {
+      "pixels": 10000,
+      "exactPixels": 9957,
+      "affectedPixels": 10000,
+      "affectedExactPixels": 9957,
+      "maximumComponentError": 5.960464477539063e-08,
+      "adobePSDSHA256": "33b95dd1d8eb8152b1da0f1d484bd1bb03be9cb27e9c55447407b420a05a2b3d"
+    },
+    "ConcaveFeather2p25": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "affectedPixels": 9666,
+      "affectedExactPixels": 9666,
+      "maximumComponentError": 0.0,
+      "adobePSDSHA256": "2aed3da22bbe974532c7f83310f296210f7ff8cd03faf3b49e594bde9b53f35a"
+    },
+    "PlainFeather12p25": {
+      "pixels": 10000,
+      "exactPixels": 9975,
+      "affectedPixels": 10000,
+      "affectedExactPixels": 9975,
+      "maximumComponentError": 5.960464477539063e-08,
+      "adobePSDSHA256": "ef6bd627c69628de1a8c86a019d67c9c2ae278db5ac2ea65d435aada578fdb64"
+    },
+    "RectangleFeather12p25": {
+      "pixels": 10000,
+      "exactPixels": 9999,
+      "affectedPixels": 10000,
+      "affectedExactPixels": 9999,
+      "maximumComponentError": 5.960464477539063e-08,
+      "adobePSDSHA256": "f1b8c87708e9d35d576711f294ddededa218104d6c62cec43ff42c7c80717108"
+    },
+    "RectangleFeather12p5": {
+      "pixels": 10000,
+      "exactPixels": 9986,
+      "affectedPixels": 10000,
+      "affectedExactPixels": 9986,
+      "maximumComponentError": 5.960464477539063e-08,
+      "adobePSDSHA256": "20799bd723714692aa11ee820846e1fb44071e5206b8f227d75cc0dc9b4389d5"
+    },
+    "RectangleFeather13": {
+      "pixels": 10000,
+      "exactPixels": 9996,
+      "affectedPixels": 10000,
+      "affectedExactPixels": 9996,
+      "maximumComponentError": 5.960464477539063e-08,
+      "adobePSDSHA256": "18469af4bc616a7e2d33cb3f67f850b8d826072fae358264cbeb62ebd3857e1c"
+    },
+    "RectangleFeather3p5": {
+      "pixels": 10000,
+      "exactPixels": 9998,
+      "affectedPixels": 8383,
+      "affectedExactPixels": 8381,
+      "maximumComponentError": 5.960464477539063e-08,
+      "adobePSDSHA256": "cd30323fe741013c0f322f525217d741fa92555f3ae9240a893f0e9c3a99a495"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 990.** Preserve saved RGB16 and RGB32 vector masks. [Qualification](docs/SOURCE_PUBLICATION_990.md).
+**Source checkpoint 991.** Match more saved RGB32 vector feather settings. [Qualification](docs/SOURCE_PUBLICATION_991.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 
