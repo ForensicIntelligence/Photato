@@ -24,12 +24,29 @@ package enum NormalRasterPreview {
     }
   }
 
+  private enum SingleRasterCopy {
+    case allowed, disabled, uncertain
+  }
+
+  private static func singleRasterCopy(_ layer: Layer, edited: Surface?) throws -> SingleRasterCopy {
+    guard layer.opacity == 1, case let .raster(source) = layer.content else { return .disabled }
+    if layer.mask != nil, try !MaskSampler(layer: layer).hasFullCoverageAtStoredCenters() { return .disabled }
+    if try source.isOpaque() { return .allowed }
+    return edited == nil ? .disabled : .uncertain
+  }
+
   package static func composite(_ document: CraftDocument, region: IntRect, replacing layerID: UUID,
     with edited: Surface?) throws -> Surface?
   {
     let layers = document.layers.filter { $0.visible && $0.opacity > 0 }
     let paged = document.width > Surface.maximumDensePixels / document.height
     let usesPagedMaskComposition = paged && layers.contains(where: { $0.mask != nil })
+    let singleCopy: SingleRasterCopy
+    if usesPagedMaskComposition, layers.count == 1, let layer = layers.first {
+      singleCopy = try singleRasterCopy(layer, edited: edited)
+    } else {
+      singleCopy = .allowed
+    }
     let alpha = document.depth == .f32
       ? try alphaFacts(document, layers: layers, target: layerID, edited: edited, paged: paged) : nil
 
@@ -70,10 +87,22 @@ package enum NormalRasterPreview {
         return local
       }
       patch.activeLayerID = layerID
+      func sparse(_ facts: RGB32NormalRenderer.AlphaFacts? = nil) throws -> Surface? {
+        let result = try SparseCanvasRenderer.composite(patch, alphaFacts: facts,
+          permitsSingleOpaqueCopy: singleCopy != .disabled)
+        if singleCopy == .uncertain {
+          // A viewport with opaque samples can still have a translucent full
+          // layer. Show it early only when both sparse paths give these bits.
+          let blended = try SparseCanvasRenderer.composite(patch, alphaFacts: facts,
+            permitsSingleOpaqueCopy: false)
+          guard result == blended else { return nil }
+        }
+        return result
+      }
       let composite: Surface
       if let alpha {
         func render(_ facts: RGB32NormalRenderer.AlphaFacts) throws -> Surface? {
-          if paged { return try SparseCanvasRenderer.composite(patch, alphaFacts: facts) }
+          if paged { return try sparse(facts) }
           let patchRegion = IntRect(x: 0, y: 0, width: patch.width, height: patch.height)
           return try RGB32NormalRenderer.composite(patch, over: Renderer.emptyCanvas(patch),
             region: patchRegion, alphaFacts: facts)
@@ -84,8 +113,8 @@ package enum NormalRasterPreview {
       } else if usesPagedMaskComposition {
         // This path applies the mask before composing the stored raster
         // samples. Keep the original document's depth and rounding order.
-        guard let paged = try SparseCanvasRenderer.composite(patch) else { return nil }
-        composite = paged
+        guard let projected = try sparse() else { return nil }
+        composite = projected
       } else {
         composite = try Renderer.composite(patch)
       }

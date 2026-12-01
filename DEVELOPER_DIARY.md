@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **982** · The 10 most recent entries, newest first.
+Source build **983** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 983 — Match the Shape Blur preview for a single masked layer
+
+The early Shape Blur preview now accounts for an editable pixel mask on a single large raster layer.
+
+The viewport keeps the edited pixels and the mask separate. It uses full-layer opacity facts so a dark mask sample outside the viewport still selects the same compositing path as Apply. The AppKit check compared stored and displayed samples at all three RGB depths, including sparse 300,000 × 300,000 documents. Both optimized architectures also reproduced all 12,590,081 editable RGB16 pixels in the saved Photoshop concave L case.
+
+The separate Photoshop radius-nine trapezoid still matches 57 of 303 affected pixels exactly. Feathered and vector masks, groups, clipping, and non-Normal modes use the completed composite in this build.
+
+Both optimized Mac slices passed 980 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `b17333b8473c048ca958fca133321ded2adc8771d3d5eceb768f0b30ea971ae0`.
+
+**Development progress.** 25d 14h 27m 57s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-983) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_983.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-12-01 — Step 982 — Preview RGB32 pixel masks during Shape Blur
 
@@ -129,17 +143,3 @@ Both optimized Mac slices passed 967 selected checks. The ad hoc-signed Universa
 **Development progress.** 25d 12h 2m 26s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-974) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_974.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-12-01 — Step 973 — Run Shape Blur on paged RGB documents
-
-Shape Blur now runs on paged RGB documents.
-
-The independent Photoshop 27.2.0 comparison matched all 12,590,081 editable RGB16 pixels on each optimized Mac slice, including the 103 changed pixels. The source was an owned 4,097 × 3,073 opaque impulse with a five-pixel concave L. The native filter and authenticated API were also tested on a sparse 300,000 × 300,000 canvas. The tests cover a raster layer, an editable Smart Filter, Undo and a soft selection.
-
-The large-document sheet currently displays a reduced overview. Pixel-scale viewport navigation is being qualified separately. The earlier strict triangle and trapezoid differences remain, and fully populated maximum-size layers still need throughput tests.
-
-Both optimized Mac slices passed 966 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `bd455f2750edf269a3688690413dfb85d7bb577de813d7e8f1e4fb5b8d4fe71f`.
-
-**Development progress.** 25d 11h 42m 54s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-973) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_973.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

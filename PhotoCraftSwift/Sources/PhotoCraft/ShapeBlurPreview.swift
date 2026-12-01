@@ -16,7 +16,7 @@ import SwiftUI
     let pixels: Surface
     let settings: ClassicDetailSettings
     let layer: Layer
-    let usesStack: Bool
+    let composesLayers: Bool
 
     init?(document: CraftDocument, draft: FilterDraft) {
       guard draft.filter.kind == .shapeBlur, draft.channelTarget == nil, draft.maskTarget == nil,
@@ -36,13 +36,13 @@ import SwiftUI
         pixels.width == document.width, pixels.height == document.height, pixels.depth == document.depth,
         pixels.colorEncoding == (document.depth == .f32 ? .linearRGB : .sRGB),
         let settings = draft.filter.classicDetail else { return nil }
-      let usesStack = document.layers.filter { $0.visible && $0.opacity > 0 }.count > 1
-      guard layer.mask == nil || usesStack,
-        document.layers.count == 1 || NormalRasterPreview.supports(document) else { return nil }
+      let composesLayers = layer.mask != nil || document.layers.filter { $0.visible && $0.opacity > 0 }.count > 1
+      guard (document.layers.count == 1 && !composesLayers) ||
+        NormalRasterPreview.supports(document) else { return nil }
       self.pixels = pixels
       self.settings = settings
       self.layer = layer
-      self.usesStack = usesStack
+      self.composesLayers = composesLayers
     }
 
     func render(_ request: RasterPreviewRequest, in document: CraftDocument, filtered: Bool) throws -> CGImage? {
@@ -53,7 +53,7 @@ import SwiftUI
         selection: document.selection, selectionMask: document.selectionMask,
         preserveTransparency: protectedAlpha) : nil
       let composed: Surface?
-      if usesStack {
+      if composesLayers {
         composed = try NormalRasterPreview.composite(document, region: region, replacing: layer.id, with: edited)
       } else {
         let view = try edited ?? pixels.cropped(to: region)

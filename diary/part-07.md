@@ -1,13 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## Source update — 8 November 2026, build 511
-
-Photoshop rejected our Gray32 PSD exports even though Photato could reopen them. The writer omitted HDR toning metadata for grayscale. That is fixed in the shared native and API export path.
-
-All 32 selected tests pass in Debug and both optimized architectures. Photoshop opens all eight tested PSD/PSB compression variants. A separate Float32 merged-preview difference remains. Merge Channels reference work is recorded, but that command is still in progress.
-
-[511 — Gray32 Photoshop file export](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-511) · [Validation and remaining work](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_511.md).
-
 ## Source update — 8 November 2026, build 510
 
 The diary now includes reviewed adjustment values, language/plugin audits and editable gradient profile conversion. The current workflow passes all14new tests in Debug and both optimized architectures, plus a native save/reopen check. The broader run has a known Intel failure, independently reproduced on public506; it remains required.
@@ -93,13 +85,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:982 -->
+<!-- current-status-step:983 -->
 
-Shape Blur now shows editable pixel masks in the early viewport for eligible large RGB32 Normal stacks.
+The early Shape Blur preview now accounts for an editable pixel mask on a single large raster layer.
 
-The preview preserves the mask characteristics and full-layer alpha facts used for compositing. A single nonwhite mask sample outside the viewport can affect the visible result. The new comparisons checked stored and displayed samples for dense and sparse documents against the finished Photato composite. Both optimized architectures also matched the saved Photoshop concave L case across all 12,590,081 editable RGB16 pixels.
+The viewport keeps the edited pixels and the mask separate. It uses full-layer opacity facts so a dark mask sample outside the viewport still selects the same compositing path as Apply. The AppKit check compared stored and displayed samples at all three RGB depths, including sparse 300,000 × 300,000 documents. Both optimized architectures also reproduced all 12,590,081 editable RGB16 pixels in the saved Photoshop concave L case.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-982) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_982.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-983) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_983.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1287,5 +1279,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 980 | [Preview Shape Blur inside a flat Normal raster stack](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-980) |
 | 2026-12-01 | 981 | [Keep editable pixel masks in the early Shape Blur preview](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-981) |
 | 2026-12-01 | 982 | [Preview RGB32 pixel masks during Shape Blur](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-982) |
+| 2026-12-01 | 983 | [Match the Shape Blur preview for a single masked layer](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-983) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

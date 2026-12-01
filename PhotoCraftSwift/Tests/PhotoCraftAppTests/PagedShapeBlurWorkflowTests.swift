@@ -520,6 +520,57 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
     }
   }
 
+  @MainActor func testSingleMaskedShapeBlurKeepsTheSavedMaskAndMatchesTheComposite() async throws {
+    let limit = Surface.maxDimension
+    for (width, height) in [(4097, 2053), (limit, limit)] {
+      let x = width / 2, y = height / 2
+      for depth: PixelDepth in [.u8, .u16, .f32] {
+        let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+        var pixels = try Surface(width: width, height: height, depth: depth,
+          fill: Pixel(0.237, 0.418, 0.639), colorEncoding: encoding)
+        for row in (y - 6)..<(y + 7) {
+          for col in (x - 8)..<x { pixels.setPixel(x: col, y: row, Pixel(0.792, 0.362, 0.114)) }
+        }
+        // Every viewport mask sample is white. The isolated dark sample
+        // changes the compositor selected for the full sparse document.
+        var mask = try Surface(width: width, height: height, depth: depth,
+          fill: Pixel(1, 1, 1), colorEncoding: encoding)
+        mask.setPixel(x: 0, y: 0, Pixel(0.27, 0.27, 0.27))
+        var target = Layer(name: "Masked image", content: .raster(pixels))
+        target.mask = mask
+        var document = try CraftDocument(width: width, height: height, depth: depth)
+        document.layers = [target]
+        document.activeLayerID = target.id
+        document.selection = IntRect(x: x - 10, y: y - 10, width: 24, height: 24)
+        let draft = FilterDraft(id: target.id, filter: RasterFilter(.shapeBlur))
+        let viewport = ShapeBlurPreview()
+        defer { viewport.close() }
+        viewport.prepare(document, showFiltered: true)
+        viewport.updateViewport(size: CGSize(width: 82, height: 59), backingScale: 2)
+        viewport.beginRender(document: document, draft: draft)
+        await viewport.task?.value
+        let early = try XCTUnwrap(viewport.detail, "Single mask at \(width) × \(height) at \(depth)")
+        XCTAssertTrue(early.regional)
+        let region = early.request.region
+        XCTAssertGreaterThan(region.x, 0)
+        XCTAssertGreaterThan(region.y, 0)
+        var committed = document
+        try draft.command(in: document).apply(to: &committed)
+        XCTAssertEqual(committed.layers.first?.mask, mask)
+        let full = try Renderer.composite(committed)
+        let expected = try ColorManagement.displayImage(early.request.reducing(full), in: document)
+        XCTAssertEqual(early.image.dataProvider?.data as Data?, expected.dataProvider?.data as Data?)
+        guard case let .raster(output) = committed.layers.first?.content else {
+          return XCTFail("Expected the edited raster")
+        }
+        let patch = try XCTUnwrap(NormalRasterPreview.composite(document, region: region, replacing: target.id,
+          with: output.cropped(to: region)))
+        XCTAssertEqual(try patch.rgbaData(depth: .f32, colorEncoding: encoding),
+          try full.cropped(to: region).rgbaData(depth: .f32, colorEncoding: encoding))
+      }
+    }
+  }
+
   func testRGB32StackPreviewRetainsMasksOutsideTheViewportForBothCompositors() throws {
     let limit = Surface.maxDimension
     for (width, height) in [(513, 389), (limit, limit)] {

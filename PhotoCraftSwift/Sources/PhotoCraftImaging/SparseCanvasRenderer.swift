@@ -4,7 +4,9 @@ import PhotoCraftCore
 /// Exact coordinate-independent raster stacks. Logical extent does not determine
 /// the working set: missing source and composite tiles retain an implicit value.
 enum SparseCanvasRenderer {
-  static func composite(_ d: CraftDocument, alphaFacts: RGB32NormalRenderer.AlphaFacts? = nil) throws -> Surface? {
+  static func composite(_ d: CraftDocument, alphaFacts: RGB32NormalRenderer.AlphaFacts? = nil,
+    permitsSingleOpaqueCopy: Bool = true) throws -> Surface?
+  {
     guard d.inkMode == nil, d.restrictedMode == nil, d.videoTimeline == nil,
       d.layers.allSatisfy({ !$0.isGroup && $0.parentID == nil && !$0.isClipped }) else { return nil }
     let layers = d.layers.filter { $0.visible && $0.opacity > 0 && $0.style?.restrictedChannels?.count != 3 }
@@ -47,7 +49,7 @@ enum SparseCanvasRenderer {
         var pixel=pixel;pixel.a *= coverage;return pixel
       }
     }
-    if layers.count == 1, let layer = layers.first, layer.opacity == 1, layer.blendMode == .normal,
+    if permitsSingleOpaqueCopy, layers.count == 1, let layer = layers.first, layer.opacity == 1, layer.blendMode == .normal,
       case .raster = layer.content,
       let source=sources.first,source.colorEncoding == (d.depth == .f32 ? .linearRGB : .sRGB) {
       let share = try source.allStoredSamplesSatisfy { $0.a == 1 }

@@ -122,6 +122,7 @@ final class ProjectiveSmartObjectWorkflowTests: XCTestCase {
   @MainActor func testLinkedPerspectiveFreeTransformAllowsAffineEditsAndRelinkRestoresDistort() async throws {
     let document = try reopened(linked: true)
     let store = EditorStore(document: document)
+    store.linkedSourceRegistry = LinkedSourceRegistry(persistent: false)
     defer { store.cancelTransform(); store.renderTask?.cancel() }
     let layer = try XCTUnwrap(store.activeLayer)
     let placement = try XCTUnwrap(ProjectiveArtworkFrame(layer))
