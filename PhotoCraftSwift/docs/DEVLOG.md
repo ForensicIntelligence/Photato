@@ -977,7 +977,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 956 | 2026-11-30 | [Preserve live density and feather on folder masks](#dev-step-956) |
 | 957 | 2026-11-30 | [Match the tested folder-mask feather range](#dev-step-957) |
 | 958 | 2026-11-30 | [Keep folder vector masks editable in PSD and PSB](#dev-step-958) |
+| 959 | 2026-11-30 | [Preserve live settings for paired folder masks](#dev-step-959) |
 <!-- history-index:end -->
+
+<a id="dev-step-959"></a>
+
+## 2026-11-30 — Step 959 — Preserve live settings for paired folder masks
+
+Photato preserves separate live density and feather settings for both masks on a Pass Through folder in PSD and PSB.
+
+Across both Mac architectures, all 60 editable folder-mask records and the corresponding stored mask channels matched Photoshop. The audit also matched 144 group-end records across the 72 PSD and PSB comparisons.
+
+Merged pixels matched exactly in 38 of 72 comparisons. Each remaining comparison differed by one sample value at up to two merged RGB pixels and two alpha samples. The lowest affected folder-mask result after baking a vector property was 99.644%. Rasterized child masks reached at least 99.824% exact agreement in the affected area, with a largest individual byte difference of 14.
+
+Both optimized Mac slices passed 937 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `ef770c867525d4f7f4da03008f426d5fd7758f63476664ebb1cfccfd93657bbd`.
+
+**Development progress.** 25d 7h 36m 19s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-959) · [Qualification](SOURCE_PUBLICATION_959.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-958"></a>
 

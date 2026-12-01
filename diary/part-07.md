@@ -1,13 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## Source update — 9 November 2026 UTC, build 514
-
-Auto-Blend now keeps visible editable source layers when seamless blending is enabled and transparent-area fill is off. Photomerge also retains the photograph names. Fill adds a merged layer; translucent sources still use the documented isolation fallback.
-
-Debug and optimized ARM pass 37/37 focused tests, including all nine new methods. Intel passes 36/37 and eight of nine new methods; its exact linear-RGB comparison remains failed. Native commit, Undo/Redo and saved PSD reopening were checked. The Intel difference is isolated to the same color-transfer behavior in the retained build 513; the stored component comparison is unchanged. The original assertion remains required. Full blending fidelity, large-photo capacity, all prior failures and Photoshop parity remain open.
-
-[514 — Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-514) · [Workflow/API](../PhotoCraftSwift/docs/EDITABLE_PHOTO_BLEND.md) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_514.md).
-
 ## Source update — 9 November 2026 UTC, build 513
 
 Legacy Macintosh RGB proofing is now available in the native app and API. Shared Apple RGB profiles also work for document creation and output. Native controls, cancellation, Command-Y and saved/reopened PSD components were checked.
@@ -117,13 +109,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:958 -->
+<!-- current-status-step:959 -->
 
-Photato preserves editable vector masks on Pass Through folders in PSD and PSB, including folders with a separate pixel mask.
+Photato preserves separate live density and feather settings for both masks on a Pass Through folder in PSD and PSB.
 
-Both Mac architectures matched every merged colour and alpha sample in 60 Photoshop comparisons. The saved folder-mask samples, path data and mask settings matched, along with 120 group-end records.
+Across both Mac architectures, all 60 editable folder-mask records and the corresponding stored mask channels matched Photoshop. The audit also matched 144 group-end records across the 72 PSD and PSB comparisons.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-958) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_958.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-959) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_959.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1287,5 +1279,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 956 | [Preserve live density and feather on folder masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-956) |
 | 2026-11-30 | 957 | [Match the tested folder-mask feather range](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-957) |
 | 2026-11-30 | 958 | [Keep folder vector masks editable in PSD and PSB](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-958) |
+| 2026-11-30 | 959 | [Preserve live settings for paired folder masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-959) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

@@ -1115,8 +1115,8 @@ public enum PSDCodec {
         if b.width == 0 && b.height == 0 { layer.maskProperties?.psdEmptyUserMask = true }
         if id == -3, depth == 8, colorMode == .rgb, layer.group?.passThrough == true,
           let channel = planes[-2], let userMask = layer.mask, var vector = layer.vectorMask,
-          vector.enabled, vector.linked, vector.density == 1, vector.feather == 0,
-          !vector.path.isEmpty, !vector.path.inverted, metadata.flags == 8, metadata.background == 0,
+          vector.enabled, vector.linked, !vector.path.isEmpty, !vector.path.inverted,
+          metadata.flags == 8 || metadata.flags == 24, metadata.background == 0,
           !metadata.bounds.empty, let real = metadata.real, real.flags == 0,
           metadata.bounds.width <= Surface.maximumDensePixels / metadata.bounds.height
         {

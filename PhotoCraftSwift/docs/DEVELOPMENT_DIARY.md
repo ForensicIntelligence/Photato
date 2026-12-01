@@ -1,3 +1,17 @@
+## 2026-11-30 — Step 959 — Preserve live settings for paired folder masks
+
+Photato preserves separate live density and feather settings for both masks on a Pass Through folder in PSD and PSB.
+
+Across both Mac architectures, all 60 editable folder-mask records and the corresponding stored mask channels matched Photoshop. The audit also matched 144 group-end records across the 72 PSD and PSB comparisons.
+
+Merged pixels matched exactly in 38 of 72 comparisons. Each remaining comparison differed by one sample value at up to two merged RGB pixels and two alpha samples. The lowest affected folder-mask result after baking a vector property was 99.644%. Rasterized child masks reached at least 99.824% exact agreement in the affected area, with a largest individual byte difference of 14.
+
+Both optimized Mac slices passed 937 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `ef770c867525d4f7f4da03008f426d5fd7758f63476664ebb1cfccfd93657bbd`.
+
+**Development progress.** 25d 7h 36m 19s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-959) · [Qualification](SOURCE_PUBLICATION_959.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 958 — Keep folder vector masks editable in PSD and PSB
 
 Photato preserves editable vector masks on Pass Through folders in PSD and PSB, including folders with a separate pixel mask.
@@ -4573,13 +4587,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:958 -->
+<!-- current-status-step:959 -->
 
-Photato preserves editable vector masks on Pass Through folders in PSD and PSB, including folders with a separate pixel mask.
+Photato preserves separate live density and feather settings for both masks on a Pass Through folder in PSD and PSB.
 
-Both Mac architectures matched every merged colour and alpha sample in 60 Photoshop comparisons. The saved folder-mask samples, path data and mask settings matched, along with 120 group-end records.
+Across both Mac architectures, all 60 editable folder-mask records and the corresponding stored mask channels matched Photoshop. The audit also matched 144 group-end records across the 72 PSD and PSB comparisons.
 
-[Development record](DEVLOG.md#dev-step-958) · [Qualification](SOURCE_PUBLICATION_958.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-959) · [Qualification](SOURCE_PUBLICATION_959.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5743,6 +5757,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 956 | [Preserve live density and feather on folder masks](DEVLOG.md#dev-step-956) |
 | 2026-11-30 | 957 | [Match the tested folder-mask feather range](DEVLOG.md#dev-step-957) |
 | 2026-11-30 | 958 | [Keep folder vector masks editable in PSD and PSB](DEVLOG.md#dev-step-958) |
+| 2026-11-30 | 959 | [Preserve live settings for paired folder masks](DEVLOG.md#dev-step-959) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

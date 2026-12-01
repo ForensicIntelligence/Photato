@@ -11962,6 +11962,13 @@
       "link": "DEVLOG.md#dev-step-958",
       "section_sha256": "2ed88a9440462ded6e13a0bcae3e7e6c5f9ef25eb89d0dc7611133cba4ad23aa",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-959",
+      "title": "2026-11-30 \u2014 Step 959 \u2014 Preserve live settings for paired folder masks",
+      "link": "DEVLOG.md#dev-step-959",
+      "section_sha256": "5694a81c64f48626b55c2232451deb6d76568c9a2d561b5f3d7e71555d1ed8de",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14797,8 +14804,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "f93cb2d55b0f4a0c8b3eeb83ff6c468e2bdae90d9f9d49616a53597275980e17",
-      "bytes": 205876,
+      "sha256": "3b05862aff101100572e9ccfb7c59b9f3dfdffa19c88a633601c17c4255aa8a6",
+      "bytes": 205874,
       "rolling_current_snapshot": false
     },
     {
@@ -17461,8 +17468,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "bc7bb59d67d18b786acc8fcf8849839d75dde1b435b61aa8031d02c1b5e85481",
-      "bytes": 249867,
+      "sha256": "04fb6d656bdccdfe0a2899d03f494dc1b4fa11a5cb2e04a2f989ad9d1d1e4f09",
+      "bytes": 249805,
       "rolling_current_snapshot": false
     },
     {
@@ -17539,14 +17546,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "c635a267ca32a3a7acab8e0f120a0c54da5f30e523ee6bea0b433b8c863e7a4f",
-      "bytes": 1287430,
+      "sha256": "5ed72d0729aa21c6b89ee25935ef511c4356ea6c4ac670fa80251b783709b1cb",
+      "bytes": 1288790,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "3d279715f14d9697cc8a03f6c5d486d17bb129dec7c9c1cb60be9b275b53a57b",
-      "bytes": 5495645,
+      "sha256": "aefb84be3b213aab3a9f2641d0356e11fc19acc699847fe66fbbf756b02ef5d0",
+      "bytes": 5497018,
       "rolling_current_snapshot": false
     },
     {
@@ -20695,14 +20702,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "da87b2e28a2ebe9e731c4673f15cff777525a474eccd7632f55e0e8372e38363",
-      "bytes": 5940,
+      "sha256": "c0cdd31671c5c51c9620ccbd8215eaa4d1e8c7a4d9568e41991c79d239a93746",
+      "bytes": 5985,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "65c00e29bf0014b05fcb155e99ed2abf9d53266ec2b936a36e2cc7a9e582cb65",
-      "bytes": 1111493,
+      "sha256": "39e06f6d886855fa6f167467c3554fc30afe17acb7dd430299653684381df150",
+      "bytes": 1243205,
       "rolling_current_snapshot": false
     },
     {
@@ -26964,6 +26971,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_959.json",
+      "sha256": "9c7431301ca564e81e3611fca034988effeaff610f67d19f52701c7d67746893",
+      "bytes": 1601549,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_959.md",
+      "sha256": "9c12ecc5b3d88ff182f1fe562c7e1c82aa98ebec6093c8f909e0f5c1c37dd123",
+      "bytes": 1197,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -27523,8 +27542,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "9cea941410c2439783f21131a3842317906147a09d77c3d8d8551610755ed7b1",
-      "bytes": 554023,
+      "sha256": "12bd2076a265680c9b4e9a1a822ebe5c018b77b45327759f3280f059640f4ac5",
+      "bytes": 554213,
       "rolling_current_snapshot": false
     },
     {
@@ -30037,8 +30056,8 @@
     }
   ],
   "counts": {
-    "milestones": 958,
-    "evidence_files": 2542,
+    "milestones": 959,
+    "evidence_files": 2544,
     "logs": 0,
     "missing_explicit_references": 704
   }

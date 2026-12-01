@@ -1,3 +1,5 @@
+> **Source checkpoint 959.** Photato preserves separate live density and feather settings for both masks on a Pass Through folder in PSD and PSB. [Qualification](SOURCE_PUBLICATION_959.md)
+
 > **Source checkpoint 958.** Photato preserves editable vector masks on Pass Through folders in PSD and PSB, including folders with a separate pixel mask. [Qualification](SOURCE_PUBLICATION_958.md)
 
 > **Source checkpoint 957.** Photato matches the tested live pixel-mask feather settings from 0.5 px through 120 px on Pass Through folders in PSD and PSB. [Qualification](SOURCE_PUBLICATION_957.md)

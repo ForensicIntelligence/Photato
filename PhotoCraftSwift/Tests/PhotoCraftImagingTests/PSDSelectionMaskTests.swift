@@ -1197,6 +1197,52 @@ extension PSDSelectionMaskTests {
     }
   }
 
+  func testCombinedPassThroughFolderMaskKeepsLivePixelSettingsWhenRasterizingVector() throws {
+    let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    for label in ["VectorDensity67", "VectorFeather2p5", "VectorDensityFeather",
+      "PixelDensity67", "PixelFeather2p5", "BothDensityFeather"]
+    {
+      let input = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-Group-LiveCombinedMask-\(label).psd"))
+      let adobe = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-Group-LiveCombinedMask-Baked-\(label).psd"))
+      let source = try PSDCodec.readPaged(input)
+      let restored = try NativeArchive.decode(NativeArchive.encode(source))
+      XCTAssertEqual(restored, source)
+      let layer = try XCTUnwrap(source.layers.first { $0.isGroup && $0.vectorMask != nil && $0.mask != nil })
+      let rawMask = try XCTUnwrap(layer.mask)
+      let vector = try XCTUnwrap(layer.vectorMask)
+      XCTAssertNotNil(vector.rawCoverage(in: source))
+      let reference = try PSDCodec.readPaged(adobe)
+      let refLayer = try XCTUnwrap(reference.layers.first { $0.name == layer.name })
+      let refMask = try XCTUnwrap(refLayer.mask)
+
+      var baked = restored
+      try VectorRasterizer.rasterizeMasks(in: baked, layerIDs: [layer.id]).apply(to: &baked)
+      let bakedLayer = try XCTUnwrap(baked.layers.first { $0.id == layer.id })
+      let bakedMask = try XCTUnwrap(bakedLayer.mask)
+      XCTAssertNil(bakedLayer.vectorMask)
+      XCTAssertEqual(bakedLayer.maskProperties, refLayer.maskProperties)
+      XCTAssertEqual(bakedMask.width, refMask.width)
+      XCTAssertEqual(bakedMask.height, refMask.height)
+      if label.hasPrefix("Pixel") {
+        XCTAssertTrue(try bakedMask.rgbaData(depth: .u8) == refMask.rgbaData(depth: .u8), label)
+      }
+
+      for format in [PSDFileFormat.psd, .psb] {
+        let file = try PSDCodec.writeRasterLayers(restored, compression: .raw, format: format)
+        let opened = try PSDCodec.readPaged(file)
+        let saved = try XCTUnwrap(opened.layers.first { $0.name == layer.name })
+        let savedVector = try XCTUnwrap(saved.vectorMask)
+        let savedMask = try XCTUnwrap(saved.mask)
+        XCTAssertEqual(saved.maskProperties, layer.maskProperties)
+        XCTAssertEqual(savedVector.feather, vector.feather)
+        XCTAssertEqual(savedVector.density, vector.density)
+        XCTAssertEqual(savedVector.path, vector.path)
+        XCTAssertTrue(try savedMask.rgbaData(depth: .u8) == rawMask.rgbaData(depth: .u8), label)
+      }
+    }
+  }
+
   private func checkPassThroughFolderMasks(_ cases: [String],
     settings: [String: (density: Int, feather: Double)] = [:]
   ) throws {

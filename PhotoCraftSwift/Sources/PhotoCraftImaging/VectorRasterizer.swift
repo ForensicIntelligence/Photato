@@ -201,7 +201,8 @@ public struct LayerMaskSampler: Sendable {
       && document.depth == .u8 && layer.mask?.depth == .u8
       && t.a == 1 && t.b == 0 && t.c == 0 && t.d == 1 && t.tx == t.tx.rounded() && t.ty == t.ty.rounded()
     let rgb8 = document.colorMode == .rgb && document.depth == .u8
-    roundsRGB8VectorDensity = rgb8 && layer.vectorMask?.feather == 2.5
+    roundsRGB8VectorDensity = rgb8 && (layer.vectorMask?.feather == 2.5
+      || layer.group?.passThrough == true)
     guard let mask = layer.vectorMask, mask.enabled else { return }
     try mask.validate()
     let imported = mask.savedCoverage(in: document)
@@ -288,8 +289,26 @@ extension VectorRasterizer {
         throw CraftError.invalid("Choose an unlocked layer with a vector mask.")
       }
       try Task.checkCancellation()
-      var (samples, properties) = try rasterizedMask(vector, on: layer, in: document)
-      if layer.group?.passThrough == true, vector.enabled, vector.rawCoverage(in: document) != nil,
+      let isSavedFolderMask = layer.group?.passThrough == true && vector.enabled
+        && vector.rawCoverage(in: document) != nil
+      let userProperties = layer.effectiveMaskProperties
+      let retainsUserSettings = isSavedFolderMask && layer.mask != nil && userProperties.enabled
+        && (userProperties.density != 1 || userProperties.feather != 0)
+      var input = layer
+      if retainsUserSettings {
+        // Apply the vector mask to the original raster samples. The existing live
+        // raster settings apply to the new samples after rasterization.
+        var raw = userProperties
+        raw.density = 1
+        raw.feather = 0
+        input.maskProperties = raw
+      }
+      var (samples, properties) = try rasterizedMask(vector, on: input, in: document)
+      if retainsUserSettings {
+        properties.density = userProperties.density
+        properties.feather = userProperties.feather
+      }
+      if isSavedFolderMask,
         properties.outside == 0, let content = try samples.matchingBounds({ $0.r > 0 }),
         content != IntRect(x: 0, y: 0, width: samples.width, height: samples.height)
       {

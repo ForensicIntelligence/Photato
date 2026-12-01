@@ -26516,6 +26516,2886 @@
         "vectordensityfeather57-folder-psd-merged-alpha"
       ],
       "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-editable-psb-merged-rgb",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a7a774df68fa25ff3ff5d482f61ae155e0e707f4db9796c6edbfe732398d50d2",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-editable-psb-merged-alpha",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a7a774df68fa25ff3ff5d482f61ae155e0e707f4db9796c6edbfe732398d50d2",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-editable-psd-merged-rgb",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a7a774df68fa25ff3ff5d482f61ae155e0e707f4db9796c6edbfe732398d50d2",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-editable-psd-merged-alpha",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a7a774df68fa25ff3ff5d482f61ae155e0e707f4db9796c6edbfe732398d50d2",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-all-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "All",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a4b850fb986cc7d7bc2435fc44c55dd29e9892e883b24bdf74249b30c82e4b90",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-all-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-all-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "All",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a4b850fb986cc7d7bc2435fc44c55dd29e9892e883b24bdf74249b30c82e4b90",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-all-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-all-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "All",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a4b850fb986cc7d7bc2435fc44c55dd29e9892e883b24bdf74249b30c82e4b90",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-all-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-all-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "All",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a4b850fb986cc7d7bc2435fc44c55dd29e9892e883b24bdf74249b30c82e4b90",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-all-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-1-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "1",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a4fa71a442b58e000adad2f5c1df9d9dbf46b825a7636778f70eafc75fe4c5d7",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-1-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-1-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "1",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a4fa71a442b58e000adad2f5c1df9d9dbf46b825a7636778f70eafc75fe4c5d7",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-1-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-1-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "1",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a4fa71a442b58e000adad2f5c1df9d9dbf46b825a7636778f70eafc75fe4c5d7",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-1-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-1-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "1",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a4fa71a442b58e000adad2f5c1df9d9dbf46b825a7636778f70eafc75fe4c5d7",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-1-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-2-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "2",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "27b6eae48536ba2a7155bf6c706392c3502c6612d043ddd5218f16f29b55b8dc",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-2-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-2-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "2",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "27b6eae48536ba2a7155bf6c706392c3502c6612d043ddd5218f16f29b55b8dc",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-2-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-2-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "2",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "27b6eae48536ba2a7155bf6c706392c3502c6612d043ddd5218f16f29b55b8dc",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-2-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-2-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "2",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "27b6eae48536ba2a7155bf6c706392c3502c6612d043ddd5218f16f29b55b8dc",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-2-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-3-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "3",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "077b0870dba2b437e47a32e8fb7a1d562058110eafb0cd893fa65e5a36de8fda",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-3-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-3-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "3",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "077b0870dba2b437e47a32e8fb7a1d562058110eafb0cd893fa65e5a36de8fda",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-3-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-3-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "3",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "077b0870dba2b437e47a32e8fb7a1d562058110eafb0cd893fa65e5a36de8fda",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-3-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-3-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "3",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "077b0870dba2b437e47a32e8fb7a1d562058110eafb0cd893fa65e5a36de8fda",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-3-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-folder-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "95722607dfb994c374c9c8e23f97bfc4d26d00bfdaf3d7694af1915a4c671efe",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-folder-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-folder-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "95722607dfb994c374c9c8e23f97bfc4d26d00bfdaf3d7694af1915a4c671efe",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-folder-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-folder-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "95722607dfb994c374c9c8e23f97bfc4d26d00bfdaf3d7694af1915a4c671efe",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-folder-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensity67-folder-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensity67.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "95722607dfb994c374c9c8e23f97bfc4d26d00bfdaf3d7694af1915a4c671efe",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensity67-folder-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-editable-psb-merged-rgb",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "38e6a5fdc69a989982fa1ded81cf6e562dad1df90551cdb82e593abdac365e64",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-editable-psb-merged-alpha",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "38e6a5fdc69a989982fa1ded81cf6e562dad1df90551cdb82e593abdac365e64",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-editable-psd-merged-rgb",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "38e6a5fdc69a989982fa1ded81cf6e562dad1df90551cdb82e593abdac365e64",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-editable-psd-merged-alpha",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "38e6a5fdc69a989982fa1ded81cf6e562dad1df90551cdb82e593abdac365e64",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-all-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "All",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "d3de93ea67d71f092dabff66df1811ac875aad7827cbf52bc5ed3852d7fc3150",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-all-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-all-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "All",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "d3de93ea67d71f092dabff66df1811ac875aad7827cbf52bc5ed3852d7fc3150",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-all-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-all-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "All",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "d3de93ea67d71f092dabff66df1811ac875aad7827cbf52bc5ed3852d7fc3150",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-all-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-all-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "All",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "d3de93ea67d71f092dabff66df1811ac875aad7827cbf52bc5ed3852d7fc3150",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-all-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-1-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "1",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "4850e09d93cc3d326f4a3f8cd950e0b128d85fba531b7bbe5fb623371fbbce87",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-1-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-1-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "1",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "4850e09d93cc3d326f4a3f8cd950e0b128d85fba531b7bbe5fb623371fbbce87",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-1-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-1-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "1",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "4850e09d93cc3d326f4a3f8cd950e0b128d85fba531b7bbe5fb623371fbbce87",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-1-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-1-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "1",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "4850e09d93cc3d326f4a3f8cd950e0b128d85fba531b7bbe5fb623371fbbce87",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-1-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-2-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "2",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a921e46929221dc4134e0fbf7c2d0f569291046938cc263c3bc0a231f30632e7",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-2-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-2-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "2",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a921e46929221dc4134e0fbf7c2d0f569291046938cc263c3bc0a231f30632e7",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-2-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-2-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "2",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a921e46929221dc4134e0fbf7c2d0f569291046938cc263c3bc0a231f30632e7",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-2-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-2-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "2",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a921e46929221dc4134e0fbf7c2d0f569291046938cc263c3bc0a231f30632e7",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-2-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-3-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "3",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "f9a19d242c112e503e80100aba3f908f285fdcb83d6c6b9fd1bc8df09867b08a",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-3-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-3-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "3",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "f9a19d242c112e503e80100aba3f908f285fdcb83d6c6b9fd1bc8df09867b08a",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-3-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-3-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "3",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "f9a19d242c112e503e80100aba3f908f285fdcb83d6c6b9fd1bc8df09867b08a",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-3-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-3-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "3",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "f9a19d242c112e503e80100aba3f908f285fdcb83d6c6b9fd1bc8df09867b08a",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-3-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-folder-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "09df43eb662ca72bfcc22d8dd336d28410b37b9a9446e99f74e08577d68849c4",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-folder-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-folder-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "09df43eb662ca72bfcc22d8dd336d28410b37b9a9446e99f74e08577d68849c4",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-folder-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-folder-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "09df43eb662ca72bfcc22d8dd336d28410b37b9a9446e99f74e08577d68849c4",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-folder-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectorfeather2p5-folder-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorFeather2p5.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "09df43eb662ca72bfcc22d8dd336d28410b37b9a9446e99f74e08577d68849c4",
+      "receiptResult": [
+        "outputAudit",
+        "vectorfeather2p5-folder-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-editable-psb-merged-rgb",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "54040aa3b0a65245d5f0001a66555e15460e67138f0a44ddd41b697a48f1041c",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-editable-psb-merged-alpha",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "54040aa3b0a65245d5f0001a66555e15460e67138f0a44ddd41b697a48f1041c",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-editable-psd-merged-rgb",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "54040aa3b0a65245d5f0001a66555e15460e67138f0a44ddd41b697a48f1041c",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-editable-psd-merged-alpha",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "54040aa3b0a65245d5f0001a66555e15460e67138f0a44ddd41b697a48f1041c",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-all-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "All",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "8bf9137246c317154e4a8862fee100e3e565d48c2c58cf16b59e9a7ee80e731c",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-all-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-all-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "All",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "8bf9137246c317154e4a8862fee100e3e565d48c2c58cf16b59e9a7ee80e731c",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-all-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-all-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "All",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "8bf9137246c317154e4a8862fee100e3e565d48c2c58cf16b59e9a7ee80e731c",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-all-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-all-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "All",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "8bf9137246c317154e4a8862fee100e3e565d48c2c58cf16b59e9a7ee80e731c",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-all-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-1-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "1",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "c5b164366c83af2afe170d256db4186f05255281a0684f98c182e4a9d1debed3",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-1-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-1-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "1",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "c5b164366c83af2afe170d256db4186f05255281a0684f98c182e4a9d1debed3",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-1-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-1-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "1",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "c5b164366c83af2afe170d256db4186f05255281a0684f98c182e4a9d1debed3",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-1-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-1-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "1",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "c5b164366c83af2afe170d256db4186f05255281a0684f98c182e4a9d1debed3",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-1-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-2-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "2",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "824817d16f3494af389947379cc2c11e29d4b930b3608fbb4aaa4b3842009251",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-2-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-2-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "2",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "824817d16f3494af389947379cc2c11e29d4b930b3608fbb4aaa4b3842009251",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-2-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-2-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "2",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "824817d16f3494af389947379cc2c11e29d4b930b3608fbb4aaa4b3842009251",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-2-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-2-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "2",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "824817d16f3494af389947379cc2c11e29d4b930b3608fbb4aaa4b3842009251",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-2-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-3-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "3",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "85167cc52e0829bcdbbd7ca0f049b29f14081f74e0cbfd1983f4e5258d45581b",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-3-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-3-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "3",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "85167cc52e0829bcdbbd7ca0f049b29f14081f74e0cbfd1983f4e5258d45581b",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-3-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-3-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "3",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "85167cc52e0829bcdbbd7ca0f049b29f14081f74e0cbfd1983f4e5258d45581b",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-3-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-3-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "3",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "85167cc52e0829bcdbbd7ca0f049b29f14081f74e0cbfd1983f4e5258d45581b",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-3-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-folder-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "517932624b0e81b64db9986aeca9dd697c684765d5c3a97eb31d910373ce101d",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-folder-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-folder-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "517932624b0e81b64db9986aeca9dd697c684765d5c3a97eb31d910373ce101d",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-folder-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-folder-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "517932624b0e81b64db9986aeca9dd697c684765d5c3a97eb31d910373ce101d",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-folder-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-vectordensityfeather-folder-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting VectorDensityFeather.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "517932624b0e81b64db9986aeca9dd697c684765d5c3a97eb31d910373ce101d",
+      "receiptResult": [
+        "outputAudit",
+        "vectordensityfeather-folder-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-editable-psb-merged-rgb",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "38507ab37d1c95ad36886ddcfb98a8841e36bb1802e55ee1990650658c2b8d7f",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-editable-psb-merged-alpha",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "38507ab37d1c95ad36886ddcfb98a8841e36bb1802e55ee1990650658c2b8d7f",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-editable-psd-merged-rgb",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "38507ab37d1c95ad36886ddcfb98a8841e36bb1802e55ee1990650658c2b8d7f",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-editable-psd-merged-alpha",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "38507ab37d1c95ad36886ddcfb98a8841e36bb1802e55ee1990650658c2b8d7f",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-all-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "All",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "aad4ac5e78dba11f93748af53aa7d96496cab86ba1bda7ffc9c269627c9735ea",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-all-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-all-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "All",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "aad4ac5e78dba11f93748af53aa7d96496cab86ba1bda7ffc9c269627c9735ea",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-all-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-all-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "All",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "aad4ac5e78dba11f93748af53aa7d96496cab86ba1bda7ffc9c269627c9735ea",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-all-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-all-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "All",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "aad4ac5e78dba11f93748af53aa7d96496cab86ba1bda7ffc9c269627c9735ea",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-all-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-1-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "1",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "af2204f605fabe65de9be2746518e0502e05440cb79fe12eb42c4b1bfbc41171",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-1-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-1-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "1",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "af2204f605fabe65de9be2746518e0502e05440cb79fe12eb42c4b1bfbc41171",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-1-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-1-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "1",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "af2204f605fabe65de9be2746518e0502e05440cb79fe12eb42c4b1bfbc41171",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-1-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-1-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "1",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "af2204f605fabe65de9be2746518e0502e05440cb79fe12eb42c4b1bfbc41171",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-1-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-2-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "2",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "131eb6c18775d5ce91238f36d5e4cffef2fe995ef2891a498b6172204a277eca",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-2-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-2-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "2",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "131eb6c18775d5ce91238f36d5e4cffef2fe995ef2891a498b6172204a277eca",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-2-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-2-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "2",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "131eb6c18775d5ce91238f36d5e4cffef2fe995ef2891a498b6172204a277eca",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-2-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-2-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "2",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "131eb6c18775d5ce91238f36d5e4cffef2fe995ef2891a498b6172204a277eca",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-2-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-3-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "3",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "9da2052c78607b253f865dc3c9891ad056b0529b60060e7541aeb3a704ee9c1d",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-3-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-3-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "3",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "9da2052c78607b253f865dc3c9891ad056b0529b60060e7541aeb3a704ee9c1d",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-3-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-3-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "3",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "9da2052c78607b253f865dc3c9891ad056b0529b60060e7541aeb3a704ee9c1d",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-3-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-3-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "3",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "9da2052c78607b253f865dc3c9891ad056b0529b60060e7541aeb3a704ee9c1d",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-3-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-folder-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "f9c1fde5340a9fed6e28437d92d67ae7503e5b181746c6dbbaff3d6312eaac54",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-folder-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-folder-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "f9c1fde5340a9fed6e28437d92d67ae7503e5b181746c6dbbaff3d6312eaac54",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-folder-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-folder-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "f9c1fde5340a9fed6e28437d92d67ae7503e5b181746c6dbbaff3d6312eaac54",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-folder-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixeldensity67-folder-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelDensity67.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "f9c1fde5340a9fed6e28437d92d67ae7503e5b181746c6dbbaff3d6312eaac54",
+      "receiptResult": [
+        "outputAudit",
+        "pixeldensity67-folder-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-editable-psb-merged-rgb",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "47706ad520814a1ff3f5a4811718aa6614fe823a849a8b200b19ab741f8f1206",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-editable-psb-merged-alpha",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "47706ad520814a1ff3f5a4811718aa6614fe823a849a8b200b19ab741f8f1206",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-editable-psd-merged-rgb",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "47706ad520814a1ff3f5a4811718aa6614fe823a849a8b200b19ab741f8f1206",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-editable-psd-merged-alpha",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "47706ad520814a1ff3f5a4811718aa6614fe823a849a8b200b19ab741f8f1206",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-all-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "All",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "1a164076a10f3bec20962ed7831b6e10e6612e8800cc68944f3993efe30ab778",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-all-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-all-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "All",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "1a164076a10f3bec20962ed7831b6e10e6612e8800cc68944f3993efe30ab778",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-all-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-all-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "All",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "1a164076a10f3bec20962ed7831b6e10e6612e8800cc68944f3993efe30ab778",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-all-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-all-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "All",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "1a164076a10f3bec20962ed7831b6e10e6612e8800cc68944f3993efe30ab778",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-all-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-1-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "1",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "ba4762bd03c4eee3fb691d41c5ee0bf8e677300d17439041b17105c835b78193",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-1-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-1-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "1",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "ba4762bd03c4eee3fb691d41c5ee0bf8e677300d17439041b17105c835b78193",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-1-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-1-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "1",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "ba4762bd03c4eee3fb691d41c5ee0bf8e677300d17439041b17105c835b78193",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-1-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-1-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "1",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "ba4762bd03c4eee3fb691d41c5ee0bf8e677300d17439041b17105c835b78193",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-1-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-2-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "2",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "861b78371e80ca8e5fb81045c1cdeab751fe8b582f411f055264594cbf09cbbd",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-2-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-2-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "2",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "861b78371e80ca8e5fb81045c1cdeab751fe8b582f411f055264594cbf09cbbd",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-2-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-2-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "2",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "861b78371e80ca8e5fb81045c1cdeab751fe8b582f411f055264594cbf09cbbd",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-2-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-2-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "2",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "861b78371e80ca8e5fb81045c1cdeab751fe8b582f411f055264594cbf09cbbd",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-2-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-3-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "3",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a2a96e500c8ebced255c711de73da055e3b498096d78a3861826f669ecf0e970",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-3-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-3-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "3",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a2a96e500c8ebced255c711de73da055e3b498096d78a3861826f669ecf0e970",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-3-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-3-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "3",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a2a96e500c8ebced255c711de73da055e3b498096d78a3861826f669ecf0e970",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-3-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-3-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "3",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a2a96e500c8ebced255c711de73da055e3b498096d78a3861826f669ecf0e970",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-3-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-folder-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "5f8a604a48fe9ca35119893974ce07b7af71d89cffbc27dec37a601d9b943c2f",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-folder-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-folder-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "5f8a604a48fe9ca35119893974ce07b7af71d89cffbc27dec37a601d9b943c2f",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-folder-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-folder-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "5f8a604a48fe9ca35119893974ce07b7af71d89cffbc27dec37a601d9b943c2f",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-folder-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-pixelfeather2p5-folder-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting PixelFeather2p5.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "5f8a604a48fe9ca35119893974ce07b7af71d89cffbc27dec37a601d9b943c2f",
+      "receiptResult": [
+        "outputAudit",
+        "pixelfeather2p5-folder-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-editable-psb-merged-rgb",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a94d020fd6031b6952ba7a02e1dc7dd1a4dd91457065b4111055d87ead81c48d",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-editable-psb-merged-alpha",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a94d020fd6031b6952ba7a02e1dc7dd1a4dd91457065b4111055d87ead81c48d",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-editable-psd-merged-rgb",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a94d020fd6031b6952ba7a02e1dc7dd1a4dd91457065b4111055d87ead81c48d",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-editable-psd-merged-alpha",
+      "build": 959,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a94d020fd6031b6952ba7a02e1dc7dd1a4dd91457065b4111055d87ead81c48d",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-all-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "All",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "e0f9ac4ad985c93d0c98b28c822d00c771d7735fbc8313f007ff3199bf82edf1",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-all-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-all-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "All",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "e0f9ac4ad985c93d0c98b28c822d00c771d7735fbc8313f007ff3199bf82edf1",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-all-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-all-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "All",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "e0f9ac4ad985c93d0c98b28c822d00c771d7735fbc8313f007ff3199bf82edf1",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-all-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-all-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "All",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "e0f9ac4ad985c93d0c98b28c822d00c771d7735fbc8313f007ff3199bf82edf1",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-all-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-1-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "1",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "f7f81eb888222388f6ee0681c389a453bb4f6d66466d6d4ca18667c48c66bba8",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-1-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-1-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "1",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "f7f81eb888222388f6ee0681c389a453bb4f6d66466d6d4ca18667c48c66bba8",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-1-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-1-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "1",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "f7f81eb888222388f6ee0681c389a453bb4f6d66466d6d4ca18667c48c66bba8",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-1-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-1-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "1",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "f7f81eb888222388f6ee0681c389a453bb4f6d66466d6d4ca18667c48c66bba8",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-1-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-2-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "2",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "9a28bbbeff4e4f13baf671d63e3dc251b3c5eb0464166f7cfd9ac7c17775b928",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-2-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-2-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "2",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "9a28bbbeff4e4f13baf671d63e3dc251b3c5eb0464166f7cfd9ac7c17775b928",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-2-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-2-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "2",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "9a28bbbeff4e4f13baf671d63e3dc251b3c5eb0464166f7cfd9ac7c17775b928",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-2-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-2-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "2",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "9a28bbbeff4e4f13baf671d63e3dc251b3c5eb0464166f7cfd9ac7c17775b928",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-2-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-3-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "3",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "5ee055b5b7b3c65f0fa4209440e6be25bccd582e333f457bb87df99c61310cbf",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-3-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-3-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "3",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "5ee055b5b7b3c65f0fa4209440e6be25bccd582e333f457bb87df99c61310cbf",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-3-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-3-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "3",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "5ee055b5b7b3c65f0fa4209440e6be25bccd582e333f457bb87df99c61310cbf",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-3-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-3-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "3",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "5ee055b5b7b3c65f0fa4209440e6be25bccd582e333f457bb87df99c61310cbf",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-3-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-folder-psb-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a7a061109e808740b33de1fdcf1247610426bbd4a6060ccc8bd9749b27022006",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-folder-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-folder-psb-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a7a061109e808740b33de1fdcf1247610426bbd4a6060ccc8bd9749b27022006",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-folder-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-folder-psd-merged-rgb",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a7a061109e808740b33de1fdcf1247610426bbd4a6060ccc8bd9749b27022006",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-folder-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build959-bothdensityfeather-folder-psd-merged-alpha",
+      "build": 959,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned Photoshop RGB8 test document with a reduced-opacity Pass Through folder. Saved combined folder-mask setting BothDensityFeather.",
+      "settings": {
+        "operation": "Folder",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_959.json",
+      "photoshopPSDSHA256": "a7a061109e808740b33de1fdcf1247610426bbd4a6060ccc8bd9749b27022006",
+      "receiptResult": [
+        "outputAudit",
+        "bothdensityfeather-folder-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
     }
   ]
 }

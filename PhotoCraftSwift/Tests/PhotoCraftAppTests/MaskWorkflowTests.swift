@@ -385,32 +385,50 @@ extension MaskWorkflowTests {
     let fixtures = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
       .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
     for label in ["Combined57", "VectorDensityFeather57"] {
-      var source = try PSDCodec.read(fixtures.appendingPathComponent("Adobe-Group-VectorMask-Rasterized-All-\(label).psd"))
-      let folder = try XCTUnwrap(source.layers.first { $0.isGroup && $0.vectorMask != nil })
-      source.activeLayerID = folder.id
-      let native = EditorStore(document: source)
-      defer { native.renderTask?.cancel() }
-      native.rasterizeVectorMask()
-      await native.geometryTask?.value
-      XCTAssertNil(native.error)
-      XCTAssertNil(native.document.layers.first { $0.id == folder.id }?.vectorMask)
-      let adobe = try PSDCodec.read(fixtures.appendingPathComponent("Adobe-Group-VectorMask-Baked-\(label).psd"))
-      let actualSamples = try Renderer.composite(native.document).rgbaData(depth: .u8)
-      let adobeSamples = try Renderer.composite(adobe).rgbaData(depth: .u8)
-      XCTAssertTrue(actualSamples == adobeSamples, label)
+      try await checkAuthenticatedFolderVectorRasterization(
+        fixtures.appendingPathComponent("Adobe-Group-VectorMask-Rasterized-All-\(label).psd"),
+        reference: fixtures.appendingPathComponent("Adobe-Group-VectorMask-Baked-\(label).psd"))
+    }
+  }
 
-      let helper = AutomationTests()
-      try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
-        shared.store.session = EditorSession(document: source)
-        try service.share(shared)
-        let edit = try await helper.edit(service, shared, MaskManagementAPI.command,
-          ["layerID": folder.id.uuidString, "target": "vectorMask", "operation": "rasterize"])
-        XCTAssertEqual(edit, 200)
-        XCTAssertEqual(shared.store.document, native.document)
-        let undone = try await helper.edit(service, shared, "history.undo")
-        XCTAssertEqual(undone, 200)
-        XCTAssertEqual(shared.store.document, source)
-      }
+  @MainActor func testAuthenticatedRasterizeFolderVectorKeepsLivePixelSettings() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    for label in ["PixelDensity67", "PixelFeather2p5"] {
+      try await checkAuthenticatedFolderVectorRasterization(
+        fixtures.appendingPathComponent("Adobe-Group-LiveCombinedMask-\(label).psd"),
+        reference: fixtures.appendingPathComponent("Adobe-Group-LiveCombinedMask-Baked-\(label).psd"))
+    }
+  }
+
+  @MainActor private func checkAuthenticatedFolderVectorRasterization(_ input: URL, reference: URL) async throws {
+    var source = try PSDCodec.read(input)
+    let folder = try XCTUnwrap(source.layers.first { $0.isGroup && $0.vectorMask != nil })
+    source.activeLayerID = folder.id
+    let native = EditorStore(document: source)
+    defer { native.renderTask?.cancel() }
+    native.rasterizeVectorMask()
+    await native.geometryTask?.value
+    XCTAssertNil(native.error)
+    XCTAssertNil(native.document.layers.first { $0.id == folder.id }?.vectorMask)
+    let adobe = try PSDCodec.read(reference)
+    let adobeFolder = try XCTUnwrap(adobe.layers.first { $0.name == folder.name })
+    XCTAssertEqual(native.document.layers.first { $0.id == folder.id }?.maskProperties, adobeFolder.maskProperties)
+    let actualSamples = try Renderer.composite(native.document).rgbaData(depth: .u8)
+    let adobeSamples = try Renderer.composite(adobe).rgbaData(depth: .u8)
+    XCTAssertTrue(actualSamples == adobeSamples, input.lastPathComponent)
+
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      shared.store.session = EditorSession(document: source)
+      try service.share(shared)
+      let edit = try await helper.edit(service, shared, MaskManagementAPI.command,
+        ["layerID": folder.id.uuidString, "target": "vectorMask", "operation": "rasterize"])
+      XCTAssertEqual(edit, 200)
+      XCTAssertEqual(shared.store.document, native.document)
+      let undone = try await helper.edit(service, shared, "history.undo")
+      XCTAssertEqual(undone, 200)
+      XCTAssertEqual(shared.store.document, source)
     }
   }
 

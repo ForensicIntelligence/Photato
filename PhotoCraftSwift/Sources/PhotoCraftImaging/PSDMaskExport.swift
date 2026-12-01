@@ -110,7 +110,7 @@ extension PSDMaskExport {
     if (isRaster || layer.group?.passThrough == true), let vector, vector.enabled, vector.linked,
       let generated = vector.savedCoverage(in: document), generated.outside == 0,
       let userSamples, userSamples.depth == .u8,
-      flags == 0, properties.density == 1, properties.feather == 0,
+      flags == 0, !isRaster || (properties.density == 1 && properties.feather == 0),
       let combined = try (isRaster
         ? rectangularSelectionCoverage(userSamples, atX: x, y: y, outside: properties.outside, vector: generated)
         : folderSelectionCoverage(userSamples, atX: x, y: y, outside: properties.outside, vector: generated))
@@ -120,12 +120,20 @@ extension PSDMaskExport {
         record.n(coordinate, 4)
       }
       record.n(0, 1)
-      let hasParameters = vector.density != 1 || vector.feather != 0
-      record.n(hasParameters ? 24 : 8, 1)
+      let parameters = (properties.density == 1 ? 0 : 1) | (properties.feather == 0 ? 0 : 2)
+        | (vector.density == 1 ? 0 : 4) | (vector.feather == 0 ? 0 : 8)
+      record.n(parameters == 0 ? 8 : 24, 1)
       record.n(flags, 1)
       record.n(outside, 1)
       for coordinate in bounds { record.n(coordinate, 4) }
-      if hasParameters {
+      if parameters != 0 && !isRaster {
+        record.n(parameters, 1)
+        if parameters & 1 != 0 { record.n(Int((properties.density * 255).rounded()), 1) }
+        if parameters & 2 != 0 { record.n(Int(truncatingIfNeeded: properties.feather.bitPattern), 8) }
+        if parameters & 4 != 0 { record.n(Int((vector.density * 255).rounded()), 1) }
+        if parameters & 8 != 0 { record.n(Int(truncatingIfNeeded: vector.feather.bitPattern), 8) }
+        while record.data.count % 4 != 0 { record.n(0, 1) }
+      } else if parameters != 0 {
         record.n(12, 1)
         record.n(Int((vector.density * 255).rounded()), 1)
         record.n(Int(truncatingIfNeeded: vector.feather.bitPattern), 8)
