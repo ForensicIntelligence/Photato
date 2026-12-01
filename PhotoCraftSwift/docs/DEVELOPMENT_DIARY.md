@@ -1,3 +1,17 @@
+## 2026-11-30 — Step 960 — Match fractional rectangular vector masks
+
+Photato reproduces the measured subpixel coverage for fractional rectangular masks on Pass Through folders in PSD and PSB.
+
+Both Mac architectures matched every merged colour and alpha sample and all tested folder-mask records and bytes in 32 PSD and PSB comparisons. The tests cover reopening Photoshop files and regenerating the coverage from the editable paths, before and after rasterization.
+
+The tests cover fractional rectangles, combined pixel and vector masks, and live settings on either or both masks. Slanted and curved contours still show antialiasing differences in the independent audit.
+
+Both optimized Mac slices passed 939 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `9174004181fd0b69188e21f74e11348f73453d80273825fac53e4148da39d17e`.
+
+**Development progress.** 25d 7h 53m 1s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-960) · [Qualification](SOURCE_PUBLICATION_960.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 959 — Preserve live settings for paired folder masks
 
 Photato preserves separate live density and feather settings for both masks on a Pass Through folder in PSD and PSB.
@@ -4587,13 +4601,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:959 -->
+<!-- current-status-step:960 -->
 
-Photato preserves separate live density and feather settings for both masks on a Pass Through folder in PSD and PSB.
+Photato reproduces the measured subpixel coverage for fractional rectangular masks on Pass Through folders in PSD and PSB.
 
-Across both Mac architectures, all 60 editable folder-mask records and the corresponding stored mask channels matched Photoshop. The audit also matched 144 group-end records across the 72 PSD and PSB comparisons.
+Both Mac architectures matched every merged colour and alpha sample and all tested folder-mask records and bytes in 32 PSD and PSB comparisons. The tests cover reopening Photoshop files and regenerating the coverage from the editable paths, before and after rasterization.
 
-[Development record](DEVLOG.md#dev-step-959) · [Qualification](SOURCE_PUBLICATION_959.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-960) · [Qualification](SOURCE_PUBLICATION_960.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5758,6 +5772,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 957 | [Match the tested folder-mask feather range](DEVLOG.md#dev-step-957) |
 | 2026-11-30 | 958 | [Keep folder vector masks editable in PSD and PSB](DEVLOG.md#dev-step-958) |
 | 2026-11-30 | 959 | [Preserve live settings for paired folder masks](DEVLOG.md#dev-step-959) |
+| 2026-11-30 | 960 | [Match fractional rectangular vector masks](DEVLOG.md#dev-step-960) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

@@ -1243,6 +1243,62 @@ extension PSDSelectionMaskTests {
     }
   }
 
+  func testFractionalFolderRectanglesMatchPhotoshopFromEditablePathAndStoredMask() throws {
+    let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    for label in ["Pure", "FractionalRectCombined", "FractionalRectVectorLive", "FractionalRectBothLive"] {
+      let input = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-RectFolder-\(label).psd"))
+      let bakedInput = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-RectFolder-Baked-\(label).psd"))
+      let captured = try PSDCodec.readPaged(input)
+      let index = try XCTUnwrap(captured.layers.firstIndex { $0.isGroup && $0.vectorMask != nil })
+      let vector = try XCTUnwrap(captured.layers[index].vectorMask)
+      let exact = try XCTUnwrap(vector.rawCoverage(in: captured))
+      let generated = try XCTUnwrap(VectorRasterizer.folderRectangleCoverage(vector.path, in: captured))
+      XCTAssertEqual(exact.x, generated.x)
+      XCTAssertEqual(exact.y, generated.y)
+      XCTAssertEqual(exact.samples.width, generated.samples.width)
+      XCTAssertEqual(exact.samples.height, generated.samples.height)
+      XCTAssertTrue(try exact.samples.rgbaData(depth: .u8) == generated.samples.rgbaData(depth: .u8), label)
+
+      var native = captured
+      native.layers[index].vectorMask?.importedCoverage = nil
+      for original in [native, captured] {
+        let restored = try NativeArchive.decode(NativeArchive.encode(original))
+        XCTAssertEqual(restored, original)
+        var baked = restored
+        try VectorRasterizer.rasterizeMasks(in: restored, layerIDs: [captured.layers[index].id]).apply(to: &baked)
+
+        for (document, adobe) in [(restored, input), (baked, bakedInput)] {
+          let channels = Int(adobe[13])
+          let expected = try mergedRGB8(adobe, format: .psd, width: captured.width, height: captured.height,
+            channels: channels)
+          let reference = try PSDCodec.readPaged(adobe)
+          let folder = try XCTUnwrap(reference.layers.first { $0.name == captured.layers[index].name })
+          for format in [PSDFileFormat.psd, .psb] {
+            let data = try PSDCodec.writeRasterLayers(document, compression: .raw, format: format)
+            XCTAssertEqual(Int(data[13]), channels)
+            XCTAssertTrue(try mergedRGB8(data, format: format, width: captured.width, height: captured.height,
+              channels: channels) == expected, "\(label) \(format)")
+            let reopened = try PSDCodec.readPaged(data)
+            let result = try XCTUnwrap(reopened.layers.first { $0.name == folder.name })
+            XCTAssertEqual(result.group, folder.group)
+            XCTAssertEqual(result.maskProperties, folder.maskProperties)
+            if let mask = folder.mask {
+              let other = try XCTUnwrap(result.mask)
+              XCTAssertTrue(try mask.rgbaData(depth: .u8) == other.rgbaData(depth: .u8), label)
+            }
+            if let recorded = folder.vectorMask {
+              let actual = try XCTUnwrap(result.vectorMask)
+              XCTAssertEqual(recorded.path, actual.path)
+              XCTAssertEqual(recorded.density, actual.density)
+              XCTAssertEqual(recorded.feather, actual.feather)
+            } else { XCTAssertNil(result.vectorMask) }
+          }
+        }
+      }
+    }
+  }
+
   private func checkPassThroughFolderMasks(_ cases: [String],
     settings: [String: (density: Int, feather: Double)] = [:]
   ) throws {

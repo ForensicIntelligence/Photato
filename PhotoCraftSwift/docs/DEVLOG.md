@@ -978,7 +978,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 957 | 2026-11-30 | [Match the tested folder-mask feather range](#dev-step-957) |
 | 958 | 2026-11-30 | [Keep folder vector masks editable in PSD and PSB](#dev-step-958) |
 | 959 | 2026-11-30 | [Preserve live settings for paired folder masks](#dev-step-959) |
+| 960 | 2026-11-30 | [Match fractional rectangular vector masks](#dev-step-960) |
 <!-- history-index:end -->
+
+<a id="dev-step-960"></a>
+
+## 2026-11-30 — Step 960 — Match fractional rectangular vector masks
+
+Photato reproduces the measured subpixel coverage for fractional rectangular masks on Pass Through folders in PSD and PSB.
+
+Both Mac architectures matched every merged colour and alpha sample and all tested folder-mask records and bytes in 32 PSD and PSB comparisons. The tests cover reopening Photoshop files and regenerating the coverage from the editable paths, before and after rasterization.
+
+The tests cover fractional rectangles, combined pixel and vector masks, and live settings on either or both masks. Slanted and curved contours still show antialiasing differences in the independent audit.
+
+Both optimized Mac slices passed 939 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `9174004181fd0b69188e21f74e11348f73453d80273825fac53e4148da39d17e`.
+
+**Development progress.** 25d 7h 53m 1s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-960) · [Qualification](SOURCE_PUBLICATION_960.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-959"></a>
 

@@ -27,6 +27,63 @@ public enum VectorRasterizer {
       bytes: coverageBytes(region, width: width, height: height, origin: origin, antiAlias: antiAlias))
   }
 
+  /// RGB8 folder masks count 17 horizontal and 15 vertical samples per pixel.
+  /// The thresholds use integer 1/256-pixel coordinates. These positions were
+  /// checked against independently exported edges and corners.
+  static func folderRectangleCoverage(_ path: VectorPath, in document: CraftDocument) throws
+    -> ImportedVectorMaskCoverage?
+  {
+    guard document.depth == .u8, document.colorMode == .rgb, !path.inverted,
+      let component = path.components.first, component.operation == .combine || component.operation == .join,
+      let rectangle = axisAlignedRectangle(path)
+    else { return nil }
+    try path.validate()
+    let x = Int(floor(rectangle.minX)) - 1
+    let y = Int(floor(rectangle.minY)) - 1
+    let width = Int(ceil(rectangle.maxX)) + 1 - x
+    let height = Int(ceil(rectangle.maxY)) + 1 - y
+    // Use bounded integer-axis storage for maximum-size crops or distant paths.
+    guard width <= Surface.maxDimension, height <= Surface.maxDimension,
+      width <= Surface.maximumDensePixels / height
+    else { return nil }
+
+    let horizontal = RectangleMaskSamples(
+      thresholds: [8, 23, 38, 53, 68, 83, 98, 113, 128, 143, 158, 173, 188, 204, 219, 234, 249])
+    let vertical = RectangleMaskSamples(
+      thresholds: [9, 26, 43, 60, 77, 94, 111, 128, 145, 162, 179, 196, 214, 231, 248])
+    let columns = horizontal.coverage(from: rectangle.minX, to: rectangle.maxX, origin: x, count: width)
+    let rows = vertical.coverage(from: rectangle.minY, to: rectangle.maxY, origin: y, count: height)
+    var mask = try Surface(width: width, height: height, depth: .u8, fill: .white)
+    let allColumns = Array(columns.indices)
+    let edgeColumns = allColumns.filter { columns[$0] != horizontal.thresholds.count }
+    for row in rows.indices {
+      try Task.checkCancellation()
+      let changed = rows[row] == vertical.thresholds.count ? edgeColumns : allColumns
+      for column in changed {
+        let sample = Float(rows[row] * columns[column]) / 255
+        mask.setPixel(x: column, y: row, Pixel(sample, sample, sample))
+      }
+    }
+    return ImportedVectorMaskCoverage(samples: mask, x: x, y: y, outside: 0,
+      canvasWidth: document.width, canvasHeight: document.height)
+  }
+
+  private struct RectangleMaskSamples {
+    let thresholds: [Int]
+
+    func coverage(from minimum: Double, to maximum: Double, origin: Int, count: Int) -> [Int] {
+      let edge0 = Int((minimum * 256).rounded())
+      let edge1 = Int((maximum * 256).rounded())
+      return (0..<count).map { offset in
+        let pixel = (origin + offset) * 256
+        let lower = edge0 - pixel, upper = edge1 - pixel
+        if upper <= 0 || lower >= 256 { return 0 }
+        if lower <= 0 && upper >= 256 { return thresholds.count }
+        return thresholds.reduce(0) { $0 + ($1 > lower && $1 <= upper ? 1 : 0) }
+      }
+    }
+  }
+
   static func coverageBytes(_ region: VectorPathGeometry.FilledRegion, width: Int, height: Int,
     origin: PathPoint, antiAlias: Bool = true
   ) throws -> [UInt8] {
@@ -205,7 +262,8 @@ public struct LayerMaskSampler: Sendable {
       || layer.group?.passThrough == true)
     guard let mask = layer.vectorMask, mask.enabled else { return }
     try mask.validate()
-    let imported = mask.savedCoverage(in: document)
+    let imported = try mask.savedCoverage(in: document)
+      ?? (layer.group?.passThrough == true ? VectorRasterizer.folderRectangleCoverage(mask.path, in: document) : nil)
     if let resolved = imported?.resolvedSelection(on: layer, vector: mask) {
       if resolved.coversWholeMask {
         pixel = nil
@@ -289,12 +347,14 @@ extension VectorRasterizer {
         throw CraftError.invalid("Choose an unlocked layer with a vector mask.")
       }
       try Task.checkCancellation()
-      let isSavedFolderMask = layer.group?.passThrough == true && vector.enabled
-        && vector.rawCoverage(in: document) != nil
+      let folderCoverage = try layer.group?.passThrough == true && vector.enabled
+        ? vector.rawCoverage(in: document) ?? folderRectangleCoverage(vector.path, in: document) : nil
+      let hasFolderCoverage = folderCoverage != nil
       let userProperties = layer.effectiveMaskProperties
-      let retainsUserSettings = isSavedFolderMask && layer.mask != nil && userProperties.enabled
+      let retainsUserSettings = hasFolderCoverage && layer.mask != nil && userProperties.enabled
         && (userProperties.density != 1 || userProperties.feather != 0)
       var input = layer
+      if let folderCoverage { input.vectorMask?.importedCoverage = folderCoverage }
       if retainsUserSettings {
         // Apply the vector mask to the original raster samples. The existing live
         // raster settings apply to the new samples after rasterization.
@@ -303,12 +363,12 @@ extension VectorRasterizer {
         raw.feather = 0
         input.maskProperties = raw
       }
-      var (samples, properties) = try rasterizedMask(vector, on: input, in: document)
+      var (samples, properties) = try rasterizedMask(input.vectorMask ?? vector, on: input, in: document)
       if retainsUserSettings {
         properties.density = userProperties.density
         properties.feather = userProperties.feather
       }
-      if isSavedFolderMask,
+      if hasFolderCoverage,
         properties.outside == 0, let content = try samples.matchingBounds({ $0.r > 0 }),
         content != IntRect(x: 0, y: 0, width: samples.width, height: samples.height)
       {

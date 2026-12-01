@@ -66,8 +66,12 @@ extension PSDMaskExport {
     let vector = layer.vectorMask
     let mask = layer.mask
     var record = PSDWriter()
+    let rectangle: ImportedVectorMaskCoverage? = try vector.flatMap { vector in
+      guard layer.group?.passThrough == true, vector.rawCoverage(in: document) == nil else { return nil }
+      return try VectorRasterizer.folderRectangleCoverage(vector.path, in: document)
+    }
 
-    if mask == nil, let vector, let generated = vector.rawCoverage(in: document) {
+    if mask == nil, let vector, let generated = vector.rawCoverage(in: document) ?? rectangle {
       record.n(generated.y, 4)
       record.n(generated.x, 4)
       record.n(generated.y + generated.samples.height, 4)
@@ -108,7 +112,7 @@ extension PSDMaskExport {
     let isRaster: Bool
     if case .raster = layer.content { isRaster = true } else { isRaster = false }
     if (isRaster || layer.group?.passThrough == true), let vector, vector.enabled, vector.linked,
-      let generated = vector.savedCoverage(in: document), generated.outside == 0,
+      let generated = vector.savedCoverage(in: document) ?? rectangle, generated.outside == 0,
       let userSamples, userSamples.depth == .u8,
       flags == 0, !isRaster || (properties.density == 1 && properties.feather == 0),
       let combined = try (isRaster
@@ -192,7 +196,10 @@ extension PSDMaskExport {
     let width = vector.samples.width, height = vector.samples.height
     guard vector.extent == nil, width <= Surface.maximumDensePixels / height else { return nil }
     let whole = IntRect(x: 0, y: 0, width: width, height: height)
-    let result = try vector.samples.compositingPixels(in: whole) { column, row, sample in
+    let footprint = IntRect(x: x - vector.x, y: y - vector.y, width: user.width, height: user.height)
+    let stored = outside == 0 ? footprint.clipped(toWidth: width, height: height) : whole
+    guard stored.width > 0, stored.height > 0 else { return nil }
+    let result = try vector.samples.compositingPixels(in: stored) { column, row, sample in
       guard sample.r != 0 else { return nil }
       let ux = vector.x + column - x, uy = vector.y + row - y
       let coverage = ux >= 0 && uy >= 0 && ux < user.width && uy < user.height
@@ -201,7 +208,8 @@ extension PSDMaskExport {
       let value = PixelDepth.u8.quantize(coverage * sample.r)
       return Pixel(value, value, value)
     }
-    return (IntRect(x: vector.x, y: vector.y, width: width, height: height), result)
+    let bounds = IntRect(x: vector.x + stored.x, y: vector.y + stored.y, width: stored.width, height: stored.height)
+    return (bounds, stored == whole ? result : try result.cropped(to: stored))
   }
 
   /// The generated channel combines unmodulated vector coverage with the binary selection mask.

@@ -29396,6 +29396,1286 @@
         "bothdensityfeather-folder-psd-merged-alpha"
       ],
       "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectbothlive-generated-baked-psb-merged-rgb",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectBothLive.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "760253a9844226356d7c5b2abc435d962378014c3db22827b96f97f07f8207cf",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectbothlive-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectbothlive-generated-baked-psb-merged-alpha",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectBothLive.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "760253a9844226356d7c5b2abc435d962378014c3db22827b96f97f07f8207cf",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectbothlive-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectbothlive-generated-baked-psd-merged-rgb",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectBothLive.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "760253a9844226356d7c5b2abc435d962378014c3db22827b96f97f07f8207cf",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectbothlive-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectbothlive-generated-baked-psd-merged-alpha",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectBothLive.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "760253a9844226356d7c5b2abc435d962378014c3db22827b96f97f07f8207cf",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectbothlive-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectbothlive-generated-editable-psb-merged-rgb",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectBothLive.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "d394bf6db6266bc4d7094c4c4b133bfb8d715ce9a0dd79590f7c495a03e251b7",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectbothlive-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectbothlive-generated-editable-psb-merged-alpha",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectBothLive.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "d394bf6db6266bc4d7094c4c4b133bfb8d715ce9a0dd79590f7c495a03e251b7",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectbothlive-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectbothlive-generated-editable-psd-merged-rgb",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectBothLive.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "d394bf6db6266bc4d7094c4c4b133bfb8d715ce9a0dd79590f7c495a03e251b7",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectbothlive-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectbothlive-generated-editable-psd-merged-alpha",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectBothLive.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "d394bf6db6266bc4d7094c4c4b133bfb8d715ce9a0dd79590f7c495a03e251b7",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectbothlive-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectbothlive-imported-baked-psb-merged-rgb",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectBothLive.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "760253a9844226356d7c5b2abc435d962378014c3db22827b96f97f07f8207cf",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectbothlive-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectbothlive-imported-baked-psb-merged-alpha",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectBothLive.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "760253a9844226356d7c5b2abc435d962378014c3db22827b96f97f07f8207cf",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectbothlive-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectbothlive-imported-baked-psd-merged-rgb",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectBothLive.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "760253a9844226356d7c5b2abc435d962378014c3db22827b96f97f07f8207cf",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectbothlive-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectbothlive-imported-baked-psd-merged-alpha",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectBothLive.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "760253a9844226356d7c5b2abc435d962378014c3db22827b96f97f07f8207cf",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectbothlive-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectbothlive-imported-editable-psb-merged-rgb",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectBothLive.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "d394bf6db6266bc4d7094c4c4b133bfb8d715ce9a0dd79590f7c495a03e251b7",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectbothlive-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectbothlive-imported-editable-psb-merged-alpha",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectBothLive.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "d394bf6db6266bc4d7094c4c4b133bfb8d715ce9a0dd79590f7c495a03e251b7",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectbothlive-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectbothlive-imported-editable-psd-merged-rgb",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectBothLive.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "d394bf6db6266bc4d7094c4c4b133bfb8d715ce9a0dd79590f7c495a03e251b7",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectbothlive-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectbothlive-imported-editable-psd-merged-alpha",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectBothLive.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "d394bf6db6266bc4d7094c4c4b133bfb8d715ce9a0dd79590f7c495a03e251b7",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectbothlive-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectcombined-generated-baked-psb-merged-rgb",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectCombined.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "6c847072bc592cb7ad005087ddcef52f18f90ad467f70ff09ddec9a64ecb78e0",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectcombined-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectcombined-generated-baked-psb-merged-alpha",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectCombined.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "6c847072bc592cb7ad005087ddcef52f18f90ad467f70ff09ddec9a64ecb78e0",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectcombined-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectcombined-generated-baked-psd-merged-rgb",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectCombined.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "6c847072bc592cb7ad005087ddcef52f18f90ad467f70ff09ddec9a64ecb78e0",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectcombined-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectcombined-generated-baked-psd-merged-alpha",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectCombined.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "6c847072bc592cb7ad005087ddcef52f18f90ad467f70ff09ddec9a64ecb78e0",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectcombined-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectcombined-generated-editable-psb-merged-rgb",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectCombined.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "83b44b430bb3d91b8076b2c1502b1c598c40865d33f18281b7799e668750ee8e",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectcombined-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectcombined-generated-editable-psb-merged-alpha",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectCombined.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "83b44b430bb3d91b8076b2c1502b1c598c40865d33f18281b7799e668750ee8e",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectcombined-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectcombined-generated-editable-psd-merged-rgb",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectCombined.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "83b44b430bb3d91b8076b2c1502b1c598c40865d33f18281b7799e668750ee8e",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectcombined-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectcombined-generated-editable-psd-merged-alpha",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectCombined.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "83b44b430bb3d91b8076b2c1502b1c598c40865d33f18281b7799e668750ee8e",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectcombined-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectcombined-imported-baked-psb-merged-rgb",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectCombined.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "6c847072bc592cb7ad005087ddcef52f18f90ad467f70ff09ddec9a64ecb78e0",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectcombined-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectcombined-imported-baked-psb-merged-alpha",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectCombined.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "6c847072bc592cb7ad005087ddcef52f18f90ad467f70ff09ddec9a64ecb78e0",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectcombined-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectcombined-imported-baked-psd-merged-rgb",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectCombined.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "6c847072bc592cb7ad005087ddcef52f18f90ad467f70ff09ddec9a64ecb78e0",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectcombined-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectcombined-imported-baked-psd-merged-alpha",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectCombined.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "6c847072bc592cb7ad005087ddcef52f18f90ad467f70ff09ddec9a64ecb78e0",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectcombined-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectcombined-imported-editable-psb-merged-rgb",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectCombined.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "83b44b430bb3d91b8076b2c1502b1c598c40865d33f18281b7799e668750ee8e",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectcombined-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectcombined-imported-editable-psb-merged-alpha",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectCombined.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "83b44b430bb3d91b8076b2c1502b1c598c40865d33f18281b7799e668750ee8e",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectcombined-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectcombined-imported-editable-psd-merged-rgb",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectCombined.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "83b44b430bb3d91b8076b2c1502b1c598c40865d33f18281b7799e668750ee8e",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectcombined-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectcombined-imported-editable-psd-merged-alpha",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectCombined.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "83b44b430bb3d91b8076b2c1502b1c598c40865d33f18281b7799e668750ee8e",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectcombined-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectvectorlive-generated-baked-psb-merged-rgb",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectVectorLive.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "df52b9d4393696cef9d913ae1679e7034630523c4f38ad0e750967d51cf4f8ff",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectvectorlive-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectvectorlive-generated-baked-psb-merged-alpha",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectVectorLive.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "df52b9d4393696cef9d913ae1679e7034630523c4f38ad0e750967d51cf4f8ff",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectvectorlive-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectvectorlive-generated-baked-psd-merged-rgb",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectVectorLive.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "df52b9d4393696cef9d913ae1679e7034630523c4f38ad0e750967d51cf4f8ff",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectvectorlive-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectvectorlive-generated-baked-psd-merged-alpha",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectVectorLive.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "df52b9d4393696cef9d913ae1679e7034630523c4f38ad0e750967d51cf4f8ff",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectvectorlive-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectvectorlive-generated-editable-psb-merged-rgb",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectVectorLive.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "fdad757355a8056355b799586b44d0963fcae5d69aacbedd2e0607fa2a18857c",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectvectorlive-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectvectorlive-generated-editable-psb-merged-alpha",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectVectorLive.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "fdad757355a8056355b799586b44d0963fcae5d69aacbedd2e0607fa2a18857c",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectvectorlive-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectvectorlive-generated-editable-psd-merged-rgb",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectVectorLive.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "fdad757355a8056355b799586b44d0963fcae5d69aacbedd2e0607fa2a18857c",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectvectorlive-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectvectorlive-generated-editable-psd-merged-alpha",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectVectorLive.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "fdad757355a8056355b799586b44d0963fcae5d69aacbedd2e0607fa2a18857c",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectvectorlive-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectvectorlive-imported-baked-psb-merged-rgb",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectVectorLive.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "df52b9d4393696cef9d913ae1679e7034630523c4f38ad0e750967d51cf4f8ff",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectvectorlive-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectvectorlive-imported-baked-psb-merged-alpha",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectVectorLive.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "df52b9d4393696cef9d913ae1679e7034630523c4f38ad0e750967d51cf4f8ff",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectvectorlive-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectvectorlive-imported-baked-psd-merged-rgb",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectVectorLive.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "df52b9d4393696cef9d913ae1679e7034630523c4f38ad0e750967d51cf4f8ff",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectvectorlive-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectvectorlive-imported-baked-psd-merged-alpha",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectVectorLive.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "df52b9d4393696cef9d913ae1679e7034630523c4f38ad0e750967d51cf4f8ff",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectvectorlive-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectvectorlive-imported-editable-psb-merged-rgb",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectVectorLive.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "fdad757355a8056355b799586b44d0963fcae5d69aacbedd2e0607fa2a18857c",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectvectorlive-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectvectorlive-imported-editable-psb-merged-alpha",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectVectorLive.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "fdad757355a8056355b799586b44d0963fcae5d69aacbedd2e0607fa2a18857c",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectvectorlive-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectvectorlive-imported-editable-psd-merged-rgb",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectVectorLive.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "fdad757355a8056355b799586b44d0963fcae5d69aacbedd2e0607fa2a18857c",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectvectorlive-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectvectorlive-imported-editable-psd-merged-alpha",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectVectorLive.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "fdad757355a8056355b799586b44d0963fcae5d69aacbedd2e0607fa2a18857c",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectvectorlive-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectangle-generated-baked-psb-merged-rgb",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectangle.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "27f66a0d78d47ab8f32b7083d1527d5ea1f894a0ef6260c787246649f0f1d821",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectangle-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectangle-generated-baked-psb-merged-alpha",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectangle.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "27f66a0d78d47ab8f32b7083d1527d5ea1f894a0ef6260c787246649f0f1d821",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectangle-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectangle-generated-baked-psd-merged-rgb",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectangle.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "27f66a0d78d47ab8f32b7083d1527d5ea1f894a0ef6260c787246649f0f1d821",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectangle-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectangle-generated-baked-psd-merged-alpha",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectangle.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "27f66a0d78d47ab8f32b7083d1527d5ea1f894a0ef6260c787246649f0f1d821",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectangle-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectangle-generated-editable-psb-merged-rgb",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectangle.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "278b1653941dd75aab7ce9dc4c3771659ec4ff1f329e2a8704aaf40a0831d42e",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectangle-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectangle-generated-editable-psb-merged-alpha",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectangle.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "278b1653941dd75aab7ce9dc4c3771659ec4ff1f329e2a8704aaf40a0831d42e",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectangle-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectangle-generated-editable-psd-merged-rgb",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectangle.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "278b1653941dd75aab7ce9dc4c3771659ec4ff1f329e2a8704aaf40a0831d42e",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectangle-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectangle-generated-editable-psd-merged-alpha",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectangle.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "278b1653941dd75aab7ce9dc4c3771659ec4ff1f329e2a8704aaf40a0831d42e",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectangle-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectangle-imported-baked-psb-merged-rgb",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectangle.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "27f66a0d78d47ab8f32b7083d1527d5ea1f894a0ef6260c787246649f0f1d821",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectangle-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectangle-imported-baked-psb-merged-alpha",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectangle.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "27f66a0d78d47ab8f32b7083d1527d5ea1f894a0ef6260c787246649f0f1d821",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectangle-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectangle-imported-baked-psd-merged-rgb",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectangle.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "27f66a0d78d47ab8f32b7083d1527d5ea1f894a0ef6260c787246649f0f1d821",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectangle-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectangle-imported-baked-psd-merged-alpha",
+      "build": 960,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectangle.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "27f66a0d78d47ab8f32b7083d1527d5ea1f894a0ef6260c787246649f0f1d821",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectangle-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectangle-imported-editable-psb-merged-rgb",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectangle.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "278b1653941dd75aab7ce9dc4c3771659ec4ff1f329e2a8704aaf40a0831d42e",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectangle-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectangle-imported-editable-psb-merged-alpha",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectangle.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "278b1653941dd75aab7ce9dc4c3771659ec4ff1f329e2a8704aaf40a0831d42e",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectangle-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectangle-imported-editable-psd-merged-rgb",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectangle.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "278b1653941dd75aab7ce9dc4c3771659ec4ff1f329e2a8704aaf40a0831d42e",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectangle-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build960-fractionalrectangle-imported-editable-psd-merged-alpha",
+      "build": 960,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned fractional rectangular mask in its editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FractionalRectangle.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_960.json",
+      "photoshopPSDSHA256": "278b1653941dd75aab7ce9dc4c3771659ec4ff1f329e2a8704aaf40a0831d42e",
+      "receiptResult": [
+        "outputAudit",
+        "fractionalrectangle-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
     }
   ]
 }

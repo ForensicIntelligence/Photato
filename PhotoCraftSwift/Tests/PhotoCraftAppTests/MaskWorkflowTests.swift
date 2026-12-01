@@ -401,9 +401,30 @@ extension MaskWorkflowTests {
     }
   }
 
-  @MainActor private func checkAuthenticatedFolderVectorRasterization(_ input: URL, reference: URL) async throws {
+  @MainActor func testAuthenticatedFractionalFolderRectangleFromEditablePathMatchesPhotoshop() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    try await checkAuthenticatedFolderVectorRasterization(
+      fixtures.appendingPathComponent("Adobe-RectFolder-FractionalRectBothLive.psd"),
+      reference: fixtures.appendingPathComponent("Adobe-RectFolder-Baked-FractionalRectBothLive.psd"),
+      regenerateCoverage: true)
+  }
+
+  @MainActor private func checkAuthenticatedFolderVectorRasterization(_ input: URL, reference: URL,
+    regenerateCoverage: Bool = false
+  ) async throws {
     var source = try PSDCodec.read(input)
-    let folder = try XCTUnwrap(source.layers.first { $0.isGroup && $0.vectorMask != nil })
+    let index = try XCTUnwrap(source.layers.firstIndex { $0.isGroup && $0.vectorMask != nil })
+    let folder = source.layers[index]
+    if regenerateCoverage {
+      let saved = try XCTUnwrap(folder.vectorMask)
+      var mask = VectorMask(path: saved.path)
+      mask.density = saved.density
+      mask.feather = saved.feather
+      mask.enabled = saved.enabled
+      mask.linked = saved.linked
+      source.layers[index].vectorMask = mask
+    }
     source.activeLayerID = folder.id
     let native = EditorStore(document: source)
     defer { native.renderTask?.cancel() }
