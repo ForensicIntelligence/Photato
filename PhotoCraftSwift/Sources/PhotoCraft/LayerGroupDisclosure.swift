@@ -19,7 +19,7 @@ extension EditorStore {
     let emptyIDs = layerContentFilter.resolvedIDs(in: self)
     return document.layers.reversed().filter { layer in
       layer.id == layerNameDraft?.layerID || (filter.matches(layer, hierarchy: hierarchy, selected: selected, linkedStatus: statuses, emptyLayerIDs: emptyIDs)
-        && (filter.isFiltering || !hierarchy.ancestors(of: layer.id).contains { $0.group?.expanded == false }))
+        && (!filter.respectsGroupDisclosure || !hierarchy.ancestors(of: layer.id).contains { $0.group?.expanded == false }))
     }
   }
 
@@ -30,9 +30,16 @@ extension EditorStore {
   func toggleGroupDisclosure(_ id: UUID, modifiers: NSEvent.ModifierFlags = []) {
     finishLayerName()
     guard canChangeGroupDisclosure(id),
-      let group = document.layers.first(where: { $0.id == id })?.group
+      let row = document.layers.first(where: { $0.id == id }), let group = row.group
     else { return }
-    let ids = modifiers.contains(.option) ? Set(document.layers.filter(\.isGroup).map(\.id)) : [id]
+    let ids: Set<UUID>
+    if modifiers.contains(.option) {
+      ids = Set(document.layers.filter(\.isGroup).map(\.id))
+    } else if layerPanelFilter.enabled && layerPanelFilter.mode == .group {
+      ids = Set(document.children(of: row.parentID).filter(\.isGroup).map(\.id))
+    } else {
+      ids = [id]
+    }
     setLayerGroupsExpanded(ids, expanded: !group.expanded)
   }
 
@@ -44,9 +51,11 @@ extension EditorStore {
 
   private func setLayerGroupsExpanded(_ ids: Set<UUID>, expanded: Bool) {
     do {
-      // Observation refreshes panel rows. Do not call perform(), render(), or onChange:
-      // this cannot alter composited pixels, edit history, selection, or dirty state.
-      try session.setGroupExpansion(ids, expanded: expanded)
+      // Disclosure never edits pixels, history, or the dirty state.
+      let changed = try session.setGroupExpansion(ids, expanded: expanded)
+      if changed && !expanded && layerPanelFilter.enabled && layerPanelFilter.mode == .group {
+        reconcileFilteredLayerSelection(promoteHiddenChildren: true)
+      }
     } catch { self.error = error.localizedDescription }
   }
 }
@@ -66,8 +75,9 @@ struct LayerGroupDisclosureControl: NSViewRepresentable {
     button.needsDisplay = true
     button.setAccessibilityLabel("\(expanded ? "Collapse" : "Expand") group \(layer.name)")
     button.setAccessibilityValue(expanded ? "Expanded" : "Collapsed")
+    let scope = store.layerPanelFilter.enabled && store.layerPanelFilter.mode == .group ? "sibling groups" : "group"
     button.toolTip =
-      "\(expanded ? "Collapse" : "Expand") group. Option-click to \(expanded ? "collapse" : "expand") all groups."
+      "\(expanded ? "Collapse" : "Expand") \(scope). Option-click to \(expanded ? "collapse" : "expand") all groups."
   }
 }
 

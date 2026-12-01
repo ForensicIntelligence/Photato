@@ -5,6 +5,13 @@ extension Layer {
   public var isClipped: Bool { clipped ?? false }
   public var clipsBlendAsGroup: Bool { blendClippedAsGroup ?? true }
   public var group: GroupContent? { if case .group(let value) = content { value } else { nil } }
+
+  /// These validated PSD flags are retained independently of the native effect list.
+  package var retainedEffectBlendingFlags: [String] {
+    guard let sourceTags else { return [] }
+    let enabled = Data([1, 0, 0, 0])
+    return ["infx", "lmgm", "vmgm"].filter { sourceTags[$0] == enabled }
+  }
 }
 
 /// An immutable view reused by bulk hierarchy operations and panel/API snapshots.

@@ -73,11 +73,12 @@ enum PhotatoHelpContent {
         "Open Layers, History or other panels from Window. Use Window › Workspace for saved layouts."
       ], related: ["switching", "history", "help-reference"], lesson: "fit-and-inspect", target: "Window > Workspace"),
     .init(id: "layers", category: "Editing", title: "Organize and blend layers",
-      keywords: "opacity fill duplicate layer blend mode groups transparency clipping group smart object panel",
+      keywords: "opacity fill duplicate layer blend mode groups transparency clipping group smart object panel find filter advanced blending",
       steps: [
         "Select a row in Layers to make it the editing target. Drag a row to change stack order. Use the eye to toggle visibility.",
         "Use the Opacity pop-up or percentage field to blend the active layer with what’s underneath. Choose a blend mode from the menu beside it.",
-        "Choose Layer › Duplicate Layer to preserve the original before destructive changes. Use Layer › Group Layers (⌘G) to keep related layers together."
+        "Choose Layer › Duplicate Layer to preserve the original before destructive changes. Use Layer › Group Layers (⌘G) to keep related layers together.",
+        "In the Layers filter, choose Group to show folders and their contents. Choose Attribute › Advanced Blending to find layers with settings such as channel exclusions or independent clipping."
       ], related: ["masks", "adjust", "smart"], lesson: "blend-opacity", target: "Window > Layers"),
     .init(id: "selection", category: "Editing", title: "Select part of the canvas",
       keywords: "marquee ellipse oval lasso rectangle magic wand object subject selection subtract feather",

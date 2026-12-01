@@ -3,7 +3,7 @@ import CryptoKit
 import PhotoCraftCore
 
 enum LayerFilterMode: String, Codable, CaseIterable, Sendable {
-  case kind, name, effect, mode, attribute, color, smartObject, selected, artboard
+  case kind, name, effect, mode, attribute, color, smartObject, selected, artboard, group
   var title: String { self == .smartObject ? "Smart Object" : rawValue.capitalized }
 }
 enum LayerFilterKind: String, Codable, CaseIterable, Sendable {
@@ -33,6 +33,7 @@ enum LayerFilterAttribute: String, Codable, CaseIterable, Sendable {
   case visible, notVisible, linked, notLinked, clipped, notClipped, locked, notLocked
   case layerEffects, noLayerEffects, layerMask, noLayerMask, vectorMask, noVectorMask
   case empty, notEmpty
+  case advancedBlending, noAdvancedBlending
   var title: String {
     switch self {
     case .empty: "Empty"; case .notEmpty: "Not Empty"
@@ -41,6 +42,7 @@ enum LayerFilterAttribute: String, Codable, CaseIterable, Sendable {
     case .layerEffects: "Layer Effects"; case .noLayerEffects: "No Layer Effects"
     case .layerMask: "Layer Mask"; case .noLayerMask: "No Layer Mask"
     case .vectorMask: "Vector Mask"; case .noVectorMask: "No Vector Mask"
+    case .advancedBlending: "Advanced Blending"; case .noAdvancedBlending: "No Adv. Blending"
     }
   }
 }
@@ -62,6 +64,7 @@ struct LayerPanelFilter: Codable, Equatable, Sendable {
     enabled && (mode == .kind ? !kinds.isEmpty : (mode == .name ? !name.isEmpty : true))
   }
   var requiresContentEvaluation: Bool { enabled && mode == .attribute && (attribute == .empty || attribute == .notEmpty) }
+  var respectsGroupDisclosure: Bool { !isFiltering || mode == .group }
   func validate() throws {
     guard name.utf16.count <= 65_535, !name.contains("\0"),
       blend == "Pass Through" || BlendMode(rawValue: blend) != nil,
@@ -109,6 +112,8 @@ struct LayerPanelFilter: Codable, Equatable, Sendable {
       case .noLayerMask: return layer.mask == nil
       case .vectorMask: return layer.vectorMask != nil
       case .noVectorMask: return layer.vectorMask == nil
+      case .advancedBlending: return Self.hasAdvancedBlending(layer)
+      case .noAdvancedBlending: return !Self.hasAdvancedBlending(layer)
       }
     case .color: return layer.colorLabel == color
     case .smartObject:
@@ -122,7 +127,13 @@ struct LayerPanelFilter: Codable, Equatable, Sendable {
     case .artboard:
       let boards = ([layer] + hierarchy.ancestors(of: layer.id)).filter { $0.group?.artboard != nil }
       return artboardID.isEmpty ? !boards.isEmpty : boards.contains { $0.id == UUID(uuidString: artboardID) }
+    case .group: return layer.isGroup || layer.parentID != nil
     }
+  }
+
+  private static func hasAdvancedBlending(_ layer: Layer) -> Bool {
+    !layer.clipsBlendAsGroup || layer.style?.restrictedChannels?.isEmpty == false
+      || !layer.retainedEffectBlendingFlags.isEmpty
   }
 }
 
@@ -168,13 +179,22 @@ struct LayerPanelFilter: Codable, Equatable, Sendable {
     }
   }
   var displayedLayerFilter: LayerPanelFilter { layerContentFilter.candidate ?? layerPanelFilter }
-  func reconcileFilteredLayerSelection() {
+  func reconcileFilteredLayerSelection(promoteHiddenChildren: Bool = false) {
     guard layerPanelFilter.isFiltering,
       !layerPanelFilter.requiresContentEvaluation || layerContentFilter.isResolved(in: self) else { return }
     let visible = Set(layersInPanel().map(\.id))
+    let active = document.activeLayerID
+    let hierarchy = promoteHiddenChildren ? LayerHierarchyIndex(document) : nil
+    func visibleParent(of id: UUID) -> UUID? {
+      hierarchy?.ancestors(of: id).first { visible.contains($0.id) }?.id
+    }
+    if promoteHiddenChildren {
+      selectedLayerIDs.formUnion(selectedLayerIDs.subtracting(visible).compactMap(visibleParent))
+    }
     selectedLayerIDs.formIntersection(visible)
-    if let active = document.activeLayerID, !visible.contains(active) {
-      let replacement = document.layers.reversed().first { selectedLayerIDs.contains($0.id) }?.id
+    if let active, !visible.contains(active) {
+      let replacement = visibleParent(of: active)
+        ?? document.layers.reversed().first { selectedLayerIDs.contains($0.id) }?.id
       layerContentFilter.publishingSelection = true
       session.setFilteredLayerSelection(replacement)
       layerContentFilter.publishingSelection = false

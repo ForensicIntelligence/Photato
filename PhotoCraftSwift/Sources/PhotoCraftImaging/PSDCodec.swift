@@ -3626,6 +3626,8 @@ public enum PSDCodec {
         "hue2", "blnc", "clrL", "vibA", "blwh", "phfl", "mixr", "selc", "expA", "thrs", "post", "grdm", "PtFl", "GdFl", "lfx2", "lmfx", "iOpa",
       ]
       .contains(tag) && !shapeTags.contains(where: { $0.0 == tag }) {
+        // RGB channel exclusions come from the editable style, even after clearing them.
+        if tag == "brst", doc.colorMode == .rgb { continue }
         if tag == "vogk", layer.vectorMask == nil, layer.shape == nil,
           PSDLiveShape.hasInvalidatedMaskOrigin(content) { continue }
         extra.text(format.tagSignature(tag))

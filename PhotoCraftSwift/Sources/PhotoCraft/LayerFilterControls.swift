@@ -66,7 +66,7 @@ struct LayerFilterControls: View {
     case .attribute:
       Picker("Filter attribute", selection: binding(\.attribute)) {
         ForEach(LayerFilterAttribute.allCases, id: \.self) { Text($0.title).tag($0) }
-      }.labelsHidden()
+      }.labelsHidden().accessibilityIdentifier("layerFilter.attribute")
     case .color:
       Picker("Filter color label", selection: binding(\.color)) {
         ForEach(LayerColorLabel.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -84,6 +84,8 @@ struct LayerFilterControls: View {
       }
     case .selected:
       Text("Selected layers").font(.system(size: 10)).foregroundStyle(.secondary)
+    case .group:
+      EmptyView()
     case .artboard:
       Picker("Filter artboard", selection: binding(\.artboardID)) {
         Text("All Artboards").tag("")

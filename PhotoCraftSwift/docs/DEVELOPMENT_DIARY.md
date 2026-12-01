@@ -1,3 +1,15 @@
+## 2026-12-01 — Step 1008 — Filter grouped layers and advanced blending settings
+
+Photato’s Layers panel and authenticated API can filter folders and their descendants or find layers that use advanced blending settings.
+
+Closing sibling folders hides their contents and moves a hidden selection to its visible parent. Advanced Blending matches independent clipping, RGB channel restrictions and retained enabled effect flags. Editable PSD and PSB saves use the current channel restrictions once and remove the block when the restrictions are cleared.
+
+Both optimized architectures passed all 1,067 selected checks. The independently authored Photoshop PSD kept the expected filter matches through native, PSD and PSB saves. The native Group picker, sibling disclosure and child-to-parent selection were exercised on the signed Apple Silicon app.
+
+Blend If, knockout and some transparency options remain open. The qualified release preserves the documented limits of earlier RGB32 comparisons.
+
+[Development record](DEVLOG.md#dev-step-1008) · [Qualification](SOURCE_PUBLICATION_1008.md) · [Reference notes](LAYER_GROUP_FILTER_1008.md)
+
 ## 2026-12-01 — Step 1007 — Preserve authored RGB32 previews and independent clipping
 
 Photato preserves verified RGB32 preview arithmetic in eligible flat and grouped Photoshop documents. Normal clipping with Blend Clipped Layers as Group disabled now matches the measured Photoshop output at an empty stack start, inside an isolated Normal group, or over an opaque backdrop.
@@ -5153,13 +5165,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1007 -->
+<!-- current-status-step:1008 -->
 
-Photato preserves verified RGB32 preview arithmetic in eligible flat and grouped Photoshop documents. Normal clipping with Blend Clipped Layers as Group disabled now matches the measured Photoshop output at an empty stack start, inside an isolated Normal group, or over an opaque backdrop.
+Photato’s Layers panel and authenticated API can filter folders and their descendants or find layers that use advanced blending settings.
 
-Each optimized Mac architecture matched all 70,200 source pixels from two flat references and 36,864 from nine clipping references. The 22 PSD and PSB exports matched 214,128 stored pixels per architecture. Both action APIs and native saves use the same Swift engine.
+Both optimized architectures passed all 1,067 selected checks. The independently authored Photoshop PSD kept the expected filter matches through native, PSD and PSB saves. The native Group picker, sibling disclosure and child-to-parent selection were exercised on the signed Apple Silicon app.
 
-[Development record](DEVLOG.md#dev-step-1007) · [Qualification](SOURCE_PUBLICATION_1007.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-1008) · [Qualification](SOURCE_PUBLICATION_1008.md) · [Reference notes](LAYER_GROUP_FILTER_1008.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6372,6 +6384,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 1005 | [Verify flat-stack source arithmetic and transparent padding](DEVLOG.md#dev-step-1005) |
 | 2026-12-01 | 1006 | [Verify authored preview planes through both APIs](DEVLOG.md#dev-step-1006) |
 | 2026-12-01 | 1007 | [Preserve authored RGB32 previews and independent clipping](DEVLOG.md#dev-step-1007) |
+| 2026-12-01 | 1008 | [Filter grouped layers and advanced blending settings](DEVLOG.md#dev-step-1008) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

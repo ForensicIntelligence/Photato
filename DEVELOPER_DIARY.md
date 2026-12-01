@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1007** · The 10 most recent entries, newest first.
+Source build **1008** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 1008 — Filter grouped layers and advanced blending settings
+
+Photato’s Layers panel and authenticated API can filter folders and their descendants or find layers that use advanced blending settings.
+
+Closing sibling folders hides their contents and moves a hidden selection to its visible parent. Advanced Blending matches independent clipping, RGB channel restrictions and retained enabled effect flags. Editable PSD and PSB saves use the current channel restrictions once and remove the block when the restrictions are cleared.
+
+Both optimized architectures passed all 1,067 selected checks. The independently authored Photoshop PSD kept the expected filter matches through native, PSD and PSB saves. The native Group picker, sibling disclosure and child-to-parent selection were exercised on the signed Apple Silicon app.
+
+Blend If, knockout and some transparency options remain open. The qualified release preserves the documented limits of earlier RGB32 comparisons.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1008) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1008.md) · [Reference notes](PhotoCraftSwift/docs/LAYER_GROUP_FILTER_1008.md)
 
 ## 2026-12-01 — Step 1007 — Preserve authored RGB32 previews and independent clipping
 
@@ -49,7 +61,3 @@ Cropped previews, sparse rendering and pass-through groups retain the source ari
 ## 2026-12-01 — Step 999 — Retain Photoshop rounding for verified masks
 
 Fused arithmetic reproduced the captured overlapping outputs when running on Intel. The reader retains the arithmetic only when the saved words agree. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-999).
-
-## 2026-12-01 — Step 998 — Recover overlapping editable RGB32 vector masks
-
-The saved composite is checked against candidate overlapping vector coverage. An early translated-Intel export still differed until the measured source rounding was carried into the renderer. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-998).

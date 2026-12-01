@@ -1,5 +1,17 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-10.md)
 
+## 2026-12-01 — Step 1008 — Filter grouped layers and advanced blending settings
+
+Photato’s Layers panel and authenticated API can filter folders and their descendants or find layers that use advanced blending settings.
+
+Closing sibling folders hides their contents and moves a hidden selection to its visible parent. Advanced Blending matches independent clipping, RGB channel restrictions and retained enabled effect flags. Editable PSD and PSB saves use the current channel restrictions once and remove the block when the restrictions are cleared.
+
+Both optimized architectures passed all 1,067 selected checks. The independently authored Photoshop PSD kept the expected filter matches through native, PSD and PSB saves. The native Group picker, sibling disclosure and child-to-parent selection were exercised on the signed Apple Silicon app.
+
+Blend If, knockout and some transparency options remain open. The qualified release preserves the documented limits of earlier RGB32 comparisons.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1008) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1008.md) · [Reference notes](../PhotoCraftSwift/docs/LAYER_GROUP_FILTER_1008.md)
+
 ## 2026-12-01 — Step 1007 — Preserve authored RGB32 previews and independent clipping
 
 Photato preserves verified RGB32 preview arithmetic in eligible flat and grouped Photoshop documents. Normal clipping with Blend Clipped Layers as Group disabled now matches the measured Photoshop output at an empty stack start, inside an isolated Normal group, or over an opaque backdrop.

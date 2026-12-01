@@ -96,6 +96,111 @@ final class LayerFilterWorkflowTests: XCTestCase {
     XCTAssertTrue(s.session.undoStack.isEmpty); XCTAssertTrue(s.session.redoStack.isEmpty)
   }
 
+  @MainActor func testGroupFilterRespectsDisclosureAndRetainsCanvasOutput() throws {
+    var source = try fixture()
+    let folder = try XCTUnwrap(source.layers.first { $0.name == "Closed group" })
+    let child = try XCTUnwrap(source.layers.first { $0.name == "Nested pixels" })
+    let board = try XCTUnwrap(source.layers.first { $0.name == "Artboard" })
+    let s = EditorStore(document: source)
+    defer { stop(s) }
+    var changes = 0; s.onChange = { _ in changes += 1 }
+    let before = try Renderer.composite(source)
+    var filter = LayerPanelFilter(); filter.mode = .group
+    try s.setLayerFilter(filter)
+    XCTAssertNil(s.document.activeLayerID)
+    XCTAssertEqual(names(s), ["Artboard", "Board pixels", "Closed group"])
+    XCTAssertEqual((s.layerFilterState["matchedLayerIDs"] as? [String])?.count, 4)
+    s.toggleGroupDisclosure(folder.id)
+    XCTAssertEqual(names(s), ["Artboard", "Board pixels", "Closed group", "Nested pixels"])
+    s.select(child.id)
+    s.toggleGroupDisclosure(board.id)
+    XCTAssertEqual(names(s), ["Artboard", "Closed group"])
+    XCTAssertEqual(s.document.activeLayerID, folder.id)
+    XCTAssertEqual(s.selectedLayerIDs, [folder.id])
+    filter.enabled = false; try s.setLayerFilter(filter)
+    XCTAssertTrue(names(s).contains("Pixel A"))
+    XCTAssertFalse(names(s).contains("Nested pixels"))
+    XCTAssertFalse(names(s).contains("Board pixels"))
+    XCTAssertEqual(try Renderer.composite(s.document), before)
+    source.activeLayerID = s.document.activeLayerID
+    for index in source.layers.indices where source.layers[index].isGroup {
+      source.layers[index].content = s.document.layers[index].content
+    }
+    XCTAssertEqual(s.document, source)
+    XCTAssertEqual(changes, 0); XCTAssertTrue(s.session.undoStack.isEmpty)
+  }
+
+  @MainActor func testAdvancedBlendingMatchesOwnOptionsAndRetainsComplement() throws {
+    var source = try fixture()
+    for index in source.layers.indices {
+      switch source.layers[index].name {
+      case "Pixel A":
+        source.layers[index].style?.fillOpacity = 0.6
+        source.layers[index].opacity = 0.5
+        source.layers[index].blendClippedAsGroup = true
+        source.layers[index].sourceTags = ["infx": Data(repeating: 0, count: 4)]
+      case "Pixel B":
+        source.layers[index].blendClippedAsGroup = false
+      case "Nested pixels":
+        var style = LayerStyle(); style.restrictedChannels = [0]
+        source.layers[index].style = style
+      case "Board pixels":
+        source.layers[index].sourceTags = ["infx": Data([1, 0, 0, 0])]
+      default: break
+      }
+    }
+    let s = EditorStore(document: source)
+    defer { stop(s) }
+    var filter = LayerPanelFilter(); filter.mode = .attribute; filter.attribute = .advancedBlending
+    try s.setLayerFilter(filter)
+    let expected = ["Board pixels", "Pixel B", "Nested pixels"]
+    XCTAssertEqual(names(s), expected)
+    XCTAssertNil(s.document.activeLayerID)
+    filter.attribute = .noAdvancedBlending; try s.setLayerFilter(filter)
+    XCTAssertEqual(names(s), source.layers.reversed().map(\.name).filter { !expected.contains($0) })
+    XCTAssertEqual(s.document, retainingViewSelection(source, s))
+    XCTAssertTrue(s.session.undoStack.isEmpty)
+  }
+
+  @MainActor func testPhotoshopOwnedReferenceRetainsFilterMembershipAcrossEditableSaves() throws {
+    let url = try XCTUnwrap(Bundle.module.url(forResource: "Adobe-Layers-Filter-1008",
+      withExtension: "psd", subdirectory: "Fixtures"))
+    let source = try PSDCodec.read(url)
+    let composite = try Renderer.composite(source)
+    XCTAssertEqual(source.layers.count, 12)
+    XCTAssertEqual(source.layers.first { $0.name == "Root Multiply" }?.retainedEffectBlendingFlags, ["infx"])
+    let expectedMatches = ["Root Multiply", "Root Fill 72", "Root Plain"]
+    let groupRows = ["Empty Folder", "Beta Folder", "Alpha Folder"]
+    for copy in try [source, NativeArchive.decode(NativeArchive.encodeChunked(source)),
+      PSDCodec.read(PSDCodec.writeRasterLayers(source)), PSDCodec.read(PSDCodec.writeRasterLayers(source, format: .psb))] {
+      let s = EditorStore(document: copy)
+      defer { stop(s) }
+      var filter = LayerPanelFilter(); filter.mode = .attribute; filter.attribute = .advancedBlending
+      try s.setLayerFilter(filter)
+      XCTAssertEqual(names(s), expectedMatches)
+      filter.attribute = .noAdvancedBlending; try s.setLayerFilter(filter)
+      XCTAssertEqual(names(s), copy.layers.reversed().map(\.name).filter { !expectedMatches.contains($0) })
+      filter.mode = .group; try s.setLayerFilter(filter)
+      XCTAssertEqual(names(s), groupRows)
+      XCTAssertEqual(try Renderer.composite(s.document), composite)
+      XCTAssertTrue(s.session.undoStack.isEmpty)
+    }
+    var cleared = source
+    let restricted = try XCTUnwrap(cleared.layers.firstIndex { $0.name == "Root Fill 72" })
+    cleared.layers[restricted].style?.restrictedChannels = nil
+    for format in [PSDFileFormat.psd, .psb] {
+      let reopened = try PSDCodec.read(PSDCodec.writeRasterLayers(cleared, format: format))
+      let s = EditorStore(document: reopened)
+      defer { stop(s) }
+      var filter = LayerPanelFilter(); filter.mode = .attribute; filter.attribute = .advancedBlending
+      try s.setLayerFilter(filter)
+      XCTAssertEqual(names(s), ["Root Multiply", "Root Plain"])
+      let edited = try XCTUnwrap(reopened.layers.first { $0.name == "Root Fill 72" })
+      XCTAssertNil(edited.sourceTags?["brst"])
+      XCTAssertNil(edited.style?.restrictedChannels)
+    }
+  }
+
   @MainActor func testSelectedIsolationDynamicSelectionEnableSwitchAndFindFactoryMenus() throws {
     let source = try fixture(), s = EditorStore(document: source)
     defer { stop(s) }

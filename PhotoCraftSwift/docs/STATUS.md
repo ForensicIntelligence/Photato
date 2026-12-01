@@ -1,3 +1,5 @@
+> **Source checkpoint 1008.** Photato’s Layers panel and authenticated API can filter folders and their descendants or find layers that use advanced blending settings. [Qualification](SOURCE_PUBLICATION_1008.md)
+
 > **Source checkpoint 1007.** Photato preserves verified RGB32 preview arithmetic in eligible flat and grouped Photoshop documents. Normal clipping with Blend Clipped Layers as Group disabled now matches the measured Photoshop output at an empty stack start, inside an isolated Normal group, or over an opaque backdrop. [Qualification](SOURCE_PUBLICATION_1007.md)
 
 > **Source checkpoint 997.** Photato keeps the saved coverage of curved RGB32 vector masks on multiple eligible Normal raster layers when their footprints are separate. The paths remain editable, including when the layers run off the canvas. [Qualification](SOURCE_PUBLICATION_997.md)

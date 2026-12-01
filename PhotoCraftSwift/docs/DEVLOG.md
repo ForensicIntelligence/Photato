@@ -1026,7 +1026,22 @@ For a readable account of the project from the beginning, see [Photato developme
 | 1005 | 2026-12-01 | [Verify flat-stack source arithmetic and transparent padding](#dev-step-1005) |
 | 1006 | 2026-12-01 | [Verify authored preview planes through both APIs](#dev-step-1006) |
 | 1007 | 2026-12-01 | [Preserve authored RGB32 previews and independent clipping](#dev-step-1007) |
+| 1008 | 2026-12-01 | [Filter grouped layers and advanced blending settings](#dev-step-1008) |
 <!-- history-index:end -->
+
+<a id="dev-step-1008"></a>
+
+## 2026-12-01 — Step 1008 — Filter grouped layers and advanced blending settings
+
+Photato’s Layers panel and authenticated API can filter folders and their descendants or find layers that use advanced blending settings.
+
+Closing sibling folders hides their contents and moves a hidden selection to its visible parent. Advanced Blending matches independent clipping, RGB channel restrictions and retained enabled effect flags. Editable PSD and PSB saves use the current channel restrictions once and remove the block when the restrictions are cleared.
+
+Both optimized architectures passed all 1,067 selected checks. The independently authored Photoshop PSD kept the expected filter matches through native, PSD and PSB saves. The native Group picker, sibling disclosure and child-to-parent selection were exercised on the signed Apple Silicon app.
+
+Blend If, knockout and some transparency options remain open. The qualified release preserves the documented limits of earlier RGB32 comparisons.
+
+[Development record](DEVLOG.md#dev-step-1008) · [Qualification](SOURCE_PUBLICATION_1008.md) · [Reference notes](LAYER_GROUP_FILTER_1008.md)
 
 <a id="dev-step-1007"></a>
 

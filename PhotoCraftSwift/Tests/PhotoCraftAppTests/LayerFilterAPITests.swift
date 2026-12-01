@@ -5,7 +5,7 @@ import PhotoCraftImaging
 @testable import PhotoCraft
 
 final class LayerFilterAPITests: XCTestCase {
-  @MainActor func testAllNineModesNativeHTTPStateAndSampleArchiveWithObservedViewSelectionAtEveryDepth() async throws {
+  @MainActor func testAllModesNativeHTTPStateAndSampleArchiveWithObservedViewSelectionAtEveryDepth() async throws {
     let h = AutomationTests(), fixture = LayerFilterWorkflowTests()
     try await h.withService(actions: ActionLibrary(), pressedMouseButtons: { 0 }) { service, doc in
       for depth in PixelDepth.allCases {
@@ -38,6 +38,38 @@ final class LayerFilterAPITests: XCTestCase {
           XCTAssertNoThrow(try BrushAPI.merge(value, schema: LayerFilterAPI.stateSchema))
         }
       }
+    }
+  }
+
+  @MainActor func testGroupAndAdvancedBlendingReturnVerifiedMatchingAndVisibleLayers() async throws {
+    let h = AutomationTests(), fixture = LayerFilterWorkflowTests()
+    try await h.withService(pressedMouseButtons: { 0 }) { service, doc in
+      var source = try fixture.fixture()
+      let pixelA = try XCTUnwrap(source.layers.firstIndex { $0.name == "Pixel A" })
+      let pixelB = try XCTUnwrap(source.layers.firstIndex { $0.name == "Pixel B" })
+      source.layers[pixelA].style?.fillOpacity = 0.75
+      source.layers[pixelB].blendClippedAsGroup = false
+      let s = doc.store
+      s.session = EditorSession(document: source); try service.share(doc)
+      var code = try await h.edit(service, doc, LayerFilterAPI.command,
+        ["operation": "configure", "filter": ["mode": "group"]])
+      XCTAssertEqual(code, 200)
+      let matched = ["Artboard", "Board pixels", "Closed group", "Nested pixels"]
+      XCTAssertEqual(s.layerFilterState["matchedLayerIDs"] as? [String], matched.compactMap { name in
+        source.layers.first { $0.name == name }?.id.uuidString
+      })
+      XCTAssertEqual(fixture.names(s), ["Artboard", "Board pixels", "Closed group"])
+      code = try await h.edit(service, doc, LayerFilterAPI.command,
+        ["operation": "configure", "filter": ["mode": "attribute", "attribute": "advancedBlending"]])
+      XCTAssertEqual(code, 200)
+      XCTAssertEqual(s.layerFilterState["matchedLayerIDs"] as? [String], [source.layers[pixelB].id.uuidString])
+      XCTAssertEqual(fixture.names(s), ["Pixel B"])
+      code = try await h.edit(service, doc, LayerFilterAPI.command,
+        ["operation": "configure", "filter": ["attribute": "noAdvancedBlending"]])
+      XCTAssertEqual(code, 200)
+      XCTAssertEqual(Set(fixture.names(s)), Set(source.layers.map(\.name)).subtracting(["Pixel B"]))
+      XCTAssertEqual(s.document, fixture.retainingViewSelection(source, s))
+      XCTAssertTrue(s.session.undoStack.isEmpty)
     }
   }
 
