@@ -1113,7 +1113,24 @@ public enum PSDCodec {
         layer.maskProperties = properties
         layer.maskProperties?.transform = .translation(Double(b.x - layer.x), Double(b.y - layer.y))
         if b.width == 0 && b.height == 0 { layer.maskProperties?.psdEmptyUserMask = true }
-        if id == -3, depth == 8, colorMode == .rgb, rasterRows > 0,
+        if id == -3, depth == 8, colorMode == .rgb, layer.group?.passThrough == true,
+          let channel = planes[-2], let userMask = layer.mask, var vector = layer.vectorMask,
+          vector.enabled, vector.linked, vector.density == 1, vector.feather == 0,
+          !vector.path.isEmpty, !vector.path.inverted, metadata.flags == 8, metadata.background == 0,
+          !metadata.bounds.empty, let real = metadata.real, real.flags == 0,
+          metadata.bounds.width <= Surface.maximumDensePixels / metadata.bounds.height
+        {
+          let crop = metadata.bounds
+          let combined = try readMaskSurface(channel, bounds: crop, depth: depth, pixelDepth: pixelDepth,
+            outside: 0, paging: paging)
+          if let samples = try uncombinedFolderVectorMask(combined, bounds: crop, vector: vector,
+            user: userMask, userBounds: real.bounds, outside: real.background)
+          {
+            vector.importedCoverage = ImportedVectorMaskCoverage(samples: samples, x: crop.x, y: crop.y,
+              outside: 0, canvasWidth: doc.width, canvasHeight: doc.height)
+            layer.vectorMask = vector
+          }
+        } else if id == -3, depth == 8, colorMode == .rgb, rasterRows > 0,
           let channel = planes[-2], let userMask = layer.mask, var vector = layer.vectorMask,
           vector.enabled, vector.linked, !vector.path.isEmpty, !vector.path.inverted,
           let extent = try metadata.preservedVectorExtent(userMask: userMask),
@@ -1126,11 +1143,12 @@ public enum PSDCodec {
             outside: 0, canvasWidth: doc.width, canvasHeight: doc.height, extent: extent)
           layer.vectorMask = vector
         }
-      } else if depth == 8, colorMode == .rgb, rasterRows > 0, let metadata = record.mask,
+      } else if depth == 8, colorMode == .rgb, rasterRows > 0 || layer.group?.passThrough == true,
+        let metadata = record.mask,
         metadata.real == nil, metadata.flags == 8 || metadata.flags == 24,
         !metadata.bounds.empty, let channel = planes[-2], var vector = layer.vectorMask, !vector.path.isEmpty
       {
-        // A generated -2 channel on a vector-only raster stores unmodulated coverage.
+        // A generated -2 channel on a vector-only raster or folder stores unmodulated coverage.
         // A separate -3 channel is handled above as editable pixel-mask storage.
         let b = metadata.bounds
         let outside = Float(metadata.background) / 255
@@ -1352,6 +1370,37 @@ public enum PSDCodec {
     let last = upper * 255 + 127
     return (UInt8(clamping: (first + multiplier - 1) / multiplier),
       UInt8(clamping: last / multiplier))
+  }
+
+  /// A folder can store the product of its path coverage and editable user mask.
+  /// Where the product permits several path values, prefer the rendered curve.
+  private static func uncombinedFolderVectorMask(_ combined: Surface, bounds: PSDMaskRecord.Bounds,
+    vector: VectorMask, user: Surface, userBounds: PSDMaskRecord.Bounds, outside: UInt8
+  ) throws -> Surface? {
+    let region = try VectorPathGeometry.filledRegion(vector.path)
+    guard !region.inverted else { return nil }
+    let preferred = try VectorRasterizer.coverageBytes(region, width: bounds.width, height: bounds.height,
+      origin: PathPoint(Double(bounds.x), Double(bounds.y)))
+    var samples = combined
+    for row in 0..<bounds.height {
+      try Task.checkCancellation()
+      let y = bounds.y + row - userBounds.y
+      for column in 0..<bounds.width {
+        let x = bounds.x + column - userBounds.x
+        let userByte = x >= 0 && y >= 0 && x < userBounds.width && y < userBounds.height
+          ? Int((user.pixel(x: x, y: y).r * 255).rounded()) : Int(outside)
+        let combinedByte = Int((combined.pixel(x: column, y: row).r * 255).rounded())
+        let (lower, upper) = unscaleMaskAlpha(lower: combinedByte, upper: combinedByte, by: userByte)
+        guard lower <= upper else { return nil }
+        let estimate = preferred[row * bounds.width + column]
+        let recovered = max(lower, min(upper, estimate))
+        if recovered != combinedByte {
+          let value = Float(recovered) / 255
+          samples.setPixel(x: column, y: row, Pixel(value, value, value))
+        }
+      }
+    }
+    return samples
   }
 
   private static func layerAlphaLimits(_ merged: [UInt8], canvasY: Int, crop: IntRect,

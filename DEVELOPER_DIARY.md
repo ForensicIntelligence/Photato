@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **957** · The 10 most recent entries, newest first.
+Source build **958** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 958 — Keep folder vector masks editable in PSD and PSB
+
+Photato preserves editable vector masks on Pass Through folders in PSD and PSB, including folders with a separate pixel mask.
+
+Both Mac architectures matched every merged colour and alpha sample in 60 Photoshop comparisons. The saved folder-mask samples, path data and mask settings matched, along with 120 group-end records.
+
+The tests covered two folder opacities, a hidden backdrop, a second grayscale mask, and live vector-mask density and feather. The lowest affected-area result for child-mask rasterization was 99.809%, with differences of one byte. Disabling a saved pixel mask can expose vector edge samples that were ambiguous in the combined channel.
+
+Both optimized Mac slices passed 935 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `719afbcf09779e60e5e43ab9f1d145bcf431b2a731fee0d163efe2909f46d0cd`.
+
+**Development progress.** 25d 7h 18m 29s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-958) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_958.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 957 — Match the tested folder-mask feather range
 
@@ -121,19 +135,3 @@ Both optimized Mac slices passed 920 selected checks. The signed Universal macOS
 Xcode now generates the app icon and compiles optional Core ML assets in its writable temporary directory. The maintained project and XcodeGen spec declare the wrapper inputs and preserve macOS 14 support. Universal Debug built with script sandboxing enabled. Model output matched all 147,456 Sky and 5,146,800 Landscape CPU samples. The build also verified adding and removing the optional People Parts and Local Upscale assets.
 
 [Build 949 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_949.md).
-
-## 2026-11-30 — Step 948 — Retain vector-only coverage in neighboring layers
-
-Photato preserves the merged color when editable masks sit next to a vector-only mask in an RGB8 layer stack.
-
-Photoshop 27.2.0 saved three owned examples with the vector-only layer below, between, or above the editable masks. Both Mac architectures matched all 23,240 merged RGB pixels in each of 24 PSD and PSB comparisons. The vector-only neighbor kept its saved coverage while each target was rasterized alone and with the other targets.
-
-Rasterized target masks differed by one byte at 28–40 samples per mask. The comparisons verify the visible output and the unchanged vector-only layer. Exact rasterized samples and other layer geometries still need verification.
-
-Both optimized Mac slices passed 918 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `b806b492287a73dc60e8608470424ef5002a4b36e4459385cacd38d075220e7e`.
-
-**Development progress.** 25d 4h 44m 59s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-The Xcode Debug build needed a local script sandbox override for the icon conversion. The older archive paths listed by the strict historical evidence check are still unavailable in the public checkout. This checkpoint adds no new missing references.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-948) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_948.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

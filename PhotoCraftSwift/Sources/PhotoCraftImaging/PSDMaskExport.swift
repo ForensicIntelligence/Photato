@@ -73,10 +73,15 @@ extension PSDMaskExport {
       record.n(generated.y + generated.samples.height, 4)
       record.n(generated.x + generated.samples.width, 4)
       record.n(generated.outside == 0 ? 0 : 255, 1)
-      record.n(24, 1)
-      record.n(12, 1)
-      record.n(Int((vector.density * 255).rounded()), 1)
-      record.n(Int(truncatingIfNeeded: vector.feather.bitPattern), 8)
+      if layer.group?.passThrough == true && vector.density == 1 && vector.feather == 0 {
+        record.n(8, 1)
+        record.n(0, 2)
+      } else {
+        record.n(24, 1)
+        record.n(12, 1)
+        record.n(Int((vector.density * 255).rounded()), 1)
+        record.n(Int(truncatingIfNeeded: vector.feather.bitPattern), 8)
+      }
       return Plan(data: record.data, channels: [Channel(id: -2, samples: generated.samples)])
     }
 
@@ -100,12 +105,15 @@ extension PSDMaskExport {
     let y = Int(transform.ty)
     let bounds = [y, x, y + (userSamples?.height ?? 0), x + (userSamples?.width ?? 0)]
 
-    if case .raster = layer.content, let vector, vector.enabled, vector.linked,
+    let isRaster: Bool
+    if case .raster = layer.content { isRaster = true } else { isRaster = false }
+    if (isRaster || layer.group?.passThrough == true), let vector, vector.enabled, vector.linked,
       let generated = vector.savedCoverage(in: document), generated.outside == 0,
       let userSamples, userSamples.depth == .u8,
       flags == 0, properties.density == 1, properties.feather == 0,
-      let combined = try rectangularSelectionCoverage(userSamples, atX: x, y: y,
-        outside: properties.outside, vector: generated)
+      let combined = try (isRaster
+        ? rectangularSelectionCoverage(userSamples, atX: x, y: y, outside: properties.outside, vector: generated)
+        : folderSelectionCoverage(userSamples, atX: x, y: y, outside: properties.outside, vector: generated))
     {
       let rectangle = combined.bounds
       for coordinate in [rectangle.y, rectangle.x, rectangle.y + rectangle.height, rectangle.x + rectangle.width] {
@@ -168,6 +176,24 @@ extension PSDMaskExport {
     }
     let channels = mask == nil ? [] : [Channel(id: -2, samples: userSamples)]
     return Plan(data: record.data, channels: channels)
+  }
+
+  private static func folderSelectionCoverage(_ user: Surface, atX x: Int, y: Int,
+    outside: Float, vector: ImportedVectorMaskCoverage) throws -> (bounds: IntRect, samples: Surface)?
+  {
+    let width = vector.samples.width, height = vector.samples.height
+    guard vector.extent == nil, width <= Surface.maximumDensePixels / height else { return nil }
+    let whole = IntRect(x: 0, y: 0, width: width, height: height)
+    let result = try vector.samples.compositingPixels(in: whole) { column, row, sample in
+      guard sample.r != 0 else { return nil }
+      let ux = vector.x + column - x, uy = vector.y + row - y
+      let coverage = ux >= 0 && uy >= 0 && ux < user.width && uy < user.height
+        ? user.pixel(x: ux, y: uy).r : outside
+      guard coverage != 1 else { return nil }
+      let value = PixelDepth.u8.quantize(coverage * sample.r)
+      return Pixel(value, value, value)
+    }
+    return (IntRect(x: vector.x, y: vector.y, width: width, height: height), result)
   }
 
   /// The generated channel combines unmodulated vector coverage with the binary selection mask.

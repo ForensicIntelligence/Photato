@@ -288,7 +288,14 @@ extension VectorRasterizer {
         throw CraftError.invalid("Choose an unlocked layer with a vector mask.")
       }
       try Task.checkCancellation()
-      let (samples, properties) = try rasterizedMask(vector, on: layer, in: document)
+      var (samples, properties) = try rasterizedMask(vector, on: layer, in: document)
+      if layer.group?.passThrough == true, vector.enabled, vector.rawCoverage(in: document) != nil,
+        properties.outside == 0, let content = try samples.matchingBounds({ $0.r > 0 }),
+        content != IntRect(x: 0, y: 0, width: samples.width, height: samples.height)
+      {
+        samples = try samples.cropped(to: content)
+        properties.transform = properties.transform * .translation(Double(content.x), Double(content.y))
+      }
       edits.append(.init(layerID: layer.id, samples: samples, properties: properties))
     }
     guard edits.count == layerIDs.count else { throw CraftError.invalid("A mask layer is no longer available.") }
@@ -343,8 +350,13 @@ extension VectorRasterizer {
     // is fractional and the pixel mask does not confine it to a rectangle.
     let canvasMask = !pixelConfinesCoverage && outside == 0 && vector.density > 0 && vector.density < 1
       ? imported?.mergedSelection?.opaqueRaster : nil
+    let folderNeedsCanvasMask = !pixelConfinesCoverage && rgb8 && layer.group?.passThrough == true
+      && imported?.extent == nil && imported != nil && outside == 0 && vector.density > 0 && vector.density < 1
     var canvasBounds = canvasMask.map { IntRect(x: $0.canvasX, y: $0.canvasY,
       width: document.width, height: document.height) }
+    if folderNeedsCanvasMask {
+      canvasBounds = IntRect(x: 0, y: 0, width: document.width, height: document.height)
+    }
     if let canvas = canvasBounds, let imported, layer.affine == nil, layer.warp == nil,
       case .raster(let pixels) = layer.content {
       let layerBounds = IntRect(x: layer.x, y: layer.y, width: pixels.width, height: pixels.height)
@@ -394,7 +406,7 @@ extension VectorRasterizer {
     let fill = document.depth.quantize(pixelDefault * effectiveOutside)
     let background = Pixel(fill, fill, fill)
     let template = try Surface(width: bounds.width, height: bounds.height, depth: document.depth, fill: background)
-    let spread = canvasMask != nil ? geometry : (constantPixelPlane ? vectorBounds : bounds)
+    let spread = canvasBounds != nil ? geometry : (constantPixelPlane ? vectorBounds : bounds)
     guard let spread else { return (template, properties) }
     let affected = IntRect(x: spread.x - bounds.x, y: spread.y - bounds.y, width: spread.width, height: spread.height)
       .clipped(toWidth: bounds.width, height: bounds.height)

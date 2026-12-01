@@ -1129,6 +1129,74 @@ extension PSDSelectionMaskTests {
     try checkPassThroughFolderMasks(settings.keys.sorted(), settings: settings)
   }
 
+  func testPassThroughFolderVectorMasksMatchPhotoshopBeforeAndAfterRasterization() throws {
+    let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    for label in ["Vector57", "Vector100", "Transparent57", "Combined57", "VectorDensityFeather57"] {
+      func reference(_ prefix: String) throws -> Data {
+        try Data(contentsOf: fixtures.appendingPathComponent("Adobe-Group-VectorMask-\(prefix)\(label).psd"))
+      }
+      let editable = try reference("")
+      let allChildren = try reference("Rasterized-All-")
+      let bakedFolder = try reference("Baked-")
+      let source = try PSDCodec.readPaged(editable)
+      let restored = try NativeArchive.decode(NativeArchive.encode(source))
+      XCTAssertEqual(restored, source)
+      let folder = try XCTUnwrap(source.layers.first { $0.isGroup && $0.vectorMask != nil })
+      let vector = try XCTUnwrap(folder.vectorMask)
+      let saved = try XCTUnwrap(vector.rawCoverage(in: source))
+      XCTAssertEqual(saved.samples.width, 119)
+      XCTAssertEqual(saved.samples.height, 88)
+      XCTAssertEqual(folder.mask != nil, label == "Combined57")
+      XCTAssertEqual(vector.feather, label == "VectorDensityFeather57" ? 2.5 : 0)
+      XCTAssertEqual(Int((vector.density * 255).rounded()), label == "VectorDensityFeather57" ? 171 : 255)
+      XCTAssertEqual(source.layers.filter(\.isGroup).count, 2)
+      let children = source.layers.filter { !$0.isGroup && $0.vectorMask != nil && $0.mask != nil }
+      XCTAssertEqual(children.count, 3)
+
+      var bakedChildren = restored
+      try VectorRasterizer.rasterizeMasks(in: bakedChildren, layerIDs: Set(children.map(\.id))).apply(to: &bakedChildren)
+      XCTAssertEqual(bakedChildren.layers.filter(\.isGroup), restored.layers.filter(\.isGroup))
+      var baked = bakedChildren
+      try VectorRasterizer.rasterizeMasks(in: baked, layerIDs: [folder.id]).apply(to: &baked)
+      let bakedGroup = try XCTUnwrap(baked.layers.first { $0.id == folder.id })
+      XCTAssertNil(bakedGroup.vectorMask)
+      XCTAssertEqual(baked.layers.map(\.parentID), restored.layers.map(\.parentID))
+
+      for (index, pair) in [(restored, editable), (bakedChildren, allChildren), (baked, bakedFolder)].enumerated() {
+        let (document, adobe) = pair
+        let channels = Int(adobe[13])
+        let expected = try mergedRGB8(adobe, format: .psd, width: source.width, height: source.height, channels: channels)
+        let reference = try PSDCodec.readPaged(adobe)
+        let referenceFolder = try XCTUnwrap(reference.layers.first { $0.name == folder.name })
+        for format in [PSDFileFormat.psd, .psb] {
+          let data = try PSDCodec.writeRasterLayers(document, compression: .raw, format: format)
+          XCTAssertEqual(Int(data[13]), channels)
+          XCTAssertTrue(try mergedRGB8(data, format: format, width: source.width, height: source.height,
+            channels: channels) == expected, "\(label) phase \(index) \(format) merged samples")
+          let reopened = try PSDCodec.readPaged(data)
+          let result = try XCTUnwrap(reopened.layers.first { $0.name == folder.name })
+          XCTAssertEqual(result.group, referenceFolder.group)
+          XCTAssertEqual(result.maskProperties, referenceFolder.maskProperties)
+          if let pixelMask = referenceFolder.mask {
+            let actual = try XCTUnwrap(result.mask)
+            XCTAssertEqual(actual.width, pixelMask.width)
+            XCTAssertEqual(actual.height, pixelMask.height)
+            XCTAssertEqual(try actual.rgbaData(depth: .u8), try pixelMask.rgbaData(depth: .u8))
+          }
+          if index < 2 {
+            let reopenedVector = try XCTUnwrap(result.vectorMask)
+            XCTAssertEqual(reopenedVector.path, vector.path)
+            XCTAssertEqual(reopenedVector.density, vector.density)
+            XCTAssertEqual(reopenedVector.feather, vector.feather)
+          } else {
+            XCTAssertNil(result.vectorMask)
+          }
+        }
+      }
+    }
+  }
+
   private func checkPassThroughFolderMasks(_ cases: [String],
     settings: [String: (density: Int, feather: Double)] = [:]
   ) throws {

@@ -117,13 +117,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:957 -->
+<!-- current-status-step:958 -->
 
-Photato matches the tested live pixel-mask feather settings from 0.5 px through 120 px on Pass Through folders in PSD and PSB.
+Photato preserves editable vector masks on Pass Through folders in PSD and PSB, including folders with a separate pixel mask.
 
-Both Mac architectures matched every merged colour and alpha sample in 80 Photoshop comparisons. The saved folder-mask samples and settings matched, along with 160 group-end records.
+Both Mac architectures matched every merged colour and alpha sample in 60 Photoshop comparisons. The saved folder-mask samples, path data and mask settings matched, along with 120 group-end records.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-957) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_957.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-958) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_958.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1286,5 +1286,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 955 | [Preserve editable pixel masks on Pass Through folders](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-955) |
 | 2026-11-30 | 956 | [Preserve live density and feather on folder masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-956) |
 | 2026-11-30 | 957 | [Match the tested folder-mask feather range](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-957) |
+| 2026-11-30 | 958 | [Keep folder vector masks editable in PSD and PSB](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-958) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

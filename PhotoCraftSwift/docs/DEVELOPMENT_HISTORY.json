@@ -11955,6 +11955,13 @@
       "link": "DEVLOG.md#dev-step-957",
       "section_sha256": "743c6f33b8530d4d9c84d4d8b2323e87edcab1df92d411b3b6537612b120d5c4",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-958",
+      "title": "2026-11-30 \u2014 Step 958 \u2014 Keep folder vector masks editable in PSD and PSB",
+      "link": "DEVLOG.md#dev-step-958",
+      "section_sha256": "2ed88a9440462ded6e13a0bcae3e7e6c5f9ef25eb89d0dc7611133cba4ad23aa",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14790,8 +14797,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "a9c4afb09b9bb61f834b6be2ca066ebe2f5d55667a78aa5f2df77be8314994e9",
-      "bytes": 205870,
+      "sha256": "f93cb2d55b0f4a0c8b3eeb83ff6c468e2bdae90d9f9d49616a53597275980e17",
+      "bytes": 205876,
       "rolling_current_snapshot": false
     },
     {
@@ -17454,8 +17461,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "09dab7e2e7aaf2a1e849b5348a8987df6626b0b746d2b155e057cc158c67acac",
-      "bytes": 249849,
+      "sha256": "bc7bb59d67d18b786acc8fcf8849839d75dde1b435b61aa8031d02c1b5e85481",
+      "bytes": 249867,
       "rolling_current_snapshot": false
     },
     {
@@ -17532,14 +17539,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "9c5f4b9db1d7ee59718e32b5e5ff15c42a55c0de951f10580457813dac2688f8",
-      "bytes": 1286108,
+      "sha256": "c635a267ca32a3a7acab8e0f120a0c54da5f30e523ee6bea0b433b8c863e7a4f",
+      "bytes": 1287430,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "4052407bd157090e6a67a72db202edfbff925d5d0f4e834784c4e98611f57e65",
-      "bytes": 5494320,
+      "sha256": "3d279715f14d9697cc8a03f6c5d486d17bb129dec7c9c1cb60be9b275b53a57b",
+      "bytes": 5495645,
       "rolling_current_snapshot": false
     },
     {
@@ -20688,14 +20695,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "ba8ccb836f4584f62ee18ce4fdb9a9b1ce7accd50fee3cf121dd0df654a73698",
-      "bytes": 5894,
+      "sha256": "da87b2e28a2ebe9e731c4673f15cff777525a474eccd7632f55e0e8372e38363",
+      "bytes": 5940,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "cffd3112e1bc3e21da3860cf5d8f87077968046d894b2e52cab9c8a6b967cb5f",
-      "bytes": 1003389,
+      "sha256": "65c00e29bf0014b05fcb155e99ed2abf9d53266ec2b936a36e2cc7a9e582cb65",
+      "bytes": 1111493,
       "rolling_current_snapshot": false
     },
     {
@@ -26945,6 +26952,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_958.json",
+      "sha256": "a9df03e85ff9c61cfc992194ac15bc6d4b3c955cee4faf269f7a25ca06a110ff",
+      "bytes": 1323017,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_958.md",
+      "sha256": "6ee72ed9cc0d1bc70889e0ccc7e126b3c70e13b7baa6961dde1606cbf94f987c",
+      "bytes": 1147,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -27504,8 +27523,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "fab4c919cfcb2551a885e0c2034536bfbb50b1d8517188ed8a8d2e3b2fc5a6fc",
-      "bytes": 553824,
+      "sha256": "9cea941410c2439783f21131a3842317906147a09d77c3d8d8551610755ed7b1",
+      "bytes": 554023,
       "rolling_current_snapshot": false
     },
     {
@@ -30018,8 +30037,8 @@
     }
   ],
   "counts": {
-    "milestones": 957,
-    "evidence_files": 2540,
+    "milestones": 958,
+    "evidence_files": 2542,
     "logs": 0,
     "missing_explicit_references": 704
   }

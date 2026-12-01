@@ -203,8 +203,8 @@ public enum Renderer {
         guard !layer.isClipped, layer.video == nil else { return false }
         if let group = layer.group {
           guard group.passThrough, group.artboard == nil, group.frame == nil,
-            layer.vectorMask == nil, layer.style == nil, layer.affine == nil,
-            layer.warp == nil, layer.smartFilters == nil, layer.smartObject == nil
+            layer.style == nil, layer.affine == nil, layer.warp == nil,
+            layer.smartFilters == nil, layer.smartObject == nil
           else { return false }
           if let mask = layer.mask {
             let properties = layer.effectiveMaskProperties
@@ -213,12 +213,13 @@ public enum Renderer {
               AreaMaskFeather.supportsRGB8FolderRadius(properties.feather),
               properties.feather == 0 || transform.integralTranslation != nil else { return false }
           }
-          let hasAttenuation = layer.opacity != 1 || layer.mask != nil
+          let hasMask = layer.mask != nil || layer.vectorMask?.enabled == true
+          let hasAttenuation = layer.opacity != 1 || hasMask
           if hasAttenuation { operations.append(.beginGroup) }
           guard collect(layer.id) else { return false }
           if hasAttenuation {
             let opacity = NormalLayerComposite.clippingOpacity(layer.opacity, depth: .u8)
-            operations.append(.endGroup(.init(opacity: opacity, maskedGroup: layer.mask == nil ? nil : layer)))
+            operations.append(.endGroup(.init(opacity: opacity, maskedGroup: hasMask ? layer : nil)))
           }
         } else {
           let position = indices.count

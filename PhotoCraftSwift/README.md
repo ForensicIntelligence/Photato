@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 957.** Match the tested folder-mask feather range. [Qualification](docs/SOURCE_PUBLICATION_957.md).
+**Source checkpoint 958.** Keep folder vector masks editable in PSD and PSB. [Qualification](docs/SOURCE_PUBLICATION_958.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 
