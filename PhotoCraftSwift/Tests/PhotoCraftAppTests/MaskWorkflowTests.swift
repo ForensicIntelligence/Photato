@@ -454,6 +454,17 @@ extension MaskWorkflowTests {
     }
   }
 
+  @MainActor func testAuthenticatedOrthogonalFolderMasksMatchPhotoshopAndUndo() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    for label in ["UPath", "InvertedPolygonLive", "XOROffCanvas"] {
+      try await checkAuthenticatedFolderVectorRasterization(
+        fixtures.appendingPathComponent("Adobe-OrthogonalFolder-\(label).psd"),
+        reference: fixtures.appendingPathComponent("Adobe-OrthogonalFolder-Baked-\(label).psd"),
+        regenerateCoverage: true)
+    }
+  }
+
   @MainActor private func checkAuthenticatedFolderVectorRasterization(_ input: URL, reference: URL,
     regenerateCoverage: Bool = false
   ) async throws {

@@ -27,7 +27,7 @@ public enum VectorRasterizer {
       bytes: coverageBytes(region, width: width, height: height, origin: origin, antiAlias: antiAlias))
   }
 
-  /// RGB8 folder masks count 17 horizontal and 15 vertical samples per pixel.
+  /// RGB8 orthogonal folder masks count 17 horizontal and 15 vertical samples per pixel.
   /// The thresholds use integer 1/256-pixel coordinates. These positions were
   /// checked against independently exported edges and corners.
   static func folderRectangleCoverage(_ path: VectorPath, in document: CraftDocument) throws
@@ -41,7 +41,7 @@ public enum VectorRasterizer {
     // resolved mask only fills their intersection or has no filled samples.
     var rectangle = CGRect.null
     for component in path.components {
-      guard let bounds = axisAlignedRectangle(component) else { return nil }
+      guard let bounds = orthogonalContourBounds(component) else { return nil }
       rectangle = rectangle.union(bounds)
     }
     let x = Int(floor(rectangle.minX)) - 1
@@ -59,7 +59,7 @@ public enum VectorRasterizer {
 
     let mask: Surface
     let outside: Float
-    if path.components.count == 1 {
+    if path.components.count == 1, axisAlignedRectangle(first) != nil {
       outside = first.operation == .subtract ? 1 : 0
       let columns = horizontal.coverage(from: rectangle.minX, to: rectangle.maxX, origin: x, count: width)
       let rows = vertical.coverage(from: rectangle.minY, to: rectangle.maxY, origin: y, count: height)
@@ -87,6 +87,27 @@ public enum VectorRasterizer {
     }
     return ImportedVectorMaskCoverage(samples: mask, x: x, y: y, outside: outside,
       canvasWidth: document.width, canvasHeight: document.height)
+  }
+
+  private static func orthogonalContourBounds(_ contour: PathComponent) -> CGRect? {
+    let knots = contour.knots
+    guard contour.closed, knots.count >= 4,
+      knots.allSatisfy({ $0.incoming == $0.anchor && $0.outgoing == $0.anchor })
+    else { return nil }
+    let anchors = knots.map(\.anchor)
+    var left = anchors[0].x, right = left
+    var top = anchors[0].y, bottom = top
+    for index in anchors.indices {
+      let current = anchors[index]
+      let next = anchors[(index + 1) % anchors.count]
+      guard current.x == next.x || current.y == next.y else { return nil }
+      left = min(left, current.x)
+      right = max(right, current.x)
+      top = min(top, current.y)
+      bottom = max(bottom, current.y)
+    }
+    guard right > left, bottom > top else { return nil }
+    return CGRect(x: left, y: top, width: right - left, height: bottom - top)
   }
 
   private static func orthogonalMaskCoverage(_ region: VectorPathGeometry.FilledRegion,

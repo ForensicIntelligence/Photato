@@ -109,13 +109,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:964 -->
+<!-- current-status-step:965 -->
 
-Photato preserves editable folder masks when rectangular vector components overlap or white-exterior pixel masks share the same folder.
+Photato preserves editable L, U and stepped vector-mask outlines on Pass Through folders.
 
-The 10 overlapping-path references include Add, Subtract, Intersect, Exclude, inverted paths and empty intersections. The 11 white-exterior references cover separate editable raster mask channels, transparent artwork and live density and feather. The canvas, native archive and authenticated Rasterize Vector Mask command share the implementation, including Undo.
+The eight new RGB8 references cover straight right-angle paths, inward corners, inversion, intersections, XOR, off-canvas contours, and live density and feather. The desktop and authenticated Rasterize Vector Mask workflow preserve the same rendered result and support Undo. Both optimized architectures matched 64 new PSD and PSB comparisons and 368 earlier ones.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-964) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_964.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-965) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_965.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1285,5 +1285,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 962 | [Preserve inverted and compound rectangular folder masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-962) |
 | 2026-11-30 | 963 | [Keep white-exterior pixel masks editable on Pass Through folders](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-963) |
 | 2026-11-30 | 964 | [Preserve editable overlapping rectangular folder masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-964) |
+| 2026-11-30 | 965 | [Preserve editable L, U and stepped folder masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-965) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

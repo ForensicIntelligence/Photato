@@ -1321,6 +1321,11 @@ extension PSDSelectionMaskTests {
       "UnionOverlap", "UnionThenSubtract"], regenerate: true)
   }
 
+  func testOrthogonalFolderContoursMatchPhotoshopBeforeAndAfterRasterizing() throws {
+    try checkFolderMaskExports("Orthogonal", ["LPath", "UPath", "InvertedLPath", "InvertedPolygonLive",
+      "StepsWithNotch", "LAndUIntersect", "XOROffCanvas", "OffCanvasL"], regenerate: true)
+  }
+
   private func checkFolderMaskExports(_ family: String, _ cases: [String], regenerate: Bool = false) throws {
     let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
       .appendingPathComponent("Fixtures/PSDSelectionMasks")

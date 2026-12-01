@@ -983,7 +983,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 962 | 2026-11-30 | [Preserve inverted and compound rectangular folder masks](#dev-step-962) |
 | 963 | 2026-11-30 | [Keep white-exterior pixel masks editable on Pass Through folders](#dev-step-963) |
 | 964 | 2026-11-30 | [Preserve editable overlapping rectangular folder masks](#dev-step-964) |
+| 965 | 2026-11-30 | [Preserve editable L, U and stepped folder masks](#dev-step-965) |
 <!-- history-index:end -->
+
+<a id="dev-step-965"></a>
+
+## 2026-11-30 — Step 965 — Preserve editable L, U and stepped folder masks
+
+Photato preserves editable L, U and stepped vector-mask outlines on Pass Through folders.
+
+The eight new RGB8 references cover straight right-angle paths, inward corners, inversion, intersections, XOR, off-canvas contours, and live density and feather. The desktop and authenticated Rasterize Vector Mask workflow preserve the same rendered result and support Undo. Both optimized architectures matched 64 new PSD and PSB comparisons and 368 earlier ones.
+
+Slanted and curved paths, and wider coverage at other colour depths, remain under audit.
+
+Both optimized Mac slices passed 949 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `1dc1e7609ed31b6b2db927cb08e4c488b3591859aebfde7bc93f181f89fc2461`.
+
+**Development progress.** 25d 9h 17m 3s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-965) · [Qualification](SOURCE_PUBLICATION_965.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-964"></a>
 

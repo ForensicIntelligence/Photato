@@ -166,3 +166,5 @@ The Adobe-BooleanFolder files were saved from owned RGB8 Pass Through folder fix
 The Adobe-WhiteExteriorFolder files exercise the same RGB8 Pass Through workflow with a white-exterior pixel mask made through Hide Selection or Reveal All. The vector cases include positive and inverted rectangles, a rectangular frame, edges outside the canvas, and live density and feather on either or both masks. The paths and pixels were authored for Photato and saved in Photoshop 27.2.0.
 
 The Adobe-OverlapFolder pairs exercise intersecting rectangles and ordered Add, Subtract, Intersect and Exclude operations inside an RGB8 Pass Through folder. The fixtures include empty results, a narrow overlap, out-of-canvas bounds and effective feather on paired masks. The files use only owned inputs and were saved in Photoshop 27.2.0.
+
+The Adobe-OrthogonalFolder pairs exercise closed L-shaped, U-shaped and stepped paths on owned RGB8 Pass Through folders. The cases include inverted paths, intersecting and subtracting paths, live density and feather, and off-canvas positions. Adobe Photoshop 27.2.0 saved the editable and rasterized versions with the child masks already rasterized.
