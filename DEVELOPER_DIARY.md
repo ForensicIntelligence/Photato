@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **946** · The 10 most recent entries, newest first.
+Source build **947** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 947 — Recover three and four overlapping editable masks
+
+Photato preserves saved RGB8 color and alpha in layered files with three or four overlapping editable masks.
+
+Photoshop 27.2.0 saved two owned examples with translucent and opaque backdrops. Both Mac architectures matched all 23,240 merged RGB and alpha samples in each of 22 PSD and PSB comparisons. The comparisons include the editable files, individual mask rasterizations, and rasterizing every mask.
+
+Rasterized editable masks differed by one byte at 26–39 samples per mask. Independent recomposition confirmed that both sets of editable values produce the same preview at all 88 and 133 affected positions. Exact editable mask values and extended group configurations still need verification.
+
+Both optimized Mac slices passed 917 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `d50d26c53c9f665ad728bbaf5c7472dd2bdad6d2567950bedf103ad84ea1ab07`.
+
+**Development progress.** 25d 4h 28m 18s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-947) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_947.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 946 — Recover paired masks over translucent backdrops
 
@@ -81,17 +95,3 @@ Check candidate mask values against the stored RGB when the saved alpha permits 
 Recover the range of valid mask values in layer order with partially opaque rasters above and below the target. Both optimized architectures passed 905 selected checks. The four-layer comparison matched all merged alpha samples and differed by one byte at two merged RGB pixels.
 
 [Build 940 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_940.md).
-
-## 2026-11-30 — Step 937 — Match masked RGB8 Normal layer composition
-
-Normal RGB8 raster stacks with eligible editable masks use the integer compositor for display and PSD or PSB export.
-
-Both formats reproduce every merged RGB pixel and alpha sample in the overlapping selection fixture before and after rasterization. A second reference with layer opacity at 58% and a translated grayscale mask also matches every merged RGB and alpha sample.
-
-The overlapping fixture has 14 one-byte differences in its rasterized editable mask. Its saved merged color and alpha admit more than one original mask value at those positions. Other stack structures, mask settings and color modes still need qualification.
-
-Both optimized Mac slices passed 904 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `d7c021ef2ff006cac765a17d17356d79717469e87360e71e3b4ea2c3fc8114b6`.
-
-**Development progress.** 25d 1h 34m 0s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-937) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_937.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

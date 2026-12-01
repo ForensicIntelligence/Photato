@@ -74,3 +74,19 @@ Photoshop 27.2.0 saved the two editable mask layers over three variations of the
 | Adobe-Rasterized-Upper-Mixed.psd | `bbb9faac080e35af210d1d3baa6c591b2499ca0d49dc42b1c02c906a174e08f4` |
 | Adobe-Rasterized-Upper-NoBackdrop.psd | `eefce41c9a9088b1fa74c2ba3e519cbbd97f5ec7f64adaa8316d4763c7f7cfa0` |
 | Adobe-Rasterized-Upper-Translucent.psd | `b29cc7b17e79ebc14acff2c50de90ce8bfe29e3f718f2fb7a118e627ac9aea8c` |
+
+Photoshop 27.2.0 saved a stack of three editable vector-plus-pixel masks over a grid with varying alpha and a stack of four editable masks over an opaque grid. Photoshop reopened each document and saved a separate rasterization of each editable mask, plus a rasterization of all masks in the stack.
+
+| Reference | SHA-256 |
+| --- | --- |
+| Adobe-Rasterized-1-Four.psd | `10a4a405073f2e3a384f6ebaead63deb3fe626870c3fa5504dc9cd0415c705bf` |
+| Adobe-Rasterized-1-Triple.psd | `b5548e9db3df494ba3c1ab5f42a996931ffefc23b3bf99865bf3fdc602eeed40` |
+| Adobe-Rasterized-2-Four.psd | `add3a70ca1ed7ea9872154575fe907259e8a2bace371d8b6f55293bf92f69669` |
+| Adobe-Rasterized-2-Triple.psd | `474f0ad77d35314df8434e509df8daed19f2e7e3a72ff005aaa40025d4adf013` |
+| Adobe-Rasterized-3-Four.psd | `6288a45dab55b4ffa74650a9d38e80577b3a60322f16b390ae5fdc0055e7c2fd` |
+| Adobe-Rasterized-3-Triple.psd | `22c553c4971d47052904745c1ee93e54e66367ae9a6e0d53438929e540ae7752` |
+| Adobe-Rasterized-4-Four.psd | `0569d059bf2fbe3fee9db0bb248d7cc3ad90f80b9359161fbea8d2c7b62ecabd` |
+| Adobe-Rasterized-All-Four.psd | `5797bd9b25eb6428e81f65a675afa6eca72fe91290797e45d8c0dd7f2556ebe2` |
+| Adobe-Rasterized-All-Triple.psd | `6700f0718dcb742f8c78de0df7ec50a529420308143d51d9ab18e9a2917359ab` |
+| Adobe-Stack-Four.psd | `4fb5c0aa191c13df76be4f39320b70d5ffe1ab21573bb5fec60834b9c5c0f993` |
+| Adobe-Stack-Triple.psd | `fedb5f83fe2fc8133712c5c5b84f308734f6489ac4a1a8f2a8da5cda4b225356` |

@@ -11794,6 +11794,97 @@
       "link": "DEVLOG.md#dev-step-934",
       "section_sha256": "e72b2f673811341bfc845465e9df82e83f959b18fbee5d29b17c961c30401451",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-935",
+      "title": "2026-11-30 \u2014 Step 935 \u2014 Recover selection-mask coverage with disjoint visible layers",
+      "link": "DEVLOG.md#dev-step-935",
+      "section_sha256": "2bca55fee8571d3bdc14aaf39d2e1a6740602c4b15e4e67ecd208ee3c3b1a7ca",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-936",
+      "title": "2026-11-30 \u2014 Step 936 \u2014 Keep recoverable mask coverage under overlapping rasters",
+      "link": "DEVLOG.md#dev-step-936",
+      "section_sha256": "a1dd95ef5143032a293b62aa5cf4505e00cb88a3cbc0709994b5a4a895680f5f",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-937",
+      "title": "2026-11-30 \u2014 Step 937 \u2014 Match masked RGB8 Normal layer composition",
+      "link": "DEVLOG.md#dev-step-937",
+      "section_sha256": "7d4206697a9eccd856624713702f86afb2b981a4c40e0734944fb711168ea547",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-938",
+      "title": "2026-11-30 \u2014 Step 938 \u2014 Recover mask coverage between translucent raster layers",
+      "link": "DEVLOG.md#dev-step-938",
+      "section_sha256": "4e0893db1d7dc569a736624141b0a36880102b1d86e49dbcf3dfc095875ebf13",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-939",
+      "title": "2026-11-30 \u2014 Step 939 \u2014 Use merged color to resolve visible mask differences",
+      "link": "DEVLOG.md#dev-step-939",
+      "section_sha256": "eb8cb12326be2e06c712c5048982e716a1a40bf8171800e220d527b1e773e351",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-940",
+      "title": "2026-11-30 \u2014 Step 940 \u2014 Read mask coverage from ZIP-compressed Photoshop previews",
+      "link": "DEVLOG.md#dev-step-940",
+      "section_sha256": "50450391e806f9bad7b7c8d48869633591a5fc13b035e969b4114ea6d6ab5c43",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-941",
+      "title": "2026-11-30 \u2014 Step 941 \u2014 Recover editable masks on layers with translucent pixels",
+      "link": "DEVLOG.md#dev-step-941",
+      "section_sha256": "745d188e20fdf725ecfaf2257dde17f37e3fea2f62f59ef577887f7d6e8d3571",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-942",
+      "title": "2026-11-30 \u2014 Step 942 \u2014 Use the pixel masks on neighboring raster layers",
+      "link": "DEVLOG.md#dev-step-942",
+      "section_sha256": "57bb97292cb82b5142713872ae3bd99b6bcafaf663423997c8dd8a89840978d6",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-943",
+      "title": "2026-11-30 \u2014 Step 943 \u2014 Match filtered pixel masks in layered RGB8 output",
+      "link": "DEVLOG.md#dev-step-943",
+      "section_sha256": "55e8673434699ca5d4b676335c09b86c14cbcd657bdb0762020c3c1d2243bae0",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-944",
+      "title": "2026-11-30 \u2014 Step 944 \u2014 Read saved mask coverage over opaque backgrounds",
+      "link": "DEVLOG.md#dev-step-944",
+      "section_sha256": "aadb3406b1078be4c381e3a612fae8767bb79011963012c8a9d54d6079ff7199",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-945",
+      "title": "2026-11-30 \u2014 Step 945 \u2014 Recover both masks in overlapping RGB8 layers",
+      "link": "DEVLOG.md#dev-step-945",
+      "section_sha256": "51eb1714ec6c88f04123f98654816af0940d5d5e11bed942d86ac2139807c264",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-946",
+      "title": "2026-11-30 \u2014 Step 946 \u2014 Recover paired masks over translucent backdrops",
+      "link": "DEVLOG.md#dev-step-946",
+      "section_sha256": "32475a36bd1b3bb570ddda50e5e3ee9660d71becbdb4324b0f7eaa7048715fb5",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-947",
+      "title": "2026-11-30 \u2014 Step 947 \u2014 Recover three and four overlapping editable masks",
+      "link": "DEVLOG.md#dev-step-947",
+      "section_sha256": "8ca19eeaadd4f1be7db283cfd94e65c15d5c367dc3fbe149aafa5f4cb660bda6",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14629,8 +14720,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "26ba8695b8007702fc4b0260c38e500b30575918fcbe9bf850129c0050166ec7",
-      "bytes": 205936,
+      "sha256": "0ec6a2eee1e0fb5cc7ba2deaeddc04e83bf26175e489b34d16bb0fd6b1a093eb",
+      "bytes": 205903,
       "rolling_current_snapshot": false
     },
     {
@@ -17293,8 +17384,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "cd431f2891821248e1c43dd5fbba2ab6fa6ca2f6de2da752aa369fbbea881fa7",
-      "bytes": 249792,
+      "sha256": "60797cda18570787211ac0f86b8f9e94db8cdafb389a7919d60b22c5b20a39d7",
+      "bytes": 249798,
       "rolling_current_snapshot": false
     },
     {
@@ -17371,14 +17462,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "14ef0c525795347d581f8a9df9fd58fa7ff87d98b63704ca8dc5f2638a77a6d9",
-      "bytes": 1263480,
+      "sha256": "65323ec5117a5345f43ee342a3e1354deeeeece85e8442c26b409f33a50f3723",
+      "bytes": 1274179,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "2c23a35533c3de37ed45d0cf5c16a3c7238959d9b6c9c3b51b5ef84c4589cd6d",
-      "bytes": 5470799,
+      "sha256": "ad389155721d9862b0d35764c3738a8c73badee6724cc6451a59b80e838b7712",
+      "bytes": 5482117,
       "rolling_current_snapshot": false
     },
     {
@@ -20527,14 +20618,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "a215eb364d4b0691a4b938df0564003cb40df81207c87fd1a9bf30497acac568",
-      "bytes": 5072,
+      "sha256": "fab7d2c56d25e01da5b457febaabd954ad37f1fea29b6732c5d6dbae0e352c5b",
+      "bytes": 5391,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "ad11622c6db70e7b0a06c91f5bd3b424c035bedd69083c58400b71d5a1ea09c9",
-      "bytes": 186498,
+      "sha256": "0f382aa600f96ce35d1b9279011f3817d98a34967585dc92dc47aa957b4486aa",
+      "bytes": 301203,
       "rolling_current_snapshot": false
     },
     {
@@ -26604,6 +26695,66 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_937.json",
+      "sha256": "93f36eaa9b8068d5326cc3df6393086981d5809da402f924be8a72fb6253185e",
+      "bytes": 37476,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_937.md",
+      "sha256": "49fd1759a8b67ff4ee2d307ee0984a435885e913e9d8cb98cb8e8745acac52ed",
+      "bytes": 1195,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_940.json",
+      "sha256": "13c23757026123c9231343eec7dacffe82dd8bbbd398c115e5ed830cfa7c1b6e",
+      "bytes": 146240,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_940.md",
+      "sha256": "87d9f19fdf6c3c00c42012c04719897c051701a6749ea2853e0ad8fbe56a7ebb",
+      "bytes": 1175,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_945.json",
+      "sha256": "ec1edd5a3c29d99ed93b989bceae5757deb7a8e06dcd9d9fed9c51e24a61d6fa",
+      "bytes": 514716,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_945.md",
+      "sha256": "8d5d6c1a600602300fdb349dd4cc2b53700dfcaebc73ef69f272edd72ca0bd18",
+      "bytes": 1387,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_946.json",
+      "sha256": "1e6f30e33cbc1420c3b5f0ca0bce03e6504a0ad00d1e1efd994eb4fe6d22c274",
+      "bytes": 386307,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_946.md",
+      "sha256": "f17e13bb94011747dd59ba30c9333b03345f1de9b0636c2dfea755378b6d4561",
+      "bytes": 1283,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_947.json",
+      "sha256": "56b1e33bc1b041c59d87bdc107f5cfaa1b45f95d78d0731dbe270f9179f645a0",
+      "bytes": 400192,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_947.md",
+      "sha256": "45de50483873b43052b2844b24e33efcbc0bb1dcfa01f0d550e941d4ef7870b9",
+      "bytes": 1238,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -27163,8 +27314,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "d11e269267861a7b103e15c5934f9aae90e80944345dff6f1fadfe7e2399c397",
-      "bytes": 551292,
+      "sha256": "109b72e20591d9c53ca18d77f1d894876d78730196079da0669b2b4024a2a8a6",
+      "bytes": 552246,
       "rolling_current_snapshot": false
     },
     {
@@ -29677,8 +29828,8 @@
     }
   ],
   "counts": {
-    "milestones": 934,
-    "evidence_files": 2510,
+    "milestones": 947,
+    "evidence_files": 2520,
     "logs": 0,
     "missing_explicit_references": 704
   }

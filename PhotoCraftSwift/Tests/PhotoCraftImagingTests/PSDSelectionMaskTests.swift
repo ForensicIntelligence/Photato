@@ -824,3 +824,65 @@ extension PSDSelectionMaskTests {
     }
   }
 }
+
+extension PSDSelectionMaskTests {
+  func testThreeAndFourEditableMasksMatchPhotoshopBeforeAndAfterRasterization() throws {
+    let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    for (name, count, channels) in [("Triple", 3, 4), ("Four", 4, 3)] {
+      let original = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-Stack-\(name).psd"))
+      let imported = try PSDCodec.readPaged(original)
+      let targets = imported.layers.indices.filter { imported.layers[$0].vectorMask != nil }
+      XCTAssertEqual(targets.count, count)
+      guard targets.count == count else { continue }
+      for index in targets {
+        let mask = try XCTUnwrap(imported.layers[index].vectorMask?.importedCoverage?.mergedSelection)
+        XCTAssertTrue(mask.containsIntervals == true)
+        XCTAssertGreaterThan(mask.samples.tileCount, 0)
+      }
+      XCTAssertEqual(imported.minimumArchiveVersion, 125)
+      let source = try NativeArchive.decode(NativeArchive.encode(imported))
+      XCTAssertEqual(source, imported)
+      let phases: [(name: String, indices: [Int])] = [("Stack", [])]
+        + targets.enumerated().map { ("Rasterized-\($0.offset + 1)", [$0.element]) }
+        + [("Rasterized-All", targets)]
+      for (phase, selection) in phases {
+        let expected = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-\(phase)-\(name).psd"))
+        let correct = try mergedRGB8(expected, format: .psd, width: source.width, height: source.height, channels: channels)
+        let adobe = try PSDCodec.read(expected)
+        var edited = source
+        if !selection.isEmpty {
+          let ids = Set(selection.map { edited.layers[$0].id })
+          try VectorRasterizer.rasterizeMasks(in: edited, layerIDs: ids).apply(to: &edited)
+        }
+        XCTAssertEqual(edited.layers.map(\.content), source.layers.map(\.content))
+        for target in targets {
+          let layer = edited.layers[target]
+          if selection.contains(target) {
+            XCTAssertNil(layer.vectorMask)
+            XCTAssertEqual(layer.mask?.width, adobe.layers[target].mask?.width)
+            XCTAssertEqual(layer.mask?.height, adobe.layers[target].mask?.height)
+            XCTAssertEqual(layer.effectiveMaskProperties, adobe.layers[target].effectiveMaskProperties)
+          } else {
+            XCTAssertEqual(layer.vectorMask, source.layers[target].vectorMask)
+            XCTAssertEqual(layer.mask, source.layers[target].mask)
+          }
+        }
+        for format in [PSDFileFormat.psd, .psb] {
+          let output = try PSDCodec.writeRasterLayers(edited, compression: .raw, format: format,
+            compositeCompression: format == .psb ? .zipPrediction : .raw)
+          XCTAssertEqual(Int(output[13]), channels)
+          XCTAssertTrue(try mergedRGB8(output, format: format, width: source.width, height: source.height,
+            channels: channels) == correct, "\(name) \(phase) \(format) merged process samples")
+          if selection.isEmpty {
+            let reopened = try PSDCodec.readPaged(output)
+            for target in targets {
+              let original = source.layers[target].vectorMask?.importedCoverage?.mergedSelection?.samples
+              XCTAssertEqual(reopened.layers[target].vectorMask?.importedCoverage?.mergedSelection?.samples, original)
+            }
+          }
+        }
+      }
+    }
+  }
+}

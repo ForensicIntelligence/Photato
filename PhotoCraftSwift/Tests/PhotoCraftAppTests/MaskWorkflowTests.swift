@@ -316,14 +316,23 @@ extension MaskWorkflowTests {
       .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
     for name in ["Overlap", "NoBackdrop", "Mixed"] {
       let source = try PSDCodec.read(fixtures.appendingPathComponent("Adobe-Paired-\(name).psd"))
-      try await checkAuthenticatedPair(source)
+      try await checkAuthenticatedMasks(source, expected: 2)
     }
   }
 
-  @MainActor private func checkAuthenticatedPair(_ source: CraftDocument) async throws {
+  @MainActor func testAuthenticatedRasterizeOfAnyStackedMaskKeepsTheRemainingMasks() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    for (name, count) in [("Triple", 3), ("Four", 4)] {
+      let source = try PSDCodec.read(fixtures.appendingPathComponent("Adobe-Stack-\(name).psd"))
+      try await checkAuthenticatedMasks(source, expected: count)
+    }
+  }
+
+  @MainActor private func checkAuthenticatedMasks(_ source: CraftDocument, expected: Int) async throws {
     let masks = source.layers.filter { $0.vectorMask != nil }
-    XCTAssertEqual(masks.count, 2)
-    guard masks.count == 2 else { return }
+    XCTAssertEqual(masks.count, expected)
+    guard masks.count == expected else { return }
     let originalPreview = try Renderer.composite(source)
     let helper = AutomationTests()
     try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
@@ -337,13 +346,15 @@ extension MaskWorkflowTests {
       let downloaded = try await helper.request(service, path: path, headers: ["X-Photato-Archive-Version": "125"])
       XCTAssertEqual(downloaded.0.statusCode, 200)
       XCTAssertEqual(try NativeArchive.decode(downloaded.1), source)
-      for (chosen, preserved) in [(masks[0], masks[1]), (masks[1], masks[0])] {
+      for chosen in masks {
         let status = try await helper.edit(service, shared, MaskManagementAPI.command,
           ["layerID": chosen.id.uuidString, "target": "vectorMask", "operation": "rasterize"])
         XCTAssertEqual(status, 200)
         let actual = shared.store.document
         XCTAssertNil(actual.layers.first { $0.id == chosen.id }?.vectorMask)
-        XCTAssertEqual(actual.layers.first { $0.id == preserved.id }, preserved)
+        for preserved in masks where preserved.id != chosen.id {
+          XCTAssertEqual(actual.layers.first { $0.id == preserved.id }, preserved)
+        }
         XCTAssertEqual(try Renderer.composite(actual), originalPreview)
         let undone = try await helper.edit(service, shared, "history.undo")
         XCTAssertEqual(undone, 200)

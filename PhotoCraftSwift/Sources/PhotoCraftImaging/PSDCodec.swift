@@ -1712,8 +1712,8 @@ public enum PSDCodec {
   private final class MaskCorrectionWriter {
     let crop: IntRect
     let output: Surface.PagedBuilder
-    private let stripe: PSDPlaneScratch
-    private let empty: MaskCorrectionRow
+    private var stripe: PSDPlaneScratch?
+    private var empty: MaskCorrectionRow?
     private var changedBand = false
     private(set) var hasSamples = false
 
@@ -1721,22 +1721,25 @@ public enum PSDCodec {
       self.crop = crop
       output = try Surface.PagedBuilder(width: crop.width, height: crop.height, fill: Pixel(0, 1, 0),
         backing: backing)
-      stripe = try PSDPlaneScratch(width: crop.width, height: min(Surface.tileSide, crop.height),
-        depth: 8, components: 3)
-      empty = MaskCorrectionRow(width: crop.width)
     }
 
     func accept(_ corrections: MaskCorrectionRow?, canvasY: Int) throws {
       let y = canvasY - crop.y
       guard (0..<crop.height).contains(y) else { return }
       let local = y % Surface.tileSide
+      if corrections != nil, stripe == nil {
+        stripe = try PSDPlaneScratch(width: crop.width, height: min(Surface.tileSide, crop.height),
+          depth: 8, components: 3)
+        empty = MaskCorrectionRow(width: crop.width)
+      }
+      guard let stripe, let empty else { return }
       if let corrections {
-        if !changedBand { for row in 0..<local { try write(empty, row: row) } }
-        try write(corrections, row: local)
+        if !changedBand { for row in 0..<local { try write(empty, to: stripe, row: row) } }
+        try write(corrections, to: stripe, row: local)
         changedBand = true
         hasSamples = true
       } else if changedBand {
-        try write(empty, row: local)
+        try write(empty, to: stripe, row: local)
       }
       if changedBand, local + 1 == Surface.tileSide || y + 1 == crop.height {
         try PSDRasterPaging.appendMaskIntervalBand(stripe, to: output,
@@ -1745,7 +1748,7 @@ public enum PSDCodec {
       }
     }
 
-    private func write(_ values: MaskCorrectionRow, row: Int) throws {
+    private func write(_ values: MaskCorrectionRow, to stripe: PSDPlaneScratch, row: Int) throws {
       try stripe.write(values.lower, row: row, component: 0)
       try stripe.write(values.upper, row: row, component: 1)
       try stripe.write(values.lower, row: row, component: 2)
@@ -1873,6 +1876,226 @@ public enum PSDCodec {
     if !hasAlpha { document.sourceMetadata?[PSDAuxiliaryChannels.opaqueRGB8PreviewKey] = Data([1]) }
   }
 
+  private struct MaskStackStep {
+    let target: Int
+    let raster: RGB8RasterSample
+    let preferred: UInt8
+    var foreground: [RGB8RasterSample] = []
+
+    func over(_ backdrop: Pixel, alpha: Int) -> Pixel {
+      foreground.reduce(raster.over(backdrop, alpha: alpha)) { $1.over($0) }
+    }
+  }
+
+  private struct MaskStackChoice {
+    let coverage: UInt8
+    let alpha: Int
+    let distance: Int
+  }
+
+  /// When several depths can change the same pixel, search progressively
+  /// farther from the path samples in total byte distance. Collapse bytes
+  /// with identical effective alpha and prune branches that cannot reach the
+  /// saved alpha. A bounded search protects loading against stale previews.
+  private static func closestStackedMaskBytes(_ steps: [MaskStackStep], backdrop: Pixel,
+    expected: SIMD3<Int>, observedAlpha: UInt8, remainingWork: inout Int
+  ) -> [UInt8]? {
+    func matches(_ pixel: Pixel) -> Bool {
+      RGB8RasterSample.byte(pixel.a) == Int(observedAlpha)
+        && RGB8RasterSample.rgb(PSDMergedSample.encode(pixel, depth: 8)) == expected
+    }
+    let defaultPixel = steps.reduce(backdrop) { pixel, step in
+      step.over(pixel, alpha: step.raster.maskedAlpha(Int(step.preferred)))
+    }
+    guard !matches(defaultPixel), remainingWork > 0 else { return nil }
+
+    var alphaBounds = [(UInt8, UInt8)](repeating: (0, 255), count: steps.count)
+    var low = observedAlpha, high = observedAlpha
+    for index in steps.indices.reversed() {
+      alphaBounds[index] = (low, high)
+      let step = steps[index]
+      for known in step.foreground.reversed() {
+        (low, high) = maskAlphaLimits(lower: low, upper: high, sibling: known.coveredAlpha)
+        guard low <= high else { return nil }
+      }
+      // An editable mask can contribute anything from zero through its maximum
+      // alpha. Use the maximum to find the least viable incoming alpha.
+      let maximum = step.raster.coveredAlpha
+      (low, _) = unscaleMaskAlpha(lower: max(0, Int(low) - maximum), upper: 255 - maximum,
+        by: 255 - maximum)
+      guard low <= high else { return nil }
+    }
+    guard (Int(low)...Int(high)).contains(RGB8RasterSample.byte(backdrop.a)) else { return nil }
+
+    let options = steps.map { step in
+      let preferred = Int(step.preferred)
+      return (0...step.raster.coveredAlpha).compactMap { candidate -> MaskStackChoice? in
+        guard let possible = step.raster.coverageLimits(lowerAlpha: candidate, upperAlpha: candidate)
+        else { return nil }
+        let coverage = min(possible.upperBound, max(step.preferred, possible.lowerBound))
+        return .init(coverage: coverage, alpha: candidate, distance: abs(Int(coverage) - preferred))
+      }.sorted { a, b in
+        a.distance != b.distance ? a.distance < b.distance : a.coverage < b.coverage
+      }
+    }
+
+    var candidates = [Int](repeating: 0, count: steps.count)
+    var selected = [UInt8](repeating: 0, count: steps.count)
+    var pixels = [Pixel](repeating: backdrop, count: steps.count)
+    var costs = [Int](repeating: 0, count: steps.count)
+    var limit = 1
+    let workFloor = max(0, remainingWork - 256 * 256)
+    while remainingWork > workFloor {
+      var index = 0
+      var nextLimit = Int.max
+      while index >= 0, remainingWork > workFloor {
+        let option = candidates[index]
+        let choices = options[index]
+        if option == choices.count {
+          candidates[index] = 0
+          index -= 1
+          continue
+        }
+        let choice = choices[option]
+        let cost = costs[index] + choice.distance
+        if cost > limit {
+          nextLimit = min(nextLimit, cost)
+          candidates[index] = 0
+          index -= 1
+          continue
+        }
+        candidates[index] += 1
+        remainingWork -= 1
+        let pixel = steps[index].over(pixels[index], alpha: choice.alpha)
+        let alpha = RGB8RasterSample.byte(pixel.a)
+        let bounds = alphaBounds[index]
+        guard Int(bounds.0) <= alpha, alpha <= Int(bounds.1) else { continue }
+        selected[index] = choice.coverage
+        if index + 1 == steps.count {
+          if matches(pixel) { return selected }
+        } else {
+          index += 1
+          pixels[index] = pixel
+          costs[index] = cost
+        }
+      }
+      guard nextLimit != Int.max else { return nil }
+      limit = nextLimit
+    }
+    return nil
+  }
+
+  private enum MaskStackLayer {
+    case editable(Int)
+    case known(MergedAlphaOverlap)
+  }
+
+  private static func retainMultipleSelectionMasks(_ merged: PSDChannelReader, hasAlpha: Bool,
+    indices: [Int], visible: [Int], document: inout CraftDocument, paging: PSDRasterPaging.Context?,
+    remainingHeapBytes: Int
+  ) throws {
+    var targets = indices.compactMap { MergedSelectionTarget(layer: document.layers[$0], document: document) }
+    guard targets.count == indices.count, let window = try LayerLayout.union(targets.map(\.crop))
+    else { return }
+    let slots = Dictionary(uniqueKeysWithValues: indices.enumerated().map { ($1, $0) })
+    var stack: [MaskStackLayer] = []
+    for index in visible {
+      if let slot = slots[index] {
+        stack.append(.editable(slot))
+        continue
+      }
+      let layer = document.layers[index]
+      guard case .raster(let pixels) = layer.content, layer.video == nil else { return }
+      let bounds = IntRect(x: layer.x, y: layer.y, width: pixels.width, height: pixels.height)
+        .clipped(toWidth: document.width, height: document.height)
+      guard bounds.x < window.x + window.width, bounds.x + bounds.width > window.x,
+        bounds.y < window.y + window.height, bounds.y + bounds.height > window.y
+      else { continue }
+      let mask = layer.effectiveMaskProperties
+      let hasPixelMask = mask.enabled && layer.mask != nil
+      guard layer.vectorMask?.enabled != true, !hasPixelMask || mask.feather == 0 || mask.feather == 2.5
+      else { return }
+      let sampler = try hasPixelMask ? MaskSampler(layer: layer, canvasSize: (document.width, document.height)) : nil
+      stack.append(.known(MergedAlphaOverlap(region: bounds, layerX: layer.x, layerY: layer.y, pixels: pixels,
+        opacity: NormalLayerComposite.clippingOpacity(layer.opacity, depth: .u8), pixelMask: sampler)))
+    }
+
+    let bytes = targets.map { storageBytes(width: $0.crop.width, height: $0.crop.height) }
+    if let paging {
+      guard paging.backing.hasCapacity(for: bytes.reduce(0, +)) else { return }
+      for size in bytes {
+        guard (try? paging.admitRaster(bytes: size)) != nil else { return }
+      }
+    } else {
+      guard bytes.reduce(0, +) <= remainingHeapBytes else { return }
+    }
+
+    let writers = try targets.map { try MaskCorrectionWriter(crop: $0.crop, backing: paging?.backing) }
+    let masks = try targets.map {
+      try LayerMaskSampler.make(layer: $0.layer, document: document, pixelRegion: nil, vectorViewport: $0.crop)
+    }
+    let opacities = targets.map { NormalLayerComposite.clippingOpacity($0.layer.opacity, depth: .u8) }
+    let bottom = window.y + window.height
+    let colorPlanes = try merged.detachMergedRGBPlanes(height: document.height, rows: window.y..<bottom)
+    if hasAlpha { try merged.discardRows(window.y) }
+
+    // Spend the search budget only at pixels whose path-derived color and alpha
+    // disagree with the saved preview. Stream all process planes either way.
+    var remainingWork = max(256 * 256, min(256 * 256 * 64, window.width * window.height * 16))
+    for y in window.y..<bottom {
+      try Task.checkCancellation()
+      let rgb = try colorPlanes.map { try $0.nextRow() }
+      let alpha = try hasAlpha ? merged.nextRow() : nil
+      var rows: [Int: MaskCorrectionRow] = [:]
+      for x in window.x..<(window.x + window.width) {
+        guard remainingWork > 0, targets.contains(where: { $0.crop.contains(x, y) }) else { continue }
+        var backdrop = Pixel.clear
+        var steps: [MaskStackStep] = []
+        for layer in stack {
+          switch layer {
+          case .known(let overlap):
+            guard let pixel = overlap.sample(x: x, y: y)?.pixel else { continue }
+            let sample = RGB8RasterSample(pixel, opacity: overlap.opacity)
+            if sample.coveredAlpha == 255 {
+              // Earlier layers cannot influence any observed channel.
+              steps.removeAll(keepingCapacity: true)
+              backdrop = sample.over(.clear)
+            } else if steps.isEmpty {
+              backdrop = sample.over(backdrop)
+            } else if sample.coveredAlpha > 0 {
+              steps[steps.count - 1].foreground.append(sample)
+            }
+          case .editable(let index):
+            let target = targets[index]
+            guard target.crop.contains(x, y) else { continue }
+            let pixel = target.raster.pixel(x: x - target.layer.x, y: y - target.layer.y)
+            let sample = RGB8RasterSample(pixel, opacity: opacities[index])
+            guard sample.coveredAlpha > 0 else { continue }
+            let coverage = masks[index]?.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5) ?? 1
+            steps.append(.init(target: index, raster: sample, preferred: UInt8(RGB8RasterSample.byte(coverage))))
+          }
+        }
+        guard !steps.isEmpty else { continue }
+        let expected = SIMD3(Int(rgb[0][x]), Int(rgb[1][x]), Int(rgb[2][x]))
+        guard let solved = closestStackedMaskBytes(steps, backdrop: backdrop, expected: expected,
+          observedAlpha: alpha?[x] ?? 255, remainingWork: &remainingWork)
+        else { continue }
+        for (step, value) in zip(steps, solved) where value != step.preferred {
+          let crop = targets[step.target].crop
+          rows[step.target, default: MaskCorrectionRow(width: crop.width)]
+            .set(value, column: x - crop.x)
+        }
+      }
+      for (slot, writer) in writers.enumerated() { try writer.accept(rows[slot], canvasY: y) }
+    }
+
+    for plane in colorPlanes { try plane.discardRemaining() }
+    for index in targets.indices where writers[index].hasSamples || targets[index].opaqueRaster != nil {
+      try targets[index].apply(writers[index].output.finish(), containsIntervals: true, to: &document.layers[indices[index]])
+    }
+    if !hasAlpha { document.sourceMetadata?[PSDAuxiliaryChannels.opaqueRGB8PreviewKey] = Data([1]) }
+  }
+
   /// Recover the mask where an editable raster contributes to the saved process
   /// preview. For an overlapping raster, keep the range of possible samples.
   private static func retainMergedSelectionMask(_ merged: PSDChannelReader, hasAlpha: Bool,
@@ -1885,6 +2108,11 @@ public enum PSDCodec {
     let visible = document.layers.indices.filter { document.layers[$0].visible && document.layers[$0].opacity > 0 }
     let candidates = visible.filter { document.layers[$0].vectorMask?.importedCoverage?.extent != nil }
     let integerNormalRaster = Renderer.usesIntegerNormalRasterComposite(document)
+    if candidates.count > 2, integerNormalRaster {
+      try retainMultipleSelectionMasks(merged, hasAlpha: hasAlpha, indices: candidates, visible: visible,
+        document: &document, paging: paging, remainingHeapBytes: remainingHeapBytes)
+      return
+    }
     if candidates.count == 2, integerNormalRaster {
       try retainPairedSelectionMasks(merged, hasAlpha: hasAlpha, indices: candidates, visible: visible,
         document: &document, paging: paging, remainingHeapBytes: remainingHeapBytes)

@@ -1,3 +1,5 @@
+> **Source checkpoint 947.** Photato preserves saved RGB8 color and alpha in layered files with three or four overlapping editable masks. [Qualification](SOURCE_PUBLICATION_947.md)
+
 > **Source checkpoint 946.** Photato preserves the saved RGB8 color and alpha when two editable masks overlap over transparent or translucent content. [Qualification](SOURCE_PUBLICATION_946.md)
 
 > **Source checkpoint 945.** Photato preserves the saved RGB8 composite when two editable masks overlap over an opaque backdrop. [Qualification](SOURCE_PUBLICATION_945.md)

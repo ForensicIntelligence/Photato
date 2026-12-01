@@ -123,13 +123,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:946 -->
+<!-- current-status-step:947 -->
 
-Photato preserves the saved RGB8 color and alpha when two editable masks overlap over transparent or translucent content.
+Photato preserves saved RGB8 color and alpha in layered files with three or four overlapping editable masks.
 
-Three owned Photoshop references cover a hidden underlay, a grid with varying opacity, and a grid that is opaque on half the canvas. All 23,240 merged RGB pixels and alpha samples match in each of 24 PSD and PSB comparisons, including when either mask or both masks are rasterized.
+Photoshop 27.2.0 saved two owned examples with translucent and opaque backdrops. Both Mac architectures matched all 23,240 merged RGB and alpha samples in each of 22 PSD and PSB comparisons. The comparisons include the editable files, individual mask rasterizations, and rasterizing every mask.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-946) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_946.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-947) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_947.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1281,5 +1281,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 944 | [Read saved mask coverage over opaque backgrounds](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-944) |
 | 2026-11-30 | 945 | [Recover both masks in overlapping RGB8 layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-945) |
 | 2026-11-30 | 946 | [Recover paired masks over translucent backdrops](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-946) |
+| 2026-11-30 | 947 | [Recover three and four overlapping editable masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-947) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
