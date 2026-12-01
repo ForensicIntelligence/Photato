@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **979** · The 10 most recent entries, newest first.
+Source build **980** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 980 — Preview Shape Blur inside a flat Normal raster stack
+
+Shape Blur now previews the selected layer together with the layers above and below it in eligible flat Normal stacks.
+
+The preview respects each layer’s opacity and the active selection. It evaluates the visible region while the complete composite runs. The RGB32 path retains the full-document opacity facts that can affect visible samples. Both optimized architectures exactly matched the 12,590,081 editable pixels in the saved Photoshop concave L case.
+
+An independent Photoshop RGB16 trapezoid at radius 9 matched 57 of 303 affected pixels on both architectures, with a maximum difference of eight stored sample units. This case remains below the output threshold. Masked, grouped and clipped layers and non-Normal blend modes still use the completed composite in this build.
+
+Both optimized Mac slices passed 977 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `835af88b67388a2cfd93b81cee615746b7474d81c8dac66ecaea6d63ff10fb45`.
+
+**Development progress.** 25d 13h 43m 8s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-980) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_980.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-12-01 — Step 979 — Skip unrelated tile rows in the Shape Blur preview
 
@@ -129,17 +143,3 @@ Both optimized Mac slices passed 962 selected checks. The signed Universal macOS
 **Development progress.** 25d 11h 6m 18s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-971) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_971.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 970 — Match six more RGB32 folder-mask feather radii
-
-Photato matches Photoshop’s measured RGB32 vector-mask feathering at six additional radii.
-
-Pass Through folders share the measured Float32 filter between live rendering and Rasterize Vector Mask. The 288 new PSD and PSB comparisons match stored mask words and bounds, editable vector data, and merged colour and alpha. The tests cover fractional rectangles, one-pixel impulses, an inverted hole and other owned outlines at 0.125, 0.375, 0.75, 1.5, 1.75 and 2 px. The authenticated command and Undo share the native transaction.
-
-Wider area-window feathering, other mask combinations and broader blend coverage remain under audit.
-
-Both optimized Mac slices passed 960 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `43802cc4ac49e0a54bf8e9ea9e1ea5894c97fa497ff83a21d7ea21b91547e780`.
-
-**Development progress.** 25d 10h 49m 19s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-970) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_970.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

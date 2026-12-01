@@ -15,15 +15,17 @@ import SwiftUI
   private struct RasterInput: Sendable {
     let pixels: Surface
     let settings: ClassicDetailSettings
+    let layer: Layer
+    let usesStack: Bool
 
     init?(document: CraftDocument, draft: FilterDraft) {
       guard draft.filter.kind == .shapeBlur, draft.channelTarget == nil, draft.maskTarget == nil,
         draft.modeComponents.isEmpty, draft.inkTargets.isEmpty, draft.filterID == nil,
         draft.rawDevelopment == nil, !draft.saveMaskToChannels,
         document.colorMode == .rgb, document.inkMode == nil, document.restrictedMode == nil,
-        document.videoTimeline == nil,
+        document.videoTimeline == nil, !document.isChannelOnly,
         document.width > RasterFilterEngine.maximumPixels / document.height,
-        document.layers.count == 1, let layer = document.layers.first, layer.id == draft.id,
+        let layer = document.layers.first(where: { $0.id == draft.id }),
         layer.visible, layer.opacity > 0, layer.blendMode == .normal, !layer.isClipped,
         !document.isImageLocked(layer.id), !layer.isGroup, layer.parentID == nil,
         layer.coordinateTransform == .identity, layer.affine == nil,
@@ -34,25 +36,28 @@ import SwiftUI
         pixels.width == document.width, pixels.height == document.height, pixels.depth == document.depth,
         pixels.colorEncoding == (document.depth == .f32 ? .linearRGB : .sRGB),
         let settings = draft.filter.classicDetail else { return nil }
+      guard document.layers.count == 1 || NormalRasterPreview.supports(document) else { return nil }
       self.pixels = pixels
       self.settings = settings
+      self.layer = layer
+      usesStack = document.layers.filter { $0.visible && $0.opacity > 0 }.count > 1
     }
 
     func render(_ request: RasterPreviewRequest, in document: CraftDocument, filtered: Bool) throws -> CGImage? {
       try settings.validate(kind: .shapeBlur)
       let region = request.region
-      let layer = document.layers[0]
       let protectedAlpha = document.isTransparencyLocked(layer.id)
-      let view: Surface
-      if filtered {
-        view = try PagedShapeBlur.preview(pixels, settings: settings, region: region,
-          selection: document.selection, selectionMask: document.selectionMask,
-          preserveTransparency: protectedAlpha)
+      let edited = filtered ? try PagedShapeBlur.preview(pixels, settings: settings, region: region,
+        selection: document.selection, selectionMask: document.selectionMask,
+        preserveTransparency: protectedAlpha) : nil
+      let composed: Surface?
+      if usesStack {
+        composed = try NormalRasterPreview.composite(document, region: region, replacing: layer.id, with: edited)
       } else {
-        view = try pixels.cropped(to: region)
+        let view = try edited ?? pixels.cropped(to: region)
+        composed = try composite(view, layer: layer, in: document, filtered: filtered, protectedAlpha: protectedAlpha)
       }
-      guard let composite = try composite(view, layer: layer, in: document,
-        filtered: filtered, protectedAlpha: protectedAlpha) else { return nil }
+      guard let composite = composed else { return nil }
       let local = try RasterPreviewRequest(region: IntRect(x: 0, y: 0, width: region.width, height: region.height),
         width: request.width, height: request.height)
       return try ColorManagement.displayImage(local.reducing(composite), in: document)

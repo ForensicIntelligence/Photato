@@ -1,3 +1,4 @@
+import Foundation
 import PhotoCraftCore
 
 /// The measured RGB32 Normal raster-stack path. Other layer kinds, blend modes,
@@ -26,8 +27,8 @@ enum RGB32NormalRenderer {
   }
 
   static func composite(_ document: CraftDocument, over backdrop: Surface, region: IntRect,
-    facts: CompositionFacts? = nil, forLayerOutput: Bool = false)
-    throws -> Surface?
+    facts: CompositionFacts? = nil, forLayerOutput: Bool = false,
+    uniformCanvasAlpha: [UUID: Float]? = nil) throws -> Surface?
   {
     guard !document.layers.contains(where: { $0.style != nil && $0.style?.isChannelBlendingOnly != true }), document.depth == .f32,
       !document.layers.contains(where: { $0.isGroup || $0.parentID != nil || $0.isClipped })
@@ -41,7 +42,12 @@ enum RGB32NormalRenderer {
       })
     else { return nil }
     var output = backdrop
-    let opaqueBase = try facts.map {try $0.opaqueBase(layers.first)} ?? hasOpaqueBase(layers.first, document: document)
+    let opaqueBase: Bool
+    if let uniformCanvasAlpha {
+      opaqueBase = layers.first.map { $0.opacity == 1 && uniformCanvasAlpha[$0.id] == 1 } ?? false
+    } else {
+      opaqueBase = try facts.map { try $0.opaqueBase(layers.first) } ?? hasOpaqueBase(layers.first, document: document)
+    }
     var backdropAlpha: Float? = 0
     for (index, layer) in layers.enumerated() {
       try Task.checkCancellation()
@@ -58,12 +64,22 @@ enum RGB32NormalRenderer {
       let copiesSource: Bool
       if index > 0, backdropAlpha != nil, mask == nil, !appliesStoredMask,
         canCopyOpaqueRaster(layer, source: source, in: document) {
-        copiesSource = try facts?.opaqueBase(layer) ?? source.isOpaque()
+        if let uniformCanvasAlpha {
+          copiesSource = uniformCanvasAlpha[layer.id] == 1
+        } else {
+          copiesSource = try facts?.opaqueBase(layer) ?? source.isOpaque()
+        }
       } else {
         copiesSource = false
       }
-      let sourceAlpha = opaqueBase || copiesSource || mask != nil || appliesStoredMask ? nil : try uniformAlpha(
-        layer, source: source, in: document, facts: facts)
+      let sourceAlpha: Float?
+      if opaqueBase || copiesSource || mask != nil || appliesStoredMask {
+        sourceAlpha = nil
+      } else if let uniformCanvasAlpha {
+        sourceAlpha = uniformCanvasAlpha[layer.id]
+      } else {
+        sourceAlpha = try uniformAlpha(layer, source: source, in: document, facts: facts)
+      }
       backdropAlpha = compositeUniformAlpha(backdrop: backdropAlpha,
         source: sourceAlpha.map { scaleAlpha($0, by: opacity, flushSubnormal: writesLayer && opacity != 1) }, seeded: index > 0,
         opaque: opaqueBase, copiesSource: copiesSource, forLayerOutput: writesLayer)

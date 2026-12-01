@@ -1,7 +1,7 @@
 import AppKit
 import XCTest
 import PhotoCraftCore
-import PhotoCraftImaging
+@testable import PhotoCraftImaging
 @testable import PhotoCraft
 
 final class PagedShapeBlurWorkflowTests: XCTestCase {
@@ -363,5 +363,89 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
     XCTAssertFalse(actual.regional)
     let expected = try ColorManagement.displayImage(actual.request.reducing(after), in: document)
     XCTAssertEqual(actual.image.dataProvider?.data as Data?, expected.dataProvider?.data as Data?)
+  }
+
+  @MainActor func testStackedShapeBlurPreviewsTheSelectedRasterWithLayersAboveAndBelow() async throws {
+    let limit = Surface.maxDimension
+    let fixtures: [(Int, Int, PixelDepth)] = [(limit, limit, .u8), (4097, 2053, .u16), (limit, limit, .f32)]
+    for (width, height, depth) in fixtures {
+      let x = width / 2, y = height / 2
+      let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+      var base = try Surface(width: width, height: height, depth: depth,
+        fill: Pixel(0.15, 0.5, 0.78), colorEncoding: encoding)
+      base.setPixel(x: 1, y: 1, Pixel(0.15, 0.5, 0.78, 0.6))
+      var pixels = try Surface(width: width, height: height, depth: depth,
+        fill: Pixel(0.75, 0.46, 0.18, 0.67), colorEncoding: encoding)
+      for column in (x - 3)..<x { pixels.setPixel(x: column, y: y, Pixel(0.16, 0.54, 0.22, 0.32)) }
+      pixels.setPixel(x: x, y: y, Pixel(0.8, 0.35, 0.15, 0))
+      var target = Layer(name: "Shape Blur target", content: .raster(pixels))
+      target.opacity = 0.86
+      let upperWidth = depth == .f32 ? width : 52
+      let upperHeight = depth == .f32 ? height : 57
+      let upper = try Surface(width: upperWidth, height: upperHeight, depth: depth,
+        fill: Pixel(0.15, 0.58, 0.18, 0.39), colorEncoding: encoding)
+      var top = Layer(name: "Overlaid colour", content: .raster(upper))
+      top.opacity = 129 / 255
+      if depth != .f32 { top.x = x - 14; top.y = y - 18 }
+      var document = try CraftDocument(width: width, height: height, depth: depth)
+      document.layers = [Layer(name: "Backdrop", content: .raster(base)), target, top]
+      document.activeLayerID = target.id
+      document.selection = IntRect(x: x - 1, y: y - 16, width: 29, height: 27)
+      let draft = FilterDraft(id: target.id, filter: RasterFilter(.shapeBlur))
+
+      let viewport = ShapeBlurPreview()
+      defer { viewport.close() }
+      viewport.prepare(document, showFiltered: true)
+      viewport.updateViewport(size: CGSize(width: 156, height: 104), backingScale: 2)
+      viewport.beginRender(document: document, draft: draft)
+      await viewport.task?.value
+      let early = try XCTUnwrap(viewport.detail, "The \(depth) stack has a regional preview")
+      XCTAssertTrue(early.regional)
+      XCTAssertEqual(viewport.apiState["detailSource"] as? String, "region")
+      var committed = document
+      try draft.command(in: document).apply(to: &committed)
+      let composite = try Renderer.composite(committed)
+      let expected = try ColorManagement.displayImage(early.request.reducing(composite), in: document)
+      XCTAssertEqual(early.image.dataProvider?.data as Data?, expected.dataProvider?.data as Data?, "\(depth)")
+      let region = early.request.region
+      guard case let .raster(output) = committed.layers[1].content else { return XCTFail("Expected edited raster") }
+      let replacement = try output.cropped(to: region)
+      let patch = try XCTUnwrap(NormalRasterPreview.composite(document, region: region, replacing: target.id,
+        with: replacement))
+      XCTAssertEqual(try patch.rgbaData(depth: .f32, colorEncoding: encoding),
+        try composite.cropped(to: region).rgbaData(depth: .f32, colorEncoding: encoding), "\(depth) stored samples")
+
+      viewport.show(false)
+      await viewport.task?.value
+      let original = try XCTUnwrap(viewport.detail)
+      let unedited = try ColorManagement.displayImage(original.request.reducing(Renderer.composite(document)), in: document)
+      XCTAssertEqual(original.image.dataProvider?.data as Data?, unedited.dataProvider?.data as Data?, "\(depth)")
+      XCTAssertNotEqual(original.image.dataProvider?.data as Data?, early.image.dataProvider?.data as Data?, "\(depth)")
+    }
+  }
+
+  func testRGB32StackPreviewWaitsWhenRemoteAlphaChangesTheNormalKernel() throws {
+    let size = Surface.maxDimension
+    let region = IntRect(x: size / 2, y: size / 2, width: 12, height: 9)
+    let black = try Surface(width: size, height: size, depth: .f32, fill: .black, colorEncoding: .linearRGB)
+    var variable = black
+    variable.setLinearPixel(x: 3, y: 7, Pixel(0, 0, 0, 0.7))
+    let white = try Surface(width: size, height: size, depth: .f32, fill: .white, colorEncoding: .linearRGB)
+    let target = Layer(name: "Base", content: .raster(variable))
+    var upper = Layer(name: "Partial opacity", content: .raster(white))
+    upper.opacity = 3 / 255
+    var document = try CraftDocument(width: size, height: size, depth: .f32)
+    document.layers = [target, upper]
+    document.activeLayerID = target.id
+    let base = try Renderer.composite(document).cropped(to: region)
+    let ordinary = try XCTUnwrap(NormalRasterPreview.composite(document, region: region, replacing: target.id, with: nil))
+    XCTAssertEqual(base, ordinary)
+
+    var opaque = document
+    opaque.layers[0].content = .raster(black)
+    let other = try Renderer.composite(opaque).cropped(to: region)
+    XCTAssertNotEqual(base, other, "Outside alpha changes Normal interpolation inside the viewport")
+    let crop = try black.cropped(to: region)
+    XCTAssertNil(try NormalRasterPreview.composite(document, region: region, replacing: target.id, with: crop))
   }
 }

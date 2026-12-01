@@ -1,3 +1,5 @@
+> **Source checkpoint 980.** Shape Blur now previews the selected layer together with the layers above and below it in eligible flat Normal stacks. [Qualification](SOURCE_PUBLICATION_980.md)
+
 > **Source checkpoint 979.** Shape Blur now skips stored tile rows that cannot contribute to the visible preview. [Qualification](SOURCE_PUBLICATION_979.md)
 
 > **Source checkpoint 978.** See the early Shape Blur preview on transparent layers. [Qualification](SOURCE_PUBLICATION_978.md)

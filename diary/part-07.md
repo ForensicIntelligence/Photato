@@ -93,13 +93,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:979 -->
+<!-- current-status-step:980 -->
 
-Shape Blur now skips stored tile rows that cannot contribute to the visible preview.
+Shape Blur now previews the selected layer together with the layers above and below it in eligible flat Normal stacks.
 
-The viewport begins reading at the first source row needed for the filter halo and keeps the full horizontal runs. In the recorded Debug probe, a 96 × 75 crop below 147,744 unrelated tiles fell from 1.1624 to 0.1016 seconds at the median of three runs. The four probe configurations produced the same RGBA checksum. Both optimized architectures again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
+The preview respects each layer’s opacity and the active selection. It evaluates the visible region while the complete composite runs. The RGB32 path retains the full-document opacity facts that can affect visible samples. Both optimized architectures exactly matched the 12,590,081 editable pixels in the saved Photoshop concave L case.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-979) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_979.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-980) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_980.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1284,5 +1284,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 977 | [Keep selections in the early Shape Blur preview](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-977) |
 | 2026-12-01 | 978 | [Show the early Shape Blur preview on transparent layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-978) |
 | 2026-12-01 | 979 | [Skip unrelated tile rows in the Shape Blur preview](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-979) |
+| 2026-12-01 | 980 | [Preview Shape Blur inside a flat Normal raster stack](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-980) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
