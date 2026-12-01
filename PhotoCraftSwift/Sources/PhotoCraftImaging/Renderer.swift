@@ -134,6 +134,7 @@ public enum Renderer {
     struct Attenuation {
       let opacity: Int
       let maskedGroup: Layer?
+      let separateVectorOpacity: Bool
 
       func mask(in document: CraftDocument, region: IntRect, facts: CompositionFacts? = nil) throws -> LayerMaskSampler? {
         guard let maskedGroup else { return nil }
@@ -143,8 +144,8 @@ public enum Renderer {
 
       func weight(atX x: Int, y: Int, mask: LayerMaskSampler?) -> Int {
         guard let mask else { return opacity }
-        let coverage = mask.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5)
-        return NormalLayerComposite.clippingAlpha(coverage, opacity: opacity, depth: .u8)
+        return mask.folderWeight(x: Double(x) + 0.5, y: Double(y) + 0.5,
+          opacity: opacity, separateVectorOpacity: separateVectorOpacity)
       }
 
       static func apply(before: Pixel, after: Pixel, opacity: Int) -> Pixel {
@@ -216,10 +217,14 @@ public enum Renderer {
           let hasMask = layer.mask != nil || layer.vectorMask?.enabled == true
           let hasAttenuation = layer.opacity != 1 || hasMask
           if hasAttenuation { operations.append(.beginGroup) }
+          let start = indices.count
           guard collect(layer.id) else { return false }
           if hasAttenuation {
             let opacity = NormalLayerComposite.clippingOpacity(layer.opacity, depth: .u8)
-            operations.append(.endGroup(.init(opacity: opacity, maskedGroup: hasMask ? layer : nil)))
+            let separateVectorOpacity = self.hasUniformVectorExterior(layer, rasterIndices: indices[start...],
+              document: document)
+            operations.append(.endGroup(.init(opacity: opacity, maskedGroup: hasMask ? layer : nil,
+              separateVectorOpacity: separateVectorOpacity)))
           }
         } else {
           let position = indices.count
@@ -243,6 +248,28 @@ public enum Renderer {
     projected.activeLayerID = projected.layers.last?.id
     guard usesIntegerNormalRasterComposite(projected) else { return nil }
     return .init(document: projected, indices: indices, operations: operations)
+  }
+
+  /// When the folder's raster content falls completely outside an enabled vector
+  /// mask and its feather, Photoshop applies the uniform vector density to folder
+  /// opacity first. A real pixel mask then attenuates that rounded weight.
+  private static func hasUniformVectorExterior(_ folder: Layer, rasterIndices: ArraySlice<Int>,
+    document: CraftDocument
+  ) -> Bool {
+    guard folder.mask != nil, folder.effectiveMaskProperties.enabled, !folder.hasEmptyPSDUserMask,
+      let vector = folder.vectorMask, vector.enabled, vector.density > 0, vector.density < 1,
+      !vector.path.isEmpty, !vector.path.inverted, vector.path.components.first?.operation != .subtract,
+      let path = try? VectorRasterizer.outline(vector.path)
+    else { return false }
+    let padding = 1 + MaskSampler.featherDamageRadius(vector.feather)
+    let support = path.boundingBoxOfPath.insetBy(dx: -padding, dy: -padding)
+    return rasterIndices.allSatisfy { index in
+      let layer = document.layers[index]
+      guard case .raster(let pixels) = layer.content,
+        let bounds = try? layer.coordinateTransform.bounds(width: pixels.width, height: pixels.height)
+      else { return false }
+      return !support.intersects(CGRect(x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height))
+    }
   }
 
   static func compositeIntegerNormalRaster(backdrop: Pixel, source: Pixel, opacity: Float, depth: PixelDepth) -> Pixel {

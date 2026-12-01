@@ -410,6 +410,17 @@ extension MaskWorkflowTests {
       regenerateCoverage: true)
   }
 
+  @MainActor func testAuthenticatedDisjointFolderRasterizationPreservesMaskAndUndo() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    for label in ["DisjointRight", "DisjointBothLive", "EmptyUserBothLive"] {
+      try await checkAuthenticatedFolderVectorRasterization(
+        fixtures.appendingPathComponent("Adobe-DisjointFolder-\(label).psd"),
+        reference: fixtures.appendingPathComponent("Adobe-DisjointFolder-Baked-\(label).psd"),
+        regenerateCoverage: true)
+    }
+  }
+
   @MainActor private func checkAuthenticatedFolderVectorRasterization(_ input: URL, reference: URL,
     regenerateCoverage: Bool = false
   ) async throws {

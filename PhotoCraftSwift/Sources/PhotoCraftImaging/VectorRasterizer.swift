@@ -327,12 +327,27 @@ public struct LayerMaskSampler: Sendable {
   }
 
   private func calculatedCoverage(x: Double, y: Double) -> Float {
+    let samples = componentCoverage(x: x, y: y)
+    return samples.pixel * samples.vector
+  }
+
+  private func componentCoverage(x: Double, y: Double) -> (pixel: Float, vector: Float) {
     let atCenter = (roundsRGB8PixelMaskDensity || linkedPreviewMaskDepth != nil || roundsRGB8VectorDensity)
       && x - floor(x) == 0.5 && y - floor(y) == 0.5
-    let coverage = featheredVector?.coverage(x: x, y: y)
+    let vectorCoverage = featheredVector?.coverage(x: x, y: y)
       ?? vector?.coverage(x: x, y: y, roundingDensityAsByte: roundsRGB8VectorDensity && atCenter) ?? 1
-    return (pixel?.coverage(x: x, y: y, roundingDensityAsByte: roundsRGB8PixelMaskDensity && atCenter,
-      sampleDepth: atCenter ? linkedPreviewMaskDepth : nil) ?? 1) * coverage
+    let pixelCoverage = pixel?.coverage(x: x, y: y, roundingDensityAsByte: roundsRGB8PixelMaskDensity && atCenter,
+      sampleDepth: atCenter ? linkedPreviewMaskDepth : nil) ?? 1
+    return (pixelCoverage, vectorCoverage)
+  }
+
+  func folderWeight(x: Double, y: Double, opacity: Int, separateVectorOpacity: Bool) -> Int {
+    if separateVectorOpacity {
+      let samples = componentCoverage(x: x, y: y)
+      let vectorWeight = NormalLayerComposite.clippingAlpha(samples.vector, opacity: opacity, depth: .u8)
+      return NormalLayerComposite.clippingAlpha(samples.pixel, opacity: vectorWeight, depth: .u8)
+    }
+    return NormalLayerComposite.clippingAlpha(coverage(x: x, y: y), opacity: opacity, depth: .u8)
   }
 }
 
@@ -368,12 +383,19 @@ extension VectorRasterizer {
         properties.density = userProperties.density
         properties.feather = userProperties.feather
       }
-      if hasFolderCoverage,
-        properties.outside == 0, let content = try samples.matchingBounds({ $0.r > 0 }),
-        content != IntRect(x: 0, y: 0, width: samples.width, height: samples.height)
-      {
-        samples = try samples.cropped(to: content)
-        properties.transform = properties.transform * .translation(Double(content.x), Double(content.y))
+      if hasFolderCoverage, properties.outside == 0 {
+        if let content = try samples.matchingBounds({ $0.r > 0 }) {
+          if content != IntRect(x: 0, y: 0, width: samples.width, height: samples.height) {
+            samples = try samples.cropped(to: content)
+            properties.transform = properties.transform * .translation(Double(content.x), Double(content.y))
+          }
+        } else {
+          // Preserve a real black user mask after baking fully hidden coverage.
+          // PSD and PSB store that mask without a nonempty rectangle.
+          samples = try Surface(width: 1, height: 1, depth: document.depth, fill: .black)
+          properties.transform = try layer.coordinateTransform.inverted()
+          properties.psdEmptyUserMask = true
+        }
       }
       edits.append(.init(layerID: layer.id, samples: samples, properties: properties))
     }

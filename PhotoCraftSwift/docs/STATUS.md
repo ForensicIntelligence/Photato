@@ -1,3 +1,5 @@
+> **Source checkpoint 961.** Photato keeps both editable masks on Pass Through folders when their intersection is empty. [Qualification](SOURCE_PUBLICATION_961.md)
+
 > **Source checkpoint 960.** Photato reproduces the measured subpixel coverage for fractional rectangular masks on Pass Through folders in PSD and PSB. [Qualification](SOURCE_PUBLICATION_960.md)
 
 > **Source checkpoint 959.** Photato preserves separate live density and feather settings for both masks on a Pass Through folder in PSD and PSB. [Qualification](SOURCE_PUBLICATION_959.md)

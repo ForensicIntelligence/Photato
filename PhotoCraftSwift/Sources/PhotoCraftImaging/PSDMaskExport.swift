@@ -113,10 +113,11 @@ extension PSDMaskExport {
     if case .raster = layer.content { isRaster = true } else { isRaster = false }
     if (isRaster || layer.group?.passThrough == true), let vector, vector.enabled, vector.linked,
       let generated = vector.savedCoverage(in: document) ?? rectangle, generated.outside == 0,
-      let userSamples, userSamples.depth == .u8,
+      let mask, mask.depth == .u8,
       flags == 0, !isRaster || (properties.density == 1 && properties.feather == 0),
       let combined = try (isRaster
-        ? rectangularSelectionCoverage(userSamples, atX: x, y: y, outside: properties.outside, vector: generated)
+        ? userSamples.flatMap { try rectangularSelectionCoverage($0, atX: x, y: y,
+          outside: properties.outside, vector: generated) }
         : folderSelectionCoverage(userSamples, atX: x, y: y, outside: properties.outside, vector: generated))
     {
       let rectangle = combined.bounds
@@ -190,15 +191,29 @@ extension PSDMaskExport {
     return Plan(data: record.data, channels: channels)
   }
 
-  private static func folderSelectionCoverage(_ user: Surface, atX x: Int, y: Int,
-    outside: Float, vector: ImportedVectorMaskCoverage) throws -> (bounds: IntRect, samples: Surface)?
+  private static func folderSelectionCoverage(_ user: Surface?, atX x: Int, y: Int,
+    outside: Float, vector: ImportedVectorMaskCoverage) throws -> (bounds: IntRect, samples: Surface?)?
   {
     let width = vector.samples.width, height = vector.samples.height
     guard vector.extent == nil, width <= Surface.maximumDensePixels / height else { return nil }
+    let empty = IntRect(x: 0, y: 0, width: 0, height: 0)
+    guard let user else {
+      if outside == 0 { return (empty, nil) }
+      return (IntRect(x: vector.x, y: vector.y, width: width, height: height), vector.samples)
+    }
     let whole = IntRect(x: 0, y: 0, width: width, height: height)
-    let footprint = IntRect(x: x - vector.x, y: y - vector.y, width: user.width, height: user.height)
-    let stored = outside == 0 ? footprint.clipped(toWidth: width, height: height) : whole
-    guard stored.width > 0, stored.height > 0 else { return nil }
+    let stored: IntRect
+    if outside == 0 {
+      let left = max(0, x - vector.x), right = min(width, x - vector.x + user.width)
+      let top = max(0, y - vector.y), bottom = min(height, y - vector.y + user.height)
+      guard left <= right, top <= bottom else { return (empty, nil) }
+      stored = IntRect(x: left, y: top, width: right - left, height: bottom - top)
+    } else {
+      stored = whole
+    }
+    let bounds = IntRect(x: vector.x + stored.x, y: vector.y + stored.y, width: stored.width, height: stored.height)
+    // A touching rectangle can keep one nonzero extent, with no channel bytes.
+    guard stored.width > 0, stored.height > 0 else { return (bounds, nil) }
     let result = try vector.samples.compositingPixels(in: stored) { column, row, sample in
       guard sample.r != 0 else { return nil }
       let ux = vector.x + column - x, uy = vector.y + row - y
@@ -208,14 +223,13 @@ extension PSDMaskExport {
       let value = PixelDepth.u8.quantize(coverage * sample.r)
       return Pixel(value, value, value)
     }
-    let bounds = IntRect(x: vector.x + stored.x, y: vector.y + stored.y, width: stored.width, height: stored.height)
     return (bounds, stored == whole ? result : try result.cropped(to: stored))
   }
 
   /// The generated channel combines unmodulated vector coverage with the binary selection mask.
   /// Keep the independent pixel mask and its original rectangle in channel -3.
   private static func rectangularSelectionCoverage(_ user: Surface, atX x: Int, y: Int,
-    outside: Float, vector: ImportedVectorMaskCoverage) throws -> (bounds: IntRect, samples: Surface)?
+    outside: Float, vector: ImportedVectorMaskCoverage) throws -> (bounds: IntRect, samples: Surface?)?
   {
     let value = 1 - outside
     guard try user.allStoredSamplesSatisfy({ $0.r == value }) else { return nil }

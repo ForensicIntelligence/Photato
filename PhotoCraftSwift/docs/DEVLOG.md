@@ -979,7 +979,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 958 | 2026-11-30 | [Keep folder vector masks editable in PSD and PSB](#dev-step-958) |
 | 959 | 2026-11-30 | [Preserve live settings for paired folder masks](#dev-step-959) |
 | 960 | 2026-11-30 | [Match fractional rectangular vector masks](#dev-step-960) |
+| 961 | 2026-11-30 | [Preserve editable masks when a folder intersection is empty](#dev-step-961) |
 <!-- history-index:end -->
+
+<a id="dev-step-961"></a>
+
+## 2026-11-30 — Step 961 — Preserve editable masks when a folder intersection is empty
+
+Photato keeps both editable masks on Pass Through folders when their intersection is empty.
+
+Both optimized architectures matched all merged colour and alpha samples, folder-mask records, channel declarations, and stored mask samples in 136 PSD and PSB comparisons. The 17 reference states include disjoint, touching, one-column, overlapping, off-canvas, and empty masks, with combinations of live Density and Feather. The authenticated Rasterize Vector Mask command shares the native transaction and Undo.
+
+The comparisons cover RGB8 folders and the captured mask settings. Higher bit depths, slanted and curved contours, and other blend modes remain under audit.
+
+Both optimized Mac slices passed 941 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `ffa31ea3bf8b692b719dfcda8327fc09a4f6ebc2b0f8106fd976beae5f7bb66c`.
+
+**Development progress.** 25d 8h 13m 16s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-961) · [Qualification](SOURCE_PUBLICATION_961.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-960"></a>
 

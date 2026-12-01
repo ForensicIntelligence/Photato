@@ -1299,6 +1299,48 @@ extension PSDSelectionMaskTests {
     }
   }
 
+  func testDisjointFolderMasksRetainBothChannelsAndMatchPhotoshopRasterization() throws {
+    let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    let cases = ["DisjointRight", "DisjointLeft", "Touching", "SingleColumn", "DisjointBothLive",
+      "SingleColumnLive", "PartialRightLive", "EmptyUserBothLive", "OffCanvas"]
+    for label in cases {
+      let editable = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-DisjointFolder-\(label).psd"))
+      let rasterized = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-DisjointFolder-Baked-\(label).psd"))
+      let source = try PSDCodec.readPaged(editable)
+      let restored = try NativeArchive.decode(NativeArchive.encode(source))
+      XCTAssertEqual(restored, source)
+      let folder = try XCTUnwrap(restored.layers.first(where: { $0.isGroup && $0.vectorMask != nil }))
+      XCTAssertNotNil(folder.mask)
+      var after = restored
+      try VectorRasterizer.rasterizeMasks(in: restored, layerIDs: [folder.id]).apply(to: &after)
+
+      for (document, adobe) in [(restored, editable), (after, rasterized)] {
+        let channels = Int(adobe[13])
+        let expected = try mergedRGB8(adobe, format: .psd, width: source.width, height: source.height, channels: channels)
+        let adobeDocument = try PSDCodec.readPaged(adobe)
+        let adobeFolder = try XCTUnwrap(adobeDocument.layers.first { $0.name == folder.name })
+        for format in [PSDFileFormat.psd, .psb] {
+          let data = try PSDCodec.writeRasterLayers(document, compression: .raw, format: format)
+          XCTAssertEqual(Int(data[13]), channels)
+          XCTAssertTrue(try mergedRGB8(data, format: format, width: source.width, height: source.height,
+            channels: channels) == expected, "\(label) \(format)")
+          let opened = try PSDCodec.readPaged(data)
+          let result = try XCTUnwrap(opened.layers.first { $0.name == folder.name })
+          XCTAssertEqual(result.group, adobeFolder.group)
+          XCTAssertEqual(result.hasEmptyPSDUserMask, adobeFolder.hasEmptyPSDUserMask, label)
+          XCTAssertEqual(result.maskProperties, adobeFolder.maskProperties, label)
+          XCTAssertEqual(result.vectorMask?.path, adobeFolder.vectorMask?.path, label)
+          XCTAssertEqual(result.vectorMask?.density, adobeFolder.vectorMask?.density, label)
+          XCTAssertEqual(result.vectorMask?.feather, adobeFolder.vectorMask?.feather, label)
+          let actual = try XCTUnwrap(result.mask)
+          let reference = try XCTUnwrap(adobeFolder.mask)
+          XCTAssertTrue(try actual.rgbaData(depth: .u8) == reference.rgbaData(depth: .u8), label)
+        }
+      }
+    }
+  }
+
   private func checkPassThroughFolderMasks(_ cases: [String],
     settings: [String: (density: Int, feather: Double)] = [:]
   ) throws {
