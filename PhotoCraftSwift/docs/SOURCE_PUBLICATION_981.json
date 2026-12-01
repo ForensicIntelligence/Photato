@@ -1,0 +1,1238 @@
+{
+  "build": 981,
+  "base": "df29cecb692017225290eae79b97d770e05e0d38",
+  "baseSourceBuild": 980,
+  "inputCount": 10271,
+  "inputDigest": "c409784d90d2a38baa99f8341e147b7d0f19ece98e2fd70c85a134e0f2b42aa4",
+  "changedSource": [
+    "PhotoCraftSwift/Sources/PhotoCraft/ShapeBlurPreview.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/NormalRasterPreview.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftAppTests/PagedShapeBlurWorkflowTests.swift",
+    "PhotoCraftSwift/docs/AUTOMATION_API.md",
+    "PhotoCraftSwift/scripts/Info.plist"
+  ],
+  "addedSource": [],
+  "developmentProgress": {
+    "recordedWorkSeconds": 2210015,
+    "desktopParityEstimatePercent": 55
+  },
+  "qualification": {
+    "arm64": {
+      "architecture": "arm64",
+      "expected": 978,
+      "passed": 978,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "73008bef300bc51f62627ec98caeb407b52bc8efbc0235f9a5a040db19cd4574"
+    },
+    "x86_64": {
+      "architecture": "x86_64",
+      "expected": 978,
+      "passed": 978,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "bcb31b7eeb0a90448148e6eb670a21adc1d8c1f3ec10a78cfab86075fe00e1a7"
+    }
+  },
+  "intermediateQualification": {
+    "980": {
+      "arm64": 977,
+      "x86_64": 977
+    }
+  },
+  "preview": {
+    "build": 981,
+    "archive": "Photato-universal.zip",
+    "archiveSHA256": "1accf3d6fb957aa12ee7b88aef693056c0701a16f963c4ecbd4787bcbe6721b0",
+    "archiveBytes": 104406508,
+    "gitPath": "downloads/Photato-universal.zip",
+    "bundleID": "ca.forensicintelligence.photato.preview",
+    "signing": "ad-hoc",
+    "localSymbolsStripped": true,
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "minimumSystemVersion": "14.0",
+    "configuration": "Release",
+    "release": false,
+    "binarySHA256": "66dae29ba2de7a3ce3239b61cde935f4a06d77e6906c9d5a15e57d3c31860be9",
+    "architectureInputsSHA256": {
+      "arm64": "4a8422841371e82513e487772189f3ab5eb23ce881e225045efd9087e4702697",
+      "x86_64": "4b091dfef9067de0803567b549795c0add03299911699d955d0daf5caee95677"
+    },
+    "extractedSignatureVerified": true,
+    "bundledModelSHA256": {
+      "LocalUpscale": {
+        "metadata.json": "9ccc4468cadcdcdad6034c71511d52c6be724a5fe67b9cc9f4637dbbdb90254f",
+        "model.mil": "0e23b10f4e0cd4ff1776254a978c974cfbe1f916212fa0286ec63b395e38c576",
+        "coremldata.bin": "8a7ca045b236629a9aaed14124f8b909dce02bb0fbaac031ebf0fa725af71b33",
+        "weights/weight.bin": "7a6088b2ee537938f380b9049fae2b85dad57b251d047ab8f5afd256417838ec",
+        "analytics/coremldata.bin": "505068f4bebac2a0637876384103e5367fa57011edacb17801943d40da2c48d6",
+        "LocalUpscale.provenance.json": "d204b4859fe2c0cbe0c20bb1a4b54061a10e04637e2a451ae7ee5fd67d249690"
+      },
+      "PeopleParts": {
+        "metadata.json": "364e57315a21c784e53576717afc834e08e3b8c22dab19a2b9cdd5cdda129202",
+        "model.mil": "32ff0a5d0d8803f678444f8e4b790c2c32718bda969a82008b6d9dc517604d98",
+        "coremldata.bin": "840dbc62cb8bf33fb949579d6e856a33a2019fcdf896afeb5939c2563a2bae5d",
+        "weights/weight.bin": "e0c69dd23a85bb83e43e20068dcc2487f5e30e4fb85eaed9895ca82eac72c133",
+        "analytics/coremldata.bin": "468e072fd5d57d956ce7d56b2f3635a0ec243b38b8b9e68ce44eae1013b41e18",
+        "PeopleParts.provenance.json": "22948c270001a006199c6d74da52fda51c7de472a98c2ab4244ddf77483e4e86"
+      },
+      "SkySegSmall": {
+        "metadata.json": "53a706e654cf9d2ee5ef01fa8d49c8ac4868f1d487c358612036c18b81bb9592",
+        "model.mil": "418875001c7f6fed0fa78951c9229f24f097fc5c044cf8074d6d16a7d6320630",
+        "coremldata.bin": "89cfe1b5ac6bf1627e9636cfe456e424da573c4786677e89290f805005e4155c",
+        "weights/weight.bin": "5df3feebcc15a77480fabb9896b96036e5acc38dc043af414f09dc5b1d296efb",
+        "analytics/coremldata.bin": "8f2ada55cc68a5aba1aa13687175988c9ee4529e282a2f1557e661f8bcd195ad",
+        "SkySegSmall.provenance.json": "be03fb96a0999b5f0018b5378888d833d5d0ca24b84c0abc732dc7dad4356073",
+        "LICENSE-SkySeg": "d5bf18adf43d9688ed2908a916fe707882acc844cb51a393c91213d87bbf43ca"
+      },
+      "LandscapeSmall": {
+        "metadata.json": "bbbb5dc89f448797553c3e75dbe208695bb5d54e29de6db7ee9d4d10f5bbe7c6",
+        "model.mil": "a5d09efebf2beb4ea8c9d7468adc2647ae0ac117f4d2eb7b9de72cc74bb84c15",
+        "coremldata.bin": "f19e211737fa7a6cfe8d25c586af5b8d53035d539ea03d8631c2023b47fece53",
+        "weights/weight.bin": "aecf8cb605b1af21e8e0b241e19af504a30223b3bf971f767435314fb3f5477e",
+        "analytics/coremldata.bin": "ec1955226e20725b34abfef2cae3ca6a6c04806241a74e11ee31434980d49a2b",
+        "LandscapeSmall.provenance.json": "c0a492c6681b3ec0a45cc5054198d00b6e1c5cc330452eac7290adbe7515c7fa",
+        "LICENSE-EoMT": "0299d15a2f1a7f03c2577fecb7bac793ac558a29e89bec9f6bddf29c850a2812",
+        "LICENSE-DINOv2": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+      }
+    },
+    "verifiedEntitlementArchs": [
+      "arm64",
+      "x86_64"
+    ],
+    "relatedRAWXMPType": "org.photato.camera-raw-xmp",
+    "archiveMethod": "ditto with libdeflate level-10 executable and level-9 Deflate resources",
+    "previousCommit": "df29cecb692017225290eae79b97d770e05e0d38"
+  },
+  "offscreenLaunch": {
+    "arm64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "97bbcf6a4ff9559b32b7b72d2a2122a6a39d0bafc445dfd9b8fef54e508af63e"
+    },
+    "x86_64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "7413d64d3a07461cadae028968ba5361de12438e92321c2946a33eef9f7c10a9"
+    }
+  },
+  "shapeBlurEvidence": {
+    "build": 981,
+    "inputDigest": "c409784d90d2a38baa99f8341e147b7d0f19ece98e2fd70c85a134e0f2b42aa4",
+    "lanes": {
+      "arm64": {
+        "productionSHA256": "4a8422841371e82513e487772189f3ab5eb23ce881e225045efd9087e4702697",
+        "testExecutableSHA256": "73008bef300bc51f62627ec98caeb407b52bc8efbc0235f9a5a040db19cd4574",
+        "rgb16ShapeBlur": {
+          "ConcaveL-R5": {
+            "photoshopSHA256": "fc98767752947edeea88026f05df5926f87252c3c1387ee9d681efd60d87ed96",
+            "photatoSHA256": "3546c9f41192d99b2903d721a36831a83ef7cdb0b1851ca8839cfac030a4f700",
+            "inputSHA256": "f76898040eb3c4093643ed5441b855ae20c6fb1744159201abdad17d0da7a2d0",
+            "editable": {
+              "exact": 10000,
+              "pixels": 10000,
+              "affected": 103,
+              "affectedExact": 103,
+              "maxError": 0
+            },
+            "mergedRGB": {
+              "exact": 10000,
+              "pixels": 10000,
+              "affected": 103,
+              "affectedExact": 103,
+              "maxError": 0
+            },
+            "mergedAlpha": {
+              "exact": 10000,
+              "pixels": 10000,
+              "affected": 103,
+              "affectedExact": 103,
+              "maxError": 0
+            },
+            "layerBounds": [
+              [
+                0,
+                0,
+                100,
+                100
+              ],
+              [
+                0,
+                0,
+                100,
+                100
+              ]
+            ],
+            "mergedPlaneCounts": [
+              3,
+              4
+            ],
+            "weightsAndWords": [
+              [
+                0,
+                0,
+                0,
+                18
+              ],
+              [
+                8,
+                22,
+                22,
+                6
+              ],
+              [
+                206,
+                550,
+                550,
+                4
+              ],
+              [
+                255,
+                680,
+                680,
+                93
+              ]
+            ]
+          },
+          "Trapezoid-R7": {
+            "photoshopSHA256": "35c3a6fbeb24e4df513b9879e7c67999b7d12cbef78fc33f31e66202759ac25d",
+            "photatoSHA256": "3e30e89c2cab055e2cd9f8889139234be0b5bfa55cfb5118b3f0fedeb831f91a",
+            "inputSHA256": "f76898040eb3c4093643ed5441b855ae20c6fb1744159201abdad17d0da7a2d0",
+            "editable": {
+              "exact": 9997,
+              "pixels": 10000,
+              "affected": 196,
+              "affectedExact": 193,
+              "maxError": 14
+            },
+            "mergedRGB": {
+              "exact": 9997,
+              "pixels": 10000,
+              "affected": 196,
+              "affectedExact": 193,
+              "maxError": 14
+            },
+            "mergedAlpha": {
+              "exact": 10000,
+              "pixels": 10000,
+              "affected": 196,
+              "affectedExact": 196,
+              "maxError": 0
+            },
+            "layerBounds": [
+              [
+                0,
+                0,
+                100,
+                100
+              ],
+              [
+                0,
+                0,
+                100,
+                100
+              ]
+            ],
+            "mergedPlaneCounts": [
+              3,
+              4
+            ],
+            "weightsAndWords": [
+              [
+                0,
+                0,
+                0,
+                29
+              ],
+              [
+                8,
+                12,
+                12,
+                4
+              ],
+              [
+                24,
+                36,
+                36,
+                2
+              ],
+              [
+                33,
+                50,
+                50,
+                2
+              ],
+              [
+                49,
+                74,
+                74,
+                2
+              ],
+              [
+                57,
+                86,
+                86,
+                2
+              ],
+              [
+                66,
+                100,
+                100,
+                1
+              ],
+              [
+                74,
+                112,
+                112,
+                1
+              ],
+              [
+                82,
+                124,
+                124,
+                3
+              ],
+              [
+                90,
+                136,
+                136,
+                1
+              ],
+              [
+                99,
+                148,
+                148,
+                2
+              ],
+              [
+                107,
+                160,
+                160,
+                1
+              ],
+              [
+                115,
+                172,
+                172,
+                2
+              ],
+              [
+                123,
+                184,
+                186,
+                1
+              ],
+              [
+                132,
+                198,
+                198,
+                2
+              ],
+              [
+                140,
+                210,
+                210,
+                2
+              ],
+              [
+                148,
+                222,
+                222,
+                1
+              ],
+              [
+                156,
+                234,
+                234,
+                4
+              ],
+              [
+                173,
+                260,
+                260,
+                2
+              ],
+              [
+                181,
+                272,
+                272,
+                2
+              ],
+              [
+                198,
+                298,
+                284,
+                1
+              ],
+              [
+                198,
+                298,
+                298,
+                3
+              ],
+              [
+                214,
+                322,
+                322,
+                2
+              ],
+              [
+                222,
+                334,
+                322,
+                1
+              ],
+              [
+                222,
+                334,
+                334,
+                1
+              ],
+              [
+                231,
+                348,
+                348,
+                2
+              ],
+              [
+                239,
+                360,
+                360,
+                2
+              ],
+              [
+                247,
+                372,
+                372,
+                2
+              ],
+              [
+                255,
+                384,
+                384,
+                145
+              ]
+            ]
+          },
+          "Opaque-ConcaveL-R5": {
+            "photoshopSHA256": "5df421cf2bc8c3cc0133fbc47859ff266897d418202269c9c4f842c9edb89c44",
+            "photatoSHA256": "97870893c50e5b6e06dec407d2282e2d82a2dd5fe325809c783e5d57c16b2881",
+            "inputSHA256": "f72033860b13f02ec5578526924d4b0781d93ea9439c27001a853351191c2735",
+            "editable": {
+              "exact": 2451,
+              "pixels": 2451,
+              "affected": 2451,
+              "affectedExact": 2451,
+              "maxError": 0
+            },
+            "mergedRGB": {
+              "exact": 2451,
+              "pixels": 2451,
+              "affected": 2451,
+              "affectedExact": 2451,
+              "maxError": 0
+            },
+            "mergedAlpha": {
+              "exact": 2451,
+              "pixels": 2451,
+              "affected": 2451,
+              "affectedExact": 2451,
+              "maxError": 0
+            },
+            "layerBounds": [
+              [
+                0,
+                0,
+                57,
+                43
+              ],
+              [
+                0,
+                0,
+                57,
+                43
+              ]
+            ],
+            "mergedPlaneCounts": [
+              3,
+              4
+            ],
+            "weightsAndWords": []
+          },
+          "Alpha-ConcaveL-R5": {
+            "photoshopSHA256": "749a1acb0643c6857d64533686203906cdb635455bfd63428befd1935bfeec8d",
+            "photatoSHA256": "c12628c5ef3784c5f944d14acac210fda15f0905b3bca0ba6c51be95dd74efa6",
+            "inputSHA256": "bc4984e4cb0d19825471dc2850c2e73176ecec0692204a4172d28bdeb8b1efaa",
+            "editable": {
+              "exact": 2451,
+              "pixels": 2451,
+              "affected": 2451,
+              "affectedExact": 2451,
+              "maxError": 0
+            },
+            "mergedRGB": {
+              "exact": 2451,
+              "pixels": 2451,
+              "affected": 2451,
+              "affectedExact": 2451,
+              "maxError": 0
+            },
+            "mergedAlpha": {
+              "exact": 2451,
+              "pixels": 2451,
+              "affected": 2451,
+              "affectedExact": 2451,
+              "maxError": 0
+            },
+            "layerBounds": [
+              [
+                0,
+                0,
+                57,
+                43
+              ],
+              [
+                0,
+                0,
+                57,
+                43
+              ]
+            ],
+            "mergedPlaneCounts": [
+              4,
+              4
+            ],
+            "weightsAndWords": []
+          },
+          "SparseAlpha-ConcaveL-R5": {
+            "photoshopSHA256": "0d456b719fbd92228e9415b6aceef72f5919e8fc628dfa93594a3c1871b956d1",
+            "photatoSHA256": "c676f4cd9781eec516a4222a74b9ef0110bbc6a855f815dcfb2c93d1a47b0687",
+            "inputSHA256": "bd67a3bf26ca3ce4bd909495c17f9468dbf20e7fd38c3b4ce95a46fe96ef45f3",
+            "editable": {
+              "exact": 2451,
+              "pixels": 2451,
+              "affected": 2451,
+              "affectedExact": 2451,
+              "maxError": 0
+            },
+            "mergedRGB": {
+              "exact": 2451,
+              "pixels": 2451,
+              "affected": 2451,
+              "affectedExact": 2451,
+              "maxError": 0
+            },
+            "mergedAlpha": {
+              "exact": 2451,
+              "pixels": 2451,
+              "affected": 2451,
+              "affectedExact": 2451,
+              "maxError": 0
+            },
+            "layerBounds": [
+              [
+                16,
+                0,
+                57,
+                43
+              ],
+              [
+                16,
+                0,
+                57,
+                43
+              ]
+            ],
+            "mergedPlaneCounts": [
+              4,
+              4
+            ],
+            "weightsAndWords": []
+          }
+        },
+        "largeShapeBlur": {
+          "photoshopVersion": "27.2.0",
+          "photatoBuild": 981,
+          "radius": 5,
+          "stencil": "Owned concave L",
+          "dimensions": [
+            4097,
+            3073
+          ],
+          "depth": 16,
+          "pixels": 12590081,
+          "affectedReferencePixels": 103,
+          "differingPixels": 0,
+          "differingComponents": 0,
+          "maxAbsoluteSampleDelta": 0,
+          "ownedInputSHA256": "3caa029fdff8c98b4a06c1cc45327b69279f137aa35b38ef5d7879732038a7c4",
+          "adobePSDSHA256": "bb36b6323635e7766aaedfeb089fd482d42f2e67b45ceedee6953d8601d6f6e5",
+          "photatoRGBASHA256": "20e0f2e453ba0a8bcff69e1a7e5cd4f4ed80778de6139446d78b16f858b02f07",
+          "examples": []
+        }
+      },
+      "x86_64": {
+        "productionSHA256": "4b091dfef9067de0803567b549795c0add03299911699d955d0daf5caee95677",
+        "testExecutableSHA256": "bcb31b7eeb0a90448148e6eb670a21adc1d8c1f3ec10a78cfab86075fe00e1a7",
+        "rgb16ShapeBlur": {
+          "ConcaveL-R5": {
+            "photoshopSHA256": "fc98767752947edeea88026f05df5926f87252c3c1387ee9d681efd60d87ed96",
+            "photatoSHA256": "3546c9f41192d99b2903d721a36831a83ef7cdb0b1851ca8839cfac030a4f700",
+            "inputSHA256": "f76898040eb3c4093643ed5441b855ae20c6fb1744159201abdad17d0da7a2d0",
+            "editable": {
+              "exact": 10000,
+              "pixels": 10000,
+              "affected": 103,
+              "affectedExact": 103,
+              "maxError": 0
+            },
+            "mergedRGB": {
+              "exact": 10000,
+              "pixels": 10000,
+              "affected": 103,
+              "affectedExact": 103,
+              "maxError": 0
+            },
+            "mergedAlpha": {
+              "exact": 10000,
+              "pixels": 10000,
+              "affected": 103,
+              "affectedExact": 103,
+              "maxError": 0
+            },
+            "layerBounds": [
+              [
+                0,
+                0,
+                100,
+                100
+              ],
+              [
+                0,
+                0,
+                100,
+                100
+              ]
+            ],
+            "mergedPlaneCounts": [
+              3,
+              4
+            ],
+            "weightsAndWords": [
+              [
+                0,
+                0,
+                0,
+                18
+              ],
+              [
+                8,
+                22,
+                22,
+                6
+              ],
+              [
+                206,
+                550,
+                550,
+                4
+              ],
+              [
+                255,
+                680,
+                680,
+                93
+              ]
+            ]
+          },
+          "Trapezoid-R7": {
+            "photoshopSHA256": "35c3a6fbeb24e4df513b9879e7c67999b7d12cbef78fc33f31e66202759ac25d",
+            "photatoSHA256": "3e30e89c2cab055e2cd9f8889139234be0b5bfa55cfb5118b3f0fedeb831f91a",
+            "inputSHA256": "f76898040eb3c4093643ed5441b855ae20c6fb1744159201abdad17d0da7a2d0",
+            "editable": {
+              "exact": 9997,
+              "pixels": 10000,
+              "affected": 196,
+              "affectedExact": 193,
+              "maxError": 14
+            },
+            "mergedRGB": {
+              "exact": 9997,
+              "pixels": 10000,
+              "affected": 196,
+              "affectedExact": 193,
+              "maxError": 14
+            },
+            "mergedAlpha": {
+              "exact": 10000,
+              "pixels": 10000,
+              "affected": 196,
+              "affectedExact": 196,
+              "maxError": 0
+            },
+            "layerBounds": [
+              [
+                0,
+                0,
+                100,
+                100
+              ],
+              [
+                0,
+                0,
+                100,
+                100
+              ]
+            ],
+            "mergedPlaneCounts": [
+              3,
+              4
+            ],
+            "weightsAndWords": [
+              [
+                0,
+                0,
+                0,
+                29
+              ],
+              [
+                8,
+                12,
+                12,
+                4
+              ],
+              [
+                24,
+                36,
+                36,
+                2
+              ],
+              [
+                33,
+                50,
+                50,
+                2
+              ],
+              [
+                49,
+                74,
+                74,
+                2
+              ],
+              [
+                57,
+                86,
+                86,
+                2
+              ],
+              [
+                66,
+                100,
+                100,
+                1
+              ],
+              [
+                74,
+                112,
+                112,
+                1
+              ],
+              [
+                82,
+                124,
+                124,
+                3
+              ],
+              [
+                90,
+                136,
+                136,
+                1
+              ],
+              [
+                99,
+                148,
+                148,
+                2
+              ],
+              [
+                107,
+                160,
+                160,
+                1
+              ],
+              [
+                115,
+                172,
+                172,
+                2
+              ],
+              [
+                123,
+                184,
+                186,
+                1
+              ],
+              [
+                132,
+                198,
+                198,
+                2
+              ],
+              [
+                140,
+                210,
+                210,
+                2
+              ],
+              [
+                148,
+                222,
+                222,
+                1
+              ],
+              [
+                156,
+                234,
+                234,
+                4
+              ],
+              [
+                173,
+                260,
+                260,
+                2
+              ],
+              [
+                181,
+                272,
+                272,
+                2
+              ],
+              [
+                198,
+                298,
+                284,
+                1
+              ],
+              [
+                198,
+                298,
+                298,
+                3
+              ],
+              [
+                214,
+                322,
+                322,
+                2
+              ],
+              [
+                222,
+                334,
+                322,
+                1
+              ],
+              [
+                222,
+                334,
+                334,
+                1
+              ],
+              [
+                231,
+                348,
+                348,
+                2
+              ],
+              [
+                239,
+                360,
+                360,
+                2
+              ],
+              [
+                247,
+                372,
+                372,
+                2
+              ],
+              [
+                255,
+                384,
+                384,
+                145
+              ]
+            ]
+          },
+          "Opaque-ConcaveL-R5": {
+            "photoshopSHA256": "5df421cf2bc8c3cc0133fbc47859ff266897d418202269c9c4f842c9edb89c44",
+            "photatoSHA256": "97870893c50e5b6e06dec407d2282e2d82a2dd5fe325809c783e5d57c16b2881",
+            "inputSHA256": "f72033860b13f02ec5578526924d4b0781d93ea9439c27001a853351191c2735",
+            "editable": {
+              "exact": 2451,
+              "pixels": 2451,
+              "affected": 2451,
+              "affectedExact": 2451,
+              "maxError": 0
+            },
+            "mergedRGB": {
+              "exact": 2451,
+              "pixels": 2451,
+              "affected": 2451,
+              "affectedExact": 2451,
+              "maxError": 0
+            },
+            "mergedAlpha": {
+              "exact": 2451,
+              "pixels": 2451,
+              "affected": 2451,
+              "affectedExact": 2451,
+              "maxError": 0
+            },
+            "layerBounds": [
+              [
+                0,
+                0,
+                57,
+                43
+              ],
+              [
+                0,
+                0,
+                57,
+                43
+              ]
+            ],
+            "mergedPlaneCounts": [
+              3,
+              4
+            ],
+            "weightsAndWords": []
+          },
+          "Alpha-ConcaveL-R5": {
+            "photoshopSHA256": "749a1acb0643c6857d64533686203906cdb635455bfd63428befd1935bfeec8d",
+            "photatoSHA256": "c12628c5ef3784c5f944d14acac210fda15f0905b3bca0ba6c51be95dd74efa6",
+            "inputSHA256": "bc4984e4cb0d19825471dc2850c2e73176ecec0692204a4172d28bdeb8b1efaa",
+            "editable": {
+              "exact": 2451,
+              "pixels": 2451,
+              "affected": 2451,
+              "affectedExact": 2451,
+              "maxError": 0
+            },
+            "mergedRGB": {
+              "exact": 2451,
+              "pixels": 2451,
+              "affected": 2451,
+              "affectedExact": 2451,
+              "maxError": 0
+            },
+            "mergedAlpha": {
+              "exact": 2451,
+              "pixels": 2451,
+              "affected": 2451,
+              "affectedExact": 2451,
+              "maxError": 0
+            },
+            "layerBounds": [
+              [
+                0,
+                0,
+                57,
+                43
+              ],
+              [
+                0,
+                0,
+                57,
+                43
+              ]
+            ],
+            "mergedPlaneCounts": [
+              4,
+              4
+            ],
+            "weightsAndWords": []
+          },
+          "SparseAlpha-ConcaveL-R5": {
+            "photoshopSHA256": "0d456b719fbd92228e9415b6aceef72f5919e8fc628dfa93594a3c1871b956d1",
+            "photatoSHA256": "c676f4cd9781eec516a4222a74b9ef0110bbc6a855f815dcfb2c93d1a47b0687",
+            "inputSHA256": "bd67a3bf26ca3ce4bd909495c17f9468dbf20e7fd38c3b4ce95a46fe96ef45f3",
+            "editable": {
+              "exact": 2451,
+              "pixels": 2451,
+              "affected": 2451,
+              "affectedExact": 2451,
+              "maxError": 0
+            },
+            "mergedRGB": {
+              "exact": 2451,
+              "pixels": 2451,
+              "affected": 2451,
+              "affectedExact": 2451,
+              "maxError": 0
+            },
+            "mergedAlpha": {
+              "exact": 2451,
+              "pixels": 2451,
+              "affected": 2451,
+              "affectedExact": 2451,
+              "maxError": 0
+            },
+            "layerBounds": [
+              [
+                16,
+                0,
+                57,
+                43
+              ],
+              [
+                16,
+                0,
+                57,
+                43
+              ]
+            ],
+            "mergedPlaneCounts": [
+              4,
+              4
+            ],
+            "weightsAndWords": []
+          }
+        },
+        "largeShapeBlur": {
+          "photoshopVersion": "27.2.0",
+          "photatoBuild": 981,
+          "radius": 5,
+          "stencil": "Owned concave L",
+          "dimensions": [
+            4097,
+            3073
+          ],
+          "depth": 16,
+          "pixels": 12590081,
+          "affectedReferencePixels": 103,
+          "differingPixels": 0,
+          "differingComponents": 0,
+          "maxAbsoluteSampleDelta": 0,
+          "ownedInputSHA256": "3caa029fdff8c98b4a06c1cc45327b69279f137aa35b38ef5d7879732038a7c4",
+          "adobePSDSHA256": "bb36b6323635e7766aaedfeb089fd482d42f2e67b45ceedee6953d8601d6f6e5",
+          "photatoRGBASHA256": "20e0f2e453ba0a8bcff69e1a7e5cd4f4ed80778de6139446d78b16f858b02f07",
+          "examples": []
+        }
+      }
+    }
+  },
+  "regressionFor": "build980-large-concave-l-rgb16",
+  "outputAudit": {
+    "large-concave-l-rgb16": {
+      "pixels": 12590081,
+      "exactPixels": 12590081,
+      "affectedPixels": 103,
+      "affectedExactPixels": 103,
+      "maximumComponentError": 0
+    },
+    "owned-trapezoid-r9-rgb16": {
+      "pixels": 10000,
+      "exactPixels": 9754,
+      "affectedPixels": 303,
+      "affectedExactPixels": 57,
+      "maximumComponentError": 8
+    }
+  },
+  "shapeBlurTrapezoidHoldout": {
+    "build": 981,
+    "reference": "Photoshop 2026 27.2.0",
+    "radius": 9,
+    "ownedPreset": "Owned offset trapezoid",
+    "lanes": {
+      "arm64": {
+        "photoshopSHA256": "829e52e2aaae2bf8544f2c2d5e56a0e31684b5d7f04bb35fd3a97172160671f5",
+        "photatoSHA256": "34c559eec977627f5a40cda6a7d6054f882835a915bc9f4119eba67671e94a05",
+        "inputSHA256": "f76898040eb3c4093643ed5441b855ae20c6fb1744159201abdad17d0da7a2d0",
+        "editable": {
+          "exact": 9754,
+          "pixels": 10000,
+          "affected": 303,
+          "affectedExact": 57,
+          "maxError": 8
+        },
+        "mergedRGB": {
+          "exact": 9754,
+          "pixels": 10000,
+          "affected": 303,
+          "affectedExact": 57,
+          "maxError": 8
+        },
+        "mergedPlaneCounts": [
+          3,
+          4
+        ],
+        "productionSHA256": "4a8422841371e82513e487772189f3ab5eb23ce881e225045efd9087e4702697",
+        "inputPSDSHA256": "f76898040eb3c4093643ed5441b855ae20c6fb1744159201abdad17d0da7a2d0",
+        "photoshopPSDSHA256": "829e52e2aaae2bf8544f2c2d5e56a0e31684b5d7f04bb35fd3a97172160671f5",
+        "PhotatoKernelSHA256": "2fc352f984614beba3a470e7360851b28883300e3635953a9f7dd0e681874bc0"
+      },
+      "x86_64": {
+        "photoshopSHA256": "829e52e2aaae2bf8544f2c2d5e56a0e31684b5d7f04bb35fd3a97172160671f5",
+        "photatoSHA256": "34c559eec977627f5a40cda6a7d6054f882835a915bc9f4119eba67671e94a05",
+        "inputSHA256": "f76898040eb3c4093643ed5441b855ae20c6fb1744159201abdad17d0da7a2d0",
+        "editable": {
+          "exact": 9754,
+          "pixels": 10000,
+          "affected": 303,
+          "affectedExact": 57,
+          "maxError": 8
+        },
+        "mergedRGB": {
+          "exact": 9754,
+          "pixels": 10000,
+          "affected": 303,
+          "affectedExact": 57,
+          "maxError": 8
+        },
+        "mergedPlaneCounts": [
+          3,
+          4
+        ],
+        "productionSHA256": "4b091dfef9067de0803567b549795c0add03299911699d955d0daf5caee95677",
+        "inputPSDSHA256": "f76898040eb3c4093643ed5441b855ae20c6fb1744159201abdad17d0da7a2d0",
+        "photoshopPSDSHA256": "829e52e2aaae2bf8544f2c2d5e56a0e31684b5d7f04bb35fd3a97172160671f5",
+        "PhotatoKernelSHA256": "2fc352f984614beba3a470e7360851b28883300e3635953a9f7dd0e681874bc0"
+      }
+    }
+  },
+  "dissolveCoordinateEvidence": {
+    "build": 981,
+    "lanes": {
+      "arm64": {
+        "comparison": {
+          "photoshopVersion": "27.2.0",
+          "width": 128,
+          "height": 96,
+          "overlay": {
+            "x": 19,
+            "y": 17,
+            "width": 85,
+            "height": 69,
+            "storedOpacityByte": 128
+          },
+          "referenceSHA256": {
+            "base": "e2ebf133bd48f4b9ede1133617d6091fc7123530d2954306ebc817e2bc210496",
+            "right": "2fb701309215d1a0e3483910f9f662275bb47cca385467f128f89514240c4908",
+            "down": "ba7e8d36f55a91052fc661aa377a5e6c9c826dce6a5acfcec44a10a6feb0bb80",
+            "photato": "f3495fd22830ae3dada377f691f2a520da7b7213bc6516369596f66fc0adb3ef"
+          },
+          "mergedPlaneCounts": {
+            "base": 3,
+            "right": 3,
+            "down": 3,
+            "photato": 4
+          },
+          "photoshopRedPixels": 2990,
+          "photatoRedPixels": 2958,
+          "adobeVersusPhotato": {
+            "exact": 2925,
+            "total": 5865
+          },
+          "photoshopTranslation": {
+            "right": {
+              "layerCoordinates": {
+                "exact": 2968,
+                "total": 5865
+              },
+              "overlappingDocumentCoordinates": {
+                "exact": 5796,
+                "total": 5796
+              }
+            },
+            "down": {
+              "layerCoordinates": {
+                "exact": 2924,
+                "total": 5865
+              },
+              "overlappingDocumentCoordinates": {
+                "exact": 5780,
+                "total": 5780
+              }
+            }
+          }
+        },
+        "productionSHA256": "4a8422841371e82513e487772189f3ab5eb23ce881e225045efd9087e4702697",
+        "inputPSDSHA256": "0eb7d8e4269e0485d42f831a8f68fdfaed9c8be05f1b4d9a69000640d05ac11f"
+      },
+      "x86_64": {
+        "comparison": {
+          "photoshopVersion": "27.2.0",
+          "width": 128,
+          "height": 96,
+          "overlay": {
+            "x": 19,
+            "y": 17,
+            "width": 85,
+            "height": 69,
+            "storedOpacityByte": 128
+          },
+          "referenceSHA256": {
+            "base": "e2ebf133bd48f4b9ede1133617d6091fc7123530d2954306ebc817e2bc210496",
+            "right": "2fb701309215d1a0e3483910f9f662275bb47cca385467f128f89514240c4908",
+            "down": "ba7e8d36f55a91052fc661aa377a5e6c9c826dce6a5acfcec44a10a6feb0bb80",
+            "photato": "f3495fd22830ae3dada377f691f2a520da7b7213bc6516369596f66fc0adb3ef"
+          },
+          "mergedPlaneCounts": {
+            "base": 3,
+            "right": 3,
+            "down": 3,
+            "photato": 4
+          },
+          "photoshopRedPixels": 2990,
+          "photatoRedPixels": 2958,
+          "adobeVersusPhotato": {
+            "exact": 2925,
+            "total": 5865
+          },
+          "photoshopTranslation": {
+            "right": {
+              "layerCoordinates": {
+                "exact": 2968,
+                "total": 5865
+              },
+              "overlappingDocumentCoordinates": {
+                "exact": 5796,
+                "total": 5796
+              }
+            },
+            "down": {
+              "layerCoordinates": {
+                "exact": 2924,
+                "total": 5865
+              },
+              "overlappingDocumentCoordinates": {
+                "exact": 5780,
+                "total": 5780
+              }
+            }
+          }
+        },
+        "productionSHA256": "4b091dfef9067de0803567b549795c0add03299911699d955d0daf5caee95677",
+        "inputPSDSHA256": "0eb7d8e4269e0485d42f831a8f68fdfaed9c8be05f1b4d9a69000640d05ac11f"
+      }
+    }
+  },
+  "publicationDocumentation": {
+    "path": "PhotoCraftSwift/docs/AUTOMATION_API.md",
+    "qualificationSHA256": "28b388ac0824f65aaf2a7cce1b3602324da5201f1d9f38c352acf70db6df3a0b",
+    "priorSHA256": "cb9f25550707921a43a7e316a04fb88e9ba248c1b1ec398b5ac2472282fe201f",
+    "publishedSHA256": "51d6e954bb97f36add582030c52b1386a5887e7d39bc00c3ffa9996662ec1474"
+  }
+}

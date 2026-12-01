@@ -31,16 +31,18 @@ import SwiftUI
         layer.coordinateTransform == .identity, layer.affine == nil,
         layer.sourceProjection == nil, layer.nativeMode == nil,
         layer.warp == nil, layer.shape == nil, layer.smartObject == nil, layer.smartFilters == nil,
-        layer.importedSmartAppearance == nil, layer.mask == nil, layer.vectorMask == nil, layer.style == nil,
+        layer.importedSmartAppearance == nil, layer.vectorMask == nil, layer.style == nil,
         case let .raster(pixels) = layer.content,
         pixels.width == document.width, pixels.height == document.height, pixels.depth == document.depth,
         pixels.colorEncoding == (document.depth == .f32 ? .linearRGB : .sRGB),
         let settings = draft.filter.classicDetail else { return nil }
-      guard document.layers.count == 1 || NormalRasterPreview.supports(document) else { return nil }
+      let usesStack = document.layers.filter { $0.visible && $0.opacity > 0 }.count > 1
+      guard layer.mask == nil || usesStack,
+        document.layers.count == 1 || NormalRasterPreview.supports(document) else { return nil }
       self.pixels = pixels
       self.settings = settings
       self.layer = layer
-      usesStack = document.layers.filter { $0.visible && $0.opacity > 0 }.count > 1
+      self.usesStack = usesStack
     }
 
     func render(_ request: RasterPreviewRequest, in document: CraftDocument, filtered: Bool) throws -> CGImage? {

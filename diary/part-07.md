@@ -93,13 +93,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:980 -->
+<!-- current-status-step:981 -->
 
-Shape Blur now previews the selected layer together with the layers above and below it in eligible flat Normal stacks.
+Shape Blur now shows editable pixel masks in the early viewport for eligible large RGB8 and RGB16 raster stacks.
 
-The preview respects each layer’s opacity and the active selection. It evaluates the visible region while the complete composite runs. The RGB32 path retains the full-document opacity facts that can affect visible samples. Both optimized architectures exactly matched the 12,590,081 editable pixels in the saved Photoshop concave L case.
+The viewport samples canvas-aligned pixel masks before the complete composite finishes. Mask density, inversion, and linked or unlinked placement remain in effect, and the edit leaves the masks attached. Both optimized architectures exactly matched the 12,590,081 editable pixels in the saved Photoshop concave L case.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-980) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_980.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-981) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_981.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1285,5 +1285,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 978 | [Show the early Shape Blur preview on transparent layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-978) |
 | 2026-12-01 | 979 | [Skip unrelated tile rows in the Shape Blur preview](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-979) |
 | 2026-12-01 | 980 | [Preview Shape Blur inside a flat Normal raster stack](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-980) |
+| 2026-12-01 | 981 | [Keep editable pixel masks in the early Shape Blur preview](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-981) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

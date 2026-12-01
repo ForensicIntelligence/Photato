@@ -9,11 +9,15 @@ package enum NormalRasterPreview {
       guard layer.visible, layer.opacity > 0 else { return true }
       guard case let .raster(source) = layer.content, source.depth == document.depth,
         source.colorEncoding == (document.depth == .f32 ? .linearRGB : .sRGB),
-        layer.affine == nil, layer.blendMode == .normal, layer.mask == nil,
+        layer.affine == nil, layer.blendMode == .normal,
         layer.vectorMask == nil, layer.style == nil, layer.smartObject == nil,
         layer.smartFilters == nil, layer.importedSmartAppearance == nil,
         layer.warp == nil, layer.sourceProjection == nil, layer.nativeMode == nil,
         layer.video == nil else { return false }
+      if let mask = layer.mask {
+        guard document.depth != .f32, mask.width == document.width, mask.height == document.height,
+          layer.maskCoordinateTransform == .identity, layer.effectiveMaskProperties.feather == 0 else { return false }
+      }
       // An aligned RGB32 stack can share the full-canvas alpha decisions.
       return document.depth != .f32 || (layer.x == 0 && layer.y == 0
         && source.width == document.width && source.height == document.height)
@@ -24,6 +28,8 @@ package enum NormalRasterPreview {
     with edited: Surface?) throws -> Surface?
   {
     let layers = document.layers.filter { $0.visible && $0.opacity > 0 }
+    let usesPagedMaskComposition = document.width > Surface.maximumDensePixels / document.height
+      && layers.contains(where: { $0.mask != nil })
     var uniformAlpha: [UUID: Float] = [:]
     var mayHaveVariableTargetAlpha = false
     if document.depth == .f32 {
@@ -70,6 +76,12 @@ package enum NormalRasterPreview {
         local.x = 0
         local.y = 0
         local.content = .raster(samples)
+        if let mask = layer.mask {
+          local.mask = try mask.cropped(to: bounds)
+          var properties = layer.effectiveMaskProperties
+          properties.transform = .identity
+          local.maskProperties = properties
+        }
         return local
       }
       patch.activeLayerID = layerID
@@ -85,6 +97,11 @@ package enum NormalRasterPreview {
           guard primary == alternate else { return nil }
         }
         composite = primary
+      } else if usesPagedMaskComposition {
+        // This path applies the mask before composing the stored raster
+        // samples. Keep the original document's depth and rounding order.
+        guard let paged = try SparseCanvasRenderer.composite(patch) else { return nil }
+        composite = paged
       } else {
         composite = try Renderer.composite(patch)
       }

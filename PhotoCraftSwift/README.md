@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 980.** Preview Shape Blur inside a flat Normal raster stack. [Qualification](docs/SOURCE_PUBLICATION_980.md).
+**Source checkpoint 981.** Keep editable pixel masks in the early Shape Blur preview. [Qualification](docs/SOURCE_PUBLICATION_981.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 
