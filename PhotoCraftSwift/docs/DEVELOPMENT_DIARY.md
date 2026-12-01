@@ -1,3 +1,17 @@
+## 2026-12-01 — Step 979 — Skip unrelated tile rows in the Shape Blur preview
+
+Shape Blur now skips stored tile rows that cannot contribute to the visible preview.
+
+The viewport begins reading at the first source row needed for the filter halo and keeps the full horizontal runs. In the recorded Debug probe, a 96 × 75 crop below 147,744 unrelated tiles fell from 1.1624 to 0.1016 seconds at the median of three runs. The four probe configurations produced the same RGBA checksum. Both optimized architectures again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
+
+The filter command and viewport fields retain their existing API contract. The timing belongs to one sparse fixture. The saved Adobe triangle and trapezoid comparisons still differ.
+
+Both optimized Mac slices passed 975 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `cd938677343415b098666c62547081241ffea89910ed81321b4de7645649412e`.
+
+**Development progress.** 25d 13h 33m 13s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-979) · [Qualification](SOURCE_PUBLICATION_979.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-12-01 — Step 978 — Show the early Shape Blur preview on transparent layers
 
 See the early Shape Blur preview on transparent layers.
@@ -4847,13 +4861,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:978 -->
+<!-- current-status-step:979 -->
 
-See the early Shape Blur preview on transparent layers.
+Shape Blur now skips stored tile rows that cannot contribute to the visible preview.
 
-Large aligned Normal RGB raster layers can show the filtered viewport while the full composite runs. The preview includes pixel transparency and layer opacity and preserves the existing selection and transparency-lock behaviour. The RGB16 case with a nearly opaque offscreen pixel waits for the full composite when that pixel could change the visible samples. Both optimized architectures again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
+The viewport begins reading at the first source row needed for the filter halo and keeps the full horizontal runs. In the recorded Debug probe, a 96 × 75 crop below 147,744 unrelated tiles fell from 1.1624 to 0.1016 seconds at the median of three runs. The four probe configurations produced the same RGBA checksum. Both optimized architectures again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
 
-[Development record](DEVLOG.md#dev-step-978) · [Qualification](SOURCE_PUBLICATION_978.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-979) · [Qualification](SOURCE_PUBLICATION_979.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6037,6 +6051,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 976 | [Show visible Shape Blur pixels before the full composite](DEVLOG.md#dev-step-976) |
 | 2026-12-01 | 977 | [Keep selections in the early Shape Blur preview](DEVLOG.md#dev-step-977) |
 | 2026-12-01 | 978 | [Show the early Shape Blur preview on transparent layers](DEVLOG.md#dev-step-978) |
+| 2026-12-01 | 979 | [Skip unrelated tile rows in the Shape Blur preview](DEVLOG.md#dev-step-979) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

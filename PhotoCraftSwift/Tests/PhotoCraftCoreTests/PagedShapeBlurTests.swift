@@ -198,4 +198,30 @@ final class PagedShapeBlurTests: XCTestCase {
       }
     }
   }
+
+  func testShapeBlurViewportPreservesHaloAndImplicitCoverageAcrossIndexedRows() throws {
+    let region = IntRect(x: 1915, y: 2561, width: 202, height: 68)
+    let selected = IntRect(x: 1960, y: 32, width: 188, height: 2739)
+    var pixels = try Surface(width: 4097, height: 3073, depth: .u16,
+      fill: Pixel(1.0 / 65535, 0.4, 0.7))
+    pixels.setPixel(x: 2033, y: 2531, .white)
+    pixels.setPixel(x: 2052, y: 2690, .black)
+    pixels.setPixel(x: 100, y: 100, .white)
+    let square = [PathPoint(0, 0), .init(1, 0), .init(1, 1), .init(0, 1)]
+    var settings = ClassicDetailSettings(kind: .shapeBlur)
+    settings.radius = 69
+    settings.kernel = try ShapeBlurKernel(name: "Owned square",
+      path: .init(components: [.init(knots: square.map { PathKnot($0) }, closed: true)]))
+
+    let expected = try PagedShapeBlur.render(pixels, settings: settings, area: selected).cropped(to: region)
+    let actual = try PagedShapeBlur.preview(pixels, settings: settings, region: region, selection: selected)
+    XCTAssertEqual(try actual.rgbaData(depth: .u16), try expected.rgbaData(depth: .u16))
+    XCTAssertNotEqual(actual.pixel(x: 118, y: 0), actual.pixel(x: 118, y: 50),
+      "The sample above the viewport contributes through the halo")
+    XCTAssertNotEqual(actual.pixel(x: 137, y: 67), actual.pixel(x: 137, y: 20),
+      "The sample below the indexed viewport rows also contributes")
+    XCTAssertEqual(actual.pixel(x: 0, y: 26), pixels.pixel(x: region.x, y: region.y + 26))
+    XCTAssertNotEqual(actual.pixel(x: 45, y: 26), pixels.pixel(x: region.x + 45, y: region.y + 26),
+      "The selected portion of the implicit sample changes away from both stored impulses")
+  }
 }

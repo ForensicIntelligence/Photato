@@ -1,3 +1,5 @@
+> **Source checkpoint 979.** Shape Blur now skips stored tile rows that cannot contribute to the visible preview. [Qualification](SOURCE_PUBLICATION_979.md)
+
 > **Source checkpoint 978.** See the early Shape Blur preview on transparent layers. [Qualification](SOURCE_PUBLICATION_978.md)
 
 > **Source checkpoint 977.** The early Shape Blur preview respects rectangular and graded pixel selections. [Qualification](SOURCE_PUBLICATION_977.md)

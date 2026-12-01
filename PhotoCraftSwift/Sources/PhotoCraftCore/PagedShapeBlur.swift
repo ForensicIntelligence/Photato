@@ -62,11 +62,19 @@ package enum PagedShapeBlur {
     let sourceDefault = stored(unit)
     let blurDefault = stored(filtered)
     let resultDefault = area == canvas ? blurDefault : sourceDefault
-    let affected = area != canvas && !blurDefault.hasSameBits(as: sourceDefault) ? [area] : []
+    let side = Surface.tileSide
+    let rows = (window.y / side)..<((window.y + window.height + side - 1) / side)
+    let rowBand = IntRect(x: 0, y: rows.lowerBound * side, width: source.width,
+      height: rows.count * side).clipped(toWidth: source.width, height: source.height)
+    let affected = area != canvas && !blurDefault.hasSameBits(as: sourceDefault)
+      ? [intersection(area, rowBand)] : []
+
     let template = try source.reframedImplicitValue(width: window.width, height: window.height,
       sample: resultDefault, linear: linear)
     let builder = try Surface.PagedBuilder(template: template)
-    let tiles = neighboringTileKeys(source, radius: stencil.radius)
+    // A patch's row run can start left of the viewport. Keep the full width
+    // in the index query so the convolution uses the commit's prefix order.
+    let tiles = neighboringTileKeys(source, radius: stencil.radius, outputRows: rows)
     for rect in PagedSmartFilterStorage.patchRegions(width: source.width, height: source.height,
       tileKeys: tiles, rectangles: affected)
     {
@@ -213,17 +221,26 @@ package enum PagedShapeBlur {
     }
   }
 
-  private static func neighboringTileKeys(_ source: Surface, radius: Int) -> [AnySequence<Int>] {
+  private static func neighboringTileKeys(_ source: Surface, radius: Int,
+    outputRows: Range<Int>) -> [AnySequence<Int>]
+  {
     let side = Surface.tileSide
     let columns = (source.width + side - 1) / side
     let rows = (source.height + side - 1) / side
     let distance = (radius + side - 1) / side
-    return (-distance...distance).flatMap { dy in (-distance...distance).map { dx in
-      AnySequence(source.storedTileKeys.lazy.compactMap { key -> Int? in
-        let x = key % columns + dx, y = key / columns + dy
-        return x >= 0 && x < columns && y >= 0 && y < rows ? y * columns + x : nil
-      })
-    }}
+    return (-distance...distance).flatMap { dy -> [AnySequence<Int>] in
+      let first = max(0, outputRows.lowerBound - dy)
+      let end = min(rows, outputRows.upperBound - dy)
+      guard first < end else { return [] }
+      let keys = source.storedTileKeys(in: (first * columns)..<(end * columns))
+      return (-distance...distance).map { dx in
+        AnySequence(keys.lazy.compactMap { key -> Int? in
+          let x = key % columns + dx
+          let y = key / columns + dy
+          return x >= 0 && x < columns ? y * columns + x : nil
+        })
+      }
+    }
   }
 
   private static func intersection(_ a: IntRect, _ b: IntRect) -> IntRect {

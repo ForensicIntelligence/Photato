@@ -239,7 +239,12 @@ public struct Surface: Codable, Equatable, Sendable {
   /// Ordered allocated tile keys, including paged bases and COW edits. A caller can
   /// merge several grids without constructing a whole-canvas Set or descriptor array.
   public var storedTileKeys: AnySequence<Int> {
-    AnySequence(tiles.entries(in: 0..<(columns * ((height + Self.tileSide - 1) / Self.tileSide))).lazy.map { $0.0 })
+    storedTileKeys(in: 0..<(columns * ((height + Self.tileSide - 1) / Self.tileSide)))
+  }
+
+  /// Seek to a bounded part of the ordered tile index without reading earlier rows.
+  func storedTileKeys(in range: Range<Int>) -> AnySequence<Int> {
+    AnySequence(tiles.entries(in: range).lazy.map { $0.0 })
   }
   /// Owned heap samples plus a conservative index/reference allowance for mapped tiles.
   /// File-backed pages are reclaimable by macOS and are reported separately.
