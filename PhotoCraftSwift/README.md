@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 973.** Run Shape Blur on paged RGB documents. [Qualification](docs/SOURCE_PUBLICATION_973.md).
+**Source checkpoint 974.** Skip redundant full-coverage Shape Blur blending. [Qualification](docs/SOURCE_PUBLICATION_974.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

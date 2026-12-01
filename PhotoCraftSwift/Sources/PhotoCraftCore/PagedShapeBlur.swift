@@ -122,6 +122,23 @@ enum PagedShapeBlur {
         placedCoverage = try RasterGeometry.renderChannel(coverage, transform: inverse, bounds: local, method: .nearest)
       }
       let implicitCoverage = placedCoverage.defaultPixel.r
+      if implicitCoverage == 1, placedCoverage.tileCount == 0, !useLinear,
+        placed.depth == pixels.depth, placed.colorEncoding == pixels.colorEncoding
+      {
+        // A fully selected patch needs no blend. For transparency locks, both
+        // surfaces must be opaque before the rendered alpha can replace the input.
+        let canReplace: Bool
+        if protect {
+          canReplace = try pixels.isOpaque() && placed.isOpaque()
+        } else {
+          canReplace = true
+        }
+        if canReplace {
+          guard placed != pixels else { return false }
+          pixels = placed
+          return true
+        }
+      }
       let result = try PagedSmartFilterStorage.combine(pixels, placed, pointwise: true,
         extraSources: [placedCoverage], useStoredSamples: true, implicitOperation: { blend($0, $1, implicitCoverage) }
       ) { a, b, x, y in

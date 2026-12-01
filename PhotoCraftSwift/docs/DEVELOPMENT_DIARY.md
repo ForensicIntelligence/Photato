@@ -1,3 +1,17 @@
+## 2026-12-01 — Step 974 — Skip redundant full-coverage Shape Blur blending
+
+Shape Blur skips redundant blending when the entire raster is selected.
+
+The optimized Apple Silicon and Intel slices again matched all 12,590,081 editable RGB16 pixels against the owned 4,097 × 3,073 Photoshop 27.2.0 capture, including the 103 changed pixels. The result has the same RGBA SHA-256 as build 973. A new regression test checks opaque and transparent inputs with transparency locked, including hidden RGB.
+
+The earlier strict triangle and trapezoid differences remain. The actual-pixel preview and selection-aware preview are separate checkpoints in qualification.
+
+Both optimized Mac slices passed 967 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `de831e5b5da76414e2ea3a7d3044b2696afb1fe3342a2e972508ae50aadeebed`.
+
+**Development progress.** 25d 12h 2m 26s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-974) · [Qualification](SOURCE_PUBLICATION_974.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-12-01 — Step 973 — Run Shape Blur on paged RGB documents
 
 Shape Blur now runs on paged RGB documents.
@@ -4777,13 +4791,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:973 -->
+<!-- current-status-step:974 -->
 
-Shape Blur now runs on paged RGB documents.
+Shape Blur skips redundant blending when the entire raster is selected.
 
-The independent Photoshop 27.2.0 comparison matched all 12,590,081 editable RGB16 pixels on each optimized Mac slice, including the 103 changed pixels. The source was an owned 4,097 × 3,073 opaque impulse with a five-pixel concave L. The native filter and authenticated API were also tested on a sparse 300,000 × 300,000 canvas. The tests cover a raster layer, an editable Smart Filter, Undo and a soft selection.
+The optimized Apple Silicon and Intel slices again matched all 12,590,081 editable RGB16 pixels against the owned 4,097 × 3,073 Photoshop 27.2.0 capture, including the 103 changed pixels. The result has the same RGBA SHA-256 as build 973. A new regression test checks opaque and transparent inputs with transparency locked, including hidden RGB.
 
-[Development record](DEVLOG.md#dev-step-973) · [Qualification](SOURCE_PUBLICATION_973.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-974) · [Qualification](SOURCE_PUBLICATION_974.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5962,6 +5976,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 971 | [Preserve RGB32 folder mask settings when rasterizing](DEVLOG.md#dev-step-971) |
 | 2026-12-01 | 972 | [Match RGB16 custom Shape Blur arithmetic and layer bounds](DEVLOG.md#dev-step-972) |
 | 2026-12-01 | 973 | [Run Shape Blur on paged RGB documents](DEVLOG.md#dev-step-973) |
+| 2026-12-01 | 974 | [Skip redundant full-coverage Shape Blur blending](DEVLOG.md#dev-step-974) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

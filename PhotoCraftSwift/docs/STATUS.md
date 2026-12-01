@@ -1,3 +1,5 @@
+> **Source checkpoint 974.** Shape Blur skips redundant blending when the entire raster is selected. [Qualification](SOURCE_PUBLICATION_974.md)
+
 > **Source checkpoint 973.** Shape Blur now runs on paged RGB documents. [Qualification](SOURCE_PUBLICATION_973.md)
 
 > **Source checkpoint 972.** Photato uses Photoshop’s measured RGB16 arithmetic for custom Shape Blur. [Qualification](SOURCE_PUBLICATION_972.md)

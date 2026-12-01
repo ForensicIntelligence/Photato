@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **973** · The 10 most recent entries, newest first.
+Source build **974** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 974 — Skip redundant full-coverage Shape Blur blending
+
+Shape Blur skips redundant blending when the entire raster is selected.
+
+The optimized Apple Silicon and Intel slices again matched all 12,590,081 editable RGB16 pixels against the owned 4,097 × 3,073 Photoshop 27.2.0 capture, including the 103 changed pixels. The result has the same RGBA SHA-256 as build 973. A new regression test checks opaque and transparent inputs with transparency locked, including hidden RGB.
+
+The earlier strict triangle and trapezoid differences remain. The actual-pixel preview and selection-aware preview are separate checkpoints in qualification.
+
+Both optimized Mac slices passed 967 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `de831e5b5da76414e2ea3a7d3044b2696afb1fe3342a2e972508ae50aadeebed`.
+
+**Development progress.** 25d 12h 2m 26s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-974) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_974.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-12-01 — Step 973 — Run Shape Blur on paged RGB documents
 
@@ -129,17 +143,3 @@ Both optimized Mac slices passed 949 selected checks. The signed Universal macOS
 **Development progress.** 25d 9h 17m 3s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-965) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_965.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 964 — Preserve editable overlapping rectangular folder masks
-
-Photato preserves editable folder masks when rectangular vector components overlap or white-exterior pixel masks share the same folder.
-
-The 10 overlapping-path references include Add, Subtract, Intersect, Exclude, inverted paths and empty intersections. The 11 white-exterior references cover separate editable raster mask channels, transparent artwork and live density and feather. The canvas, native archive and authenticated Rasterize Vector Mask command share the implementation, including Undo.
-
-This evidence covers straight rectangular RGB8 mask components. Curves, transformed masks and other colour depths have separate open comparisons.
-
-Both optimized Mac slices passed 947 selected checks and 368 independent PSD and PSB comparisons each, including exact merged colour and alpha. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `34c663dcb6b739de973b2779fd0e9089e28510618686040d47d0c716e31c8dfc`.
-
-**Development progress.** 25d 8h 56m 13s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-964) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_964.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

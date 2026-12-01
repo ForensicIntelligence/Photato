@@ -68,4 +68,42 @@ final class PagedShapeBlurTests: XCTestCase {
     }
     XCTAssertEqual(result.pixel(x: size - 1, y: size - 1), .white)
   }
+
+  func testFullCoverageShapeBlurKeepsProtectedAlphaAndHiddenColor() throws {
+    let size = Surface.maxDimension
+    let mid = size / 2
+    let hidden = Pixel(0.125, 0.25, 0.75, 0).quantized(.u16)
+    let square = [PathPoint(0, 0), .init(1, 0), .init(1, 1), .init(0, 1)]
+    var settings = ClassicDetailSettings(kind: .shapeBlur)
+    settings.radius = 5
+    settings.kernel = try ShapeBlurKernel(name: "Owned square",
+      path: .init(components: [.init(knots: square.map { PathKnot($0) }, closed: true)]))
+    let area = IntRect(x: 0, y: 0, width: size, height: size)
+
+    for opaque in [true, false] {
+      var source = try Surface(width: size, height: size, depth: .u16, fill: .white)
+      source.setPixel(x: mid, y: mid, opaque ? .black : hidden)
+      let filtered = try PagedShapeBlur.render(source, settings: settings, area: area)
+      var document = try CraftDocument(width: size, height: size, depth: .u16)
+      document.layers[0].content = .raster(source)
+      document.layers[0].protectionFlags = [.transparency]
+      var filter = RasterFilter(.shapeBlur)
+      filter.classicDetail = settings
+      try RasterFilterEngine.apply(filter, to: document.layers[0].id, in: &document)
+      guard case let .raster(result) = document.layers[0].content else { return XCTFail("Expected raster") }
+      XCTAssertEqual(try result.isOpaque(), opaque)
+      if opaque {
+        XCTAssertEqual(result, filtered)
+      } else {
+        XCTAssertEqual(result.pixel(x: mid, y: mid), hidden)
+        for y in (mid - 8)...(mid + 8) {
+          for x in (mid - 8)...(mid + 8) where x != mid || y != mid {
+            let blurred = filtered.pixel(x: x, y: y)
+            XCTAssertEqual(result.pixel(x: x, y: y), Pixel(blurred.r, blurred.g, blurred.b))
+          }
+        }
+      }
+      XCTAssertEqual(result.pixel(x: size - 1, y: size - 1), .white)
+    }
+  }
 }
