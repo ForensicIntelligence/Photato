@@ -1,0 +1,354 @@
+{
+  "build": 990,
+  "base": "f86f4862a00ae9c1f45546a002a6df2a8b67402e",
+  "baseSourceBuild": 988,
+  "inputCount": 10271,
+  "inputDigest": "8b36648a98a4982c3e86eeddfe3cb86678846cfc0a908125a2fd05ed46e6f0db",
+  "changedSource": [
+    "PhotoCraftSwift/Sources/PhotoCraftCore/AreaMaskFeather.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/LayerMask.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/PSDCodec.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/PSDSelectionMaskTests.swift",
+    "PhotoCraftSwift/docs/AUTOMATION_API.md",
+    "PhotoCraftSwift/scripts/Info.plist"
+  ],
+  "developmentProgress": {
+    "recordedWorkSeconds": 2220716,
+    "desktopParityEstimatePercent": 55
+  },
+  "qualification": {
+    "arm64": {
+      "architecture": "arm64",
+      "expected": 997,
+      "passed": 997,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "ffcb79d860f4ad8229a81448812682035dcbd043c8d97dc25decda8fecd8fc17"
+    },
+    "x86_64": {
+      "architecture": "x86_64",
+      "expected": 997,
+      "passed": 997,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "90a9e4eae11e1b9f7c172a1e6cb7a543face4c4ccdfb03d77fe819c31ab371ae"
+    }
+  },
+  "intermediateQualification": {
+    "989": {
+      "x86_64": 995
+    }
+  },
+  "preview": {
+    "build": 990,
+    "archive": "Photato-universal.zip",
+    "archiveSHA256": "f8197ad90b53485fbd9c2aeb29f3ac607166023ea8b6e84005e5b7d507163924",
+    "archiveBytes": 104434743,
+    "gitPath": "downloads/Photato-universal.zip",
+    "bundleID": "ca.forensicintelligence.photato.preview",
+    "signing": "ad-hoc",
+    "localSymbolsStripped": true,
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "minimumSystemVersion": "14.0",
+    "configuration": "Release",
+    "release": false,
+    "binarySHA256": "70dfd3cabb22031ac7815bf4373bc1e072adfc7532f35f4db8190de6c493c768",
+    "architectureInputsSHA256": {
+      "arm64": "590e3aff23f2b347698776346a1ebebe73fd295480eebd9d37faf43fff7f0434",
+      "x86_64": "1d4378657c395109b3c554bd1d9f65f93b3332b2b3ae3aeb4a4de730e610172c"
+    },
+    "extractedSignatureVerified": true,
+    "bundledModelSHA256": {
+      "LocalUpscale": {
+        "metadata.json": "9ccc4468cadcdcdad6034c71511d52c6be724a5fe67b9cc9f4637dbbdb90254f",
+        "model.mil": "0e23b10f4e0cd4ff1776254a978c974cfbe1f916212fa0286ec63b395e38c576",
+        "coremldata.bin": "8a7ca045b236629a9aaed14124f8b909dce02bb0fbaac031ebf0fa725af71b33",
+        "weights/weight.bin": "7a6088b2ee537938f380b9049fae2b85dad57b251d047ab8f5afd256417838ec",
+        "analytics/coremldata.bin": "505068f4bebac2a0637876384103e5367fa57011edacb17801943d40da2c48d6",
+        "LocalUpscale.provenance.json": "d204b4859fe2c0cbe0c20bb1a4b54061a10e04637e2a451ae7ee5fd67d249690"
+      },
+      "PeopleParts": {
+        "metadata.json": "364e57315a21c784e53576717afc834e08e3b8c22dab19a2b9cdd5cdda129202",
+        "model.mil": "32ff0a5d0d8803f678444f8e4b790c2c32718bda969a82008b6d9dc517604d98",
+        "coremldata.bin": "840dbc62cb8bf33fb949579d6e856a33a2019fcdf896afeb5939c2563a2bae5d",
+        "weights/weight.bin": "e0c69dd23a85bb83e43e20068dcc2487f5e30e4fb85eaed9895ca82eac72c133",
+        "analytics/coremldata.bin": "468e072fd5d57d956ce7d56b2f3635a0ec243b38b8b9e68ce44eae1013b41e18",
+        "PeopleParts.provenance.json": "22948c270001a006199c6d74da52fda51c7de472a98c2ab4244ddf77483e4e86"
+      },
+      "SkySegSmall": {
+        "metadata.json": "53a706e654cf9d2ee5ef01fa8d49c8ac4868f1d487c358612036c18b81bb9592",
+        "model.mil": "418875001c7f6fed0fa78951c9229f24f097fc5c044cf8074d6d16a7d6320630",
+        "coremldata.bin": "89cfe1b5ac6bf1627e9636cfe456e424da573c4786677e89290f805005e4155c",
+        "weights/weight.bin": "5df3feebcc15a77480fabb9896b96036e5acc38dc043af414f09dc5b1d296efb",
+        "analytics/coremldata.bin": "8f2ada55cc68a5aba1aa13687175988c9ee4529e282a2f1557e661f8bcd195ad",
+        "SkySegSmall.provenance.json": "be03fb96a0999b5f0018b5378888d833d5d0ca24b84c0abc732dc7dad4356073",
+        "LICENSE-SkySeg": "d5bf18adf43d9688ed2908a916fe707882acc844cb51a393c91213d87bbf43ca"
+      },
+      "LandscapeSmall": {
+        "metadata.json": "bbbb5dc89f448797553c3e75dbe208695bb5d54e29de6db7ee9d4d10f5bbe7c6",
+        "model.mil": "a5d09efebf2beb4ea8c9d7468adc2647ae0ac117f4d2eb7b9de72cc74bb84c15",
+        "coremldata.bin": "f19e211737fa7a6cfe8d25c586af5b8d53035d539ea03d8631c2023b47fece53",
+        "weights/weight.bin": "aecf8cb605b1af21e8e0b241e19af504a30223b3bf971f767435314fb3f5477e",
+        "analytics/coremldata.bin": "ec1955226e20725b34abfef2cae3ca6a6c04806241a74e11ee31434980d49a2b",
+        "LandscapeSmall.provenance.json": "c0a492c6681b3ec0a45cc5054198d00b6e1c5cc330452eac7290adbe7515c7fa",
+        "LICENSE-EoMT": "0299d15a2f1a7f03c2577fecb7bac793ac558a29e89bec9f6bddf29c850a2812",
+        "LICENSE-DINOv2": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+      }
+    },
+    "verifiedEntitlementArchs": [
+      "arm64",
+      "x86_64"
+    ],
+    "relatedRAWXMPType": "org.photato.camera-raw-xmp",
+    "archiveMethod": "ditto with libdeflate level-10 executable and level-9 Deflate resources",
+    "previousCommit": "f86f4862a00ae9c1f45546a002a6df2a8b67402e"
+  },
+  "offscreenLaunch": {
+    "arm64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "97bbcf6a4ff9559b32b7b72d2a2122a6a39d0bafc445dfd9b8fef54e508af63e"
+    },
+    "x86_64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "7413d64d3a07461cadae028968ba5361de12438e92321c2946a33eef9f7c10a9"
+    }
+  },
+  "vectorCoverage": {
+    "build": 990,
+    "inputDigest": "8b36648a98a4982c3e86eeddfe3cb86678846cfc0a908125a2fd05ed46e6f0db",
+    "lanes": {
+      "arm64": {
+        "productionSHA256": "590e3aff23f2b347698776346a1ebebe73fd295480eebd9d37faf43fff7f0434",
+        "testExecutableSHA256": "ffcb79d860f4ad8229a81448812682035dcbd043c8d97dc25decda8fecd8fc17",
+        "vectorPSD16": {
+          "build": 989,
+          "crop": [
+            2016,
+            1504,
+            64,
+            64
+          ],
+          "earlyPreviewPixelsMatchingApply": 4096,
+          "filteredComposite": {
+            "alphaExact": 4096,
+            "exact": 3852,
+            "maxError": 8,
+            "total": 4096
+          },
+          "importedVectorSamplesExact": 1216,
+          "sourceDimensions": [
+            4097,
+            3073
+          ],
+          "unfilteredComposite": {
+            "alphaExact": 4096,
+            "exact": 4096,
+            "maxError": 0,
+            "total": 4096
+          }
+        },
+        "vectorPSD32": {
+          "Combined": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Default": {
+            "alphaExact": 9809,
+            "maxAlphaError": 0.011764734983444214,
+            "pixels": 10000,
+            "preservedCoverageSamples": 0,
+            "rgbaExact": 9809
+          },
+          "Density": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Feather": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Hole": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Rectangular": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Wide": {
+            "alphaExact": 0,
+            "maxAlphaError": 0.01216590404510498,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 0
+          }
+        }
+      },
+      "x86_64": {
+        "productionSHA256": "1d4378657c395109b3c554bd1d9f65f93b3332b2b3ae3aeb4a4de730e610172c",
+        "testExecutableSHA256": "90a9e4eae11e1b9f7c172a1e6cb7a543face4c4ccdfb03d77fe819c31ab371ae",
+        "vectorPSD16": {
+          "build": 989,
+          "crop": [
+            2016,
+            1504,
+            64,
+            64
+          ],
+          "earlyPreviewPixelsMatchingApply": 4096,
+          "filteredComposite": {
+            "alphaExact": 4096,
+            "exact": 3852,
+            "maxError": 8,
+            "total": 4096
+          },
+          "importedVectorSamplesExact": 1216,
+          "sourceDimensions": [
+            4097,
+            3073
+          ],
+          "unfilteredComposite": {
+            "alphaExact": 4096,
+            "exact": 4096,
+            "maxError": 0,
+            "total": 4096
+          }
+        },
+        "vectorPSD32": {
+          "Combined": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Default": {
+            "alphaExact": 9809,
+            "maxAlphaError": 0.011764734983444214,
+            "pixels": 10000,
+            "preservedCoverageSamples": 0,
+            "rgbaExact": 9809
+          },
+          "Density": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Feather": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Hole": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Rectangular": {
+            "alphaExact": 10000,
+            "maxAlphaError": 0,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 10000
+          },
+          "Wide": {
+            "alphaExact": 0,
+            "maxAlphaError": 0.01216590404510498,
+            "pixels": 10000,
+            "preservedCoverageSamples": 4161,
+            "rgbaExact": 0
+          }
+        }
+      }
+    }
+  },
+  "outputAudit": {
+    "rgb32-combined": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "affectedPixels": 9079,
+      "affectedExactPixels": 9079,
+      "maximumComponentError": 0.0
+    },
+    "rgb32-default": {
+      "pixels": 10000,
+      "exactPixels": 9809,
+      "affectedPixels": 7659,
+      "affectedExactPixels": 7468,
+      "maximumComponentError": 0.011764764785766602
+    },
+    "rgb32-density": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "affectedPixels": 7659,
+      "affectedExactPixels": 7659,
+      "maximumComponentError": 0.0
+    },
+    "rgb32-feather": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "affectedPixels": 9079,
+      "affectedExactPixels": 9079,
+      "maximumComponentError": 0.0
+    },
+    "rgb32-hole": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "affectedPixels": 9810,
+      "affectedExactPixels": 9810,
+      "maximumComponentError": 0.0
+    },
+    "rgb32-rectangular": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "affectedPixels": 7855,
+      "affectedExactPixels": 7855,
+      "maximumComponentError": 0.0
+    },
+    "rgb32-wide": {
+      "pixels": 10000,
+      "exactPixels": 0,
+      "affectedPixels": 10000,
+      "affectedExactPixels": 0,
+      "maximumComponentError": 0.01216590404510498
+    }
+  },
+  "publicationDocumentation": {
+    "path": "PhotoCraftSwift/docs/AUTOMATION_API.md",
+    "qualificationSHA256": "10434c73f10d7944063a1174a727819e0bdd311f654d4afd7e7d4343882a35cd",
+    "priorSHA256": "e46e7608637e5d00ac359ecb861977eb4be35f05ff6858eab7e6053772209c9e",
+    "publishedSHA256": "987695b651afea94b103ddda8d659da41bfaa9d032f8d988d1d5940e7389e2ad"
+  }
+}

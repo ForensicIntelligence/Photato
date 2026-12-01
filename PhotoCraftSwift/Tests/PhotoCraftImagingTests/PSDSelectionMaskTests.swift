@@ -1382,6 +1382,74 @@ extension PSDSelectionMaskTests {
     }
   }
 
+  func testRGB16RasterRetainsGeneratedVectorChannelThroughPSDAndPSB() throws {
+    try checkRasterVectorChannel(depth: .u16)
+  }
+
+  func testRGB32RasterRetainsGeneratedVectorChannelThroughPSDAndPSB() throws {
+    try checkRasterVectorChannel(depth: .f32)
+  }
+
+  func testRGB32SavedVectorFeatherUsesFourSquareWindows() throws {
+    var stored = try Surface(width: 3, height: 3, depth: .f32, fill: .black)
+    stored.setPixel(x: 1, y: 1, .white)
+    var mask = VectorMask()
+    mask.feather = 2.5
+    let sampler = MaskSampler(vectorCoverage: stored, mask: mask, x: 10, y: 10,
+      outside: 0, rgb8: false)
+    let probes: [(x: Double, y: Double, expected: UInt32)] = [
+      (11.5, 11.5, 0x3cb03811), (12.5, 11.5, 0x3ca69b69), (11.5, 12.5, 0x3ca69b69),
+      (13.5, 14.5, 0x3c1b4e46), (18.5, 11.5, 0x39cd0e0b), (18.5, 18.5, 0x36ee9bfb),
+      (19.5, 11.5, 0),
+    ]
+    for probe in probes {
+      XCTAssertEqual(sampler.coverage(x: probe.x, y: probe.y).bitPattern, probe.expected)
+    }
+  }
+
+  private func checkRasterVectorChannel(depth: PixelDepth) throws {
+    let width = 64, height = 64
+    var captured = try Surface(width: 17, height: 13, depth: depth, fill: .white)
+    captured.setPixel(x: 2, y: 5, Pixel(0.6381, 0.6381, 0.6381))
+    captured.setPixel(x: 15, y: 10, Pixel(0.1917, 0.1917, 0.1917))
+    let corners = [PathPoint(10.25, 15.5), .init(23.5, 15.5), .init(26.25, 27.5), .init(10.25, 27.5)]
+    var vector = VectorMask(path: VectorPath(components: [
+      PathComponent(knots: corners.map { PathKnot($0) }, closed: true),
+    ]))
+    vector.density = Float(184) / 255
+    vector.feather = 2.5
+    vector.importedCoverage = ImportedVectorMaskCoverage(samples: captured, x: 10, y: 15,
+      outside: 0, canvasWidth: width, canvasHeight: height)
+    let pixels = try Surface(width: width, height: height, depth: depth, fill: Pixel(0.29, 0.64, 0.81),
+      colorEncoding: depth == .f32 ? .linearRGB : .sRGB)
+    var layer = Layer(name: "Vector-only raster", content: .raster(pixels))
+    layer.vectorMask = vector
+    var document = try CraftDocument(width: width, height: height, depth: depth)
+    document.layers = [layer]
+    document.activeLayerID = layer.id
+    let expected = try Renderer.composite(document)
+    var pathOnly = document
+    pathOnly.layers[0].vectorMask?.importedCoverage = nil
+    XCTAssertNotEqual(expected, try Renderer.composite(pathOnly))
+
+    for format in [PSDFileFormat.psd, .psb] {
+      let encoded = try PSDCodec.writeRasterLayers(document, compression: .raw, format: format)
+      let reopened = try PSDCodec.readPaged(encoded)
+      XCTAssertEqual(reopened.layers[0].vectorMask, vector)
+      XCTAssertNil(reopened.layers[0].mask)
+      XCTAssertEqual(try Renderer.composite(reopened), expected)
+      let archive = try NativeArchive.decode(NativeArchive.encode(reopened))
+      XCTAssertEqual(archive.layers[0].vectorMask, vector)
+      let plan = try PSDMaskExport.plan(for: archive.layers[0], in: archive)
+      XCTAssertEqual(plan.channels.map(\.id), [-2])
+      XCTAssertEqual(plan.channels.first?.samples, captured)
+      var adjusted = reopened
+      adjusted.layers[0].vectorMask?.feather = 0
+      XCTAssertEqual(adjusted.layers[0].vectorMask?.importedCoverage?.samples, captured)
+      XCTAssertNotEqual(try Renderer.composite(adjusted), expected)
+    }
+  }
+
   func testRGB16FolderVectorFeatherAndDensityMatchPhotoshop() throws {
     for label in ["L-Feather", "L-Feather2p25", "L-Feather3p5", "L-Density",
       "L-Live", "Hole-Live50", "Needle-Live17"] {

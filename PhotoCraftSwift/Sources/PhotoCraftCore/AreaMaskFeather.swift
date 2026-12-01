@@ -164,9 +164,11 @@ package struct AreaMaskFeather: Sendable {
     let supported = switch depth {
     case .u8: radius == 2.5
     case .u16: radius == 2.25 || radius == 2.5 || radius == 3.5
-    case .f32: Self.rgb32FolderSupport(at: radius) != nil
+    case .f32: radius == 2.5 || Self.rgb32FolderSupport(at: radius) != nil
     }
     let floating = depth == .f32 ? Self.rgb32VectorTaps[radius] : nil
+    // The 2.5 px RGB32 vector plane uses the same four square windows as RGB16,
+    // with each stage stored as Float32. Other short RGB32 settings use taps.
     let windowWidths = floating.map { [2 * $0.count - 1] } ?? Self.measuredFractionalWidths(at: radius)
     guard supported, let windowWidths else { return nil }
     widths = windowWidths

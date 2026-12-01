@@ -77,7 +77,7 @@ public struct MaskSampler: Sendable {
     usesRGB32Density = usesRGB32FolderMath && source.depth == .f32
     let maskDepth: PixelDepth? = if usesRGB16Density { .u16 }
       else if rgb8 { .u8 }
-      else if usesRGB32Density { .f32 }
+      else if usesRGB32Density || (source.depth == .f32 && vector.feather == 2.5) { .f32 }
       else { nil }
     let result = vector.feather > 0
       ? FeatheredMask(vectorPlane: FeatherSamplePlane(source), radius: vector.feather,

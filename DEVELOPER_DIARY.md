@@ -2,7 +2,25 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **988** · The 10 most recent entries, newest first.
+Source build **990** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 990 — Retain saved RGB32 vector mask samples
+
+Photato now retains Photoshop’s stored vector-mask coverage when opening supported RGB16 and RGB32 pixel layers in PSD and PSB.
+
+Both optimized slices preserved all 24,966 stored RGB32 mask samples. Five owned PSDs matched all 50,000 RGBA pixels. The unfeathered path without a saved plane matched 9,809 of 10,000 pixels. A separate 12.25 px feather case kept the raw mask samples and still differed in the merged result.
+
+Both optimized architectures passed 997 selected checks. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `f8197ad90b53485fbd9c2aeb29f3ac607166023ea8b6e84005e5b7d507163924`.
+
+**Development progress.** 25d 16h 51m 56s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-990) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_990.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+
+## 2026-12-01 — Step 989 — Retain saved RGB16 vector mask samples
+
+Both optimized slices preserved all 1,216 stored RGB16 mask samples and matched all 4,096 unfiltered pixels. After Shape Blur, alpha still matched at all 4,096 pixels. The color result matched 3,852 complete pixels, with a maximum difference of eight stored sample units.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-989) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_990.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-12-01 — Step 988 — Preview Shape Blur through editable vector masks
 
@@ -115,31 +133,3 @@ Both optimized Mac slices passed 978 selected checks. The ad hoc-signed Universa
 **Development progress.** 25d 13h 53m 35s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-981) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_981.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-12-01 — Step 980 — Preview Shape Blur inside a flat Normal raster stack
-
-Shape Blur now previews the selected layer together with the layers above and below it in eligible flat Normal stacks.
-
-The preview respects each layer’s opacity and the active selection. It evaluates the visible region while the complete composite runs. The RGB32 path retains the full-document opacity facts that can affect visible samples. Both optimized architectures exactly matched the 12,590,081 editable pixels in the saved Photoshop concave L case.
-
-An independent Photoshop RGB16 trapezoid at radius 9 matched 57 of 303 affected pixels on both architectures, with a maximum difference of eight stored sample units. This case remains below the output threshold. Masked, grouped and clipped layers and non-Normal blend modes still use the completed composite in this build.
-
-Both optimized Mac slices passed 977 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `835af88b67388a2cfd93b81cee615746b7474d81c8dac66ecaea6d63ff10fb45`.
-
-**Development progress.** 25d 13h 43m 8s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-980) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_980.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-12-01 — Step 979 — Skip unrelated tile rows in the Shape Blur preview
-
-Shape Blur now skips stored tile rows that cannot contribute to the visible preview.
-
-The viewport begins reading at the first source row needed for the filter halo and keeps the full horizontal runs. In the recorded Debug probe, a 96 × 75 crop below 147,744 unrelated tiles fell from 1.1624 to 0.1016 seconds at the median of three runs. The four probe configurations produced the same RGBA checksum. Both optimized architectures again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
-
-The filter command and viewport fields retain their existing API contract. The timing belongs to one sparse fixture. The saved Adobe triangle and trapezoid comparisons still differ.
-
-Both optimized Mac slices passed 975 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `cd938677343415b098666c62547081241ffea89910ed81321b4de7645649412e`.
-
-**Development progress.** 25d 13h 33m 13s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-979) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_979.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

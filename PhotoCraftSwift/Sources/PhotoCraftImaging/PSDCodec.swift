@@ -1145,8 +1145,7 @@ public enum PSDCodec {
           layer.vectorMask = vector
         }
       } else if colorMode == .rgb,
-        (depth == 8 && (rasterRows > 0 || layer.group?.passThrough == true))
-          || (depth != 8 && layer.group?.passThrough == true),
+        rasterRows > 0 || layer.group?.passThrough == true,
         let metadata = record.mask,
         metadata.real == nil, metadata.flags == 8 || metadata.flags == 24,
         !metadata.bounds.empty, let channel = planes[-2], var vector = layer.vectorMask, !vector.path.isEmpty

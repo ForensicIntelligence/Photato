@@ -85,13 +85,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:988 -->
+<!-- current-status-step:990 -->
 
-Shape Blur now includes editable vector masks on eligible layers and groups in its early preview.
+Photato now retains Photoshop’s stored vector-mask coverage when opening supported RGB16 and RGB32 pixel layers in PSD and PSB.
 
-The preview keeps the vector mask in document coordinates with its density, feather, and paired pixel mask. A separate viewport check matched all 3,072 pixels against Photato Apply while retaining the editable mask.
+Both optimized slices preserved all 24,966 stored RGB32 mask samples. Five owned PSDs matched all 50,000 RGBA pixels. The unfeathered path without a saved plane matched 9,809 of 10,000 pixels. A separate 12.25 px feather case kept the raw mask samples and still differed in the merged result.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-988) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_988.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_990.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1285,5 +1285,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 986 | [Preview grouped and clipped layers during Shape Blur](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-986) |
 | 2026-12-01 | 987 | [Preview feathered and independently positioned masks during Shape Blur](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-987) |
 | 2026-12-01 | 988 | [Preview Shape Blur through editable vector masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-988) |
+| 2026-12-01 | 989 | [Retain saved RGB16 vector mask samples](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-989) |
+| 2026-12-01 | 990 | [Retain saved RGB32 vector mask samples](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-990) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

@@ -86821,6 +86821,160 @@
         "outputAudit",
         "vector-mask-trapezoid-r9-rgb16"
       ]
+    },
+    {
+      "id": "build990-rgb32-combined-editable-psd",
+      "build": 990,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with an editable vector mask.",
+      "photatoReference": "Decoded source coverage and compared all merged RGBA sample bits on both optimized architectures.",
+      "source": "Owned 100 \u00d7 100 RGB32 pixel layer and vector path (Combined).",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "vectorDensityPercent": 72,
+        "vectorFeatherPixels": 2.5
+      },
+      "photoshopPSDSHA256": "23b619c6cf8b36772d315131fdd058fc4c9d6c37e79edc06904f00ee5714937f",
+      "receipt": "SOURCE_PUBLICATION_990.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-combined"
+      ]
+    },
+    {
+      "id": "build990-rgb32-default-editable-psd",
+      "build": 990,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with an editable vector mask.",
+      "photatoReference": "Decoded source coverage and compared all merged RGBA sample bits on both optimized architectures.",
+      "source": "Owned 100 \u00d7 100 RGB32 pixel layer and vector path (Default).",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "vectorDensityPercent": 100,
+        "vectorFeatherPixels": 0
+      },
+      "photoshopPSDSHA256": "a02c0ffc72240db71b4c0f4cd3df494df97663112f1549f0c8f32119e6c6b419",
+      "receipt": "SOURCE_PUBLICATION_990.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-default"
+      ]
+    },
+    {
+      "id": "build990-rgb32-density-editable-psd",
+      "build": 990,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with an editable vector mask.",
+      "photatoReference": "Decoded source coverage and compared all merged RGBA sample bits on both optimized architectures.",
+      "source": "Owned 100 \u00d7 100 RGB32 pixel layer and vector path (Density).",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "vectorDensityPercent": 72,
+        "vectorFeatherPixels": 0
+      },
+      "photoshopPSDSHA256": "a20bfe7661c403753ed9ad66d068c175a308200c2330aa9aa280bd84c0e34c35",
+      "receipt": "SOURCE_PUBLICATION_990.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-density"
+      ]
+    },
+    {
+      "id": "build990-rgb32-feather-editable-psd",
+      "build": 990,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with an editable vector mask.",
+      "photatoReference": "Decoded source coverage and compared all merged RGBA sample bits on both optimized architectures.",
+      "source": "Owned 100 \u00d7 100 RGB32 pixel layer and vector path (Feather).",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "vectorDensityPercent": 100,
+        "vectorFeatherPixels": 2.5
+      },
+      "photoshopPSDSHA256": "2fdd1b8aba478ab6de26f7d5b71f091ea2ee1977a3d6c1f1c5bd2855338ed31f",
+      "receipt": "SOURCE_PUBLICATION_990.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-feather"
+      ]
+    },
+    {
+      "id": "build990-rgb32-hole-editable-psd",
+      "build": 990,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with an editable vector mask.",
+      "photatoReference": "Decoded source coverage and compared all merged RGBA sample bits on both optimized architectures.",
+      "source": "Owned 100 \u00d7 100 RGB32 pixel layer and vector path (Hole).",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "vectorDensityPercent": 72,
+        "vectorFeatherPixels": 2.5
+      },
+      "photoshopPSDSHA256": "b8d867ebbf01b07c7b6be4e7161fff4e1385658720e87c3b487858e27126eb0a",
+      "receipt": "SOURCE_PUBLICATION_990.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-hole"
+      ]
+    },
+    {
+      "id": "build990-rgb32-rectangular-editable-psd",
+      "build": 990,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with an editable vector mask.",
+      "photatoReference": "Decoded source coverage and compared all merged RGBA sample bits on both optimized architectures.",
+      "source": "Owned 100 \u00d7 100 RGB32 pixel layer and vector path (Rectangular).",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "vectorDensityPercent": 72,
+        "vectorFeatherPixels": 2.5
+      },
+      "photoshopPSDSHA256": "c05cde12db2b8b6bc2bffb1f0564e911ab519a1914d88d569203516fdd13695f",
+      "receipt": "SOURCE_PUBLICATION_990.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-rectangular"
+      ]
+    },
+    {
+      "id": "build990-rgb32-wide-editable-psd",
+      "build": 990,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with an editable vector mask.",
+      "photatoReference": "Decoded source coverage and compared all merged RGBA sample bits on both optimized architectures.",
+      "source": "Owned 100 \u00d7 100 RGB32 pixel layer and vector path (Wide).",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "vectorDensityPercent": 72,
+        "vectorFeatherPixels": 12.25
+      },
+      "photoshopPSDSHA256": "ce679edf56e77c9d840646f0918bb6460b5649b1670b6e56c49506158df0a088",
+      "receipt": "SOURCE_PUBLICATION_990.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-wide"
+      ]
     }
   ]
 }

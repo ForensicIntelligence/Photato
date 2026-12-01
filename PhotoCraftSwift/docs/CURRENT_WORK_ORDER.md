@@ -1,6 +1,6 @@
 **Output acceptance.** Require more than 99% exact agreement against the same Photoshop 2026 operation under matched conditions. Check the whole output and the affected area in raster comparisons. Rebuild and retest operations that fall below the threshold. [Output audit and cases](OUTPUT_PARITY_AUDIT.md).
 
-**Raster transform and filter coverage.** The early Shape Blur viewport includes editable vector masks on eligible layers and groups. The masked RGB16 trapezoid comparison remains open. [Qualification](SOURCE_PUBLICATION_988.md)
+**Raster transform and filter coverage.** PSD and PSB preserve the generated RGB16 and RGB32 raster vector channels. The RGB16 radius-nine Shape Blur difference and unrecorded RGB32 curve coverage remain open. [Qualification](SOURCE_PUBLICATION_990.md)
 
 **Shape Blur output audit.** Continue with independent curved and narrow presets, 16-bit samples, and the remaining antialiased edges. Compare editable layers and stored previews independently. Panel appearance and saved workspace checks remain open. [Build 900 qualification](SOURCE_PUBLICATION_900.md).
 
