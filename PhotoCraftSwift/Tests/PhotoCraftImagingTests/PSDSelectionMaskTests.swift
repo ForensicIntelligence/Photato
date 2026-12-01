@@ -1519,10 +1519,62 @@ extension PSDSelectionMaskTests {
     XCTAssertNil(document.layers[0].vectorMask)
     XCTAssertEqual(document.layers[0].maskCoordinateTransform, .translation(44, 21))
 
-    let clipped = try PSDCodec.read(root.appendingPathComponent("Adobe-RGB32-Clipped-Curve.psd"))
-    let missing = try XCTUnwrap(clipped.layers.first?.vectorMask)
-    XCTAssertNil(missing.importedCoverage, "Samples beyond the saved canvas are unavailable.")
-    XCTAssertFalse(missing.path.isEmpty)
+  }
+
+  func testRGB32PartialCurveCoverageSurvivesPreviewAndNativeRoundTrips() throws {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    for name in ["Adobe-RGB32-Clipped-Curve", "Adobe-RGB32-Transparent-Curve-Edge"] {
+      let bytes = try Data(contentsOf: root.appendingPathComponent(name + ".psd"))
+      let document = try PSDCodec.readPaged(bytes)
+      let source = try XCTUnwrap(document.layers.first)
+      let saved = try XCTUnwrap(source.vectorMask?.importedCoverage)
+      XCTAssertTrue(saved.hasPartialRGB32Samples)
+      XCTAssertEqual(document.minimumArchiveVersion, ImportedVectorMaskCoverage.partialRGB32ArchiveVersion)
+      if name.contains("Clipped") {
+        XCTAssertEqual(saved.y, 0)
+        XCTAssertEqual(saved.samples.height, 64)
+      } else {
+        XCTAssertGreaterThan(saved.samples.height, 64)
+        XCTAssertGreaterThan((0..<saved.samples.height).reduce(0) { result, y in
+          result + (0..<saved.samples.width).filter { saved.samples.pixel(x: $0, y: y).a == 0 }.count
+        }, 0)
+      }
+      let composite = try Renderer.composite(document)
+      let merged = try mergedImageStart(bytes, format: .psd)
+      let size = document.width * document.height * 4
+      XCTAssertEqual(Data(bytes[merged..<(merged + 2)]), Data([0, 0]))
+      var alpha: [UInt8] = []
+      for y in 0..<document.height {
+        for x in 0..<document.width {
+          try PSDChannelCodec.append(composite.linearPixel(x: x, y: y).a, depth: 32, to: &alpha)
+        }
+      }
+      XCTAssertEqual(Data(alpha), bytes[(merged + 2 + 3 * size)...])
+      let native = try NativeArchive.decode(NativeArchive.encode(document))
+      XCTAssertEqual(native.layers.first?.vectorMask, source.vectorMask)
+      for format in [PSDFileFormat.psd, .psb] {
+        let output = try PSDCodec.writeRasterLayers(document, format: format)
+        let reopened = try PSDCodec.readPaged(output)
+        XCTAssertEqual(reopened.layers.first?.vectorMask, source.vectorMask)
+        XCTAssertEqual(try Renderer.composite(reopened), composite)
+      }
+      var baked = document
+      try VectorRasterizer.rasterizeMasks(in: baked, layerIDs: [source.id]).apply(to: &baked)
+      XCTAssertNil(baked.layers.first?.vectorMask)
+      XCTAssertEqual(try Renderer.composite(baked), composite)
+
+      // Applying Feather still uses the exact samples in the observed area.
+      var edited = document
+      edited.layers[0].vectorMask?.feather = 2.5
+      edited.layers[0].vectorMask?.density = Float(184) / 255
+      let feathered = try Renderer.composite(edited)
+      let reopened = try PSDCodec.readPaged(PSDCodec.writeRasterLayers(edited, format: .psb))
+      XCTAssertNotNil(reopened.layers.first?.vectorMask)
+      XCTAssertEqual(try Renderer.composite(reopened), feathered)
+      try VectorRasterizer.rasterizeMasks(in: edited, layerIDs: [source.id]).apply(to: &edited)
+      XCTAssertEqual(try Renderer.composite(edited), feathered)
+    }
   }
 
   func testRGB32CurvedVectorMaskKeepsCoverageFromAnOpaqueMergedPreview() throws {

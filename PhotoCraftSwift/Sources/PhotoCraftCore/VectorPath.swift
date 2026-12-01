@@ -155,6 +155,7 @@ package struct ImportedVectorMaskCoverage: Codable, Equatable, Sendable {
   package static let mergedSelectionArchiveVersion = 123
   package static let opaqueRasterMaskArchiveVersion = 124
   package static let overlappingMaskArchiveVersion = 125
+  package static let partialRGB32ArchiveVersion = 126
 
   /// The rectangle stored with the channel may omit samples hidden by the user mask.
   /// An exclusion is expressed in the stored plane's local coordinates.
@@ -209,6 +210,9 @@ package struct ImportedVectorMaskCoverage: Codable, Equatable, Sendable {
   package let extent: Extent?
   package var mergedSelection: MergedSelection?
 
+  // In a cropped RGB32 plane, alpha identifies pixels whose coverage was observed.
+  package var hasPartialRGB32Samples: Bool { samples.depth == .f32 && extent == .cropped }
+
   var allocatedBytes: Int { samples.allocatedBytes + (mergedSelection?.samples.allocatedBytes ?? 0) }
   package private(set) var x: Int
   package private(set) var y: Int
@@ -235,7 +239,7 @@ package struct ImportedVectorMaskCoverage: Codable, Equatable, Sendable {
 
   func validate() throws {
     let supportedSamples = samples.depth == .u8
-      || (extent == nil && mergedSelection == nil)
+      || ((extent == nil || hasPartialRGB32Samples) && mergedSelection == nil)
     guard validBounds, supportedSamples, samples.colorEncoding == .sRGB,
       outside == 0 || outside == 1, (1...Surface.maxDimension).contains(canvasWidth),
       (1...Surface.maxDimension).contains(canvasHeight)

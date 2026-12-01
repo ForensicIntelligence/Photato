@@ -637,4 +637,85 @@ extension MaskWorkflowTests {
       }
     }
   }
+
+  private struct PartialVectorFixtureTransport: AdobeResourceTransport {
+    let fixture: Data
+    func fetch(_ url: URL) async throws -> Data { fixture }
+    func upload(_ data: Data, output: AdobeActionsRequest.Output) async throws {
+      throw AdobeAPIError.unsupported("The owned fixture uses a local result URL.")
+    }
+  }
+
+  @MainActor func testPartialVectorCoverageSurvivesBothHTTPInterfacesAndArchiveNegotiation() async throws {
+    let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Transparent-Curve-Edge.psd")
+    let fixture = try Data(contentsOf: source)
+    let original = try DocumentIO.read(source)
+    let reference = try Renderer.composite(original)
+    let api = AutomationTests()
+    func check(_ document: CraftDocument) throws {
+      let coverage = try XCTUnwrap(document.layers.first?.vectorMask?.importedCoverage)
+      XCTAssertTrue(coverage.hasPartialRGB32Samples)
+      XCTAssertEqual(try Renderer.composite(document), reference)
+    }
+    try check(original)
+    try await api.withService(pressedMouseButtons: { 0 }, resourceTransport: PartialVectorFixtureTransport(fixture: fixture)) {
+      service, original in
+      defer { for document in service.controller.documents where document !== original { document.close() } }
+      service.setDocumentTransfersEnabled(true)
+      service.setResourceJobsEnabled(true)
+      let endpoint = try XCTUnwrap(service.endpoint)
+      var upload = URLRequest(url: try XCTUnwrap(URL(string: endpoint + "/v1/documents/import")))
+      upload.httpMethod = "POST"
+      upload.httpBody = fixture
+      upload.setValue("Bearer " + (try XCTUnwrap(service.token)), forHTTPHeaderField: "Authorization")
+      upload.setValue("image/vnd.adobe.photoshop", forHTTPHeaderField: "Content-Type")
+      upload.setValue("psd", forHTTPHeaderField: "X-Photato-Open-Format")
+      let (uploadedData, uploadedResponse) = try await URLSession.shared.data(for: upload)
+      XCTAssertEqual((uploadedResponse as? HTTPURLResponse)?.statusCode, 201, String(decoding: uploadedData, as: UTF8.self))
+      let share = try XCTUnwrap(service.shares.last)
+      let document = try XCTUnwrap(share.document?.store.document)
+      try check(document)
+      let archivePath = "/v1/documents/\(share.id)/file.photato"
+      let older = try await api.request(service, path: archivePath, headers: ["X-Photato-Archive-Version": "125"])
+      XCTAssertEqual(older.0.statusCode, 422)
+      let current = try await api.request(service, path: archivePath, headers: ["X-Photato-Archive-Version": "126"])
+      XCTAssertEqual(current.0.statusCode, 200)
+      XCTAssertEqual(try NativeArchive.decode(current.1), document)
+      let body: [String: Any] = [
+        "image": ["source": ["url": "https://example.test/owned.psd"]],
+        "options": ["actions": [["source": ["content":
+          #"[{"_obj":"select","_target":[{"_ref":"channel","_enum":"channel","_value":"RGB"}]}]"#,
+          "contentType": "application/json"]]]],
+        "outputs": [["mediaType": "image/vnd.adobe.photoshop", "destination": ["validityPeriod": 60]]],
+      ]
+      for route in ["/v1/action-jobs", "/v2/execute-actions"] {
+        let (queued, data) = try await api.request(service, path: route, body: body)
+        XCTAssertEqual(queued.statusCode, 202, String(decoding: data, as: UTF8.self))
+        let posted = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let status = try XCTUnwrap(URL(string: try XCTUnwrap(posted["statusUrl"] as? String)))
+        var download: URL?
+        for _ in 0..<200 {
+          let (response, payload) = try await api.request(service, path: status.path)
+          XCTAssertEqual(response.statusCode, 200)
+          let job = try XCTUnwrap(JSONSerialization.jsonObject(with: payload) as? [String: Any])
+          if job["status"] as? String == "failed" {
+            XCTFail(String(decoding: payload, as: UTF8.self))
+            break
+          }
+          if job["status"] as? String == "succeeded" {
+            let result = try XCTUnwrap(job["result"] as? [String: Any])
+            let file = try XCTUnwrap((result["outputs"] as? [[String: Any]])?.first)
+            let destination = try XCTUnwrap(file["destination"] as? [String: Any])
+            download = URL(string: try XCTUnwrap(destination["url"] as? String))
+            break
+          }
+          try await Task.sleep(for: .milliseconds(10))
+        }
+        let (response, file) = try await api.request(service, path: XCTUnwrap(download).path)
+        XCTAssertEqual(response.statusCode, 200)
+        try check(PSDCodec.read(file))
+      }
+    }
+  }
 }

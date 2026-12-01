@@ -1320,47 +1320,56 @@ public enum PSDCodec {
     try merged.discardRemaining()
     return DecodedDocument(document: doc, placedLayers: deferred, readArtboards: true)
   }
-  /// Recover the unmodulated mask when merged alpha comes from one raster.
-  /// Keep the path editable and prove the original mask bytes before storing them.
-  private static func retainMergedRGB32VectorCoverage(_ merged: PSDChannelReader,
-    document: inout CraftDocument, remainingHeapBytes: Int
-  ) throws {
-    let width = document.width, height = document.height
-    guard width <= Surface.maximumDensePixels / height,
+  /// Saved merged alpha describes the mask only when one normal raster
+  /// contributes, with no other source of coverage.
+  private static func mergedRGB32VectorSource(in document: CraftDocument)
+    -> (index: Int, layer: Layer, vector: VectorMask, raster: Surface)?
+  {
+    guard document.colorMode == .rgb, document.depth == .f32,
+      document.width <= Surface.maximumDensePixels / document.height,
       !PSDArtboards.keys.contains(where: { document.sourceMetadata?["psdGlobal_" + $0] != nil })
-    else { return }
+    else { return nil }
     let visible = document.layers.indices.filter { document.layers[$0].visible && document.layers[$0].opacity > 0 }
-    guard visible.count == 1, let index = visible.first else { return }
+    guard visible.count == 1, let index = visible.first else { return nil }
     let layer = document.layers[index]
     guard layer.blendMode == .normal, !layer.isClipped, layer.parentID == nil, layer.style == nil,
       layer.affine == nil, layer.warp == nil, layer.smartObject == nil, layer.smartFilters == nil,
       layer.shape == nil, layer.sourceProjection == nil, layer.video == nil, layer.mask == nil,
       !PSDArtboards.keys.contains(where: { layer.sourceTags?[$0] != nil }),
-      var vector = layer.vectorMask, vector.enabled, vector.density == 1, vector.feather == 0,
-      vector.importedCoverage == nil, vector.path.components.contains(where: { component in
+      let vector = layer.vectorMask, vector.enabled, vector.density == 1, vector.feather == 0,
+      vector.path.components.contains(where: { component in
         component.closed && component.knots.contains { $0.anchor != $0.incoming || $0.anchor != $0.outgoing }
       }), case .raster(let raster) = layer.content
-    else { return }
+    else { return nil }
+    return (index, layer, vector, raster)
+  }
+
+  private static func retainMergedRGB32VectorCoverage(_ merged: PSDChannelReader,
+    document: inout CraftDocument, remainingHeapBytes: Int
+  ) throws {
+    guard let source = mergedRGB32VectorSource(in: document), source.vector.importedCoverage == nil else { return }
+    let (index, layer, pathMask, raster) = source
+    var vector = pathMask
+    let width = document.width, height = document.height
     let region = try VectorPathGeometry.filledRegion(vector.path)
     let outline = region.path.boundingBoxOfPath
     let observed = IntRect(x: layer.x, y: layer.y, width: raster.width, height: raster.height)
       .clipped(toWidth: width, height: height)
-    // Missing coverage under a clipped raster or outside the saved canvas
-    // must remain editable. Retain the channel only when the entire outline is observable.
-    guard !outline.isNull, !outline.isEmpty,
-      outline.minX >= Double(observed.x), outline.minY >= Double(observed.y),
-      outline.maxX <= Double(observed.x + observed.width), outline.maxY <= Double(observed.y + observed.height)
-    else { return }
-    let left = Int(floor(outline.minX)), top = Int(floor(outline.minY))
-    let right = Int(ceil(outline.maxX)), bottom = Int(ceil(outline.maxY))
+    guard !outline.isNull, !outline.isEmpty else { return }
+    let fullLeft = Int(floor(outline.minX)), fullTop = Int(floor(outline.minY))
+    let fullRight = Int(ceil(outline.maxX)), fullBottom = Int(ceil(outline.maxY))
+    let left = max(fullLeft, observed.x), top = max(fullTop, observed.y)
+    let right = min(fullRight, observed.x + observed.width)
+    let bottom = min(fullBottom, observed.y + observed.height)
     let w = right - left, h = bottom - top
-    guard storageBytes(width: w, height: h) + 2 * w * h <= remainingHeapBytes else { return }
-    let witness = try VectorRasterizer.coverageBytes(region, width: w, height: h,
-      origin: PathPoint(Double(left), Double(top)))
+    guard w > 0, h > 0 else { return }
+    var incomplete = left != fullLeft || top != fullTop || right != fullRight || bottom != fullBottom
+    let stride = w + 2
+    guard storageBytes(width: w, height: h) + 2 * stride * (h + 2) <= remainingHeapBytes else { return }
+    let witness = try VectorRasterizer.coverageBytes(region, width: stride, height: h + 2,
+      origin: PathPoint(Double(left - 1), Double(top - 1)))
     let exterior: UInt8 = region.inverted ? 255 : 0
-    func pathByte(_ x: Int, _ y: Int) -> UInt8 {
-      x < 0 || y < 0 || x >= w || y >= h ? exterior : witness[y * w + x]
-    }
+    func pathByte(_ x: Int, _ y: Int) -> UInt8 { witness[(y + 1) * stride + x + 1] }
     let outside: Float = region.inverted ? 1 : 0
     var samples = try Surface(width: w, height: h, depth: .f32, fill: Pixel(outside, outside, outside))
     let byteToFloat = Float(1) / 255
@@ -1371,6 +1380,7 @@ public enum PSDCodec {
         (-1...1).allSatisfy { dx in pathByte(x + dx, y + dy) == value }
       }
     }
+    var observedSamples = false
     try merged.discardRows(3 * height)
     for y in 0..<height {
       try Task.checkCancellation()
@@ -1391,9 +1401,15 @@ public enum PSDCodec {
         if sourceAlpha == 0 {
           // A transparent source hides the mask. Geometry can still prove a
           // solid sample away from an edge, where byte recovery is unnecessary.
-          guard value == 0, awayFromEdge(approximate, x: localX, y: localY) else { return }
+          guard value == 0 else { return }
+          guard awayFromEdge(approximate, x: localX, y: localY) else {
+            samples.setPixel(x: localX, y: localY, .clear)
+            incomplete = true
+            continue
+          }
           byte = approximate
         } else {
+          observedSamples = true
           let scaled = Double(value) * 255 / (Double(sourceAlpha) * Double(opacity))
           guard scaled < 255.5 else { return }
           byte = UInt8(scaled.rounded())
@@ -1411,8 +1427,9 @@ public enum PSDCodec {
         }
       }
     }
+    guard observedSamples else { return }
     vector.importedCoverage = .init(samples: samples, x: left, y: top, outside: outside,
-      canvasWidth: width, canvasHeight: height)
+      canvasWidth: width, canvasHeight: height, extent: incomplete ? .cropped : nil)
     document.layers[index].vectorMask = vector
   }
 
@@ -2706,6 +2723,11 @@ public enum PSDCodec {
       mergedTransparency = try maximizeCompatibility && gray32Composite?.hasOpaqueBackground != true
         && PSDAuxiliaryChannels.mergedTransparency(doc)
     }
+    let vectorPreviewLayerID: UUID? = if includeComposite, maximizeCompatibility, mergedTransparency,
+      let source = mergedRGB32VectorSource(in: doc),
+      source.vector.savedCoverage(in: doc)?.hasPartialRGB32Samples == true {
+      source.layer.id
+    } else { nil }
     let exportSpace = try doc.modeDescriptor.flatMap { CGColorSpace(iccData: $0.profile as CFData) } ?? ColorManagement.space(for: doc)
     var entries: [(Layer, Int)] = []
     let indexedChildren = Dictionary(grouping: doc.layers, by: \.parentID)
@@ -2756,6 +2778,7 @@ public enum PSDCodec {
     let preserved = try PSDImageResources.preserved(retainedResources,preservingLayerLinks:true)
     resources.data = try PSDVanishingPoint.applying(to:preserved,document:doc)
     if !maximizeCompatibility { resources.data.append(PSDImageResources.versionInfo(hasRealMergedData: false)) }
+    else if vectorPreviewLayerID != nil { resources.data.append(PSDImageResources.versionInfo(hasRealMergedData: true)) }
     if let compResource = compOutput.resource { resources.data.append(compResource) }
     resources.data.append(try PSDAuxiliaryChannels.resources(doc,
       first: colorChannels + (mergedTransparency ? 1 : 0), leadingTransparency: mergedTransparency))
@@ -2820,7 +2843,9 @@ public enum PSDCodec {
     let recordsLength = try output.reserveLength(format.sectionLengthBytes)
     let recordsStart = output.count
     var channelLengthOffsets: [[Int]] = []
-    let maskPlans = try entries.map { layer, _ in try PSDMaskExport.plan(for: layer, in: doc) }
+    let maskPlans = try entries.map { layer, _ in
+      try PSDMaskExport.plan(for: layer, in: doc, preservePartialInMergedAlpha: layer.id == vectorPreviewLayerID)
+    }
     // TIFF's external merged raster describes transparency with ExtraSamples and MTrn.
     // A negative PSD layer count would consume its first extra sample as opacity.
     try records.n(includeComposite && mergedTransparency ? -entries.count : entries.count, 2)

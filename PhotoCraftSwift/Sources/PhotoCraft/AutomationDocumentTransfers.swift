@@ -129,6 +129,7 @@ extension AutomationService {
         "mergedSelectionMaskCoverageVersion": ImportedVectorMaskCoverage.mergedSelectionArchiveVersion,
         "opaqueRasterMaskCoverageVersion": ImportedVectorMaskCoverage.opaqueRasterMaskArchiveVersion,
         "overlappingMaskCoverageVersion": ImportedVectorMaskCoverage.overlappingMaskArchiveVersion,
+        "partialRGB32VectorMaskCoverageVersion": ImportedVectorMaskCoverage.partialRGB32ArchiveVersion,
         "downloadDefaultVersion": 10,
         "downloadVersionHeader": [
           "name": "X-Photato-Archive-Version", "required": false,

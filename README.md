@@ -23,9 +23,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 995.** Recover curved masks on placed RGB32 layers. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_995.md).
+**Development alpha — source build 996.** Preserve observable coverage on clipped RGB32 masks. [Validation](PhotoCraftSwift/docs/SOURCE_PUBLICATION_996.md).
 
-**Development progress.** 25d 18h 37m 57s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 25d 18h 53m 30s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 

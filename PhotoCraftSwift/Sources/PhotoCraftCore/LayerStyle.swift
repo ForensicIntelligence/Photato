@@ -176,6 +176,9 @@ public struct LayerStyle: Codable, Equatable, Sendable {
 extension CraftDocument {
   public var requiresLayerStylesArchive: Bool { layers.contains { $0.style != nil } }
   public var minimumArchiveVersion: Int {
+    if layers.contains(where: { $0.vectorMask?.importedCoverage?.hasPartialRGB32Samples == true }) {
+      return ImportedVectorMaskCoverage.partialRGB32ArchiveVersion
+    }
     if layers.contains(where: { $0.vectorMask?.importedCoverage?.mergedSelection?.containsIntervals == true }) {
       return ImportedVectorMaskCoverage.overlappingMaskArchiveVersion
     }

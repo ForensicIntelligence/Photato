@@ -62,9 +62,13 @@ extension PSDMaskExport {
     let channels: [Channel]
   }
 
-  static func plan(for layer: Layer, in document: CraftDocument) throws -> Plan {
+  static func plan(for layer: Layer, in document: CraftDocument, preservePartialInMergedAlpha: Bool = false)
+    throws -> Plan
+  {
     let vector = layer.vectorMask
     let mask = layer.mask
+    // Preserve the incomplete mask in the same editable layout Photoshop saves.
+    if preservePartialInMergedAlpha { return Plan(data: Data(), channels: []) }
     var record = PSDWriter()
     let deepRGBFolder = layer.group?.passThrough == true && document.depth != .u8 && document.colorMode == .rgb
     let floatFolder = vector.map { VectorRasterizer.usesRGB32FolderMath($0, on: layer, in: document) } ?? false
@@ -75,7 +79,12 @@ extension PSDMaskExport {
       return try VectorRasterizer.folderRectangleCoverage(vector.path, in: document)
     }
 
-    if mask == nil, let vector, let generated = vector.rawCoverage(in: document) ?? rectangle {
+    let completed = try (mask == nil ? vector : nil).flatMap { vector in
+      try vector.savedCoverage(in: document).flatMap {
+        try VectorRasterizer.completePartialRGB32Mask($0, vector: vector, document: document)
+      }
+    }
+    if mask == nil, let vector, let generated = vector.rawCoverage(in: document) ?? completed ?? rectangle {
       // RGB16 and RGB32 vector-only folders omit the generated plane at default
       // settings. Edited Density or Feather retains the unfiltered plane.
       if deepRGBFolder && vector.density == 1 && vector.feather == 0 {

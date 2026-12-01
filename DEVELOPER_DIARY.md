@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **995** · The 10 most recent entries, newest first.
+Source build **996** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 996 — Preserve observable coverage on clipped RGB32 masks
+
+Clipped and partly transparent RGB32 pixel layers can keep the vector-mask samples visible in the saved Photoshop composite. The editable path supplies coverage at missing positions. The native format marks that distinction.
+
+Both optimized architectures matched all 215,424 reference pixels across twelve Photoshop documents on opening and after rasterizing. Independent reads confirmed all 861,696 pixels in 48 editable or rasterized PSD and PSB exports.
+
+The two partial-coverage references leave 840 samples beyond the canvas and 27 hidden by transparent source pixels. Those positions use the editable path. The existing APIs negotiate native archive version 126 for this coverage.
+
+Both Mac architectures passed 1,004 selected checks. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `75ae3968e17c9619771a5706755fa3aa6725d58eec063ea1ecab8764ce272873`.
+
+**Development progress.** 25d 18h 53m 30s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-996) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_996.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-12-01 — Step 995 — Recover curved masks on placed RGB32 layers
 
@@ -119,17 +133,3 @@ Both optimized Mac slices passed 991 selected checks. The signed Universal macOS
 **Development progress.** 25d 15h 57m 31s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-987) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_987.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-12-01 — Step 986 — Preview grouped and clipped layers during Shape Blur
-
-Shape Blur now previews eligible groups and clipping layers before Apply.
-
-The early viewport shows nested isolated and Pass Through raster groups with their masks, group opacity, and clipping order. The AppKit tests compare the preview with Apply at all three RGB depths. The RGB32 test also checks a mask outside the viewport that changes the visible result.
-
-Grouped preview output was checked against Photato Apply. Photoshop output for the grouped operation remains open. Both optimized architectures still match all 12,590,081 pixels in the separate Photoshop concave L reference.
-
-Both optimized Mac slices passed 988 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `40106784c615901aa96cf953727417345838e647bf148917db38f1530a7814fd`.
-
-**Development progress.** 25d 15h 37m 28s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-986) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_986.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

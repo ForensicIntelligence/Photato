@@ -277,23 +277,31 @@ extension ImportedVectorMaskCoverage {
   }
 
   /// Replace only samples the PSD actually preserved before feather and density.
-  func overlay(on generated: Surface, atX originX: Int, y originY: Int) throws -> Surface {
+  func overlay(on source: Surface, atX originX: Int, y originY: Int, preparation: IntRect? = nil) throws -> Surface {
+    let generated = try hasPartialRGB32Samples ? source.quantizedStoredDepth(.f32) : source
     let window = IntRect(x: originX, y: originY, width: generated.width, height: generated.height)
-    let region = overlap(with: window)
+    var region = overlap(with: window)
+    if let preparation {
+      let left = max(region.x, preparation.x), top = max(region.y, preparation.y)
+      let right = min(region.x + region.width, preparation.x + preparation.width)
+      let bottom = min(region.y + region.height, preparation.y + preparation.height)
+      region = IntRect(x: left, y: top, width: right - left, height: bottom - top)
+    }
     guard region.width > 0, region.height > 0 else { return generated }
 
     let offsetX = originX - x, offsetY = originY - y
     let excluded: IntRect?
     if case .excluding(let hole) = extent { excluded = hole } else { excluded = nil }
-    if region.width == generated.width && region.height == generated.height && excluded == nil {
+    if region.width == generated.width && region.height == generated.height && excluded == nil && !hasPartialRGB32Samples {
       return try samples.cropped(to: IntRect(x: offsetX, y: offsetY,
         width: region.width, height: region.height))
     }
     return try generated.compositingPixels(in: region) { x, y, fallback in
       let sourceX = x + offsetX, sourceY = y + offsetY
       if excluded?.contains(sourceX, sourceY) == true { return nil }
-      let saved = samples.pixel(x: sourceX, y: sourceY).r
-      return saved == fallback.r ? nil : Pixel(saved, saved, saved)
+      let saved = samples.pixel(x: sourceX, y: sourceY)
+      if hasPartialRGB32Samples && saved.a == 0 { return nil }
+      return saved.r.bitPattern == fallback.r.bitPattern ? nil : Pixel(saved.r, saved.r, saved.r)
     }
   }
 }
@@ -398,9 +406,12 @@ public struct LayerMaskSampler: Sendable {
       }
       partialSelection = resolved
     }
-    if let imported, imported.extent == nil {
-      vector = MaskSampler(vectorCoverage: imported.samples, mask: mask, x: imported.x, y: imported.y,
-        outside: imported.outside, rgb8: rgb8,
+    let completed = try imported.flatMap {
+      try VectorRasterizer.completePartialRGB32Mask($0, vector: mask, document: document, viewport: vectorViewport)
+    }
+    if let prepared = completed ?? imported, prepared.extent == nil {
+      vector = MaskSampler(vectorCoverage: prepared.samples, mask: mask, x: prepared.x, y: prepared.y,
+        outside: prepared.outside, rgb8: rgb8,
         usesRGB32FolderMath: usesRGB32FolderMath)
       return
     }
@@ -625,6 +636,36 @@ extension VectorRasterizer {
     return true
   }
 
+  /// Fill unobserved RGB32 samples from the editable path. The stored mask
+  /// keeps its original coverage and can be reused after Density or Feather edits.
+  static func completePartialRGB32Mask(_ captured: ImportedVectorMaskCoverage, vector: VectorMask,
+    document: CraftDocument, viewport: IntRect? = nil
+  ) throws -> ImportedVectorMaskCoverage? {
+    guard captured.hasPartialRGB32Samples else { return nil }
+    let region = try VectorPathGeometry.filledRegion(vector.path)
+    let outline = region.path.boundingBoxOfPath
+    guard !outline.isNull, !outline.isEmpty else { return nil }
+    let x = Int(floor(outline.minX)), y = Int(floor(outline.minY))
+    let path = IntRect(x: x, y: y, width: Int(ceil(outline.maxX)) - x, height: Int(ceil(outline.maxY)) - y)
+    let observed = IntRect(x: captured.x, y: captured.y, width: captured.samples.width, height: captured.samples.height)
+    guard let bounds = try LayerLayout.union([path, observed]),
+      bounds.width <= Surface.maxDimension, bounds.height <= Surface.maxDimension
+    else { return nil }
+    let outside = captured.outside
+    let template = try Surface(width: bounds.width, height: bounds.height, fill: Pixel(outside, outside, outside))
+    let origin = PathPoint(Double(bounds.x), Double(bounds.y))
+    let margin = Int(MaskSampler.featherDamageRadius(vector.feather)) + 2
+    let work = viewport.map {
+      IntRect(x: $0.x - bounds.x - margin, y: $0.y - bounds.y - margin,
+        width: $0.width + 2 * margin, height: $0.height + 2 * margin)
+        .clipped(toWidth: bounds.width, height: bounds.height)
+    }
+    let pathSamples = try pagedCoverage(region, template: template, origin: origin, window: work)
+    let samples = try captured.overlay(on: pathSamples, atX: bounds.x, y: bounds.y, preparation: work)
+    return ImportedVectorMaskCoverage(samples: samples, x: bounds.x, y: bounds.y, outside: outside,
+      canvasWidth: document.width, canvasHeight: document.height)
+  }
+
   private static func rasterizedMask(_ vector: VectorMask, on layer: Layer,
     in document: CraftDocument) throws -> (Surface, MaskProperties)
   {
@@ -635,8 +676,9 @@ extension VectorRasterizer {
     let rgb8 = document.colorMode == .rgb && document.depth == .u8
     let usesRGB32FolderMath = Self.usesRGB32FolderMath(vector, on: layer, in: document)
     let regeneratesRGB32 = usesRGB32RasterVectorMath(layer, in: document)
-    let imported = try vector.savedCoverage(in: document)
-      ?? (usesRGB32FolderMath ? folderRectangleCoverage(vector.path, in: document) : nil)
+    let captured = vector.savedCoverage(in: document)
+    let imported = try captured.flatMap { try completePartialRGB32Mask($0, vector: vector, document: document) }
+      ?? captured ?? (usesRGB32FolderMath ? folderRectangleCoverage(vector.path, in: document) : nil)
       ?? (regeneratesRGB32 && vector.feather > 0 ? makeRGB32FeatherSource(vector, in: document) : nil)
     let region = try regeneratesRGB32
       ? VectorPathGeometry.componentMergeRegion(vector.path) : VectorPathGeometry.filledRegion(vector.path)

@@ -90991,6 +90991,1158 @@
         "outputAudit",
         "PlacedHole-editable.psd"
       ]
+    },
+    {
+      "id": "build996-rgb32-clippedmask-baked.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "baked",
+        "reference": "ClippedMask"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "d4acb542af961983a5e7577f1a989a523700ae7a9b83cbcbc7a4137c1df626ea",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "ClippedMask-baked.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-clippedmask-baked.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "baked",
+        "reference": "ClippedMask"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "d4acb542af961983a5e7577f1a989a523700ae7a9b83cbcbc7a4137c1df626ea",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "ClippedMask-baked.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-clippedmask-editable.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "editable",
+        "reference": "ClippedMask"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "d4acb542af961983a5e7577f1a989a523700ae7a9b83cbcbc7a4137c1df626ea",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "ClippedMask-editable.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-clippedmask-editable.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "editable",
+        "reference": "ClippedMask"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "d4acb542af961983a5e7577f1a989a523700ae7a9b83cbcbc7a4137c1df626ea",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "ClippedMask-editable.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-hiddensibling-baked.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "baked",
+        "reference": "HiddenSibling"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "2666587a14ebc74e77ec181f2eb3ac936773b95ab7c21cfe8cddc7761e57c6b1",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "HiddenSibling-baked.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-hiddensibling-baked.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "baked",
+        "reference": "HiddenSibling"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "2666587a14ebc74e77ec181f2eb3ac936773b95ab7c21cfe8cddc7761e57c6b1",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "HiddenSibling-baked.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-hiddensibling-editable.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "editable",
+        "reference": "HiddenSibling"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "2666587a14ebc74e77ec181f2eb3ac936773b95ab7c21cfe8cddc7761e57c6b1",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "HiddenSibling-editable.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-hiddensibling-editable.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "editable",
+        "reference": "HiddenSibling"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "2666587a14ebc74e77ec181f2eb3ac936773b95ab7c21cfe8cddc7761e57c6b1",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "HiddenSibling-editable.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-inverseplaced-baked.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "baked",
+        "reference": "InversePlaced"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "8c13dc35d3c95f35395a670b9806be753aaf710f9daf51ede11cd262a603ecf4",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "InversePlaced-baked.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-inverseplaced-baked.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "baked",
+        "reference": "InversePlaced"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "8c13dc35d3c95f35395a670b9806be753aaf710f9daf51ede11cd262a603ecf4",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "InversePlaced-baked.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-inverseplaced-editable.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "editable",
+        "reference": "InversePlaced"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "8c13dc35d3c95f35395a670b9806be753aaf710f9daf51ede11cd262a603ecf4",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "InversePlaced-editable.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-inverseplaced-editable.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "editable",
+        "reference": "InversePlaced"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "8c13dc35d3c95f35395a670b9806be753aaf710f9daf51ede11cd262a603ecf4",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "InversePlaced-editable.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-offcanvaslayer-baked.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "baked",
+        "reference": "OffCanvasLayer"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "e1dd71d55b82ba83b651f781633daa331a26f056cda33b492e9c01e5b869e5ba",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "OffCanvasLayer-baked.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-offcanvaslayer-baked.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "baked",
+        "reference": "OffCanvasLayer"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "e1dd71d55b82ba83b651f781633daa331a26f056cda33b492e9c01e5b869e5ba",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "OffCanvasLayer-baked.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-offcanvaslayer-editable.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "editable",
+        "reference": "OffCanvasLayer"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "e1dd71d55b82ba83b651f781633daa331a26f056cda33b492e9c01e5b869e5ba",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "OffCanvasLayer-editable.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-offcanvaslayer-editable.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "editable",
+        "reference": "OffCanvasLayer"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "e1dd71d55b82ba83b651f781633daa331a26f056cda33b492e9c01e5b869e5ba",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "OffCanvasLayer-editable.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-opacity-baked.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "baked",
+        "reference": "Opacity"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "4eaa14d2e7e6d2850963e85448ebad25c28eb9a22d8237f089ae0434c7532065",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "Opacity-baked.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-opacity-baked.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "baked",
+        "reference": "Opacity"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "4eaa14d2e7e6d2850963e85448ebad25c28eb9a22d8237f089ae0434c7532065",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "Opacity-baked.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-opacity-editable.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "editable",
+        "reference": "Opacity"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "4eaa14d2e7e6d2850963e85448ebad25c28eb9a22d8237f089ae0434c7532065",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "Opacity-editable.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-opacity-editable.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "editable",
+        "reference": "Opacity"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "4eaa14d2e7e6d2850963e85448ebad25c28eb9a22d8237f089ae0434c7532065",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "Opacity-editable.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placed-baked.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "baked",
+        "reference": "Placed"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "4e7e078d95d0ac7f09832427edce849b2f0df46f853c29ba7b227147026e59fc",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "Placed-baked.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placed-baked.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "baked",
+        "reference": "Placed"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "4e7e078d95d0ac7f09832427edce849b2f0df46f853c29ba7b227147026e59fc",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "Placed-baked.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placed-editable.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "editable",
+        "reference": "Placed"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "4e7e078d95d0ac7f09832427edce849b2f0df46f853c29ba7b227147026e59fc",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "Placed-editable.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placed-editable.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "editable",
+        "reference": "Placed"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "4e7e078d95d0ac7f09832427edce849b2f0df46f853c29ba7b227147026e59fc",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "Placed-editable.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placedcolour-baked.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "baked",
+        "reference": "PlacedColour"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "a40552159326c69198340124ca885b47891af3ef5a0d692c321b2330bee202c8",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "PlacedColour-baked.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placedcolour-baked.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "baked",
+        "reference": "PlacedColour"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "a40552159326c69198340124ca885b47891af3ef5a0d692c321b2330bee202c8",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "PlacedColour-baked.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placedcolour-editable.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "editable",
+        "reference": "PlacedColour"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "a40552159326c69198340124ca885b47891af3ef5a0d692c321b2330bee202c8",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "PlacedColour-editable.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placedcolour-editable.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "editable",
+        "reference": "PlacedColour"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "a40552159326c69198340124ca885b47891af3ef5a0d692c321b2330bee202c8",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "PlacedColour-editable.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placedgraded-baked.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "baked",
+        "reference": "PlacedGraded"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "ea27f412bf167adccce460ededea2b575c23db322268df4d94fc7fb91d32dfe4",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "PlacedGraded-baked.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placedgraded-baked.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "baked",
+        "reference": "PlacedGraded"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "ea27f412bf167adccce460ededea2b575c23db322268df4d94fc7fb91d32dfe4",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "PlacedGraded-baked.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placedgraded-editable.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "editable",
+        "reference": "PlacedGraded"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "ea27f412bf167adccce460ededea2b575c23db322268df4d94fc7fb91d32dfe4",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "PlacedGraded-editable.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placedgraded-editable.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "editable",
+        "reference": "PlacedGraded"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "ea27f412bf167adccce460ededea2b575c23db322268df4d94fc7fb91d32dfe4",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "PlacedGraded-editable.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placedgradedopacity-baked.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "baked",
+        "reference": "PlacedGradedOpacity"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "1d7dae9e5b2cde5cf53a516caace07c950526c678246611cb843ec40e47de36c",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "PlacedGradedOpacity-baked.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placedgradedopacity-baked.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "baked",
+        "reference": "PlacedGradedOpacity"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "1d7dae9e5b2cde5cf53a516caace07c950526c678246611cb843ec40e47de36c",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "PlacedGradedOpacity-baked.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placedgradedopacity-editable.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "editable",
+        "reference": "PlacedGradedOpacity"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "1d7dae9e5b2cde5cf53a516caace07c950526c678246611cb843ec40e47de36c",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "PlacedGradedOpacity-editable.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placedgradedopacity-editable.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "editable",
+        "reference": "PlacedGradedOpacity"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "1d7dae9e5b2cde5cf53a516caace07c950526c678246611cb843ec40e47de36c",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "PlacedGradedOpacity-editable.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placedhole-baked.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "baked",
+        "reference": "PlacedHole"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "2993ad4c6b35dd7e043f4fc9946e994fbc3b05e084338c86e8528c0f3a60a2b7",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "PlacedHole-baked.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placedhole-baked.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "baked",
+        "reference": "PlacedHole"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "2993ad4c6b35dd7e043f4fc9946e994fbc3b05e084338c86e8528c0f3a60a2b7",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "PlacedHole-baked.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placedhole-editable.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "editable",
+        "reference": "PlacedHole"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "2993ad4c6b35dd7e043f4fc9946e994fbc3b05e084338c86e8528c0f3a60a2b7",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "PlacedHole-editable.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-placedhole-editable.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "editable",
+        "reference": "PlacedHole"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "2993ad4c6b35dd7e043f4fc9946e994fbc3b05e084338c86e8528c0f3a60a2b7",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "PlacedHole-editable.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-reciprocalopacity48-baked.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "baked",
+        "reference": "ReciprocalOpacity48"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "2e843ed36dd00c263cea68a55b36a47941907b8812d93415e9abb2056247fc77",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "ReciprocalOpacity48-baked.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-reciprocalopacity48-baked.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "baked",
+        "reference": "ReciprocalOpacity48"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "2e843ed36dd00c263cea68a55b36a47941907b8812d93415e9abb2056247fc77",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "ReciprocalOpacity48-baked.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-reciprocalopacity48-editable.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "editable",
+        "reference": "ReciprocalOpacity48"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "2e843ed36dd00c263cea68a55b36a47941907b8812d93415e9abb2056247fc77",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "ReciprocalOpacity48-editable.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-reciprocalopacity48-editable.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "editable",
+        "reference": "ReciprocalOpacity48"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "2e843ed36dd00c263cea68a55b36a47941907b8812d93415e9abb2056247fc77",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "ReciprocalOpacity48-editable.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-transparentedge-baked.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "baked",
+        "reference": "TransparentEdge"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "13d5be1f8d1eacea6eb6373db48d48683ed25bcdd3e80b9a7aa2119531e39ffd",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "TransparentEdge-baked.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-transparentedge-baked.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "baked",
+        "reference": "TransparentEdge"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "13d5be1f8d1eacea6eb6373db48d48683ed25bcdd3e80b9a7aa2119531e39ffd",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "TransparentEdge-baked.psd"
+      ]
+    },
+    {
+      "id": "build996-rgb32-transparentedge-editable.psb",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "editable",
+        "reference": "TransparentEdge"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "13d5be1f8d1eacea6eb6373db48d48683ed25bcdd3e80b9a7aa2119531e39ffd",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "TransparentEdge-editable.psb"
+      ]
+    },
+    {
+      "id": "build996-rgb32-transparentedge-editable.psd",
+      "build": 996,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster with a curved vector mask.",
+      "photatoReference": "An independent PSD/PSB reader verified the merged RGBA words after native editable or rasterized export.",
+      "source": "Owned 136 \u00d7 132 layered RGB32 Photoshop document.",
+      "settings": {
+        "width": 136,
+        "height": 132,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "editable",
+        "reference": "TransparentEdge"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "13d5be1f8d1eacea6eb6373db48d48683ed25bcdd3e80b9a7aa2119531e39ffd",
+      "receipt": "SOURCE_PUBLICATION_996.json",
+      "receiptResult": [
+        "outputAudit",
+        "TransparentEdge-editable.psd"
+      ]
     }
   ]
 }

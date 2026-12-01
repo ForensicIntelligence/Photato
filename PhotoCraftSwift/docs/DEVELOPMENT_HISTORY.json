@@ -12221,6 +12221,13 @@
       "link": "DEVLOG.md#dev-step-995",
       "section_sha256": "d32c290aff07f3b27a72c7bfcae129d9749d89d81646520f212b4fc54f71cac2",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-996",
+      "title": "2026-12-01 \u2014 Step 996 \u2014 Preserve observable coverage on clipped RGB32 masks",
+      "link": "DEVLOG.md#dev-step-996",
+      "section_sha256": "2987a5463a20041ffc9dc7acdd68faffb03acc4f10658f99a2946235bc11d491",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -15056,8 +15063,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "157083d4b38ae45f681a41d268ebf6405ddb6a043ff398b4daae606af81df03c",
-      "bytes": 205871,
+      "sha256": "54d97e5b7087be8bbf8cd77b727777a7a1858ae1f5911cde914a40604f2870cf",
+      "bytes": 205879,
       "rolling_current_snapshot": false
     },
     {
@@ -16778,8 +16785,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "987695b651afea94b103ddda8d659da41bfaa9d032f8d988d1d5940e7389e2ad",
-      "bytes": 829061,
+      "sha256": "d0d789f38dfd898271da88ffce3f44c7290f2a713f553067e59307352cb46e0c",
+      "bytes": 829481,
       "rolling_current_snapshot": false
     },
     {
@@ -17720,8 +17727,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "6700198c23ac4cf9c2db33cdac85dbd3995be18c09bfd6f3d8f1cbca2133efdb",
-      "bytes": 249792,
+      "sha256": "d2031eef454d77168396c421507012cee148d60bac1052be4cde2fb10a02c494",
+      "bytes": 249808,
       "rolling_current_snapshot": false
     },
     {
@@ -17798,14 +17805,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "bed420f49142fd75be420c200556cf87806af45f570105482cb97480f4f4e534",
-      "bytes": 1335233,
+      "sha256": "cab8bb11db497a060b9525e1d540a4e2e1a7611a3c5d6501337ae656cdcc1275",
+      "bytes": 1336551,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "5651ef400a8e6a324d07bd229d3d7c2b8dd36d51ed9cb79b21efae241bb360e0",
-      "bytes": 5543959,
+      "sha256": "4ca80e047d7e3fcdf13c188b376c558159f94ef31c7e148df66044171b8596f1",
+      "bytes": 5545319,
       "rolling_current_snapshot": false
     },
     {
@@ -20954,14 +20961,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "1dea8b9bab720d762e00a69090a7e33a7d310dd94951c49cc881cab03b1a1392",
-      "bytes": 12478,
+      "sha256": "5f5e250a5fb550da8e47b5629c9b8a582f3fc44fa4f2ba765e37b8b88411f6ce",
+      "bytes": 12766,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "f2b06937767630ef39c86c3d814be4a9fe58c96bbaab73a70743a4d8bfdf80f5",
-      "bytes": 3955784,
+      "sha256": "ffabb0909a4d5e3a4c7bf88497e3ec952d6a6a0370046f37afa134e6e7b9cc42",
+      "bytes": 4000004,
       "rolling_current_snapshot": false
     },
     {
@@ -27643,6 +27650,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_996.json",
+      "sha256": "16344c5a68819bae3fe1ed48eab0ddb62a8485e7993799cff050d350315d80ee",
+      "bytes": 27542,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_996.md",
+      "sha256": "744e5fac0951f22ba78ae3fb94df8a5b6df0f7cf14402f09efd70b7a63f54c17",
+      "bytes": 1172,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -28202,8 +28221,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "9f2084fca63dab59f193305bde96e04f9b7e8a18e31a3a172a37baae86649a24",
-      "bytes": 560181,
+      "sha256": "f84da9c9de5fd08b7352ef23512bdbc74fe53275c283747b355fbec0d353cead",
+      "bytes": 560479,
       "rolling_current_snapshot": false
     },
     {
@@ -30716,8 +30735,8 @@
     }
   ],
   "counts": {
-    "milestones": 995,
-    "evidence_files": 2612,
+    "milestones": 996,
+    "evidence_files": 2614,
     "logs": 0,
     "missing_explicit_references": 704
   }
