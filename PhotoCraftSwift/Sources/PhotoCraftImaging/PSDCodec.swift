@@ -1925,6 +1925,12 @@ public enum PSDCodec {
 
     var alphaBounds = [(UInt8, UInt8)](repeating: (0, 255), count: steps.count)
     var low = observedAlpha, high = observedAlpha
+    if let groupOpacity {
+      // Invert the folder's rounded alpha weight before inverting its layers.
+      let groupedAlpha = Int(observedAlpha) - groupOpacity.backdropAlpha(groupBackdrop)
+      (low, high) = unscaleMaskAlpha(lower: groupedAlpha, upper: groupedAlpha, by: groupOpacity.opacity)
+      guard low <= high else { return nil }
+    }
     for index in steps.indices.reversed() {
       alphaBounds[index] = (low, high)
       let step = steps[index]
@@ -2128,7 +2134,6 @@ public enum PSDCodec {
     if let stack = Renderer.passThroughRGB8RasterStack(document) {
       var projected = stack.document
       if let attenuation = stack.attenuation {
-        guard try stack.hasOpaqueBackdrop() else { return }
         let targets = projected.layers.indices.filter { projected.layers[$0].vectorMask?.importedCoverage?.extent != nil }
         guard targets.allSatisfy({ $0 >= attenuation.firstGroupedLayer }) else { return }
         if !targets.isEmpty {

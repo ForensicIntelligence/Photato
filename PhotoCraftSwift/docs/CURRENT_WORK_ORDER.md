@@ -1,6 +1,6 @@
 **Output acceptance.** Require more than 99% exact agreement against the same Photoshop 2026 operation under matched conditions. Check the whole output and the affected area in raster comparisons. Rebuild and retest operations that fall below the threshold. [Output audit and cases](OUTPUT_PARITY_AUDIT.md).
 
-**Raster transform and filter coverage.** Build 951 matches reduced-opacity Pass Through groups over opaque layers. Continue validating translucent underlays and exact editable edges. [Qualification](SOURCE_PUBLICATION_951.md)
+**Raster transform and filter coverage.** Build 952 matches merged colour and alpha for reduced-opacity Pass Through groups over transparent and translucent backdrops. Continue validating additional group arrangements and exact editable edges. [Qualification](SOURCE_PUBLICATION_952.md)
 
 **Shape Blur output audit.** Continue with independent curved and narrow presets, 16-bit samples, and the remaining antialiased edges. Compare editable layers and stored previews independently. Panel appearance and saved workspace checks remain open. [Build 900 qualification](SOURCE_PUBLICATION_900.md).
 

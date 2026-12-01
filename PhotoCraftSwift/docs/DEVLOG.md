@@ -970,7 +970,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 949 | 2026-11-30 | [Build Photato inside the Xcode script sandbox](#dev-step-949) |
 | 950 | 2026-11-30 | [Preserve editable masks in nested Pass Through folders](#dev-step-950) |
 | 951 | 2026-11-30 | [Preserve editable masks at reduced folder opacity](#dev-step-951) |
+| 952 | 2026-11-30 | [Keep folder masks editable over transparency](#dev-step-952) |
 <!-- history-index:end -->
+
+<a id="dev-step-952"></a>
+
+## 2026-11-30 — Step 952 — Keep folder masks editable over transparency
+
+Photato preserves editable masks in reduced-opacity Pass Through folders over translucent layers and transparency.
+
+Both Mac architectures matched all 23,240 merged colour and alpha pixels in each of 60 Photoshop PSD and PSB comparisons. The samples cover opacity at 33%, 57%, and 80%, with each of the three child masks rasterized separately and together.
+
+The affected child-mask regions matched at least 99.790%. Individual differences are at most one byte. The group-end visibility flag, additional group arrangements and exact editable mask bytes remain open in this build.
+
+Both optimized Mac slices passed 924 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `28904e3700318899cc89ff1be8f1f317a9e0c3732d459dfa9c1f4171ccf79a71`.
+
+**Development progress.** 25d 5h 26m 21s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-952) · [Qualification](SOURCE_PUBLICATION_952.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-951"></a>
 

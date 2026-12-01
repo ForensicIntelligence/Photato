@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 951.** Preserve merged RGB over opaque layers at reduced folder opacity. [Qualification](docs/SOURCE_PUBLICATION_951.md).
+**Source checkpoint 952.** Preserve merged colour and alpha over transparent and translucent backdrops. [Qualification](docs/SOURCE_PUBLICATION_952.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

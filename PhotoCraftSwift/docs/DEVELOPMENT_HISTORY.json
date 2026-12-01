@@ -11913,6 +11913,13 @@
       "link": "DEVLOG.md#dev-step-951",
       "section_sha256": "d8e5bd6b7841dddd32384fd86b81ef337699abf86f9134cedf44abf76db9bbbe",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-952",
+      "title": "2026-11-30 \u2014 Step 952 \u2014 Keep folder masks editable over transparency",
+      "link": "DEVLOG.md#dev-step-952",
+      "section_sha256": "43e0ed791672f6856e3e57cd5c3002b1ea19eda4ef30cddac4f8d90587960271",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14748,8 +14755,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "2b3ccac7a834f6f87afff0a1c69308b8dbaadf5be427a57d61c07cf2090d94c6",
-      "bytes": 205892,
+      "sha256": "d9d30ce356c53191d4d873c227c39a328cdd2119d29443a9ffdd1586c0f7f957",
+      "bytes": 205903,
       "rolling_current_snapshot": false
     },
     {
@@ -17412,8 +17419,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "f1d659e6d49618fd98dd295e1aef25601f367de2a40b791efe459e3331aead38",
-      "bytes": 249796,
+      "sha256": "9947b57f6aa61e3e8967585d58299ac76664388c15d95131c4f844364148d113",
+      "bytes": 249856,
       "rolling_current_snapshot": false
     },
     {
@@ -17490,14 +17497,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "98e04de607479d2017e972c7e296618fbc686ea9aa26e255c377822efa154201",
-      "bytes": 1278840,
+      "sha256": "fdce61c8fb2841d02b05077aaf5c7ce57cf2b828bc7724c66a26e7ff247526ef",
+      "bytes": 1280085,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "39fd341676b8c6e8f08d419c2cc2b7136fe0e65144c2b974d4a4089c66b6102a",
-      "bytes": 5486927,
+      "sha256": "0eb2fb1ecfdce9d265e70fd964c34372d450eccb1713e445e98ddab30421959b",
+      "bytes": 5488161,
       "rolling_current_snapshot": false
     },
     {
@@ -20646,14 +20653,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "66441f5e9f1d495940ff3de9db08486d4197f144e403fceaaa8512888dca39ba",
-      "bytes": 5505,
+      "sha256": "6ee6167743b5c787f6e132cfe707df051899a98727f2ad38a51a94558972d15a",
+      "bytes": 5604,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "14d822db2d6c901a3726f2c9653c8daaf8dc4c252640f7f2ef047fdf75730fe6",
-      "bytes": 371769,
+      "sha256": "c8ee06ec0c21ce8ac74ebfb8e7f088d9bac714ff4d87d41038dec852f48a5622",
+      "bytes": 475089,
       "rolling_current_snapshot": false
     },
     {
@@ -26831,6 +26838,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_952.json",
+      "sha256": "986d148a298352719140814c770cc614a2e205ee938bd418ad987dc0927c9413",
+      "bytes": 1198953,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_952.md",
+      "sha256": "f86194ba2b10d61e07930b45c92933a14a31b751d6a3e31147e41f91fcd91fc9",
+      "bytes": 1151,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -27390,8 +27409,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "2e7bccead652882f6073cf7aa20618f3e93a5ed28eb0e26ee66f2c70308b4de3",
-      "bytes": 552737,
+      "sha256": "6af583f74c78ad7dfc460e3326e60ec76b46f20e1c9f84cf6e4e97fe402b5bb8",
+      "bytes": 552925,
       "rolling_current_snapshot": false
     },
     {
@@ -29904,8 +29923,8 @@
     }
   ],
   "counts": {
-    "milestones": 951,
-    "evidence_files": 2528,
+    "milestones": 952,
+    "evidence_files": 2530,
     "logs": 0,
     "missing_explicit_references": 704
   }

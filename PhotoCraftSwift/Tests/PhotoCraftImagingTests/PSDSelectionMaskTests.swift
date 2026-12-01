@@ -1028,12 +1028,48 @@ extension PSDSelectionMaskTests {
         }
       }
 
-      // An opaque lower root is required. A hidden nonempty backdrop should
-      // leave the document on the normal hierarchical rendering path.
+      // Hiding the root invalidates the proof used to omit the merged alpha plane.
       var noBackdrop = restored
       let lower = try XCTUnwrap(noBackdrop.layers.firstIndex { $0.name == "Owned opaque coordinate grid" })
       noBackdrop.layers[lower].visible = false
       XCTAssertFalse(try Renderer.passThroughRGB8RasterStack(noBackdrop)?.hasOpaqueBackdrop() == true)
+    }
+  }
+
+  func testReducedOpacityPassThroughRetainsMergedAlphaAndEditableMasks() throws {
+    let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    for backdrop in ["Transparent", "Translucent"] {
+      for percent in [33, 57, 80] {
+        let label = "\(backdrop)\(percent)"
+        let input = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-Group-Opacity-\(label).psd"))
+        let rasterized = try Data(contentsOf: fixtures.appendingPathComponent(
+          "Adobe-Group-Opacity-Rasterized-All-\(label).psd"))
+        let source = try PSDCodec.readPaged(input)
+        let stack = try XCTUnwrap(Renderer.passThroughRGB8RasterStack(source))
+        XCTAssertFalse(try stack.hasOpaqueBackdrop())
+        XCTAssertNotNil(stack.attenuation)
+        let ids = source.layers.compactMap { layer in
+          layer.vectorMask?.importedCoverage?.extent != nil ? layer.id : nil
+        }
+        XCTAssertEqual(ids.count, 3)
+        let restored = try NativeArchive.decode(NativeArchive.encode(source))
+        XCTAssertEqual(restored, source)
+        var flattenedMasks = restored
+        try VectorRasterizer.rasterizeMasks(in: flattenedMasks, layerIDs: Set(ids)).apply(to: &flattenedMasks)
+        XCTAssertEqual(flattenedMasks.layers.filter(\.isGroup), source.layers.filter(\.isGroup))
+        XCTAssertEqual(flattenedMasks.layers.map(\.parentID), source.layers.map(\.parentID))
+        for (document, adobe) in [(restored, input), (flattenedMasks, rasterized)] {
+          let reference = try mergedRGB8(adobe, format: .psd, width: source.width, height: source.height, channels: 4)
+          for format in [PSDFileFormat.psd, .psb] {
+            let output = try PSDCodec.writeRasterLayers(document, compression: .raw, format: format,
+              compositeCompression: format == .psb ? .zipPrediction : .raw)
+            XCTAssertEqual(Int(output[13]), 4)
+            XCTAssertTrue(try mergedRGB8(output, format: format, width: source.width, height: source.height,
+              channels: 4) == reference, "\(label) \(format) merged RGBA")
+          }
+        }
+      }
     }
   }
 }

@@ -140,7 +140,7 @@ public enum NormalLayerComposite {
     return depth == .u8 ? byte : (byte * 32768 + 127) / 255
   }
 
-  private static func clippingAlpha(_ alpha: Float, opacity: Int, depth: PixelDepth) -> Int {
+  package static func clippingAlpha(_ alpha: Float, opacity: Int, depth: PixelDepth) -> Int {
     let maximum = depth == .u8 ? 255 : 32768
     return (working(alpha, depth: depth) * opacity + maximum / 2) / maximum
   }

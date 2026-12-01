@@ -135,13 +135,23 @@ public enum Renderer {
       let firstGroupedLayer: Int
       let opacity: Int
 
+      func backdropAlpha(_ before: Pixel) -> Int {
+        NormalLayerComposite.clippingAlpha(before.a, opacity: 255 - opacity, depth: .u8)
+      }
+
       func apply(before: Pixel, after: Pixel) -> Pixel {
+        let groupAlpha = NormalLayerComposite.clippingAlpha(after.a, opacity: opacity, depth: .u8)
+        // Quantize each alpha contribution before calculating the straight-color weight.
+        let alpha = backdropAlpha(before) + groupAlpha
+        guard alpha > 0 else { return Pixel(before.r, before.g, before.b, 0) }
+        let weight = (groupAlpha * 255 + alpha / 2) / alpha
         func mix(_ a: Float, _ b: Float) -> Float {
-          let lower = Int((a * 255).rounded())
-          let upper = Int((b * 255).rounded())
-          return Float((lower * (255 - opacity) + upper * opacity + 127) / 255) / 255
+          let lower = Int((unit(a) * 255).rounded())
+          let upper = Int((unit(b) * 255).rounded())
+          return Float((lower * (255 - weight) + upper * weight + 127) / 255) / 255
         }
-        return Pixel(mix(before.r, after.r), mix(before.g, after.g), mix(before.b, after.b), 1)
+        return Pixel(mix(before.r, after.r), mix(before.g, after.g), mix(before.b, after.b),
+          Float(alpha) / 255)
       }
     }
 
@@ -149,9 +159,8 @@ public enum Renderer {
     let indices: [Int]
     let attenuation: Attenuation?
 
-    func hasOpaqueBackdrop(facts: CompositionFacts? = nil) throws -> Bool {
+    func hasOpaqueBackdrop() throws -> Bool {
       guard let attenuation, attenuation.firstGroupedLayer > 0, let first = document.layers.first else { return false }
-      if let facts { return try facts.opaqueBase(first) }
       return try RGB32NormalRenderer.hasOpaqueBase(first, document: document)
     }
   }
@@ -423,15 +432,13 @@ public enum Renderer {
       }
       if inputTarget == nil, videoTransitions == nil, let stack = passThroughRGB8RasterStack(d) {
         if let attenuation = stack.attenuation {
-          if try stack.hasOpaqueBackdrop(facts: facts) {
-            let layers = stack.document.layers
-            let before = try compositeFlat(Array(layers.prefix(attenuation.firstGroupedLayer)),
-              in: stack.document, over: output, region: region, facts: facts)
-            let after = try compositeFlat(Array(layers.dropFirst(attenuation.firstGroupedLayer)),
-              in: stack.document, over: before, region: region, facts: facts)
-            return try before.compositingPixels(in: region) { x, y, lower in
-              attenuation.apply(before: lower, after: after.pixel(x: x, y: y))
-            }
+          let layers = stack.document.layers
+          let before = try compositeFlat(Array(layers.prefix(attenuation.firstGroupedLayer)),
+            in: stack.document, over: output, region: region, facts: facts)
+          let after = try compositeFlat(Array(layers.dropFirst(attenuation.firstGroupedLayer)),
+            in: stack.document, over: before, region: region, facts: facts)
+          return try before.compositingPixels(in: region) { x, y, lower in
+            attenuation.apply(before: lower, after: after.pixel(x: x, y: y))
           }
         } else {
           return try compositePrepared(stack.document, region: region, facts: facts, forLayerOutput: forLayerOutput)
