@@ -1,3 +1,17 @@
+## 2026-11-30 — Step 955 — Preserve editable pixel masks on Pass Through folders
+
+Photato preserves editable pixel masks on Pass Through folders in PSD and PSB.
+
+The native compositor and the importer use the same RGB8 mask and opacity calculation. Both Mac architectures matched all merged colour and alpha pixels in 60 Photoshop comparisons. The same comparison matched all 120 group-end records and each tested folder mask.
+
+The tested settings include aligned masks with stored graded edges, several folder opacities, and nested masked groups. Child-mask rasterizations still differ by up to one byte. The lowest affected-area match is 99.809%.
+
+Both optimized Mac slices passed 929 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `ce03454778799ff4ac01fccd5c6411a98928b3c77be7cb5a03340123fdf45368`.
+
+**Development progress.** 25d 6h 14m 21s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-955) · [Qualification](SOURCE_PUBLICATION_955.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 954 — Match Photoshop group-end records in PSD and PSB
 
 Photato writes Photoshop-compatible structural closing records for layer groups in PSD and PSB.
@@ -4517,13 +4531,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:954 -->
+<!-- current-status-step:955 -->
 
-Photato writes Photoshop-compatible structural closing records for layer groups in PSD and PSB.
+Photato preserves editable pixel masks on Pass Through folders in PSD and PSB.
 
-The independent file audit matched all 130 group-end records in 60 exports. It checked the name, bounds, ordered channels, flags, blend header and section-divider bytes. Both Mac architectures also matched all merged colour and alpha samples in the 60 comparisons.
+The native compositor and the importer use the same RGB8 mask and opacity calculation. Both Mac architectures matched all merged colour and alpha pixels in 60 Photoshop comparisons. The same comparison matched all 120 group-end records and each tested folder mask.
 
-[Development record](DEVLOG.md#dev-step-954) · [Qualification](SOURCE_PUBLICATION_954.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-955) · [Qualification](SOURCE_PUBLICATION_955.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5683,6 +5697,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 952 | [Keep folder masks editable over transparency](DEVLOG.md#dev-step-952) |
 | 2026-11-30 | 953 | [Preserve folder opacity beneath other layers](DEVLOG.md#dev-step-953) |
 | 2026-11-30 | 954 | [Match Photoshop group-end records in PSD and PSB](DEVLOG.md#dev-step-954) |
+| 2026-11-30 | 955 | [Preserve editable pixel masks on Pass Through folders](DEVLOG.md#dev-step-955) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

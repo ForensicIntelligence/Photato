@@ -1110,4 +1110,37 @@ extension PSDSelectionMaskTests {
       }
     }
   }
+
+  func testPassThroughFolderPixelMasksMatchMergedColorAndAlpha() throws {
+    let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    let cases = ["Feather33", "Feather57", "Feather80", "Feather100", "Transparent57", "Nested57"]
+    for label in cases {
+      let editable = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-Group-PixelMask-\(label).psd"))
+      let rasterized = try Data(contentsOf: fixtures.appendingPathComponent(
+        "Adobe-Group-PixelMask-Rasterized-All-\(label).psd"))
+      let source = try PSDCodec.readPaged(editable)
+      let plan = try XCTUnwrap(Renderer.passThroughRGB8RasterStack(source))
+      XCTAssertTrue(plan.hasGroupOpacity)
+      let foldersWithMasks = source.layers.filter { $0.isGroup && $0.mask != nil }
+      XCTAssertEqual(foldersWithMasks.count, label == "Nested57" ? 2 : 1)
+      let restored = try NativeArchive.decode(NativeArchive.encode(source))
+      XCTAssertEqual(restored, source)
+      let targets = restored.layers.filter { $0.vectorMask?.importedCoverage?.extent != nil }
+      XCTAssertEqual(targets.count, 3)
+      var after = restored
+      try VectorRasterizer.rasterizeMasks(in: after, layerIDs: Set(targets.map(\.id))).apply(to: &after)
+      XCTAssertEqual(after.layers.filter(\.isGroup), restored.layers.filter(\.isGroup))
+      for (document, adobe) in [(restored, editable), (after, rasterized)] {
+        let reference = try mergedRGB8(adobe, format: .psd, width: source.width, height: source.height, channels: 4)
+        for format in [PSDFileFormat.psd, .psb] {
+          let output = try PSDCodec.writeRasterLayers(document, compression: .raw, format: format,
+            compositeCompression: format == .psb ? .zipPrediction : .raw)
+          XCTAssertEqual(Int(output[13]), 4)
+          XCTAssertTrue(try mergedRGB8(output, format: format, width: source.width, height: source.height,
+            channels: 4) == reference, "\(label) \(format) merged RGBA")
+        }
+      }
+    }
+  }
 }

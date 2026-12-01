@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 954.** Match Photoshop group-end records in PSD and PSB. [Qualification](docs/SOURCE_PUBLICATION_954.md).
+**Source checkpoint 955.** Preserve editable pixel masks on Pass Through folders. [Qualification](docs/SOURCE_PUBLICATION_955.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

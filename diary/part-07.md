@@ -117,13 +117,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:954 -->
+<!-- current-status-step:955 -->
 
-Photato writes Photoshop-compatible structural closing records for layer groups in PSD and PSB.
+Photato preserves editable pixel masks on Pass Through folders in PSD and PSB.
 
-The independent file audit matched all 130 group-end records in 60 exports. It checked the name, bounds, ordered channels, flags, blend header and section-divider bytes. Both Mac architectures also matched all merged colour and alpha samples in the 60 comparisons.
+The native compositor and the importer use the same RGB8 mask and opacity calculation. Both Mac architectures matched all merged colour and alpha pixels in 60 Photoshop comparisons. The same comparison matched all 120 group-end records and each tested folder mask.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-954) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_954.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-955) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_955.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1283,5 +1283,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 952 | [Keep folder masks editable over transparency](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-952) |
 | 2026-11-30 | 953 | [Preserve folder opacity beneath other layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-953) |
 | 2026-11-30 | 954 | [Match Photoshop group-end records in PSD and PSB](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-954) |
+| 2026-11-30 | 955 | [Preserve editable pixel masks on Pass Through folders](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-955) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

@@ -362,6 +362,15 @@ extension MaskWorkflowTests {
     }
   }
 
+  @MainActor func testAuthenticatedRasterizeUnderMaskedPassThroughFoldersKeepsOutputAndUndo() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    for label in ["Feather100", "Nested57"] {
+      let source = try PSDCodec.read(fixtures.appendingPathComponent("Adobe-Group-PixelMask-\(label).psd"))
+      try await checkAuthenticatedMasks(source, expected: 3)
+    }
+  }
+
   @MainActor private func checkAuthenticatedMasks(_ source: CraftDocument, expected: Int) async throws {
     let masks = source.layers.filter { $0.vectorMask != nil && $0.mask != nil }
     XCTAssertEqual(masks.count, expected)

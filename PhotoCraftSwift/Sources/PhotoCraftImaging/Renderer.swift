@@ -133,15 +133,27 @@ public enum Renderer {
   struct RGB8PassThroughStack {
     struct Attenuation {
       let opacity: Int
+      let maskedGroup: Layer?
 
-      func backdropAlpha(_ before: Pixel) -> Int {
-        NormalLayerComposite.clippingAlpha(before.a, opacity: 255 - opacity, depth: .u8)
+      func mask(in document: CraftDocument, region: IntRect, facts: CompositionFacts? = nil) throws -> LayerMaskSampler? {
+        guard let maskedGroup else { return nil }
+        if let facts { return try facts.mask(maskedGroup, region: region) }
+        return try LayerMaskSampler.make(layer: maskedGroup, document: document, pixelRegion: region)
       }
 
-      func apply(before: Pixel, after: Pixel) -> Pixel {
+      func weight(atX x: Int, y: Int, mask: LayerMaskSampler?) -> Int {
+        guard let mask else { return opacity }
+        let coverage = mask.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5)
+        return NormalLayerComposite.clippingAlpha(coverage, opacity: opacity, depth: .u8)
+      }
+
+      static func apply(before: Pixel, after: Pixel, opacity: Int) -> Pixel {
+        if opacity == 0 { return before }
+        if opacity == 255 { return after }
+        let backdropAlpha = NormalLayerComposite.clippingAlpha(before.a, opacity: 255 - opacity, depth: .u8)
         let groupAlpha = NormalLayerComposite.clippingAlpha(after.a, opacity: opacity, depth: .u8)
         // Quantize each alpha contribution before calculating the straight-color weight.
-        let alpha = backdropAlpha(before) + groupAlpha
+        let alpha = backdropAlpha + groupAlpha
         guard alpha > 0 else { return Pixel(before.r, before.g, before.b, 0) }
         let weight = (groupAlpha * 255 + alpha / 2) / alpha
         func mix(_ a: Float, _ b: Float) -> Float {
@@ -191,14 +203,20 @@ public enum Renderer {
         guard !layer.isClipped, layer.video == nil else { return false }
         if let group = layer.group {
           guard group.passThrough, group.artboard == nil, group.frame == nil,
-            layer.mask == nil, layer.vectorMask == nil, layer.style == nil, layer.affine == nil,
+            layer.vectorMask == nil, layer.style == nil, layer.affine == nil,
             layer.warp == nil, layer.smartFilters == nil, layer.smartObject == nil
           else { return false }
-          if layer.opacity != 1 { operations.append(.beginGroup) }
+          if let mask = layer.mask {
+            let properties = layer.effectiveMaskProperties
+            guard mask.depth == .u8, layer.maskCoordinateTransform.mapsPixelGrid,
+              properties.density == 1, properties.feather == 0 else { return false }
+          }
+          let hasAttenuation = layer.opacity != 1 || layer.mask != nil
+          if hasAttenuation { operations.append(.beginGroup) }
           guard collect(layer.id) else { return false }
-          if layer.opacity != 1 {
+          if hasAttenuation {
             let opacity = NormalLayerComposite.clippingOpacity(layer.opacity, depth: .u8)
-            operations.append(.endGroup(.init(opacity: opacity)))
+            operations.append(.endGroup(.init(opacity: opacity, maskedGroup: layer.mask == nil ? nil : layer)))
           }
         } else {
           let position = indices.count
@@ -449,8 +467,10 @@ public enum Renderer {
           case .endGroup(let attenuation):
             let before = backdrops.removeLast()
             let after = output
+            let mask = try attenuation.mask(in: d, region: region, facts: facts)
             output = try before.compositingPixels(in: region) { x, y, lower in
-              attenuation.apply(before: lower, after: after.pixel(x: x, y: y))
+              RGB8PassThroughStack.Attenuation.apply(before: lower, after: after.pixel(x: x, y: y),
+                opacity: attenuation.weight(atX: x, y: y, mask: mask))
             }
           }
         }

@@ -1891,7 +1891,7 @@ public enum PSDCodec {
   private enum MaskStackInfluence {
     case raster(RGB8RasterSample)
     case beginGroup
-    case endGroup(Renderer.RGB8PassThroughStack.Attenuation)
+    case endGroup(Int)
   }
 
   private struct MaskStackPixel {
@@ -1902,7 +1902,8 @@ public enum PSDCodec {
       switch influence {
       case .raster(let sample): pixel = sample.over(pixel)
       case .beginGroup: backdrops.append(pixel)
-      case .endGroup(let attenuation): pixel = attenuation.apply(before: backdrops.removeLast(), after: pixel)
+      case .endGroup(let opacity):
+        pixel = Renderer.RGB8PassThroughStack.Attenuation.apply(before: backdrops.removeLast(), after: pixel, opacity: opacity)
       }
     }
   }
@@ -2027,7 +2028,8 @@ public enum PSDCodec {
   private enum MaskStackLayer {
     case editable(Int)
     case known(MergedAlphaOverlap)
-    case group(MaskStackInfluence)
+    case beginGroup
+    case endGroup(Renderer.RGB8PassThroughStack.Attenuation, LayerMaskSampler?)
   }
 
   private static func retainMultipleSelectionMasks(_ merged: PSDChannelReader, hasAlpha: Bool,
@@ -2042,9 +2044,9 @@ public enum PSDCodec {
     for operation in operations ?? [.rasters(visible.indices)] {
       switch operation {
       case .beginGroup:
-        stack.append(.group(.beginGroup))
+        stack.append(.beginGroup)
       case .endGroup(let attenuation):
-        stack.append(.group(.endGroup(attenuation)))
+        stack.append(.endGroup(attenuation, try attenuation.mask(in: document, region: window)))
       case .rasters(let positions):
         for position in positions {
           let index = visible[position]
@@ -2113,7 +2115,13 @@ public enum PSDCodec {
             } else if sample.coveredAlpha > 0 {
               steps[steps.count - 1].foreground.append(.raster(sample))
             }
-          case .group(let influence):
+          case .beginGroup, .endGroup:
+            let influence: MaskStackInfluence
+            if case .endGroup(let attenuation, let sampler) = layer {
+              influence = .endGroup(attenuation.weight(atX: x, y: y, mask: sampler))
+            } else {
+              influence = .beginGroup
+            }
             if steps.isEmpty {
               backdrop.apply(influence)
             } else {
