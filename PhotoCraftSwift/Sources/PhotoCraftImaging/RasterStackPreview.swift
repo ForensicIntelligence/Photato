@@ -82,6 +82,8 @@ package enum RasterStackPreview {
     let alpha = document.depth == .f32 && normalStack
       ? try alphaFacts(document, layers: layers, target: layerID, edited: edited, paged: paged) : nil
 
+    let profileKeys = [RGB32NormalRenderer.Arithmetic.metadataKey, RGB32NormalRenderer.whitePaddingKey]
+    let profile = document.sourceMetadata?.filter { profileKeys.contains($0.key) }
     let local = IntRect(x: 0, y: 0, width: region.width, height: region.height)
     let builder = try Surface.PagedBuilder(width: local.width, height: local.height,
       depth: .f32, fill: .clear, colorEncoding: document.depth == .f32 ? .linearRGB : .sRGB)
@@ -119,6 +121,8 @@ package enum RasterStackPreview {
         return local
       }
       patch.activeLayerID = layerID
+      // The patch changes storage and geometry while retaining the source rounding.
+      patch.sourceMetadata = profile
       func sparse(_ facts: RGB32NormalRenderer.AlphaFacts? = nil) throws -> Surface? {
         let result = try SparseCanvasRenderer.composite(patch, alphaFacts: facts,
           permitsSingleOpaqueCopy: singleCopy != .disabled)

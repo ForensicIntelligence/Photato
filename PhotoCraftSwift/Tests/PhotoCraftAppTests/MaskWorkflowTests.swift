@@ -649,13 +649,49 @@ extension MaskWorkflowTests {
   @MainActor func testPartialVectorCoverageSurvivesBothHTTPInterfacesAndArchiveNegotiation() async throws {
     let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
       .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
-    try await checkPartialVectorCoverageThroughHTTP(
-      fixtures.appendingPathComponent("Adobe-RGB32-Transparent-Curve-Edge.psd"), expectedMasks: 1)
-    try await checkPartialVectorCoverageThroughHTTP(
-      fixtures.appendingPathComponent("Adobe-RGB32-Disjoint-Clipped-Curves.psd"), expectedMasks: 2)
+    try await checkStoredMaskSamplesThroughHTTP(
+      fixtures.appendingPathComponent("Adobe-RGB32-Transparent-Curve-Edge.psd"), expectedMasks: 1, expectedPartial: 1)
+    try await checkStoredMaskSamplesThroughHTTP(
+      fixtures.appendingPathComponent("Adobe-RGB32-Disjoint-Clipped-Curves.psd"), expectedMasks: 2, expectedPartial: 2)
+    try await checkStoredMaskSamplesThroughHTTP(
+      fixtures.appendingPathComponent("Adobe-RGB32-Overlapping-Inverted-Curves.psd"), expectedMasks: 2, expectedPartial: 1)
   }
 
-  @MainActor private func checkPartialVectorCoverageThroughHTTP(_ source: URL, expectedMasks: Int) async throws {
+  @MainActor func testRGB32GroupPreviewRoundingMatchesDesktopThroughBothHTTPInterfaces() async throws {
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Group-Normal63.psd")
+    try await checkStoredMaskSamplesThroughHTTP(fixture, expectedMasks: 0, expectedPartial: 0)
+  }
+
+  @MainActor func testOpaqueRGB32GroupedPreviewAndSavedAlphaThroughBothHTTPInterfaces() async throws {
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Group-OpaqueRootGroupWithSavedAlpha.psd")
+    try await checkStoredMaskSamplesThroughHTTP(fixture, expectedMasks: 0, expectedPartial: 0)
+  }
+
+  @MainActor func testRGB32FlatStackPhotoshopPreviewsThroughBothHTTPInterfaces() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    for name in ["OpaqueFive", "TranslucentFour"] {
+      try await checkStoredMaskSamplesThroughHTTP(
+        fixtures.appendingPathComponent("Adobe-RGB32-Flat-" + name + ".psd"), expectedMasks: 0, expectedPartial: 0)
+    }
+  }
+
+  @MainActor func testIndependentRGB32ClippingMatchesDesktopThroughBothHTTPInterfaces() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    for name in ["OnlyShifted", "IsolatedFolder", "OpaqueBackdrop"] {
+      try await checkStoredMaskSamplesThroughHTTP(
+        fixtures.appendingPathComponent("Adobe-RGB32-Independent-" + name + ".psd"), expectedMasks: 0, expectedPartial: 0)
+    }
+    let storage = try XCTUnwrap(AutomationService.documentTransferCapabilities["float32Storage"] as? [String: Any])
+    let hierarchy = try XCTUnwrap(storage["normalHierarchyComposition"] as? [String: Any])
+    let independent = try XCTUnwrap(hierarchy["independentClipping"] as? [String: Bool])
+    XCTAssertEqual(independent, ["transparentStackStart": true, "opaqueBackdrop": true, "partiallyTransparentBackdrop": false])
+  }
+
+  @MainActor private func checkStoredMaskSamplesThroughHTTP(_ source: URL, expectedMasks: Int, expectedPartial: Int) async throws {
     let fixture = try Data(contentsOf: source)
     let original = try DocumentIO.read(source)
     let reference = try Renderer.composite(original)
@@ -663,7 +699,11 @@ extension MaskWorkflowTests {
     func check(_ document: CraftDocument) throws {
       let coverages = document.layers.compactMap { $0.vectorMask?.importedCoverage }
       XCTAssertEqual(coverages.count, expectedMasks)
-      XCTAssertTrue(coverages.allSatisfy(\.hasPartialRGB32Samples))
+      XCTAssertEqual(coverages.filter(\.hasPartialRGB32Samples).count, expectedPartial)
+      XCTAssertEqual(document.layers.map(\.isClipped), original.layers.map(\.isClipped))
+      XCTAssertEqual(document.layers.map(\.clipsBlendAsGroup), original.layers.map(\.clipsBlendAsGroup))
+      XCTAssertEqual(document.alphaChannels?.map(\.name) ?? [], original.alphaChannels?.map(\.name) ?? [])
+      XCTAssertEqual(document.alphaChannels?.map(\.pixels) ?? [], original.alphaChannels?.map(\.pixels) ?? [])
       XCTAssertEqual(try Renderer.composite(document), reference)
     }
     try check(original)
@@ -686,7 +726,12 @@ extension MaskWorkflowTests {
       try check(document)
       let archivePath = "/v1/documents/\(share.id)/file.photato"
       let older = try await api.request(service, path: archivePath, headers: ["X-Photato-Archive-Version": "125"])
-      XCTAssertEqual(older.0.statusCode, 422)
+      if expectedPartial == 0 {
+        XCTAssertEqual(older.0.statusCode, 200)
+        XCTAssertEqual(try NativeArchive.decode(older.1), document)
+      } else {
+        XCTAssertEqual(older.0.statusCode, 422)
+      }
       let current = try await api.request(service, path: archivePath, headers: ["X-Photato-Archive-Version": "126"])
       XCTAssertEqual(current.0.statusCode, 200)
       XCTAssertEqual(try NativeArchive.decode(current.1), document)

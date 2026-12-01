@@ -92527,6 +92527,468 @@
         "outputAudit",
         "TwoDisjoint-editable.psd"
       ]
+    },
+    {
+      "id": "build1007-rgb32-flat-opaquefive-psd",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Flat-OpaqueFive.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSD",
+        "scope": "flat"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "be5711efcc76ebc3aaeb5719ca04584d814506046f567ca9edaf93a3e8d07e72",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "flat-OpaqueFive-psd"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-flat-opaquefive-psb",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Flat-OpaqueFive.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSB",
+        "scope": "flat"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "be5711efcc76ebc3aaeb5719ca04584d814506046f567ca9edaf93a3e8d07e72",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "flat-OpaqueFive-psb"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-flat-translucentfour-psd",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Flat-TranslucentFour.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSD",
+        "scope": "flat"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "bedb9b84ebe76e189f936c9bb9a9820c55a8f4d78d8124c89d7b8188da30ef26",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "flat-TranslucentFour-psd"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-flat-translucentfour-psb",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Flat-TranslucentFour.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSB",
+        "scope": "flat"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "bedb9b84ebe76e189f936c9bb9a9820c55a8f4d78d8124c89d7b8188da30ef26",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "flat-TranslucentFour-psb"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-independent-isolatedfolder-psd",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Independent-IsolatedFolder.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSD",
+        "scope": "independent"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "d94d0da09f6d76289cf277359f0aec6bb2009d44a96655daafe801b9bf69434c",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "independent-IsolatedFolder-psd"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-independent-isolatedfolder-psb",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Independent-IsolatedFolder.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSB",
+        "scope": "independent"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "d94d0da09f6d76289cf277359f0aec6bb2009d44a96655daafe801b9bf69434c",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "independent-IsolatedFolder-psb"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-independent-isolatedhalfopacity-psd",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Independent-IsolatedHalfOpacity.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSD",
+        "scope": "independent"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "bc23003fa612c7a48e75efc10a68b4d093957598cf9a00a06b9329d4e092463b",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "independent-IsolatedHalfOpacity-psd"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-independent-isolatedhalfopacity-psb",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Independent-IsolatedHalfOpacity.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSB",
+        "scope": "independent"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "bc23003fa612c7a48e75efc10a68b4d093957598cf9a00a06b9329d4e092463b",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "independent-IsolatedHalfOpacity-psb"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-independent-isolatedovertranslucent-psd",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Independent-IsolatedOverTranslucent.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSD",
+        "scope": "independent"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "50adf7df263859b07e2c06ada84692109f9d073022737b4e515a3e8b0e8eb124",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "independent-IsolatedOverTranslucent-psd"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-independent-isolatedovertranslucent-psb",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Independent-IsolatedOverTranslucent.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSB",
+        "scope": "independent"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "50adf7df263859b07e2c06ada84692109f9d073022737b4e515a3e8b0e8eb124",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "independent-IsolatedOverTranslucent-psb"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-independent-onlymasked-psd",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Independent-OnlyMasked.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSD",
+        "scope": "independent"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "9a4cc6a7694b14b3d599b000da65c7902bdeece83a115c577b65f7e4862e5119",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "independent-OnlyMasked-psd"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-independent-onlymasked-psb",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Independent-OnlyMasked.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSB",
+        "scope": "independent"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "9a4cc6a7694b14b3d599b000da65c7902bdeece83a115c577b65f7e4862e5119",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "independent-OnlyMasked-psb"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-independent-onlynominal-psd",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Independent-OnlyNominal.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSD",
+        "scope": "independent"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "f9d0ed2953d5839d02e2b95f0dd6b8a088f6d561f6bf65d36f8db85f8b54333c",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "independent-OnlyNominal-psd"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-independent-onlynominal-psb",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Independent-OnlyNominal.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSB",
+        "scope": "independent"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "f9d0ed2953d5839d02e2b95f0dd6b8a088f6d561f6bf65d36f8db85f8b54333c",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "independent-OnlyNominal-psb"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-independent-onlyshifted-psd",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Independent-OnlyShifted.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSD",
+        "scope": "independent"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "638f59fff6cdc5b334c6ea3e768febe7a63e6a0716646c4e58656c518852995f",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "independent-OnlyShifted-psd"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-independent-onlyshifted-psb",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Independent-OnlyShifted.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSB",
+        "scope": "independent"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "638f59fff6cdc5b334c6ea3e768febe7a63e6a0716646c4e58656c518852995f",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "independent-OnlyShifted-psb"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-independent-onlystrong-psd",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Independent-OnlyStrong.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSD",
+        "scope": "independent"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "16201265267133e61d3b57fb8037e21122a44be84a8e2605e1309876638e52b6",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "independent-OnlyStrong-psd"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-independent-onlystrong-psb",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Independent-OnlyStrong.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSB",
+        "scope": "independent"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "16201265267133e61d3b57fb8037e21122a44be84a8e2605e1309876638e52b6",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "independent-OnlyStrong-psb"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-independent-opaquebackdrop-psd",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Independent-OpaqueBackdrop.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSD",
+        "scope": "independent"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "35a3786ec195b20696ef20d01d1e47f2a42eee44f8bb396e9c7697835f90af31",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "independent-OpaqueBackdrop-psd"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-independent-opaquebackdrop-psb",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Independent-OpaqueBackdrop.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSB",
+        "scope": "independent"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "35a3786ec195b20696ef20d01d1e47f2a42eee44f8bb396e9c7697835f90af31",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "independent-OpaqueBackdrop-psb"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-independent-passoveropaque-psd",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Independent-PassOverOpaque.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSD",
+        "scope": "independent"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "fe1c0bed18442d14e62d3ac5a5c21aa0f48dee0c3232a7b040da3f88b8d36546",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "independent-PassOverOpaque-psd"
+      ]
+    },
+    {
+      "id": "build1007-rgb32-independent-passoveropaque-psb",
+      "build": 1007,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saves of independently authored procedural layered files.",
+      "photatoReference": "The exact optimized source words and layered export process planes match on both Mac architectures.",
+      "source": "Adobe-RGB32-Independent-PassOverOpaque.psd",
+      "settings": {
+        "bitDepth": 32,
+        "format": "PSB",
+        "scope": "independent"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "fe1c0bed18442d14e62d3ac5a5c21aa0f48dee0c3232a7b040da3f88b8d36546",
+      "receipt": "SOURCE_PUBLICATION_1007.json",
+      "receiptResult": [
+        "outputAudit",
+        "independent-PassOverOpaque-psb"
+      ]
     }
   ]
 }

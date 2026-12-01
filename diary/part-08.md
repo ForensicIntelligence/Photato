@@ -1,15 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)
 
-## 2026-11-21 — Step 697 — Reduce Fit and proof previews for large uniform Drop Shadows
-
-Large RGB previews reuse uniform Drop Shadow spans while rendering the edges and output affected by sparse raster or mask changes. Eligible reduced HTTP viewports use the same path.
-
-RGB8, RGB16 and RGB32 reductions with raster and mask edits matched the streamed renderer. The native Fit view and explicit HTTP composite, green-channel and soft-proof PNGs matched on a 300,000 × 300,000 document. The 70,000 × 520 benchmark reproduced each architecture's build 696 Float32 composite and soft-proof samples byte for byte.
-
-474 of 475 selected tests passed in arm64 Debug, optimized Apple Silicon and Intel under Rosetta. The same original PhotoCraft effect fixture failed with identical assertions in build 696. Both signed preview slices opened offscreen. A coordinate-dependent shadow, such as one with noise, still needs the ordinary renderer. Broad edited areas and unsupported stacks also retain their prior rendering path. The local Photoshop document query timed out, so Adobe Fit sampling and Adobe shadow pixels remain unverified.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-697) · [Details](../PhotoCraftSwift/docs/DENSE_SHADOW_FIT_697.md).
-
 ## 2026-11-21 — Step 696 — Render Drop Shadows in bounded canvas regions
 
 Basic and advanced Drop Shadows now render on large RGB canvases. A viewport prepares the shifted source and the required filter margin.
@@ -1514,5 +1504,16 @@ All 46 selected methods pass in Debug, optimized Apple Silicon and translated In
 - [506 — Local learned upscaling](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-506)
 - [Workflow and API](../PhotoCraftSwift/docs/LOCAL_SUPER_RESOLUTION.md)
 - [Validation and remaining gaps](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_506.md)
+
+## Source update — 8 November 2026, build 505
+
+Generated backgrounds now prepare bounded references from larger masked subjects. The image workspace also offers an explicit request to edit a reference image on eligible Apple Silicon Macs running macOS 27 or later. Ordinary editing still targets macOS 14+.
+
+All 81 focused methods pass in Debug, optimized Apple Silicon and translated Intel, including 20 new methods from 504–505. The records include failed attempts, the unresolved native AI-sheet connection failure and the limits of the model checks.
+
+- [504 — Background generation on large documents](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-504)
+- [505 — Edit a reference image](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-505)
+
+[Source delivery and remaining gaps](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_505.md). Standalone website promotion remains pending.
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)

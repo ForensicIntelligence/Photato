@@ -274,10 +274,24 @@ public enum PSDCodec {
     let filterMasks: [String: PSDSmartFilters.Mask]
   }
 
+  private enum StoredRGB32PreviewLayout {
+    case hierarchy, flatStack
+  }
+
+  private struct DeferredStoredRGB32Preview {
+    let layout: StoredRGB32PreviewLayout
+    let source: PSDReader
+    let channels: Int
+    let hasAlpha: Bool
+    let format: PSDFileFormat
+    let remainingHeapBytes: Int
+  }
+
   private struct DecodedDocument {
     var document: CraftDocument
     var placedLayers: DeferredPlacedLayers?
     var readArtboards: Bool = false
+    var storedRGB32Preview: DeferredStoredRGB32Preview?
   }
 
   /// Generator settings are carried as document metadata, without invoking its extensions.
@@ -328,6 +342,9 @@ public enum PSDCodec {
           try restore(placement, at: index, in: &frame, nestingDepth: depth)
         }
       } else {
+        if let witness = frame.decoded.storedRGB32Preview {
+          try verifyStoredRGB32Preview(witness, document: &frame.decoded.document)
+        }
         if frame.decoded.placedLayers != nil {
           if frame.decoded.readArtboards { try PSDArtboards.read(into: &frame.decoded.document) }
           try PSDLayerComps.read(into: &frame.decoded.document)
@@ -1216,9 +1233,9 @@ public enum PSDCodec {
     }
     // Validate unused merged caches row-by-row, including checksum/end/trailing
     // bytes. Flattened inputs stream their planar samples into the final tiles.
+    let mergedSource = try r.view(r.remaining)
     let merged = try PSDChannelReader(
-      r.view(r.remaining), width: width, height: height, depth: depth, channels: channels,
-      format: format)
+      mergedSource, width: width, height: height, depth: depth, channels: channels, format: format)
     if count == 0, let descriptor = doc.modeDescriptor {
       if let paging {
         try paging.admitRaster(bytes:storageBytes(width:width,height:height))
@@ -1303,13 +1320,22 @@ public enum PSDCodec {
       doc.layers = [layer]
       doc.activeLayerID = layer.id
     }
+    var storedPreview: DeferredStoredRGB32Preview?
     if !hasNoMergedImage, depth == 8, colorMode == .rgb, placedIndices.isEmpty {
       try retainMergedSelectionMask(merged, hasAlpha: mergedTransparency, document: &doc, paging: paging,
         remainingHeapBytes: max(0, 512 * 1024 * 1024 - decodedBudget))
-    } else if realMergedImage == true, mergedTransparency, depth == 32, colorMode == .rgb,
+    } else if realMergedImage == true, depth == 32, colorMode == .rgb,
       placedIndices.isEmpty {
-      try retainMergedRGB32VectorCoverage(merged, document: &doc,
-        remainingHeapBytes: max(0, 512 * 1024 * 1024 - decodedBudget))
+      let remaining = max(0, 512 * 1024 * 1024 - decodedBudget)
+      if let layout = storedRGB32PreviewLayout(doc) {
+        // Keep a view of the original channel stream. Verify the saved samples
+        // after the container decoder's large frame is off the worker stack.
+        storedPreview = DeferredStoredRGB32Preview(layout: layout, source: mergedSource, channels: channels,
+          hasAlpha: mergedTransparency, format: format, remainingHeapBytes: remaining)
+      } else {
+        try retainMergedRGB32VectorCoverage(merged, hasAlpha: mergedTransparency, document: &doc,
+          remainingHeapBytes: remaining)
+      }
     }
     // Preserve saved auxiliary planes after validating the remaining merged rows.
     try merged.discardRows(merged.remainingRows - auxiliaryCount * height)
@@ -1318,7 +1344,8 @@ public enum PSDCodec {
     try PSDAuxiliaryChannels.read(merged, first: imageChannels, count: auxiliaryCount,
       blocks: resourceBlocks, document: &doc, paging: paging, leadingTransparency: namedTransparency)
     try merged.discardRemaining()
-    return DecodedDocument(document: doc, placedLayers: deferred, readArtboards: true)
+    return DecodedDocument(document: doc, placedLayers: deferred, readArtboards: true,
+      storedRGB32Preview: storedPreview)
   }
   private struct MergedRGB32Raster {
     let index: Int
@@ -1334,11 +1361,7 @@ public enum PSDCodec {
     }
   }
 
-  /// Inside an isolated raster's footprint, no other visible layer can
-  /// contribute to the merged alpha used to recover its vector coverage.
-  private static func mergedRGB32VectorSources(in document: CraftDocument)
-    -> [(source: MergedRGB32Raster, vector: VectorMask, validation: IntRect)]
-  {
+  private static func mergedRGB32Rasters(in document: CraftDocument) -> [MergedRGB32Raster] {
     guard document.colorMode == .rgb, document.depth == .f32,
       document.width <= Surface.maximumDensePixels / document.height,
       !PSDArtboards.keys.contains(where: { document.sourceMetadata?["psdGlobal_" + $0] != nil })
@@ -1359,12 +1382,27 @@ public enum PSDCodec {
       }
     }
 
+    return visible
+  }
+
+  private static func recoverableRGB32Vector(of raster: MergedRGB32Raster) -> VectorMask? {
+    guard raster.layer.mask == nil, let vector = raster.layer.vectorMask,
+      vector.enabled, vector.density == 1, vector.feather == 0,
+      vector.path.components.contains(where: { component in
+        component.closed && component.knots.contains { $0.anchor != $0.incoming || $0.anchor != $0.outgoing }
+      })
+    else { return nil }
+    return vector
+  }
+
+  /// Inside an isolated raster's footprint, no other visible layer can
+  /// contribute to the merged alpha used to recover its vector coverage.
+  private static func mergedRGB32VectorSources(in document: CraftDocument)
+    -> [(source: MergedRGB32Raster, vector: VectorMask, validation: IntRect)]
+  {
+    let visible = mergedRGB32Rasters(in: document)
     return visible.compactMap { source in
-      guard source.layer.mask == nil, let vector = source.layer.vectorMask,
-        vector.enabled, vector.density == 1, vector.feather == 0,
-        vector.path.components.contains(where: { component in
-          component.closed && component.knots.contains { $0.anchor != $0.incoming || $0.anchor != $0.outgoing }
-        }),
+      guard let vector = recoverableRGB32Vector(of: source),
         !visible.contains(where: { $0.index != source.index && source.overlaps($0) })
       else { return nil }
       let validation = visible.count == 1
@@ -1430,6 +1468,34 @@ public enum PSDCodec {
       }
     }
 
+    func possibleBytes(x: Int, y: Int, sourceAlpha: Float) -> ClosedRange<Int> {
+      let exterior = outside == 0 ? 0 : 255
+      guard bounds.contains(x, y) else { return exterior...exterior }
+      let localX = x - bounds.x, localY = y - bounds.y
+      let approximate = witnessByte(localX, localY)
+      if awayFromEdge(approximate, x: localX, y: localY) || sourceAlpha == 0 {
+        let value = Int(approximate)
+        return value...value
+      }
+      return 0...255
+    }
+
+    mutating func record(_ byte: Int?, x: Int, y: Int, sourceAlpha: Float) {
+      guard bounds.contains(x, y) else { return }
+      let localX = x - bounds.x, localY = y - bounds.y
+      let approximate = witnessByte(localX, localY)
+      guard let byte, sourceAlpha > 0 || awayFromEdge(approximate, x: localX, y: localY) else {
+        samples.setPixel(x: localX, y: localY, .clear)
+        incomplete = true
+        return
+      }
+      observedSamples = observedSamples || sourceAlpha > 0
+      let coverage = Float(byte) * (Float(1) / 255)
+      if coverage != outside {
+        samples.setPixel(x: localX, y: localY, Pixel(coverage, coverage, coverage))
+      }
+    }
+
     mutating func read(_ row: [UInt8], y: Int) throws {
       guard valid, y >= validation.y, y - validation.y < validation.height else { return }
       let byteToFloat = Float(1) / 255
@@ -1484,9 +1550,335 @@ public enum PSDCodec {
     }
   }
 
-  private static func retainMergedRGB32VectorCoverage(_ merged: PSDChannelReader,
+  private struct MergedRGB32RasterPair {
+    let back: MergedRGB32Raster
+    let front: MergedRGB32Raster
+    let backMask: VectorMask?
+    let frontMask: VectorMask?
+
+    init?(in document: CraftDocument) {
+      let rasters = PSDCodec.mergedRGB32Rasters(in: document)
+      guard rasters.count == 2, rasters[0].overlaps(rasters[1]),
+        rasters.allSatisfy({ $0.layer.mask == nil })
+      else { return nil }
+      back = rasters[0]
+      front = rasters[1]
+      backMask = PSDCodec.recoverableRGB32Vector(of: back)
+      frontMask = PSDCodec.recoverableRGB32Vector(of: front)
+      guard backMask != nil || frontMask != nil,
+        backMask != nil || back.layer.vectorMask == nil,
+        frontMask != nil || front.layer.vectorMask == nil
+      else { return nil }
+    }
+
+    func previewLayers(in document: CraftDocument, preserveMeasuredPreview: Bool) -> [UUID] {
+      let masked = [(back, backMask), (front, frontMask)].compactMap { raster, mask in
+        mask.map { (raster.layer.id, $0.savedCoverage(in: document)) }
+      }
+      guard masked.allSatisfy({ $0.1 != nil }),
+        preserveMeasuredPreview || masked.contains(where: { $0.1?.hasPartialRGB32Samples == true })
+      else { return [] }
+      return masked.map(\.0)
+    }
+  }
+
+  private static func sourcePixel(_ source: MergedRGB32Raster, x: Int, y: Int) -> Pixel {
+    guard source.footprint.contains(x, y) else { return .clear }
+    return source.raster.linearPixel(x: x - source.layer.x, y: y - source.layer.y)
+  }
+
+  private struct RGB32PreviewEncoding {
+    struct Composition: Hashable {
+      let arithmetic: RGB32NormalRenderer.Arithmetic
+      let whitePadding: Bool
+    }
+
+    let composition: Composition
+    let whiteMatte: Bool
+    var arithmetic: RGB32NormalRenderer.Arithmetic { composition.arithmetic }
+  }
+
+  private static func matchingRGB32Coverage(
+    backdrop: Pixel, foreground: Pixel, backOpacity: Float, frontOpacity: Float,
+    back: ClosedRange<Int>, front: ClosedRange<Int>, expected: Pixel, opaque: Bool, encoding: RGB32PreviewEncoding
+  ) -> (back: Int?, front: Int?)? {
+    let reciprocal = Float(1) / 255
+    var match: (back: Int?, front: Int?)?
+    var b = backdrop, f = foreground
+    for i in back {
+      b.a = (unit(backdrop.a) * (Float(i) * reciprocal)) * backOpacity
+      for j in front {
+        f.a = (unit(foreground.a) * (Float(j) * reciprocal)) * frontOpacity
+        let alpha = opaque ? 1 : RGB32NormalRenderer.multiplyAdd(-b.a, f.a, to: f.a + b.a, arithmetic: encoding.arithmetic)
+        guard alpha.bitPattern == expected.a.bitPattern,
+          let blended = try? RGB32NormalRenderer.blend(b, f, opaque: opaque, arithmetic: encoding.arithmetic)
+        else { continue }
+        let output = PSDMergedSample.encodeLinear(blended, transparency: encoding.whiteMatte)
+        guard output.r.bitPattern == expected.r.bitPattern, output.g.bitPattern == expected.g.bitPattern,
+          output.b.bitPattern == expected.b.bitPattern
+        else { continue }
+        if let previous = match {
+          match = (previous.back == i ? i : nil, previous.front == j ? j : nil)
+          if match?.back == nil && match?.front == nil { return match }
+        } else {
+          match = (i, j)
+        }
+      }
+    }
+    return match
+  }
+
+  private static let opaqueRGB32PreviewMatteKey = "psdOpaqueRGB32PreviewMatte"
+
+  private static func inspectMergedRGB32Preview(_ merged: PSDChannelReader,
+    hasAlpha: Bool, height: Int, region: IntRect, _ visit: (Int, Int, Pixel) throws -> Bool
+  ) throws -> Bool {
+    let rows = region.y..<(region.y + region.height)
+    let color = try merged.detachMergedRGBPlanes(height: height, rows: rows)
+    if hasAlpha { try merged.discardRows(rows.lowerBound) }
+    for y in rows {
+      try Task.checkCancellation()
+      let r = try color[0].nextRow(), g = try color[1].nextRow(), b = try color[2].nextRow()
+      let a = hasAlpha ? try merged.nextRow() : nil
+      for x in region.x..<(region.x + region.width) {
+        let expected = try Pixel(PSDChannelCodec.sample(r, x, depth: 32), PSDChannelCodec.sample(g, x, depth: 32),
+          PSDChannelCodec.sample(b, x, depth: 32), a.map { try PSDChannelCodec.sample($0, x, depth: 32) } ?? 1)
+        if try !visit(x, y, expected) { return false }
+      }
+    }
+    return true
+  }
+
+  private static func candidateRGB32Encodings(hasAlpha: Bool,
+    testsWhitePadding: Bool = false
+  ) -> [RGB32PreviewEncoding] {
+    RGB32NormalRenderer.Arithmetic.allCases.flatMap { arithmetic in
+      (testsWhitePadding ? [false, true] : [false]).flatMap { whitePadding in
+        let composition = RGB32PreviewEncoding.Composition(arithmetic: arithmetic, whitePadding: whitePadding)
+        return (hasAlpha ? [true] : [true, false]).map {
+          RGB32PreviewEncoding(composition: composition, whiteMatte: $0)
+        }
+      }
+    }
+  }
+
+  private static func recordRGB32PreviewEncoding(
+    _ encodings: [RGB32PreviewEncoding], hasAlpha: Bool, document: inout CraftDocument
+  ) {
+    guard let encoding = encodings.first else { return }
+    if !hasAlpha, encodings.allSatisfy({ $0.whiteMatte == encoding.whiteMatte }) {
+      document.sourceMetadata?[opaqueRGB32PreviewMatteKey] = Data([encoding.whiteMatte ? 1 : 0])
+    }
+    if encodings.allSatisfy({ $0.arithmetic == encoding.arithmetic }) {
+      document.sourceMetadata?[RGB32NormalRenderer.Arithmetic.metadataKey] = Data([encoding.arithmetic.rawValue])
+    }
+    if encodings.allSatisfy(\.composition.whitePadding) {
+      document.sourceMetadata?[RGB32NormalRenderer.whitePaddingKey] = Data([1])
+    }
+  }
+
+  /// Rasterized masks already define their exact coverage. Use those masks
+  /// to verify the saved rounding convention when reopening a baked PSD/PSB.
+  private static func retainStoredRGB32PairEncoding(_ merged: PSDChannelReader, hasAlpha: Bool,
+    rasters: [MergedRGB32Raster], document: inout CraftDocument
+  ) throws -> Bool {
+    guard rasters.count == 2, rasters[0].overlaps(rasters[1]), rasters.contains(where: { $0.layer.mask != nil }),
+      rasters.allSatisfy({ $0.layer.vectorMask == nil && RGB32NormalRenderer.supportsStoredPixelMask($0.layer) }),
+      let region = try LayerLayout.union(rasters.map(\.footprint))
+    else { return false }
+    let back = rasters[0], front = rasters[1]
+    let opaque = try RGB32NormalRenderer.hasOpaqueBase(back.layer, document: document)
+    guard hasAlpha || opaque else { return false }
+    let backMask = try LayerMaskSampler.make(layer: back.layer, document: document, pixelRegion: region)
+    let frontMask = try LayerMaskSampler.make(layer: front.layer, document: document, pixelRegion: region)
+    let backOpacity = RGB32NormalRenderer.expandedOpacity(back.layer.opacity, opaque: opaque)
+    let frontOpacity = RGB32NormalRenderer.expandedOpacity(front.layer.opacity, opaque: opaque)
+    var encodings = candidateRGB32Encodings(hasAlpha: hasAlpha)
+    let verified = try inspectMergedRGB32Preview(merged, hasAlpha: hasAlpha, height: document.height, region: region) {
+      x, y, expected in
+      var b = sourcePixel(back, x: x, y: y), f = sourcePixel(front, x: x, y: y)
+      let px = Double(x) + 0.5, py = Double(y) + 0.5
+      b.a = unit(unit(b.a * (backMask?.coverage(x: px, y: py) ?? 1)) * backOpacity)
+      f.a = unit(unit(f.a * (frontMask?.coverage(x: px, y: py) ?? 1)) * frontOpacity)
+      encodings.removeAll { encoding in
+        guard let blended = try? RGB32NormalRenderer.blend(b, f, opaque: opaque, arithmetic: encoding.arithmetic)
+        else { return true }
+        let observed = PSDMergedSample.encodeLinear(blended, transparency: encoding.whiteMatte)
+        return observed.a.bitPattern != expected.a.bitPattern || observed.r.bitPattern != expected.r.bitPattern
+          || observed.g.bitPattern != expected.g.bitPattern || observed.b.bitPattern != expected.b.bitPattern
+      }
+      return !encodings.isEmpty
+    }
+    if verified { recordRGB32PreviewEncoding(encodings, hasAlpha: hasAlpha, document: &document) }
+    return true
+  }
+
+  /// The real merged RGBA pixel is evidence for both independently editable masks.
+  /// Each position keeps only the bytes shared by all matching candidates.
+  private static func retainMergedRGB32RasterPair(
+    _ pair: MergedRGB32RasterPair, merged: PSDChannelReader, hasAlpha: Bool,
     document: inout CraftDocument, remainingHeapBytes: Int
   ) throws {
+    guard pair.backMask?.importedCoverage == nil, pair.frontMask?.importedCoverage == nil,
+      let region = try LayerLayout.union([pair.back.footprint, pair.front.footprint])
+    else { return }
+    let opaque = try RGB32NormalRenderer.hasOpaqueBase(pair.back.layer, document: document)
+    guard hasAlpha || opaque else { return }
+    var bytes = remainingHeapBytes
+    var back = try pair.backMask.flatMap {
+      try MergedRGB32VectorRecovery(source: pair.back, vector: $0, validation: pair.back.footprint, remainingHeapBytes: &bytes)
+    }
+    var front = try pair.frontMask.flatMap {
+      try MergedRGB32VectorRecovery(source: pair.front, vector: $0, validation: pair.front.footprint, remainingHeapBytes: &bytes)
+    }
+    guard (back != nil) == (pair.backMask != nil), (front != nil) == (pair.frontMask != nil) else { return }
+
+    let backOpacity = RGB32NormalRenderer.expandedOpacity(pair.back.layer.opacity, opaque: opaque)
+    let frontOpacity = RGB32NormalRenderer.expandedOpacity(pair.front.layer.opacity, opaque: opaque)
+    // Solid regions need one comparison per pixel. Bound additional testing
+    // across uncertain edges so a large path cannot monopolize file opening.
+    var remainingAlternatives = 32 * 1024 * 1024
+    var encodings = candidateRGB32Encodings(hasAlpha: hasAlpha)
+    let verified = try inspectMergedRGB32Preview(merged, hasAlpha: hasAlpha, height: document.height, region: region) {
+      x, y, expected in
+      let backdrop = sourcePixel(pair.back, x: x, y: y)
+      let foreground = sourcePixel(pair.front, x: x, y: y)
+      let backBytes = back?.possibleBytes(x: x, y: y, sourceAlpha: backdrop.a) ?? (255...255)
+      let frontBytes = front?.possibleBytes(x: x, y: y, sourceAlpha: foreground.a) ?? (255...255)
+      remainingAlternatives -= (backBytes.count * frontBytes.count - 1) * encodings.count
+      guard remainingAlternatives >= 0 else { return false }
+      var consensus: (back: Int?, front: Int?)?
+      var index = 0
+      while index < encodings.count {
+        if let match = matchingRGB32Coverage(backdrop: backdrop, foreground: foreground,
+          backOpacity: backOpacity, frontOpacity: frontOpacity, back: backBytes, front: frontBytes, expected: expected,
+          opaque: opaque, encoding: encodings[index]) {
+          if let previous = consensus {
+            consensus = (previous.back == match.back ? match.back : nil,
+              previous.front == match.front ? match.front : nil)
+          } else {
+            consensus = match
+          }
+          index += 1
+        } else {
+          encodings.remove(at: index)
+        }
+      }
+      guard let matches = consensus else { return false }
+      back?.record(matches.back, x: x, y: y, sourceAlpha: backdrop.a)
+      front?.record(matches.front, x: x, y: y, sourceAlpha: foreground.a)
+      return true
+    }
+    guard verified else { return }
+    recordRGB32PreviewEncoding(encodings, hasAlpha: hasAlpha, document: &document)
+    for recovery in [back, front].compactMap({ $0 }) {
+      if let vector = recovery.recovered(canvasWidth: document.width, canvasHeight: document.height) {
+        document.layers[recovery.source.index].vectorMask = vector
+      }
+    }
+  }
+
+  private static func supportsStoredRGB32NormalLayers(_ document: CraftDocument) -> Bool {
+    document.depth == .f32 && document.colorMode == .rgb
+      && !PSDArtboards.keys.contains(where: { document.sourceMetadata?["psdGlobal_" + $0] != nil })
+      && document.layers.allSatisfy { layer in
+        guard layer.affine == nil, layer.style == nil, layer.blendMode == .normal,
+          layer.smartObject == nil, layer.smartFilters == nil, layer.importedSmartAppearance == nil,
+          layer.vectorMask == nil, layer.warp == nil, layer.sourceProjection == nil, layer.video == nil,
+          RGB32NormalRenderer.supportsStoredPixelMask(layer),
+          !PSDArtboards.keys.contains(where: { layer.sourceTags?[$0] != nil }) else { return false }
+        if case .raster = layer.content { return true }
+        return layer.isGroup
+      }
+  }
+
+  private static func storedRGB32PreviewLayout(_ document: CraftDocument) -> StoredRGB32PreviewLayout? {
+    if RasterStackPreview.hasHierarchy(document) { return .hierarchy }
+    let visible = document.layers.filter { $0.visible && $0.opacity > 0 }
+    guard (2...64).contains(visible.count), supportsStoredRGB32NormalLayers(document) else { return nil }
+    // The existing two-raster mask reader can validate those planes across a
+    // larger canvas without rendering temporary composite tiles.
+    if visible.count == 2, visible.contains(where: { $0.mask != nil }) { return nil }
+    return .flatStack
+  }
+
+  /// A real merged preview can identify the rounding in a Normal RGB32 stack
+  /// when every contributing raster and mask sample is already represented.
+  @inline(never)
+  private static func verifyStoredRGB32Preview(_ witness: DeferredStoredRGB32Preview,
+    document: inout CraftDocument
+  ) throws {
+    let layers = document.layers
+    let bandHeight = Surface.tileSide
+    let bandBytes = storageBytes(width: document.width, height: min(bandHeight, document.height))
+    let first = layers.first { $0.visible && $0.opacity > 0 }
+    let testsWhitePadding = witness.layout == .flatStack && first.map { layer in
+      guard case .raster(let pixels) = layer.content else { return false }
+      return layer.x > 0 || layer.y > 0 || layer.x + pixels.width < document.width
+        || layer.y + pixels.height < document.height
+    } == true
+    // Budget the additional composition passes independently of ordinary
+    // import. A shifted first layer needs two candidate backdrop values.
+    let maximumLayerPixels = (testsWhitePadding ? 8 : 16) * 1024 * 1024
+    guard (2...64).contains(layers.count), document.width <= maximumLayerPixels / layers.count / document.height,
+      bandBytes <= witness.remainingHeapBytes / (testsWhitePadding ? 8 : 4),
+      supportsStoredRGB32NormalLayers(document)
+    else { return }
+
+    let canvas = IntRect(x: 0, y: 0, width: document.width, height: document.height)
+    let merged = try PSDChannelReader(witness.source, width: canvas.width, height: canvas.height,
+      depth: 32, channels: witness.channels, format: witness.format)
+    let facts = CompositionFacts(document)
+    var encodings = candidateRGB32Encodings(hasAlpha: witness.hasAlpha, testsWhitePadding: testsWhitePadding)
+    var bands: [RGB32PreviewEncoding.Composition: Surface] = [:]
+    var candidate = document
+    let verified = try inspectMergedRGB32Preview(merged, hasAlpha: witness.hasAlpha, height: canvas.height, region: canvas) {
+      x, y, expected in
+      if x == 0, y % bandHeight == 0 {
+        let band = IntRect(x: 0, y: y, width: canvas.width, height: min(bandHeight, canvas.height - y))
+        bands.removeAll(keepingCapacity: true)
+        for encoding in encodings where bands[encoding.composition] == nil {
+          candidate.sourceMetadata?[RGB32NormalRenderer.Arithmetic.metadataKey] = Data([encoding.arithmetic.rawValue])
+          candidate.sourceMetadata?[RGB32NormalRenderer.whitePaddingKey] =
+            encoding.composition.whitePadding ? Data([1]) : nil
+          do {
+            let rendered = switch witness.layout {
+            case .hierarchy:
+              try RGB32HierarchyRenderer.composite(candidate, region: band, facts: facts)
+            case .flatStack:
+              try RGB32NormalRenderer.composite(candidate, over: Renderer.emptyCanvas(candidate), region: band, facts: facts)
+            }
+            guard let rendered else { return false }
+            bands[encoding.composition] = rendered
+          } catch is CancellationError {
+            throw CancellationError()
+          } catch {
+            // Optional preview evidence must not prevent opening editable layers.
+            return false
+          }
+        }
+      }
+      encodings.removeAll { encoding in
+        guard let rendered = bands[encoding.composition] else { return true }
+        let measured = PSDMergedSample.encodeLinear(rendered.linearPixel(x: x, y: y), transparency: encoding.whiteMatte)
+        return !measured.hasSameBits(as: expected)
+      }
+      return !encodings.isEmpty
+    }
+    if verified { recordRGB32PreviewEncoding(encodings, hasAlpha: witness.hasAlpha, document: &document) }
+  }
+
+  private static func retainMergedRGB32VectorCoverage(_ merged: PSDChannelReader, hasAlpha: Bool,
+    document: inout CraftDocument, remainingHeapBytes: Int
+  ) throws {
+    if let pair = MergedRGB32RasterPair(in: document) {
+      try retainMergedRGB32RasterPair(pair, merged: merged, hasAlpha: hasAlpha, document: &document,
+        remainingHeapBytes: remainingHeapBytes)
+      return
+    }
+    if try retainStoredRGB32PairEncoding(merged, hasAlpha: hasAlpha,
+      rasters: mergedRGB32Rasters(in: document), document: &document) { return }
+    guard hasAlpha else { return }
     var bytes = remainingHeapBytes
     var recoveries: [MergedRGB32VectorRecovery] = []
     for (source, vector, validation) in mergedRGB32VectorSources(in: document) where vector.importedCoverage == nil {
@@ -2737,12 +3129,37 @@ public enum PSDCodec {
     throw CraftError.unsupported("PSD embedded source exceeds \(limit) MiB.")
   }
 
-  @inline(never)
+  private struct MergedWritePlan {
+    let document: CraftDocument
+    let compression: PSDCompression
+    let maximizeCompatibility: Bool
+    let transparency: Bool
+    let whiteMatte: Bool
+    let depth: Int
+    let colorChannels: Int
+    let auxiliaryChannels: [AlphaChannel]
+    let gray32: PSDGray32CompositeRows?
+    let grayInteger: GrayscaleNormalComposite?
+  }
+
   private static func writeContainer(
     _ source: CraftDocument, compression: PSDCompression, format: PSDFileFormat,
     compositeCompression requestedCompositeCompression: PSDCompression, output: PSDOutput,
     includeComposite: Bool, maximizeCompatibility: Bool, linkedSources: [Data]?
   ) throws {
+    // Release the layer-serialization frame before rendering any merged rows.
+    guard let plan = try writeContainerSections(source, compression: compression, format: format,
+      compositeCompression: requestedCompositeCompression, output: output, includeComposite: includeComposite,
+      maximizeCompatibility: maximizeCompatibility, linkedSources: linkedSources) else { return }
+    try writeMergedImage(plan, format: format, to: output)
+  }
+
+  @inline(never)
+  private static func writeContainerSections(
+    _ source: CraftDocument, compression: PSDCompression, format: PSDFileFormat,
+    compositeCompression requestedCompositeCompression: PSDCompression, output: PSDOutput,
+    includeComposite: Bool, maximizeCompatibility: Bool, linkedSources: [Data]?
+  ) throws -> MergedWritePlan? {
     let doc = try includeComposite ? PSDMaskExport.preparingFeatheredGridMasks(source) : source
     // Photoshop rejects ZIP markers in the final Image Data section.
     // Preserve RLE and raw requests, and retain Bitmap's predictor validation.
@@ -2762,16 +3179,19 @@ public enum PSDCodec {
     guard doc.animation == nil else { throw CraftError.unsupported("Editable animation requires Photato format; PSD animation interchange remains unavailable.") }
     if doc.isChannelOnly {
       guard includeComposite else{throw CraftError.unsupported("A channel-only document requires its saved mask planes.")}
-      try PSDMultichannelStorage.write(doc,format:format,compression:compositeCompression,to:output);return
+      try PSDMultichannelStorage.write(doc,format:format,compression:compositeCompression,to:output)
+      return nil
     }
     if case .multichannel = doc.inkMode {
       guard includeComposite else { throw CraftError.unsupported("Multichannel Photoshop files require their ink planes.") }
-      try PSDMultichannelStorage.write(doc, format: format, compression: compositeCompression, to: output); return
+      try PSDMultichannelStorage.write(doc, format: format, compression: compositeCompression, to: output)
+      return nil
     }
     guard doc.inkMode == nil else { throw CraftError.unsupported("Editable Duotone PSD/PSB interchange is still being implemented. Save as Photato to retain ink curves.") }
     if doc.restrictedMode != nil {
       guard includeComposite else { throw CraftError.unsupported("Restricted Photoshop files require their merged index/bit plane.") }
-      try PSDRestrictedStorage.write(doc, format: format, compression: compositeCompression, to: output); return
+      try PSDRestrictedStorage.write(doc, format: format, compression: compositeCompression, to: output)
+      return nil
     }
     try PSDModeStorage.validateExport(doc)
     guard !doc.hasFrames else { throw CraftError.unsupported("Editable frame PSD/PSB interchange is not implemented. Save as Photato or export a rendered image.") }
@@ -2792,6 +3212,18 @@ public enum PSDCodec {
     let gray32Composite = try includeComposite && maximizeCompatibility ? PSDGray32CompositeRows(doc) : nil
     let grayIntegerComposite = try includeComposite && maximizeCompatibility
       ? doc.modeDescriptor.flatMap { try GrayscaleNormalComposite(doc, descriptor: $0) } : nil
+    let importedOpaqueMatte = doc.sourceMetadata?[opaqueRGB32PreviewMatteKey]?.first
+    let preservesOpaqueRGB32: Bool
+    if importedOpaqueMatte != nil {
+      if RasterStackPreview.hasHierarchy(doc), supportsStoredRGB32NormalLayers(doc) {
+        preservesOpaqueRGB32 = try RGB32HierarchyRenderer.hasOpaqueRasterBackdrop(doc)
+      } else {
+        let base = mergedRGB32Rasters(in: doc).first
+        preservesOpaqueRGB32 = try RGB32NormalRenderer.hasOpaqueBase(base?.layer, document: doc)
+      }
+    } else {
+      preservesOpaqueRGB32 = false
+    }
     let mergedTransparency: Bool
     if let grayIntegerComposite {
       mergedTransparency = try grayIntegerComposite.hasTransparency()
@@ -2799,13 +3231,18 @@ public enum PSDCodec {
         throw CraftError.unsupported("The grayscale image and its saved channels exceed Photoshop's 56-channel limit.")
       }
     } else {
-      mergedTransparency = try maximizeCompatibility && gray32Composite?.hasOpaqueBackground != true
-        && PSDAuxiliaryChannels.mergedTransparency(doc)
+      mergedTransparency = try maximizeCompatibility && !preservesOpaqueRGB32
+        && gray32Composite?.hasOpaqueBackground != true && PSDAuxiliaryChannels.mergedTransparency(doc)
     }
-    let vectorPreviewLayerIDs: Set<UUID> = if includeComposite, maximizeCompatibility, mergedTransparency {
-      Set(mergedRGB32VectorSources(in: doc).compactMap { candidate in
-        candidate.vector.savedCoverage(in: doc)?.hasPartialRGB32Samples == true ? candidate.source.layer.id : nil
-      })
+    let vectorPreviewLayerIDs: Set<UUID> = if includeComposite, maximizeCompatibility {
+      if let pair = MergedRGB32RasterPair(in: doc) {
+        Set(pair.previewLayers(in: doc, preserveMeasuredPreview: preservesOpaqueRGB32
+          || RGB32NormalRenderer.Arithmetic.observed(in: doc) != nil))
+      } else if mergedTransparency {
+        Set(mergedRGB32VectorSources(in: doc).compactMap { candidate in
+          candidate.vector.savedCoverage(in: doc)?.hasPartialRGB32Samples == true ? candidate.source.layer.id : nil
+        })
+      } else { [] }
     } else { [] }
     let exportSpace = try doc.modeDescriptor.flatMap { CGColorSpace(iccData: $0.profile as CFData) } ?? ColorManagement.space(for: doc)
     var entries: [(Layer, Int)] = []
@@ -2857,7 +3294,10 @@ public enum PSDCodec {
     let preserved = try PSDImageResources.preserved(retainedResources,preservingLayerLinks:true)
     resources.data = try PSDVanishingPoint.applying(to:preserved,document:doc)
     if !maximizeCompatibility { resources.data.append(PSDImageResources.versionInfo(hasRealMergedData: false)) }
-    else if !vectorPreviewLayerIDs.isEmpty { resources.data.append(PSDImageResources.versionInfo(hasRealMergedData: true)) }
+    else if !vectorPreviewLayerIDs.isEmpty || preservesOpaqueRGB32 || RGB32NormalRenderer.Arithmetic.observed(in: doc) != nil
+      || RGB32NormalRenderer.usesWhitePadding(doc) {
+      resources.data.append(PSDImageResources.versionInfo(hasRealMergedData: true))
+    }
     if let compResource = compOutput.resource { resources.data.append(compResource) }
     resources.data.append(try PSDAuxiliaryChannels.resources(doc,
       first: colorChannels + (mergedTransparency ? 1 : 0), leadingTransparency: mergedTransparency))
@@ -3341,7 +3781,26 @@ public enum PSDCodec {
       for _ in 0..<((4-data.count%4)%4) { try layerMask.n(0,1) }
     }
     try output.finishLength(maskLength, width: format.sectionLengthBytes)
-    if !includeComposite { return }
+    guard includeComposite else { return nil }
+    return MergedWritePlan(document: doc, compression: compositeCompression,
+      maximizeCompatibility: maximizeCompatibility, transparency: mergedTransparency,
+      whiteMatte: mergedTransparency || (preservesOpaqueRGB32 && importedOpaqueMatte == 1),
+      depth: depth, colorChannels: colorChannels, auxiliaryChannels: auxiliaryChannels,
+      gray32: gray32Composite, grayInteger: grayIntegerComposite)
+  }
+
+  @inline(never)
+  private static func writeMergedImage(_ plan: MergedWritePlan, format: PSDFileFormat, to output: PSDOutput) throws {
+    let doc = plan.document
+    let compositeCompression = plan.compression
+    let maximizeCompatibility = plan.maximizeCompatibility
+    let mergedTransparency = plan.transparency
+    let whiteMatte = plan.whiteMatte
+    let depth = plan.depth
+    let colorChannels = plan.colorChannels
+    let auxiliaryChannels = plan.auxiliaryChannels
+    let gray32Composite = plan.gray32
+    let grayIntegerComposite = plan.grayInteger
     let storedAuxiliary = auxiliaryChannels.map(PSDAuxiliaryChannels.storedRows)
     func auxiliaryRow(_ index: Int, _ y: Int) throws -> [UInt8] {
       if let stored = storedAuxiliary[index] { return try stored.row(y, channel: 0, depth: depth) }
@@ -3375,7 +3834,7 @@ public enum PSDCodec {
     }
     let pagedComposite = doc.colorMode == .rgb && (doc.width*doc.height > Surface.maximumDensePixels
       || Renderer.groupCompositionExceedsBudget(doc,region:.init(x:0,y:0,width:doc.width,height:doc.height)))
-      ? PSDCompositeRows(doc,transparency:mergedTransparency):nil
+      ? PSDCompositeRows(doc,transparency:whiteMatte):nil
     let sparseComposite = try pagedComposite?.sparseRows()
     // An aligned opaque CMYK layer already is the composite in its native space.
     // Separate spot channels are emitted independently below.
@@ -3440,7 +3899,7 @@ public enum PSDCodec {
             value = PSDModeStorage.mergedSample(nativeComposite, component: channel, index: y * doc.width + x)
           } else {
             let p = depth == 32
-              ? PSDMergedSample.encodeLinear(composite!.linearPixel(x: x, y: y),transparency:mergedTransparency)
+              ? PSDMergedSample.encodeLinear(composite!.linearPixel(x: x, y: y),transparency:whiteMatte)
               : PSDMergedSample.encode(composite!.pixel(x: x, y: y), depth: depth)
             value = [p.r, p.g, p.b, p.a][channel]
           }

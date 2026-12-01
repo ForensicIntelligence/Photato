@@ -1016,7 +1016,87 @@ For a readable account of the project from the beginning, see [Photato developme
 | 995 | 2026-12-01 | [Recover curved masks on placed RGB32 layers](#dev-step-995) |
 | 996 | 2026-12-01 | [Preserve observable coverage on clipped RGB32 masks](#dev-step-996) |
 | 997 | 2026-12-01 | [Keep RGB32 vector masks on separate layers](#dev-step-997) |
+| 998 | 2026-12-01 | [Recover overlapping editable RGB32 vector masks](#dev-step-998) |
+| 999 | 2026-12-01 | [Retain Photoshop rounding for verified masks](#dev-step-999) |
+| 1000 | 2026-12-01 | [Carry verified RGB32 rounding into edits](#dev-step-1000) |
+| 1001 | 2026-12-01 | [Verify the saved arithmetic of RGB32 groups](#dev-step-1001) |
+| 1002 | 2026-12-01 | [Compare grouped previews beyond container parsing](#dev-step-1002) |
+| 1003 | 2026-12-01 | [Write grouped PSD previews from background jobs](#dev-step-1003) |
+| 1004 | 2026-12-01 | [Preserve three-plane previews and saved selections](#dev-step-1004) |
+| 1005 | 2026-12-01 | [Verify flat-stack source arithmetic and transparent padding](#dev-step-1005) |
+| 1006 | 2026-12-01 | [Verify authored preview planes through both APIs](#dev-step-1006) |
+| 1007 | 2026-12-01 | [Preserve authored RGB32 previews and independent clipping](#dev-step-1007) |
 <!-- history-index:end -->
+
+<a id="dev-step-1007"></a>
+
+## 2026-12-01 — Step 1007 — Preserve authored RGB32 previews and independent clipping
+
+Photato preserves verified RGB32 preview arithmetic in eligible flat and grouped Photoshop documents. Normal clipping with Blend Clipped Layers as Group disabled now matches the measured Photoshop output at an empty stack start, inside an isolated Normal group, or over an opaque backdrop.
+
+Each optimized Mac architecture matched all 70,200 source pixels from two flat references and 36,864 from nine clipping references. The 22 PSD and PSB exports matched 214,128 stored pixels per architecture. Both action APIs and native saves use the same Swift engine.
+
+Independent root and Pass Through clipping over partially transparent backdrops still differs. These comparisons check the stored preview planes in the named fixtures. Full Photoshop workflow and whole-file parity remain open.
+
+Both Mac architectures passed 1,023 selected checks. The signed Universal macOS 14+ preview passed both offscreen checks.
+
+**Development progress.** 25d 21h 1m 19s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-1007) · [Qualification](SOURCE_PUBLICATION_1007.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+<a id="dev-step-1006"></a>
+
+## 2026-12-01 — Step 1006 — Verify authored preview planes through both APIs
+
+Existing nine-reference API regressions now compare the original plane count and original words. Two discovery fields describe verified preview arithmetic and transparent-white raster padding.
+
+<a id="dev-step-1005"></a>
+
+## 2026-12-01 — Step 1005 — Verify flat-stack source arithmetic and transparent padding
+
+Two independent Photoshop flat-stack saves matched on both Debug architectures. A broader Intel test detected a stale host-specific expectation for an authored layer stack.
+
+<a id="dev-step-1004"></a>
+
+## 2026-12-01 — Step 1004 — Preserve three-plane previews and saved selections
+
+Seven opaque Photoshop group references retained their three process planes and distinct saved selections through PSD and PSB.
+
+<a id="dev-step-1003"></a>
+
+## 2026-12-01 — Step 1003 — Write grouped PSD previews from background jobs
+
+Layer sections and composite rendering run in separate writer frames. Native saves and both HTTP job routes share the repaired writer.
+
+<a id="dev-step-1002"></a>
+
+## 2026-12-01 — Step 1002 — Compare grouped previews beyond container parsing
+
+The PSD decoder hands a bounded source view to the verifier after completing the large container frame. This repaired the authenticated import path.
+
+<a id="dev-step-1001"></a>
+
+## 2026-12-01 — Step 1001 — Verify the saved arithmetic of RGB32 groups
+
+Four independent grouped references established the arithmetic when opening eligible files directly. The first authenticated upload exposed excessive stack usage.
+
+<a id="dev-step-1000"></a>
+
+## 2026-12-01 — Step 1000 — Carry verified RGB32 rounding into edits
+
+Cropped previews, sparse rendering and pass-through groups retain the source arithmetic during editing.
+
+<a id="dev-step-999"></a>
+
+## 2026-12-01 — Step 999 — Retain Photoshop rounding for verified masks
+
+Fused arithmetic reproduced the captured overlapping outputs when running on Intel. The reader retains the arithmetic only when the saved words agree.
+
+<a id="dev-step-998"></a>
+
+## 2026-12-01 — Step 998 — Recover overlapping editable RGB32 vector masks
+
+The saved composite is checked against candidate overlapping vector coverage. An early translated-Intel export still differed until the measured source rounding was carried into the renderer.
 
 <a id="dev-step-997"></a>
 

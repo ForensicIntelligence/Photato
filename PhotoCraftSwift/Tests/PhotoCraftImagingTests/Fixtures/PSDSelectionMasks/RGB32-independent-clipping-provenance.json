@@ -1,0 +1,93 @@
+{
+  "origin": "Project-authored procedural RGB32 layers from the existing independent-clipping fixture, edited through Photoshop desktop 27.2.0 and saved as PSD with a real raw merged preview.",
+  "license": "MIT OR Apache-2.0 (original procedural content)",
+  "adobeVersion": "27.2.0",
+  "source": {
+    "path": "../rgb32-groups/06-clipping-independent.psd",
+    "sha256": "de44cd5a21a7e7cebf7e0213d7d451bc881178fb1286304fc9f87288e3dba8fa"
+  },
+  "clipFlag": "Blend Clipped Layers as Group is disabled for the Middle raster in every capture.",
+  "referenceSpec": "https://www.adobe.com/devnet-apps/photoshop/fileformatashtml/",
+  "fixtures": [
+    {
+      "name": "Adobe-RGB32-Independent-OnlyNominal.psd",
+      "context": "Root clipping stack with hidden lower raster",
+      "planes": 4,
+      "sha256": "f9d0ed2953d5839d02e2b95f0dd6b8a088f6d561f6bf65d36f8db85f8b54333c",
+      "mergedSHA256": "5a28b521ed4d06fef9b5b2e3d75bfbc677b89c0bed8135646641b7a56c990b32",
+      "expected": "exact"
+    },
+    {
+      "name": "Adobe-RGB32-Independent-OnlyStrong.psd",
+      "context": "Root clipping stack at 39% base opacity and 91% clip opacity",
+      "planes": 4,
+      "sha256": "16201265267133e61d3b57fb8037e21122a44be84a8e2605e1309876638e52b6",
+      "mergedSHA256": "46ee53c6d0b4fc11da1bc68067bc5f28c30bbbfda97a89e4db24cfcb71791982",
+      "expected": "exact"
+    },
+    {
+      "name": "Adobe-RGB32-Independent-OnlyShifted.psd",
+      "context": "Root clipping stack with separately shifted base and clipped raster",
+      "planes": 4,
+      "sha256": "638f59fff6cdc5b334c6ea3e768febe7a63e6a0716646c4e58656c518852995f",
+      "mergedSHA256": "f3204cf9c2f143977c33c23fc7c8202c1ccacfe1326ee533c7ffe4b5c805b240",
+      "expected": "exact"
+    },
+    {
+      "name": "Adobe-RGB32-Independent-OnlyMasked.psd",
+      "context": "Root clipping stack with a second raster mask on the base",
+      "planes": 4,
+      "sha256": "9a4cc6a7694b14b3d599b000da65c7902bdeece83a115c577b65f7e4862e5119",
+      "mergedSHA256": "aceb8bfea7348646046f245c2e2bb416a8afaee634e36b969a3925d0d495074b",
+      "expected": "exact"
+    },
+    {
+      "name": "Adobe-RGB32-Independent-IsolatedFolder.psd",
+      "context": "Clipping inside an isolated Normal folder",
+      "planes": 4,
+      "sha256": "d94d0da09f6d76289cf277359f0aec6bb2009d44a96655daafe801b9bf69434c",
+      "mergedSHA256": "5a28b521ed4d06fef9b5b2e3d75bfbc677b89c0bed8135646641b7a56c990b32",
+      "expected": "exact"
+    },
+    {
+      "name": "Adobe-RGB32-Independent-IsolatedOverTranslucent.psd",
+      "context": "Clipping inside an isolated Normal folder above a translucent sibling",
+      "planes": 4,
+      "sha256": "50adf7df263859b07e2c06ada84692109f9d073022737b4e515a3e8b0e8eb124",
+      "mergedSHA256": "0aaaec11c9ae401cf056ca0b43667aeeb30d59838695604957235b952c54918a",
+      "expected": "exact"
+    },
+    {
+      "name": "Adobe-RGB32-Independent-IsolatedHalfOpacity.psd",
+      "context": "54% isolated Normal folder above a translucent sibling",
+      "planes": 4,
+      "sha256": "bc23003fa612c7a48e75efc10a68b4d093957598cf9a00a06b9329d4e092463b",
+      "mergedSHA256": "5101fd02f7533fde7a39a5c319f0e98995232e0121bdb380dc2d12b5346355b2",
+      "expected": "exact"
+    },
+    {
+      "name": "Adobe-RGB32-Independent-OpaqueBackdrop.psd",
+      "context": "Root clipping stack over a fully opaque Background",
+      "planes": 3,
+      "sha256": "35a3786ec195b20696ef20d01d1e47f2a42eee44f8bb396e9c7697835f90af31",
+      "mergedSHA256": "1b98c952ed7536f16bc04aebc6fb848e4def05652ad3f44348a4db39f3ad2bd8",
+      "expected": "exact"
+    },
+    {
+      "name": "Adobe-RGB32-Independent-PassOverOpaque.psd",
+      "context": "Pass Through folder over a fully opaque Background",
+      "planes": 3,
+      "sha256": "fe1c0bed18442d14e62d3ac5a5c21aa0f48dee0c3232a7b040da3f88b8d36546",
+      "mergedSHA256": "1b98c952ed7536f16bc04aebc6fb848e4def05652ad3f44348a4db39f3ad2bd8",
+      "expected": "exact"
+    },
+    {
+      "name": "Adobe-RGB32-Independent-PassOverTranslucent.psd",
+      "context": "Pass Through folder over a partially transparent raster",
+      "planes": 4,
+      "sha256": "83722171c243c1de7c97bb2944f0ee098108d943a445e854154fd6d94c112d07",
+      "mergedSHA256": "365d8b72535f451fc8f9ecd56bfd1e0f152928021d908c6f0ddec2011b32769a",
+      "expected": "fallback"
+    }
+  ]
+}

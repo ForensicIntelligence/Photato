@@ -4,6 +4,33 @@ import PhotoCraftCore
 /// The measured RGB32 Normal raster-stack path. Other layer kinds, blend modes,
 /// groups and transforms continue through the general renderer.
 enum RGB32NormalRenderer {
+  enum Arithmetic: UInt8, CaseIterable {
+    case separate, fused
+
+    static let metadataKey = "psdRGB32NormalArithmetic"
+
+    static var platform: Self {
+      #if arch(x86_64)
+      .separate
+      #else
+      .fused
+      #endif
+    }
+
+    static func observed(in document: CraftDocument) -> Self? {
+      document.sourceMetadata?[metadataKey]?.first.flatMap(Self.init(rawValue:))
+    }
+  }
+
+  // Alpha remains zero. The first layer replaces this value within its own
+  // bounds, including where that layer has its own hidden RGB samples.
+  static let transparentWhite = Pixel(1, 1, 1, 0)
+  static let whitePaddingKey = "psdRGB32NormalWhitePadding"
+
+  static func usesWhitePadding(_ document: CraftDocument) -> Bool {
+    document.sourceMetadata?[whitePaddingKey]?.first == 1
+  }
+
   /// Opacity facts for the full source stack, even when its pixels are cropped.
   struct AlphaFacts {
     var opaqueBase: Bool
@@ -24,7 +51,7 @@ enum RGB32NormalRenderer {
     }
   }
 
-  private static func supportsStoredPixelMask(_ layer: Layer) -> Bool {
+  static func supportsStoredPixelMask(_ layer: Layer) -> Bool {
     let properties = layer.effectiveMaskProperties
     guard layer.mask != nil && properties.enabled else { return true }
     let transform = layer.maskCoordinateTransform
@@ -41,6 +68,7 @@ enum RGB32NormalRenderer {
       !document.layers.contains(where: { $0.isGroup || $0.parentID != nil || $0.isClipped })
     else { return nil }
     let writesLayer = forLayerOutput && supportsLayerOutput(document)
+    let arithmetic = Arithmetic.observed(in: document) ?? .platform
     let layers = document.layers.filter { $0.visible && $0.opacity > 0 && $0.style?.restrictedChannels?.count != 3 }
     guard
       layers.allSatisfy({ layer in
@@ -48,7 +76,8 @@ enum RGB32NormalRenderer {
         return layer.affine == nil && layer.blendMode == .normal
       })
     else { return nil }
-    var output = backdrop
+    var output = try usesWhitePadding(document)
+      ? Renderer.emptyCanvas(document, fill: transparentWhite) : backdrop
     let opaqueBase: Bool
     if let alphaFacts {
       opaqueBase = alphaFacts.opaqueBase
@@ -89,8 +118,9 @@ enum RGB32NormalRenderer {
         sourceAlpha = try uniformAlpha(layer, source: source, in: document, facts: facts)
       }
       backdropAlpha = compositeUniformAlpha(backdrop: backdropAlpha,
-        source: sourceAlpha.map { scaleAlpha($0, by: opacity, flushSubnormal: writesLayer && opacity != 1) }, seeded: index > 0,
-        opaque: opaqueBase, copiesSource: copiesSource, forLayerOutput: writesLayer)
+        source: sourceAlpha.map { scaleAlpha($0, by: opacity, flushSubnormal: writesLayer && opacity != 1,
+          arithmetic: arithmetic) }, seeded: index > 0,
+        opaque: opaqueBase, copiesSource: copiesSource, forLayerOutput: writesLayer, arithmetic: arithmetic)
       guard x0 < x1 && y0 < y1 else { continue }
       for y in y0..<y1 {
         if y % 64 == 0 { try Task.checkCancellation() }
@@ -99,8 +129,8 @@ enum RGB32NormalRenderer {
           let coverage = mask?.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5) ?? 1
           // A zero mask sample excludes the raster at this coordinate, including hidden RGB.
           if appliesStoredMask && coverage == 0 { continue }
-          pixel.a = scaleAlpha(pixel.a, by: coverage, flushSubnormal: appliesStoredMask)
-          pixel.a = scaleAlpha(pixel.a, by: opacity, flushSubnormal: writesLayer && opacity != 1)
+          pixel.a = scaleAlpha(pixel.a, by: coverage, flushSubnormal: appliesStoredMask, arithmetic: arithmetic)
+          pixel.a = scaleAlpha(pixel.a, by: opacity, flushSubnormal: writesLayer && opacity != 1, arithmetic: arithmetic)
           if index == 0 {
             // Photoshop seeds the stack with the first layer's straight RGB,
             // including RGB beneath zero alpha. Later interpolation can reveal
@@ -111,7 +141,7 @@ enum RGB32NormalRenderer {
           guard writesLayer || pixel.a > 0 else { continue }
           let previous = output.linearPixel(x: x, y: y)
           let blended = try blend(previous, pixel, opaque: opaqueBase, copiesSource: copiesSource,
-            forLayerOutput: writesLayer)
+            forLayerOutput: writesLayer, arithmetic: arithmetic)
           output.setLinearPixel(x: x, y: y,
             BlendChannelRestrictions.applying(layer.style?.restrictedChannels, after: blended, before: previous))
         }
@@ -146,12 +176,12 @@ enum RGB32NormalRenderer {
 
   /// This proof always covers the full canvas, even when drawing one patch.
   static func compositeUniformAlpha(backdrop: Float?, source: Float?, seeded: Bool,
-    opaque: Bool, copiesSource: Bool, forLayerOutput: Bool = false) -> Float? {
+    opaque: Bool, copiesSource: Bool, forLayerOutput: Bool = false, arithmetic: Arithmetic = .platform) -> Float? {
     if opaque || copiesSource { return 1 }
     if !seeded { return source }
     if !forLayerOutput && source == 0 { return backdrop }
     guard let backdrop, let source else { return nil }
-    return unit(combinedAlpha(backdrop, source, forLayerOutput: forLayerOutput))
+    return unit(combinedAlpha(backdrop, source, forLayerOutput: forLayerOutput, arithmetic: arithmetic))
   }
 
   /// Determine this from the entire canvas, so regional updates use the same
@@ -163,56 +193,46 @@ enum RGB32NormalRenderer {
 
   /// Photoshop rounds these products before addition on Intel. Apple Silicon
   /// rounds the fused multiply-add once, including the alpha calculation.
-  @inline(__always) static func multiplyAdd(_ value: Float, _ factor: Float, to base: Float) -> Float {
-    #if arch(x86_64)
-    return base + value * factor
-    #else
-    return base.addingProduct(value, factor)
-    #endif
+  @inline(__always) static func multiplyAdd(_ value: Float, _ factor: Float, to base: Float,
+    arithmetic: Arithmetic = .platform) -> Float {
+    arithmetic == .fused ? base.addingProduct(value, factor) : base + value * factor
   }
 
-  @inline(__always) private static func interpolate(_ backdrop: Float, _ source: Float, ratio: Float) -> Float {
+  @inline(__always) private static func interpolate(_ backdrop: Float, _ source: Float, ratio: Float,
+    arithmetic: Arithmetic) -> Float {
     let delta = source - backdrop
-    #if arch(x86_64)
+    if arithmetic == .fused { return backdrop.addingProduct(delta, ratio) }
     var contribution = delta * ratio
     let minimum = Float.leastNormalMagnitude
-    // Photoshop flushes the product even when its unrounded magnitude is
-    // below the normal boundary and Float rounds it up to that boundary.
+    // The separately rounded path also flushes an unrounded product below
+    // the normal boundary, even if Float rounded it up to that boundary.
     if contribution.magnitude < minimum || (contribution.magnitude == minimum
       && (Double(delta) * Double(ratio)).magnitude < Double(minimum)) {
       contribution = Float(signOf: contribution, magnitudeOf: 0)
     }
     let result = backdrop + contribution
     return result.isSubnormal ? Float(signOf: result, magnitudeOf: 0) : result
-    #else
-    return backdrop.addingProduct(delta, ratio)
-    #endif
   }
 
   @inline(__always) static func scaleAlpha(_ source: Float, by multiplier: Float,
-    flushSubnormal: Bool) -> Float {
+    flushSubnormal: Bool, arithmetic: Arithmetic = .platform) -> Float {
     let coverage = source * multiplier
-    #if arch(x86_64)
-    // The Intel path flushes the product for a stored mask or partial opacity.
-    if flushSubnormal && coverage.isSubnormal { return 0 }
-    #endif
+    if arithmetic == .separate && flushSubnormal && coverage.isSubnormal { return 0 }
     return unit(coverage)
   }
 
   @inline(__always) private static func combinedAlpha(_ backdrop: Float, _ source: Float,
-    forLayerOutput: Bool) -> Float {
-    let alpha = multiplyAdd(-backdrop, source, to: source + backdrop)
-    #if arch(x86_64)
-    if forLayerOutput && alpha.isSubnormal { return Float(signOf: alpha, magnitudeOf: 0) }
-    #endif
+    forLayerOutput: Bool, arithmetic: Arithmetic) -> Float {
+    let alpha = multiplyAdd(-backdrop, source, to: source + backdrop, arithmetic: arithmetic)
+    if arithmetic == .separate && forLayerOutput && alpha.isSubnormal { return Float(signOf: alpha, magnitudeOf: 0) }
     return alpha
   }
 
   static func blend(_ backdrop: Pixel, _ source: Pixel, opaque: Bool, copiesSource: Bool = false,
-    forLayerOutput: Bool = false) throws -> Pixel {
+    forLayerOutput: Bool = false, arithmetic: Arithmetic = .platform) throws -> Pixel {
     guard forLayerOutput || source.a > 0 else { return backdrop }
     if copiesSource && source.a == 1 && source.isFinite { return source }
-    let alpha: Float = opaque ? 1 : combinedAlpha(backdrop.a, source.a, forLayerOutput: forLayerOutput)
+    let alpha: Float = opaque ? 1 : combinedAlpha(backdrop.a, source.a, forLayerOutput: forLayerOutput, arithmetic: arithmetic)
     let ratio: Float
     if opaque {
       ratio = source.a
@@ -223,9 +243,9 @@ enum RGB32NormalRenderer {
       ratio = alpha > 0 ? unit(source.a / alpha) : 0
     }
     let result = Pixel(
-      interpolate(backdrop.r, source.r, ratio: ratio),
-      interpolate(backdrop.g, source.g, ratio: ratio),
-      interpolate(backdrop.b, source.b, ratio: ratio), alpha)
+      interpolate(backdrop.r, source.r, ratio: ratio, arithmetic: arithmetic),
+      interpolate(backdrop.g, source.g, ratio: ratio, arithmetic: arithmetic),
+      interpolate(backdrop.b, source.b, ratio: ratio, arithmetic: arithmetic), alpha)
     guard result.isFinite else {
       throw CraftError.invalid("Layer composition exceeds the floating-point range.")
     }

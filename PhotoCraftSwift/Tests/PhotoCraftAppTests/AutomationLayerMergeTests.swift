@@ -1,6 +1,6 @@
 import AppKit
 import PhotoCraftCore
-import PhotoCraftImaging
+@testable import PhotoCraftImaging
 import XCTest
 
 @testable import PhotoCraft
@@ -258,7 +258,9 @@ final class AutomationLayerMergeTests: XCTestCase {
         contentsOf: root.appendingPathComponent(
           "PhotoCraftImagingTests/Fixtures/layer-merge/" + name + ".psd")))
   }
-  func samePixels(_ actual: CraftDocument, _ expected: CraftDocument) throws {
+  func samePixels(_ actual: CraftDocument, _ expected: CraftDocument,
+    downReference reference: String = "original-profile-down-rgb32.rgba"
+  ) throws {
     XCTAssertEqual(actual.layers.count, expected.layers.count)
     XCTAssertEqual(try ColorManagement.space(for: actual), try ColorManagement.space(for: expected))
     if let embedded = expected.workingICC { XCTAssertEqual(actual.workingICC, embedded) }
@@ -274,11 +276,6 @@ final class AutomationLayerMergeTests: XCTestCase {
       {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
           .deletingLastPathComponent()
-        #if arch(x86_64)
-        let reference = "hdr-normal/intel-legacy-down.rgba"
-        #else
-        let reference = "original-profile-down-rgb32.rgba"
-        #endif
         let raw = try Data(contentsOf: root.appendingPathComponent(
           "PhotoCraftImagingTests/Fixtures/layer-merge/" + reference))
         let output = try x.rgbaData(depth: .f32, colorEncoding: .linearRGB)
@@ -299,12 +296,7 @@ final class AutomationLayerMergeTests: XCTestCase {
           ("down", LayerMergeOperation.down), ("selected", .selected), ("visible", .visible),
         ] {
           let original = try fixture("photoshop-source-rgb\(bits)")
-          #if arch(x86_64)
-          let expectedName = bits == 32 ? "hdr-normal/intel-legacy-\(name)" : "photoshop-\(name)-rgb\(bits)"
-          #else
-          let expectedName = "photoshop-\(name)-rgb\(bits)"
-          #endif
-          let expected = try fixture(expectedName)
+          let expected = try fixture("photoshop-\(name)-rgb\(bits)")
           let desktop = EditorStore(document: original)
           defer { desktop.renderTask?.cancel() }
           if operation == .selected { desktop.selectedLayerIDs = Set(original.layers.map(\.id)) }
@@ -355,6 +347,37 @@ final class AutomationLayerMergeTests: XCTestCase {
       }
     }
   }
+  func testRGB32MergeWithoutSavedRoundingUsesHostReference() throws {
+    var original = try fixture("photoshop-source-rgb32")
+    XCTAssertEqual(RGB32NormalRenderer.Arithmetic.observed(in: original), .fused)
+    original.sourceMetadata?[RGB32NormalRenderer.Arithmetic.metadataKey] = nil
+    XCTAssertNil(RGB32NormalRenderer.Arithmetic.observed(in: original))
+    #if arch(x86_64)
+    let raw = "hdr-normal/intel-legacy-down.rgba"
+    #else
+    let raw = "original-profile-down-rgb32.rgba"
+    #endif
+    for (name, operation) in [
+      ("down", LayerMergeOperation.down), ("selected", .selected), ("visible", .visible),
+    ] {
+      let ids: Set<UUID>
+      switch operation {
+      case .down: ids = [try XCTUnwrap(original.activeLayerID)]
+      case .selected: ids = Set(original.layers.map(\.id))
+      default: ids = []
+      }
+      #if arch(x86_64)
+      let expected = try fixture("hdr-normal/intel-legacy-" + name)
+      #else
+      let expected = try fixture("photoshop-" + name + "-rgb32")
+      #endif
+      var result = original
+      try LayerMergePreparation.command(original, layerIDs: ids, operation: operation).apply(to: &result)
+      try samePixels(result, expected, downReference: raw)
+      try samePixels(PSDCodec.read(PSDCodec.writeRasterLayers(result)), expected, downReference: raw)
+    }
+  }
+
   @MainActor func testMergeRejectsInvalidStaleBusyContextAndOversizedRequestsAtomically()
     async throws
   {

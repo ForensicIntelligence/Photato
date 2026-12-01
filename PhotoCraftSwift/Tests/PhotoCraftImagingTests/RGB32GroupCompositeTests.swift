@@ -21,15 +21,19 @@ final class RGB32GroupCompositeTests: XCTestCase {
   func testIndependentPhotoshopGroupsClippingAndStraightLayerPreservation() throws {
     let comparison = RGB32CompositeTests()
     for name in names {
-      let document = try PSDCodec.read(fixture(name))
+      let input = try fixture(name)
+      let document = try PSDCodec.read(input)
       let before = try NativeArchive.encode(document)
-      let golden = try fixture(name, extension: "merged")
+      let bytesPerPlane = document.width * document.height * MemoryLayout<UInt32>.size
+      let golden = Data(try fixture(name, extension: "merged").prefix(Int(input[13]) * bytesPerPlane))
+      XCTAssertEqual(try comparison.merged(input, width: document.width, height: document.height), golden, name)
       for compression in PSDCompression.allCases {
         let data = try PSDCodec.writeRasterLayers(document, compression: compression)
         let merged = try comparison.merged(
           data, width: document.width, height: document.height)
-        try comparison.assertMatchingMerged(merged, appleSilicon: golden, fixtureGroup: "rgb32-groups",
-          name: name)
+        XCTAssertEqual(data[13], input[13], name)
+        XCTAssertEqual(merged.count, golden.count, name)
+        XCTAssertEqual(zip(merged, golden).filter { $0 != $1 }.count, 0, name)
         let reopened = try PSDCodec.read(data)
         XCTAssertEqual(reopened.layers.count, document.layers.count, name)
         for (a, b) in zip(document.layers, reopened.layers) {

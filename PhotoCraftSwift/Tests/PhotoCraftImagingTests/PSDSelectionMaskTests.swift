@@ -1524,36 +1524,13 @@ extension PSDSelectionMaskTests {
   func testRGB32IsolatedSiblingVectorMasksSurvivePSDAndPSB() throws {
     let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
       .appendingPathComponent("Fixtures/PSDSelectionMasks")
-    let overlapping = try PSDCodec.read(root.appendingPathComponent("Adobe-RGB32-Overlapping-Curves.psd"))
-    XCTAssertEqual(overlapping.layers.compactMap(\.vectorMask).count, 2)
-    XCTAssertTrue(overlapping.layers.allSatisfy { $0.vectorMask?.importedCoverage == nil })
-
     let source = try Data(contentsOf: root.appendingPathComponent("Adobe-RGB32-Disjoint-Clipped-Curves.psd"))
     let document = try PSDCodec.readPaged(source)
     let masks = document.layers.compactMap(\.vectorMask)
     XCTAssertEqual(masks.count, 2)
     XCTAssertTrue(masks.allSatisfy { $0.importedCoverage?.hasPartialRGB32Samples == true })
-    let rawStart = try mergedImageStart(source, format: .psd)
-    XCTAssertEqual(Data(source[rawStart..<(rawStart + 2)]), Data([0, 0]))
-    let adobe = Data(source[(rawStart + 2)...])
-    let planeSize = document.width * document.height
-    XCTAssertEqual(adobe.count, 4 * planeSize * MemoryLayout<UInt32>.size)
     let opened = try Renderer.composite(document)
-    let mismatches = adobe.withUnsafeBytes { samples in
-      var count = 0
-      for y in 0..<document.height {
-        for x in 0..<document.width {
-          let pixel = PSDMergedSample.encodeLinear(opened.linearPixel(x: x, y: y))
-          let expected = (0..<4).map { channel in
-            UInt32(bigEndian: samples.loadUnaligned(
-              fromByteOffset: 4 * (channel * planeSize + y * document.width + x), as: UInt32.self))
-          }
-          if [pixel.r, pixel.g, pixel.b, pixel.a].map(\.bitPattern) != expected { count += 1 }
-        }
-      }
-      return count
-    }
-    XCTAssertEqual(mismatches, 0)
+    try assertRGB32CompositeMatchesAdobe(opened, source: source, width: document.width, height: document.height)
 
     let layerIDs = Set(document.layers.map(\.id))
     var baked = document
@@ -1566,6 +1543,309 @@ extension PSDSelectionMaskTests {
       XCTAssertEqual(reopened.layers.compactMap(\.vectorMask), masks)
       XCTAssertEqual(try Renderer.composite(reopened), opened)
     }
+  }
+
+  func testRGB32OverlapRecoversBothMasksAndRejectsAContradictoryPreview() throws {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    for name in ["Adobe-RGB32-Overlapping-Curves", "Adobe-RGB32-Overlapping-Inverted-Curves"] {
+      let source = try Data(contentsOf: root.appendingPathComponent(name + ".psd"))
+      let document = try PSDCodec.readPaged(source)
+      let masks = document.layers.compactMap(\.vectorMask)
+      XCTAssertEqual(masks.count, 2)
+      XCTAssertTrue(masks.allSatisfy { $0.importedCoverage != nil })
+      XCTAssertEqual(masks.filter { $0.importedCoverage?.hasPartialRGB32Samples == true }.count,
+        name.contains("Inverted") ? 1 : 0)
+      let opened = try Renderer.composite(document)
+      try assertRGB32CompositeMatchesAdobe(opened, source: source, width: document.width, height: document.height)
+      var rasterized = document
+      try VectorRasterizer.rasterizeMasks(in: document, layerIDs: Set(document.layers.map(\.id)))
+        .apply(to: &rasterized)
+      XCTAssertEqual(try Renderer.composite(rasterized), opened)
+      let archived = try NativeArchive.decode(NativeArchive.encode(document))
+      XCTAssertEqual(try Renderer.composite(archived), opened)
+      let area = IntRect(x: 40, y: 18, width: 85, height: 77)
+      let viewport = try Renderer.composite(document, region: area)
+      for y in area.y..<(area.y + area.height) {
+        for x in area.x..<(area.x + area.width) {
+          XCTAssertEqual(viewport.linearPixel(x: x, y: y), opened.linearPixel(x: x, y: y))
+        }
+      }
+      for format in [PSDFileFormat.psd, .psb] {
+        let reopened = try PSDCodec.readPaged(PSDCodec.writeRasterLayers(document, format: format))
+        XCTAssertEqual(reopened.layers.compactMap(\.vectorMask), masks)
+        XCTAssertEqual(try Renderer.composite(reopened), opened)
+        let reopenedRaster = try PSDCodec.readPaged(PSDCodec.writeRasterLayers(rasterized, format: format))
+        XCTAssertEqual(try Renderer.composite(reopenedRaster), opened)
+      }
+      if !name.contains("Inverted") {
+        // The corner of the first raster lies in the canvas and outside both paths.
+        var stale = source
+        let merged = try mergedImageStart(stale, format: .psd) + 2
+        let sample = merged + 4 * (3 * document.height * document.width + 8 * document.width + 6)
+        XCTAssertEqual(stale[sample..<(sample + 4)], Data([0, 0, 0, 0]))
+        stale.replaceSubrange(sample..<(sample + 4), with: [0x3f, 0x80, 0, 0])
+        let reopened = try PSDCodec.readPaged(stale)
+        XCTAssertTrue(reopened.layers.allSatisfy { $0.vectorMask?.importedCoverage == nil })
+      }
+    }
+    let equal = try PSDCodec.read(root.appendingPathComponent("Adobe-RGB32-Overlapping-Same-Colour-Curves.psd"))
+    let planes = equal.layers.compactMap { $0.vectorMask?.importedCoverage }
+    XCTAssertEqual(planes.count, 2)
+    for plane in planes {
+      XCTAssertTrue(plane.hasPartialRGB32Samples)
+      let unknown = (0..<plane.samples.height).reduce(0) { result, y in
+        result + (0..<plane.samples.width).filter { plane.samples.pixel(x: $0, y: y).a == 0 }.count
+      }
+      XCTAssertEqual(unknown, 1)
+    }
+  }
+
+  func testRGB32CurveOnOpaqueRasterKeepsThreeChannelMergedSamples() throws {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    let source = try Data(contentsOf: root.appendingPathComponent("Adobe-RGB32-Curve-on-Opaque-Raster.psd"))
+    let document = try PSDCodec.readPaged(source)
+    XCTAssertEqual(source[13], 3)
+    let vector = try XCTUnwrap(document.layers.last?.vectorMask)
+    XCTAssertNotNil(vector.importedCoverage)
+    let image = try Renderer.composite(document)
+    try assertRGB32CompositeMatchesAdobe(image, source: source, width: document.width, height: document.height)
+    var rasterized = document
+    try VectorRasterizer.rasterizeMasks(in: document, layerIDs: [document.layers[1].id]).apply(to: &rasterized)
+    let adobe = Data(source[(try mergedImageStart(source, format: .psd) + 2)...])
+    for format in [PSDFileFormat.psd, .psb] {
+      for model in [document, rasterized] {
+        let saved = try PSDCodec.writeRasterLayers(model, compression: .raw, format: format)
+        XCTAssertEqual(saved[13], 3)
+        XCTAssertEqual(Data(saved[(try mergedImageStart(saved, format: format) + 2)...]), adobe)
+        let reopened = try PSDCodec.readPaged(saved)
+        XCTAssertEqual(try Renderer.composite(reopened), image)
+        if model.layers[1].vectorMask != nil { XCTAssertEqual(reopened.layers[1].vectorMask, vector) }
+      }
+    }
+  }
+
+  func testRGB32GroupRetainsTheRoundingVerifiedByPhotoshopMergedSamples() throws {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    for name in ["PassThrough", "PassThrough63", "Normal", "Normal63"] {
+      let bytes = try Data(contentsOf: root.appendingPathComponent("Adobe-RGB32-Group-" + name + ".psd"))
+      let document = try PSDCodec.readPaged(bytes)
+      XCTAssertEqual(RGB32NormalRenderer.Arithmetic.observed(in: document), .fused, name)
+      XCTAssertEqual(document.layers.first(where: \.isGroup)?.group?.passThrough,
+        name.hasPrefix("PassThrough"), name)
+      let rendered = try Renderer.composite(document)
+      try assertRGB32CompositeMatchesAdobe(rendered, source: bytes, width: document.width, height: document.height)
+      let native = try NativeArchive.decode(NativeArchive.encode(document))
+      XCTAssertEqual(try Renderer.composite(native), rendered, name)
+      let adobeStart = try mergedImageStart(bytes, format: .psd) + 2
+      for format in [PSDFileFormat.psd, .psb] {
+        let written = try PSDCodec.writeRasterLayers(document, compression: .raw, format: format)
+        let start = try mergedImageStart(written, format: format) + 2
+        XCTAssertEqual(Data(written[start...]), Data(bytes[adobeStart...]), name)
+        let reopened = try PSDCodec.readPaged(written)
+        XCTAssertEqual(RGB32NormalRenderer.Arithmetic.observed(in: reopened), .fused, name)
+        XCTAssertEqual(try Renderer.composite(reopened), rendered, name)
+      }
+      var contradictory = bytes
+      let firstAlpha = adobeStart + 12 * document.width * document.height
+      XCTAssertEqual(Data(contradictory[firstAlpha..<(firstAlpha + 4)]), Data([0, 0, 0, 0]))
+      contradictory.replaceSubrange(firstAlpha..<(firstAlpha + 4), with: [0x3f, 0x80, 0, 0])
+      let unverified = try PSDCodec.readPaged(contradictory)
+      XCTAssertNil(RGB32NormalRenderer.Arithmetic.observed(in: unverified), name)
+      XCTAssertEqual(unverified.layers.count, document.layers.count, name)
+    }
+  }
+
+  func testOpaqueRGB32GroupsKeepTheirThreeProcessPlanesAndNamedAlpha() throws {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    let names = ["BackgroundPass", "BackgroundNormal63", "BackgroundNested", "OpaqueLayerWithSavedAlpha",
+      "BackgroundWithSavedAlpha", "OpaqueRootGroup", "OpaqueRootGroupWithSavedAlpha"]
+    for name in names {
+      let input = try Data(contentsOf: root.appendingPathComponent("Adobe-RGB32-Group-" + name + ".psd"))
+      let document = try PSDCodec.readPaged(input)
+      let named = name.hasSuffix("WithSavedAlpha") ? ["Owned saved alpha"] : []
+      XCTAssertEqual(Int(input[13]), 3 + named.count, name)
+      XCTAssertEqual(PSDAuxiliaryChannels.all(document).map(\.name), named, name)
+      XCTAssertEqual(RGB32NormalRenderer.Arithmetic.observed(in: document), .fused, name)
+      let rendered = try Renderer.composite(document)
+      let native = try NativeArchive.decode(NativeArchive.encode(document))
+      XCTAssertEqual(try Renderer.composite(native), rendered, name)
+      let start = try mergedImageStart(input, format: .psd) + 2
+      for format in [PSDFileFormat.psd, .psb] {
+        let written = try PSDCodec.writeRasterLayers(native, compression: .raw, format: format)
+        let output = try mergedImageStart(written, format: format) + 2
+        XCTAssertEqual(written[13], input[13], name)
+        XCTAssertEqual(Data(written[output...]), Data(input[start...]), name)
+        let reopened = try PSDCodec.readPaged(written)
+        XCTAssertEqual(PSDAuxiliaryChannels.all(reopened).map(\.name), named, name)
+        XCTAssertEqual(RGB32NormalRenderer.Arithmetic.observed(in: reopened), .fused, name)
+        XCTAssertEqual(try Renderer.composite(reopened), rendered, name)
+      }
+      if name == "OpaqueRootGroupWithSavedAlpha" {
+        let first = try XCTUnwrap(document.children(of: nil).first)
+        var changed = document
+        let index = try XCTUnwrap(changed.layers.firstIndex(where: { $0.id == first.id }))
+        changed.layers[index].visible = false
+        let output = try PSDCodec.writeRasterLayers(changed)
+        XCTAssertEqual(output[13], 5, "The new transparency needs a plane separate from the saved alpha.")
+        let transparent = try PSDCodec.readPaged(output)
+        XCTAssertEqual(PSDAuxiliaryChannels.all(transparent).map(\.name), named)
+        let corner = try Renderer.composite(transparent).linearPixel(x: 0, y: 0)
+        XCTAssertEqual(corner.a, 0)
+      }
+      if name == "BackgroundNormal63" {
+        var stale = input
+        XCTAssertNotEqual(Data(stale[start..<(start + 4)]), Data([0, 0, 0, 0]))
+        stale.replaceSubrange(start..<(start + 4), with: [0, 0, 0, 0])
+        let unknown = try PSDCodec.readPaged(stale)
+        XCTAssertNil(RGB32NormalRenderer.Arithmetic.observed(in: unknown))
+        XCTAssertEqual(unknown.layers.count, document.layers.count)
+      }
+    }
+  }
+
+  func testRGB32FlatStacksUseThePhotoshopPreviewOnEitherArchitecture() throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    for name in ["OpaqueFive", "TranslucentFour"] {
+      let input = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-RGB32-Flat-" + name + ".psd"))
+      let document = try PSDCodec.readPaged(input)
+      let translucent = name == "TranslucentFour"
+      let savedSelection = translucent ? [] : ["Owned flat selection"]
+      XCTAssertEqual(document.layers.count, translucent ? 4 : 5)
+      XCTAssertEqual(PSDAuxiliaryChannels.all(document).map(\.name), savedSelection)
+      XCTAssertEqual(RGB32NormalRenderer.Arithmetic.observed(in: document), .fused)
+      XCTAssertEqual(RGB32NormalRenderer.usesWhitePadding(document), translucent)
+      let rendered = try Renderer.composite(document)
+      let archive = try NativeArchive.decode(NativeArchive.encode(document))
+      XCTAssertEqual(try Renderer.composite(archive), rendered)
+
+      let start = try mergedImageStart(input, format: .psd) + 2
+      for format in [PSDFileFormat.psd, .psb] {
+        let written = try PSDCodec.writeRasterLayers(archive, compression: .raw, format: format)
+        let output = try mergedImageStart(written, format: format) + 2
+        XCTAssertEqual(written[13], input[13])
+        XCTAssertEqual(Data(written[output...]), Data(input[start...]), name)
+        let reopened = try PSDCodec.readPaged(written)
+        XCTAssertEqual(PSDAuxiliaryChannels.all(reopened).map(\.name), savedSelection)
+        XCTAssertEqual(RGB32NormalRenderer.usesWhitePadding(reopened), translucent)
+        XCTAssertEqual(try Renderer.composite(reopened), rendered)
+      }
+
+      var stale = input
+      let firstPixel = start..<(start + 4)
+      stale.replaceSubrange(firstPixel, with: [0x41, 0x80, 0, 0])
+      let retainedLayers = try PSDCodec.readPaged(stale)
+      XCTAssertEqual(retainedLayers.layers.count, document.layers.count)
+      XCTAssertNil(RGB32NormalRenderer.Arithmetic.observed(in: retainedLayers))
+      XCTAssertFalse(RGB32NormalRenderer.usesWhitePadding(retainedLayers))
+    }
+  }
+
+  func testRGB32FlatStackWhitePaddingSurvivesRegionalAndSparseComposition() throws {
+    let input = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks/Adobe-RGB32-Flat-TranslucentFour.psd")
+    let document = try PSDCodec.readPaged(Data(contentsOf: input))
+    let full = try Renderer.composite(document)
+    let region = IntRect(x: 100, y: 30, width: 28, height: 90)
+    let regional = try Renderer.composite(document, region: region)
+    let paged = try PagedCanvasRenderer.composite(document, region: region)
+    for y in region.y..<(region.y + region.height) {
+      for x in region.x..<(region.x + region.width) {
+        let expected = full.linearPixel(x: x, y: y)
+        XCTAssertTrue(regional.linearPixel(x: x, y: y).hasSameBits(as: expected))
+        XCTAssertTrue(paged.linearPixel(x: x, y: y).hasSameBits(as: expected))
+      }
+    }
+
+    var unmasked = document
+    for i in unmasked.layers.indices {
+      unmasked.layers[i].mask = nil
+      unmasked.layers[i].maskProperties = nil
+    }
+    let sparse = try XCTUnwrap(SparseCanvasRenderer.composite(unmasked))
+    XCTAssertEqual(sparse, try Renderer.composite(unmasked))
+  }
+
+  func testIndependentRGB32ClippingKeepsPhotoshopSamplesAcrossClearAndOpaqueBackdrops() throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    let names = ["OnlyNominal", "OnlyStrong", "OnlyShifted", "OnlyMasked", "IsolatedFolder", "OpaqueBackdrop",
+      "IsolatedOverTranslucent", "IsolatedHalfOpacity", "PassOverOpaque"]
+    for name in names {
+      let input = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-RGB32-Independent-" + name + ".psd"))
+      let document = try PSDCodec.readPaged(input)
+      let region = IntRect(x: 0, y: 0, width: document.width, height: document.height)
+      let base = try XCTUnwrap(document.layers.first { $0.name == "Middle" })
+      XCTAssertFalse(base.clipsBlendAsGroup, name)
+      XCTAssertEqual(document.layers.filter(\.isClipped).count, 1, name)
+      XCTAssertEqual(RGB32NormalRenderer.Arithmetic.observed(in: document), .fused, name)
+      let rendered = try XCTUnwrap(RGB32HierarchyRenderer.composite(document, region: region))
+      let patchBounds = IntRect(x: 9, y: 11, width: 39, height: 33)
+      let patch = try Renderer.composite(document, region: patchBounds)
+      XCTAssertEqual(try patch.cropped(to: patchBounds), try rendered.cropped(to: patchBounds), name)
+      var edit = EditorSession(document: document)
+      try edit.execute(.blendClippedAsGroup(base.id, true))
+      XCTAssertTrue(try XCTUnwrap(edit.document.layers.first { $0.id == base.id }).clipsBlendAsGroup)
+      XCTAssertEqual(try Renderer.composite(edit.document), rendered, name)
+      try edit.undo()
+      XCTAssertEqual(edit.document, document, name)
+      let archived = try NativeArchive.decode(NativeArchive.encode(document))
+      XCTAssertEqual(try Renderer.composite(archived), rendered, name)
+      let inputStart = try mergedImageStart(input, format: .psd) + 2
+      for format in [PSDFileFormat.psd, .psb] {
+        let written = try PSDCodec.writeRasterLayers(archived, compression: .raw, format: format)
+        let start = try mergedImageStart(written, format: format) + 2
+        XCTAssertEqual(written[13], input[13], name)
+        XCTAssertEqual(Data(written[start...]), Data(input[inputStart...]), name)
+        let reopened = try PSDCodec.readPaged(written)
+        XCTAssertEqual(reopened.layers.first { $0.name == "Middle" }?.clipsBlendAsGroup, false, name)
+        XCTAssertEqual(try Renderer.composite(reopened), rendered, name)
+      }
+    }
+  }
+
+  func testIndependentRGB32ClippingWithVariableBackdropKeepsItsFallback() throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures")
+    let references = ["rgb32-groups/06-clipping-independent.psd",
+      "PSDSelectionMasks/Adobe-RGB32-Independent-PassOverTranslucent.psd"]
+    for path in references {
+      let reference = fixtures.appendingPathComponent(path)
+      let document = try PSDCodec.readPaged(Data(contentsOf: reference))
+      let region = IntRect(x: 0, y: 0, width: document.width, height: document.height)
+      XCTAssertNil(try RGB32HierarchyRenderer.composite(document, region: region), path)
+      XCTAssertNil(RGB32NormalRenderer.Arithmetic.observed(in: document), path)
+      XCTAssertFalse(try XCTUnwrap(document.layers.first { $0.name == "Middle" }).clipsBlendAsGroup)
+    }
+  }
+
+  private func assertRGB32CompositeMatchesAdobe(_ actual: Surface, source: Data, width: Int, height: Int) throws {
+    let start = try mergedImageStart(source, format: .psd)
+    let channels = Int(source[13]), planeSize = width * height
+    precondition(channels == 3 || channels == 4)
+    XCTAssertEqual(Data(source[start..<(start + 2)]), Data([0, 0]))
+    let adobe = Data(source[(start + 2)...])
+    XCTAssertEqual(adobe.count, channels * planeSize * MemoryLayout<UInt32>.size)
+    let mismatches = adobe.withUnsafeBytes { samples in
+      var count = 0
+      for y in 0..<height {
+        for x in 0..<width {
+          let pixel = PSDMergedSample.encodeLinear(actual.linearPixel(x: x, y: y))
+          let expected = (0..<4).map { channel -> UInt32 in
+            if channel >= channels { return Float(1).bitPattern }
+            return UInt32(bigEndian: samples.loadUnaligned(
+              fromByteOffset: 4 * (channel * planeSize + y * width + x), as: UInt32.self))
+          }
+          if [pixel.r, pixel.g, pixel.b, pixel.a].map(\.bitPattern) != expected { count += 1 }
+        }
+      }
+      return count
+    }
+    XCTAssertEqual(mismatches, 0)
   }
 
   func testRGB32PartialCurveCoverageSurvivesPreviewAndNativeRoundTrips() throws {

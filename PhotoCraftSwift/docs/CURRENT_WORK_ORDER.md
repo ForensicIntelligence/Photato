@@ -1,6 +1,6 @@
 **Output acceptance.** Require more than 99% exact agreement against the same Photoshop 2026 operation under matched conditions. Check the whole output and the affected area in raster comparisons. Rebuild and retest operations that fall below the threshold. [Output audit and cases](OUTPUT_PARITY_AUDIT.md).
 
-**Raster transform and filter coverage.** Recover saved RGB32 vector coverage on multiple eligible raster layers with disjoint footprints. Overlapping masks and newly authored curves remain open. [Qualification](SOURCE_PUBLICATION_997.md)
+**Raster transform and filter coverage.** Qualify authored RGB32 preview arithmetic and independent Normal clipping in the measured clear and opaque contexts. Partially transparent backdrops remain open. [Qualification](SOURCE_PUBLICATION_1007.md)
 
 **Shape Blur output audit.** Continue with independent curved and narrow presets, 16-bit samples, and the remaining antialiased edges. Compare editable layers and stored previews independently. Panel appearance and saved workspace checks remain open. [Build 900 qualification](SOURCE_PUBLICATION_900.md).
 

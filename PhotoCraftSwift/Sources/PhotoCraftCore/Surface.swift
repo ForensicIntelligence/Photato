@@ -2284,7 +2284,7 @@ extension Surface {
 public extension Surface {
   /// Exact integer canvas reframing. Pick the larger uniform region as the
   /// implicit default, so a one-pixel border need not materialize a huge interior.
-  func reframedExactly(bounds:IntRect,fill:Pixel,channel:Bool = false)throws->Surface {
+  package func reframedExactly(bounds:IntRect,fill:Pixel,channel:Bool = false)throws->Surface {
     guard (-1_000_000...1_000_000).contains(bounds.x),(-1_000_000...1_000_000).contains(bounds.y),fill.isFinite,(0...1).contains(fill.a) else{throw CraftError.invalid("Invalid canvas frame or fill.")}
     _ = try Surface(width:bounds.width,height:bounds.height,depth:depth)
     if !channel, bounds == IntRect(x:0,y:0,width:width,height:height){return self}

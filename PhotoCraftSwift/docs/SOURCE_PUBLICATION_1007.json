@@ -1,0 +1,826 @@
+{
+  "build": 1007,
+  "base": "c89c4d54856cd9446454b26aef142e7370829fc4",
+  "baseSourceBuild": 997,
+  "inputCount": 10306,
+  "inputDigest": "d325488e26b27e47ef0ccf09e2254118cccdfbe87be849e57d9ba1f7a6d702f4",
+  "changedSource": [
+    "PhotoCraftSwift/Sources/PhotoCraft/AutomationDocumentTransfers.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/Surface.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/PSDCodec.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/RGB32HierarchyRenderer.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/RGB32NormalRenderer.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/RasterStackPreview.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/SparseCanvasRenderer.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftAppTests/AutomationActionJobsTests.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftAppTests/AutomationLayerMergeTests.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftAppTests/MaskWorkflowTests.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Curve-on-Opaque-Raster.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Flat-OpaqueFive.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Flat-TranslucentFour.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Group-BackgroundNested.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Group-BackgroundNormal63.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Group-BackgroundPass.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Group-BackgroundWithSavedAlpha.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Group-Normal.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Group-Normal63.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Group-OpaqueLayerWithSavedAlpha.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Group-OpaqueRootGroup.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Group-OpaqueRootGroupWithSavedAlpha.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Group-PassThrough.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Group-PassThrough63.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Independent-IsolatedFolder.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Independent-IsolatedHalfOpacity.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Independent-IsolatedOverTranslucent.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Independent-OnlyMasked.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Independent-OnlyNominal.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Independent-OnlyShifted.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Independent-OnlyStrong.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Independent-OpaqueBackdrop.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Independent-PassOverOpaque.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Independent-PassOverTranslucent.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Overlapping-Inverted-Curves.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Overlapping-Same-Colour-Curves.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/RGB32-independent-clipping-provenance.json",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/PSDSelectionMaskTests.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/RGB32CompositeTests.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/RGB32EditingPreviewTests.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/RGB32GroupCompositeTests.swift",
+    "PhotoCraftSwift/docs/AUTOMATION_API.md",
+    "PhotoCraftSwift/scripts/Info.plist",
+    "PhotoCraftSwift/scripts/audit-development-history.py"
+  ],
+  "developmentProgress": {
+    "recordedWorkSeconds": 2235679,
+    "desktopParityEstimatePercent": 55
+  },
+  "qualification": {
+    "arm64": {
+      "architecture": "arm64",
+      "expected": 1023,
+      "passed": 1023,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "7f9a94b39b0bafb24beb3b9d8307ab1a80b34a76bdb0f6667904bb36b9bb2acd"
+    },
+    "x86_64": {
+      "architecture": "x86_64",
+      "expected": 1023,
+      "passed": 1023,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "57d1959c95a2d148fd3d16ff85dc809c7b90ec065853e3dbcbeedda26554bcf7"
+    }
+  },
+  "preview": {
+    "build": 1007,
+    "archive": "Photato-universal.zip",
+    "archiveSHA256": "99bf195f5d8c618bb5d4c439b303cb4c671304d21d219b4717f63f790586de08",
+    "archiveBytes": 104748075,
+    "gitPath": "downloads/Photato-universal.zip",
+    "bundleID": "ca.forensicintelligence.photato.preview",
+    "signing": "ad-hoc",
+    "localSymbolsStripped": true,
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "minimumSystemVersion": "14.0",
+    "configuration": "Release",
+    "release": false,
+    "binarySHA256": "6ee034654748867bbfc47058a79cf607c44b5d383d4c61c84ecd4d56932ee309",
+    "architectureInputsSHA256": {
+      "arm64": "2018a672cbe87897ef19893e5296020513b57d436f47b96f6ade1880f98b6357",
+      "x86_64": "7815e2d27b452db8bb41e16b1abf03bbcda70be88e9fc23c05d9149d02718d08"
+    },
+    "extractedSignatureVerified": true,
+    "bundledModelSHA256": {
+      "LocalUpscale": {
+        "metadata.json": "9ccc4468cadcdcdad6034c71511d52c6be724a5fe67b9cc9f4637dbbdb90254f",
+        "model.mil": "0e23b10f4e0cd4ff1776254a978c974cfbe1f916212fa0286ec63b395e38c576",
+        "coremldata.bin": "8a7ca045b236629a9aaed14124f8b909dce02bb0fbaac031ebf0fa725af71b33",
+        "weights/weight.bin": "7a6088b2ee537938f380b9049fae2b85dad57b251d047ab8f5afd256417838ec",
+        "analytics/coremldata.bin": "505068f4bebac2a0637876384103e5367fa57011edacb17801943d40da2c48d6",
+        "LocalUpscale.provenance.json": "d204b4859fe2c0cbe0c20bb1a4b54061a10e04637e2a451ae7ee5fd67d249690"
+      },
+      "PeopleParts": {
+        "metadata.json": "364e57315a21c784e53576717afc834e08e3b8c22dab19a2b9cdd5cdda129202",
+        "model.mil": "32ff0a5d0d8803f678444f8e4b790c2c32718bda969a82008b6d9dc517604d98",
+        "coremldata.bin": "840dbc62cb8bf33fb949579d6e856a33a2019fcdf896afeb5939c2563a2bae5d",
+        "weights/weight.bin": "e0c69dd23a85bb83e43e20068dcc2487f5e30e4fb85eaed9895ca82eac72c133",
+        "analytics/coremldata.bin": "468e072fd5d57d956ce7d56b2f3635a0ec243b38b8b9e68ce44eae1013b41e18",
+        "PeopleParts.provenance.json": "22948c270001a006199c6d74da52fda51c7de472a98c2ab4244ddf77483e4e86"
+      },
+      "SkySegSmall": {
+        "metadata.json": "53a706e654cf9d2ee5ef01fa8d49c8ac4868f1d487c358612036c18b81bb9592",
+        "model.mil": "418875001c7f6fed0fa78951c9229f24f097fc5c044cf8074d6d16a7d6320630",
+        "coremldata.bin": "89cfe1b5ac6bf1627e9636cfe456e424da573c4786677e89290f805005e4155c",
+        "weights/weight.bin": "5df3feebcc15a77480fabb9896b96036e5acc38dc043af414f09dc5b1d296efb",
+        "analytics/coremldata.bin": "8f2ada55cc68a5aba1aa13687175988c9ee4529e282a2f1557e661f8bcd195ad",
+        "SkySegSmall.provenance.json": "be03fb96a0999b5f0018b5378888d833d5d0ca24b84c0abc732dc7dad4356073",
+        "LICENSE-SkySeg": "d5bf18adf43d9688ed2908a916fe707882acc844cb51a393c91213d87bbf43ca"
+      },
+      "LandscapeSmall": {
+        "metadata.json": "bbbb5dc89f448797553c3e75dbe208695bb5d54e29de6db7ee9d4d10f5bbe7c6",
+        "model.mil": "a5d09efebf2beb4ea8c9d7468adc2647ae0ac117f4d2eb7b9de72cc74bb84c15",
+        "coremldata.bin": "f19e211737fa7a6cfe8d25c586af5b8d53035d539ea03d8631c2023b47fece53",
+        "weights/weight.bin": "aecf8cb605b1af21e8e0b241e19af504a30223b3bf971f767435314fb3f5477e",
+        "analytics/coremldata.bin": "ec1955226e20725b34abfef2cae3ca6a6c04806241a74e11ee31434980d49a2b",
+        "LandscapeSmall.provenance.json": "c0a492c6681b3ec0a45cc5054198d00b6e1c5cc330452eac7290adbe7515c7fa",
+        "LICENSE-EoMT": "0299d15a2f1a7f03c2577fecb7bac793ac558a29e89bec9f6bddf29c850a2812",
+        "LICENSE-DINOv2": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+      }
+    },
+    "verifiedEntitlementArchs": [
+      "arm64",
+      "x86_64"
+    ],
+    "relatedRAWXMPType": "org.photato.camera-raw-xmp",
+    "archiveMethod": "ditto with libdeflate level-10 executable and level-9 Deflate resources",
+    "previousCommit": "c89c4d54856cd9446454b26aef142e7370829fc4"
+  },
+  "offscreenLaunch": {
+    "arm64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "97bbcf6a4ff9559b32b7b72d2a2122a6a39d0bafc445dfd9b8fef54e508af63e"
+    },
+    "x86_64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "7413d64d3a07461cadae028968ba5361de12438e92321c2946a33eef9f7c10a9"
+    }
+  },
+  "flatStackReplays": {
+    "build": 1007,
+    "inputDigest": "d325488e26b27e47ef0ccf09e2254118cccdfbe87be849e57d9ba1f7a6d702f4",
+    "lanes": {
+      "arm64": {
+        "results": {
+          "OpaqueFive": {
+            "arithmetic": "fused",
+            "auxiliaryChannels": [
+              "Owned flat selection"
+            ],
+            "background": true,
+            "channels": 4,
+            "direct": {
+              "exact": 35100,
+              "opaque": 35100,
+              "pixels": 35100
+            },
+            "fused": {
+              "direct": {
+                "exact": 35100,
+                "opaque": 35100,
+                "pixels": 35100
+              },
+              "whiteMatte": {
+                "exact": 32655,
+                "opaque": 35100,
+                "pixels": 35100
+              }
+            },
+            "hasMergedAlpha": false,
+            "outputs": {
+              "PSB": {
+                "auxiliaryChannels": [
+                  "Owned flat selection"
+                ],
+                "channels": 4,
+                "reopenedArithmetic": "fused",
+                "sameRenderedPixels": true,
+                "sameStoredPlanes": true
+              },
+              "PSD": {
+                "auxiliaryChannels": [
+                  "Owned flat selection"
+                ],
+                "channels": 4,
+                "reopenedArithmetic": "fused",
+                "sameRenderedPixels": true,
+                "sameStoredPlanes": true
+              }
+            },
+            "rootLayerNames": [
+              "Background",
+              "Owned partially transparent masked layer",
+              "Owned companion layer",
+              "Owned shifted 57 percent",
+              "Owned shifted 79 percent"
+            ],
+            "separate": {
+              "direct": {
+                "exact": 32615,
+                "opaque": 35100,
+                "pixels": 35100
+              },
+              "whiteMatte": {
+                "exact": 31224,
+                "opaque": 35100,
+                "pixels": 35100
+              }
+            },
+            "whiteMatte": {
+              "exact": 32655,
+              "opaque": 35100,
+              "pixels": 35100
+            }
+          },
+          "TranslucentFour": {
+            "arithmetic": "fused",
+            "auxiliaryChannels": [],
+            "background": false,
+            "channels": 4,
+            "direct": {
+              "exact": 30751,
+              "opaque": 0,
+              "pixels": 35100
+            },
+            "fused": {
+              "direct": {
+                "exact": 30751,
+                "opaque": 0,
+                "pixels": 35100
+              },
+              "whiteMatte": {
+                "exact": 35100,
+                "opaque": 0,
+                "pixels": 35100
+              }
+            },
+            "hasMergedAlpha": true,
+            "outputs": {
+              "PSB": {
+                "auxiliaryChannels": [],
+                "channels": 4,
+                "reopenedArithmetic": "fused",
+                "sameRenderedPixels": true,
+                "sameStoredPlanes": true
+              },
+              "PSD": {
+                "auxiliaryChannels": [],
+                "channels": 4,
+                "reopenedArithmetic": "fused",
+                "sameRenderedPixels": true,
+                "sameStoredPlanes": true
+              }
+            },
+            "rootLayerNames": [
+              "Owned partially transparent masked layer",
+              "Owned companion layer",
+              "Owned shifted 57 percent",
+              "Owned shifted 79 percent"
+            ],
+            "separate": {
+              "direct": {
+                "exact": 30615,
+                "opaque": 0,
+                "pixels": 35100
+              },
+              "whiteMatte": {
+                "exact": 33943,
+                "opaque": 0,
+                "pixels": 35100
+              }
+            },
+            "whiteMatte": {
+              "exact": 35100,
+              "opaque": 0,
+              "pixels": 35100
+            }
+          }
+        },
+        "productionSHA256": "2018a672cbe87897ef19893e5296020513b57d436f47b96f6ade1880f98b6357",
+        "testExecutableSHA256": "7f9a94b39b0bafb24beb3b9d8307ab1a80b34a76bdb0f6667904bb36b9bb2acd"
+      },
+      "x86_64": {
+        "results": {
+          "OpaqueFive": {
+            "arithmetic": "fused",
+            "auxiliaryChannels": [
+              "Owned flat selection"
+            ],
+            "background": true,
+            "channels": 4,
+            "direct": {
+              "exact": 35100,
+              "opaque": 35100,
+              "pixels": 35100
+            },
+            "fused": {
+              "direct": {
+                "exact": 35100,
+                "opaque": 35100,
+                "pixels": 35100
+              },
+              "whiteMatte": {
+                "exact": 32655,
+                "opaque": 35100,
+                "pixels": 35100
+              }
+            },
+            "hasMergedAlpha": false,
+            "outputs": {
+              "PSB": {
+                "auxiliaryChannels": [
+                  "Owned flat selection"
+                ],
+                "channels": 4,
+                "reopenedArithmetic": "fused",
+                "sameRenderedPixels": true,
+                "sameStoredPlanes": true
+              },
+              "PSD": {
+                "auxiliaryChannels": [
+                  "Owned flat selection"
+                ],
+                "channels": 4,
+                "reopenedArithmetic": "fused",
+                "sameRenderedPixels": true,
+                "sameStoredPlanes": true
+              }
+            },
+            "rootLayerNames": [
+              "Background",
+              "Owned partially transparent masked layer",
+              "Owned companion layer",
+              "Owned shifted 57 percent",
+              "Owned shifted 79 percent"
+            ],
+            "separate": {
+              "direct": {
+                "exact": 32615,
+                "opaque": 35100,
+                "pixels": 35100
+              },
+              "whiteMatte": {
+                "exact": 31224,
+                "opaque": 35100,
+                "pixels": 35100
+              }
+            },
+            "whiteMatte": {
+              "exact": 32655,
+              "opaque": 35100,
+              "pixels": 35100
+            }
+          },
+          "TranslucentFour": {
+            "arithmetic": "fused",
+            "auxiliaryChannels": [],
+            "background": false,
+            "channels": 4,
+            "direct": {
+              "exact": 30751,
+              "opaque": 0,
+              "pixels": 35100
+            },
+            "fused": {
+              "direct": {
+                "exact": 30751,
+                "opaque": 0,
+                "pixels": 35100
+              },
+              "whiteMatte": {
+                "exact": 35100,
+                "opaque": 0,
+                "pixels": 35100
+              }
+            },
+            "hasMergedAlpha": true,
+            "outputs": {
+              "PSB": {
+                "auxiliaryChannels": [],
+                "channels": 4,
+                "reopenedArithmetic": "fused",
+                "sameRenderedPixels": true,
+                "sameStoredPlanes": true
+              },
+              "PSD": {
+                "auxiliaryChannels": [],
+                "channels": 4,
+                "reopenedArithmetic": "fused",
+                "sameRenderedPixels": true,
+                "sameStoredPlanes": true
+              }
+            },
+            "rootLayerNames": [
+              "Owned partially transparent masked layer",
+              "Owned companion layer",
+              "Owned shifted 57 percent",
+              "Owned shifted 79 percent"
+            ],
+            "separate": {
+              "direct": {
+                "exact": 30615,
+                "opaque": 0,
+                "pixels": 35100
+              },
+              "whiteMatte": {
+                "exact": 33943,
+                "opaque": 0,
+                "pixels": 35100
+              }
+            },
+            "whiteMatte": {
+              "exact": 35100,
+              "opaque": 0,
+              "pixels": 35100
+            }
+          }
+        },
+        "productionSHA256": "7815e2d27b452db8bb41e16b1abf03bbcda70be88e9fc23c05d9149d02718d08",
+        "testExecutableSHA256": "57d1959c95a2d148fd3d16ff85dc809c7b90ec065853e3dbcbeedda26554bcf7"
+      }
+    }
+  },
+  "independentClippingReplays": {
+    "build": 1007,
+    "inputDigest": "d325488e26b27e47ef0ccf09e2254118cccdfbe87be849e57d9ba1f7a6d702f4",
+    "lanes": {
+      "arm64": {
+        "results": {
+          "IsolatedFolder": {
+            "channels": 4,
+            "exactPixels": 4096,
+            "exports": {
+              "PSB": 4096,
+              "PSD": 4096
+            },
+            "pixels": 4096
+          },
+          "IsolatedHalfOpacity": {
+            "channels": 4,
+            "exactPixels": 4096,
+            "exports": {
+              "PSB": 4096,
+              "PSD": 4096
+            },
+            "pixels": 4096
+          },
+          "IsolatedOverTranslucent": {
+            "channels": 4,
+            "exactPixels": 4096,
+            "exports": {
+              "PSB": 4096,
+              "PSD": 4096
+            },
+            "pixels": 4096
+          },
+          "OnlyMasked": {
+            "channels": 4,
+            "exactPixels": 4096,
+            "exports": {
+              "PSB": 4096,
+              "PSD": 4096
+            },
+            "pixels": 4096
+          },
+          "OnlyNominal": {
+            "channels": 4,
+            "exactPixels": 4096,
+            "exports": {
+              "PSB": 4096,
+              "PSD": 4096
+            },
+            "pixels": 4096
+          },
+          "OnlyShifted": {
+            "channels": 4,
+            "exactPixels": 4096,
+            "exports": {
+              "PSB": 4096,
+              "PSD": 4096
+            },
+            "pixels": 4096
+          },
+          "OnlyStrong": {
+            "channels": 4,
+            "exactPixels": 4096,
+            "exports": {
+              "PSB": 4096,
+              "PSD": 4096
+            },
+            "pixels": 4096
+          },
+          "OpaqueBackdrop": {
+            "channels": 3,
+            "exactPixels": 4096,
+            "exports": {
+              "PSB": 4096,
+              "PSD": 4096
+            },
+            "pixels": 4096
+          },
+          "PassOverOpaque": {
+            "channels": 3,
+            "exactPixels": 4096,
+            "exports": {
+              "PSB": 4096,
+              "PSD": 4096
+            },
+            "pixels": 4096
+          }
+        },
+        "productionSHA256": "2018a672cbe87897ef19893e5296020513b57d436f47b96f6ade1880f98b6357",
+        "testExecutableSHA256": "7f9a94b39b0bafb24beb3b9d8307ab1a80b34a76bdb0f6667904bb36b9bb2acd"
+      },
+      "x86_64": {
+        "results": {
+          "IsolatedFolder": {
+            "channels": 4,
+            "exactPixels": 4096,
+            "exports": {
+              "PSB": 4096,
+              "PSD": 4096
+            },
+            "pixels": 4096
+          },
+          "IsolatedHalfOpacity": {
+            "channels": 4,
+            "exactPixels": 4096,
+            "exports": {
+              "PSB": 4096,
+              "PSD": 4096
+            },
+            "pixels": 4096
+          },
+          "IsolatedOverTranslucent": {
+            "channels": 4,
+            "exactPixels": 4096,
+            "exports": {
+              "PSB": 4096,
+              "PSD": 4096
+            },
+            "pixels": 4096
+          },
+          "OnlyMasked": {
+            "channels": 4,
+            "exactPixels": 4096,
+            "exports": {
+              "PSB": 4096,
+              "PSD": 4096
+            },
+            "pixels": 4096
+          },
+          "OnlyNominal": {
+            "channels": 4,
+            "exactPixels": 4096,
+            "exports": {
+              "PSB": 4096,
+              "PSD": 4096
+            },
+            "pixels": 4096
+          },
+          "OnlyShifted": {
+            "channels": 4,
+            "exactPixels": 4096,
+            "exports": {
+              "PSB": 4096,
+              "PSD": 4096
+            },
+            "pixels": 4096
+          },
+          "OnlyStrong": {
+            "channels": 4,
+            "exactPixels": 4096,
+            "exports": {
+              "PSB": 4096,
+              "PSD": 4096
+            },
+            "pixels": 4096
+          },
+          "OpaqueBackdrop": {
+            "channels": 3,
+            "exactPixels": 4096,
+            "exports": {
+              "PSB": 4096,
+              "PSD": 4096
+            },
+            "pixels": 4096
+          },
+          "PassOverOpaque": {
+            "channels": 3,
+            "exactPixels": 4096,
+            "exports": {
+              "PSB": 4096,
+              "PSD": 4096
+            },
+            "pixels": 4096
+          }
+        },
+        "productionSHA256": "7815e2d27b452db8bb41e16b1abf03bbcda70be88e9fc23c05d9149d02718d08",
+        "testExecutableSHA256": "57d1959c95a2d148fd3d16ff85dc809c7b90ec065853e3dbcbeedda26554bcf7"
+      }
+    }
+  },
+  "priorQualifiedGroupScope": {
+    "arm64": {
+      "passed": 1016,
+      "expected": 1016,
+      "failed": [],
+      "missing": [],
+      "skipped": []
+    },
+    "x86_64": {
+      "passed": 1015,
+      "expected": 1016,
+      "failed": [
+        "PhotoCraftAppTests.AutomationLayerMergeTests/testEveryMergeDepthDesktopHTTPPhotoshopAndHistory"
+      ],
+      "missing": [],
+      "skipped": []
+    }
+  },
+  "documentationReconciled": {
+    "PhotoCraftSwift/docs/AUTOMATION_API.md": {
+      "pinnedSHA256": "a86d438a143547d93d0e548d0f19de36b7814a2dea51617bf06622ad07eb79e0",
+      "publishedSHA256": "0b8929296285f825d6e62edd16ce8ec1c778a2911495743427c9d400de1e2bd1"
+    }
+  },
+  "outputAudit": {
+    "flat-OpaqueFive-psd": {
+      "photoshopPSDSHA256": "be5711efcc76ebc3aaeb5719ca04584d814506046f567ca9edaf93a3e8d07e72",
+      "format": "PSD",
+      "pixels": 35100,
+      "exactPixels": 35100,
+      "exactStoredPlanes": true,
+      "reference": "OpaqueFive"
+    },
+    "flat-OpaqueFive-psb": {
+      "photoshopPSDSHA256": "be5711efcc76ebc3aaeb5719ca04584d814506046f567ca9edaf93a3e8d07e72",
+      "format": "PSB",
+      "pixels": 35100,
+      "exactPixels": 35100,
+      "exactStoredPlanes": true,
+      "reference": "OpaqueFive"
+    },
+    "flat-TranslucentFour-psd": {
+      "photoshopPSDSHA256": "bedb9b84ebe76e189f936c9bb9a9820c55a8f4d78d8124c89d7b8188da30ef26",
+      "format": "PSD",
+      "pixels": 35100,
+      "exactPixels": 35100,
+      "exactStoredPlanes": true,
+      "reference": "TranslucentFour"
+    },
+    "flat-TranslucentFour-psb": {
+      "photoshopPSDSHA256": "bedb9b84ebe76e189f936c9bb9a9820c55a8f4d78d8124c89d7b8188da30ef26",
+      "format": "PSB",
+      "pixels": 35100,
+      "exactPixels": 35100,
+      "exactStoredPlanes": true,
+      "reference": "TranslucentFour"
+    },
+    "independent-IsolatedFolder-psd": {
+      "photoshopPSDSHA256": "d94d0da09f6d76289cf277359f0aec6bb2009d44a96655daafe801b9bf69434c",
+      "format": "PSD",
+      "pixels": 4096,
+      "exactPixels": 4096,
+      "exactStoredPlanes": true,
+      "reference": "IsolatedFolder"
+    },
+    "independent-IsolatedFolder-psb": {
+      "photoshopPSDSHA256": "d94d0da09f6d76289cf277359f0aec6bb2009d44a96655daafe801b9bf69434c",
+      "format": "PSB",
+      "pixels": 4096,
+      "exactPixels": 4096,
+      "exactStoredPlanes": true,
+      "reference": "IsolatedFolder"
+    },
+    "independent-IsolatedHalfOpacity-psd": {
+      "photoshopPSDSHA256": "bc23003fa612c7a48e75efc10a68b4d093957598cf9a00a06b9329d4e092463b",
+      "format": "PSD",
+      "pixels": 4096,
+      "exactPixels": 4096,
+      "exactStoredPlanes": true,
+      "reference": "IsolatedHalfOpacity"
+    },
+    "independent-IsolatedHalfOpacity-psb": {
+      "photoshopPSDSHA256": "bc23003fa612c7a48e75efc10a68b4d093957598cf9a00a06b9329d4e092463b",
+      "format": "PSB",
+      "pixels": 4096,
+      "exactPixels": 4096,
+      "exactStoredPlanes": true,
+      "reference": "IsolatedHalfOpacity"
+    },
+    "independent-IsolatedOverTranslucent-psd": {
+      "photoshopPSDSHA256": "50adf7df263859b07e2c06ada84692109f9d073022737b4e515a3e8b0e8eb124",
+      "format": "PSD",
+      "pixels": 4096,
+      "exactPixels": 4096,
+      "exactStoredPlanes": true,
+      "reference": "IsolatedOverTranslucent"
+    },
+    "independent-IsolatedOverTranslucent-psb": {
+      "photoshopPSDSHA256": "50adf7df263859b07e2c06ada84692109f9d073022737b4e515a3e8b0e8eb124",
+      "format": "PSB",
+      "pixels": 4096,
+      "exactPixels": 4096,
+      "exactStoredPlanes": true,
+      "reference": "IsolatedOverTranslucent"
+    },
+    "independent-OnlyMasked-psd": {
+      "photoshopPSDSHA256": "9a4cc6a7694b14b3d599b000da65c7902bdeece83a115c577b65f7e4862e5119",
+      "format": "PSD",
+      "pixels": 4096,
+      "exactPixels": 4096,
+      "exactStoredPlanes": true,
+      "reference": "OnlyMasked"
+    },
+    "independent-OnlyMasked-psb": {
+      "photoshopPSDSHA256": "9a4cc6a7694b14b3d599b000da65c7902bdeece83a115c577b65f7e4862e5119",
+      "format": "PSB",
+      "pixels": 4096,
+      "exactPixels": 4096,
+      "exactStoredPlanes": true,
+      "reference": "OnlyMasked"
+    },
+    "independent-OnlyNominal-psd": {
+      "photoshopPSDSHA256": "f9d0ed2953d5839d02e2b95f0dd6b8a088f6d561f6bf65d36f8db85f8b54333c",
+      "format": "PSD",
+      "pixels": 4096,
+      "exactPixels": 4096,
+      "exactStoredPlanes": true,
+      "reference": "OnlyNominal"
+    },
+    "independent-OnlyNominal-psb": {
+      "photoshopPSDSHA256": "f9d0ed2953d5839d02e2b95f0dd6b8a088f6d561f6bf65d36f8db85f8b54333c",
+      "format": "PSB",
+      "pixels": 4096,
+      "exactPixels": 4096,
+      "exactStoredPlanes": true,
+      "reference": "OnlyNominal"
+    },
+    "independent-OnlyShifted-psd": {
+      "photoshopPSDSHA256": "638f59fff6cdc5b334c6ea3e768febe7a63e6a0716646c4e58656c518852995f",
+      "format": "PSD",
+      "pixels": 4096,
+      "exactPixels": 4096,
+      "exactStoredPlanes": true,
+      "reference": "OnlyShifted"
+    },
+    "independent-OnlyShifted-psb": {
+      "photoshopPSDSHA256": "638f59fff6cdc5b334c6ea3e768febe7a63e6a0716646c4e58656c518852995f",
+      "format": "PSB",
+      "pixels": 4096,
+      "exactPixels": 4096,
+      "exactStoredPlanes": true,
+      "reference": "OnlyShifted"
+    },
+    "independent-OnlyStrong-psd": {
+      "photoshopPSDSHA256": "16201265267133e61d3b57fb8037e21122a44be84a8e2605e1309876638e52b6",
+      "format": "PSD",
+      "pixels": 4096,
+      "exactPixels": 4096,
+      "exactStoredPlanes": true,
+      "reference": "OnlyStrong"
+    },
+    "independent-OnlyStrong-psb": {
+      "photoshopPSDSHA256": "16201265267133e61d3b57fb8037e21122a44be84a8e2605e1309876638e52b6",
+      "format": "PSB",
+      "pixels": 4096,
+      "exactPixels": 4096,
+      "exactStoredPlanes": true,
+      "reference": "OnlyStrong"
+    },
+    "independent-OpaqueBackdrop-psd": {
+      "photoshopPSDSHA256": "35a3786ec195b20696ef20d01d1e47f2a42eee44f8bb396e9c7697835f90af31",
+      "format": "PSD",
+      "pixels": 4096,
+      "exactPixels": 4096,
+      "exactStoredPlanes": true,
+      "reference": "OpaqueBackdrop"
+    },
+    "independent-OpaqueBackdrop-psb": {
+      "photoshopPSDSHA256": "35a3786ec195b20696ef20d01d1e47f2a42eee44f8bb396e9c7697835f90af31",
+      "format": "PSB",
+      "pixels": 4096,
+      "exactPixels": 4096,
+      "exactStoredPlanes": true,
+      "reference": "OpaqueBackdrop"
+    },
+    "independent-PassOverOpaque-psd": {
+      "photoshopPSDSHA256": "fe1c0bed18442d14e62d3ac5a5c21aa0f48dee0c3232a7b040da3f88b8d36546",
+      "format": "PSD",
+      "pixels": 4096,
+      "exactPixels": 4096,
+      "exactStoredPlanes": true,
+      "reference": "PassOverOpaque"
+    },
+    "independent-PassOverOpaque-psb": {
+      "photoshopPSDSHA256": "fe1c0bed18442d14e62d3ac5a5c21aa0f48dee0c3232a7b040da3f88b8d36546",
+      "format": "PSB",
+      "pixels": 4096,
+      "exactPixels": 4096,
+      "exactStoredPlanes": true,
+      "reference": "PassOverOpaque"
+    }
+  }
+}

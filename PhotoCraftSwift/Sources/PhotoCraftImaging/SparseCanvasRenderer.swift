@@ -28,14 +28,23 @@ enum SparseCanvasRenderer {
       default: return false
       }
     }) else { return nil }
+    let linearNormal = d.depth == .f32 && layers.allSatisfy {
+      if case .raster = $0.content { return $0.blendMode == .normal }; return false
+    }
+    let whitePadding = linearNormal && RGB32NormalRenderer.usesWhitePadding(d)
     // An ordinary unfiltered Smart Object draws its validated raster cache.
     // Its retained source metadata does not change pointwise pixel composition.
     // PDF sources retain their independent preparation path.
-    let sources=try layers.map {layer -> Surface in
+    let sources=try layers.enumerated().map {index, layer -> Surface in
       var source=try Renderer.layerSurface(layer,in:d)
       if !layer.isCanvasFill && (layer.coordinateTransform != .identity || source.width != d.width || source.height != d.height) {
-        source=try RasterGeometry.render(source,transform:layer.coordinateTransform,
-          bounds:IntRect(x:0,y:0,width:d.width,height:d.height),method:.nearest)
+        if index == 0, whitePadding, let offset = layer.coordinateTransform.integralTranslation {
+          source = try source.reframedExactly(bounds: .init(x: -offset.x, y: -offset.y,
+            width: d.width, height: d.height), fill: RGB32NormalRenderer.transparentWhite)
+        } else {
+          source=try RasterGeometry.render(source,transform:layer.coordinateTransform,
+            bounds:IntRect(x:0,y:0,width:d.width,height:d.height),method:.nearest)
+        }
       }
       let properties=layer.effectiveMaskProperties
       guard let mask=layer.mask,properties.enabled else {return source}
@@ -55,9 +64,7 @@ enum SparseCanvasRenderer {
       let share = try source.allStoredSamplesSatisfy { $0.a == 1 }
       if share,layer.style?.restrictedChannels?.isEmpty != false { return try source.floatingStorageView() }
     }
-    let linearNormal = d.depth == .f32 && layers.allSatisfy {
-      if case .raster = $0.content { return $0.blendMode == .normal }; return false
-    }
+    let arithmetic = RGB32NormalRenderer.Arithmetic.observed(in: d) ?? .platform
     let integerNormalRaster = Renderer.usesIntegerNormalRasterComposite(d)
     let opaque: Bool
     if let alphaFacts {
@@ -65,7 +72,7 @@ enum SparseCanvasRenderer {
     } else if linearNormal, let first = layers.first, first.opacity == 1, let s=sources.first {
       opaque = try s.allStoredSamplesSatisfy { $0.a == 1 }
     } else { opaque = false }
-    var output = try Renderer.emptyCanvas(d)
+    var output = try Renderer.emptyCanvas(d, fill: whitePadding ? RGB32NormalRenderer.transparentWhite : .clear)
     var backdropAlpha: Float? = 0
     for (index, layer) in layers.enumerated() {
       try Task.checkCancellation()
@@ -102,11 +109,11 @@ enum SparseCanvasRenderer {
         }
         backdropAlpha = RGB32NormalRenderer.compositeUniformAlpha(backdrop: backdropAlpha,
           source: sourceAlpha.map { unit($0 * opacity) }, seeded: index > 0,
-          opaque: opaque, copiesSource: copiesSource)
+          opaque: opaque, copiesSource: copiesSource, arithmetic: arithmetic)
         output = try output.combiningStoredSamples(with: source) { backdrop, source in
           var pixel = source; pixel.a = unit(pixel.a * opacity)
           let mixed = try index == 0 ? pixel : RGB32NormalRenderer.blend(backdrop, pixel, opaque: opaque,
-            copiesSource: copiesSource)
+            copiesSource: copiesSource, arithmetic: arithmetic)
           return BlendChannelRestrictions.applying(layer.style?.restrictedChannels,after:mixed,before:backdrop)
         }
       } else {

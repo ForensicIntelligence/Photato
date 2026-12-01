@@ -1,16 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## Source update — 8 November 2026, build 505
-
-Generated backgrounds now prepare bounded references from larger masked subjects. The image workspace also offers an explicit request to edit a reference image on eligible Apple Silicon Macs running macOS 27 or later. Ordinary editing still targets macOS 14+.
-
-All 81 focused methods pass in Debug, optimized Apple Silicon and translated Intel, including 20 new methods from 504–505. The records include failed attempts, the unresolved native AI-sheet connection failure and the limits of the model checks.
-
-- [504 — Background generation on large documents](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-504)
-- [505 — Edit a reference image](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-505)
-
-[Source delivery and remaining gaps](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_505.md). Standalone website promotion remains pending.
-
 ## Source update — 8 November 2026, build 503
 
 People selection now works beyond the former small-image admission limit. Apple text-service readiness explains missing device, system, model or signed-capability requirements. The Remove tool can mark background people for review before an explicit apply.
@@ -64,13 +53,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:997 -->
+<!-- current-status-step:1007 -->
 
-Photato keeps the saved coverage of curved RGB32 vector masks on multiple eligible Normal raster layers when their footprints are separate. The paths remain editable, including when the layers run off the canvas.
+Photato preserves verified RGB32 preview arithmetic in eligible flat and grouped Photoshop documents. Normal clipping with Blend Clipped Layers as Group disabled now matches the measured Photoshop output at an empty stack start, inside an isolated Normal group, or over an opaque backdrop.
 
-Each optimized architecture matched all 140,400 pixels across four Photoshop references after opening and after rasterizing the masks. All 34,720 observed mask samples matched. Independent readers verified another 561,600 merged pixels across 16 PSD and PSB exports.
+Each optimized Mac architecture matched all 70,200 source pixels from two flat references and 36,864 from nine clipping references. The 22 PSD and PSB exports matched 214,128 stored pixels per architecture. Both action APIs and native saves use the same Swift engine.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-997) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_997.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1007) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1007.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1273,5 +1262,15 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 995 | [Recover curved masks on placed RGB32 layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-995) |
 | 2026-12-01 | 996 | [Preserve observable coverage on clipped RGB32 masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-996) |
 | 2026-12-01 | 997 | [Keep RGB32 vector masks on separate layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-997) |
+| 2026-12-01 | 998 | [Recover overlapping editable RGB32 vector masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-998) |
+| 2026-12-01 | 999 | [Retain Photoshop rounding for verified masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-999) |
+| 2026-12-01 | 1000 | [Carry verified RGB32 rounding into edits](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1000) |
+| 2026-12-01 | 1001 | [Verify the saved arithmetic of RGB32 groups](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1001) |
+| 2026-12-01 | 1002 | [Compare grouped previews beyond container parsing](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1002) |
+| 2026-12-01 | 1003 | [Write grouped PSD previews from background jobs](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1003) |
+| 2026-12-01 | 1004 | [Preserve three-plane previews and saved selections](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1004) |
+| 2026-12-01 | 1005 | [Verify flat-stack source arithmetic and transparent padding](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1005) |
+| 2026-12-01 | 1006 | [Verify authored preview planes through both APIs](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1006) |
+| 2026-12-01 | 1007 | [Preserve authored RGB32 previews and independent clipping](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1007) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

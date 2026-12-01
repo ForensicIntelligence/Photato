@@ -387,8 +387,12 @@ final class AutomationActionJobsTests: XCTestCase {
       .deletingLastPathComponent().appendingPathComponent(
         "PhotoCraftImagingTests/Fixtures/\(folder)")
     let input = try Data(contentsOf: root.appendingPathComponent(name + ".psd"))
-    let golden = try Data(contentsOf: root.appendingPathComponent(name + ".merged"))
+    let normalizedGolden = try Data(contentsOf: root.appendingPathComponent(name + ".merged"))
     let original = try PSDCodec.read(input)
+    let sourceChannels = Int(input[13])
+    let bytesPerPlane = original.width * original.height * MemoryLayout<UInt32>.size
+    XCTAssertEqual(normalizedGolden.count, 4 * bytesPerPlane)
+    let golden = normalizedGolden.prefix(sourceChannels * bytesPerPlane)
     let transport = Transport()
     await transport.set(input)
     try await AutomationTests().withService(
@@ -400,7 +404,7 @@ final class AutomationActionJobsTests: XCTestCase {
       let expected = try DocumentIO.encode(desktop.document, format: .psd)
       // Exported merged planes are raw. Extract without the production PSD decoder.
       func assertGolden(_ bytes: Data) throws {
-        XCTAssertEqual(Array(bytes[12..<14]), [0, 4])
+        XCTAssertEqual(Array(bytes[12..<14]), [0, input[13]], name)
         var offset = 26
         for _ in 0..<3 {
           let count = bytes[offset..<(offset + 4)].reduce(0) { ($0 << 8) | Int($1) }
@@ -447,6 +451,8 @@ final class AutomationActionJobsTests: XCTestCase {
         AutomationService.documentTransferCapabilities["float32Storage"] as? [String: Any])
       let composition = try XCTUnwrap(storage["normalRasterComposition"] as? [String: Any])
       XCTAssertEqual(composition["exactWholePSDFile"] as? Bool, false)
+      XCTAssertEqual(composition["verifiedSavedPreview"] as? Bool, true)
+      XCTAssertNotNil(composition["transparentRasterPadding"] as? String)
       let hierarchy = try XCTUnwrap(storage["normalHierarchyComposition"] as? [String: Any])
       XCTAssertEqual(hierarchy["exactWholePSDFile"] as? Bool, false)
     }

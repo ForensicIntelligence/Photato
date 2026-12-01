@@ -48,14 +48,15 @@ def result(text):
 
 def make_report():
     log = (ROOT / 'docs/DEVLOG.md').read_text()
-    sections = re.findall(r'<a id="(dev-step-\d{3})"></a>\n\n## ([^\n]+)\n(.*?)(?=\n<a id="dev-step-|\Z)', log, re.S)
+    sections = re.findall(r'<a id="(dev-step-\d{3,})"></a>\n\n## ([^\n]+)\n(.*?)(?=\n<a id="dev-step-|\Z)', log, re.S)
     assert sections, 'No development entries found'
     ids = [int(anchor.rsplit('-', 1)[1]) for anchor, _, _ in sections]
     assert len(ids) == len(set(ids)) and sorted(ids) == list(range(1, len(ids) + 1))
+    assert all(anchor == f'dev-step-{number:03}' for (anchor, _, _), number in zip(sections, ids))
     assert len(re.findall(r'^## \d{4}-\d{2}-\d{2} — ', log, re.M)) == len(sections)
     index = re.search(r'<!-- history-index:start -->(.*?)<!-- history-index:end -->', log, re.S)
     assert index, 'Missing chronological navigation'
-    linked = re.findall(r'\]\(#(dev-step-\d{3})\)', index[1])
+    linked = re.findall(r'\]\(#(dev-step-\d{3,})\)', index[1])
     assert linked == [f'dev-step-{n:03}' for n in sorted(ids)], 'Chronological index differs from entries'
     milestones = []
     missing = []
@@ -98,7 +99,7 @@ def make_report():
             'The Swift subtree has not yet been committed in the enclosing Desktop repository; no initial commit or upstream base revision is invented.',
             'No native application tests or Photoshop interactions are rerun by this audit.',
         ],
-        'milestones': sorted(milestones, key=lambda x: x['id']),
+        'milestones': sorted(milestones, key=lambda entry: int(entry['id'].rsplit('-', 1)[1])),
         'missing_explicit_references': missing,
         'evidence_files': files,
         'counts': {'milestones': len(milestones), 'evidence_files': len(files),

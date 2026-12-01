@@ -1,3 +1,53 @@
+## 2026-12-01 — Step 1007 — Preserve authored RGB32 previews and independent clipping
+
+Photato preserves verified RGB32 preview arithmetic in eligible flat and grouped Photoshop documents. Normal clipping with Blend Clipped Layers as Group disabled now matches the measured Photoshop output at an empty stack start, inside an isolated Normal group, or over an opaque backdrop.
+
+Each optimized Mac architecture matched all 70,200 source pixels from two flat references and 36,864 from nine clipping references. The 22 PSD and PSB exports matched 214,128 stored pixels per architecture. Both action APIs and native saves use the same Swift engine.
+
+Independent root and Pass Through clipping over partially transparent backdrops still differs. These comparisons check the stored preview planes in the named fixtures. Full Photoshop workflow and whole-file parity remain open.
+
+Both Mac architectures passed 1,023 selected checks. The signed Universal macOS 14+ preview passed both offscreen checks.
+
+**Development progress.** 25d 21h 1m 19s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-1007) · [Qualification](SOURCE_PUBLICATION_1007.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+## 2026-12-01 — Step 1006 — Verify authored preview planes through both APIs
+
+Existing nine-reference API regressions now compare the original plane count and original words. Two discovery fields describe verified preview arithmetic and transparent-white raster padding. [Development record](DEVLOG.md#dev-step-1006).
+
+## 2026-12-01 — Step 1005 — Verify flat-stack source arithmetic and transparent padding
+
+Two independent Photoshop flat-stack saves matched on both Debug architectures. A broader Intel test detected a stale host-specific expectation for an authored layer stack. [Development record](DEVLOG.md#dev-step-1005).
+
+## 2026-12-01 — Step 1004 — Preserve three-plane previews and saved selections
+
+Seven opaque Photoshop group references retained their three process planes and distinct saved selections through PSD and PSB. [Development record](DEVLOG.md#dev-step-1004).
+
+## 2026-12-01 — Step 1003 — Write grouped PSD previews from background jobs
+
+Layer sections and composite rendering run in separate writer frames. Native saves and both HTTP job routes share the repaired writer. [Development record](DEVLOG.md#dev-step-1003).
+
+## 2026-12-01 — Step 1002 — Compare grouped previews beyond container parsing
+
+The PSD decoder hands a bounded source view to the verifier after completing the large container frame. This repaired the authenticated import path. [Development record](DEVLOG.md#dev-step-1002).
+
+## 2026-12-01 — Step 1001 — Verify the saved arithmetic of RGB32 groups
+
+Four independent grouped references established the arithmetic when opening eligible files directly. The first authenticated upload exposed excessive stack usage. [Development record](DEVLOG.md#dev-step-1001).
+
+## 2026-12-01 — Step 1000 — Carry verified RGB32 rounding into edits
+
+Cropped previews, sparse rendering and pass-through groups retain the source arithmetic during editing. [Development record](DEVLOG.md#dev-step-1000).
+
+## 2026-12-01 — Step 999 — Retain Photoshop rounding for verified masks
+
+Fused arithmetic reproduced the captured overlapping outputs when running on Intel. The reader retains the arithmetic only when the saved words agree. [Development record](DEVLOG.md#dev-step-999).
+
+## 2026-12-01 — Step 998 — Recover overlapping editable RGB32 vector masks
+
+The saved composite is checked against candidate overlapping vector coverage. An early translated-Intel export still differed until the measured source rounding was carried into the renderer. [Development record](DEVLOG.md#dev-step-998).
+
 ## 2026-12-01 — Step 997 — Keep RGB32 vector masks on separate layers
 
 Photato keeps the saved coverage of curved RGB32 vector masks on multiple eligible Normal raster layers when their footprints are separate. The paths remain editable, including when the layers run off the canvas.
@@ -5103,13 +5153,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:997 -->
+<!-- current-status-step:1007 -->
 
-Photato keeps the saved coverage of curved RGB32 vector masks on multiple eligible Normal raster layers when their footprints are separate. The paths remain editable, including when the layers run off the canvas.
+Photato preserves verified RGB32 preview arithmetic in eligible flat and grouped Photoshop documents. Normal clipping with Blend Clipped Layers as Group disabled now matches the measured Photoshop output at an empty stack start, inside an isolated Normal group, or over an opaque backdrop.
 
-Each optimized architecture matched all 140,400 pixels across four Photoshop references after opening and after rasterizing the masks. All 34,720 observed mask samples matched. Independent readers verified another 561,600 merged pixels across 16 PSD and PSB exports.
+Each optimized Mac architecture matched all 70,200 source pixels from two flat references and 36,864 from nine clipping references. The 22 PSD and PSB exports matched 214,128 stored pixels per architecture. Both action APIs and native saves use the same Swift engine.
 
-[Development record](DEVLOG.md#dev-step-997) · [Qualification](SOURCE_PUBLICATION_997.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-1007) · [Qualification](SOURCE_PUBLICATION_1007.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6312,6 +6362,16 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 995 | [Recover curved masks on placed RGB32 layers](DEVLOG.md#dev-step-995) |
 | 2026-12-01 | 996 | [Preserve observable coverage on clipped RGB32 masks](DEVLOG.md#dev-step-996) |
 | 2026-12-01 | 997 | [Keep RGB32 vector masks on separate layers](DEVLOG.md#dev-step-997) |
+| 2026-12-01 | 998 | [Recover overlapping editable RGB32 vector masks](DEVLOG.md#dev-step-998) |
+| 2026-12-01 | 999 | [Retain Photoshop rounding for verified masks](DEVLOG.md#dev-step-999) |
+| 2026-12-01 | 1000 | [Carry verified RGB32 rounding into edits](DEVLOG.md#dev-step-1000) |
+| 2026-12-01 | 1001 | [Verify the saved arithmetic of RGB32 groups](DEVLOG.md#dev-step-1001) |
+| 2026-12-01 | 1002 | [Compare grouped previews beyond container parsing](DEVLOG.md#dev-step-1002) |
+| 2026-12-01 | 1003 | [Write grouped PSD previews from background jobs](DEVLOG.md#dev-step-1003) |
+| 2026-12-01 | 1004 | [Preserve three-plane previews and saved selections](DEVLOG.md#dev-step-1004) |
+| 2026-12-01 | 1005 | [Verify flat-stack source arithmetic and transparent padding](DEVLOG.md#dev-step-1005) |
+| 2026-12-01 | 1006 | [Verify authored preview planes through both APIs](DEVLOG.md#dev-step-1006) |
+| 2026-12-01 | 1007 | [Preserve authored RGB32 previews and independent clipping](DEVLOG.md#dev-step-1007) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

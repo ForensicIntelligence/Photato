@@ -300,16 +300,22 @@ extension AutomationService {
           "Supported RGB32 PSD raster samples retain their IEEE754 bits through native archives, metadata-only edits and straight PSD layer output. PSD merged color samples use separately rounded white-distance matting, including opaque samples.",
         "normalRasterComposition": [
           "scope":
-            "Root untransformed Normal raster stacks; linear Float32 mask-before-opacity, fused alpha and color interpolation. Original Photoshop references cover opaque/translucent HDR samples, Cartesian alpha pairs, offset masks, layer opacity and three-layer stacks.",
+            "Root untransformed Normal raster stacks with linear Float32 mask-before-opacity. Verified files retain the observed alpha and color interpolation arithmetic on either architecture.",
           "mergedEncoding":
-            "Big-endian planar Float32 RGB with white matte and straight alpha; opaque Photoshop references may omit the alpha plane.",
+            "Big-endian planar Float32 RGB and straight alpha in transparent Photoshop previews. Verified opaque Photoshop previews can retain three process planes alongside independently saved alpha channels.",
+          "verifiedSavedPreview": true,
+          "transparentRasterPadding": "Verified flat stacks can retain white RGB beneath zero alpha outside the first raster.",
           "exactWholePSDFile": false,
         ],
         "normalHierarchyComposition": [
           "scope":
             "Untransformed Normal RGB32 raster layers in Pass Through and isolated groups, group opacity/masks, and raster clipping chains with Blend Clipped Layers as Group enabled. Shared linear evaluation preserves measured Photoshop rounding.",
+          "independentClipping": [
+            "transparentStackStart": true, "opaqueBackdrop": true,
+            "partiallyTransparentBackdrop": false,
+          ],
           "limitations":
-            "Independent clipping blending, clipping groups, non-Normal blends, affine/rich layers and arbitrary profiles remain unqualified.",
+            "Independent clipping over a partially transparent backdrop, clipping groups, non-Normal blends, affine/rich layers and arbitrary profiles remain unqualified.",
           "exactWholePSDFile": false,
         ],
         "limits":

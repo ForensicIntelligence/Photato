@@ -1,3 +1,5 @@
+> **Source checkpoint 1007.** Photato preserves verified RGB32 preview arithmetic in eligible flat and grouped Photoshop documents. Normal clipping with Blend Clipped Layers as Group disabled now matches the measured Photoshop output at an empty stack start, inside an isolated Normal group, or over an opaque backdrop. [Qualification](SOURCE_PUBLICATION_1007.md)
+
 > **Source checkpoint 997.** Photato keeps the saved coverage of curved RGB32 vector masks on multiple eligible Normal raster layers when their footprints are separate. The paths remain editable, including when the layers run off the canvas. [Qualification](SOURCE_PUBLICATION_997.md)
 
 > **Source checkpoint 996.** Clipped and partly transparent RGB32 pixel layers can keep the vector-mask samples visible in the saved Photoshop composite. The editable path supplies coverage at missing positions. The native format marks that distinction. [Qualification](SOURCE_PUBLICATION_996.md)

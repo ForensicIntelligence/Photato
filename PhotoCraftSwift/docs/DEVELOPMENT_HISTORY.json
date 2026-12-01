@@ -12235,6 +12235,76 @@
       "link": "DEVLOG.md#dev-step-997",
       "section_sha256": "2066af3c80380ab64ad8f61932d32ad8361f89e3ebf607990d1d19525eac6304",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-998",
+      "title": "2026-12-01 \u2014 Step 998 \u2014 Recover overlapping editable RGB32 vector masks",
+      "link": "DEVLOG.md#dev-step-998",
+      "section_sha256": "8f069df2d9686a979a544b30ab4d84919a90203b7d93b77d9960a93d19860fc7",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-999",
+      "title": "2026-12-01 \u2014 Step 999 \u2014 Retain Photoshop rounding for verified masks",
+      "link": "DEVLOG.md#dev-step-999",
+      "section_sha256": "fbafec564143fad2188e14ba46969aab8a484f5f319fe5ca39793499ffa34679",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1000",
+      "title": "2026-12-01 \u2014 Step 1000 \u2014 Carry verified RGB32 rounding into edits",
+      "link": "DEVLOG.md#dev-step-1000",
+      "section_sha256": "2514fc6fef350b548ebe0d3487f043de2c0f2450e8120c3e38904c162c4a879a",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1001",
+      "title": "2026-12-01 \u2014 Step 1001 \u2014 Verify the saved arithmetic of RGB32 groups",
+      "link": "DEVLOG.md#dev-step-1001",
+      "section_sha256": "05f1bf29aa28d93a5ddf719017874c6ee1c27b1f4fb3980126ea6296234a3a3a",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1002",
+      "title": "2026-12-01 \u2014 Step 1002 \u2014 Compare grouped previews beyond container parsing",
+      "link": "DEVLOG.md#dev-step-1002",
+      "section_sha256": "ec9d5e70a69b4773a0d55547a8cdc235ef8d42572973c5eba5c3e1cdd9b9b90e",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1003",
+      "title": "2026-12-01 \u2014 Step 1003 \u2014 Write grouped PSD previews from background jobs",
+      "link": "DEVLOG.md#dev-step-1003",
+      "section_sha256": "05572c6ac5064409ffa42399b1a4ca43c4de2d4a7fab5e7f5c0165eb959a63e5",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1004",
+      "title": "2026-12-01 \u2014 Step 1004 \u2014 Preserve three-plane previews and saved selections",
+      "link": "DEVLOG.md#dev-step-1004",
+      "section_sha256": "2941541f6f86d2124ced4c9706efd2f3c3d709e2062e0cd33df2cad931915228",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1005",
+      "title": "2026-12-01 \u2014 Step 1005 \u2014 Verify flat-stack source arithmetic and transparent padding",
+      "link": "DEVLOG.md#dev-step-1005",
+      "section_sha256": "a58364a2796fd850bedac446a93962e198a1effa41b0ef19a1252e13cf573482",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1006",
+      "title": "2026-12-01 \u2014 Step 1006 \u2014 Verify authored preview planes through both APIs",
+      "link": "DEVLOG.md#dev-step-1006",
+      "section_sha256": "636490734adb39be1992e4b7e0a4eadce73f5bd0a37eba6173b3e5f2f6da0ead",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1007",
+      "title": "2026-12-01 \u2014 Step 1007 \u2014 Preserve authored RGB32 previews and independent clipping",
+      "link": "DEVLOG.md#dev-step-1007",
+      "section_sha256": "591a9448e45e3bb976bc461f41ce5378b45c02301a966ec1797f09c9ab48153f",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -15070,8 +15140,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "0c290ed6736970b5c625170ce688b4ff0e506ef92c4d930e1bc819eff9f3244c",
-      "bytes": 205870,
+      "sha256": "70a6fae805b314e2ff7259e2f0a723b520d2fa6de0876c2f41942a7f34189fef",
+      "bytes": 205887,
       "rolling_current_snapshot": false
     },
     {
@@ -16792,8 +16862,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "47dd6348f4ab6bfc098ae665b4e35666f0a475fbf87b5c3a6f1568ef53451af8",
-      "bytes": 829595,
+      "sha256": "0b8929296285f825d6e62edd16ce8ec1c778a2911495743427c9d400de1e2bd1",
+      "bytes": 831608,
       "rolling_current_snapshot": false
     },
     {
@@ -17734,8 +17804,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "137d2963f6bf42c1a80e1e289b718e2b3b8c4c990e09df3c77bb6a7b26039b12",
-      "bytes": 249808,
+      "sha256": "bd2a47d191883b0799d9db871451818331061ede16fa46bb54c6af5130799adc",
+      "bytes": 249817,
       "rolling_current_snapshot": false
     },
     {
@@ -17812,14 +17882,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "5f712d4e970da1560eb57382960e65cfab0ce0a988a4c20b6260667537b7dee0",
-      "bytes": 1337833,
+      "sha256": "cbea35502f6723c600657c9d22c9456c395994ac545b1fe7249d45f1d00509f5",
+      "bytes": 1342717,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "b3468b984193e91101eff4d004609082114c61151186f6d55e71efdcccae8544",
-      "bytes": 5546595,
+      "sha256": "42fe750042ba18f03e925ace16440fabe2b73e64957faf6017150867014b8544",
+      "bytes": 5551165,
       "rolling_current_snapshot": false
     },
     {
@@ -20968,14 +21038,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "1784f506ee1d4f195305b16ce8a8c0ddcff2afd577a71739754c19e18022a2f2",
-      "bytes": 13090,
+      "sha256": "b3984f3e99fe6ce50f0e99e289948aa8226d59b9983ae98e4d696ae14b4ea281",
+      "bytes": 13417,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "a134682d248d8365f38e597442746a1bf41de937cfa30e38e9bb9c68800aa9b2",
-      "bytes": 4015108,
+      "sha256": "9139bb9485a1a5a13e1eac412e6864f25e06ff4b65945bc6d7bb26209ef3c8a2",
+      "bytes": 4033568,
       "rolling_current_snapshot": false
     },
     {
@@ -22167,9 +22237,33 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/RGB32_FLAT_STACKS_1005.md",
+      "sha256": "f363099849cc8c1075675e57adf5031a3f4136fed59a5e4beb2a9ce0f2ec3c9c",
+      "bytes": 3133,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/RGB32_GROUP_FILES_1003.md",
+      "sha256": "34719ec29e1500b6008eb9be71df9cd38e3251aba4dbfffd99eb4f42217fafc2",
+      "bytes": 1874,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/RGB32_GROUP_REFERENCES.json",
       "sha256": "4aa6ecdcb52754cbbe0352cee04d0c180a48d7ab258b2af88d19af38b58a2eaa",
       "bytes": 7996,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/RGB32_INDEPENDENT_CLIPPING_1007.md",
+      "sha256": "2d0997670ce60463c668cb84e8068e34c0937d5f5977517f05e494a72c2945c6",
+      "bytes": 5023,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/RGB32_NATIVE_API_1006.md",
+      "sha256": "3a885f6a82dba65b7387361b30ae91b56a1e5cef450e02a661cb6e176e1825a6",
+      "bytes": 2047,
       "rolling_current_snapshot": false
     },
     {
@@ -22860,6 +22954,18 @@
       "path": "docs/SOURCE_METADATA_REFERENCES.json",
       "sha256": "151fe75b9f57bbba5abd1ec432f0cd1a322e3d4a64e002c87adf2cdd39d19e20",
       "bytes": 7104,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1007.json",
+      "sha256": "07ceca674278e99bac4bb60fbe52defc3f510b1d982b077b0dd5b4e5071f4ec5",
+      "bytes": 29691,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1007.md",
+      "sha256": "26bad3585e87e4a4db4d14604c4e75837f62e4a8c90a1c75410a4522cba9cdcf",
+      "bytes": 1184,
       "rolling_current_snapshot": false
     },
     {
@@ -28240,8 +28346,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "505256bbb6edbe374884562c29043ee762ef83b686f3020896d0c8b383cd9dc8",
-      "bytes": 560765,
+      "sha256": "c2e6e94474331fbf101dbc9a6dfb93c4f81b80d02a139f3aa52478af7e57d936",
+      "bytes": 561130,
       "rolling_current_snapshot": false
     },
     {
@@ -30748,14 +30854,14 @@
     },
     {
       "path": "scripts/audit-development-history.py",
-      "sha256": "d493ebd04e7ad546b15e55a191e51ba32c4099babf84a01fea7e8203d4175d76",
-      "bytes": 7383,
+      "sha256": "a28e981b710f1424cef5c5a4a2b8b31837f2bc568787f176236e45c3e6ffcd39",
+      "bytes": 7515,
       "rolling_current_snapshot": false
     }
   ],
   "counts": {
-    "milestones": 997,
-    "evidence_files": 2616,
+    "milestones": 1007,
+    "evidence_files": 2622,
     "logs": 0,
     "missing_explicit_references": 704
   }
