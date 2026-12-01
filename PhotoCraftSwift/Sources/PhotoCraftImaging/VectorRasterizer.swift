@@ -34,16 +34,20 @@ public enum VectorRasterizer {
     -> ImportedVectorMaskCoverage?
   {
     guard document.depth == .u8, document.colorMode == .rgb, !path.inverted,
-      let layout = rectangularFolderPath(path)
+      let first = path.components.first
     else { return nil }
     try path.validate()
-    let rectangle = layout.reduce(CGRect.null) { $0.union($1.bounds) }
-    let outside: Float = layout[0].subtracts ? 1 : 0
+    // The stored rectangle includes all authored components, even when the
+    // resolved mask only fills their intersection or has no filled samples.
+    var rectangle = CGRect.null
+    for component in path.components {
+      guard let bounds = axisAlignedRectangle(component) else { return nil }
+      rectangle = rectangle.union(bounds)
+    }
     let x = Int(floor(rectangle.minX)) - 1
     let y = Int(floor(rectangle.minY)) - 1
     let width = Int(ceil(rectangle.maxX)) + 1 - x
     let height = Int(ceil(rectangle.maxY)) + 1 - y
-    // Use bounded integer-axis storage for maximum-size crops or distant paths.
     guard width <= Surface.maxDimension, height <= Surface.maxDimension,
       width <= Surface.maximumDensePixels / height
     else { return nil }
@@ -52,72 +56,89 @@ public enum VectorRasterizer {
       thresholds: [8, 23, 38, 53, 68, 83, 98, 113, 128, 143, 158, 173, 188, 204, 219, 234, 249])
     let vertical = RectangleMaskSamples(
       thresholds: [9, 26, 43, 60, 77, 94, 111, 128, 145, 162, 179, 196, 214, 231, 248])
-    let coverage = layout.map { component in
-      let bounds = component.bounds
-      return (
-        columns: horizontal.coverage(from: bounds.minX, to: bounds.maxX, origin: x, count: width),
-        rows: vertical.coverage(from: bounds.minY, to: bounds.maxY, origin: y, count: height),
-        sign: component.subtracts ? -1 : 1
-      )
-    }
-    let fill: Float = coverage.count == 1 ? 1 - outside : outside
-    var mask = try Surface(width: width, height: height, depth: .u8, fill: Pixel(fill, fill, fill))
-    let base = Int(outside * 255), fillByte = Int(fill * 255)
-    if coverage.count == 1 {
-      let component = coverage[0]
-      let allColumns = Array(component.columns.indices)
-      let edgeColumns = allColumns.filter { component.columns[$0] != horizontal.thresholds.count }
-      for row in component.rows.indices {
+
+    let mask: Surface
+    let outside: Float
+    if path.components.count == 1 {
+      outside = first.operation == .subtract ? 1 : 0
+      let columns = horizontal.coverage(from: rectangle.minX, to: rectangle.maxX, origin: x, count: width)
+      let rows = vertical.coverage(from: rectangle.minY, to: rectangle.maxY, origin: y, count: height)
+      let fill = 1 - outside
+      var samples = try Surface(width: width, height: height, depth: .u8, fill: Pixel(fill, fill, fill))
+      let allColumns = Array(columns.indices)
+      let edgeColumns = allColumns.filter { columns[$0] != horizontal.thresholds.count }
+      for row in rows.indices {
         try Task.checkCancellation()
-        let columns = component.rows[row] == vertical.thresholds.count ? edgeColumns : allColumns
-        for column in columns {
-          let byte = base + component.sign * component.rows[row] * component.columns[column]
-          let sample = Float(byte) / 255
-          mask.setPixel(x: column, y: row, Pixel(sample, sample, sample))
+        let touched = rows[row] == vertical.thresholds.count ? edgeColumns : allColumns
+        for column in touched {
+          let value = Float(rows[row] * columns[column]) / 255
+          let sample = outside == 0 ? value : 1 - value
+          samples.setPixel(x: column, y: row, Pixel(sample, sample, sample))
         }
       }
+      mask = samples
     } else {
-      for row in 0..<height {
-        try Task.checkCancellation()
-        let contributions = coverage.map { (columns: $0.columns, weight: $0.sign * $0.rows[row]) }
-          .filter { $0.weight != 0 }
-        guard !contributions.isEmpty else { continue }
-        for column in 0..<width {
-          let byte = contributions.reduce(base) { $0 + $1.columns[column] * $1.weight }
-          if byte != fillByte {
-            let sample = Float(byte) / 255
-            mask.setPixel(x: column, y: row, Pixel(sample, sample, sample))
-          }
-        }
-      }
+      let region = try VectorPathGeometry.componentMergeRegion(path)
+      let bounds = IntRect(x: x, y: y, width: width, height: height)
+      guard let samples = try orthogonalMaskCoverage(region, bounds: bounds,
+        horizontal: horizontal, vertical: vertical) else { return nil }
+      outside = region.inverted ? 1 : 0
+      mask = samples
     }
     return ImportedVectorMaskCoverage(samples: mask, x: x, y: y, outside: outside,
       canvasWidth: document.width, canvasHeight: document.height)
   }
 
-  private static func rectangularFolderPath(_ path: VectorPath) -> [(bounds: CGRect, subtracts: Bool)]? {
-    guard !path.components.isEmpty else { return nil }
-    var regions: [(bounds: CGRect, subtracts: Bool)] = []
-    for component in path.components {
-      guard let bounds = axisAlignedRectangle(component) else { return nil }
-      switch component.operation {
-      case .combine, .join:
-        guard regions.allSatisfy({ !$0.bounds.intersects(bounds) }),
-          regions.first?.subtracts != true
-        else { return nil }
-        regions.append((bounds, false))
-      case .subtract:
-        if !regions.isEmpty {
-          guard regions.contains(where: { !$0.subtracts && $0.bounds.contains(bounds) }),
-            regions.allSatisfy({ !$0.subtracts || !$0.bounds.intersects(bounds) })
-          else { return nil }
-        }
-        regions.append((bounds, true))
-      case .intersect, .exclude:
-        return nil
+  private static func orthogonalMaskCoverage(_ region: VectorPathGeometry.FilledRegion,
+    bounds: IntRect, horizontal: RectangleMaskSamples, vertical: RectangleMaskSamples
+  ) throws -> Surface? {
+    // Core Graphics resolves the ordered path operations. Work from its
+    // straight boundary spans so its antialiasing does not quantize the mask.
+    let contours = try VectorPathGeometry.editableContours(region.path).components
+    var edges: [(x: Int, top: Int, bottom: Int)] = []
+    for contour in contours {
+      guard contour.closed,
+        contour.knots.allSatisfy({ $0.incoming == $0.anchor && $0.outgoing == $0.anchor })
+      else { return nil }
+      let points = contour.knots.map { knot in
+        (x: Int((knot.anchor.x * 256).rounded()), y: Int((knot.anchor.y * 256).rounded()))
+      }
+      for i in points.indices {
+        let a = points[i], b = points[(i + 1) % points.count]
+        if a.y == b.y { continue }
+        guard a.x == b.x else { return nil }
+        edges.append((a.x, min(a.y, b.y), max(a.y, b.y)))
       }
     }
-    return regions
+    let exterior: Float = region.inverted ? 1 : 0
+    let sign = region.inverted ? -1 : 1
+    var mask = try Surface(width: bounds.width, height: bounds.height, depth: .u8,
+      fill: Pixel(exterior, exterior, exterior))
+    let stops = Set(edges.flatMap { [$0.top, $0.bottom] }).sorted()
+    for (top, bottom) in zip(stops, stops.dropFirst()) {
+      try Task.checkCancellation()
+      let crossings = edges.filter { $0.top < bottom && $0.bottom >= bottom }.map(\.x).sorted()
+      guard crossings.count % 2 == 0 else { return nil }
+      let minY = Double(top) / 256, maxY = Double(bottom) / 256
+      let y = Int(floor(minY))
+      let rows = vertical.coverage(from: minY, to: maxY, origin: y, count: Int(ceil(maxY)) - y)
+      for index in stride(from: 0, to: crossings.count, by: 2) {
+        let minX = Double(crossings[index]) / 256, maxX = Double(crossings[index + 1]) / 256
+        let x = Int(floor(minX))
+        let columns = horizontal.coverage(from: minX, to: maxX, origin: x, count: Int(ceil(maxX)) - x)
+        for row in rows.indices where rows[row] != 0 {
+          try Task.checkCancellation()
+          let dy = y - bounds.y + row
+          for column in columns.indices where columns[column] != 0 {
+            let dx = x - bounds.x + column
+            let base = Int((mask.pixel(x: dx, y: dy).r * 255).rounded())
+            let value = Float(base + sign * rows[row] * columns[column]) / 255
+            mask.setPixel(x: dx, y: dy, Pixel(value, value, value))
+          }
+        }
+      }
+    }
+    return mask
   }
 
   private struct RectangleMaskSamples {

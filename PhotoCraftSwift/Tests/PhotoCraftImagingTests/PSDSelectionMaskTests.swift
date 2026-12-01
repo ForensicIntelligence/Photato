@@ -1309,6 +1309,18 @@ extension PSDSelectionMaskTests {
       "InvertRectangleBothLive", "InvertOffCanvas", "Frame", "FramePaired", "TwoIslands"], regenerate: true)
   }
 
+  func testWhiteExteriorFolderMasksPreserveSeparateChannelsAndBounds() throws {
+    try checkFolderMaskExports("WhiteExterior", ["BothWhiteDisjoint", "BothWhiteLive", "BothWhiteOffCanvas",
+      "BothWhiteOverlap", "BothWhiteVectorLive", "WhiteEmptyRasterInverted", "WhiteEmptyRasterPositiveLive",
+      "WhiteRasterFrame", "WhiteRasterLiveInverted", "WhiteRasterPositive", "WhiteRasterPositiveLive"], regenerate: true)
+  }
+
+  func testOverlappingRectangularFolderPathsMatchPhotoshopFileOutput() throws {
+    try checkFolderMaskExports("Overlap", ["ExcludeOverlap", "IntersectDisjoint", "IntersectOffCanvas",
+      "IntersectPartial", "InvertThenIntersect", "SubtractOverhang", "SubtractOversized", "UnionOnePixel",
+      "UnionOverlap", "UnionThenSubtract"], regenerate: true)
+  }
+
   private func checkFolderMaskExports(_ family: String, _ cases: [String], regenerate: Bool = false) throws {
     let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
       .appendingPathComponent("Fixtures/PSDSelectionMasks")

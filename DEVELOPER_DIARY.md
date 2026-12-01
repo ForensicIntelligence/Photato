@@ -2,7 +2,29 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **962** · The 10 most recent entries, newest first.
+Source build **964** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 964 — Preserve editable overlapping rectangular folder masks
+
+Photato preserves editable folder masks when rectangular vector components overlap or white-exterior pixel masks share the same folder.
+
+The 10 overlapping-path references include Add, Subtract, Intersect, Exclude, inverted paths and empty intersections. The 11 white-exterior references cover separate editable raster mask channels, transparent artwork and live density and feather. The canvas, native archive and authenticated Rasterize Vector Mask command share the implementation, including Undo.
+
+This evidence covers straight rectangular RGB8 mask components. Curves, transformed masks and other colour depths have separate open comparisons.
+
+Both optimized Mac slices passed 947 selected checks and 368 independent PSD and PSB comparisons each, including exact merged colour and alpha. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `34c663dcb6b739de973b2779fd0e9089e28510618686040d47d0c716e31c8dfc`.
+
+**Development progress.** 25d 8h 56m 13s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-964) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_964.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-30 — Step 963 — Keep white-exterior pixel masks editable on Pass Through folders
+
+A pixel mask created by Hide Selection can keep a white exterior and its own bounds when combined with a folder vector mask. PSD and PSB preserve the separate pixel mask channel alongside the editable vector path.
+
+The 88 independent file comparisons passed. The initial Intel release run reported one Workflow Guide menu-position failure. A targeted rerun passed on both Mac slices. Build 964 includes the white-exterior changes and passed the full selected suite on both slices.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-963) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_964.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 962 — Preserve inverted and compound rectangular folder masks
 
@@ -115,31 +137,3 @@ Both optimized Mac slices passed 929 selected checks. The signed Universal macOS
 **Development progress.** 25d 6h 14m 21s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-955) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_955.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 954 — Match Photoshop group-end records in PSD and PSB
-
-Photato writes Photoshop-compatible structural closing records for layer groups in PSD and PSB.
-
-The independent file audit matched all 130 group-end records in 60 exports. It checked the name, bounds, ordered channels, flags, blend header and section-divider bytes. Both Mac architectures also matched all merged colour and alpha samples in the 60 comparisons.
-
-Rasterized child-mask samples still differ by up to one byte. The lowest affected-mask match is 99.809%. This audit covers the tested structural fields and pixels. Some other metadata differs across editors.
-
-Both optimized Mac slices passed 927 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `d33db1665d5be717273db32b385e23203eb89e66fcd4f07038ccfe27b671dd92`.
-
-**Development progress.** 25d 5h 57m 23s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-954) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_954.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 953 — Preserve folder opacity beneath other layers
-
-Photato preserves editable masks in reduced-opacity Pass Through folders beneath other layers and in nested or successive folders.
-
-Both Mac architectures matched all 23,240 merged colour and alpha pixels in each of 60 Photoshop PSD and PSB comparisons. The samples cover a partially transparent top raster, hidden and translucent backdrops, and nested or successive opacity scopes.
-
-The affected child-mask regions matched at least 99.809%. Individual differences are at most one byte. The group-end visibility flag and exact editable mask samples remain open in this build.
-
-Both optimized Mac slices passed 926 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `273242c547914cf56bbe758102cff4e10628a782447f644b9ba1ca97007ab130`.
-
-**Development progress.** 25d 5h 40m 53s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-953) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_953.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

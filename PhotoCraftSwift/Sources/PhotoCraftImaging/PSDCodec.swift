@@ -1116,15 +1116,17 @@ public enum PSDCodec {
         if id == -3, depth == 8, colorMode == .rgb, layer.group?.passThrough == true,
           let channel = planes[-2], let userMask = layer.mask, var vector = layer.vectorMask,
           vector.enabled, vector.linked, !vector.path.isEmpty, !vector.path.inverted,
-          metadata.flags == 8 || metadata.flags == 24, metadata.background == 0,
+          metadata.flags == 8 || metadata.flags == 24,
           !metadata.bounds.empty, let real = metadata.real, real.flags == 0,
+          metadata.background == 0 || (metadata.background == 255 && real.background == 255),
           metadata.bounds.width <= Surface.maximumDensePixels / metadata.bounds.height
         {
           let crop = metadata.bounds
           let combined = try readMaskSurface(channel, bounds: crop, depth: depth, pixelDepth: pixelDepth,
-            outside: 0, paging: paging)
+            outside: Float(metadata.background) / 255, paging: paging)
           if let coverage = try uncombinedFolderVectorMask(combined, bounds: crop, vector: vector,
-            user: userMask, userBounds: real.bounds, outside: real.background, document: doc)
+            user: userMask, userBounds: real.bounds, outside: real.background,
+            combinedOutside: metadata.background, document: doc)
           {
             vector.importedCoverage = coverage
             layer.vectorMask = vector
@@ -1375,11 +1377,12 @@ public enum PSDCodec {
   /// Where the product permits several path values, prefer the rendered curve.
   private static func uncombinedFolderVectorMask(_ combined: Surface, bounds: PSDMaskRecord.Bounds,
     vector: VectorMask, user: Surface, userBounds: PSDMaskRecord.Bounds, outside: UInt8,
-    document: CraftDocument
+    combinedOutside: UInt8, document: CraftDocument
   ) throws -> ImportedVectorMaskCoverage? {
     let region = try VectorPathGeometry.filledRegion(vector.path)
     let rectangle = try VectorRasterizer.folderRectangleCoverage(vector.path, in: document)
-    guard !region.inverted || rectangle != nil else { return nil }
+    let expectedOutside: UInt8 = region.inverted && outside == 255 ? 255 : 0
+    guard combinedOutside == expectedOutside, !region.inverted || rectangle != nil else { return nil }
     let preferred = try rectangle == nil
       ? VectorRasterizer.coverageBytes(region, width: bounds.width, height: bounds.height,
         origin: PathPoint(Double(bounds.x), Double(bounds.y))) : []
@@ -1411,8 +1414,8 @@ public enum PSDCodec {
         }
       }
     }
-    // A real mask with a black exterior can crop the stored product.
-    // Keep a proven rectangle's independent samples beyond that crop.
+    // The stored product may clip or extend the vector's own rectangle.
+    // Keep the independent samples when the measured coverage matches.
     if exactRectangle, let rectangle { return rectangle }
     guard !region.inverted else { return nil }
     return ImportedVectorMaskCoverage(samples: samples, x: bounds.x, y: bounds.y, outside: 0,

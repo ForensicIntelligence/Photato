@@ -432,6 +432,28 @@ extension MaskWorkflowTests {
     }
   }
 
+  @MainActor func testAuthenticatedWhiteExteriorFolderMasksRasterizeAndUndo() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    for label in ["BothWhiteDisjoint", "BothWhiteLive", "WhiteEmptyRasterInverted", "WhiteRasterPositiveLive"] {
+      try await checkAuthenticatedFolderVectorRasterization(
+        fixtures.appendingPathComponent("Adobe-WhiteExteriorFolder-\(label).psd"),
+        reference: fixtures.appendingPathComponent("Adobe-WhiteExteriorFolder-Baked-\(label).psd"),
+        regenerateCoverage: true)
+    }
+  }
+
+  @MainActor func testAuthenticatedOverlappingRectangleMasksRasterizeAndUndo() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    for label in ["ExcludeOverlap", "IntersectDisjoint", "IntersectPartial", "UnionOnePixel"] {
+      try await checkAuthenticatedFolderVectorRasterization(
+        fixtures.appendingPathComponent("Adobe-OverlapFolder-\(label).psd"),
+        reference: fixtures.appendingPathComponent("Adobe-OverlapFolder-Baked-\(label).psd"),
+        regenerateCoverage: true)
+    }
+  }
+
   @MainActor private func checkAuthenticatedFolderVectorRasterization(_ input: URL, reference: URL,
     regenerateCoverage: Bool = false
   ) async throws {

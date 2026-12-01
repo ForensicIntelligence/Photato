@@ -1,3 +1,5 @@
+> **Source checkpoint 964.** Photato preserves editable folder masks when rectangular vector components overlap or white-exterior pixel masks share the same folder. [Qualification](SOURCE_PUBLICATION_964.md)
+
 > **Source checkpoint 962.** Photato preserves editable inverted and compound rectangular masks on RGB8 Pass Through folders. [Qualification](SOURCE_PUBLICATION_962.md)
 
 > **Source checkpoint 961.** Photato keeps both editable masks on Pass Through folders when their intersection is empty. [Qualification](SOURCE_PUBLICATION_961.md)

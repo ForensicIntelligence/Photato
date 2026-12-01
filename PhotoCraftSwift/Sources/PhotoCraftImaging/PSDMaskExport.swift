@@ -124,7 +124,7 @@ extension PSDMaskExport {
       for coordinate in [rectangle.y, rectangle.x, rectangle.y + rectangle.height, rectangle.x + rectangle.width] {
         record.n(coordinate, 4)
       }
-      record.n(0, 1)
+      record.n(generated.outside == 0 ? 0 : outside, 1)
       let parameters = (properties.density == 1 ? 0 : 1) | (properties.feather == 0 ? 0 : 2)
         | (vector.density == 1 ? 0 : 4) | (vector.feather == 0 ? 0 : 8)
       record.n(parameters == 0 ? 8 : 24, 1)
@@ -197,16 +197,33 @@ extension PSDMaskExport {
     let width = vector.samples.width, height = vector.samples.height
     guard vector.extent == nil, width <= Surface.maximumDensePixels / height else { return nil }
     let empty = IntRect(x: 0, y: 0, width: 0, height: 0)
+    let vectorBounds = IntRect(x: vector.x, y: vector.y, width: width, height: height)
     guard let user else {
-      if outside == 0 { return (empty, nil) }
-      guard vector.outside == 0 else { return nil }
-      return (IntRect(x: vector.x, y: vector.y, width: width, height: height), vector.samples)
+      return outside == 0 ? (empty, nil) : (vectorBounds, vector.samples)
     }
     if vector.outside == 1 {
-      // An inverted vector mask can reveal pixels past its stored rectangle.
-      // The black raster exterior is the only limit on the product.
-      guard outside == 0 else { return nil }
-      let bounds = IntRect(x: x, y: y, width: user.width, height: user.height)
+      let rasterBounds = IntRect(x: x, y: y, width: user.width, height: user.height)
+      if outside == 1 {
+        // Both masks reveal the area outside their own samples. Retain the
+        // complete rectangle enclosing both dark regions in the product.
+        guard let bounds = try LayerLayout.union([vectorBounds, rasterBounds]),
+          bounds.width <= Surface.maxDimension, bounds.height <= Surface.maxDimension,
+          bounds.width <= Surface.maximumDensePixels / bounds.height
+        else { return nil }
+        let expanded = try vector.samples.expanded(to: IntRect(x: bounds.x - vector.x,
+          y: bounds.y - vector.y, width: bounds.width, height: bounds.height), fill: .white)
+        let raster = IntRect(x: x - bounds.x, y: y - bounds.y, width: user.width, height: user.height)
+        let samples = try expanded.compositingPixels(in: raster) { column, row, sample in
+          guard sample.r != 0 else { return nil }
+          let factor = user.pixel(x: column - raster.x, y: row - raster.y).r
+          guard factor != 1 else { return nil }
+          let value = PixelDepth.u8.quantize(sample.r * factor)
+          return Pixel(value, value, value)
+        }
+        return (bounds, samples)
+      }
+      // The black raster exterior limits the product to its own rectangle.
+      let bounds = rasterBounds
       let overlap = IntRect(x: vector.x - x, y: vector.y - y, width: width, height: height)
         .clipped(toWidth: user.width, height: user.height)
       let result = try user.compositingPixels(in: overlap) { column, row, sample in

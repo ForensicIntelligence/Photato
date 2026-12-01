@@ -83,7 +83,7 @@ public enum VectorPathGeometry {
   }
 
   /// Keep straight segments out of the cubic intersection solver during merge.
-  static func componentMergeRegion(_ path: VectorPath) throws -> FilledRegion {
+  package static func componentMergeRegion(_ path: VectorPath) throws -> FilledRegion {
     let region = try resolve(path, straightLines: true)
     return FilledRegion(path: region.path, inverted: region.inverted != path.inverted)
   }

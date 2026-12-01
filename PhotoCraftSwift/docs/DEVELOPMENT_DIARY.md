@@ -1,3 +1,25 @@
+## 2026-11-30 — Step 964 — Preserve editable overlapping rectangular folder masks
+
+Photato preserves editable folder masks when rectangular vector components overlap or white-exterior pixel masks share the same folder.
+
+The 10 overlapping-path references include Add, Subtract, Intersect, Exclude, inverted paths and empty intersections. The 11 white-exterior references cover separate editable raster mask channels, transparent artwork and live density and feather. The canvas, native archive and authenticated Rasterize Vector Mask command share the implementation, including Undo.
+
+This evidence covers straight rectangular RGB8 mask components. Curves, transformed masks and other colour depths have separate open comparisons.
+
+Both optimized Mac slices passed 947 selected checks and 368 independent PSD and PSB comparisons each, including exact merged colour and alpha. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `34c663dcb6b739de973b2779fd0e9089e28510618686040d47d0c716e31c8dfc`.
+
+**Development progress.** 25d 8h 56m 13s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-964) · [Qualification](SOURCE_PUBLICATION_964.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-30 — Step 963 — Keep white-exterior pixel masks editable on Pass Through folders
+
+A pixel mask created by Hide Selection can keep a white exterior and its own bounds when combined with a folder vector mask. PSD and PSB preserve the separate pixel mask channel alongside the editable vector path.
+
+The 88 independent file comparisons passed. The initial Intel release run reported one Workflow Guide menu-position failure. A targeted rerun passed on both Mac slices. Build 964 includes the white-exterior changes and passed the full selected suite on both slices.
+
+[Development record](DEVLOG.md#dev-step-963) · [Qualification](SOURCE_PUBLICATION_964.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 962 — Preserve inverted and compound rectangular folder masks
 
 Photato preserves editable inverted and compound rectangular masks on RGB8 Pass Through folders.
@@ -4629,13 +4651,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:962 -->
+<!-- current-status-step:964 -->
 
-Photato preserves editable inverted and compound rectangular masks on RGB8 Pass Through folders.
+Photato preserves editable folder masks when rectangular vector components overlap or white-exterior pixel masks share the same folder.
 
-The eight Photoshop references include a fractional inverted rectangle, an inverted rectangle crossing the canvas, a rectangular hole, disjoint islands, and masks paired with editable pixel coverage. Both optimized architectures matched 64 new PSD and PSB comparisons and 136 earlier disjoint-mask cases. The checks covered channel declarations, mask records and samples, and merged colour and alpha. The native and authenticated Rasterize Vector Mask paths also passed Undo checks.
+The 10 overlapping-path references include Add, Subtract, Intersect, Exclude, inverted paths and empty intersections. The 11 white-exterior references cover separate editable raster mask channels, transparent artwork and live density and feather. The canvas, native archive and authenticated Rasterize Vector Mask command share the implementation, including Undo.
 
-[Development record](DEVLOG.md#dev-step-962) · [Qualification](SOURCE_PUBLICATION_962.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-964) · [Qualification](SOURCE_PUBLICATION_964.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5803,6 +5825,8 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 960 | [Match fractional rectangular vector masks](DEVLOG.md#dev-step-960) |
 | 2026-11-30 | 961 | [Preserve editable masks when a folder intersection is empty](DEVLOG.md#dev-step-961) |
 | 2026-11-30 | 962 | [Preserve inverted and compound rectangular folder masks](DEVLOG.md#dev-step-962) |
+| 2026-11-30 | 963 | [Keep white-exterior pixel masks editable on Pass Through folders](DEVLOG.md#dev-step-963) |
+| 2026-11-30 | 964 | [Preserve editable overlapping rectangular folder masks](DEVLOG.md#dev-step-964) |
 
 
 ## 2026-10-26 — Step158: editable layer effects
