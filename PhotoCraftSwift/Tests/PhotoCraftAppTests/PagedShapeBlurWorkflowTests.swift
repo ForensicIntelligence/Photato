@@ -273,4 +273,95 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
     XCTAssertEqual(viewport.detail?.image.dataProvider?.data as Data?, original.dataProvider?.data as Data?)
     print("Selected Shape Blur visible first: \(firstTime). Full filter and composite: \(fullTime).")
   }
+
+  @MainActor func testTransparentShapeBlurPreviewMatchesNormalCompositeAtEveryRGBDepth() async throws {
+    let limit = Surface.maxDimension
+    let dimensions: [(Int, Int, PixelDepth, Float)] = [
+      (limit, limit, .u8, 0.67), (limit, limit, .u16, 1),
+      (limit, limit, .f32, 0.55), (4097, 2053, .u16, 0.85),
+    ]
+    for (width, height, depth, opacity) in dimensions {
+      let x = width / 2, y = height / 2
+      let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+      var document = try CraftDocument(width: width, height: height, depth: depth)
+      var pixels = try Surface(width: width, height: height, depth: depth,
+        fill: Pixel(0.35, 0.46, 0.72, 0.4), colorEncoding: encoding)
+      for (dx, sample) in [(-2, Pixel(0.65, 0.32, 0.12, 0.8)),
+        (-1, Pixel(0.87, 0.13, 0.56, 0)), (0, Pixel(0.33, 0.23, 0.65)),
+        (2, Pixel(0.29, 0.63, 0.20, 0.2))] {
+        if depth == .f32 { pixels.setLinearPixel(x: x + dx, y: y, sample) }
+        else { pixels.setPixel(x: x + dx, y: y, sample) }
+      }
+      document.layers[0].opacity = opacity
+      document.layers[0].content = .raster(pixels)
+      // Keep the selection and transparency lock in the nonopaque large cases.
+      if width == limit {
+        document.selection = IntRect(x: x - 16, y: y - 14, width: 32, height: 28)
+        document.layers[0].protection = [.transparency]
+      }
+      let draft = FilterDraft(id: document.layers[0].id, filter: RasterFilter(.shapeBlur))
+      let viewport = ShapeBlurPreview()
+      defer { viewport.close() }
+      viewport.prepare(document, showFiltered: true)
+      viewport.updateViewport(size: CGSize(width: 128, height: 96), backingScale: 2)
+      viewport.beginRender(document: document, draft: draft)
+      await viewport.task?.value
+      let filtered = try XCTUnwrap(viewport.detail, "Missing early preview at \(depth)")
+      XCTAssertTrue(filtered.regional)
+      XCTAssertEqual(viewport.apiState["detailSource"] as? String, "region")
+
+      var edited = document
+      try draft.command(in: document).apply(to: &edited)
+      let composite = try Renderer.composite(edited)
+      let expected = try ColorManagement.displayImage(filtered.request.reducing(composite), in: document)
+      XCTAssertEqual(filtered.image.dataProvider?.data as Data?, expected.dataProvider?.data as Data?, "\(depth)")
+
+      viewport.show(false)
+      await viewport.task?.value
+      let original = try XCTUnwrap(viewport.detail)
+      XCTAssertTrue(original.regional)
+      XCTAssertEqual(original.request, filtered.request)
+      let unedited = try ColorManagement.displayImage(original.request.reducing(Renderer.composite(document)), in: document)
+      XCTAssertEqual(original.image.dataProvider?.data as Data?, unedited.dataProvider?.data as Data?, "\(depth)")
+      XCTAssertNotEqual(original.image.dataProvider?.data as Data?, filtered.image.dataProvider?.data as Data?, "\(depth)")
+    }
+  }
+
+  @MainActor func testPagedRGB16ShapeBlurWaitsWhenRemoteAlphaCanChangeOpaqueComposition() async throws {
+    let limit = Surface.maxDimension
+    var document = try CraftDocument(width: limit, height: limit, depth: .u16)
+    // A one-word alpha deficit away from the viewport can round away after blur.
+    var pixels = try Surface(width: limit, height: limit, depth: .u16, fill: Pixel(1.0 / 65535, 0.4, 0.7))
+    pixels.setPixel(x: 29, y: 30, Pixel(0.9, 0.8, 0.5, 65534.0 / 65535))
+    document.layers[0].content = .raster(pixels)
+    let draft = FilterDraft(id: document.layers[0].id, filter: RasterFilter(.shapeBlur))
+    let viewport = ShapeBlurPreview()
+    defer { viewport.close() }
+    viewport.prepare(document, showFiltered: true)
+    viewport.updateViewport(size: CGSize(width: 80, height: 64), backingScale: 1)
+    viewport.beginRender(document: document, draft: draft)
+    await viewport.task?.value
+    XCTAssertNil(viewport.detail, "The RGB16 Normal pass and opaque passthrough differ here")
+    XCTAssertNil(viewport.detailError)
+
+    let before = try Renderer.composite(document)
+    viewport.show(false)
+    await viewport.task?.value
+    let original = try XCTUnwrap(viewport.detail)
+    XCTAssertTrue(original.regional)
+    let expectedOriginal = try ColorManagement.displayImage(original.request.reducing(before), in: document)
+    XCTAssertEqual(original.image.dataProvider?.data as Data?, expectedOriginal.dataProvider?.data as Data?)
+
+    var edited = document
+    try draft.command(in: document).apply(to: &edited)
+    let after = try Renderer.composite(edited)
+    XCTAssertTrue(try after.isOpaque())
+    viewport.updateSources(document: document, edited: after, original: before)
+    viewport.show(true)
+    await viewport.task?.value
+    let actual = try XCTUnwrap(viewport.detail)
+    XCTAssertFalse(actual.regional)
+    let expected = try ColorManagement.displayImage(actual.request.reducing(after), in: document)
+    XCTAssertEqual(actual.image.dataProvider?.data as Data?, expected.dataProvider?.data as Data?)
+  }
 }

@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **977** · The 10 most recent entries, newest first.
+Source build **978** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 978 — Show the early Shape Blur preview on transparent layers
+
+See the early Shape Blur preview on transparent layers.
+
+Large aligned Normal RGB raster layers can show the filtered viewport while the full composite runs. The preview includes pixel transparency and layer opacity and preserves the existing selection and transparency-lock behaviour. The RGB16 case with a nearly opaque offscreen pixel waits for the full composite when that pixel could change the visible samples. Both optimized architectures again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
+
+This early preview supports a single aligned Normal raster. Layer stacks and pixel masks are in later checkpoints. The saved Adobe triangle and trapezoid comparisons still differ. A Smart Object test was rerun with an isolated home after it reached the shared authorization registry limit.
+
+Both optimized Mac slices passed 974 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `340a6185e0fad63ee92a864b1024039ebf578c599e073df49d70d62d2a067a1c`.
+
+**Development progress.** 25d 13h 24m 9s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-978) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_978.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-12-01 — Step 977 — Keep selections in the early Shape Blur preview
 
@@ -129,17 +143,3 @@ Both optimized Mac slices passed 958 selected checks. The signed Universal macOS
 **Development progress.** 25d 10h 32m 49s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-969) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_969.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 968 — Match RGB16 Pass Through folder composites
-
-Photato matches the measured 16-bit Pass Through folder composites, including partially transparent backdrops and nested groups.
-
-The renderer rounds the before and after alpha contributions separately, then uses them to mix straight colour before matting. Aligned Normal child layers use the measured mask and opacity arithmetic. PSD and PSB match every merged component in 88 new group comparisons, 24 earlier gradient comparisons, and all 200 measured RGB16 Density and Feather profile comparisons. The authenticated rasterization command and Undo use the native transaction.
-
-The comparisons cover measured Normal raster layers, Pass Through folders, and the recorded mask settings. Wider RGB32 feather, transformed child masks, and other blend combinations remain under audit.
-
-Both optimized Mac slices passed 956 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `99a8cf4a442d342093adba3df1a47214fae3e4fa9e0553d9608ce4f13ba6c2d7`.
-
-**Development progress.** 25d 10h 20m 59s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-968) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_968.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

@@ -24,10 +24,11 @@ import SwiftUI
         document.videoTimeline == nil,
         document.width > RasterFilterEngine.maximumPixels / document.height,
         document.layers.count == 1, let layer = document.layers.first, layer.id == draft.id,
-        layer.visible, layer.opacity == 1, layer.blendMode == .normal, !layer.isClipped,
+        layer.visible, layer.opacity > 0, layer.blendMode == .normal, !layer.isClipped,
         !document.isImageLocked(layer.id), !layer.isGroup, layer.parentID == nil,
-        layer.coordinateTransform == .identity, layer.sourceProjection == nil, layer.nativeMode == nil,
-        layer.warp == nil, layer.smartObject == nil, layer.smartFilters == nil,
+        layer.coordinateTransform == .identity, layer.affine == nil,
+        layer.sourceProjection == nil, layer.nativeMode == nil,
+        layer.warp == nil, layer.shape == nil, layer.smartObject == nil, layer.smartFilters == nil,
         layer.importedSmartAppearance == nil, layer.mask == nil, layer.vectorMask == nil, layer.style == nil,
         case let .raster(pixels) = layer.content,
         pixels.width == document.width, pixels.height == document.height, pixels.depth == document.depth,
@@ -39,33 +40,47 @@ import SwiftUI
 
     func render(_ request: RasterPreviewRequest, in document: CraftDocument, filtered: Bool) throws -> CGImage? {
       try settings.validate(kind: .shapeBlur)
-      guard try pixels.isOpaque() else { return nil }
       let region = request.region
+      let layer = document.layers[0]
+      let protectedAlpha = document.isTransparencyLocked(layer.id)
       let view: Surface
       if filtered {
         view = try PagedShapeBlur.preview(pixels, settings: settings, region: region,
           selection: document.selection, selectionMask: document.selectionMask,
-          preserveTransparency: document.isTransparencyLocked(document.layers[0].id))
+          preserveTransparency: protectedAlpha)
       } else {
         view = try pixels.cropped(to: region)
       }
-      let composite: Surface
-      if document.width > Surface.maximumDensePixels / document.height {
-        // The paged compositor shares a single opaque raster's stored samples.
-        composite = try view.floatingStorageView()
-      } else {
-        // Below the compositor's paging boundary, Normal uses the document's
-        // desktop blending precision even for an opaque layer on transparency.
-        var patchDocument = try CraftDocument(width: region.width, height: region.height, depth: document.depth)
-        var layer = document.layers[0]
-        layer.content = .raster(view)
-        patchDocument.layers = [layer]
-        patchDocument.activeLayerID = layer.id
-        composite = try Renderer.composite(patchDocument)
-      }
+      guard let composite = try composite(view, layer: layer, in: document,
+        filtered: filtered, protectedAlpha: protectedAlpha) else { return nil }
       let local = try RasterPreviewRequest(region: IntRect(x: 0, y: 0, width: region.width, height: region.height),
         width: request.width, height: request.height)
       return try ColorManagement.displayImage(local.reducing(composite), in: document)
+    }
+
+    private func composite(_ view: Surface, layer: Layer, in document: CraftDocument,
+      filtered: Bool, protectedAlpha: Bool) throws -> Surface?
+    {
+      let paged = document.width > Surface.maximumDensePixels / document.height
+      // In paged RGB16, an opaque full layer bypasses the Normal working grid.
+      // For RGB8 and RGB32 the opaque samples also survive Normal unchanged.
+      let opaqueViewport = try paged && layer.opacity == 1 && view.isOpaque()
+      if try opaqueViewport && (document.depth != .u16 || pixels.isOpaque()) {
+        return try view.floatingStorageView()
+      }
+
+      var patch = try CraftDocument(width: view.width, height: view.height, depth: document.depth)
+      var localLayer = layer
+      localLayer.content = .raster(view)
+      patch.layers = [localLayer]
+      patch.activeLayerID = localLayer.id
+      let blended = try Renderer.composite(patch)
+      if opaqueViewport && filtered && !protectedAlpha {
+        // Filtering may round remote alpha to one. Use the patch before the
+        // full render only when either full-layer outcome produces these bits.
+        guard blended == (try view.floatingStorageView()) else { return nil }
+      }
+      return blended
     }
   }
 

@@ -1,3 +1,5 @@
+> **Source checkpoint 978.** See the early Shape Blur preview on transparent layers. [Qualification](SOURCE_PUBLICATION_978.md)
+
 > **Source checkpoint 977.** The early Shape Blur preview respects rectangular and graded pixel selections. [Qualification](SOURCE_PUBLICATION_977.md)
 
 > **Source checkpoint 976.** Large Shape Blur can show the visible pixels before it finishes the full composite. [Qualification](SOURCE_PUBLICATION_976.md)
