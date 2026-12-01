@@ -1,3 +1,17 @@
+## 2026-12-01 — Step 982 — Preview RGB32 pixel masks during Shape Blur
+
+Shape Blur now shows editable pixel masks in the early viewport for eligible large RGB32 Normal stacks.
+
+The preview preserves the mask characteristics and full-layer alpha facts used for compositing. A single nonwhite mask sample outside the viewport can affect the visible result. The new comparisons checked stored and displayed samples for dense and sparse documents against the finished Photato composite. Both optimized architectures also matched the saved Photoshop concave L case across all 12,590,081 editable RGB16 pixels.
+
+The Photoshop radius-nine trapezoid still matches 57 of 303 affected pixels exactly. Dissolve still differs in the independent 50% opacity comparison. Feathered and vector masks, groups, clipping, and non-Normal modes use the completed composite in this build.
+
+Both optimized Mac slices passed 979 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `b5d02e564a406f55cf23a52531dea3309759c5616015df612edfb438ee158b88`.
+
+**Development progress.** 25d 14h 21m 1s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-982) · [Qualification](SOURCE_PUBLICATION_982.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-12-01 — Step 981 — Keep editable pixel masks in the early Shape Blur preview
 
 Shape Blur now shows editable pixel masks in the early viewport for eligible large RGB8 and RGB16 raster stacks.
@@ -4889,13 +4903,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:981 -->
+<!-- current-status-step:982 -->
 
-Shape Blur now shows editable pixel masks in the early viewport for eligible large RGB8 and RGB16 raster stacks.
+Shape Blur now shows editable pixel masks in the early viewport for eligible large RGB32 Normal stacks.
 
-The viewport samples canvas-aligned pixel masks before the complete composite finishes. Mask density, inversion, and linked or unlinked placement remain in effect, and the edit leaves the masks attached. Both optimized architectures exactly matched the 12,590,081 editable pixels in the saved Photoshop concave L case.
+The preview preserves the mask characteristics and full-layer alpha facts used for compositing. A single nonwhite mask sample outside the viewport can affect the visible result. The new comparisons checked stored and displayed samples for dense and sparse documents against the finished Photato composite. Both optimized architectures also matched the saved Photoshop concave L case across all 12,590,081 editable RGB16 pixels.
 
-[Development record](DEVLOG.md#dev-step-981) · [Qualification](SOURCE_PUBLICATION_981.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-982) · [Qualification](SOURCE_PUBLICATION_982.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6082,6 +6096,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 979 | [Skip unrelated tile rows in the Shape Blur preview](DEVLOG.md#dev-step-979) |
 | 2026-12-01 | 980 | [Preview Shape Blur inside a flat Normal raster stack](DEVLOG.md#dev-step-980) |
 | 2026-12-01 | 981 | [Keep editable pixel masks in the early Shape Blur preview](DEVLOG.md#dev-step-981) |
+| 2026-12-01 | 982 | [Preview RGB32 pixel masks during Shape Blur](DEVLOG.md#dev-step-982) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

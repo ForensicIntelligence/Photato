@@ -1,3 +1,5 @@
+> **Source checkpoint 982.** Shape Blur now shows editable pixel masks in the early viewport for eligible large RGB32 Normal stacks. [Qualification](SOURCE_PUBLICATION_982.md)
+
 > **Source checkpoint 981.** Shape Blur now shows editable pixel masks in the early viewport for eligible large RGB8 and RGB16 raster stacks. [Qualification](SOURCE_PUBLICATION_981.md)
 
 > **Source checkpoint 980.** Shape Blur now previews the selected layer together with the layers above and below it in eligible flat Normal stacks. [Qualification](SOURCE_PUBLICATION_980.md)

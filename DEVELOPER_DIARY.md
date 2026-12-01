@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **981** · The 10 most recent entries, newest first.
+Source build **982** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 982 — Preview RGB32 pixel masks during Shape Blur
+
+Shape Blur now shows editable pixel masks in the early viewport for eligible large RGB32 Normal stacks.
+
+The preview preserves the mask characteristics and full-layer alpha facts used for compositing. A single nonwhite mask sample outside the viewport can affect the visible result. The new comparisons checked stored and displayed samples for dense and sparse documents against the finished Photato composite. Both optimized architectures also matched the saved Photoshop concave L case across all 12,590,081 editable RGB16 pixels.
+
+The Photoshop radius-nine trapezoid still matches 57 of 303 affected pixels exactly. Dissolve still differs in the independent 50% opacity comparison. Feathered and vector masks, groups, clipping, and non-Normal modes use the completed composite in this build.
+
+Both optimized Mac slices passed 979 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `b5d02e564a406f55cf23a52531dea3309759c5616015df612edfb438ee158b88`.
+
+**Development progress.** 25d 14h 21m 1s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-982) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_982.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-12-01 — Step 981 — Keep editable pixel masks in the early Shape Blur preview
 
@@ -129,17 +143,3 @@ Both optimized Mac slices passed 966 selected checks. The signed Universal macOS
 **Development progress.** 25d 11h 42m 54s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-973) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_973.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-12-01 — Step 972 — Match RGB16 custom Shape Blur arithmetic and layer bounds
-
-Photato uses Photoshop’s measured RGB16 arithmetic for custom Shape Blur.
-
-Both optimized slices matched every editable and merged sample on the four owned concave L captures with opaque, transparent and sparse transparent inputs. The measured five-pixel preset also preserves editable layer bounds and hidden-colour handling. The native chooser, authenticated filter command, PSD and PSB output and Undo use the same operation.
-
-The seven-pixel trapezoid is exact in 193 of its 196 affected editable pixels. It remains below the 99% affected-region threshold. The earlier strict RGB8 and RGB32 triangle references still differ. This build’s selected suite keeps those two strict references tracked separately. Opaque merged PSD channel counts also differ from the measured Adobe files.
-
-Both optimized Mac slices passed 963 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `3133855a5f078f309a71e42623b29b6c0161dd8df512687bb1e52cff16c73861`.
-
-**Development progress.** 25d 11h 26m 16s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-972) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_972.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

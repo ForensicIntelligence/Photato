@@ -4,6 +4,13 @@ import PhotoCraftCore
 /// The measured RGB32 Normal raster-stack path. Other layer kinds, blend modes,
 /// groups and transforms continue through the general renderer.
 enum RGB32NormalRenderer {
+  /// Opacity facts for the full source stack, even when its pixels are cropped.
+  struct AlphaFacts {
+    var opaqueBase: Bool
+    var uniformAlpha: [UUID: Float]
+    let maskedLayers: Set<UUID>
+  }
+
   static func supportsLayerOutput(_ document: CraftDocument) -> Bool {
     guard document.depth == .f32 else { return false }
     return document.layers.allSatisfy { layer in
@@ -28,7 +35,7 @@ enum RGB32NormalRenderer {
 
   static func composite(_ document: CraftDocument, over backdrop: Surface, region: IntRect,
     facts: CompositionFacts? = nil, forLayerOutput: Bool = false,
-    uniformCanvasAlpha: [UUID: Float]? = nil) throws -> Surface?
+    alphaFacts: AlphaFacts? = nil) throws -> Surface?
   {
     guard !document.layers.contains(where: { $0.style != nil && $0.style?.isChannelBlendingOnly != true }), document.depth == .f32,
       !document.layers.contains(where: { $0.isGroup || $0.parentID != nil || $0.isClipped })
@@ -43,8 +50,8 @@ enum RGB32NormalRenderer {
     else { return nil }
     var output = backdrop
     let opaqueBase: Bool
-    if let uniformCanvasAlpha {
-      opaqueBase = layers.first.map { $0.opacity == 1 && uniformCanvasAlpha[$0.id] == 1 } ?? false
+    if let alphaFacts {
+      opaqueBase = alphaFacts.opaqueBase
     } else {
       opaqueBase = try facts.map { try $0.opaqueBase(layers.first) } ?? hasOpaqueBase(layers.first, document: document)
     }
@@ -53,6 +60,7 @@ enum RGB32NormalRenderer {
       try Task.checkCancellation()
       guard case .raster(let source) = layer.content else { continue }
       let mask = try facts.map {try $0.mask(layer,region:region)} ?? LayerMaskSampler.make(layer: layer, document: document, pixelRegion: region)
+      let hasMask = alphaFacts?.maskedLayers.contains(layer.id) ?? (mask != nil)
       let appliesStoredMask = writesLayer && layer.mask != nil && layer.effectiveMaskProperties.enabled
       // Photoshop's opaque and alpha-bearing stack paths expand opacity bytes
       // differently. Keep the model value canonical; change only evaluation.
@@ -62,10 +70,10 @@ enum RGB32NormalRenderer {
       let x1 = min(region.x + region.width, layer.x + source.width)
       let y1 = min(region.y + region.height, layer.y + source.height)
       let copiesSource: Bool
-      if index > 0, backdropAlpha != nil, mask == nil, !appliesStoredMask,
+      if index > 0, backdropAlpha != nil, !hasMask, !appliesStoredMask,
         canCopyOpaqueRaster(layer, source: source, in: document) {
-        if let uniformCanvasAlpha {
-          copiesSource = uniformCanvasAlpha[layer.id] == 1
+        if let alphaFacts {
+          copiesSource = alphaFacts.uniformAlpha[layer.id] == 1
         } else {
           copiesSource = try facts?.opaqueBase(layer) ?? source.isOpaque()
         }
@@ -73,10 +81,10 @@ enum RGB32NormalRenderer {
         copiesSource = false
       }
       let sourceAlpha: Float?
-      if opaqueBase || copiesSource || mask != nil || appliesStoredMask {
+      if opaqueBase || copiesSource || hasMask || appliesStoredMask {
         sourceAlpha = nil
-      } else if let uniformCanvasAlpha {
-        sourceAlpha = uniformCanvasAlpha[layer.id]
+      } else if let alphaFacts {
+        sourceAlpha = alphaFacts.uniformAlpha[layer.id]
       } else {
         sourceAlpha = try uniformAlpha(layer, source: source, in: document, facts: facts)
       }

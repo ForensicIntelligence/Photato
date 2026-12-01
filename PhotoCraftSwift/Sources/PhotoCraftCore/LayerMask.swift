@@ -309,6 +309,16 @@ public struct MaskSampler: Sendable {
   package var featherSupport: Int { feathered?.support ?? 0 }
   package var implicitFeatherInterior: Float { feathered?.implicitInterior ?? unit(mask.defaultPixel.r) }
 
+  /// Call only for an unfeathered mask sampled at its stored pixel centers.
+  package func hasFullCoverageAtStoredCenters() throws -> Bool {
+    if !properties.enabled || properties.density == 0 { return true }
+    guard feathered == nil else { return false }
+    return try mask.allStoredSamplesSatisfy { sample in
+      let encoded = mask.colorEncoding == .linearRGB ? SRGBTransfer.encoded(sample) : sample
+      return adjustedCoverage(unit(encoded.r)) == 1
+    }
+  }
+
   /// Where an implicit mask differs from its exterior, only unclamped edges
   /// can change the feathered interior default.
   package func featherInteriorEdgeRegions(of bounds: IntRect) -> [IntRect] {

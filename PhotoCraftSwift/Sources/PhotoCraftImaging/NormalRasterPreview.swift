@@ -15,7 +15,7 @@ package enum NormalRasterPreview {
         layer.warp == nil, layer.sourceProjection == nil, layer.nativeMode == nil,
         layer.video == nil else { return false }
       if let mask = layer.mask {
-        guard document.depth != .f32, mask.width == document.width, mask.height == document.height,
+        guard mask.width == document.width, mask.height == document.height,
           layer.maskCoordinateTransform == .identity, layer.effectiveMaskProperties.feather == 0 else { return false }
       }
       // An aligned RGB32 stack can share the full-canvas alpha decisions.
@@ -28,25 +28,10 @@ package enum NormalRasterPreview {
     with edited: Surface?) throws -> Surface?
   {
     let layers = document.layers.filter { $0.visible && $0.opacity > 0 }
-    let usesPagedMaskComposition = document.width > Surface.maximumDensePixels / document.height
-      && layers.contains(where: { $0.mask != nil })
-    var uniformAlpha: [UUID: Float] = [:]
-    var mayHaveVariableTargetAlpha = false
-    if document.depth == .f32 {
-      for layer in layers {
-        guard case let .raster(source) = layer.content else { return nil }
-        let candidate = layer.id == layerID ? edited : nil
-        if let alpha = try RGB32NormalRenderer.uniformRasterAlpha(candidate ?? source) {
-          uniformAlpha[layer.id] = alpha
-          if candidate != nil {
-            // A uniform viewport does not prove uniform edited alpha outside it.
-            mayHaveVariableTargetAlpha = try alpha != 1 || !source.isOpaque()
-          }
-        }
-      }
-    }
-    var variableAlpha = uniformAlpha
-    variableAlpha.removeValue(forKey: layerID)
+    let paged = document.width > Surface.maximumDensePixels / document.height
+    let usesPagedMaskComposition = paged && layers.contains(where: { $0.mask != nil })
+    let alpha = document.depth == .f32
+      ? try alphaFacts(document, layers: layers, target: layerID, edited: edited, paged: paged) : nil
 
     let local = IntRect(x: 0, y: 0, width: region.width, height: region.height)
     let builder = try Surface.PagedBuilder(width: local.width, height: local.height,
@@ -86,16 +71,15 @@ package enum NormalRasterPreview {
       }
       patch.activeLayerID = layerID
       let composite: Surface
-      if document.depth == .f32 {
-        let patchRegion = IntRect(x: 0, y: 0, width: patch.width, height: patch.height)
-        let backdrop = try Renderer.emptyCanvas(patch)
-        guard let primary = try RGB32NormalRenderer.composite(patch, over: backdrop, region: patchRegion,
-          uniformCanvasAlpha: uniformAlpha) else { return nil }
-        if mayHaveVariableTargetAlpha {
-          let alternate = try RGB32NormalRenderer.composite(patch, over: backdrop, region: patchRegion,
-            uniformCanvasAlpha: variableAlpha)
-          guard primary == alternate else { return nil }
+      if let alpha {
+        func render(_ facts: RGB32NormalRenderer.AlphaFacts) throws -> Surface? {
+          if paged { return try SparseCanvasRenderer.composite(patch, alphaFacts: facts) }
+          let patchRegion = IntRect(x: 0, y: 0, width: patch.width, height: patch.height)
+          return try RGB32NormalRenderer.composite(patch, over: Renderer.emptyCanvas(patch),
+            region: patchRegion, alphaFacts: facts)
         }
+        guard let primary = try render(alpha.primary) else { return nil }
+        if let alternate = alpha.alternate, try primary != render(alternate) { return nil }
         composite = primary
       } else if usesPagedMaskComposition {
         // This path applies the mask before composing the stored raster
@@ -109,4 +93,50 @@ package enum NormalRasterPreview {
     }
     return try builder.finish()
   }
+
+  private static func alphaFacts(_ document: CraftDocument, layers: [Layer], target: UUID,
+    edited: Surface?, paged: Bool) throws -> (primary: RGB32NormalRenderer.AlphaFacts, alternate: RGB32NormalRenderer.AlphaFacts?)
+  {
+    let canvas = IntRect(x: 0, y: 0, width: document.width, height: document.height)
+    let base = layers.first
+    let maskAllowsOpaqueBase: Bool
+    if let base, base.opacity == 1, base.mask != nil {
+      maskAllowsOpaqueBase = try MaskSampler(layer: base).hasFullCoverageAtStoredCenters()
+    } else {
+      maskAllowsOpaqueBase = base?.opacity == 1
+    }
+
+    var masked = Set<UUID>()
+    var uniform: [UUID: Float] = [:]
+    var mayHaveVariableTargetAlpha = false
+    for layer in layers {
+      guard case let .raster(source) = layer.content else {
+        throw CraftError.invalid("The Normal preview requires raster layers.")
+      }
+      if layer.mask != nil {
+        let hasMask = paged ? layer.effectiveMaskProperties.enabled
+          : try LayerMaskSampler.make(layer: layer, document: document, pixelRegion: canvas) != nil
+        if hasMask {
+          masked.insert(layer.id)
+          guard layer.id == base?.id, maskAllowsOpaqueBase else { continue }
+        }
+      }
+      let candidate = layer.id == target ? edited : nil
+      if let alpha = try RGB32NormalRenderer.uniformRasterAlpha(candidate ?? source) {
+        uniform[layer.id] = alpha
+        if candidate != nil {
+          // A uniform viewport does not prove uniform edited alpha outside it.
+          mayHaveVariableTargetAlpha = try alpha != 1 || !source.isOpaque()
+        }
+      }
+    }
+    let opaque = base.map { maskAllowsOpaqueBase && uniform[$0.id] == 1 } ?? false
+    let primary = RGB32NormalRenderer.AlphaFacts(opaqueBase: opaque, uniformAlpha: uniform, maskedLayers: masked)
+    guard mayHaveVariableTargetAlpha else { return (primary, nil) }
+    var alternate = primary
+    alternate.uniformAlpha.removeValue(forKey: target)
+    if base?.id == target { alternate.opaqueBase = false }
+    return (primary, alternate)
+  }
+
 }

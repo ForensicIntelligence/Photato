@@ -4,7 +4,7 @@ import PhotoCraftCore
 /// Exact coordinate-independent raster stacks. Logical extent does not determine
 /// the working set: missing source and composite tiles retain an implicit value.
 enum SparseCanvasRenderer {
-  static func composite(_ d: CraftDocument) throws -> Surface? {
+  static func composite(_ d: CraftDocument, alphaFacts: RGB32NormalRenderer.AlphaFacts? = nil) throws -> Surface? {
     guard d.inkMode == nil, d.restrictedMode == nil, d.videoTimeline == nil,
       d.layers.allSatisfy({ !$0.isGroup && $0.parentID == nil && !$0.isClipped }) else { return nil }
     let layers = d.layers.filter { $0.visible && $0.opacity > 0 && $0.style?.restrictedChannels?.count != 3 }
@@ -58,7 +58,9 @@ enum SparseCanvasRenderer {
     }
     let integerNormalRaster = Renderer.usesIntegerNormalRasterComposite(d)
     let opaque: Bool
-    if linearNormal, let first = layers.first, first.opacity == 1, let s=sources.first {
+    if let alphaFacts {
+      opaque = alphaFacts.opaqueBase
+    } else if linearNormal, let first = layers.first, first.opacity == 1, let s=sources.first {
       opaque = try s.allStoredSamplesSatisfy { $0.a == 1 }
     } else { opaque = false }
     var output = try Renderer.emptyCanvas(d)
@@ -74,17 +76,28 @@ enum SparseCanvasRenderer {
       }
       if linearNormal {
         let opacity = RGB32NormalRenderer.expandedOpacity(layer.opacity, opaque: opaque)
-        let unmasked = layer.mask == nil || !layer.effectiveMaskProperties.enabled
+        let unmasked = alphaFacts.map { !$0.maskedLayers.contains(layer.id) }
+          ?? (layer.mask == nil || !layer.effectiveMaskProperties.enabled)
         let copiesSource: Bool
         if index > 0, backdropAlpha != nil, unmasked,
           case .raster(let original) = layer.content,
           RGB32NormalRenderer.canCopyOpaqueRaster(layer, source: original, in: d) {
-          copiesSource = try source.isOpaque()
+          if let alphaFacts {
+            copiesSource = alphaFacts.uniformAlpha[layer.id] == 1
+          } else {
+            copiesSource = try source.isOpaque()
+          }
         } else {
           copiesSource = false
         }
-        let sourceAlpha = opaque || copiesSource || !unmasked ? nil : try RGB32NormalRenderer.uniformAlpha(
-          layer, source: source, in: d, facts: nil)
+        let sourceAlpha: Float?
+        if opaque || copiesSource || !unmasked {
+          sourceAlpha = nil
+        } else if let alphaFacts {
+          sourceAlpha = alphaFacts.uniformAlpha[layer.id]
+        } else {
+          sourceAlpha = try RGB32NormalRenderer.uniformAlpha(layer, source: source, in: d, facts: nil)
+        }
         backdropAlpha = RGB32NormalRenderer.compositeUniformAlpha(backdrop: backdropAlpha,
           source: sourceAlpha.map { unit($0 * opacity) }, seeded: index > 0,
           opaque: opaque, copiesSource: copiesSource)

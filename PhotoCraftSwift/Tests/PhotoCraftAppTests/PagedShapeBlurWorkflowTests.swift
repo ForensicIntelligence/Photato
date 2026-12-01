@@ -451,13 +451,17 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
 
   @MainActor func testMaskedShapeBlurStackMatchesDenseAndPagedNormalCompositing() async throws {
     let limit = Surface.maxDimension
-    let fixtures: [(Int, Int, PixelDepth)] = [(limit, limit, .u8), (limit, limit, .u16),
-      (4097, 2053, .u8), (4097, 2053, .u16)]
+    let fixtures: [(Int, Int, PixelDepth)] = [(limit, limit, .u8), (limit, limit, .u16), (limit, limit, .f32),
+      (4097, 2053, .u8), (4097, 2053, .u16), (4097, 2053, .f32)]
     for (width, height, depth) in fixtures {
       let x = width / 2, y = height / 2
-      let paper = try Surface(width: width, height: height, depth: depth, fill: Pixel(0.21, 0.53, 0.79))
-      var pixels = try Surface(width: width, height: height, depth: depth, fill: Pixel(0.83, 0.36, 0.14, 0.68))
-      var mask = try Surface(width: width, height: height, depth: depth, fill: Pixel(0.48, 0.48, 0.48))
+      let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+      let paper = try Surface(width: width, height: height, depth: depth, fill: Pixel(0.21, 0.53, 0.79),
+        colorEncoding: encoding)
+      var pixels = try Surface(width: width, height: height, depth: depth, fill: Pixel(0.83, 0.36, 0.14, 0.68),
+        colorEncoding: encoding)
+      var mask = try Surface(width: width, height: height, depth: depth, fill: Pixel(0.48, 0.48, 0.48),
+        colorEncoding: encoding)
       for row in (y - 10)..<(y + 10) {
         for column in (x - 9)..<x { pixels.setPixel(x: column, y: row, Pixel(0.11, 0.43, 0.78, 0.36)) }
         mask.setPixel(x: x, y: row, Pixel(0.27, 0.27, 0.27))
@@ -470,10 +474,10 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
       properties.inverted = depth == .u16
       target.maskProperties = properties
 
-      let stripe = try Surface(width: 32, height: 43, depth: depth, fill: Pixel(0.52, 0.21, 0.79, 0.51))
-      var top = Layer(name: "Masked offset overlay", content: .raster(stripe))
-      top.x = x - 12
-      top.y = y + 5
+      let stripe = try Surface(width: depth == .f32 ? width : 32, height: depth == .f32 ? height : 43,
+        depth: depth, fill: Pixel(0.52, 0.21, 0.79, 0.51), colorEncoding: encoding)
+      var top = Layer(name: "Masked overlay", content: .raster(stripe))
+      if depth != .f32 { top.x = x - 12; top.y = y + 5 }
       top.mask = mask
       top.opacity = 0.77
       properties = MaskProperties()
@@ -510,8 +514,51 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
       guard case let .raster(output) = committed.layers[1].content else { return XCTFail("Expected raster output") }
       let patch = try XCTUnwrap(NormalRasterPreview.composite(document, region: region, replacing: target.id,
         with: output.cropped(to: region)))
-      XCTAssertEqual(try patch.rgbaData(depth: .f32),
-        try full.cropped(to: region).rgbaData(depth: .f32), "Exact samples at \(width), \(depth)")
+      XCTAssertEqual(try patch.rgbaData(depth: .f32, colorEncoding: encoding),
+        try full.cropped(to: region).rgbaData(depth: .f32, colorEncoding: encoding),
+        "Exact samples at \(width), \(depth)")
+    }
+  }
+
+  func testRGB32StackPreviewRetainsMasksOutsideTheViewportForBothCompositors() throws {
+    let limit = Surface.maxDimension
+    for (width, height) in [(513, 389), (limit, limit)] {
+      let region = IntRect(x: width / 2, y: height / 2, width: 12, height: 9)
+      let black = try Surface(width: width, height: height, depth: .f32, fill: .black, colorEncoding: .linearRGB)
+      let white = try Surface(width: width, height: height, depth: .f32, fill: .white, colorEncoding: .linearRGB)
+      var mask = white
+      mask.setLinearPixel(x: 3, y: 7, Pixel(0.41, 0.41, 0.41))
+      var target = Layer(name: "Masked base", content: .raster(black))
+      target.mask = mask
+      var upper = Layer(name: "Partial opacity", content: .raster(white))
+      upper.opacity = 3 / 255
+      var document = try CraftDocument(width: width, height: height, depth: .f32)
+      document.layers = [target, upper]
+      document.activeLayerID = target.id
+      let reference = try Renderer.composite(document).cropped(to: region)
+      let early = try XCTUnwrap(NormalRasterPreview.composite(document, region: region, replacing: target.id,
+        with: black.cropped(to: region)))
+      XCTAssertEqual(reference, early)
+      var unmasked = document
+      unmasked.layers[0].mask = nil
+      XCTAssertNotEqual(reference, try Renderer.composite(unmasked).cropped(to: region),
+        "A mask sample outside the viewport changes the RGB32 opacity expansion")
+
+      let hdr = try Surface(width: width, height: height, depth: .f32, fill: Pixel(100_000_000, 0, 0),
+        colorEncoding: .linearRGB)
+      target.content = .raster(hdr)
+      target.mask = nil
+      upper.opacity = 1
+      upper.mask = mask
+      document.layers = [target, upper]
+      let masked = try Renderer.composite(document).cropped(to: region)
+      let preserved = try XCTUnwrap(NormalRasterPreview.composite(document, region: region, replacing: target.id,
+        with: nil))
+      XCTAssertEqual(masked, preserved)
+      unmasked = document
+      unmasked.layers[1].mask = nil
+      XCTAssertNotEqual(masked, try Renderer.composite(unmasked).cropped(to: region),
+        "The upper mask keeps interpolation active even where its visible coverage is one")
     }
   }
 }

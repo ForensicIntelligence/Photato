@@ -93,13 +93,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:981 -->
+<!-- current-status-step:982 -->
 
-Shape Blur now shows editable pixel masks in the early viewport for eligible large RGB8 and RGB16 raster stacks.
+Shape Blur now shows editable pixel masks in the early viewport for eligible large RGB32 Normal stacks.
 
-The viewport samples canvas-aligned pixel masks before the complete composite finishes. Mask density, inversion, and linked or unlinked placement remain in effect, and the edit leaves the masks attached. Both optimized architectures exactly matched the 12,590,081 editable pixels in the saved Photoshop concave L case.
+The preview preserves the mask characteristics and full-layer alpha facts used for compositing. A single nonwhite mask sample outside the viewport can affect the visible result. The new comparisons checked stored and displayed samples for dense and sparse documents against the finished Photato composite. Both optimized architectures also matched the saved Photoshop concave L case across all 12,590,081 editable RGB16 pixels.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-981) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_981.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-982) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_982.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1286,5 +1286,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 979 | [Skip unrelated tile rows in the Shape Blur preview](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-979) |
 | 2026-12-01 | 980 | [Preview Shape Blur inside a flat Normal raster stack](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-980) |
 | 2026-12-01 | 981 | [Keep editable pixel masks in the early Shape Blur preview](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-981) |
+| 2026-12-01 | 982 | [Preview RGB32 pixel masks during Shape Blur](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-982) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
