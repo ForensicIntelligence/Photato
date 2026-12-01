@@ -355,9 +355,12 @@ public struct LayerMaskSampler: Sendable {
   private init(layer: Layer, document: CraftDocument, vectorViewport: IntRect?,
     usesRGB16RasterMath: Bool = false
   ) throws {
+    let usesRGB32FolderMath = layer.vectorMask.map {
+      VectorRasterizer.usesRGB32FolderMath($0, on: layer, in: document)
+    } ?? VectorRasterizer.usesRGB32FolderPixelMath(layer, in: document)
     pixel = try layer.mask.map { _ in
       try MaskSampler(layer: layer, canvasSize: (document.width, document.height),
-        usesRGB16Density: usesRGB16RasterMath)
+        usesRGB16Density: usesRGB16RasterMath, usesRGB32FolderMath: usesRGB32FolderMath)
     }
     let t = layer.maskCoordinateTransform
     if let mask = layer.mask, mask.depth == document.depth,
@@ -379,7 +382,7 @@ public struct LayerMaskSampler: Sendable {
       || layer.group?.passThrough == true)
     guard let mask = layer.vectorMask, mask.enabled else { return }
     try mask.validate()
-    let usesFolderCoverage = layer.group?.passThrough == true && (rgb8 || layer.mask == nil)
+    let usesFolderCoverage = layer.group?.passThrough == true && (rgb8 || layer.mask == nil || usesRGB32FolderMath)
     let imported = try mask.savedCoverage(in: document)
       ?? (usesFolderCoverage ? VectorRasterizer.folderRectangleCoverage(mask.path, in: document) : nil)
     if let resolved = imported?.resolvedSelection(on: layer, vector: mask) {
@@ -394,7 +397,7 @@ public struct LayerMaskSampler: Sendable {
     if let imported, imported.extent == nil {
       vector = MaskSampler(vectorCoverage: imported.samples, mask: mask, x: imported.x, y: imported.y,
         outside: imported.outside, rgb8: rgb8,
-        usesRGB32FolderFeather: VectorRasterizer.usesRGB32FolderFeather(mask, on: layer, in: document))
+        usesRGB32FolderMath: usesRGB32FolderMath)
       return
     }
     let outside: Float = mask.path.isEmpty
@@ -481,7 +484,8 @@ extension VectorRasterizer {
         throw CraftError.invalid("Choose an unlocked layer with a vector mask.")
       }
       try Task.checkCancellation()
-      let usesFolderCoverage = layer.group?.passThrough == true && (document.depth == .u8 || layer.mask == nil)
+      let usesFolderCoverage = layer.group?.passThrough == true
+        && (document.depth == .u8 || layer.mask == nil || usesRGB32FolderMath(vector, on: layer, in: document))
       let folderCoverage = try usesFolderCoverage && vector.enabled
         ? vector.rawCoverage(in: document) ?? folderRectangleCoverage(vector.path, in: document) : nil
       let cropsFolderMask = folderCoverage != nil && document.depth != .u16
@@ -525,11 +529,21 @@ extension VectorRasterizer {
     return .rasterizeVectorMasks(edits)
   }
 
-  fileprivate static func usesRGB32FolderFeather(_ vector: VectorMask, on layer: Layer,
-    in document: CraftDocument
-  ) -> Bool {
-    document.colorMode == .rgb && document.depth == .f32 && layer.group?.passThrough == true
-      && layer.mask == nil && AreaMaskFeather.rgb32FolderSupport(at: vector.feather) != nil
+  static func usesRGB32FolderMath(_ vector: VectorMask, on layer: Layer, in document: CraftDocument) -> Bool {
+    usesRGB32FolderPixelMath(layer, in: document)
+      && (vector.feather == 0 || AreaMaskFeather.rgb32FolderSupport(at: vector.feather) != nil)
+  }
+
+  fileprivate static func usesRGB32FolderPixelMath(_ layer: Layer, in document: CraftDocument) -> Bool {
+    guard document.colorMode == .rgb, document.depth == .f32, layer.group?.passThrough == true else {
+      return false
+    }
+    guard let mask = layer.mask else { return true }
+    let transform = layer.maskCoordinateTransform
+    let feather = layer.effectiveMaskProperties.feather
+    return mask.depth == .f32 && transform == .translation(transform.tx, transform.ty)
+      && transform.tx.rounded() == transform.tx && transform.ty.rounded() == transform.ty
+      && (feather == 0 || feather == 0.25)
   }
 
   private static func rasterizedMask(_ vector: VectorMask, on layer: Layer,
@@ -540,9 +554,9 @@ extension VectorRasterizer {
       return (pixel, pixelProperties)
     }
     let rgb8 = document.colorMode == .rgb && document.depth == .u8
-    let usesRGB32FolderFeather = Self.usesRGB32FolderFeather(vector, on: layer, in: document)
+    let usesRGB32FolderMath = Self.usesRGB32FolderMath(vector, on: layer, in: document)
     let imported = try vector.savedCoverage(in: document)
-      ?? (usesRGB32FolderFeather ? folderRectangleCoverage(vector.path, in: document) : nil)
+      ?? (usesRGB32FolderMath ? folderRectangleCoverage(vector.path, in: document) : nil)
     let region = try VectorPathGeometry.filledRegion(vector.path)
     let outside: Float = imported?.outside ?? (vector.path.isEmpty
       ? (vector.path.inverted ? 0 : 1) : (region.inverted ? 1 : 0))
@@ -559,7 +573,7 @@ extension VectorRasterizer {
         width: Int(ceil(outline.maxX)) - left, height: Int(ceil(outline.maxY)) - top)
     }
     let margin: Int
-    if usesRGB32FolderFeather, let support = AreaMaskFeather.rgb32FolderSupport(at: vector.feather) {
+    if usesRGB32FolderMath, let support = AreaMaskFeather.rgb32FolderSupport(at: vector.feather) {
       margin = support
     } else {
       margin = vector.feather == 0 ? 0 : rgb8 && vector.feather == 2.5
@@ -587,7 +601,8 @@ extension VectorRasterizer {
     // is fractional and the pixel mask does not confine it to a rectangle.
     let canvasMask = !pixelConfinesCoverage && outside == 0 && vector.density > 0 && vector.density < 1
       ? imported?.mergedSelection?.opaqueRaster : nil
-    let byteOrFloat = rgb8 || (document.colorMode == .rgb && document.depth == .f32 && pixel == nil)
+    let byteOrFloat = rgb8 || usesRGB32FolderMath
+      || (document.colorMode == .rgb && document.depth == .f32 && pixel == nil)
     let folderNeedsCanvasMask = !pixelConfinesCoverage && byteOrFloat && layer.group?.passThrough == true
       && imported?.extent == nil && imported != nil && outside == 0 && vector.density > 0 && vector.density < 1
     var canvasBounds = canvasMask.map { IntRect(x: $0.canvasX, y: $0.canvasY,
@@ -631,15 +646,20 @@ extension VectorRasterizer {
     let vectorSampler = raw.flatMap { source in
       rawBounds.map {
         MaskSampler(vectorCoverage: source, mask: vector, x: $0.x, y: $0.y, outside: outside,
-          rgb8: rgb8, usesRGB32FolderFeather: usesRGB32FolderFeather)
+          rgb8: rgb8, usesRGB32FolderMath: usesRGB32FolderMath)
       }
     }
     let pixelSampler = try pixel.map { _ in
-      try MaskSampler(layer: layer, canvasSize: (document.width, document.height))
+      try MaskSampler(layer: layer, canvasSize: (document.width, document.height),
+        usesRGB32FolderMath: usesRGB32FolderMath)
     }
-    let effectiveOutside = deepFolderCanvas
-      ? MaskSampler.rgb16MaskDensity(outside, density: vector.density)
-      : 1 - vector.density * (1 - outside)
+    let effectiveOutside: Float = if deepFolderCanvas {
+      MaskSampler.rgb16MaskDensity(outside, density: vector.density)
+    } else if usesRGB32FolderMath {
+      MaskSampler.rgb32MaskDensity(outside, density: vector.density)
+    } else {
+      1 - vector.density * (1 - outside)
+    }
     let placement = layer.maskCoordinateTransform
     let aligned = placement.a == 1 && placement.b == 0 && placement.c == 0 && placement.d == 1
       && placement.tx.rounded() == placement.tx && placement.ty.rounded() == placement.ty

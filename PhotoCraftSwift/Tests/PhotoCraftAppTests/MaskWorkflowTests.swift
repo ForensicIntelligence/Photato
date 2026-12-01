@@ -518,6 +518,17 @@ extension MaskWorkflowTests {
     }
   }
 
+  @MainActor func testAuthenticatedRGB32ComposedFolderMasksPreserveLiveSettingsAndUndo() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    for label in ["VectorD84", "VectorD99", "RevealBothLive", "HideBothLive", "HideVectorD33"] {
+      try await checkAuthenticatedFolderVectorRasterization(
+        fixtures.appendingPathComponent("Adobe-Composition-Editable-32-\(label).psd"),
+        reference: fixtures.appendingPathComponent("Adobe-Composition-Baked-32-\(label).psd"),
+        regenerateCoverage: true)
+    }
+  }
+
   @MainActor private func checkAuthenticatedFolderVectorRasterization(_ input: URL, reference: URL,
     regenerateCoverage: Bool = false
   ) async throws {

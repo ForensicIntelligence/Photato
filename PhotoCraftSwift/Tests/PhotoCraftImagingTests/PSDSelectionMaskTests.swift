@@ -1446,6 +1446,15 @@ extension PSDSelectionMaskTests {
     try checkRGB32FolderFeather("AdditionalFeather", cases: labels)
   }
 
+  func testRGB32ComposedFolderMasksMatchPhotoshop() throws {
+    let densities = [17, 33, 50, 67, 84, 99].map { "VectorD\($0)" }
+    let paired = [
+      "RevealPlain", "RevealVectorD67", "RevealVectorFeather", "RevealBothDensity", "RevealBothLive",
+      "HidePlain", "HideVectorD33", "HideVectorFeather", "HideBothDensity", "HideBothLive",
+    ]
+    try checkRGB32FolderFeather("Composition", cases: densities + paired)
+  }
+
   private func checkRGB32FolderFeather(_ group: String, cases: [String]) throws {
     let directory = URL(filePath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/PSDSelectionMasks")
     for label in cases {

@@ -108,7 +108,7 @@ package struct AreaMaskFeather: Sendable {
   }
 
   init?(layer: Layer, source: Surface, radius: Double, canvas: (width: Int, height: Int)?,
-    roundsIntegerStages: Bool = true, usesRGB16Density: Bool = false) {
+    roundsIntegerStages: Bool = true, usesRGB16Density: Bool = false, usesRGB32FolderMath: Bool = false) {
     let wide = radius > 100
     let raster: Surface?
     if case .raster(let value) = layer.content { raster = value } else { raster = nil }
@@ -129,7 +129,7 @@ package struct AreaMaskFeather: Sendable {
       && Self.supportsRGB8FolderRadius(radius)
     let integerDepth = roundsIntegerStages && envelope != nil && source.depth != .f32
       && (raster?.depth == source.depth || rgb8Folder) ? source.depth : nil
-    let rgb32 = source.depth == .f32 && raster?.depth == .f32
+    let rgb32 = source.depth == .f32 && (raster?.depth == .f32 || usesRGB32FolderMath)
     let taps = integerDepth == nil ? nil : Self.dyadicTaps[radius]
     let usesMeasuredFractional = rgb32
       || (radius == 2.5 && (integerDepth == .u8 || (integerDepth == .u16 && usesRGB16Density)))
@@ -141,7 +141,11 @@ package struct AreaMaskFeather: Sendable {
     self.widths = widths
     self.integerDepth = integerDepth
     self.taps = taps
-    shortFloatKernel = rgb32 && radius == 0.25 ? .rasterQuarter : nil
+    if rgb32 && radius == 0.25 {
+      shortFloatKernel = usesRGB32FolderMath ? .vector([206, 25]) : .rasterQuarter
+    } else {
+      shortFloatKernel = nil
+    }
     streamed = wide
     if let envelope {
       bounds = envelope

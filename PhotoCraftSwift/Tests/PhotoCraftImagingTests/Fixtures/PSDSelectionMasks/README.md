@@ -178,3 +178,5 @@ The `Adobe-GroupBlend` references use owned RGB16 colour stripes with varying co
 The Adobe-ShortFeather RGB32 files were authored in Photoshop 27.2.0 with 0.25, 0.5, 1, and 1.25 px Pass Through folder vector feather. The preserved sample pairs cover a single pixel, two placements of a fractional needle, an L path, a fractional rectangle, and an inverted contour.
 
 The Adobe-AdditionalFeather RGB32 PSD pairs capture six owned outlines at 0.125, 0.375, 0.75, 1.5, 1.75, and 2 px Pass Through folder vector feather in Photoshop 27.2.0. The larger radii exercise multiple fused Float32 terms and the stored mask bounds.
+
+The Adobe-Composition RGB32 PSD pairs use an owned Pass Through group saved in Photoshop 27.2.0 before and after Layer > Rasterize > Vector Mask. Six pairs vary vector Density. Ten combine a vector mask with a pixel mask whose exterior reveals or hides the group. The samples cover untouched settings, Density alone, vector Feather alone, and live Density and Feather on both masks. The baked references retain the pixel mask’s settings.

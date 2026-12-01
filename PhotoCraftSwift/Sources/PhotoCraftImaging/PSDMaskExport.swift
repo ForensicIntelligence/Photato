@@ -67,8 +67,10 @@ extension PSDMaskExport {
     let mask = layer.mask
     var record = PSDWriter()
     let deepRGBFolder = layer.group?.passThrough == true && document.depth != .u8 && document.colorMode == .rgb
+    let floatFolder = vector.map { VectorRasterizer.usesRGB32FolderMath($0, on: layer, in: document) } ?? false
+    let floatGenerated = floatFolder && (vector?.density != 1 || vector?.feather != 0)
     let rectangle: ImportedVectorMaskCoverage? = try vector.flatMap { vector in
-      guard layer.group?.passThrough == true, !deepRGBFolder || mask == nil,
+      guard layer.group?.passThrough == true, !deepRGBFolder || mask == nil || floatGenerated,
         vector.rawCoverage(in: document) == nil else { return nil }
       return try VectorRasterizer.folderRectangleCoverage(vector.path, in: document)
     }
@@ -124,7 +126,7 @@ extension PSDMaskExport {
     if case .raster = layer.content { isRaster = true } else { isRaster = false }
     if (isRaster || layer.group?.passThrough == true), let vector, vector.enabled, vector.linked,
       let generated = vector.savedCoverage(in: document) ?? rectangle,
-      !isRaster || generated.outside == 0, let mask, mask.depth == .u8,
+      !isRaster || generated.outside == 0, let mask, mask.depth == .u8 || floatGenerated,
       flags == 0, !isRaster || (properties.density == 1 && properties.feather == 0),
       let combined = try (isRaster
         ? userSamples.flatMap { try rectangularSelectionCoverage($0, atX: x, y: y,
@@ -181,7 +183,8 @@ extension PSDMaskExport {
     for coordinate in bounds { record.n(coordinate, 4) }
     record.n(outside, 1)
     let density = Int((properties.density * 255).rounded())
-    let parameterFlags = vector == nil
+    let rasterParametersOnly = vector == nil || (floatFolder && !floatGenerated)
+    let parameterFlags = rasterParametersOnly
       ? (density == 255 ? 0 : 1) | (properties.feather == 0 ? 0 : 2)
       : 15
     record.n(flags | (parameterFlags == 0 ? 0 : 16), 1)
@@ -189,7 +192,7 @@ extension PSDMaskExport {
       record.n(parameterFlags, 1)
       if parameterFlags & 1 != 0 { record.n(density, 1) }
       if parameterFlags & 2 != 0 { record.n(Int(truncatingIfNeeded: properties.feather.bitPattern), 8) }
-      if let vector {
+      if !rasterParametersOnly, let vector {
         record.n(Int((vector.density * 255).rounded()), 1)
         record.n(Int(truncatingIfNeeded: vector.feather.bitPattern), 8)
       } else if record.data.count % 2 != 0 {
@@ -228,7 +231,7 @@ extension PSDMaskExport {
           guard sample.r != 0 else { return nil }
           let factor = user.pixel(x: column - raster.x, y: row - raster.y).r
           guard factor != 1 else { return nil }
-          let value = PixelDepth.u8.quantize(sample.r * factor)
+          let value = vector.samples.depth.quantize(sample.r * factor)
           return Pixel(value, value, value)
         }
         return (bounds, samples)
@@ -240,7 +243,7 @@ extension PSDMaskExport {
       let result = try user.compositingPixels(in: overlap) { column, row, sample in
         guard sample.r != 0 else { return nil }
         let v = vector.samples.pixel(x: x + column - vector.x, y: y + row - vector.y).r
-        let coverage = PixelDepth.u8.quantize(sample.r * v)
+        let coverage = vector.samples.depth.quantize(sample.r * v)
         return Pixel(coverage, coverage, coverage)
       }
       return (bounds, result)
@@ -264,7 +267,7 @@ extension PSDMaskExport {
       let coverage = ux >= 0 && uy >= 0 && ux < user.width && uy < user.height
         ? user.pixel(x: ux, y: uy).r : outside
       guard coverage != 1 else { return nil }
-      let value = PixelDepth.u8.quantize(coverage * sample.r)
+      let value = vector.samples.depth.quantize(coverage * sample.r)
       return Pixel(value, value, value)
     }
     return (bounds, stored == whole ? result : try result.cropped(to: stored))
