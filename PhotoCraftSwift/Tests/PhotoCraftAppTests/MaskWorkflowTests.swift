@@ -329,6 +329,14 @@ extension MaskWorkflowTests {
     }
   }
 
+  @MainActor func testAuthenticatedRasterizeInsidePassThroughGroupsKeepsFolderStructureAndUndo() async throws {
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Group-Translucent.psd")
+    let source = try PSDCodec.read(fixture)
+    XCTAssertEqual(source.layers.filter(\.isGroup).count, 2)
+    try await checkAuthenticatedMasks(source, expected: 3)
+  }
+
   @MainActor private func checkAuthenticatedMasks(_ source: CraftDocument, expected: Int) async throws {
     let masks = source.layers.filter { $0.vectorMask != nil }
     XCTAssertEqual(masks.count, expected)
@@ -351,6 +359,8 @@ extension MaskWorkflowTests {
           ["layerID": chosen.id.uuidString, "target": "vectorMask", "operation": "rasterize"])
         XCTAssertEqual(status, 200)
         let actual = shared.store.document
+        XCTAssertEqual(actual.layers.map(\.parentID), source.layers.map(\.parentID))
+        XCTAssertEqual(actual.layers.filter(\.isGroup), source.layers.filter(\.isGroup))
         XCTAssertNil(actual.layers.first { $0.id == chosen.id }?.vectorMask)
         for preserved in masks where preserved.id != chosen.id {
           XCTAssertEqual(actual.layers.first { $0.id == preserved.id }, preserved)

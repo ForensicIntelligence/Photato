@@ -2114,6 +2114,24 @@ public enum PSDCodec {
     guard !PSDArtboards.keys.contains(where: { document.sourceMetadata?["psdGlobal_" + $0] != nil }),
       !document.layers.contains(where: { layer in PSDArtboards.keys.contains { layer.sourceTags?[$0] != nil } })
     else { return }
+    if let stack = Renderer.passThroughRGB8RasterStack(document) {
+      var projected = stack.document
+      try retainFlatSelectionMasks(merged, hasAlpha: hasAlpha, document: &projected, paging: paging,
+        remainingHeapBytes: remainingHeapBytes)
+      for (index, layer) in zip(stack.indices, projected.layers) {
+        document.layers[index].mask = layer.mask
+        document.layers[index].vectorMask = layer.vectorMask
+      }
+      document.sourceMetadata = projected.sourceMetadata
+    } else {
+      try retainFlatSelectionMasks(merged, hasAlpha: hasAlpha, document: &document, paging: paging,
+        remainingHeapBytes: remainingHeapBytes)
+    }
+  }
+
+  private static func retainFlatSelectionMasks(_ merged: PSDChannelReader, hasAlpha: Bool,
+    document: inout CraftDocument, paging: PSDRasterPaging.Context?, remainingHeapBytes: Int
+  ) throws {
     let visible = document.layers.indices.filter { document.layers[$0].visible && document.layers[$0].opacity > 0 }
     let candidates = visible.filter { document.layers[$0].vectorMask?.importedCoverage?.extent != nil }
     let integerNormalRaster = Renderer.usesIntegerNormalRasterComposite(document)

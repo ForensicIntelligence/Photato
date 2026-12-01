@@ -1,0 +1,25 @@
+{
+  "build": 949,
+  "configuration": "Debug",
+  "bundleID": "ca.forensicintelligence.photato",
+  "sourceInputDigest": "3066b0a3ebcc061f63c33266291117aa9e8860b1a7609e3abfe3f8a037ab1642",
+  "scriptSandbox": true,
+  "products": {
+    "Photato": {
+      "sha256": "b4d8f17cfb3da450761ef36ba75f2d26ff399cef09afece607afefa395fa814a",
+      "macOSMinimum": {
+        "x86_64": "14.0",
+        "arm64": "14.0"
+      }
+    },
+    "Photato.debug.dylib": {
+      "sha256": "d75700747e6ce40e199b03687d162ac77ba0669f89aece08d16ff33f239312c3",
+      "macOSMinimum": {
+        "x86_64": "14.0",
+        "arm64": "14.0"
+      }
+    }
+  },
+  "iconSHA256": "ec36eb1b2e88294c413d1bdd5c46e3708a1b2dcb2f32d828faca1e6e10733e9e",
+  "signedForDistribution": false
+}

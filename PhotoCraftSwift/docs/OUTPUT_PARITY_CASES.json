@@ -8516,6 +8516,606 @@
         "triple-3-psd-merged-rgb"
       ],
       "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-opaque-editable-psb-merged-rgb",
+      "build": 950,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an opaque backdrop.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "904cef048a23fddccec86a2842741464d83de6072b03eefef82d04146b0a6f0e",
+      "receiptResult": [
+        "outputAudit",
+        "opaque-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-opaque-editable-psd-merged-rgb",
+      "build": 950,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an opaque backdrop.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "904cef048a23fddccec86a2842741464d83de6072b03eefef82d04146b0a6f0e",
+      "receiptResult": [
+        "outputAudit",
+        "opaque-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-opaque-all-psb-merged-rgb",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an opaque backdrop.",
+      "settings": {
+        "operation": "All",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "0d3d8ba14e0f5f3201f67b296521c912305203825591f3f4d4105cb1b1b9b275",
+      "receiptResult": [
+        "outputAudit",
+        "opaque-all-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-opaque-all-psd-merged-rgb",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an opaque backdrop.",
+      "settings": {
+        "operation": "All",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "0d3d8ba14e0f5f3201f67b296521c912305203825591f3f4d4105cb1b1b9b275",
+      "receiptResult": [
+        "outputAudit",
+        "opaque-all-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-opaque-1-psb-merged-rgb",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an opaque backdrop.",
+      "settings": {
+        "operation": "1",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "134bdce1651e0f803e34e4f04b319fc9418ff3f8bf68d74d2a0f78c84e245bf9",
+      "receiptResult": [
+        "outputAudit",
+        "opaque-1-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-opaque-1-psd-merged-rgb",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an opaque backdrop.",
+      "settings": {
+        "operation": "1",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "134bdce1651e0f803e34e4f04b319fc9418ff3f8bf68d74d2a0f78c84e245bf9",
+      "receiptResult": [
+        "outputAudit",
+        "opaque-1-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-opaque-2-psb-merged-rgb",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an opaque backdrop.",
+      "settings": {
+        "operation": "2",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "7f6278a1c7652aacc34df3ddc71b17ba699eb1054bafd5b9ecc6add675beb8fe",
+      "receiptResult": [
+        "outputAudit",
+        "opaque-2-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-opaque-2-psd-merged-rgb",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an opaque backdrop.",
+      "settings": {
+        "operation": "2",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "7f6278a1c7652aacc34df3ddc71b17ba699eb1054bafd5b9ecc6add675beb8fe",
+      "receiptResult": [
+        "outputAudit",
+        "opaque-2-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-opaque-3-psb-merged-rgb",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an opaque backdrop.",
+      "settings": {
+        "operation": "3",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "58665c72be7bdc07e3bb740071f1172cfc78f3df204eb34dd63ea1212ec06c64",
+      "receiptResult": [
+        "outputAudit",
+        "opaque-3-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-opaque-3-psd-merged-rgb",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an opaque backdrop.",
+      "settings": {
+        "operation": "3",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "58665c72be7bdc07e3bb740071f1172cfc78f3df204eb34dd63ea1212ec06c64",
+      "receiptResult": [
+        "outputAudit",
+        "opaque-3-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-editable-psb-merged-rgb",
+      "build": 950,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "f7d97b4ad073bab4a6bb5dfe8c61be6951220e735ec24c5af990b2cd8015e468",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-editable-psb-merged-alpha",
+      "build": 950,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "f7d97b4ad073bab4a6bb5dfe8c61be6951220e735ec24c5af990b2cd8015e468",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-editable-psd-merged-rgb",
+      "build": 950,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "f7d97b4ad073bab4a6bb5dfe8c61be6951220e735ec24c5af990b2cd8015e468",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-editable-psd-merged-alpha",
+      "build": 950,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "f7d97b4ad073bab4a6bb5dfe8c61be6951220e735ec24c5af990b2cd8015e468",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-all-psb-merged-rgb",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "All",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "e241f3596f946cab1e5f43dfa04fe823c5bb93037c162e05ba26f376c142abce",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-all-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-all-psb-merged-alpha",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "All",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "e241f3596f946cab1e5f43dfa04fe823c5bb93037c162e05ba26f376c142abce",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-all-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-all-psd-merged-rgb",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "All",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "e241f3596f946cab1e5f43dfa04fe823c5bb93037c162e05ba26f376c142abce",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-all-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-all-psd-merged-alpha",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "All",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "e241f3596f946cab1e5f43dfa04fe823c5bb93037c162e05ba26f376c142abce",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-all-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-1-psb-merged-rgb",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "1",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "9f13d190d32e543917e63f8ef7aec123c24ab6d27502b904a3692af0ee5a400f",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-1-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-1-psb-merged-alpha",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "1",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "9f13d190d32e543917e63f8ef7aec123c24ab6d27502b904a3692af0ee5a400f",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-1-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-1-psd-merged-rgb",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "1",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "9f13d190d32e543917e63f8ef7aec123c24ab6d27502b904a3692af0ee5a400f",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-1-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-1-psd-merged-alpha",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "1",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "9f13d190d32e543917e63f8ef7aec123c24ab6d27502b904a3692af0ee5a400f",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-1-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-2-psb-merged-rgb",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "2",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "45f9784e5dcaab5faebaf40f05c691781c4296050c10c2c6a67ebd425f1c844b",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-2-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-2-psb-merged-alpha",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "2",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "45f9784e5dcaab5faebaf40f05c691781c4296050c10c2c6a67ebd425f1c844b",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-2-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-2-psd-merged-rgb",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "2",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "45f9784e5dcaab5faebaf40f05c691781c4296050c10c2c6a67ebd425f1c844b",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-2-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-2-psd-merged-alpha",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "2",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "45f9784e5dcaab5faebaf40f05c691781c4296050c10c2c6a67ebd425f1c844b",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-2-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-3-psb-merged-rgb",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "3",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "877fe40f520c68416dc8da91a4fd056445dbfe6cf52650fcf538b51fd07e3cef",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-3-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-3-psb-merged-alpha",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "3",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "877fe40f520c68416dc8da91a4fd056445dbfe6cf52650fcf538b51fd07e3cef",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-3-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-3-psd-merged-rgb",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "3",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "877fe40f520c68416dc8da91a4fd056445dbfe6cf52650fcf538b51fd07e3cef",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-3-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build950-translucent-3-psd-merged-alpha",
+      "build": 950,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 stack with nested full-opacity Pass Through folders and an translucent backdrop.",
+      "settings": {
+        "operation": "3",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_950.json",
+      "photoshopPSDSHA256": "877fe40f520c68416dc8da91a4fd056445dbfe6cf52650fcf538b51fd07e3cef",
+      "receiptResult": [
+        "outputAudit",
+        "translucent-3-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
     }
   ]
 }

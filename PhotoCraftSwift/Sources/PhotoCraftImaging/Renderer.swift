@@ -130,6 +130,45 @@ public enum Renderer {
       }
   }
 
+  /// Project plain Pass Through groups onto the same ordered raster inputs as
+  /// an ungrouped RGB8 document. This projection never replaces the hierarchy.
+  static func passThroughRGB8RasterStack(_ document: CraftDocument) -> (document: CraftDocument, indices: [Int])? {
+    guard document.depth == .u8, document.colorMode == .rgb,
+      document.restrictedMode == nil, document.inkMode == nil, document.videoTimeline == nil,
+      document.layers.contains(where: \.isGroup)
+    else { return nil }
+    // Parents follow their children in the validated bottom-to-top ordering.
+    var hiddenGroups = Set<UUID>()
+    var indices: [Int] = []
+    for index in document.layers.indices.reversed() {
+      let layer = document.layers[index]
+      let hidden = !layer.visible || layer.opacity <= 0 || layer.parentID.map(hiddenGroups.contains) == true
+      if hidden {
+        if layer.isGroup { hiddenGroups.insert(layer.id) }
+        continue
+      }
+      guard !layer.isClipped, layer.video == nil else { return nil }
+      if let group = layer.group {
+        guard group.passThrough, group.artboard == nil, group.frame == nil, layer.opacity == 1,
+          layer.mask == nil, layer.vectorMask == nil, layer.style == nil, layer.affine == nil,
+          layer.warp == nil, layer.smartFilters == nil, layer.smartObject == nil
+        else { return nil }
+      } else {
+        indices.append(index)
+      }
+    }
+    indices.reverse()
+    var projected = document
+    projected.layers = indices.map { index in
+      var layer = document.layers[index]
+      layer.parentID = nil
+      return layer
+    }
+    projected.activeLayerID = projected.layers.last?.id
+    guard usesIntegerNormalRasterComposite(projected) else { return nil }
+    return (projected, indices)
+  }
+
   static func compositeIntegerNormalRaster(backdrop: Pixel, source: Pixel, opacity: Float, depth: PixelDepth) -> Pixel {
     if depth == .u8, source.a == 1, opacity == 1 { return source }
     return NormalLayerComposite.composite(backdrop: backdrop, source: source, opacity: opacity, depth: depth)
@@ -339,6 +378,9 @@ public enum Renderer {
       guard !groupCompositionExceedsBudget(d,region:region,video:videoTransitions != nil) else {
         throw CraftError.unsupported(
           "This grouped document exceeds the current CPU compositing memory budget.")
+      }
+      if inputTarget == nil, videoTransitions == nil, let stack = passThroughRGB8RasterStack(d) {
+        return try compositePrepared(stack.document, region: region, facts: facts, forLayerOutput: forLayerOutput)
       }
       if inputTarget == nil, videoTransitions == nil,
         let linear = try RGB32HierarchyRenderer.composite(d, region: region, facts: facts, emptySample: emptySample)

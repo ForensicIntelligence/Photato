@@ -244,14 +244,16 @@ enum PSDAuxiliaryChannels {
     if document.colorMode == .rgb,let background=document.layers.first,background.isBackground,background.visible{return false}
     // Preserve the imported three process planes as long as an ordinary bottom
     // raster still proves that the entire composite is opaque.
-    if document.depth == .u8, document.sourceMetadata?[opaqueRGB8PreviewKey] != nil,
-      Renderer.usesIntegerNormalRasterComposite(document),
-      let bottom = document.layers.first(where: { $0.visible && $0.opacity > 0 }),
-      NormalLayerComposite.clippingOpacity(bottom.opacity, depth: .u8) == 255,
-      bottom.x == 0, bottom.y == 0, bottom.mask == nil, bottom.vectorMask?.enabled != true,
-      bottom.video == nil, case .raster(let pixels) = bottom.content,
-      pixels.width == document.width, pixels.height == document.height, try pixels.isOpaque() {
-      return false
+    if document.depth == .u8, document.sourceMetadata?[opaqueRGB8PreviewKey] != nil {
+      let stack = Renderer.passThroughRGB8RasterStack(document)?.document ?? document
+      if Renderer.usesIntegerNormalRasterComposite(stack),
+        let bottom = stack.layers.first(where: { $0.visible && $0.opacity > 0 }),
+        NormalLayerComposite.clippingOpacity(bottom.opacity, depth: .u8) == 255,
+        bottom.x == 0, bottom.y == 0, bottom.mask == nil, bottom.vectorMask?.enabled != true,
+        bottom.video == nil, case .raster(let pixels) = bottom.content,
+        pixels.width == document.width, pixels.height == document.height, try pixels.isOpaque() {
+        return false
+      }
     }
     if components+1+count<=56{return true}
     guard components+count==56 else{throw CraftError.invalid("Photoshop files support at most56 total channels.")}

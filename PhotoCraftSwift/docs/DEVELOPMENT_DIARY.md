@@ -1,3 +1,23 @@
+## 2026-11-30 — Step 950 — Preserve editable masks in nested Pass Through folders
+
+Photato preserves editable masks inside nested Pass Through folders.
+
+Both Mac architectures matched Photoshop 27.2.0 in 20 PSD and PSB comparisons with two nested folders at full opacity. Each of the 23,240 merged RGB pixels matched over opaque and translucent backdrops, along with the translucent alpha plane. The tests cover editable saves and individual and combined mask rasterization.
+
+Rasterized target masks differed by one byte at 26–40 samples per mask. A group-end flag also differed. The separate 57% folder-opacity control still differed from Photoshop in this build.
+
+Both optimized Mac slices passed 920 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `80de2e9dbc065b4034294559f6423a66ee9045c32cd33630688bd79dec48127b`.
+
+**Development progress.** 25d 5h 1m 24s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-950) · [Qualification](SOURCE_PUBLICATION_950.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-30 — Step 949 — Build Photato inside the Xcode script sandbox
+
+Xcode now generates the app icon and compiles optional Core ML assets in its writable temporary directory. The maintained project and XcodeGen spec declare the wrapper inputs and preserve macOS 14 support. Universal Debug built with script sandboxing enabled. Model output matched all 147,456 Sky and 5,146,800 Landscape CPU samples. The build also verified adding and removing the optional People Parts and Local Upscale assets.
+
+[Build 949 qualification](SOURCE_PUBLICATION_949.md).
+
 ## 2026-11-30 — Step 948 — Retain vector-only coverage in neighboring layers
 
 Photato preserves the merged color when editable masks sit next to a vector-only mask in an RGB8 layer stack.
@@ -4441,13 +4461,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:948 -->
+<!-- current-status-step:950 -->
 
-Photato preserves the merged color when editable masks sit next to a vector-only mask in an RGB8 layer stack.
+Photato preserves editable masks inside nested Pass Through folders.
 
-Photoshop 27.2.0 saved three owned examples with the vector-only layer below, between, or above the editable masks. Both Mac architectures matched all 23,240 merged RGB pixels in each of 24 PSD and PSB comparisons. The vector-only neighbor kept its saved coverage while each target was rasterized alone and with the other targets.
+Both Mac architectures matched Photoshop 27.2.0 in 20 PSD and PSB comparisons with two nested folders at full opacity. Each of the 23,240 merged RGB pixels matched over opaque and translucent backdrops, along with the translucent alpha plane. The tests cover editable saves and individual and combined mask rasterization.
 
-[Development record](DEVLOG.md#dev-step-948) · [Qualification](SOURCE_PUBLICATION_948.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-950) · [Qualification](SOURCE_PUBLICATION_950.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5601,6 +5621,8 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 946 | [Recover paired masks over translucent backdrops](DEVLOG.md#dev-step-946) |
 | 2026-11-30 | 947 | [Recover three and four overlapping editable masks](DEVLOG.md#dev-step-947) |
 | 2026-11-30 | 948 | [Retain vector-only coverage in neighboring layers](DEVLOG.md#dev-step-948) |
+| 2026-11-30 | 949 | [Build Photato inside the Xcode script sandbox](DEVLOG.md#dev-step-949) |
+| 2026-11-30 | 950 | [Preserve editable masks in nested Pass Through folders](DEVLOG.md#dev-step-950) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

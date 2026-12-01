@@ -2,7 +2,27 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **948** · The 10 most recent entries, newest first.
+Source build **950** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 950 — Preserve editable masks in nested Pass Through folders
+
+Photato preserves editable masks inside nested Pass Through folders.
+
+Both Mac architectures matched Photoshop 27.2.0 in 20 PSD and PSB comparisons with two nested folders at full opacity. Each of the 23,240 merged RGB pixels matched over opaque and translucent backdrops, along with the translucent alpha plane. The tests cover editable saves and individual and combined mask rasterization.
+
+Rasterized target masks differed by one byte at 26–40 samples per mask. A group-end flag also differed. The separate 57% folder-opacity control still differed from Photoshop in this build.
+
+Both optimized Mac slices passed 920 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `80de2e9dbc065b4034294559f6423a66ee9045c32cd33630688bd79dec48127b`.
+
+**Development progress.** 25d 5h 1m 24s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-950) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_950.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-30 — Step 949 — Build Photato inside the Xcode script sandbox
+
+Xcode now generates the app icon and compiles optional Core ML assets in its writable temporary directory. The maintained project and XcodeGen spec declare the wrapper inputs and preserve macOS 14 support. Universal Debug built with script sandboxing enabled. Model output matched all 147,456 Sky and 5,146,800 Landscape CPU samples. The build also verified adding and removing the optional People Parts and Local Upscale assets.
+
+[Build 949 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_949.md).
 
 ## 2026-11-30 — Step 948 — Retain vector-only coverage in neighboring layers
 
@@ -85,23 +105,3 @@ Use translated unfeathered grayscale neighbor masks in the saved layer order. Bo
 Reverse the separate raw-pixel alpha and layer-opacity steps. The Photoshop layer uses varying stored alpha and 82% opacity. Both architectures passed 907 checks and matched each merged pixel on the reference.
 
 [Build 945 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_945.md).
-
-## 2026-11-30 — Step 940 — Read mask coverage from ZIP-compressed Photoshop previews
-
-Photato now recovers editable vector mask coverage from Raw, PackBits, ZIP and predicted ZIP merged previews in eligible layered RGB8 files.
-
-The four-layer Photoshop reference matched all 23,240 merged RGB pixels and alpha samples in PSD and PSB, before and after rasterizing the center vector mask. The ZIP tests recoded the saved Photoshop preview and retained the same original samples.
-
-The rasterized editable mask differs by one byte at 15 samples. More than one original mask value can reproduce the saved color and alpha at those positions. Other stack structures, mask settings and color modes still need qualification.
-
-Both optimized Mac slices passed 906 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `447aa1f6371871f14cf8ee5a70c068847cb5dd47abad0c1b7d74c64a9da601f5`.
-
-**Development progress.** 25d 2h 32m 13s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-940) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_940.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 939 — Use merged color to resolve visible mask differences
-
-Check candidate mask values against the stored RGB when the saved alpha permits multiple values. The two visible differences in the four-layer reference are resolved with Raw and PackBits merged previews. Both optimized architectures passed 905 selected checks.
-
-[Build 940 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_940.md).

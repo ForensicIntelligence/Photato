@@ -967,7 +967,33 @@ For a readable account of the project from the beginning, see [Photato developme
 | 946 | 2026-11-30 | [Recover paired masks over translucent backdrops](#dev-step-946) |
 | 947 | 2026-11-30 | [Recover three and four overlapping editable masks](#dev-step-947) |
 | 948 | 2026-11-30 | [Retain vector-only coverage in neighboring layers](#dev-step-948) |
+| 949 | 2026-11-30 | [Build Photato inside the Xcode script sandbox](#dev-step-949) |
+| 950 | 2026-11-30 | [Preserve editable masks in nested Pass Through folders](#dev-step-950) |
 <!-- history-index:end -->
+
+<a id="dev-step-950"></a>
+
+## 2026-11-30 — Step 950 — Preserve editable masks in nested Pass Through folders
+
+Photato preserves editable masks inside nested Pass Through folders.
+
+Both Mac architectures matched Photoshop 27.2.0 in 20 PSD and PSB comparisons with two nested folders at full opacity. Each of the 23,240 merged RGB pixels matched over opaque and translucent backdrops, along with the translucent alpha plane. The tests cover editable saves and individual and combined mask rasterization.
+
+Rasterized target masks differed by one byte at 26–40 samples per mask. A group-end flag also differed. The separate 57% folder-opacity control still differed from Photoshop in this build.
+
+Both optimized Mac slices passed 920 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `80de2e9dbc065b4034294559f6423a66ee9045c32cd33630688bd79dec48127b`.
+
+**Development progress.** 25d 5h 1m 24s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-950) · [Qualification](SOURCE_PUBLICATION_950.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
+<a id="dev-step-949"></a>
+
+## 2026-11-30 — Step 949 — Build Photato inside the Xcode script sandbox
+
+Xcode now generates the app icon and compiles optional Core ML assets in its writable temporary directory. The maintained project and XcodeGen spec declare the wrapper inputs and preserve macOS 14 support. Universal Debug built with script sandboxing enabled. Model output matched all 147,456 Sky and 5,146,800 Landscape CPU samples. The build also verified adding and removing the optional People Parts and Local Upscale assets.
+
+[Build 949 qualification](SOURCE_PUBLICATION_949.md).
 
 <a id="dev-step-948"></a>
 

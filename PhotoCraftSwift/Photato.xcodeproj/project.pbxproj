@@ -133,6 +133,7 @@
 		97D68880DB7FA72FAC1840C5 /* generate-histogram-oracle.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-histogram-oracle.py"; sourceTree = "<group>"; };
 		9A16B120AC489221182D0BCC /* fetch-gradient-fixtures.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "fetch-gradient-fixtures.py"; sourceTree = "<group>"; };
 		9C8829F2D6FDF63ADB0F1AD7 /* generate-curves-oracle.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-curves-oracle.py"; sourceTree = "<group>"; };
+		9CD133ED0BE4D2E28BC5BEFC /* install-xcode-models.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "install-xcode-models.sh"; sourceTree = "<group>"; };
 		A8411A2B285F40A477F1BCAC /* generate-gradient-map-limit-probes.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-gradient-map-limit-probes.py"; sourceTree = "<group>"; };
 		AE880AFA0EE58F9BAE26B415 /* inspect-gradient-map-limits.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "inspect-gradient-map-limits.py"; sourceTree = "<group>"; };
 		AF7C4CA44771D04C3CF808B8 /* generate-gradient-preset-oracle.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "generate-gradient-preset-oracle.py"; sourceTree = "<group>"; };
@@ -326,6 +327,7 @@
 				0FF04AE38B2225D30B1AB74E /* inspect-psd-layer-comps.py */,
 				21575FFED931A12E3776C713 /* inspect-rgb16-matte-reference.py */,
 				4E7648FA0CE94E167A7321B2 /* inspect-smooth-gradient-probes.py */,
+				9CD133ED0BE4D2E28BC5BEFC /* install-xcode-models.sh */,
 				0AADED90CA0512A27BA71AEB /* Photato-AppStore.entitlements */,
 				886AE68819C3CDCE85490F1C /* Photato-PCC.entitlements */,
 				19CF26B3CADEA46AFACB87EA /* prepare-inpainting-model.py */,
@@ -633,6 +635,7 @@
 			inputPaths = (
 				"$(SRCROOT)/Assets/GeneratedModels/",
 				"$(SRCROOT)/scripts/copy-people-model.sh",
+				"$(SRCROOT)/scripts/install-xcode-models.sh",
 				"$(SRCROOT)/scripts/verify-people-model.py",
 				"$(SRCROOT)/scripts/copy-upscale-model.sh",
 				"$(SRCROOT)/scripts/verify-upscale-model.py",
@@ -650,7 +653,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"$SRCROOT/scripts/copy-people-model.sh\" \"$SRCROOT\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"";
+			shellScript = "\"$SRCROOT/scripts/install-xcode-models.sh\" copy-people-model.sh";
 		};
 		6B08362A604E075D852458B6 /* Compile bundled Landscape mask model */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -661,6 +664,7 @@
 			);
 			inputPaths = (
 				"$(SRCROOT)/scripts/copy-landscape-model.sh",
+				"$(SRCROOT)/scripts/install-xcode-models.sh",
 				"$(SRCROOT)/Sources/PhotoCraftImaging/Resources/LandscapeSmall.mlpackage/",
 				"$(SRCROOT)/Sources/PhotoCraftImaging/Resources/LandscapeSmall.provenance.json",
 				"$(SRCROOT)/Sources/PhotoCraftImaging/Resources/LICENSE-EoMT",
@@ -677,7 +681,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"$SRCROOT/scripts/copy-landscape-model.sh\" \"$SRCROOT\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"";
+			shellScript = "\"$SRCROOT/scripts/install-xcode-models.sh\" copy-landscape-model.sh";
 		};
 		C4EE6E293E21FA55E015C393 /* Build Photato icon */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -694,7 +698,6 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Photato.iconset",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Photato.icns",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -710,6 +713,7 @@
 			);
 			inputPaths = (
 				"$(SRCROOT)/scripts/copy-sky-model.sh",
+				"$(SRCROOT)/scripts/install-xcode-models.sh",
 				"$(SRCROOT)/Sources/PhotoCraftImaging/Resources/SkySegSmall.mlpackage/",
 				"$(SRCROOT)/Sources/PhotoCraftImaging/Resources/SkySegSmall.provenance.json",
 				"$(SRCROOT)/Sources/PhotoCraftImaging/Resources/LICENSE-SkySeg",
@@ -724,7 +728,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"$SRCROOT/scripts/copy-sky-model.sh\" \"$SRCROOT\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"";
+			shellScript = "\"$SRCROOT/scripts/install-xcode-models.sh\" copy-sky-model.sh";
 		};
 /* End PBXShellScriptBuildPhase section */
 

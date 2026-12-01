@@ -107,3 +107,19 @@ Photoshop 27.2.0 saved RGB8 documents with one, two, or three vector-plus-pixel 
 | Adobe-Neighbor-Rasterized-All-Pair.psd | `8b8432cb2ccb95001943ba81ea335766a3ad4f41551d64a632ede1c9f28f8094` |
 | Adobe-Neighbor-Rasterized-All-Triple.psd | `500dae69620e644622b56537b8c716e236ad16c0143abf21088dc1b89bdc7ae8` |
 | Adobe-Neighbor-Triple.psd | `4d03f87feb44bec7c97489750944d53029cfb5b6bab8aa6e323f1f06bd99b7df` |
+
+Photoshop 27.2.0 saved these owned RGB8 stacks with nested Pass Through folders and three editable vector-plus-pixel masks. Translucent has a partially transparent underlay. Opaque has an opaque underlay, a visible vector-only neighbor, and a hidden isolated folder. Photoshop rasterized each target independently and then all targets. ReducedOpacity is the control with the visible outer folder set to 57% opacity.
+
+| Reference | SHA-256 |
+| --- | --- |
+| Adobe-Group-Opaque.psd | `904cef048a23fddccec86a2842741464d83de6072b03eefef82d04146b0a6f0e` |
+| Adobe-Group-Rasterized-1-Opaque.psd | `134bdce1651e0f803e34e4f04b319fc9418ff3f8bf68d74d2a0f78c84e245bf9` |
+| Adobe-Group-Rasterized-1-Translucent.psd | `9f13d190d32e543917e63f8ef7aec123c24ab6d27502b904a3692af0ee5a400f` |
+| Adobe-Group-Rasterized-2-Opaque.psd | `7f6278a1c7652aacc34df3ddc71b17ba699eb1054bafd5b9ecc6add675beb8fe` |
+| Adobe-Group-Rasterized-2-Translucent.psd | `45f9784e5dcaab5faebaf40f05c691781c4296050c10c2c6a67ebd425f1c844b` |
+| Adobe-Group-Rasterized-3-Opaque.psd | `58665c72be7bdc07e3bb740071f1172cfc78f3df204eb34dd63ea1212ec06c64` |
+| Adobe-Group-Rasterized-3-Translucent.psd | `877fe40f520c68416dc8da91a4fd056445dbfe6cf52650fcf538b51fd07e3cef` |
+| Adobe-Group-Rasterized-All-Opaque.psd | `0d3d8ba14e0f5f3201f67b296521c912305203825591f3f4d4105cb1b1b9b275` |
+| Adobe-Group-Rasterized-All-Translucent.psd | `e241f3596f946cab1e5f43dfa04fe823c5bb93037c162e05ba26f376c142abce` |
+| Adobe-Group-Translucent.psd | `f7d97b4ad073bab4a6bb5dfe8c61be6951220e735ec24c5af990b2cd8015e468` |
+| Adobe-Group-ReducedOpacity.psd | `d4356677b7216f4b1997dad9cfa1c53777a3438eaec03cffbe014810eb2f58e1` |

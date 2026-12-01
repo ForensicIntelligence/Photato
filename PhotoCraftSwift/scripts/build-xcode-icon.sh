@@ -1,19 +1,22 @@
 #!/bin/zsh
 set -euo pipefail
 
-# Keep the supplied artwork and the existing CLI package's icon rendition sizes.
-iconset="$DERIVED_FILE_DIR/Photato.iconset"
-mkdir -p "$iconset" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+# Generate intermediate files under Xcode's writable temporary directory.
+scratch=$(mktemp -d "$TEMP_DIR/Photato-icon.XXXXXXXX")
+trap 'rm -rf -- "$scratch"' EXIT
+export TMPDIR="$scratch/"
+iconset="$scratch/Photato.iconset"
+mkdir -p "$iconset"
+source="$SRCROOT/Assets/PhotatoIcon.png"
 for size in 16 32 128 256 512; do
-  sips -z "$size" "$size" "$SRCROOT/Assets/PhotatoIcon.png" \
-    --out "$iconset/icon_${size}x${size}.png" > /dev/null
+  sips -z "$size" "$size" "$source" --out "$iconset/icon_${size}x${size}.png" > /dev/null
   retina_size=$((size * 2))
   if (( retina_size == 1024 )); then
-    cp "$SRCROOT/Assets/PhotatoIcon.png" "$iconset/icon_${size}x${size}@2x.png"
+    cp "$source" "$iconset/icon_${size}x${size}@2x.png"
   else
-    sips -z "$retina_size" "$retina_size" "$SRCROOT/Assets/PhotatoIcon.png" \
+    sips -z "$retina_size" "$retina_size" "$source" \
       --out "$iconset/icon_${size}x${size}@2x.png" > /dev/null
   fi
 done
-iconutil --convert icns --output \
-  "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Photato.icns" "$iconset"
+iconutil --convert icns --output "$scratch/Photato.icns" "$iconset"
+cp "$scratch/Photato.icns" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Photato.icns"

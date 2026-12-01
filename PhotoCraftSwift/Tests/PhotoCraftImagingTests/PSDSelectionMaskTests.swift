@@ -928,3 +928,62 @@ extension PSDSelectionMaskTests {
     }
   }
 }
+
+
+extension PSDSelectionMaskTests {
+  func testEditableSelectionMasksInsideNestedPassThroughGroupsMatchPhotoshop() throws {
+    let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    for (name, planes) in [("Opaque", 3), ("Translucent", 4)] {
+      let original = fixtures.appendingPathComponent("Adobe-Group-\(name).psd")
+      let source = try PSDCodec.readPaged(Data(contentsOf: original))
+      let groups = source.layers.filter(\.isGroup)
+      let outer = try XCTUnwrap(groups.first { $0.name == "Owned outer folder" })
+      let inner = try XCTUnwrap(groups.first { $0.name == "Owned nested folder" })
+      XCTAssertEqual(inner.parentID, outer.id)
+      XCTAssertTrue(try XCTUnwrap(outer.group).passThrough)
+      let targetLayers = source.layers.filter { $0.vectorMask?.importedCoverage?.extent != nil }
+      XCTAssertEqual(targetLayers.count, 3)
+      for target in targetLayers {
+        XCTAssertNotNil(target.parentID)
+        XCTAssertNotNil(target.vectorMask?.importedCoverage?.mergedSelection)
+      }
+      let restored = try NativeArchive.decode(NativeArchive.encode(source))
+      XCTAssertEqual(source, restored)
+      let targets = targetLayers.map(\.id)
+      let variants: [(String, [UUID])] = [("", [])]
+        + targets.enumerated().map { ("-Rasterized-\($0.offset + 1)", [$0.element]) }
+        + [("-Rasterized-All", targets)]
+      for (suffix, selected) in variants {
+        let name = "Adobe-Group\(suffix)-\(name).psd"
+        let reference = try Data(contentsOf: fixtures.appendingPathComponent(name))
+        let expected = try mergedRGB8(reference, format: .psd, width: source.width,
+          height: source.height, channels: planes)
+        var changed = restored
+        if !selected.isEmpty {
+          try VectorRasterizer.rasterizeMasks(in: changed, layerIDs: Set(selected)).apply(to: &changed)
+        }
+        XCTAssertEqual(changed.layers.filter(\.isGroup), groups)
+        XCTAssertEqual(changed.layers.map(\.parentID), source.layers.map(\.parentID))
+        for format in [PSDFileFormat.psd, .psb] {
+          let data = try PSDCodec.writeRasterLayers(changed, compression: .raw, format: format,
+            compositeCompression: format == .psb ? .zipPrediction : .raw)
+          XCTAssertEqual(Int(data[13]), planes)
+          XCTAssertTrue(try mergedRGB8(data, format: format, width: source.width, height: source.height,
+            channels: planes) == expected, "\(name) \(format) merged process samples")
+          if selected.isEmpty {
+            let reopened = try PSDCodec.readPaged(data)
+            let names = Dictionary(uniqueKeysWithValues: reopened.layers.map { ($0.id, $0.name) })
+            let originalNames = Dictionary(uniqueKeysWithValues: source.layers.map { ($0.id, $0.name) })
+            XCTAssertEqual(reopened.layers.map { $0.parentID.flatMap { names[$0] } },
+              source.layers.map { $0.parentID.flatMap { originalNames[$0] } })
+          }
+        }
+      }
+    }
+    let reduced = try fixture("Adobe-Group-ReducedOpacity")
+    XCTAssertLessThan(try XCTUnwrap(reduced.layers.first { $0.name == "Owned outer folder" }).opacity, 1)
+    XCTAssertNil(Renderer.passThroughRGB8RasterStack(reduced))
+    XCTAssertFalse(reduced.layers.contains { $0.vectorMask?.importedCoverage?.mergedSelection != nil })
+  }
+}

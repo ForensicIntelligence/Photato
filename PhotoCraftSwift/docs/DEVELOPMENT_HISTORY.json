@@ -11892,6 +11892,20 @@
       "link": "DEVLOG.md#dev-step-948",
       "section_sha256": "06de819fe560337be942f66e7040912a8a6a2f394d9ee5d353b754afce4b97ca",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-949",
+      "title": "2026-11-30 \u2014 Step 949 \u2014 Build Photato inside the Xcode script sandbox",
+      "link": "DEVLOG.md#dev-step-949",
+      "section_sha256": "cce5a80fcb6aeeccc8a5f142ca03021c2e9912cb0e5e63693322f8dd11a55b17",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-950",
+      "title": "2026-11-30 \u2014 Step 950 \u2014 Preserve editable masks in nested Pass Through folders",
+      "link": "DEVLOG.md#dev-step-950",
+      "section_sha256": "2d964833ac92f2432961728fb13f6c61a48d1c0c10d61e3af07e44e6e2ad1983",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14727,8 +14741,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "a33010f4c1aa1ee8a9bf8f5f171c41b310c5869dbfd1d497897f5ab1065ab7bd",
-      "bytes": 205898,
+      "sha256": "68ad4799742589056e61a497e6f85d862fccf2b66fd8b57d805c588a5095b30a",
+      "bytes": 205892,
       "rolling_current_snapshot": false
     },
     {
@@ -17391,8 +17405,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "b97a3dccd3a80c451ac780d01d205845baeacea6f0e6c767a67aa35eeb9c6951",
-      "bytes": 249769,
+      "sha256": "1fd3dd1ba77952231e4448b0a3d39d317c2eb2a65070a8e95d2e7e14aec72858",
+      "bytes": 249786,
       "rolling_current_snapshot": false
     },
     {
@@ -17469,14 +17483,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "dc76da91dc27a122cfb0659b8df7006fdc709d94f61780234a8c8a42693b9ca5",
-      "bytes": 1275788,
+      "sha256": "a1b5f4092acef5ab266297e138ba0b156cb6d0f72e60a2dd4bab8f23ec021173",
+      "bytes": 1277637,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "1e3c9e43058d08b5f938edae7a1e28feaed3fcf3e87b9ee26983792f23ee76d2",
-      "bytes": 5483707,
+      "sha256": "96070585750d402010fa98dc925bce709c1db0760b5588786314ef5ef2916cbe",
+      "bytes": 5485642,
       "rolling_current_snapshot": false
     },
     {
@@ -20625,14 +20639,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "c387aec68641cb22b66722653437069bf656768f899a4cf51f2dec673b325883",
-      "bytes": 5438,
+      "sha256": "9410333d4189467b49712e62df65ca703d2a7806574d5247382d40dc88ee2f27",
+      "bytes": 5498,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "62d0a24fb85361e542564b14d57c7c0dd31e810500aae9cef20197534521f5f6",
-      "bytes": 320799,
+      "sha256": "e7a495881bfd827076dc7a73fe5fd1517b626fce3472ae46b4f4ff422755afde",
+      "bytes": 346449,
       "rolling_current_snapshot": false
     },
     {
@@ -26774,6 +26788,30 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_949.json",
+      "sha256": "f8550c8705cb4b52dfd5b5b3a5da4eb801892e10e2c3462df66011e8d429e644",
+      "bytes": 742,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_949.md",
+      "sha256": "c70d78c624a9842fc588a6dd546513df44f656bc65e1caaf37bdce02360e48ed",
+      "bytes": 535,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_950.json",
+      "sha256": "3ca4d159f98f93fbc5d3b3edc873e185ad132ff26201367a8e5a85186086a736",
+      "bytes": 666954,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_950.md",
+      "sha256": "eba9297ab034ce1e76ec66ad15a855dc395688769c3443fd35cdc04bdeedc2bf",
+      "bytes": 1165,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -27333,8 +27371,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "5745935cdffe423411399e0bbe7862ad4771ce95aefb89322d3aea6b2e966725",
-      "bytes": 552429,
+      "sha256": "44a2af11f96a099ea5909559b7956033ca7b5933a971c4f31dfaba44a107d0ad",
+      "bytes": 552571,
       "rolling_current_snapshot": false
     },
     {
@@ -29847,8 +29885,8 @@
     }
   ],
   "counts": {
-    "milestones": 948,
-    "evidence_files": 2522,
+    "milestones": 950,
+    "evidence_files": 2526,
     "logs": 0,
     "missing_explicit_references": 704
   }

@@ -123,13 +123,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:948 -->
+<!-- current-status-step:950 -->
 
-Photato preserves the merged color when editable masks sit next to a vector-only mask in an RGB8 layer stack.
+Photato preserves editable masks inside nested Pass Through folders.
 
-Photoshop 27.2.0 saved three owned examples with the vector-only layer below, between, or above the editable masks. Both Mac architectures matched all 23,240 merged RGB pixels in each of 24 PSD and PSB comparisons. The vector-only neighbor kept its saved coverage while each target was rasterized alone and with the other targets.
+Both Mac architectures matched Photoshop 27.2.0 in 20 PSD and PSB comparisons with two nested folders at full opacity. Each of the 23,240 merged RGB pixels matched over opaque and translucent backdrops, along with the translucent alpha plane. The tests cover editable saves and individual and combined mask rasterization.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-948) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_948.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-950) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_950.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1283,5 +1283,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 946 | [Recover paired masks over translucent backdrops](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-946) |
 | 2026-11-30 | 947 | [Recover three and four overlapping editable masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-947) |
 | 2026-11-30 | 948 | [Retain vector-only coverage in neighboring layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-948) |
+| 2026-11-30 | 949 | [Build Photato inside the Xcode script sandbox](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-949) |
+| 2026-11-30 | 950 | [Preserve editable masks in nested Pass Through folders](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-950) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
