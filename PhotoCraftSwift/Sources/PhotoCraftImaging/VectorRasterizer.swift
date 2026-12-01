@@ -609,7 +609,9 @@ extension VectorRasterizer {
     let pixelSampler = try pixel.map { _ in
       try MaskSampler(layer: layer, canvasSize: (document.width, document.height))
     }
-    let effectiveOutside = 1 - vector.density * (1 - outside)
+    let effectiveOutside = deepFolderCanvas
+      ? MaskSampler.rgb16VectorDensity(outside, density: vector.density)
+      : 1 - vector.density * (1 - outside)
     let placement = layer.maskCoordinateTransform
     let aligned = placement.a == 1 && placement.b == 0 && placement.c == 0 && placement.d == 1
       && placement.tx.rounded() == placement.tx && placement.ty.rounded() == placement.ty

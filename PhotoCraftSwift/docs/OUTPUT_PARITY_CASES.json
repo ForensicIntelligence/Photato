@@ -48596,6 +48596,1606 @@
         "32-inverted-imported-editable-psd-merged-alpha"
       ],
       "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-16-needle-feather-generated-baked-psb-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-Needle-Feather.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "b966c4585ff8ebf742be0e4081e98bea0d085d7951bb0047495c1d57fc688b52",
+      "receiptResult": [
+        "outputAudit",
+        "feather-16-needle-feather-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-16-needle-feather-generated-baked-psb-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-Needle-Feather.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "b966c4585ff8ebf742be0e4081e98bea0d085d7951bb0047495c1d57fc688b52",
+      "receiptResult": [
+        "outputAudit",
+        "feather-16-needle-feather-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-16-needle-feather-generated-baked-psd-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-Needle-Feather.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "b966c4585ff8ebf742be0e4081e98bea0d085d7951bb0047495c1d57fc688b52",
+      "receiptResult": [
+        "outputAudit",
+        "feather-16-needle-feather-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-16-needle-feather-generated-baked-psd-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-Needle-Feather.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "b966c4585ff8ebf742be0e4081e98bea0d085d7951bb0047495c1d57fc688b52",
+      "receiptResult": [
+        "outputAudit",
+        "feather-16-needle-feather-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-16-needle-feather-generated-editable-psb-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-Needle-Feather.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "2d0f475b2fe28f9f75e2d260c266349af54ada05b93a6c7ae9be44417b9c40dd",
+      "receiptResult": [
+        "outputAudit",
+        "feather-16-needle-feather-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-16-needle-feather-generated-editable-psb-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-Needle-Feather.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "2d0f475b2fe28f9f75e2d260c266349af54ada05b93a6c7ae9be44417b9c40dd",
+      "receiptResult": [
+        "outputAudit",
+        "feather-16-needle-feather-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-16-needle-feather-generated-editable-psd-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-Needle-Feather.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "2d0f475b2fe28f9f75e2d260c266349af54ada05b93a6c7ae9be44417b9c40dd",
+      "receiptResult": [
+        "outputAudit",
+        "feather-16-needle-feather-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-16-needle-feather-generated-editable-psd-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-Needle-Feather.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "2d0f475b2fe28f9f75e2d260c266349af54ada05b93a6c7ae9be44417b9c40dd",
+      "receiptResult": [
+        "outputAudit",
+        "feather-16-needle-feather-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-16-needle-feather-imported-baked-psb-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-Needle-Feather.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "b966c4585ff8ebf742be0e4081e98bea0d085d7951bb0047495c1d57fc688b52",
+      "receiptResult": [
+        "outputAudit",
+        "feather-16-needle-feather-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-16-needle-feather-imported-baked-psb-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-Needle-Feather.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "b966c4585ff8ebf742be0e4081e98bea0d085d7951bb0047495c1d57fc688b52",
+      "receiptResult": [
+        "outputAudit",
+        "feather-16-needle-feather-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-16-needle-feather-imported-baked-psd-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-Needle-Feather.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "b966c4585ff8ebf742be0e4081e98bea0d085d7951bb0047495c1d57fc688b52",
+      "receiptResult": [
+        "outputAudit",
+        "feather-16-needle-feather-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-16-needle-feather-imported-baked-psd-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-Needle-Feather.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "b966c4585ff8ebf742be0e4081e98bea0d085d7951bb0047495c1d57fc688b52",
+      "receiptResult": [
+        "outputAudit",
+        "feather-16-needle-feather-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-16-needle-feather-imported-editable-psb-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-Needle-Feather.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "2d0f475b2fe28f9f75e2d260c266349af54ada05b93a6c7ae9be44417b9c40dd",
+      "receiptResult": [
+        "outputAudit",
+        "feather-16-needle-feather-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-16-needle-feather-imported-editable-psb-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-Needle-Feather.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "2d0f475b2fe28f9f75e2d260c266349af54ada05b93a6c7ae9be44417b9c40dd",
+      "receiptResult": [
+        "outputAudit",
+        "feather-16-needle-feather-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-16-needle-feather-imported-editable-psd-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-Needle-Feather.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "2d0f475b2fe28f9f75e2d260c266349af54ada05b93a6c7ae9be44417b9c40dd",
+      "receiptResult": [
+        "outputAudit",
+        "feather-16-needle-feather-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-16-needle-feather-imported-editable-psd-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-Needle-Feather.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "2d0f475b2fe28f9f75e2d260c266349af54ada05b93a6c7ae9be44417b9c40dd",
+      "receiptResult": [
+        "outputAudit",
+        "feather-16-needle-feather-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-density-generated-baked-psb-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Density.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "b61ed2f6d28bc2ec615f2f45c6ebc06fb72966481327e87c09777df1dc30403d",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-density-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-density-generated-baked-psb-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Density.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "b61ed2f6d28bc2ec615f2f45c6ebc06fb72966481327e87c09777df1dc30403d",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-density-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-density-generated-baked-psd-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Density.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "b61ed2f6d28bc2ec615f2f45c6ebc06fb72966481327e87c09777df1dc30403d",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-density-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-density-generated-baked-psd-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Density.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "b61ed2f6d28bc2ec615f2f45c6ebc06fb72966481327e87c09777df1dc30403d",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-density-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-density-generated-editable-psb-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Density.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "d9a512c3193beee2546fea6a2cb459e366f3e2b61c2646428032d0cd4dab047c",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-density-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-density-generated-editable-psb-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Density.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "d9a512c3193beee2546fea6a2cb459e366f3e2b61c2646428032d0cd4dab047c",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-density-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-density-generated-editable-psd-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Density.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "d9a512c3193beee2546fea6a2cb459e366f3e2b61c2646428032d0cd4dab047c",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-density-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-density-generated-editable-psd-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Density.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "d9a512c3193beee2546fea6a2cb459e366f3e2b61c2646428032d0cd4dab047c",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-density-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-density-imported-baked-psb-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Density.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "b61ed2f6d28bc2ec615f2f45c6ebc06fb72966481327e87c09777df1dc30403d",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-density-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-density-imported-baked-psb-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Density.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "b61ed2f6d28bc2ec615f2f45c6ebc06fb72966481327e87c09777df1dc30403d",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-density-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-density-imported-baked-psd-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Density.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "b61ed2f6d28bc2ec615f2f45c6ebc06fb72966481327e87c09777df1dc30403d",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-density-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-density-imported-baked-psd-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Density.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "b61ed2f6d28bc2ec615f2f45c6ebc06fb72966481327e87c09777df1dc30403d",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-density-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-density-imported-editable-psb-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Density.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "d9a512c3193beee2546fea6a2cb459e366f3e2b61c2646428032d0cd4dab047c",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-density-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-density-imported-editable-psb-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Density.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "d9a512c3193beee2546fea6a2cb459e366f3e2b61c2646428032d0cd4dab047c",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-density-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-density-imported-editable-psd-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Density.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "d9a512c3193beee2546fea6a2cb459e366f3e2b61c2646428032d0cd4dab047c",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-density-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-density-imported-editable-psd-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Density.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "d9a512c3193beee2546fea6a2cb459e366f3e2b61c2646428032d0cd4dab047c",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-density-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-raw-generated-baked-psb-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Raw.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "5dcc19b3ed5ad111f7090578e1a394037ee37fcfdb404353a130581c8e938e15",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-raw-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-raw-generated-baked-psb-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Raw.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "5dcc19b3ed5ad111f7090578e1a394037ee37fcfdb404353a130581c8e938e15",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-raw-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-raw-generated-baked-psd-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Raw.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "5dcc19b3ed5ad111f7090578e1a394037ee37fcfdb404353a130581c8e938e15",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-raw-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-raw-generated-baked-psd-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Raw.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "5dcc19b3ed5ad111f7090578e1a394037ee37fcfdb404353a130581c8e938e15",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-raw-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-raw-generated-editable-psb-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Raw.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "269c52c1a2b51cab1b9653659c886b8b2fd625b3209dad0f60361f18e4a0f322",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-raw-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-raw-generated-editable-psb-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Raw.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "269c52c1a2b51cab1b9653659c886b8b2fd625b3209dad0f60361f18e4a0f322",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-raw-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-raw-generated-editable-psd-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Raw.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "269c52c1a2b51cab1b9653659c886b8b2fd625b3209dad0f60361f18e4a0f322",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-raw-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-raw-generated-editable-psd-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Raw.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "269c52c1a2b51cab1b9653659c886b8b2fd625b3209dad0f60361f18e4a0f322",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-raw-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-raw-imported-baked-psb-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Raw.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "5dcc19b3ed5ad111f7090578e1a394037ee37fcfdb404353a130581c8e938e15",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-raw-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-raw-imported-baked-psb-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Raw.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "5dcc19b3ed5ad111f7090578e1a394037ee37fcfdb404353a130581c8e938e15",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-raw-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-raw-imported-baked-psd-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Raw.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "5dcc19b3ed5ad111f7090578e1a394037ee37fcfdb404353a130581c8e938e15",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-raw-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-raw-imported-baked-psd-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Raw.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "5dcc19b3ed5ad111f7090578e1a394037ee37fcfdb404353a130581c8e938e15",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-raw-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-raw-imported-editable-psb-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Raw.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "269c52c1a2b51cab1b9653659c886b8b2fd625b3209dad0f60361f18e4a0f322",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-raw-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-raw-imported-editable-psb-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Raw.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "269c52c1a2b51cab1b9653659c886b8b2fd625b3209dad0f60361f18e4a0f322",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-raw-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-raw-imported-editable-psd-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Raw.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "269c52c1a2b51cab1b9653659c886b8b2fd625b3209dad0f60361f18e4a0f322",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-raw-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-feather-32-l-raw-imported-editable-psd-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 32-L-Raw.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "269c52c1a2b51cab1b9653659c886b8b2fd625b3209dad0f60361f18e4a0f322",
+      "receiptResult": [
+        "outputAudit",
+        "feather-32-l-raw-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density0-generated-baked-psb-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density0.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "973867d81402e76612e4495f2730fd6e3a08a11e919262028294b83ed6397df8",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density0-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density0-generated-baked-psb-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density0.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "973867d81402e76612e4495f2730fd6e3a08a11e919262028294b83ed6397df8",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density0-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density0-generated-baked-psd-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density0.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "973867d81402e76612e4495f2730fd6e3a08a11e919262028294b83ed6397df8",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density0-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density0-generated-baked-psd-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density0.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "973867d81402e76612e4495f2730fd6e3a08a11e919262028294b83ed6397df8",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density0-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density0-generated-editable-psb-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density0.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "ff89da6c909c7d1cac6972672a622d327ee14ed9ae934830ccbc22d9c858ec05",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density0-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density0-generated-editable-psb-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density0.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "ff89da6c909c7d1cac6972672a622d327ee14ed9ae934830ccbc22d9c858ec05",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density0-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density0-generated-editable-psd-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density0.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "ff89da6c909c7d1cac6972672a622d327ee14ed9ae934830ccbc22d9c858ec05",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density0-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density0-generated-editable-psd-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density0.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "ff89da6c909c7d1cac6972672a622d327ee14ed9ae934830ccbc22d9c858ec05",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density0-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density0-imported-baked-psb-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density0.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "973867d81402e76612e4495f2730fd6e3a08a11e919262028294b83ed6397df8",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density0-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density0-imported-baked-psb-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density0.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "973867d81402e76612e4495f2730fd6e3a08a11e919262028294b83ed6397df8",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density0-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density0-imported-baked-psd-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density0.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "973867d81402e76612e4495f2730fd6e3a08a11e919262028294b83ed6397df8",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density0-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density0-imported-baked-psd-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density0.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "973867d81402e76612e4495f2730fd6e3a08a11e919262028294b83ed6397df8",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density0-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density0-imported-editable-psb-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density0.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "ff89da6c909c7d1cac6972672a622d327ee14ed9ae934830ccbc22d9c858ec05",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density0-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density0-imported-editable-psb-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density0.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "ff89da6c909c7d1cac6972672a622d327ee14ed9ae934830ccbc22d9c858ec05",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density0-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density0-imported-editable-psd-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density0.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "ff89da6c909c7d1cac6972672a622d327ee14ed9ae934830ccbc22d9c858ec05",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density0-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density0-imported-editable-psd-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density0.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "ff89da6c909c7d1cac6972672a622d327ee14ed9ae934830ccbc22d9c858ec05",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density0-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density84-generated-baked-psb-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density84.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "3639bc9f6746c52125014f871b0ea93d9ae1b3cfd6b81ac1d540f9a2c669fb47",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density84-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density84-generated-baked-psb-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density84.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "3639bc9f6746c52125014f871b0ea93d9ae1b3cfd6b81ac1d540f9a2c669fb47",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density84-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density84-generated-baked-psd-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density84.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "3639bc9f6746c52125014f871b0ea93d9ae1b3cfd6b81ac1d540f9a2c669fb47",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density84-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density84-generated-baked-psd-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density84.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "3639bc9f6746c52125014f871b0ea93d9ae1b3cfd6b81ac1d540f9a2c669fb47",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density84-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density84-generated-editable-psb-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density84.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "a712286bb4f76e8a547300a1ab764c7de18b0f3cb11bfeac4977d3fe75c23777",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density84-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density84-generated-editable-psb-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density84.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "a712286bb4f76e8a547300a1ab764c7de18b0f3cb11bfeac4977d3fe75c23777",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density84-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density84-generated-editable-psd-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density84.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "a712286bb4f76e8a547300a1ab764c7de18b0f3cb11bfeac4977d3fe75c23777",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density84-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density84-generated-editable-psd-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density84.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "a712286bb4f76e8a547300a1ab764c7de18b0f3cb11bfeac4977d3fe75c23777",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density84-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density84-imported-baked-psb-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density84.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "3639bc9f6746c52125014f871b0ea93d9ae1b3cfd6b81ac1d540f9a2c669fb47",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density84-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density84-imported-baked-psb-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density84.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "3639bc9f6746c52125014f871b0ea93d9ae1b3cfd6b81ac1d540f9a2c669fb47",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density84-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density84-imported-baked-psd-merged-rgb",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density84.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "3639bc9f6746c52125014f871b0ea93d9ae1b3cfd6b81ac1d540f9a2c669fb47",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density84-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density84-imported-baked-psd-merged-alpha",
+      "build": 967,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density84.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "3639bc9f6746c52125014f871b0ea93d9ae1b3cfd6b81ac1d540f9a2c669fb47",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density84-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density84-imported-editable-psb-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density84.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "a712286bb4f76e8a547300a1ab764c7de18b0f3cb11bfeac4977d3fe75c23777",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density84-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density84-imported-editable-psb-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density84.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "a712286bb4f76e8a547300a1ab764c7de18b0f3cb11bfeac4977d3fe75c23777",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density84-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density84-imported-editable-psd-merged-rgb",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density84.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "a712286bb4f76e8a547300a1ab764c7de18b0f3cb11bfeac4977d3fe75c23777",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density84-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build967-density-16-l-density84-imported-editable-psd-merged-alpha",
+      "build": 967,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned deep RGB folder-mask profile in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned deep RGB Pass Through folder with mask setting 16-L-Density84.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_967.json",
+      "photoshopPSDSHA256": "a712286bb4f76e8a547300a1ab764c7de18b0f3cb11bfeac4977d3fe75c23777",
+      "receiptResult": [
+        "outputAudit",
+        "density-16-l-density84-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
     }
   ]
 }

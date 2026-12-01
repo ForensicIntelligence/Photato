@@ -131,10 +131,14 @@ package struct AreaMaskFeather: Sendable {
     }
   }
 
-  init?(rgb8VectorRadius radius: Double, width: Int, height: Int) {
-    guard radius == 2.5, let widths = Self.measuredFractionalWidths(at: radius) else { return nil }
+  init?(vectorRadius radius: Double, depth: PixelDepth, width: Int, height: Int) {
+    // In the measured RGB16 folder paths, each square pass rounds to the
+    // 0...32768 working grid. RGB8 retains its existing qualified 2.5 px pass.
+    let supported = depth == .u8 ? radius == 2.5
+      : depth == .u16 && (radius == 2.25 || radius == 2.5 || radius == 3.5)
+    guard supported, let widths = Self.measuredFractionalWidths(at: radius) else { return nil }
     self.widths = widths
-    integerDepth = .u8
+    integerDepth = depth
     taps = nil
     quarterPixel = false
     streamed = false

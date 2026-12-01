@@ -89,9 +89,13 @@ extension PSDMaskExport {
         record.n(0, 2)
       } else {
         record.n(24, 1)
-        record.n(12, 1)
-        record.n(Int((vector.density * 255).rounded()), 1)
-        record.n(Int(truncatingIfNeeded: vector.feather.bitPattern), 8)
+        let parameters = deepRGBFolder
+          ? (vector.density == 1 ? 0 : 4) | (vector.feather == 0 ? 0 : 8)
+          : 12
+        record.n(parameters, 1)
+        if parameters & 4 != 0 { record.n(Int((vector.density * 255).rounded()), 1) }
+        if parameters & 8 != 0 { record.n(Int(truncatingIfNeeded: vector.feather.bitPattern), 8) }
+        if parameters == 8 { record.n(0, 1) }
       }
       return Plan(data: record.data, channels: [Channel(id: -2, samples: generated.samples)])
     }

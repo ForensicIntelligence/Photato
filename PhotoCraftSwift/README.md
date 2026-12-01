@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 966.** Preserve editable deep RGB folder masks. [Qualification](docs/SOURCE_PUBLICATION_966.md).
+**Source checkpoint 967.** Match RGB16 folder-mask Density and Feather. [Qualification](docs/SOURCE_PUBLICATION_967.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

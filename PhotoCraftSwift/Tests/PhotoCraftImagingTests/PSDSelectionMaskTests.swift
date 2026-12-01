@@ -1382,6 +1382,56 @@ extension PSDSelectionMaskTests {
     }
   }
 
+  func testRGB16FolderVectorFeatherAndDensityMatchPhotoshop() throws {
+    for label in ["L-Feather", "L-Feather2p25", "L-Feather3p5", "L-Density",
+      "L-Live", "Hole-Live50", "Needle-Live17"] {
+      let reference = try fixture("Adobe-Feather-Baked-16-\(label)")
+      let referenceMask = try XCTUnwrap(reference.layers.first { $0.name == "Owned outer folder" })
+      var source = try fixture("Adobe-Feather-Editable-16-\(label)")
+      let index = try XCTUnwrap(source.layers.firstIndex { $0.name == referenceMask.name })
+      let captured = try XCTUnwrap(source.layers[index].vectorMask)
+      // Exercise generation from the native path rather than only reading
+      // the unfiltered Photoshop mask channel.
+      source.layers[index].vectorMask?.importedCoverage = nil
+      let folder = source.layers[index]
+      let parameters = try PSDMaskExport.plan(for: folder, in: source).data
+      let expectedFlags = (captured.density == 1 ? 0 : 4) | (captured.feather == 0 ? 0 : 8)
+      XCTAssertEqual(Int(parameters[18]), expectedFlags, label)
+      XCTAssertEqual(parameters.count, expectedFlags == 4 ? 20 : 28, label)
+      let settings = try XCTUnwrap(PSDMaskRecord.read(parameters))
+      XCTAssertEqual(Int(settings.vectorDensity), Int((captured.density * 255).rounded()), label)
+      XCTAssertEqual(settings.vectorFeather, captured.feather, label)
+      let restored = try NativeArchive.decode(NativeArchive.encode(source))
+      XCTAssertEqual(restored, source)
+      var baked = restored
+      try VectorRasterizer.rasterizeMasks(in: restored, layerIDs: [folder.id]).apply(to: &baked)
+      for format in [PSDFileFormat.psd, .psb] {
+        let file = try PSDCodec.writeRasterLayers(baked, compression: .raw, format: format)
+        let reopened = try PSDCodec.readPaged(file)
+        let mask = try XCTUnwrap(reopened.layers.first { $0.name == folder.name })
+        XCTAssertNil(mask.vectorMask)
+        XCTAssertEqual(mask.maskProperties, referenceMask.maskProperties, label)
+        XCTAssertEqual(try mask.mask?.rgbaData(depth: .u16), try referenceMask.mask?.rgbaData(depth: .u16), label)
+      }
+    }
+  }
+
+  func testRGB32FolderWritesOnlyTheEditedVectorSettings() throws {
+    for (label, flags) in [("L-Feather", 8), ("L-Density", 4)] {
+      let source = try fixture("Adobe-Feather-Editable-32-\(label)")
+      let folder = try XCTUnwrap(source.layers.first { $0.name == "Owned outer folder" })
+      let plan = try PSDMaskExport.plan(for: folder, in: source)
+      XCTAssertEqual(plan.channels.map(\.id), [-2])
+      XCTAssertEqual(plan.data.count, flags == 8 ? 28 : 20)
+      XCTAssertEqual(Int(plan.data[18]), flags)
+      for format in [PSDFileFormat.psd, .psb] {
+        let bytes = try PSDCodec.writeRasterLayers(source, compression: .raw, format: format)
+        let reopened = try PSDCodec.readPaged(bytes)
+        XCTAssertEqual(reopened.layers.first { $0.name == folder.name }?.vectorMask, folder.vectorMask)
+      }
+    }
+  }
+
   private func checkFolderMaskExports(_ family: String, _ cases: [String], regenerate: Bool = false) throws {
     let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
       .appendingPathComponent("Fixtures/PSDSelectionMasks")

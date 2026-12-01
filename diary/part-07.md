@@ -109,13 +109,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:966 -->
+<!-- current-status-step:967 -->
 
-Photato preserves editable vector-mask coverage in supported 16- and 32-bit RGB Pass Through folders.
+Photato matches the measured RGB16 Density and Feather samples on Pass Through folder vector masks.
 
-The renderer uses the matching working-grid conversion for each RGB depth. PSD and PSB retain the vector path and mask-channel declarations, and Rasterize Vector Mask keeps the proper raster-mask bounds. Native editing and the authenticated Photato API share the transaction and Undo. The optimized builds matched all 432 earlier RGB8 comparisons, and matched all merged Float32 words in the 16 unfeathered RGB32 comparisons.
+PSD and PSB keep the edited mask settings and exact samples in 200 RGB16 comparisons. Rasterize Vector Mask uses the matching working-grid rounding and the native and authenticated paths share Undo. Across the profile replays, 24 RGB16 and 16 RGB32 merged images match every compared component. The earlier 432 RGB8 comparisons also passed on both architectures.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-966) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_966.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-967) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_967.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1287,5 +1287,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 964 | [Preserve editable overlapping rectangular folder masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-964) |
 | 2026-11-30 | 965 | [Preserve editable L, U and stepped folder masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-965) |
 | 2026-11-30 | 966 | [Preserve editable deep RGB folder masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-966) |
+| 2026-11-30 | 967 | [Match RGB16 folder-mask Density and Feather](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-967) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

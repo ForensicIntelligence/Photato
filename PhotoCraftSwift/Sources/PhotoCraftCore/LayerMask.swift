@@ -59,6 +59,7 @@ public struct MaskSampler: Sendable {
   private let sourceToDocument: Transform2D
   private let inverse: Transform2D
   private let properties: MaskProperties
+  private let usesRGB16VectorDensity: Bool
 
   /// Vector coverage has an independent footprint in document coordinates.
   package init(vectorCoverage source: Surface, mask vector: VectorMask, x: Int, y: Int,
@@ -71,8 +72,11 @@ public struct MaskSampler: Sendable {
     self.properties = properties
     mask = source
     sourceToDocument = .translation(Double(x), Double(y))
+    usesRGB16VectorDensity = source.depth == .u16
+    let integerDepth: PixelDepth? = usesRGB16VectorDensity ? .u16 : (rgb8 ? .u8 : nil)
     let result = vector.feather > 0
-      ? FeatheredMask(vectorPlane: FeatherSamplePlane(source), radius: vector.feather, outside: outside, rgb8: rgb8)
+      ? FeatheredMask(vectorPlane: FeatherSamplePlane(source), radius: vector.feather,
+        outside: outside, integerDepth: integerDepth)
       : nil
     feathered = result
     inverse = .translation(-Double(x) - Double(result?.origin.x ?? 0), -Double(y) - Double(result?.origin.y ?? 0))
@@ -84,6 +88,7 @@ public struct MaskSampler: Sendable {
   ) throws {
     guard let source = layer.mask else { throw CraftError.invalid("Layer has no mask.") }
     properties = layer.effectiveMaskProperties
+    usesRGB16VectorDensity = false
     try properties.validate(featherRange: usesLayerFeather ? MaskProperties.layerFeatherRange : MaskProperties.filterFeatherRange)
     mask = source
     sourceToDocument = layer.maskCoordinateTransform
@@ -166,7 +171,22 @@ public struct MaskSampler: Sendable {
     // Full density is an identity operation. Subtracting twice from white
     // changes Float32 mask samples and therefore the resulting RGB32 composite.
     if properties.density == 1 { return v }
+    if usesRGB16VectorDensity { return Self.rgb16VectorDensity(v, density: properties.density) }
     return 1 - properties.density * (1 - v)
+  }
+
+  /// Interpolate between stored density values eight working units apart.
+  /// Knot values round halfway down and interpolation rounds halfway up.
+  @inline(__always) package static func rgb16VectorDensity(_ sample: Float, density: Float) -> Float {
+    if density == 1 { return sample }
+    let maximum = 32768
+    let value = NormalLayerComposite.working(sample, depth: .u16)
+    let opacity = NormalLayerComposite.clippingOpacity(density, depth: .u16)
+    let lower = value & ~7
+    let first = (lower * opacity + 16383) / maximum
+    let next = ((lower + 8) * opacity + 16383) / maximum
+    let covered = maximum - opacity + first + ((next - first) * (value - lower) + 4) / 8
+    return NormalLayerComposite.normalized(covered, depth: .u16)
   }
 
   package struct FeatherRegion: Sendable {
