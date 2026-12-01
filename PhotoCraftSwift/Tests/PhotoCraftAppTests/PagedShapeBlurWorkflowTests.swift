@@ -1,0 +1,79 @@
+import AppKit
+import XCTest
+import PhotoCraftCore
+import PhotoCraftImaging
+@testable import PhotoCraft
+
+final class PagedShapeBlurWorkflowTests: XCTestCase {
+  @MainActor func testLargeShapeBlurCanPreviewAndCommitNativeAndHTTPOnRasterAndSmartLayers() async throws {
+    let limit = Surface.maxDimension
+    let center = limit / 2
+    var initial = try CraftDocument(width: limit, height: limit, depth: .u16)
+    var pixels = try Surface(width: limit, height: limit, depth: .u16, fill: .white)
+    pixels.setPixel(x: center, y: center, .black)
+    initial.layers[0].content = .raster(pixels)
+    let path = VectorPath(components: [.init(knots: [PathPoint(0, 0), .init(1, 0), .init(1, 1), .init(0, 1)]
+      .map { PathKnot($0) }, closed: true)])
+    let shape = ShapePreset(name: "Owned square", path: path)
+    let library = ShapeLibrary()
+    try library.add(shape)
+    var smart = initial
+    try SmartObjectIO.convert(in: initial, selected: [initial.layers[0].id]).apply(to: &smart)
+    let helper = AutomationTests()
+    try await helper.withService(pressedMouseButtons: { 0 }) { service, shared in
+      for source in [initial, smart] {
+        let id = source.layers[0].id
+        let native = EditorStore(document: source, shapes: library)
+        defer { native.renderTask?.cancel(); native.cancelFilter() }
+        native.updateViewport(size: CGSize(width: 360, height: 240), backingScale: 1)
+        XCTAssertTrue(native.canBeginFilterKind(.shapeBlur))
+        native.beginFilter(.shapeBlur)
+        let model = ClassicDetailWorkspace()
+        native.classicDetailWorkspace = model
+        await model.prepare(document: source, draft: try XCTUnwrap(native.filterDraft))
+        XCTAssertTrue(model.ready, model.error ?? "")
+        try model.chooseShape(shape)
+        model.update { $0.classicDetail?.radius = 5 }
+        await model.task?.value
+        XCTAssertTrue(model.ready, model.error ?? "")
+        XCTAssertEqual(model.image?.width, 2048)
+        XCTAssertEqual(native.document, source)
+        let filter = model.filter
+        native.filterDraft?.filter = filter
+        model.close()
+        native.commitFilter()
+        await native.geometryTask?.value
+        XCTAssertNil(native.error)
+        XCTAssertEqual(native.session.undoStack.count, 1)
+        native.renderTask?.cancel()
+
+        shared.store.session = EditorSession(document: source)
+        shared.store.updateViewport(size: CGSize(width: 360, height: 240), backingScale: 1)
+        try service.share(shared)
+        let status = try await helper.edit(service, shared, "filter.apply",
+          ["layerID": id.uuidString, "filter": filter.apiState], timeout: 45)
+        XCTAssertEqual(status, 200)
+        shared.store.renderTask?.cancel()
+
+        if source.layers[0].smartObject != nil {
+          let apiLayer = shared.store.document.layers[0]
+          XCTAssertEqual(apiLayer.content, source.layers[0].content)
+          XCTAssertEqual(apiLayer.smartFilters?.filters.map(\.filter), [filter])
+          let apiResult = try SmartFilterEngine.renderedLayer(apiLayer, in: shared.store.document)
+          let nativeResult = try SmartFilterEngine.renderedLayer(native.document.layers[0], in: native.document)
+          XCTAssertEqual(apiResult.content, nativeResult.content)
+        } else {
+          XCTAssertEqual(shared.store.document, native.document)
+        }
+        let displayed = try SmartFilterEngine.renderedLayer(native.document.layers[0], in: native.document)
+        guard case .raster(let result) = displayed.content else { return XCTFail("Expected a rendered layer") }
+        let sample = result.pixel(x: center - displayed.x, y: center - displayed.y)
+        XCTAssertGreaterThan(sample.r, 0.98)
+        XCTAssertLessThan(sample.r, 1)
+        let undo = try await helper.edit(service, shared, "history.undo", timeout: 45)
+        XCTAssertEqual(undo, 200)
+        XCTAssertEqual(shared.store.document, source)
+      }
+    }
+  }
+}

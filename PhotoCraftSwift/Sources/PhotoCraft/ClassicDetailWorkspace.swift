@@ -52,7 +52,15 @@ import UniformTypeIdentifiers
       do { try await Task.sleep(for:.milliseconds(80))
         let worker=Task.detached(priority:.userInitiated) { ()throws->(CGImage,CGImage?) in
           var edited=document;try request.command(in:document).apply(to:&edited)
-          return (try ColorManagement.displayImage(Renderer.composite(edited),in:document),needOriginal ? try ColorManagement.displayImage(Renderer.composite(document),in:document):nil)
+          func preview(_ state: CraftDocument) throws -> CGImage {
+            let composite = try Renderer.composite(state)
+            if request.filter.kind == .shapeBlur && state.width > RasterFilterEngine.maximumPixels / state.height {
+              let overview = try RasterPreviewRequest.overview(width: state.width, height: state.height)
+              return try ColorManagement.displayImage(overview.reducing(composite), in: state)
+            }
+            return try ColorManagement.displayImage(composite, in: state)
+          }
+          return (try preview(edited), needOriginal ? try preview(document) : nil)
         }
         let result=try await withTaskCancellationHandler { try await worker.value } onCancel:{worker.cancel()};try Task.checkCancellation()
         guard let self,!self.closed,self.generation==token else{return};self.image=result.0;if let image=result.1 { self.originalImage=image };self.rendering=false

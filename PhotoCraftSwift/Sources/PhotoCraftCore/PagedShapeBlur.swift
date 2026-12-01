@@ -1,0 +1,165 @@
+import Foundation
+
+/// Run the same kernel on bounded raster patches, keeping the true input edge
+/// outside each patch. Sparse tiles outside the kernel's reach remain implicit.
+enum PagedShapeBlur {
+  static func render(_ source: Surface, settings: ClassicDetailSettings, area: IntRect) throws -> Surface {
+    guard area.width > 0, area.height > 0 else { return source }
+    let canvas = IntRect(x: 0, y: 0, width: source.width, height: source.height)
+    let stencil = try ClassicDetailEngine.ShapeStencil(settings)
+    let linear = source.colorEncoding == .linearRGB
+    func stored(_ surface: Surface, _ x: Int = 0, _ y: Int = 0) -> Pixel {
+      linear ? surface.linearPixel(x: x, y: y) : surface.pixel(x: x, y: y)
+    }
+
+    let unit = try source.reframedImplicitValue(width: 1, height: 1)
+    let filtered = try ClassicDetailEngine.render(unit, kind: .shapeBlur, settings: settings,
+      area: nil, shapeStencil: stencil)
+    let sourceDefault = stored(unit)
+    let blurDefault = stored(filtered)
+    let resultDefault = area == canvas ? blurDefault : sourceDefault
+    let affected = area != canvas && !blurDefault.hasSameBits(as: sourceDefault) ? [area] : []
+    let template = try source.reframedImplicitValue(width: source.width, height: source.height,
+      sample: resultDefault, linear: linear)
+    let builder = try Surface.PagedBuilder(template: template)
+    let tiles = neighboringTileKeys(source, radius: stencil.radius)
+    for rect in PagedSmartFilterStorage.patchRegions(width: source.width, height: source.height,
+      tileKeys: tiles, rectangles: affected)
+    {
+      try Task.checkCancellation()
+      let output = intersection(rect, area)
+      var patch = try source.cropped(to: rect)
+      if output.width > 0, output.height > 0 {
+        let halo = IntRect(x: output.x - stencil.radius, y: output.y - stencil.radius,
+          width: output.width + 2 * stencil.radius, height: output.height + 2 * stencil.radius)
+          .clipped(toWidth: source.width, height: source.height)
+        if source.hasStoredTiles(in: halo) {
+          let input = try source.cropped(to: halo)
+          let local = IntRect(x: output.x - halo.x, y: output.y - halo.y, width: output.width, height: output.height)
+          let samples = try ClassicDetailEngine.render(input, kind: .shapeBlur, settings: settings,
+            area: local, shapeStencil: stencil)
+          for y in output.y..<(output.y + output.height) {
+            try Task.checkCancellation()
+            for x in output.x..<(output.x + output.width) {
+              store(stored(samples, x - halo.x, y - halo.y), x - rect.x, y - rect.y, in: &patch, linear: linear)
+            }
+          }
+        } else if output == rect {
+          patch = try filtered.reframedImplicitValue(width: rect.width, height: rect.height)
+        } else {
+          for y in output.y..<(output.y + output.height) {
+            try Task.checkCancellation()
+            for x in output.x..<(output.x + output.width) {
+              store(blurDefault, x - rect.x, y - rect.y, in: &patch, linear: linear)
+            }
+          }
+        }
+      }
+      try builder.append(patch, atX: rect.x, atY: rect.y)
+    }
+    try Task.checkCancellation()
+    return try builder.finish()
+  }
+
+  static func apply(_ settings: ClassicDetailSettings, source: Surface, layerID: UUID, index: Int,
+    document: inout CraftDocument) throws
+  {
+    let original = document
+    var layer = original.layers[index]
+    let canvas = IntRect(x: 0, y: 0, width: original.width, height: original.height)
+    let selected = original.selectionMask?.bounds ?? original.selection
+    if original.selectionMask != nil && selected == nil { return }
+    let area = intersection(canvas, selected ?? canvas)
+    guard area.width > 0, area.height > 0 else { return }
+    let extent = try SmartFilterEngine.renderBounds(layer, in: original, allowPagedRaster: true)
+    let mapped: Surface
+    if let offset = layer.coordinateTransform.integralTranslation,
+      layer.sourceProjection == nil, layer.nativeMode == nil {
+      mapped = try source.reframedExactly(bounds: IntRect(x: extent.x - offset.x, y: extent.y - offset.y,
+        width: extent.width, height: extent.height), fill: .clear)
+    } else {
+      mapped = try RasterGeometry.render(source, transform: layer.coordinateTransform,
+        bounds: extent, method: .bicubic, clampEdges: false)
+    }
+    let localArea = IntRect(x: area.x - extent.x, y: area.y - extent.y, width: area.width, height: area.height)
+    let filtered = try ClassicDetailEngine.render(mapped, kind: .shapeBlur, settings: settings, area: localArea)
+    if filtered == mapped { return }
+
+    let protect = original.isTransparencyLocked(layerID)
+    let changed = try ClonePainter.paintTarget(mask: false, bounds: area, on: &layer,
+      clipping: area, preserveTransparency: protect, pagedStorage: true) { pixels, transform, _ in
+      let inverse = try transform.inverted()
+      let local = IntRect(x: 0, y: 0, width: pixels.width, height: pixels.height)
+      let projection = inverse * .translation(Double(extent.x), Double(extent.y))
+      let placed: Surface
+      if let shift = projection.integralTranslation {
+        placed = try filtered.reframedExactly(bounds: IntRect(x: -shift.x, y: -shift.y,
+          width: local.width, height: local.height), fill: .clear)
+      } else {
+        placed = try RasterGeometry.render(filtered, transform: projection, bounds: local, method: .nearest)
+      }
+
+      let useLinear = pixels.depth == .f32 && pixels.colorEncoding != .linearRGB
+      func blend(_ a: Pixel, _ b: Pixel, _ coverage: Float) -> Pixel {
+        if coverage <= 0 || (protect && a.a == 0) { return a }
+        let before = useLinear ? SRGBTransfer.linear(a) : a
+        var after = useLinear ? SRGBTransfer.linear(b) : b
+        if protect { after.a = before.a }
+        let value = coverage >= 1 ? after : before.mixing(after, coverage: coverage)
+        return value.hasSameBits(as: before) ? a : (useLinear ? SRGBTransfer.encoded(value) : value)
+      }
+
+      let coverage: Surface
+      if let mask = original.selectionMask {
+        coverage = try mask.coverageSurface()
+      } else {
+        coverage = try Surface.rectangularCoverage(width: canvas.width, height: canvas.height, rectangle: area)
+      }
+      let placedCoverage: Surface
+      if transform == .identity && pixels.width == canvas.width && pixels.height == canvas.height {
+        placedCoverage = coverage
+      } else {
+        placedCoverage = try RasterGeometry.renderChannel(coverage, transform: inverse, bounds: local, method: .nearest)
+      }
+      let implicitCoverage = placedCoverage.defaultPixel.r
+      let result = try PagedSmartFilterStorage.combine(pixels, placed, pointwise: true,
+        extraSources: [placedCoverage], useStoredSamples: true, implicitOperation: { blend($0, $1, implicitCoverage) }
+      ) { a, b, x, y in
+        blend(a, b, placedCoverage.pixel(x: x, y: y).r)
+      }
+      if result == pixels { return false }
+      pixels = result
+      return true
+    }
+    if changed, selected == nil, !protect, layer.affine == nil, layer.sourceProjection == nil,
+      layer.nativeMode == nil, document.depth == .u16, settings.kernel != nil {
+      try LayerLayout.trimRasterStorage(&layer, preservingHiddenRGB: true)
+    }
+    try Task.checkCancellation()
+    document.layers[index] = layer
+  }
+
+  private static func neighboringTileKeys(_ source: Surface, radius: Int) -> [AnySequence<Int>] {
+    let side = Surface.tileSide
+    let columns = (source.width + side - 1) / side
+    let rows = (source.height + side - 1) / side
+    let distance = (radius + side - 1) / side
+    return (-distance...distance).flatMap { dy in (-distance...distance).map { dx in
+      AnySequence(source.storedTileKeys.lazy.compactMap { key -> Int? in
+        let x = key % columns + dx, y = key / columns + dy
+        return x >= 0 && x < columns && y >= 0 && y < rows ? y * columns + x : nil
+      })
+    }}
+  }
+
+  private static func intersection(_ a: IntRect, _ b: IntRect) -> IntRect {
+    let x = max(a.x, b.x), y = max(a.y, b.y)
+    return IntRect(x: x, y: y, width: max(0, min(a.x + a.width, b.x + b.width) - x),
+      height: max(0, min(a.y + a.height, b.y + b.height) - y))
+  }
+
+  private static func store(_ pixel: Pixel, _ x: Int, _ y: Int, in image: inout Surface, linear: Bool) {
+    if linear { image.setLinearPixel(x: x, y: y, pixel) }
+    else { image.setPixel(x: x, y: y, pixel) }
+  }
+}

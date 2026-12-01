@@ -1,0 +1,71 @@
+import XCTest
+@testable import PhotoCraftCore
+
+final class PagedShapeBlurTests: XCTestCase {
+  func testShapeBlurPatchesMatchDenseAtDocumentAndTileEdges() throws {
+    let vertices = [PathPoint(0, 0), .init(1, 0), .init(1, 1), .init(0, 1)]
+    let kernel = try ShapeBlurKernel(name: "Owned square",
+      path: .init(components: [.init(knots: vertices.map { PathKnot($0) }, closed: true)]))
+    let area = IntRect(x: 0, y: 27, width: 129, height: 91)
+    for depth in PixelDepth.allCases {
+      let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+      var source = try Surface(width: 143, height: 135, depth: depth,
+        fill: Pixel(0.125, 0.3125, 0.75, 0.75), colorEncoding: encoding)
+      for (i, point) in [(0, 36), (63, 63), (64, 64), (127, 88), (142, 70)].enumerated() {
+        let value = Pixel(Float(i) / 8, 0.625, 0.0625, Float(i) / 4)
+        if depth == .f32 { source.setLinearPixel(x: point.0, y: point.1, value) }
+        else { source.setPixel(x: point.0, y: point.1, value) }
+      }
+      for custom in [false, true] {
+        var settings = ClassicDetailSettings(kind: .shapeBlur)
+        settings.radius = 9
+        settings.kernel = custom ? kernel : nil
+        let normal = try ClassicDetailEngine.render(source, kind: .shapeBlur, settings: settings, area: area)
+        let paged = try PagedShapeBlur.render(source, settings: settings, area: area)
+        XCTAssertEqual(try paged.rgbaData(depth: depth, colorEncoding: encoding),
+          try normal.rgbaData(depth: depth, colorEncoding: encoding), "(depth), custom (custom)")
+      }
+    }
+  }
+
+  func testMaximumShapeBlurUsesCrossTileHaloAndSoftSelection() throws {
+    let size = Surface.maxDimension
+    var source = try Surface(width: size, height: size, depth: .u16, fill: .white)
+    source.setPixel(x: 63, y: 62, .black)
+    source.setPixel(x: 124, y: 60, Pixel(0.25, 0.5, 0.125, 0.75))
+    let kernel = try ShapeBlurKernel(name: "Owned square",
+      path: .init(components: [.init(knots: [PathPoint(0, 0), .init(1, 0), .init(1, 1), .init(0, 1)]
+        .map { PathKnot($0) }, closed: true)]))
+    var settings = ClassicDetailSettings(kind: .shapeBlur)
+    settings.radius = 69
+    settings.kernel = kernel
+    let sample = IntRect(x: 67, y: 59, width: 12, height: 9)
+    let reference = try ClassicDetailEngine.render(
+      source.cropped(to: .init(x: 0, y: 0, width: 160, height: 146)),
+      kind: .shapeBlur, settings: settings, area: sample)
+    var document = try CraftDocument(width: size, height: size, depth: .u16)
+    document.layers[0].content = .raster(source)
+    var coverage = try Surface.rectangularCoverage(width: size, height: size, rectangle: sample)
+    coverage.setPixel(x: 68, y: 60, Pixel(0.5, 0.5, 0.5))
+    let mask = try SelectionMask(coverage: coverage)
+    document.setCoverageSelection(mask)
+    var filter = RasterFilter(.shapeBlur)
+    filter.classicDetail = settings
+    try RasterFilterEngine.apply(filter, to: document.layers[0].id, in: &document)
+    XCTAssertEqual(document.selectionMask, mask)
+    guard case .raster(let result) = document.layers[0].content else { return XCTFail("Expected raster") }
+    XCTAssertEqual(result.width, size)
+    XCTAssertEqual(result.height, size)
+    XCTAssertLessThan(result.tileCount, 12)
+    for y in 57..<70 {
+      for x in 65..<82 {
+        let before = source.pixel(x: x, y: y)
+        let weight = mask.coverage(x: x, y: y)
+        let expected = weight > 0
+          ? before.mixing(reference.pixel(x: x, y: y), coverage: weight).quantized(.u16) : before
+        XCTAssertEqual(result.pixel(x: x, y: y), expected)
+      }
+    }
+    XCTAssertEqual(result.pixel(x: size - 1, y: size - 1), .white)
+  }
+}

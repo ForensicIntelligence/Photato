@@ -101,13 +101,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:972 -->
+<!-- current-status-step:973 -->
 
-Photato uses Photoshop’s measured RGB16 arithmetic for custom Shape Blur.
+Shape Blur now runs on paged RGB documents.
 
-Both optimized slices matched every editable and merged sample on the four owned concave L captures with opaque, transparent and sparse transparent inputs. The measured five-pixel preset also preserves editable layer bounds and hidden-colour handling. The native chooser, authenticated filter command, PSD and PSB output and Undo use the same operation.
+The independent Photoshop 27.2.0 comparison matched all 12,590,081 editable RGB16 pixels on each optimized Mac slice, including the 103 changed pixels. The source was an owned 4,097 × 3,073 opaque impulse with a five-pixel concave L. The native filter and authenticated API were also tested on a sparse 300,000 × 300,000 canvas. The tests cover a raster layer, an editable Smart Filter, Undo and a soft selection.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-972) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_972.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-973) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_973.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1285,5 +1285,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 970 | [Match six more RGB32 folder-mask feather radii](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-970) |
 | 2026-11-30 | 971 | [Preserve RGB32 folder mask settings when rasterizing](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-971) |
 | 2026-12-01 | 972 | [Match RGB16 custom Shape Blur arithmetic and layer bounds](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-972) |
+| 2026-12-01 | 973 | [Run Shape Blur on paged RGB documents](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-973) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

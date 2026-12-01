@@ -68,56 +68,73 @@ public enum ClassicDetailEngine {
       for i in 0..<10 {let(xi,yi)=points[i],(xj,yj)=points[j];if (yi>v) != (yj>v),u<(xj-xi)*(v-yi)/(yj-yi)+xi {inside.toggle()};j=i};return inside
     }
   }
-  static func shape(_ input:Input,settings s:ClassicDetailSettings,depth:PixelDepth,area b:IntRect)throws->[Sample] {
-    if let kernel=s.kernel {return try customShape(input,kernel:kernel,radius:Int(s.radius),depth:depth,area:b)}
-    let radius=Float(s.radius),r=Int(ceil(radius)),w=input.width,h=input.height
-    var spans=[(dy:Int,lo:Int,hi:Int)](),count=0
-    for dy in -r...r {try Task.checkCancellation();var start:Int?
-      for dx in -r...(r+1) {let hit=dx<=r && shapeInside(Float(dx)/radius,Float(dy)/radius,s.shape)
-        if hit,start==nil {start=dx};if !hit,let lo=start {spans.append((dy,lo,dx-1));count+=dx-lo;start=nil}
-      }
+  struct ShapeStencil {
+    struct Span {
+      var y: Int
+      var low: Int
+      var high: Int
+      var weight: Double
     }
-    if spans.isEmpty {return input.pixels};try budget(b.width*b.height*spans.count)
-    var prefix=[SIMD4<Double>](repeating:.zero,count:(w+1)*h)
-    for y in 0..<h {try Task.checkCancellation();for x in 0..<w {let p=premul(input.get(x,y));prefix[y*(w+1)+x+1]=prefix[y*(w+1)+x]+SIMD4<Double>(Double(p.x),Double(p.y),Double(p.z),Double(p.w))}}
-    func row(_ y:Int,_ lo:Int,_ hi:Int)->SIMD4<Double> {
-      let yy=min(h-1,max(0,y)),a=min(w,max(0,lo)),z=min(w,max(0,hi+1));var sum=prefix[yy*(w+1)+z]-prefix[yy*(w+1)+a]
-      if lo<0 {let p=premul(input.get(0,yy));sum+=SIMD4<Double>(Double(p.x),Double(p.y),Double(p.z),Double(p.w))*Double(max(0,min(hi+1,0)-lo))}
-      if hi>=w {let p=premul(input.get(w-1,yy));sum+=SIMD4<Double>(Double(p.x),Double(p.y),Double(p.z),Double(p.w))*Double(hi-max(lo,w)+1)}
-      return sum
-    }
-    var result=input.pixels
-    for y in b.y..<(b.y+b.height){try Task.checkCancellation();for x in b.x..<(b.x+b.width){var acc=SIMD4<Double>.zero;for span in spans {acc+=row(y+span.dy,x+span.lo,x+span.hi)};acc/=Double(count);result[y*w+x]=straight(Sample(Float(acc.x),Float(acc.y),Float(acc.z),Float(acc.w)))}}
-    return result
-  }
-  static func customShape(_ input: Input, kernel: ShapeBlurKernel, radius: Int,
-    depth: PixelDepth, area: IntRect) throws -> [Sample]
-  {
-    let side = 2 * radius + 1
-    let width = input.width, height = input.height
-    try budget(side * side * max(1, kernel.path.knotCount))
-    let coverage = try kernel.coverage(radius: radius)
-    var spans = [(dy: Int, lo: Int, hi: Int, weight: Double)]()
-    var totalWeight = 0
-    for y in 0..<side {
-      try Task.checkCancellation()
-      var x = 0
-      while x < side {
-        let start = x, value = coverage[y * side + x]
-        x += 1
-        while x < side && coverage[y * side + x] == value { x += 1 }
-        if value > 0 {
-          spans.append((y - radius, start - radius, x - 1 - radius, Double(value)))
-          totalWeight += Int(value) * (x - start)
+    let radius: Int
+    let spans: [Span]
+    let totalWeight: Int
+    let custom: Bool
+
+    init(_ settings: ClassicDetailSettings) throws {
+      let radius = Int(settings.radius)
+      self.radius = radius
+      custom = settings.kernel != nil
+      var spans: [Span] = []
+      var totalWeight = 0
+      if let kernel = settings.kernel {
+        let side = 2 * radius + 1
+        try budget(side * side * max(1, kernel.path.knotCount))
+        let coverage = try kernel.coverage(radius: radius)
+        for y in 0..<side {
+          try Task.checkCancellation()
+          var x = 0
+          while x < side {
+            let start = x, value = coverage[y * side + x]
+            x += 1
+            while x < side && coverage[y * side + x] == value { x += 1 }
+            if value > 0 {
+              // Read the flipped kernel while keeping the original summation order.
+              spans.append(Span(y: radius - y, low: radius - x + 1,
+                high: radius - start, weight: Double(value)))
+              totalWeight += Int(value) * (x - start)
+            }
+          }
+        }
+      } else {
+        let radiusFloat = Float(radius)
+        for y in -radius...radius {
+          try Task.checkCancellation()
+          var first: Int?
+          for x in -radius...(radius + 1) {
+            let inside = x <= radius && shapeInside(Float(x) / radiusFloat, Float(y) / radiusFloat, settings.shape)
+            if inside, first == nil { first = x }
+            if !inside, let low = first {
+              spans.append(Span(y: y, low: low, high: x - 1, weight: 1))
+              totalWeight += x - low
+              first = nil
+            }
+          }
         }
       }
+      self.spans = spans
+      self.totalWeight = totalWeight
     }
-    try budget(area.width * area.height * spans.count)
+  }
+
+  static func shape(_ input: Input, stencil: ShapeStencil, depth: PixelDepth, area: IntRect) throws -> [Sample] {
+    let width = input.width, height = input.height
+    guard stencil.totalWeight > 0 else { return input.pixels }
+    try budget(area.width * area.height * stencil.spans.count)
 
     // RGB16 composites on a 0...32768 grid. Premultiply there before
     // summing, round the filtered alpha and color, then divide by alpha.
     // Double holds these bounded integer sums exactly and also serves RGB8 and RGB32.
-    let usesWorkingGrid = depth == .u16
+    let usesWorkingGrid = depth == .u16 && stencil.custom
     func premultiplied(_ p: Sample) -> SIMD4<Double> {
       if !usesWorkingGrid {
         return SIMD4<Double>(premul(p))
@@ -132,12 +149,12 @@ public enum ClassicDetailEngine {
 
     func output(_ sum: SIMD4<Double>) -> Sample {
       if !usesWorkingGrid {
-        return straight(Sample(sum / Double(totalWeight)))
+        return straight(Sample(sum / Double(stencil.totalWeight)))
       }
-      let roundedAlpha = (Int(sum.w) + totalWeight / 2) / totalWeight
+      let roundedAlpha = (Int(sum.w) + stencil.totalWeight / 2) / stencil.totalWeight
       guard roundedAlpha > 0 else { return .zero }
       func channel(_ value: Double) -> Float {
-        let average = (Int(value) + totalWeight / 2) / totalWeight
+        let average = (Int(value) + stencil.totalWeight / 2) / stencil.totalWeight
         let unassociated = min(32768, (average * 32768 + roundedAlpha / 2) / roundedAlpha)
         return NormalLayerComposite.normalized(unassociated, depth: .u16)
       }
@@ -171,15 +188,16 @@ public enum ClassicDetailEngine {
       try Task.checkCancellation()
       for x in area.x..<(area.x + area.width) {
         var sum = SIMD4<Double>.zero
-        // Convolution preserves the kernel's orientation around an impulse.
-        for span in spans {
-          sum += row(y - span.dy, x - span.hi, x - span.lo) * span.weight
+        for span in stencil.spans {
+          let values = row(y + span.y, x + span.low, x + span.high)
+          sum += stencil.custom ? values * span.weight : values
         }
         result[y * width + x] = output(sum)
       }
     }
     return result
   }
+
   static func smart(_ input:Input,settings s:ClassicDetailSettings,area b:IntRect)throws->[Sample] {
     let r=Float(s.radius),ri=Int(ceil(r)),t=Float(s.threshold)/255,target=s.quality == .low ? 4:s.quality == .medium ? 7:12,step=max(1,(ri+target-1)/target)
     var offsets=[(Int,Int)]();for dy in stride(from:-ri,through:ri,by:step){for dx in stride(from:-ri,through:ri,by:step) where Float(dx*dx+dy*dy)<=r*r+0.5{offsets.append((dx,dy))}}
@@ -235,10 +253,17 @@ public enum ClassicDetailEngine {
     }};return result
   }
   public static func render(_ source:Surface,kind:RasterFilter.Kind,settings s:ClassicDetailSettings,area:IntRect?=nil)throws->Surface {
+    try render(source, kind: kind, settings: s, area: area, shapeStencil: nil)
+  }
+  static func render(_ source:Surface,kind:RasterFilter.Kind,settings s:ClassicDetailSettings,area:IntRect?,
+    shapeStencil: ShapeStencil?)throws->Surface {
     try s.validate(kind:kind)
     guard ClassicDetailSettings.depths(kind).contains(source.depth) else {throw CraftError.unsupported("\(kind.title) is unavailable at this document depth.")}
     let w=source.width,h=source.height,b=(area ?? IntRect(x:0,y:0,width:w,height:h)).clipped(toWidth:w,height:h),linear=source.depth == .f32
     if kind == .blurMore { return try BlurMoreEngine.render(source, area: b) }
+    if kind == .shapeBlur && w > RasterFilterEngine.maximumPixels / h {
+      return try PagedShapeBlur.render(source, settings: s, area: b)
+    }
     guard w<=RasterFilterEngine.maximumPixels/h else{throw CraftError.unsupported("This filter supports up to8,388,608 pixels.")};if b.width==0 || b.height==0{return source}
     var pixels=[Sample]();pixels.reserveCapacity(w*h)
     for y in 0..<h{try Task.checkCancellation();for x in 0..<w{let p=linear ? source.linearPixel(x:x,y:y):source.pixel(x:x,y:y);guard p.isFinite,max(abs(p.r),max(abs(p.g),abs(p.b)))<=1e12 else {throw CraftError.invalid("Filter input exceeds the supported numeric range.")};pixels.append(Sample(p.r,p.g,p.b,p.a))}}
@@ -250,7 +275,7 @@ public enum ClassicDetailEngine {
       let blur=try gaussian(input,radius:radius);output=input.pixels
       for i in output.indices{if i%w==0{try Task.checkCancellation()};if output[i].w<=0{continue};for c in 0..<3{let d=output[i][c]-blur[i][c];if abs(d)+1e-6>=t{output[i][c]+=k*d}}}
     case .radialBlur:output=try radial(input,settings:s,area:b)
-    case .shapeBlur:output=try shape(input,settings:s,depth:source.depth,area:b)
+    case .shapeBlur:output=try shape(input,stencil:shapeStencil ?? ShapeStencil(s),depth:source.depth,area:b)
     case .smartBlur:output=try smart(input,settings:s,area:b)
     case .surfaceBlur,.despeckle:output=try surface(input,radius:kind == .despeckle ? 2:Int(s.radius),threshold:kind == .despeckle ? 12:Float(s.threshold),depth:source.depth,area:b)
     case .median,.dustAndScratches:output=try median(input,radius:Int(s.radius),threshold:kind == .median ? nil:Float(s.threshold)/255,depth:source.depth,area:b)

@@ -2,7 +2,7 @@ import Foundation
 
 public enum RasterFilterEngine {
   public static let maximumPixels = 8_388_608
-  public static var pagedFilterKinds:[RasterFilter.Kind] {PagedRasterFilters.kinds + [.blurMore]}
+  public static var pagedFilterKinds:[RasterFilter.Kind] {PagedRasterFilters.kinds + [.blurMore, .shapeBlur]}
   public static var maximumPagedScratchPlaneBytes:Int {PagedRasterFilters.maximumPlaneBytes}
   typealias Sample = SIMD4<Double>
 
@@ -16,6 +16,13 @@ public enum RasterFilterEngine {
     if filter.kind == .blurMore, let settings = filter.classicDetail, document.colorMode == .rgb,
       document.inkMode == nil, document.restrictedMode == nil {
       try BlurMoreEngine.apply(settings, source: source, layerID: layerID, index: index, document: &document)
+      return
+    }
+    if filter.kind == .shapeBlur, let settings = filter.classicDetail, document.colorMode == .rgb,
+      document.inkMode == nil, document.restrictedMode == nil,
+      source.width > maximumPixels / source.height || document.width > maximumPixels / document.height
+    {
+      try PagedShapeBlur.apply(settings, source: source, layerID: layerID, index: index, document: &document)
       return
     }
     if source.width > maximumPixels/source.height {

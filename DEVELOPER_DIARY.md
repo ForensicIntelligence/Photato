@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **972** · The 10 most recent entries, newest first.
+Source build **973** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 973 — Run Shape Blur on paged RGB documents
+
+Shape Blur now runs on paged RGB documents.
+
+The independent Photoshop 27.2.0 comparison matched all 12,590,081 editable RGB16 pixels on each optimized Mac slice, including the 103 changed pixels. The source was an owned 4,097 × 3,073 opaque impulse with a five-pixel concave L. The native filter and authenticated API were also tested on a sparse 300,000 × 300,000 canvas. The tests cover a raster layer, an editable Smart Filter, Undo and a soft selection.
+
+The large-document sheet currently displays a reduced overview. Pixel-scale viewport navigation is being qualified separately. The earlier strict triangle and trapezoid differences remain, and fully populated maximum-size layers still need throughput tests.
+
+Both optimized Mac slices passed 966 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `bd455f2750edf269a3688690413dfb85d7bb577de813d7e8f1e4fb5b8d4fe71f`.
+
+**Development progress.** 25d 11h 42m 54s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-973) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_973.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-12-01 — Step 972 — Match RGB16 custom Shape Blur arithmetic and layer bounds
 
@@ -129,11 +143,3 @@ Both optimized Mac slices passed 947 selected checks and 368 independent PSD and
 **Development progress.** 25d 8h 56m 13s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-964) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_964.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 963 — Keep white-exterior pixel masks editable on Pass Through folders
-
-A pixel mask created by Hide Selection can keep a white exterior and its own bounds when combined with a folder vector mask. PSD and PSB preserve the separate pixel mask channel alongside the editable vector path.
-
-The 88 independent file comparisons passed. The initial Intel release run reported one Workflow Guide menu-position failure. A targeted rerun passed on both Mac slices. Build 964 includes the white-exterior changes and passed the full selected suite on both slices.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-963) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_964.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
