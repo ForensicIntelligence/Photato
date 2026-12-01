@@ -5,7 +5,10 @@ import Foundation
 package enum PagedShapeBlur {
   /// Render the same patches as the paged commit and return only the visible samples.
   /// Keeping the original patch bounds retains the original Float64 prefix-sum order.
-  package static func preview(_ source: Surface, settings: ClassicDetailSettings, region: IntRect) throws -> Surface {
+  package static func preview(_ source: Surface, settings: ClassicDetailSettings, region: IntRect,
+    selection: IntRect? = nil, selectionMask: SelectionMask? = nil,
+    preserveTransparency: Bool = false) throws -> Surface
+  {
     let canvas = IntRect(x: 0, y: 0, width: source.width, height: source.height)
     guard region.width > 0, region.height > 0, intersection(region, canvas) == region else {
       throw CraftError.invalid("The Shape Blur viewport must lie inside the source.")
@@ -18,9 +21,27 @@ package enum PagedShapeBlur {
     guard aligned.width <= RasterFilterEngine.maximumPixels / aligned.height else {
       throw CraftError.invalid("The Shape Blur viewport exceeds the bounded sample budget.")
     }
-    let rendered = try render(source, settings: settings, area: canvas, window: aligned)
-    return try rendered.cropped(to: IntRect(x: region.x - x, y: region.y - y,
+    let selected = selectionMask?.bounds ?? selection
+    let area = intersection(canvas, selected ?? canvas)
+    let visible = intersection(region, area)
+    if (selectionMask != nil && selected == nil) || visible.width == 0 || visible.height == 0 {
+      return try source.cropped(to: region)
+    }
+    let rendered = try render(source, settings: settings, area: area, window: aligned)
+    let filtered = try rendered.cropped(to: IntRect(x: region.x - x, y: region.y - y,
       width: region.width, height: region.height))
+    guard selected != nil || preserveTransparency else { return filtered }
+
+    let coverage: Surface
+    if let selectionMask {
+      coverage = try selectionMask.coverageSurface(in: region)
+    } else {
+      coverage = try Surface.rectangularCoverage(width: region.width, height: region.height,
+        rectangle: IntRect(x: visible.x - region.x, y: visible.y - region.y,
+          width: visible.width, height: visible.height))
+    }
+    return try blendSelection(source.cropped(to: region), filtered, coverage: coverage,
+      preserveTransparency: preserveTransparency)
   }
 
   static func render(_ source: Surface, settings: ClassicDetailSettings, area: IntRect,
@@ -130,16 +151,6 @@ package enum PagedShapeBlur {
         placed = try RasterGeometry.render(filtered, transform: projection, bounds: local, method: .nearest)
       }
 
-      let useLinear = pixels.depth == .f32 && pixels.colorEncoding != .linearRGB
-      func blend(_ a: Pixel, _ b: Pixel, _ coverage: Float) -> Pixel {
-        if coverage <= 0 || (protect && a.a == 0) { return a }
-        let before = useLinear ? SRGBTransfer.linear(a) : a
-        var after = useLinear ? SRGBTransfer.linear(b) : b
-        if protect { after.a = before.a }
-        let value = coverage >= 1 ? after : before.mixing(after, coverage: coverage)
-        return value.hasSameBits(as: before) ? a : (useLinear ? SRGBTransfer.encoded(value) : value)
-      }
-
       let coverage: Surface
       if let mask = original.selectionMask {
         coverage = try mask.coverageSurface()
@@ -152,29 +163,8 @@ package enum PagedShapeBlur {
       } else {
         placedCoverage = try RasterGeometry.renderChannel(coverage, transform: inverse, bounds: local, method: .nearest)
       }
-      let implicitCoverage = placedCoverage.defaultPixel.r
-      if implicitCoverage == 1, placedCoverage.tileCount == 0, !useLinear,
-        placed.depth == pixels.depth, placed.colorEncoding == pixels.colorEncoding
-      {
-        // A fully selected patch needs no blend. For transparency locks, both
-        // surfaces must be opaque before the rendered alpha can replace the input.
-        let canReplace: Bool
-        if protect {
-          canReplace = try pixels.isOpaque() && placed.isOpaque()
-        } else {
-          canReplace = true
-        }
-        if canReplace {
-          guard placed != pixels else { return false }
-          pixels = placed
-          return true
-        }
-      }
-      let result = try PagedSmartFilterStorage.combine(pixels, placed, pointwise: true,
-        extraSources: [placedCoverage], useStoredSamples: true, implicitOperation: { blend($0, $1, implicitCoverage) }
-      ) { a, b, x, y in
-        blend(a, b, placedCoverage.pixel(x: x, y: y).r)
-      }
+      let result = try blendSelection(pixels, placed, coverage: placedCoverage,
+        preserveTransparency: protect)
       if result == pixels { return false }
       pixels = result
       return true
@@ -185,6 +175,42 @@ package enum PagedShapeBlur {
     }
     try Task.checkCancellation()
     document.layers[index] = layer
+  }
+
+  private static func blendSelection(_ pixels: Surface, _ placed: Surface,
+    coverage: Surface, preserveTransparency: Bool) throws -> Surface
+  {
+    let useLinear = pixels.depth == .f32 && pixels.colorEncoding != .linearRGB
+    func blend(_ a: Pixel, _ b: Pixel, _ coverage: Float) -> Pixel {
+      if coverage <= 0 || (preserveTransparency && a.a == 0) { return a }
+      let before = useLinear ? SRGBTransfer.linear(a) : a
+      var after = useLinear ? SRGBTransfer.linear(b) : b
+      if preserveTransparency { after.a = before.a }
+      let value = coverage >= 1 ? after : before.mixing(after, coverage: coverage)
+      return value.hasSameBits(as: before) ? a : (useLinear ? SRGBTransfer.encoded(value) : value)
+    }
+
+    let implicitCoverage = coverage.defaultPixel.r
+    if implicitCoverage == 1, coverage.tileCount == 0, !useLinear,
+      placed.depth == pixels.depth, placed.colorEncoding == pixels.colorEncoding
+    {
+      // A fully selected patch needs no blend. For transparency locks, both
+      // surfaces must be opaque before the rendered alpha can replace the input.
+      let canReplace: Bool
+      if preserveTransparency {
+        canReplace = try pixels.isOpaque() && placed.isOpaque()
+      } else {
+        canReplace = true
+      }
+      if canReplace {
+        return placed
+      }
+    }
+    return try PagedSmartFilterStorage.combine(pixels, placed, pointwise: true,
+      extraSources: [coverage], useStoredSamples: true, implicitOperation: { blend($0, $1, implicitCoverage) }
+    ) { a, b, x, y in
+      blend(a, b, coverage.pixel(x: x, y: y).r)
+    }
   }
 
   private static func neighboringTileKeys(_ source: Surface, radius: Int) -> [AnySequence<Int>] {

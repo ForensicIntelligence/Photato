@@ -224,4 +224,53 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
       in: large)
     XCTAssertEqual(sparse.image.dataProvider?.data as Data?, expectedSparse.dataProvider?.data as Data?)
   }
+
+  @MainActor func testSelectedShapeBlurShowsVisiblePixelsBeforeCompositing() async throws {
+    let width = 4097, height = 2053
+    let centerX = width / 2, centerY = height / 2
+    var document = try CraftDocument(width: width, height: height, depth: .u16)
+    var pixels = try Surface(width: width, height: height, depth: .u16, fill: .white)
+    for y in (centerY - 8)..<(centerY + 8) {
+      for x in (centerX - 8)..<(centerX + 8) {
+        pixels.setPixel(x: x, y: y, x < centerX ? Pixel(0.15, 0.24, 0.87) : Pixel(0.75, 0.23, 0.12))
+      }
+    }
+    document.layers[0].content = .raster(pixels)
+    let selection = IntRect(x: centerX, y: centerY - 12, width: 26, height: 25)
+    let mask = try SelectionMask.sampledCoverage(width: width, height: height, regions: [selection]) { x, y in
+      if y == centerY { return 0 }
+      return x == centerX ? 96 : 255
+    }
+    XCTAssertFalse(mask.isPaged)
+    document.setCoverageSelection(mask)
+    let draft = FilterDraft(id: document.layers[0].id, filter: RasterFilter(.shapeBlur))
+    let viewport = ShapeBlurPreview()
+    defer { viewport.close() }
+    viewport.prepare(document, showFiltered: true)
+    viewport.updateViewport(size: CGSize(width: 160, height: 128), backingScale: 2)
+    let clock = ContinuousClock()
+    let start = clock.now
+    viewport.beginRender(document: document, draft: draft)
+    await viewport.task?.value
+    let preview = try XCTUnwrap(viewport.detail)
+    let firstTime = start.duration(to: clock.now)
+    XCTAssertTrue(preview.regional)
+    XCTAssertTrue(preview.request.region.contains(centerX, centerY))
+    XCTAssertEqual(viewport.apiState["detailSource"] as? String, "region")
+
+    let fullStart = clock.now
+    var edited = document
+    try draft.command(in: document).apply(to: &edited)
+    let composite = try Renderer.composite(edited)
+    let fullTime = fullStart.duration(to: clock.now)
+    let expected = try ColorManagement.displayImage(preview.request.reducing(composite), in: document)
+    XCTAssertEqual(preview.image.dataProvider?.data as Data?, expected.dataProvider?.data as Data?)
+    XCTAssertEqual(edited.selectionMask, document.selectionMask)
+    let original = try ColorManagement.displayImage(preview.request.reducing(Renderer.composite(document)), in: document)
+    XCTAssertNotEqual(preview.image.dataProvider?.data as Data?, original.dataProvider?.data as Data?)
+    viewport.show(false)
+    await viewport.task?.value
+    XCTAssertEqual(viewport.detail?.image.dataProvider?.data as Data?, original.dataProvider?.data as Data?)
+    print("Selected Shape Blur visible first: \(firstTime). Full filter and composite: \(fullTime).")
+  }
 }

@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 976.** Show visible Shape Blur pixels before the full composite. [Qualification](docs/SOURCE_PUBLICATION_976.md).
+**Source checkpoint 977.** Keep selections in the early Shape Blur preview. [Qualification](docs/SOURCE_PUBLICATION_977.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

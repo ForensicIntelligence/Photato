@@ -93,13 +93,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:976 -->
+<!-- current-status-step:977 -->
 
-Large Shape Blur can show the visible pixels before it finishes the full composite.
+The early Shape Blur preview respects rectangular and graded pixel selections.
 
-On supported single opaque raster layers, the viewport renders the same source pixels and filter halo as the committed edit. The overview continues to render in the background. The authenticated workspace state reports whether the visible samples came from the early region or the finished composite. Both optimized Mac slices again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
+Large aligned RGB raster layers show the selection before the full composite finishes. The viewport reads neighbouring source pixels for the filter halo and applies the same coverage as the committed edit. The new checks compare actual viewport and committed samples including a soft edge and alpha-locked pixels. Both optimized architectures again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-976) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_976.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-977) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_977.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1281,5 +1281,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 974 | [Skip redundant full-coverage Shape Blur blending](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-974) |
 | 2026-12-01 | 975 | [Inspect actual Shape Blur pixels](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-975) |
 | 2026-12-01 | 976 | [Show visible Shape Blur pixels before the full composite](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-976) |
+| 2026-12-01 | 977 | [Keep selections in the early Shape Blur preview](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-977) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

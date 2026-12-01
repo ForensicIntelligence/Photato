@@ -1,3 +1,17 @@
+## 2026-12-01 — Step 977 — Keep selections in the early Shape Blur preview
+
+The early Shape Blur preview respects rectangular and graded pixel selections.
+
+Large aligned RGB raster layers show the selection before the full composite finishes. The viewport reads neighbouring source pixels for the filter halo and applies the same coverage as the committed edit. The new checks compare actual viewport and committed samples including a soft edge and alpha-locked pixels. Both optimized architectures again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
+
+This build still requires a single opaque raster for the early preview. Transparent sources and multilayer previews are in later checkpoints. The earlier strict Photoshop triangle and trapezoid differences remain.
+
+Both optimized Mac slices passed 972 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `d568a41fcc4e533a151eb693bcdb84eff94251c0048b0f8d0c687fbffed24ca1`.
+
+**Development progress.** 25d 13h 0m 0s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-977) · [Qualification](SOURCE_PUBLICATION_977.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-12-01 — Step 976 — Show visible Shape Blur pixels before the full composite
 
 Large Shape Blur can show the visible pixels before it finishes the full composite.
@@ -4819,13 +4833,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:976 -->
+<!-- current-status-step:977 -->
 
-Large Shape Blur can show the visible pixels before it finishes the full composite.
+The early Shape Blur preview respects rectangular and graded pixel selections.
 
-On supported single opaque raster layers, the viewport renders the same source pixels and filter halo as the committed edit. The overview continues to render in the background. The authenticated workspace state reports whether the visible samples came from the early region or the finished composite. Both optimized Mac slices again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
+Large aligned RGB raster layers show the selection before the full composite finishes. The viewport reads neighbouring source pixels for the filter halo and applies the same coverage as the committed edit. The new checks compare actual viewport and committed samples including a soft edge and alpha-locked pixels. Both optimized architectures again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
 
-[Development record](DEVLOG.md#dev-step-976) · [Qualification](SOURCE_PUBLICATION_976.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-977) · [Qualification](SOURCE_PUBLICATION_977.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6007,6 +6021,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 974 | [Skip redundant full-coverage Shape Blur blending](DEVLOG.md#dev-step-974) |
 | 2026-12-01 | 975 | [Inspect actual Shape Blur pixels](DEVLOG.md#dev-step-975) |
 | 2026-12-01 | 976 | [Show visible Shape Blur pixels before the full composite](DEVLOG.md#dev-step-976) |
+| 2026-12-01 | 977 | [Keep selections in the early Shape Blur preview](DEVLOG.md#dev-step-977) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

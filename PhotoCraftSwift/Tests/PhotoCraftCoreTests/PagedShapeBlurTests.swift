@@ -140,4 +140,62 @@ final class PagedShapeBlurTests: XCTestCase {
       }
     }
   }
+
+  func testVisibleShapeBlurMatchesSelectionCommitAndKeepsAlphaLockedSamples() throws {
+    let size = Surface.maxDimension
+    let selected = IntRect(x: 65, y: 56, width: 99, height: 26)
+    let views = [IntRect(x: 48, y: 48, width: 85, height: 43),
+      IntRect(x: 183, y: 52, width: 25, height: 34)]
+    let shape = [PathPoint(0, 0), .init(1, 0), .init(1, 1), .init(0, 1)]
+    var settings = ClassicDetailSettings(kind: .shapeBlur)
+    settings.radius = 9
+    settings.kernel = try ShapeBlurKernel(name: "Owned square",
+      path: .init(components: [.init(knots: shape.map { PathKnot($0) }, closed: true)]))
+    var filter = RasterFilter(.shapeBlur)
+    filter.classicDetail = settings
+    let graded = try SelectionMask.sampledCoverage(width: size, height: size, regions: [selected]) { x, y in
+      if x == 66, y == 62 { return 128 }
+      if x == 67, y == 62 { return 0 }
+      return 255
+    }
+    for depth in PixelDepth.allCases {
+      let linear = depth == .f32
+      let encoding: SurfaceColorEncoding = linear ? .linearRGB : .sRGB
+      var source = try Surface(width: size, height: size, depth: depth,
+        fill: Pixel(0.25, 0.5, 0.75), colorEncoding: encoding)
+      for (x, y, value) in [(63, 62, Pixel(0.8, 0.3, 0.2)),
+        (66, 62, Pixel(0.85, 0.5, 0.1, 0.75)),
+        (68, 62, Pixel(0.9, 0.3, 0.75, 0))] {
+        if linear { source.setLinearPixel(x: x, y: y, value) }
+        else { source.setPixel(x: x, y: y, value) }
+      }
+      for mask: SelectionMask? in [nil, graded] {
+        var document = try CraftDocument(width: size, height: size, depth: depth)
+        document.layers[0].content = .raster(source)
+        document.selection = selected
+        if let mask {
+          document.setCoverageSelection(mask)
+          document.layers[0].protectionFlags = [.transparency]
+        }
+        try RasterFilterEngine.apply(filter, to: document.layers[0].id, in: &document)
+        guard case let .raster(result) = document.layers[0].content else { return XCTFail("Expected raster") }
+        for region in views {
+          let preview = try PagedShapeBlur.preview(source, settings: settings, region: region,
+            selection: selected, selectionMask: mask, preserveTransparency: mask != nil)
+          let expected = try result.cropped(to: region)
+          XCTAssertEqual(try preview.rgbaData(depth: depth, colorEncoding: encoding),
+            try expected.rgbaData(depth: depth, colorEncoding: encoding),
+            "Output at \(depth), \(region), graded: \(mask != nil)")
+        }
+        XCTAssertNotEqual(source.pixel(x: 65, y: 62), result.pixel(x: 65, y: 62),
+          "Source outside the selection contributes to the filter halo")
+        XCTAssertEqual(source.pixel(x: 63, y: 62), result.pixel(x: 63, y: 62))
+        if mask != nil {
+          XCTAssertEqual(source.pixel(x: 67, y: 62), result.pixel(x: 67, y: 62))
+          XCTAssertEqual(source.pixel(x: 68, y: 62), result.pixel(x: 68, y: 62))
+          XCTAssertEqual(source.pixel(x: 66, y: 62).a, result.pixel(x: 66, y: 62).a)
+        }
+      }
+    }
+  }
 }

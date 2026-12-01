@@ -995,7 +995,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 974 | 2026-12-01 | [Skip redundant full-coverage Shape Blur blending](#dev-step-974) |
 | 975 | 2026-12-01 | [Inspect actual Shape Blur pixels](#dev-step-975) |
 | 976 | 2026-12-01 | [Show visible Shape Blur pixels before the full composite](#dev-step-976) |
+| 977 | 2026-12-01 | [Keep selections in the early Shape Blur preview](#dev-step-977) |
 <!-- history-index:end -->
+
+<a id="dev-step-977"></a>
+
+## 2026-12-01 — Step 977 — Keep selections in the early Shape Blur preview
+
+The early Shape Blur preview respects rectangular and graded pixel selections.
+
+Large aligned RGB raster layers show the selection before the full composite finishes. The viewport reads neighbouring source pixels for the filter halo and applies the same coverage as the committed edit. The new checks compare actual viewport and committed samples including a soft edge and alpha-locked pixels. Both optimized architectures again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
+
+This build still requires a single opaque raster for the early preview. Transparent sources and multilayer previews are in later checkpoints. The earlier strict Photoshop triangle and trapezoid differences remain.
+
+Both optimized Mac slices passed 972 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `d568a41fcc4e533a151eb693bcdb84eff94251c0048b0f8d0c687fbffed24ca1`.
+
+**Development progress.** 25d 13h 0m 0s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-977) · [Qualification](SOURCE_PUBLICATION_977.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-976"></a>
 

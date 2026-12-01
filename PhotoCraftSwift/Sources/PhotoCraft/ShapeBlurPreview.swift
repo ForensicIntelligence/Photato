@@ -21,7 +21,7 @@ import SwiftUI
         draft.modeComponents.isEmpty, draft.inkTargets.isEmpty, draft.filterID == nil,
         draft.rawDevelopment == nil, !draft.saveMaskToChannels,
         document.colorMode == .rgb, document.inkMode == nil, document.restrictedMode == nil,
-        document.videoTimeline == nil, document.selection == nil, document.selectionMask == nil,
+        document.videoTimeline == nil,
         document.width > RasterFilterEngine.maximumPixels / document.height,
         document.layers.count == 1, let layer = document.layers.first, layer.id == draft.id,
         layer.visible, layer.opacity == 1, layer.blendMode == .normal, !layer.isClipped,
@@ -43,7 +43,9 @@ import SwiftUI
       let region = request.region
       let view: Surface
       if filtered {
-        view = try PagedShapeBlur.preview(pixels, settings: settings, region: region)
+        view = try PagedShapeBlur.preview(pixels, settings: settings, region: region,
+          selection: document.selection, selectionMask: document.selectionMask,
+          preserveTransparency: document.isTransparencyLocked(document.layers[0].id))
       } else {
         view = try pixels.cropped(to: region)
       }

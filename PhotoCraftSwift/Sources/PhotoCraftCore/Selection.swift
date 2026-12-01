@@ -96,6 +96,23 @@ public struct SelectionMask: Equatable, Sendable, Codable {
     if let paged {return paged.surface}
     return try PagedSelectionCoverage(width:width,height:height,bytes:dense!).surface
   }
+  /// Crop the quantized coverage without assembling a dense selection's whole plane.
+  func coverageSurface(in region: IntRect) throws -> Surface {
+    if let paged { return try paged.surface.cropped(to: region) }
+    guard region.width > 0, region.height > 0,
+      region == region.clipped(toWidth: width, height: height)
+    else { throw CraftError.invalid("The coverage crop must lie inside the selection canvas.") }
+
+    let affected = bounds.map {
+      IntRect(x: $0.x - region.x, y: $0.y - region.y, width: $0.width, height: $0.height)
+        .clipped(toWidth: region.width, height: region.height)
+    }
+    let bytes = dense!
+    return try PagedSelectionCoverage.assemble(width: region.width, height: region.height,
+      regions: affected.map { [$0] } ?? []) { x, y in
+      bytes[(y + region.y) * width + x + region.x]
+    }.surface
+  }
   public var isFullCoverage:Bool {get throws {
     if let dense {return dense.allSatisfy {$0==255}}
     return try paged!.surface.allStoredSamplesSatisfy {$0.r==1}
