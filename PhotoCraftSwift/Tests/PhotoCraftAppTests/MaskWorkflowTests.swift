@@ -337,8 +337,15 @@ extension MaskWorkflowTests {
     try await checkAuthenticatedMasks(source, expected: 3)
   }
 
+  @MainActor func testAuthenticatedRasterizeInsideReducedOpacityFolderRetainsCompositeAndUndo() async throws {
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-Group-Opacity-33Percent.psd")
+    let source = try PSDCodec.read(fixture)
+    try await checkAuthenticatedMasks(source, expected: 3)
+  }
+
   @MainActor private func checkAuthenticatedMasks(_ source: CraftDocument, expected: Int) async throws {
-    let masks = source.layers.filter { $0.vectorMask != nil }
+    let masks = source.layers.filter { $0.vectorMask != nil && $0.mask != nil }
     XCTAssertEqual(masks.count, expected)
     guard masks.count == expected else { return }
     let originalPreview = try Renderer.composite(source)
@@ -362,7 +369,7 @@ extension MaskWorkflowTests {
         XCTAssertEqual(actual.layers.map(\.parentID), source.layers.map(\.parentID))
         XCTAssertEqual(actual.layers.filter(\.isGroup), source.layers.filter(\.isGroup))
         XCTAssertNil(actual.layers.first { $0.id == chosen.id }?.vectorMask)
-        for preserved in masks where preserved.id != chosen.id {
+        for preserved in source.layers where preserved.id != chosen.id {
           XCTAssertEqual(actual.layers.first { $0.id == preserved.id }, preserved)
         }
         XCTAssertEqual(try Renderer.composite(actual), originalPreview)

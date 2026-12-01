@@ -981,9 +981,59 @@ extension PSDSelectionMaskTests {
         }
       }
     }
-    let reduced = try fixture("Adobe-Group-ReducedOpacity")
-    XCTAssertLessThan(try XCTUnwrap(reduced.layers.first { $0.name == "Owned outer folder" }).opacity, 1)
-    XCTAssertNil(Renderer.passThroughRGB8RasterStack(reduced))
-    XCTAssertFalse(reduced.layers.contains { $0.vectorMask?.importedCoverage?.mergedSelection != nil })
+    var isolated = try fixture("Adobe-Group-ReducedOpacity")
+    let outer = try XCTUnwrap(isolated.layers.firstIndex { $0.name == "Owned outer folder" })
+    isolated.layers[outer].content = .group(GroupContent(passThrough: false))
+    XCTAssertNil(Renderer.passThroughRGB8RasterStack(isolated))
+  }
+}
+
+
+extension PSDSelectionMaskTests {
+  func testAttenuatedPassThroughFolderRetainsEditableMaskOutputAtThreeOpacities() throws {
+    let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    for (label, opacity) in [("33Percent", 84), ("57Percent", 145), ("80Percent", 204)] {
+      let editable = label == "57Percent" ? "Adobe-Group-ReducedOpacity" : "Adobe-Group-Opacity-\(label)"
+      let source = try PSDCodec.readPaged(Data(contentsOf: fixtures.appendingPathComponent(editable + ".psd")))
+      let stack = try XCTUnwrap(Renderer.passThroughRGB8RasterStack(source))
+      let attenuation = try XCTUnwrap(stack.attenuation)
+      XCTAssertEqual(attenuation.opacity, opacity)
+      XCTAssertTrue(try stack.hasOpaqueBackdrop())
+      let targets = source.layers.filter { $0.vectorMask?.importedCoverage?.extent != nil }
+      XCTAssertEqual(targets.count, 3)
+      XCTAssertTrue(targets.allSatisfy { $0.vectorMask?.importedCoverage?.mergedSelection != nil })
+      let restored = try NativeArchive.decode(NativeArchive.encode(source))
+      XCTAssertEqual(restored, source)
+
+      let all = targets.map(\.id)
+      let phases: [(String, [UUID])] = [(editable, [])]
+        + all.enumerated().map { ("Adobe-Group-Opacity-Rasterized-\($0.offset + 1)-\(label)", [$0.element]) }
+        + [("Adobe-Group-Opacity-Rasterized-All-\(label)", all)]
+      for (name, selected) in phases {
+        let expected = try Data(contentsOf: fixtures.appendingPathComponent(name + ".psd"))
+        let rgb = try mergedRGB8(expected, format: .psd, width: source.width, height: source.height, channels: 3)
+        var edited = restored
+        if !selected.isEmpty {
+          try VectorRasterizer.rasterizeMasks(in: edited, layerIDs: Set(selected)).apply(to: &edited)
+        }
+        XCTAssertEqual(edited.layers.filter(\.isGroup), source.layers.filter(\.isGroup))
+        XCTAssertEqual(edited.layers.map(\.parentID), source.layers.map(\.parentID))
+        for format in [PSDFileFormat.psd, .psb] {
+          let output = try PSDCodec.writeRasterLayers(edited, compression: .raw, format: format,
+            compositeCompression: format == .psb ? .zipPrediction : .raw)
+          XCTAssertEqual(Int(output[13]), 3)
+          XCTAssertTrue(try mergedRGB8(output, format: format, width: source.width, height: source.height,
+            channels: 3) == rgb, "\(name) \(format) merged process samples")
+        }
+      }
+
+      // An opaque lower root is required. A hidden nonempty backdrop should
+      // leave the document on the normal hierarchical rendering path.
+      var noBackdrop = restored
+      let lower = try XCTUnwrap(noBackdrop.layers.firstIndex { $0.name == "Owned opaque coordinate grid" })
+      noBackdrop.layers[lower].visible = false
+      XCTAssertFalse(try Renderer.passThroughRGB8RasterStack(noBackdrop)?.hasOpaqueBackdrop() == true)
+    }
   }
 }

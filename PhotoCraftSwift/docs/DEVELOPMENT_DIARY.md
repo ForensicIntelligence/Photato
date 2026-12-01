@@ -1,3 +1,17 @@
+## 2026-11-30 — Step 951 — Preserve editable masks at reduced folder opacity
+
+Photato preserves editable masks in reduced-opacity Pass Through folders over opaque layers.
+
+Both Mac architectures matched all 23,240 merged RGB pixels in each of 30 Photoshop PSD and PSB comparisons. The examples cover opacity at 33%, 57%, and 80%, with each of the three editable masks rasterized individually and together.
+
+Rasterized editable masks differ by at most one byte per changed sample. The lowest exact result across the affected mask areas is 99.805%. This build verifies opaque backdrops. Transparent backdrops, additional group arrangements and exact editable coverage remain open in this checkpoint.
+
+Both optimized Mac slices passed 922 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `2a6962ceb1a5cd287de528f28d6abbeb6d3a97a241076a3e91a56b7a6df7400f`.
+
+**Development progress.** 25d 5h 17m 57s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-951) · [Qualification](SOURCE_PUBLICATION_951.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 950 — Preserve editable masks in nested Pass Through folders
 
 Photato preserves editable masks inside nested Pass Through folders.
@@ -4461,13 +4475,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:950 -->
+<!-- current-status-step:951 -->
 
-Photato preserves editable masks inside nested Pass Through folders.
+Photato preserves editable masks in reduced-opacity Pass Through folders over opaque layers.
 
-Both Mac architectures matched Photoshop 27.2.0 in 20 PSD and PSB comparisons with two nested folders at full opacity. Each of the 23,240 merged RGB pixels matched over opaque and translucent backdrops, along with the translucent alpha plane. The tests cover editable saves and individual and combined mask rasterization.
+Both Mac architectures matched all 23,240 merged RGB pixels in each of 30 Photoshop PSD and PSB comparisons. The examples cover opacity at 33%, 57%, and 80%, with each of the three editable masks rasterized individually and together.
 
-[Development record](DEVLOG.md#dev-step-950) · [Qualification](SOURCE_PUBLICATION_950.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-951) · [Qualification](SOURCE_PUBLICATION_951.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5623,6 +5637,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 948 | [Retain vector-only coverage in neighboring layers](DEVLOG.md#dev-step-948) |
 | 2026-11-30 | 949 | [Build Photato inside the Xcode script sandbox](DEVLOG.md#dev-step-949) |
 | 2026-11-30 | 950 | [Preserve editable masks in nested Pass Through folders](DEVLOG.md#dev-step-950) |
+| 2026-11-30 | 951 | [Preserve editable masks at reduced folder opacity](DEVLOG.md#dev-step-951) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

@@ -123,3 +123,22 @@ Photoshop 27.2.0 saved these owned RGB8 stacks with nested Pass Through folders 
 | Adobe-Group-Rasterized-All-Translucent.psd | `e241f3596f946cab1e5f43dfa04fe823c5bb93037c162e05ba26f376c142abce` |
 | Adobe-Group-Translucent.psd | `f7d97b4ad073bab4a6bb5dfe8c61be6951220e735ec24c5af990b2cd8015e468` |
 | Adobe-Group-ReducedOpacity.psd | `d4356677b7216f4b1997dad9cfa1c53777a3438eaec03cffbe014810eb2f58e1` |
+
+Photoshop 27.2.0 saved the same owned nested RGB8 Pass Through folder over an opaque backdrop at 33%, 57%, and 80% folder opacity. These references include an editable capture and captures after rasterizing each target individually or all targets. The editable 57% input is Adobe-Group-ReducedOpacity.psd, retained in the preceding set.
+
+| Reference | SHA-256 |
+| --- | --- |
+| Adobe-Group-Opacity-33Percent.psd | `4ecde69d613aeb0055585dbcacd5a1783429c62fedbe4f149824b78a47007a8e` |
+| Adobe-Group-Opacity-80Percent.psd | `35f83e65633babf6797956aaae6df8a2ce0f2c07dcde6a2566e9e3d16e90ac25` |
+| Adobe-Group-Opacity-Rasterized-1-33Percent.psd | `1e6f65d748d309a0b2120ebd4828be157433108c684eab8602bd8b8f7e2d653d` |
+| Adobe-Group-Opacity-Rasterized-1-57Percent.psd | `6ccb050ee6e74666f8376d3c5acd87769e452f4979008bb644618ae05004dee9` |
+| Adobe-Group-Opacity-Rasterized-1-80Percent.psd | `b77d5251260434f05980f999d4ff310829ca3571e9a94573287ad694b73e700c` |
+| Adobe-Group-Opacity-Rasterized-2-33Percent.psd | `0877d24c01b25587b7155dc46262a67a4be1328e103a48b100ca0a9bc195a976` |
+| Adobe-Group-Opacity-Rasterized-2-57Percent.psd | `79517cbfdc839894c9724cc7fb697def5226e0252642b971f8468f61e995b37c` |
+| Adobe-Group-Opacity-Rasterized-2-80Percent.psd | `7ddf98fc7ba253c5689465c65f76df7230d3cf515e771f13cf635bc0f1233258` |
+| Adobe-Group-Opacity-Rasterized-3-33Percent.psd | `e7b7e93a7010b60c2bce852c60161839f0f13b3508d14ccd2a131e1d23e5e2d2` |
+| Adobe-Group-Opacity-Rasterized-3-57Percent.psd | `e46e0425d00a9286796bba189c71d3b1780d6e5b4e0ed1837638a1b12bda904d` |
+| Adobe-Group-Opacity-Rasterized-3-80Percent.psd | `39611ad1af4cde40a8b4c186d6dfb9b0bb012b486f0916bfa13a3a9be19832b6` |
+| Adobe-Group-Opacity-Rasterized-All-33Percent.psd | `385ce011854d11066edca5818150f0d3b55db0936e6e5eddf42b10f7904679be` |
+| Adobe-Group-Opacity-Rasterized-All-57Percent.psd | `7500aeedbad36ed3333d5588600b687de332561cc7381d45542b30d02a3a4ce3` |
+| Adobe-Group-Opacity-Rasterized-All-80Percent.psd | `22a67877c7efbb33a0f752840bf82429c2d12afcdd624c5b82289415ac01ddd2` |

@@ -245,8 +245,12 @@ enum PSDAuxiliaryChannels {
     // Preserve the imported three process planes as long as an ordinary bottom
     // raster still proves that the entire composite is opaque.
     if document.depth == .u8, document.sourceMetadata?[opaqueRGB8PreviewKey] != nil {
-      let stack = Renderer.passThroughRGB8RasterStack(document)?.document ?? document
-      if Renderer.usesIntegerNormalRasterComposite(stack),
+      let passThrough = Renderer.passThroughRGB8RasterStack(document)
+      let stack = passThrough?.document ?? document
+      if let passThrough, try passThrough.hasOpaqueBackdrop() {
+        return false
+      }
+      if passThrough?.attenuation == nil, Renderer.usesIntegerNormalRasterComposite(stack),
         let bottom = stack.layers.first(where: { $0.visible && $0.opacity > 0 }),
         NormalLayerComposite.clippingOpacity(bottom.opacity, depth: .u8) == 255,
         bottom.x == 0, bottom.y == 0, bottom.mask == nil, bottom.vectorMask?.enabled != true,

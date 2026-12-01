@@ -1910,11 +1910,13 @@ public enum PSDCodec {
   /// with identical effective alpha and prune branches that cannot reach the
   /// saved alpha. A bounded search protects loading against stale previews.
   private static func closestStackedMaskBytes(_ steps: [MaskStackStep], backdrop: Pixel,
-    expected: SIMD3<Int>, observedAlpha: UInt8, remainingWork: inout Int
+    expected: SIMD3<Int>, observedAlpha: UInt8, remainingWork: inout Int,
+    groupOpacity: Renderer.RGB8PassThroughStack.Attenuation? = nil, groupBackdrop: Pixel = .clear
   ) -> [UInt8]? {
     func matches(_ pixel: Pixel) -> Bool {
-      RGB8RasterSample.byte(pixel.a) == Int(observedAlpha)
-        && RGB8RasterSample.rgb(PSDMergedSample.encode(pixel, depth: 8)) == expected
+      let output = groupOpacity?.apply(before: groupBackdrop, after: pixel) ?? pixel
+      return RGB8RasterSample.byte(output.a) == Int(observedAlpha)
+        && RGB8RasterSample.rgb(PSDMergedSample.encode(output, depth: 8)) == expected
     }
     let defaultPixel = steps.reduce(backdrop) { pixel, step in
       step.over(pixel, alpha: step.raster.maskedAlpha(Int(step.preferred)))
@@ -2004,13 +2006,14 @@ public enum PSDCodec {
 
   private static func retainMultipleSelectionMasks(_ merged: PSDChannelReader, hasAlpha: Bool,
     indices: [Int], visible: [Int], document: inout CraftDocument, paging: PSDRasterPaging.Context?,
-    remainingHeapBytes: Int
+    remainingHeapBytes: Int, attenuation: Renderer.RGB8PassThroughStack.Attenuation? = nil
   ) throws {
     var targets = indices.compactMap { MergedSelectionTarget(layer: document.layers[$0], document: document) }
     guard targets.count == indices.count, let window = try LayerLayout.union(targets.map(\.crop))
     else { return }
     let slots = Dictionary(uniqueKeysWithValues: indices.enumerated().map { ($1, $0) })
     var stack: [MaskStackLayer] = []
+    var beforeGroup: [MergedAlphaOverlap] = []
     for index in visible {
       if let slot = slots[index] {
         stack.append(.editable(slot))
@@ -2025,8 +2028,10 @@ public enum PSDCodec {
       else { continue }
       guard hasKnownRecoveryMask(layer, in: document, integerNormalRaster: true) else { return }
       let mask = try LayerMaskSampler.make(layer: layer, document: document, pixelRegion: nil, vectorViewport: window)
-      stack.append(.known(MergedAlphaOverlap(region: bounds, layerX: layer.x, layerY: layer.y, pixels: pixels,
-        opacity: NormalLayerComposite.clippingOpacity(layer.opacity, depth: .u8), mask: mask)))
+      let sample = MergedAlphaOverlap(region: bounds, layerX: layer.x, layerY: layer.y, pixels: pixels,
+        opacity: NormalLayerComposite.clippingOpacity(layer.opacity, depth: .u8), mask: mask)
+      stack.append(.known(sample))
+      if let attenuation, index < attenuation.firstGroupedLayer { beforeGroup.append(sample) }
     }
 
     let bytes = targets.map { storageBytes(width: $0.crop.width, height: $0.crop.height) }
@@ -2086,8 +2091,14 @@ public enum PSDCodec {
         }
         guard !steps.isEmpty else { continue }
         let expected = SIMD3(Int(rgb[0][x]), Int(rgb[1][x]), Int(rgb[2][x]))
+        let groupBackdrop = beforeGroup.reduce(Pixel.clear) { result, layer in
+          guard let sample = layer.sample(x: x, y: y) else { return result }
+          return NormalLayerComposite.composite(backdrop: result, source: sample.pixel,
+            opacity: sample.opacity, depth: .u8)
+        }
         guard let solved = closestStackedMaskBytes(steps, backdrop: backdrop, expected: expected,
-          observedAlpha: alpha?[x] ?? 255, remainingWork: &remainingWork)
+          observedAlpha: alpha?[x] ?? 255, remainingWork: &remainingWork,
+          groupOpacity: attenuation, groupBackdrop: groupBackdrop)
         else { continue }
         for (step, value) in zip(steps, solved) where value != step.preferred {
           let crop = targets[step.target].crop
@@ -2116,8 +2127,20 @@ public enum PSDCodec {
     else { return }
     if let stack = Renderer.passThroughRGB8RasterStack(document) {
       var projected = stack.document
-      try retainFlatSelectionMasks(merged, hasAlpha: hasAlpha, document: &projected, paging: paging,
-        remainingHeapBytes: remainingHeapBytes)
+      if let attenuation = stack.attenuation {
+        guard try stack.hasOpaqueBackdrop() else { return }
+        let targets = projected.layers.indices.filter { projected.layers[$0].vectorMask?.importedCoverage?.extent != nil }
+        guard targets.allSatisfy({ $0 >= attenuation.firstGroupedLayer }) else { return }
+        if !targets.isEmpty {
+          try retainMultipleSelectionMasks(merged, hasAlpha: hasAlpha, indices: targets,
+            visible: Array(projected.layers.indices), document: &projected, paging: paging,
+            remainingHeapBytes: remainingHeapBytes, attenuation: attenuation)
+        }
+        if !hasAlpha { projected.sourceMetadata?[PSDAuxiliaryChannels.opaqueRGB8PreviewKey] = Data([1]) }
+      } else {
+        try retainFlatSelectionMasks(merged, hasAlpha: hasAlpha, document: &projected, paging: paging,
+          remainingHeapBytes: remainingHeapBytes)
+      }
       for (index, layer) in zip(stack.indices, projected.layers) {
         document.layers[index].mask = layer.mask
         document.layers[index].vectorMask = layer.vectorMask

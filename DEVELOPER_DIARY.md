@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **950** · The 10 most recent entries, newest first.
+Source build **951** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 951 — Preserve editable masks at reduced folder opacity
+
+Photato preserves editable masks in reduced-opacity Pass Through folders over opaque layers.
+
+Both Mac architectures matched all 23,240 merged RGB pixels in each of 30 Photoshop PSD and PSB comparisons. The examples cover opacity at 33%, 57%, and 80%, with each of the three editable masks rasterized individually and together.
+
+Rasterized editable masks differ by at most one byte per changed sample. The lowest exact result across the affected mask areas is 99.805%. This build verifies opaque backdrops. Transparent backdrops, additional group arrangements and exact editable coverage remain open in this checkpoint.
+
+Both optimized Mac slices passed 922 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `2a6962ceb1a5cd287de528f28d6abbeb6d3a97a241076a3e91a56b7a6df7400f`.
+
+**Development progress.** 25d 5h 17m 57s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-951) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_951.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 950 — Preserve editable masks in nested Pass Through folders
 
@@ -97,11 +111,5 @@ Use translated RGB8 pixel-mask coverage after density and feather. Both independ
 ## 2026-11-30 — Step 942 — Use the pixel masks on neighboring raster layers
 
 Use translated unfeathered grayscale neighbor masks in the saved layer order. Both architectures passed 908 checks and preserved the neighboring mask planes and merged samples.
-
-[Build 945 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_945.md).
-
-## 2026-11-30 — Step 941 — Recover editable masks on layers with translucent pixels
-
-Reverse the separate raw-pixel alpha and layer-opacity steps. The Photoshop layer uses varying stored alpha and 82% opacity. Both architectures passed 907 checks and matched each merged pixel on the reference.
 
 [Build 945 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_945.md).
