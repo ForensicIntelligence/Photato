@@ -1,15 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)
 
-## 2026-11-21 — Step 700 — Add prompted Generative Fill on Apple Silicon
-
-Generative Fill accepts a text prompt and selection mask in Photato’s native editing sheet and HTTP API. An optional Core ML model generates the content locally. The existing blank-prompt mode uses LaMa512.
-
-Using the same source, selection and seed, a red-apple prompt and a blue-mug prompt produced distinct subjects. The native and authenticated HTTP paths matched RGB8 output bytes for the same prompt and seed. Both prompts preserved all 49,283 protected pixels. The editable mask retained feathering and a protected hole, and one Undo restored the original document. Both edits reopened in Photato with exact RGB8 composites and mask coverage in native, PSD and PSB files.
-
-477 of 478 selected tests passed in arm64 Debug, optimized Apple Silicon and optimized Intel under Rosetta. The original PhotoCraft effect fixture reproduced build 699’s assertions. Both signed preview slices opened offscreen. The checked-in Xcode project built in arm64 Debug, and the sheet was inspected offscreen in Light and Dark. Hard selection edges can show a tonal seam. Editable variation sets, Adobe Execute Actions descriptor compatibility and Firefly output equivalence remain open. The installed Photoshop session timed out on both scripting queries.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-700) · [Model setup](../PhotoCraftSwift/docs/LOCAL_GENERATIVE_FILL.md).
-
 ## 2026-11-21 — Step 699 — Add local Generative Fill from surrounding pixels
 
 Generative Fill now uses an optional Apple Silicon Core ML model to fill a selection from surrounding pixels. Photato places the result above the visible stack on a raster layer with an editable mask and one Undo step.
@@ -1499,5 +1489,13 @@ Auto-Blend now keeps visible editable source layers when seamless blending is en
 Debug and optimized ARM pass 37/37 focused tests, including all nine new methods. Intel passes 36/37 and eight of nine new methods; its exact linear-RGB comparison remains failed. Native commit, Undo/Redo and saved PSD reopening were checked. The Intel difference is isolated to the same color-transfer behavior in the retained build 513; the stored component comparison is unchanged. The original assertion remains required. Full blending fidelity, large-photo capacity, all prior failures and Photoshop parity remain open.
 
 [514 — Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-514) · [Workflow/API](../PhotoCraftSwift/docs/EDITABLE_PHOTO_BLEND.md) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_514.md).
+
+## Source update — 9 November 2026 UTC, build 513
+
+Legacy Macintosh RGB proofing is now available in the native app and API. Shared Apple RGB profiles also work for document creation and output. Native controls, cancellation, Command-Y and saved/reopened PSD components were checked.
+
+All seven new tests pass in Debug and both optimized architectures. Broader runs pass 54/55 on Apple Silicon and 52/55 on translated Intel. The remaining Gray-profile and frozen-proof failures reproduce on the actual retained build 512 binary; they remain open. The universal package passes static checks and is unlaunched. Full color-proofing and Photoshop parity are unfinished.
+
+[513 — Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-513) · [Workflow/API](../PhotoCraftSwift/docs/APPLE_RGB_PROOF.md) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_513.md).
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)

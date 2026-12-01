@@ -149,21 +149,7 @@ public enum Renderer {
       }
 
       static func apply(before: Pixel, after: Pixel, opacity: Int) -> Pixel {
-        if opacity == 0 { return before }
-        if opacity == 255 { return after }
-        let backdropAlpha = NormalLayerComposite.clippingAlpha(before.a, opacity: 255 - opacity, depth: .u8)
-        let groupAlpha = NormalLayerComposite.clippingAlpha(after.a, opacity: opacity, depth: .u8)
-        // Quantize each alpha contribution before calculating the straight-color weight.
-        let alpha = backdropAlpha + groupAlpha
-        guard alpha > 0 else { return Pixel(before.r, before.g, before.b, 0) }
-        let weight = (groupAlpha * 255 + alpha / 2) / alpha
-        func mix(_ a: Float, _ b: Float) -> Float {
-          let lower = Int((unit(a) * 255).rounded())
-          let upper = Int((unit(b) * 255).rounded())
-          return Float((lower * (255 - weight) + upper * weight + 127) / 255) / 255
-        }
-        return Pixel(mix(before.r, after.r), mix(before.g, after.g), mix(before.b, after.b),
-          Float(alpha) / 255)
+        NormalLayerComposite.attenuatePassThrough(before: before, after: after, opacity: opacity, depth: .u8)
       }
     }
 
@@ -528,7 +514,8 @@ public enum Renderer {
   }
   static func compositeFlat(
     _ layers: [Layer], in d: CraftDocument, over backdrop: Surface,
-    inputTarget: UUID? = nil, region: IntRect? = nil, facts: CompositionFacts? = nil
+    inputTarget: UUID? = nil, region: IntRect? = nil, facts: CompositionFacts? = nil,
+    promotesRGB16Opacity: Bool = false
   ) throws
     -> Surface
   {
@@ -549,10 +536,26 @@ public enum Renderer {
           cache: GroupRenderCache(inputTarget: inputTarget, region: region, facts: facts))
         continue
       }
+      let rgb16Opacity: Int? = if promotesRGB16Opacity, d.depth == .u16, d.colorMode == .rgb,
+        case .raster(let source) = layer.content, source.depth == .u16, layer.blendMode == .normal,
+        layer.vectorMask == nil, layer.affine == nil, layer.warp == nil,
+        layer.smartObject == nil, layer.smartFilters == nil, layer.sourceProjection == nil,
+        supportsRGB16GroupPixelMask(layer)
+      {
+        NormalLayerComposite.clippingOpacity(layer.opacity, depth: .u16)
+      } else { nil }
       output = try compositeFlatContent(layer, in: d, over: consume output, region: region,
-        facts: facts, integerNormalRaster: integerNormalRaster)
+        facts: facts, integerNormalRaster: integerNormalRaster, rgb16Opacity: rgb16Opacity)
     }
     return output
+  }
+
+  private static func supportsRGB16GroupPixelMask(_ layer: Layer) -> Bool {
+    guard let mask = layer.mask else { return true }
+    let t = layer.maskCoordinateTransform
+    let feather = layer.effectiveMaskProperties.feather
+    return mask.depth == .u16 && t == .translation(t.tx, t.ty)
+      && t.tx == t.tx.rounded() && t.ty == t.ty.rounded() && (feather == 0 || feather == 2.5)
   }
 
   // A style composites isolated content through compositeFlat again. Keep the
@@ -560,16 +563,19 @@ public enum Renderer {
   @inline(never)
   private static func compositeFlatContent(
     _ layer: Layer, in d: CraftDocument, over backdrop: consuming Surface,
-    region: IntRect, facts: CompositionFacts?, integerNormalRaster: Bool
+    region: IntRect, facts: CompositionFacts?, integerNormalRaster: Bool, rgb16Opacity: Int?
   ) throws -> Surface {
     let mask: LayerMaskSampler? = if layer.mask == nil && layer.vectorMask == nil {
       nil
+    } else if rgb16Opacity != nil {
+      try LayerMaskSampler.make(layer: layer, document: d, pixelRegion: region,
+        vectorViewport: nil, usesRGB16RasterMath: true)
     } else {
       try facts.map { try $0.mask(layer, region: region) }
         ?? LayerMaskSampler.make(layer: layer, document: d, pixelRegion: region)
     }
     return try compositeFlatPixels(layer, in: d, over: consume backdrop, region: region, mask: mask,
-      patternPreparation: facts?.patternPreparation, integerNormalRaster: integerNormalRaster)
+      patternPreparation: facts?.patternPreparation, integerNormalRaster: integerNormalRaster, rgb16Opacity: rgb16Opacity)
   }
 
   // Mask preparation can itself allocate sizeable render state. Keep its
@@ -578,7 +584,7 @@ public enum Renderer {
   private static func compositeFlatPixels(
     _ layer: Layer, in d: CraftDocument, over backdrop: consuming Surface,
     region: IntRect, mask: LayerMaskSampler?, patternPreparation: PatternFillSampler.PreparationCache?,
-    integerNormalRaster: Bool
+    integerNormalRaster: Bool, rgb16Opacity: Int?
   ) throws -> Surface {
     var output = backdrop
     if case .adjustment(.source(let settings))=layer.content {
@@ -761,9 +767,16 @@ public enum Renderer {
           let coverage = mask.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5)
           // Photoshop rounds the prepared RGB8 pixel mask before multiplying
           // by raw raster transparency.
-          p.a *= quantizePixelMask ? PixelDepth.u8.quantize(coverage) : coverage
+          if rgb16Opacity != nil {
+            p.a = NormalLayerComposite.applyClippedPixelMask(coverage, to: p.a, depth: .u16)
+          } else {
+            p.a *= quantizePixelMask ? PixelDepth.u8.quantize(coverage) : coverage
+          }
         }
         guard p.a > 0 else { return nil }
+        if let rgb16Opacity {
+          return NormalLayerComposite.compositeWithRGB16Opacity(backdrop: backdrop, source: p, opacity: rgb16Opacity)
+        }
         if integerNormalRaster {
           return compositeIntegerNormalRaster(backdrop: backdrop, source: p, opacity: layer.opacity, depth: d.depth)
         }

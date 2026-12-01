@@ -327,11 +327,12 @@ public struct LayerMaskSampler: Sendable {
     try make(layer: layer, document: document, pixelRegion: pixelRegion, vectorViewport: nil)
   }
 
-  static func make(layer: Layer, document: CraftDocument, pixelRegion: IntRect?, vectorViewport: IntRect?) throws
-    -> Self?
-  {
+  static func make(layer: Layer, document: CraftDocument, pixelRegion: IntRect?, vectorViewport: IntRect?,
+    usesRGB16RasterMath: Bool = false
+  ) throws -> Self? {
     guard layer.mask != nil || layer.vectorMask != nil else { return nil }
-    let sampler = try Self(layer: layer, document: document, vectorViewport: vectorViewport)
+    let sampler = try Self(layer: layer, document: document, vectorViewport: vectorViewport,
+      usesRGB16RasterMath: usesRGB16RasterMath)
     if let region = pixelRegion, sampler.partialSelection == nil,
       (sampler.pixel?.isIdentity(over: region) ?? true)
         && (sampler.vector?.isIdentity(over: region) ?? true)
@@ -345,9 +346,12 @@ public struct LayerMaskSampler: Sendable {
     try self.init(layer: layer, document: document, vectorViewport: nil)
   }
 
-  private init(layer: Layer, document: CraftDocument, vectorViewport: IntRect?) throws {
+  private init(layer: Layer, document: CraftDocument, vectorViewport: IntRect?,
+    usesRGB16RasterMath: Bool = false
+  ) throws {
     pixel = try layer.mask.map { _ in
-      try MaskSampler(layer: layer, canvasSize: (document.width, document.height))
+      try MaskSampler(layer: layer, canvasSize: (document.width, document.height),
+        usesRGB16Density: usesRGB16RasterMath)
     }
     let t = layer.maskCoordinateTransform
     if let mask = layer.mask, mask.depth == document.depth,
@@ -610,7 +614,7 @@ extension VectorRasterizer {
       try MaskSampler(layer: layer, canvasSize: (document.width, document.height))
     }
     let effectiveOutside = deepFolderCanvas
-      ? MaskSampler.rgb16VectorDensity(outside, density: vector.density)
+      ? MaskSampler.rgb16MaskDensity(outside, density: vector.density)
       : 1 - vector.density * (1 - outside)
     let placement = layer.maskCoordinateTransform
     let aligned = placement.a == 1 && placement.b == 0 && placement.c == 0 && placement.d == 1

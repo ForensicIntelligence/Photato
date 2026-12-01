@@ -1,5 +1,19 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-10.md)
 
+## 2026-11-30 — Step 968 — Match RGB16 Pass Through folder composites
+
+Photato matches the measured 16-bit Pass Through folder composites, including partially transparent backdrops and nested groups.
+
+The renderer rounds the before and after alpha contributions separately, then uses them to mix straight colour before matting. Aligned Normal child layers use the measured mask and opacity arithmetic. PSD and PSB match every merged component in 88 new group comparisons, 24 earlier gradient comparisons, and all 200 measured RGB16 Density and Feather profile comparisons. The authenticated rasterization command and Undo use the native transaction.
+
+The comparisons cover measured Normal raster layers, Pass Through folders, and the recorded mask settings. Wider RGB32 feather, transformed child masks, and other blend combinations remain under audit.
+
+Both optimized Mac slices passed 956 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `99a8cf4a442d342093adba3df1a47214fae3e4fa9e0553d9608ce4f13ba6c2d7`.
+
+**Development progress.** 25d 10h 20m 59s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-968) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_968.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 967 — Match RGB16 folder-mask Density and Feather
 
 Photato matches the measured RGB16 Density and Feather samples on Pass Through folder vector masks.
@@ -673,5 +687,17 @@ Both architectures passed 847 selected tests. The output audit recorded 100 pass
 **Development progress.** 24d 17h 14m 54s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-909) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_909.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-30 — Step 908 — Scale edited sparse layers at the maximum document size
+
+Free Transform can resample eligible nonuniform RGB8 layers at 300,000 pixels per side. The tiled Bicubic path preserves the implicit fill and the edited tiles, including transparent areas across tile boundaries. The native layer and Photato API commit use the same sampler.
+
+The 75% scale matched 20,725 RGBA samples against bounded dense reference crops, including the true layer edges. A reduction to one pixel retained the sample selected by the normalized filter weights. All five earlier Photoshop desktop comparisons retained matching editable bounds and all 27,385 RGBA pixels on both architectures.
+
+Both architectures passed 844 selected tests. The output audit recorded 100 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 de971b16277955801b540b7f5cdd0407ca931799de895d9b8de1d5f91c1db43a.
+
+**Development progress.** 24d 16h 57m 22s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-908) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_908.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-10.md)

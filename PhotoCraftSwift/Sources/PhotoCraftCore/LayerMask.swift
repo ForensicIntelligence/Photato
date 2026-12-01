@@ -59,7 +59,7 @@ public struct MaskSampler: Sendable {
   private let sourceToDocument: Transform2D
   private let inverse: Transform2D
   private let properties: MaskProperties
-  private let usesRGB16VectorDensity: Bool
+  private let usesRGB16Density: Bool
 
   /// Vector coverage has an independent footprint in document coordinates.
   package init(vectorCoverage source: Surface, mask vector: VectorMask, x: Int, y: Int,
@@ -72,8 +72,8 @@ public struct MaskSampler: Sendable {
     self.properties = properties
     mask = source
     sourceToDocument = .translation(Double(x), Double(y))
-    usesRGB16VectorDensity = source.depth == .u16
-    let integerDepth: PixelDepth? = usesRGB16VectorDensity ? .u16 : (rgb8 ? .u8 : nil)
+    usesRGB16Density = source.depth == .u16
+    let integerDepth: PixelDepth? = usesRGB16Density ? .u16 : (rgb8 ? .u8 : nil)
     let result = vector.feather > 0
       ? FeatheredMask(vectorPlane: FeatherSamplePlane(source), radius: vector.feather,
         outside: outside, integerDepth: integerDepth)
@@ -84,11 +84,11 @@ public struct MaskSampler: Sendable {
 
   public init(
     layer: Layer, feather: Bool = true, canvasSize: (width: Int, height: Int)? = nil,
-    usesLayerFeather: Bool = true
+    usesLayerFeather: Bool = true, usesRGB16Density: Bool = false
   ) throws {
     guard let source = layer.mask else { throw CraftError.invalid("Layer has no mask.") }
     properties = layer.effectiveMaskProperties
-    usesRGB16VectorDensity = false
+    self.usesRGB16Density = usesRGB16Density
     try properties.validate(featherRange: usesLayerFeather ? MaskProperties.layerFeatherRange : MaskProperties.filterFeatherRange)
     mask = source
     sourceToDocument = layer.maskCoordinateTransform
@@ -126,7 +126,7 @@ public struct MaskSampler: Sendable {
       // Wider values use the shared streamed area preparation.
       let area = usesLayerFeather || radius > 100
         ? AreaMaskFeather(layer: layer, source: source, radius: radius, canvas: canvasSize,
-            roundsIntegerStages: usesLayerFeather) : nil
+            roundsIntegerStages: usesLayerFeather, usesRGB16Density: usesRGB16Density) : nil
       let result = FeatheredMask(source: source, radius: properties.feather,
         outside: properties.outside, edges: edges, area: area)
       feathered = result
@@ -171,13 +171,13 @@ public struct MaskSampler: Sendable {
     // Full density is an identity operation. Subtracting twice from white
     // changes Float32 mask samples and therefore the resulting RGB32 composite.
     if properties.density == 1 { return v }
-    if usesRGB16VectorDensity { return Self.rgb16VectorDensity(v, density: properties.density) }
+    if usesRGB16Density { return Self.rgb16MaskDensity(v, density: properties.density) }
     return 1 - properties.density * (1 - v)
   }
 
   /// Interpolate between stored density values eight working units apart.
   /// Knot values round halfway down and interpolation rounds halfway up.
-  @inline(__always) package static func rgb16VectorDensity(_ sample: Float, density: Float) -> Float {
+  @inline(__always) package static func rgb16MaskDensity(_ sample: Float, density: Float) -> Float {
     if density == 1 { return sample }
     let maximum = 32768
     let value = NormalLayerComposite.working(sample, depth: .u16)

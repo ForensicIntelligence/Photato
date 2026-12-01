@@ -1,3 +1,17 @@
+## 2026-11-30 — Step 968 — Match RGB16 Pass Through folder composites
+
+Photato matches the measured 16-bit Pass Through folder composites, including partially transparent backdrops and nested groups.
+
+The renderer rounds the before and after alpha contributions separately, then uses them to mix straight colour before matting. Aligned Normal child layers use the measured mask and opacity arithmetic. PSD and PSB match every merged component in 88 new group comparisons, 24 earlier gradient comparisons, and all 200 measured RGB16 Density and Feather profile comparisons. The authenticated rasterization command and Undo use the native transaction.
+
+The comparisons cover measured Normal raster layers, Pass Through folders, and the recorded mask settings. Wider RGB32 feather, transformed child masks, and other blend combinations remain under audit.
+
+Both optimized Mac slices passed 956 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `99a8cf4a442d342093adba3df1a47214fae3e4fa9e0553d9608ce4f13ba6c2d7`.
+
+**Development progress.** 25d 10h 20m 59s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-968) · [Qualification](SOURCE_PUBLICATION_968.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 967 — Match RGB16 folder-mask Density and Feather
 
 Photato matches the measured RGB16 Density and Feather samples on Pass Through folder vector masks.
@@ -4693,13 +4707,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:967 -->
+<!-- current-status-step:968 -->
 
-Photato matches the measured RGB16 Density and Feather samples on Pass Through folder vector masks.
+Photato matches the measured 16-bit Pass Through folder composites, including partially transparent backdrops and nested groups.
 
-PSD and PSB keep the edited mask settings and exact samples in 200 RGB16 comparisons. Rasterize Vector Mask uses the matching working-grid rounding and the native and authenticated paths share Undo. Across the profile replays, 24 RGB16 and 16 RGB32 merged images match every compared component. The earlier 432 RGB8 comparisons also passed on both architectures.
+The renderer rounds the before and after alpha contributions separately, then uses them to mix straight colour before matting. Aligned Normal child layers use the measured mask and opacity arithmetic. PSD and PSB match every merged component in 88 new group comparisons, 24 earlier gradient comparisons, and all 200 measured RGB16 Density and Feather profile comparisons. The authenticated rasterization command and Undo use the native transaction.
 
-[Development record](DEVLOG.md#dev-step-967) · [Qualification](SOURCE_PUBLICATION_967.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-968) · [Qualification](SOURCE_PUBLICATION_968.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5872,6 +5886,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 965 | [Preserve editable L, U and stepped folder masks](DEVLOG.md#dev-step-965) |
 | 2026-11-30 | 966 | [Preserve editable deep RGB folder masks](DEVLOG.md#dev-step-966) |
 | 2026-11-30 | 967 | [Match RGB16 folder-mask Density and Feather](DEVLOG.md#dev-step-967) |
+| 2026-11-30 | 968 | [Match RGB16 Pass Through folder composites](DEVLOG.md#dev-step-968) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

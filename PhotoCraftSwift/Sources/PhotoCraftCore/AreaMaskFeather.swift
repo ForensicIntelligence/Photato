@@ -86,7 +86,7 @@ package struct AreaMaskFeather: Sendable {
   }
 
   init?(layer: Layer, source: Surface, radius: Double, canvas: (width: Int, height: Int)?,
-    roundsIntegerStages: Bool = true) {
+    roundsIntegerStages: Bool = true, usesRGB16Density: Bool = false) {
     let wide = radius > 100
     let raster: Surface?
     if case .raster(let value) = layer.content { raster = value } else { raster = nil }
@@ -109,7 +109,8 @@ package struct AreaMaskFeather: Sendable {
       && (raster?.depth == source.depth || rgb8Folder) ? source.depth : nil
     let rgb32 = source.depth == .f32 && raster?.depth == .f32
     let taps = integerDepth == nil ? nil : Self.dyadicTaps[radius]
-    let usesMeasuredFractional = rgb32 || (integerDepth == .u8 && radius == 2.5)
+    let usesMeasuredFractional = rgb32
+      || (radius == 2.5 && (integerDepth == .u8 || (integerDepth == .u16 && usesRGB16Density)))
     let measuredFractional = usesMeasuredFractional ? Self.measuredFractionalWidths(at: radius)
       : integerDepth != nil && radius == 3.5 ? [7, 7, 7, 3] : nil
     guard let widths = taps.map({ [$0.count] }) ?? measuredFractional ?? Self.widths(at: radius),

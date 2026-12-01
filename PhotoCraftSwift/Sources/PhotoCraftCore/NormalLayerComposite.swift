@@ -134,6 +134,26 @@ public enum NormalLayerComposite {
     normalized(clippingAlpha(alpha, opacity: working(coverage, depth: depth), depth: depth), depth: depth)
   }
 
+  /// Interpolate the group's input and output on the document's integer grid.
+  /// Each alpha contribution is rounded before finding the straight-colour weight.
+  package static func attenuatePassThrough(before: Pixel, after: Pixel, opacity: Int, depth: PixelDepth) -> Pixel {
+    let maximum = depth == .u8 ? 255 : 32768
+    if opacity == 0 || (depth == .u16 && before.hasSameBits(as: after)) { return before }
+    if opacity == maximum { return after }
+    let backdropAlpha = clippingAlpha(before.a, opacity: maximum - opacity, depth: depth)
+    let groupAlpha = clippingAlpha(after.a, opacity: opacity, depth: depth)
+    let alpha = backdropAlpha + groupAlpha
+    guard alpha > 0 else { return Pixel(before.r, before.g, before.b, 0) }
+    let weight = (groupAlpha * maximum + alpha / 2) / alpha
+    func mix(_ before: Float, _ after: Float) -> Float {
+      let lower = working(before, depth: depth)
+      let upper = working(after, depth: depth)
+      return normalized((lower * (maximum - weight) + upper * weight + maximum / 2) / maximum, depth: depth)
+    }
+    return Pixel(mix(before.r, after.r), mix(before.g, after.g), mix(before.b, after.b),
+      normalized(alpha, depth: depth))
+  }
+
   package static func clippingOpacity(_ opacity: Float, depth: PixelDepth) -> Int {
     let byte = Int((unit(opacity) * 255).rounded())
     // The 16-bit clip paths promote layer opacity before applying it to alpha.

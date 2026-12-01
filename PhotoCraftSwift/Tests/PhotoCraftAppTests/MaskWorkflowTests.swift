@@ -487,6 +487,15 @@ extension MaskWorkflowTests {
     }
   }
 
+  @MainActor func testAuthenticatedRGB16NestedFolderCompositeMatchesNativeAndUndo() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    try await checkAuthenticatedFolderVectorRasterization(
+      fixtures.appendingPathComponent("Adobe-GroupBlend-Editable-16-Nested.psd"),
+      reference: fixtures.appendingPathComponent("Adobe-GroupBlend-Baked-16-Nested.psd"),
+      regenerateCoverage: true)
+  }
+
   @MainActor private func checkAuthenticatedFolderVectorRasterization(_ input: URL, reference: URL,
     regenerateCoverage: Bool = false
   ) async throws {

@@ -119,7 +119,8 @@ extension Renderer {
         output = try mixGroup(before: output, after: adjusted, layer: base, in: d, region: region, facts:cache.facts)
       } else if clips.isEmpty && !base.isGroup {
         output = try compositeFlat(
-          [base], in: d, over: output, inputTarget: cache.inputTarget, region: cache.region, facts:cache.facts)
+          [base], in: d, over: output, inputTarget: cache.inputTarget, region: cache.region, facts: cache.facts,
+          promotesRGB16Opacity: true)
       } else {
         let source = try isolatedContent(base, in: d, cache: cache)
         if base.clipsBlendAsGroup {
@@ -304,6 +305,16 @@ extension Renderer {
   {
     let mask = try facts.map {try $0.mask(layer,region:region)} ?? LayerMaskSampler.make(layer: layer, document: d)
     if layer.opacity == 1 && mask == nil { return after }
+    if d.colorMode == .rgb && d.depth == .u16 && layer.group?.passThrough == true {
+      let opacity = NormalLayerComposite.clippingOpacity(layer.opacity, depth: .u16)
+      return try before.compositingPixels(in: region) { x, y, backdrop in
+        let coverage = mask?.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5) ?? 1
+        let weight = NormalLayerComposite.clippingAlpha(coverage, opacity: opacity, depth: .u16)
+        guard weight > 0 else { return nil }
+        return NormalLayerComposite.attenuatePassThrough(before: backdrop, after: after.pixel(x: x, y: y),
+          opacity: weight, depth: .u16)
+      }
+    }
     var result = before
     for y in region.y..<region.y + region.height {
       try Task.checkCancellation()

@@ -1432,6 +1432,40 @@ extension PSDSelectionMaskTests {
     }
   }
 
+  func testRGB16PassThroughGroupCompositesMatchPhotoshop() throws {
+    let cases = [
+      ("GroupBlend", ["ChildOpacity", "TranslucentBackdrop", "Nested", "Inverted", "FullOpacity", "ZeroOpacity"]),
+      ("Depth", ["Fractional", "Inverted", "Orthogonal"]),
+    ]
+    let directory = URL(filePath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/PSDSelectionMasks")
+    for (family, labels) in cases {
+      for label in labels {
+        let original = try Data(contentsOf: directory.appendingPathComponent("Adobe-\(family)-Editable-16-\(label).psd"))
+        let baked = try Data(contentsOf: directory.appendingPathComponent("Adobe-\(family)-Baked-16-\(label).psd"))
+        var editable = try PSDCodec.readPaged(original)
+        let index = try XCTUnwrap(editable.layers.firstIndex { $0.name == "Owned outer folder" })
+        editable.layers[index].vectorMask?.importedCoverage = nil
+        let folder = editable.layers[index]
+        let reopened = try NativeArchive.decode(NativeArchive.encode(editable))
+        XCTAssertEqual(reopened, editable)
+        var rasterized = reopened
+        try VectorRasterizer.rasterizeMasks(in: reopened, layerIDs: [folder.id]).apply(to: &rasterized)
+        for (document, adobe) in [(reopened, original), (rasterized, baked)] {
+          let channels = Int(adobe[13])
+          let expected = try PSDChannelCodec.decode(Data(adobe.dropFirst(mergedImageStart(adobe, format: .psd))),
+            width: document.width, height: document.height, depth: 16, channels: channels, format: .psd)
+          for format in [PSDFileFormat.psd, .psb] {
+            let bytes = try PSDCodec.writeRasterLayers(document, compression: .raw, format: format)
+            XCTAssertEqual(Int(bytes[13]), channels, label)
+            let actual = try PSDChannelCodec.decode(Data(bytes.dropFirst(mergedImageStart(bytes, format: format))),
+              width: document.width, height: document.height, depth: 16, channels: channels, format: format)
+            XCTAssertTrue(actual == expected, "\(family) \(label), \(format), vector: \(document.layers[index].vectorMask != nil)")
+          }
+        }
+      }
+    }
+  }
+
   private func checkFolderMaskExports(_ family: String, _ cases: [String], regenerate: Bool = false) throws {
     let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
       .appendingPathComponent("Fixtures/PSDSelectionMasks")

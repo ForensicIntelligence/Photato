@@ -1,3 +1,5 @@
+> **Source checkpoint 968.** Photato matches the measured 16-bit Pass Through folder composites, including partially transparent backdrops and nested groups. [Qualification](SOURCE_PUBLICATION_968.md)
+
 > **Source checkpoint 967.** Photato matches the measured RGB16 Density and Feather samples on Pass Through folder vector masks. [Qualification](SOURCE_PUBLICATION_967.md)
 
 > **Source checkpoint 966.** Photato preserves editable vector-mask coverage in supported 16- and 32-bit RGB Pass Through folders. [Qualification](SOURCE_PUBLICATION_966.md)
