@@ -39,7 +39,7 @@ enum SparseCanvasRenderer {
       default: return false
       }
     }) else { return nil }
-    let linearNormal = !hasBlendIf && d.depth == .f32 && layers.allSatisfy {
+    let linearNormal = d.depth == .f32 && layers.allSatisfy {
       if case .raster = $0.content { return $0.blendMode == .normal }; return false
     }
     let whitePadding = linearNormal && RGB32NormalRenderer.usesWhitePadding(d)
@@ -80,7 +80,9 @@ enum SparseCanvasRenderer {
     let opaque: Bool
     if let alphaFacts {
       opaque = alphaFacts.opaqueBase
-    } else if linearNormal, let first = layers.first, first.opacity == 1, let s=sources.first {
+    } else if linearNormal, let first = layers.first, first.opacity == 1, let s = sources.first,
+      first.style == nil || first.style?.isChannelBlendingOnly == true
+    {
       opaque = try s.allStoredSamplesSatisfy { $0.a == 1 }
     } else { opaque = false }
     var output = try Renderer.emptyCanvas(d, fill: whitePadding ? RGB32NormalRenderer.transparentWhite : .clear)
@@ -95,9 +97,12 @@ enum SparseCanvasRenderer {
         }
       }
       if let style = layer.style, let settings = style.blendIf, !settings.isDefault {
-        let blend = BlendIfRenderer(settings, depth: d.depth, opacity: layer.opacity, fill: style.fillOpacity)
+        let blend = BlendIfRenderer(settings, depth: d.depth, opacity: layer.opacity, fill: style.fillOpacity,
+          opaqueFloatBackdrop: opaque && index > 0)
+        backdropAlpha = opaque && index > 0 ? 1 : nil
         output = try output.combiningStoredSamples(with: source) { backdrop, pixel in
-          guard let result = blend.composite(pixel, over: backdrop, mode: .normal, x: 0, y: 0) else { return backdrop }
+          guard let result = blend.composite(pixel, over: backdrop, mode: .normal, x: 0, y: 0,
+            includesTransparentSource: d.depth == .f32) else { return backdrop }
           return BlendChannelRestrictions.applying(style.restrictedChannels, after: result, before: backdrop)
         }
       } else if linearNormal {

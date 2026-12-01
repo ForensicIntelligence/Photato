@@ -1,5 +1,19 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-10.md)
 
+## 2026-12-01 — Step 1010 — Match RGB32 Blend If composites on Normal layers
+
+Photato matches the tested Photoshop RGB32 Normal layer composites when either Blend If range is active, including mixed opacity and fill.
+
+The renderer keeps the source and backdrop interpolation in linear color, preserves transparent areas outside the raster, and uses the full lower layer when the viewport covers only part of a document.
+
+Both optimized architectures passed 1,097 selected checks. The native RGB32 matrices matched 110,592 visible pixel and alpha samples in 27 Photoshop files. Nine files matched the decoded PSD composite and preserved their ranges and rendered samples through editable PSB.
+
+The tested cases cover Normal pixel layers. RGB32 adjustments, other blend modes, clipping and effect combinations need additional comparisons.
+
+Recorded development time was 25d 23h 57m 55s. The overall Photoshop 2026 desktop workflow estimate remains 55%.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1010) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1010.md) · [Reference notes](../PhotoCraftSwift/docs/BLEND_IF_1010.md)
+
 ## 2026-12-01 — Step 1009 — Add editable Blend If ranges to layers
 
 Photato can edit Blend If for pixel and adjustment layers through Blending Options and the authenticated API. Gray and RGB ranges remain editable in PSD and PSB files.

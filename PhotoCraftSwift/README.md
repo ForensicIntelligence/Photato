@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 1009.** Edit Blend If ranges on pixel and adjustment layers. [Qualification](docs/SOURCE_PUBLICATION_1009.md).
+**Source checkpoint 1010.** Match RGB32 Blend If composites on Normal layers. [Qualification](docs/SOURCE_PUBLICATION_1010.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

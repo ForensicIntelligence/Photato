@@ -175,11 +175,33 @@ enum LayerStyleRenderer {
       var plain = layer
       plain.style = nil
       let source = try styledContent(plain, clips: clips, in: document, cache: cache.window(region))
-      let blend = BlendIfRenderer(settings, depth: document.depth, opacity: layer.opacity, fill: style.fillOpacity)
       let linear = document.depth == .f32
+      let opaqueBackdrop: Bool
+      if linear, layer.blendMode == .normal, clips.isEmpty,
+        document.layers.allSatisfy({ !$0.isGroup && $0.parentID == nil && !$0.isClipped }),
+        let bottom = document.layers.first(where: { $0.visible && $0.opacity > 0 && $0.style?.restrictedChannels?.count != 3 }),
+        bottom.id != layer.id, bottom.blendMode == .normal, bottom.warp == nil, bottom.smartFilters == nil,
+        bottom.style == nil || bottom.style?.isChannelBlendingOnly == true
+      {
+        // Use the full lower layer for this proof so a viewport never changes
+        // the arithmetic applied to a partially transparent document.
+        opaqueBackdrop = try cache.facts.map { try $0.opaqueBase(bottom) }
+          ?? RGB32NormalRenderer.hasOpaqueBase(bottom, document: document)
+      } else {
+        opaqueBackdrop = false
+      }
+      let blend = BlendIfRenderer(settings, depth: document.depth, opacity: layer.opacity, fill: style.fillOpacity,
+        opaqueFloatBackdrop: opaqueBackdrop)
+      let sourceBounds: IntRect?
+      if linear, case .raster(let raster) = plain.content, let origin = plain.coordinateTransform.integralTranslation {
+        sourceBounds = IntRect(x: origin.x, y: origin.y, width: raster.width, height: raster.height)
+      } else {
+        sourceBounds = nil
+      }
       return try backdrop.compositingPixels(in: region, sampleEncoding: linear ? .linearRGB : .sRGB) { x, y, base in
         let pixel = linear ? source.linearPixel(x: x, y: y) : source.pixel(x: x, y: y)
-        return blend.composite(pixel, over: base, mode: layer.blendMode, x: x, y: y)
+        return blend.composite(pixel, over: base, mode: layer.blendMode, x: x, y: y,
+          includesTransparentSource: sourceBounds?.contains(x, y) == true)
       }
     }
     let work = regional ? region : IntRect(x: 0, y: 0, width: document.width, height: document.height)

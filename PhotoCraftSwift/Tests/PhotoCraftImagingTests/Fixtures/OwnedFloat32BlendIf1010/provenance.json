@@ -1,0 +1,638 @@
+[
+  {
+    "name": "32-Gray-255-partial-NoRanges",
+    "component": "Gray",
+    "opacity": 255,
+    "backdrop": "partial",
+    "operation": "NoRanges",
+    "seed": 0,
+    "sourceRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "backdropRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "layeredSHA256": "b0655eb72b049425bfaa062b68296169db1cd113255e4bf141bd2308a2f695ee",
+    "stampSHA256": "96f0d93a2c5ec7acb53141e3997c2151065fa7790ab881d196799efe7ac79661",
+    "expectedRGBA32SHA256": "eecec924753b37760d2763b8aa833a9ff83adc35b0df03968eda09931f071263"
+  },
+  {
+    "name": "32-Gray-255-partial-ThisLayer",
+    "component": "Gray",
+    "opacity": 255,
+    "backdrop": "partial",
+    "operation": "ThisLayer",
+    "seed": 0,
+    "sourceRange": [
+      24,
+      104,
+      155,
+      229
+    ],
+    "backdropRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "layeredSHA256": "317225e3b492df14cd1d4146a7f59eb282c6aa5c92e929331201553488d5ca40",
+    "stampSHA256": "d829ba642aae61317b13b073dde2764ef931bf7025ffb1cf21523972fbef6b74",
+    "expectedRGBA32SHA256": "f5a6464753f3d9aee5be3712d06662016303e7d0441227cc5240a3a46d395f43"
+  },
+  {
+    "name": "32-Gray-255-partial-UnderlyingLayer",
+    "component": "Gray",
+    "opacity": 255,
+    "backdrop": "partial",
+    "operation": "UnderlyingLayer",
+    "seed": 0,
+    "sourceRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "backdropRange": [
+      36,
+      111,
+      172,
+      241
+    ],
+    "layeredSHA256": "84bb424658bd5e41186433f737fa5103f09a0b6aaeb56fd33c5fe859023f446a",
+    "stampSHA256": "dcf183d58d9ac61cd3916bd17891c1262bab911a93883d10226d3709cb6e2ac3",
+    "expectedRGBA32SHA256": "5933a03553d867f7df4dadda4f1290606a5303793be26eb35e0f58c8a966c847"
+  },
+  {
+    "name": "32-Gray-255-partial-BothRanges",
+    "component": "Gray",
+    "opacity": 255,
+    "backdrop": "partial",
+    "operation": "BothRanges",
+    "seed": 0,
+    "sourceRange": [
+      24,
+      104,
+      155,
+      229
+    ],
+    "backdropRange": [
+      36,
+      111,
+      172,
+      241
+    ],
+    "layeredSHA256": "edff053dfe56e61978c2d3ed1ec473feedde4b884dc99c2529f7085f5a25282b",
+    "stampSHA256": "2d3d914de506441d171be95a6467a2984f483fd87a223a36b10aca6d04585e40",
+    "expectedRGBA32SHA256": "7d027774d861728741a6e45cc7d29348fd0e4cc25970e4f103f75b486a930a23"
+  },
+  {
+    "name": "32-Red-137-bands-NoRanges",
+    "component": "Red",
+    "opacity": 137,
+    "backdrop": "bands",
+    "operation": "NoRanges",
+    "seed": 11,
+    "sourceRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "backdropRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "layeredSHA256": "09f9c42d7fd89cbbe30f72ab0f39f144796fdfa3ca49d528e78d3354ec5d172d",
+    "stampSHA256": "1e1b44b0a0ea5c9f960f017b304e55e4d4a45c1c702bce9c2e102e94a9d1ac0b",
+    "expectedRGBA32SHA256": "ce1899e2f6705ac626ff84fc1d9138df3259a660ee7c4f4bc75cfd4f63e41eb2"
+  },
+  {
+    "name": "32-Red-137-bands-ThisLayer",
+    "component": "Red",
+    "opacity": 137,
+    "backdrop": "bands",
+    "operation": "ThisLayer",
+    "seed": 11,
+    "sourceRange": [
+      24,
+      104,
+      155,
+      229
+    ],
+    "backdropRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "layeredSHA256": "bcf73f0d484f132ee76903f78ae07c149893be6cec882f3085421041443e58bf",
+    "stampSHA256": "af6278b48cb65797e9d70f30b6647555f3c9764ea50457c95684d8c9197f8505",
+    "expectedRGBA32SHA256": "6690929fc4306c38dc813683bef8e9eb799b4a4df1994229b5f3181a141e327b"
+  },
+  {
+    "name": "32-Red-137-bands-UnderlyingLayer",
+    "component": "Red",
+    "opacity": 137,
+    "backdrop": "bands",
+    "operation": "UnderlyingLayer",
+    "seed": 11,
+    "sourceRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "backdropRange": [
+      36,
+      111,
+      172,
+      241
+    ],
+    "layeredSHA256": "9ebc15303314b149bd9216c4672bef2f7e641d9c476ab8180705e60dc5f8d7ca",
+    "stampSHA256": "f66bdf59c05980647da46751cc68e005ca742f45ab7cea6d8c43a09e11f75913",
+    "expectedRGBA32SHA256": "ad59dedd0e5211e65a7e4e92a12a248d4a6186343fb86c37be1a71d21f38b3a2"
+  },
+  {
+    "name": "32-Red-137-bands-BothRanges",
+    "component": "Red",
+    "opacity": 137,
+    "backdrop": "bands",
+    "operation": "BothRanges",
+    "seed": 11,
+    "sourceRange": [
+      24,
+      104,
+      155,
+      229
+    ],
+    "backdropRange": [
+      36,
+      111,
+      172,
+      241
+    ],
+    "layeredSHA256": "1deda4b6c5a1fc7bf915aab5770489f18efe78c677660ecf100adfe3e9044e2a",
+    "stampSHA256": "96486445ecd37ac38affda7f84ba1f8595f4aaa92bccfe97b203e54b464053ac",
+    "expectedRGBA32SHA256": "8651367adbff695d8c57f58142b3cccbb2f3d98e03d9ea6d13ad57a3f601508e"
+  },
+  {
+    "name": "32-Gray-181-opaque-NoRanges",
+    "component": "Gray",
+    "opacity": 181,
+    "backdrop": "opaque",
+    "operation": "NoRanges",
+    "seed": 33,
+    "sourceRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "backdropRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "layeredSHA256": "77201f750f1796eda7121de79181389d0cacc3aa46f5ac8f75b22ab5f81eaef9",
+    "stampSHA256": "79445e9e1e0ea413e2ad7ee9a21d18ed0132bb21f45bf71d9c06ba461404941d",
+    "expectedRGBA32SHA256": "c4f3d938c6f43450e98273d00307ece80a78e33413080a46536bfeea248ada7c"
+  },
+  {
+    "name": "32-Gray-181-opaque-ThisLayer",
+    "component": "Gray",
+    "opacity": 181,
+    "backdrop": "opaque",
+    "operation": "ThisLayer",
+    "seed": 33,
+    "sourceRange": [
+      24,
+      104,
+      155,
+      229
+    ],
+    "backdropRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "layeredSHA256": "70f75f89c77e3665fefa3eb11a0c96f1a35debae2b8000c844a976f31a0da08f",
+    "stampSHA256": "72a4dd3dc3c67aa1c760b88f250a4a6b0b16abcfc20a8c113be3f784184b75e6",
+    "expectedRGBA32SHA256": "2a49a561dac0b2fd1f494eb370a0cb2e849f2e653042a5c06a6aa5c6c82791d8"
+  },
+  {
+    "name": "32-Gray-181-opaque-UnderlyingLayer",
+    "component": "Gray",
+    "opacity": 181,
+    "backdrop": "opaque",
+    "operation": "UnderlyingLayer",
+    "seed": 33,
+    "sourceRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "backdropRange": [
+      36,
+      111,
+      172,
+      241
+    ],
+    "layeredSHA256": "4c1f6f8f2011d166d84a9b1ef117c8192d77c0a9b14f85660b5952f76023505d",
+    "stampSHA256": "9641a82dd85692f5944ebe2751b2913a97b9f77e17727d05ccdd549ac8a391fe",
+    "expectedRGBA32SHA256": "6956fea1babde50b4357e848bfeb306692bb19e8e0f15ab05b747b0fcae23f22"
+  },
+  {
+    "name": "32-Gray-181-opaque-BothRanges",
+    "component": "Gray",
+    "opacity": 181,
+    "backdrop": "opaque",
+    "operation": "BothRanges",
+    "seed": 33,
+    "sourceRange": [
+      24,
+      104,
+      155,
+      229
+    ],
+    "backdropRange": [
+      36,
+      111,
+      172,
+      241
+    ],
+    "layeredSHA256": "25196c2928432816bd34636e85af16861665cbfa2c97c394988062a3a85f51e1",
+    "stampSHA256": "522f0a817e3422360612c7bc6255a7e24b6029c61facef530aa263ab430ed2b8",
+    "expectedRGBA32SHA256": "d5d1009b1cd6706f1384e87915ce287c55abc26693fcdb6f2bb557993d73d139"
+  },
+  {
+    "name": "32-Gray-191-fill82-partial-ThisLayer",
+    "component": "Gray",
+    "opacity": 191,
+    "fill": 82,
+    "backdrop": "partial",
+    "operation": "ThisLayer",
+    "seed": 24,
+    "sourceRange": [
+      12,
+      93,
+      161,
+      218
+    ],
+    "backdropRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "layeredSHA256": "de2b7234c4b7f4975198f0a4d213c7ea362948c12a56d16ed1b905a0def0441e",
+    "stampSHA256": "2bd87e49a8506e0e13db7aa34fe1836e0a5af1065b5435d4e127dce7588cc148",
+    "expectedRGBA32SHA256": "d64e0430f90801d00373ffe156569c70aa8af1a97b287c39661c5fe63fdbf039"
+  },
+  {
+    "name": "32-Gray-191-fill82-partial-UnderlyingLayer",
+    "component": "Gray",
+    "opacity": 191,
+    "fill": 82,
+    "backdrop": "partial",
+    "operation": "UnderlyingLayer",
+    "seed": 24,
+    "sourceRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "backdropRange": [
+      19,
+      112,
+      182,
+      234
+    ],
+    "layeredSHA256": "603582b6bb9ae629dbe8fefb205e08f2683e70fcc0e0244b0165fc9c0227274f",
+    "stampSHA256": "79b068b6f59f781014d58064be125c104fc530d3edbba427c0d67534a4751fea",
+    "expectedRGBA32SHA256": "2e1cdeb8c7d0b0ebae02781091f6ac76ae2163c05b919aead77ddcc93cfeba93"
+  },
+  {
+    "name": "32-Gray-191-fill82-partial-BothRanges",
+    "component": "Gray",
+    "opacity": 191,
+    "fill": 82,
+    "backdrop": "partial",
+    "operation": "BothRanges",
+    "seed": 24,
+    "sourceRange": [
+      12,
+      93,
+      161,
+      218
+    ],
+    "backdropRange": [
+      19,
+      112,
+      182,
+      234
+    ],
+    "layeredSHA256": "3067b5f553e124d8f902642b128663ad29ac85f48aadf386b450733cd78cfff0",
+    "stampSHA256": "e1974391d2d54f7771ad740f3fdc3fe0c303894dd1dd0673a441d8272eacdd51",
+    "expectedRGBA32SHA256": "5fb6088cc8fc4d80572c45c7ea37051a5b2dababb125b12cd2d3c0c21f56d76d"
+  },
+  {
+    "name": "32-Red-255-fill213-bands-ThisLayer",
+    "component": "Red",
+    "opacity": 255,
+    "fill": 213,
+    "backdrop": "bands",
+    "operation": "ThisLayer",
+    "seed": 121,
+    "sourceRange": [
+      12,
+      93,
+      161,
+      218
+    ],
+    "backdropRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "layeredSHA256": "1a1423d57d9c70c657c66f84d6f7a9502d02b1867dc1e64f2bb2c7711bfb2eb0",
+    "stampSHA256": "bcce66161491d9e15be0e465a68f616c0a0b93926dab227f3e32827b75f77c3c",
+    "expectedRGBA32SHA256": "ec8b3a615642c87d6b0ada71d2f7e3866381e8a4673f0f857cae5e56ab863a16"
+  },
+  {
+    "name": "32-Red-255-fill213-bands-UnderlyingLayer",
+    "component": "Red",
+    "opacity": 255,
+    "fill": 213,
+    "backdrop": "bands",
+    "operation": "UnderlyingLayer",
+    "seed": 121,
+    "sourceRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "backdropRange": [
+      19,
+      112,
+      182,
+      234
+    ],
+    "layeredSHA256": "f460490d6b2e8d50e49d625e59dd65e899234e9359ff93a4b834b1d186021845",
+    "stampSHA256": "269d3ec872d0459143fc55ac89fcab54db6cac17c49c24c400facb68ccde1529",
+    "expectedRGBA32SHA256": "9c04ea1c5b82cff073c43b48aeb81b81f2bf4eb11a63f40c1b96722f7f530f23"
+  },
+  {
+    "name": "32-Red-255-fill213-bands-BothRanges",
+    "component": "Red",
+    "opacity": 255,
+    "fill": 213,
+    "backdrop": "bands",
+    "operation": "BothRanges",
+    "seed": 121,
+    "sourceRange": [
+      12,
+      93,
+      161,
+      218
+    ],
+    "backdropRange": [
+      19,
+      112,
+      182,
+      234
+    ],
+    "layeredSHA256": "b762f7b2ee37555cdee5b090964590575c05467317dc36f0b3e3c24e606cd013",
+    "stampSHA256": "36d49c32bb7326b89fe4ee92054e232f6f90a6e600e8d5348a179403af897f76",
+    "expectedRGBA32SHA256": "4c2e3790e2e7d32da3f2bdb853b997e4d2e2db8884654c16ea795419da16048c"
+  },
+  {
+    "name": "32-Green-73-fill165-opaque-ThisLayer",
+    "component": "Green",
+    "opacity": 73,
+    "fill": 165,
+    "backdrop": "opaque",
+    "operation": "ThisLayer",
+    "seed": 71,
+    "sourceRange": [
+      12,
+      93,
+      161,
+      218
+    ],
+    "backdropRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "layeredSHA256": "7b43b5afed1969543919743db39bc5d91ae3b33b9067b1e5b27e0ef13c0c830f",
+    "stampSHA256": "881c0859ae98deaeb133d513c2e3d231b8b9b573cb7706cf09a7a60bc1775829",
+    "expectedRGBA32SHA256": "df727ffcf33e6e35c4e10ab87a2b85bb2a2adf7521364edd11468b61d7839026"
+  },
+  {
+    "name": "32-Green-73-fill165-opaque-UnderlyingLayer",
+    "component": "Green",
+    "opacity": 73,
+    "fill": 165,
+    "backdrop": "opaque",
+    "operation": "UnderlyingLayer",
+    "seed": 71,
+    "sourceRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "backdropRange": [
+      19,
+      112,
+      182,
+      234
+    ],
+    "layeredSHA256": "907ce6984170da10938e7640d223bac98ec05151afd5a7d88d65b86e048ca09b",
+    "stampSHA256": "ffd766395a7e6be1047b51b678b361890b9b13c6af9de61a650efe2f2ce64d62",
+    "expectedRGBA32SHA256": "7074aaac085c8d549670c5a518d1016fd5007ebb1e8cafe779d1c9cdafc3dfca"
+  },
+  {
+    "name": "32-Green-73-fill165-opaque-BothRanges",
+    "component": "Green",
+    "opacity": 73,
+    "fill": 165,
+    "backdrop": "opaque",
+    "operation": "BothRanges",
+    "seed": 71,
+    "sourceRange": [
+      12,
+      93,
+      161,
+      218
+    ],
+    "backdropRange": [
+      19,
+      112,
+      182,
+      234
+    ],
+    "layeredSHA256": "d20c109236de7152a199a7d8a1edc808cb5471261cad0f7a969af2751346d225",
+    "stampSHA256": "c7b0c3c68a33fea453ee6ea8f7df843f788488c38a3cb32cd9d9598ea663aa4e",
+    "expectedRGBA32SHA256": "077c3e65afd553c2dab575e115c94c3b6f689998878e3a1e59eff2c201642e94"
+  },
+  {
+    "name": "32-Gray-191-fill84-partial-ThisLayer",
+    "component": "Gray",
+    "opacity": 191,
+    "fill": 84,
+    "backdrop": "partial",
+    "operation": "ThisLayer",
+    "seed": 121,
+    "sourceRange": [
+      12,
+      93,
+      161,
+      218
+    ],
+    "backdropRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "layeredSHA256": "46f58455625a3eb68c2c5275ef35b126f621618796906ee660de2e8833ff6333",
+    "stampSHA256": "560e79f56da2740e0728e4bdc787df826b814a9d89b3111dd9cd799c54c0df06",
+    "expectedRGBA32SHA256": "b9056931210f09d10083ec617ea91743bd0a55077519173baf8f99955d06dfaa"
+  },
+  {
+    "name": "32-Gray-191-fill84-partial-BothRanges",
+    "component": "Gray",
+    "opacity": 191,
+    "fill": 84,
+    "backdrop": "partial",
+    "operation": "BothRanges",
+    "seed": 121,
+    "sourceRange": [
+      12,
+      93,
+      161,
+      218
+    ],
+    "backdropRange": [
+      19,
+      112,
+      182,
+      234
+    ],
+    "layeredSHA256": "254d867c4e791d64118e3da35e8f61a3f50008173e20202c9d226b7e07088367",
+    "stampSHA256": "9c883d9bcdb29094dfd6f7bee00439c33bb9df3ce2541574d309db22d635ea12",
+    "expectedRGBA32SHA256": "e27b19b4831ef4bac4e237d0d93dc049fcc856446bf4063aa739fb8cc999fc58"
+  },
+  {
+    "name": "32-Red-193-fill97-bands-ThisLayer",
+    "component": "Red",
+    "opacity": 193,
+    "fill": 97,
+    "backdrop": "bands",
+    "operation": "ThisLayer",
+    "seed": 24,
+    "sourceRange": [
+      12,
+      93,
+      161,
+      218
+    ],
+    "backdropRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "layeredSHA256": "2f8227fb400af7194cdfd928b5374808d5190eaec82789b4073e874942836e40",
+    "stampSHA256": "4abb5ff594ee63f867414c9907cdd436e5278acf3faaef04d2738a57747f6e75",
+    "expectedRGBA32SHA256": "3b622315b26fea9c11cccfa25f7fe0f931d4b278fbfb71b2ecec1abb7332b269"
+  },
+  {
+    "name": "32-Red-193-fill97-bands-BothRanges",
+    "component": "Red",
+    "opacity": 193,
+    "fill": 97,
+    "backdrop": "bands",
+    "operation": "BothRanges",
+    "seed": 24,
+    "sourceRange": [
+      12,
+      93,
+      161,
+      218
+    ],
+    "backdropRange": [
+      19,
+      112,
+      182,
+      234
+    ],
+    "layeredSHA256": "d1c6f67ccd59f163172081bb68e2b419a4e8b30b7de8c063cc1dd84dea1be0f2",
+    "stampSHA256": "f84acf2537ffcfb09ed99258085a4137399a95f6ef03f2d95e130ac7878759bb",
+    "expectedRGBA32SHA256": "1156f4ca24265854647608b0a1c9f96419c730974f2fdc6c0c61501ac68c9f6e"
+  },
+  {
+    "name": "32-Green-73-fill166-opaque-ThisLayer",
+    "component": "Green",
+    "opacity": 73,
+    "fill": 166,
+    "backdrop": "opaque",
+    "operation": "ThisLayer",
+    "seed": 19,
+    "sourceRange": [
+      12,
+      93,
+      161,
+      218
+    ],
+    "backdropRange": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "layeredSHA256": "1a65a1628cf3d79fe62959b9743651bef7e58a44c6f48b79eb0c5ba8a45080c8",
+    "stampSHA256": "ebbc780da895b524ef6a1a5e854f44345ca89e1b5e14fc213e711d61a7080e4e",
+    "expectedRGBA32SHA256": "bcccd5bfbac96aa29382b6603d785a57bcd1db79eef6b44dd5620448671ae902"
+  },
+  {
+    "name": "32-Green-73-fill166-opaque-BothRanges",
+    "component": "Green",
+    "opacity": 73,
+    "fill": 166,
+    "backdrop": "opaque",
+    "operation": "BothRanges",
+    "seed": 19,
+    "sourceRange": [
+      12,
+      93,
+      161,
+      218
+    ],
+    "backdropRange": [
+      19,
+      112,
+      182,
+      234
+    ],
+    "layeredSHA256": "7383eedb69b0c6aa51446dd635a860617fc44e63191861515627e3788e750c61",
+    "stampSHA256": "983e995a78984e5f963ef2cacf1f1aac631f447136583aaddeb6f7af4a273d56",
+    "expectedRGBA32SHA256": "49afe8698be285fa675b290aca6d50c7d0a82bfdba004e38cfcd435ed974dfee"
+  }
+]

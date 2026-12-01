@@ -55,8 +55,26 @@ struct BlendIfRenderer {
   private let fill: Float
   private let opacityWork: Int
   private let fillWork: Int
+  private let opaqueFloatBackdrop: Bool
+  private let normalFloatOpacity: Float
+  private let normalFloatFill: Float
+  private let normalFloatCombinedOpacity: Float
 
-  init(_ settings: BlendIfSettings, depth: PixelDepth, opacity: Float, fill: Float) {
+  init(_ settings: BlendIfSettings, depth: PixelDepth, opacity: Float, fill: Float,
+    opaqueFloatBackdrop: Bool = false
+  ) {
+    self.opaqueFloatBackdrop = opaqueFloatBackdrop
+    normalFloatOpacity = RGB32NormalRenderer.expandedOpacity(opacity, opaque: opaqueFloatBackdrop && fill == 1)
+    normalFloatFill = RGB32NormalRenderer.expandedOpacity(fill, opaque: false)
+    let opacityByte = (opacity * 255).rounded()
+    let fillByte = (fill * 255).rounded()
+    if opacity == opacityByte / 255, fill == fillByte / 255 {
+      // Photoshop stores the product on the byte grid before extending a
+      // source-only range to floating-point coverage.
+      normalFloatCombinedOpacity = ((opacityByte * fillByte + 127) / 255).rounded(.down) * (1 / 255)
+    } else {
+      normalFloatCombinedOpacity = opacity * fill
+    }
     self.depth = depth
     maximum = depth == .u8 ? 255 : 32_768
     let maximum = maximum
@@ -108,11 +126,18 @@ struct BlendIfRenderer {
     }
   }
 
-  func composite(_ source: Pixel, over backdrop: Pixel, mode: BlendMode, x: Int, y: Int) -> Pixel? {
-    guard source.a > 0 else { return nil }
+  func composite(_ source: Pixel, over backdrop: Pixel, mode: BlendMode, x: Int, y: Int,
+    includesTransparentSource: Bool = false
+  ) -> Pixel? {
     if depth == .f32 {
+      // A transparent sample inside the raster can still pass through the
+      // underlying interpolation. Uncovered canvas must leave the base alone.
+      guard source.a > 0 || (includesTransparentSource && mode == .normal && !underlying.isEmpty) else {
+        return nil
+      }
       return compositeFloat(source, over: backdrop, mode: mode, x: x, y: y)
     }
+    guard source.a > 0 else { return nil }
     let sourceWeight = integerCoverage(source, rules: foreground)
     let baseAlpha = NormalLayerComposite.working(backdrop.a, depth: depth)
     let baseWeight = baseAlpha == 0 ? maximum : integerCoverage(backdrop, rules: underlying)
@@ -190,9 +215,15 @@ struct BlendIfRenderer {
   }
 
   private func compositeFloat(_ source: Pixel, over backdrop: Pixel, mode: BlendMode, x: Int, y: Int) -> Pixel? {
-    var pixel = source
-    let alpha = unit(source.a) * fill * floatCoverage(source, rules: foreground) * opacity
+    let filledAlpha = unit(source.a) * fill
+    let sourceWeight = floatCoverage(source, rules: foreground)
     let baseWeight = backdrop.a == 0 ? 1 : floatCoverage(backdrop, rules: underlying)
+    if mode == .normal {
+      return compositeFloatNormal(source, over: backdrop,
+        sourceWeight: sourceWeight, baseWeight: baseWeight)
+    }
+    var pixel = source
+    let alpha = filledAlpha * sourceWeight * opacity
     func blend(_ sample: Pixel, mode: BlendMode) -> Pixel {
       if mode == .normal { return NormalLayerComposite.composite(backdrop: backdrop, source: sample, depth: .f32) }
       return mode.composite(backdrop: backdrop, source: sample, x: x, y: y)
@@ -206,5 +237,39 @@ struct BlendIfRenderer {
     }
     pixel.a = alpha - alpha * (1 - baseWeight) * unit(backdrop.a)
     return pixel.a > 0 ? blend(pixel, mode: mode) : nil
+  }
+
+  private func compositeFloatNormal(_ source: Pixel, over backdrop: Pixel,
+    sourceWeight: Float, baseWeight: Float
+  ) -> Pixel? {
+    func mix(_ before: Pixel, _ after: Pixel, weight: Float, alpha: Float) -> Pixel {
+      Pixel(before.r.addingProduct(after.r - before.r, weight),
+        before.g.addingProduct(after.g - before.g, weight),
+        before.b.addingProduct(after.b - before.b, weight), alpha)
+    }
+    func firstComposite(_ coverage: Float) -> Pixel {
+      guard coverage > 0 else { return backdrop }
+      if opaqueFloatBackdrop { return mix(backdrop, source, weight: coverage, alpha: 1) }
+      var sample = source
+      sample.a = coverage
+      return NormalLayerComposite.composite(backdrop: backdrop, source: sample, depth: .f32)
+    }
+    if underlying.isEmpty {
+      let coverage = (unit(source.a) * normalFloatCombinedOpacity) * sourceWeight
+      return coverage > 0 ? firstComposite(coverage) : nil
+    }
+
+    // The source range establishes the intermediate. The underlying range
+    // and layer opacity weight its coverage against the original backdrop.
+    let intermediate = firstComposite((unit(source.a) * normalFloatFill) * sourceWeight)
+    let baseAlpha = unit(backdrop.a)
+    let opacity = normalFloatOpacity
+    let weight = opaqueFloatBackdrop && fill == 1
+      ? opacity * baseWeight : opacity - (opacity * (1 - baseWeight)) * baseAlpha
+    let intermediateAlpha = intermediate.a * weight
+    let resultingAlpha = intermediateAlpha.addingProduct(baseAlpha, 1 - weight)
+    guard resultingAlpha > 0 else { return nil }
+    return mix(backdrop, intermediate, weight: unit(intermediateAlpha / resultingAlpha),
+      alpha: resultingAlpha)
   }
 }

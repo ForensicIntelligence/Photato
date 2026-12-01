@@ -1,0 +1,3 @@
+# RGB32 Blend If references
+
+These project-authored 64 × 64 raster documents were opened and saved in Photoshop 27.2.0 on Apple Silicon. The lower and upper layers contain generated linear RGB and alpha samples. The fixture matrix varies both range sides, layer opacity and backdrop opacity. The saved PSDs retain both editable layers. Each separate RGBA file contains the little-endian Float32 words of the matching Photoshop Stamp Visible layer, decoded independently and expanded to the document bounds. In the tests, color words at zero alpha are excluded from the visible composite comparison. The source and sample hashes are recorded in provenance.json.

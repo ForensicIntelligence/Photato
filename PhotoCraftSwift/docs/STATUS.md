@@ -1,3 +1,5 @@
+> **Source checkpoint 1010.** Photato matches the tested Photoshop RGB32 Normal layer composites when either Blend If range is active, including mixed opacity and fill. [Qualification](SOURCE_PUBLICATION_1010.md)
+
 > **Source checkpoint 1009.** Photato can edit Blend If for pixel and adjustment layers through Blending Options and the authenticated API. Gray and RGB ranges remain editable in PSD and PSB files. [Qualification](SOURCE_PUBLICATION_1009.md)
 
 > **Source checkpoint 1008.** Photato’s Layers panel and authenticated API can filter folders and their descendants or find layers that use advanced blending settings. [Qualification](SOURCE_PUBLICATION_1008.md)

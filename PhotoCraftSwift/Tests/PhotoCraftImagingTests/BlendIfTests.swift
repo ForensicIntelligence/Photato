@@ -203,6 +203,87 @@ final class BlendIfTests: XCTestCase {
     }
   }
 
+  func testFloat32NormalRangesMatchPhotoshopInFullAndRegionalComposites() throws {
+    let fixtureRoot = "Fixtures/OwnedFloat32BlendIf1010"
+    struct Reference: Decodable {
+      let name: String
+      let operation: String
+    }
+    let provenance = try XCTUnwrap(Bundle.module.url(forResource: "provenance", withExtension: "json",
+      subdirectory: fixtureRoot))
+    let references = try JSONDecoder().decode([Reference].self, from: Data(contentsOf: provenance))
+    XCTAssertEqual(references.count, 27)
+    let region = IntRect(x: 12, y: 48, width: 17, height: 9)
+    for reference in references {
+      let name = reference.name
+      let range = reference.operation
+      let layered = try XCTUnwrap(Bundle.module.url(forResource: "Adobe-" + name, withExtension: "psd",
+        subdirectory: fixtureRoot))
+      let stamped = try XCTUnwrap(Bundle.module.url(forResource: "Stamp-" + name, withExtension: "rgba32",
+        subdirectory: fixtureRoot))
+      let expected = try Data(contentsOf: stamped)
+      let document = try PSDCodec.read(layered)
+      XCTAssertEqual(document.depth, .f32, name)
+      XCTAssertEqual(document.layers.last?.style?.blendIf != nil, range != "NoRanges", name)
+      XCTAssertEqual(expected.count, document.width * document.height * 16, name)
+      let full = try Renderer.composite(document)
+      let patch = try Renderer.composite(document, region: region)
+      let sparse = try XCTUnwrap(SparseCanvasRenderer.composite(document))
+      let reopened = range == "BothRanges"
+        ? try PSDCodec.read(PSDCodec.writeRasterLayers(document, format: .psb)) : nil
+      let resaved = try reopened.map { try Renderer.composite($0) }
+      if let reopened {
+        XCTAssertEqual(reopened.layers.last?.style?.blendIf, document.layers.last?.style?.blendIf, name)
+      }
+      func matches(_ actual: Pixel, at x: Int, _ y: Int) -> Bool {
+        let offset = (y * document.width + x) * 16
+        return expected.withUnsafeBytes { bytes in
+          func word(_ band: Int) -> UInt32 {
+            UInt32(littleEndian: bytes.loadUnaligned(fromByteOffset: offset + band * 4, as: UInt32.self))
+          }
+          guard actual.a.bitPattern == word(3) else { return false }
+          return actual.a == 0 || (actual.r.bitPattern == word(0)
+            && actual.g.bitPattern == word(1) && actual.b.bitPattern == word(2))
+        }
+      }
+      var fullFailures = 0, patchFailures = 0, sparseFailures = 0, savedFailures = 0
+      for y in 0..<document.height {
+        for x in 0..<document.width {
+          if !matches(full.linearPixel(x: x, y: y), at: x, y) { fullFailures += 1 }
+          if region.contains(x, y), !matches(patch.linearPixel(x: x, y: y), at: x, y) { patchFailures += 1 }
+          if !matches(sparse.linearPixel(x: x, y: y), at: x, y) { sparseFailures += 1 }
+          if let resaved, !matches(resaved.linearPixel(x: x, y: y), at: x, y) { savedFailures += 1 }
+        }
+      }
+      XCTAssertEqual(fullFailures, 0, "\(name) full")
+      XCTAssertEqual(patchFailures, 0, "\(name) region")
+      XCTAssertEqual(sparseFailures, 0, "\(name) sparse")
+      XCTAssertEqual(savedFailures, 0, "\(name) PSB")
+      if range == "BothRanges" {
+        let originalPSD = try Data(contentsOf: layered)
+        let savedPSD = try PSDCodec.writeRasterLayers(document)
+        let originalWords = try rgb32MergedPlanes(originalPSD, width: document.width, height: document.height)
+        let savedWords = try rgb32MergedPlanes(savedPSD, width: document.width, height: document.height)
+        XCTAssertEqual(zip(originalWords, savedWords).filter { $0 != $1 }.count, 0, "\(name) PSD merged")
+      }
+    }
+  }
+
+  private func rgb32MergedPlanes(_ data: Data, width: Int, height: Int) throws -> [UInt8] {
+    var reader = PSDReader(data: data)
+    _ = try reader.bytes(12)
+    let channels = try reader.u16()
+    _ = try reader.bytes(12)
+    for _ in 0..<3 { _ = try reader.section() }
+    XCTAssertTrue(channels == 3 || channels == 4)
+    var samples = try PSDChannelCodec.decode(reader.bytes(reader.remaining),
+      width: width, height: height, depth: 32, channels: channels)
+    if channels == 3 {
+      for _ in 0..<(width * height) { samples.append(contentsOf: [0x3f, 0x80, 0, 0]) }
+    }
+    return samples
+  }
+
   func testMaximumCanvasBlendIfSkipsImplicitTiles() throws {
     let side = 300_000
     let background = Pixel(0.2, 0.5, 0.7)
