@@ -86735,6 +86735,27 @@
         "outputAudit",
         "owned-trapezoid-r9-rgb16"
       ]
+    },
+    {
+      "id": "build986-large-concave-l-rgb16",
+      "build": 986,
+      "command": "filter.blur.shapeBlur",
+      "control": "Filter > Blur > Shape Blur",
+      "adobeReference": "Photoshop 27.2.0 applied the owned concave L preset to a synthetic 4,097 \u00d7 3,073 RGB16 impulse.",
+      "photatoReference": "Repeated the same editable RGBA comparison on both optimized slices. The grouped viewport was checked separately against Photato Apply.",
+      "source": "Owned RGB16 impulse on opaque white.",
+      "settings": {
+        "bitDepth": 16,
+        "radius": 5,
+        "width": 4097,
+        "height": 3073
+      },
+      "receipt": "SOURCE_PUBLICATION_986.json",
+      "photoshopPSDSHA256": "bb36b6323635e7766aaedfeb089fd482d42f2e67b45ceedee6953d8601d6f6e5",
+      "receiptResult": [
+        "outputAudit",
+        "large-concave-l-rgb16"
+      ]
     }
   ]
 }

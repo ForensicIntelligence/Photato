@@ -816,6 +816,148 @@ final class PagedShapeBlurWorkflowTests: XCTestCase {
     XCTAssertNotEqual(quantized, try Renderer.composite(document))
   }
 
+  func testHierarchicalViewportPreservesMasksClippingAndLayerOrderAcrossRGBDepths() throws {
+    let limit = Surface.maxDimension
+    for (width, height) in [(119, 103), (limit, limit)] {
+      for depth: PixelDepth in [.u8, .u16, .f32] {
+        let x = width / 2, y = height / 2
+        let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+        let region = IntRect(x: x - 8, y: y - 5, width: 17, height: 13)
+        let background = try Surface(width: width, height: height, depth: depth,
+          fill: Pixel(0.28, 0.52, 0.74), colorEncoding: encoding)
+        let original = try Surface(width: width, height: height, depth: depth,
+          fill: Pixel(0.76, 0.22, 0.19, 0.58), colorEncoding: encoding)
+        var mask = try Surface(width: width, height: height, depth: depth,
+          fill: Pixel(0.72, 0.72, 0.72), colorEncoding: encoding)
+        mask.setPixel(x: x, y: y, Pixel(0.19, 0.19, 0.19))
+        var outer = Layer(name: "Pass Through", content: .group(.init()))
+        outer.mask = mask
+        outer.opacity = 0.77
+        var groupMask = MaskProperties()
+        groupMask.inverted = true
+        groupMask.density = 0.73
+        outer.maskProperties = groupMask
+        var inner = Layer(name: "Isolated", content: .group(.init(passThrough: false)))
+        inner.parentID = outer.id
+        inner.opacity = 0.88
+        var target = Layer(name: "Selected raster", content: .raster(original))
+        target.parentID = inner.id
+        target.mask = mask
+        let overlay = try Surface(width: 13, height: 9, depth: depth,
+          fill: Pixel(0.15, 0.74, 0.58, 0.61), colorEncoding: encoding)
+        var clip = Layer(name: "Clipped accent", content: .raster(overlay))
+        clip.parentID = inner.id
+        clip.x = x - 3
+        clip.y = y - 2
+        clip.clipped = true
+        clip.opacity = 0.69
+
+        var document = try CraftDocument(width: width, height: height, depth: depth)
+        document.layers = [Layer(name: "Backdrop", content: .raster(background)), target, clip, inner, outer]
+        document.activeLayerID = target.id
+        XCTAssertTrue(RasterStackPreview.supports(document))
+        var edited = original
+        for column in (x - 2)...(x + 2) {
+          edited.setPixel(x: column, y: y, Pixel(0.63, 0.48, 0.12, 0.74))
+        }
+        var committed = document
+        committed.layers[1].content = .raster(edited)
+        let actual = try XCTUnwrap(RasterStackPreview.composite(document, region: region, replacing: target.id,
+          with: edited.cropped(to: region)))
+        let expected = width == limit ? try Renderer.composite(committed, region: region) : try Renderer.composite(committed)
+        XCTAssertEqual(try actual.rgbaData(depth: .f32, colorEncoding: encoding),
+          try expected.cropped(to: region).rgbaData(depth: .f32, colorEncoding: encoding), "\(width), \(depth)")
+        let originalPreview = try XCTUnwrap(RasterStackPreview.composite(document, region: region,
+          replacing: target.id, with: nil))
+        let originalFull = try Renderer.composite(document, region: region).cropped(to: region)
+        XCTAssertEqual(try originalPreview.rgbaData(depth: .f32, colorEncoding: encoding),
+          try originalFull.rgbaData(depth: .f32, colorEncoding: encoding), "\(width), \(depth)")
+        var unsupported = document
+        unsupported.layers[4].maskProperties?.feather = 2.5
+        XCTAssertFalse(RasterStackPreview.supports(unsupported))
+      }
+    }
+  }
+
+  func testRGB32GroupPreviewWaitsWhenOffscreenAlphaChangesVisibleBlend() throws {
+    let width = 147, height = 133
+    let region = IntRect(x: 60, y: 57, width: 13, height: 11)
+    let black = try Surface(width: width, height: height, depth: .f32, fill: Pixel(0, 0, 0), colorEncoding: .linearRGB)
+    var remoteAlpha = black
+    remoteAlpha.setLinearPixel(x: width - 1, y: height - 1, Pixel(0, 0, 0, 0.7))
+    let white = try Surface(width: width, height: height, depth: .f32, fill: Pixel(1, 1, 1), colorEncoding: .linearRGB)
+    let group = Layer(name: "Isolated group", content: .group(.init(passThrough: false)))
+    var target = Layer(name: "Selected first child", content: .raster(remoteAlpha))
+    target.parentID = group.id
+    var upper = Layer(name: "Translucent upper child", content: .raster(white))
+    upper.parentID = group.id
+    upper.opacity = 3 / 255
+    var document = try CraftDocument(width: width, height: height, depth: .f32)
+    document.layers = [target, upper, group]
+    document.activeLayerID = target.id
+    let original = try Renderer.composite(document).cropped(to: region)
+    var opaque = document
+    opaque.layers[0].content = .raster(black)
+    let completedOpaque = try Renderer.composite(opaque).cropped(to: region)
+    XCTAssertNotEqual(original, completedOpaque)
+    XCTAssertNil(try RasterStackPreview.composite(document, region: region, replacing: target.id,
+      with: black.cropped(to: region)))
+
+    var masked = opaque
+    var remoteMask = white
+    remoteMask.setLinearPixel(x: width - 2, y: height - 2, Pixel(0.41, 0.41, 0.41))
+    masked.layers[0].mask = remoteMask
+    let completedMask = try Renderer.composite(masked).cropped(to: region)
+    XCTAssertNotEqual(completedMask, completedOpaque)
+    XCTAssertEqual(completedMask, try RasterStackPreview.composite(masked, region: region, replacing: target.id,
+      with: black.cropped(to: region)))
+  }
+
+  @MainActor func testShapeBlurShowsGroupOpacityAndClippingBeforeApply() async throws {
+    let width = 4097, height = 2053, x = width / 2, y = height / 2
+    let background = try Surface(width: width, height: height, depth: .u8, fill: Pixel(0.09, 0.48, 0.71))
+    var source = try Surface(width: width, height: height, depth: .u8, fill: Pixel(0.72, 0.15, 0.48, 0.65))
+    var mask = try Surface(width: width, height: height, depth: .u8, fill: Pixel(0.72, 0.72, 0.72))
+    for row in (y - 10)..<(y + 10) {
+      for column in (x - 8)..<x { source.setPixel(x: column, y: row, Pixel(0.31, 0.81, 0.72, 0.34)) }
+      mask.setPixel(x: x, y: row, Pixel(0.22, 0.22, 0.22))
+    }
+    let backdrop = Layer(name: "Backdrop", content: .raster(background))
+    var group = Layer(name: "Masked group", content: .group(.init()))
+    group.opacity = 0.78
+    group.mask = mask
+    var target = Layer(name: "Filtered child", content: .raster(source))
+    target.parentID = group.id
+    let stripe = try Surface(width: 13, height: 21, depth: .u8, fill: Pixel(0.93, 0.8, 0.15, 0.62))
+    var clip = Layer(name: "Clipped accent", content: .raster(stripe))
+    clip.parentID = group.id
+    clip.x = x - 6
+    clip.y = y - 4
+    clip.clipped = true
+    clip.opacity = 0.71
+    var document = try CraftDocument(width: width, height: height, depth: .u8)
+    document.layers = [backdrop, target, clip, group]
+    document.activeLayerID = target.id
+    document.selection = IntRect(x: x - 18, y: y - 15, width: 34, height: 32)
+    let draft = FilterDraft(id: target.id, filter: RasterFilter(.shapeBlur))
+    let preview = ShapeBlurPreview()
+    defer { preview.close() }
+    preview.prepare(document, showFiltered: true)
+    preview.updateViewport(size: CGSize(width: 96, height: 83), backingScale: 2)
+    preview.beginRender(document: document, draft: draft)
+    await preview.task?.value
+    let early = try XCTUnwrap(preview.detail)
+    XCTAssertTrue(early.regional)
+    var committed = document
+    try draft.command(in: document).apply(to: &committed)
+    XCTAssertEqual(committed.layers[3], group)
+    XCTAssertEqual(committed.layers[1].parentID, group.id)
+    XCTAssertEqual(committed.layers[2], clip)
+    let composite = try Renderer.composite(committed)
+    let expected = try ColorManagement.displayImage(early.request.reducing(composite), in: document)
+    XCTAssertEqual(early.image.dataProvider?.data as Data?, expected.dataProvider?.data as Data?)
+  }
+
   func testRGB32StackPreviewRetainsMasksOutsideTheViewportForBothCompositors() throws {
     let limit = Surface.maxDimension
     for (width, height) in [(513, 389), (limit, limit)] {

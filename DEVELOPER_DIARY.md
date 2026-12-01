@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **985** · The 10 most recent entries, newest first.
+Source build **986** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 986 — Preview grouped and clipped layers during Shape Blur
+
+Shape Blur now previews eligible groups and clipping layers before Apply.
+
+The early viewport shows nested isolated and Pass Through raster groups with their masks, group opacity, and clipping order. The AppKit tests compare the preview with Apply at all three RGB depths. The RGB32 test also checks a mask outside the viewport that changes the visible result.
+
+Grouped preview output was checked against Photato Apply. Photoshop output for the grouped operation remains open. Both optimized architectures still match all 12,590,081 pixels in the separate Photoshop concave L reference.
+
+Both optimized Mac slices passed 988 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `40106784c615901aa96cf953727417345838e647bf148917db38f1530a7814fd`.
+
+**Development progress.** 25d 15h 37m 28s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-986) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_986.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-12-01 — Step 985 — Keep Dissolve fixed when panning the Shape Blur preview
 
@@ -129,17 +143,3 @@ Both optimized Mac slices passed 972 selected checks. The ad hoc-signed Universa
 **Development progress.** 25d 13h 0m 0s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-977) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_977.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-12-01 — Step 976 — Show visible Shape Blur pixels before the full composite
-
-Large Shape Blur can show the visible pixels before it finishes the full composite.
-
-On supported single opaque raster layers, the viewport renders the same source pixels and filter halo as the committed edit. The overview continues to render in the background. The authenticated workspace state reports whether the visible samples came from the early region or the finished composite. Both optimized Mac slices again matched all 12,590,081 editable RGB16 pixels in the owned Photoshop reference.
-
-Selections, transparent sources and ordinary raster stacks are covered by later checkpoints in qualification. The strict triangle and trapezoid comparisons still differ.
-
-Both optimized Mac slices passed 970 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `217985cca2d047b711681cae105cf49222d03cf1fce68ac7158fc84b286d9627`.
-
-**Development progress.** 25d 12h 44m 42s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-976) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_976.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

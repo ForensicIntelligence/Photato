@@ -26,8 +26,8 @@ import SwiftUI
         document.videoTimeline == nil, !document.isChannelOnly,
         document.width > RasterFilterEngine.maximumPixels / document.height,
         let layer = document.layers.first(where: { $0.id == draft.id }),
-        layer.visible, layer.opacity > 0, !layer.isClipped,
-        !document.isImageLocked(layer.id), !layer.isGroup, layer.parentID == nil,
+        layer.visible, layer.opacity > 0,
+        !document.isImageLocked(layer.id), !layer.isGroup,
         layer.coordinateTransform == .identity, layer.affine == nil,
         layer.sourceProjection == nil, layer.nativeMode == nil,
         layer.warp == nil, layer.shape == nil, layer.smartObject == nil, layer.smartFilters == nil,
@@ -37,6 +37,7 @@ import SwiftUI
         pixels.colorEncoding == (document.depth == .f32 ? .linearRGB : .sRGB),
         let settings = draft.filter.classicDetail else { return nil }
       let composesLayers = layer.mask != nil || layer.blendMode != .normal ||
+        RasterStackPreview.hasHierarchy(document) ||
         document.layers.filter { $0.visible && $0.opacity > 0 }.count > 1
       guard (document.layers.count == 1 && !composesLayers) ||
         RasterStackPreview.supports(document) else { return nil }

@@ -1,3 +1,17 @@
+## 2026-12-01 — Step 986 — Preview grouped and clipped layers during Shape Blur
+
+Shape Blur now previews eligible groups and clipping layers before Apply.
+
+The early viewport shows nested isolated and Pass Through raster groups with their masks, group opacity, and clipping order. The AppKit tests compare the preview with Apply at all three RGB depths. The RGB32 test also checks a mask outside the viewport that changes the visible result.
+
+Grouped preview output was checked against Photato Apply. Photoshop output for the grouped operation remains open. Both optimized architectures still match all 12,590,081 pixels in the separate Photoshop concave L reference.
+
+Both optimized Mac slices passed 988 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `40106784c615901aa96cf953727417345838e647bf148917db38f1530a7814fd`.
+
+**Development progress.** 25d 15h 37m 28s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-986) · [Qualification](SOURCE_PUBLICATION_986.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-12-01 — Step 985 — Keep Dissolve fixed when panning the Shape Blur preview
 
 Shape Blur now previews Dissolve at the same document coordinates used by Apply.
@@ -4945,13 +4959,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:985 -->
+<!-- current-status-step:986 -->
 
-Shape Blur now previews Dissolve at the same document coordinates used by Apply.
+Shape Blur now previews eligible groups and clipping layers before Apply.
 
-The preview keeps Dissolve samples fixed while panning. The overlapping viewport checks compare stored samples at all three RGB depths. The native dialog test checks two positions against Apply. Both optimized architectures matched all 12,590,081 editable RGB16 pixels in the separate Photoshop concave L case.
+The early viewport shows nested isolated and Pass Through raster groups with their masks, group opacity, and clipping order. The AppKit tests compare the preview with Apply at all three RGB depths. The RGB32 test also checks a mask outside the viewport that changes the visible result.
 
-[Development record](DEVLOG.md#dev-step-985) · [Qualification](SOURCE_PUBLICATION_985.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-986) · [Qualification](SOURCE_PUBLICATION_986.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6142,6 +6156,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 983 | [Match the Shape Blur preview for a single masked layer](DEVLOG.md#dev-step-983) |
 | 2026-12-01 | 984 | [Preview Shape Blur with raster blend modes](DEVLOG.md#dev-step-984) |
 | 2026-12-01 | 985 | [Keep Dissolve fixed when panning the Shape Blur preview](DEVLOG.md#dev-step-985) |
+| 2026-12-01 | 986 | [Preview grouped and clipped layers during Shape Blur](DEVLOG.md#dev-step-986) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

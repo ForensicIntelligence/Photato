@@ -1,23 +1,24 @@
 import Foundation
 import PhotoCraftCore
 
-/// Compose a bounded preview in the same order and precision as a flat raster stack.
+/// Compose bounded raster previews in the original stacking order and precision.
 package enum RasterStackPreview {
   private static func visible(_ layer: Layer) -> Bool {
     layer.visible && layer.opacity > 0
   }
 
+  package static func hasHierarchy(_ document: CraftDocument) -> Bool {
+    document.layers.contains { $0.isGroup || $0.parentID != nil || $0.isClipped }
+  }
+
   package static func supports(_ document: CraftDocument) -> Bool {
-    let needsRGB32AlphaFacts = document.depth == .f32 &&
+    let needsAlignedRGB32 = document.depth == .f32 && !hasHierarchy(document) &&
       document.layers.filter(visible).allSatisfy { $0.blendMode == .normal }
     return document.layers.allSatisfy { layer in
-      guard !layer.isGroup, layer.parentID == nil, !layer.isClipped else { return false }
       // Legacy adjustments can quantize stored samples at zero opacity.
       if layer.visible, case .adjustment(.source) = layer.content { return false }
       guard visible(layer) else { return true }
-      guard case let .raster(source) = layer.content, source.depth == document.depth,
-        source.colorEncoding == (document.depth == .f32 ? .linearRGB : .sRGB),
-        layer.affine == nil,
+      guard layer.affine == nil,
         layer.vectorMask == nil, layer.style == nil, layer.smartObject == nil,
         layer.smartFilters == nil, layer.importedSmartAppearance == nil,
         layer.warp == nil, layer.sourceProjection == nil, layer.nativeMode == nil,
@@ -26,8 +27,11 @@ package enum RasterStackPreview {
         guard mask.width == document.width, mask.height == document.height,
           layer.maskCoordinateTransform == .identity, layer.effectiveMaskProperties.feather == 0 else { return false }
       }
-      // Only the optimized RGB32 Normal path uses global alpha decisions.
-      return !needsRGB32AlphaFacts || (layer.x == 0 && layer.y == 0
+      if let group = layer.group { return group.artboard == nil && group.frame == nil }
+      guard case let .raster(source) = layer.content, source.depth == document.depth,
+        source.colorEncoding == (document.depth == .f32 ? .linearRGB : .sRGB) else { return false }
+      // The flat RGB32 shortcut needs aligned sources to reuse alpha facts.
+      return !needsAlignedRGB32 || (layer.x == 0 && layer.y == 0
         && source.width == document.width && source.height == document.height)
     }
   }
@@ -49,8 +53,8 @@ package enum RasterStackPreview {
   {
     let layers = document.layers.filter(visible)
     let paged = document.width > Surface.maximumDensePixels / document.height
-    if layers.contains(where: { $0.blendMode == .dissolve }) {
-      return try compositeDissolve(document, region: region, replacing: layerID, with: edited, paged: paged)
+    if hasHierarchy(document) || layers.contains(where: { $0.blendMode == .dissolve }) {
+      return try compositeInDocument(document, region: region, replacing: layerID, with: edited, paged: paged)
     }
     let normalStack = layers.allSatisfy { $0.blendMode == .normal }
     let usesSparseComposition = paged && (!normalStack || layers.contains { $0.mask != nil })
@@ -135,33 +139,44 @@ package enum RasterStackPreview {
     return try builder.finish()
   }
 
-  private static func compositeDissolve(_ document: CraftDocument, region: IntRect,
+  private static func compositeInDocument(_ document: CraftDocument, region: IntRect,
     replacing layerID: UUID, with edited: Surface?, paged: Bool) throws -> Surface?
   {
-    // Dissolve uses the document position when deciding which pixels to draw.
-    // Replace only the edited raster samples in a private render snapshot.
-    var snapshot = document
-    if let edited {
-      guard edited.width == region.width, edited.height == region.height,
-        let index = snapshot.layers.firstIndex(where: { $0.id == layerID }) else { return nil }
-      var layer = snapshot.layers[index]
-      let maskPosition = layer.maskCoordinateTransform
-      layer.x = region.x
-      layer.y = region.y
-      layer.content = .raster(edited)
-      if layer.mask != nil {
-        var properties = layer.effectiveMaskProperties
-        properties.transform = try layer.coordinateTransform.inverted() * maskPosition
-        layer.maskProperties = properties
+    func render(_ snapshot: CraftDocument) throws -> Surface {
+      let preview = if paged {
+        try PagedCanvasRenderer.composite(snapshot, region: region)
+      } else {
+        try Renderer.compositePrepared(snapshot, region: region, facts: CompositionFacts(snapshot))
       }
-      snapshot.layers[index] = layer
+      return try preview.cropped(to: region)
     }
-    let preview = if paged {
-      try PagedCanvasRenderer.composite(snapshot, region: region)
-    } else {
-      try Renderer.compositePrepared(snapshot, region: region)
+    guard let edited else { return try render(document) }
+    guard edited.width == region.width, edited.height == region.height,
+      let index = document.layers.firstIndex(where: { $0.id == layerID }),
+      case let .raster(source) = document.layers[index].content,
+      source.width == document.width, source.height == document.height,
+      document.layers[index].coordinateTransform == .identity else { return nil }
+
+    // Preserve the original layer's frame, mask and hierarchy. Only the
+    // viewport samples are drawn; the implicit exterior supplies alpha facts.
+    let extent = IntRect(x: -region.x, y: -region.y, width: source.width, height: source.height)
+    var snapshot = document
+    func renderWithExteriorAlpha(_ alpha: Float) throws -> Surface {
+      snapshot.layers[index].content = .raster(try edited.expanded(to: extent, fill: Pixel(0, 0, 0, alpha)))
+      return try render(snapshot)
     }
-    return try preview.cropped(to: region)
+    guard document.depth == .f32,
+      let alpha = try RGB32NormalRenderer.uniformRasterAlpha(edited) else {
+      return try renderWithExteriorAlpha(0)
+    }
+    let primary = try renderWithExteriorAlpha(alpha)
+    // A uniform viewport can belong to either a uniform or a variable entire
+    // layer. Preserve exact samples whichever group opacity rules Apply uses.
+    if region.width != source.width || region.height != source.height,
+      try alpha != 1 || !source.isOpaque() {
+      guard try primary == renderWithExteriorAlpha(alpha == 1 ? 0 : 1) else { return nil }
+    }
+    return primary
   }
 
   private static func alphaFacts(_ document: CraftDocument, layers: [Layer], target: UUID,
