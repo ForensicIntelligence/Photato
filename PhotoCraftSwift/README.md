@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 994.** Keep saved curved RGB32 masks editable. [Qualification](docs/SOURCE_PUBLICATION_994.md).
+**Source checkpoint 995.** Recover curved masks on placed RGB32 layers. [Qualification](docs/SOURCE_PUBLICATION_995.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

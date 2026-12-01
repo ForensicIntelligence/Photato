@@ -1,3 +1,5 @@
+> **Source checkpoint 995.** Photato can recover the saved coverage of an editable curved vector mask on a placed RGB32 pixel layer. The layer offset, opacity and original pixel alpha stay independent. [Qualification](SOURCE_PUBLICATION_995.md)
+
 > **Source checkpoint 994.** Photato now retains the curved RGB32 vector-mask samples that an eligible Photoshop PSD or PSB saved in its real merged preview. The vector path remains editable. [Qualification](SOURCE_PUBLICATION_994.md)
 
 > **Source checkpoint 993.** Rasterize Vector Mask now keeps reduced density and feather coverage across placed RGB32 raster layers, including pixels outside the canvas. [Qualification](SOURCE_PUBLICATION_993.md)

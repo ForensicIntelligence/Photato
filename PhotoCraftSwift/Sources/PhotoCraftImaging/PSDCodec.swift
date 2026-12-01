@@ -1320,31 +1320,36 @@ public enum PSDCodec {
     try merged.discardRemaining()
     return DecodedDocument(document: doc, placedLayers: deferred, readArtboards: true)
   }
-  /// A lone opaque raster exposes its unmodulated vector mask in merged alpha.
-  /// Preserve that coverage when Photoshop omitted the generated mask plane.
+  /// Recover the unmodulated mask when merged alpha comes from one raster.
+  /// Keep the path editable and prove the original mask bytes before storing them.
   private static func retainMergedRGB32VectorCoverage(_ merged: PSDChannelReader,
     document: inout CraftDocument, remainingHeapBytes: Int
   ) throws {
     let width = document.width, height = document.height
-    guard document.layers.count == 1, width <= Surface.maximumDensePixels / height,
+    guard width <= Surface.maximumDensePixels / height,
       !PSDArtboards.keys.contains(where: { document.sourceMetadata?["psdGlobal_" + $0] != nil })
     else { return }
-    let layer = document.layers[0]
-    guard layer.visible, layer.opacity == 1, layer.blendMode == .normal, !layer.isClipped,
-      layer.parentID == nil, layer.x == 0, layer.y == 0, layer.style == nil,
+    let visible = document.layers.indices.filter { document.layers[$0].visible && document.layers[$0].opacity > 0 }
+    guard visible.count == 1, let index = visible.first else { return }
+    let layer = document.layers[index]
+    guard layer.blendMode == .normal, !layer.isClipped, layer.parentID == nil, layer.style == nil,
       layer.affine == nil, layer.warp == nil, layer.smartObject == nil, layer.smartFilters == nil,
       layer.shape == nil, layer.sourceProjection == nil, layer.video == nil, layer.mask == nil,
       !PSDArtboards.keys.contains(where: { layer.sourceTags?[$0] != nil }),
       var vector = layer.vectorMask, vector.enabled, vector.density == 1, vector.feather == 0,
       vector.importedCoverage == nil, vector.path.components.contains(where: { component in
         component.closed && component.knots.contains { $0.anchor != $0.incoming || $0.anchor != $0.outgoing }
-      }), case .raster(let raster) = layer.content, raster.width == width, raster.height == height,
-      try raster.isOpaque()
+      }), case .raster(let raster) = layer.content
     else { return }
     let region = try VectorPathGeometry.filledRegion(vector.path)
     let outline = region.path.boundingBoxOfPath
-    guard !outline.isNull, !outline.isEmpty, outline.minX >= 0, outline.minY >= 0,
-      outline.maxX <= Double(width), outline.maxY <= Double(height)
+    let observed = IntRect(x: layer.x, y: layer.y, width: raster.width, height: raster.height)
+      .clipped(toWidth: width, height: height)
+    // Missing coverage under a clipped raster or outside the saved canvas
+    // must remain editable. Retain the channel only when the entire outline is observable.
+    guard !outline.isNull, !outline.isEmpty,
+      outline.minX >= Double(observed.x), outline.minY >= Double(observed.y),
+      outline.maxX <= Double(observed.x + observed.width), outline.maxY <= Double(observed.y + observed.height)
     else { return }
     let left = Int(floor(outline.minX)), top = Int(floor(outline.minY))
     let right = Int(ceil(outline.maxX)), bottom = Int(ceil(outline.maxY))
@@ -1359,6 +1364,13 @@ public enum PSDCodec {
     let outside: Float = region.inverted ? 1 : 0
     var samples = try Surface(width: w, height: h, depth: .f32, fill: Pixel(outside, outside, outside))
     let byteToFloat = Float(1) / 255
+    let opacity = RGB32NormalRenderer.expandedOpacity(layer.opacity, opaque: false)
+    let opaque = try raster.isOpaque()
+    func awayFromEdge(_ value: UInt8, x: Int, y: Int) -> Bool {
+      (value == 0 || value == 255) && (-1...1).allSatisfy { dy in
+        (-1...1).allSatisfy { dx in pathByte(x + dx, y + dy) == value }
+      }
+    }
     try merged.discardRows(3 * height)
     for y in 0..<height {
       try Task.checkCancellation()
@@ -1366,25 +1378,42 @@ public enum PSDCodec {
       for x in 0..<width {
         let value = try PSDChannelCodec.sample(row, x, depth: 32)
         guard (0...1).contains(value) else { return }
+        let sourceAlpha: Float = if !observed.contains(x, y) { 0 }
+          else if opaque { 1 }
+          else { unit(raster.linearPixel(x: x - layer.x, y: y - layer.y).a) }
         if x < left || x >= right || y < top || y >= bottom {
-          guard value == outside else { return }
+          guard value == (sourceAlpha * outside) * opacity else { return }
           continue
         }
-        let byte = UInt8((value * 255).rounded())
-        guard value.bitPattern == (Float(byte) * byteToFloat).bitPattern else { return }
         let localX = x - left, localY = y - top
         let approximate = pathByte(localX, localY)
-        // Reject a stale preview if it disagrees away from an antialiased edge.
-        if byte != approximate, approximate == 0 || approximate == 255,
-          (-1...1).allSatisfy({ dy in
-            (-1...1).allSatisfy { dx in pathByte(localX + dx, localY + dy) == approximate }
-          }) { return }
-        if byte != exterior { samples.setPixel(x: localX, y: localY, Pixel(value, value, value)) }
+        let byte: UInt8
+        if sourceAlpha == 0 {
+          // A transparent source hides the mask. Geometry can still prove a
+          // solid sample away from an edge, where byte recovery is unnecessary.
+          guard value == 0, awayFromEdge(approximate, x: localX, y: localY) else { return }
+          byte = approximate
+        } else {
+          let scaled = Double(value) * 255 / (Double(sourceAlpha) * Double(opacity))
+          guard scaled < 255.5 else { return }
+          byte = UInt8(scaled.rounded())
+          func render(_ candidate: UInt8) -> Float { (sourceAlpha * (Float(candidate) * byteToFloat)) * opacity }
+          // Validate the rounded result and the neighboring bytes. Tiny alpha
+          // can map multiple mask samples to the same Float32 output.
+          guard value.bitPattern == render(byte).bitPattern,
+            byte == 0 || render(byte - 1) != value,
+            byte == 255 || render(byte + 1) != value else { return }
+          if byte != approximate, awayFromEdge(approximate, x: localX, y: localY) { return }
+        }
+        if byte != exterior {
+          let coverage = Float(byte) * byteToFloat
+          samples.setPixel(x: localX, y: localY, Pixel(coverage, coverage, coverage))
+        }
       }
     }
     vector.importedCoverage = .init(samples: samples, x: left, y: top, outside: outside,
       canvasWidth: width, canvasHeight: height)
-    document.layers[0].vectorMask = vector
+    document.layers[index].vectorMask = vector
   }
 
   private struct MergedAlphaOverlap {

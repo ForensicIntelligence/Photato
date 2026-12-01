@@ -1476,6 +1476,55 @@ extension PSDSelectionMaskTests {
     XCTAssertEqual(try Renderer.composite(document).rgbaData(depth: .f32), try composite.rgbaData(depth: .f32))
   }
 
+  func testRGB32PlacedTranslucentRasterRetainsItsObservableVectorMask() throws {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    let bytes = try Data(contentsOf: root.appendingPathComponent("Adobe-RGB32-Placed-Translucent-Curve.psd"))
+    var document = try PSDCodec.readPaged(bytes)
+    XCTAssertEqual(document.width, 136)
+    XCTAssertEqual(document.height, 132)
+    let layer = try XCTUnwrap(document.layers.first)
+    XCTAssertEqual(layer.x, 20)
+    XCTAssertEqual(layer.y, 9)
+    XCTAssertEqual(layer.opacity, Float(158) / 255)
+    let vector = try XCTUnwrap(layer.vectorMask)
+    let coverage = try XCTUnwrap(vector.importedCoverage)
+    XCTAssertEqual(coverage.x, 44)
+    XCTAssertEqual(coverage.y, 21)
+    XCTAssertEqual(coverage.samples.width, 70)
+    XCTAssertEqual(coverage.samples.height, 76)
+    guard case .raster(let raster) = layer.content else { return XCTFail("Expected a raster layer.") }
+    XCTAssertFalse(try raster.isOpaque())
+
+    let open = try Renderer.composite(document)
+    var encoded: [UInt8] = []
+    let start = try mergedImageStart(bytes, format: .psd)
+    let planeBytes = document.width * document.height * 4
+    XCTAssertEqual(Data(bytes[start..<(start + 2)]), Data([0, 0]))
+    for y in 0..<document.height {
+      for x in 0..<document.width {
+        try PSDChannelCodec.append(open.linearPixel(x: x, y: y).a, depth: 32, to: &encoded)
+      }
+    }
+    XCTAssertEqual(Data(encoded), bytes[(start + 2 + 3 * planeBytes)...])
+    for format in [PSDFileFormat.psd, .psb] {
+      let reopened = try PSDCodec.readPaged(PSDCodec.writeRasterLayers(document, format: format))
+      XCTAssertEqual(reopened.layers.first?.vectorMask, vector)
+      XCTAssertEqual(try Renderer.composite(reopened), open)
+    }
+    let native = try NativeArchive.decode(NativeArchive.encode(document))
+    XCTAssertEqual(native.layers.first?.vectorMask, vector)
+    try VectorRasterizer.rasterizeMasks(in: document, layerIDs: [layer.id]).apply(to: &document)
+    XCTAssertEqual(try Renderer.composite(document), open)
+    XCTAssertNil(document.layers[0].vectorMask)
+    XCTAssertEqual(document.layers[0].maskCoordinateTransform, .translation(44, 21))
+
+    let clipped = try PSDCodec.read(root.appendingPathComponent("Adobe-RGB32-Clipped-Curve.psd"))
+    let missing = try XCTUnwrap(clipped.layers.first?.vectorMask)
+    XCTAssertNil(missing.importedCoverage, "Samples beyond the saved canvas are unavailable.")
+    XCTAssertFalse(missing.path.isEmpty)
+  }
+
   func testRGB32CurvedVectorMaskKeepsCoverageFromAnOpaqueMergedPreview() throws {
     let location = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
       .appendingPathComponent("Fixtures/PSDSelectionMasks/Adobe-RGB32-Curved-Vector-Preview.psd")

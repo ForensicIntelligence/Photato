@@ -74,13 +74,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:994 -->
+<!-- current-status-step:995 -->
 
-Photato now retains the curved RGB32 vector-mask samples that an eligible Photoshop PSD or PSB saved in its real merged preview. The vector path remains editable.
+Photato can recover the saved coverage of an editable curved vector mask on a placed RGB32 pixel layer. The layer offset, opacity and original pixel alpha stay independent.
 
-Both optimized architectures matched all 270,000 RGBA pixels from 27 Photoshop documents on opening and after rasterization. Independent readers confirmed all 108 editable and rasterized PSD and PSB exports. A separate Photoshop-authored PSB matched 10,000 of 10,000 pixels.
+Each optimized architecture matched 179,308 of 179,520 reference pixels across ten Photoshop documents and all 47,880 recovered mask samples. Nine documents matched every pixel through opening and rasterization. Independent reads matched 646,272 pixels across 36 editable or rasterized PSD and PSB exports.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-994) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_994.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-995) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_995.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1280,5 +1280,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 992 | [Generate coverage from straight RGB32 vector paths](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-992) |
 | 2026-12-01 | 993 | [Keep RGB32 vector density when rasterizing](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-993) |
 | 2026-12-01 | 994 | [Keep saved curved RGB32 masks editable](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-994) |
+| 2026-12-01 | 995 | [Recover curved masks on placed RGB32 layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-995) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

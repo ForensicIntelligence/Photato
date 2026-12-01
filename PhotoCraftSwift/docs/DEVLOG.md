@@ -1013,7 +1013,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 992 | 2026-12-01 | [Generate coverage from straight RGB32 vector paths](#dev-step-992) |
 | 993 | 2026-12-01 | [Keep RGB32 vector density when rasterizing](#dev-step-993) |
 | 994 | 2026-12-01 | [Keep saved curved RGB32 masks editable](#dev-step-994) |
+| 995 | 2026-12-01 | [Recover curved masks on placed RGB32 layers](#dev-step-995) |
 <!-- history-index:end -->
+
+<a id="dev-step-995"></a>
+
+## 2026-12-01 — Step 995 — Recover curved masks on placed RGB32 layers
+
+Photato can recover the saved coverage of an editable curved vector mask on a placed RGB32 pixel layer. The layer offset, opacity and original pixel alpha stay independent.
+
+Each optimized architecture matched 179,308 of 179,520 reference pixels across ten Photoshop documents and all 47,880 recovered mask samples. Nine documents matched every pixel through opening and rasterization. Independent reads matched 646,272 pixels across 36 editable or rasterized PSD and PSB exports.
+
+A clipped-path control still differs at 212 pixels. The saved preview also leaves 40 coverage samples unobservable in the transparent-edge holdout. Both cases retain their editable paths.
+
+Both Mac architectures passed 1,002 selected checks. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `c2342fec61f8ba3d1eb1b4996ff56a6bbb98d377050ea5ec522237fc092797ef`.
+
+**Development progress.** 25d 18h 37m 57s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-995) · [Qualification](SOURCE_PUBLICATION_995.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-994"></a>
 

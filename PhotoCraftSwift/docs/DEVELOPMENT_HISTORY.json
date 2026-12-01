@@ -12214,6 +12214,13 @@
       "link": "DEVLOG.md#dev-step-994",
       "section_sha256": "1ffe5e2a860cc2b643abaacd374cf6a3242130bd9bc0734d886566a836e84c7d",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-995",
+      "title": "2026-12-01 \u2014 Step 995 \u2014 Recover curved masks on placed RGB32 layers",
+      "link": "DEVLOG.md#dev-step-995",
+      "section_sha256": "d32c290aff07f3b27a72c7bfcae129d9749d89d81646520f212b4fc54f71cac2",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -15049,8 +15056,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "0f70985eaa2d9f6c9c37b20c1b6a0b8ca46bea0d9647b29fb00b4cf119b45096",
-      "bytes": 205866,
+      "sha256": "157083d4b38ae45f681a41d268ebf6405ddb6a043ff398b4daae606af81df03c",
+      "bytes": 205871,
       "rolling_current_snapshot": false
     },
     {
@@ -17713,8 +17720,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "42148720a3ac36803a1d7c9331483fbecc6f68f4e67cb1701c897af8b8a06a04",
-      "bytes": 249785,
+      "sha256": "6700198c23ac4cf9c2db33cdac85dbd3995be18c09bfd6f3d8f1cbca2133efdb",
+      "bytes": 249792,
       "rolling_current_snapshot": false
     },
     {
@@ -17791,14 +17798,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "ec201bfada753a9c451414c95dc9b3e8be96db4dd1587107a5e2126b029eee9b",
-      "bytes": 1333882,
+      "sha256": "bed420f49142fd75be420c200556cf87806af45f570105482cb97480f4f4e534",
+      "bytes": 1335233,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "802763ec5ba52ecc6017bc2e04be94f4cbf3f7a6965e45188ff863af56bc2c01",
-      "bytes": 5542632,
+      "sha256": "5651ef400a8e6a324d07bd229d3d7c2b8dd36d51ed9cb79b21efae241bb360e0",
+      "bytes": 5543959,
       "rolling_current_snapshot": false
     },
     {
@@ -20947,14 +20954,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "c5a5018728c3c6b0b983916c4ddba3abbc8d9dcceb25278f140aaf9d7c1679e8",
-      "bytes": 12114,
+      "sha256": "1dea8b9bab720d762e00a69090a7e33a7d310dd94951c49cc881cab03b1a1392",
+      "bytes": 12478,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "c8a591300331169c1a603812da902ec115ab0fb32d028180e56baab011a3aacf",
-      "bytes": 3922706,
+      "sha256": "f2b06937767630ef39c86c3d814be4a9fe58c96bbaab73a70743a4d8bfdf80f5",
+      "bytes": 3955784,
       "rolling_current_snapshot": false
     },
     {
@@ -27624,6 +27631,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_995.json",
+      "sha256": "d0c6254887028e7d743454a9d353c9684f61a814b99be8f9cbc5e60cc3f33425",
+      "bytes": 25311,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_995.md",
+      "sha256": "a77ca9126789261f22740e555a3d3f43ae9b8baea34933932adb6ef478a2f15e",
+      "bytes": 1147,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -28183,8 +28202,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "58f7d21aa3e7c5713a56d06e0bab281f12489c66fd62986f3e3bf3a64f42dd7b",
-      "bytes": 559935,
+      "sha256": "9f2084fca63dab59f193305bde96e04f9b7e8a18e31a3a172a37baae86649a24",
+      "bytes": 560181,
       "rolling_current_snapshot": false
     },
     {
@@ -30697,8 +30716,8 @@
     }
   ],
   "counts": {
-    "milestones": 994,
-    "evidence_files": 2610,
+    "milestones": 995,
+    "evidence_files": 2612,
     "logs": 0,
     "missing_explicit_references": 704
   }

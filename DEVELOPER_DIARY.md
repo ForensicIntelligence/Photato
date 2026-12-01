@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **994** · The 10 most recent entries, newest first.
+Source build **995** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 995 — Recover curved masks on placed RGB32 layers
+
+Photato can recover the saved coverage of an editable curved vector mask on a placed RGB32 pixel layer. The layer offset, opacity and original pixel alpha stay independent.
+
+Each optimized architecture matched 179,308 of 179,520 reference pixels across ten Photoshop documents and all 47,880 recovered mask samples. Nine documents matched every pixel through opening and rasterization. Independent reads matched 646,272 pixels across 36 editable or rasterized PSD and PSB exports.
+
+A clipped-path control still differs at 212 pixels. The saved preview also leaves 40 coverage samples unobservable in the transparent-edge holdout. Both cases retain their editable paths.
+
+Both Mac architectures passed 1,002 selected checks. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `c2342fec61f8ba3d1eb1b4996ff56a6bbb98d377050ea5ec522237fc092797ef`.
+
+**Development progress.** 25d 18h 37m 57s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-995) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_995.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-12-01 — Step 994 — Keep saved curved RGB32 masks editable
 
@@ -119,17 +133,3 @@ Both optimized Mac slices passed 988 selected checks. The ad hoc-signed Universa
 **Development progress.** 25d 15h 37m 28s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-986) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_986.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-12-01 — Step 985 — Keep Dissolve fixed when panning the Shape Blur preview
-
-Shape Blur now previews Dissolve at the same document coordinates used by Apply.
-
-The preview keeps Dissolve samples fixed while panning. The overlapping viewport checks compare stored samples at all three RGB depths. The native dialog test checks two positions against Apply. Both optimized architectures matched all 12,590,081 editable RGB16 pixels in the separate Photoshop concave L case.
-
-The Photoshop radius-nine trapezoid still matches 57 of 303 affected pixels exactly. Photato’s Dissolve pattern matched 2,925 of 5,865 overlay pixels in the independent 50% opacity case. Feathered and vector masks, groups, and clipping use the completed composite in this build.
-
-Both optimized Mac slices passed 985 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `4b2e4c90995c3369970836bfe7fd4e0da3faf55dcc70a582b53a99c68fc36f67`.
-
-**Development progress.** 25d 15h 4m 49s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-985) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_985.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
