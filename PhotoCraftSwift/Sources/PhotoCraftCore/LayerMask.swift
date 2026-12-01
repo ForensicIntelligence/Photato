@@ -74,8 +74,8 @@ public struct MaskSampler: Sendable {
     mask = source
     sourceToDocument = .translation(Double(x), Double(y))
     usesRGB16Density = source.depth == .u16
-    let floatWindows = AreaMaskFeather.rgb32VectorSquareWindows(at: vector.feather) != nil
-    usesRGB32Density = source.depth == .f32 && (usesRGB32FolderMath || floatWindows || vector.feather == 0)
+    usesRGB32Density = source.depth == .f32
+      && Self.usesRGB32VectorDensity(feather: vector.feather, folderMath: usesRGB32FolderMath)
     let maskDepth: PixelDepth? = if usesRGB16Density { .u16 }
       else if rgb8 { .u8 }
       else if usesRGB32Density { .f32 }
@@ -182,6 +182,10 @@ public struct MaskSampler: Sendable {
     if usesRGB16Density { return Self.rgb16MaskDensity(v, density: properties.density) }
     if usesRGB32Density { return Self.rgb32MaskDensity(v, density: properties.density) }
     return 1 - properties.density * (1 - v)
+  }
+
+  package static func usesRGB32VectorDensity(feather: Double, folderMath: Bool) -> Bool {
+    folderMath || feather == 0 || AreaMaskFeather.rgb32VectorSquareWindows(at: feather) != nil
   }
 
   /// Convert the density byte to the same Float32 value used by the mask filter.

@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **992** · The 10 most recent entries, newest first.
+Source build **993** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 993 — Keep RGB32 vector density when rasterizing
+
+Rasterize Vector Mask now keeps reduced density and feather coverage across placed RGB32 raster layers, including pixels outside the canvas.
+
+Both optimized architectures matched 179,631 of 180,000 RGBA pixels across 18 Photoshop cases. Twelve matched every pixel. Independent PSD and PSB checks reproduced the same counts. The outside-canvas rectangle with 12.25 px of feather reached 9,999 of 10,000 exact pixels.
+
+An authored feathered mask on a 300,000 × 300,000 canvas retained all 7,717 compared viewport pixels and used 1,152 bytes of allocated mask sample storage. The curved cutout without saved coverage matched 9,643 of 10,000 pixels. Exact authored curves remain open.
+
+Both Mac architectures passed 1,000 selected checks. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `3510d5fa14a4bb830bc50e17efdcd465253d4d523d60709b6d04ed19b616930f`.
+
+**Development progress.** 25d 17h 51m 30s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-993) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_993.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-12-01 — Step 992 — Generate coverage from straight RGB32 vector paths
 
@@ -119,17 +133,3 @@ Both optimized Mac slices passed 982 selected checks. The ad hoc-signed Universa
 **Development progress.** 25d 14h 45m 41s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-984) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_984.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-12-01 — Step 983 — Match the Shape Blur preview for a single masked layer
-
-The early Shape Blur preview now accounts for an editable pixel mask on a single large raster layer.
-
-The viewport keeps the edited pixels and the mask separate. It uses full-layer opacity facts so a dark mask sample outside the viewport still selects the same compositing path as Apply. The AppKit check compared stored and displayed samples at all three RGB depths, including sparse 300,000 × 300,000 documents. Both optimized architectures also reproduced all 12,590,081 editable RGB16 pixels in the saved Photoshop concave L case.
-
-The separate Photoshop radius-nine trapezoid still matches 57 of 303 affected pixels exactly. Feathered and vector masks, groups, clipping, and non-Normal modes use the completed composite in this build.
-
-Both optimized Mac slices passed 980 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `b17333b8473c048ca958fca133321ded2adc8771d3d5eceb768f0b30ea971ae0`.
-
-**Development progress.** 25d 14h 27m 57s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-983) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_983.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

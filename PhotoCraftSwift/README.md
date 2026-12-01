@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 992.** Generate coverage from straight RGB32 vector paths. [Qualification](docs/SOURCE_PUBLICATION_992.md).
+**Source checkpoint 993.** Keep RGB32 vector density when rasterizing. [Qualification](docs/SOURCE_PUBLICATION_993.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

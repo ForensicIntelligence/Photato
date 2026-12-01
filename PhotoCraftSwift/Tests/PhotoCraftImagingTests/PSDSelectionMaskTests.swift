@@ -1476,6 +1476,56 @@ extension PSDSelectionMaskTests {
     XCTAssertEqual(try Renderer.composite(document).rgbaData(depth: .f32), try composite.rgbaData(depth: .f32))
   }
 
+  func testRGB32VectorBakeKeepsReducedDensityOutsideAnOffsetMask() throws {
+    let points = [PathPoint(-8.625, 24.125), .init(45.8125, 24.125),
+      .init(45.8125, 94.875), .init(-8.625, 94.875)]
+    let path = VectorPath(components: [.init(knots: points.map { PathKnot($0) }, closed: true)])
+    let source = try Surface(width: 100, height: 100, depth: .f32, fill: .white,
+      colorEncoding: .linearRGB)
+    let rasterBounds = IntRect(x: -28, y: 11, width: 100, height: 100)
+    let featheredBounds = IntRect(x: -49, y: -16, width: 135, height: 151)
+    let cases = [(0.0, false, rasterBounds), (12.25, true, featheredBounds),
+      (12.25, false, featheredBounds)]
+    for (feather, usesSavedCoverage, expected) in cases {
+      var vector = VectorMask(path: path)
+      vector.density = Float(212) / 255
+      vector.feather = feather
+      if usesSavedCoverage {
+        var stored = try Surface(width: 57, height: 73, depth: .f32, fill: .white)
+        stored.setPixel(x: 0, y: 0, .black)
+        vector.importedCoverage = .init(samples: stored, x: -10, y: 23, outside: 0,
+          canvasWidth: 100, canvasHeight: 100)
+      }
+      var layer = Layer(name: "Offset vector", content: .raster(source))
+      layer.x = -28
+      layer.y = 11
+      layer.vectorMask = vector
+      var document = try CraftDocument(width: 100, height: 100, depth: .f32)
+      document.layers = [layer]
+      document.activeLayerID = layer.id
+
+      let before = try Renderer.composite(document).rgbaData(depth: .f32)
+      let edit = try VectorRasterizer.rasterizeMasks(in: document, layerIDs: [layer.id])
+      try edit.apply(to: &document)
+
+      let result = document.layers[0]
+      let mask = try XCTUnwrap(result.mask)
+      XCTAssertNil(result.vectorMask)
+      XCTAssertEqual(result.maskCoordinateTransform, .translation(Double(expected.x), Double(expected.y)))
+      XCTAssertEqual(mask.width, expected.width)
+      XCTAssertEqual(mask.height, expected.height)
+      XCTAssertEqual(mask.depth, .f32)
+      XCTAssertEqual(result.effectiveMaskProperties.outside, 0)
+      // Photoshop's saved Float32 exterior for the density byte 212.
+      XCTAssertEqual(mask.pixel(x: 0, y: 0).r.bitPattern, 0x3e2caca8)
+      XCTAssertEqual(try Renderer.composite(document).rgbaData(depth: .f32), before)
+      for format in [PSDFileFormat.psd, .psb] {
+        let bytes = try PSDCodec.writeRasterLayers(document, compression: .raw, format: format)
+        XCTAssertEqual(try Renderer.composite(PSDCodec.readPaged(bytes)).rgbaData(depth: .f32), before)
+      }
+    }
+  }
+
   private func checkRasterVectorChannel(depth: PixelDepth) throws {
     let width = 64, height = 64
     var captured = try Surface(width: 17, height: 13, depth: depth, fill: .white)

@@ -1,3 +1,17 @@
+## 2026-12-01 — Step 993 — Keep RGB32 vector density when rasterizing
+
+Rasterize Vector Mask now keeps reduced density and feather coverage across placed RGB32 raster layers, including pixels outside the canvas.
+
+Both optimized architectures matched 179,631 of 180,000 RGBA pixels across 18 Photoshop cases. Twelve matched every pixel. Independent PSD and PSB checks reproduced the same counts. The outside-canvas rectangle with 12.25 px of feather reached 9,999 of 10,000 exact pixels.
+
+An authored feathered mask on a 300,000 × 300,000 canvas retained all 7,717 compared viewport pixels and used 1,152 bytes of allocated mask sample storage. The curved cutout without saved coverage matched 9,643 of 10,000 pixels. Exact authored curves remain open.
+
+Both Mac architectures passed 1,000 selected checks. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `3510d5fa14a4bb830bc50e17efdcd465253d4d523d60709b6d04ed19b616930f`.
+
+**Development progress.** 25d 17h 51m 30s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-993) · [Qualification](SOURCE_PUBLICATION_993.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-12-01 — Step 992 — Generate coverage from straight RGB32 vector paths
 
 Photato now generates Float32 coverage for editable straight-sided vector masks on RGB32 raster layers when the document lacks a saved coverage plane.
@@ -5033,13 +5047,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:992 -->
+<!-- current-status-step:993 -->
 
-Photato now generates Float32 coverage for editable straight-sided vector masks on RGB32 raster layers when the document lacks a saved coverage plane.
+Rasterize Vector Mask now keeps reduced density and feather coverage across placed RGB32 raster layers, including pixels outside the canvas.
 
-The nine straight-path Photoshop holdouts improved from 88,115 to 89,876 exact RGBA pixels out of 90,000. Both architectures reproduced the result in the live compositor and in independently decoded PSD and PSB exports. The axis-aligned rectangle matched every pixel.
+Both optimized architectures matched 179,631 of 180,000 RGBA pixels across 18 Photoshop cases. Twelve matched every pixel. Independent PSD and PSB checks reproduced the same counts. The outside-canvas rectangle with 12.25 px of feather reached 9,999 of 10,000 exact pixels.
 
-[Development record](DEVLOG.md#dev-step-992) · [Qualification](SOURCE_PUBLICATION_992.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-993) · [Qualification](SOURCE_PUBLICATION_993.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6237,6 +6251,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 990 | [Retain saved RGB32 vector mask samples](DEVLOG.md#dev-step-990) |
 | 2026-12-01 | 991 | [Match more saved RGB32 vector feather settings](DEVLOG.md#dev-step-991) |
 | 2026-12-01 | 992 | [Generate coverage from straight RGB32 vector paths](DEVLOG.md#dev-step-992) |
+| 2026-12-01 | 993 | [Keep RGB32 vector density when rasterizing](DEVLOG.md#dev-step-993) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

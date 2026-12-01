@@ -1,6 +1,6 @@
 **Output acceptance.** Require more than 99% exact agreement against the same Photoshop 2026 operation under matched conditions. Check the whole output and the affected area in raster comparisons. Rebuild and retest operations that fall below the threshold. [Output audit and cases](OUTPUT_PARITY_AUDIT.md).
 
-**Raster transform and filter coverage.** Straight RGB32 vector paths now generate native Float32 coverage. Authored curves and remaining effect differences are open. [Qualification](SOURCE_PUBLICATION_992.md)
+**Raster transform and filter coverage.** Rasterize Vector Mask now preserves reduced density beyond the canvas. Authored curves and remaining effect differences are open. [Qualification](SOURCE_PUBLICATION_993.md)
 
 **Shape Blur output audit.** Continue with independent curved and narrow presets, 16-bit samples, and the remaining antialiased edges. Compare editable layers and stored previews independently. Panel appearance and saved workspace checks remain open. [Build 900 qualification](SOURCE_PUBLICATION_900.md).
 

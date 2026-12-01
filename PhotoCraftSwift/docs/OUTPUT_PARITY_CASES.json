@@ -88141,6 +88141,804 @@
         "outputAudit",
         "initial-polygon-reference-default"
       ]
+    },
+    {
+      "id": "build993-rgb32-ellipse83-psd-psd",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "Ellipse83-PSD"
+      },
+      "photoshopPSDSHA256": "1f326f28816d3d40b75524904a9e7089dec0087b3552886647d522c719258fdf",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Ellipse83-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-ellipse83-psd-psb",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "Ellipse83-PSD"
+      },
+      "photoshopPSDSHA256": "1f326f28816d3d40b75524904a9e7089dec0087b3552886647d522c719258fdf",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Ellipse83-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-ellipse83feather-psd-psd",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "Ellipse83Feather-PSD"
+      },
+      "photoshopPSDSHA256": "c94fb01580dec648caad4cac1dea74bdc90326e4879dc36cf9971c7fb911a0c3",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Ellipse83Feather-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-ellipse83feather-psd-psb",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "Ellipse83Feather-PSD"
+      },
+      "photoshopPSDSHA256": "c94fb01580dec648caad4cac1dea74bdc90326e4879dc36cf9971c7fb911a0c3",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Ellipse83Feather-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-polygon72-psd-psd",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "Polygon72-PSD"
+      },
+      "photoshopPSDSHA256": "730a0220a7c4d0e4c4e0fb0a543949c8a006831d18886f439a51fa30b305aed0",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Polygon72-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-polygon72-psd-psb",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "Polygon72-PSD"
+      },
+      "photoshopPSDSHA256": "730a0220a7c4d0e4c4e0fb0a543949c8a006831d18886f439a51fa30b305aed0",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Polygon72-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-rectangle83-generated-psd",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "Rectangle83-Generated"
+      },
+      "photoshopPSDSHA256": "7c5332fd06eb413c8d6df838b0b0e72619be36ddbeddc02b5c46d6a74c51b4bc",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Rectangle83-Generated"
+      ]
+    },
+    {
+      "id": "build993-rgb32-rectangle83-generated-psb",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "Rectangle83-Generated"
+      },
+      "photoshopPSDSHA256": "7c5332fd06eb413c8d6df838b0b0e72619be36ddbeddc02b5c46d6a74c51b4bc",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Rectangle83-Generated"
+      ]
+    },
+    {
+      "id": "build993-rgb32-rectangle83-psd-psd",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "Rectangle83-PSD"
+      },
+      "photoshopPSDSHA256": "7c5332fd06eb413c8d6df838b0b0e72619be36ddbeddc02b5c46d6a74c51b4bc",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Rectangle83-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-rectangle83-psd-psb",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "Rectangle83-PSD"
+      },
+      "photoshopPSDSHA256": "7c5332fd06eb413c8d6df838b0b0e72619be36ddbeddc02b5c46d6a74c51b4bc",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Rectangle83-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-rectangle83feather-generated-psd",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "Rectangle83Feather-Generated"
+      },
+      "photoshopPSDSHA256": "34966bfe9ce498e6d51955fc372c2876abec05e94428b7ac01054a60c0c73e0c",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Rectangle83Feather-Generated"
+      ]
+    },
+    {
+      "id": "build993-rgb32-rectangle83feather-generated-psb",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "Rectangle83Feather-Generated"
+      },
+      "photoshopPSDSHA256": "34966bfe9ce498e6d51955fc372c2876abec05e94428b7ac01054a60c0c73e0c",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Rectangle83Feather-Generated"
+      ]
+    },
+    {
+      "id": "build993-rgb32-rectangle83feather-psd-psd",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "Rectangle83Feather-PSD"
+      },
+      "photoshopPSDSHA256": "34966bfe9ce498e6d51955fc372c2876abec05e94428b7ac01054a60c0c73e0c",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Rectangle83Feather-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-rectangle83feather-psd-psb",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "Rectangle83Feather-PSD"
+      },
+      "photoshopPSDSHA256": "34966bfe9ce498e6d51955fc372c2876abec05e94428b7ac01054a60c0c73e0c",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Rectangle83Feather-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-smoothcutout-psd-psd",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "SmoothCutout-PSD"
+      },
+      "photoshopPSDSHA256": "6e3684162dd776f500f1b51f8c3edad45a0acac5c265aef6aea8960123310c03",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "SmoothCutout-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-smoothcutout-psd-psb",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "SmoothCutout-PSD"
+      },
+      "photoshopPSDSHA256": "6e3684162dd776f500f1b51f8c3edad45a0acac5c265aef6aea8960123310c03",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "SmoothCutout-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-offsetrectangle83-generated-psd",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "OffsetRectangle83-Generated"
+      },
+      "photoshopPSDSHA256": "a4fdd77b8eb38ecf10c08f236d4dc66b9a1a7a9cfd333714467697e9bfeb8ba2",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "OffsetRectangle83-Generated"
+      ]
+    },
+    {
+      "id": "build993-rgb32-offsetrectangle83-generated-psb",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "OffsetRectangle83-Generated"
+      },
+      "photoshopPSDSHA256": "a4fdd77b8eb38ecf10c08f236d4dc66b9a1a7a9cfd333714467697e9bfeb8ba2",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "OffsetRectangle83-Generated"
+      ]
+    },
+    {
+      "id": "build993-rgb32-offsetrectangle83-psd-psd",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "OffsetRectangle83-PSD"
+      },
+      "photoshopPSDSHA256": "a4fdd77b8eb38ecf10c08f236d4dc66b9a1a7a9cfd333714467697e9bfeb8ba2",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "OffsetRectangle83-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-offsetrectangle83-psd-psb",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "OffsetRectangle83-PSD"
+      },
+      "photoshopPSDSHA256": "a4fdd77b8eb38ecf10c08f236d4dc66b9a1a7a9cfd333714467697e9bfeb8ba2",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "OffsetRectangle83-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-offsetrectangle83feather-generated-psd",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "OffsetRectangle83Feather-Generated"
+      },
+      "photoshopPSDSHA256": "15f3107e4a854acf46c943ad3ae45a8e9d195eb9c25ba4c419b05b2e9db7fda8",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "OffsetRectangle83Feather-Generated"
+      ]
+    },
+    {
+      "id": "build993-rgb32-offsetrectangle83feather-generated-psb",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "OffsetRectangle83Feather-Generated"
+      },
+      "photoshopPSDSHA256": "15f3107e4a854acf46c943ad3ae45a8e9d195eb9c25ba4c419b05b2e9db7fda8",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "OffsetRectangle83Feather-Generated"
+      ]
+    },
+    {
+      "id": "build993-rgb32-offsetrectangle83feather-psd-psd",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "OffsetRectangle83Feather-PSD"
+      },
+      "photoshopPSDSHA256": "15f3107e4a854acf46c943ad3ae45a8e9d195eb9c25ba4c419b05b2e9db7fda8",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "OffsetRectangle83Feather-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-offsetrectangle83feather-psd-psb",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "OffsetRectangle83Feather-PSD"
+      },
+      "photoshopPSDSHA256": "15f3107e4a854acf46c943ad3ae45a8e9d195eb9c25ba4c419b05b2e9db7fda8",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "OffsetRectangle83Feather-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-outsidewhite0-psd-psd",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "OutsideWhite0-PSD"
+      },
+      "photoshopPSDSHA256": "c7600a68a1d8cdf90960e298f1aed370b9007d00d72600e28436977e0b3782fe",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "OutsideWhite0-PSD"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build993-rgb32-outsidewhite0-psd-psb",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "OutsideWhite0-PSD"
+      },
+      "photoshopPSDSHA256": "c7600a68a1d8cdf90960e298f1aed370b9007d00d72600e28436977e0b3782fe",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "OutsideWhite0-PSD"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build993-rgb32-outsidewhite83-psd-psd",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "OutsideWhite83-PSD"
+      },
+      "photoshopPSDSHA256": "4e9f74abf265c4568b5d0d8dccab819f23c35b49ce16244540a1a9b523087209",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "OutsideWhite83-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-outsidewhite83-psd-psb",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "OutsideWhite83-PSD"
+      },
+      "photoshopPSDSHA256": "4e9f74abf265c4568b5d0d8dccab819f23c35b49ce16244540a1a9b523087209",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "OutsideWhite83-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-rectangle0-generated-psd",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "Rectangle0-Generated"
+      },
+      "photoshopPSDSHA256": "6a93cb439c5f40b660b62d4f1d23c8bf67e050e6235e393c59d756d0ef8d7066",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Rectangle0-Generated"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build993-rgb32-rectangle0-generated-psb",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "Rectangle0-Generated"
+      },
+      "photoshopPSDSHA256": "6a93cb439c5f40b660b62d4f1d23c8bf67e050e6235e393c59d756d0ef8d7066",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Rectangle0-Generated"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build993-rgb32-rectangle0-psd-psd",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "Rectangle0-PSD"
+      },
+      "photoshopPSDSHA256": "6a93cb439c5f40b660b62d4f1d23c8bf67e050e6235e393c59d756d0ef8d7066",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Rectangle0-PSD"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build993-rgb32-rectangle0-psd-psb",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "Rectangle0-PSD"
+      },
+      "photoshopPSDSHA256": "6a93cb439c5f40b660b62d4f1d23c8bf67e050e6235e393c59d756d0ef8d7066",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Rectangle0-PSD"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build993-rgb32-rectangle100-generated-psd",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "Rectangle100-Generated"
+      },
+      "photoshopPSDSHA256": "5d7a7bd7ace9f28d2348a349a40da5c76314a9321aed30c88e989a7e810debae",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Rectangle100-Generated"
+      ]
+    },
+    {
+      "id": "build993-rgb32-rectangle100-generated-psb",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "Rectangle100-Generated"
+      },
+      "photoshopPSDSHA256": "5d7a7bd7ace9f28d2348a349a40da5c76314a9321aed30c88e989a7e810debae",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Rectangle100-Generated"
+      ]
+    },
+    {
+      "id": "build993-rgb32-rectangle100-psd-psd",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "Rectangle100-PSD"
+      },
+      "photoshopPSDSHA256": "5d7a7bd7ace9f28d2348a349a40da5c76314a9321aed30c88e989a7e810debae",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Rectangle100-PSD"
+      ]
+    },
+    {
+      "id": "build993-rgb32-rectangle100-psd-psb",
+      "build": 993,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 rasterized an owned vector mask on an RGB32 pixel layer.",
+      "photatoReference": "The native Rasterize Vector Mask command and independently decoded exports matched each other on both architectures.",
+      "source": "Owned 100 \u00d7 100 pixel Photoshop raster vector-mask reference.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "Rectangle100-PSD"
+      },
+      "photoshopPSDSHA256": "5d7a7bd7ace9f28d2348a349a40da5c76314a9321aed30c88e989a7e810debae",
+      "receipt": "SOURCE_PUBLICATION_993.json",
+      "receiptResult": [
+        "outputAudit",
+        "Rectangle100-PSD"
+      ]
     }
   ]
 }

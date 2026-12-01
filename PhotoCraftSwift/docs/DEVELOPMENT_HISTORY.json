@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "latest_recorded_date": "2026-11-30",
+  "latest_recorded_date": "2026-12-01",
   "purpose": "Trace the surviving record from initial source inspection through the current milestone",
   "limits": [
     "This is an evidence inventory, not a complete keystroke, tool-call or commit history.",
@@ -11990,6 +11990,223 @@
       "link": "DEVLOG.md#dev-step-962",
       "section_sha256": "fa94b7b509cdfb826e1d9d407dac94141445b35e55bdeb4ff2ed9f0742694e22",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-963",
+      "title": "2026-11-30 \u2014 Step 963 \u2014 Keep white-exterior pixel masks editable on Pass Through folders",
+      "link": "DEVLOG.md#dev-step-963",
+      "section_sha256": "a26c96654515dd2c11b68fbfb8ce64615a52ffb130d37623dd517422e4c648e7",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-964",
+      "title": "2026-11-30 \u2014 Step 964 \u2014 Preserve editable overlapping rectangular folder masks",
+      "link": "DEVLOG.md#dev-step-964",
+      "section_sha256": "68b94044dc614412092a862c87ef8abfc75c869d25faa0e6c0207a08c06a8b78",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-965",
+      "title": "2026-11-30 \u2014 Step 965 \u2014 Preserve editable L, U and stepped folder masks",
+      "link": "DEVLOG.md#dev-step-965",
+      "section_sha256": "4217ccc9e88778c26aecf1bcf7efc79e97d83b65ccb45f62f729389d7b11ea99",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-966",
+      "title": "2026-11-30 \u2014 Step 966 \u2014 Preserve editable deep RGB folder masks",
+      "link": "DEVLOG.md#dev-step-966",
+      "section_sha256": "a423c7341bc5293ca058503ee13d7a63bd42383c9527bee2a365e31c72d1957c",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-967",
+      "title": "2026-11-30 \u2014 Step 967 \u2014 Match RGB16 folder-mask Density and Feather",
+      "link": "DEVLOG.md#dev-step-967",
+      "section_sha256": "e00e8ecb9bb33cd0dbc53b47db0b6c8f69c75e663102893931b7bb95dadd8c3e",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-968",
+      "title": "2026-11-30 \u2014 Step 968 \u2014 Match RGB16 Pass Through folder composites",
+      "link": "DEVLOG.md#dev-step-968",
+      "section_sha256": "8524ddf04a43fb414253bfb6c1d1042fdbe13f8a3e40f723e5849d6af88cb041",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-969",
+      "title": "2026-11-30 \u2014 Step 969 \u2014 Match short RGB32 folder-vector feathering",
+      "link": "DEVLOG.md#dev-step-969",
+      "section_sha256": "d7fff3f45a8939d80ec4f18caf1a0ce6c019bb61a67058717d0b873e43ad33dc",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-970",
+      "title": "2026-11-30 \u2014 Step 970 \u2014 Match six more RGB32 folder-mask feather radii",
+      "link": "DEVLOG.md#dev-step-970",
+      "section_sha256": "7d07ccde237ddb4c6628f2d68a970ca08fd5524360fee174c5a71a9ff641acde",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-971",
+      "title": "2026-11-30 \u2014 Step 971 \u2014 Preserve RGB32 folder mask settings when rasterizing",
+      "link": "DEVLOG.md#dev-step-971",
+      "section_sha256": "2b55ef2a2d1473cbc7869bb4fc98db347354f1055faf670b689e6ca086b4c604",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-972",
+      "title": "2026-12-01 \u2014 Step 972 \u2014 Match RGB16 custom Shape Blur arithmetic and layer bounds",
+      "link": "DEVLOG.md#dev-step-972",
+      "section_sha256": "770bd79f26f289f0ab1810ede558806e8748bfd5f0f4212b7438e53e6e26cc68",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-973",
+      "title": "2026-12-01 \u2014 Step 973 \u2014 Run Shape Blur on paged RGB documents",
+      "link": "DEVLOG.md#dev-step-973",
+      "section_sha256": "b32f92927a9874f36078e2ccf3eb1144b6806138933cd9390c71908a4e0c81e6",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-974",
+      "title": "2026-12-01 \u2014 Step 974 \u2014 Skip redundant full-coverage Shape Blur blending",
+      "link": "DEVLOG.md#dev-step-974",
+      "section_sha256": "849cf7454e079138cf75f24764d8722ff49954123ebc56e1bf2dbb1faa2f6551",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-975",
+      "title": "2026-12-01 \u2014 Step 975 \u2014 Inspect actual Shape Blur pixels",
+      "link": "DEVLOG.md#dev-step-975",
+      "section_sha256": "88c79560222ec4e1eb7147a049e786ae8523a20e2a24cce2cc8665415dbf47f8",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-976",
+      "title": "2026-12-01 \u2014 Step 976 \u2014 Show visible Shape Blur pixels before the full composite",
+      "link": "DEVLOG.md#dev-step-976",
+      "section_sha256": "5d332cfb398441483661a61fd6144dc2f1ff4f524c3003aa714225726c77742b",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-977",
+      "title": "2026-12-01 \u2014 Step 977 \u2014 Keep selections in the early Shape Blur preview",
+      "link": "DEVLOG.md#dev-step-977",
+      "section_sha256": "ea21d9990fa67bda7cd800e30f03342dcf219d54b06311602903f3c053f807fa",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-978",
+      "title": "2026-12-01 \u2014 Step 978 \u2014 Show the early Shape Blur preview on transparent layers",
+      "link": "DEVLOG.md#dev-step-978",
+      "section_sha256": "34d158d0b3998c95ec2d08bd312ef63fa796c4253a4079cb79dbe1ccb37df7b7",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-979",
+      "title": "2026-12-01 \u2014 Step 979 \u2014 Skip unrelated tile rows in the Shape Blur preview",
+      "link": "DEVLOG.md#dev-step-979",
+      "section_sha256": "6b34498af6e6a3d3772833d80ecb18328da33bf988a7e459787d0ff344ddcf62",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-980",
+      "title": "2026-12-01 \u2014 Step 980 \u2014 Preview Shape Blur inside a flat Normal raster stack",
+      "link": "DEVLOG.md#dev-step-980",
+      "section_sha256": "7eb839c2e1033588329958484ce2b2937168751069a0012e153646d438be2209",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-981",
+      "title": "2026-12-01 \u2014 Step 981 \u2014 Keep editable pixel masks in the early Shape Blur preview",
+      "link": "DEVLOG.md#dev-step-981",
+      "section_sha256": "4ebacc8e3ccbf9403a44f5ab98c19f49f915ad76b8ad8ecc7898c5673c257e67",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-982",
+      "title": "2026-12-01 \u2014 Step 982 \u2014 Preview RGB32 pixel masks during Shape Blur",
+      "link": "DEVLOG.md#dev-step-982",
+      "section_sha256": "2532037f1e2b9dc7da1ee83845e8c9fda354c849edd364bae2d3a9646ee3e2be",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-983",
+      "title": "2026-12-01 \u2014 Step 983 \u2014 Match the Shape Blur preview for a single masked layer",
+      "link": "DEVLOG.md#dev-step-983",
+      "section_sha256": "b183f80a9564b7a4be4c4f3061d3ae6fe557a508452707d123e5c26f6a7e6f85",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-984",
+      "title": "2026-12-01 \u2014 Step 984 \u2014 Preview Shape Blur with raster blend modes",
+      "link": "DEVLOG.md#dev-step-984",
+      "section_sha256": "102978b5025de93bd2ce0a02294458e97de515885b3da21c655c1e487740effa",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-985",
+      "title": "2026-12-01 \u2014 Step 985 \u2014 Keep Dissolve fixed when panning the Shape Blur preview",
+      "link": "DEVLOG.md#dev-step-985",
+      "section_sha256": "f86ea6e2996a7ab31eb9b2a48524760c577aaf239d96a16baa1fe75e956d4a7e",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-986",
+      "title": "2026-12-01 \u2014 Step 986 \u2014 Preview grouped and clipped layers during Shape Blur",
+      "link": "DEVLOG.md#dev-step-986",
+      "section_sha256": "e52f5408cef8a0e7b9b13b61bdf52693e9d96822f2fcb0bc9d34ea1a7e698904",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-987",
+      "title": "2026-12-01 \u2014 Step 987 \u2014 Preview feathered and independently positioned masks during Shape Blur",
+      "link": "DEVLOG.md#dev-step-987",
+      "section_sha256": "f6202d7b02082a0a8d88b9f8d773a647a067537a3e73452ff2430fa28c227f15",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-988",
+      "title": "2026-12-01 \u2014 Step 988 \u2014 Preview Shape Blur through editable vector masks",
+      "link": "DEVLOG.md#dev-step-988",
+      "section_sha256": "1481db86625f2cb7231fbd9c828772113ca8fae6b5d2af9e79777ef494637951",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-989",
+      "title": "2026-12-01 \u2014 Step 989 \u2014 Retain saved RGB16 vector mask samples",
+      "link": "DEVLOG.md#dev-step-989",
+      "section_sha256": "051c4bb1ba8885259ccc65a5807843e2abd28ec9b852e8f2bfda749ac8e07d61",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-990",
+      "title": "2026-12-01 \u2014 Step 990 \u2014 Retain saved RGB32 vector mask samples",
+      "link": "DEVLOG.md#dev-step-990",
+      "section_sha256": "e32dd964d2d5dca89fde374da5b8ecac64e85074df40be1955894944d44f905d",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-991",
+      "title": "2026-12-01 \u2014 Step 991 \u2014 Match more saved RGB32 vector feather settings",
+      "link": "DEVLOG.md#dev-step-991",
+      "section_sha256": "60d5401d6661f8287236703d0847d8a947425eaadbb199910371af886941bda3",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-992",
+      "title": "2026-12-01 \u2014 Step 992 \u2014 Generate coverage from straight RGB32 vector paths",
+      "link": "DEVLOG.md#dev-step-992",
+      "section_sha256": "aeeed1d1ed35e6160539e709cf03c0f5d83605879f7adee9c19833ca134b8a26",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-993",
+      "title": "2026-12-01 \u2014 Step 993 \u2014 Keep RGB32 vector density when rasterizing",
+      "link": "DEVLOG.md#dev-step-993",
+      "section_sha256": "05169b86d5f26cc971391edda853a0bccf67f8f8283b71e0dcf6a4754c0beacf",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14825,8 +15042,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "02407ad3235ddd1ae32ae08cb9a600ace21d2cd3781e4dcf1a10080d965b7db8",
-      "bytes": 205883,
+      "sha256": "f72bf46157687dddf7dd0952440f2a6edffd6b2558083aba49f961d9698fa227",
+      "bytes": 205870,
       "rolling_current_snapshot": false
     },
     {
@@ -16547,8 +16764,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "9aa0a7d11d3167077b2c64f4d93ea0ed6c36a83fc980d5a1597d20cf123f540f",
-      "bytes": 827220,
+      "sha256": "987695b651afea94b103ddda8d659da41bfaa9d032f8d988d1d5940e7389e2ad",
+      "bytes": 829061,
       "rolling_current_snapshot": false
     },
     {
@@ -17489,8 +17706,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "754036738fd02bff93286ce8ab02360e9868ccdc462d09073cfb1e3e05d72d47",
-      "bytes": 249812,
+      "sha256": "d70fb731a4686eab11abaf0d37f1e1831dc4d0e9111c74d32219a07df2c5dd5d",
+      "bytes": 249784,
       "rolling_current_snapshot": false
     },
     {
@@ -17567,14 +17784,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "3c1526bd971deecb874472d2492b3a47c7c5977a5d6d3f3d583699bdfd0c29b4",
-      "bytes": 1292978,
+      "sha256": "0a7aacac4a7f9275cbc2cfee162fc9a88e5497feca4ba311ea145d4a7fe00496",
+      "bytes": 1332589,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "558060dd098362c521829cd3336a339bd50dfdebaad236ac5201f9097837cd5a",
-      "bytes": 5501010,
+      "sha256": "7b731dc5d10a638c0f65e79cc90c704f185134214dc437b5f0854cb329c08bbe",
+      "bytes": 5541344,
       "rolling_current_snapshot": false
     },
     {
@@ -20723,14 +20940,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "150dc2dcc95788becbda34327657c86c24e33b98a70064f9da32913406a1749f",
-      "bytes": 6136,
+      "sha256": "672b2c876d502497363262a1780c675394dc5cab52d1cb603ec5700756381a68",
+      "bytes": 11782,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "0c08f04516e8a5c8cb542c605678642713b59ccef7f561df31a3834ccfef8cf9",
-      "bytes": 1656645,
+      "sha256": "5c491ba9d34d1bda6e8bf6d7986f2213b7e4b01cf9c8d201a4477dca7c635848",
+      "bytes": 3870554,
       "rolling_current_snapshot": false
     },
     {
@@ -27040,6 +27257,354 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_964.json",
+      "sha256": "f2df52229f52f36406dcf19faaeea1a13dffdf03e9947f7536779cf2135d4e74",
+      "bytes": 608752,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_964.md",
+      "sha256": "97bf956ace7777ed54ff00995f2aa351ea9e26925471e285fb19814996502ef1",
+      "bytes": 1233,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_965.json",
+      "sha256": "9328611ad0fe9ebc9747012a4b12c0e7d04307d35ac99cd66774e9c74a0d8835",
+      "bytes": 660984,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_965.md",
+      "sha256": "079864815bc3e2488ddd53554197668e014ed012bcde0efffe84028a30fa3685",
+      "bytes": 1029,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_966.json",
+      "sha256": "35b8fc3944a003903d8c36a9c98dbd35017e47ce0cdb7f2ed5e2a050381b23b5",
+      "bytes": 859774,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_966.md",
+      "sha256": "f40a28f03ecf2205c5845162abeb251caf924959e630fd256c8c5072200809c7",
+      "bytes": 1262,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_967.json",
+      "sha256": "d9b275cefe8f3714e573b088a4dd1eeffcf2fd72203e2b609a6a510d6461bb9e",
+      "bytes": 2244124,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_967.md",
+      "sha256": "4a1cc90b1cb1f04375027d1cd38e8c38503b0d4d15a7019e427ea8589e53d5f8",
+      "bytes": 1112,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_968.json",
+      "sha256": "b83acad5ae686514b476b69df31229bb347d90a48b9096f55e53373948006851",
+      "bytes": 2732696,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_968.md",
+      "sha256": "4a23ac72c850b0d155205a630b4ad63f0153e83635df075aef8cd440af347071",
+      "bytes": 1262,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_969.json",
+      "sha256": "70e7f30d77f0a6e89c6bf1bd6970d8732111749576485959b0ef022e0bf1bff4",
+      "bytes": 3655677,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_969.md",
+      "sha256": "2fd71d5bf7ea11090414e8f307599a6113a6c7ea9bb16a46258805b110e23b5a",
+      "bytes": 1151,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_970.json",
+      "sha256": "360b359cd08b741d6bcb1e24acae1ffb95e88a0dbadca348920c1282f58afef4",
+      "bytes": 5124760,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_970.md",
+      "sha256": "2817c9d0a8a0c43a70beab8082234f0af24e4de98409ce0a1d83f531032c71e1",
+      "bytes": 1117,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_971.json",
+      "sha256": "b33ff4c3dac50cc4dce186056c4cf115df4ca76f102fcc240215eeeb34bc652f",
+      "bytes": 5762077,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_971.md",
+      "sha256": "25351d5d2ac9a2f6d2b6ff11aec0b75e41853b924a6768c594be1f07ff1bfad2",
+      "bytes": 1143,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_972.json",
+      "sha256": "d8219e19520dcfd073b9648c3abc3b1c1e089ab7ad01f449571992e89d4d7d3f",
+      "bytes": 5742904,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_972.md",
+      "sha256": "869dd35e060d2b899e03269c25d03dc4ac8516850c20aba90cee139cd03ae85d",
+      "bytes": 1286,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_973.json",
+      "sha256": "347b3f11fc0bc201c46db1a82059e9c90c3de32704ce515cd0f66eefef8999f6",
+      "bytes": 29100,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_973.md",
+      "sha256": "e2ee5e223ab240f55ed2fd9b3063a99e9ddc47a71e916ab98445029d90046df6",
+      "bytes": 1195,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_974.json",
+      "sha256": "9a9f68bb3b49354eaa65701d1c5989638fd33c9126506733c8546212fc847caf",
+      "bytes": 28565,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_974.md",
+      "sha256": "2c86f7ac853b27137d9e0d27899ddabda022f80ab673bb3c7b83ab62b5266e86",
+      "bytes": 1075,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_975.json",
+      "sha256": "cedb6c0ff745713621a2b75a86dc4da2f05964d0792294b1bdf520fcfb936b13",
+      "bytes": 29117,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_975.md",
+      "sha256": "9d668b75804d63ae6ed5435f14255f1bab5fcb6e00208a49413f71299dcadd79",
+      "bytes": 1033,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_976.json",
+      "sha256": "35551603b51534115b7203bccc3d5ed4b33bbbe4bc8015f1aae0c23d0aaf9919",
+      "bytes": 29192,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_976.md",
+      "sha256": "ba4f75c6d911413d724060645b1036181aaf60b952b4bdd30d678e13b18dcd80",
+      "bytes": 1173,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_977.json",
+      "sha256": "ae47e109a111e4c88a947b132e75556603593ae94956fda871438dec6c5b242d",
+      "bytes": 29183,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_977.md",
+      "sha256": "5e9411cb6620c670c223f67e5c44bb05b21695a8c518fe9856ffd55fb70151fb",
+      "bytes": 1217,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_978.json",
+      "sha256": "0ad84c8662965c36d2a151b8156b17b838892042f38e4a02d8064af2afcd8711",
+      "bytes": 28979,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_978.md",
+      "sha256": "b1cc9d862780be942c56caed8bb4eb765b9ce61b7218dd95080f340f50867fe3",
+      "bytes": 1325,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_979.json",
+      "sha256": "5bd0cc8d65b44e7e42f0033cf3b4587e0acb4104114e044fdec6284a208dc955",
+      "bytes": 28625,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_979.md",
+      "sha256": "731ea94662ad23232a610e495a3d0a0f29c09f574ca8de878ea12c95cc4fde7e",
+      "bytes": 1199,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_980.json",
+      "sha256": "107afd8fe27d1af0da97b60e54d3f7ac241779b0dc3d81a7c0e1317591d24f88",
+      "bytes": 31759,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_980.md",
+      "sha256": "b2de47c2ce596c10939a0b96a4dbbb0de88ade53e07fe4d5fbe242c139f35867",
+      "bytes": 1284,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_981.json",
+      "sha256": "dbbd544d428562c9e1ea20e91ec9e5e2be906bb822bb83e5a1230e91f20ba503",
+      "bytes": 35329,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_981.md",
+      "sha256": "6f50b9381ba2dbf5a8c0420a090759f5aaba53541d3a97b075efed006a46f6df",
+      "bytes": 1257,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_982.json",
+      "sha256": "6c21851e01df51031723ca9440c93e68bf8c2beaf40f8032e00b2ff526d0b01f",
+      "bytes": 35477,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_982.md",
+      "sha256": "80b71d03af7b5db16956fa1b1de8aee3aac389b82b4e7cf59d0ad6a2f426d47d",
+      "bytes": 1286,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_983.json",
+      "sha256": "58d412d0e28878c61102e80442b28221d95548a04e26f63c83f73b8ff4b37ed8",
+      "bytes": 31772,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_983.md",
+      "sha256": "4800e1e3c18b3b377c1bf399cff77b9c0cff4d8d9c6a6b5b12119dd632c77b06",
+      "bytes": 1244,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_984.json",
+      "sha256": "c95bf4522c385f1a5de11915634d80843ed8a9197b641f2ad9bf8b911186bceb",
+      "bytes": 31782,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_984.md",
+      "sha256": "074aabf27f06d6bb4cf4c00640f08ca60da540b9ee3a5aa51e58ace002255087",
+      "bytes": 1108,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_985.json",
+      "sha256": "ed66e6bbe9622fd92dc95c18104214ee1cc047869c929d69ac6bf806fc53e707",
+      "bytes": 35328,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_985.md",
+      "sha256": "b77610c244afabd432acdb0c1db82d03c1cecfec416e68f93bbbb368e37c7bf9",
+      "bytes": 1178,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_986.json",
+      "sha256": "050e5229250cb451e8ae4c951b4659cf0e749882d0e51a433486f8f24c961086",
+      "bytes": 29053,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_986.md",
+      "sha256": "90fd10b10bc5ea863e6fc302f15a77a9ad48c9d917d622a4cc4c2eda8e48c4bd",
+      "bytes": 1088,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_987.json",
+      "sha256": "82b54e9b09595fbb0727c5730df04ced3a7273cceb2094910de2800e8538f68f",
+      "bytes": 29194,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_987.md",
+      "sha256": "e9c9e3365d75984cb0fe9e9b0456cb3a0804a59b150738887bd488b10c7d4cb1",
+      "bytes": 1085,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_988.json",
+      "sha256": "d945e81b892968ca4adf4d5192c866e8d2ffb4ef617c7468f02af602a19f0441",
+      "bytes": 30984,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_988.md",
+      "sha256": "1fd99bb2a80997e6f6a3d4601ae4e858f9e4736f50b55d716de4bcb8a95778b6",
+      "bytes": 1020,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_990.json",
+      "sha256": "19be0ec1389d1293b8f2417cd5c38b6d7aa2c5af1af0bfe7fbd6f4dc1df26212",
+      "bytes": 12182,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_990.md",
+      "sha256": "2f1fedfaf8ab5b3865d9c2bc62c26a599c979b99046a59a600fbb59350cff8ef",
+      "bytes": 1053,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_991.json",
+      "sha256": "1f56c06a573b96c0ff93fc8c5c7a0b553abd023dd6778e4b474c795d957de8a1",
+      "bytes": 23787,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_991.md",
+      "sha256": "a7290f6fc77a94f1286a22814564a1fc68e7447b0ff8a47ed6790004c0f0bd06",
+      "bytes": 1027,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_992.json",
+      "sha256": "1151b3c10ed76bd11a3981a49a8ea75df7fdb03940d9f7914923ef737ee1e21a",
+      "bytes": 42617,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_992.md",
+      "sha256": "d168ea3627d8ed105bff4c46e5aaa343d48d74692b5aa84628ff92e09bc5c977",
+      "bytes": 1262,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_993.json",
+      "sha256": "fd3963d77b0b7d930220294781fe11b10307a54557e8bd5820c6126c922f06d7",
+      "bytes": 42999,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_993.md",
+      "sha256": "2436e669f8d1661860556d0ac4e455b55ebd2d4742ebf2d206458147b2034ec7",
+      "bytes": 1158,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -27599,8 +28164,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "776a737431c9366bbe7849f0b0847a10ad156873411fec9724079c883dcd44aa",
-      "bytes": 554744,
+      "sha256": "6650f05abdd5bd20880c4f85152bc076e35030b67c27050de9e5ad242d5b1feb",
+      "bytes": 559699,
       "rolling_current_snapshot": false
     },
     {
@@ -30113,8 +30678,8 @@
     }
   ],
   "counts": {
-    "milestones": 962,
-    "evidence_files": 2550,
+    "milestones": 993,
+    "evidence_files": 2608,
     "logs": 0,
     "missing_explicit_references": 704
   }

@@ -1,0 +1,1392 @@
+{
+  "build": 993,
+  "base": "39b8352a13e5ecc95444e5e841cb3d7c378a7fd0",
+  "baseSourceBuild": 992,
+  "inputCount": 10272,
+  "inputDigest": "1aa3152ddab13dc5aea74f4202458ffbe7a46d5f33548a697eabd84aea02ff68",
+  "changedSource": [
+    "PhotoCraftSwift/Sources/PhotoCraftCore/LayerMask.swift",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/VectorRasterizer.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/PSDSelectionMaskTests.swift",
+    "PhotoCraftSwift/scripts/Info.plist"
+  ],
+  "developmentProgress": {
+    "recordedWorkSeconds": 2224290,
+    "desktopParityEstimatePercent": 55
+  },
+  "qualification": {
+    "arm64": {
+      "architecture": "arm64",
+      "expected": 1000,
+      "passed": 1000,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "9a6e4bcb60ae614ff39905dac1c60461ca85ff0e548e91037162d2a7aaf07fb8"
+    },
+    "x86_64": {
+      "architecture": "x86_64",
+      "expected": 1000,
+      "passed": 1000,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "c6cfc31e88a91f463a7080d29305b1a21807ccb78237ff0c8d18d201bb025955"
+    }
+  },
+  "preview": {
+    "build": 993,
+    "archive": "Photato-universal.zip",
+    "archiveSHA256": "3510d5fa14a4bb830bc50e17efdcd465253d4d523d60709b6d04ed19b616930f",
+    "archiveBytes": 104462286,
+    "gitPath": "downloads/Photato-universal.zip",
+    "bundleID": "ca.forensicintelligence.photato.preview",
+    "signing": "ad-hoc",
+    "localSymbolsStripped": true,
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "minimumSystemVersion": "14.0",
+    "configuration": "Release",
+    "release": false,
+    "binarySHA256": "42eaf196a165557b67db890e483d480dce28346f30727fdd2fdd2aece6ac2f1b",
+    "architectureInputsSHA256": {
+      "arm64": "a225f265995bd80d495b00f695ee474e7525a1c4358f166484b907bfee0fa0d3",
+      "x86_64": "be36644b0fd5a2acd12282650cceda795aff06e282c5e1cef66c86dc14aac2a6"
+    },
+    "extractedSignatureVerified": true,
+    "bundledModelSHA256": {
+      "LocalUpscale": {
+        "metadata.json": "9ccc4468cadcdcdad6034c71511d52c6be724a5fe67b9cc9f4637dbbdb90254f",
+        "model.mil": "0e23b10f4e0cd4ff1776254a978c974cfbe1f916212fa0286ec63b395e38c576",
+        "coremldata.bin": "8a7ca045b236629a9aaed14124f8b909dce02bb0fbaac031ebf0fa725af71b33",
+        "weights/weight.bin": "7a6088b2ee537938f380b9049fae2b85dad57b251d047ab8f5afd256417838ec",
+        "analytics/coremldata.bin": "505068f4bebac2a0637876384103e5367fa57011edacb17801943d40da2c48d6",
+        "LocalUpscale.provenance.json": "d204b4859fe2c0cbe0c20bb1a4b54061a10e04637e2a451ae7ee5fd67d249690"
+      },
+      "PeopleParts": {
+        "metadata.json": "364e57315a21c784e53576717afc834e08e3b8c22dab19a2b9cdd5cdda129202",
+        "model.mil": "32ff0a5d0d8803f678444f8e4b790c2c32718bda969a82008b6d9dc517604d98",
+        "coremldata.bin": "840dbc62cb8bf33fb949579d6e856a33a2019fcdf896afeb5939c2563a2bae5d",
+        "weights/weight.bin": "e0c69dd23a85bb83e43e20068dcc2487f5e30e4fb85eaed9895ca82eac72c133",
+        "analytics/coremldata.bin": "468e072fd5d57d956ce7d56b2f3635a0ec243b38b8b9e68ce44eae1013b41e18",
+        "PeopleParts.provenance.json": "22948c270001a006199c6d74da52fda51c7de472a98c2ab4244ddf77483e4e86"
+      },
+      "SkySegSmall": {
+        "metadata.json": "53a706e654cf9d2ee5ef01fa8d49c8ac4868f1d487c358612036c18b81bb9592",
+        "model.mil": "418875001c7f6fed0fa78951c9229f24f097fc5c044cf8074d6d16a7d6320630",
+        "coremldata.bin": "89cfe1b5ac6bf1627e9636cfe456e424da573c4786677e89290f805005e4155c",
+        "weights/weight.bin": "5df3feebcc15a77480fabb9896b96036e5acc38dc043af414f09dc5b1d296efb",
+        "analytics/coremldata.bin": "8f2ada55cc68a5aba1aa13687175988c9ee4529e282a2f1557e661f8bcd195ad",
+        "SkySegSmall.provenance.json": "be03fb96a0999b5f0018b5378888d833d5d0ca24b84c0abc732dc7dad4356073",
+        "LICENSE-SkySeg": "d5bf18adf43d9688ed2908a916fe707882acc844cb51a393c91213d87bbf43ca"
+      },
+      "LandscapeSmall": {
+        "metadata.json": "bbbb5dc89f448797553c3e75dbe208695bb5d54e29de6db7ee9d4d10f5bbe7c6",
+        "model.mil": "a5d09efebf2beb4ea8c9d7468adc2647ae0ac117f4d2eb7b9de72cc74bb84c15",
+        "coremldata.bin": "f19e211737fa7a6cfe8d25c586af5b8d53035d539ea03d8631c2023b47fece53",
+        "weights/weight.bin": "aecf8cb605b1af21e8e0b241e19af504a30223b3bf971f767435314fb3f5477e",
+        "analytics/coremldata.bin": "ec1955226e20725b34abfef2cae3ca6a6c04806241a74e11ee31434980d49a2b",
+        "LandscapeSmall.provenance.json": "c0a492c6681b3ec0a45cc5054198d00b6e1c5cc330452eac7290adbe7515c7fa",
+        "LICENSE-EoMT": "0299d15a2f1a7f03c2577fecb7bac793ac558a29e89bec9f6bddf29c850a2812",
+        "LICENSE-DINOv2": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+      }
+    },
+    "verifiedEntitlementArchs": [
+      "arm64",
+      "x86_64"
+    ],
+    "relatedRAWXMPType": "org.photato.camera-raw-xmp",
+    "archiveMethod": "ditto with libdeflate level-10 executable and level-9 Deflate resources",
+    "previousCommit": "39b8352a13e5ecc95444e5e841cb3d7c378a7fd0"
+  },
+  "offscreenLaunch": {
+    "arm64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "97bbcf6a4ff9559b32b7b72d2a2122a6a39d0bafc445dfd9b8fef54e508af63e"
+    },
+    "x86_64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "7413d64d3a07461cadae028968ba5361de12438e92321c2946a33eef9f7c10a9"
+    }
+  },
+  "rasterizedCoverage": {
+    "build": 993,
+    "inputDigest": "1aa3152ddab13dc5aea74f4202458ffbe7a46d5f33548a697eabd84aea02ff68",
+    "lanes": {
+      "arm64": {
+        "productionSHA256": "a225f265995bd80d495b00f695ee474e7525a1c4358f166484b907bfee0fa0d3",
+        "testExecutableSHA256": "9a6e4bcb60ae614ff39905dac1c60461ca85ff0e548e91037162d2a7aaf07fb8",
+        "cases": {
+          "Ellipse83-PSD": {
+            "adobeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "adobeMaskSamples": 10000,
+            "exactComposite": 10000,
+            "maskExactPixels": 10000,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            }
+          },
+          "Ellipse83Feather-PSD": {
+            "adobeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "adobeMaskSamples": 10000,
+            "exactComposite": 9992,
+            "maskExactPixels": 9992,
+            "maskOutside": 0,
+            "maxAlphaError": 1.1920928955078125e-07,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "psd": {
+              "exactPixels": 9992,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 9992
+            },
+            "psb": {
+              "exactPixels": 9992,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 9992
+            }
+          },
+          "Polygon72-PSD": {
+            "adobeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "adobeMaskSamples": 10000,
+            "exactComposite": 10000,
+            "maskExactPixels": 10000,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            }
+          },
+          "Rectangle83-Generated": {
+            "adobeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "adobeMaskSamples": 10000,
+            "exactComposite": 10000,
+            "maskExactPixels": 10000,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            }
+          },
+          "Rectangle83-PSD": {
+            "adobeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "adobeMaskSamples": 10000,
+            "exactComposite": 10000,
+            "maskExactPixels": 10000,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            }
+          },
+          "Rectangle83Feather-Generated": {
+            "adobeBounds": [
+              -21,
+              -27,
+              135,
+              151
+            ],
+            "adobeMaskSamples": 20385,
+            "exactComposite": 9999,
+            "maskExactPixels": 20384,
+            "maskOutside": 0,
+            "maxAlphaError": 5.960464477539063e-08,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              -21,
+              -27,
+              135,
+              151
+            ],
+            "psd": {
+              "exactPixels": 9999,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 20384
+            },
+            "psb": {
+              "exactPixels": 9999,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 20384
+            }
+          },
+          "Rectangle83Feather-PSD": {
+            "adobeBounds": [
+              -21,
+              -27,
+              135,
+              151
+            ],
+            "adobeMaskSamples": 20385,
+            "exactComposite": 9999,
+            "maskExactPixels": 20384,
+            "maskOutside": 0,
+            "maxAlphaError": 5.960464477539063e-08,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              -21,
+              -27,
+              135,
+              151
+            ],
+            "psd": {
+              "exactPixels": 9999,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 20384
+            },
+            "psb": {
+              "exactPixels": 9999,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 20384
+            }
+          },
+          "SmoothCutout-PSD": {
+            "adobeBounds": [
+              13,
+              15,
+              72,
+              75
+            ],
+            "adobeMaskSamples": 5400,
+            "exactComposite": 9643,
+            "maskExactPixels": 5043,
+            "maskOutside": 0,
+            "maxAlphaError": 0.05882355570793152,
+            "nativeBeforeAfterExact": 9999,
+            "nativeBounds": [
+              13,
+              15,
+              72,
+              75
+            ],
+            "psd": {
+              "exactPixels": 9643,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 5043
+            },
+            "psb": {
+              "exactPixels": 9643,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 5043
+            }
+          },
+          "OffsetRectangle83-Generated": {
+            "adobeBounds": [
+              -28,
+              11,
+              100,
+              100
+            ],
+            "adobeMaskSamples": 10000,
+            "exactComposite": 10000,
+            "maskExactPixels": 10000,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              -28,
+              11,
+              100,
+              100
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            }
+          },
+          "OffsetRectangle83-PSD": {
+            "adobeBounds": [
+              -28,
+              11,
+              100,
+              100
+            ],
+            "adobeMaskSamples": 10000,
+            "exactComposite": 10000,
+            "maskExactPixels": 10000,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              -28,
+              11,
+              100,
+              100
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            }
+          },
+          "OffsetRectangle83Feather-Generated": {
+            "adobeBounds": [
+              -49,
+              -16,
+              135,
+              151
+            ],
+            "adobeMaskSamples": 20385,
+            "exactComposite": 9999,
+            "maskExactPixels": 20384,
+            "maskOutside": 0,
+            "maxAlphaError": 5.960464477539063e-08,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              -49,
+              -16,
+              135,
+              151
+            ],
+            "psd": {
+              "exactPixels": 9999,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 20384
+            },
+            "psb": {
+              "exactPixels": 9999,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 20384
+            }
+          },
+          "OffsetRectangle83Feather-PSD": {
+            "adobeBounds": [
+              -49,
+              -16,
+              135,
+              151
+            ],
+            "adobeMaskSamples": 20385,
+            "exactComposite": 9999,
+            "maskExactPixels": 20384,
+            "maskOutside": 0,
+            "maxAlphaError": 5.960464477539063e-08,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              -49,
+              -16,
+              135,
+              151
+            ],
+            "psd": {
+              "exactPixels": 9999,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 20384
+            },
+            "psb": {
+              "exactPixels": 9999,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 20384
+            }
+          },
+          "OutsideWhite0-PSD": {
+            "adobeBounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "adobeMaskSamples": 1,
+            "exactComposite": 10000,
+            "maskExactPixels": 1,
+            "maskOutside": 1,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 0
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 0
+            }
+          },
+          "OutsideWhite83-PSD": {
+            "adobeBounds": [
+              19,
+              13,
+              55,
+              71
+            ],
+            "adobeMaskSamples": 3905,
+            "exactComposite": 10000,
+            "maskExactPixels": 3905,
+            "maskOutside": 1,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              19,
+              13,
+              55,
+              71
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 3905
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 3905
+            }
+          },
+          "Rectangle0-Generated": {
+            "adobeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "adobeMaskSamples": 10000,
+            "exactComposite": 10000,
+            "maskExactPixels": 10000,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            }
+          },
+          "Rectangle0-PSD": {
+            "adobeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "adobeMaskSamples": 10000,
+            "exactComposite": 10000,
+            "maskExactPixels": 10000,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            }
+          },
+          "Rectangle100-Generated": {
+            "adobeBounds": [
+              19,
+              13,
+              55,
+              71
+            ],
+            "adobeMaskSamples": 3905,
+            "exactComposite": 10000,
+            "maskExactPixels": 3905,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              19,
+              13,
+              55,
+              71
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 3905
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 3905
+            }
+          },
+          "Rectangle100-PSD": {
+            "adobeBounds": [
+              19,
+              13,
+              55,
+              71
+            ],
+            "adobeMaskSamples": 3905,
+            "exactComposite": 10000,
+            "maskExactPixels": 3905,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              19,
+              13,
+              55,
+              71
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 3905
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 3905
+            }
+          }
+        }
+      },
+      "x86_64": {
+        "productionSHA256": "be36644b0fd5a2acd12282650cceda795aff06e282c5e1cef66c86dc14aac2a6",
+        "testExecutableSHA256": "c6cfc31e88a91f463a7080d29305b1a21807ccb78237ff0c8d18d201bb025955",
+        "cases": {
+          "Ellipse83-PSD": {
+            "adobeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "adobeMaskSamples": 10000,
+            "exactComposite": 10000,
+            "maskExactPixels": 10000,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            }
+          },
+          "Ellipse83Feather-PSD": {
+            "adobeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "adobeMaskSamples": 10000,
+            "exactComposite": 9992,
+            "maskExactPixels": 9992,
+            "maskOutside": 0,
+            "maxAlphaError": 1.1920928955078125e-07,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "psd": {
+              "exactPixels": 9992,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 9992
+            },
+            "psb": {
+              "exactPixels": 9992,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 9992
+            }
+          },
+          "Polygon72-PSD": {
+            "adobeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "adobeMaskSamples": 10000,
+            "exactComposite": 10000,
+            "maskExactPixels": 10000,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            }
+          },
+          "Rectangle83-Generated": {
+            "adobeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "adobeMaskSamples": 10000,
+            "exactComposite": 10000,
+            "maskExactPixels": 10000,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            }
+          },
+          "Rectangle83-PSD": {
+            "adobeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "adobeMaskSamples": 10000,
+            "exactComposite": 10000,
+            "maskExactPixels": 10000,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            }
+          },
+          "Rectangle83Feather-Generated": {
+            "adobeBounds": [
+              -21,
+              -27,
+              135,
+              151
+            ],
+            "adobeMaskSamples": 20385,
+            "exactComposite": 9999,
+            "maskExactPixels": 20384,
+            "maskOutside": 0,
+            "maxAlphaError": 5.960464477539063e-08,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              -21,
+              -27,
+              135,
+              151
+            ],
+            "psd": {
+              "exactPixels": 9999,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 20384
+            },
+            "psb": {
+              "exactPixels": 9999,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 20384
+            }
+          },
+          "Rectangle83Feather-PSD": {
+            "adobeBounds": [
+              -21,
+              -27,
+              135,
+              151
+            ],
+            "adobeMaskSamples": 20385,
+            "exactComposite": 9999,
+            "maskExactPixels": 20384,
+            "maskOutside": 0,
+            "maxAlphaError": 5.960464477539063e-08,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              -21,
+              -27,
+              135,
+              151
+            ],
+            "psd": {
+              "exactPixels": 9999,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 20384
+            },
+            "psb": {
+              "exactPixels": 9999,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 20384
+            }
+          },
+          "SmoothCutout-PSD": {
+            "adobeBounds": [
+              13,
+              15,
+              72,
+              75
+            ],
+            "adobeMaskSamples": 5400,
+            "exactComposite": 9643,
+            "maskExactPixels": 5043,
+            "maskOutside": 0,
+            "maxAlphaError": 0.05882355570793152,
+            "nativeBeforeAfterExact": 9999,
+            "nativeBounds": [
+              13,
+              15,
+              72,
+              75
+            ],
+            "psd": {
+              "exactPixels": 9643,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 5043
+            },
+            "psb": {
+              "exactPixels": 9643,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 5043
+            }
+          },
+          "OffsetRectangle83-Generated": {
+            "adobeBounds": [
+              -28,
+              11,
+              100,
+              100
+            ],
+            "adobeMaskSamples": 10000,
+            "exactComposite": 10000,
+            "maskExactPixels": 10000,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              -28,
+              11,
+              100,
+              100
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            }
+          },
+          "OffsetRectangle83-PSD": {
+            "adobeBounds": [
+              -28,
+              11,
+              100,
+              100
+            ],
+            "adobeMaskSamples": 10000,
+            "exactComposite": 10000,
+            "maskExactPixels": 10000,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              -28,
+              11,
+              100,
+              100
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            }
+          },
+          "OffsetRectangle83Feather-Generated": {
+            "adobeBounds": [
+              -49,
+              -16,
+              135,
+              151
+            ],
+            "adobeMaskSamples": 20385,
+            "exactComposite": 9999,
+            "maskExactPixels": 20384,
+            "maskOutside": 0,
+            "maxAlphaError": 5.960464477539063e-08,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              -49,
+              -16,
+              135,
+              151
+            ],
+            "psd": {
+              "exactPixels": 9999,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 20384
+            },
+            "psb": {
+              "exactPixels": 9999,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 20384
+            }
+          },
+          "OffsetRectangle83Feather-PSD": {
+            "adobeBounds": [
+              -49,
+              -16,
+              135,
+              151
+            ],
+            "adobeMaskSamples": 20385,
+            "exactComposite": 9999,
+            "maskExactPixels": 20384,
+            "maskOutside": 0,
+            "maxAlphaError": 5.960464477539063e-08,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              -49,
+              -16,
+              135,
+              151
+            ],
+            "psd": {
+              "exactPixels": 9999,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 20384
+            },
+            "psb": {
+              "exactPixels": 9999,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 20384
+            }
+          },
+          "OutsideWhite0-PSD": {
+            "adobeBounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "adobeMaskSamples": 1,
+            "exactComposite": 10000,
+            "maskExactPixels": 1,
+            "maskOutside": 1,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 0
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 0
+            }
+          },
+          "OutsideWhite83-PSD": {
+            "adobeBounds": [
+              19,
+              13,
+              55,
+              71
+            ],
+            "adobeMaskSamples": 3905,
+            "exactComposite": 10000,
+            "maskExactPixels": 3905,
+            "maskOutside": 1,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              19,
+              13,
+              55,
+              71
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 3905
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 3905
+            }
+          },
+          "Rectangle0-Generated": {
+            "adobeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "adobeMaskSamples": 10000,
+            "exactComposite": 10000,
+            "maskExactPixels": 10000,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            }
+          },
+          "Rectangle0-PSD": {
+            "adobeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "adobeMaskSamples": 10000,
+            "exactComposite": 10000,
+            "maskExactPixels": 10000,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              0,
+              0,
+              100,
+              100
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 10000
+            }
+          },
+          "Rectangle100-Generated": {
+            "adobeBounds": [
+              19,
+              13,
+              55,
+              71
+            ],
+            "adobeMaskSamples": 3905,
+            "exactComposite": 10000,
+            "maskExactPixels": 3905,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              19,
+              13,
+              55,
+              71
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 3905
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 3905
+            }
+          },
+          "Rectangle100-PSD": {
+            "adobeBounds": [
+              19,
+              13,
+              55,
+              71
+            ],
+            "adobeMaskSamples": 3905,
+            "exactComposite": 10000,
+            "maskExactPixels": 3905,
+            "maskOutside": 0,
+            "maxAlphaError": 0,
+            "nativeBeforeAfterExact": 10000,
+            "nativeBounds": [
+              19,
+              13,
+              55,
+              71
+            ],
+            "psd": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 3905
+            },
+            "psb": {
+              "exactPixels": 10000,
+              "wireBoundsMatch": true,
+              "maskExactPixels": 3905
+            }
+          }
+        }
+      }
+    }
+  },
+  "maximumCanvas": {
+    "bakeSeconds": 0.51916175,
+    "logicalCanvas": [
+      300000,
+      300000
+    ],
+    "maskAllocatedBytes": 1152,
+    "maskTiles": 9,
+    "matchingViewportPixels": 7717
+  },
+  "outputAudit": {
+    "Ellipse83-PSD": {
+      "exactPixels": 10000,
+      "pixels": 10000,
+      "affectedExactPixels": 7254,
+      "affectedPixels": 7254,
+      "adobePSDSHA256": "1f326f28816d3d40b75524904a9e7089dec0087b3552886647d522c719258fdf",
+      "adobeMergedSHA256": "66694b8b4c97629b59ae21d3974d021da871b28ecd2969582cce6ee2c3d848ee",
+      "mergedSHA256": "66694b8b4c97629b59ae21d3974d021da871b28ecd2969582cce6ee2c3d848ee"
+    },
+    "Ellipse83Feather-PSD": {
+      "exactPixels": 9992,
+      "pixels": 10000,
+      "affectedExactPixels": 9157,
+      "affectedPixels": 9165,
+      "adobePSDSHA256": "c94fb01580dec648caad4cac1dea74bdc90326e4879dc36cf9971c7fb911a0c3",
+      "adobeMergedSHA256": "edc2b5a25374d1c3ed384e0a0410e5edc57ccabe579192847992cfd3f85f054f",
+      "mergedSHA256": "edb327d081193c7e4b2799484448c7c8de0aeb36b277ca0868153599bef817c3"
+    },
+    "Polygon72-PSD": {
+      "exactPixels": 10000,
+      "pixels": 10000,
+      "affectedExactPixels": 7659,
+      "affectedPixels": 7659,
+      "adobePSDSHA256": "730a0220a7c4d0e4c4e0fb0a543949c8a006831d18886f439a51fa30b305aed0",
+      "adobeMergedSHA256": "7e88d11c395b65ec9f0b297bbd3ba081906375eb5ef2e00950f4aa9e274c4b39",
+      "mergedSHA256": "7e88d11c395b65ec9f0b297bbd3ba081906375eb5ef2e00950f4aa9e274c4b39"
+    },
+    "Rectangle83-Generated": {
+      "exactPixels": 10000,
+      "pixels": 10000,
+      "affectedExactPixels": 6343,
+      "affectedPixels": 6343,
+      "adobePSDSHA256": "7c5332fd06eb413c8d6df838b0b0e72619be36ddbeddc02b5c46d6a74c51b4bc",
+      "adobeMergedSHA256": "7dda3588fe1a7c5f2169904fcf4db0ea6ce97f0493340864208cd0559ca8b38e",
+      "mergedSHA256": "7dda3588fe1a7c5f2169904fcf4db0ea6ce97f0493340864208cd0559ca8b38e"
+    },
+    "Rectangle83-PSD": {
+      "exactPixels": 10000,
+      "pixels": 10000,
+      "affectedExactPixels": 6343,
+      "affectedPixels": 6343,
+      "adobePSDSHA256": "7c5332fd06eb413c8d6df838b0b0e72619be36ddbeddc02b5c46d6a74c51b4bc",
+      "adobeMergedSHA256": "7dda3588fe1a7c5f2169904fcf4db0ea6ce97f0493340864208cd0559ca8b38e",
+      "mergedSHA256": "7dda3588fe1a7c5f2169904fcf4db0ea6ce97f0493340864208cd0559ca8b38e"
+    },
+    "Rectangle83Feather-Generated": {
+      "exactPixels": 9999,
+      "pixels": 10000,
+      "affectedExactPixels": 9999,
+      "affectedPixels": 10000,
+      "adobePSDSHA256": "34966bfe9ce498e6d51955fc372c2876abec05e94428b7ac01054a60c0c73e0c",
+      "adobeMergedSHA256": "d6148f478723883bcb11016687088e9029d6cdb88a1597d78974e3d004a1226f",
+      "mergedSHA256": "b48fd4207f31bdb283b82f28dca659cfe90d268a14babd82f22cff6f639185a1"
+    },
+    "Rectangle83Feather-PSD": {
+      "exactPixels": 9999,
+      "pixels": 10000,
+      "affectedExactPixels": 9999,
+      "affectedPixels": 10000,
+      "adobePSDSHA256": "34966bfe9ce498e6d51955fc372c2876abec05e94428b7ac01054a60c0c73e0c",
+      "adobeMergedSHA256": "d6148f478723883bcb11016687088e9029d6cdb88a1597d78974e3d004a1226f",
+      "mergedSHA256": "b48fd4207f31bdb283b82f28dca659cfe90d268a14babd82f22cff6f639185a1"
+    },
+    "SmoothCutout-PSD": {
+      "exactPixels": 9643,
+      "pixels": 10000,
+      "affectedExactPixels": 38,
+      "affectedPixels": 395,
+      "adobePSDSHA256": "6e3684162dd776f500f1b51f8c3edad45a0acac5c265aef6aea8960123310c03",
+      "adobeMergedSHA256": "998c2b07a81a5ca0a3a73483f7d2d5318b9a606dcbc4f3ef182a2a870c841b1f",
+      "mergedSHA256": "be0591a330cbc77c89c8458c6ef76566c9c73084343ee80c4d4f147bb3feab24"
+    },
+    "OffsetRectangle83-Generated": {
+      "exactPixels": 10000,
+      "pixels": 10000,
+      "affectedExactPixels": 3303,
+      "affectedPixels": 3303,
+      "adobePSDSHA256": "a4fdd77b8eb38ecf10c08f236d4dc66b9a1a7a9cfd333714467697e9bfeb8ba2",
+      "adobeMergedSHA256": "53a42b04c5e727a43852ee3fd360cc89decd86acaf86a84a7a49ab5e363aada6",
+      "mergedSHA256": "53a42b04c5e727a43852ee3fd360cc89decd86acaf86a84a7a49ab5e363aada6"
+    },
+    "OffsetRectangle83-PSD": {
+      "exactPixels": 10000,
+      "pixels": 10000,
+      "affectedExactPixels": 3303,
+      "affectedPixels": 3303,
+      "adobePSDSHA256": "a4fdd77b8eb38ecf10c08f236d4dc66b9a1a7a9cfd333714467697e9bfeb8ba2",
+      "adobeMergedSHA256": "53a42b04c5e727a43852ee3fd360cc89decd86acaf86a84a7a49ab5e363aada6",
+      "mergedSHA256": "53a42b04c5e727a43852ee3fd360cc89decd86acaf86a84a7a49ab5e363aada6"
+    },
+    "OffsetRectangle83Feather-Generated": {
+      "exactPixels": 9999,
+      "pixels": 10000,
+      "affectedExactPixels": 6407,
+      "affectedPixels": 6408,
+      "adobePSDSHA256": "15f3107e4a854acf46c943ad3ae45a8e9d195eb9c25ba4c419b05b2e9db7fda8",
+      "adobeMergedSHA256": "3559d36a1141043eef449255dd5e5890eb50ab044322902f1fec463ac921681a",
+      "mergedSHA256": "09338cf6542e5e529b040fd902825e27ae71b6d2d6168e7b477c708a6b9fa3be"
+    },
+    "OffsetRectangle83Feather-PSD": {
+      "exactPixels": 9999,
+      "pixels": 10000,
+      "affectedExactPixels": 6407,
+      "affectedPixels": 6408,
+      "adobePSDSHA256": "15f3107e4a854acf46c943ad3ae45a8e9d195eb9c25ba4c419b05b2e9db7fda8",
+      "adobeMergedSHA256": "3559d36a1141043eef449255dd5e5890eb50ab044322902f1fec463ac921681a",
+      "mergedSHA256": "09338cf6542e5e529b040fd902825e27ae71b6d2d6168e7b477c708a6b9fa3be"
+    },
+    "OutsideWhite0-PSD": {
+      "exactPixels": 10000,
+      "pixels": 10000,
+      "affectedExactPixels": 0,
+      "affectedPixels": 0,
+      "adobePSDSHA256": "c7600a68a1d8cdf90960e298f1aed370b9007d00d72600e28436977e0b3782fe",
+      "adobeMergedSHA256": "03d6028429517289b0c4ac03f491839eba785274fb9950fbf799fb901e5dc907",
+      "mergedSHA256": "03d6028429517289b0c4ac03f491839eba785274fb9950fbf799fb901e5dc907"
+    },
+    "OutsideWhite83-PSD": {
+      "exactPixels": 10000,
+      "pixels": 10000,
+      "affectedExactPixels": 3905,
+      "affectedPixels": 3905,
+      "adobePSDSHA256": "4e9f74abf265c4568b5d0d8dccab819f23c35b49ce16244540a1a9b523087209",
+      "adobeMergedSHA256": "0b166e2d5d6022b015b941d3341569dfb36bb9daad17b37a65a357b4231314c9",
+      "mergedSHA256": "0b166e2d5d6022b015b941d3341569dfb36bb9daad17b37a65a357b4231314c9"
+    },
+    "Rectangle0-Generated": {
+      "exactPixels": 10000,
+      "pixels": 10000,
+      "affectedExactPixels": 0,
+      "affectedPixels": 0,
+      "adobePSDSHA256": "6a93cb439c5f40b660b62d4f1d23c8bf67e050e6235e393c59d756d0ef8d7066",
+      "adobeMergedSHA256": "03d6028429517289b0c4ac03f491839eba785274fb9950fbf799fb901e5dc907",
+      "mergedSHA256": "03d6028429517289b0c4ac03f491839eba785274fb9950fbf799fb901e5dc907"
+    },
+    "Rectangle0-PSD": {
+      "exactPixels": 10000,
+      "pixels": 10000,
+      "affectedExactPixels": 0,
+      "affectedPixels": 0,
+      "adobePSDSHA256": "6a93cb439c5f40b660b62d4f1d23c8bf67e050e6235e393c59d756d0ef8d7066",
+      "adobeMergedSHA256": "03d6028429517289b0c4ac03f491839eba785274fb9950fbf799fb901e5dc907",
+      "mergedSHA256": "03d6028429517289b0c4ac03f491839eba785274fb9950fbf799fb901e5dc907"
+    },
+    "Rectangle100-Generated": {
+      "exactPixels": 10000,
+      "pixels": 10000,
+      "affectedExactPixels": 248,
+      "affectedPixels": 248,
+      "adobePSDSHA256": "5d7a7bd7ace9f28d2348a349a40da5c76314a9321aed30c88e989a7e810debae",
+      "adobeMergedSHA256": "31c3233eb8ac20c235820201145a5adc4e92fd6a1d3764cbbea9cdd3a0daee58",
+      "mergedSHA256": "31c3233eb8ac20c235820201145a5adc4e92fd6a1d3764cbbea9cdd3a0daee58"
+    },
+    "Rectangle100-PSD": {
+      "exactPixels": 10000,
+      "pixels": 10000,
+      "affectedExactPixels": 248,
+      "affectedPixels": 248,
+      "adobePSDSHA256": "5d7a7bd7ace9f28d2348a349a40da5c76314a9321aed30c88e989a7e810debae",
+      "adobeMergedSHA256": "31c3233eb8ac20c235820201145a5adc4e92fd6a1d3764cbbea9cdd3a0daee58",
+      "mergedSHA256": "31c3233eb8ac20c235820201145a5adc4e92fd6a1d3764cbbea9cdd3a0daee58"
+    }
+  }
+}

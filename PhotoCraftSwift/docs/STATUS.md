@@ -1,3 +1,5 @@
+> **Source checkpoint 993.** Rasterize Vector Mask now keeps reduced density and feather coverage across placed RGB32 raster layers, including pixels outside the canvas. [Qualification](SOURCE_PUBLICATION_993.md)
+
 > **Source checkpoint 992.** Photato now generates Float32 coverage for editable straight-sided vector masks on RGB32 raster layers when the document lacks a saved coverage plane. [Qualification](SOURCE_PUBLICATION_992.md)
 
 > **Source checkpoint 991.** Photato now applies the measured Float32 feather and density arithmetic at additional radius settings for saved RGB32 vector masks. [Qualification](SOURCE_PUBLICATION_991.md)
