@@ -1,3 +1,5 @@
+> **Source checkpoint 997.** Photato keeps the saved coverage of curved RGB32 vector masks on multiple eligible Normal raster layers when their footprints are separate. The paths remain editable, including when the layers run off the canvas. [Qualification](SOURCE_PUBLICATION_997.md)
+
 > **Source checkpoint 996.** Clipped and partly transparent RGB32 pixel layers can keep the vector-mask samples visible in the saved Photoshop composite. The editable path supplies coverage at missing positions. The native format marks that distinction. [Qualification](SOURCE_PUBLICATION_996.md)
 
 > **Source checkpoint 995.** Photato can recover the saved coverage of an editable curved vector mask on a placed RGB32 pixel layer. The layer offset, opacity and original pixel alpha stay independent. [Qualification](SOURCE_PUBLICATION_995.md)

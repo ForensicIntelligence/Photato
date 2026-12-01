@@ -1,3 +1,17 @@
+## 2026-12-01 — Step 997 — Keep RGB32 vector masks on separate layers
+
+Photato keeps the saved coverage of curved RGB32 vector masks on multiple eligible Normal raster layers when their footprints are separate. The paths remain editable, including when the layers run off the canvas.
+
+Each optimized architecture matched all 140,400 pixels across four Photoshop references after opening and after rasterizing the masks. All 34,720 observed mask samples matched. Independent readers verified another 561,600 merged pixels across 16 PSD and PSB exports.
+
+The overlapping-layer control matched 34,463 of 35,100 pixels. Coverage that the preview leaves unobservable still uses the editable path.
+
+Both Mac architectures passed 1,005 selected checks. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `e1f814d030116b00803876bae2f2101b86d8272a0c035a87e82d88c361cc56e4`.
+
+**Development progress.** 25d 19h 16m 29s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-997) · [Qualification](SOURCE_PUBLICATION_997.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-12-01 — Step 996 — Preserve observable coverage on clipped RGB32 masks
 
 Clipped and partly transparent RGB32 pixel layers can keep the vector-mask samples visible in the saved Photoshop composite. The editable path supplies coverage at missing positions. The native format marks that distinction.
@@ -5089,13 +5103,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:996 -->
+<!-- current-status-step:997 -->
 
-Clipped and partly transparent RGB32 pixel layers can keep the vector-mask samples visible in the saved Photoshop composite. The editable path supplies coverage at missing positions. The native format marks that distinction.
+Photato keeps the saved coverage of curved RGB32 vector masks on multiple eligible Normal raster layers when their footprints are separate. The paths remain editable, including when the layers run off the canvas.
 
-Both optimized architectures matched all 215,424 reference pixels across twelve Photoshop documents on opening and after rasterizing. Independent reads confirmed all 861,696 pixels in 48 editable or rasterized PSD and PSB exports.
+Each optimized architecture matched all 140,400 pixels across four Photoshop references after opening and after rasterizing the masks. All 34,720 observed mask samples matched. Independent readers verified another 561,600 merged pixels across 16 PSD and PSB exports.
 
-[Development record](DEVLOG.md#dev-step-996) · [Qualification](SOURCE_PUBLICATION_996.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-997) · [Qualification](SOURCE_PUBLICATION_997.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6297,6 +6311,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 994 | [Keep saved curved RGB32 masks editable](DEVLOG.md#dev-step-994) |
 | 2026-12-01 | 995 | [Recover curved masks on placed RGB32 layers](DEVLOG.md#dev-step-995) |
 | 2026-12-01 | 996 | [Preserve observable coverage on clipped RGB32 masks](DEVLOG.md#dev-step-996) |
+| 2026-12-01 | 997 | [Keep RGB32 vector masks on separate layers](DEVLOG.md#dev-step-997) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

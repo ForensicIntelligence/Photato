@@ -92143,6 +92143,390 @@
         "outputAudit",
         "TransparentEdge-editable.psd"
       ]
+    },
+    {
+      "id": "build997-rgb32-partialandinverted-baked.psb",
+      "build": 997,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned RGB32 layers with separate vector-mask footprints.",
+      "photatoReference": "Independent PSD/PSB reading confirmed the editable and rasterized export composites.",
+      "source": "Owned 234 \u00d7 150 Photoshop RGB32 document with separate raster-layer vector masks.",
+      "settings": {
+        "width": 234,
+        "height": 150,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "baked",
+        "reference": "PartialAndInverted"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "07a8a7851664996ad1262cf75b49106406015f6072653681691bdfbdbec3932e",
+      "receipt": "SOURCE_PUBLICATION_997.json",
+      "receiptResult": [
+        "outputAudit",
+        "PartialAndInverted-baked.psb"
+      ]
+    },
+    {
+      "id": "build997-rgb32-partialandinverted-baked.psd",
+      "build": 997,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned RGB32 layers with separate vector-mask footprints.",
+      "photatoReference": "Independent PSD/PSB reading confirmed the editable and rasterized export composites.",
+      "source": "Owned 234 \u00d7 150 Photoshop RGB32 document with separate raster-layer vector masks.",
+      "settings": {
+        "width": 234,
+        "height": 150,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "baked",
+        "reference": "PartialAndInverted"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "07a8a7851664996ad1262cf75b49106406015f6072653681691bdfbdbec3932e",
+      "receipt": "SOURCE_PUBLICATION_997.json",
+      "receiptResult": [
+        "outputAudit",
+        "PartialAndInverted-baked.psd"
+      ]
+    },
+    {
+      "id": "build997-rgb32-partialandinverted-editable.psb",
+      "build": 997,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned RGB32 layers with separate vector-mask footprints.",
+      "photatoReference": "Independent PSD/PSB reading confirmed the editable and rasterized export composites.",
+      "source": "Owned 234 \u00d7 150 Photoshop RGB32 document with separate raster-layer vector masks.",
+      "settings": {
+        "width": 234,
+        "height": 150,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "editable",
+        "reference": "PartialAndInverted"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "ba0148941d5474ccc2fee23bd03bc3adafe780cd41b54cfec7f7be8b85a27551",
+      "receipt": "SOURCE_PUBLICATION_997.json",
+      "receiptResult": [
+        "outputAudit",
+        "PartialAndInverted-editable.psb"
+      ]
+    },
+    {
+      "id": "build997-rgb32-partialandinverted-editable.psd",
+      "build": 997,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned RGB32 layers with separate vector-mask footprints.",
+      "photatoReference": "Independent PSD/PSB reading confirmed the editable and rasterized export composites.",
+      "source": "Owned 234 \u00d7 150 Photoshop RGB32 document with separate raster-layer vector masks.",
+      "settings": {
+        "width": 234,
+        "height": 150,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "editable",
+        "reference": "PartialAndInverted"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "ba0148941d5474ccc2fee23bd03bc3adafe780cd41b54cfec7f7be8b85a27551",
+      "receipt": "SOURCE_PUBLICATION_997.json",
+      "receiptResult": [
+        "outputAudit",
+        "PartialAndInverted-editable.psd"
+      ]
+    },
+    {
+      "id": "build997-rgb32-partialandplain-baked.psb",
+      "build": 997,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned RGB32 layers with separate vector-mask footprints.",
+      "photatoReference": "Independent PSD/PSB reading confirmed the editable and rasterized export composites.",
+      "source": "Owned 234 \u00d7 150 Photoshop RGB32 document with separate raster-layer vector masks.",
+      "settings": {
+        "width": 234,
+        "height": 150,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "baked",
+        "reference": "PartialAndPlain"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "68587c1f36e2d7c991bd54a48d78691179e1ec827f14059a9601e4983f5a5787",
+      "receipt": "SOURCE_PUBLICATION_997.json",
+      "receiptResult": [
+        "outputAudit",
+        "PartialAndPlain-baked.psb"
+      ]
+    },
+    {
+      "id": "build997-rgb32-partialandplain-baked.psd",
+      "build": 997,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned RGB32 layers with separate vector-mask footprints.",
+      "photatoReference": "Independent PSD/PSB reading confirmed the editable and rasterized export composites.",
+      "source": "Owned 234 \u00d7 150 Photoshop RGB32 document with separate raster-layer vector masks.",
+      "settings": {
+        "width": 234,
+        "height": 150,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "baked",
+        "reference": "PartialAndPlain"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "68587c1f36e2d7c991bd54a48d78691179e1ec827f14059a9601e4983f5a5787",
+      "receipt": "SOURCE_PUBLICATION_997.json",
+      "receiptResult": [
+        "outputAudit",
+        "PartialAndPlain-baked.psd"
+      ]
+    },
+    {
+      "id": "build997-rgb32-partialandplain-editable.psb",
+      "build": 997,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned RGB32 layers with separate vector-mask footprints.",
+      "photatoReference": "Independent PSD/PSB reading confirmed the editable and rasterized export composites.",
+      "source": "Owned 234 \u00d7 150 Photoshop RGB32 document with separate raster-layer vector masks.",
+      "settings": {
+        "width": 234,
+        "height": 150,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "editable",
+        "reference": "PartialAndPlain"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "69f08f43589103e42692b9bf1d3690bd18ab85645672ca9482fff1cd74eaca40",
+      "receipt": "SOURCE_PUBLICATION_997.json",
+      "receiptResult": [
+        "outputAudit",
+        "PartialAndPlain-editable.psb"
+      ]
+    },
+    {
+      "id": "build997-rgb32-partialandplain-editable.psd",
+      "build": 997,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned RGB32 layers with separate vector-mask footprints.",
+      "photatoReference": "Independent PSD/PSB reading confirmed the editable and rasterized export composites.",
+      "source": "Owned 234 \u00d7 150 Photoshop RGB32 document with separate raster-layer vector masks.",
+      "settings": {
+        "width": 234,
+        "height": 150,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "editable",
+        "reference": "PartialAndPlain"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "69f08f43589103e42692b9bf1d3690bd18ab85645672ca9482fff1cd74eaca40",
+      "receipt": "SOURCE_PUBLICATION_997.json",
+      "receiptResult": [
+        "outputAudit",
+        "PartialAndPlain-editable.psd"
+      ]
+    },
+    {
+      "id": "build997-rgb32-twoclipped-baked.psb",
+      "build": 997,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned RGB32 layers with separate vector-mask footprints.",
+      "photatoReference": "Independent PSD/PSB reading confirmed the editable and rasterized export composites.",
+      "source": "Owned 234 \u00d7 150 Photoshop RGB32 document with separate raster-layer vector masks.",
+      "settings": {
+        "width": 234,
+        "height": 150,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "baked",
+        "reference": "TwoClipped"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "423c95752fccb52cb039b6de9cd5b4c4ec91fa7c1af38fc8937c907bf59e2113",
+      "receipt": "SOURCE_PUBLICATION_997.json",
+      "receiptResult": [
+        "outputAudit",
+        "TwoClipped-baked.psb"
+      ]
+    },
+    {
+      "id": "build997-rgb32-twoclipped-baked.psd",
+      "build": 997,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned RGB32 layers with separate vector-mask footprints.",
+      "photatoReference": "Independent PSD/PSB reading confirmed the editable and rasterized export composites.",
+      "source": "Owned 234 \u00d7 150 Photoshop RGB32 document with separate raster-layer vector masks.",
+      "settings": {
+        "width": 234,
+        "height": 150,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "baked",
+        "reference": "TwoClipped"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "423c95752fccb52cb039b6de9cd5b4c4ec91fa7c1af38fc8937c907bf59e2113",
+      "receipt": "SOURCE_PUBLICATION_997.json",
+      "receiptResult": [
+        "outputAudit",
+        "TwoClipped-baked.psd"
+      ]
+    },
+    {
+      "id": "build997-rgb32-twoclipped-editable.psb",
+      "build": 997,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned RGB32 layers with separate vector-mask footprints.",
+      "photatoReference": "Independent PSD/PSB reading confirmed the editable and rasterized export composites.",
+      "source": "Owned 234 \u00d7 150 Photoshop RGB32 document with separate raster-layer vector masks.",
+      "settings": {
+        "width": 234,
+        "height": 150,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "editable",
+        "reference": "TwoClipped"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "1a680d0039a138781cb608c29832b45e8f60261ed8d3c2947487197c8accbfb9",
+      "receipt": "SOURCE_PUBLICATION_997.json",
+      "receiptResult": [
+        "outputAudit",
+        "TwoClipped-editable.psb"
+      ]
+    },
+    {
+      "id": "build997-rgb32-twoclipped-editable.psd",
+      "build": 997,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned RGB32 layers with separate vector-mask footprints.",
+      "photatoReference": "Independent PSD/PSB reading confirmed the editable and rasterized export composites.",
+      "source": "Owned 234 \u00d7 150 Photoshop RGB32 document with separate raster-layer vector masks.",
+      "settings": {
+        "width": 234,
+        "height": 150,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "editable",
+        "reference": "TwoClipped"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "1a680d0039a138781cb608c29832b45e8f60261ed8d3c2947487197c8accbfb9",
+      "receipt": "SOURCE_PUBLICATION_997.json",
+      "receiptResult": [
+        "outputAudit",
+        "TwoClipped-editable.psd"
+      ]
+    },
+    {
+      "id": "build997-rgb32-twodisjoint-baked.psb",
+      "build": 997,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned RGB32 layers with separate vector-mask footprints.",
+      "photatoReference": "Independent PSD/PSB reading confirmed the editable and rasterized export composites.",
+      "source": "Owned 234 \u00d7 150 Photoshop RGB32 document with separate raster-layer vector masks.",
+      "settings": {
+        "width": 234,
+        "height": 150,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "baked",
+        "reference": "TwoDisjoint"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "7aded1c999edb75d903bd0eae40c048e79c28dc614aae20641c54c3a2313f8a7",
+      "receipt": "SOURCE_PUBLICATION_997.json",
+      "receiptResult": [
+        "outputAudit",
+        "TwoDisjoint-baked.psb"
+      ]
+    },
+    {
+      "id": "build997-rgb32-twodisjoint-baked.psd",
+      "build": 997,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned RGB32 layers with separate vector-mask footprints.",
+      "photatoReference": "Independent PSD/PSB reading confirmed the editable and rasterized export composites.",
+      "source": "Owned 234 \u00d7 150 Photoshop RGB32 document with separate raster-layer vector masks.",
+      "settings": {
+        "width": 234,
+        "height": 150,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "baked",
+        "reference": "TwoDisjoint"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "7aded1c999edb75d903bd0eae40c048e79c28dc614aae20641c54c3a2313f8a7",
+      "receipt": "SOURCE_PUBLICATION_997.json",
+      "receiptResult": [
+        "outputAudit",
+        "TwoDisjoint-baked.psd"
+      ]
+    },
+    {
+      "id": "build997-rgb32-twodisjoint-editable.psb",
+      "build": 997,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned RGB32 layers with separate vector-mask footprints.",
+      "photatoReference": "Independent PSD/PSB reading confirmed the editable and rasterized export composites.",
+      "source": "Owned 234 \u00d7 150 Photoshop RGB32 document with separate raster-layer vector masks.",
+      "settings": {
+        "width": 234,
+        "height": 150,
+        "bitDepth": 32,
+        "format": "psb",
+        "mask": "editable",
+        "reference": "TwoDisjoint"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "485d4cd903bd7d6672865fd92a9e7c931012c0a4cd28c0ed5b39dd49ec15a77d",
+      "receipt": "SOURCE_PUBLICATION_997.json",
+      "receiptResult": [
+        "outputAudit",
+        "TwoDisjoint-editable.psb"
+      ]
+    },
+    {
+      "id": "build997-rgb32-twodisjoint-editable.psd",
+      "build": 997,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned RGB32 layers with separate vector-mask footprints.",
+      "photatoReference": "Independent PSD/PSB reading confirmed the editable and rasterized export composites.",
+      "source": "Owned 234 \u00d7 150 Photoshop RGB32 document with separate raster-layer vector masks.",
+      "settings": {
+        "width": 234,
+        "height": 150,
+        "bitDepth": 32,
+        "format": "psd",
+        "mask": "editable",
+        "reference": "TwoDisjoint"
+      },
+      "affectedArea": "whole output",
+      "photoshopPSDSHA256": "485d4cd903bd7d6672865fd92a9e7c931012c0a4cd28c0ed5b39dd49ec15a77d",
+      "receipt": "SOURCE_PUBLICATION_997.json",
+      "receiptResult": [
+        "outputAudit",
+        "TwoDisjoint-editable.psd"
+      ]
     }
   ]
 }

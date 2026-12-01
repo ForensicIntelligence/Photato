@@ -647,15 +647,23 @@ extension MaskWorkflowTests {
   }
 
   @MainActor func testPartialVectorCoverageSurvivesBothHTTPInterfacesAndArchiveNegotiation() async throws {
-    let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Transparent-Curve-Edge.psd")
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    try await checkPartialVectorCoverageThroughHTTP(
+      fixtures.appendingPathComponent("Adobe-RGB32-Transparent-Curve-Edge.psd"), expectedMasks: 1)
+    try await checkPartialVectorCoverageThroughHTTP(
+      fixtures.appendingPathComponent("Adobe-RGB32-Disjoint-Clipped-Curves.psd"), expectedMasks: 2)
+  }
+
+  @MainActor private func checkPartialVectorCoverageThroughHTTP(_ source: URL, expectedMasks: Int) async throws {
     let fixture = try Data(contentsOf: source)
     let original = try DocumentIO.read(source)
     let reference = try Renderer.composite(original)
     let api = AutomationTests()
     func check(_ document: CraftDocument) throws {
-      let coverage = try XCTUnwrap(document.layers.first?.vectorMask?.importedCoverage)
-      XCTAssertTrue(coverage.hasPartialRGB32Samples)
+      let coverages = document.layers.compactMap { $0.vectorMask?.importedCoverage }
+      XCTAssertEqual(coverages.count, expectedMasks)
+      XCTAssertTrue(coverages.allSatisfy(\.hasPartialRGB32Samples))
       XCTAssertEqual(try Renderer.composite(document), reference)
     }
     try check(original)

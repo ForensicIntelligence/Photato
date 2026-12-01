@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **996** · The 10 most recent entries, newest first.
+Source build **997** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 997 — Keep RGB32 vector masks on separate layers
+
+Photato keeps the saved coverage of curved RGB32 vector masks on multiple eligible Normal raster layers when their footprints are separate. The paths remain editable, including when the layers run off the canvas.
+
+Each optimized architecture matched all 140,400 pixels across four Photoshop references after opening and after rasterizing the masks. All 34,720 observed mask samples matched. Independent readers verified another 561,600 merged pixels across 16 PSD and PSB exports.
+
+The overlapping-layer control matched 34,463 of 35,100 pixels. Coverage that the preview leaves unobservable still uses the editable path.
+
+Both Mac architectures passed 1,005 selected checks. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `e1f814d030116b00803876bae2f2101b86d8272a0c035a87e82d88c361cc56e4`.
+
+**Development progress.** 25d 19h 16m 29s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-997) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_997.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-12-01 — Step 996 — Preserve observable coverage on clipped RGB32 masks
 
@@ -119,17 +133,3 @@ Both optimized Mac slices passed 994 selected checks. The signed Universal macOS
 **Development progress.** 25d 16h 23m 32s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-988) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_988.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-12-01 — Step 987 — Preview feathered and independently positioned masks during Shape Blur
-
-Shape Blur now previews pixel masks with their own integer position and feather settings.
-
-The early viewport keeps mask bounds, density, inversion, and outside coverage. The tests compare the early viewport samples with Apply at all three RGB depths. A separate RGB32 case checks how feathered mask samples outside the viewport affect blending.
-
-The preview tests compare against Photato Apply. Adobe comparisons for the positioned feathered operation remain open. Both optimized Mac slices still match all 12,590,081 pixels in the separate Photoshop concave L reference.
-
-Both optimized Mac slices passed 991 selected checks. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `1b20c1762e4a05a72a83b367000ead4475757e8a20c95f28ccf7cdafa6077386`.
-
-**Development progress.** 25d 15h 57m 31s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-987) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_987.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

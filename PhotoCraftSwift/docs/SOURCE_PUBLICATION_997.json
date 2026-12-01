@@ -1,0 +1,861 @@
+{
+  "build": 997,
+  "base": "a1924d01ea8725fb33e67c27e8e3fb7c0e1d244e",
+  "baseSourceBuild": 996,
+  "inputCount": 10278,
+  "inputDigest": "3a409e86b937eec02fe9431c1d015cdcd4ca64d603d73c70ae5303f52abcc9da",
+  "changedSource": [
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/PSDCodec.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftAppTests/MaskWorkflowTests.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Disjoint-Clipped-Curves.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Overlapping-Curves.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/PSDSelectionMaskTests.swift",
+    "PhotoCraftSwift/docs/AUTOMATION_API.md",
+    "PhotoCraftSwift/scripts/Info.plist"
+  ],
+  "developmentProgress": {
+    "recordedWorkSeconds": 2229389,
+    "desktopParityEstimatePercent": 55
+  },
+  "qualification": {
+    "arm64": {
+      "architecture": "arm64",
+      "expected": 1005,
+      "passed": 1005,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "37b984d0c22280e9029b34a395562ed82a60a3677fd9214bcb0f573f1cb7c955"
+    },
+    "x86_64": {
+      "architecture": "x86_64",
+      "expected": 1005,
+      "passed": 1005,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "f5e1e9d65376f39929660bb46bbdee5d604592344c3a95880390fd2c9ab74bcb"
+    }
+  },
+  "preview": {
+    "build": 997,
+    "archive": "Photato-universal.zip",
+    "archiveSHA256": "e1f814d030116b00803876bae2f2101b86d8272a0c035a87e82d88c361cc56e4",
+    "archiveBytes": 104596096,
+    "gitPath": "downloads/Photato-universal.zip",
+    "bundleID": "ca.forensicintelligence.photato.preview",
+    "signing": "ad-hoc",
+    "localSymbolsStripped": true,
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "minimumSystemVersion": "14.0",
+    "configuration": "Release",
+    "release": false,
+    "binarySHA256": "2627445f9538c9c9e99a35eafc70a50039e1645d94a5caaf9768d3508b334439",
+    "architectureInputsSHA256": {
+      "arm64": "14b5e1a9c604ef63b18330b64f430618e4da6857bdd74e6feb5f7b14893c6712",
+      "x86_64": "b0a8203b76292d987ad9b91002a2a2c552c2c2b575f4a2da412b514081b03c39"
+    },
+    "extractedSignatureVerified": true,
+    "bundledModelSHA256": {
+      "LocalUpscale": {
+        "metadata.json": "9ccc4468cadcdcdad6034c71511d52c6be724a5fe67b9cc9f4637dbbdb90254f",
+        "model.mil": "0e23b10f4e0cd4ff1776254a978c974cfbe1f916212fa0286ec63b395e38c576",
+        "coremldata.bin": "8a7ca045b236629a9aaed14124f8b909dce02bb0fbaac031ebf0fa725af71b33",
+        "weights/weight.bin": "7a6088b2ee537938f380b9049fae2b85dad57b251d047ab8f5afd256417838ec",
+        "analytics/coremldata.bin": "505068f4bebac2a0637876384103e5367fa57011edacb17801943d40da2c48d6",
+        "LocalUpscale.provenance.json": "d204b4859fe2c0cbe0c20bb1a4b54061a10e04637e2a451ae7ee5fd67d249690"
+      },
+      "PeopleParts": {
+        "metadata.json": "364e57315a21c784e53576717afc834e08e3b8c22dab19a2b9cdd5cdda129202",
+        "model.mil": "32ff0a5d0d8803f678444f8e4b790c2c32718bda969a82008b6d9dc517604d98",
+        "coremldata.bin": "840dbc62cb8bf33fb949579d6e856a33a2019fcdf896afeb5939c2563a2bae5d",
+        "weights/weight.bin": "e0c69dd23a85bb83e43e20068dcc2487f5e30e4fb85eaed9895ca82eac72c133",
+        "analytics/coremldata.bin": "468e072fd5d57d956ce7d56b2f3635a0ec243b38b8b9e68ce44eae1013b41e18",
+        "PeopleParts.provenance.json": "22948c270001a006199c6d74da52fda51c7de472a98c2ab4244ddf77483e4e86"
+      },
+      "SkySegSmall": {
+        "metadata.json": "53a706e654cf9d2ee5ef01fa8d49c8ac4868f1d487c358612036c18b81bb9592",
+        "model.mil": "418875001c7f6fed0fa78951c9229f24f097fc5c044cf8074d6d16a7d6320630",
+        "coremldata.bin": "89cfe1b5ac6bf1627e9636cfe456e424da573c4786677e89290f805005e4155c",
+        "weights/weight.bin": "5df3feebcc15a77480fabb9896b96036e5acc38dc043af414f09dc5b1d296efb",
+        "analytics/coremldata.bin": "8f2ada55cc68a5aba1aa13687175988c9ee4529e282a2f1557e661f8bcd195ad",
+        "SkySegSmall.provenance.json": "be03fb96a0999b5f0018b5378888d833d5d0ca24b84c0abc732dc7dad4356073",
+        "LICENSE-SkySeg": "d5bf18adf43d9688ed2908a916fe707882acc844cb51a393c91213d87bbf43ca"
+      },
+      "LandscapeSmall": {
+        "metadata.json": "bbbb5dc89f448797553c3e75dbe208695bb5d54e29de6db7ee9d4d10f5bbe7c6",
+        "model.mil": "a5d09efebf2beb4ea8c9d7468adc2647ae0ac117f4d2eb7b9de72cc74bb84c15",
+        "coremldata.bin": "f19e211737fa7a6cfe8d25c586af5b8d53035d539ea03d8631c2023b47fece53",
+        "weights/weight.bin": "aecf8cb605b1af21e8e0b241e19af504a30223b3bf971f767435314fb3f5477e",
+        "analytics/coremldata.bin": "ec1955226e20725b34abfef2cae3ca6a6c04806241a74e11ee31434980d49a2b",
+        "LandscapeSmall.provenance.json": "c0a492c6681b3ec0a45cc5054198d00b6e1c5cc330452eac7290adbe7515c7fa",
+        "LICENSE-EoMT": "0299d15a2f1a7f03c2577fecb7bac793ac558a29e89bec9f6bddf29c850a2812",
+        "LICENSE-DINOv2": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+      }
+    },
+    "verifiedEntitlementArchs": [
+      "arm64",
+      "x86_64"
+    ],
+    "relatedRAWXMPType": "org.photato.camera-raw-xmp",
+    "archiveMethod": "ditto with libdeflate level-10 executable and level-9 Deflate resources",
+    "previousCommit": "a1924d01ea8725fb33e67c27e8e3fb7c0e1d244e"
+  },
+  "offscreenLaunch": {
+    "arm64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "97bbcf6a4ff9559b32b7b72d2a2122a6a39d0bafc445dfd9b8fef54e508af63e"
+    },
+    "x86_64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "7413d64d3a07461cadae028968ba5361de12438e92321c2946a33eef9f7c10a9"
+    }
+  },
+  "separateLayerCoverage": {
+    "build": 997,
+    "inputDigest": "3a409e86b937eec02fe9431c1d015cdcd4ca64d603d73c70ae5303f52abcc9da",
+    "lanes": {
+      "arm64": {
+        "productionSHA256": "14b5e1a9c604ef63b18330b64f430618e4da6857bdd74e6feb5f7b14893c6712",
+        "testExecutableSHA256": "37b984d0c22280e9029b34a395562ed82a60a3677fd9214bcb0f573f1cb7c955",
+        "results": {
+          "Overlap": {
+            "capture": [],
+            "exports": {},
+            "opened": {
+              "exact": 34463,
+              "nonSolidExact": 5657,
+              "nonSolidTotal": 6294,
+              "total": 35100
+            },
+            "rasterized": {
+              "exact": 34463,
+              "nonSolidExact": 5657,
+              "nonSolidTotal": 6294,
+              "total": 35100
+            }
+          },
+          "PartialAndInverted": {
+            "capture": [
+              {
+                "exactSamples": 5320,
+                "layer": "Owned partially transparent masked layer",
+                "observedSamples": 5320,
+                "partial": false
+              },
+              {
+                "exactSamples": 5320,
+                "layer": "Owned companion layer",
+                "observedSamples": 5320,
+                "partial": false
+              }
+            ],
+            "exports": {
+              "baked-psb": {
+                "exact": 35100,
+                "nonSolidExact": 10328,
+                "nonSolidTotal": 10328,
+                "total": 35100
+              },
+              "baked-psd": {
+                "exact": 35100,
+                "nonSolidExact": 10328,
+                "nonSolidTotal": 10328,
+                "total": 35100
+              },
+              "editable-psb": {
+                "exact": 35100,
+                "nonSolidExact": 10328,
+                "nonSolidTotal": 10328,
+                "total": 35100
+              },
+              "editable-psd": {
+                "exact": 35100,
+                "nonSolidExact": 10328,
+                "nonSolidTotal": 10328,
+                "total": 35100
+              }
+            },
+            "opened": {
+              "exact": 35100,
+              "nonSolidExact": 10328,
+              "nonSolidTotal": 10328,
+              "total": 35100
+            },
+            "rasterized": {
+              "exact": 35100,
+              "nonSolidExact": 10328,
+              "nonSolidTotal": 10328,
+              "total": 35100
+            }
+          },
+          "PartialAndPlain": {
+            "capture": [
+              {
+                "exactSamples": 5320,
+                "layer": "Owned partially transparent masked layer",
+                "observedSamples": 5320,
+                "partial": false
+              }
+            ],
+            "exports": {
+              "baked-psb": {
+                "exact": 35100,
+                "nonSolidExact": 13150,
+                "nonSolidTotal": 13150,
+                "total": 35100
+              },
+              "baked-psd": {
+                "exact": 35100,
+                "nonSolidExact": 13150,
+                "nonSolidTotal": 13150,
+                "total": 35100
+              },
+              "editable-psb": {
+                "exact": 35100,
+                "nonSolidExact": 13150,
+                "nonSolidTotal": 13150,
+                "total": 35100
+              },
+              "editable-psd": {
+                "exact": 35100,
+                "nonSolidExact": 13150,
+                "nonSolidTotal": 13150,
+                "total": 35100
+              }
+            },
+            "opened": {
+              "exact": 35100,
+              "nonSolidExact": 13150,
+              "nonSolidTotal": 13150,
+              "total": 35100
+            },
+            "rasterized": {
+              "exact": 35100,
+              "nonSolidExact": 13150,
+              "nonSolidTotal": 13150,
+              "total": 35100
+            }
+          },
+          "TwoDisjoint": {
+            "capture": [
+              {
+                "exactSamples": 5320,
+                "layer": "Owned partially transparent masked layer",
+                "observedSamples": 5320,
+                "partial": false
+              },
+              {
+                "exactSamples": 5320,
+                "layer": "Owned companion layer",
+                "observedSamples": 5320,
+                "partial": false
+              }
+            ],
+            "exports": {
+              "baked-psb": {
+                "exact": 35100,
+                "nonSolidExact": 6300,
+                "nonSolidTotal": 6300,
+                "total": 35100
+              },
+              "baked-psd": {
+                "exact": 35100,
+                "nonSolidExact": 6300,
+                "nonSolidTotal": 6300,
+                "total": 35100
+              },
+              "editable-psb": {
+                "exact": 35100,
+                "nonSolidExact": 6300,
+                "nonSolidTotal": 6300,
+                "total": 35100
+              },
+              "editable-psd": {
+                "exact": 35100,
+                "nonSolidExact": 6300,
+                "nonSolidTotal": 6300,
+                "total": 35100
+              }
+            },
+            "opened": {
+              "exact": 35100,
+              "nonSolidExact": 6300,
+              "nonSolidTotal": 6300,
+              "total": 35100
+            },
+            "rasterized": {
+              "exact": 35100,
+              "nonSolidExact": 6300,
+              "nonSolidTotal": 6300,
+              "total": 35100
+            }
+          },
+          "TwoClipped": {
+            "capture": [
+              {
+                "exactSamples": 3920,
+                "layer": "Owned partially transparent masked layer",
+                "observedSamples": 3920,
+                "partial": true
+              },
+              {
+                "exactSamples": 4200,
+                "layer": "Owned companion layer",
+                "observedSamples": 4200,
+                "partial": true
+              }
+            ],
+            "exports": {
+              "baked-psb": {
+                "exact": 35100,
+                "nonSolidExact": 7245,
+                "nonSolidTotal": 7245,
+                "total": 35100
+              },
+              "baked-psd": {
+                "exact": 35100,
+                "nonSolidExact": 7245,
+                "nonSolidTotal": 7245,
+                "total": 35100
+              },
+              "editable-psb": {
+                "exact": 35100,
+                "nonSolidExact": 7245,
+                "nonSolidTotal": 7245,
+                "total": 35100
+              },
+              "editable-psd": {
+                "exact": 35100,
+                "nonSolidExact": 7245,
+                "nonSolidTotal": 7245,
+                "total": 35100
+              }
+            },
+            "opened": {
+              "exact": 35100,
+              "nonSolidExact": 7245,
+              "nonSolidTotal": 7245,
+              "total": 35100
+            },
+            "rasterized": {
+              "exact": 35100,
+              "nonSolidExact": 7245,
+              "nonSolidTotal": 7245,
+              "total": 35100
+            }
+          }
+        },
+        "wire": {
+          "Photato-TwoDisjoint-editable.psd": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "da75c389f20531e642ade5d2574537bc036b83f2ae2b6598c5a0ecbf301cc50a"
+          },
+          "Photato-TwoDisjoint-editable.psb": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "da75c389f20531e642ade5d2574537bc036b83f2ae2b6598c5a0ecbf301cc50a"
+          },
+          "Photato-TwoDisjoint-baked.psd": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "da75c389f20531e642ade5d2574537bc036b83f2ae2b6598c5a0ecbf301cc50a"
+          },
+          "Photato-TwoDisjoint-baked.psb": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "da75c389f20531e642ade5d2574537bc036b83f2ae2b6598c5a0ecbf301cc50a"
+          },
+          "Photato-PartialAndPlain-editable.psd": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "0a3697f591514cd210708751f8d27e69f27e2e27de6c8c865b2525d48d77eb33"
+          },
+          "Photato-PartialAndPlain-editable.psb": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "0a3697f591514cd210708751f8d27e69f27e2e27de6c8c865b2525d48d77eb33"
+          },
+          "Photato-PartialAndPlain-baked.psd": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "0a3697f591514cd210708751f8d27e69f27e2e27de6c8c865b2525d48d77eb33"
+          },
+          "Photato-PartialAndPlain-baked.psb": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "0a3697f591514cd210708751f8d27e69f27e2e27de6c8c865b2525d48d77eb33"
+          },
+          "Photato-PartialAndInverted-editable.psd": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "39718ce3374b4af95653ddb804de9f44639978e34583908cbf9c126dc1507208"
+          },
+          "Photato-PartialAndInverted-editable.psb": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "39718ce3374b4af95653ddb804de9f44639978e34583908cbf9c126dc1507208"
+          },
+          "Photato-PartialAndInverted-baked.psd": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "39718ce3374b4af95653ddb804de9f44639978e34583908cbf9c126dc1507208"
+          },
+          "Photato-PartialAndInverted-baked.psb": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "39718ce3374b4af95653ddb804de9f44639978e34583908cbf9c126dc1507208"
+          },
+          "Photato-TwoClipped-editable.psd": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "d4334bafbe23635e50f6d9a83a18e40572ea9be5891c0293bdf45506e760a25f"
+          },
+          "Photato-TwoClipped-editable.psb": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "d4334bafbe23635e50f6d9a83a18e40572ea9be5891c0293bdf45506e760a25f"
+          },
+          "Photato-TwoClipped-baked.psd": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "d4334bafbe23635e50f6d9a83a18e40572ea9be5891c0293bdf45506e760a25f"
+          },
+          "Photato-TwoClipped-baked.psb": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "d4334bafbe23635e50f6d9a83a18e40572ea9be5891c0293bdf45506e760a25f"
+          }
+        }
+      },
+      "x86_64": {
+        "productionSHA256": "b0a8203b76292d987ad9b91002a2a2c552c2c2b575f4a2da412b514081b03c39",
+        "testExecutableSHA256": "f5e1e9d65376f39929660bb46bbdee5d604592344c3a95880390fd2c9ab74bcb",
+        "results": {
+          "Overlap": {
+            "capture": [],
+            "exports": {},
+            "opened": {
+              "exact": 34463,
+              "nonSolidExact": 5657,
+              "nonSolidTotal": 6294,
+              "total": 35100
+            },
+            "rasterized": {
+              "exact": 34463,
+              "nonSolidExact": 5657,
+              "nonSolidTotal": 6294,
+              "total": 35100
+            }
+          },
+          "PartialAndInverted": {
+            "capture": [
+              {
+                "exactSamples": 5320,
+                "layer": "Owned partially transparent masked layer",
+                "observedSamples": 5320,
+                "partial": false
+              },
+              {
+                "exactSamples": 5320,
+                "layer": "Owned companion layer",
+                "observedSamples": 5320,
+                "partial": false
+              }
+            ],
+            "exports": {
+              "baked-psb": {
+                "exact": 35100,
+                "nonSolidExact": 10328,
+                "nonSolidTotal": 10328,
+                "total": 35100
+              },
+              "baked-psd": {
+                "exact": 35100,
+                "nonSolidExact": 10328,
+                "nonSolidTotal": 10328,
+                "total": 35100
+              },
+              "editable-psb": {
+                "exact": 35100,
+                "nonSolidExact": 10328,
+                "nonSolidTotal": 10328,
+                "total": 35100
+              },
+              "editable-psd": {
+                "exact": 35100,
+                "nonSolidExact": 10328,
+                "nonSolidTotal": 10328,
+                "total": 35100
+              }
+            },
+            "opened": {
+              "exact": 35100,
+              "nonSolidExact": 10328,
+              "nonSolidTotal": 10328,
+              "total": 35100
+            },
+            "rasterized": {
+              "exact": 35100,
+              "nonSolidExact": 10328,
+              "nonSolidTotal": 10328,
+              "total": 35100
+            }
+          },
+          "PartialAndPlain": {
+            "capture": [
+              {
+                "exactSamples": 5320,
+                "layer": "Owned partially transparent masked layer",
+                "observedSamples": 5320,
+                "partial": false
+              }
+            ],
+            "exports": {
+              "baked-psb": {
+                "exact": 35100,
+                "nonSolidExact": 13150,
+                "nonSolidTotal": 13150,
+                "total": 35100
+              },
+              "baked-psd": {
+                "exact": 35100,
+                "nonSolidExact": 13150,
+                "nonSolidTotal": 13150,
+                "total": 35100
+              },
+              "editable-psb": {
+                "exact": 35100,
+                "nonSolidExact": 13150,
+                "nonSolidTotal": 13150,
+                "total": 35100
+              },
+              "editable-psd": {
+                "exact": 35100,
+                "nonSolidExact": 13150,
+                "nonSolidTotal": 13150,
+                "total": 35100
+              }
+            },
+            "opened": {
+              "exact": 35100,
+              "nonSolidExact": 13150,
+              "nonSolidTotal": 13150,
+              "total": 35100
+            },
+            "rasterized": {
+              "exact": 35100,
+              "nonSolidExact": 13150,
+              "nonSolidTotal": 13150,
+              "total": 35100
+            }
+          },
+          "TwoDisjoint": {
+            "capture": [
+              {
+                "exactSamples": 5320,
+                "layer": "Owned partially transparent masked layer",
+                "observedSamples": 5320,
+                "partial": false
+              },
+              {
+                "exactSamples": 5320,
+                "layer": "Owned companion layer",
+                "observedSamples": 5320,
+                "partial": false
+              }
+            ],
+            "exports": {
+              "baked-psb": {
+                "exact": 35100,
+                "nonSolidExact": 6300,
+                "nonSolidTotal": 6300,
+                "total": 35100
+              },
+              "baked-psd": {
+                "exact": 35100,
+                "nonSolidExact": 6300,
+                "nonSolidTotal": 6300,
+                "total": 35100
+              },
+              "editable-psb": {
+                "exact": 35100,
+                "nonSolidExact": 6300,
+                "nonSolidTotal": 6300,
+                "total": 35100
+              },
+              "editable-psd": {
+                "exact": 35100,
+                "nonSolidExact": 6300,
+                "nonSolidTotal": 6300,
+                "total": 35100
+              }
+            },
+            "opened": {
+              "exact": 35100,
+              "nonSolidExact": 6300,
+              "nonSolidTotal": 6300,
+              "total": 35100
+            },
+            "rasterized": {
+              "exact": 35100,
+              "nonSolidExact": 6300,
+              "nonSolidTotal": 6300,
+              "total": 35100
+            }
+          },
+          "TwoClipped": {
+            "capture": [
+              {
+                "exactSamples": 3920,
+                "layer": "Owned partially transparent masked layer",
+                "observedSamples": 3920,
+                "partial": true
+              },
+              {
+                "exactSamples": 4200,
+                "layer": "Owned companion layer",
+                "observedSamples": 4200,
+                "partial": true
+              }
+            ],
+            "exports": {
+              "baked-psb": {
+                "exact": 35100,
+                "nonSolidExact": 7245,
+                "nonSolidTotal": 7245,
+                "total": 35100
+              },
+              "baked-psd": {
+                "exact": 35100,
+                "nonSolidExact": 7245,
+                "nonSolidTotal": 7245,
+                "total": 35100
+              },
+              "editable-psb": {
+                "exact": 35100,
+                "nonSolidExact": 7245,
+                "nonSolidTotal": 7245,
+                "total": 35100
+              },
+              "editable-psd": {
+                "exact": 35100,
+                "nonSolidExact": 7245,
+                "nonSolidTotal": 7245,
+                "total": 35100
+              }
+            },
+            "opened": {
+              "exact": 35100,
+              "nonSolidExact": 7245,
+              "nonSolidTotal": 7245,
+              "total": 35100
+            },
+            "rasterized": {
+              "exact": 35100,
+              "nonSolidExact": 7245,
+              "nonSolidTotal": 7245,
+              "total": 35100
+            }
+          }
+        },
+        "wire": {
+          "Photato-TwoDisjoint-editable.psd": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "da75c389f20531e642ade5d2574537bc036b83f2ae2b6598c5a0ecbf301cc50a"
+          },
+          "Photato-TwoDisjoint-editable.psb": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "da75c389f20531e642ade5d2574537bc036b83f2ae2b6598c5a0ecbf301cc50a"
+          },
+          "Photato-TwoDisjoint-baked.psd": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "da75c389f20531e642ade5d2574537bc036b83f2ae2b6598c5a0ecbf301cc50a"
+          },
+          "Photato-TwoDisjoint-baked.psb": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "da75c389f20531e642ade5d2574537bc036b83f2ae2b6598c5a0ecbf301cc50a"
+          },
+          "Photato-PartialAndPlain-editable.psd": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "0a3697f591514cd210708751f8d27e69f27e2e27de6c8c865b2525d48d77eb33"
+          },
+          "Photato-PartialAndPlain-editable.psb": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "0a3697f591514cd210708751f8d27e69f27e2e27de6c8c865b2525d48d77eb33"
+          },
+          "Photato-PartialAndPlain-baked.psd": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "0a3697f591514cd210708751f8d27e69f27e2e27de6c8c865b2525d48d77eb33"
+          },
+          "Photato-PartialAndPlain-baked.psb": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "0a3697f591514cd210708751f8d27e69f27e2e27de6c8c865b2525d48d77eb33"
+          },
+          "Photato-PartialAndInverted-editable.psd": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "39718ce3374b4af95653ddb804de9f44639978e34583908cbf9c126dc1507208"
+          },
+          "Photato-PartialAndInverted-editable.psb": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "39718ce3374b4af95653ddb804de9f44639978e34583908cbf9c126dc1507208"
+          },
+          "Photato-PartialAndInverted-baked.psd": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "39718ce3374b4af95653ddb804de9f44639978e34583908cbf9c126dc1507208"
+          },
+          "Photato-PartialAndInverted-baked.psb": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "39718ce3374b4af95653ddb804de9f44639978e34583908cbf9c126dc1507208"
+          },
+          "Photato-TwoClipped-editable.psd": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "d4334bafbe23635e50f6d9a83a18e40572ea9be5891c0293bdf45506e760a25f"
+          },
+          "Photato-TwoClipped-editable.psb": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "d4334bafbe23635e50f6d9a83a18e40572ea9be5891c0293bdf45506e760a25f"
+          },
+          "Photato-TwoClipped-baked.psd": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "d4334bafbe23635e50f6d9a83a18e40572ea9be5891c0293bdf45506e760a25f"
+          },
+          "Photato-TwoClipped-baked.psb": {
+            "exactPixels": 35100,
+            "pixels": 35100,
+            "mergedSHA256": "d4334bafbe23635e50f6d9a83a18e40572ea9be5891c0293bdf45506e760a25f"
+          }
+        }
+      }
+    }
+  },
+  "outputAudit": {
+    "PartialAndInverted-baked.psb": {
+      "exactPixels": 35100,
+      "pixels": 35100,
+      "mergedSHA256": "39718ce3374b4af95653ddb804de9f44639978e34583908cbf9c126dc1507208",
+      "adobePSDSHA256": "07a8a7851664996ad1262cf75b49106406015f6072653681691bdfbdbec3932e"
+    },
+    "PartialAndInverted-baked.psd": {
+      "exactPixels": 35100,
+      "pixels": 35100,
+      "mergedSHA256": "39718ce3374b4af95653ddb804de9f44639978e34583908cbf9c126dc1507208",
+      "adobePSDSHA256": "07a8a7851664996ad1262cf75b49106406015f6072653681691bdfbdbec3932e"
+    },
+    "PartialAndInverted-editable.psb": {
+      "exactPixels": 35100,
+      "pixels": 35100,
+      "mergedSHA256": "39718ce3374b4af95653ddb804de9f44639978e34583908cbf9c126dc1507208",
+      "adobePSDSHA256": "ba0148941d5474ccc2fee23bd03bc3adafe780cd41b54cfec7f7be8b85a27551"
+    },
+    "PartialAndInverted-editable.psd": {
+      "exactPixels": 35100,
+      "pixels": 35100,
+      "mergedSHA256": "39718ce3374b4af95653ddb804de9f44639978e34583908cbf9c126dc1507208",
+      "adobePSDSHA256": "ba0148941d5474ccc2fee23bd03bc3adafe780cd41b54cfec7f7be8b85a27551"
+    },
+    "PartialAndPlain-baked.psb": {
+      "exactPixels": 35100,
+      "pixels": 35100,
+      "mergedSHA256": "0a3697f591514cd210708751f8d27e69f27e2e27de6c8c865b2525d48d77eb33",
+      "adobePSDSHA256": "68587c1f36e2d7c991bd54a48d78691179e1ec827f14059a9601e4983f5a5787"
+    },
+    "PartialAndPlain-baked.psd": {
+      "exactPixels": 35100,
+      "pixels": 35100,
+      "mergedSHA256": "0a3697f591514cd210708751f8d27e69f27e2e27de6c8c865b2525d48d77eb33",
+      "adobePSDSHA256": "68587c1f36e2d7c991bd54a48d78691179e1ec827f14059a9601e4983f5a5787"
+    },
+    "PartialAndPlain-editable.psb": {
+      "exactPixels": 35100,
+      "pixels": 35100,
+      "mergedSHA256": "0a3697f591514cd210708751f8d27e69f27e2e27de6c8c865b2525d48d77eb33",
+      "adobePSDSHA256": "69f08f43589103e42692b9bf1d3690bd18ab85645672ca9482fff1cd74eaca40"
+    },
+    "PartialAndPlain-editable.psd": {
+      "exactPixels": 35100,
+      "pixels": 35100,
+      "mergedSHA256": "0a3697f591514cd210708751f8d27e69f27e2e27de6c8c865b2525d48d77eb33",
+      "adobePSDSHA256": "69f08f43589103e42692b9bf1d3690bd18ab85645672ca9482fff1cd74eaca40"
+    },
+    "TwoClipped-baked.psb": {
+      "exactPixels": 35100,
+      "pixels": 35100,
+      "mergedSHA256": "d4334bafbe23635e50f6d9a83a18e40572ea9be5891c0293bdf45506e760a25f",
+      "adobePSDSHA256": "423c95752fccb52cb039b6de9cd5b4c4ec91fa7c1af38fc8937c907bf59e2113"
+    },
+    "TwoClipped-baked.psd": {
+      "exactPixels": 35100,
+      "pixels": 35100,
+      "mergedSHA256": "d4334bafbe23635e50f6d9a83a18e40572ea9be5891c0293bdf45506e760a25f",
+      "adobePSDSHA256": "423c95752fccb52cb039b6de9cd5b4c4ec91fa7c1af38fc8937c907bf59e2113"
+    },
+    "TwoClipped-editable.psb": {
+      "exactPixels": 35100,
+      "pixels": 35100,
+      "mergedSHA256": "d4334bafbe23635e50f6d9a83a18e40572ea9be5891c0293bdf45506e760a25f",
+      "adobePSDSHA256": "1a680d0039a138781cb608c29832b45e8f60261ed8d3c2947487197c8accbfb9"
+    },
+    "TwoClipped-editable.psd": {
+      "exactPixels": 35100,
+      "pixels": 35100,
+      "mergedSHA256": "d4334bafbe23635e50f6d9a83a18e40572ea9be5891c0293bdf45506e760a25f",
+      "adobePSDSHA256": "1a680d0039a138781cb608c29832b45e8f60261ed8d3c2947487197c8accbfb9"
+    },
+    "TwoDisjoint-baked.psb": {
+      "exactPixels": 35100,
+      "pixels": 35100,
+      "mergedSHA256": "da75c389f20531e642ade5d2574537bc036b83f2ae2b6598c5a0ecbf301cc50a",
+      "adobePSDSHA256": "7aded1c999edb75d903bd0eae40c048e79c28dc614aae20641c54c3a2313f8a7"
+    },
+    "TwoDisjoint-baked.psd": {
+      "exactPixels": 35100,
+      "pixels": 35100,
+      "mergedSHA256": "da75c389f20531e642ade5d2574537bc036b83f2ae2b6598c5a0ecbf301cc50a",
+      "adobePSDSHA256": "7aded1c999edb75d903bd0eae40c048e79c28dc614aae20641c54c3a2313f8a7"
+    },
+    "TwoDisjoint-editable.psb": {
+      "exactPixels": 35100,
+      "pixels": 35100,
+      "mergedSHA256": "da75c389f20531e642ade5d2574537bc036b83f2ae2b6598c5a0ecbf301cc50a",
+      "adobePSDSHA256": "485d4cd903bd7d6672865fd92a9e7c931012c0a4cd28c0ed5b39dd49ec15a77d"
+    },
+    "TwoDisjoint-editable.psd": {
+      "exactPixels": 35100,
+      "pixels": 35100,
+      "mergedSHA256": "da75c389f20531e642ade5d2574537bc036b83f2ae2b6598c5a0ecbf301cc50a",
+      "adobePSDSHA256": "485d4cd903bd7d6672865fd92a9e7c931012c0a4cd28c0ed5b39dd49ec15a77d"
+    }
+  },
+  "documentationReconciled": {
+    "PhotoCraftSwift/docs/AUTOMATION_API.md": {
+      "pinnedSHA256": "a63922fa486bb93cf3908b3a35cd4a0b035435f7ab0a004be324d43660283a60",
+      "publishedSHA256": "47dd6348f4ab6bfc098ae665b4e35666f0a475fbf87b5c3a6f1568ef53451af8"
+    }
+  }
+}

@@ -1521,6 +1521,53 @@ extension PSDSelectionMaskTests {
 
   }
 
+  func testRGB32IsolatedSiblingVectorMasksSurvivePSDAndPSB() throws {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    let overlapping = try PSDCodec.read(root.appendingPathComponent("Adobe-RGB32-Overlapping-Curves.psd"))
+    XCTAssertEqual(overlapping.layers.compactMap(\.vectorMask).count, 2)
+    XCTAssertTrue(overlapping.layers.allSatisfy { $0.vectorMask?.importedCoverage == nil })
+
+    let source = try Data(contentsOf: root.appendingPathComponent("Adobe-RGB32-Disjoint-Clipped-Curves.psd"))
+    let document = try PSDCodec.readPaged(source)
+    let masks = document.layers.compactMap(\.vectorMask)
+    XCTAssertEqual(masks.count, 2)
+    XCTAssertTrue(masks.allSatisfy { $0.importedCoverage?.hasPartialRGB32Samples == true })
+    let rawStart = try mergedImageStart(source, format: .psd)
+    XCTAssertEqual(Data(source[rawStart..<(rawStart + 2)]), Data([0, 0]))
+    let adobe = Data(source[(rawStart + 2)...])
+    let planeSize = document.width * document.height
+    XCTAssertEqual(adobe.count, 4 * planeSize * MemoryLayout<UInt32>.size)
+    let opened = try Renderer.composite(document)
+    let mismatches = adobe.withUnsafeBytes { samples in
+      var count = 0
+      for y in 0..<document.height {
+        for x in 0..<document.width {
+          let pixel = PSDMergedSample.encodeLinear(opened.linearPixel(x: x, y: y))
+          let expected = (0..<4).map { channel in
+            UInt32(bigEndian: samples.loadUnaligned(
+              fromByteOffset: 4 * (channel * planeSize + y * document.width + x), as: UInt32.self))
+          }
+          if [pixel.r, pixel.g, pixel.b, pixel.a].map(\.bitPattern) != expected { count += 1 }
+        }
+      }
+      return count
+    }
+    XCTAssertEqual(mismatches, 0)
+
+    let layerIDs = Set(document.layers.map(\.id))
+    var baked = document
+    try VectorRasterizer.rasterizeMasks(in: document, layerIDs: layerIDs).apply(to: &baked)
+    XCTAssertTrue(baked.layers.allSatisfy { $0.vectorMask == nil && $0.mask != nil })
+    XCTAssertEqual(try Renderer.composite(baked), opened)
+    XCTAssertEqual(try NativeArchive.decode(NativeArchive.encode(document)), document)
+    for format in [PSDFileFormat.psd, .psb] {
+      let reopened = try PSDCodec.readPaged(PSDCodec.writeRasterLayers(document, format: format))
+      XCTAssertEqual(reopened.layers.compactMap(\.vectorMask), masks)
+      XCTAssertEqual(try Renderer.composite(reopened), opened)
+    }
+  }
+
   func testRGB32PartialCurveCoverageSurvivesPreviewAndNativeRoundTrips() throws {
     let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
       .appendingPathComponent("Fixtures/PSDSelectionMasks")

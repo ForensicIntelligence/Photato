@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 996.** Preserve observable coverage on clipped RGB32 masks. [Qualification](docs/SOURCE_PUBLICATION_996.md).
+**Source checkpoint 997.** Keep RGB32 vector masks on separate layers. [Qualification](docs/SOURCE_PUBLICATION_997.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 
