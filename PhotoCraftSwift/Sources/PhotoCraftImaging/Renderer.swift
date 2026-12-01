@@ -208,8 +208,10 @@ public enum Renderer {
           else { return false }
           if let mask = layer.mask {
             let properties = layer.effectiveMaskProperties
-            guard mask.depth == .u8, layer.maskCoordinateTransform.mapsPixelGrid,
-              (properties.feather == 0 || properties.feather == 2.5) else { return false }
+            let transform = layer.maskCoordinateTransform
+            guard mask.depth == .u8, transform.mapsPixelGrid,
+              AreaMaskFeather.supportsRGB8FolderRadius(properties.feather),
+              properties.feather == 0 || transform.integralTranslation != nil else { return false }
           }
           let hasAttenuation = layer.opacity != 1 || layer.mask != nil
           if hasAttenuation { operations.append(.beginGroup) }

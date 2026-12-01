@@ -1,3 +1,17 @@
+## 2026-11-30 — Step 957 — Match the tested folder-mask feather range
+
+Photato matches the tested live pixel-mask feather settings from 0.5 px through 120 px on Pass Through folders in PSD and PSB.
+
+Both Mac architectures matched every merged colour and alpha sample in 80 Photoshop comparisons. The saved folder-mask samples and settings matched, along with 160 group-end records.
+
+The eight tested feather values were 0.5, 1.25, 3, 3.5, 7, 11, 80 and 120 px. Three cases also reduced density to 67%. The lowest affected-area result for child-mask rasterization was 99.800%, with differences of one byte. Other fractional settings and non-aligned masks use the existing fallback.
+
+Both optimized Mac slices passed 933 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `56f53ce155b3a32a892840111d8cffaf1167483bf755382b8cf746b457989d27`.
+
+**Development progress.** 25d 7h 5m 27s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-957) · [Qualification](SOURCE_PUBLICATION_957.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 956 — Preserve live density and feather on folder masks
 
 Photato preserves live pixel-mask density and 2.5 px feather on Pass Through folders in PSD and PSB.
@@ -4545,13 +4559,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:956 -->
+<!-- current-status-step:957 -->
 
-Photato preserves live pixel-mask density and 2.5 px feather on Pass Through folders in PSD and PSB.
+Photato matches the tested live pixel-mask feather settings from 0.5 px through 120 px on Pass Through folders in PSD and PSB.
 
-Both Mac architectures matched every merged colour and alpha sample in 40 Photoshop comparisons. The saved folder-mask samples, density, feather metadata and 80 group-end records matched too.
+Both Mac architectures matched every merged colour and alpha sample in 80 Photoshop comparisons. The saved folder-mask samples and settings matched, along with 160 group-end records.
 
-[Development record](DEVLOG.md#dev-step-956) · [Qualification](SOURCE_PUBLICATION_956.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-957) · [Qualification](SOURCE_PUBLICATION_957.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5713,6 +5727,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 954 | [Match Photoshop group-end records in PSD and PSB](DEVLOG.md#dev-step-954) |
 | 2026-11-30 | 955 | [Preserve editable pixel masks on Pass Through folders](DEVLOG.md#dev-step-955) |
 | 2026-11-30 | 956 | [Preserve live density and feather on folder masks](DEVLOG.md#dev-step-956) |
+| 2026-11-30 | 957 | [Match the tested folder-mask feather range](DEVLOG.md#dev-step-957) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

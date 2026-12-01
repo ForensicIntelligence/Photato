@@ -372,14 +372,26 @@ extension MaskWorkflowTests {
   }
 
   @MainActor func testAuthenticatedFeatherOnPassThroughFolderMatchesNativePreviewAndUndo() async throws {
+    try await checkAuthenticatedFolderFeather(sourceLabel: "Feather57", referenceLabel: "LiveFeather2p5", radius: 2.5)
+  }
+
+  @MainActor func testAuthenticatedShortAndWideFeatherOnFoldersMatchesNativePreviewAndUndo() async throws {
+    try await checkAuthenticatedFolderFeather(sourceLabel: "Density67", referenceLabel: "Short1p25", radius: 1.25)
+    try await checkAuthenticatedFolderFeather(sourceLabel: "Density67", referenceLabel: "Wide80", radius: 80)
+    try await checkAuthenticatedFolderFeather(sourceLabel: "Feather57", referenceLabel: "Wide120", radius: 120)
+  }
+
+  @MainActor private func checkAuthenticatedFolderFeather(sourceLabel: String, referenceLabel: String,
+    radius: Double
+  ) async throws {
     let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
       .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
-    let source = try PSDCodec.read(fixtures.appendingPathComponent("Adobe-Group-PixelMask-Rasterized-All-Feather57.psd"))
-    let adobe = try PSDCodec.read(fixtures.appendingPathComponent("Adobe-Group-PixelMask-Rasterized-All-LiveFeather2p5.psd"))
+    let source = try PSDCodec.read(fixtures.appendingPathComponent("Adobe-Group-PixelMask-Rasterized-All-\(sourceLabel).psd"))
+    let adobe = try PSDCodec.read(fixtures.appendingPathComponent("Adobe-Group-PixelMask-Rasterized-All-\(referenceLabel).psd"))
     let folder = try XCTUnwrap(source.layers.first { $0.name == "Owned outer folder" })
     var native = source
     var properties = folder.effectiveMaskProperties
-    properties.feather = 2.5
+    properties.feather = radius
     try Command.maskProperties(folder.id, properties).apply(to: &native)
     XCTAssertEqual(try Renderer.composite(native), try Renderer.composite(adobe))
     let helper = AutomationTests()
@@ -387,7 +399,7 @@ extension MaskWorkflowTests {
       shared.store.session = EditorSession(document: source)
       try service.share(shared)
       let applied = try await helper.edit(service, shared, MaskManagementAPI.featherCommand,
-        ["layerID": folder.id.uuidString, "radius": 2.5])
+        ["layerID": folder.id.uuidString, "radius": radius])
       XCTAssertEqual(applied, 200)
       XCTAssertEqual(shared.store.document, native)
       let undone = try await helper.edit(service, shared, "history.undo")

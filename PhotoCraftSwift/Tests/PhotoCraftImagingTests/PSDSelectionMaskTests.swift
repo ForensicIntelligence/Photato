@@ -1120,7 +1120,18 @@ extension PSDSelectionMaskTests {
     try checkPassThroughFolderMasks(["Density33", "Density67", "LiveFeather2p5", "Density67Feather2p5"])
   }
 
-  private func checkPassThroughFolderMasks(_ cases: [String]) throws {
+  func testPassThroughFolderFeatherRangeMatchesPhotoshop() throws {
+    let settings: [String: (density: Int, feather: Double)] = [
+      "Short0p5": (255, 0.5), "Short1p25": (171, 1.25), "Fractional3p5": (255, 3.5),
+      "Whole3": (255, 3), "Whole7": (171, 7), "Whole11": (255, 11),
+      "Wide80": (171, 80), "Wide120": (255, 120),
+    ]
+    try checkPassThroughFolderMasks(settings.keys.sorted(), settings: settings)
+  }
+
+  private func checkPassThroughFolderMasks(_ cases: [String],
+    settings: [String: (density: Int, feather: Double)] = [:]
+  ) throws {
     let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
       .appendingPathComponent("Fixtures/PSDSelectionMasks")
     for label in cases {
@@ -1132,7 +1143,11 @@ extension PSDSelectionMaskTests {
       XCTAssertTrue(plan.hasGroupOpacity)
       let foldersWithMasks = source.layers.filter { $0.isGroup && $0.mask != nil }
       XCTAssertEqual(foldersWithMasks.count, label == "Nested57" ? 2 : 1)
-      if label.hasPrefix("Density") || label.hasPrefix("LiveFeather") {
+      if let expected = settings[label] {
+        let folder = try XCTUnwrap(foldersWithMasks.first { $0.name == "Owned outer folder" })
+        XCTAssertEqual(folder.effectiveMaskProperties.density, Float(expected.density) / 255, accuracy: 0.00001)
+        XCTAssertEqual(folder.effectiveMaskProperties.feather, expected.feather)
+      } else if label.hasPrefix("Density") || label.hasPrefix("LiveFeather") {
         let folder = try XCTUnwrap(foldersWithMasks.first { $0.name == "Owned outer folder" })
         let properties = folder.effectiveMaskProperties
         let density: Float = label == "Density33" ? 84.0 / 255 : label.hasPrefix("Density67") ? 171.0 / 255 : 1

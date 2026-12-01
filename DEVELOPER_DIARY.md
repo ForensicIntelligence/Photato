@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **956** · The 10 most recent entries, newest first.
+Source build **957** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 957 — Match the tested folder-mask feather range
+
+Photato matches the tested live pixel-mask feather settings from 0.5 px through 120 px on Pass Through folders in PSD and PSB.
+
+Both Mac architectures matched every merged colour and alpha sample in 80 Photoshop comparisons. The saved folder-mask samples and settings matched, along with 160 group-end records.
+
+The eight tested feather values were 0.5, 1.25, 3, 3.5, 7, 11, 80 and 120 px. Three cases also reduced density to 67%. The lowest affected-area result for child-mask rasterization was 99.800%, with differences of one byte. Other fractional settings and non-aligned masks use the existing fallback.
+
+Both optimized Mac slices passed 933 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `56f53ce155b3a32a892840111d8cffaf1167483bf755382b8cf746b457989d27`.
+
+**Development progress.** 25d 7h 5m 27s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-957) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_957.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 956 — Preserve live density and feather on folder masks
 
@@ -123,17 +137,3 @@ Both optimized Mac slices passed 918 selected checks. The signed Universal macOS
 The Xcode Debug build needed a local script sandbox override for the icon conversion. The older archive paths listed by the strict historical evidence check are still unavailable in the public checkout. This checkpoint adds no new missing references.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-948) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_948.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 947 — Recover three and four overlapping editable masks
-
-Photato preserves saved RGB8 color and alpha in layered files with three or four overlapping editable masks.
-
-Photoshop 27.2.0 saved two owned examples with translucent and opaque backdrops. Both Mac architectures matched all 23,240 merged RGB and alpha samples in each of 22 PSD and PSB comparisons. The comparisons include the editable files, individual mask rasterizations, and rasterizing every mask.
-
-Rasterized editable masks differed by one byte at 26–39 samples per mask. Independent recomposition confirmed that both sets of editable values produce the same preview at all 88 and 133 affected positions. Exact editable mask values and extended group configurations still need verification.
-
-Both optimized Mac slices passed 917 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `d50d26c53c9f665ad728bbaf5c7472dd2bdad6d2567950bedf103ad84ea1ab07`.
-
-**Development progress.** 25d 4h 28m 18s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-947) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_947.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

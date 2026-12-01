@@ -195,7 +195,7 @@ public struct LayerMaskSampler: Sendable {
     // For aligned RGB8 shape and Pass Through folder masks, Photoshop rounds
     // the density-adjusted sample before combining it with downstream coverage.
     let feather = layer.effectiveMaskProperties.feather
-    let alignedFolderMask = layer.group?.passThrough == true && (feather == 0 || feather == 2.5)
+    let alignedFolderMask = layer.group?.passThrough == true && AreaMaskFeather.supportsRGB8FolderRadius(feather)
     roundsRGB8PixelMaskDensity = document.colorMode == .rgb
       && ((layer.shape != nil && feather == 0) || alignedFolderMask)
       && document.depth == .u8 && layer.mask?.depth == .u8

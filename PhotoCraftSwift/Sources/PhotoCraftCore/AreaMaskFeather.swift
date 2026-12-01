@@ -1,7 +1,7 @@
 /// Staged square windows and measured short kernels for raster-layer masks.
 /// The source is extended once across the canvas, raster and mask envelope.
 /// Each square pass stores either a Float32 average or a rounded integer sample.
-struct AreaMaskFeather: Sendable {
+package struct AreaMaskFeather: Sendable {
   let bounds: IntRect
   let widths: [Int]
   let extendEdges: Bool
@@ -15,6 +15,11 @@ struct AreaMaskFeather: Sendable {
     0.5: [1, 55, 144, 55, 1],
     1.25: [1, 6, 25, 57, 78, 57, 25, 6, 1],
   ]
+
+  package static func supportsRGB8FolderRadius(_ radius: Double) -> Bool {
+    radius == 0 || dyadicTaps[radius] != nil || radius == 2.5 || radius == 3.5
+      || ((3...MaskProperties.layerFeatherRange.upperBound).contains(radius) && radius == radius.rounded())
+  }
 
   // Photoshop's two builds select different discrete windows at some fractional
   // settings. The 2.5 px sequence also matches saved, integer-rounded RGB8 samples.
@@ -96,9 +101,10 @@ struct AreaMaskFeather: Sendable {
     } else {
       envelope = nil
     }
-    // A Pass Through folder has no raster of its own. Its aligned RGB8 mask
-    // still selects the measured integer window at 2.5 px.
-    let rgb8Folder = layer.group?.passThrough == true && source.depth == .u8 && radius == 2.5
+    // The folder has no raster of its own. Its aligned RGB8 mask still uses
+    // the corresponding integer feather kernel.
+    let rgb8Folder = layer.group?.passThrough == true && source.depth == .u8
+      && Self.supportsRGB8FolderRadius(radius)
     let integerDepth = roundsIntegerStages && envelope != nil && source.depth != .f32
       && (raster?.depth == source.depth || rgb8Folder) ? source.depth : nil
     let rgb32 = source.depth == .f32 && raster?.depth == .f32

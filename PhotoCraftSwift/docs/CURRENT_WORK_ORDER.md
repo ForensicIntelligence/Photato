@@ -1,6 +1,6 @@
 **Output acceptance.** Require more than 99% exact agreement against the same Photoshop 2026 operation under matched conditions. Check the whole output and the affected area in raster comparisons. Rebuild and retest operations that fall below the threshold. [Output audit and cases](OUTPUT_PARITY_AUDIT.md).
 
-**Raster transform and filter coverage.** Build 956 matches stored folder pixel masks and merged colour and alpha with reduced density and 2.5 px live feather. Wider feather radii and paired vector masks remain under audit. [Qualification](SOURCE_PUBLICATION_956.md)
+**Raster transform and filter coverage.** Build 957 matches stored folder pixel masks and merged colour and alpha at eight sample settings from 0.5 to 120 px feather. Other fractional settings and paired vector masks remain under audit. [Qualification](SOURCE_PUBLICATION_957.md)
 
 **Shape Blur output audit.** Continue with independent curved and narrow presets, 16-bit samples, and the remaining antialiased edges. Compare editable layers and stored previews independently. Panel appearance and saved workspace checks remain open. [Build 900 qualification](SOURCE_PUBLICATION_900.md).
 

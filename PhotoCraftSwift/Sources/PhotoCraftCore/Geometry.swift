@@ -38,7 +38,7 @@ public struct Transform2D: Codable, Equatable, Sendable {
   public func point(_ x: Double, _ y: Double) -> (x: Double, y: Double) {
     (a * x + c * y + tx, b * x + d * y + ty)
   }
-  var integralTranslation: (x: Int, y: Int)? {
+  package var integralTranslation: (x: Int, y: Int)? {
     guard a == 1, b == 0, c == 0, d == 1,
       let x = Int(exactly: tx), let y = Int(exactly: ty) else { return nil }
     return (x, y)
