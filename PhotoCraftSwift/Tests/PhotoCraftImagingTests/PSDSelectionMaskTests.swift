@@ -1440,6 +1440,42 @@ extension PSDSelectionMaskTests {
     XCTAssertEqual(sampler.coverage(x: 0.5, y: 0.5).bitPattern, 0x3e10908c)
   }
 
+  func testRGB32EditableRectangleRendersAndRasterizesSavedPhotoshopEdgeSamples() throws {
+    let points = [PathPoint(19.375, 13.125), .init(73.8125, 13.125),
+      .init(73.8125, 83.875), .init(19.375, 83.875)]
+    let path = VectorPath(components: [
+      PathComponent(knots: points.map { PathKnot($0) }, closed: true),
+    ])
+    let pixels = try Surface(width: 100, height: 100, depth: .f32, fill: .white,
+      colorEncoding: .linearRGB)
+    var layer = Layer(name: "Editable rectangle", content: .raster(pixels))
+    layer.vectorMask = VectorMask(path: path)
+    var document = try CraftDocument(width: 100, height: 100, depth: .f32)
+    document.layers = [layer]
+    document.activeLayerID = layer.id
+    let composite = try Renderer.composite(document)
+    let references: [(x: Int, y: Int, alpha: UInt32)] = [
+      (18, 13, 0), (19, 13, 0x3f0f8f90), (20, 13, 0x3f5ddddf),
+      (19, 14, 0x3f25a5a6), (20, 14, 0x3f800000),
+      (73, 83, 0x3f36b6b7), (74, 83, 0), (73, 82, 0x3f52d2d4),
+    ]
+    for reference in references {
+      XCTAssertEqual(composite.linearPixel(x: reference.x, y: reference.y).a.bitPattern, reference.alpha)
+    }
+    let scope = IntRect(x: 17, y: 11, width: 55, height: 59)
+    let crop = try Renderer.composite(document, region: scope)
+    for y in scope.y..<(scope.y + scope.height) {
+      for x in scope.x..<(scope.x + scope.width) {
+        XCTAssertEqual(crop.linearPixel(x: x, y: y), composite.linearPixel(x: x, y: y))
+      }
+    }
+    let rasterized = try VectorRasterizer.rasterizeMasks(in: document, layerIDs: [layer.id])
+    try rasterized.apply(to: &document)
+    XCTAssertNil(document.layers[0].vectorMask)
+    XCTAssertEqual(document.layers[0].mask?.depth, .f32)
+    XCTAssertEqual(try Renderer.composite(document).rgbaData(depth: .f32), try composite.rgbaData(depth: .f32))
+  }
+
   private func checkRasterVectorChannel(depth: PixelDepth) throws {
     let width = 64, height = 64
     var captured = try Surface(width: 17, height: 13, depth: depth, fill: .white)

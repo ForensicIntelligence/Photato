@@ -404,6 +404,18 @@ public struct LayerMaskSampler: Sendable {
         usesRGB32FolderMath: usesRGB32FolderMath)
       return
     }
+    if imported == nil, VectorRasterizer.usesRGB32RasterVectorMath(layer, in: document) {
+      let rasterizer = try VectorRasterizer.makeRGB32RasterVectorCoverage(mask.path)
+      // Bilinear reads at viewport boundaries can sample one neighboring pixel.
+      let window = vectorViewport.map {
+        IntRect(x: $0.x - 1, y: $0.y - 1, width: $0.width + 2, height: $0.height + 2)
+      }
+      let source = try rasterizer.surface(width: document.width, height: document.height, window: window)
+      vectorTileSource = source
+      vector = MaskSampler(vectorCoverage: source, mask: mask, x: 0, y: 0,
+        outside: source.defaultPixel.r, rgb8: false)
+      return
+    }
     let outside: Float = mask.path.isEmpty
       ? (mask.path.inverted ? 0 : 1)
       : (try VectorPathGeometry.filledRegion(mask.path).inverted ? 1 : 0)
@@ -533,6 +545,21 @@ extension VectorRasterizer {
     return .rasterizeVectorMasks(edits)
   }
 
+  static func usesRGB32RasterVectorMath(_ layer: Layer, in document: CraftDocument) -> Bool {
+    guard document.colorMode == .rgb, document.depth == .f32,
+      case .raster = layer.content, let vector = layer.vectorMask, vector.feather == 0,
+      vector.savedCoverage(in: document) == nil else { return false }
+    return vector.path.components.allSatisfy { component in
+      component.knots.allSatisfy { $0.anchor == $0.incoming && $0.anchor == $0.outgoing }
+    }
+  }
+
+  static func makeRGB32RasterVectorCoverage(_ path: VectorPath) throws -> RGB32VectorCoverage {
+    let region = try VectorPathGeometry.componentMergeRegion(path)
+    let outside: Float = path.isEmpty ? (path.inverted ? 0 : 1) : (region.inverted ? 1 : 0)
+    return RGB32VectorCoverage(region: region, outside: outside)
+  }
+
   static func usesRGB32FolderMath(_ vector: VectorMask, on layer: Layer, in document: CraftDocument) -> Bool {
     usesRGB32FolderPixelMath(layer, in: document)
       && (vector.feather == 0 || AreaMaskFeather.rgb32FolderSupport(at: vector.feather) != nil)
@@ -561,7 +588,9 @@ extension VectorRasterizer {
     let usesRGB32FolderMath = Self.usesRGB32FolderMath(vector, on: layer, in: document)
     let imported = try vector.savedCoverage(in: document)
       ?? (usesRGB32FolderMath ? folderRectangleCoverage(vector.path, in: document) : nil)
-    let region = try VectorPathGeometry.filledRegion(vector.path)
+    let regeneratesRGB32 = imported == nil && usesRGB32RasterVectorMath(layer, in: document)
+    let region = try regeneratesRGB32
+      ? VectorPathGeometry.componentMergeRegion(vector.path) : VectorPathGeometry.filledRegion(vector.path)
     let outside: Float = imported?.outside ?? (vector.path.isEmpty
       ? (vector.path.inverted ? 0 : 1) : (region.inverted ? 1 : 0))
     let outline = region.path.boundingBoxOfPath
@@ -640,6 +669,10 @@ extension VectorRasterizer {
     }
     let raw = try rawBounds.map { rect in
       if let imported, imported.extent == nil { return imported.samples }
+      if regeneratesRGB32 {
+        return try RGB32VectorCoverage(region: region, outside: outside).surface(width: rect.width,
+          height: rect.height, origin: .init(Double(rect.x), Double(rect.y)))
+      }
       let generated = try pagedCoverage(vector.path, width: rect.width, height: rect.height,
         origin: PathPoint(Double(rect.x), Double(rect.y)), emptyRevealsAll: true)
       return try imported?.overlay(on: generated, atX: rect.x, y: rect.y) ?? generated
@@ -659,7 +692,7 @@ extension VectorRasterizer {
     }
     let effectiveOutside: Float = if deepFolderCanvas {
       MaskSampler.rgb16MaskDensity(outside, density: vector.density)
-    } else if usesRGB32FolderMath {
+    } else if usesRGB32FolderMath || regeneratesRGB32 {
       MaskSampler.rgb32MaskDensity(outside, density: vector.density)
     } else {
       1 - vector.density * (1 - outside)

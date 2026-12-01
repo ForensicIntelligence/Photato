@@ -29,7 +29,9 @@ final class CompositionFacts {
   func mask(_ layer: Layer, region: IntRect? = nil) throws -> LayerMaskSampler? {
     var viewport: IntRect?
     if let bounds = vectorViewport, let region, region.width > 0, region.height > 0,
-      layer.vectorMask.map({ $0.enabled && $0.feather > 0 }) == true,
+      layer.vectorMask.map({ vector in
+        vector.enabled && (vector.feather > 0 || VectorRasterizer.usesRGB32RasterVectorMath(layer, in: document))
+      }) == true,
       bounds.contains(region.x, region.y), bounds.contains(region.x + region.width - 1, region.y + region.height - 1)
     {
       viewport = bounds
@@ -149,11 +151,21 @@ final class CompositionFacts {
         }
       } else {
         guard document.width > Surface.maximumDensePixels / document.height else { return nil }
-        if let source = try mask(layer)?.vectorTileSource {
-          guard try source.allStoredSamplesSatisfy({ p in
-            let value = unit(p.r)
-            return (vector.density == 1 ? value : 1 - vector.density * (1 - value)) == 1
-          }) else { return false }
+        let regeneration = try VectorRasterizer.usesRGB32RasterVectorMath(layer, in: document)
+          ? VectorRasterizer.makeRGB32RasterVectorCoverage(vector.path) : nil
+        let vectorUnit = regeneration?.unitCoverageInCanvas(width: document.width, height: document.height, density: vector.density)
+        if let vectorUnit {
+          if !vectorUnit { return false }
+        } else if let source = try mask(layer)?.vectorTileSource {
+          func adjusted(_ sample: Float) -> Float {
+            let value = unit(sample)
+            return regeneration != nil ? MaskSampler.rgb32MaskDensity(value, density: vector.density)
+              : (vector.density == 1 ? value : 1 - vector.density * (1 - value))
+          }
+          let side = Surface.tileSide
+          let columns = (source.width + side - 1) / side, rows = (source.height + side - 1) / side
+          if source.tileCount < columns * rows && adjusted(source.defaultPixel.r) != 1 { return false }
+          guard try source.allStoredSamplesSatisfy({ adjusted($0.r) == 1 }) else { return false }
         }
       }
     }

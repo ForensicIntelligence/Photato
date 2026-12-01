@@ -1,3 +1,5 @@
+> **Source checkpoint 992.** Photato now generates Float32 coverage for editable straight-sided vector masks on RGB32 raster layers when the document lacks a saved coverage plane. [Qualification](SOURCE_PUBLICATION_992.md)
+
 > **Source checkpoint 991.** Photato now applies the measured Float32 feather and density arithmetic at additional radius settings for saved RGB32 vector masks. [Qualification](SOURCE_PUBLICATION_991.md)
 
 > **Source checkpoint 990.** Photato now retains Photoshop’s stored vector-mask coverage when opening supported RGB16 and RGB32 pixel layers in PSD and PSB. [Qualification](SOURCE_PUBLICATION_990.md)

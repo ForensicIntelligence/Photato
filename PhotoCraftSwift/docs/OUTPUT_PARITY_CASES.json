@@ -87437,6 +87437,710 @@
         "outputAudit",
         "RectangleFeather3p5"
       ]
+    },
+    {
+      "id": "build992-rgb32-straight-vector-holdouts-hole-psd",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "straight-vector-holdouts/Hole"
+      },
+      "photoshopPSDSHA256": "5aa59e9a43240e60cae6f1df48c47df5c2d3d978815053f9772d5e34902534c6",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "straight-vector-holdouts-hole"
+      ]
+    },
+    {
+      "id": "build992-rgb32-straight-vector-holdouts-hole-psb",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "straight-vector-holdouts/Hole"
+      },
+      "photoshopPSDSHA256": "5aa59e9a43240e60cae6f1df48c47df5c2d3d978815053f9772d5e34902534c6",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "straight-vector-holdouts-hole"
+      ]
+    },
+    {
+      "id": "build992-rgb32-straight-vector-holdouts-mirroredpolygon-psd",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "straight-vector-holdouts/MirroredPolygon"
+      },
+      "photoshopPSDSHA256": "34ca1cf982cee3117617d3b6b65f23d798ec1e2a1682b3ee7460de30d8b11353",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "straight-vector-holdouts-mirroredpolygon"
+      ]
+    },
+    {
+      "id": "build992-rgb32-straight-vector-holdouts-mirroredpolygon-psb",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "straight-vector-holdouts/MirroredPolygon"
+      },
+      "photoshopPSDSHA256": "34ca1cf982cee3117617d3b6b65f23d798ec1e2a1682b3ee7460de30d8b11353",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "straight-vector-holdouts-mirroredpolygon"
+      ]
+    },
+    {
+      "id": "build992-rgb32-straight-vector-holdouts-nearhorizontal-psd",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "straight-vector-holdouts/NearHorizontal"
+      },
+      "photoshopPSDSHA256": "ebea4b6914dcd880653c31220636554ded2a91ab36d94511c9c8477ea32f7a45",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "straight-vector-holdouts-nearhorizontal"
+      ]
+    },
+    {
+      "id": "build992-rgb32-straight-vector-holdouts-nearhorizontal-psb",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "straight-vector-holdouts/NearHorizontal"
+      },
+      "photoshopPSDSHA256": "ebea4b6914dcd880653c31220636554ded2a91ab36d94511c9c8477ea32f7a45",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "straight-vector-holdouts-nearhorizontal"
+      ]
+    },
+    {
+      "id": "build992-rgb32-straight-vector-holdouts-nearvertical-psd",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "straight-vector-holdouts/NearVertical"
+      },
+      "photoshopPSDSHA256": "3a1d6bb7a2cb0e9c4e6d9f6ef3aa55f1b0b3a3d881de55240992e5beeed46c5a",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "straight-vector-holdouts-nearvertical"
+      ]
+    },
+    {
+      "id": "build992-rgb32-straight-vector-holdouts-nearvertical-psb",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "straight-vector-holdouts/NearVertical"
+      },
+      "photoshopPSDSHA256": "3a1d6bb7a2cb0e9c4e6d9f6ef3aa55f1b0b3a3d881de55240992e5beeed46c5a",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "straight-vector-holdouts-nearvertical"
+      ]
+    },
+    {
+      "id": "build992-rgb32-straight-vector-holdouts-rectangle-psd",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "straight-vector-holdouts/Rectangle"
+      },
+      "photoshopPSDSHA256": "1fc5125bb25f8f83fdc5474060dc8b121982e2a27fff6850bf38cafa7dba2fac",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "straight-vector-holdouts-rectangle"
+      ]
+    },
+    {
+      "id": "build992-rgb32-straight-vector-holdouts-rectangle-psb",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "straight-vector-holdouts/Rectangle"
+      },
+      "photoshopPSDSHA256": "1fc5125bb25f8f83fdc5474060dc8b121982e2a27fff6850bf38cafa7dba2fac",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "straight-vector-holdouts-rectangle"
+      ]
+    },
+    {
+      "id": "build992-rgb32-straight-vector-holdouts-shiftedpolygon-psd",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "straight-vector-holdouts/ShiftedPolygon"
+      },
+      "photoshopPSDSHA256": "5db8f089b97b5c086036246602aeb51fd3e378145946f468eaa67efb515cf9f0",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "straight-vector-holdouts-shiftedpolygon"
+      ]
+    },
+    {
+      "id": "build992-rgb32-straight-vector-holdouts-shiftedpolygon-psb",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "straight-vector-holdouts/ShiftedPolygon"
+      },
+      "photoshopPSDSHA256": "5db8f089b97b5c086036246602aeb51fd3e378145946f468eaa67efb515cf9f0",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "straight-vector-holdouts-shiftedpolygon"
+      ]
+    },
+    {
+      "id": "build992-rgb32-straight-vector-holdouts-thindiagonal-psd",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "straight-vector-holdouts/ThinDiagonal"
+      },
+      "photoshopPSDSHA256": "3e3c4806c2ec7f46b396fdf9d21e01d30f8e9a729435a26a64f70652a2a719f4",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "straight-vector-holdouts-thindiagonal"
+      ]
+    },
+    {
+      "id": "build992-rgb32-straight-vector-holdouts-thindiagonal-psb",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "straight-vector-holdouts/ThinDiagonal"
+      },
+      "photoshopPSDSHA256": "3e3c4806c2ec7f46b396fdf9d21e01d30f8e9a729435a26a64f70652a2a719f4",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "straight-vector-holdouts-thindiagonal"
+      ]
+    },
+    {
+      "id": "build992-rgb32-straight-vector-holdouts-triangle-psd",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "straight-vector-holdouts/Triangle"
+      },
+      "photoshopPSDSHA256": "1388e41a7afa86554ca0e51eae37ba8309cabf76c770efc1f38231f43a431267",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "straight-vector-holdouts-triangle"
+      ]
+    },
+    {
+      "id": "build992-rgb32-straight-vector-holdouts-triangle-psb",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "straight-vector-holdouts/Triangle"
+      },
+      "photoshopPSDSHA256": "1388e41a7afa86554ca0e51eae37ba8309cabf76c770efc1f38231f43a431267",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "straight-vector-holdouts-triangle"
+      ]
+    },
+    {
+      "id": "build992-rgb32-adobe-curved-vector-holdouts-curvecutout-psd",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "adobe-curved-vector-holdouts/CurveCutout"
+      },
+      "photoshopPSDSHA256": "d7b754ba18a34f81882e053f4cc1a7bcef677a3c18265802e7c63969b3786cc6",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-curved-vector-holdouts-curvecutout"
+      ]
+    },
+    {
+      "id": "build992-rgb32-adobe-curved-vector-holdouts-curvecutout-psb",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "adobe-curved-vector-holdouts/CurveCutout"
+      },
+      "photoshopPSDSHA256": "d7b754ba18a34f81882e053f4cc1a7bcef677a3c18265802e7c63969b3786cc6",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-curved-vector-holdouts-curvecutout"
+      ]
+    },
+    {
+      "id": "build992-rgb32-adobe-curved-vector-holdouts-curveellipse-psd",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "adobe-curved-vector-holdouts/CurveEllipse"
+      },
+      "photoshopPSDSHA256": "7310a32cc460656fe2b3cfb7d78437ab417b6ed2938fc1c719b20a1ac3a23a29",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-curved-vector-holdouts-curveellipse"
+      ]
+    },
+    {
+      "id": "build992-rgb32-adobe-curved-vector-holdouts-curveellipse-psb",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "adobe-curved-vector-holdouts/CurveEllipse"
+      },
+      "photoshopPSDSHA256": "7310a32cc460656fe2b3cfb7d78437ab417b6ed2938fc1c719b20a1ac3a23a29",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-curved-vector-holdouts-curveellipse"
+      ]
+    },
+    {
+      "id": "build992-rgb32-adobe-curved-vector-holdouts-curvewave-psd",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "adobe-curved-vector-holdouts/CurveWave"
+      },
+      "photoshopPSDSHA256": "7760f9f1fd4f60027ac322f814838e2f6edd20db4add0596e1adbcf31e166666",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-curved-vector-holdouts-curvewave"
+      ]
+    },
+    {
+      "id": "build992-rgb32-adobe-curved-vector-holdouts-curvewave-psb",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "adobe-curved-vector-holdouts/CurveWave"
+      },
+      "photoshopPSDSHA256": "7760f9f1fd4f60027ac322f814838e2f6edd20db4add0596e1adbcf31e166666",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-curved-vector-holdouts-curvewave"
+      ]
+    },
+    {
+      "id": "build992-rgb32-adobe-curved-vector-holdouts-rotatedrectangle-psd",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "adobe-curved-vector-holdouts/RotatedRectangle"
+      },
+      "photoshopPSDSHA256": "37d4bf14e945b9ef9ebaa38b8d038a53a607beb198c9fe8b55afc1811cae5a94",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-curved-vector-holdouts-rotatedrectangle"
+      ]
+    },
+    {
+      "id": "build992-rgb32-adobe-curved-vector-holdouts-rotatedrectangle-psb",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "adobe-curved-vector-holdouts/RotatedRectangle"
+      },
+      "photoshopPSDSHA256": "37d4bf14e945b9ef9ebaa38b8d038a53a607beb198c9fe8b55afc1811cae5a94",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-curved-vector-holdouts-rotatedrectangle"
+      ]
+    },
+    {
+      "id": "build992-rgb32-adobe-smooth-vector-holdouts-curvecutout-psd",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "adobe-smooth-vector-holdouts/CurveCutout"
+      },
+      "photoshopPSDSHA256": "b84b2a2df980121f3b1733467c495d1aff1c7c86c03cb35efbb4551b48b560a7",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-smooth-vector-holdouts-curvecutout"
+      ]
+    },
+    {
+      "id": "build992-rgb32-adobe-smooth-vector-holdouts-curvecutout-psb",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "adobe-smooth-vector-holdouts/CurveCutout"
+      },
+      "photoshopPSDSHA256": "b84b2a2df980121f3b1733467c495d1aff1c7c86c03cb35efbb4551b48b560a7",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-smooth-vector-holdouts-curvecutout"
+      ]
+    },
+    {
+      "id": "build992-rgb32-adobe-smooth-vector-holdouts-curveellipse-psd",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "adobe-smooth-vector-holdouts/CurveEllipse"
+      },
+      "photoshopPSDSHA256": "fbe5cd872d9ec5fb76453a7d5a7c5ec6a58b3e8e989ed5dfa7dc27f9346740f2",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-smooth-vector-holdouts-curveellipse"
+      ]
+    },
+    {
+      "id": "build992-rgb32-adobe-smooth-vector-holdouts-curveellipse-psb",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "adobe-smooth-vector-holdouts/CurveEllipse"
+      },
+      "photoshopPSDSHA256": "fbe5cd872d9ec5fb76453a7d5a7c5ec6a58b3e8e989ed5dfa7dc27f9346740f2",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-smooth-vector-holdouts-curveellipse"
+      ]
+    },
+    {
+      "id": "build992-rgb32-adobe-smooth-vector-holdouts-curvewave-psd",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "adobe-smooth-vector-holdouts/CurveWave"
+      },
+      "photoshopPSDSHA256": "b608b48d04af5c3538a9b347013106401c13c6f39820a416261ad97884057a9c",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-smooth-vector-holdouts-curvewave"
+      ]
+    },
+    {
+      "id": "build992-rgb32-adobe-smooth-vector-holdouts-curvewave-psb",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "adobe-smooth-vector-holdouts/CurveWave"
+      },
+      "photoshopPSDSHA256": "b608b48d04af5c3538a9b347013106401c13c6f39820a416261ad97884057a9c",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-smooth-vector-holdouts-curvewave"
+      ]
+    },
+    {
+      "id": "build992-rgb32-initial-polygon-reference-default-psd",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "initial-polygon-reference/Default"
+      },
+      "photoshopPSDSHA256": "a02c0ffc72240db71b4c0f4cd3df494df97663112f1549f0c8f32119e6c6b419",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "initial-polygon-reference-default"
+      ]
+    },
+    {
+      "id": "build992-rgb32-initial-polygon-reference-default-psb",
+      "build": 992,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned RGB32 raster and editable vector mask.",
+      "photatoReference": "Independently decoded merged Float32 words from each optimized architecture.",
+      "source": "Owned 100 \u00d7 100 RGB32 document with an editable vector path.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "initial-polygon-reference/Default"
+      },
+      "photoshopPSDSHA256": "a02c0ffc72240db71b4c0f4cd3df494df97663112f1549f0c8f32119e6c6b419",
+      "receipt": "SOURCE_PUBLICATION_992.json",
+      "receiptResult": [
+        "outputAudit",
+        "initial-polygon-reference-default"
+      ]
     }
   ]
 }

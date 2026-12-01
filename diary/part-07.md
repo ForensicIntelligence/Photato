@@ -74,13 +74,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:991 -->
+<!-- current-status-step:992 -->
 
-Photato now applies the measured Float32 feather and density arithmetic at additional radius settings for saved RGB32 vector masks.
+Photato now generates Float32 coverage for editable straight-sided vector masks on RGB32 raster layers when the document lacks a saved coverage plane.
 
-Both optimized builds preserved 62,469 saved coverage samples. Across 21 Photoshop references, 209,715 of 210,000 RGBA pixels matched exactly. The 12.25 px case at 72% density improved from zero to 9,998 of 10,000 exact pixels.
+The nine straight-path Photoshop holdouts improved from 88,115 to 89,876 exact RGBA pixels out of 90,000. Both architectures reproduced the result in the live compositor and in independently decoded PSD and PSB exports. The axis-aligned rectangle matched every pixel.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-991) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_991.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-992) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_992.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1277,5 +1277,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 989 | [Retain saved RGB16 vector mask samples](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-989) |
 | 2026-12-01 | 990 | [Retain saved RGB32 vector mask samples](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-990) |
 | 2026-12-01 | 991 | [Match more saved RGB32 vector feather settings](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-991) |
+| 2026-12-01 | 992 | [Generate coverage from straight RGB32 vector paths](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-992) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
