@@ -86036,6 +86036,306 @@
         "32-vectord99-imported-editable-psd-merged-alpha"
       ],
       "affectedArea": "whole output"
+    },
+    {
+      "id": "build972-concavel-r5-editable",
+      "build": 972,
+      "command": "filter.blur.shapeBlur",
+      "control": "Filter > Blur > Shape Blur",
+      "adobeReference": "Photoshop 27.2.0 applied the owned shape preset to a synthetic RGB16 document.",
+      "photatoReference": "Independent comparison of editable samples on both optimized slices.",
+      "source": "Owned RGB16 fixture for ConcaveL-R5.",
+      "settings": {
+        "bitDepth": 16,
+        "radius": 5,
+        "output": "editable"
+      },
+      "receipt": "SOURCE_PUBLICATION_972.json",
+      "photoshopPSDSHA256": "fc98767752947edeea88026f05df5926f87252c3c1387ee9d681efd60d87ed96",
+      "receiptResult": [
+        "outputAudit",
+        "concavel-r5-editable"
+      ]
+    },
+    {
+      "id": "build972-concavel-r5-mergedrgb",
+      "build": 972,
+      "command": "filter.blur.shapeBlur",
+      "control": "Filter > Blur > Shape Blur",
+      "adobeReference": "Photoshop 27.2.0 applied the owned shape preset to a synthetic RGB16 document.",
+      "photatoReference": "Independent comparison of mergedRGB samples on both optimized slices.",
+      "source": "Owned RGB16 fixture for ConcaveL-R5.",
+      "settings": {
+        "bitDepth": 16,
+        "radius": 5,
+        "output": "mergedRGB"
+      },
+      "receipt": "SOURCE_PUBLICATION_972.json",
+      "photoshopPSDSHA256": "fc98767752947edeea88026f05df5926f87252c3c1387ee9d681efd60d87ed96",
+      "receiptResult": [
+        "outputAudit",
+        "concavel-r5-mergedrgb"
+      ]
+    },
+    {
+      "id": "build972-concavel-r5-mergedalpha",
+      "build": 972,
+      "command": "filter.blur.shapeBlur",
+      "control": "Filter > Blur > Shape Blur",
+      "adobeReference": "Photoshop 27.2.0 applied the owned shape preset to a synthetic RGB16 document.",
+      "photatoReference": "Independent comparison of mergedAlpha samples on both optimized slices.",
+      "source": "Owned RGB16 fixture for ConcaveL-R5.",
+      "settings": {
+        "bitDepth": 16,
+        "radius": 5,
+        "output": "mergedAlpha"
+      },
+      "receipt": "SOURCE_PUBLICATION_972.json",
+      "photoshopPSDSHA256": "fc98767752947edeea88026f05df5926f87252c3c1387ee9d681efd60d87ed96",
+      "receiptResult": [
+        "outputAudit",
+        "concavel-r5-mergedalpha"
+      ]
+    },
+    {
+      "id": "build972-trapezoid-r7-editable",
+      "build": 972,
+      "command": "filter.blur.shapeBlur",
+      "control": "Filter > Blur > Shape Blur",
+      "adobeReference": "Photoshop 27.2.0 applied the owned shape preset to a synthetic RGB16 document.",
+      "photatoReference": "Independent comparison of editable samples on both optimized slices.",
+      "source": "Owned RGB16 fixture for Trapezoid-R7.",
+      "settings": {
+        "bitDepth": 16,
+        "radius": 7,
+        "output": "editable"
+      },
+      "receipt": "SOURCE_PUBLICATION_972.json",
+      "photoshopPSDSHA256": "35c3a6fbeb24e4df513b9879e7c67999b7d12cbef78fc33f31e66202759ac25d",
+      "receiptResult": [
+        "outputAudit",
+        "trapezoid-r7-editable"
+      ]
+    },
+    {
+      "id": "build972-trapezoid-r7-mergedrgb",
+      "build": 972,
+      "command": "filter.blur.shapeBlur",
+      "control": "Filter > Blur > Shape Blur",
+      "adobeReference": "Photoshop 27.2.0 applied the owned shape preset to a synthetic RGB16 document.",
+      "photatoReference": "Independent comparison of mergedRGB samples on both optimized slices.",
+      "source": "Owned RGB16 fixture for Trapezoid-R7.",
+      "settings": {
+        "bitDepth": 16,
+        "radius": 7,
+        "output": "mergedRGB"
+      },
+      "receipt": "SOURCE_PUBLICATION_972.json",
+      "photoshopPSDSHA256": "35c3a6fbeb24e4df513b9879e7c67999b7d12cbef78fc33f31e66202759ac25d",
+      "receiptResult": [
+        "outputAudit",
+        "trapezoid-r7-mergedrgb"
+      ]
+    },
+    {
+      "id": "build972-trapezoid-r7-mergedalpha",
+      "build": 972,
+      "command": "filter.blur.shapeBlur",
+      "control": "Filter > Blur > Shape Blur",
+      "adobeReference": "Photoshop 27.2.0 applied the owned shape preset to a synthetic RGB16 document.",
+      "photatoReference": "Independent comparison of mergedAlpha samples on both optimized slices.",
+      "source": "Owned RGB16 fixture for Trapezoid-R7.",
+      "settings": {
+        "bitDepth": 16,
+        "radius": 7,
+        "output": "mergedAlpha"
+      },
+      "receipt": "SOURCE_PUBLICATION_972.json",
+      "photoshopPSDSHA256": "35c3a6fbeb24e4df513b9879e7c67999b7d12cbef78fc33f31e66202759ac25d",
+      "receiptResult": [
+        "outputAudit",
+        "trapezoid-r7-mergedalpha"
+      ]
+    },
+    {
+      "id": "build972-opaque-concavel-r5-editable",
+      "build": 972,
+      "command": "filter.blur.shapeBlur",
+      "control": "Filter > Blur > Shape Blur",
+      "adobeReference": "Photoshop 27.2.0 applied the owned shape preset to a synthetic RGB16 document.",
+      "photatoReference": "Independent comparison of editable samples on both optimized slices.",
+      "source": "Owned RGB16 fixture for Opaque-ConcaveL-R5.",
+      "settings": {
+        "bitDepth": 16,
+        "radius": 5,
+        "output": "editable"
+      },
+      "receipt": "SOURCE_PUBLICATION_972.json",
+      "photoshopPSDSHA256": "5df421cf2bc8c3cc0133fbc47859ff266897d418202269c9c4f842c9edb89c44",
+      "receiptResult": [
+        "outputAudit",
+        "opaque-concavel-r5-editable"
+      ]
+    },
+    {
+      "id": "build972-opaque-concavel-r5-mergedrgb",
+      "build": 972,
+      "command": "filter.blur.shapeBlur",
+      "control": "Filter > Blur > Shape Blur",
+      "adobeReference": "Photoshop 27.2.0 applied the owned shape preset to a synthetic RGB16 document.",
+      "photatoReference": "Independent comparison of mergedRGB samples on both optimized slices.",
+      "source": "Owned RGB16 fixture for Opaque-ConcaveL-R5.",
+      "settings": {
+        "bitDepth": 16,
+        "radius": 5,
+        "output": "mergedRGB"
+      },
+      "receipt": "SOURCE_PUBLICATION_972.json",
+      "photoshopPSDSHA256": "5df421cf2bc8c3cc0133fbc47859ff266897d418202269c9c4f842c9edb89c44",
+      "receiptResult": [
+        "outputAudit",
+        "opaque-concavel-r5-mergedrgb"
+      ]
+    },
+    {
+      "id": "build972-opaque-concavel-r5-mergedalpha",
+      "build": 972,
+      "command": "filter.blur.shapeBlur",
+      "control": "Filter > Blur > Shape Blur",
+      "adobeReference": "Photoshop 27.2.0 applied the owned shape preset to a synthetic RGB16 document.",
+      "photatoReference": "Independent comparison of mergedAlpha samples on both optimized slices.",
+      "source": "Owned RGB16 fixture for Opaque-ConcaveL-R5.",
+      "settings": {
+        "bitDepth": 16,
+        "radius": 5,
+        "output": "mergedAlpha"
+      },
+      "receipt": "SOURCE_PUBLICATION_972.json",
+      "photoshopPSDSHA256": "5df421cf2bc8c3cc0133fbc47859ff266897d418202269c9c4f842c9edb89c44",
+      "receiptResult": [
+        "outputAudit",
+        "opaque-concavel-r5-mergedalpha"
+      ]
+    },
+    {
+      "id": "build972-alpha-concavel-r5-editable",
+      "build": 972,
+      "command": "filter.blur.shapeBlur",
+      "control": "Filter > Blur > Shape Blur",
+      "adobeReference": "Photoshop 27.2.0 applied the owned shape preset to a synthetic RGB16 document.",
+      "photatoReference": "Independent comparison of editable samples on both optimized slices.",
+      "source": "Owned RGB16 fixture for Alpha-ConcaveL-R5.",
+      "settings": {
+        "bitDepth": 16,
+        "radius": 5,
+        "output": "editable"
+      },
+      "receipt": "SOURCE_PUBLICATION_972.json",
+      "photoshopPSDSHA256": "749a1acb0643c6857d64533686203906cdb635455bfd63428befd1935bfeec8d",
+      "receiptResult": [
+        "outputAudit",
+        "alpha-concavel-r5-editable"
+      ]
+    },
+    {
+      "id": "build972-alpha-concavel-r5-mergedrgb",
+      "build": 972,
+      "command": "filter.blur.shapeBlur",
+      "control": "Filter > Blur > Shape Blur",
+      "adobeReference": "Photoshop 27.2.0 applied the owned shape preset to a synthetic RGB16 document.",
+      "photatoReference": "Independent comparison of mergedRGB samples on both optimized slices.",
+      "source": "Owned RGB16 fixture for Alpha-ConcaveL-R5.",
+      "settings": {
+        "bitDepth": 16,
+        "radius": 5,
+        "output": "mergedRGB"
+      },
+      "receipt": "SOURCE_PUBLICATION_972.json",
+      "photoshopPSDSHA256": "749a1acb0643c6857d64533686203906cdb635455bfd63428befd1935bfeec8d",
+      "receiptResult": [
+        "outputAudit",
+        "alpha-concavel-r5-mergedrgb"
+      ]
+    },
+    {
+      "id": "build972-alpha-concavel-r5-mergedalpha",
+      "build": 972,
+      "command": "filter.blur.shapeBlur",
+      "control": "Filter > Blur > Shape Blur",
+      "adobeReference": "Photoshop 27.2.0 applied the owned shape preset to a synthetic RGB16 document.",
+      "photatoReference": "Independent comparison of mergedAlpha samples on both optimized slices.",
+      "source": "Owned RGB16 fixture for Alpha-ConcaveL-R5.",
+      "settings": {
+        "bitDepth": 16,
+        "radius": 5,
+        "output": "mergedAlpha"
+      },
+      "receipt": "SOURCE_PUBLICATION_972.json",
+      "photoshopPSDSHA256": "749a1acb0643c6857d64533686203906cdb635455bfd63428befd1935bfeec8d",
+      "receiptResult": [
+        "outputAudit",
+        "alpha-concavel-r5-mergedalpha"
+      ]
+    },
+    {
+      "id": "build972-sparsealpha-concavel-r5-editable",
+      "build": 972,
+      "command": "filter.blur.shapeBlur",
+      "control": "Filter > Blur > Shape Blur",
+      "adobeReference": "Photoshop 27.2.0 applied the owned shape preset to a synthetic RGB16 document.",
+      "photatoReference": "Independent comparison of editable samples on both optimized slices.",
+      "source": "Owned RGB16 fixture for SparseAlpha-ConcaveL-R5.",
+      "settings": {
+        "bitDepth": 16,
+        "radius": 5,
+        "output": "editable"
+      },
+      "receipt": "SOURCE_PUBLICATION_972.json",
+      "photoshopPSDSHA256": "0d456b719fbd92228e9415b6aceef72f5919e8fc628dfa93594a3c1871b956d1",
+      "receiptResult": [
+        "outputAudit",
+        "sparsealpha-concavel-r5-editable"
+      ]
+    },
+    {
+      "id": "build972-sparsealpha-concavel-r5-mergedrgb",
+      "build": 972,
+      "command": "filter.blur.shapeBlur",
+      "control": "Filter > Blur > Shape Blur",
+      "adobeReference": "Photoshop 27.2.0 applied the owned shape preset to a synthetic RGB16 document.",
+      "photatoReference": "Independent comparison of mergedRGB samples on both optimized slices.",
+      "source": "Owned RGB16 fixture for SparseAlpha-ConcaveL-R5.",
+      "settings": {
+        "bitDepth": 16,
+        "radius": 5,
+        "output": "mergedRGB"
+      },
+      "receipt": "SOURCE_PUBLICATION_972.json",
+      "photoshopPSDSHA256": "0d456b719fbd92228e9415b6aceef72f5919e8fc628dfa93594a3c1871b956d1",
+      "receiptResult": [
+        "outputAudit",
+        "sparsealpha-concavel-r5-mergedrgb"
+      ]
+    },
+    {
+      "id": "build972-sparsealpha-concavel-r5-mergedalpha",
+      "build": 972,
+      "command": "filter.blur.shapeBlur",
+      "control": "Filter > Blur > Shape Blur",
+      "adobeReference": "Photoshop 27.2.0 applied the owned shape preset to a synthetic RGB16 document.",
+      "photatoReference": "Independent comparison of mergedAlpha samples on both optimized slices.",
+      "source": "Owned RGB16 fixture for SparseAlpha-ConcaveL-R5.",
+      "settings": {
+        "bitDepth": 16,
+        "radius": 5,
+        "output": "mergedAlpha"
+      },
+      "receipt": "SOURCE_PUBLICATION_972.json",
+      "photoshopPSDSHA256": "0d456b719fbd92228e9415b6aceef72f5919e8fc628dfa93594a3c1871b956d1",
+      "receiptResult": [
+        "outputAudit",
+        "sparsealpha-concavel-r5-mergedalpha"
+      ]
     }
   ]
 }

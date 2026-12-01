@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **971** · The 10 most recent entries, newest first.
+Source build **972** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 972 — Match RGB16 custom Shape Blur arithmetic and layer bounds
+
+Photato uses Photoshop’s measured RGB16 arithmetic for custom Shape Blur.
+
+Both optimized slices matched every editable and merged sample on the four owned concave L captures with opaque, transparent and sparse transparent inputs. The measured five-pixel preset also preserves editable layer bounds and hidden-colour handling. The native chooser, authenticated filter command, PSD and PSB output and Undo use the same operation.
+
+The seven-pixel trapezoid is exact in 193 of its 196 affected editable pixels. It remains below the 99% affected-region threshold. The earlier strict RGB8 and RGB32 triangle references still differ. This build’s selected suite keeps those two strict references tracked separately. Opaque merged PSD channel counts also differ from the measured Adobe files.
+
+Both optimized Mac slices passed 963 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `3133855a5f078f309a71e42623b29b6c0161dd8df512687bb1e52cff16c73861`.
+
+**Development progress.** 25d 11h 26m 16s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-972) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_972.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 971 — Preserve RGB32 folder mask settings when rasterizing
 
@@ -123,17 +137,3 @@ A pixel mask created by Hide Selection can keep a white exterior and its own bou
 The 88 independent file comparisons passed. The initial Intel release run reported one Workflow Guide menu-position failure. A targeted rerun passed on both Mac slices. Build 964 includes the white-exterior changes and passed the full selected suite on both slices.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-963) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_964.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-30 — Step 962 — Preserve inverted and compound rectangular folder masks
-
-Photato preserves editable inverted and compound rectangular masks on RGB8 Pass Through folders.
-
-The eight Photoshop references include a fractional inverted rectangle, an inverted rectangle crossing the canvas, a rectangular hole, disjoint islands, and masks paired with editable pixel coverage. Both optimized architectures matched 64 new PSD and PSB comparisons and 136 earlier disjoint-mask cases. The checks covered channel declarations, mask records and samples, and merged colour and alpha. The native and authenticated Rasterize Vector Mask paths also passed Undo checks.
-
-The measured paths use straight rectangular components. Crossing components, curves, and deeper colour modes need separate coverage.
-
-Both optimized Mac slices passed 943 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `8d670bca2214a4aa28aa6d923fd5bd6db6ae85ce32b876640dee23ed42f76c24`.
-
-**Development progress.** 25d 8h 29m 7s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-962) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_962.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

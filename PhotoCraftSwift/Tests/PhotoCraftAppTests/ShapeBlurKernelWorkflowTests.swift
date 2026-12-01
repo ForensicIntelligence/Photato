@@ -92,7 +92,9 @@ final class ShapeBlurKernelWorkflowTests:XCTestCase {
       XCTAssertEqual(detail["customShapeNativeVersion"] as? Int, 87)
       XCTAssertEqual(detail["customShapeActionsVersion"] as? Int, 52)
       XCTAssertEqual(detail["customShapeKernels"] as? Bool, true)
-      XCTAssertTrue((detail["customShapeSnapshot"] as? String ?? "").contains("square kernel"))
+      let snapshot = detail["customShapeSnapshot"] as? String ?? ""
+      XCTAssertTrue(snapshot.contains("square kernel"))
+      XCTAssertTrue(snapshot.contains("RGB16"))
       let commands = try XCTUnwrap(catalogue["commands"] as? [[String: Any]])
       for name in ["filter.apply", "smartFilter.set", "history.undo"] {
         let command = try XCTUnwrap(commands.first { $0["command"] as? String == name })
@@ -100,6 +102,71 @@ final class ShapeBlurKernelWorkflowTests:XCTestCase {
       }
     }
   }
+  @MainActor func testRGB16ShapeBlurMatchesEditablePhotoshopPixelsThroughNativeAndHTTP() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/ShapeBlurRGB16")
+    func storedRaster(_ document: CraftDocument) throws -> (bounds: IntRect, samples: Data) {
+      let layer = try XCTUnwrap(document.layers.first)
+      guard case .raster(let raster) = layer.content else {
+        throw CraftError.invalid("Expected an editable raster layer.")
+      }
+      return (IntRect(x: layer.x, y: layer.y, width: raster.width, height: raster.height),
+        try raster.rgbaData(depth: .u16))
+    }
+    let helper = AutomationTests()
+    try await helper.withService(actions: ActionLibrary(), pressedMouseButtons: { 0 }) { service, shared in
+      try service.share(shared)
+      for label in ["Impulse", "Opaque", "Alpha", "SparseAlpha"] {
+        let original = try PSDCodec.read(fixtures.appendingPathComponent("Owned-Shape-Blur-\(label)-RGB16.psd"))
+        let prefix = label == "Impulse" ? "" : "\(label)-"
+        let adobe = try PSDCodec.read(fixtures.appendingPathComponent("Adobe-RGB16-\(prefix)ConcaveL-R5.psd"))
+        let expected = try storedRaster(adobe)
+        let outline = try XCTUnwrap(original.paths?.first { $0.name == "Owned concave L" })
+        let authoredKernel = try ShapeBlurKernel(name: outline.name, path: outline.path)
+        let shape = ShapePreset(name: outline.name, path: try authoredKernel.previewPath())
+        let library = ShapeLibrary()
+        try library.add(shape)
+        let native = EditorStore(document: original, actions: ActionLibrary(), shapes: library)
+        defer { native.renderTask?.cancel() }
+        native.beginFilter(.shapeBlur)
+        let model = ClassicDetailWorkspace()
+        native.classicDetailWorkspace = model
+        await model.prepare(document: original, draft: try XCTUnwrap(native.filterDraft))
+        try model.chooseShape(shape)
+        var edited = model.filter
+        edited.classicDetail?.radius = 5
+        model.change(edited)
+        await model.task?.value
+        XCTAssertTrue(model.ready, model.error ?? label)
+        let filter = model.filter
+        native.filterDraft?.filter = filter
+        model.close()
+        native.commitFilter()
+        await native.geometryTask?.value
+        XCTAssertNil(native.error)
+        let actual = try storedRaster(native.document)
+        XCTAssertEqual(actual.bounds, expected.bounds, label)
+        XCTAssertTrue(actual.samples == expected.samples, label)
+
+        for format in [PSDFileFormat.psd, .psb] {
+          let bytes = try PSDCodec.writeRasterLayers(native.document, compression: .raw, format: format)
+          let saved = try storedRaster(PSDCodec.read(bytes))
+          XCTAssertEqual(saved.bounds, expected.bounds, "\(label) \(format)")
+          XCTAssertTrue(saved.samples == expected.samples, "\(label) \(format)")
+        }
+
+        shared.store.session = EditorSession(document: original)
+        let applied = try await helper.edit(service, shared, "filter.apply",
+          ["layerID": original.layers[0].id.uuidString, "filter": filter.apiState])
+        XCTAssertEqual(applied, 200, label)
+        XCTAssertEqual(shared.store.document, native.document, label)
+        let undone = try await helper.edit(service, shared, "history.undo")
+        XCTAssertEqual(undone, 200, label)
+        XCTAssertEqual(shared.store.document, original, label)
+      }
+    }
+  }
+
   @MainActor func testHostedNativeChooserAndAPIExposeSameEmbeddedGeometry()async throws {
     let shapes=ShapeLibrary(),shape=preset();try shapes.add(shape)
     let d=try fixture(),store=EditorStore(document:d,shapes:shapes),model=ClassicDetailWorkspace()

@@ -20,11 +20,33 @@ final class ShapeBlurKernelTests:XCTestCase {
         var sum=SIMD4<Double>.zero
         for dy in -5...5 {for dx in -5...5 {
           let xx=min(10,max(0,x-dx)),yy=min(8,max(0,y-dy)),p=depth == .f32 ? input.linearPixel(x:xx,y:yy):input.pixel(x:xx,y:yy)
-          sum+=SIMD4(Double(p.r*p.a),Double(p.g*p.a),Double(p.b*p.a),Double(p.a))
+          if depth == .u16 {
+            func grid(_ value: Float) -> Double {
+              (Double(value) * 65_535).rounded() * 32_768 / 65_535
+            }
+            let a = grid(p.a).rounded()
+            sum += SIMD4((grid(p.r).rounded() * a / 32_768).rounded(),
+              (grid(p.g).rounded() * a / 32_768).rounded(),
+              (grid(p.b).rounded() * a / 32_768).rounded(), a)
+          } else {
+            sum += SIMD4(Double(p.r * p.a), Double(p.g * p.a), Double(p.b * p.a), Double(p.a))
+          }
         }}
-        sum/=121;let p=SIMD4<Float>(Float(sum.x),Float(sum.y),Float(sum.z),Float(sum.w))
-        let pixel=p.w>1e-7 ? Pixel(p.x/p.w,p.y/p.w,p.z/p.w,p.w):Pixel(0,0,0,p.w)
-        if depth == .f32 {expected.setLinearPixel(x:x,y:y,pixel)}else{expected.setPixel(x:x,y:y,pixel)}
+        sum /= 121
+        if depth == .u16 {
+          let alpha = sum.w.rounded()
+          func stored(_ value: Double) -> Float { Float((value * 65_535 / 32_768).rounded()) / 65_535 }
+          func straight(_ value: Double) -> Float {
+            stored(min(32_768, (value.rounded() * 32_768 / alpha).rounded()))
+          }
+          let pixel = alpha > 0 ? Pixel(straight(sum.x), straight(sum.y), straight(sum.z), stored(alpha)) : .clear
+          expected.setPixel(x: x, y: y, pixel)
+        } else {
+          let p = SIMD4<Float>(sum)
+          let pixel = p.w > 1e-7 ? Pixel(p.x / p.w, p.y / p.w, p.z / p.w, p.w) : Pixel(0, 0, 0, p.w)
+          if depth == .f32 { expected.setLinearPixel(x: x, y: y, pixel) }
+          else { expected.setPixel(x: x, y: y, pixel) }
+        }
       }}
       XCTAssertEqual(try output.rgbaData(depth:depth),try expected.rgbaData(depth:depth),"\(depth)")
     }

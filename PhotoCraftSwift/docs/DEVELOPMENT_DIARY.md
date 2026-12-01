@@ -1,3 +1,17 @@
+## 2026-12-01 — Step 972 — Match RGB16 custom Shape Blur arithmetic and layer bounds
+
+Photato uses Photoshop’s measured RGB16 arithmetic for custom Shape Blur.
+
+Both optimized slices matched every editable and merged sample on the four owned concave L captures with opaque, transparent and sparse transparent inputs. The measured five-pixel preset also preserves editable layer bounds and hidden-colour handling. The native chooser, authenticated filter command, PSD and PSB output and Undo use the same operation.
+
+The seven-pixel trapezoid is exact in 193 of its 196 affected editable pixels. It remains below the 99% affected-region threshold. The earlier strict RGB8 and RGB32 triangle references still differ. This build’s selected suite keeps those two strict references tracked separately. Opaque merged PSD channel counts also differ from the measured Adobe files.
+
+Both optimized Mac slices passed 963 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `3133855a5f078f309a71e42623b29b6c0161dd8df512687bb1e52cff16c73861`.
+
+**Development progress.** 25d 11h 26m 16s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-972) · [Qualification](SOURCE_PUBLICATION_972.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-11-30 — Step 971 — Preserve RGB32 folder mask settings when rasterizing
 
 Photato preserves live pixel-mask settings when rasterizing RGB32 folder vector masks.
@@ -4749,13 +4763,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:971 -->
+<!-- current-status-step:972 -->
 
-Photato preserves live pixel-mask settings when rasterizing RGB32 folder vector masks.
+Photato uses Photoshop’s measured RGB16 arithmetic for custom Shape Blur.
 
-Six vector Density settings and ten combinations with Reveal and Hide pixel masks matched Photoshop 27.2.0. The 128 additional PSD and PSB comparisons matched the stored mask samples, editable path data, signed mask bounds and merged RGB and alpha. The cases include imported coverage and regenerated coverage, before and after rasterizing. The authenticated command uses the same edit and supports Undo.
+Both optimized slices matched every editable and merged sample on the four owned concave L captures with opaque, transparent and sparse transparent inputs. The measured five-pixel preset also preserves editable layer bounds and hidden-colour handling. The native chooser, authenticated filter command, PSD and PSB output and Undo use the same operation.
 
-[Development record](DEVLOG.md#dev-step-971) · [Qualification](SOURCE_PUBLICATION_971.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-972) · [Qualification](SOURCE_PUBLICATION_972.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -5932,6 +5946,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 969 | [Match short RGB32 folder-vector feathering](DEVLOG.md#dev-step-969) |
 | 2026-11-30 | 970 | [Match six more RGB32 folder-mask feather radii](DEVLOG.md#dev-step-970) |
 | 2026-11-30 | 971 | [Preserve RGB32 folder mask settings when rasterizing](DEVLOG.md#dev-step-971) |
+| 2026-12-01 | 972 | [Match RGB16 custom Shape Blur arithmetic and layer bounds](DEVLOG.md#dev-step-972) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

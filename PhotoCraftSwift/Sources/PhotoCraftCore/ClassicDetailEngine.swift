@@ -68,8 +68,8 @@ public enum ClassicDetailEngine {
       for i in 0..<10 {let(xi,yi)=points[i],(xj,yj)=points[j];if (yi>v) != (yj>v),u<(xj-xi)*(v-yi)/(yj-yi)+xi {inside.toggle()};j=i};return inside
     }
   }
-  static func shape(_ input:Input,settings s:ClassicDetailSettings,area b:IntRect)throws->[Sample] {
-    if let kernel=s.kernel {return try customShape(input,kernel:kernel,radius:Int(s.radius),area:b)}
+  static func shape(_ input:Input,settings s:ClassicDetailSettings,depth:PixelDepth,area b:IntRect)throws->[Sample] {
+    if let kernel=s.kernel {return try customShape(input,kernel:kernel,radius:Int(s.radius),depth:depth,area:b)}
     let radius=Float(s.radius),r=Int(ceil(radius)),w=input.width,h=input.height
     var spans=[(dy:Int,lo:Int,hi:Int)](),count=0
     for dy in -r...r {try Task.checkCancellation();var start:Int?
@@ -90,34 +90,94 @@ public enum ClassicDetailEngine {
     for y in b.y..<(b.y+b.height){try Task.checkCancellation();for x in b.x..<(b.x+b.width){var acc=SIMD4<Double>.zero;for span in spans {acc+=row(y+span.dy,x+span.lo,x+span.hi)};acc/=Double(count);result[y*w+x]=straight(Sample(Float(acc.x),Float(acc.y),Float(acc.z),Float(acc.w)))}}
     return result
   }
-  static func customShape(_ input:Input,kernel:ShapeBlurKernel,radius:Int,area b:IntRect)throws->[Sample] {
-    let side=2*radius+1,w=input.width,h=input.height
-    try budget(side*side*max(1,kernel.path.knotCount))
-    let coverage=try kernel.coverage(radius:radius)
-    var spans=[(dy:Int,lo:Int,hi:Int,weight:Double)](),total=0.0
-    for y in 0..<side {try Task.checkCancellation();var x=0
-      while x<side {
-        let value=coverage[y*side+x],start=x;x+=1
-        while x<side && coverage[y*side+x]==value{x+=1}
-        if value>0 {spans.append((y-radius,start-radius,x-1-radius,Double(value)));total+=Double(value)*Double(x-start)}
+  static func customShape(_ input: Input, kernel: ShapeBlurKernel, radius: Int,
+    depth: PixelDepth, area: IntRect) throws -> [Sample]
+  {
+    let side = 2 * radius + 1
+    let width = input.width, height = input.height
+    try budget(side * side * max(1, kernel.path.knotCount))
+    let coverage = try kernel.coverage(radius: radius)
+    var spans = [(dy: Int, lo: Int, hi: Int, weight: Double)]()
+    var totalWeight = 0
+    for y in 0..<side {
+      try Task.checkCancellation()
+      var x = 0
+      while x < side {
+        let start = x, value = coverage[y * side + x]
+        x += 1
+        while x < side && coverage[y * side + x] == value { x += 1 }
+        if value > 0 {
+          spans.append((y - radius, start - radius, x - 1 - radius, Double(value)))
+          totalWeight += Int(value) * (x - start)
+        }
       }
     }
-    try budget(b.width*b.height*spans.count)
-    var prefix=[SIMD4<Double>](repeating:.zero,count:(w+1)*h)
-    for y in 0..<h {try Task.checkCancellation();for x in 0..<w {let p=premul(input.get(x,y));prefix[y*(w+1)+x+1]=prefix[y*(w+1)+x]+SIMD4<Double>(Double(p.x),Double(p.y),Double(p.z),Double(p.w))}}
-    func row(_ y:Int,_ lo:Int,_ hi:Int)->SIMD4<Double> {
-      let yy=min(h-1,max(0,y)),a=min(w,max(0,lo)),z=min(w,max(0,hi+1));var sum=prefix[yy*(w+1)+z]-prefix[yy*(w+1)+a]
-      if lo<0 {let p=premul(input.get(0,yy));sum+=SIMD4<Double>(Double(p.x),Double(p.y),Double(p.z),Double(p.w))*Double(max(0,min(hi+1,0)-lo))}
-      if hi>=w {let p=premul(input.get(w-1,yy));sum+=SIMD4<Double>(Double(p.x),Double(p.y),Double(p.z),Double(p.w))*Double(hi-max(lo,w)+1)}
+    try budget(area.width * area.height * spans.count)
+
+    // RGB16 composites on a 0...32768 grid. Premultiply there before
+    // summing, round the filtered alpha and color, then divide by alpha.
+    // Double holds these bounded integer sums exactly and also serves RGB8 and RGB32.
+    let usesWorkingGrid = depth == .u16
+    func premultiplied(_ p: Sample) -> SIMD4<Double> {
+      if !usesWorkingGrid {
+        return SIMD4<Double>(premul(p))
+      }
+      let alpha = NormalLayerComposite.working(p.w, depth: .u16)
+      func channel(_ value: Float) -> Double {
+        let sample = NormalLayerComposite.working(value, depth: .u16)
+        return Double((sample * alpha + 16384) / 32768)
+      }
+      return SIMD4<Double>(channel(p.x), channel(p.y), channel(p.z), Double(alpha))
+    }
+
+    func output(_ sum: SIMD4<Double>) -> Sample {
+      if !usesWorkingGrid {
+        return straight(Sample(sum / Double(totalWeight)))
+      }
+      let roundedAlpha = (Int(sum.w) + totalWeight / 2) / totalWeight
+      guard roundedAlpha > 0 else { return .zero }
+      func channel(_ value: Double) -> Float {
+        let average = (Int(value) + totalWeight / 2) / totalWeight
+        let unassociated = min(32768, (average * 32768 + roundedAlpha / 2) / roundedAlpha)
+        return NormalLayerComposite.normalized(unassociated, depth: .u16)
+      }
+      return Sample(channel(sum.x), channel(sum.y), channel(sum.z),
+        NormalLayerComposite.normalized(roundedAlpha, depth: .u16))
+    }
+
+    let stride = width + 1
+    var prefix = [SIMD4<Double>](repeating: .zero, count: stride * height)
+    for y in 0..<height {
+      try Task.checkCancellation()
+      for x in 0..<width {
+        prefix[y * stride + x + 1] = prefix[y * stride + x] + premultiplied(input.get(x, y))
+      }
+    }
+    func row(_ y: Int, _ lo: Int, _ hi: Int) -> SIMD4<Double> {
+      let ry = min(height - 1, max(0, y))
+      let start = min(width, max(0, lo)), end = min(width, max(0, hi + 1))
+      var sum = prefix[ry * stride + end] - prefix[ry * stride + start]
+      if lo < 0 {
+        sum += premultiplied(input.get(0, ry)) * Double(max(0, min(hi + 1, 0) - lo))
+      }
+      if hi >= width {
+        sum += premultiplied(input.get(width - 1, ry)) * Double(hi - max(lo, width) + 1)
+      }
       return sum
     }
-    var result=input.pixels
-    for y in b.y..<(b.y+b.height){try Task.checkCancellation();for x in b.x..<(b.x+b.width){
-      var acc=SIMD4<Double>.zero
-      // Convolution preserves the kernel's orientation around an impulse.
-      for span in spans {acc+=row(y-span.dy,x-span.hi,x-span.lo)*span.weight}
-      acc/=total;result[y*w+x]=straight(Sample(Float(acc.x),Float(acc.y),Float(acc.z),Float(acc.w)))
-    }}
+
+    var result = input.pixels
+    for y in area.y..<(area.y + area.height) {
+      try Task.checkCancellation()
+      for x in area.x..<(area.x + area.width) {
+        var sum = SIMD4<Double>.zero
+        // Convolution preserves the kernel's orientation around an impulse.
+        for span in spans {
+          sum += row(y - span.dy, x - span.hi, x - span.lo) * span.weight
+        }
+        result[y * width + x] = output(sum)
+      }
+    }
     return result
   }
   static func smart(_ input:Input,settings s:ClassicDetailSettings,area b:IntRect)throws->[Sample] {
@@ -190,7 +250,7 @@ public enum ClassicDetailEngine {
       let blur=try gaussian(input,radius:radius);output=input.pixels
       for i in output.indices{if i%w==0{try Task.checkCancellation()};if output[i].w<=0{continue};for c in 0..<3{let d=output[i][c]-blur[i][c];if abs(d)+1e-6>=t{output[i][c]+=k*d}}}
     case .radialBlur:output=try radial(input,settings:s,area:b)
-    case .shapeBlur:output=try shape(input,settings:s,area:b)
+    case .shapeBlur:output=try shape(input,settings:s,depth:source.depth,area:b)
     case .smartBlur:output=try smart(input,settings:s,area:b)
     case .surfaceBlur,.despeckle:output=try surface(input,radius:kind == .despeckle ? 2:Int(s.radius),threshold:kind == .despeckle ? 12:Float(s.threshold),depth:source.depth,area:b)
     case .median,.dustAndScratches:output=try median(input,radius:Int(s.radius),threshold:kind == .median ? nil:Float(s.threshold)/255,depth:source.depth,area:b)
@@ -225,7 +285,9 @@ public enum ClassicDetailEngine {
         if linear {pixels.setLinearPixel(x:x,y:y,value)} else {pixels.setPixel(x:x,y:y,value)}
       }};return changed
     }
-    if changed, kind == .blurMore, linear, document.colorMode == .rgb, !protect,
+    let trimsClearEdges = (kind == .blurMore && linear)
+      || (kind == .shapeBlur && document.depth == .u16 && s.kernel != nil)
+    if changed, trimsClearEdges, document.colorMode == .rgb, !protect,
       document.selection == nil, document.selectionMask == nil, layer.affine == nil,
       layer.sourceProjection == nil, layer.nativeMode == nil {
       try LayerLayout.trimRasterStorage(&layer, preservingHiddenRGB: true)

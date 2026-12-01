@@ -104,7 +104,7 @@ public struct ClassicDetailSettings: Codable, Equatable, Sendable {
     return ["type":"object","additionalProperties":false,"properties":fields]
   }
   public static var apiCapabilities:[String:Any] {
-    ["kinds":RasterFilter.Kind.allCases.filter(\.isClassicDetail).map(\.rawValue),"nativeVersion":44,"actionsVersion":17,"customShapeNativeVersion":87,"customShapeActionsVersion":52,"customShapeKernels":true,"customShapeSnapshot":"The embedded path stays independent of the preset library. Its filled bounds map onto both axes of the odd-sized square kernel. Coverage has 32 levels and uses weighted convolution. Photoshop edge rounding still differs on some paths.",
+    ["kinds":RasterFilter.Kind.allCases.filter(\.isClassicDetail).map(\.rawValue),"nativeVersion":44,"actionsVersion":17,"customShapeNativeVersion":87,"customShapeActionsVersion":52,"customShapeKernels":true,"customShapeSnapshot":"The embedded path stays independent of the preset library. Its filled bounds map onto both axes of the odd-sized square kernel. Coverage has 32 levels and uses weighted convolution. RGB16 rounds premultiplied colour and alpha on the 0...32768 working grid. Photoshop edge rounding still differs on some paths.",
      "depthsByKind":Dictionary(uniqueKeysWithValues:RasterFilter.Kind.allCases.filter(\.isClassicDetail).map{kind in (kind.rawValue,depths(kind).map{$0 == .u8 ? 8:$0 == .u16 ? 16:32})}),
      "blurMore":["operation":"filter.apply","filter":["kind":"blurMore"],"radiusControl":false,
                   "support":"The fixed three-by-three neighborhood repeats the image edge. Raster and Smart Filter routes share the same kernel."],

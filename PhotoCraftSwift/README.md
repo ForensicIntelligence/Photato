@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 971.** Preserve RGB32 folder mask settings when rasterizing. [Qualification](docs/SOURCE_PUBLICATION_971.md).
+**Source checkpoint 972.** Match RGB16 custom Shape Blur arithmetic and layer bounds. [Qualification](docs/SOURCE_PUBLICATION_972.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

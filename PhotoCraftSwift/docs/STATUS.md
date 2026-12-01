@@ -1,3 +1,5 @@
+> **Source checkpoint 972.** Photato uses Photoshop’s measured RGB16 arithmetic for custom Shape Blur. [Qualification](SOURCE_PUBLICATION_972.md)
+
 > **Source checkpoint 971.** Photato preserves live pixel-mask settings when rasterizing RGB32 folder vector masks. [Qualification](SOURCE_PUBLICATION_971.md)
 
 > **Source checkpoint 970.** Photato matches Photoshop’s measured RGB32 vector-mask feathering at six additional radii. [Qualification](SOURCE_PUBLICATION_970.md)
