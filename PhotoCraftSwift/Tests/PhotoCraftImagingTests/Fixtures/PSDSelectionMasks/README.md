@@ -90,3 +90,20 @@ Photoshop 27.2.0 saved a stack of three editable vector-plus-pixel masks over a 
 | Adobe-Rasterized-All-Triple.psd | `6700f0718dcb742f8c78de0df7ec50a529420308143d51d9ab18e9a2917359ab` |
 | Adobe-Stack-Four.psd | `4fb5c0aa191c13df76be4f39320b70d5ffe1ab21573bb5fec60834b9c5c0f993` |
 | Adobe-Stack-Triple.psd | `fedb5f83fe2fc8133712c5c5b84f308734f6489ac4a1a8f2a8da5cda4b225356` |
+
+Photoshop 27.2.0 saved RGB8 documents with one, two, or three vector-plus-pixel masks and a separate vector-only mask. The vector-only layer is below the editable target in One, between the targets in Pair, and above the targets in Triple. The references include editable saves and saves after rasterizing individual targets or all targets while leaving the vector-only neighbor unchanged.
+
+| Reference | SHA-256 |
+| --- | --- |
+| Adobe-Neighbor-One.psd | `3dab290ca4dd96648f2fa7f04222756a2a3349d17be55e61a51fa08cdc8dae11` |
+| Adobe-Neighbor-Pair.psd | `39f7cc39eb0aabaf2f7444214cdccd3a073c35a3f7050962c7bc3f880efaaa42` |
+| Adobe-Neighbor-Rasterized-1-One.psd | `8e532194eff263fa518efb979967811c102610cbe498864f2459a5fde9e00985` |
+| Adobe-Neighbor-Rasterized-1-Pair.psd | `f2e5fe94988f051468d204723a001d92ce50a3fbe40c5c894c4182ee918c7d09` |
+| Adobe-Neighbor-Rasterized-1-Triple.psd | `cbb9af1cfdb2818973f90740e4375e3142ac51f9927b56460597a49f65b69bef` |
+| Adobe-Neighbor-Rasterized-2-Pair.psd | `5cdc5495d2de9b73ea6a4ea3d3c0941fcf8c4779159292626cc03bd14ece270e` |
+| Adobe-Neighbor-Rasterized-2-Triple.psd | `ab5f29bdd2a07fc1699e78e805de3ac91e7c12b997debcf3d4a92d802b2a511f` |
+| Adobe-Neighbor-Rasterized-3-Triple.psd | `2084491711d8953e2a0e4c5ad14b805783ac416d2402859f7761bfd900cc801d` |
+| Adobe-Neighbor-Rasterized-All-One.psd | `2e1328f6802dae591fe5781676f78158f2cd7a214f2d9025d5f2ddc462f43f2a` |
+| Adobe-Neighbor-Rasterized-All-Pair.psd | `8b8432cb2ccb95001943ba81ea335766a3ad4f41551d64a632ede1c9f28f8094` |
+| Adobe-Neighbor-Rasterized-All-Triple.psd | `500dae69620e644622b56537b8c716e236ad16c0143abf21088dc1b89bdc7ae8` |
+| Adobe-Neighbor-Triple.psd | `4d03f87feb44bec7c97489750944d53029cfb5b6bab8aa6e323f1f06bd99b7df` |

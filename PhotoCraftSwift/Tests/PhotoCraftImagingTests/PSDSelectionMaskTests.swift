@@ -886,3 +886,45 @@ extension PSDSelectionMaskTests {
     }
   }
 }
+
+
+extension PSDSelectionMaskTests {
+  func testVectorOnlyNeighborSuppliesKnownCoverageForEachSelectionMaskStack() throws {
+    let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    for (name, count) in [("One", 1), ("Pair", 2), ("Triple", 3)] {
+      let editable = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-Neighbor-\(name).psd"))
+      let source = try PSDCodec.readPaged(editable)
+      let targets = source.layers.filter { $0.vectorMask?.importedCoverage?.extent != nil }
+      let neighbor = try XCTUnwrap(source.layers.first { $0.name == "Owned vector-only neighbor" })
+      XCTAssertEqual(targets.count, count)
+      XCTAssertNil(neighbor.mask)
+      let stored = try XCTUnwrap(neighbor.vectorMask?.importedCoverage)
+      XCTAssertNil(stored.extent)
+      for layer in targets {
+        let coverage = try XCTUnwrap(layer.vectorMask?.importedCoverage?.mergedSelection)
+        XCTAssertGreaterThan(coverage.samples.tileCount, 0)
+      }
+      let all = targets.map(\.id)
+      let phases: [(String, [UUID])] = [("", [])]
+        + all.enumerated().map { ("-Rasterized-\($0.offset + 1)", [$0.element]) }
+        + [("-Rasterized-All", all)]
+      for (phase, ids) in phases {
+        let bytes = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-Neighbor\(phase)-\(name).psd"))
+        let expected = try mergedRGB8(bytes, format: .psd, width: source.width, height: source.height, channels: 3)
+        var edited = source
+        if !ids.isEmpty {
+          try VectorRasterizer.rasterizeMasks(in: edited, layerIDs: Set(ids)).apply(to: &edited)
+        }
+        XCTAssertEqual(edited.layers.first { $0.id == neighbor.id }, neighbor)
+        for format in [PSDFileFormat.psd, .psb] {
+          let output = try PSDCodec.writeRasterLayers(edited, compression: .raw, format: format,
+            compositeCompression: format == .psb ? .zipPrediction : .raw)
+          XCTAssertEqual(output[13], 3)
+          XCTAssertTrue(try mergedRGB8(output, format: format, width: source.width, height: source.height,
+            channels: 3) == expected, "\(name) \(phase) \(format) merged process samples")
+        }
+      }
+    }
+  }
+}

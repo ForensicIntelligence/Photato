@@ -8036,6 +8036,486 @@
         "four-4-psd-merged-alpha"
       ],
       "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-one-editable-psb-merged-rgb",
+      "build": 948,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 one mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "3dab290ca4dd96648f2fa7f04222756a2a3349d17be55e61a51fa08cdc8dae11",
+      "receiptResult": [
+        "outputAudit",
+        "one-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-one-editable-psd-merged-rgb",
+      "build": 948,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 one mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "3dab290ca4dd96648f2fa7f04222756a2a3349d17be55e61a51fa08cdc8dae11",
+      "receiptResult": [
+        "outputAudit",
+        "one-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-one-all-psb-merged-rgb",
+      "build": 948,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 one mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "All",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "2e1328f6802dae591fe5781676f78158f2cd7a214f2d9025d5f2ddc462f43f2a",
+      "receiptResult": [
+        "outputAudit",
+        "one-all-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-one-all-psd-merged-rgb",
+      "build": 948,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 one mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "All",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "2e1328f6802dae591fe5781676f78158f2cd7a214f2d9025d5f2ddc462f43f2a",
+      "receiptResult": [
+        "outputAudit",
+        "one-all-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-one-1-psb-merged-rgb",
+      "build": 948,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 one mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "1",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "8e532194eff263fa518efb979967811c102610cbe498864f2459a5fde9e00985",
+      "receiptResult": [
+        "outputAudit",
+        "one-1-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-one-1-psd-merged-rgb",
+      "build": 948,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 one mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "1",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "8e532194eff263fa518efb979967811c102610cbe498864f2459a5fde9e00985",
+      "receiptResult": [
+        "outputAudit",
+        "one-1-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-pair-editable-psb-merged-rgb",
+      "build": 948,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 pair mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "39f7cc39eb0aabaf2f7444214cdccd3a073c35a3f7050962c7bc3f880efaaa42",
+      "receiptResult": [
+        "outputAudit",
+        "pair-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-pair-editable-psd-merged-rgb",
+      "build": 948,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 pair mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "39f7cc39eb0aabaf2f7444214cdccd3a073c35a3f7050962c7bc3f880efaaa42",
+      "receiptResult": [
+        "outputAudit",
+        "pair-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-pair-all-psb-merged-rgb",
+      "build": 948,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 pair mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "All",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "8b8432cb2ccb95001943ba81ea335766a3ad4f41551d64a632ede1c9f28f8094",
+      "receiptResult": [
+        "outputAudit",
+        "pair-all-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-pair-all-psd-merged-rgb",
+      "build": 948,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 pair mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "All",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "8b8432cb2ccb95001943ba81ea335766a3ad4f41551d64a632ede1c9f28f8094",
+      "receiptResult": [
+        "outputAudit",
+        "pair-all-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-pair-1-psb-merged-rgb",
+      "build": 948,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 pair mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "1",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "f2e5fe94988f051468d204723a001d92ce50a3fbe40c5c894c4182ee918c7d09",
+      "receiptResult": [
+        "outputAudit",
+        "pair-1-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-pair-1-psd-merged-rgb",
+      "build": 948,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 pair mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "1",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "f2e5fe94988f051468d204723a001d92ce50a3fbe40c5c894c4182ee918c7d09",
+      "receiptResult": [
+        "outputAudit",
+        "pair-1-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-pair-2-psb-merged-rgb",
+      "build": 948,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 pair mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "2",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "5cdc5495d2de9b73ea6a4ea3d3c0941fcf8c4779159292626cc03bd14ece270e",
+      "receiptResult": [
+        "outputAudit",
+        "pair-2-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-pair-2-psd-merged-rgb",
+      "build": 948,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 pair mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "2",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "5cdc5495d2de9b73ea6a4ea3d3c0941fcf8c4779159292626cc03bd14ece270e",
+      "receiptResult": [
+        "outputAudit",
+        "pair-2-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-triple-editable-psb-merged-rgb",
+      "build": 948,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 triple mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "4d03f87feb44bec7c97489750944d53029cfb5b6bab8aa6e323f1f06bd99b7df",
+      "receiptResult": [
+        "outputAudit",
+        "triple-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-triple-editable-psd-merged-rgb",
+      "build": 948,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 triple mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "4d03f87feb44bec7c97489750944d53029cfb5b6bab8aa6e323f1f06bd99b7df",
+      "receiptResult": [
+        "outputAudit",
+        "triple-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-triple-all-psb-merged-rgb",
+      "build": 948,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 triple mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "All",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "500dae69620e644622b56537b8c716e236ad16c0143abf21088dc1b89bdc7ae8",
+      "receiptResult": [
+        "outputAudit",
+        "triple-all-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-triple-all-psd-merged-rgb",
+      "build": 948,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 triple mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "All",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "500dae69620e644622b56537b8c716e236ad16c0143abf21088dc1b89bdc7ae8",
+      "receiptResult": [
+        "outputAudit",
+        "triple-all-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-triple-1-psb-merged-rgb",
+      "build": 948,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 triple mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "1",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "cbb9af1cfdb2818973f90740e4375e3142ac51f9927b56460597a49f65b69bef",
+      "receiptResult": [
+        "outputAudit",
+        "triple-1-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-triple-1-psd-merged-rgb",
+      "build": 948,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 triple mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "1",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "cbb9af1cfdb2818973f90740e4375e3142ac51f9927b56460597a49f65b69bef",
+      "receiptResult": [
+        "outputAudit",
+        "triple-1-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-triple-2-psb-merged-rgb",
+      "build": 948,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 triple mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "2",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "ab5f29bdd2a07fc1699e78e805de3ac91e7c12b997debcf3d4a92d802b2a511f",
+      "receiptResult": [
+        "outputAudit",
+        "triple-2-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-triple-2-psd-merged-rgb",
+      "build": 948,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 triple mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "2",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "ab5f29bdd2a07fc1699e78e805de3ac91e7c12b997debcf3d4a92d802b2a511f",
+      "receiptResult": [
+        "outputAudit",
+        "triple-2-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-triple-3-psb-merged-rgb",
+      "build": 948,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 triple mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "3",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "2084491711d8953e2a0e4c5ad14b805783ac416d2402859f7761bfd900cc801d",
+      "receiptResult": [
+        "outputAudit",
+        "triple-3-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build948-triple-3-psd-merged-rgb",
+      "build": 948,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved the owned RGB8 pair in this editable or rasterized state.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned opaque RGB8 triple mask stack with a vector-only neighbor.",
+      "settings": {
+        "operation": "3",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_948.json",
+      "photoshopPSDSHA256": "2084491711d8953e2a0e4c5ad14b805783ac416d2402859f7761bfd900cc801d",
+      "receiptResult": [
+        "outputAudit",
+        "triple-3-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
     }
   ]
 }

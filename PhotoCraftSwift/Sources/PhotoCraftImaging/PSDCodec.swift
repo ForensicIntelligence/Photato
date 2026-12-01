@@ -1301,7 +1301,7 @@ public enum PSDCodec {
     let layerY: Int
     let pixels: Surface?
     let opacity: Int
-    let pixelMask: MaskSampler?
+    let mask: LayerMaskSampler?
 
     func alpha(x: Int, y: Int, in pixels: Surface) -> Int {
       let sample = Int((coveredPixel(x: x, y: y, in: pixels).a * 255).rounded())
@@ -1315,12 +1315,27 @@ public enum PSDCodec {
 
     private func coveredPixel(x: Int, y: Int, in pixels: Surface) -> Pixel {
       var source = pixels.pixel(x: x - layerX, y: y - layerY)
-      if let pixelMask {
-        let coverage = pixelMask.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5)
+      if let mask {
+        let coverage = mask.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5)
         source.a *= PixelDepth.u8.quantize(coverage)
       }
       return source
     }
+  }
+
+  /// A vector-only layer can contribute known alpha when its PSD stores the
+  /// unmodulated mask samples. An active path without those samples is ambiguous.
+  private static func hasKnownRecoveryMask(_ layer: Layer, in document: CraftDocument,
+    integerNormalRaster: Bool
+  ) -> Bool {
+    let properties = layer.effectiveMaskProperties
+    let pixel = properties.enabled ? layer.mask : nil
+    if let vector = layer.vectorMask, vector.enabled {
+      return integerNormalRaster && pixel == nil && vector.savedCoverage(in: document).map { $0.extent == nil } == true
+    }
+    guard let pixel else { return true }
+    return integerNormalRaster && pixel.depth == .u8 && layer.maskCoordinateTransform.mapsPixelGrid
+      && (properties.feather == 0 || properties.feather == 2.5)
   }
 
   /// Undo one rounded RGB8 source-over alpha step. An empty range marks a
@@ -1773,13 +1788,10 @@ public enum PSDCodec {
       guard bounds.x < window.x + window.width, bounds.x + bounds.width > window.x,
         bounds.y < window.y + window.height, bounds.y + bounds.height > window.y
       else { continue }
-      let properties = layer.effectiveMaskProperties
-      let hasPixelMask = properties.enabled && layer.mask != nil
-      guard layer.vectorMask?.enabled != true, !hasPixelMask || properties.feather == 0 || properties.feather == 2.5
-      else { return }
-      let overlap = try MergedAlphaOverlap(region: bounds, layerX: layer.x, layerY: layer.y, pixels: raster,
-        opacity: NormalLayerComposite.clippingOpacity(layer.opacity, depth: .u8),
-        pixelMask: hasPixelMask ? MaskSampler(layer: layer, canvasSize: (document.width, document.height)) : nil)
+      guard hasKnownRecoveryMask(layer, in: document, integerNormalRaster: true) else { return }
+      let mask = try LayerMaskSampler.make(layer: layer, document: document, pixelRegion: nil, vectorViewport: window)
+      let overlap = MergedAlphaOverlap(region: bounds, layerX: layer.x, layerY: layer.y, pixels: raster,
+        opacity: NormalLayerComposite.clippingOpacity(layer.opacity, depth: .u8), mask: mask)
       if index < firstIndex { below.append(overlap) }
       else if index < secondIndex { between.append(overlap) }
       else { above.append(overlap) }
@@ -2011,13 +2023,10 @@ public enum PSDCodec {
       guard bounds.x < window.x + window.width, bounds.x + bounds.width > window.x,
         bounds.y < window.y + window.height, bounds.y + bounds.height > window.y
       else { continue }
-      let mask = layer.effectiveMaskProperties
-      let hasPixelMask = mask.enabled && layer.mask != nil
-      guard layer.vectorMask?.enabled != true, !hasPixelMask || mask.feather == 0 || mask.feather == 2.5
-      else { return }
-      let sampler = try hasPixelMask ? MaskSampler(layer: layer, canvasSize: (document.width, document.height)) : nil
+      guard hasKnownRecoveryMask(layer, in: document, integerNormalRaster: true) else { return }
+      let mask = try LayerMaskSampler.make(layer: layer, document: document, pixelRegion: nil, vectorViewport: window)
       stack.append(.known(MergedAlphaOverlap(region: bounds, layerX: layer.x, layerY: layer.y, pixels: pixels,
-        opacity: NormalLayerComposite.clippingOpacity(layer.opacity, depth: .u8), pixelMask: sampler)))
+        opacity: NormalLayerComposite.clippingOpacity(layer.opacity, depth: .u8), mask: mask)))
     }
 
     let bytes = targets.map { storageBytes(width: $0.crop.width, height: $0.crop.height) }
@@ -2143,23 +2152,15 @@ public enum PSDCodec {
       let intersection = IntRect(x: left, y: top, width: min(bounds.x + bounds.width, right) - left,
         height: min(bounds.y + bounds.height, bottom) - top)
       if intersection.width > 0 && intersection.height > 0 {
-        let properties = other.effectiveMaskProperties
-        let activePixelMask = properties.enabled ? other.mask : nil
-        let knownPixelMask = activePixelMask.map {
-          integerNormalRaster && $0.depth == .u8 && other.maskCoordinateTransform.mapsPixelGrid
-            && (properties.feather == 0 || properties.feather == 2.5)
-        } ?? true
         let alphaIsKnown = other.blendMode == .normal && pixels.depth == .u8
-          && knownPixelMask && other.vectorMask?.enabled != true && other.video == nil
+          && hasKnownRecoveryMask(other, in: document, integerNormalRaster: integerNormalRaster) && other.video == nil
           && other.shape == nil && other.sourceProjection == nil
-        let pixelMask: MaskSampler? = if alphaIsKnown, activePixelMask != nil {
-          try MaskSampler(layer: other, canvasSize: (document.width, document.height))
-        } else {
-          nil
-        }
+        let mask = try alphaIsKnown
+          ? LayerMaskSampler.make(layer: other, document: document, pixelRegion: nil, vectorViewport: intersection)
+          : nil
         let overlap = MergedAlphaOverlap(region: intersection, layerX: other.x, layerY: other.y,
           pixels: alphaIsKnown ? pixels : nil, opacity: NormalLayerComposite.clippingOpacity(other.opacity, depth: .u8),
-          pixelMask: pixelMask)
+          mask: mask)
         if sibling < index { lowerOverlaps.append(overlap) }
         else { upperOverlaps.append(overlap) }
       }

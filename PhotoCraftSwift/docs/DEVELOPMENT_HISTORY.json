@@ -11885,6 +11885,13 @@
       "link": "DEVLOG.md#dev-step-947",
       "section_sha256": "8ca19eeaadd4f1be7db283cfd94e65c15d5c367dc3fbe149aafa5f4cb660bda6",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-948",
+      "title": "2026-11-30 \u2014 Step 948 \u2014 Retain vector-only coverage in neighboring layers",
+      "link": "DEVLOG.md#dev-step-948",
+      "section_sha256": "06de819fe560337be942f66e7040912a8a6a2f394d9ee5d353b754afce4b97ca",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14720,8 +14727,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "0ec6a2eee1e0fb5cc7ba2deaeddc04e83bf26175e489b34d16bb0fd6b1a093eb",
-      "bytes": 205903,
+      "sha256": "a33010f4c1aa1ee8a9bf8f5f171c41b310c5869dbfd1d497897f5ab1065ab7bd",
+      "bytes": 205898,
       "rolling_current_snapshot": false
     },
     {
@@ -17384,8 +17391,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "60797cda18570787211ac0f86b8f9e94db8cdafb389a7919d60b22c5b20a39d7",
-      "bytes": 249798,
+      "sha256": "b97a3dccd3a80c451ac780d01d205845baeacea6f0e6c767a67aa35eeb9c6951",
+      "bytes": 249769,
       "rolling_current_snapshot": false
     },
     {
@@ -17462,14 +17469,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "65323ec5117a5345f43ee342a3e1354deeeeece85e8442c26b409f33a50f3723",
-      "bytes": 1274179,
+      "sha256": "dc76da91dc27a122cfb0659b8df7006fdc709d94f61780234a8c8a42693b9ca5",
+      "bytes": 1275788,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "ad389155721d9862b0d35764c3738a8c73badee6724cc6451a59b80e838b7712",
-      "bytes": 5482117,
+      "sha256": "1e3c9e43058d08b5f938edae7a1e28feaed3fcf3e87b9ee26983792f23ee76d2",
+      "bytes": 5483707,
       "rolling_current_snapshot": false
     },
     {
@@ -20618,14 +20625,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "fab7d2c56d25e01da5b457febaabd954ad37f1fea29b6732c5d6dbae0e352c5b",
-      "bytes": 5391,
+      "sha256": "c387aec68641cb22b66722653437069bf656768f899a4cf51f2dec673b325883",
+      "bytes": 5438,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "0f382aa600f96ce35d1b9279011f3817d98a34967585dc92dc47aa957b4486aa",
-      "bytes": 301203,
+      "sha256": "62d0a24fb85361e542564b14d57c7c0dd31e810500aae9cef20197534521f5f6",
+      "bytes": 320799,
       "rolling_current_snapshot": false
     },
     {
@@ -26755,6 +26762,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_948.json",
+      "sha256": "c33df3a0116fcd7ab14c314ac1eef135482c3659ac7f9faefaad985b194844ac",
+      "bytes": 404254,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_948.md",
+      "sha256": "8f940d5de265387e0b1597b5d46ad302c5ee0f7e140e47a2ada6905ca4974dd4",
+      "bytes": 1250,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -27314,8 +27333,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "109b72e20591d9c53ca18d77f1d894876d78730196079da0669b2b4024a2a8a6",
-      "bytes": 552246,
+      "sha256": "5745935cdffe423411399e0bbe7862ad4771ce95aefb89322d3aea6b2e966725",
+      "bytes": 552429,
       "rolling_current_snapshot": false
     },
     {
@@ -29828,8 +29847,8 @@
     }
   ],
   "counts": {
-    "milestones": 947,
-    "evidence_files": 2520,
+    "milestones": 948,
+    "evidence_files": 2522,
     "logs": 0,
     "missing_explicit_references": 704
   }
