@@ -4,7 +4,7 @@ Build 893 registers 812 primary menu paths, 56 tools and 309 native API commands
 3,143 control constructions across 249 application files.
 Dynamic menus, conditional controls and supported settings still need reconciliation. [Inventory record](OUTPUT_CONTROL_INVENTORY_893.json)
 
-Build 952 matches merged colour and alpha in 60 reduced-opacity Pass Through PSD and PSB comparisons over transparent and translucent layers. Rasterized mask samples differ by up to one byte. The lowest agreement across affected mask samples is 99.790%.
+Build 953 matches merged colour and alpha in 60 PSD and PSB comparisons for covered, nested and successive Pass Through folders. Rasterized mask samples differ by up to one byte. The lowest agreement across affected mask samples is 99.809%.
 
 | Measured operation | Cases | Evidence |
 | --- | ---: | --- |
@@ -26,7 +26,7 @@ Build 952 matches merged colour and alpha in 60 reduced-opacity Pass Through PSD
 | Oblique RGB16 canvas rotation | 11 | Matching dimensions and remaining RGB16 sample differences, including eight line and impulse charts |
 
 Coverage still needs the context-dependent settings, additional formats and the two API entry points wherever supported.
-[Build 952 qualification](SOURCE_PUBLICATION_952.md) · [Build 951 qualification](SOURCE_PUBLICATION_951.md) · [Build 950 qualification](SOURCE_PUBLICATION_950.md) · [Build 948 qualification](SOURCE_PUBLICATION_948.md) · [Build 947 qualification](SOURCE_PUBLICATION_947.md) · [Build 946 qualification](SOURCE_PUBLICATION_946.md) · [Build 945 qualification](SOURCE_PUBLICATION_945.md) · [Build 940 qualification](SOURCE_PUBLICATION_940.md) · [Build 937 qualification](SOURCE_PUBLICATION_937.md) · [Build 934 qualification](SOURCE_PUBLICATION_934.md) · [Build 931 qualification](SOURCE_PUBLICATION_931.md) · [Rotation comparison](ROTATION_REFERENCE_METHODS_897.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
+[Build 953 qualification](SOURCE_PUBLICATION_953.md) · [Build 952 qualification](SOURCE_PUBLICATION_952.md) · [Build 951 qualification](SOURCE_PUBLICATION_951.md) · [Build 950 qualification](SOURCE_PUBLICATION_950.md) · [Build 948 qualification](SOURCE_PUBLICATION_948.md) · [Build 947 qualification](SOURCE_PUBLICATION_947.md) · [Build 946 qualification](SOURCE_PUBLICATION_946.md) · [Build 945 qualification](SOURCE_PUBLICATION_945.md) · [Build 940 qualification](SOURCE_PUBLICATION_940.md) · [Build 937 qualification](SOURCE_PUBLICATION_937.md) · [Build 934 qualification](SOURCE_PUBLICATION_934.md) · [Build 931 qualification](SOURCE_PUBLICATION_931.md) · [Rotation comparison](ROTATION_REFERENCE_METHODS_897.md) · [Recorded cases](OUTPUT_PARITY_CASES.json)
 
 ## Acceptance
 

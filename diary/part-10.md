@@ -1,17 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-11.md) · [Next page](part-09.md)
 
-## 2026-11-30 — Step 909 — Keep close Free Transform previews sharp on large canvases
-
-Free Transform now draws the visible region of eligible large RGB raster documents when zoomed in. Pan, zoom and window resizing update the view while the original pixels remain available for the final commit.
-
-The native test moved a raster stamp on a 300,000 × 300,000 canvas and matched the committed display after changes to pan, zoom and viewport size. A separate test compared 36,540 displayed pixels across axis scaling, affine rotation, perspective and three interpolators. Five retained Photoshop desktop scale comparisons also reproduced all 27,385 editable RGBA pixels and layer bounds on both architectures.
-
-Both architectures passed 847 selected tests. The output audit recorded 100 passes and 31 cases below the threshold. The signed Universal macOS 14+ package passed verification and offscreen launch on both architectures. SHA-256 d883e65458ce56fcf166418cc943f5e79de4ae81d7d0ad995ee448d04dbe8eaa.
-
-**Development progress.** 24d 17h 14m 54s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-909) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_909.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
 ## 2026-11-30 — Step 908 — Scale edited sparse layers at the maximum document size
 
 Free Transform can resample eligible nonuniform RGB8 layers at 300,000 pixels per side. The tiled Bicubic path preserves the implicit fill and the edited tiles, including transparent areas across tile boundaries. The native layer and Photato API commit use the same sampler.
@@ -1291,5 +1279,19 @@ Xcode built the app. All six focused core tests passed. The new test covers RGB1
 Dehaze still has a 36-megapixel limit in this build. The maximum RAW sensor dimensions depend on the Apple decoder.
 
 [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-803) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_803.md).
+
+## 2026-11-28 — Step 802 — Sharpen and reduce noise in full-size Camera Raw images
+
+The Camera Raw Detail controls can sharpen and reduce luminance and color noise in eligible images above 36 megapixels. The app filters native Float32 scratch planes on disk, using the same edge handling as the dense renderer.
+
+An offscreen run through the RAW development command processed the owned 8,192 × 5,120 DNG with all three Detail controls into 10,240 mapped tiles. Five inspected RGB samples changed, including adjacent rows across a band boundary. The sampled alpha and all source-file bytes were retained. Apple Silicon Release processed the adjustments in 23.46 seconds and reproduced every inspected Debug sample.
+
+The exact comparisons use Photato’s dense renderer as the reference. Adobe comparison remains open.
+
+Xcode built the app. All five focused core tests passed. The new cases compare filter-stage Float32 words and every stored sample of the RGB16 and linear Float32 result. Both optimized architectures passed all 384 selected cases, including authenticated capability discovery. Intel ran under Rosetta. Both signed Universal slices rendered offscreen.
+
+Shadows, highlights, clarity, texture and dehaze still use the 36-megapixel limit. The source must be supported at full size by the Apple decoder. Adobe output sharpening is separate from the Detail Sharpening control.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-802) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_802.md).
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-11.md) · [Next page](part-09.md)

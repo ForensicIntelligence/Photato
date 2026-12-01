@@ -250,7 +250,7 @@ enum PSDAuxiliaryChannels {
       if let passThrough, try passThrough.hasOpaqueBackdrop() {
         return false
       }
-      if passThrough?.attenuation == nil, Renderer.usesIntegerNormalRasterComposite(stack),
+      if passThrough?.hasGroupOpacity != true, Renderer.usesIntegerNormalRasterComposite(stack),
         let bottom = stack.layers.first(where: { $0.visible && $0.opacity > 0 }),
         NormalLayerComposite.clippingOpacity(bottom.opacity, depth: .u8) == 255,
         bottom.x == 0, bottom.y == 0, bottom.mask == nil, bottom.vectorMask?.enabled != true,

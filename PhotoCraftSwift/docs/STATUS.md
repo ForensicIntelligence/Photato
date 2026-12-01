@@ -1,3 +1,5 @@
+> **Source checkpoint 953.** Photato preserves editable masks in reduced-opacity Pass Through folders beneath other layers and in nested or successive folders. [Qualification](SOURCE_PUBLICATION_953.md)
+
 > **Source checkpoint 952.** Photato preserves editable masks in reduced-opacity Pass Through folders over translucent layers and transparency. [Qualification](SOURCE_PUBLICATION_952.md)
 
 > **Source checkpoint 951.** Photato preserves editable masks in reduced-opacity Pass Through folders over opaque layers. [Qualification](SOURCE_PUBLICATION_951.md)

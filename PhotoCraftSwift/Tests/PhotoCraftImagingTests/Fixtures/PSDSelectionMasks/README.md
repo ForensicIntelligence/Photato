@@ -144,3 +144,5 @@ Photoshop 27.2.0 saved the same owned nested RGB8 Pass Through folder over an op
 | Adobe-Group-Opacity-Rasterized-All-80Percent.psd | `22a67877c7efbb33a0f752840bf82429c2d12afcdd624c5b82289415ac01ddd2` |
 
 Build 952 adds six owned Photoshop 27.2.0 references with a Pass Through folder at 33%, 57%, and 80%. The `Translucent` variant uses a varying-alpha root layer. The `Transparent` variant hides that root. Photoshop saved each editable source and the corresponding all-vector-masks-rasterized document with the same layer structure.
+
+Build 953 adds six owned Photoshop 27.2.0 sources with a translated top raster above the Pass Through folder. The editable and all-mask rasterized references include a hidden root, a varying-alpha root, a second attenuated folder nested inside the first, and an attenuated folder above its sibling.

@@ -997,8 +997,11 @@ extension PSDSelectionMaskTests {
       let editable = label == "57Percent" ? "Adobe-Group-ReducedOpacity" : "Adobe-Group-Opacity-\(label)"
       let source = try PSDCodec.readPaged(Data(contentsOf: fixtures.appendingPathComponent(editable + ".psd")))
       let stack = try XCTUnwrap(Renderer.passThroughRGB8RasterStack(source))
-      let attenuation = try XCTUnwrap(stack.attenuation)
-      XCTAssertEqual(attenuation.opacity, opacity)
+      let opacities = stack.operations.compactMap { operation -> Int? in
+        if case .endGroup(let attenuation) = operation { return attenuation.opacity }
+        return nil
+      }
+      XCTAssertEqual(opacities, [opacity])
       XCTAssertTrue(try stack.hasOpaqueBackdrop())
       let targets = source.layers.filter { $0.vectorMask?.importedCoverage?.extent != nil }
       XCTAssertEqual(targets.count, 3)
@@ -1048,7 +1051,7 @@ extension PSDSelectionMaskTests {
         let source = try PSDCodec.readPaged(input)
         let stack = try XCTUnwrap(Renderer.passThroughRGB8RasterStack(source))
         XCTAssertFalse(try stack.hasOpaqueBackdrop())
-        XCTAssertNotNil(stack.attenuation)
+        XCTAssertTrue(stack.hasGroupOpacity)
         let ids = source.layers.compactMap { layer in
           layer.vectorMask?.importedCoverage?.extent != nil ? layer.id : nil
         }
@@ -1068,6 +1071,41 @@ extension PSDSelectionMaskTests {
             XCTAssertTrue(try mergedRGB8(output, format: format, width: source.width, height: source.height,
               channels: 4) == reference, "\(label) \(format) merged RGBA")
           }
+        }
+      }
+    }
+  }
+
+  func testCoveredNestedAndSerialPassThroughFoldersRetainMergedAlpha() throws {
+    let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks")
+    let cases = ["CoveredTranslucent33", "CoveredTranslucent57", "CoveredTranslucent80",
+      "CoveredTransparent57", "Nested57", "Serial57"]
+    for label in cases {
+      let editable = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-Group-Opacity-\(label).psd"))
+      let rasterized = try Data(contentsOf: fixtures.appendingPathComponent(
+        "Adobe-Group-Opacity-Rasterized-All-\(label).psd"))
+      let source = try PSDCodec.readPaged(editable)
+      let restored = try NativeArchive.decode(NativeArchive.encode(source))
+      let groupCount = label == "Serial57" ? 3 : 2
+      XCTAssertEqual(restored, source)
+      XCTAssertEqual(source.layers.filter(\.isGroup).count, groupCount)
+      let ids = source.layers.compactMap { layer in
+        layer.vectorMask?.importedCoverage?.extent != nil ? layer.id : nil
+      }
+      XCTAssertEqual(ids.count, 3)
+      var edited = restored
+      try VectorRasterizer.rasterizeMasks(in: edited, layerIDs: Set(ids)).apply(to: &edited)
+      XCTAssertEqual(edited.layers.map(\.parentID), source.layers.map(\.parentID))
+      XCTAssertEqual(edited.layers.filter(\.isGroup), source.layers.filter(\.isGroup))
+      for (document, adobe) in [(restored, editable), (edited, rasterized)] {
+        let reference = try mergedRGB8(adobe, format: .psd, width: source.width, height: source.height, channels: 4)
+        for format in [PSDFileFormat.psd, .psb] {
+          let output = try PSDCodec.writeRasterLayers(document, compression: .raw, format: format,
+            compositeCompression: format == .psb ? .zipPrediction : .raw)
+          XCTAssertEqual(Int(output[13]), 4)
+          XCTAssertTrue(try mergedRGB8(output, format: format, width: source.width, height: source.height,
+            channels: 4) == reference, "\(label) \(format) merged RGBA")
         }
       }
     }

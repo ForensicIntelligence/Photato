@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 952.** Preserve merged colour and alpha over transparent and translucent backdrops. [Qualification](docs/SOURCE_PUBLICATION_952.md).
+**Source checkpoint 953.** Preserve merged colour and alpha in covered, nested and successive Pass Through folders. [Qualification](docs/SOURCE_PUBLICATION_953.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

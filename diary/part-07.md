@@ -1,11 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## Source update — 9 November 2026 UTC, build 515
-
-Original artboard projects now open with editable bounds, backgrounds, presets and children. Reframing/export preserves saved source appearances. All 46 selected tests and all 10 new methods pass in Debug, optimized Apple Silicon and translated Intel. Native Properties, Cancel, history, Save As/reopen and normal Quit pass, as do universal static checks. Full I03, editable PSD/PSB artboard interchange and earlier failures remain open.
-
-[515 — Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-515) · [Workflow/API](../PhotoCraftSwift/docs/PCRAFT_ARTBOARDS.md) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_515.md).
-
 ## Source update — 9 November 2026 UTC, build 514
 
 Auto-Blend now keeps visible editable source layers when seamless blending is enabled and transparent-area fill is off. Photomerge also retains the photograph names. Fill adds a merged layer; translucent sources still use the documented isolation fallback.
@@ -123,13 +117,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:952 -->
+<!-- current-status-step:953 -->
 
-Photato preserves editable masks in reduced-opacity Pass Through folders over translucent layers and transparency.
+Photato preserves editable masks in reduced-opacity Pass Through folders beneath other layers and in nested or successive folders.
 
-Both Mac architectures matched all 23,240 merged colour and alpha pixels in each of 60 Photoshop PSD and PSB comparisons. The samples cover opacity at 33%, 57%, and 80%, with each of the three child masks rasterized separately and together.
+Both Mac architectures matched all 23,240 merged colour and alpha pixels in each of 60 Photoshop PSD and PSB comparisons. The samples cover a partially transparent top raster, hidden and translucent backdrops, and nested or successive opacity scopes.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-952) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_952.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-953) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_953.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1287,5 +1281,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 950 | [Preserve editable masks in nested Pass Through folders](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-950) |
 | 2026-11-30 | 951 | [Preserve editable masks at reduced folder opacity](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-951) |
 | 2026-11-30 | 952 | [Keep folder masks editable over transparency](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-952) |
+| 2026-11-30 | 953 | [Preserve folder opacity beneath other layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-953) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **952** · The 10 most recent entries, newest first.
+Source build **953** · The 10 most recent entries, newest first.
+
+## 2026-11-30 — Step 953 — Preserve folder opacity beneath other layers
+
+Photato preserves editable masks in reduced-opacity Pass Through folders beneath other layers and in nested or successive folders.
+
+Both Mac architectures matched all 23,240 merged colour and alpha pixels in each of 60 Photoshop PSD and PSB comparisons. The samples cover a partially transparent top raster, hidden and translucent backdrops, and nested or successive opacity scopes.
+
+The affected child-mask regions matched at least 99.809%. Individual differences are at most one byte. The group-end visibility flag and exact editable mask samples remain open in this build.
+
+Both optimized Mac slices passed 926 selected checks. The signed Universal macOS 14+ app passed both offscreen launch checks. The ZIP SHA-256 is `273242c547914cf56bbe758102cff4e10628a782447f644b9ba1ca97007ab130`.
+
+**Development progress.** 25d 5h 40m 53s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-953) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_953.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-11-30 — Step 952 — Keep folder masks editable over transparency
 
@@ -113,11 +127,5 @@ Both optimized Mac slices passed 913 selected checks. The signed Universal macOS
 ## 2026-11-30 — Step 944 — Read saved mask coverage over opaque backgrounds
 
 Recover coverage from three-channel Photoshop previews with a proven opaque backdrop. Keep named alpha channels and restore merged transparency if the backdrop is hidden. Both independent optimized replays matched the saved pixels. The broader Intel test hit the same Workflow Guide check.
-
-[Build 945 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_945.md).
-
-## 2026-11-30 — Step 943 — Match filtered pixel masks in layered RGB8 output
-
-Use translated RGB8 pixel-mask coverage after density and feather. Both independent optimized replays matched the merged reference. The broader Intel test had a Workflow Guide popup failure. It passed three isolated reruns on the same binary.
 
 [Build 945 qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_945.md).

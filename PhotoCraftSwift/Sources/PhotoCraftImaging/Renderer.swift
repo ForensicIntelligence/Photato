@@ -132,7 +132,6 @@ public enum Renderer {
 
   struct RGB8PassThroughStack {
     struct Attenuation {
-      let firstGroupedLayer: Int
       let opacity: Int
 
       func backdropAlpha(_ before: Pixel) -> Int {
@@ -155,57 +154,65 @@ public enum Renderer {
       }
     }
 
+    enum Operation {
+      case rasters(Range<Int>)
+      case beginGroup
+      case endGroup(Attenuation)
+    }
+
     let document: CraftDocument
     let indices: [Int]
-    let attenuation: Attenuation?
+    let operations: [Operation]
+
+    var hasGroupOpacity: Bool {
+      operations.contains { if case .beginGroup = $0 { return true }; return false }
+    }
 
     func hasOpaqueBackdrop() throws -> Bool {
-      guard let attenuation, attenuation.firstGroupedLayer > 0, let first = document.layers.first else { return false }
+      guard hasGroupOpacity, case .rasters = operations.first, let first = document.layers.first else { return false }
       return try RGB32NormalRenderer.hasOpaqueBase(first, document: document)
     }
   }
 
-  /// Project Pass Through groups onto ordered RGB8 raster inputs, retaining the
-  /// final folder's separate opacity stage when there is one.
+  /// Keep each attenuated Pass Through group's entrance and exit in the same
+  /// order as its projected RGB8 raster layers.
   static func passThroughRGB8RasterStack(_ document: CraftDocument) -> RGB8PassThroughStack? {
     guard document.depth == .u8, document.colorMode == .rgb,
       document.restrictedMode == nil, document.inkMode == nil, document.videoTimeline == nil,
       document.layers.contains(where: \.isGroup)
     else { return nil }
-    // Parents follow their children in the validated bottom-to-top ordering.
-    let terminal = document.layers.last { $0.parentID == nil && $0.visible && $0.opacity > 0 }
-    var hiddenGroups = Set<UUID>()
-    var terminalGroups = Set<UUID>()
-    var terminalLeafCount = 0
-    var terminalOpacity: Int?
+    let children = Dictionary(grouping: document.layers.indices) { document.layers[$0].parentID }
     var indices: [Int] = []
-    for index in document.layers.indices.reversed() {
-      let layer = document.layers[index]
-      let hidden = !layer.visible || layer.opacity <= 0 || layer.parentID.map(hiddenGroups.contains) == true
-      if hidden {
-        if layer.isGroup { hiddenGroups.insert(layer.id) }
-        continue
-      }
-      guard !layer.isClipped, layer.video == nil else { return nil }
-      let insideTerminal = layer.parentID.map(terminalGroups.contains) == true
-      if let group = layer.group {
-        guard group.passThrough, group.artboard == nil, group.frame == nil,
-          layer.mask == nil, layer.vectorMask == nil, layer.style == nil, layer.affine == nil,
-          layer.warp == nil, layer.smartFilters == nil, layer.smartObject == nil
-        else { return nil }
-        if layer.opacity != 1 {
-          guard layer.id == terminal?.id else { return nil }
-          terminalOpacity = NormalLayerComposite.clippingOpacity(layer.opacity, depth: .u8)
-          terminalGroups.insert(layer.id)
-        } else if insideTerminal {
-          terminalGroups.insert(layer.id)
+    var operations: [RGB8PassThroughStack.Operation] = []
+    func collect(_ parent: UUID?) -> Bool {
+      for index in children[parent] ?? [] {
+        let layer = document.layers[index]
+        guard layer.visible, layer.opacity > 0 else { continue }
+        guard !layer.isClipped, layer.video == nil else { return false }
+        if let group = layer.group {
+          guard group.passThrough, group.artboard == nil, group.frame == nil,
+            layer.mask == nil, layer.vectorMask == nil, layer.style == nil, layer.affine == nil,
+            layer.warp == nil, layer.smartFilters == nil, layer.smartObject == nil
+          else { return false }
+          if layer.opacity != 1 { operations.append(.beginGroup) }
+          guard collect(layer.id) else { return false }
+          if layer.opacity != 1 {
+            let opacity = NormalLayerComposite.clippingOpacity(layer.opacity, depth: .u8)
+            operations.append(.endGroup(.init(opacity: opacity)))
+          }
+        } else {
+          let position = indices.count
+          indices.append(index)
+          if case .rasters(let range) = operations.last {
+            operations[operations.count - 1] = .rasters(range.lowerBound..<(position + 1))
+          } else {
+            operations.append(.rasters(position..<(position + 1)))
+          }
         }
-      } else {
-        if insideTerminal { terminalLeafCount += 1 }
-        indices.append(index)
       }
+      return true
     }
-    indices.reverse()
+    guard collect(nil) else { return nil }
     var projected = document
     projected.layers = indices.map { index in
       var layer = document.layers[index]
@@ -214,10 +221,7 @@ public enum Renderer {
     }
     projected.activeLayerID = projected.layers.last?.id
     guard usesIntegerNormalRasterComposite(projected) else { return nil }
-    let attenuation = terminalOpacity.map {
-      RGB8PassThroughStack.Attenuation(firstGroupedLayer: indices.count - terminalLeafCount, opacity: $0)
-    }
-    return .init(document: projected, indices: indices, attenuation: attenuation)
+    return .init(document: projected, indices: indices, operations: operations)
   }
 
   static func compositeIntegerNormalRaster(backdrop: Pixel, source: Pixel, opacity: Float, depth: PixelDepth) -> Pixel {
@@ -431,18 +435,26 @@ public enum Renderer {
           "This grouped document exceeds the current CPU compositing memory budget.")
       }
       if inputTarget == nil, videoTransitions == nil, let stack = passThroughRGB8RasterStack(d) {
-        if let attenuation = stack.attenuation {
-          let layers = stack.document.layers
-          let before = try compositeFlat(Array(layers.prefix(attenuation.firstGroupedLayer)),
-            in: stack.document, over: output, region: region, facts: facts)
-          let after = try compositeFlat(Array(layers.dropFirst(attenuation.firstGroupedLayer)),
-            in: stack.document, over: before, region: region, facts: facts)
-          return try before.compositingPixels(in: region) { x, y, lower in
-            attenuation.apply(before: lower, after: after.pixel(x: x, y: y))
-          }
-        } else {
+        guard stack.hasGroupOpacity else {
           return try compositePrepared(stack.document, region: region, facts: facts, forLayerOutput: forLayerOutput)
         }
+        var backdrops: [Surface] = []
+        for operation in stack.operations {
+          switch operation {
+          case .rasters(let indices):
+            output = try compositeFlat(Array(stack.document.layers[indices]), in: stack.document,
+              over: output, region: region, facts: facts)
+          case .beginGroup:
+            backdrops.append(output)
+          case .endGroup(let attenuation):
+            let before = backdrops.removeLast()
+            let after = output
+            output = try before.compositingPixels(in: region) { x, y, lower in
+              attenuation.apply(before: lower, after: after.pixel(x: x, y: y))
+            }
+          }
+        }
+        return output
       }
       if inputTarget == nil, videoTransitions == nil,
         let linear = try RGB32HierarchyRenderer.composite(d, region: region, facts: facts, emptySample: emptySample)
