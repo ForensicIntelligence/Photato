@@ -112,8 +112,8 @@ extension PSDMaskExport {
     let isRaster: Bool
     if case .raster = layer.content { isRaster = true } else { isRaster = false }
     if (isRaster || layer.group?.passThrough == true), let vector, vector.enabled, vector.linked,
-      let generated = vector.savedCoverage(in: document) ?? rectangle, generated.outside == 0,
-      let mask, mask.depth == .u8,
+      let generated = vector.savedCoverage(in: document) ?? rectangle,
+      !isRaster || generated.outside == 0, let mask, mask.depth == .u8,
       flags == 0, !isRaster || (properties.density == 1 && properties.feather == 0),
       let combined = try (isRaster
         ? userSamples.flatMap { try rectangularSelectionCoverage($0, atX: x, y: y,
@@ -199,7 +199,23 @@ extension PSDMaskExport {
     let empty = IntRect(x: 0, y: 0, width: 0, height: 0)
     guard let user else {
       if outside == 0 { return (empty, nil) }
+      guard vector.outside == 0 else { return nil }
       return (IntRect(x: vector.x, y: vector.y, width: width, height: height), vector.samples)
+    }
+    if vector.outside == 1 {
+      // An inverted vector mask can reveal pixels past its stored rectangle.
+      // The black raster exterior is the only limit on the product.
+      guard outside == 0 else { return nil }
+      let bounds = IntRect(x: x, y: y, width: user.width, height: user.height)
+      let overlap = IntRect(x: vector.x - x, y: vector.y - y, width: width, height: height)
+        .clipped(toWidth: user.width, height: user.height)
+      let result = try user.compositingPixels(in: overlap) { column, row, sample in
+        guard sample.r != 0 else { return nil }
+        let v = vector.samples.pixel(x: x + column - vector.x, y: y + row - vector.y).r
+        let coverage = PixelDepth.u8.quantize(sample.r * v)
+        return Pixel(coverage, coverage, coverage)
+      }
+      return (bounds, result)
     }
     let whole = IntRect(x: 0, y: 0, width: width, height: height)
     let stored: IntRect

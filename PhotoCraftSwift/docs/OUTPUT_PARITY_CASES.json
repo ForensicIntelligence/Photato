@@ -36116,6 +36116,2566 @@
         "touchinglive-imported-editable-psd-merged-alpha"
       ],
       "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-frame-generated-baked-psb-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting Frame.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "d82990ff0210f36c9f7883ed57745b6f07c30637344988b88bcc9aa18a6481d0",
+      "receiptResult": [
+        "outputAudit",
+        "frame-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-frame-generated-baked-psb-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting Frame.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "d82990ff0210f36c9f7883ed57745b6f07c30637344988b88bcc9aa18a6481d0",
+      "receiptResult": [
+        "outputAudit",
+        "frame-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-frame-generated-baked-psd-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting Frame.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "d82990ff0210f36c9f7883ed57745b6f07c30637344988b88bcc9aa18a6481d0",
+      "receiptResult": [
+        "outputAudit",
+        "frame-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-frame-generated-baked-psd-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting Frame.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "d82990ff0210f36c9f7883ed57745b6f07c30637344988b88bcc9aa18a6481d0",
+      "receiptResult": [
+        "outputAudit",
+        "frame-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-frame-generated-editable-psb-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting Frame.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "c68c0ddfb6991946c7364b02b85cc24668ffdb312a495986155abe6575557afa",
+      "receiptResult": [
+        "outputAudit",
+        "frame-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-frame-generated-editable-psb-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting Frame.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "c68c0ddfb6991946c7364b02b85cc24668ffdb312a495986155abe6575557afa",
+      "receiptResult": [
+        "outputAudit",
+        "frame-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-frame-generated-editable-psd-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting Frame.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "c68c0ddfb6991946c7364b02b85cc24668ffdb312a495986155abe6575557afa",
+      "receiptResult": [
+        "outputAudit",
+        "frame-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-frame-generated-editable-psd-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting Frame.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "c68c0ddfb6991946c7364b02b85cc24668ffdb312a495986155abe6575557afa",
+      "receiptResult": [
+        "outputAudit",
+        "frame-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-frame-imported-baked-psb-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting Frame.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "d82990ff0210f36c9f7883ed57745b6f07c30637344988b88bcc9aa18a6481d0",
+      "receiptResult": [
+        "outputAudit",
+        "frame-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-frame-imported-baked-psb-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting Frame.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "d82990ff0210f36c9f7883ed57745b6f07c30637344988b88bcc9aa18a6481d0",
+      "receiptResult": [
+        "outputAudit",
+        "frame-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-frame-imported-baked-psd-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting Frame.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "d82990ff0210f36c9f7883ed57745b6f07c30637344988b88bcc9aa18a6481d0",
+      "receiptResult": [
+        "outputAudit",
+        "frame-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-frame-imported-baked-psd-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting Frame.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "d82990ff0210f36c9f7883ed57745b6f07c30637344988b88bcc9aa18a6481d0",
+      "receiptResult": [
+        "outputAudit",
+        "frame-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-frame-imported-editable-psb-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting Frame.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "c68c0ddfb6991946c7364b02b85cc24668ffdb312a495986155abe6575557afa",
+      "receiptResult": [
+        "outputAudit",
+        "frame-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-frame-imported-editable-psb-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting Frame.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "c68c0ddfb6991946c7364b02b85cc24668ffdb312a495986155abe6575557afa",
+      "receiptResult": [
+        "outputAudit",
+        "frame-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-frame-imported-editable-psd-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting Frame.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "c68c0ddfb6991946c7364b02b85cc24668ffdb312a495986155abe6575557afa",
+      "receiptResult": [
+        "outputAudit",
+        "frame-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-frame-imported-editable-psd-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting Frame.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "c68c0ddfb6991946c7364b02b85cc24668ffdb312a495986155abe6575557afa",
+      "receiptResult": [
+        "outputAudit",
+        "frame-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-framepaired-generated-baked-psb-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FramePaired.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "560a07af1ce7ef6367d3887e7768b6823c146fbe56818f2bc84a5621755d4b03",
+      "receiptResult": [
+        "outputAudit",
+        "framepaired-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-framepaired-generated-baked-psb-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FramePaired.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "560a07af1ce7ef6367d3887e7768b6823c146fbe56818f2bc84a5621755d4b03",
+      "receiptResult": [
+        "outputAudit",
+        "framepaired-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-framepaired-generated-baked-psd-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FramePaired.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "560a07af1ce7ef6367d3887e7768b6823c146fbe56818f2bc84a5621755d4b03",
+      "receiptResult": [
+        "outputAudit",
+        "framepaired-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-framepaired-generated-baked-psd-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FramePaired.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "560a07af1ce7ef6367d3887e7768b6823c146fbe56818f2bc84a5621755d4b03",
+      "receiptResult": [
+        "outputAudit",
+        "framepaired-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-framepaired-generated-editable-psb-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FramePaired.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "60d4697de7d76b8eb4cdad1a016ee90348b797803aff3604f0ac708e8f9c5247",
+      "receiptResult": [
+        "outputAudit",
+        "framepaired-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-framepaired-generated-editable-psb-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FramePaired.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "60d4697de7d76b8eb4cdad1a016ee90348b797803aff3604f0ac708e8f9c5247",
+      "receiptResult": [
+        "outputAudit",
+        "framepaired-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-framepaired-generated-editable-psd-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FramePaired.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "60d4697de7d76b8eb4cdad1a016ee90348b797803aff3604f0ac708e8f9c5247",
+      "receiptResult": [
+        "outputAudit",
+        "framepaired-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-framepaired-generated-editable-psd-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FramePaired.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "60d4697de7d76b8eb4cdad1a016ee90348b797803aff3604f0ac708e8f9c5247",
+      "receiptResult": [
+        "outputAudit",
+        "framepaired-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-framepaired-imported-baked-psb-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FramePaired.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "560a07af1ce7ef6367d3887e7768b6823c146fbe56818f2bc84a5621755d4b03",
+      "receiptResult": [
+        "outputAudit",
+        "framepaired-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-framepaired-imported-baked-psb-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FramePaired.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "560a07af1ce7ef6367d3887e7768b6823c146fbe56818f2bc84a5621755d4b03",
+      "receiptResult": [
+        "outputAudit",
+        "framepaired-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-framepaired-imported-baked-psd-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FramePaired.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "560a07af1ce7ef6367d3887e7768b6823c146fbe56818f2bc84a5621755d4b03",
+      "receiptResult": [
+        "outputAudit",
+        "framepaired-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-framepaired-imported-baked-psd-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FramePaired.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "560a07af1ce7ef6367d3887e7768b6823c146fbe56818f2bc84a5621755d4b03",
+      "receiptResult": [
+        "outputAudit",
+        "framepaired-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-framepaired-imported-editable-psb-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FramePaired.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "60d4697de7d76b8eb4cdad1a016ee90348b797803aff3604f0ac708e8f9c5247",
+      "receiptResult": [
+        "outputAudit",
+        "framepaired-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-framepaired-imported-editable-psb-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FramePaired.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "60d4697de7d76b8eb4cdad1a016ee90348b797803aff3604f0ac708e8f9c5247",
+      "receiptResult": [
+        "outputAudit",
+        "framepaired-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-framepaired-imported-editable-psd-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FramePaired.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "60d4697de7d76b8eb4cdad1a016ee90348b797803aff3604f0ac708e8f9c5247",
+      "receiptResult": [
+        "outputAudit",
+        "framepaired-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-framepaired-imported-editable-psd-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting FramePaired.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "60d4697de7d76b8eb4cdad1a016ee90348b797803aff3604f0ac708e8f9c5247",
+      "receiptResult": [
+        "outputAudit",
+        "framepaired-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertoffcanvas-generated-baked-psb-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertOffCanvas.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "25ee523907218f154512d6454ba3da725f52711fcedfbb5165a37899019aff1a",
+      "receiptResult": [
+        "outputAudit",
+        "invertoffcanvas-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertoffcanvas-generated-baked-psb-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertOffCanvas.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "25ee523907218f154512d6454ba3da725f52711fcedfbb5165a37899019aff1a",
+      "receiptResult": [
+        "outputAudit",
+        "invertoffcanvas-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertoffcanvas-generated-baked-psd-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertOffCanvas.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "25ee523907218f154512d6454ba3da725f52711fcedfbb5165a37899019aff1a",
+      "receiptResult": [
+        "outputAudit",
+        "invertoffcanvas-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertoffcanvas-generated-baked-psd-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertOffCanvas.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "25ee523907218f154512d6454ba3da725f52711fcedfbb5165a37899019aff1a",
+      "receiptResult": [
+        "outputAudit",
+        "invertoffcanvas-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertoffcanvas-generated-editable-psb-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertOffCanvas.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "dc3ba5136f873d2f2e06d6419f2b0f679e8a51d4d34d9ae0ddbc8f1f5b124eb6",
+      "receiptResult": [
+        "outputAudit",
+        "invertoffcanvas-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertoffcanvas-generated-editable-psb-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertOffCanvas.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "dc3ba5136f873d2f2e06d6419f2b0f679e8a51d4d34d9ae0ddbc8f1f5b124eb6",
+      "receiptResult": [
+        "outputAudit",
+        "invertoffcanvas-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertoffcanvas-generated-editable-psd-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertOffCanvas.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "dc3ba5136f873d2f2e06d6419f2b0f679e8a51d4d34d9ae0ddbc8f1f5b124eb6",
+      "receiptResult": [
+        "outputAudit",
+        "invertoffcanvas-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertoffcanvas-generated-editable-psd-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertOffCanvas.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "dc3ba5136f873d2f2e06d6419f2b0f679e8a51d4d34d9ae0ddbc8f1f5b124eb6",
+      "receiptResult": [
+        "outputAudit",
+        "invertoffcanvas-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertoffcanvas-imported-baked-psb-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertOffCanvas.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "25ee523907218f154512d6454ba3da725f52711fcedfbb5165a37899019aff1a",
+      "receiptResult": [
+        "outputAudit",
+        "invertoffcanvas-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertoffcanvas-imported-baked-psb-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertOffCanvas.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "25ee523907218f154512d6454ba3da725f52711fcedfbb5165a37899019aff1a",
+      "receiptResult": [
+        "outputAudit",
+        "invertoffcanvas-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertoffcanvas-imported-baked-psd-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertOffCanvas.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "25ee523907218f154512d6454ba3da725f52711fcedfbb5165a37899019aff1a",
+      "receiptResult": [
+        "outputAudit",
+        "invertoffcanvas-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertoffcanvas-imported-baked-psd-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertOffCanvas.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "25ee523907218f154512d6454ba3da725f52711fcedfbb5165a37899019aff1a",
+      "receiptResult": [
+        "outputAudit",
+        "invertoffcanvas-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertoffcanvas-imported-editable-psb-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertOffCanvas.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "dc3ba5136f873d2f2e06d6419f2b0f679e8a51d4d34d9ae0ddbc8f1f5b124eb6",
+      "receiptResult": [
+        "outputAudit",
+        "invertoffcanvas-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertoffcanvas-imported-editable-psb-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertOffCanvas.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "dc3ba5136f873d2f2e06d6419f2b0f679e8a51d4d34d9ae0ddbc8f1f5b124eb6",
+      "receiptResult": [
+        "outputAudit",
+        "invertoffcanvas-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertoffcanvas-imported-editable-psd-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertOffCanvas.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "dc3ba5136f873d2f2e06d6419f2b0f679e8a51d4d34d9ae0ddbc8f1f5b124eb6",
+      "receiptResult": [
+        "outputAudit",
+        "invertoffcanvas-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertoffcanvas-imported-editable-psd-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertOffCanvas.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "dc3ba5136f873d2f2e06d6419f2b0f679e8a51d4d34d9ae0ddbc8f1f5b124eb6",
+      "receiptResult": [
+        "outputAudit",
+        "invertoffcanvas-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectangle-generated-baked-psb-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangle.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "179f63943dde8fbf388529f39e53d55ecea352e0ae85da433f8f111dbf02b3ad",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectangle-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectangle-generated-baked-psb-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangle.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "179f63943dde8fbf388529f39e53d55ecea352e0ae85da433f8f111dbf02b3ad",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectangle-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectangle-generated-baked-psd-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangle.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "179f63943dde8fbf388529f39e53d55ecea352e0ae85da433f8f111dbf02b3ad",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectangle-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectangle-generated-baked-psd-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangle.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "179f63943dde8fbf388529f39e53d55ecea352e0ae85da433f8f111dbf02b3ad",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectangle-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectangle-generated-editable-psb-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangle.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "eddfce7fa9ed912580d1eaaeda2eab3c9f3213e13a249349c5e1d4a5cc4850c3",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectangle-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectangle-generated-editable-psb-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangle.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "eddfce7fa9ed912580d1eaaeda2eab3c9f3213e13a249349c5e1d4a5cc4850c3",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectangle-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectangle-generated-editable-psd-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangle.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "eddfce7fa9ed912580d1eaaeda2eab3c9f3213e13a249349c5e1d4a5cc4850c3",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectangle-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectangle-generated-editable-psd-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangle.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "eddfce7fa9ed912580d1eaaeda2eab3c9f3213e13a249349c5e1d4a5cc4850c3",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectangle-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectangle-imported-baked-psb-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangle.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "179f63943dde8fbf388529f39e53d55ecea352e0ae85da433f8f111dbf02b3ad",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectangle-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectangle-imported-baked-psb-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangle.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "179f63943dde8fbf388529f39e53d55ecea352e0ae85da433f8f111dbf02b3ad",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectangle-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectangle-imported-baked-psd-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangle.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "179f63943dde8fbf388529f39e53d55ecea352e0ae85da433f8f111dbf02b3ad",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectangle-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectangle-imported-baked-psd-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangle.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "179f63943dde8fbf388529f39e53d55ecea352e0ae85da433f8f111dbf02b3ad",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectangle-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectangle-imported-editable-psb-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangle.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "eddfce7fa9ed912580d1eaaeda2eab3c9f3213e13a249349c5e1d4a5cc4850c3",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectangle-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectangle-imported-editable-psb-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangle.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "eddfce7fa9ed912580d1eaaeda2eab3c9f3213e13a249349c5e1d4a5cc4850c3",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectangle-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectangle-imported-editable-psd-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangle.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "eddfce7fa9ed912580d1eaaeda2eab3c9f3213e13a249349c5e1d4a5cc4850c3",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectangle-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectangle-imported-editable-psd-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangle.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "eddfce7fa9ed912580d1eaaeda2eab3c9f3213e13a249349c5e1d4a5cc4850c3",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectangle-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglebothlive-generated-baked-psb-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleBothLive.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "9324819cedb79582d958cae517c62a7140f2529dd8b6c7f93d2d6320fa822626",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglebothlive-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglebothlive-generated-baked-psb-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleBothLive.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "9324819cedb79582d958cae517c62a7140f2529dd8b6c7f93d2d6320fa822626",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglebothlive-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglebothlive-generated-baked-psd-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleBothLive.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "9324819cedb79582d958cae517c62a7140f2529dd8b6c7f93d2d6320fa822626",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglebothlive-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglebothlive-generated-baked-psd-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleBothLive.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "9324819cedb79582d958cae517c62a7140f2529dd8b6c7f93d2d6320fa822626",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglebothlive-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglebothlive-generated-editable-psb-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleBothLive.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "b2b2c0159389cc9c9041e609d60cb4672cbb5294cac8340994ad57a8d32d03b6",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglebothlive-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglebothlive-generated-editable-psb-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleBothLive.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "b2b2c0159389cc9c9041e609d60cb4672cbb5294cac8340994ad57a8d32d03b6",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglebothlive-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglebothlive-generated-editable-psd-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleBothLive.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "b2b2c0159389cc9c9041e609d60cb4672cbb5294cac8340994ad57a8d32d03b6",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglebothlive-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglebothlive-generated-editable-psd-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleBothLive.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "b2b2c0159389cc9c9041e609d60cb4672cbb5294cac8340994ad57a8d32d03b6",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglebothlive-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglebothlive-imported-baked-psb-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleBothLive.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "9324819cedb79582d958cae517c62a7140f2529dd8b6c7f93d2d6320fa822626",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglebothlive-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglebothlive-imported-baked-psb-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleBothLive.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "9324819cedb79582d958cae517c62a7140f2529dd8b6c7f93d2d6320fa822626",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglebothlive-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglebothlive-imported-baked-psd-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleBothLive.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "9324819cedb79582d958cae517c62a7140f2529dd8b6c7f93d2d6320fa822626",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglebothlive-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglebothlive-imported-baked-psd-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleBothLive.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "9324819cedb79582d958cae517c62a7140f2529dd8b6c7f93d2d6320fa822626",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglebothlive-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglebothlive-imported-editable-psb-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleBothLive.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "b2b2c0159389cc9c9041e609d60cb4672cbb5294cac8340994ad57a8d32d03b6",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglebothlive-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglebothlive-imported-editable-psb-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleBothLive.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "b2b2c0159389cc9c9041e609d60cb4672cbb5294cac8340994ad57a8d32d03b6",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglebothlive-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglebothlive-imported-editable-psd-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleBothLive.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "b2b2c0159389cc9c9041e609d60cb4672cbb5294cac8340994ad57a8d32d03b6",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglebothlive-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglebothlive-imported-editable-psd-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleBothLive.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "b2b2c0159389cc9c9041e609d60cb4672cbb5294cac8340994ad57a8d32d03b6",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglebothlive-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglelive-generated-baked-psb-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleLive.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "1882c69af5e6b9948c871b835347ef418d65ead3ba1c5ca120a52f43781b3d44",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglelive-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglelive-generated-baked-psb-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleLive.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "1882c69af5e6b9948c871b835347ef418d65ead3ba1c5ca120a52f43781b3d44",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglelive-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglelive-generated-baked-psd-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleLive.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "1882c69af5e6b9948c871b835347ef418d65ead3ba1c5ca120a52f43781b3d44",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglelive-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglelive-generated-baked-psd-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleLive.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "1882c69af5e6b9948c871b835347ef418d65ead3ba1c5ca120a52f43781b3d44",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglelive-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglelive-generated-editable-psb-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleLive.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "557eda3b8f9514c580e6332d02456aa9bf3ba321ed58a934de4a5ff4f55456a9",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglelive-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglelive-generated-editable-psb-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleLive.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "557eda3b8f9514c580e6332d02456aa9bf3ba321ed58a934de4a5ff4f55456a9",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglelive-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglelive-generated-editable-psd-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleLive.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "557eda3b8f9514c580e6332d02456aa9bf3ba321ed58a934de4a5ff4f55456a9",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglelive-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglelive-generated-editable-psd-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleLive.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "557eda3b8f9514c580e6332d02456aa9bf3ba321ed58a934de4a5ff4f55456a9",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglelive-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglelive-imported-baked-psb-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleLive.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "1882c69af5e6b9948c871b835347ef418d65ead3ba1c5ca120a52f43781b3d44",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglelive-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglelive-imported-baked-psb-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleLive.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "1882c69af5e6b9948c871b835347ef418d65ead3ba1c5ca120a52f43781b3d44",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglelive-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglelive-imported-baked-psd-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleLive.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "1882c69af5e6b9948c871b835347ef418d65ead3ba1c5ca120a52f43781b3d44",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglelive-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglelive-imported-baked-psd-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleLive.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "1882c69af5e6b9948c871b835347ef418d65ead3ba1c5ca120a52f43781b3d44",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglelive-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglelive-imported-editable-psb-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleLive.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "557eda3b8f9514c580e6332d02456aa9bf3ba321ed58a934de4a5ff4f55456a9",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglelive-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglelive-imported-editable-psb-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleLive.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "557eda3b8f9514c580e6332d02456aa9bf3ba321ed58a934de4a5ff4f55456a9",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglelive-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglelive-imported-editable-psd-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleLive.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "557eda3b8f9514c580e6332d02456aa9bf3ba321ed58a934de4a5ff4f55456a9",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglelive-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglelive-imported-editable-psd-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectangleLive.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "557eda3b8f9514c580e6332d02456aa9bf3ba321ed58a934de4a5ff4f55456a9",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglelive-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglepaired-generated-baked-psb-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectanglePaired.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "e41b965c267053b0d3a28d2d7463ead081a10ada23843d7cf77ebaf793e3c2ef",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglepaired-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglepaired-generated-baked-psb-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectanglePaired.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "e41b965c267053b0d3a28d2d7463ead081a10ada23843d7cf77ebaf793e3c2ef",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglepaired-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglepaired-generated-baked-psd-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectanglePaired.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "e41b965c267053b0d3a28d2d7463ead081a10ada23843d7cf77ebaf793e3c2ef",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglepaired-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglepaired-generated-baked-psd-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectanglePaired.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "e41b965c267053b0d3a28d2d7463ead081a10ada23843d7cf77ebaf793e3c2ef",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglepaired-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglepaired-generated-editable-psb-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectanglePaired.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "27b42e52917e3ca9701b79bbc2104c52aed01baa612f028fbb466d24c99f6eaf",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglepaired-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglepaired-generated-editable-psb-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectanglePaired.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "27b42e52917e3ca9701b79bbc2104c52aed01baa612f028fbb466d24c99f6eaf",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglepaired-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglepaired-generated-editable-psd-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectanglePaired.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "27b42e52917e3ca9701b79bbc2104c52aed01baa612f028fbb466d24c99f6eaf",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglepaired-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglepaired-generated-editable-psd-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectanglePaired.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "27b42e52917e3ca9701b79bbc2104c52aed01baa612f028fbb466d24c99f6eaf",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglepaired-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglepaired-imported-baked-psb-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectanglePaired.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "e41b965c267053b0d3a28d2d7463ead081a10ada23843d7cf77ebaf793e3c2ef",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglepaired-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglepaired-imported-baked-psb-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectanglePaired.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "e41b965c267053b0d3a28d2d7463ead081a10ada23843d7cf77ebaf793e3c2ef",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglepaired-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglepaired-imported-baked-psd-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectanglePaired.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "e41b965c267053b0d3a28d2d7463ead081a10ada23843d7cf77ebaf793e3c2ef",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglepaired-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglepaired-imported-baked-psd-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectanglePaired.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "e41b965c267053b0d3a28d2d7463ead081a10ada23843d7cf77ebaf793e3c2ef",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglepaired-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglepaired-imported-editable-psb-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectanglePaired.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "27b42e52917e3ca9701b79bbc2104c52aed01baa612f028fbb466d24c99f6eaf",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglepaired-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglepaired-imported-editable-psb-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectanglePaired.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "27b42e52917e3ca9701b79bbc2104c52aed01baa612f028fbb466d24c99f6eaf",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglepaired-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglepaired-imported-editable-psd-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectanglePaired.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "27b42e52917e3ca9701b79bbc2104c52aed01baa612f028fbb466d24c99f6eaf",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglepaired-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-invertrectanglepaired-imported-editable-psd-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting InvertRectanglePaired.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "27b42e52917e3ca9701b79bbc2104c52aed01baa612f028fbb466d24c99f6eaf",
+      "receiptResult": [
+        "outputAudit",
+        "invertrectanglepaired-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-twoislands-generated-baked-psb-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting TwoIslands.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "12a70aa7deb8b51b9555486dac253097d6aba95a84686abcd22d1cab1dba73a0",
+      "receiptResult": [
+        "outputAudit",
+        "twoislands-generated-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-twoislands-generated-baked-psb-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting TwoIslands.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "12a70aa7deb8b51b9555486dac253097d6aba95a84686abcd22d1cab1dba73a0",
+      "receiptResult": [
+        "outputAudit",
+        "twoislands-generated-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-twoislands-generated-baked-psd-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting TwoIslands.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "12a70aa7deb8b51b9555486dac253097d6aba95a84686abcd22d1cab1dba73a0",
+      "receiptResult": [
+        "outputAudit",
+        "twoislands-generated-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-twoislands-generated-baked-psd-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting TwoIslands.",
+      "settings": {
+        "operation": "Generated-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "12a70aa7deb8b51b9555486dac253097d6aba95a84686abcd22d1cab1dba73a0",
+      "receiptResult": [
+        "outputAudit",
+        "twoislands-generated-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-twoislands-generated-editable-psb-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting TwoIslands.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "bedcbddb786e4576e1ceddb214c245f36f2a1e48951ef5d9f760ab26a9aac7ca",
+      "receiptResult": [
+        "outputAudit",
+        "twoislands-generated-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-twoislands-generated-editable-psb-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting TwoIslands.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "bedcbddb786e4576e1ceddb214c245f36f2a1e48951ef5d9f760ab26a9aac7ca",
+      "receiptResult": [
+        "outputAudit",
+        "twoislands-generated-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-twoislands-generated-editable-psd-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting TwoIslands.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "bedcbddb786e4576e1ceddb214c245f36f2a1e48951ef5d9f760ab26a9aac7ca",
+      "receiptResult": [
+        "outputAudit",
+        "twoislands-generated-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-twoislands-generated-editable-psd-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting TwoIslands.",
+      "settings": {
+        "operation": "Generated-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "bedcbddb786e4576e1ceddb214c245f36f2a1e48951ef5d9f760ab26a9aac7ca",
+      "receiptResult": [
+        "outputAudit",
+        "twoislands-generated-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-twoislands-imported-baked-psb-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting TwoIslands.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "12a70aa7deb8b51b9555486dac253097d6aba95a84686abcd22d1cab1dba73a0",
+      "receiptResult": [
+        "outputAudit",
+        "twoislands-imported-baked-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-twoislands-imported-baked-psb-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting TwoIslands.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "12a70aa7deb8b51b9555486dac253097d6aba95a84686abcd22d1cab1dba73a0",
+      "receiptResult": [
+        "outputAudit",
+        "twoislands-imported-baked-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-twoislands-imported-baked-psd-merged-rgb",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting TwoIslands.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "12a70aa7deb8b51b9555486dac253097d6aba95a84686abcd22d1cab1dba73a0",
+      "receiptResult": [
+        "outputAudit",
+        "twoislands-imported-baked-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-twoislands-imported-baked-psd-merged-alpha",
+      "build": 962,
+      "command": "layer.rasterize.vectorMask",
+      "control": "Layer > Rasterize > Vector Mask",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting TwoIslands.",
+      "settings": {
+        "operation": "Imported-Baked",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "12a70aa7deb8b51b9555486dac253097d6aba95a84686abcd22d1cab1dba73a0",
+      "receiptResult": [
+        "outputAudit",
+        "twoislands-imported-baked-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-twoislands-imported-editable-psb-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting TwoIslands.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "bedcbddb786e4576e1ceddb214c245f36f2a1e48951ef5d9f760ab26a9aac7ca",
+      "receiptResult": [
+        "outputAudit",
+        "twoislands-imported-editable-psb-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-twoislands-imported-editable-psb-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting TwoIslands.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSB"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "bedcbddb786e4576e1ceddb214c245f36f2a1e48951ef5d9f760ab26a9aac7ca",
+      "receiptResult": [
+        "outputAudit",
+        "twoislands-imported-editable-psb-merged-alpha"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-twoislands-imported-editable-psd-merged-rgb",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged rgb on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting TwoIslands.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "bedcbddb786e4576e1ceddb214c245f36f2a1e48951ef5d9f760ab26a9aac7ca",
+      "receiptResult": [
+        "outputAudit",
+        "twoislands-imported-editable-psd-merged-rgb"
+      ],
+      "affectedArea": "whole output"
+    },
+    {
+      "id": "build962-twoislands-imported-editable-psd-merged-alpha",
+      "build": 962,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved owned inverted and compound rectangular masks in editable and rasterized states.",
+      "photatoReference": "Independent comparison of merged alpha on both optimized architectures.",
+      "source": "Owned RGB8 Pass Through folder with mask setting TwoIslands.",
+      "settings": {
+        "operation": "Imported-Editable",
+        "format": "PSD"
+      },
+      "receipt": "SOURCE_PUBLICATION_962.json",
+      "photoshopPSDSHA256": "bedcbddb786e4576e1ceddb214c245f36f2a1e48951ef5d9f760ab26a9aac7ca",
+      "receiptResult": [
+        "outputAudit",
+        "twoislands-imported-editable-psd-merged-alpha"
+      ],
+      "affectedArea": "whole output"
     }
   ]
 }

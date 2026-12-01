@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
 
-**Source checkpoint 961.** Preserve editable masks when a folder intersection is empty. [Qualification](docs/SOURCE_PUBLICATION_961.md).
+**Source checkpoint 962.** Preserve inverted and compound rectangular folder masks. [Qualification](docs/SOURCE_PUBLICATION_962.md).
 
 **Source checkpoint 930.** Preserve two independently editable Photoshop mask channels. [Qualification](docs/SOURCE_PUBLICATION_930.md).
 

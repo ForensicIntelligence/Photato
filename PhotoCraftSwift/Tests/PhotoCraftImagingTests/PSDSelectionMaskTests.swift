@@ -1300,18 +1300,28 @@ extension PSDSelectionMaskTests {
   }
 
   func testDisjointFolderMasksRetainBothChannelsAndMatchPhotoshopRasterization() throws {
+    try checkFolderMaskExports("Disjoint", ["DisjointRight", "DisjointLeft", "Touching", "SingleColumn",
+      "DisjointBothLive", "SingleColumnLive", "PartialRightLive", "EmptyUserBothLive", "OffCanvas"])
+  }
+
+  func testCompoundFolderRectanglesMatchPhotoshopWhenRegeneratedAndRasterized() throws {
+    try checkFolderMaskExports("Boolean", ["InvertRectangle", "InvertRectangleLive", "InvertRectanglePaired",
+      "InvertRectangleBothLive", "InvertOffCanvas", "Frame", "FramePaired", "TwoIslands"], regenerate: true)
+  }
+
+  private func checkFolderMaskExports(_ family: String, _ cases: [String], regenerate: Bool = false) throws {
     let fixtures = URL(filePath: #filePath).deletingLastPathComponent()
       .appendingPathComponent("Fixtures/PSDSelectionMasks")
-    let cases = ["DisjointRight", "DisjointLeft", "Touching", "SingleColumn", "DisjointBothLive",
-      "SingleColumnLive", "PartialRightLive", "EmptyUserBothLive", "OffCanvas"]
     for label in cases {
-      let editable = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-DisjointFolder-\(label).psd"))
-      let rasterized = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-DisjointFolder-Baked-\(label).psd"))
-      let source = try PSDCodec.readPaged(editable)
+      let editable = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-\(family)Folder-\(label).psd"))
+      let rasterized = try Data(contentsOf: fixtures.appendingPathComponent("Adobe-\(family)Folder-Baked-\(label).psd"))
+      var source = try PSDCodec.readPaged(editable)
+      if regenerate, let index = source.layers.firstIndex(where: { $0.isGroup && $0.vectorMask != nil }) {
+        source.layers[index].vectorMask?.importedCoverage = nil
+      }
       let restored = try NativeArchive.decode(NativeArchive.encode(source))
       XCTAssertEqual(restored, source)
       let folder = try XCTUnwrap(restored.layers.first(where: { $0.isGroup && $0.vectorMask != nil }))
-      XCTAssertNotNil(folder.mask)
       var after = restored
       try VectorRasterizer.rasterizeMasks(in: restored, layerIDs: [folder.id]).apply(to: &after)
 
@@ -1333,9 +1343,9 @@ extension PSDSelectionMaskTests {
           XCTAssertEqual(result.vectorMask?.path, adobeFolder.vectorMask?.path, label)
           XCTAssertEqual(result.vectorMask?.density, adobeFolder.vectorMask?.density, label)
           XCTAssertEqual(result.vectorMask?.feather, adobeFolder.vectorMask?.feather, label)
-          let actual = try XCTUnwrap(result.mask)
-          let reference = try XCTUnwrap(adobeFolder.mask)
-          XCTAssertTrue(try actual.rgbaData(depth: .u8) == reference.rgbaData(depth: .u8), label)
+          let actual = try result.mask?.rgbaData(depth: .u8)
+          let reference = try adobeFolder.mask?.rgbaData(depth: .u8)
+          XCTAssertTrue(actual == reference, label)
         }
       }
     }

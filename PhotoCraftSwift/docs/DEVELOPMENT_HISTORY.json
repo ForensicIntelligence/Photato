@@ -11983,6 +11983,13 @@
       "link": "DEVLOG.md#dev-step-961",
       "section_sha256": "7da103e12e8ebbbf4728c197856cc31cc74fe3189c0fb87a46cbf9cc19538814",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-962",
+      "title": "2026-11-30 \u2014 Step 962 \u2014 Preserve inverted and compound rectangular folder masks",
+      "link": "DEVLOG.md#dev-step-962",
+      "section_sha256": "fa94b7b509cdfb826e1d9d407dac94141445b35e55bdeb4ff2ed9f0742694e22",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -14818,8 +14825,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "766e52036834a7ecaeec484daf8c34b134aa6376f5bfb1f13d7db2c4b9951939",
-      "bytes": 205887,
+      "sha256": "02407ad3235ddd1ae32ae08cb9a600ace21d2cd3781e4dcf1a10080d965b7db8",
+      "bytes": 205883,
       "rolling_current_snapshot": false
     },
     {
@@ -17482,8 +17489,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "b0a53c2b58df77c1d17fb4db366cdfaea9167e74a2648fecc94ffb1565526edf",
-      "bytes": 249816,
+      "sha256": "754036738fd02bff93286ce8ab02360e9868ccdc462d09073cfb1e3e05d72d47",
+      "bytes": 249812,
       "rolling_current_snapshot": false
     },
     {
@@ -17560,14 +17567,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "63eb0d5a652828e3ab317850f23c0f68ca4f10bd65b27e2cd3a5f1b3b5fcfeb6",
-      "bytes": 1291531,
+      "sha256": "3c1526bd971deecb874472d2492b3a47c7c5977a5d6d3f3d583699bdfd0c29b4",
+      "bytes": 1292978,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "67aee55aababb2d7f66492a3d9c8a6ff016277bd9c27eb184d37239091f8d482",
-      "bytes": 5499619,
+      "sha256": "558060dd098362c521829cd3336a339bd50dfdebaad236ac5201f9097837cd5a",
+      "bytes": 5501010,
       "rolling_current_snapshot": false
     },
     {
@@ -20716,14 +20723,14 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "3e5edc7f347ed32ad31736607261d1f691dc3e97214d707e85e42984c61462e5",
-      "bytes": 6051,
+      "sha256": "150dc2dcc95788becbda34327657c86c24e33b98a70064f9da32913406a1749f",
+      "bytes": 6136,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/OUTPUT_PARITY_CASES.json",
-      "sha256": "04492cd17f1ae6cd8db02f695b819eee1db1a284ef294d9cfa099e4962e0dcd4",
-      "bytes": 1542005,
+      "sha256": "0c08f04516e8a5c8cb542c605678642713b59ccef7f561df31a3834ccfef8cf9",
+      "bytes": 1656645,
       "rolling_current_snapshot": false
     },
     {
@@ -27021,6 +27028,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "docs/SOURCE_PUBLICATION_962.json",
+      "sha256": "853be7ccd7997c0126357f0d53e5d9ec4abd2a379e6578523a2c1bc673c0cfc6",
+      "bytes": 312232,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_962.md",
+      "sha256": "f2ad8fcd626134845333d6e7a0d4c3b31c429d14898659bc2501b69344d1b8e4",
+      "bytes": 1206,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/SOURCE_SAVE_REFERENCES.json",
       "sha256": "cd88fd22f7f4a135bb1d5c3eea5abeecf51f412d5a88a4e76ca6ab0487cd42ac",
       "bytes": 18197,
@@ -27580,8 +27599,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "b85e9bbae58bf9235aecf571906ba59ba708d5bb1bacb6d3702964ca306ce577",
-      "bytes": 554574,
+      "sha256": "776a737431c9366bbe7849f0b0847a10ad156873411fec9724079c883dcd44aa",
+      "bytes": 554744,
       "rolling_current_snapshot": false
     },
     {
@@ -30094,8 +30113,8 @@
     }
   ],
   "counts": {
-    "milestones": 961,
-    "evidence_files": 2548,
+    "milestones": 962,
+    "evidence_files": 2550,
     "logs": 0,
     "missing_explicit_references": 704
   }

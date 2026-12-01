@@ -256,15 +256,23 @@ extension VectorRasterizer {
   }
 
   static func axisAlignedRectangle(_ path: VectorPath) -> (minX: Double, minY: Double, maxX: Double, maxY: Double)? {
-    guard path.components.count==1,let part=path.components.first,part.closed,part.knots.count==4,
-      part.knots.allSatisfy({$0.incoming==$0.anchor && $0.outgoing==$0.anchor}) else {return nil}
+    guard path.components.count == 1, let part = path.components.first,
+      let bounds = axisAlignedRectangle(part) else { return nil }
+    return (bounds.minX, bounds.minY, bounds.maxX, bounds.maxY)
+  }
+
+  static func axisAlignedRectangle(_ part: PathComponent) -> CGRect? {
+    guard part.closed, part.knots.count == 4,
+      part.knots.allSatisfy({ $0.incoming == $0.anchor && $0.outgoing == $0.anchor })
+    else { return nil }
     let points=part.knots.map(\.anchor)
     guard (0..<4).allSatisfy({i in (i+1..<4).allSatisfy{points[i] != points[$0]}}) else {return nil}
     for i in 0..<4 {
       let a=points[i],b=points[(i+1)%4]
       if (a.x==b.x)==(a.y==b.y) {return nil}
     }
-    let xs=points.map(\.x),ys=points.map(\.y)
-    return (xs.min()!, ys.min()!, xs.max()!, ys.max()!)
+    let xs = points.map(\.x), ys = points.map(\.y)
+    let x = xs.min()!, y = ys.min()!
+    return CGRect(x: x, y: y, width: xs.max()! - x, height: ys.max()! - y)
   }
 }

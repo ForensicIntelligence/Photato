@@ -109,13 +109,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:961 -->
+<!-- current-status-step:962 -->
 
-Photato keeps both editable masks on Pass Through folders when their intersection is empty.
+Photato preserves editable inverted and compound rectangular masks on RGB8 Pass Through folders.
 
-Both optimized architectures matched all merged colour and alpha samples, folder-mask records, channel declarations, and stored mask samples in 136 PSD and PSB comparisons. The 17 reference states include disjoint, touching, one-column, overlapping, off-canvas, and empty masks, with combinations of live Density and Feather. The authenticated Rasterize Vector Mask command shares the native transaction and Undo.
+The eight Photoshop references include a fractional inverted rectangle, an inverted rectangle crossing the canvas, a rectangular hole, disjoint islands, and masks paired with editable pixel coverage. Both optimized architectures matched 64 new PSD and PSB comparisons and 136 earlier disjoint-mask cases. The checks covered channel declarations, mask records and samples, and merged colour and alpha. The native and authenticated Rasterize Vector Mask paths also passed Undo checks.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-961) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_961.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-962) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_962.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1282,5 +1282,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-11-30 | 959 | [Preserve live settings for paired folder masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-959) |
 | 2026-11-30 | 960 | [Match fractional rectangular vector masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-960) |
 | 2026-11-30 | 961 | [Preserve editable masks when a folder intersection is empty](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-961) |
+| 2026-11-30 | 962 | [Preserve inverted and compound rectangular folder masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-962) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

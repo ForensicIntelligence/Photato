@@ -421,6 +421,17 @@ extension MaskWorkflowTests {
     }
   }
 
+  @MainActor func testAuthenticatedCompoundFolderMaskRasterizationMatchesPhotoshopAndUndo() async throws {
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/PSDSelectionMasks")
+    for label in ["InvertRectangle", "InvertRectangleBothLive", "FramePaired", "TwoIslands"] {
+      try await checkAuthenticatedFolderVectorRasterization(
+        fixtures.appendingPathComponent("Adobe-BooleanFolder-\(label).psd"),
+        reference: fixtures.appendingPathComponent("Adobe-BooleanFolder-Baked-\(label).psd"),
+        regenerateCoverage: true)
+    }
+  }
+
   @MainActor private func checkAuthenticatedFolderVectorRasterization(_ input: URL, reference: URL,
     regenerateCoverage: Bool = false
   ) async throws {

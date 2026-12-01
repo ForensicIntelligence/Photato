@@ -1378,8 +1378,8 @@ public enum PSDCodec {
     document: CraftDocument
   ) throws -> ImportedVectorMaskCoverage? {
     let region = try VectorPathGeometry.filledRegion(vector.path)
-    guard !region.inverted else { return nil }
     let rectangle = try VectorRasterizer.folderRectangleCoverage(vector.path, in: document)
+    guard !region.inverted || rectangle != nil else { return nil }
     let preferred = try rectangle == nil
       ? VectorRasterizer.coverageBytes(region, width: bounds.width, height: bounds.height,
         origin: PathPoint(Double(bounds.x), Double(bounds.y))) : []
@@ -1387,7 +1387,7 @@ public enum PSDCodec {
       guard let rectangle else { return preferred[y * bounds.width + x] }
       let relativeX = bounds.x + x - rectangle.x, relativeY = bounds.y + y - rectangle.y
       guard relativeX >= 0, relativeX < rectangle.samples.width,
-        relativeY >= 0, relativeY < rectangle.samples.height else { return 0 }
+        relativeY >= 0, relativeY < rectangle.samples.height else { return UInt8(rectangle.outside * 255) }
       return UInt8((rectangle.samples.pixel(x: relativeX, y: relativeY).r * 255).rounded())
     }
     var samples = combined
@@ -1414,6 +1414,7 @@ public enum PSDCodec {
     // A real mask with a black exterior can crop the stored product.
     // Keep a proven rectangle's independent samples beyond that crop.
     if exactRectangle, let rectangle { return rectangle }
+    guard !region.inverted else { return nil }
     return ImportedVectorMaskCoverage(samples: samples, x: bounds.x, y: bounds.y, outside: 0,
       canvasWidth: document.width, canvasHeight: document.height)
   }

@@ -34,10 +34,11 @@ public enum VectorRasterizer {
     -> ImportedVectorMaskCoverage?
   {
     guard document.depth == .u8, document.colorMode == .rgb, !path.inverted,
-      let component = path.components.first, component.operation == .combine || component.operation == .join,
-      let rectangle = axisAlignedRectangle(path)
+      let layout = rectangularFolderPath(path)
     else { return nil }
     try path.validate()
+    let rectangle = layout.reduce(CGRect.null) { $0.union($1.bounds) }
+    let outside: Float = layout[0].subtracts ? 1 : 0
     let x = Int(floor(rectangle.minX)) - 1
     let y = Int(floor(rectangle.minY)) - 1
     let width = Int(ceil(rectangle.maxX)) + 1 - x
@@ -51,21 +52,72 @@ public enum VectorRasterizer {
       thresholds: [8, 23, 38, 53, 68, 83, 98, 113, 128, 143, 158, 173, 188, 204, 219, 234, 249])
     let vertical = RectangleMaskSamples(
       thresholds: [9, 26, 43, 60, 77, 94, 111, 128, 145, 162, 179, 196, 214, 231, 248])
-    let columns = horizontal.coverage(from: rectangle.minX, to: rectangle.maxX, origin: x, count: width)
-    let rows = vertical.coverage(from: rectangle.minY, to: rectangle.maxY, origin: y, count: height)
-    var mask = try Surface(width: width, height: height, depth: .u8, fill: .white)
-    let allColumns = Array(columns.indices)
-    let edgeColumns = allColumns.filter { columns[$0] != horizontal.thresholds.count }
-    for row in rows.indices {
-      try Task.checkCancellation()
-      let changed = rows[row] == vertical.thresholds.count ? edgeColumns : allColumns
-      for column in changed {
-        let sample = Float(rows[row] * columns[column]) / 255
-        mask.setPixel(x: column, y: row, Pixel(sample, sample, sample))
+    let coverage = layout.map { component in
+      let bounds = component.bounds
+      return (
+        columns: horizontal.coverage(from: bounds.minX, to: bounds.maxX, origin: x, count: width),
+        rows: vertical.coverage(from: bounds.minY, to: bounds.maxY, origin: y, count: height),
+        sign: component.subtracts ? -1 : 1
+      )
+    }
+    let fill: Float = coverage.count == 1 ? 1 - outside : outside
+    var mask = try Surface(width: width, height: height, depth: .u8, fill: Pixel(fill, fill, fill))
+    let base = Int(outside * 255), fillByte = Int(fill * 255)
+    if coverage.count == 1 {
+      let component = coverage[0]
+      let allColumns = Array(component.columns.indices)
+      let edgeColumns = allColumns.filter { component.columns[$0] != horizontal.thresholds.count }
+      for row in component.rows.indices {
+        try Task.checkCancellation()
+        let columns = component.rows[row] == vertical.thresholds.count ? edgeColumns : allColumns
+        for column in columns {
+          let byte = base + component.sign * component.rows[row] * component.columns[column]
+          let sample = Float(byte) / 255
+          mask.setPixel(x: column, y: row, Pixel(sample, sample, sample))
+        }
+      }
+    } else {
+      for row in 0..<height {
+        try Task.checkCancellation()
+        let contributions = coverage.map { (columns: $0.columns, weight: $0.sign * $0.rows[row]) }
+          .filter { $0.weight != 0 }
+        guard !contributions.isEmpty else { continue }
+        for column in 0..<width {
+          let byte = contributions.reduce(base) { $0 + $1.columns[column] * $1.weight }
+          if byte != fillByte {
+            let sample = Float(byte) / 255
+            mask.setPixel(x: column, y: row, Pixel(sample, sample, sample))
+          }
+        }
       }
     }
-    return ImportedVectorMaskCoverage(samples: mask, x: x, y: y, outside: 0,
+    return ImportedVectorMaskCoverage(samples: mask, x: x, y: y, outside: outside,
       canvasWidth: document.width, canvasHeight: document.height)
+  }
+
+  private static func rectangularFolderPath(_ path: VectorPath) -> [(bounds: CGRect, subtracts: Bool)]? {
+    guard !path.components.isEmpty else { return nil }
+    var regions: [(bounds: CGRect, subtracts: Bool)] = []
+    for component in path.components {
+      guard let bounds = axisAlignedRectangle(component) else { return nil }
+      switch component.operation {
+      case .combine, .join:
+        guard regions.allSatisfy({ !$0.bounds.intersects(bounds) }),
+          regions.first?.subtracts != true
+        else { return nil }
+        regions.append((bounds, false))
+      case .subtract:
+        if !regions.isEmpty {
+          guard regions.contains(where: { !$0.subtracts && $0.bounds.contains(bounds) }),
+            regions.allSatisfy({ !$0.subtracts || !$0.bounds.intersects(bounds) })
+          else { return nil }
+        }
+        regions.append((bounds, true))
+      case .intersect, .exclude:
+        return nil
+      }
+    }
+    return regions
   }
 
   private struct RectangleMaskSamples {
@@ -383,16 +435,18 @@ extension VectorRasterizer {
         properties.density = userProperties.density
         properties.feather = userProperties.feather
       }
-      if hasFolderCoverage, properties.outside == 0 {
-        if let content = try samples.matchingBounds({ $0.r > 0 }) {
+      if hasFolderCoverage {
+        let outside = properties.outside
+        if let content = try samples.matchingBounds({ $0.r != outside }) {
           if content != IntRect(x: 0, y: 0, width: samples.width, height: samples.height) {
             samples = try samples.cropped(to: content)
             properties.transform = properties.transform * .translation(Double(content.x), Double(content.y))
           }
         } else {
-          // Preserve a real black user mask after baking fully hidden coverage.
-          // PSD and PSB store that mask without a nonempty rectangle.
-          samples = try Surface(width: 1, height: 1, depth: document.depth, fill: .black)
+          // PSD and PSB retain a real mask with no sampled rectangle when all
+          // stored samples equal the exterior value.
+          samples = try Surface(width: 1, height: 1, depth: document.depth,
+            fill: Pixel(outside, outside, outside))
           properties.transform = try layer.coordinateTransform.inverted()
           properties.psdEmptyUserMask = true
         }
