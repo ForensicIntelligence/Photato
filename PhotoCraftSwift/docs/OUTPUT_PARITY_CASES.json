@@ -88939,6 +88939,1194 @@
         "outputAudit",
         "Rectangle100-PSD"
       ]
+    },
+    {
+      "id": "build994-rgb32-curvecutout-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "adobe-smooth-vector-holdouts/CurveCutout"
+      },
+      "photoshopPSDSHA256": "b84b2a2df980121f3b1733467c495d1aff1c7c86c03cb35efbb4551b48b560a7",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-smooth-vector-holdouts/CurveCutout"
+      ]
+    },
+    {
+      "id": "build994-rgb32-curvecutout-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "adobe-smooth-vector-holdouts/CurveCutout"
+      },
+      "photoshopPSDSHA256": "b84b2a2df980121f3b1733467c495d1aff1c7c86c03cb35efbb4551b48b560a7",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-smooth-vector-holdouts/CurveCutout"
+      ]
+    },
+    {
+      "id": "build994-rgb32-curveellipse-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "adobe-smooth-vector-holdouts/CurveEllipse"
+      },
+      "photoshopPSDSHA256": "fbe5cd872d9ec5fb76453a7d5a7c5ec6a58b3e8e989ed5dfa7dc27f9346740f2",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-smooth-vector-holdouts/CurveEllipse"
+      ]
+    },
+    {
+      "id": "build994-rgb32-curveellipse-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "adobe-smooth-vector-holdouts/CurveEllipse"
+      },
+      "photoshopPSDSHA256": "fbe5cd872d9ec5fb76453a7d5a7c5ec6a58b3e8e989ed5dfa7dc27f9346740f2",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-smooth-vector-holdouts/CurveEllipse"
+      ]
+    },
+    {
+      "id": "build994-rgb32-curvewave-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "adobe-smooth-vector-holdouts/CurveWave"
+      },
+      "photoshopPSDSHA256": "b608b48d04af5c3538a9b347013106401c13c6f39820a416261ad97884057a9c",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-smooth-vector-holdouts/CurveWave"
+      ]
+    },
+    {
+      "id": "build994-rgb32-curvewave-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "adobe-smooth-vector-holdouts/CurveWave"
+      },
+      "photoshopPSDSHA256": "b608b48d04af5c3538a9b347013106401c13c6f39820a416261ad97884057a9c",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "adobe-smooth-vector-holdouts/CurveWave"
+      ]
+    },
+    {
+      "id": "build994-rgb32-archalf-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/ArcHalf"
+      },
+      "photoshopPSDSHA256": "21dc2dc5c95a3690f9a2be2e231d2397bb11ea30d6b1279b04aeafedd0e6c0d3",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/ArcHalf"
+      ]
+    },
+    {
+      "id": "build994-rgb32-archalf-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/ArcHalf"
+      },
+      "photoshopPSDSHA256": "21dc2dc5c95a3690f9a2be2e231d2397bb11ea30d6b1279b04aeafedd0e6c0d3",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/ArcHalf"
+      ]
+    },
+    {
+      "id": "build994-rgb32-arcoriginal-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/ArcOriginal"
+      },
+      "photoshopPSDSHA256": "12cdd5e6f5b166e33f0b008e7bbdf6532f82e8ac059b108c62f92f75dcd3b562",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/ArcOriginal"
+      ]
+    },
+    {
+      "id": "build994-rgb32-arcoriginal-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/ArcOriginal"
+      },
+      "photoshopPSDSHA256": "12cdd5e6f5b166e33f0b008e7bbdf6532f82e8ac059b108c62f92f75dcd3b562",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/ArcOriginal"
+      ]
+    },
+    {
+      "id": "build994-rgb32-arcquarters-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/ArcQuarters"
+      },
+      "photoshopPSDSHA256": "526721c7703a2e839ca82f0bf74bdbdcf4824f75f117c351a74fe3e139dcccfe",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/ArcQuarters"
+      ]
+    },
+    {
+      "id": "build994-rgb32-arcquarters-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/ArcQuarters"
+      },
+      "photoshopPSDSHA256": "526721c7703a2e839ca82f0bf74bdbdcf4824f75f117c351a74fe3e139dcccfe",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/ArcQuarters"
+      ]
+    },
+    {
+      "id": "build994-rgb32-arcreversed-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/ArcReversed"
+      },
+      "photoshopPSDSHA256": "88b4e9113b2244667b63bb8952ab55755f545f65d6969a8784642e96c417e2d3",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/ArcReversed"
+      ]
+    },
+    {
+      "id": "build994-rgb32-arcreversed-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/ArcReversed"
+      },
+      "photoshopPSDSHA256": "88b4e9113b2244667b63bb8952ab55755f545f65d6969a8784642e96c417e2d3",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/ArcReversed"
+      ]
+    },
+    {
+      "id": "build994-rgb32-arcshiftintegral-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftIntegral"
+      },
+      "photoshopPSDSHA256": "01d4e57f551cdd0874e46f90d54c7372a8680dced13a8769c85316f0df21dfa1",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftIntegral"
+      ]
+    },
+    {
+      "id": "build994-rgb32-arcshiftintegral-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftIntegral"
+      },
+      "photoshopPSDSHA256": "01d4e57f551cdd0874e46f90d54c7372a8680dced13a8769c85316f0df21dfa1",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftIntegral"
+      ]
+    },
+    {
+      "id": "build994-rgb32-arcshiftx-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftX"
+      },
+      "photoshopPSDSHA256": "e7e5d0f9762f44418a59cf4cd6a6d26848813482bc975a68e9086ac716f43389",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftX"
+      ]
+    },
+    {
+      "id": "build994-rgb32-arcshiftx-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftX"
+      },
+      "photoshopPSDSHA256": "e7e5d0f9762f44418a59cf4cd6a6d26848813482bc975a68e9086ac716f43389",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftX"
+      ]
+    },
+    {
+      "id": "build994-rgb32-arcshifty-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftY"
+      },
+      "photoshopPSDSHA256": "3e1e14e6ad546316befa5616d956d019dbad18d4bd39e80cc9d882319172d8ad",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftY"
+      ]
+    },
+    {
+      "id": "build994-rgb32-arcshifty-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftY"
+      },
+      "photoshopPSDSHA256": "3e1e14e6ad546316befa5616d956d019dbad18d4bd39e80cc9d882319172d8ad",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftY"
+      ]
+    },
+    {
+      "id": "build994-rgb32-arcthird-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/ArcThird"
+      },
+      "photoshopPSDSHA256": "58c09ddf24ded2e86af01bb85f467a86121faf2eff91e606ce2da148ec607814",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/ArcThird"
+      ]
+    },
+    {
+      "id": "build994-rgb32-arcthird-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/ArcThird"
+      },
+      "photoshopPSDSHA256": "58c09ddf24ded2e86af01bb85f467a86121faf2eff91e606ce2da148ec607814",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/ArcThird"
+      ]
+    },
+    {
+      "id": "build994-rgb32-inflecthalf-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/InflectHalf"
+      },
+      "photoshopPSDSHA256": "12b08c43b5d87dba1d1864dd7b3d93c9e0f15b024505f2eab60ae8494f484273",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/InflectHalf"
+      ]
+    },
+    {
+      "id": "build994-rgb32-inflecthalf-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/InflectHalf"
+      },
+      "photoshopPSDSHA256": "12b08c43b5d87dba1d1864dd7b3d93c9e0f15b024505f2eab60ae8494f484273",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/InflectHalf"
+      ]
+    },
+    {
+      "id": "build994-rgb32-inflectoriginal-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/InflectOriginal"
+      },
+      "photoshopPSDSHA256": "c6fcdf8b83d25650b024938dc0280db5a765e9abb677a42272cb836b7b7ff5e0",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/InflectOriginal"
+      ]
+    },
+    {
+      "id": "build994-rgb32-inflectoriginal-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/InflectOriginal"
+      },
+      "photoshopPSDSHA256": "c6fcdf8b83d25650b024938dc0280db5a765e9abb677a42272cb836b7b7ff5e0",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/InflectOriginal"
+      ]
+    },
+    {
+      "id": "build994-rgb32-inflectquarters-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/InflectQuarters"
+      },
+      "photoshopPSDSHA256": "59ce88ee35d72d2cd49edc8a5bcc73a95e8848ab477e1665cd7000ba307531a7",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/InflectQuarters"
+      ]
+    },
+    {
+      "id": "build994-rgb32-inflectquarters-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/InflectQuarters"
+      },
+      "photoshopPSDSHA256": "59ce88ee35d72d2cd49edc8a5bcc73a95e8848ab477e1665cd7000ba307531a7",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/InflectQuarters"
+      ]
+    },
+    {
+      "id": "build994-rgb32-inflectreversed-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/InflectReversed"
+      },
+      "photoshopPSDSHA256": "8124400879f4e6db0c2087c30df80c6b5743fb27a64bb6e562a0336049599ebb",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/InflectReversed"
+      ]
+    },
+    {
+      "id": "build994-rgb32-inflectreversed-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/InflectReversed"
+      },
+      "photoshopPSDSHA256": "8124400879f4e6db0c2087c30df80c6b5743fb27a64bb6e562a0336049599ebb",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/InflectReversed"
+      ]
+    },
+    {
+      "id": "build994-rgb32-inflectshiftintegral-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftIntegral"
+      },
+      "photoshopPSDSHA256": "86b9eb294c5a9c5b5510f3a7e8d8d2f577dcb9937249ea214914122691d9977d",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftIntegral"
+      ]
+    },
+    {
+      "id": "build994-rgb32-inflectshiftintegral-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftIntegral"
+      },
+      "photoshopPSDSHA256": "86b9eb294c5a9c5b5510f3a7e8d8d2f577dcb9937249ea214914122691d9977d",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftIntegral"
+      ]
+    },
+    {
+      "id": "build994-rgb32-inflectshiftx-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftX"
+      },
+      "photoshopPSDSHA256": "e4a786d1a4e5ce886da86a9794b9ef23454c00676d6d4b62e37c6d820fe6f0ca",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftX"
+      ]
+    },
+    {
+      "id": "build994-rgb32-inflectshiftx-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftX"
+      },
+      "photoshopPSDSHA256": "e4a786d1a4e5ce886da86a9794b9ef23454c00676d6d4b62e37c6d820fe6f0ca",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftX"
+      ]
+    },
+    {
+      "id": "build994-rgb32-inflectshifty-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftY"
+      },
+      "photoshopPSDSHA256": "de9e525e4dd89f0aad3ef4a779c6c72a1f599a929f492d645ad258c4f7a26f06",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftY"
+      ]
+    },
+    {
+      "id": "build994-rgb32-inflectshifty-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftY"
+      },
+      "photoshopPSDSHA256": "de9e525e4dd89f0aad3ef4a779c6c72a1f599a929f492d645ad258c4f7a26f06",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftY"
+      ]
+    },
+    {
+      "id": "build994-rgb32-inflectthird-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/InflectThird"
+      },
+      "photoshopPSDSHA256": "8728a90ef80e7614c053f4d8d1a7e2ae71092d811c8ea71f28ac8816c9c476d2",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/InflectThird"
+      ]
+    },
+    {
+      "id": "build994-rgb32-inflectthird-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/InflectThird"
+      },
+      "photoshopPSDSHA256": "8728a90ef80e7614c053f4d8d1a7e2ae71092d811c8ea71f28ac8816c9c476d2",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/InflectThird"
+      ]
+    },
+    {
+      "id": "build994-rgb32-symmetryhalf-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/SymmetryHalf"
+      },
+      "photoshopPSDSHA256": "b9f7fcec2b491d7240abb4247a95272ded1fe1f973ff92c47b3bf89c47a3493a",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/SymmetryHalf"
+      ]
+    },
+    {
+      "id": "build994-rgb32-symmetryhalf-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/SymmetryHalf"
+      },
+      "photoshopPSDSHA256": "b9f7fcec2b491d7240abb4247a95272ded1fe1f973ff92c47b3bf89c47a3493a",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/SymmetryHalf"
+      ]
+    },
+    {
+      "id": "build994-rgb32-symmetryoriginal-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/SymmetryOriginal"
+      },
+      "photoshopPSDSHA256": "827efe1ea9a12f5b2a3097e65acd13253e3cf2d4967c3c0e272c91ece02c406c",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/SymmetryOriginal"
+      ]
+    },
+    {
+      "id": "build994-rgb32-symmetryoriginal-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/SymmetryOriginal"
+      },
+      "photoshopPSDSHA256": "827efe1ea9a12f5b2a3097e65acd13253e3cf2d4967c3c0e272c91ece02c406c",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/SymmetryOriginal"
+      ]
+    },
+    {
+      "id": "build994-rgb32-symmetryquarters-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/SymmetryQuarters"
+      },
+      "photoshopPSDSHA256": "ec77c21b53a94bc6f122a0b6d14f64bd624324191519bacf940a34741c6627b8",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/SymmetryQuarters"
+      ]
+    },
+    {
+      "id": "build994-rgb32-symmetryquarters-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/SymmetryQuarters"
+      },
+      "photoshopPSDSHA256": "ec77c21b53a94bc6f122a0b6d14f64bd624324191519bacf940a34741c6627b8",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/SymmetryQuarters"
+      ]
+    },
+    {
+      "id": "build994-rgb32-symmetryreversed-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/SymmetryReversed"
+      },
+      "photoshopPSDSHA256": "0112109f7588dbe2f9cff829b25ede59364f881998c9774db0bd2cc089abb051",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/SymmetryReversed"
+      ]
+    },
+    {
+      "id": "build994-rgb32-symmetryreversed-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/SymmetryReversed"
+      },
+      "photoshopPSDSHA256": "0112109f7588dbe2f9cff829b25ede59364f881998c9774db0bd2cc089abb051",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/SymmetryReversed"
+      ]
+    },
+    {
+      "id": "build994-rgb32-symmetryshiftintegral-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftIntegral"
+      },
+      "photoshopPSDSHA256": "233e62584d0396bbf61eb726851848ae1943a6c5679cfbe62a4706b3393fc690",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftIntegral"
+      ]
+    },
+    {
+      "id": "build994-rgb32-symmetryshiftintegral-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftIntegral"
+      },
+      "photoshopPSDSHA256": "233e62584d0396bbf61eb726851848ae1943a6c5679cfbe62a4706b3393fc690",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftIntegral"
+      ]
+    },
+    {
+      "id": "build994-rgb32-symmetryshiftx-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftX"
+      },
+      "photoshopPSDSHA256": "910c7f9caa74a85f987e1f462e05f9d673e99062c32c27d9b0a982ff22c75c10",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftX"
+      ]
+    },
+    {
+      "id": "build994-rgb32-symmetryshiftx-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftX"
+      },
+      "photoshopPSDSHA256": "910c7f9caa74a85f987e1f462e05f9d673e99062c32c27d9b0a982ff22c75c10",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftX"
+      ]
+    },
+    {
+      "id": "build994-rgb32-symmetryshifty-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftY"
+      },
+      "photoshopPSDSHA256": "e2f43178b1c20e594c7b5640c6f1f5f1ed43f40db35abb2a21dcb2cf1413f6f3",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftY"
+      ]
+    },
+    {
+      "id": "build994-rgb32-symmetryshifty-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftY"
+      },
+      "photoshopPSDSHA256": "e2f43178b1c20e594c7b5640c6f1f5f1ed43f40db35abb2a21dcb2cf1413f6f3",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftY"
+      ]
+    },
+    {
+      "id": "build994-rgb32-symmetrythird-psd",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psd",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/SymmetryThird"
+      },
+      "photoshopPSDSHA256": "4f51c87f6c31e2620bd3ee56354f1937365a4fc83d6f1e09915559f1b1e033d7",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/SymmetryThird"
+      ]
+    },
+    {
+      "id": "build994-rgb32-symmetrythird-psb",
+      "build": 994,
+      "command": "file.saveAs",
+      "control": "File > Save As",
+      "adobeReference": "Photoshop 27.2.0 saved an owned editable RGB32 vector mask and its merged preview.",
+      "photatoReference": "Optimized native compositor and rasterization coverage matched Photoshop. Editable and rasterized output was checked separately.",
+      "source": "Owned 100 \u00d7 100 Photoshop document with a curved RGB32 raster vector mask.",
+      "settings": {
+        "width": 100,
+        "height": 100,
+        "bitDepth": 32,
+        "format": "psb",
+        "reference": "rgb32-curve-segmentation.B5pWdWOQ/SymmetryThird"
+      },
+      "photoshopPSDSHA256": "4f51c87f6c31e2620bd3ee56354f1937365a4fc83d6f1e09915559f1b1e033d7",
+      "receipt": "SOURCE_PUBLICATION_994.json",
+      "receiptResult": [
+        "outputAudit",
+        "rgb32-curve-segmentation.B5pWdWOQ/SymmetryThird"
+      ]
     }
   ]
 }

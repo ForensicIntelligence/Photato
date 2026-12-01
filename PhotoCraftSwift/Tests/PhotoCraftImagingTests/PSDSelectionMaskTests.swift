@@ -1476,6 +1476,55 @@ extension PSDSelectionMaskTests {
     XCTAssertEqual(try Renderer.composite(document).rgbaData(depth: .f32), try composite.rgbaData(depth: .f32))
   }
 
+  func testRGB32CurvedVectorMaskKeepsCoverageFromAnOpaqueMergedPreview() throws {
+    let location = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/PSDSelectionMasks/Adobe-RGB32-Curved-Vector-Preview.psd")
+    let bytes = try Data(contentsOf: location)
+    let start = try mergedImageStart(bytes, format: .psd)
+    let alphaStart = start + 2 + 3 * 100 * 100 * 4
+    XCTAssertEqual(Data(bytes[start..<(start + 2)]), Data([0, 0]))
+    let expected = bytes[alphaStart..<(alphaStart + 100 * 100 * 4)]
+    var document = try PSDCodec.readPaged(bytes)
+    let mask = try XCTUnwrap(document.layers[0].vectorMask)
+    XCTAssertTrue(mask.path.components[0].knots.contains { $0.anchor != $0.outgoing })
+    XCTAssertNotNil(mask.importedCoverage)
+    XCTAssertNil(document.layers[0].mask)
+
+    func alpha(_ document: CraftDocument) throws -> Data {
+      let pixels = try Renderer.composite(document)
+      var encoded: [UInt8] = []
+      for y in 0..<100 {
+        for x in 0..<100 {
+          try PSDChannelCodec.append(pixels.pixel(x: x, y: y).a, depth: 32, to: &encoded)
+        }
+      }
+      return Data(encoded)
+    }
+    XCTAssertEqual(try alpha(document), expected)
+    for format in [PSDFileFormat.psd, .psb] {
+      let reopened = try PSDCodec.readPaged(PSDCodec.writeRasterLayers(document, format: format))
+      XCTAssertNotNil(reopened.layers[0].vectorMask?.importedCoverage)
+      XCTAssertEqual(try alpha(reopened), expected)
+    }
+    var changedPath = mask
+    changedPath.path.components[0].knots[0].outgoing.x += 3
+    XCTAssertNil(changedPath.importedCoverage)
+
+    let edit = try VectorRasterizer.rasterizeMasks(in: document, layerIDs: [document.layers[0].id])
+    try edit.apply(to: &document)
+    XCTAssertNil(document.layers[0].vectorMask)
+    XCTAssertEqual(try alpha(document), expected)
+
+    // A stale preview puts an impossible transparent sample inside the path.
+    var stale = bytes
+    let inside = alphaStart + (46 * 100 + 80) * 4
+    XCTAssertEqual(Data(stale[inside..<(inside + 4)]), Data([0x3f, 0x80, 0, 0]))
+    stale.replaceSubrange(inside..<(inside + 4), with: [0, 0, 0, 0])
+    XCTAssertNil(try PSDCodec.readPaged(stale).layers[0].vectorMask?.importedCoverage)
+    let unaffected = try Renderer.composite(PSDCodec.readPaged(stale))
+    XCTAssertEqual(unaffected.pixel(x: 80, y: 46).a, 1)
+  }
+
   func testRGB32VectorBakeKeepsReducedDensityOutsideAnOffsetMask() throws {
     let points = [PathPoint(-8.625, 24.125), .init(45.8125, 24.125),
       .init(45.8125, 94.875), .init(-8.625, 94.875)]

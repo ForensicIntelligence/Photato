@@ -1012,7 +1012,24 @@ For a readable account of the project from the beginning, see [Photato developme
 | 991 | 2026-12-01 | [Match more saved RGB32 vector feather settings](#dev-step-991) |
 | 992 | 2026-12-01 | [Generate coverage from straight RGB32 vector paths](#dev-step-992) |
 | 993 | 2026-12-01 | [Keep RGB32 vector density when rasterizing](#dev-step-993) |
+| 994 | 2026-12-01 | [Keep saved curved RGB32 masks editable](#dev-step-994) |
 <!-- history-index:end -->
+
+<a id="dev-step-994"></a>
+
+## 2026-12-01 — Step 994 — Keep saved curved RGB32 masks editable
+
+Photato now retains the curved RGB32 vector-mask samples that an eligible Photoshop PSD or PSB saved in its real merged preview. The vector path remains editable.
+
+Both optimized architectures matched all 270,000 RGBA pixels from 27 Photoshop documents on opening and after rasterization. Independent readers confirmed all 108 editable and rasterized PSD and PSB exports. A separate Photoshop-authored PSB matched 10,000 of 10,000 pixels.
+
+The source case requires one opaque Normal raster and a real merged alpha plane. The geometry check rejects contradictory saved alpha. Exact coverage for newly authored or changed curves remains open.
+
+Both Mac architectures passed 1,001 selected checks. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `6a74412015cc9b9367624b8cadadaffd3463bf1c748cb55cee8987bc9763fc7b`.
+
+**Development progress.** 25d 18h 11m 36s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-994) · [Qualification](SOURCE_PUBLICATION_994.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 
 <a id="dev-step-993"></a>
 

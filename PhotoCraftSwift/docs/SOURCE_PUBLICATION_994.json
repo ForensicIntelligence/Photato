@@ -1,0 +1,2226 @@
+{
+  "build": 994,
+  "base": "c29e7b033237e83c51fdfaf71c8dc796017eb860",
+  "baseSourceBuild": 993,
+  "inputCount": 10273,
+  "inputDigest": "72841977e42d7eb086a8ce00825fbd301f2ea2b3b452c28ece552ba8f9737635",
+  "changedSource": [
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/PSDCodec.swift",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/Fixtures/PSDSelectionMasks/Adobe-RGB32-Curved-Vector-Preview.psd",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/PSDSelectionMaskTests.swift",
+    "PhotoCraftSwift/scripts/Info.plist"
+  ],
+  "developmentProgress": {
+    "recordedWorkSeconds": 2225496,
+    "desktopParityEstimatePercent": 55
+  },
+  "qualification": {
+    "arm64": {
+      "architecture": "arm64",
+      "expected": 1001,
+      "passed": 1001,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "df491b7f58d45caa7b2ae4700407919a88eeb032fa2e5c9eeba7457017c81fd6"
+    },
+    "x86_64": {
+      "architecture": "x86_64",
+      "expected": 1001,
+      "passed": 1001,
+      "missing": [],
+      "failed": [],
+      "skipped": [],
+      "testExecutableSHA256": "457c67e919f44fccab830f0b3671f7a0a11393053eaf17c3ccb5b61880a8219f"
+    }
+  },
+  "preview": {
+    "build": 994,
+    "archive": "Photato-universal.zip",
+    "archiveSHA256": "6a74412015cc9b9367624b8cadadaffd3463bf1c748cb55cee8987bc9763fc7b",
+    "archiveBytes": 104476684,
+    "gitPath": "downloads/Photato-universal.zip",
+    "bundleID": "ca.forensicintelligence.photato.preview",
+    "signing": "ad-hoc",
+    "localSymbolsStripped": true,
+    "architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "minimumSystemVersion": "14.0",
+    "configuration": "Release",
+    "release": false,
+    "binarySHA256": "17ca1cd094fdfcea44b43d457d37bfa67a410a30595b2ae706932d0a97c2d465",
+    "architectureInputsSHA256": {
+      "arm64": "64c1b75f314115bbeb4d5b538c0e0673e29d22747c2e118c499cd93250cffbc5",
+      "x86_64": "4fe2322b656e728a07c84be097cdc02f584f03cb3fe1534211611462d4b6e2e3"
+    },
+    "extractedSignatureVerified": true,
+    "bundledModelSHA256": {
+      "LocalUpscale": {
+        "metadata.json": "9ccc4468cadcdcdad6034c71511d52c6be724a5fe67b9cc9f4637dbbdb90254f",
+        "model.mil": "0e23b10f4e0cd4ff1776254a978c974cfbe1f916212fa0286ec63b395e38c576",
+        "coremldata.bin": "8a7ca045b236629a9aaed14124f8b909dce02bb0fbaac031ebf0fa725af71b33",
+        "weights/weight.bin": "7a6088b2ee537938f380b9049fae2b85dad57b251d047ab8f5afd256417838ec",
+        "analytics/coremldata.bin": "505068f4bebac2a0637876384103e5367fa57011edacb17801943d40da2c48d6",
+        "LocalUpscale.provenance.json": "d204b4859fe2c0cbe0c20bb1a4b54061a10e04637e2a451ae7ee5fd67d249690"
+      },
+      "PeopleParts": {
+        "metadata.json": "364e57315a21c784e53576717afc834e08e3b8c22dab19a2b9cdd5cdda129202",
+        "model.mil": "32ff0a5d0d8803f678444f8e4b790c2c32718bda969a82008b6d9dc517604d98",
+        "coremldata.bin": "840dbc62cb8bf33fb949579d6e856a33a2019fcdf896afeb5939c2563a2bae5d",
+        "weights/weight.bin": "e0c69dd23a85bb83e43e20068dcc2487f5e30e4fb85eaed9895ca82eac72c133",
+        "analytics/coremldata.bin": "468e072fd5d57d956ce7d56b2f3635a0ec243b38b8b9e68ce44eae1013b41e18",
+        "PeopleParts.provenance.json": "22948c270001a006199c6d74da52fda51c7de472a98c2ab4244ddf77483e4e86"
+      },
+      "SkySegSmall": {
+        "metadata.json": "53a706e654cf9d2ee5ef01fa8d49c8ac4868f1d487c358612036c18b81bb9592",
+        "model.mil": "418875001c7f6fed0fa78951c9229f24f097fc5c044cf8074d6d16a7d6320630",
+        "coremldata.bin": "89cfe1b5ac6bf1627e9636cfe456e424da573c4786677e89290f805005e4155c",
+        "weights/weight.bin": "5df3feebcc15a77480fabb9896b96036e5acc38dc043af414f09dc5b1d296efb",
+        "analytics/coremldata.bin": "8f2ada55cc68a5aba1aa13687175988c9ee4529e282a2f1557e661f8bcd195ad",
+        "SkySegSmall.provenance.json": "be03fb96a0999b5f0018b5378888d833d5d0ca24b84c0abc732dc7dad4356073",
+        "LICENSE-SkySeg": "d5bf18adf43d9688ed2908a916fe707882acc844cb51a393c91213d87bbf43ca"
+      },
+      "LandscapeSmall": {
+        "metadata.json": "bbbb5dc89f448797553c3e75dbe208695bb5d54e29de6db7ee9d4d10f5bbe7c6",
+        "model.mil": "a5d09efebf2beb4ea8c9d7468adc2647ae0ac117f4d2eb7b9de72cc74bb84c15",
+        "coremldata.bin": "f19e211737fa7a6cfe8d25c586af5b8d53035d539ea03d8631c2023b47fece53",
+        "weights/weight.bin": "aecf8cb605b1af21e8e0b241e19af504a30223b3bf971f767435314fb3f5477e",
+        "analytics/coremldata.bin": "ec1955226e20725b34abfef2cae3ca6a6c04806241a74e11ee31434980d49a2b",
+        "LandscapeSmall.provenance.json": "c0a492c6681b3ec0a45cc5054198d00b6e1c5cc330452eac7290adbe7515c7fa",
+        "LICENSE-EoMT": "0299d15a2f1a7f03c2577fecb7bac793ac558a29e89bec9f6bddf29c850a2812",
+        "LICENSE-DINOv2": "600cc67cc4cb2f5ea317dcfc687ad1c74dc4bec8782bbe9db0afd83513b935b7"
+      }
+    },
+    "verifiedEntitlementArchs": [
+      "arm64",
+      "x86_64"
+    ],
+    "relatedRAWXMPType": "org.photato.camera-raw-xmp",
+    "archiveMethod": "ditto with libdeflate level-10 executable and level-9 Deflate resources",
+    "previousCommit": "c29e7b033237e83c51fdfaf71c8dc796017eb860"
+  },
+  "offscreenLaunch": {
+    "arm64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "97bbcf6a4ff9559b32b7b72d2a2122a6a39d0bafc445dfd9b8fef54e508af63e"
+    },
+    "x86_64": {
+      "size": [
+        1000,
+        650
+      ],
+      "pngSHA256": "7413d64d3a07461cadae028968ba5361de12438e92321c2946a33eef9f7c10a9"
+    }
+  },
+  "savedCurvedCoverage": {
+    "build": 994,
+    "inputDigest": "72841977e42d7eb086a8ce00825fbd301f2ea2b3b452c28ece552ba8f9737635",
+    "lanes": {
+      "arm64": {
+        "productionSHA256": "64c1b75f314115bbeb4d5b538c0e0673e29d22747c2e118c499cd93250cffbc5",
+        "testExecutableSHA256": "df491b7f58d45caa7b2ae4700407919a88eeb032fa2e5c9eeba7457017c81fd6",
+        "cases": {
+          "adobe-smooth-vector-holdouts/CurveCutout": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5400,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "adobe-smooth-vector-holdouts/CurveEllipse": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 3712,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "adobe-smooth-vector-holdouts/CurveWave": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5400,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/ArcHalf": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/ArcOriginal": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/ArcQuarters": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/ArcReversed": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftIntegral": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftX": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftY": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/ArcThird": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/InflectHalf": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/InflectOriginal": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/InflectQuarters": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/InflectReversed": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftIntegral": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftX": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftY": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/InflectThird": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/SymmetryHalf": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 4864,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/SymmetryOriginal": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 4864,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/SymmetryQuarters": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 4864,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/SymmetryReversed": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 4864,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftIntegral": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 4940,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftX": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 4864,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftY": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 4864,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/SymmetryThird": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 4864,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          }
+        },
+        "wire": {
+          "ArcHalf-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "f0299997fdada2b05151cbdd863e7c371b8a54b08fce7ad76fc4abac338f20a2",
+            "format": 2
+          },
+          "ArcHalf-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "f0299997fdada2b05151cbdd863e7c371b8a54b08fce7ad76fc4abac338f20a2",
+            "format": 1
+          },
+          "ArcHalf-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "f0299997fdada2b05151cbdd863e7c371b8a54b08fce7ad76fc4abac338f20a2",
+            "format": 2
+          },
+          "ArcHalf-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "f0299997fdada2b05151cbdd863e7c371b8a54b08fce7ad76fc4abac338f20a2",
+            "format": 1
+          },
+          "ArcOriginal-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+            "format": 2
+          },
+          "ArcOriginal-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+            "format": 1
+          },
+          "ArcOriginal-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+            "format": 2
+          },
+          "ArcOriginal-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+            "format": 1
+          },
+          "ArcQuarters-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "4d717db2cb8ba527a0866ce576401737f4c7217412eeefe5fe575de304c93419",
+            "format": 2
+          },
+          "ArcQuarters-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "4d717db2cb8ba527a0866ce576401737f4c7217412eeefe5fe575de304c93419",
+            "format": 1
+          },
+          "ArcQuarters-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "4d717db2cb8ba527a0866ce576401737f4c7217412eeefe5fe575de304c93419",
+            "format": 2
+          },
+          "ArcQuarters-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "4d717db2cb8ba527a0866ce576401737f4c7217412eeefe5fe575de304c93419",
+            "format": 1
+          },
+          "ArcReversed-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+            "format": 2
+          },
+          "ArcReversed-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+            "format": 1
+          },
+          "ArcReversed-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+            "format": 2
+          },
+          "ArcReversed-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+            "format": 1
+          },
+          "ArcShiftIntegral-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "a821225c9c6b6d7ce8ddc4fd64eecdfdb0787bd75e440701213b16d2e16ad703",
+            "format": 2
+          },
+          "ArcShiftIntegral-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "a821225c9c6b6d7ce8ddc4fd64eecdfdb0787bd75e440701213b16d2e16ad703",
+            "format": 1
+          },
+          "ArcShiftIntegral-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "a821225c9c6b6d7ce8ddc4fd64eecdfdb0787bd75e440701213b16d2e16ad703",
+            "format": 2
+          },
+          "ArcShiftIntegral-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "a821225c9c6b6d7ce8ddc4fd64eecdfdb0787bd75e440701213b16d2e16ad703",
+            "format": 1
+          },
+          "ArcShiftX-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "c0c58fa4446b595e148e64ec276436a91e732235fa6acbdca327b48903549fd8",
+            "format": 2
+          },
+          "ArcShiftX-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "c0c58fa4446b595e148e64ec276436a91e732235fa6acbdca327b48903549fd8",
+            "format": 1
+          },
+          "ArcShiftX-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "c0c58fa4446b595e148e64ec276436a91e732235fa6acbdca327b48903549fd8",
+            "format": 2
+          },
+          "ArcShiftX-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "c0c58fa4446b595e148e64ec276436a91e732235fa6acbdca327b48903549fd8",
+            "format": 1
+          },
+          "ArcShiftY-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "bd7f459e79981151545f27f7abb2b421f0889af3874acd160839e971dc004b53",
+            "format": 2
+          },
+          "ArcShiftY-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "bd7f459e79981151545f27f7abb2b421f0889af3874acd160839e971dc004b53",
+            "format": 1
+          },
+          "ArcShiftY-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "bd7f459e79981151545f27f7abb2b421f0889af3874acd160839e971dc004b53",
+            "format": 2
+          },
+          "ArcShiftY-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "bd7f459e79981151545f27f7abb2b421f0889af3874acd160839e971dc004b53",
+            "format": 1
+          },
+          "ArcThird-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "1d07af76b9c36494ac0251975d1af3a7189946d176e4af2c395f04c9118b4486",
+            "format": 2
+          },
+          "ArcThird-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "1d07af76b9c36494ac0251975d1af3a7189946d176e4af2c395f04c9118b4486",
+            "format": 1
+          },
+          "ArcThird-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "1d07af76b9c36494ac0251975d1af3a7189946d176e4af2c395f04c9118b4486",
+            "format": 2
+          },
+          "ArcThird-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "1d07af76b9c36494ac0251975d1af3a7189946d176e4af2c395f04c9118b4486",
+            "format": 1
+          },
+          "CurveCutout-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "998c2b07a81a5ca0a3a73483f7d2d5318b9a606dcbc4f3ef182a2a870c841b1f",
+            "format": 2
+          },
+          "CurveCutout-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "998c2b07a81a5ca0a3a73483f7d2d5318b9a606dcbc4f3ef182a2a870c841b1f",
+            "format": 1
+          },
+          "CurveCutout-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "998c2b07a81a5ca0a3a73483f7d2d5318b9a606dcbc4f3ef182a2a870c841b1f",
+            "format": 2
+          },
+          "CurveCutout-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "998c2b07a81a5ca0a3a73483f7d2d5318b9a606dcbc4f3ef182a2a870c841b1f",
+            "format": 1
+          },
+          "CurveEllipse-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "499b2a4511d8bc4d665dfc1df99914c92b19acec53713a8ef7926da3d35624ad",
+            "format": 2
+          },
+          "CurveEllipse-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "499b2a4511d8bc4d665dfc1df99914c92b19acec53713a8ef7926da3d35624ad",
+            "format": 1
+          },
+          "CurveEllipse-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "499b2a4511d8bc4d665dfc1df99914c92b19acec53713a8ef7926da3d35624ad",
+            "format": 2
+          },
+          "CurveEllipse-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "499b2a4511d8bc4d665dfc1df99914c92b19acec53713a8ef7926da3d35624ad",
+            "format": 1
+          },
+          "CurveWave-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "cbc7ab8dac444154597521d5597d942a7d0985377ccf94266b523121812ee7b8",
+            "format": 2
+          },
+          "CurveWave-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "cbc7ab8dac444154597521d5597d942a7d0985377ccf94266b523121812ee7b8",
+            "format": 1
+          },
+          "CurveWave-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "cbc7ab8dac444154597521d5597d942a7d0985377ccf94266b523121812ee7b8",
+            "format": 2
+          },
+          "CurveWave-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "cbc7ab8dac444154597521d5597d942a7d0985377ccf94266b523121812ee7b8",
+            "format": 1
+          },
+          "InflectHalf-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "33bc50ca587715c81c85862cad952d430225c95fb698d45272718bb51b41a792",
+            "format": 2
+          },
+          "InflectHalf-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "33bc50ca587715c81c85862cad952d430225c95fb698d45272718bb51b41a792",
+            "format": 1
+          },
+          "InflectHalf-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "33bc50ca587715c81c85862cad952d430225c95fb698d45272718bb51b41a792",
+            "format": 2
+          },
+          "InflectHalf-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "33bc50ca587715c81c85862cad952d430225c95fb698d45272718bb51b41a792",
+            "format": 1
+          },
+          "InflectOriginal-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "7f0107dddcbaf0dc3824bbc04fde3a654714b404a85d78c7a4ef7adce9573dcb",
+            "format": 2
+          },
+          "InflectOriginal-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "7f0107dddcbaf0dc3824bbc04fde3a654714b404a85d78c7a4ef7adce9573dcb",
+            "format": 1
+          },
+          "InflectOriginal-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "7f0107dddcbaf0dc3824bbc04fde3a654714b404a85d78c7a4ef7adce9573dcb",
+            "format": 2
+          },
+          "InflectOriginal-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "7f0107dddcbaf0dc3824bbc04fde3a654714b404a85d78c7a4ef7adce9573dcb",
+            "format": 1
+          },
+          "InflectQuarters-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "39ea6484662fa8fcf5c95f59ac40c175e8bd634fb0d1348cfcbbea3bd7c76bff",
+            "format": 2
+          },
+          "InflectQuarters-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "39ea6484662fa8fcf5c95f59ac40c175e8bd634fb0d1348cfcbbea3bd7c76bff",
+            "format": 1
+          },
+          "InflectQuarters-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "39ea6484662fa8fcf5c95f59ac40c175e8bd634fb0d1348cfcbbea3bd7c76bff",
+            "format": 2
+          },
+          "InflectQuarters-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "39ea6484662fa8fcf5c95f59ac40c175e8bd634fb0d1348cfcbbea3bd7c76bff",
+            "format": 1
+          },
+          "InflectReversed-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "b1a167a562c7e0fbe90ebe0c451a6e0040fa601ce9056d5a1c6f8cdf7c86c99f",
+            "format": 2
+          },
+          "InflectReversed-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "b1a167a562c7e0fbe90ebe0c451a6e0040fa601ce9056d5a1c6f8cdf7c86c99f",
+            "format": 1
+          },
+          "InflectReversed-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "b1a167a562c7e0fbe90ebe0c451a6e0040fa601ce9056d5a1c6f8cdf7c86c99f",
+            "format": 2
+          },
+          "InflectReversed-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "b1a167a562c7e0fbe90ebe0c451a6e0040fa601ce9056d5a1c6f8cdf7c86c99f",
+            "format": 1
+          },
+          "InflectShiftIntegral-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "45a8e9fc3b5d7db0849d8299439621adc15bf564dabb66525391dc457411b390",
+            "format": 2
+          },
+          "InflectShiftIntegral-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "45a8e9fc3b5d7db0849d8299439621adc15bf564dabb66525391dc457411b390",
+            "format": 1
+          },
+          "InflectShiftIntegral-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "45a8e9fc3b5d7db0849d8299439621adc15bf564dabb66525391dc457411b390",
+            "format": 2
+          },
+          "InflectShiftIntegral-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "45a8e9fc3b5d7db0849d8299439621adc15bf564dabb66525391dc457411b390",
+            "format": 1
+          },
+          "InflectShiftX-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "19f27b0a499a52fb103d03e24e7ffbebfac0640fb1a14f5a6203fed7f9f3d17b",
+            "format": 2
+          },
+          "InflectShiftX-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "19f27b0a499a52fb103d03e24e7ffbebfac0640fb1a14f5a6203fed7f9f3d17b",
+            "format": 1
+          },
+          "InflectShiftX-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "19f27b0a499a52fb103d03e24e7ffbebfac0640fb1a14f5a6203fed7f9f3d17b",
+            "format": 2
+          },
+          "InflectShiftX-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "19f27b0a499a52fb103d03e24e7ffbebfac0640fb1a14f5a6203fed7f9f3d17b",
+            "format": 1
+          },
+          "InflectShiftY-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "fbd2b6db1f7bd1ce898270127e6ed8a6cb07cb512a974d723add6ad45b363029",
+            "format": 2
+          },
+          "InflectShiftY-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "fbd2b6db1f7bd1ce898270127e6ed8a6cb07cb512a974d723add6ad45b363029",
+            "format": 1
+          },
+          "InflectShiftY-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "fbd2b6db1f7bd1ce898270127e6ed8a6cb07cb512a974d723add6ad45b363029",
+            "format": 2
+          },
+          "InflectShiftY-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "fbd2b6db1f7bd1ce898270127e6ed8a6cb07cb512a974d723add6ad45b363029",
+            "format": 1
+          },
+          "InflectThird-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "485ef5330b66ee3eec8abc80896c71ccbfb7de0801c8c137e997ae848b1cf796",
+            "format": 2
+          },
+          "InflectThird-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "485ef5330b66ee3eec8abc80896c71ccbfb7de0801c8c137e997ae848b1cf796",
+            "format": 1
+          },
+          "InflectThird-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "485ef5330b66ee3eec8abc80896c71ccbfb7de0801c8c137e997ae848b1cf796",
+            "format": 2
+          },
+          "InflectThird-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "485ef5330b66ee3eec8abc80896c71ccbfb7de0801c8c137e997ae848b1cf796",
+            "format": 1
+          },
+          "SymmetryHalf-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "94a6c9c7f55ed95f011c0076acf8ba4b4ea03bd7fe16e852d3e4167f1d687b2e",
+            "format": 2
+          },
+          "SymmetryHalf-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "94a6c9c7f55ed95f011c0076acf8ba4b4ea03bd7fe16e852d3e4167f1d687b2e",
+            "format": 1
+          },
+          "SymmetryHalf-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "94a6c9c7f55ed95f011c0076acf8ba4b4ea03bd7fe16e852d3e4167f1d687b2e",
+            "format": 2
+          },
+          "SymmetryHalf-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "94a6c9c7f55ed95f011c0076acf8ba4b4ea03bd7fe16e852d3e4167f1d687b2e",
+            "format": 1
+          },
+          "SymmetryOriginal-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "1beae2fa5410fe8b052f4dfbf159e5228e79184ac6e1ae1cb1761042ca26ecfc",
+            "format": 2
+          },
+          "SymmetryOriginal-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "1beae2fa5410fe8b052f4dfbf159e5228e79184ac6e1ae1cb1761042ca26ecfc",
+            "format": 1
+          },
+          "SymmetryOriginal-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "1beae2fa5410fe8b052f4dfbf159e5228e79184ac6e1ae1cb1761042ca26ecfc",
+            "format": 2
+          },
+          "SymmetryOriginal-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "1beae2fa5410fe8b052f4dfbf159e5228e79184ac6e1ae1cb1761042ca26ecfc",
+            "format": 1
+          },
+          "SymmetryQuarters-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "673ade72a5364448777a7d4ff82fadcfd307ef996cd011e3aa2c5ed5151d5a05",
+            "format": 2
+          },
+          "SymmetryQuarters-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "673ade72a5364448777a7d4ff82fadcfd307ef996cd011e3aa2c5ed5151d5a05",
+            "format": 1
+          },
+          "SymmetryQuarters-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "673ade72a5364448777a7d4ff82fadcfd307ef996cd011e3aa2c5ed5151d5a05",
+            "format": 2
+          },
+          "SymmetryQuarters-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "673ade72a5364448777a7d4ff82fadcfd307ef996cd011e3aa2c5ed5151d5a05",
+            "format": 1
+          },
+          "SymmetryReversed-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "1beae2fa5410fe8b052f4dfbf159e5228e79184ac6e1ae1cb1761042ca26ecfc",
+            "format": 2
+          },
+          "SymmetryReversed-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "1beae2fa5410fe8b052f4dfbf159e5228e79184ac6e1ae1cb1761042ca26ecfc",
+            "format": 1
+          },
+          "SymmetryReversed-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "1beae2fa5410fe8b052f4dfbf159e5228e79184ac6e1ae1cb1761042ca26ecfc",
+            "format": 2
+          },
+          "SymmetryReversed-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "1beae2fa5410fe8b052f4dfbf159e5228e79184ac6e1ae1cb1761042ca26ecfc",
+            "format": 1
+          },
+          "SymmetryShiftIntegral-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "3b994bb3622089623da1bec64bbef45a5661c8f54c81a7ac267f1044483cdf82",
+            "format": 2
+          },
+          "SymmetryShiftIntegral-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "3b994bb3622089623da1bec64bbef45a5661c8f54c81a7ac267f1044483cdf82",
+            "format": 1
+          },
+          "SymmetryShiftIntegral-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "3b994bb3622089623da1bec64bbef45a5661c8f54c81a7ac267f1044483cdf82",
+            "format": 2
+          },
+          "SymmetryShiftIntegral-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "3b994bb3622089623da1bec64bbef45a5661c8f54c81a7ac267f1044483cdf82",
+            "format": 1
+          },
+          "SymmetryShiftX-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "69b77def54af29120adb35171de9e5fae4157d41d7d76c4bf38143a2ca9d74e3",
+            "format": 2
+          },
+          "SymmetryShiftX-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "69b77def54af29120adb35171de9e5fae4157d41d7d76c4bf38143a2ca9d74e3",
+            "format": 1
+          },
+          "SymmetryShiftX-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "69b77def54af29120adb35171de9e5fae4157d41d7d76c4bf38143a2ca9d74e3",
+            "format": 2
+          },
+          "SymmetryShiftX-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "69b77def54af29120adb35171de9e5fae4157d41d7d76c4bf38143a2ca9d74e3",
+            "format": 1
+          },
+          "SymmetryShiftY-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "cb15e268d3b8d50261867f7de053efa910eca2dee067f151662937932d7f163d",
+            "format": 2
+          },
+          "SymmetryShiftY-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "cb15e268d3b8d50261867f7de053efa910eca2dee067f151662937932d7f163d",
+            "format": 1
+          },
+          "SymmetryShiftY-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "cb15e268d3b8d50261867f7de053efa910eca2dee067f151662937932d7f163d",
+            "format": 2
+          },
+          "SymmetryShiftY-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "cb15e268d3b8d50261867f7de053efa910eca2dee067f151662937932d7f163d",
+            "format": 1
+          },
+          "SymmetryThird-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "08ebc746cc9b472f81695f44b37eca907cf9cb0998f2c100e96e979ce01d6701",
+            "format": 2
+          },
+          "SymmetryThird-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "08ebc746cc9b472f81695f44b37eca907cf9cb0998f2c100e96e979ce01d6701",
+            "format": 1
+          },
+          "SymmetryThird-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "08ebc746cc9b472f81695f44b37eca907cf9cb0998f2c100e96e979ce01d6701",
+            "format": 2
+          },
+          "SymmetryThird-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "08ebc746cc9b472f81695f44b37eca907cf9cb0998f2c100e96e979ce01d6701",
+            "format": 1
+          }
+        },
+        "adobePSB": {
+          "adobe-source-psb/ArcPSB": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {}
+          }
+        }
+      },
+      "x86_64": {
+        "productionSHA256": "4fe2322b656e728a07c84be097cdc02f584f03cb3fe1534211611462d4b6e2e3",
+        "testExecutableSHA256": "457c67e919f44fccab830f0b3671f7a0a11393053eaf17c3ccb5b61880a8219f",
+        "cases": {
+          "adobe-smooth-vector-holdouts/CurveCutout": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5400,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "adobe-smooth-vector-holdouts/CurveEllipse": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 3712,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "adobe-smooth-vector-holdouts/CurveWave": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5400,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/ArcHalf": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/ArcOriginal": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/ArcQuarters": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/ArcReversed": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftIntegral": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftX": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftY": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/ArcThird": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/InflectHalf": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/InflectOriginal": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/InflectQuarters": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/InflectReversed": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftIntegral": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftX": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftY": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/InflectThird": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/SymmetryHalf": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 4864,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/SymmetryOriginal": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 4864,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/SymmetryQuarters": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 4864,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/SymmetryReversed": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 4864,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftIntegral": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 4940,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftX": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 4864,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftY": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 4864,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          },
+          "rgb32-curve-segmentation.B5pWdWOQ/SymmetryThird": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 4864,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {
+              "bakedPSB": 10000,
+              "bakedPSD": 10000,
+              "editablePSB": 10000,
+              "editablePSD": 10000
+            }
+          }
+        },
+        "wire": {
+          "ArcHalf-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "f0299997fdada2b05151cbdd863e7c371b8a54b08fce7ad76fc4abac338f20a2",
+            "format": 2
+          },
+          "ArcHalf-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "f0299997fdada2b05151cbdd863e7c371b8a54b08fce7ad76fc4abac338f20a2",
+            "format": 1
+          },
+          "ArcHalf-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "f0299997fdada2b05151cbdd863e7c371b8a54b08fce7ad76fc4abac338f20a2",
+            "format": 2
+          },
+          "ArcHalf-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "f0299997fdada2b05151cbdd863e7c371b8a54b08fce7ad76fc4abac338f20a2",
+            "format": 1
+          },
+          "ArcOriginal-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+            "format": 2
+          },
+          "ArcOriginal-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+            "format": 1
+          },
+          "ArcOriginal-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+            "format": 2
+          },
+          "ArcOriginal-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+            "format": 1
+          },
+          "ArcQuarters-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "4d717db2cb8ba527a0866ce576401737f4c7217412eeefe5fe575de304c93419",
+            "format": 2
+          },
+          "ArcQuarters-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "4d717db2cb8ba527a0866ce576401737f4c7217412eeefe5fe575de304c93419",
+            "format": 1
+          },
+          "ArcQuarters-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "4d717db2cb8ba527a0866ce576401737f4c7217412eeefe5fe575de304c93419",
+            "format": 2
+          },
+          "ArcQuarters-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "4d717db2cb8ba527a0866ce576401737f4c7217412eeefe5fe575de304c93419",
+            "format": 1
+          },
+          "ArcReversed-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+            "format": 2
+          },
+          "ArcReversed-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+            "format": 1
+          },
+          "ArcReversed-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+            "format": 2
+          },
+          "ArcReversed-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+            "format": 1
+          },
+          "ArcShiftIntegral-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "a821225c9c6b6d7ce8ddc4fd64eecdfdb0787bd75e440701213b16d2e16ad703",
+            "format": 2
+          },
+          "ArcShiftIntegral-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "a821225c9c6b6d7ce8ddc4fd64eecdfdb0787bd75e440701213b16d2e16ad703",
+            "format": 1
+          },
+          "ArcShiftIntegral-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "a821225c9c6b6d7ce8ddc4fd64eecdfdb0787bd75e440701213b16d2e16ad703",
+            "format": 2
+          },
+          "ArcShiftIntegral-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "a821225c9c6b6d7ce8ddc4fd64eecdfdb0787bd75e440701213b16d2e16ad703",
+            "format": 1
+          },
+          "ArcShiftX-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "c0c58fa4446b595e148e64ec276436a91e732235fa6acbdca327b48903549fd8",
+            "format": 2
+          },
+          "ArcShiftX-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "c0c58fa4446b595e148e64ec276436a91e732235fa6acbdca327b48903549fd8",
+            "format": 1
+          },
+          "ArcShiftX-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "c0c58fa4446b595e148e64ec276436a91e732235fa6acbdca327b48903549fd8",
+            "format": 2
+          },
+          "ArcShiftX-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "c0c58fa4446b595e148e64ec276436a91e732235fa6acbdca327b48903549fd8",
+            "format": 1
+          },
+          "ArcShiftY-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "bd7f459e79981151545f27f7abb2b421f0889af3874acd160839e971dc004b53",
+            "format": 2
+          },
+          "ArcShiftY-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "bd7f459e79981151545f27f7abb2b421f0889af3874acd160839e971dc004b53",
+            "format": 1
+          },
+          "ArcShiftY-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "bd7f459e79981151545f27f7abb2b421f0889af3874acd160839e971dc004b53",
+            "format": 2
+          },
+          "ArcShiftY-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "bd7f459e79981151545f27f7abb2b421f0889af3874acd160839e971dc004b53",
+            "format": 1
+          },
+          "ArcThird-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "1d07af76b9c36494ac0251975d1af3a7189946d176e4af2c395f04c9118b4486",
+            "format": 2
+          },
+          "ArcThird-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "1d07af76b9c36494ac0251975d1af3a7189946d176e4af2c395f04c9118b4486",
+            "format": 1
+          },
+          "ArcThird-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "1d07af76b9c36494ac0251975d1af3a7189946d176e4af2c395f04c9118b4486",
+            "format": 2
+          },
+          "ArcThird-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "1d07af76b9c36494ac0251975d1af3a7189946d176e4af2c395f04c9118b4486",
+            "format": 1
+          },
+          "CurveCutout-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "998c2b07a81a5ca0a3a73483f7d2d5318b9a606dcbc4f3ef182a2a870c841b1f",
+            "format": 2
+          },
+          "CurveCutout-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "998c2b07a81a5ca0a3a73483f7d2d5318b9a606dcbc4f3ef182a2a870c841b1f",
+            "format": 1
+          },
+          "CurveCutout-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "998c2b07a81a5ca0a3a73483f7d2d5318b9a606dcbc4f3ef182a2a870c841b1f",
+            "format": 2
+          },
+          "CurveCutout-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "998c2b07a81a5ca0a3a73483f7d2d5318b9a606dcbc4f3ef182a2a870c841b1f",
+            "format": 1
+          },
+          "CurveEllipse-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "499b2a4511d8bc4d665dfc1df99914c92b19acec53713a8ef7926da3d35624ad",
+            "format": 2
+          },
+          "CurveEllipse-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "499b2a4511d8bc4d665dfc1df99914c92b19acec53713a8ef7926da3d35624ad",
+            "format": 1
+          },
+          "CurveEllipse-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "499b2a4511d8bc4d665dfc1df99914c92b19acec53713a8ef7926da3d35624ad",
+            "format": 2
+          },
+          "CurveEllipse-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "499b2a4511d8bc4d665dfc1df99914c92b19acec53713a8ef7926da3d35624ad",
+            "format": 1
+          },
+          "CurveWave-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "cbc7ab8dac444154597521d5597d942a7d0985377ccf94266b523121812ee7b8",
+            "format": 2
+          },
+          "CurveWave-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "cbc7ab8dac444154597521d5597d942a7d0985377ccf94266b523121812ee7b8",
+            "format": 1
+          },
+          "CurveWave-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "cbc7ab8dac444154597521d5597d942a7d0985377ccf94266b523121812ee7b8",
+            "format": 2
+          },
+          "CurveWave-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "cbc7ab8dac444154597521d5597d942a7d0985377ccf94266b523121812ee7b8",
+            "format": 1
+          },
+          "InflectHalf-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "33bc50ca587715c81c85862cad952d430225c95fb698d45272718bb51b41a792",
+            "format": 2
+          },
+          "InflectHalf-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "33bc50ca587715c81c85862cad952d430225c95fb698d45272718bb51b41a792",
+            "format": 1
+          },
+          "InflectHalf-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "33bc50ca587715c81c85862cad952d430225c95fb698d45272718bb51b41a792",
+            "format": 2
+          },
+          "InflectHalf-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "33bc50ca587715c81c85862cad952d430225c95fb698d45272718bb51b41a792",
+            "format": 1
+          },
+          "InflectOriginal-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "7f0107dddcbaf0dc3824bbc04fde3a654714b404a85d78c7a4ef7adce9573dcb",
+            "format": 2
+          },
+          "InflectOriginal-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "7f0107dddcbaf0dc3824bbc04fde3a654714b404a85d78c7a4ef7adce9573dcb",
+            "format": 1
+          },
+          "InflectOriginal-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "7f0107dddcbaf0dc3824bbc04fde3a654714b404a85d78c7a4ef7adce9573dcb",
+            "format": 2
+          },
+          "InflectOriginal-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "7f0107dddcbaf0dc3824bbc04fde3a654714b404a85d78c7a4ef7adce9573dcb",
+            "format": 1
+          },
+          "InflectQuarters-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "39ea6484662fa8fcf5c95f59ac40c175e8bd634fb0d1348cfcbbea3bd7c76bff",
+            "format": 2
+          },
+          "InflectQuarters-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "39ea6484662fa8fcf5c95f59ac40c175e8bd634fb0d1348cfcbbea3bd7c76bff",
+            "format": 1
+          },
+          "InflectQuarters-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "39ea6484662fa8fcf5c95f59ac40c175e8bd634fb0d1348cfcbbea3bd7c76bff",
+            "format": 2
+          },
+          "InflectQuarters-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "39ea6484662fa8fcf5c95f59ac40c175e8bd634fb0d1348cfcbbea3bd7c76bff",
+            "format": 1
+          },
+          "InflectReversed-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "b1a167a562c7e0fbe90ebe0c451a6e0040fa601ce9056d5a1c6f8cdf7c86c99f",
+            "format": 2
+          },
+          "InflectReversed-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "b1a167a562c7e0fbe90ebe0c451a6e0040fa601ce9056d5a1c6f8cdf7c86c99f",
+            "format": 1
+          },
+          "InflectReversed-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "b1a167a562c7e0fbe90ebe0c451a6e0040fa601ce9056d5a1c6f8cdf7c86c99f",
+            "format": 2
+          },
+          "InflectReversed-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "b1a167a562c7e0fbe90ebe0c451a6e0040fa601ce9056d5a1c6f8cdf7c86c99f",
+            "format": 1
+          },
+          "InflectShiftIntegral-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "45a8e9fc3b5d7db0849d8299439621adc15bf564dabb66525391dc457411b390",
+            "format": 2
+          },
+          "InflectShiftIntegral-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "45a8e9fc3b5d7db0849d8299439621adc15bf564dabb66525391dc457411b390",
+            "format": 1
+          },
+          "InflectShiftIntegral-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "45a8e9fc3b5d7db0849d8299439621adc15bf564dabb66525391dc457411b390",
+            "format": 2
+          },
+          "InflectShiftIntegral-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "45a8e9fc3b5d7db0849d8299439621adc15bf564dabb66525391dc457411b390",
+            "format": 1
+          },
+          "InflectShiftX-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "19f27b0a499a52fb103d03e24e7ffbebfac0640fb1a14f5a6203fed7f9f3d17b",
+            "format": 2
+          },
+          "InflectShiftX-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "19f27b0a499a52fb103d03e24e7ffbebfac0640fb1a14f5a6203fed7f9f3d17b",
+            "format": 1
+          },
+          "InflectShiftX-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "19f27b0a499a52fb103d03e24e7ffbebfac0640fb1a14f5a6203fed7f9f3d17b",
+            "format": 2
+          },
+          "InflectShiftX-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "19f27b0a499a52fb103d03e24e7ffbebfac0640fb1a14f5a6203fed7f9f3d17b",
+            "format": 1
+          },
+          "InflectShiftY-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "fbd2b6db1f7bd1ce898270127e6ed8a6cb07cb512a974d723add6ad45b363029",
+            "format": 2
+          },
+          "InflectShiftY-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "fbd2b6db1f7bd1ce898270127e6ed8a6cb07cb512a974d723add6ad45b363029",
+            "format": 1
+          },
+          "InflectShiftY-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "fbd2b6db1f7bd1ce898270127e6ed8a6cb07cb512a974d723add6ad45b363029",
+            "format": 2
+          },
+          "InflectShiftY-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "fbd2b6db1f7bd1ce898270127e6ed8a6cb07cb512a974d723add6ad45b363029",
+            "format": 1
+          },
+          "InflectThird-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "485ef5330b66ee3eec8abc80896c71ccbfb7de0801c8c137e997ae848b1cf796",
+            "format": 2
+          },
+          "InflectThird-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "485ef5330b66ee3eec8abc80896c71ccbfb7de0801c8c137e997ae848b1cf796",
+            "format": 1
+          },
+          "InflectThird-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "485ef5330b66ee3eec8abc80896c71ccbfb7de0801c8c137e997ae848b1cf796",
+            "format": 2
+          },
+          "InflectThird-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "485ef5330b66ee3eec8abc80896c71ccbfb7de0801c8c137e997ae848b1cf796",
+            "format": 1
+          },
+          "SymmetryHalf-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "94a6c9c7f55ed95f011c0076acf8ba4b4ea03bd7fe16e852d3e4167f1d687b2e",
+            "format": 2
+          },
+          "SymmetryHalf-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "94a6c9c7f55ed95f011c0076acf8ba4b4ea03bd7fe16e852d3e4167f1d687b2e",
+            "format": 1
+          },
+          "SymmetryHalf-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "94a6c9c7f55ed95f011c0076acf8ba4b4ea03bd7fe16e852d3e4167f1d687b2e",
+            "format": 2
+          },
+          "SymmetryHalf-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "94a6c9c7f55ed95f011c0076acf8ba4b4ea03bd7fe16e852d3e4167f1d687b2e",
+            "format": 1
+          },
+          "SymmetryOriginal-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "1beae2fa5410fe8b052f4dfbf159e5228e79184ac6e1ae1cb1761042ca26ecfc",
+            "format": 2
+          },
+          "SymmetryOriginal-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "1beae2fa5410fe8b052f4dfbf159e5228e79184ac6e1ae1cb1761042ca26ecfc",
+            "format": 1
+          },
+          "SymmetryOriginal-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "1beae2fa5410fe8b052f4dfbf159e5228e79184ac6e1ae1cb1761042ca26ecfc",
+            "format": 2
+          },
+          "SymmetryOriginal-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "1beae2fa5410fe8b052f4dfbf159e5228e79184ac6e1ae1cb1761042ca26ecfc",
+            "format": 1
+          },
+          "SymmetryQuarters-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "673ade72a5364448777a7d4ff82fadcfd307ef996cd011e3aa2c5ed5151d5a05",
+            "format": 2
+          },
+          "SymmetryQuarters-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "673ade72a5364448777a7d4ff82fadcfd307ef996cd011e3aa2c5ed5151d5a05",
+            "format": 1
+          },
+          "SymmetryQuarters-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "673ade72a5364448777a7d4ff82fadcfd307ef996cd011e3aa2c5ed5151d5a05",
+            "format": 2
+          },
+          "SymmetryQuarters-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "673ade72a5364448777a7d4ff82fadcfd307ef996cd011e3aa2c5ed5151d5a05",
+            "format": 1
+          },
+          "SymmetryReversed-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "1beae2fa5410fe8b052f4dfbf159e5228e79184ac6e1ae1cb1761042ca26ecfc",
+            "format": 2
+          },
+          "SymmetryReversed-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "1beae2fa5410fe8b052f4dfbf159e5228e79184ac6e1ae1cb1761042ca26ecfc",
+            "format": 1
+          },
+          "SymmetryReversed-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "1beae2fa5410fe8b052f4dfbf159e5228e79184ac6e1ae1cb1761042ca26ecfc",
+            "format": 2
+          },
+          "SymmetryReversed-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "1beae2fa5410fe8b052f4dfbf159e5228e79184ac6e1ae1cb1761042ca26ecfc",
+            "format": 1
+          },
+          "SymmetryShiftIntegral-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "3b994bb3622089623da1bec64bbef45a5661c8f54c81a7ac267f1044483cdf82",
+            "format": 2
+          },
+          "SymmetryShiftIntegral-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "3b994bb3622089623da1bec64bbef45a5661c8f54c81a7ac267f1044483cdf82",
+            "format": 1
+          },
+          "SymmetryShiftIntegral-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "3b994bb3622089623da1bec64bbef45a5661c8f54c81a7ac267f1044483cdf82",
+            "format": 2
+          },
+          "SymmetryShiftIntegral-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "3b994bb3622089623da1bec64bbef45a5661c8f54c81a7ac267f1044483cdf82",
+            "format": 1
+          },
+          "SymmetryShiftX-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "69b77def54af29120adb35171de9e5fae4157d41d7d76c4bf38143a2ca9d74e3",
+            "format": 2
+          },
+          "SymmetryShiftX-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "69b77def54af29120adb35171de9e5fae4157d41d7d76c4bf38143a2ca9d74e3",
+            "format": 1
+          },
+          "SymmetryShiftX-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "69b77def54af29120adb35171de9e5fae4157d41d7d76c4bf38143a2ca9d74e3",
+            "format": 2
+          },
+          "SymmetryShiftX-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "69b77def54af29120adb35171de9e5fae4157d41d7d76c4bf38143a2ca9d74e3",
+            "format": 1
+          },
+          "SymmetryShiftY-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "cb15e268d3b8d50261867f7de053efa910eca2dee067f151662937932d7f163d",
+            "format": 2
+          },
+          "SymmetryShiftY-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "cb15e268d3b8d50261867f7de053efa910eca2dee067f151662937932d7f163d",
+            "format": 1
+          },
+          "SymmetryShiftY-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "cb15e268d3b8d50261867f7de053efa910eca2dee067f151662937932d7f163d",
+            "format": 2
+          },
+          "SymmetryShiftY-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "cb15e268d3b8d50261867f7de053efa910eca2dee067f151662937932d7f163d",
+            "format": 1
+          },
+          "SymmetryThird-baked.psb": {
+            "exact": 10000,
+            "compositeSHA256": "08ebc746cc9b472f81695f44b37eca907cf9cb0998f2c100e96e979ce01d6701",
+            "format": 2
+          },
+          "SymmetryThird-baked.psd": {
+            "exact": 10000,
+            "compositeSHA256": "08ebc746cc9b472f81695f44b37eca907cf9cb0998f2c100e96e979ce01d6701",
+            "format": 1
+          },
+          "SymmetryThird-editable.psb": {
+            "exact": 10000,
+            "compositeSHA256": "08ebc746cc9b472f81695f44b37eca907cf9cb0998f2c100e96e979ce01d6701",
+            "format": 2
+          },
+          "SymmetryThird-editable.psd": {
+            "exact": 10000,
+            "compositeSHA256": "08ebc746cc9b472f81695f44b37eca907cf9cb0998f2c100e96e979ce01d6701",
+            "format": 1
+          }
+        },
+        "adobePSB": {
+          "adobe-source-psb/ArcPSB": {
+            "alphaExact": 10000,
+            "bakedExact": 10000,
+            "capturedSamples": 5320,
+            "maximumAlphaError": 0,
+            "openExact": 10000,
+            "roundTrips": {}
+          }
+        }
+      }
+    }
+  },
+  "outputAudit": {
+    "adobe-smooth-vector-holdouts/CurveCutout": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 391,
+      "affectedExactPixels": 391,
+      "adobePSDSHA256": "b84b2a2df980121f3b1733467c495d1aff1c7c86c03cb35efbb4551b48b560a7",
+      "adobeMergedSHA256": "998c2b07a81a5ca0a3a73483f7d2d5318b9a606dcbc4f3ef182a2a870c841b1f",
+      "capturedSamples": 5400
+    },
+    "adobe-smooth-vector-holdouts/CurveEllipse": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 222,
+      "affectedExactPixels": 222,
+      "adobePSDSHA256": "fbe5cd872d9ec5fb76453a7d5a7c5ec6a58b3e8e989ed5dfa7dc27f9346740f2",
+      "adobeMergedSHA256": "499b2a4511d8bc4d665dfc1df99914c92b19acec53713a8ef7926da3d35624ad",
+      "capturedSamples": 3712
+    },
+    "adobe-smooth-vector-holdouts/CurveWave": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 279,
+      "affectedExactPixels": 279,
+      "adobePSDSHA256": "b608b48d04af5c3538a9b347013106401c13c6f39820a416261ad97884057a9c",
+      "adobeMergedSHA256": "cbc7ab8dac444154597521d5597d942a7d0985377ccf94266b523121812ee7b8",
+      "capturedSamples": 5400
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/ArcHalf": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 328,
+      "affectedExactPixels": 328,
+      "adobePSDSHA256": "21dc2dc5c95a3690f9a2be2e231d2397bb11ea30d6b1279b04aeafedd0e6c0d3",
+      "adobeMergedSHA256": "f0299997fdada2b05151cbdd863e7c371b8a54b08fce7ad76fc4abac338f20a2",
+      "capturedSamples": 5320
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/ArcOriginal": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 328,
+      "affectedExactPixels": 328,
+      "adobePSDSHA256": "12cdd5e6f5b166e33f0b008e7bbdf6532f82e8ac059b108c62f92f75dcd3b562",
+      "adobeMergedSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+      "capturedSamples": 5320
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/ArcQuarters": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 328,
+      "affectedExactPixels": 328,
+      "adobePSDSHA256": "526721c7703a2e839ca82f0bf74bdbdcf4824f75f117c351a74fe3e139dcccfe",
+      "adobeMergedSHA256": "4d717db2cb8ba527a0866ce576401737f4c7217412eeefe5fe575de304c93419",
+      "capturedSamples": 5320
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/ArcReversed": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 328,
+      "affectedExactPixels": 328,
+      "adobePSDSHA256": "88b4e9113b2244667b63bb8952ab55755f545f65d6969a8784642e96c417e2d3",
+      "adobeMergedSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+      "capturedSamples": 5320
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftIntegral": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 328,
+      "affectedExactPixels": 328,
+      "adobePSDSHA256": "01d4e57f551cdd0874e46f90d54c7372a8680dced13a8769c85316f0df21dfa1",
+      "adobeMergedSHA256": "a821225c9c6b6d7ce8ddc4fd64eecdfdb0787bd75e440701213b16d2e16ad703",
+      "capturedSamples": 5320
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftX": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 326,
+      "affectedExactPixels": 326,
+      "adobePSDSHA256": "e7e5d0f9762f44418a59cf4cd6a6d26848813482bc975a68e9086ac716f43389",
+      "adobeMergedSHA256": "c0c58fa4446b595e148e64ec276436a91e732235fa6acbdca327b48903549fd8",
+      "capturedSamples": 5320
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/ArcShiftY": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 329,
+      "affectedExactPixels": 329,
+      "adobePSDSHA256": "3e1e14e6ad546316befa5616d956d019dbad18d4bd39e80cc9d882319172d8ad",
+      "adobeMergedSHA256": "bd7f459e79981151545f27f7abb2b421f0889af3874acd160839e971dc004b53",
+      "capturedSamples": 5320
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/ArcThird": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 328,
+      "affectedExactPixels": 328,
+      "adobePSDSHA256": "58c09ddf24ded2e86af01bb85f467a86121faf2eff91e606ce2da148ec607814",
+      "adobeMergedSHA256": "1d07af76b9c36494ac0251975d1af3a7189946d176e4af2c395f04c9118b4486",
+      "capturedSamples": 5320
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/InflectHalf": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 298,
+      "affectedExactPixels": 298,
+      "adobePSDSHA256": "12b08c43b5d87dba1d1864dd7b3d93c9e0f15b024505f2eab60ae8494f484273",
+      "adobeMergedSHA256": "33bc50ca587715c81c85862cad952d430225c95fb698d45272718bb51b41a792",
+      "capturedSamples": 5320
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/InflectOriginal": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 297,
+      "affectedExactPixels": 297,
+      "adobePSDSHA256": "c6fcdf8b83d25650b024938dc0280db5a765e9abb677a42272cb836b7b7ff5e0",
+      "adobeMergedSHA256": "7f0107dddcbaf0dc3824bbc04fde3a654714b404a85d78c7a4ef7adce9573dcb",
+      "capturedSamples": 5320
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/InflectQuarters": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 299,
+      "affectedExactPixels": 299,
+      "adobePSDSHA256": "59ce88ee35d72d2cd49edc8a5bcc73a95e8848ab477e1665cd7000ba307531a7",
+      "adobeMergedSHA256": "39ea6484662fa8fcf5c95f59ac40c175e8bd634fb0d1348cfcbbea3bd7c76bff",
+      "capturedSamples": 5320
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/InflectReversed": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 297,
+      "affectedExactPixels": 297,
+      "adobePSDSHA256": "8124400879f4e6db0c2087c30df80c6b5743fb27a64bb6e562a0336049599ebb",
+      "adobeMergedSHA256": "b1a167a562c7e0fbe90ebe0c451a6e0040fa601ce9056d5a1c6f8cdf7c86c99f",
+      "capturedSamples": 5320
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftIntegral": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 297,
+      "affectedExactPixels": 297,
+      "adobePSDSHA256": "86b9eb294c5a9c5b5510f3a7e8d8d2f577dcb9937249ea214914122691d9977d",
+      "adobeMergedSHA256": "45a8e9fc3b5d7db0849d8299439621adc15bf564dabb66525391dc457411b390",
+      "capturedSamples": 5320
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftX": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 294,
+      "affectedExactPixels": 294,
+      "adobePSDSHA256": "e4a786d1a4e5ce886da86a9794b9ef23454c00676d6d4b62e37c6d820fe6f0ca",
+      "adobeMergedSHA256": "19f27b0a499a52fb103d03e24e7ffbebfac0640fb1a14f5a6203fed7f9f3d17b",
+      "capturedSamples": 5320
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/InflectShiftY": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 294,
+      "affectedExactPixels": 294,
+      "adobePSDSHA256": "de9e525e4dd89f0aad3ef4a779c6c72a1f599a929f492d645ad258c4f7a26f06",
+      "adobeMergedSHA256": "fbd2b6db1f7bd1ce898270127e6ed8a6cb07cb512a974d723add6ad45b363029",
+      "capturedSamples": 5320
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/InflectThird": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 298,
+      "affectedExactPixels": 298,
+      "adobePSDSHA256": "8728a90ef80e7614c053f4d8d1a7e2ae71092d811c8ea71f28ac8816c9c476d2",
+      "adobeMergedSHA256": "485ef5330b66ee3eec8abc80896c71ccbfb7de0801c8c137e997ae848b1cf796",
+      "capturedSamples": 5320
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/SymmetryHalf": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 287,
+      "affectedExactPixels": 287,
+      "adobePSDSHA256": "b9f7fcec2b491d7240abb4247a95272ded1fe1f973ff92c47b3bf89c47a3493a",
+      "adobeMergedSHA256": "94a6c9c7f55ed95f011c0076acf8ba4b4ea03bd7fe16e852d3e4167f1d687b2e",
+      "capturedSamples": 4864
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/SymmetryOriginal": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 287,
+      "affectedExactPixels": 287,
+      "adobePSDSHA256": "827efe1ea9a12f5b2a3097e65acd13253e3cf2d4967c3c0e272c91ece02c406c",
+      "adobeMergedSHA256": "1beae2fa5410fe8b052f4dfbf159e5228e79184ac6e1ae1cb1761042ca26ecfc",
+      "capturedSamples": 4864
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/SymmetryQuarters": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 286,
+      "affectedExactPixels": 286,
+      "adobePSDSHA256": "ec77c21b53a94bc6f122a0b6d14f64bd624324191519bacf940a34741c6627b8",
+      "adobeMergedSHA256": "673ade72a5364448777a7d4ff82fadcfd307ef996cd011e3aa2c5ed5151d5a05",
+      "capturedSamples": 4864
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/SymmetryReversed": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 287,
+      "affectedExactPixels": 287,
+      "adobePSDSHA256": "0112109f7588dbe2f9cff829b25ede59364f881998c9774db0bd2cc089abb051",
+      "adobeMergedSHA256": "1beae2fa5410fe8b052f4dfbf159e5228e79184ac6e1ae1cb1761042ca26ecfc",
+      "capturedSamples": 4864
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftIntegral": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 287,
+      "affectedExactPixels": 287,
+      "adobePSDSHA256": "233e62584d0396bbf61eb726851848ae1943a6c5679cfbe62a4706b3393fc690",
+      "adobeMergedSHA256": "3b994bb3622089623da1bec64bbef45a5661c8f54c81a7ac267f1044483cdf82",
+      "capturedSamples": 4940
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftX": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 286,
+      "affectedExactPixels": 286,
+      "adobePSDSHA256": "910c7f9caa74a85f987e1f462e05f9d673e99062c32c27d9b0a982ff22c75c10",
+      "adobeMergedSHA256": "69b77def54af29120adb35171de9e5fae4157d41d7d76c4bf38143a2ca9d74e3",
+      "capturedSamples": 4864
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/SymmetryShiftY": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 287,
+      "affectedExactPixels": 287,
+      "adobePSDSHA256": "e2f43178b1c20e594c7b5640c6f1f5f1ed43f40db35abb2a21dcb2cf1413f6f3",
+      "adobeMergedSHA256": "cb15e268d3b8d50261867f7de053efa910eca2dee067f151662937932d7f163d",
+      "capturedSamples": 4864
+    },
+    "rgb32-curve-segmentation.B5pWdWOQ/SymmetryThird": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psd",
+      "affectedPixels": 287,
+      "affectedExactPixels": 287,
+      "adobePSDSHA256": "4f51c87f6c31e2620bd3ee56354f1937365a4fc83d6f1e09915559f1b1e033d7",
+      "adobeMergedSHA256": "08ebc746cc9b472f81695f44b37eca907cf9cb0998f2c100e96e979ce01d6701",
+      "capturedSamples": 4864
+    },
+    "adobe-source-psb/ArcPSB": {
+      "pixels": 10000,
+      "exactPixels": 10000,
+      "sourceFormat": "psb",
+      "affectedPixels": 328,
+      "affectedExactPixels": 328,
+      "adobePSDSHA256": "be87752bb4a9da63c546ed00c4c135ae66e7aeecbf6f2bf9a7ff546e6016fcdc",
+      "adobeMergedSHA256": "862c9cafe616bb81ecd5684b2c1fa9195730c1a16d74f7ed8f2d8042439e30ee",
+      "capturedSamples": 5320
+    }
+  }
+}

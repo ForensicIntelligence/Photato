@@ -2,7 +2,21 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **993** · The 10 most recent entries, newest first.
+Source build **994** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 994 — Keep saved curved RGB32 masks editable
+
+Photato now retains the curved RGB32 vector-mask samples that an eligible Photoshop PSD or PSB saved in its real merged preview. The vector path remains editable.
+
+Both optimized architectures matched all 270,000 RGBA pixels from 27 Photoshop documents on opening and after rasterization. Independent readers confirmed all 108 editable and rasterized PSD and PSB exports. A separate Photoshop-authored PSB matched 10,000 of 10,000 pixels.
+
+The source case requires one opaque Normal raster and a real merged alpha plane. The geometry check rejects contradictory saved alpha. Exact coverage for newly authored or changed curves remains open.
+
+Both Mac architectures passed 1,001 selected checks. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `6a74412015cc9b9367624b8cadadaffd3463bf1c748cb55cee8987bc9763fc7b`.
+
+**Development progress.** 25d 18h 11m 36s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-994) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_994.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 ## 2026-12-01 — Step 993 — Keep RGB32 vector density when rasterizing
 
@@ -119,17 +133,3 @@ Both optimized Mac slices passed 985 selected checks. The ad hoc-signed Universa
 **Development progress.** 25d 15h 4m 49s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-985) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_985.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-12-01 — Step 984 — Preview Shape Blur with raster blend modes
-
-Shape Blur now shows eligible flat raster stacks with additional layer blend modes in the early viewport.
-
-The tests compared the 26 supported blend modes at all three RGB depths, with a mask and a moved foreground layer. A second check matched the viewport bytes against Apply on both dense and sparse canvases. Both optimized architectures matched all 12,590,081 editable RGB16 pixels in the separate Photoshop concave L case.
-
-The Photoshop radius-nine trapezoid still matches 57 of 303 affected pixels exactly. Dissolve, feathered and vector masks, groups, and clipping use the completed composite in this build.
-
-Both optimized Mac slices passed 982 selected checks. The ad hoc-signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `06b8e418a3381a6a30b276c4943a02d0a2fc16a28c2ec39f310ce69df850f63d`.
-
-**Development progress.** 25d 14h 45m 41s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-984) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_984.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

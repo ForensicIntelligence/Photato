@@ -1,3 +1,17 @@
+## 2026-12-01 — Step 994 — Keep saved curved RGB32 masks editable
+
+Photato now retains the curved RGB32 vector-mask samples that an eligible Photoshop PSD or PSB saved in its real merged preview. The vector path remains editable.
+
+Both optimized architectures matched all 270,000 RGBA pixels from 27 Photoshop documents on opening and after rasterization. Independent readers confirmed all 108 editable and rasterized PSD and PSB exports. A separate Photoshop-authored PSB matched 10,000 of 10,000 pixels.
+
+The source case requires one opaque Normal raster and a real merged alpha plane. The geometry check rejects contradictory saved alpha. Exact coverage for newly authored or changed curves remains open.
+
+Both Mac architectures passed 1,001 selected checks. The signed Universal macOS 14+ preview passed both offscreen launch checks. The ZIP SHA-256 is `6a74412015cc9b9367624b8cadadaffd3463bf1c748cb55cee8987bc9763fc7b`.
+
+**Development progress.** 25d 18h 11m 36s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](DEVLOG.md#dev-step-994) · [Qualification](SOURCE_PUBLICATION_994.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+
 ## 2026-12-01 — Step 993 — Keep RGB32 vector density when rasterizing
 
 Rasterize Vector Mask now keeps reduced density and feather coverage across placed RGB32 raster layers, including pixels outside the canvas.
@@ -5047,13 +5061,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:993 -->
+<!-- current-status-step:994 -->
 
-Rasterize Vector Mask now keeps reduced density and feather coverage across placed RGB32 raster layers, including pixels outside the canvas.
+Photato now retains the curved RGB32 vector-mask samples that an eligible Photoshop PSD or PSB saved in its real merged preview. The vector path remains editable.
 
-Both optimized architectures matched 179,631 of 180,000 RGBA pixels across 18 Photoshop cases. Twelve matched every pixel. Independent PSD and PSB checks reproduced the same counts. The outside-canvas rectangle with 12.25 px of feather reached 9,999 of 10,000 exact pixels.
+Both optimized architectures matched all 270,000 RGBA pixels from 27 Photoshop documents on opening and after rasterization. Independent readers confirmed all 108 editable and rasterized PSD and PSB exports. A separate Photoshop-authored PSB matched 10,000 of 10,000 pixels.
 
-[Development record](DEVLOG.md#dev-step-993) · [Qualification](SOURCE_PUBLICATION_993.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
+[Development record](DEVLOG.md#dev-step-994) · [Qualification](SOURCE_PUBLICATION_994.md) · [Output audit](OUTPUT_PARITY_AUDIT.md).
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6252,6 +6266,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 991 | [Match more saved RGB32 vector feather settings](DEVLOG.md#dev-step-991) |
 | 2026-12-01 | 992 | [Generate coverage from straight RGB32 vector paths](DEVLOG.md#dev-step-992) |
 | 2026-12-01 | 993 | [Keep RGB32 vector density when rasterizing](DEVLOG.md#dev-step-993) |
+| 2026-12-01 | 994 | [Keep saved curved RGB32 masks editable](DEVLOG.md#dev-step-994) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

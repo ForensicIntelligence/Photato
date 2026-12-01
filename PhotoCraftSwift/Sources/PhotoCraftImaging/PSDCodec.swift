@@ -1203,7 +1203,8 @@ public enum PSDCodec {
       }
       return DecodedDocument(document: doc, placedLayers: deferred)
     }
-    let hasNoMergedImage = PSDImageResources.hasRealMergedData(resourceBlocks) == false
+    let realMergedImage = PSDImageResources.hasRealMergedData(resourceBlocks)
+    let hasNoMergedImage = realMergedImage == false
     if hasNoMergedImage, count == 0 {
       throw CraftError.unsupported("This Photoshop file has neither a real merged image nor decoded layers.")
     }
@@ -1305,6 +1306,10 @@ public enum PSDCodec {
     if !hasNoMergedImage, depth == 8, colorMode == .rgb, placedIndices.isEmpty {
       try retainMergedSelectionMask(merged, hasAlpha: mergedTransparency, document: &doc, paging: paging,
         remainingHeapBytes: max(0, 512 * 1024 * 1024 - decodedBudget))
+    } else if realMergedImage == true, mergedTransparency, depth == 32, colorMode == .rgb,
+      placedIndices.isEmpty {
+      try retainMergedRGB32VectorCoverage(merged, document: &doc,
+        remainingHeapBytes: max(0, 512 * 1024 * 1024 - decodedBudget))
     }
     // Preserve saved auxiliary planes after validating the remaining merged rows.
     try merged.discardRows(merged.remainingRows - auxiliaryCount * height)
@@ -1315,6 +1320,73 @@ public enum PSDCodec {
     try merged.discardRemaining()
     return DecodedDocument(document: doc, placedLayers: deferred, readArtboards: true)
   }
+  /// A lone opaque raster exposes its unmodulated vector mask in merged alpha.
+  /// Preserve that coverage when Photoshop omitted the generated mask plane.
+  private static func retainMergedRGB32VectorCoverage(_ merged: PSDChannelReader,
+    document: inout CraftDocument, remainingHeapBytes: Int
+  ) throws {
+    let width = document.width, height = document.height
+    guard document.layers.count == 1, width <= Surface.maximumDensePixels / height,
+      !PSDArtboards.keys.contains(where: { document.sourceMetadata?["psdGlobal_" + $0] != nil })
+    else { return }
+    let layer = document.layers[0]
+    guard layer.visible, layer.opacity == 1, layer.blendMode == .normal, !layer.isClipped,
+      layer.parentID == nil, layer.x == 0, layer.y == 0, layer.style == nil,
+      layer.affine == nil, layer.warp == nil, layer.smartObject == nil, layer.smartFilters == nil,
+      layer.shape == nil, layer.sourceProjection == nil, layer.video == nil, layer.mask == nil,
+      !PSDArtboards.keys.contains(where: { layer.sourceTags?[$0] != nil }),
+      var vector = layer.vectorMask, vector.enabled, vector.density == 1, vector.feather == 0,
+      vector.importedCoverage == nil, vector.path.components.contains(where: { component in
+        component.closed && component.knots.contains { $0.anchor != $0.incoming || $0.anchor != $0.outgoing }
+      }), case .raster(let raster) = layer.content, raster.width == width, raster.height == height,
+      try raster.isOpaque()
+    else { return }
+    let region = try VectorPathGeometry.filledRegion(vector.path)
+    let outline = region.path.boundingBoxOfPath
+    guard !outline.isNull, !outline.isEmpty, outline.minX >= 0, outline.minY >= 0,
+      outline.maxX <= Double(width), outline.maxY <= Double(height)
+    else { return }
+    let left = Int(floor(outline.minX)), top = Int(floor(outline.minY))
+    let right = Int(ceil(outline.maxX)), bottom = Int(ceil(outline.maxY))
+    let w = right - left, h = bottom - top
+    guard storageBytes(width: w, height: h) + 2 * w * h <= remainingHeapBytes else { return }
+    let witness = try VectorRasterizer.coverageBytes(region, width: w, height: h,
+      origin: PathPoint(Double(left), Double(top)))
+    let exterior: UInt8 = region.inverted ? 255 : 0
+    func pathByte(_ x: Int, _ y: Int) -> UInt8 {
+      x < 0 || y < 0 || x >= w || y >= h ? exterior : witness[y * w + x]
+    }
+    let outside: Float = region.inverted ? 1 : 0
+    var samples = try Surface(width: w, height: h, depth: .f32, fill: Pixel(outside, outside, outside))
+    let byteToFloat = Float(1) / 255
+    try merged.discardRows(3 * height)
+    for y in 0..<height {
+      try Task.checkCancellation()
+      let row = try merged.nextRow()
+      for x in 0..<width {
+        let value = try PSDChannelCodec.sample(row, x, depth: 32)
+        guard (0...1).contains(value) else { return }
+        if x < left || x >= right || y < top || y >= bottom {
+          guard value == outside else { return }
+          continue
+        }
+        let byte = UInt8((value * 255).rounded())
+        guard value.bitPattern == (Float(byte) * byteToFloat).bitPattern else { return }
+        let localX = x - left, localY = y - top
+        let approximate = pathByte(localX, localY)
+        // Reject a stale preview if it disagrees away from an antialiased edge.
+        if byte != approximate, approximate == 0 || approximate == 255,
+          (-1...1).allSatisfy({ dy in
+            (-1...1).allSatisfy { dx in pathByte(localX + dx, localY + dy) == approximate }
+          }) { return }
+        if byte != exterior { samples.setPixel(x: localX, y: localY, Pixel(value, value, value)) }
+      }
+    }
+    vector.importedCoverage = .init(samples: samples, x: left, y: top, outside: outside,
+      canvasWidth: width, canvasHeight: height)
+    document.layers[0].vectorMask = vector
+  }
+
   private struct MergedAlphaOverlap {
     let region: IntRect
     let layerX: Int

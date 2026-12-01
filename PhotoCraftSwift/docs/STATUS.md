@@ -1,3 +1,5 @@
+> **Source checkpoint 994.** Photato now retains the curved RGB32 vector-mask samples that an eligible Photoshop PSD or PSB saved in its real merged preview. The vector path remains editable. [Qualification](SOURCE_PUBLICATION_994.md)
+
 > **Source checkpoint 993.** Rasterize Vector Mask now keeps reduced density and feather coverage across placed RGB32 raster layers, including pixels outside the canvas. [Qualification](SOURCE_PUBLICATION_993.md)
 
 > **Source checkpoint 992.** Photato now generates Float32 coverage for editable straight-sided vector masks on RGB32 raster layers when the document lacks a saved coverage plane. [Qualification](SOURCE_PUBLICATION_992.md)
