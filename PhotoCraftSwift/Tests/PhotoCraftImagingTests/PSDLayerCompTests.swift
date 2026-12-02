@@ -80,7 +80,8 @@ final class PSDLayerCompTests: XCTestCase {
     var d = try document(), library = d.layerComps!; library.comps[0].layers[1].visible = true; library.comps[1].layers[1].visible = false; library.comps[2].layers[1].visible = false; d.layerComps = library
     let output = try PSDLayerComps.prepare(d), layer = d.layers[1], number = output.layerIDs[layer.id]!
     var entries = try PSDLayerComps.metadata(output.tags[layer.id]); let position = entries.firstIndex { $0.key == "cmls" }!
-    var desc = try PSDDescriptor.read(entries[position].data); guard case .list(var states) = desc["layerSettings"] else { return XCTFail("Missing states") }
+    XCTAssertEqual(entries[position].data.count % 4, 0)
+    var desc = try PSDDescriptor.read(entries[position].data, padding: true); guard case .list(var states) = desc["layerSettings"] else { return XCTFail("Missing states") }
     for index in [0, 2] { guard case .object(var state) = states[index] else { return XCTFail("Missing record") }; state.items.removeAll { $0.key.text == "enab" }; states[index] = .object(state) }
     desc.items.removeAll { $0.key.text == "layerSettings" }; desc.items.append(.init("layerSettings", .list(states)))
     entries[position] = .init(signature: Data("8BIM".utf8), key: "cmls", flags: Data(repeating: 0, count: 4), data: try desc.encoded())

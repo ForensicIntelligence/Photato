@@ -18,6 +18,7 @@ import SwiftUI
     guard owner?.activate(document) != false else { return }
     activeDocument = document
     controller?.updateDocumentPresentation()
+    if controller?.window?.isMiniaturized == true { controller?.window?.deminiaturize(nil) }
     controller?.window?.makeKeyAndOrderFront(nil)
   }
 
@@ -120,7 +121,8 @@ import SwiftUI
   }
 
   func windowShouldClose(_ sender: NSWindow) -> Bool {
-    workspace.owner?.closeGroup(self)
+    guard let owner = workspace.owner else { return true }
+    owner.closeGroup(self)
     return false
   }
 }
@@ -136,14 +138,36 @@ private struct DocumentWorkspaceRoot: View {
         ) {
           workspace.owner?.activate(document) ?? true
         }
+        .modifier(FloatingDocumentSheets(store: document.store))
       } else {
         Color(white: 0.245)
       }
     } else if let document = workspace.owner?.activeDocument ?? workspace.activeDocument {
       WorkspaceView(store: document.store, workspace: workspace)
     } else {
-      Color(white: 0.245)
+      VStack(spacing: 18) {
+        Text("Photato").font(.largeTitle.weight(.semibold))
+        HStack(spacing: 12) {
+          Button("New Document…") { NSApp.sendAction(#selector(AppDelegate.newFile), to: nil, from: nil) }
+            .buttonStyle(.borderedProminent)
+          Button("Open…") { NSApp.sendAction(#selector(AppDelegate.openFile), to: nil, from: nil) }
+        }.controlSize(.large)
+      }
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .background(Color(white: 0.245))
     }
+  }
+}
+
+private struct FloatingDocumentSheets: ViewModifier {
+  @Bindable var store: EditorStore
+
+  func body(content: Content) -> some View {
+    content
+      .sheet(item: $store.levelsDraft, onDismiss: { store.render() }) { _ in LevelsSheet(store: store) }
+      .sheet(item: $store.generativeFillDraft, onDismiss: { store.cancelGenerativeFill() }) { draft in
+        GenerativeFillSheet(store: store, draft: draft)
+      }
   }
 }
 
@@ -160,6 +184,7 @@ private struct DocumentWorkspaceRoot: View {
     activeDocument.flatMap { group(for: $0) } ?? applicationFrame ?? lastActive
   }
 
+  private var nextFloatingTopLeft: NSPoint?
   private var deferredPresentations: [CraftNSDocument] = []
 
   var canChangeDocument: Bool { canChangePresentation(allowTypeEditing: false) }
@@ -315,15 +340,13 @@ private struct DocumentWorkspaceRoot: View {
       group.updateDocumentPresentation()
     }
     floatingPanels.synchronize()
-    if groups.allSatisfy({ $0.workspace.documents.isEmpty }) {
-      for remaining in groups { dismiss(remaining) }
-    }
+    if activeDocument == nil { showEmptyFrame() }
   }
 
   private func dismiss(_ group: DocumentWorkspaceController) {
     groups.removeAll { $0 === group }
     if lastActive === group { lastActive = groups.last }
-    if let window = group.window { window.parent?.removeChildWindow(window) }
+    if !groups.contains(where: { $0.workspace.floating }) { nextFloatingTopLeft = nil }
     group.window?.delegate = nil
     group.close()
     group.workspace.activeDocument = nil
@@ -341,7 +364,17 @@ private struct DocumentWorkspaceRoot: View {
 
   func closeGroup(_ group: DocumentWorkspaceController) {
     let targets = group.workspace.floating ? group.workspace.documents : groups.flatMap { $0.workspace.documents }
-    targets.first?.ownerController?.requestDocumentClose(targets, scope: .window)
+    if targets.isEmpty {
+      dismiss(group)
+    } else {
+      targets.first?.ownerController?.requestDocumentClose(targets, scope: .window)
+    }
+  }
+
+  func showEmptyFrame() {
+    let group = applicationFrame ?? makeGroup()
+    group.updateDocumentPresentation()
+    group.window?.makeKeyAndOrderFront(nil)
   }
 
   func float(_ document: CraftNSDocument) {
@@ -364,8 +397,11 @@ private struct DocumentWorkspaceRoot: View {
           max(100, CGFloat(document.store.document.width) * scale + 70), visible.width * 0.8),
         height: min(
           max(78, CGFloat(document.store.document.height) * scale + 70), visible.height * 0.8)))
-    destination.window?.center()
-    if let window = destination.window { source.window?.addChildWindow(window, ordered: .above) }
+    if let window = destination.window {
+      window.center()
+      let topLeft = nextFloatingTopLeft ?? NSPoint(x: window.frame.minX, y: window.frame.maxY)
+      nextFloatingTopLeft = window.cascadeTopLeft(from: topLeft)
+    }
     destination.workspace.select(document)
   }
 

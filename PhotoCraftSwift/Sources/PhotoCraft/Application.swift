@@ -156,7 +156,12 @@ import SwiftUI
   }
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool
   {
-    _ = applicationOpenUntitledFile(sender)
+    if controller.documents.isEmpty, !controller.documentOpening.isActive,
+      !controller.documentOpening.hasPendingRequests, controller.documentOpenPanel == nil {
+      controller.documentWindows.showEmptyFrame()
+    } else {
+      _ = applicationOpenUntitledFile(sender)
+    }
     return false
   }
   func buildMenus() { installPhotoshopMenus() }

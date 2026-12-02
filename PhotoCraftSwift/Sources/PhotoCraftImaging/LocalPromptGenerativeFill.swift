@@ -130,7 +130,7 @@ extension LocalGenerativeFill {
     let decoder = try Decoder(modelAt: url.appending(path: "VAEDecoder.mlmodelc"), configuration: unet.configuration)
     let text = try TextEncoder(modelAt: url.appending(path: "TextEncoder.mlmodelc"), configuration: unet.configuration)
     let pipeline = StableDiffusionMainPipeline(baseUrl: url, textEncoder: text, encoder: encoder, unet: unet,
-      decoder: decoder, computeUnits: .cpuAndGPU, reduceMemory: ProcessInfo.processInfo.physicalMemory < 9_000_000_000)
+      decoder: decoder, computeUnits: .cpuAndGPU, reduceMemory: LocalGenerativeFill.prefersReducedMemory())
     defer { pipeline.unloadResources() }
     return try use(pipeline)
   }

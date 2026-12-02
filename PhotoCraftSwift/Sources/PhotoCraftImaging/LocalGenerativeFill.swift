@@ -3,6 +3,15 @@ import Foundation
 import PhotoCraftCore
 
 package enum LocalGenerativeFill {
+  package static func prefersReducedMemory(physicalMemory: UInt64 = ProcessInfo.processInfo.physicalMemory) -> Bool {
+    physicalMemory <= 16 * 1_024 * 1_024 * 1_024
+  }
+
+  package static func defaultVariationCount(maximum: Int = maximumVariations,
+    physicalMemory: UInt64 = ProcessInfo.processInfo.physicalMemory) -> Int {
+    prefersReducedMemory(physicalMemory: physicalMemory) ? 1 : maximum
+  }
+
   package static let maximumSelectionSide = 4096
   package static let maximumSelectionPixels = 4_194_304
   package static let side = 512

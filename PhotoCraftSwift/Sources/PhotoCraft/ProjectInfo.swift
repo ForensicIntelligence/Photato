@@ -40,6 +40,7 @@ struct ProjectLinks: Decodable, Equatable {
 
 struct ProjectInfoView: View {
   let links: ProjectLinks
+  private let acknowledgments = ["plugsnpixels"]
   @State private var showLicenses = false
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
@@ -66,10 +67,14 @@ struct ProjectInfoView: View {
         Button("Licenses & Credits") { showLicenses = true }
       }.buttonStyle(.bordered)
       Divider()
-      Text("The repository is private during development and will become public on release day.")
-        .foregroundStyle(.secondary)
-      Text("Code, bug reports, testing and documentation contributions are welcome.")
-        .foregroundStyle(.secondary)
+      VStack(alignment: .leading, spacing: 6) {
+        Text("Thanks").font(.headline).accessibilityAddTraits(.isHeader)
+        Text("Thank you to everyone who helps with feedback, code, testing, documentation, and more.")
+          .foregroundStyle(.secondary)
+        ForEach(acknowledgments, id: \.self) { name in
+          Text(name).fontWeight(.medium)
+        }
+      }
       Text("Independent project; not affiliated with Adobe or endorsed by the upstream authors.")
         .font(.caption).foregroundStyle(.secondary)
     }.padding(24).frame(width: 540).fixedSize(horizontal: false, vertical: true)

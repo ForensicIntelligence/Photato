@@ -1,3 +1,15 @@
+## 2026-12-01 — Step 1012 — Fix document windows, Levels and generated PSD copies
+
+Use the Move tool to copy artwork between documents by dragging it onto another canvas or tab. Floating documents can come forward independently. Closing the last document leaves a workspace with New Document and Open.
+
+Command‑L opens Levels on the active document. The histogram has black, midtone and white input handles, plus black and white output handles. Model Setup is visible at the top of local generation sheets. On Macs with 16 GB of memory or less, supported local diffusion pipelines use their reduced-memory mode and start with one variation.
+
+Save a Copy makes a Photoshop-format copy with editable layers and embedded variations. About Photato thanks contributors, starting with `plugsnpixels`.
+
+Recorded development time is 26d 2h 17m 36s. The overall Photoshop 2026 desktop workflow estimate stays at 55%.
+
+[Development record](DEVLOG.md#dev-step-1012) · [Qualification](SOURCE_PUBLICATION_1012.md)
+
 ## 2026-12-01 — Step 1011 — Add editable Knockout to Normal RGB layers
 
 Photato can edit Shallow and Deep Knockout in Blending Options and through the authenticated API. PSD and PSB preserve the setting.
@@ -5203,13 +5215,15 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1011 -->
+<!-- current-status-step:1012 -->
 
-Photato can edit Shallow and Deep Knockout in Blending Options and through the authenticated API. PSD and PSB preserve the setting.
+Use the Move tool to copy artwork between documents by dragging it onto another canvas or tab. Floating documents can come forward independently. Closing the last document leaves a workspace with New Document and Open.
 
-Both optimized architectures passed 1,100 selected checks. The Knockout matrices matched every stored composite sample in 51 owned Photoshop files, covering 208,896 pixels per architecture. Twelve holdouts passed editable PSD and PSB round trips.
+Command‑L opens Levels on the active document. The histogram has black, midtone and white input handles, plus black and white output handles. Model Setup is visible at the top of local generation sheets. On Macs with 16 GB of memory or less, supported local diffusion pipelines use their reduced-memory mode and start with one variation.
 
-[Development record](DEVLOG.md#dev-step-1011) · [Qualification](SOURCE_PUBLICATION_1011.md) · [Reference notes](KNOCKOUT_1011.md)
+Save a Copy makes a Photoshop-format copy with editable layers and embedded variations. About Photato thanks contributors, starting with `plugsnpixels`.
+
+[Development record](DEVLOG.md#dev-step-1012) · [Qualification](SOURCE_PUBLICATION_1012.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6426,6 +6440,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 1009 | [Add editable Blend If ranges to layers](DEVLOG.md#dev-step-1009) |
 | 2026-12-01 | 1010 | [Match RGB32 Blend If composites on Normal layers](DEVLOG.md#dev-step-1010) |
 | 2026-12-01 | 1011 | [Add editable Knockout to Normal RGB layers](DEVLOG.md#dev-step-1011) |
+| 2026-12-01 | 1012 | [Fix document windows, Levels and generated PSD copies](DEVLOG.md#dev-step-1012) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

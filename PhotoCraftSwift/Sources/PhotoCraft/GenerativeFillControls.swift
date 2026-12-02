@@ -57,7 +57,7 @@ enum GenerativeFillModelPreference {
   var instructionBookmark = UserDefaults.standard.data(forKey: GenerativeFillModelPreference.instructionKey)
   var prompt = ""
   var seed = UInt32.random(in: .min ... .max)
-  var variationCount = LocalGenerativeFill.maximumVariations
+  var variationCount = LocalGenerativeFill.defaultVariationCount()
   var maximumVariations = LocalGenerativeFill.maximumVariations
   var targetLayerID: UUID?
   var backgroundSubjectID: UUID?
@@ -165,7 +165,7 @@ extension EditorStore {
     }
     draft.prompt = record.prompt(for: referenceVariationID ?? layer.smartObject?.layerComps?.selectedID)
     draft.maximumVariations = min(LocalGenerativeFill.maximumVariations, GenerativeFillVariations.maximumStoredVariations - record.entries.count)
-    draft.variationCount = draft.maximumVariations
+    draft.variationCount = LocalGenerativeFill.defaultVariationCount(maximum: draft.maximumVariations)
     generativeFillDraft = draft
   }
 
@@ -317,7 +317,17 @@ struct GenerativeFillSheet: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      Text(title).font(.headline)
+      HStack {
+        Text(title).font(.headline)
+        Spacer()
+        Link(destination: modelSetupURL) {
+          Label("Model Setup", systemImage: "arrow.up.right.square")
+        }.help("Open the download and installation instructions for this model")
+      }
+      if draft.selectedModel == nil {
+        Text("Download the optional model using Model Setup, then select its extracted folder with Choose Model.")
+          .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+      }
       if !draft.referenceFill {
         LabeledContent("Prompt") {
           TextField("Prompt", text: $draft.prompt, prompt: Text(draft.promptEdit ? "Describe what to change" : draft.generateImage ? "Describe the image"
@@ -364,13 +374,14 @@ struct GenerativeFillSheet: View {
             .disabled(draft.selectingModel || draft.generating)
         }
       }
-      if draft.selectedModel == nil {
-        let guide = draft.referenceFill ? "GENERATIVE_FILL_REFERENCE.md"
-          : draft.promptEdit ? "PROMPT_TO_EDIT.md" : "LOCAL_GENERATIVE_FILL.md"
-        Link("Model setup", destination: URL(string: "https://github.com/ForensicIntelligence/Photato/blob/main/PhotoCraftSwift/docs/\(guide)")!)
-      }
       if draft.generateImage || draft.canChooseFillReference || draft.savedFillReference != nil { referenceControls }
       if draft.prompted {
+        if !draft.promptEdit && !draft.referenceFill {
+          Text(draft.generateImage
+            ? "Stable Diffusion 1.5 generates at 512 × 512 pixels before resizing."
+            : "Select the area to replace and describe what should appear there, such as “a lake reflecting the sky.” The model generates from a 512 px context.")
+            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
         Picker("Variations", selection: $draft.variationCount) {
           ForEach(1...draft.maximumVariations, id: \.self) { Text("\($0)").tag($0) }
         }
@@ -395,6 +406,12 @@ struct GenerativeFillSheet: View {
     .frame(width: 410)
     .interactiveDismissDisabled(draft.generating)
     .onAppear { if draft.generateImage || draft.promptEdit { promptFocused = true } }
+  }
+
+  private var modelSetupURL: URL {
+    let guide = draft.referenceFill ? "GENERATIVE_FILL_REFERENCE.md"
+      : draft.promptEdit ? "PROMPT_TO_EDIT.md" : "LOCAL_GENERATIVE_FILL.md"
+    return URL(string: "https://github.com/ForensicIntelligence/Photato/blob/main/PhotoCraftSwift/docs/\(guide)")!
   }
 
   @ViewBuilder private var referenceControls: some View {

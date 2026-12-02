@@ -4,7 +4,7 @@
 
 Select part of a still RGB image and choose **Edit > Generative Fill…**. Describe what to add or leave the prompt blank to fill from surrounding pixels. Photato places the result above the visible stack, preserves feathering in an editable layer mask and gives the generation one Undo step.
 
-Inference runs on Apple Silicon with macOS 26 or later. The models are optional downloads.
+Inference runs on Apple Silicon with macOS 26 or later. The models are optional downloads. Model Setup at the top of the generation sheet opens the instructions for the current model. Macs with 16 GB of memory or less default to a single variation and use reduced-memory execution for the supported diffusion pipelines.
 
 ## Set up the prompt model
 
@@ -14,7 +14,7 @@ Inference runs on Apple Silicon with macOS 26 or later. The models are optional 
 
 ## Choose and save variations
 
-The sheet generates three variations by default for a text prompt. Set **Variations** to one, two or three before generating. Select the generated layer and use **Properties > Variation** to switch between results. Photato stores each result as an editable layer comp inside an embedded Smart Object. Photato can reopen the alternatives, their shared mask, and their prompt, model and seed information from its native format, PSD and PSB.
+The sheet defaults to three text-prompt variations on Macs with more than 16 GB of memory and one on Macs with 16 GB or less. Set **Variations** to one, two or three before generating. Select the generated layer and use **Properties > Variation** to switch between results. Photato stores each result as an editable layer comp inside an embedded Smart Object. Photato can reopen the alternatives, their shared mask, and their prompt, model and seed information from its native format, PSD and PSB.
 
 Choose **Properties > Generate More…** to keep another batch in the same layer. The sheet starts with the selected variation’s prompt. Edit it to try another description. Photato uses the original image samples and selection captured when the layer was created, including after reopening. Existing results, the current layer mask and the layer’s placement are kept, and the first new result becomes active. Undo removes the batch and restores the earlier selection. A layer can hold up to 64 variations within the embedded PSD storage limit.
 

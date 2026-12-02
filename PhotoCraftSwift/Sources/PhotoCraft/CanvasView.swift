@@ -264,6 +264,8 @@ struct CanvasHost: NSViewRepresentable {
   var cropLineGesture = false
   var selectionTransformGestureMode:SelectionTransformMode?
   var transformStart: TransformDraft?
+  var artworkDrag: CanvasArtworkDrag?
+  var pendingPixelMove = false
   var gradientDragStart: GradientFill?
   var patternDragStart: PatternFill?
   var transformHandle = -1
@@ -286,7 +288,7 @@ struct CanvasHost: NSViewRepresentable {
     clipsToBounds = true
     layer?.masksToBounds = true
     selectionAnts = SelectionAntsOverlay(self)
-    registerForDraggedTypes([.string, ChannelDrag.pasteboardType])
+    registerForDraggedTypes([.string, ChannelDrag.pasteboardType, CanvasArtworkDrag.pasteboardType])
   }
   isolated deinit { cancelTransformReference(); frameProbe?.invalidate(); airbrushTimer?.invalidate() }
   required init?(coder: NSCoder) { return nil }
@@ -355,12 +357,16 @@ struct CanvasHost: NSViewRepresentable {
   }
   override var isFlipped: Bool { true }
   override var acceptsFirstResponder: Bool { true }
+  override func acceptsFirstMouse(for event: NSEvent?) -> Bool { store.tool == .move }
   override func resignFirstResponder() -> Bool {
     let resigned = super.resignFirstResponder()
     if resigned { brushNumberPrefix = nil; temporaryClearKey = nil; store.cancelPathMarquee(); refreshToolCursor() }
     return resigned
   }
   override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
+    if let artwork = CanvasArtworkDrag.payload(sender) {
+      return artwork.canCopy(to: store) ? .copy : []
+    }
     if sender.draggingPasteboard.availableType(from: [ChannelDrag.pasteboardType]) != nil {
       return ChannelDrag.canReceive(.canvas, in: store) ? .copy : []
     }
@@ -376,6 +382,12 @@ struct CanvasHost: NSViewRepresentable {
     draggingEntered(sender) == .copy
   }
   override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+    if let artwork = CanvasArtworkDrag.payload(sender) {
+      guard artwork.canCopy(to: store), activateDocument() else { return false }
+      window?.makeKeyAndOrderFront(nil)
+      let target = viewport.documentPoint(at: convert(sender.draggingLocation, from: nil))
+      return artwork.copy(to: store, at: target, centered: NSEvent.modifierFlags.contains(.shift))
+    }
     if sender.draggingPasteboard.availableType(from: [ChannelDrag.pasteboardType]) != nil {
       guard let token = sender.draggingPasteboard.data(forType: ChannelDrag.pasteboardType) else { return false }
       return ChannelDrag.receive(token, destination: .canvas, in: store, activate: activateDocument)
@@ -795,6 +807,7 @@ struct CanvasHost: NSViewRepresentable {
   }
   override func mouseDown(with event: NSEvent) {
     brushNumberPrefix = nil
+    pendingPixelMove = false
     cursorLocationInView = convert(event.locationInWindow,from:nil)
     beginCursorGesture(event); defer { refreshToolCursor() }
     guard activateDocument() else { return }
@@ -915,8 +928,9 @@ struct CanvasHost: NSViewRepresentable {
     if (store.tool == .lasso || (store.tool == .objectSelection && store.objectSelectionMode == .lasso)) && !spaceHeld { lassoPoints.append(SelectionPoint(p.x, p.y)) }
     panningGesture = spaceHeld || store.tool == .hand
     if store.tool == .move,store.document.selection != nil,!store.editingMask,!store.editingComponent,!panningGesture,p.x>=0,p.y>=0,p.x<Double(store.document.width),p.y<Double(store.document.height),store.document.selectionCoverage(x:Int(p.x),y:Int(p.y))>0 {
-      if store.beginSelectedPixelMove(at:p,modifiers:event.modifierFlags){start=p;end=p;transformStart=store.transformDraft;needsDisplay=true}
-      else {store.error="Selected pixel movement requires an editable RGB raster or Background layer."}
+      pendingPixelMove = true
+      start = p
+      end = p
       return
     }
     if store.tool == .move && store.autoSelect && !store.editingMask && !panningGesture {
@@ -930,7 +944,6 @@ struct CanvasHost: NSViewRepresentable {
     if panningGesture { return }
     beginMarqueeCreation(at: p)
     if store.tool.singlePixelMarquee != nil { singlePixelMarqueeFeather = store.selectionFeather }
-    if store.tool == .move,!store.editingMask,!store.editingComponent,store.document.selection==nil,store.beginWholeLayerMove(modifiers:event.modifierFlags){transformStart=store.transformDraft;transformHandle = -1;needsDisplay=true;return}
     if store.tool.usesPaintingStroke {
       brushStartTime=event.timestamp
       let point = brushSample(event)
@@ -1043,6 +1056,19 @@ struct CanvasHost: NSViewRepresentable {
       needsDisplay = true
       return
     }
+    if store.tool == .move, !panningGesture, let start {
+      if beginArtworkDrag(with: event, origin: start) { return }
+      if transformStart == nil, hypot(docPoint(event).x - start.x, docPoint(event).y - start.y) * scale >= 2 {
+        if pendingPixelMove {
+          if store.beginSelectedPixelMove(at: start, modifiers: dragModifiers) {
+            transformStart = store.transformDraft
+          }
+        } else if store.beginWholeLayerMove(modifiers: dragModifiers) {
+          transformStart = store.transformDraft
+          transformHandle = -1
+        }
+      }
+    }
     if let original = transformStart, let start {
       if original.movingLayers{store.updateWholeLayerMove(original,from:start,to:docPoint(event),modifiers:event.modifierFlags,zoom:Double(scale));needsDisplay=true;return}
       if original.movingPixels {store.updateSelectedPixelMove(original,from:start,to:docPoint(event),modifiers:event.modifierFlags,zoom:Double(scale));needsDisplay=true;return}
@@ -1082,6 +1108,7 @@ struct CanvasHost: NSViewRepresentable {
     defer {
       start = nil
       end = nil
+      pendingPixelMove = false
       samples = []
       lassoPoints = []
       panningGesture = false
@@ -1165,6 +1192,11 @@ struct CanvasHost: NSViewRepresentable {
     case .quickSelection,.selectionBrush,.adjustmentBrush, .brush, .eraser, .pencil, .colorReplacement, .mixerBrush, .patternStamp, .backgroundEraser:
       addSample(event);store.finishBrush()
     case .move:
+      guard hypot(b.x - a.x, b.y - a.y) * scale >= 2 else { return }
+      if pendingPixelMove {
+        store.error = "Selected pixel movement requires an editable RGB raster or Background layer."
+        return
+      }
       if let l = store.activeLayer {
         if store.editingMask && !l.effectiveMaskProperties.linked {
           let delta = Transform2D.translation((b.x - a.x).rounded(), (b.y - a.y).rounded())

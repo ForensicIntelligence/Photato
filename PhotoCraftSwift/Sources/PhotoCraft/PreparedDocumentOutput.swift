@@ -100,7 +100,9 @@ extension DocumentIO {
     }
     if format == .native || format == .psd || format == .psb
       || (format == .tiff && RasterIO.supportsFileBackedTIFFOutput(document, options: options)) {
-      return .file(try PreparedDocumentFile(document, format: format, options: options))
+      let model = !persistence && (format == .psd || format == .psb)
+        ? try generatedPhotoshopCopy(document) : document
+      return .file(try PreparedDocumentFile(model, format: format, options: options))
     }
     return .data(try encode(document, format: format, options: options))
   }

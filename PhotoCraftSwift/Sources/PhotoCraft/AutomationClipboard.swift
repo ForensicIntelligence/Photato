@@ -14,7 +14,7 @@ enum ClipboardAPI {
     case "payloadBase64": return ["type": "string", "contentEncoding": "base64", "maxLength": maximumBase64]
     case "layerIDs": return ["type": "array", "minItems": 1, "maxItems": LayerLimits.maximumLayers, "uniqueItems": true, "items": ["type": "string", "format": "uuid"]]
     case "merged": return ["type": "boolean", "default": false]
-    case "placement": return ["type": "string", "enum": ["centered", "inPlace", "into", "outside"], "default": "centered"]
+    case "placement": return ["type": "string", "enum": ["centered", "atPoint", "inPlace", "into", "outside"], "default": "centered"]
     case "backgroundColor": return ["type": "array", "minItems": 3, "maxItems": 3, "items": ["type": "number", "minimum": 0, "maximum": 1]]
     case "center": return ["type": "array", "minItems": 2, "maxItems": 2, "items": ["type": "number", "minimum": -1000000, "maximum": 1000000]]
     case "name": return ["type": "string", "minLength": 1, "maxLength": 256]
@@ -37,9 +37,10 @@ enum ClipboardAPI {
     "largeNativeClipboard":"Native payloads retain full extent/precision. Full TIFF/PNG fallbacks are omitted above the existing dense-image budget, never replaced by a reduced-size image. External applications need a standard representation; native512MiB and API2MiB/decoded4MP limits remain.",
     "targetedPlanes":ClipboardPlaneAPI.capabilities,
     "commands": commands, "envelopeVersions": [1, 2], "maximumPayloadBytes": maximumBytes,
+    "desktopArtworkDrag": "The Move tool copies editable layer or selected-pixel content between document canvases or onto a document tab. The target uses the existing clipboard preparation and undo path. The API equivalent is clipboard.copy followed by clipboard.paste. Desktop dragging leaves the system clipboard and source document untouched.",
     "transport": "Explicit native clipboard payloads only; these commands never read or write the Mac system clipboard. Copy returns payloadBase64, sourceMode, kind, width, height and revision. Cut also returns updated document state; Undo restores the document, not the returned payload. New Document requires document transfers and returns a new shared state with201.",
     "resultSchema": BrushAPI.object(["payloadBase64": schema("payloadBase64"), "sourceMode": ["type": "string"], "kind": ["type": "string", "enum": ["pixels", "layers"]], "width": ["type": "integer"], "height": ["type": "integer"], "revision": ["type": "string"], "document": ["type": "object"]], required: ["payloadBase64", "sourceMode", "kind", "width", "height", "revision"]),
-    "placement": "centered defaults to selection center, otherwise canvas center; optional center is document pixels. inPlace uses copied coordinates. Into/Outside require a selection. Desktop ordinary paste uses its visible viewport center.",
+    "placement": "centered defaults to selection center, otherwise canvas center. atPoint requires an explicit center in document pixels and places whole layers or selected pixels there even when a destination selection exists. inPlace uses copied coordinates. Into/Outside require a selection. Desktop ordinary paste uses its visible viewport center.",
     "restricted": "Envelope2 retains original palette indices/bits separately from selection coverage. Matching opaque full-coverage paste preserves duplicate entry identity. Other pixels remap to the destination palette or black/white; paste changes the existing flat layer. Exact New from Clipboard retains mode; fractional/irregular coverage needing extra alpha produces RGB. Cut clears to transparency when available, otherwise the supplied backgroundColor (default current desktop background) mapped to the mode.",
     "limits": "Payloads above2MiB reject before Cut commits; document/API limits also apply and decoded extents are checked before flattening or creating output. Existing Adobe action clipboard descriptors remain unsupported. Live cross-application clipboard behavior and Photoshop pixel parity are unqualified."] }
 }
@@ -83,6 +84,9 @@ extension AutomationCommand {
         guard case .number(let n) = value, n.isFinite, abs(n) <= 1000000 else { throw AutomationFailure(status: 400, message: "Invalid paste center.") }; return n
       }
       center = .init(points[0], points[1])
+    }
+    if placement == .atPoint, center == nil {
+      throw AutomationFailure(status: 400, message: "Paste at Point requires center coordinates.")
     }
     return (placement, center)
   }

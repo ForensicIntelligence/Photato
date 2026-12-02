@@ -113,6 +113,7 @@ extension AutomationService {
         "revisionHeader": "Optional X-Photato-Revision must equal the current document revision.",
         "result":
           "Binary snapshot. Native archives and PSD/PSB retain supported editable structure. TIFF can retain layers through TIFF encoding options.",
+        "generatedPhotoshopCopy": "PSD and PSB downloads use the same editable copy as desktop Save a Copy, including Photoshop-format embedded alternatives. Native downloads retain the original Photato generation records.",
       ],
       "auxiliaryPhotoshop":ChannelAPI.photoshopCapabilities,
       "multichannelPhotoshop": [
@@ -733,8 +734,9 @@ extension AutomationService {
       if format == .native, let version = explicitArchiveVersion, version >= 12 {
         return try NativeArchive.encodeChunked(snapshot, minimumVersion: version)
       }
-      return legacyNative
-        ? try NativeArchive.encode(snapshot) : try DocumentIO.encode(snapshot, format: format, options: options)
+      if legacyNative { return try NativeArchive.encode(snapshot) }
+      let output = format == .psd || format == .psb ? try DocumentIO.generatedPhotoshopCopy(snapshot) : snapshot
+      return try DocumentIO.encode(output, format: format, options: options)
     }
     let data = try await withTaskCancellationHandler(
       operation: { try await worker.value }, onCancel: { worker.cancel() })

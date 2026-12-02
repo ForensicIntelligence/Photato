@@ -24,6 +24,7 @@ final class DocumentClosingTests: XCTestCase {
     c.documentClosing.reviewer = nil
     c.documentClosing.saver = nil
     for doc in c.documents { doc.close() }
+    if let frame = c.documentWindows.applicationFrame { c.documentWindows.closeGroup(frame) }
   }
   @MainActor func run(_ c: CraftDocumentController, _ docs: [CraftNSDocument],
     mode: DocumentCloseMode = .review, scope: DocumentCloseScope = .all,
@@ -44,7 +45,12 @@ final class DocumentClosingTests: XCTestCase {
     XCTAssertEqual(result.phase, .completed)
     XCTAssertEqual(result.closed, 3)
     XCTAssertTrue(c.documents.isEmpty)
-    XCTAssertTrue(c.documentWindows.groups.isEmpty)
+    XCTAssertEqual(c.documentWindows.groups.count, 1)
+    let frame = try XCTUnwrap(c.documentWindows.applicationFrame)
+    XCTAssertTrue(frame.workspace.documents.isEmpty)
+    XCTAssertNil(frame.workspace.activeDocument)
+    XCTAssertEqual(frame.window?.title, "Photato")
+    XCTAssertTrue(frame.window?.isVisible == true)
     XCTAssertFalse(c.documentClosing.isActive)
     XCTAssertNil(a.closeWorkflowID)
   }

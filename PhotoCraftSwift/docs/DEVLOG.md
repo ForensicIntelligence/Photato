@@ -1030,7 +1030,22 @@ For a readable account of the project from the beginning, see [Photato developme
 | 1009 | 2026-12-01 | [Add editable Blend If ranges to layers](#dev-step-1009) |
 | 1010 | 2026-12-01 | [Match RGB32 Blend If composites on Normal layers](#dev-step-1010) |
 | 1011 | 2026-12-01 | [Add editable Knockout to Normal RGB layers](#dev-step-1011) |
+| 1012 | 2026-12-01 | [Fix document windows, Levels and generated PSD copies](#dev-step-1012) |
 <!-- history-index:end -->
+
+<a id="dev-step-1012"></a>
+
+## 2026-12-01 — Step 1012 — Fix document windows, Levels and generated PSD copies
+
+Use the Move tool to copy artwork between documents by dragging it onto another canvas or tab. Floating documents can come forward independently. Closing the last document leaves a workspace with New Document and Open.
+
+Command‑L opens Levels on the active document. The histogram has black, midtone and white input handles, plus black and white output handles. Model Setup is visible at the top of local generation sheets. On Macs with 16 GB of memory or less, supported local diffusion pipelines use their reduced-memory mode and start with one variation.
+
+Save a Copy makes a Photoshop-format copy with editable layers and embedded variations. About Photato thanks contributors, starting with `plugsnpixels`.
+
+Recorded development time is 26d 2h 17m 36s. The overall Photoshop 2026 desktop workflow estimate stays at 55%.
+
+[Development record](DEVLOG.md#dev-step-1012) · [Qualification](SOURCE_PUBLICATION_1012.md)
 
 <a id="dev-step-1011"></a>
 

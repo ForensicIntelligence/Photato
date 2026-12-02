@@ -1,17 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## Source update — 8 November 2026, build 503
-
-People selection now works beyond the former small-image admission limit. Apple text-service readiness explains missing device, system, model or signed-capability requirements. The Remove tool can mark background people for review before an explicit apply.
-
-The current source passes 114 focused methods in Debug and each optimized architecture, including all 31 new 501–503 methods. The diary records the failed attempts and the portrait-classification correction. Full Photoshop functionality and output parity remain unfinished.
-
-- [501 — Select People on large documents](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-501)
-- [502 — Report Apple text-service availability](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-502)
-- [503 — Review people before removal](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-503)
-
-[Source delivery, validation and remaining gaps](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_503.md). The standalone website and canonical historical-evidence pipeline remain separately pending.
-
 ## Source update — 8 November2026
 
 Build500 passes its42 focused Debug tests and the same42 optimized tests on Apple Silicon and translated Intel. Actual sandboxed export, Cancel/history and normal Quit checks pass. This source snapshot includes the work through500; it does not establish full Photoshop parity or a full-suite pass.
@@ -53,13 +41,15 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1011 -->
+<!-- current-status-step:1012 -->
 
-Photato can edit Shallow and Deep Knockout in Blending Options and through the authenticated API. PSD and PSB preserve the setting.
+Use the Move tool to copy artwork between documents by dragging it onto another canvas or tab. Floating documents can come forward independently. Closing the last document leaves a workspace with New Document and Open.
 
-Both optimized architectures passed 1,100 selected checks. The Knockout matrices matched every stored composite sample in 51 owned Photoshop files, covering 208,896 pixels per architecture. Twelve holdouts passed editable PSD and PSB round trips.
+Command‑L opens Levels on the active document. The histogram has black, midtone and white input handles, plus black and white output handles. Model Setup is visible at the top of local generation sheets. On Macs with 16 GB of memory or less, supported local diffusion pipelines use their reduced-memory mode and start with one variation.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1011) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1011.md) · [Reference notes](../PhotoCraftSwift/docs/KNOCKOUT_1011.md)
+Save a Copy makes a Photoshop-format copy with editable layers and embedded variations. About Photato thanks contributors, starting with `plugsnpixels`.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1012) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1012.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1276,5 +1266,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 1009 | [Add editable Blend If ranges to layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1009) |
 | 2026-12-01 | 1010 | [Match RGB32 Blend If composites on Normal layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1010) |
 | 2026-12-01 | 1011 | [Add editable Knockout to Normal RGB layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1011) |
+| 2026-12-01 | 1012 | [Fix document windows, Levels and generated PSD copies](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1012) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

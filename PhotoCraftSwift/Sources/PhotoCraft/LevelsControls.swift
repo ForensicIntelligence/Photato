@@ -64,27 +64,34 @@ struct LevelsControls: View {
       Picker("Channel", selection: $channel) {
         ForEach(LevelsAdjustment.Channel.allCases, id: \.self) { Text($0.rawValue).tag($0) }
       }
-      if let histogram {
-        HistogramChart(histogram: histogram, channel: channel).frame(height: 88)
-      } else if analysisBusy {
-        ProgressView("Calculating histogram…").controlSize(.small).frame(height: 88)
-      } else if let analysisError {
-        Text(analysisError).font(.caption).foregroundStyle(.secondary)
-      }
       Text("Input Levels").fontWeight(.medium)
-      HStack {
-        control(
-          "Black", key: \.inputBlack, range: 0...Double(min(253, levels[channel].inputWhite - 1)))
-        gammaControl
-        control(
-          "White", key: \.inputWhite, range: Double(max(2, levels[channel].inputBlack + 1))...255)
+      ZStack {
+        Rectangle().fill(.black.opacity(0.15))
+        if let histogram {
+          HistogramChart(histogram: histogram, channel: channel)
+        } else if analysisBusy {
+          ProgressView("Calculating histogram…").controlSize(.small)
+        } else if let analysisError {
+          Text(analysisError).font(.caption).foregroundStyle(.secondary).padding(6)
+        }
       }
-      LinearGradient(colors: [.black, .white], startPoint: .leading, endPoint: .trailing)
-        .frame(height: 12).accessibilityHidden(true)
-      Text("Output Levels").fontWeight(.medium)
+      .frame(height: 88)
+      .padding(.horizontal, LevelsHandleTrack.inset)
+      .padding(.bottom, -8)
+      LevelsHandleTrack(handles: inputHandles, coalesce: coalesce)
       HStack {
-        control("Black", key: \.outputBlack, range: 0...255)
-        control("White", key: \.outputWhite, range: 0...255)
+        field("Black", binding: inputHandles[0].value)
+        field("Midtones", binding: gamma, precision: 2)
+        field("White", binding: inputHandles[2].value)
+      }
+      Text("Output Levels").fontWeight(.medium)
+      LinearGradient(colors: [.black, .white], startPoint: .leading, endPoint: .trailing)
+        .frame(height: 12).padding(.horizontal, LevelsHandleTrack.inset)
+        .padding(.bottom, -8).accessibilityHidden(true)
+      LevelsHandleTrack(handles: outputHandles, coalesce: coalesce)
+      HStack {
+        field("Black", binding: outputHandles[0].value)
+        field("White", binding: outputHandles[1].value)
       }
       Button("Reset") { levels = LevelsAdjustment() }.help("Reset all four channels")
     }.controlSize(.small)
@@ -124,10 +131,8 @@ struct LevelsControls: View {
       levels = adjusted
     } catch { presetError = error.localizedDescription }
   }
-  func control(
-    _ title: String, key: WritableKeyPath<LevelsChannel, Int>, range: ClosedRange<Double>
-  ) -> some View {
-    let binding = Binding<Double>(
+  private func value(_ key: WritableKeyPath<LevelsChannel, Int>, range: ClosedRange<Double> = 0...255) -> Binding<Double> {
+    Binding(
       get: { Double(levels[channel][keyPath: key]) },
       set: { value in
         guard value.isFinite else { return }
@@ -135,16 +140,10 @@ struct LevelsControls: View {
         record[keyPath: key] = Int(min(range.upperBound, max(range.lowerBound, value)).rounded())
         levels[channel] = record
       })
-    return VStack(spacing: 4) {
-      Text(title).foregroundStyle(.secondary)
-      TextField(title, value: binding, format: .number.precision(.fractionLength(0)))
-        .textFieldStyle(.roundedBorder).monospacedDigit()
-      Slider(value: binding, in: range, step: 1, onEditingChanged: coalesce)
-        .accessibilityLabel("\(title) level")
-    }
   }
-  var gammaControl: some View {
-    let binding = Binding<Double>(
+
+  private var gamma: Binding<Double> {
+    Binding(
       get: { Double(levels[channel].gamma) },
       set: { value in
         guard value.isFinite else { return }
@@ -152,13 +151,114 @@ struct LevelsControls: View {
         record.gamma = Float((min(9.99, max(0.1, value)) * 100).rounded()) / 100
         levels[channel] = record
       })
-    return VStack(spacing: 4) {
-      Text("Midtones").foregroundStyle(.secondary)
-      TextField("Gamma", value: binding, format: .number.precision(.fractionLength(2)))
+  }
+
+  private var inputHandles: [LevelsHandleTrack.Handle] {
+    let record = levels[channel]
+    let middle = Binding<Double>(
+      get: { LevelsHandleTrack.midtonePosition(levels[channel]) },
+      set: {
+        let value = LevelsHandleTrack.gamma(at: $0, in: levels[channel])
+        gamma.wrappedValue = value
+      })
+    return [
+      .init(label: "Input black", color: .black, value: value(\.inputBlack, range: 0...Double(min(253, record.inputWhite - 1)))),
+      .init(label: "Midtone gamma", color: .gray, value: middle, accessibleValue: gamma, step: 0.01),
+      .init(label: "Input white", color: .white, value: value(\.inputWhite, range: Double(max(2, record.inputBlack + 1))...255)),
+    ]
+  }
+
+  private var outputHandles: [LevelsHandleTrack.Handle] {
+    [
+      .init(label: "Output black", color: .black, value: value(\.outputBlack)),
+      .init(label: "Output white", color: .white, value: value(\.outputWhite)),
+    ]
+  }
+
+  private func field(_ title: String, binding: Binding<Double>, precision: Int = 0) -> some View {
+    VStack(spacing: 4) {
+      Text(title).foregroundStyle(.secondary)
+      TextField(title, value: binding, format: .number.precision(.fractionLength(precision)))
         .textFieldStyle(.roundedBorder).monospacedDigit()
-      Slider(value: binding, in: 0.1...9.99, step: 0.01, onEditingChanged: coalesce)
-        .accessibilityLabel("Midtone gamma")
     }
+  }
+}
+
+struct LevelsHandleTrack: View {
+  struct Handle {
+    let label: String
+    let color: Color
+    let value: Binding<Double>
+    var accessibleValue: Binding<Double>?
+    var step = 1.0
+  }
+
+  static let inset: CGFloat = 8
+  let handles: [Handle]
+  let coalesce: (Bool) -> Void
+  @GestureState private var dragging = false
+  @State private var active: Int?
+
+  static func midtonePosition(_ level: LevelsChannel) -> Double {
+    Double(level.inputBlack) + Double(level.inputWhite - level.inputBlack) * pow(0.5, Double(level.gamma))
+  }
+
+  static func gamma(at position: Double, in level: LevelsChannel) -> Double {
+    let fraction = (position - Double(level.inputBlack)) / Double(level.inputWhite - level.inputBlack)
+    return log(min(pow(0.5, 0.1), max(pow(0.5, 9.99), fraction))) / log(0.5)
+  }
+
+  var body: some View {
+    GeometryReader { geometry in
+      let width = max(1, geometry.size.width - 2 * Self.inset)
+      ZStack(alignment: .topLeading) {
+        Rectangle().fill(.clear).contentShape(Rectangle())
+        ForEach(handles.indices, id: \.self) { index in
+          let handle = handles[index]
+          let adjustable = handle.accessibleValue ?? handle.value
+          Image(systemName: "triangle.fill")
+            .font(.system(size: 13))
+            .foregroundStyle(handle.color)
+            .shadow(color: .white.opacity(0.8), radius: 0.8)
+            .frame(width: 16, height: 18)
+            .position(x: Self.inset + handle.value.wrappedValue * width / 255, y: 9)
+            .zIndex(active == index ? 1 : 0)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(handle.label)
+            .accessibilityValue(adjustable.wrappedValue.formatted(.number.precision(.fractionLength(0...2))))
+            .accessibilityAdjustableAction { direction in
+              switch direction {
+              case .increment: adjustable.wrappedValue += handle.step
+              case .decrement: adjustable.wrappedValue -= handle.step
+              @unknown default: break
+              }
+            }
+        }
+      }
+      .gesture(DragGesture(minimumDistance: 0)
+        .updating($dragging) { _, state, _ in state = true }
+        .onChanged { gesture in
+          if active == nil {
+            let start = (gesture.startLocation.x - Self.inset) * 255 / width
+            active = handles.indices.min {
+              let a = handles[$0].value.wrappedValue
+              let b = handles[$1].value.wrappedValue
+              if a == b { return start <= a ? $0 < $1 : $0 > $1 }
+              return abs(a - start) < abs(b - start)
+            }
+            coalesce(true)
+          }
+          if let active {
+            handles[active].value.wrappedValue = min(255, max(0, (gesture.location.x - Self.inset) * 255 / width))
+          }
+        })
+      .onChange(of: dragging) { _, pressed in
+        if !pressed, active != nil { active = nil; coalesce(false) }
+      }
+      .onDisappear {
+        if active != nil { coalesce(false) }
+      }
+    }.frame(height: 22)
   }
 }
 

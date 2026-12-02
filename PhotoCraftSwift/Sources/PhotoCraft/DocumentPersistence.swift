@@ -473,7 +473,15 @@ enum DocumentPersistenceConflict: LocalizedError {
         ?? store.document.name) + " copy." + DocumentIO.Format.native.rawValue
     panel.directoryURL = revertSourceURL?.deletingLastPathComponent()
     panel.canCreateDirectories = true
-    let initial = persistenceFormat
+    let initial: DocumentIO.Format
+    if DocumentIO.hasGeneratedImageRecords(store.document), persistenceFormat == .native {
+      let model = store.document
+      let photoshop: DocumentIO.Format = max(model.width, model.height) > PSDFileFormat.psd.maximumDimension ? .psb : .psd
+      initial = dialogCopyFormats.contains(photoshop) ? photoshop : persistenceFormat
+      panel.message = "Choose Photoshop for editable layers and masks. Keep a Photato document to preserve the complete generation record."
+    } else {
+      initial = persistenceFormat
+    }
     let accessory = DocumentCopyAccessory(panel: panel, initial: initial,
       availableFormats: dialogCopyFormats, initialOptions: compatibleRememberedEncodingOptions,
       uncompressedPhotoshopDefault: fileHandlingPreferences.disablePSDCompression

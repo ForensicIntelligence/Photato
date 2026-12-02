@@ -1,7 +1,7 @@
 import Foundation
 
 public enum PastePlacement: String, Codable, Sendable {
-  case centered, inPlace, into, outside
+  case centered, atPoint, inPlace, into, outside
 }
 
 /// Native clipboard data retains editable layers, sample precision and document coordinates.
@@ -144,7 +144,10 @@ public struct ClipboardContent: Equatable, Sendable {
       throw CraftError.invalid("Paste Into and Paste Outside need a pixel image and a selection.")
     }
     let destination: PathPoint
-    if let selection = target.selection, placement != .inPlace {
+    if placement == .atPoint {
+      guard let center else { throw CraftError.invalid("Paste at Point requires a center.") }
+      destination = center
+    } else if let selection = target.selection, placement != .inPlace {
       destination = PathPoint(
         Double(selection.x) + Double(selection.width) / 2,
         Double(selection.y) + Double(selection.height) / 2)
@@ -195,6 +198,11 @@ public struct ClipboardContent: Equatable, Sendable {
     for original in document.layers {
       try Task.checkCancellation()
       var layer = original
+      if layer.isBackground {
+        layer.background = nil
+        layer.protection = []
+        layer.sourceTags?.removeValue(forKey: "lyid")
+      }
       layer.id = mapping[original.id]!
       layer.parentID = original.parentID.flatMap { mapping[$0] } ?? parent
       layer.x += dx

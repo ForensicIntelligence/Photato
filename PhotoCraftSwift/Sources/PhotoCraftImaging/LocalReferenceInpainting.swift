@@ -32,7 +32,7 @@ extension LocalGenerativeFill {
       try Task.checkCancellation()
       guard reference.count == exemplarByteCount else { throw CraftError.invalid("Invalid saved reference image.") }
       let pipeline = try PaintByExamplePipeline(resources: url,
-        reduceMemory: ProcessInfo.processInfo.physicalMemory < 10_000_000_000)
+        reduceMemory: LocalGenerativeFill.prefersReducedMemory())
       defer { pipeline.unloadResources() }
       let area = exemplarSide * exemplarSide
       let mean: [Float] = [0.48145466, 0.4578275, 0.40821073]

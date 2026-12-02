@@ -204,7 +204,8 @@ public indirect enum Command: Sendable {
       placement == .into
         ? "Paste Into"
         : placement == .outside
-          ? "Paste Outside" : placement == .inPlace ? "Paste in Place" : "Paste"
+          ? "Paste Outside" : placement == .inPlace ? "Paste in Place"
+            : placement == .atPoint ? "Paste at Point" : "Paste"
     case .cut: "Cut"
     case .layerVia(_, let operation): operation.rawValue
     case .mergeLayers(_, let operation): operation.rawValue

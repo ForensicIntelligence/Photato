@@ -19,6 +19,10 @@ struct WorkspaceView: View {
   var workspace: DocumentWorkspace? = nil
   var floatingPanelGroup: String? = nil
   var activateCanvas: () -> Bool = { true }
+  var activeDocumentIsFloating: Bool {
+    guard let owner = workspace?.owner, let active = owner.activeDocument, active.store === store else { return false }
+    return owner.group(for: active)?.workspace.floating == true
+  }
   var dockWidth: CGFloat {
     get { CGFloat(store.workspaceLibrary.layout.dockWidth) }
     nonmutating set { store.workspaceLibrary.resizeDock(to: Double(newValue)) }
@@ -87,7 +91,10 @@ struct WorkspaceView: View {
       Text(store.error ?? store.workspaceLibrary.error ?? "")
     }
     .sheet(isPresented: $store.showAI) { aiSheet }
-    .sheet(item: $store.generativeFillDraft, onDismiss: { store.cancelGenerativeFill() }) { draft in
+    .sheet(item: Binding(
+      get: { activeDocumentIsFloating ? nil : store.generativeFillDraft },
+      set: { store.generativeFillDraft = $0 }
+    ), onDismiss: { store.cancelGenerativeFill() }) { draft in
       GenerativeFillSheet(store: store, draft: draft)
     }
     .sheet(item:$store.upscaleDraft,onDismiss:{if store.upscaleOperationID != nil {store.geometryTask?.cancel()}}) {GenerativeUpscaleSheet(store:store,draft:$0)}
@@ -151,8 +158,10 @@ struct WorkspaceView: View {
         ArbitraryRotationSheet(store: store)
       } else { GeometrySheet(store: store, kind: kind) }
     }
-    .sheet(item: $store.levelsDraft, onDismiss: { store.render() }) { _ in LevelsSheet(store: store)
-    }
+    .sheet(item: Binding(
+      get: { activeDocumentIsFloating ? nil : store.levelsDraft },
+      set: { store.levelsDraft = $0 }
+    ), onDismiss: { store.render() }) { _ in LevelsSheet(store: store) }
     .sheet(item: $store.curvesDraft, onDismiss: { store.render() }) { _ in CurvesSheet(store: store)
     }
     .sheet(item: $store.gradientMapDraft, onDismiss: { store.render() }) { _ in

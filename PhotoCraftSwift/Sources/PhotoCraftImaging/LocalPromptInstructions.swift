@@ -25,7 +25,7 @@ extension LocalGenerativeFill {
       let encoder = try Encoder(modelAt: url.appending(path: "VAEEncoder.mlmodelc"), configuration: unet.configuration)
       let decoder = try Decoder(modelAt: url.appending(path: "VAEDecoder.mlmodelc"), configuration: unet.configuration)
       let pipeline = StableDiffusionPix2PixPipeline(baseUrl: url, textEncoder: text, encoder: encoder, unet: unet,
-        decoder: decoder, computeUnits: .cpuAndGPU, reduceMemory: ProcessInfo.processInfo.physicalMemory < 9_000_000_000)
+        decoder: decoder, computeUnits: .cpuAndGPU, reduceMemory: LocalGenerativeFill.prefersReducedMemory())
       defer { pipeline.unloadResources() }
       return try use { image, mask, raw, seeds, _ in
         try Task.checkCancellation()

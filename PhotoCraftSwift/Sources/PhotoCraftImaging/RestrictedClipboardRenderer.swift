@@ -38,6 +38,6 @@ extension ClipboardRenderer {
     var input = content
     if document.restrictedMode != nil || placement == .into || placement == .outside { input = try flattened(input) }
     input = try ColorManagement.converted(input, to: document)
-    return .paste(input, placement, input.kind == .pixels ? center : nil)
+    return .paste(input, placement, placement == .atPoint || input.kind == .pixels ? center : nil)
   }
 }

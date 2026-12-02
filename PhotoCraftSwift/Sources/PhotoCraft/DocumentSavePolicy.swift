@@ -37,8 +37,8 @@ extension DocumentIO {
   static func persistenceIssue(_ document: CraftDocument, format: Format,
     options: RasterEncodingOptions = .init()) -> String? {
     if format == .native { return nil }
-    if document.layers.contains(where:{$0.sourceTags?[GeneratedImageStorage.recordKey] != nil || $0.sourceTags?[GeneratedImageStorage.originalKey] != nil || $0.sourceTags?[GeneratedVariations.key] != nil}) {
-      return "Save as Photato to retain generated-image records and original results. Use Save a Copy for other formats."
+    if hasGeneratedImageRecords(document, appleOnly: true) {
+      return "Save as Photato to keep the generation record. Use Save a Copy and select Photoshop for an editable PSD."
     }
     let pagedTIFF = format == .tiff && RasterIO.supportsPagedComponentTIFFOutput(document)
     if format != .psd, format != .psb, !pagedTIFF,

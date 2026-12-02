@@ -217,7 +217,10 @@ enum PSDLayerComps {
       if library != nil {
         var d = PSDDescriptor("null", items: [.init("LyrI", .integer(output.layerIDs[layer.id]!)), .init("layerSettings", .list(records))])
         if let point = original?["origFXRefPoint"] { d.items.append(.init("origFXRefPoint", point)) }
-        entries.append(.init(signature: Data("8BIM".utf8), key: "cmls", flags: Data(repeating: 0, count: 4), data: try d.encoded()))
+        var data = try d.encoded()
+        // Photoshop includes the alignment bytes in the cmls entry length.
+        data.append(Data(count: (4 - data.count % 4) % 4))
+        entries.append(.init(signature: Data("8BIM".utf8), key: "cmls", flags: Data(repeating: 0, count: 4), data: data))
       }
       if !entries.isEmpty { var w = PSDWriter(); w.n(entries.count, 4); for entry in entries { w.data.append(entry.encoded) }; output.tags[layer.id] = w.data }
     }

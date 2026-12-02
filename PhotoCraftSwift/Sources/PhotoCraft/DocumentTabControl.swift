@@ -17,6 +17,12 @@ struct DocumentTabControl: NSViewRepresentable {
       "Select document \(document.displayName ?? document.store.document.name)")
     button.setAccessibilityValue(selected ? "Selected" : "")
     button.selectTab = { workspace.select(document) }
+    button.acceptsArtwork = { artwork in workspace.owner?.canChangeDocument == true && artwork.canCopy(to: document.store) }
+    button.copyArtwork = { artwork in
+      workspace.select(document)
+      guard workspace.owner?.activeDocument === document else { return false }
+      return artwork.copy(to: document.store, at: nil, centered: true)
+    }
     button.acceptsTab = { id in workspace.owner?.canMoveTab(id, to: document) == true }
     button.moveTab = { id, after in
       workspace.owner?.moveTab(id, relativeTo: document, after: after) == true
@@ -36,6 +42,9 @@ struct DocumentTabControl: NSViewRepresentable {
   var selectTab: () -> Void = {}
   var acceptsTab: (String) -> Bool = { _ in false }
   var moveTab: (String, Bool) -> Bool = { _, _ in false }
+  var acceptsArtwork: (CanvasArtworkDrag) -> Bool = { _ in false }
+  var copyArtwork: (CanvasArtworkDrag) -> Bool = { _ in false }
+  private var artworkTarget = false
   private var pressOrigin: NSPoint?
   private var insertionAfter: Bool?
 
@@ -47,7 +56,7 @@ struct DocumentTabControl: NSViewRepresentable {
     contentTintColor = NSColor(calibratedWhite: 0.88, alpha: 1)
     target = self
     action = #selector(selectDocument)
-    registerForDraggedTypes([Self.pasteboardType])
+    registerForDraggedTypes([Self.pasteboardType, CanvasArtworkDrag.pasteboardType])
   }
   required init?(coder: NSCoder) { nil }
   @objc private func selectDocument() { selectTab() }
@@ -96,6 +105,12 @@ struct DocumentTabControl: NSViewRepresentable {
     draggingUpdated(sender)
   }
   override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
+    artworkTarget = CanvasArtworkDrag.payload(sender).map(acceptsArtwork) ?? false
+    if artworkTarget {
+      insertionAfter = nil
+      needsDisplay = true
+      return .copy
+    }
     guard payload(from: sender.draggingPasteboard) != nil else {
       insertionAfter = nil
       needsDisplay = true
@@ -106,22 +121,29 @@ struct DocumentTabControl: NSViewRepresentable {
     return .move
   }
   override func draggingExited(_ sender: (any NSDraggingInfo)?) {
+    artworkTarget = false
     insertionAfter = nil
     needsDisplay = true
   }
   override func prepareForDragOperation(_ sender: any NSDraggingInfo) -> Bool {
-    payload(from: sender.draggingPasteboard) != nil
+    CanvasArtworkDrag.payload(sender).map(acceptsArtwork) ?? (payload(from: sender.draggingPasteboard) != nil)
   }
   override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
     defer {
+      artworkTarget = false
       insertionAfter = nil
       needsDisplay = true
     }
+    if let artwork = CanvasArtworkDrag.payload(sender), acceptsArtwork(artwork) { return copyArtwork(artwork) }
     guard let id = payload(from: sender.draggingPasteboard) else { return false }
     return moveTab(id, convert(sender.draggingLocation, from: nil).x >= bounds.midX)
   }
   override func draw(_ dirtyRect: NSRect) {
     super.draw(dirtyRect)
+    if artworkTarget {
+      NSColor.controlAccentColor.setStroke()
+      NSBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 2), xRadius: 4, yRadius: 4).stroke()
+    }
     if let insertionAfter {
       NSColor.controlAccentColor.setFill()
       NSRect(
