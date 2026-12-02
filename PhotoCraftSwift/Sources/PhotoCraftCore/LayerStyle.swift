@@ -151,7 +151,8 @@ public struct LayerStyle: Codable, Equatable, Sendable {
   }
   public func supportsKnockout(on layer: Layer, in document: CraftDocument) -> Bool {
     guard document.colorMode == .rgb, document.inkMode == nil, document.restrictedMode == nil,
-      !layer.isBackground, layer.blendMode == .normal, !hasEffects, blendIf?.isDefault != false else { return false }
+      !layer.isBackground, LayerKnockout.blendModes(depth: document.depth).contains(layer.blendMode),
+      !hasEffects, blendIf?.isDefault != false else { return false }
     switch layer.content {
     case .raster, .text, .shape, .fill, .gradientFill: return true
     default: return false

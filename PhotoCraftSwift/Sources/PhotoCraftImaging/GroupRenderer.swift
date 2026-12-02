@@ -86,8 +86,9 @@ extension Renderer {
         continue
       }
       let isAdjustment: Bool = if case .adjustment = base.content { true } else { false }
-      if let scope, base.blendMode == .normal, !isAdjustment, base.group?.passThrough != true,
-        (base.style == nil || base.style?.knockout != nil), (clips.isEmpty || base.clipsBlendAsGroup)
+      if let scope, !isAdjustment, base.group?.passThrough != true,
+        (base.style?.knockout != nil || (base.style == nil && base.blendMode == .normal)),
+        (clips.isEmpty || base.clipsBlendAsGroup)
       {
         let rendered = try compositeKnockoutRaster(base, clips: clips, in: d, over: output,
           scope: scope, cache: cache)
@@ -258,7 +259,7 @@ extension Renderer {
           let target = Pixel(initial.r, initial.g, initial.b, 1)
           let opaque = Pixel(before.r, before.g, before.b, 1)
           guard var mixed = try renderer.knockout(before: opaque, source: source.sample(x, y, linear: linear),
-            target: target, opacity: clip.opacity, fill: style.fillOpacity, targetOpaque: true) else { return nil }
+            target: target, blendMode: clip.blendMode, opacity: clip.opacity, fill: style.fillOpacity, targetOpaque: true) else { return nil }
           mixed.a = before.a
           return mixed
         }

@@ -4,6 +4,16 @@ import Foundation
 /// Integer depths use encoded RGB. Float callers must supply linear RGB; this function
 /// deliberately does not hide a potentially lossy sRGB transfer inside the arithmetic.
 public enum NormalLayerComposite {
+  /// Rounded luma for integer layer blending on the current sample grid.
+  package static func workingLuma(_ r: Int, _ g: Int, _ b: Int) -> Int {
+    (r * 9_830 + g * 19_334 + b * 3_604 + 16_384) >> 15
+  }
+
+  /// RGB32 keeps negative and extended-range components in the comparison.
+  package static func workingLuma(_ pixel: Pixel) -> Float {
+    (pixel.g * Float(0.59)).addingProduct(pixel.r, 0.3).addingProduct(pixel.b, 0.11)
+  }
+
   public static func composite(
     backdrop b: Pixel, source s: Pixel, opacity: Float = 1, depth: PixelDepth
   ) -> Pixel {

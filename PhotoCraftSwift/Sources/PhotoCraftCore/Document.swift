@@ -500,7 +500,7 @@ public struct CraftDocument: Codable, Equatable, Sendable {
         throw CraftError.unsupported("Blend If requires a supported layer, RGB colors, and compatible effects and clipping settings.")
       }
       if let style = l.style, style.knockout != nil, !style.supportsKnockout(on: l, in: self) {
-        throw CraftError.unsupported("Knockout requires a supported Normal RGB layer with compatible blending options.")
+        throw CraftError.unsupported("Knockout requires a supported RGB blend mode, pixel depth, and layer style.")
       }
       try l.protection.validate()
       guard l.protectionFlags?.contains(.all) != true else {

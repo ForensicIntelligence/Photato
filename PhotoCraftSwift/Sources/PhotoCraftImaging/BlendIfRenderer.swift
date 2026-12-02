@@ -103,7 +103,7 @@ struct BlendIfRenderer {
     let b = NormalLayerComposite.working(pixel.b, depth: depth)
     return rules.reduce(maximum) { coverage, rule in
       let value = switch rule.channel {
-      case .gray: (r * 9_830 + g * 19_334 + b * 3_604 + 16_384) >> 15
+      case .gray: NormalLayerComposite.workingLuma(r, g, b)
       case .red: r
       case .green: g
       case .blue: b
@@ -115,9 +115,7 @@ struct BlendIfRenderer {
   private func floatCoverage(_ pixel: Pixel, rules: [Rule]) -> Float {
     rules.reduce(1) { coverage, rule in
       let value = switch rule.channel {
-      case .gray:
-        // The green product is rounded before fusing red and then blue.
-        (pixel.g * Float(0.59)).addingProduct(pixel.r, 0.3).addingProduct(pixel.b, 0.11)
+      case .gray: NormalLayerComposite.workingLuma(pixel)
       case .red: pixel.r
       case .green: pixel.g
       case .blue: pixel.b

@@ -1,3 +1,5 @@
+> **Source checkpoint 1014.** Extend editable Knockout across RGB blend modes. [Qualification](SOURCE_PUBLICATION_1014.md).
+
 > **Source checkpoint 1013.** Add OpenRouter image generation and editing. [Qualification](SOURCE_PUBLICATION_1013.md).
 
 > **Source checkpoint 1012.** Fix document windows, Levels and generated PSD copies. [Qualification](SOURCE_PUBLICATION_1012.md).

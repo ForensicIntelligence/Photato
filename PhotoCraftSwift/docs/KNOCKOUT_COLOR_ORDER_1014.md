@@ -1,0 +1,13 @@
+# Darker Color and Lighter Color in Knockout
+
+December 1, 2026
+
+Darker Color and Lighter Color select an entire RGB color before Fill Opacity and transparency are evaluated. RGB8 and RGB16 use the fixed-point gray calculation that Photato already uses for Blend If. Equal rounded values keep the revealed color. The shared calculation reproduced all 24,225 distinguishable color choices in the initial palette and near-tie documents.
+
+The first integrated imaging run passed the 20 integer composites on Apple Silicon and Intel. The accompanying API test expected a camel-case name in the Adobe-compatible manifest. The existing manifest uses `darker_color`, which is also exercised in the Smart Object appearance tests. The corrected test checks the existing spelling. The native and HTTP controls still use the shared Knockout transaction and capability list.
+
+For RGB32, the same grayscale calculation used by float Blend If compares extended-range values. The green product rounds before adding the red and blue products with fused operations. When the source color wins, the Fill stage rounds the difference product before adding the revealed color. It expands Fill with the reciprocal of 255 even over an opaque target. The uncovered color and final layer opacity use the existing Knockout arithmetic. The independent comparison matched all straight RGB and alpha words in 34 Photoshop composites, including signed and extended-range RGB, variable coverage, opaque targets, and 60 percent layer opacity.
+
+A second integer capture targets RGB colors whose measured fixed-point luma lies exactly halfway between two samples. These 12 files also exercise partly transparent source paint at 187/255 layer opacity. The working suite now has 69 new Adobe PSDs and tests both merged output and editable PSD and PSB saves. Those cases exposed a one-unit RGB16 alpha mismatch at one exact half tie. The straight RGB values at that pixel matched. Three additional Photoshop controls showed the same alpha difference in Multiply and Linear Dodge, while Normal already matched. The shared renderer now uses the existing source-over alpha calculation for RGB16 non-Normal blends at full Fill. The combined Debug suite passed all 392 Photoshop composites on Apple Silicon and Intel. The 69 new files include 63 editable PSD and PSB holdouts. Both native and authenticated workflow checks passed. Optimized qualification and Universal packaging are running.
+
+[Adobe blend mode descriptions](https://helpx.adobe.com/photoshop/desktop/repair-retouch/adjust-light-tone/blending-mode-descriptions.html) · [Adobe v2 manifest reference](https://developer.adobe.com/firefly-services/docs/photoshop/guides/photoshop-v2/manifest-response-reference)

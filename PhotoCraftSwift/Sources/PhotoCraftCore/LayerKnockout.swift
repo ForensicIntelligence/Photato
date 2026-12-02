@@ -5,6 +5,19 @@ public enum LayerKnockout: String, Codable, CaseIterable, Sendable {
   public static let archiveVersion = 128
   public static let actionsVersion = 84
 
+  package static func blendModes(depth: PixelDepth) -> [BlendMode] {
+    switch depth {
+    case .u8:
+      [.normal, .darken, .multiply, .colorBurn, .linearBurn, .darkerColor,
+        .lighten, .screen, .colorDodge, .linearDodge, .lighterColor, .overlay, .hardLight, .difference, .exclusion, .subtract, .divide]
+    case .u16:
+      [.normal, .darken, .multiply, .colorBurn, .linearBurn, .darkerColor,
+        .lighten, .screen, .colorDodge, .linearDodge, .lighterColor, .overlay, .hardLight, .vividLight, .linearLight, .pinLight, .difference, .subtract, .divide]
+    case .f32:
+      [.normal, .darken, .multiply, .darkerColor, .lighten, .linearDodge, .lighterColor, .difference, .subtract]
+    }
+  }
+
   package var psdValue: UInt8 { self == .shallow ? 1 : 2 }
 
   package init?(psdValue: UInt8) {

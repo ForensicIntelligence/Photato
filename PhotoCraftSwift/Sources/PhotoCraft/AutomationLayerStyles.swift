@@ -44,7 +44,11 @@ extension LayerStyle {
     ["knockout": ["field": "knockout", "commands": ["layer.style", "layer.style.patch"],
        "modes": ["none", "shallow", "deep"], "nativeArchiveVersion": LayerKnockout.archiveVersion,
        "actionsVersion": LayerKnockout.actionsVersion, "editableFiles": ["psd", "psb"],
-       "scope": "Normal RGB workflows with shallow and deep boundaries, Fill Opacity, groups and grouped clipping."],
+       "blendModes": [
+         "rgb8": LayerKnockout.blendModes(depth: .u8).map(\.rawValue),
+         "rgb16": LayerKnockout.blendModes(depth: .u16).map(\.rawValue),
+         "rgb32": LayerKnockout.blendModes(depth: .f32).map(\.rawValue),
+       ], "scope": "Shallow and Deep RGB Knockout with Fill Opacity, groups, and grouped clipping."],
      "blendIf": ["field": "blendIf", "commands": ["layer.style", "layer.style.patch"],
        "channels": BlendIfChannel.allCases.map(\.rawValue), "nativeArchiveVersion": 127, "actionsVersion": 83,
        "editableFiles": ["psd", "psb"], "scope": "RGB tonality on supported pixel and adjustment layers. Layer effects, Pass Through folders, adjustment clipping bases and source-specific adjustments require additional qualification."],

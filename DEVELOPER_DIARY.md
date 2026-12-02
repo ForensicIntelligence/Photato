@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1013** · The 10 most recent entries, newest first.
+Source build **1014** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 1014 — Extend editable Knockout across RGB blend modes
+
+Shallow and Deep Knockout support more blend modes in RGB8, RGB16 and RGB32. The shared renderer handles differences in how Photoshop mixes Fill Opacity, fractional transparency and RGB color choices. Darker Color and Lighter Color choose an entire RGB color. PSD and PSB keep the settings editable.
+
+Blending Options, the Photato API and the Adobe-compatible layer manifest share the same Knockout data. The supported list varies by bit depth. Combined Knockout with Blend If or active layer effects remains under study.
+
+Each test run matched all 392 Photoshop reference composites exactly. The release tests passed on Apple Silicon and Intel under Rosetta. In the live Photato check, Undo restored the original Shallow style after changing it to Deep.
+
+Recorded development time is 26d 2h 34m 53s. The overall Photoshop 2026 desktop workflow estimate stays at 55%.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1014) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1014.md)
 
 ## 2026-12-01 — Step 1013 — Add OpenRouter image generation and editing
 
@@ -97,7 +109,3 @@ Existing nine-reference API regressions now compare the original plane count and
 ## 2026-12-01 — Step 1005 — Verify flat-stack source arithmetic and transparent padding
 
 Two independent Photoshop flat-stack saves matched on both Debug architectures. A broader Intel test detected a stale host-specific expectation for an authored layer stack. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1005).
-
-## 2026-12-01 — Step 1004 — Preserve three-plane previews and saved selections
-
-Seven opaque Photoshop group references retained their three process planes and distinct saved selections through PSD and PSB. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1004).

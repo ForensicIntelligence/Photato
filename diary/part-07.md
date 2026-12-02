@@ -41,13 +41,17 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1013 -->
+<!-- current-status-step:1014 -->
 
-Photato can use your OpenRouter key and chosen image model for Generate Image and Prompt to Edit. OpenRouter Settings includes a searchable model list and indicates which models accept an image. The key is stored in Keychain.
+Shallow and Deep Knockout support more blend modes in RGB8, RGB16 and RGB32. The shared renderer handles differences in how Photoshop mixes Fill Opacity, fractional transparency and RGB color choices. Darker Color and Lighter Color choose an entire RGB color. PSD and PSB keep the settings editable.
 
-The AI Workspace has an OpenRouter tab. An optional setting makes OpenRouter the provider for the two Edit menu commands. Generated and edited images arrive as new layers, with one Undo step. The authenticated Photato API can use the same commands after you enable access in OpenRouter Settings.
+Blending Options, the Photato API and the Adobe-compatible layer manifest share the same Knockout data. The supported list varies by bit depth. Combined Knockout with Blend If or active layer effects remains under study.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1013) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1013.md)
+Each test run matched all 392 Photoshop reference composites exactly. The release tests passed on Apple Silicon and Intel under Rosetta. In the live Photato check, Undo restored the original Shallow style after changing it to Deep.
+
+Recorded development time is 26d 2h 34m 53s. The overall Photoshop 2026 desktop workflow estimate stays at 55%.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1014) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1014.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1266,5 +1270,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 1011 | [Add editable Knockout to Normal RGB layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1011) |
 | 2026-12-01 | 1012 | [Fix document windows, Levels and generated PSD copies](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1012) |
 | 2026-12-01 | 1013 | [Add OpenRouter image generation and editing](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1013) |
+| 2026-12-01 | 1014 | [Extend editable Knockout across RGB blend modes](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1014) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

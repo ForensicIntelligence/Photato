@@ -13,10 +13,12 @@ final class KnockoutTests: XCTestCase {
     let scope: String
     let holdout: Bool
     let sha256: String
+    let blendMode: String?
+    let layer: String?
   }
 
-  private func fixture(_ name: String) throws -> URL {
-    try XCTUnwrap(Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "Fixtures/OwnedKnockout1011"))
+  private func fixture(_ name: String, folder: String = "OwnedKnockout1011") throws -> URL {
+    try XCTUnwrap(Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "Fixtures/\(folder)"))
   }
 
   private func merged(_ data: Data, format: PSDFileFormat = .psd) throws -> (channels: Int, bytes: [UInt8]) {
@@ -63,15 +65,33 @@ final class KnockoutTests: XCTestCase {
   }
 
   func testPhotoshopSavedKnockoutPlanesAndRegionalOutput() throws {
-    let references = try JSONDecoder().decode([Reference].self, from: Data(contentsOf: fixture("references.json")))
-    XCTAssertEqual(references.count, 51)
+    try verifySavedReferences(in: "OwnedKnockout1011", count: 51)
+  }
+
+  func testPhotoshopKnockoutBlendModesAcrossBoundaries() throws {
+    try verifySavedReferences(in: "OwnedKnockoutBlendModes1012", count: 104)
+  }
+
+  func testPhotoshopKnockoutPaletteAndFillEndpoints() throws {
+    try verifySavedReferences(in: "OwnedKnockoutPalette1013", count: 168)
+  }
+
+  func testPhotoshopKnockoutWholeColorOrderingAndTies() throws {
+    try verifySavedReferences(in: "OwnedKnockoutColorOrder1014", count: 69)
+  }
+
+  private func verifySavedReferences(in folder: String, count: Int) throws {
+    let references = try JSONDecoder().decode([Reference].self, from: Data(contentsOf: fixture("references.json", folder: folder)))
+    XCTAssertEqual(references.count, count)
     for item in references {
-      let input = try Data(contentsOf: fixture(item.file))
+      let input = try Data(contentsOf: fixture(item.file, folder: folder))
       XCTAssertEqual(SHA256.hash(data: input).map { String(format: "%02x", $0) }.joined(), item.sha256)
       let document: CraftDocument
       do { document = try PSDCodec.read(input) }
       catch { XCTFail("\(item.file) import: \(error)"); continue }
-      let source = try XCTUnwrap(document.layers.first { $0.name == "Top" })
+      let layerName = item.layer ?? "Top"
+      let source = try XCTUnwrap(document.layers.first { $0.name == layerName })
+      if let mode = item.blendMode { XCTAssertEqual(source.blendMode.rawValue, mode, item.file) }
       XCTAssertEqual(source.style?.knockout?.rawValue ?? "none", item.mode, item.file)
       XCTAssertEqual(document.layers.contains(where: \.isBackground), item.background, item.file)
       let expected = try merged(input)
@@ -91,7 +111,9 @@ final class KnockoutTests: XCTestCase {
         for format in PSDFileFormat.allCases {
           let saved = try PSDCodec.writeRasterLayers(document, format: format)
           let reopened = try PSDCodec.read(saved)
-          XCTAssertEqual(reopened.layers.first { $0.name == "Top" }?.style?.knockout, source.style?.knockout)
+          let savedLayer = reopened.layers.first { $0.name == layerName }
+          XCTAssertEqual(savedLayer?.style?.knockout, source.style?.knockout)
+          XCTAssertEqual(savedLayer?.blendMode, source.blendMode)
           let actual = try merged(saved, format: format)
           let compared = min(expected.channels, actual.channels) * document.width * document.height * (item.depth / 8)
           XCTAssertEqual(zip(actual.bytes.prefix(compared), expected.bytes.prefix(compared)).count(where: { $0 != $1 }), 0,

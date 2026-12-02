@@ -12347,6 +12347,13 @@
       "link": "DEVLOG.md#dev-step-1013",
       "section_sha256": "532562f80fc5d323eb081195c84c2f3f8fcef1284e3031cdbb37d43e22d80740",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1014",
+      "title": "2026-12-01 \u2014 Step 1014 \u2014 Extend editable Knockout across RGB blend modes",
+      "link": "DEVLOG.md#dev-step-1014",
+      "section_sha256": "74d7a4e26641fbd294524f113bb74c7b525d09ae12359011409ae3fddadb7e48",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -16910,8 +16917,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "df43fb8f0f709994be93876899035661f2283e5b2d6dda77bee7e91228b91c01",
-      "bytes": 836067,
+      "sha256": "b7a5db827961deb0339eec6fd0c5dac675f8f0a6117269ccecb66f7363573218",
+      "bytes": 836228,
       "rolling_current_snapshot": false
     },
     {
@@ -17744,8 +17751,8 @@
     },
     {
       "path": "docs/COMMAND_PARITY.csv",
-      "sha256": "453fdeec9091331c0a9567ddc1adde2953078301c5a5ef9775289e46b3452acb",
-      "bytes": 417961,
+      "sha256": "b7d0e3769f030661d50f1f93897ef4964eb40e85618148ef5b2fbb1e65503bfd",
+      "bytes": 418105,
       "rolling_current_snapshot": false
     },
     {
@@ -17864,8 +17871,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "bd2a47d191883b0799d9db871451818331061ede16fa46bb54c6af5130799adc",
-      "bytes": 249817,
+      "sha256": "93d79797de5cf3460155bee899b09f50bc545b47f3a864262b57b40e1252b3d7",
+      "bytes": 250066,
       "rolling_current_snapshot": false
     },
     {
@@ -17942,14 +17949,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "5245b2ba06c681d785c4fe20714735fb938db09c2ca962a2f3115a1c2d8a0e8a",
-      "bytes": 1349260,
+      "sha256": "6eee9e280c6cf3e399b86faa166edefb5554257b885d0dc61bea0d68e0725907",
+      "bytes": 1350748,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "1af1902d6a2d01c94b22f0431f61e11e1c81e12b01980689a7e93486476df9e9",
-      "bytes": 5557901,
+      "sha256": "99d0bb2e8b8d7c30364c7bee033ef7f37774e66a7968705230072cb7d2a98f04",
+      "bytes": 5559063,
       "rolling_current_snapshot": false
     },
     {
@@ -20224,6 +20231,24 @@
       "path": "docs/KNOCKOUT_1011.md",
       "sha256": "c8da7a32c865738d0c8d06797a8d95a8580e9631b5d0c80fd084fbced995dafd",
       "bytes": 4335,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/KNOCKOUT_BLEND_MODES_1012.md",
+      "sha256": "af52f12a49760ed82c45a9321aace263ed08c1b54038369301f436ff430eea60",
+      "bytes": 7200,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/KNOCKOUT_COLOR_ORDER_1014.md",
+      "sha256": "0fca80b319beeb714cb4e3f87173e9c8f13a2ecee3e483ee18b2f4915c6f4d12",
+      "bytes": 2732,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/KNOCKOUT_PALETTE_1013.md",
+      "sha256": "a44b6c52b38043d138ccb2349f19b8c5c5852bea00cb348ec4a1f15fbedff84f",
+      "bytes": 3231,
       "rolling_current_snapshot": false
     },
     {
@@ -23110,6 +23135,18 @@
       "path": "docs/SOURCE_PUBLICATION_1013.md",
       "sha256": "3032d8690e5556395289d843db373831270a246f56b9bdc24eb04597063676de",
       "bytes": 3672,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1014.json",
+      "sha256": "ad0a3dd5b98cc0823a4f9f30493883d90f9891e838abfd615d2d8d932c088393",
+      "bytes": 51839,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1014.md",
+      "sha256": "97aa7bcd21a4a021bf198ed607eb6a52211559a7334810d7508ddea4b66e1582",
+      "bytes": 3791,
       "rolling_current_snapshot": false
     },
     {
@@ -28490,8 +28527,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "dec27f47f6e45666eabed13a28f2256b9c4e450670a2290905dc3f2d897176db",
-      "bytes": 562261,
+      "sha256": "f53da88cc94cbda8d1378f8af59d2adeb17c12e9e69530817db9930ee5c9cbd3",
+      "bytes": 562386,
       "rolling_current_snapshot": false
     },
     {
@@ -31004,8 +31041,8 @@
     }
   ],
   "counts": {
-    "milestones": 1013,
-    "evidence_files": 2639,
+    "milestones": 1014,
+    "evidence_files": 2644,
     "logs": 0,
     "missing_explicit_references": 704
   }
