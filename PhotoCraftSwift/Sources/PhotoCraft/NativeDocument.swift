@@ -809,7 +809,7 @@ import SwiftUI
     panel.accessoryView = accessory.view
     panel.isAccessoryViewDisclosed = true
     documentOpenPanel = panel; documentOpenAccessory = accessory
-    panel.begin { [weak self] result in
+    let finish: (NSApplication.ModalResponse) -> Void = { [weak self] result in
       guard let self else { return }
       self.documentOpenPanel = nil; self.documentOpenAccessory = nil
       guard result == .OK else { return }
@@ -827,6 +827,11 @@ import SwiftUI
           })
       } catch { NSApp.presentError(error) }
       }
+    }
+    if documentWindows.activeDocument == nil, let frame = documentWindows.applicationFrame?.window {
+      panel.beginSheetModal(for: frame, completionHandler: finish)
+    } else {
+      panel.begin(completionHandler: finish)
     }
   }
   override func documentClass(forType typeName: String) -> AnyClass? { CraftNSDocument.self }

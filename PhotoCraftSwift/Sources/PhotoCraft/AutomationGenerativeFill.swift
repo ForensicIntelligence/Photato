@@ -96,6 +96,7 @@ enum GenerativeFillAPI {
       "windowOverlap": GenerativeExpandWindows.overlap, "tiledPromptVariations": true,
       "tiledRegenerationFromSavedContext": true, "promptWorkerPerJob": true] as [String: Any],
      "promptSupported": true, "maximumPromptCharacters": LocalGenerativeFill.maximumPromptCharacters,
+     "lowMemoryScheduling": "On Macs with at most 16 GiB, local worker sessions run one at a time across shared documents. Queued requests honor cancellation.",
      "maximumVariations": LocalGenerativeFill.maximumVariations, "variationSelectionCommand": SmartObjectLayerCompAPI.name,
      "maximumStoredVariations": GenerativeFillVariations.maximumStoredVariations,
      "similarity": "With targetLayerID, supply an existing referenceVariationID from that layer. The local model uses that result and the original mask to create new variations in one undoable batch.",

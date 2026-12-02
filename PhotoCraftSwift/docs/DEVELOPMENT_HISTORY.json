@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "latest_recorded_date": "2026-12-01",
+  "latest_recorded_date": "2026-12-02",
   "purpose": "Trace the surviving record from initial source inspection through the current milestone",
   "limits": [
     "This is an evidence inventory, not a complete keystroke, tool-call or commit history.",
@@ -3669,7 +3669,9 @@
         },
         {
           "reference": "artifacts/perspective-offscreen.png",
-          "existing_paths": [],
+          "existing_paths": [
+            "artifacts/perspective-offscreen.png"
+          ],
           "rolling_current_snapshot": false
         },
         {
@@ -12354,6 +12356,13 @@
       "link": "DEVLOG.md#dev-step-1014",
       "section_sha256": "74d7a4e26641fbd294524f113bb74c7b525d09ae12359011409ae3fddadb7e48",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1015",
+      "title": "2026-12-02 \u2014 Step 1015 \u2014 Improve floating windows, movable previews, and canvas feedback",
+      "link": "DEVLOG.md#dev-step-1015",
+      "section_sha256": "7712815873d805badcbde010e0ca2e1bf9665fd22ac00e0632968859cae9cc51",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -13839,10 +13848,6 @@
     },
     {
       "entry": "dev-step-181",
-      "reference": "artifacts/perspective-offscreen.png"
-    },
-    {
-      "entry": "dev-step-181",
       "reference": "artifacts/runs/20261027T072932Z-181-perspective"
     },
     {
@@ -15191,6 +15196,18 @@
       "path": "README.md",
       "sha256": "b5b4ebadb59dd82e88962a043b173a1497d0372d942119b2e7951f46ea365a2b",
       "bytes": 205878,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/classic-detail-oracle-comparisons/B0D8A4B6-23CE-49A3-95EB-0ABD172EE346.json",
+      "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
+      "bytes": 4394,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/layer-layout-512-layers.json",
+      "sha256": "af903fef67ac845cf5285f292158f78be1354017118beaa3e035eb0a522cf295",
+      "bytes": 188,
       "rolling_current_snapshot": false
     },
     {
@@ -16917,8 +16934,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "b7a5db827961deb0339eec6fd0c5dac675f8f0a6117269ccecb66f7363573218",
-      "bytes": 836228,
+      "sha256": "45ccf95e1f099625a5052c4116f592917c69a765c41e1727f081b4855e8f8158",
+      "bytes": 836691,
       "rolling_current_snapshot": false
     },
     {
@@ -16985,6 +17002,12 @@
       "path": "docs/BATCH_FILE_NAMING_434.json",
       "sha256": "c703bcf23d443d966f119636e402487b72a7e8785e06c69f79e153500bad582b",
       "bytes": 8244,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/BETA_FEEDBACK_2026-12-02.md",
+      "sha256": "0279bf6fcafa683c37754b86bb6c7ecd6eb2f139caa5a82ba751018a301546f4",
+      "bytes": 5161,
       "rolling_current_snapshot": false
     },
     {
@@ -17949,14 +17972,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "6eee9e280c6cf3e399b86faa166edefb5554257b885d0dc61bea0d68e0725907",
-      "bytes": 1350748,
+      "sha256": "38c3536e9a05668ef5ce5faca7b0758649373ed5b163352ef01208dd1c8bc6fc",
+      "bytes": 1351282,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "99d0bb2e8b8d7c30364c7bee033ef7f37774e66a7968705230072cb7d2a98f04",
-      "bytes": 5559063,
+      "sha256": "b6e75ddd1078b29401ee9889c989b64461d39a8203ca3faff5f5351a426da793",
+      "bytes": 5560662,
       "rolling_current_snapshot": false
     },
     {
@@ -23147,6 +23170,18 @@
       "path": "docs/SOURCE_PUBLICATION_1014.md",
       "sha256": "97aa7bcd21a4a021bf198ed607eb6a52211559a7334810d7508ddea4b66e1582",
       "bytes": 3791,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1015.json",
+      "sha256": "695b9b353179d2e99d7f0adc2a2bea45979286a51e40a8fef2ad04e29a7733a4",
+      "bytes": 2652,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1015.md",
+      "sha256": "825b1654a8fb1ea547f4c7c670abec4a86bcfccf3fcbbcb93a5897b20cecf195",
+      "bytes": 2341,
       "rolling_current_snapshot": false
     },
     {
@@ -28527,8 +28562,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "f53da88cc94cbda8d1378f8af59d2adeb17c12e9e69530817db9930ee5c9cbd3",
-      "bytes": 562386,
+      "sha256": "4053dfaa6b49c962ee8d035701179fac768d1585246d56218ef8f26bf197bead",
+      "bytes": 562527,
       "rolling_current_snapshot": false
     },
     {
@@ -28721,6 +28756,12 @@
       "path": "docs/TYPOGRAPHY_PANELS_437.json",
       "sha256": "3c7085c464e8964a506030b2e96bc284c01e994d683aadb660f04dd54c0b84fa",
       "bytes": 11692,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/UI_PRESENTATION_AUDIT_2026-12-02.md",
+      "sha256": "4c2d23f16145910ba1c03cb5f02d07b00aa72ff15e88ef37de4ed4367721f013",
+      "bytes": 4457,
       "rolling_current_snapshot": false
     },
     {
@@ -31041,9 +31082,9 @@
     }
   ],
   "counts": {
-    "milestones": 1014,
-    "evidence_files": 2644,
+    "milestones": 1015,
+    "evidence_files": 2650,
     "logs": 0,
-    "missing_explicit_references": 704
+    "missing_explicit_references": 703
   }
 }

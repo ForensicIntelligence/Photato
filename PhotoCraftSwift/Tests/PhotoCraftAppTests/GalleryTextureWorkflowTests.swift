@@ -77,7 +77,16 @@ final class GalleryTextureWorkflowTests:XCTestCase {
       service.previewBusy=true;let busy=try await h.edit(service,document,GalleryTextureAPI.name,valid);service.previewBusy=false;XCTAssertEqual(busy,429)
       document.store.beginFilter(.filterGallery);let modal=try await h.edit(service,document,GalleryTextureAPI.name,valid);document.store.cancelFilter();XCTAssertEqual(modal,409)
       XCTAssertNoThrow(try JSONSerialization.data(withJSONObject:GalleryTextureAPI.capabilities));XCTAssertNoThrow(try JSONSerialization.data(withJSONObject:GalleryTextureAPI.commandSchema))
-      XCTAssertEqual(AutomationCommand.definitions.count,267);XCTAssertEqual(ActionLibraryFile.maximumVersion,AutomationTests.expectedActionVersion)
+      let response = try await h.request(service, path: "/v1/capabilities")
+      XCTAssertEqual(response.0.statusCode, 200)
+      let catalog = try XCTUnwrap(JSONSerialization.jsonObject(with: response.1) as? [String: Any])
+      let commands = try XCTUnwrap(catalog["commands"] as? [[String: Any]])
+      let textureCommands = commands.filter { ($0["command"] as? String) == GalleryTextureAPI.name }
+      XCTAssertEqual(textureCommands.count, 1)
+      let gallery = try XCTUnwrap(catalog["galleryTexture"] as? [String: Any])
+      XCTAssertEqual(gallery["command"] as? String, GalleryTextureAPI.name)
+      XCTAssertEqual(gallery["maximumCommandBodyBytes"] as? Int, GalleryTextureAPI.maximumBase64 + 65_536)
+      XCTAssertEqual(ActionLibraryFile.maximumVersion, AutomationTests.expectedActionVersion)
       service.revoke(id);let revoked=try await h.request(service,path:path,body:["command":GalleryTextureAPI.name,"revision":service.revision(document.store),"parameters":valid]);XCTAssertEqual(revoked.0.statusCode,404);XCTAssertEqual(document.store.document,d)
     }
   }

@@ -6,6 +6,7 @@
 //
 
 import CoreML
+import Foundation
 import Schedulers
 import Accelerate
 import CoreGraphics
@@ -202,13 +203,17 @@ public class StableDiffusionMainPipeline: StableDiffusionPipeline {
 
             // Predict noise residuals from latent samples
             // and current time step conditioned on hidden states
-            var noisePrediction = try unet.predictNoise(
-                latents: [latentUnetInput],
-                additionalResiduals: additionalResiduals,
-                timeStep: t,
-                timeStepCond: wEmbedding,
-                hiddenStates: hiddenStates
-            )[0]
+            // Release temporary Core ML feature providers after each prediction.
+            // The returned shaped array owns the samples used by the scheduler.
+            var noisePrediction = try autoreleasepool {
+                try unet.predictNoise(
+                    latents: [latentUnetInput],
+                    additionalResiduals: additionalResiduals,
+                    timeStep: t,
+                    timeStepCond: wEmbedding,
+                    hiddenStates: hiddenStates
+                )[0]
+            }
 
             if doClassifierFreeGuidance {
                 noisePrediction = performGuidance(noisePrediction, guidanceScale: input.guidanceScale)

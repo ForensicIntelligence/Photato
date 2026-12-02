@@ -1,0 +1,75 @@
+{
+  "build": 1015,
+  "baseSourceBuild": 1014,
+  "base": "0ba039804e8b4189b1f540a6a5305b62ebf2ad44",
+  "inputCount": 10731,
+  "inputDigest": "d86cc6b2d96d4bac4b91fe1093a1eb07b4004491bc8f1f02ed3a074ef9798d11",
+  "qualification": {
+    "debug-arm64": {
+      "passed": 176,
+      "failed": 0,
+      "suites": {
+        "CanvasFeedbackTests": 3,
+        "CanvasFrameDiagnosticsTests": 8,
+        "ContentAwareWorkflowTests": 7,
+        "CurvesWorkflowTests": 4,
+        "DocumentClosingTests": 15,
+        "DocumentOpeningTests": 9,
+        "DocumentUIAuditTests": 2,
+        "DocumentWorkspaceTests": 22,
+        "GalleryTextureWorkflowTests": 8,
+        "GradientMapWorkflowTests": 4,
+        "HueSaturationWorkflowTests": 5,
+        "ImageGenerationReferenceTests": 11,
+        "LayerOpacityControlTests": 6,
+        "LevelsWorkflowTests": 3,
+        "LiquifyWorkflowTests": 7,
+        "MaskPreviewResponsivenessTests": 1,
+        "NativeCanvasTimingTests": 1,
+        "PhotatoHelpTests": 2,
+        "PhotoshopMenuTests": 9,
+        "ProofWorkflowTests": 6,
+        "SelectMaskWorkflowTests": 7,
+        "SkyCanvasContainmentTests": 5,
+        "SkyViewportTests": 7,
+        "SkyWorkflowTests": 10,
+        "UserFeedbackRegressionTests": 12,
+        "WindowPresentationTests": 2
+      },
+      "repeatIsolatedPasses": [
+        "Sky gestures and capture",
+        "Customize Proof capture",
+        "Liquify command framing"
+      ],
+      "testScope": "Selected suites for UI and API. Separate optional model and older PSD cases remain open."
+    }
+  },
+  "preview": {
+    "build": 1015,
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 104824381,
+    "archiveSHA256": "d83d91d3ba5506d93122c12dadea140ab90e636d1ccb90f87b32b59ff7c52e84",
+    "binarySHA256": "b3c7100fccb23bf84f069f94571ea8797745863ff0ef6481a5aa39b28362103d",
+    "architectureInputsSHA256": {
+      "arm64": "09f46cb924ae83d9c9a993756c3eca660183594ce30a45ae9fa671da69b52738",
+      "x86_64": "dd21cb3af8051841c57cf58ae0bdf0c5d523716a83f7707dcb0798ddcf536686"
+    },
+    "verifiedEntitlementArchs": [
+      "arm64",
+      "x86_64"
+    ],
+    "archiveMethod": "ditto with libdeflate level-12 and level-9 Deflate",
+    "macOSMinimum": "14.0",
+    "signing": "ad-hoc",
+    "previousCommit": "0ba039804e8b4189b1f540a6a5305b62ebf2ad44"
+  },
+  "offscreenLaunch": {
+    "arm64": "97bbcf6a4ff9559b32b7b72d2a2122a6a39d0bafc445dfd9b8fef54e508af63e",
+    "x86_64": "1ccb1a7d9ae6272efe65ffd8af9497182df9ac51b0f265e638df4f89e2eadec6"
+  },
+  "developmentProgress": {
+    "elapsedSeconds": 2255929,
+    "elapsed": "26d 2h 38m 49s",
+    "estimatedPhotoshop2026DesktopParityPercent": 55
+  }
+}

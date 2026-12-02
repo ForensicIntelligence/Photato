@@ -58,6 +58,34 @@ final class SkyWorkflowTests:XCTestCase {
     s.commitSkyReplacement();await final.commitTask?.value;XCTAssertNil(s.skyWorkspace);XCTAssertTrue(s.document==expected);XCTAssertEqual(s.session.undoStack.count,1)
     _=await s.requestHistory(redo:false).value;XCTAssertTrue(s.document==original);_=await s.requestHistory(redo:true).value;XCTAssertTrue(s.document==expected)
   }
+  @MainActor func testRapidSkyMoveKeepsPreviewAndCommitsOnlyTheLastOffset() async throws {
+    let source = try photo()
+    let workspace = SkyWorkspace(document: source, library: try library())
+    defer { workspace.close() }
+    await workspace.prepare()
+    await settle(workspace)
+    let previous = try XCTUnwrap(workspace.previewImage)
+    let initial = workspace.state
+    workspace.beginMove()
+    for offset in 1...20 {
+      workspace.move(CGSize(width: offset, height: -offset))
+      XCTAssertTrue(workspace.previewImage === previous)
+      XCTAssertNil(workspace.edit)
+      XCTAssertFalse(workspace.canCommit)
+    }
+    workspace.endMove()
+    await settle(workspace)
+    XCTAssertTrue(workspace.canCommit)
+    XCTAssertEqual(workspace.undoStates, [initial])
+    XCTAssertEqual(workspace.state.settings.offsetX, 20)
+    XCTAssertEqual(workspace.state.settings.offsetY, -20)
+    let sky = try XCTUnwrap(workspace.library.skies.first)
+    let expected = try XCTUnwrap(workspace.input).edit(sky: sky.document(), name: sky.name,
+      settings: workspace.state.settings, detected: SkySelection.mask(try XCTUnwrap(workspace.input).guide))
+    let actual = try XCTUnwrap(workspace.edit)
+    XCTAssertEqual(try Renderer.composite(actual.result), try Renderer.composite(expected.edit.result))
+  }
+
   @MainActor func testCanvasGesturesOffscreenControlsAndMenuBindings()async throws {
     let s=try store();defer{s.cancelSkyReplacement();s.renderTask?.cancel()};s.beginSkyReplacement();let draft=try XCTUnwrap(s.skyWorkspace);await settle(draft)
     let canvas=SkyCanvasView(frame:.init(x:0,y:0,width:640,height:480));canvas.model=draft
@@ -67,8 +95,24 @@ final class SkyWorkflowTests:XCTestCase {
     draft.tool = .brush;draft.add=false;draft.size=10;draft.hardness=1
     canvas.mouseDown(with:try event(.leftMouseDown,8,8));canvas.mouseDragged(with:try event(.leftMouseDragged,12,8));canvas.mouseUp(with:try event(.leftMouseUp,12,8));await settle(draft);XCTAssertEqual(draft.state.strokes.count,1)
     draft.size = .nan;draft.beginStroke(.init(10,10),alternate:false);XCTAssertNil(draft.stroke);draft.size=40;draft.error=nil
-    let host=NSHostingView(rootView:SkySheet(store:s,model:draft));let window=NSWindow(contentRect:.init(x:0,y:0,width:1150,height:740),styleMask:[.titled],backing:.buffered,defer:false);window.appearance=NSAppearance(named:.darkAqua);window.contentView=host;defer{window.contentView=nil};host.frame = .init(x:0,y:0,width:1150,height:740);host.layoutSubtreeIfNeeded();XCTAssertGreaterThan(host.fittingSize.width,950)
-    if let bitmap=host.bitmapImageRepForCachingDisplay(in:host.bounds){host.cacheDisplay(in:host.bounds,to:bitmap);let path=URL(fileURLWithPath:FileManager.default.currentDirectoryPath).appendingPathComponent("artifacts/sky-workspace-offscreen.png");try bitmap.representation(using:.png,properties:[:])?.write(to:path)}
+    let host = NSHostingView(rootView: SkySheet(store: s, model: draft))
+    let bounds = NSRect(x: 0, y: 0, width: 1150, height: 740)
+    let window = NSWindow(contentRect: bounds, styleMask: [.titled], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.appearance = NSAppearance(named: .darkAqua)
+    window.contentView = host
+    defer { window.contentView = nil; window.close() }
+    host.frame = bounds
+    host.layoutSubtreeIfNeeded()
+    XCTAssertGreaterThan(host.fittingSize.width, 950)
+    let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+    host.cacheDisplay(in: host.bounds, to: bitmap)
+    let png = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
+    if let directory = ProcessInfo.processInfo.environment["PHOTATO_TEST_CAPTURE_DIR"] {
+      let output = URL(fileURLWithPath: directory, isDirectory: true)
+      try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+      try png.write(to: output.appendingPathComponent("sky-workspace-offscreen.png"))
+    }
     try PhotoshopMenuTests().withMenus{_,menu in let items=PhotoshopMenuTests().allItems(menu);XCTAssertTrue(items.contains{$0.title=="Sky" && $0.action==#selector(AppDelegate.selectSky)});XCTAssertTrue(items.contains{$0.title=="Sky Replacement…" && $0.action==#selector(AppDelegate.skyReplacement)})}
   }
   @MainActor func testAPISelectionAndReplacementEqualNative()async throws {

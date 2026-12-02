@@ -307,8 +307,8 @@ final class SkyCanvasContainmentTests: XCTestCase {
     let scroll = try wheel(horizontal: -350, vertical: 500)
     model.zoom = 4
     canvas.scrollWheel(with: scroll)
-    XCTAssertEqual(model.pan.width, -scroll.scrollingDeltaX)
-    XCTAssertEqual(model.pan.height, -scroll.scrollingDeltaY)
+    XCTAssertEqual(model.pan.width, scroll.scrollingDeltaX)
+    XCTAssertEqual(model.pan.height, scroll.scrollingDeltaY)
     XCTAssertEqual(model.zoom, 4)
     let zoom = model.zoom
     let zoomEvent = try wheel(horizontal: -350, vertical: 500, modifiers: .maskAlternate)

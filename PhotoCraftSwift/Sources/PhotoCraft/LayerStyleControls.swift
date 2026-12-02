@@ -108,6 +108,16 @@ extension EditorStore {
     }
     render()
   }
+  func editLayerEffect(_ layerID: UUID, index: Int) {
+    guard canChangeLayerSelection,
+      let layer = document.layers.first(where: { $0.id == layerID }),
+      layer.style?.effects.indices.contains(index) == true else { return }
+    select(layerID)
+    guard document.activeLayerID == layerID, canBeginLayerStyle, layerStyleDraft == nil else { return }
+    beginLayerStyle()
+    layerStyleDraft?.selected = index
+  }
+
   func beginGlobalLight() {
     guard canBeginLayerCreation else{return}
     let style=activeLayer?.style ?? LayerStyle(),light=document.globalLight ?? GlobalLight(angle:style.lightAngle,altitude:style.lightAltitude)

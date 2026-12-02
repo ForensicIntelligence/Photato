@@ -11,6 +11,15 @@ struct SelectMaskCanvas: NSViewRepresentable {
   }
 }
 @MainActor final class SelectMaskCanvasView: TaskspaceShortcutCanvas {
+  override init(frame: NSRect) {
+    super.init(frame: frame)
+    wantsLayer = true
+    clipsToBounds = true
+    layer?.masksToBounds = true
+  }
+
+  required init?(coder: NSCoder) { nil }
+
   override var toolCursor: ToolCursor {
     guard let model else { return .unavailable }
     if (panning && cursorPointerDown) || (!cursorPointerDown && (spaceHeld || model.panTool)) { return cursorPointerDown ? .closedHand : .openHand }
@@ -40,6 +49,10 @@ struct SelectMaskCanvas: NSViewRepresentable {
     tracking = NSTrackingArea(rect:bounds,options:[.mouseMoved,.mouseEnteredAndExited,.activeInKeyWindow,.inVisibleRect],owner:self); addTrackingArea(tracking!)
   }
   override func draw(_ dirtyRect: NSRect) {
+    guard let context = NSGraphicsContext.current?.cgContext else { return }
+    context.saveGState()
+    defer { context.restoreGState() }
+    context.clip(to: bounds)
     NSColor(calibratedWhite:0.15,alpha:1).setFill(); bounds.fill()
     guard let m = model,let image = m.image,let input = m.input else { return }
     let rect = imageRect
@@ -81,7 +94,7 @@ struct SelectMaskCanvas: NSViewRepresentable {
   override func scrollWheel(with event: NSEvent) {
     guard let m = model else { return }
     if event.modifierFlags.contains(.option) { m.zoom = min(16,max(0.125,m.zoom*exp(-event.scrollingDeltaY*0.01))) }
-    else { m.pan.width -= event.scrollingDeltaX; m.pan.height -= event.scrollingDeltaY }; needsDisplay = true
+    else { m.pan.width += event.scrollingDeltaX; m.pan.height += event.scrollingDeltaY }; needsDisplay = true
   }
   override func magnify(with event: NSEvent) { if let m = model { m.zoom = min(16,max(0.125,m.zoom*(1+event.magnification))) } }
   override var shortcutContext: TaskspaceShortcutContext? { .selectMask }

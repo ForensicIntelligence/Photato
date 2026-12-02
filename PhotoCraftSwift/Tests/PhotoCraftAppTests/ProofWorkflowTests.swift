@@ -97,9 +97,12 @@ final class ProofWorkflowTests: XCTestCase {
     view.frame=NSRect(x:0,y:0,width:470,height:550); view.layoutSubtreeIfNeeded(); window.displayIfNeeded()
     XCTAssertLessThanOrEqual(view.fittingSize.width,470); XCTAssertLessThanOrEqual(view.fittingSize.height,550)
     let bitmap=try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in:view.bounds)); view.cacheDisplay(in:view.bounds,to:bitmap)
-    let bytes=try XCTUnwrap(bitmap.representation(using:.png,properties:[:]))
-    let root=URL(fileURLWithPath:#filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-    try bytes.write(to:root.appendingPathComponent("artifacts/runs/20261028T181113Z-223-proofing/proof-controls-\(UUID()).png"))
+    let png = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
+    if let directory = ProcessInfo.processInfo.environment["PHOTATO_TEST_CAPTURE_DIR"] {
+      let output = URL(fileURLWithPath: directory, isDirectory: true)
+      try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+      try png.write(to: output.appendingPathComponent("proof-controls-offscreen.png"))
+    }
   }
   @MainActor func testFactoryProofMenusAndShortcutsAreBound() throws {
     let helper=PhotoshopMenuTests()

@@ -13,7 +13,7 @@ enum GenerativeFillWorker {
   private static let maximumRequestBytes = 8 * 1_024 * 1_024
   private static let maximumReplyBytes = 16 * 1_024 * 1_024
   private static let signal = Data([1])
-  private static let referenceInferenceLock = NSLock()
+  private static let inferenceLock = NSLock()
   private static let stopped = CraftError.unavailable("Local model inference stopped unexpectedly. Try Generate again.")
 
   private struct Configuration: Codable {
@@ -54,13 +54,14 @@ enum GenerativeFillWorker {
     guide: LocalGenerationGuide? = nil, guideBookmark: Data? = nil, exemplar: Data? = nil, _ body: (Session) throws -> Result
   ) throws -> Result {
     try Task.checkCancellation()
-    if exemplar != nil {
-      while !referenceInferenceLock.try() {
+    let serializeInference = exemplar != nil || LocalGenerativeFill.prefersReducedMemory()
+    if serializeInference {
+      while !inferenceLock.try() {
         try Task.checkCancellation()
         Thread.sleep(forTimeInterval: 0.05)
       }
     }
-    defer { if exemplar != nil { referenceInferenceLock.unlock() } }
+    defer { if serializeInference { inferenceLock.unlock() } }
     guard let executable = override ?? executableURL() else {
       throw CraftError.unavailable("The local inference worker is unavailable.")
     }
@@ -188,12 +189,14 @@ enum GenerativeFillWorker {
       }
       let serve: (LocalGenerativeFill.PromptPredictor) throws -> Void = { predict in
         repeat {
-          let request = try read(Request.self, at: requestURL, maximumBytes: maximumRequestBytes)
-          let image = try floats(request.image, count: area * 3)
-          let mask = try floats(request.mask, count: area)
-          let results = try predict(image, mask, request.prompt, request.seeds, request.mode)
-          let reply = Reply(pixels: try results.map { try $0.rgbaData(depth: .f32) })
-          try writeReply(reply, to: replyURL)
+          try autoreleasepool {
+            let request = try read(Request.self, at: requestURL, maximumBytes: maximumRequestBytes)
+            let image = try floats(request.image, count: area * 3)
+            let mask = try floats(request.mask, count: area)
+            let results = try predict(image, mask, request.prompt, request.seeds, request.mode)
+            let reply = Reply(pixels: try results.map { try $0.rgbaData(depth: .f32) })
+            try writeReply(reply, to: replyURL)
+          }
         } while try waitForRequest(input)
       }
       if let exemplar = config.exemplar {

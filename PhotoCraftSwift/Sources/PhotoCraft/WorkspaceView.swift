@@ -40,6 +40,7 @@ struct WorkspaceView: View {
   }
   @State var layerEyeTracking = LayerEyeTracking()
   @State var layerReveal = LayerRevealTracker()
+  @State var collapsedLayerEffects: Set<UUID> = []
   @State var brushPopover = false
   @State var gradientPresetPopover = false
   @State var hue: Double = 0.64
@@ -53,8 +54,8 @@ struct WorkspaceView: View {
       completeWorkspace
     }
   }
-  var completeWorkspace: some View {
-    VStack(spacing: 0) {
+  @ViewBuilder var completeWorkspace: some View {
+    let workspaceContent = VStack(spacing: 0) {
       if store.workspace.options { optionsBar }
       workspaceColumns
       if store.timelineVisible { Divider(); if store.document.videoTimeline != nil { VideoTimelinePanel(store: store) } else { TimelinePanel(store: store) } }
@@ -75,133 +76,10 @@ struct WorkspaceView: View {
       }
     }
     .background(StudioTheme.chrome).tint(StudioTheme.accent).preferredColorScheme(.dark)
-    .alert(
-      "Photato",
-      isPresented: Binding(
-        get: { store.error != nil || store.workspaceLibrary.error != nil },
-        set: {
-          if !$0 {
-            store.error = nil
-            store.workspaceLibrary.error = nil
-          }
-        })
-    ) {
-      Button("OK") { store.error = nil }
-    } message: {
-      Text(store.error ?? store.workspaceLibrary.error ?? "")
-    }
-    .sheet(isPresented: Binding(
-      get: { !activeDocumentIsFloating && store.showAI },
-      set: { store.showAI = $0 }
-    )) { aiSheet }
-    .sheet(item: Binding(
-      get: { activeDocumentIsFloating ? nil : store.generativeFillDraft },
-      set: { store.generativeFillDraft = $0 }
-    ), onDismiss: { store.cancelGenerativeFill() }) { draft in
-      GenerativeFillSheet(store: store, draft: draft)
-    }
-    .sheet(item:$store.upscaleDraft,onDismiss:{if store.upscaleOperationID != nil {store.geometryTask?.cancel()}}) {GenerativeUpscaleSheet(store:store,draft:$0)}
-    .sheet(item: $store.layerProtectionDraft) { draft in
-      LayerProtectionSheet(store: store, draft: draft)
-    }
-    .sheet(item: $store.layerPanelOptionsDraft) { draft in
-      LayerPanelOptionsSheet(store: store, draft: draft)
-    }
-    .sheet(item: $store.channelDialog) { draft in ChannelDialogSheet(store:store,draft:draft) }
-    .sheet(item: $store.channelPanelOptionsDraft) { draft in
-      ChannelPanelOptionsSheet(store: store, draft: draft)
-    }
-    .sheet(item:$store.backgroundLayerDraft){draft in BackgroundLayerSheet(store:store,draft:draft)}
-    .sheet(item: $store.newLayerDraft) { draft in NewLayerSheet(store: store, draft: draft) }
-    .sheet(item:$store.trimDraft){draft in TrimSheet(store:store,draft:draft)}
-    .sheet(item: $store.documentDuplicateDraft) { draft in DocumentDuplicateSheet(store:store,draft:draft) }
-    .sheet(item: $store.duplicateLayerDraft) { draft in
-      DuplicateLayerSheet(store: store, draft: draft)
-    }
-    .sheet(item: $store.skyWorkspace) { SkySheet(store:store,model:$0) }
-    .sheet(item: $store.vanishingWorkspace) { VanishingSheet(store:store,model:$0) }
-    .sheet(item:$store.shapedTypeDraft,onDismiss:{store.cancelShapedType()}){ShapedTypeSheet(store:store,model:$0)}
-    .sheet(item:$store.pathFillDraft){PathFillSheet(store:store,draft:$0)}
-    .sheet(item:$store.shapeCreationDraft){ShapeCreationSheet(store:store,draft:$0)}
-    .sheet(item: $store.shapeDraft,onDismiss:{store.shapePreview=nil;store.render()}) { ShapeSheet(store:store,draft:$0) }
-    .sheet(item: $store.frameDraft) { FrameSheet(store: store, draft: $0) }
-    .sheet(item: $store.layerFileDraft) { LayerFileSheet(store: store, draft: $0) }
-    .sheet(item: $store.imageExportDraft) { ImageExportSheet(store: store, draft: $0) }
-    .sheet(item: $store.colorLookupExportDraft) { ColorLookupExportSheet(store: store, draft: $0) }
-    .sheet(item:$store.selectionModifyDraft){SelectionModifySheet(store:store,draft:$0)}
-    .sheet(item: $store.colorRangeDraft) { ColorRangeSheet(store: store, model: $0) }
-    .sheet(item:$store.textFindWorkspace,onDismiss:{store.closeTextFind()}) {workspace in TextFindSheet(store:store,workspace:workspace)}
-    .sheet(item: $store.fileInfoDraft) { FileInfoSheet(store: store, draft: $0) }
-    .sheet(item:$store.guideDraft) { GuideSheet(store:store,draft:$0) }
-    .sheet(item: $store.artboardDraft) { ArtboardSheet(store: store, draft: $0) }
-    .sheet(item: $store.newGroupDraft) { draft in NewGroupSheet(store: store, draft: draft) }
-    .sheet(item: $store.gradientStopColorDraft, onDismiss: { store.render() }) { _ in
-      GradientStopColorSheet(store: store)
-    }
-    .overlay(alignment: .topTrailing) {
-      if store.gradientFillDraft != nil {
-        GradientFillEditor(store: store).padding(.top, 50).padding(.trailing, 18)
-      } else if store.patternFillDraft != nil {
-        PatternFillEditor(store: store).padding(.top, 50).padding(.trailing, 18)
-      }
-    }
-    .sheet(item: $store.patternNameDraft) { draft in PatternNameSheet(store: store, draft: draft) }
-    .sheet(
-      item: Binding(
-        get: { store.gradientMapDraft == nil ? store.gradientNameDraft : nil },
-        set: { store.gradientNameDraft = $0 })
-    ) { draft in GradientNameSheet(store: store, draft: draft)
-    }
-    .sheet(isPresented: $store.showGaps) { gapSheet }
-    .sheet(isPresented: $store.showFeatherSelection) { FeatherSelectionSheet(store: store) }
-    .sheet(item: $store.geometrySheet) { kind in
-      if kind == .fitImage {
-        if let draft = store.fitImageDraft { FitImageSheet(store: store, draft: draft) }
-      } else if kind == .arbitraryRotation {
-        ArbitraryRotationSheet(store: store)
-      } else { GeometrySheet(store: store, kind: kind) }
-    }
-    .sheet(item: Binding(
-      get: { activeDocumentIsFloating ? nil : store.levelsDraft },
-      set: { store.levelsDraft = $0 }
-    ), onDismiss: { store.render() }) { _ in LevelsSheet(store: store) }
-    .sheet(item: $store.curvesDraft, onDismiss: { store.render() }) { _ in CurvesSheet(store: store)
-    }
-    .sheet(item: $store.gradientMapDraft, onDismiss: { store.render() }) { _ in
-      GradientMapSheet(store: store)
-    }
-    .sheet(item: $store.layerStyleDraft, onDismiss: { store.render() }) { _ in LayerStyleSheet(store: store) }
-    .sheet(item: Binding(
-      get: { store.warpDraft.flatMap { $0.pathContext == nil ? $0 : nil } },
-      set: { draft in if store.pathWarp == nil { store.warpDraft = draft } }
-    )) { draft in WarpSheet(store:store,model:draft) }
-    .sheet(item: $store.photoAlignDraft, onDismiss: { store.cancelPhotoAlign() }) { draft in PhotoAlignSheet(store:store,model:draft) }
-    .sheet(item: $store.photoBlendDraft, onDismiss: { store.cancelPhotoBlend() }) { draft in PhotoBlendSheet(store:store,model:draft) }
-    .sheet(item: $store.inkChannelOptions, onDismiss: { store.render() }) { draft in InkChannelOptionsSheet(store: store, draft: draft) }
-    .sheet(item: $store.printWorkspace, onDismiss: { store.finishPrintSheet() }) { draft in PrintSheet(model: draft) }
-    .sheet(item: $store.colorProfileWorkspace) { draft in ColorProfileSheet(store: store, model: draft) }
-    .sheet(item: $store.proofWorkspace) { draft in ProofSheet(store: store, model: draft) }
-    .sheet(item: $store.inkModeWorkspace, onDismiss: { store.render() }) { draft in InkModeSheet(store: store, model: draft) }
-    .sheet(item: $store.restrictedModeWorkspace, onDismiss: { store.render() }) { draft in RestrictedModeSheet(store: store, model: draft) }
-    .sheet(item: $store.documentModeWorkspace, onDismiss: { store.render() }) { draft in DocumentModeSheet(store: store, model: draft) }
-    .sheet(item:$store.channelArithmeticWorkspace,onDismiss:{store.render()}) {draft in ChannelArithmeticSheet(store:store,model:draft)}
-    .sheet(item:$store.classicToneWorkspace,onDismiss:{store.render()}) {draft in ClassicToneSheet(store:store,model:draft)}
-    .sheet(item: $store.proceduralWorkspace, onDismiss: {store.render()}) {draft in ProceduralSheet(store:store,model:draft)}
-    .sheet(item: $store.contentAwareDraft, onDismiss: { store.render() }) { draft in ContentAwareSheet(store:store,model:draft) }
-    .sheet(item: $store.selectMaskDraft, onDismiss: { store.render() }) { draft in SelectMaskSheet(store: store, model: draft) }
-    .sheet(item: $store.filterDraft, onDismiss: { store.render() }) { _ in FilterSheet(store: store) }
-    .sheet(item: $store.tonalStepsDraft, onDismiss: { store.render() }) { _ in
-      TonalStepsSheet(store: store)
-    }
-    .sheet(item: $store.colorLookupDraft, onDismiss: { store.render() }) { _ in ColorLookupSheet(store: store) }
-    .sheet(item: $store.classicAdjustmentDraft, onDismiss: { store.render() }) { _ in
-      ClassicAdjustmentSheet(store: store)
-    }
-    .sheet(item: $store.colorBalanceDraft, onDismiss: { store.render() }) { _ in
-      ColorBalanceSheet(store: store)
-    }
-    .sheet(item: $store.hueSaturationDraft, onDismiss: { store.render() }) { _ in
-      HueSaturationSheet(store: store)
+    if activeDocumentIsFloating {
+      workspaceContent
+    } else {
+      documentPresentations(workspaceContent)
     }
   }
   var documentTabs: some View {

@@ -1,5 +1,15 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-10.md)
 
+## 2026-12-02 — Step 1015 — Improve floating windows, movable previews, and canvas feedback
+
+Photato opens to an empty workspace and opens images in separate windows by default. The option to open documents as tabs is in Settings. Floating images now own their dialogs. Layer Style, filters, Curves, Levels and other live adjustments use movable preview panels. Applied effects appear below their layers and can be opened for editing.
+
+Liquify, Select and Mask, and Content-Aware Fill keep their previews inside their panes. Layer moves and Sky Replacement keep showing completed previews during a drag. Local image generation queues one model session at a time on Macs with 16 GiB or less.
+
+The UI and API regression run passed 176 tests. Recorded development time is 26d 2h 38m 49s. The estimated Photoshop 2026 desktop workflow parity remains 55%.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1015) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1015.md)
+
 ## 2026-12-01 — Step 1014 — Extend editable Knockout across RGB blend modes
 
 Shallow and Deep Knockout support more blend modes in RGB8, RGB16 and RGB32. The shared renderer handles differences in how Photoshop mixes Fill Opacity, fractional transparency and RGB color choices. Darker Color and Lighter Color choose an entire RGB color. PSD and PSB keep the settings editable.

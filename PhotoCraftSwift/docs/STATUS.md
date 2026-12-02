@@ -1,3 +1,5 @@
+> **Source checkpoint 1015.** Improve floating windows, movable previews, and canvas feedback. [Qualification](SOURCE_PUBLICATION_1015.md).
+
 > **Source checkpoint 1014.** Extend editable Knockout across RGB blend modes. [Qualification](SOURCE_PUBLICATION_1014.md).
 
 > **Source checkpoint 1013.** Add OpenRouter image generation and editing. [Qualification](SOURCE_PUBLICATION_1013.md).

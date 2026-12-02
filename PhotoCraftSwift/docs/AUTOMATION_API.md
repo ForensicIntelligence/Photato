@@ -2811,6 +2811,10 @@ Disabled permission returns403; missing saved source, busy/stale requests, concu
 
 **Current format policy:** `.photato` and legacy `.pcswift` downloads use Photato’s own archive; `.psd` uses the separate PSD codec. Full PSD support remains required and incomplete. The proposed PSD-backed `.photato` migration was withdrawn. See [format policy](DOCUMENT_FORMAT_POLICY.json).
 
+On Macs with 16 GiB of unified memory or less, local generative worker sessions run one at a time across shared documents. Queued operations honor cancellation.
+
+Capability discovery describes the desktop window preference and document dialog ownership under document opening. Both tabs and floating windows use the same API document IDs and revisions. The desktop preview changes use the existing layer style, filter, adjustment, and document import contracts.
+
 ## OpenRouter images
 
 Add a key and choose a model in **Photato > Settings > OpenRouter**. Turn on **Allow authenticated Photato API clients to use OpenRouter** to expose the operation to the optional local API. The document state reports the selected model and availability. The API key stays in Keychain and is used for the HTTPS request to OpenRouter.

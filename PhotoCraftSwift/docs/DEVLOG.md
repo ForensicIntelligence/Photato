@@ -1033,7 +1033,19 @@ For a readable account of the project from the beginning, see [Photato developme
 | 1012 | 2026-12-01 | [Fix document windows, Levels and generated PSD copies](#dev-step-1012) |
 | 1013 | 2026-12-01 | [Add OpenRouter image generation and editing](#dev-step-1013) |
 | 1014 | 2026-12-01 | [Extend editable Knockout across RGB blend modes](#dev-step-1014) |
+| 1015 | 2026-12-02 | [Improve floating windows, movable previews, and canvas feedback](#dev-step-1015) |
 <!-- history-index:end -->
+
+<a id="dev-step-1015"></a>
+
+## 2026-12-02 — Step 1015 — Improve floating windows, movable previews, and canvas feedback
+
+1. Reproduce the beta window, pan, and redraw reports. Open to an empty frame, default to floating documents, retain the tabs option, and maintain access to floating artwork when a shared control takes focus. Keep Layer Style effects editable after application. [Beta feedback and verification](BETA_FEEDBACK_2026-12-02.md)
+2. Audit native window, drawing, and dialog entry points. Route document sheets and live preview panels to the window displaying the active canvas. Apply viewport clipping to Liquify, Select and Mask, and both Content-Aware Fill panes. Coalesce Sky Replacement drag updates and allow intermediate frames during selected-pixel moves. [UI audit](UI_PRESENTATION_AUDIT_2026-12-02.md)
+3. Verify both offscreen screenshot cases with and without capture folders. Check the shared command request limit and the Filter Gallery command discovery contract. The original 157 audited cases and 19 related API cases pass. [Test follow-up](UI_PRESENTATION_AUDIT_2026-12-02.md#follow-up-on-the-three-test-failures)
+4. Package the audited Release slices as build 1015 and verify the extracted app’s signature, resource hashes, macOS 14.0 deployment target, and offscreen launch for each architecture. [Qualification](SOURCE_PUBLICATION_1015.md)
+
+Recorded development time is 26d 2h 38m 49s. The overall Photoshop 2026 desktop workflow estimate remains 55%.
 
 <a id="dev-step-1014"></a>
 

@@ -58,6 +58,7 @@ enum SkyTool:String,CaseIterable {case move="Sky Move",brush="Sky Brush",hand="H
   private(set) var closed=false
   private var detection:(SkySelectionSettings,SelectionMask)?
   private var dragStart:SkyState?
+  @ObservationIgnored private var queuedMovePreview = false
   var hasRasterSource:Bool{if let layer=original.layers.first(where:{$0.id==original.activeLayerID}),case .raster=layer.content{return true};return false}
   var ready:Bool{input != nil && !loading && !committing && !closed}
   var canManageSkyGroups:Bool{ready && renameDraft==nil && groupDraft==nil && stroke==nil && dragStart==nil && library.loadError==nil}
@@ -82,9 +83,22 @@ enum SkyTool:String,CaseIterable {case move="Sky Move",brush="Sky Brush",hand="H
     guard let layer=d.layers.first(where:{$0.id==id}),case .raster(let pixels)=layer.content else{throw CraftError.invalid("Choose a raster layer as the replacement sky.")}
     var source=try CraftDocument(width:pixels.width,height:pixels.height,depth:d.depth);source.workingICC=d.workingICC;source.colorSpace=d.colorSpace;source.profileIsUntagged=d.profileIsUntagged;source.layers[0].content = .raster(pixels);source.name=layer.name;return source
   }
-  func refresh(){
-    guard let input,!closed else{return};generation+=1;let request=generation,state=state,previous=detection
-    task?.cancel();edit=nil;error=nil;rendering=false;outputSurface=nil;mask=nil;maskImage=nil;previewImage=originalImage;invalidateDetail();scheduleDetail()
+  func refresh(keepingPreview: Bool = false){
+    guard let input,!closed else{return}
+    generation += 1
+    edit = nil
+    error = nil
+    if dragStart != nil && rendering {
+      queuedMovePreview = true
+      return
+    }
+    let request = generation, state = state, previous = detection
+    queuedMovePreview = false
+    task?.cancel()
+    rendering = false
+    if (!keepingPreview && dragStart == nil) || (state.skyID == nil && state.sourceLayerID == nil) {
+      outputSurface=nil;mask=nil;maskImage=nil;previewImage=originalImage;invalidateDetail();scheduleDetail()
+    }
     guard state.skyID != nil || state.sourceLayerID != nil else{previewImage=originalImage;return}
     let preset:SkyPreset?
     do{preset=try state.skyID.map{try library.preset($0)}}catch{self.error=error.localizedDescription;return}
@@ -103,10 +117,17 @@ enum SkyTool:String,CaseIterable {case move="Sky Move",brush="Sky Brush",hand="H
           return (result.edit,result.mask,try SkyReplacementInput.display(composite,in:result.edit.result),try SelectionToolPreparation.overlay(result.mask,color:Pixel(1,0,0,0.55),request:request),detected,composite)
         }
         let result=try await withTaskCancellationHandler{try await worker.value}onCancel:{worker.cancel()};try Task.checkCancellation()
-        guard let self,!self.closed,self.generation==request else{return}
-        self.edit=result.0;self.mask=result.1;self.previewImage=result.2;self.maskImage=result.3;self.outputSurface=result.5;if !state.useSelection{self.detection=(state.settings.selection,result.4)};self.invalidateDetail();self.scheduleDetail()
+        guard let self, !self.closed, self.generation == request || self.queuedMovePreview else { return }
+        // A completed drag frame can be displayed while the most recent offset waits.
+        // Only the exact current settings can supply the commit transaction.
+        if self.generation == request { self.edit = result.0 }
+        self.mask=result.1;self.previewImage=result.2;self.maskImage=result.3;self.outputSurface=result.5
+        if !state.useSelection{self.detection=(state.settings.selection,result.4)}
+        self.invalidateDetail();self.scheduleDetail()
       }catch{if let self,!self.closed,self.generation==request,!Task.isCancelled{self.error=error.localizedDescription}}
-      if let self,self.generation==request{self.rendering=false}
+      guard let self, !self.closed, !Task.isCancelled else { return }
+      self.rendering = false
+      if self.queuedMovePreview { self.refresh(keepingPreview: true) }
     }
   }
   func beginStroke(_ point:PathPoint,alternate:Bool){guard ready else{return};let value=SkyMaskStroke(points:[.init(x:point.x,y:point.y)],size:size,hardness:Float(hardness),opacity:Float(opacity),add:alternate ? !add:add);do{try value.validate();stroke=value}catch{self.error=error.localizedDescription}}

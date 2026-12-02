@@ -32,6 +32,7 @@ import SwiftUI
       artworkPlacementPreferences: artworkPlacementPreferences, cameraRawPreferences: cameraRawPreferences,
       keyboardShortcuts: keyboardShortcuts, menuAppearance: menuAppearance)
     super.init()
+    if let welcomeTourDefaults { controller.documentWindows.usePresentationDefaults(welcomeTourDefaults) }
     controller.filterRecall.liquifyMeshes = liquifyMeshes ?? LiquifyMeshLibrary()
     controller.filterRecall.lensDefaults = lensDefaults ?? LensDefaultLibrary()
   }
@@ -151,7 +152,7 @@ import SwiftUI
     if let document = controller.currentDocument ?? controller.documents.first {
       document.showWindows()
     } else {
-      controller.newDocument(nil)
+      controller.documentWindows.showEmptyFrame()
     }
     return true
   }

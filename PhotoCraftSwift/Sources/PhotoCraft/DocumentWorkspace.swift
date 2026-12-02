@@ -43,8 +43,7 @@ import SwiftUI
     if event.type == .keyDown, attachedSheet == nil, NSApp.modalWindow == nil,
       firstResponder === self || firstResponder is CraftCanvas,
       let host = windowController as? DocumentWorkspaceController,
-      let document = host.workspace.owner?.current?.workspace.activeDocument
-        ?? host.workspace.activeDocument,
+      let document = host.componentShortcutDocument,
       document.store.handleComponentShortcut(event)
     {
       return
@@ -60,6 +59,10 @@ import SwiftUI
       return
     }
     super.sendEvent(event)
+    if [.leftMouseDown, .rightMouseDown, .otherMouseDown].contains(event.type),
+      let host = windowController as? DocumentWorkspaceController, !host.workspace.floating {
+      host.workspace.owner?.keepFloatingDocumentAboveFrame()
+    }
   }
 }
 
@@ -98,6 +101,15 @@ import SwiftUI
 
   required init?(coder: NSCoder) { nil }
 
+  var componentShortcutDocument: CraftNSDocument? {
+    if workspace.floating {
+      guard let document = workspace.activeDocument,
+        workspace.owner?.activeDocument === document else { return nil }
+      return document
+    }
+    return workspace.owner?.activeDocument ?? workspace.activeDocument
+  }
+
   func updateDocumentPresentation() {
     let document = workspace.activeDocument
     window?.title = document?.photatoWindowTitle ?? "Photato"
@@ -109,6 +121,8 @@ import SwiftUI
   func windowDidBecomeKey(_ notification: Notification) {
     if workspace.floating, let document = workspace.activeDocument {
       _ = workspace.owner?.activate(document)
+    } else {
+      workspace.owner?.keepFloatingDocumentAboveFrame()
     }
   }
 
@@ -132,13 +146,14 @@ private struct DocumentWorkspaceRoot: View {
   var body: some View {
     if workspace.floating {
       if let document = workspace.activeDocument {
-        DocumentSurfaceView(
-          store: document.store, compact: true,
-          isActive: workspace.owner?.activeDocument === document
-        ) {
-          workspace.owner?.activate(document) ?? true
-        }
-        .modifier(FloatingDocumentSheets(store: document.store))
+        WorkspaceView(store: document.store, workspace: workspace).documentPresentations(
+          DocumentSurfaceView(
+            store: document.store, compact: true,
+            isActive: workspace.owner?.activeDocument === document
+          ) {
+            workspace.owner?.activate(document) ?? true
+          }
+        )
       } else {
         Color(white: 0.245)
       }
@@ -159,19 +174,6 @@ private struct DocumentWorkspaceRoot: View {
   }
 }
 
-private struct FloatingDocumentSheets: ViewModifier {
-  @Bindable var store: EditorStore
-
-  func body(content: Content) -> some View {
-    content
-      .sheet(isPresented: $store.showAI) { WorkspaceView(store: store).aiSheet }
-      .sheet(item: $store.levelsDraft, onDismiss: { store.render() }) { _ in LevelsSheet(store: store) }
-      .sheet(item: $store.generativeFillDraft, onDismiss: { store.cancelGenerativeFill() }) { draft in
-        GenerativeFillSheet(store: store, draft: draft)
-      }
-  }
-}
-
 @MainActor @Observable final class DocumentWindows {
   var groups: [DocumentWorkspaceController] = []
   var activeDocument: CraftNSDocument?
@@ -187,6 +189,25 @@ private struct FloatingDocumentSheets: ViewModifier {
 
   private var nextFloatingTopLeft: NSPoint?
   private var deferredPresentations: [CraftNSDocument] = []
+  @ObservationIgnored private var presentationDefaults: UserDefaults?
+  private static let openAsTabsKey = "Photato.OpenDocumentsAsTabs"
+  var opensAsTabs = true {
+    didSet { presentationDefaults?.set(opensAsTabs, forKey: Self.openAsTabsKey) }
+  }
+
+  func usePresentationDefaults(_ defaults: UserDefaults) {
+    presentationDefaults = defaults
+    opensAsTabs = defaults.bool(forKey: Self.openAsTabsKey)
+  }
+
+  /// The frame hosts the editing controls even when its canvas is floating.
+  /// Preserve the frame's keyboard focus while keeping the image visible.
+  func keepFloatingDocumentAboveFrame() {
+    guard let frame = applicationFrame?.window, frame.attachedSheet == nil,
+      let current, current.workspace.floating,
+      let floating = current.window, floating.isVisible, !floating.isMiniaturized else { return }
+    floating.order(.above, relativeTo: frame.windowNumber)
+  }
 
   var canChangeDocument: Bool { canChangePresentation(allowTypeEditing: false) }
   var canUseTypographyPanels: Bool { canChangePresentation(allowTypeEditing: true) }
@@ -298,10 +319,19 @@ private struct FloatingDocumentSheets: ViewModifier {
       group.workspace.select(document)
       return
     }
-    let group = applicationFrame ?? makeGroup()
+    let frame = applicationFrame ?? makeGroup()
+    let group: DocumentWorkspaceController
+    if opensAsTabs {
+      group = frame
+    } else {
+      if frame.window?.isVisible != true { frame.window?.orderFront(nil) }
+      group = makeFloatingGroup(for: document, near: frame)
+    }
     group.workspace.documents.append(document)
     group.workspace.select(document)
-    lastActive = group
+    if activeDocument !== document {
+      deferredPresentations.append(document)
+    }
   }
 
   @discardableResult private func makeGroup(floating: Bool = false) -> DocumentWorkspaceController {
@@ -387,11 +417,17 @@ private struct FloatingDocumentSheets: ViewModifier {
       source.workspace.activeDocument = source.workspace.documents.last
     }
     source.updateDocumentPresentation()
-    let destination = makeGroup(floating: true)
+    let destination = makeFloatingGroup(for: document, near: source)
     destination.workspace.documents = [document]
+    destination.workspace.select(document)
+  }
+
+  private func makeFloatingGroup(for document: CraftNSDocument,
+    near frame: DocumentWorkspaceController) -> DocumentWorkspaceController
+  {
+    let destination = makeGroup(floating: true)
     let scale = document.store.viewport.scale
-    document.store.zoom = document.store.effectiveZoom
-    let visible = source.window?.screen?.visibleFrame.size ?? NSSize(width: 1440, height: 900)
+    let visible = frame.window?.screen?.visibleFrame.size ?? NSSize(width: 1440, height: 900)
     destination.window?.setContentSize(
       NSSize(
         width: min(
@@ -403,7 +439,7 @@ private struct FloatingDocumentSheets: ViewModifier {
       let topLeft = nextFloatingTopLeft ?? NSPoint(x: window.frame.minX, y: window.frame.maxY)
       nextFloatingTopLeft = window.cascadeTopLeft(from: topLeft)
     }
-    destination.workspace.select(document)
+    return destination
   }
 
   func floatAll() {

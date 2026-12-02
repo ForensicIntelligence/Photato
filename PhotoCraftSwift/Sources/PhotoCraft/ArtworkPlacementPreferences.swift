@@ -36,9 +36,15 @@ struct ArtworkPlacementSettings: Equatable, Sendable {
 
 struct GeneralPlacementPreferencesView: View {
   @Bindable var preferences: ArtworkPlacementPreferences
+  @Bindable var documentWindows: DocumentWindows
 
   var body: some View {
     Form {
+      Section("Documents") {
+        Toggle("Open Documents as Tabs", isOn: $documentWindows.opensAsTabs)
+          .help("Group newly opened documents inside the Photato workspace.")
+      }
+      .toggleStyle(.checkbox)
       Section("Placing Artwork") {
         Toggle("Resize Image During Place", isOn: $preferences.settings.resizeImageDuringPlace)
           .help("Scale oversized artwork down to fit the document when placing it.")
@@ -50,19 +56,19 @@ struct GeneralPlacementPreferencesView: View {
       .toggleStyle(.checkbox)
     }
     .formStyle(.grouped)
-    .frame(width: 460, height: 168)
+    .frame(width: 460, height: 240)
   }
 }
 
 @MainActor extension AppDelegate {
   @objc func generalPlacementPreferences() {
     if generalPlacementPreferencesWindow == nil {
-      let window = PhotatoWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: 168),
+      let window = PhotatoWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: 240),
         styleMask: [.titled, .closable], backing: .buffered, defer: false)
       window.title = "Settings — General"
       window.isReleasedWhenClosed = false
       window.contentViewController = NSHostingController(rootView: GeneralPlacementPreferencesView(
-        preferences: controller.artworkPlacementPreferences))
+        preferences: controller.artworkPlacementPreferences, documentWindows: controller.documentWindows))
       window.center()
       generalPlacementPreferencesWindow = NSWindowController(window: window)
     }

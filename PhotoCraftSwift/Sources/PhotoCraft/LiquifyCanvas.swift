@@ -16,6 +16,15 @@ struct LiquifyCanvas: NSViewRepresentable {
   static func dismantleNSView(_ view: LiquifyCanvasView,coordinator: ()) { view.stopDabs() }
 }
 @MainActor final class LiquifyCanvasView: ModifierCursorView {
+  override init(frame: NSRect) {
+    super.init(frame: frame)
+    wantsLayer = true
+    clipsToBounds = true
+    layer?.masksToBounds = true
+  }
+
+  required init?(coder: NSCoder) { nil }
+
   override var toolCursor: ToolCursor {
     guard let model else { return .unavailable }
     if (panning && cursorPointerDown) || (!cursorPointerDown && (spaceHeld || model.panTool)) { return cursorPointerDown ? .closedHand : .openHand }
@@ -58,6 +67,10 @@ struct LiquifyCanvas: NSViewRepresentable {
   }
   override func viewWillMove(toWindow newWindow: NSWindow?) { if newWindow == nil { stopDabs() }; super.viewWillMove(toWindow:newWindow) }
   override func draw(_ dirtyRect: NSRect) {
+    guard let context = NSGraphicsContext.current?.cgContext else { return }
+    context.saveGState()
+    defer { context.restoreGState() }
+    context.clip(to: bounds)
     NSColor(calibratedWhite:0.16,alpha:1).setFill(); bounds.fill()
     guard let m = model, let original = m.originalImage else { return }
     let rect = imageRect
@@ -138,7 +151,7 @@ struct LiquifyCanvas: NSViewRepresentable {
   override func scrollWheel(with event: NSEvent) {
     guard let m = model else { return }
     if event.modifierFlags.contains(.option) { m.zoom = min(16,max(0.125,m.zoom*exp(-event.scrollingDeltaY*0.01))) }
-    else { m.pan.width -= event.scrollingDeltaX; m.pan.height -= event.scrollingDeltaY }
+    else { m.pan.width += event.scrollingDeltaX; m.pan.height += event.scrollingDeltaY }
     needsDisplay = true
   }
   override func magnify(with event: NSEvent) { if let m = model { m.zoom = min(16,max(0.125,m.zoom*(1+event.magnification))) } }

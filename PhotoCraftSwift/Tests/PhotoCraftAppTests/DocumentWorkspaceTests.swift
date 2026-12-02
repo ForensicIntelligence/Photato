@@ -20,6 +20,9 @@ final class DocumentWorkspaceTests: XCTestCase {
 
   @MainActor func cleanup(_ controller: CraftDocumentController) {
     for document in controller.documents { document.close() }
+    if let frame = controller.documentWindows.applicationFrame {
+      controller.documentWindows.closeGroup(frame)
+    }
   }
 
   @MainActor func testOpeningDocumentsSharesOneRealWindowAndRoutesActiveDocument() throws {
@@ -80,13 +83,14 @@ final class DocumentWorkspaceTests: XCTestCase {
   }
 
   @MainActor func testApplicationReopenRaisesWorkspaceWithoutCreatingAnotherBlank() throws {
-    let app = AppDelegate()
+    let app = AppDelegate(workspaces: WorkspaceLibrary())
     defer { cleanup(app.controller) }
     let document = try fixture(app.controller, name: "Existing")
     XCTAssertTrue(app.applicationOpenUntitledFile(NSApp))
     XCTAssertFalse(app.applicationShouldHandleReopen(NSApp, hasVisibleWindows: false))
     XCTAssertEqual(app.controller.documents.count, 1)
     XCTAssertEqual(app.controller.documentWindows.groups.count, 1)
+    XCTAssertTrue(app.controller.documentWindows.applicationFrame?.workspace.activeDocument === document)
     XCTAssertTrue(app.controller.currentDocument === document)
   }
 
@@ -200,7 +204,7 @@ final class DocumentWorkspaceTests: XCTestCase {
     XCTAssertTrue(controller.documents.allSatisfy { !$0.isDocumentEdited })
   }
 
-  @MainActor func testCloseReviewOfCleanTabLeavesOtherTabAndLastCloseRemovesWindow() throws {
+  @MainActor func testCloseReviewOfCleanTabLeavesOtherTabAndEmptyWorkspaceAfterLastClose() throws {
     let controller = CraftDocumentController(workspaces: WorkspaceLibrary())
     defer { cleanup(controller) }
     let a = try fixture(controller, name: "A")
@@ -217,7 +221,9 @@ final class DocumentWorkspaceTests: XCTestCase {
     XCTAssertEqual(windows.groups.count, 1)
     a.close()
     XCTAssertTrue(controller.documents.isEmpty)
-    XCTAssertTrue(windows.groups.isEmpty)
+    XCTAssertEqual(windows.groups.count, 1)
+    XCTAssertTrue(windows.applicationFrame?.workspace.documents.isEmpty == true)
+    XCTAssertTrue(windows.applicationFrame?.window?.isVisible == true)
     XCTAssertNil(controller.currentDocument)
   }
 
@@ -336,15 +342,22 @@ final class DocumentWorkspaceTests: XCTestCase {
   }
 
   @MainActor func testNativeTabClickAndAccessibilityActionPreserveCloseIndependence() throws {
+    _ = NSApplication.shared
+    let window = NSWindow(
+      contentRect: NSRect(x: 0, y: 0, width: 230, height: 50),
+      styleMask: [.titled], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    defer { window.close() }
     let button = DocumentTabButton()
     button.frame = NSRect(x: 0, y: 0, width: 180, height: 26)
+    window.contentView?.addSubview(button)
     var selected = 0
     button.selectTab = { selected += 1 }
     func event(_ type: NSEvent.EventType, x: CGFloat = 20) throws -> NSEvent {
       try XCTUnwrap(
         NSEvent.mouseEvent(
           with: type, location: NSPoint(x: x, y: 10),
-          modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil,
+          modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
           eventNumber: 0, clickCount: 1, pressure: 1))
     }
     button.mouseDown(with: try event(.leftMouseDown))
@@ -411,7 +424,7 @@ final class DocumentWorkspaceTests: XCTestCase {
     XCTAssertTrue(controller.currentDocument === document)
     XCTAssertTrue(controller.document(for: try XCTUnwrap(frame.window)) === document)
     XCTAssertTrue(document.windowForSheet === floating.window)
-    XCTAssertTrue(floating.window?.parent === frame.window)
+    XCTAssertNil(floating.window?.parent)
     XCTAssertLessThan(try XCTUnwrap(floating.window).frame.width, 1000)
     XCTAssertEqual(document.store.zoom, 1.5)
     XCTAssertEqual(document.store.pan, CGSize(width: 3, height: -2))
@@ -542,7 +555,9 @@ final class DocumentWorkspaceTests: XCTestCase {
       RunLoop.main.run(until: Date().addingTimeInterval(0.01))
     }
     XCTAssertTrue(controller.documents.isEmpty)
-    XCTAssertTrue(windows.groups.isEmpty)
+    XCTAssertEqual(windows.groups.count, 1)
+    XCTAssertTrue(windows.applicationFrame === frame)
+    XCTAssertTrue(frame.workspace.documents.isEmpty)
     XCTAssertNil(windows.activeDocument)
   }
 

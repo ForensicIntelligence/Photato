@@ -21,6 +21,9 @@ extension WorkspaceView {
                   ForEach(filteredLayers) { layer in
                     VStack(spacing: 0) {
                       layerRow(layer)
+                      if let style = layer.style, !collapsedLayerEffects.contains(layer.id) {
+                        layerEffectRows(layer, style: style)
+                      }
                       if let stack = layer.smartFilters { SmartFilterRows(store: store, layer: layer, stack: stack) }
                     }.id(layer.id)
                   }
@@ -202,6 +205,19 @@ extension WorkspaceView {
             TapGesture(count: 2).onEnded { store.beginLayerName(layer.id) })
         }
         Spacer(minLength: 2)
+        if layer.style?.effects.isEmpty == false {
+          let collapsed = collapsedLayerEffects.contains(layer.id)
+          Button {
+            if collapsed { collapsedLayerEffects.remove(layer.id) }
+            else { collapsedLayerEffects.insert(layer.id) }
+          } label: {
+            Image(systemName: collapsed ? "chevron.right" : "chevron.down")
+              .font(.system(size: 8))
+            Text("fx").font(.system(size: 10, weight: .semibold).italic())
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel("\(collapsed ? "Show" : "Hide") effects for \(layer.name)")
+        }
         if layer.linkID != nil,LayerLinks.related(in:store.document,layerIDs:[layer.id]).count>1{LayerLinkBadge(store:store,layer:layer)}
         if !layer.protection.isEmpty {
           Image(systemName: layer.locked || layer.isBackground ? "lock.fill" : "lock").font(.system(size: 10)).padding(.trailing, 8)
@@ -237,6 +253,23 @@ extension WorkspaceView {
     .accessibilityElement(children: .contain).accessibilityLabel("Layer \(layer.name)")
     .workflowGuideAnchor(.layerRow, when: layer.id == store.document.activeLayerID)
   }
+  @ViewBuilder func layerEffectRows(_ layer: Layer, style: LayerStyle) -> some View {
+    ForEach(Array(style.effects.enumerated()), id: \.offset) { index, effect in
+      Button {
+        store.editLayerEffect(layer.id, index: index)
+      } label: {
+        Label(effect.kind.title, systemImage: "fx")
+          .foregroundStyle(style.enabled && effect.enabled ? Color.primary : Color.secondary)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(.leading, 47)
+          .padding(.vertical, 3)
+      }
+      .buttonStyle(.plain)
+      .disabled(!store.canChangeLayerSelection || store.document.isLocked(layer.id))
+      .accessibilityLabel("Edit \(effect.kind.title) on \(layer.name)")
+    }
+  }
+
   func layerPreview(_ layer: Layer, component: LayerThumbnailComponent, metrics: LayerRowMetrics)
     -> some View
   {

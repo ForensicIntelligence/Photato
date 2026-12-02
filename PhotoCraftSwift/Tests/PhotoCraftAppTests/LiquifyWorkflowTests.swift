@@ -123,10 +123,24 @@ final class LiquifyWorkflowTests: XCTestCase {
   }
   func testCommandPayloadLimitsAndSchema() throws {
     let path = "/v1/documents/\(UUID())/commands"
-    XCTAssertEqual(AutomationRequest.maximumBodyBytes(method:"POST",path:path), (ICCProfile.maximumBytes + 2) / 3 * 4 + 16_384)
-    XCTAssertEqual(AutomationRequest.maximumBodyBytes(method:"POST",path:"/v1/unknown"),65536)
-    XCTAssertNoThrow(try JSONSerialization.data(withJSONObject:LiquifySettings.apiCapabilities))
-    XCTAssertEqual(Set(LiquifySettings.faceResultSchema["required"] as? [String] ?? []),["revision","width","height","faces"])
+    let limit = AutomationRequest.maximumBodyBytes(method: "POST", path: path)
+    let galleryBudget = try XCTUnwrap(GalleryTextureAPI.capabilities["maximumCommandBodyBytes"] as? Int)
+    XCTAssertGreaterThanOrEqual(limit, galleryBudget)
+    XCTAssertGreaterThanOrEqual(limit, LiquifyMeshFile.maximumBytes)
+    XCTAssertGreaterThanOrEqual(limit, (ICCProfile.maximumBytes + 2) / 3 * 4 + 16_384)
+    XCTAssertGreaterThanOrEqual(limit, ImageGenerationReference.maximumAPIRequestBytes)
+
+    func header(length: Int) -> Data {
+      Data("POST \(path) HTTP/1.1\r\nContent-Length: \(length)\r\n\r\n".utf8)
+    }
+    XCTAssertNil(try AutomationRequest.parse(header(length: limit)))
+    XCTAssertThrowsError(try AutomationRequest.parse(header(length: limit + 1))) { error in
+      XCTAssertEqual((error as? AutomationFailure)?.status, 413)
+    }
+    XCTAssertEqual(AutomationRequest.maximumBodyBytes(method: "POST", path: "/v1/unknown"), 65_536)
+    XCTAssertNoThrow(try JSONSerialization.data(withJSONObject: LiquifySettings.apiCapabilities))
+    XCTAssertEqual(Set(LiquifySettings.faceResultSchema["required"] as? [String] ?? []),
+      ["revision", "width", "height", "faces"])
   }
   @MainActor func testWorkspaceLayoutAndFactoryShortcut() async throws {
     let store = EditorStore(document:try fixture()); defer { store.renderTask?.cancel() }; store.beginFilter(.liquify)

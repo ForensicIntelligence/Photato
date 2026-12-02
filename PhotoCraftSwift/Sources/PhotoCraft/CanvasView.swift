@@ -1259,8 +1259,10 @@ struct CanvasHost: NSViewRepresentable {
         store.effectiveZoom * exp(-event.scrollingDeltaY * 0.015),
         anchoredAt: convert(event.locationInWindow, from: nil))
     } else {
-      store.pan.width -= event.scrollingDeltaX
-      store.pan.height -= event.scrollingDeltaY
+      // The viewport stores the content offset in flipped coordinates.
+      // AppKit has already applied the user's scroll-direction preference.
+      store.pan.width += event.scrollingDeltaX
+      store.pan.height += event.scrollingDeltaY
     }
     needsDisplay = true
   }

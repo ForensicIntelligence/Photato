@@ -5,6 +5,131 @@ import XCTest
 @testable import PhotoCraft
 
 final class UserFeedbackRegressionTests: XCTestCase {
+
+  @MainActor func testLaunchAndReopenKeepTheWorkspaceEmptyUntilAnExplicitNewDocument() throws {
+    let application = NSApplication.shared
+    let delegate = AppDelegate(workspaces: WorkspaceLibrary())
+    let windows = delegate.controller.documentWindows
+    defer { if let frame = windows.applicationFrame { windows.closeGroup(frame) } }
+    XCTAssertTrue(delegate.applicationOpenUntitledFile(application))
+    XCTAssertTrue(delegate.controller.documents.isEmpty)
+    XCTAssertNil(windows.activeDocument)
+    XCTAssertEqual(windows.applicationFrame?.window?.title, "Photato")
+    XCTAssertFalse(delegate.applicationShouldHandleReopen(application, hasVisibleWindows: true))
+    XCTAssertTrue(delegate.controller.documents.isEmpty)
+  }
+
+  @MainActor func testNewWindowsDefaultToFloatingAndHonorTheSavedTabMode() throws {
+    _ = NSApplication.shared
+    let suite = "Photato.PresentationTests." + UUID().uuidString
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let controller = CraftDocumentController(workspaces: WorkspaceLibrary())
+    let windows = controller.documentWindows
+    windows.usePresentationDefaults(defaults)
+    XCTAssertFalse(windows.opensAsTabs)
+    let first = CraftNSDocument(model: try CraftNSDocument.blankModel(width: 72, height: 50))
+    let second = CraftNSDocument(model: try CraftNSDocument.blankModel(width: 84, height: 60))
+    defer {
+      first.close()
+      second.close()
+      if let frame = windows.applicationFrame { windows.closeGroup(frame) }
+    }
+    controller.addDocument(first)
+    first.makeWindowControllers()
+    XCTAssertEqual(windows.group(for: first)?.workspace.floating, true)
+    XCTAssertTrue(windows.applicationFrame?.workspace.documents.isEmpty == true)
+    windows.opensAsTabs = true
+    controller.addDocument(second)
+    second.makeWindowControllers()
+    XCTAssertTrue(windows.group(for: second) === windows.applicationFrame)
+    XCTAssertEqual(windows.group(for: first)?.workspace.floating, true)
+    let reopened = DocumentWindows()
+    reopened.usePresentationDefaults(defaults)
+    XCTAssertTrue(reopened.opensAsTabs)
+  }
+
+  @MainActor func testFilterAndLayerStyleUseMovableChildPanelsAndCancelOnClose() async throws {
+    _ = NSApplication.shared
+    var document = try CraftDocument(width: 16, height: 12)
+    let layer = Layer(name: "Artwork", content: .raster(try Surface(width: 8, height: 6, fill: .white)))
+    document.layers = [layer]
+    document.activeLayerID = layer.id
+    let store = EditorStore(document: document)
+    let parent = PhotatoWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 240),
+      styleMask: [.titled, .closable], backing: .buffered, defer: false)
+    parent.isReleasedWhenClosed = false
+    let anchor = NSView(frame: .zero)
+    parent.contentView = anchor
+    let coordinator = DocumentPreviewPanels.Coordinator()
+    defer { coordinator.close(); parent.close(); store.renderTask?.cancel() }
+    parent.orderFront(nil)
+
+    store.beginLayerStyle(.dropShadow)
+    let style = try XCTUnwrap(store.layerStyleDraft)
+    coordinator.update(.style(style.sessionID), store: store, anchor: anchor)
+    for _ in 0..<20 where parent.childWindows?.isEmpty != false {
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    let stylePanel = try XCTUnwrap(parent.childWindows?.first)
+    XCTAssertEqual(stylePanel.title, "Layer Style")
+    XCTAssertTrue(stylePanel.isMovable)
+    XCTAssertNil(parent.attachedSheet)
+    stylePanel.performClose(nil)
+    XCTAssertNil(store.layerStyleDraft)
+    XCTAssertTrue(parent.childWindows?.isEmpty ?? true)
+
+    store.filterDraft = FilterDraft(id: layer.id, filter: RasterFilter(.reduceNoise))
+    coordinator.update(.filter(layer.id), store: store, anchor: anchor)
+    for _ in 0..<20 where parent.childWindows?.isEmpty != false {
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    let filterPanel = try XCTUnwrap(parent.childWindows?.first)
+    XCTAssertEqual(filterPanel.title, "Reduce Noise")
+    XCTAssertTrue(filterPanel.isMovable)
+    XCTAssertNil(parent.attachedSheet)
+    filterPanel.performClose(nil)
+    XCTAssertNil(store.filterDraft)
+    XCTAssertTrue(parent.childWindows?.isEmpty ?? true)
+  }
+
+  @MainActor func testWheelPanUsesTheNativeDeltaWithoutInvertingItAgain() throws {
+    _ = NSApplication.shared
+    let store = EditorStore(document: try CraftNSDocument.blankModel(width: 256, height: 256))
+    store.zoom = 2
+    let canvas = CraftCanvas(store: store)
+    canvas.frame = CGRect(x: 0, y: 0, width: 180, height: 180)
+    canvas.synchronizeViewport()
+    defer { store.renderTask?.cancel() }
+    let scroll = try XCTUnwrap(CGEvent(scrollWheelEvent2Source: nil, units: .pixel,
+      wheelCount: 2, wheel1: -24, wheel2: 12, wheel3: 0))
+    let event = try XCTUnwrap(NSEvent(cgEvent: scroll))
+    XCTAssertLessThan(event.scrollingDeltaY, 0)
+    XCTAssertGreaterThan(event.scrollingDeltaX, 0)
+    canvas.scrollWheel(with: event)
+    XCTAssertEqual(store.pan.width, event.scrollingDeltaX, accuracy: 0.01)
+    XCTAssertEqual(store.pan.height, event.scrollingDeltaY, accuracy: 0.01)
+  }
+
+  @MainActor func testAnIndividualAppliedDropShadowReopensTheSameEffect() throws {
+    var document = try CraftDocument(width: 16, height: 16)
+    let layer = Layer(name: "Artwork", content: .raster(try Surface(width: 8, height: 8, fill: .white)))
+    document.layers = [layer]
+    document.activeLayerID = layer.id
+    let store = EditorStore(document: document)
+    defer { store.renderTask?.cancel() }
+    store.beginLayerStyle(.dropShadow)
+    store.addLayerEffect(.dropShadow)
+    store.updateLayerEffect(1) { $0.distance = 17 }
+    store.commitLayerStyle()
+    XCTAssertNil(store.error)
+    XCTAssertEqual(store.activeLayer?.style?.effects.count, 2)
+    store.editLayerEffect(layer.id, index: 1)
+    XCTAssertEqual(store.layerStyleDraft?.selected, 1)
+    XCTAssertEqual(store.layerStyleDraft?.style.effects[1].distance, 17)
+    store.cancelLayerStyle()
+    XCTAssertEqual(store.activeLayer?.style?.effects[1].distance, 17)
+  }
   @MainActor func testFloatsAreIndependentAndBackgroundClickIsReadOnly() throws {
     _ = NSApplication.shared
     let controller = CraftDocumentController(workspaces: WorkspaceLibrary())
@@ -49,6 +174,43 @@ final class UserFeedbackRegressionTests: XCTestCase {
     second.close()
     XCTAssertEqual(workspace.applicationFrame?.window?.title, "Photato")
     XCTAssertNil(workspace.activeDocument)
+  }
+
+  @MainActor func testLayerSelectionAndAlignmentKeepFloatingArtAboveTheFrame() async throws {
+    let app = NSApplication.shared
+    let controller = CraftDocumentController(workspaces: WorkspaceLibrary())
+    let windows = controller.documentWindows
+    windows.opensAsTabs = false
+    var model = try CraftDocument(width: 64, height: 48)
+    let surface = try Surface(width: 12, height: 12, fill: .white)
+    var second = Layer(name: "Second", content: .raster(surface))
+    second.x = 20
+    model.layers = [Layer(name: "First", content: .raster(surface)), second]
+    model.activeLayerID = second.id
+    let document = CraftNSDocument(model: model)
+    controller.addDocument(document)
+    document.makeWindowControllers()
+    let frame = try XCTUnwrap(windows.applicationFrame)
+    let frameWindow = try XCTUnwrap(frame.window)
+    let imageWindow = try XCTUnwrap(windows.group(for: document)?.window)
+    defer {
+      document.close()
+      windows.closeGroup(frame)
+    }
+
+    frameWindow.orderFront(nil)
+    frame.windowDidBecomeKey(Notification(name: NSWindow.didBecomeKeyNotification, object: frameWindow))
+    document.store.select(second.id)
+    document.store.selectAllLayers()
+    document.store.arrangeLayers(.align(.left))
+    await document.store.geometryTask?.value
+    XCTAssertNil(document.store.error)
+    XCTAssertEqual(document.store.document.layers.map(\.x), [0, 0])
+    let order = app.orderedWindows
+    let imagePosition = try XCTUnwrap(order.firstIndex { $0 === imageWindow })
+    let framePosition = try XCTUnwrap(order.firstIndex { $0 === frameWindow })
+    XCTAssertLessThan(imagePosition, framePosition)
+    XCTAssertTrue(windows.activeDocument === document)
   }
 
   @MainActor func testDraggingLockedBackgroundCopiesItAsEditableArtworkWithoutTouchingClipboard() async throws {

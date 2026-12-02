@@ -63,7 +63,7 @@ struct IndexedRecoveryCandidate: Sendable {
         pendingUntitledRequest = false
         if documentOpening.hasPendingRequests { return }
         if let document = currentDocument ?? documents.first { document.showWindows() }
-        else { newDocument(nil) }
+        else { documentWindows.showEmptyFrame() }
       }
     }
   }

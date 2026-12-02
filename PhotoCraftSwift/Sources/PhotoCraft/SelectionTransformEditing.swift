@@ -142,7 +142,12 @@ import PhotoCraftImaging
         let path=try await withTaskCancellationHandler {try await worker.value} onCancel:{worker.cancel()};try Task.checkCancellation()
         if let self, !self.closed, !self.committing {
           if let source = path.3 { self.pixelSource = source }
-          if self.generation == generation {
+          let sameViewport = viewport == self.viewportRequest.flatMap { request in
+            self.regionalSource?.supports(request) == true ? request : nil
+          }
+          // A long drag can submit new input faster than any frame renders.
+          // Display completed move frames in order while the latest one queues.
+          if self.generation == generation || ((draft.movingLayers || draft.movingPixels) && sameViewport) {
             self.previewPath = path.0.path
             self.pixelPreview = path.1
             self.vectorPreviews = path.2

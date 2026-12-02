@@ -424,7 +424,7 @@ struct ShapeBlurPreviewCanvas: NSViewRepresentable {
       let point = convert(event.locationInWindow, from: nil)
       preview.setZoom(preview.viewport.resolvedZoom * exp(-event.scrollingDeltaY * 0.01), anchoredAt: point)
     } else {
-      preview.move(by: CGSize(width: -event.scrollingDeltaX, height: -event.scrollingDeltaY))
+      preview.move(by: CGSize(width: event.scrollingDeltaX, height: event.scrollingDeltaY))
     }
     needsDisplay = true
   }
