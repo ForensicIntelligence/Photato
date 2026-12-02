@@ -41,15 +41,13 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1012 -->
+<!-- current-status-step:1013 -->
 
-Use the Move tool to copy artwork between documents by dragging it onto another canvas or tab. Floating documents can come forward independently. Closing the last document leaves a workspace with New Document and Open.
+Photato can use your OpenRouter key and chosen image model for Generate Image and Prompt to Edit. OpenRouter Settings includes a searchable model list and indicates which models accept an image. The key is stored in Keychain.
 
-Command‑L opens Levels on the active document. The histogram has black, midtone and white input handles, plus black and white output handles. Model Setup is visible at the top of local generation sheets. On Macs with 16 GB of memory or less, supported local diffusion pipelines use their reduced-memory mode and start with one variation.
+The AI Workspace has an OpenRouter tab. An optional setting makes OpenRouter the provider for the two Edit menu commands. Generated and edited images arrive as new layers, with one Undo step. The authenticated Photato API can use the same commands after you enable access in OpenRouter Settings.
 
-Save a Copy makes a Photoshop-format copy with editable layers and embedded variations. About Photato thanks contributors, starting with `plugsnpixels`.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1012) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1012.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1013) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1013.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1267,5 +1265,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 1010 | [Match RGB32 Blend If composites on Normal layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1010) |
 | 2026-12-01 | 1011 | [Add editable Knockout to Normal RGB layers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1011) |
 | 2026-12-01 | 1012 | [Fix document windows, Levels and generated PSD copies](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1012) |
+| 2026-12-01 | 1013 | [Add OpenRouter image generation and editing](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1013) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

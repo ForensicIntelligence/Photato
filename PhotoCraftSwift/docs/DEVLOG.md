@@ -1031,7 +1031,20 @@ For a readable account of the project from the beginning, see [Photato developme
 | 1010 | 2026-12-01 | [Match RGB32 Blend If composites on Normal layers](#dev-step-1010) |
 | 1011 | 2026-12-01 | [Add editable Knockout to Normal RGB layers](#dev-step-1011) |
 | 1012 | 2026-12-01 | [Fix document windows, Levels and generated PSD copies](#dev-step-1012) |
+| 1013 | 2026-12-01 | [Add OpenRouter image generation and editing](#dev-step-1013) |
 <!-- history-index:end -->
+
+<a id="dev-step-1013"></a>
+
+## 2026-12-01 — Step 1013 — Add OpenRouter image generation and editing
+
+Photato can use your OpenRouter key and chosen image model for Generate Image and Prompt to Edit. OpenRouter Settings includes a searchable model list and indicates which models accept an image. The key is stored in Keychain.
+
+The AI Workspace has an OpenRouter tab. An optional setting makes OpenRouter the provider for the two Edit menu commands. Generated and edited images arrive as new layers, with one Undo step. The authenticated Photato API can use the same commands after you enable access in OpenRouter Settings.
+
+Recorded development time is 26d 2h 17m 36s. The overall Photoshop 2026 desktop workflow estimate stays at 55%.
+
+[Development record](DEVLOG.md#dev-step-1013) · [Qualification](SOURCE_PUBLICATION_1013.md)
 
 <a id="dev-step-1012"></a>
 

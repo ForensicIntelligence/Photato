@@ -653,6 +653,7 @@ struct CanvasRenderRequest: Sendable {
   var aiError: String?
   var showAI = false
   var aiWorkspaceSection = AIWorkspaceSection.image
+  var openRouterImageAction = OpenRouterImageAction.generate
   var editPlanPrompt = ""
   var editPlanProvider = EditPlanProvider.onDevice
   var editPlanJSON = ""

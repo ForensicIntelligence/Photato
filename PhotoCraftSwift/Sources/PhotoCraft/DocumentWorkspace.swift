@@ -164,6 +164,7 @@ private struct FloatingDocumentSheets: ViewModifier {
 
   func body(content: Content) -> some View {
     content
+      .sheet(isPresented: $store.showAI) { WorkspaceView(store: store).aiSheet }
       .sheet(item: $store.levelsDraft, onDismiss: { store.render() }) { _ in LevelsSheet(store: store) }
       .sheet(item: $store.generativeFillDraft, onDismiss: { store.cancelGenerativeFill() }) { draft in
         GenerativeFillSheet(store: store, draft: draft)

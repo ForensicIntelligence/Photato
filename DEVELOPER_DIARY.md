@@ -2,7 +2,17 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1012** · The 10 most recent entries, newest first.
+Source build **1013** · The 10 most recent entries, newest first.
+
+## 2026-12-01 — Step 1013 — Add OpenRouter image generation and editing
+
+Photato can use your OpenRouter key and chosen image model for Generate Image and Prompt to Edit. OpenRouter Settings includes a searchable model list and indicates which models accept an image. The key is stored in Keychain.
+
+The AI Workspace has an OpenRouter tab. An optional setting makes OpenRouter the provider for the two Edit menu commands. Generated and edited images arrive as new layers, with one Undo step. The authenticated Photato API can use the same commands after you enable access in OpenRouter Settings.
+
+Recorded development time is 26d 2h 17m 36s. The overall Photoshop 2026 desktop workflow estimate stays at 55%.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1013) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1013.md)
 
 ## 2026-12-01 — Step 1012 — Fix document windows, Levels and generated PSD copies
 
@@ -91,7 +101,3 @@ Two independent Photoshop flat-stack saves matched on both Debug architectures. 
 ## 2026-12-01 — Step 1004 — Preserve three-plane previews and saved selections
 
 Seven opaque Photoshop group references retained their three process planes and distinct saved selections through PSD and PSB. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1004).
-
-## 2026-12-01 — Step 1003 — Write grouped PSD previews from background jobs
-
-Layer sections and composite rendering run in separate writer frames. Native saves and both HTTP job routes share the repaired writer. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1003).

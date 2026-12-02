@@ -132,7 +132,7 @@ extension EditorStore {
   }
   func prepareBackgroundGeneration() {
     guard canStartBackgroundGeneration else { return }
-    imageGenerationTargetLayerID=nil;imageGenerationIntent = .background; aiError = nil; showAI = true
+    imageGenerationTargetLayerID=nil;imageGenerationIntent = .background; aiWorkspaceSection = .image; aiError = nil; showAI = true
   }
   var canStartImageGeneration:Bool {
     imageGenerationContextAvailable && !editingMask

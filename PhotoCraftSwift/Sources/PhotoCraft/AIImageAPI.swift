@@ -273,7 +273,7 @@ extension AutomationService {
       }
       store.prompt=prompt;store.imageReference=reference;store.imageReferenceUse=referenceUse
       store.imageGenerationIntent=intent;store.imageGenerationTargetLayerID=targetID
-      store.aiError=nil;store.showAI=true
+      store.aiWorkspaceSection = .image;store.aiError=nil;store.showAI=true
     }
     var response=AIImageAPI.state(store);response["revision"]=revision(store);return .json(response)
   }

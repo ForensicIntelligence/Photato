@@ -3,7 +3,7 @@ import PhotoCraftAI
 import SwiftUI
 
 enum AIWorkspaceSection: String {
-  case image, editPlan
+  case image, editPlan, openRouter
 }
 
 extension WorkspaceView {
@@ -12,16 +12,18 @@ extension WorkspaceView {
       Picker("Workflow", selection: $store.aiWorkspaceSection) {
         Text("Create Image").tag(AIWorkspaceSection.image)
         Text("Edit Plan").tag(AIWorkspaceSection.editPlan)
+        Text("OpenRouter").tag(AIWorkspaceSection.openRouter)
       }.pickerStyle(.segmented).accessibilityLabel("AI workflow")
-        .disabled(store.aiBusy || store.editPlanBusy).padding(.horizontal, 20).padding(.vertical, 12)
+        .disabled(store.aiBusy || store.editPlanBusy || store.geometryBusy).padding(.horizontal, 20).padding(.vertical, 12)
       Divider()
       if store.aiWorkspaceSection == .image {
         ScrollView { aiImageSheet }.frame(maxWidth: .infinity, maxHeight: .infinity)
+      } else if store.aiWorkspaceSection == .openRouter {
+        ScrollView { OpenRouterActionsView(store: store) }.frame(maxWidth: .infinity, maxHeight: .infinity)
       } else {
         EditPlanControls(store: store)
       }
     }.frame(width: 800, height: 660)
-      .onAppear { store.aiWorkspaceSection = .image }
       .onDisappear { store.cancelReviewedEditPlan() }
   }
   var aiImageSheet: some View {

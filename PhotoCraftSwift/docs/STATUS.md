@@ -1,3 +1,5 @@
+> **Source checkpoint 1013.** Add OpenRouter image generation and editing. [Qualification](SOURCE_PUBLICATION_1013.md).
+
 > **Source checkpoint 1012.** Fix document windows, Levels and generated PSD copies. [Qualification](SOURCE_PUBLICATION_1012.md).
 
 > **Source checkpoint 1011.** Photato can edit Shallow and Deep Knockout in Blending Options and through the authenticated API. PSD and PSB preserve the setting. [Qualification](SOURCE_PUBLICATION_1011.md)

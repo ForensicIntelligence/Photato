@@ -34,6 +34,7 @@ struct AutomationCommand: Sendable {
     let description: String
     var optionalParameters: Set<String> = []
     var schema: [String: Any] {
+      if name == OpenRouterAutomation.name { return OpenRouterAutomation.schema }
       if name == GenerativeFillAPI.run { return GenerativeFillAPI.parameters }
       if name == GenerativeFillAPI.image { return GenerativeFillAPI.imageParameters }
       if name == GenerativeFillAPI.promptEdit { return GenerativeFillAPI.promptEditParameters }
@@ -399,6 +400,8 @@ struct AutomationCommand: Sendable {
     .init(name:"document.crop",parameters:["x":"Crop document x","y":"Crop document y","width":"Output width","height":"Output height","angle":"Clockwise crop frame angle","deleteCroppedPixels":"Trim ordinary raster storage","fill":"transparent, background or contentAware","backgroundColor":"Three RGB values","seed":"Deterministic fill variation"],description:"Crop/expand/straighten the document and optionally fill exposed edges through the native preview/history pipeline.",optionalParameters:["angle","deleteCroppedPixels","fill","backgroundColor","seed"]),
     .init(name:"contentAware.scale",parameters:["layerID":"Ordinary raster layer UUID","width":"Output width in pixels","height":"Output height in pixels","x":"Output document x","y":"Output document y","amount":"Content-aware percentage","protectChannelID":"Saved alpha channel UUID","protectSkinTones":"Protect skin-tone regions"],description:"Scale the layer or selected pixels using native seam carving with preview-equivalent output and one undo transaction.",optionalParameters:["x","y","amount","protectChannelID","protectSkinTones"]),
     .init(name:"contentAware.fill",parameters:["layerID":"Raster layer UUID","settings":"Fill settings","output":"current, new or duplicate","strokes":"Sampling and selection edits","samplingChannelID":"Saved alpha sampling source"],description:"Fill the selected area through the native Content-Aware Fill engine, one prepared undo transaction.",optionalParameters:["settings","output","strokes","samplingChannelID"]),
+    .init(name: OpenRouterAutomation.name, parameters: ["action": "generate or edit", "prompt": "1–4,000 characters"],
+      description: "Use the locally configured OpenRouter image model to add one editable pixel layer. Requires the separate OpenRouter API permission."),
     .init(name: GenerativeFillAPI.run, parameters: ["prompt": "Optional description of the fill", "seed": "Optional unsigned 32-bit starting seed for a text prompt or reference", "variationCount": "Number of generated results (1 to 3)", "targetLayerID": "Selected Generative Fill layer UUID for appending variations", "referenceVariationID": "Existing variation UUID from the target layer for Generate Similar",
       "referenceImage": "Optional reference with scope, intent and image dataBase64. Requires document transfers."],
       description: "Fill the active selection from context, a prompt, or a reference image. Append new variations to a saved layer on-device.",

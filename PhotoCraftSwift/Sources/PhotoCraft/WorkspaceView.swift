@@ -90,7 +90,10 @@ struct WorkspaceView: View {
     } message: {
       Text(store.error ?? store.workspaceLibrary.error ?? "")
     }
-    .sheet(isPresented: $store.showAI) { aiSheet }
+    .sheet(isPresented: Binding(
+      get: { !activeDocumentIsFloating && store.showAI },
+      set: { store.showAI = $0 }
+    )) { aiSheet }
     .sheet(item: Binding(
       get: { activeDocumentIsFloating ? nil : store.generativeFillDraft },
       set: { store.generativeFillDraft = $0 }

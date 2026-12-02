@@ -61,6 +61,7 @@ import SwiftUI
   var glyphsWindow: NSWindowController?
   var recoverySettingsWindow: RecoveryPreferencesWindowController?
   var saveFormatsWindow: SaveDialogFormatsWindowController?
+  var openRouterSettingsWindow: NSWindowController?
   var colorSettingsWindow: ColorSettingsWindowController?
   private(set) lazy var automation = AutomationService(controller: controller)
   var documentWindowMenu: NSMenu?
@@ -276,8 +277,13 @@ import SwiftUI
     if item.action == #selector(autoBlendLayers) { return store?.canBeginPhotoBlend == true }
     if item.action == #selector(contentAwareFill) { return store?.canBeginContentAwareFill == true }
     if item.action == #selector(generativeFill) { return store?.canBeginGenerativeFill == true }
-    if item.action == #selector(generateImage) { return store?.canBeginLocalImage == true }
-    if item.action == #selector(promptToEdit) { return store?.promptEditTarget != nil }
+    if item.action == #selector(showOpenRouterSettings) { return NSApp.modalWindow == nil }
+    if item.action == #selector(generateImage) {
+      return OpenRouterPreferences.shared.preferred ? store?.canUseOpenRouter(.generate) == true : store?.canBeginLocalImage == true
+    }
+    if item.action == #selector(promptToEdit) {
+      return OpenRouterPreferences.shared.preferred ? store?.canUseOpenRouter(.edit) == true : store?.promptEditTarget != nil
+    }
     if item.action == #selector(colorRange){return store?.canBeginColorRange == true}
     if item.action == #selector(focusArea){return store?.canBeginFocusArea == true}
     if item.action == #selector(selectAndMask) { return store?.canBeginSelectMask == true }

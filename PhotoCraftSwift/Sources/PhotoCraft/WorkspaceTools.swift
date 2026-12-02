@@ -157,7 +157,7 @@ extension WorkspaceView {
       }
       .accessibilityIdentifier("workflowGuide.toolbar")
       iconButton("square.and.arrow.up", "Export As") { store.exportImage() }
-      iconButton("sparkles", "Create with Apple Intelligence") { store.showAI = true }
+      iconButton("sparkles", "AI Workspace") { store.showAI = true }
       iconButton("list.bullet.rectangle", "Workspace Feature Map") { store.showGaps = true }
     }.padding(.horizontal, 9).frame(height: 35).background(StudioTheme.chrome)
       .overlay(alignment: .bottom) { Rectangle().fill(StudioTheme.line).frame(height: 1) }

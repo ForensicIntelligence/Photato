@@ -2811,6 +2811,14 @@ Disabled permission returns403; missing saved source, busy/stale requests, concu
 
 **Current format policy:** `.photato` and legacy `.pcswift` downloads use Photato’s own archive; `.psd` uses the separate PSD codec. Full PSD support remains required and incomplete. The proposed PSD-backed `.photato` migration was withdrawn. See [format policy](DOCUMENT_FORMAT_POLICY.json).
 
+## OpenRouter images
+
+Add a key and choose a model in **Photato > Settings > OpenRouter**. Turn on **Allow authenticated Photato API clients to use OpenRouter** to expose the operation to the optional local API. The document state reports the selected model and availability. The API key stays in Keychain and is used for the HTTPS request to OpenRouter.
+
+Send `openRouter.image` to the shared document command route with its current revision. Parameters are `{"action":"generate","prompt":"A quiet lake at dusk"}` or `{"action":"edit","prompt":"Make the sky overcast"}`. The edit action requires an image-input model and sends a merged image of the visible canvas. A successful request adds one editable layer and one Undo entry. Switching models, removing the key, closing the document or revoking the share while a request runs prevents the result from being added. OpenRouter may already have billed the submitted request.
+
+The command uses the same image preparation, remote request and layer insertion as the desktop. Its credentials are configured in the desktop app. The published Firefly v2 contract has no corresponding OpenRouter operation. [OpenRouter image API](https://openrouter.ai/docs/guides/overview/multimodal/image-generation)
+
 ## Document uploads and downloads (step109)
 
 Start the API, then enable **Allow document transfers and Revert** in its native window. This is off each session and separate from resource action jobs. Uploads create a new unsaved document, open its native window and share it with the current API session. Downloads copy an explicitly shared document; they do not save to a local path, overwrite its source, mark it clean or change its undo history. Revoking a document share blocks its downloads. Disabling transfers or stopping the service invalidates in-flight results, including if transfers are enabled again before decoding completes. Already-created documents remain open; stopping the service revokes their shares.

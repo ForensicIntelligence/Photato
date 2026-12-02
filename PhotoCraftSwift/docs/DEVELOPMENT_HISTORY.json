@@ -12340,6 +12340,13 @@
       "link": "DEVLOG.md#dev-step-1012",
       "section_sha256": "0762c66eea48dcfa0ccb92a3fdb7708f2d4b2dbdae501fa9de5c523538437453",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1013",
+      "title": "2026-12-01 \u2014 Step 1013 \u2014 Add OpenRouter image generation and editing",
+      "link": "DEVLOG.md#dev-step-1013",
+      "section_sha256": "532562f80fc5d323eb081195c84c2f3f8fcef1284e3031cdbb37d43e22d80740",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -15192,6 +15199,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/menu-parity-report.json",
+      "sha256": "15aeffd932d7959c5167645a3505d28e44da3d3ffc17cd2c538aa7a2dc813b46",
+      "bytes": 156739,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "docs/ACTIONS_BATCH_REFERENCES.json",
       "sha256": "a8e8cc79d1d16fa2f086b2b993b27af226dbbe14598a38f6485bc86fb27d5924",
       "bytes": 10756,
@@ -16897,8 +16910,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "e9ea8b63c745e9c472a09064cc2f45ef1aadc2a017c268593ca60d476f62c28b",
-      "bytes": 834819,
+      "sha256": "df43fb8f0f709994be93876899035661f2283e5b2d6dda77bee7e91228b91c01",
+      "bytes": 836067,
       "rolling_current_snapshot": false
     },
     {
@@ -17929,14 +17942,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "4f870c97f88b14a137554fd3ed3efebedc4afae1a5ebac2bde36e88d7586418d",
-      "bytes": 1348548,
+      "sha256": "5245b2ba06c681d785c4fe20714735fb938db09c2ca962a2f3115a1c2d8a0e8a",
+      "bytes": 1349260,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "4a25ff3f3f46bda598dd7dcc796421cc94d4cb23eea3b2e1983c5197cc033747",
-      "bytes": 5556979,
+      "sha256": "1af1902d6a2d01c94b22f0431f61e11e1c81e12b01980689a7e93486476df9e9",
+      "bytes": 5557901,
       "rolling_current_snapshot": false
     },
     {
@@ -23085,6 +23098,18 @@
       "path": "docs/SOURCE_PUBLICATION_1012.md",
       "sha256": "a5bb747882283d62cdaa5d29acbf805f43b690ba9b30b201bb134b5331eeb118",
       "bytes": 6555,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1013.json",
+      "sha256": "4900f6d5ee8e97249cf1b9dd36f725b51fbaa4cd2bbf3fd933a448018ae1627b",
+      "bytes": 6496,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1013.md",
+      "sha256": "3032d8690e5556395289d843db373831270a246f56b9bdc24eb04597063676de",
+      "bytes": 3672,
       "rolling_current_snapshot": false
     },
     {
@@ -28465,8 +28490,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "28c1d0af8e12559af8e9746220c49b78d6ce88bf6623d9e3753b1f3a088df6bb",
-      "bytes": 562140,
+      "sha256": "dec27f47f6e45666eabed13a28f2256b9c4e450670a2290905dc3f2d897176db",
+      "bytes": 562261,
       "rolling_current_snapshot": false
     },
     {
@@ -30979,8 +31004,8 @@
     }
   ],
   "counts": {
-    "milestones": 1012,
-    "evidence_files": 2636,
+    "milestones": 1013,
+    "evidence_files": 2639,
     "logs": 0,
     "missing_explicit_references": 704
   }

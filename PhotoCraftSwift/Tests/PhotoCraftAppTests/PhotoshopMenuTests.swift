@@ -68,7 +68,8 @@ final class PhotoshopMenuTests: XCTestCase {
       // Adobe documents Prompt to Edit in the current desktop release. The
       // observed 27.2 fixture remains the reference for its captured menu rows.
       let promptEditPath = "Edit > Prompt to Edit…"
-      let additions = ["Photato > Generated Results…", "Photato > Settings… > Workflow Guide…",
+      let openRouterPath = "Photato > Settings… > OpenRouter…"
+      let additions = ["Photato > Generated Results…", "Photato > Settings… > Workflow Guide…", openRouterPath,
         promptEditPath, SaveDialogFormats.menuPath]
         + ["Light…", "Clarity and dehaze…", "Grain…"].map { "Layer > New Adjustment Layer > " + $0 }
         + ["Filter > Photato", "Filter > Photato > Relight…", "Filter > Photato > Lighting Effects…", "Window > Workflow Guide"]
@@ -76,6 +77,9 @@ final class PhotoshopMenuTests: XCTestCase {
       XCTAssertEqual(items.filter { !additions.contains($0.identifier!.rawValue) }.map { $0.identifier!.rawValue },
         expected.map { $0.path.joined(separator: " > ") })
       XCTAssertEqual(items.filter { additions.contains($0.identifier!.rawValue) }.map { $0.identifier!.rawValue }, additions)
+      let router = try XCTUnwrap(items.first { $0.identifier?.rawValue == openRouterPath })
+      XCTAssertEqual(router.action, #selector(AppDelegate.showOpenRouterSettings))
+      XCTAssertTrue(router.keyEquivalent.isEmpty)
       let promptEditIndex = try XCTUnwrap(items.firstIndex { $0.identifier?.rawValue == promptEditPath })
       XCTAssertEqual(items.dropFirst(max(0, promptEditIndex - 1)).prefix(3).map { $0.identifier?.rawValue },
         ["Edit > Generate Image…", promptEditPath, "Edit > Create with Apple Intelligence…"])

@@ -432,6 +432,10 @@ import PhotoCraftCore
     guideSettings.target = self
     guideSettings.identifier = NSUserInterfaceItemIdentifier("Photato > Settings… > Workflow Guide…")
     main.item(withTitle: "Photato")?.submenu?.item(withTitle: "Settings…")?.submenu?.addItem(guideSettings)
+    let routerSettings = NSMenuItem(title: "OpenRouter…", action: #selector(showOpenRouterSettings), keyEquivalent: "")
+    routerSettings.target = self
+    routerSettings.identifier = NSUserInterfaceItemIdentifier("Photato > Settings… > OpenRouter…")
+    main.item(withTitle: "Photato")?.submenu?.item(withTitle: "Settings…")?.submenu?.addItem(routerSettings)
     workspaceMenu = documentWindowMenu?.item(withTitle: "Workspace")?.submenu
     recentDocumentsMenu = main.item(withTitle: "File")?.submenu?.item(withTitle: "Open Recent")?.submenu
     bindKeyboardShortcuts(to: main)

@@ -515,6 +515,7 @@ import UniformTypeIdentifiers
       "adaptiveWideAngle": ["available":store.canBeginFilterKind(.adaptiveWideAngle),"workspaceOpen":store.filterDraft?.filter.kind == .adaptiveWideAngle,"previewBusy":store.wideAngleWorkspace?.rendering ?? false,"workspace":store.wideAngleWorkspace?.apiState as Any? ?? NSNull()],
       "lensCorrection": ["available":store.canBeginFilterKind(.lensCorrection),"workspaceOpen":store.filterDraft?.filter.kind == .lensCorrection,"previewBusy":store.lensCorrectionWorkspace?.rendering ?? false,"workspace":store.lensCorrectionWorkspace?.apiState as Any? ?? NSNull(),"defaults":LensDefaultsAPI.state(store)],
       "clipboard": store.clipboardAPIState,
+      "openRouter": OpenRouterAutomation.state(store),
       "documentMode": store.documentModeState,
       "inkMode": store.inkModeState,
       "classicTone":store.classicToneState,
@@ -1065,6 +1066,9 @@ import UniformTypeIdentifiers
         return .json(state(share, document: document))
       }
       if PrintAPI.commands.contains(command.name) { return try executePrint(command, share: share, document: document) }
+      if command.name == OpenRouterAutomation.name {
+        return try await executeOpenRouter(command, document: document, share: share)
+      }
       if ClipboardAPI.commands.contains(command.name) { return try await executeClipboard(command, document: document, share: share) }
       if command.name == HistogramAPI.name {
         let snapshot = try command.histogramRequest(in: store.document)
@@ -2284,6 +2288,7 @@ import UniformTypeIdentifiers
       "alphaChannels": ChannelAPI.capabilities,
       "contentAwareFill": ContentAwareSettings.apiCapabilities,
       "generativeFill": GenerativeFillAPI.capabilities,
+      "openRouter": OpenRouterAutomation.capabilities,
       "backgroundReplacement": BackgroundReplacementAPI.capabilities,
       "harmonize": ["applyCommand": HarmonizeAPI.apply, "selectCommand": HarmonizeAPI.variation,
         "stateSchema": HarmonizeAPI.schema, "processing": "Local colour, tone and contact-shadow matching"],
@@ -2375,6 +2380,7 @@ import UniformTypeIdentifiers
       "stateSchemas": [
         "contentAwareFill":ContentAwareSettings.workspaceStateSchema,
         "generativeFill": GenerativeFillAPI.schema,
+        "openRouter": OpenRouterAutomation.schema,
         "backgroundReplacement": BackgroundReplacementAPI.schema,
         "harmonize": HarmonizeAPI.schema,
         "lightPreview": LightPreviewAPI.stateSchema,

@@ -1,5 +1,15 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-10.md)
 
+## 2026-12-01 — Step 1013 — Add OpenRouter image generation and editing
+
+Photato can use your OpenRouter key and chosen image model for Generate Image and Prompt to Edit. OpenRouter Settings includes a searchable model list and indicates which models accept an image. The key is stored in Keychain.
+
+The AI Workspace has an OpenRouter tab. An optional setting makes OpenRouter the provider for the two Edit menu commands. Generated and edited images arrive as new layers, with one Undo step. The authenticated Photato API can use the same commands after you enable access in OpenRouter Settings.
+
+Recorded development time is 26d 2h 17m 36s. The overall Photoshop 2026 desktop workflow estimate stays at 55%.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1013) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1013.md)
+
 ## 2026-12-01 — Step 1012 — Fix document windows, Levels and generated PSD copies
 
 Use the Move tool to copy artwork between documents by dragging it onto another canvas or tab. Floating documents can come forward independently. Closing the last document leaves a workspace with New Document and Open.

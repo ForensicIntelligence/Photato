@@ -115,6 +115,7 @@ extension EditorStore {
   }
 
   func beginGenerateImage() {
+    if OpenRouterPreferences.shared.preferred { openOpenRouter(.generate); return }
     finishLayerName()
     guard canBeginLocalImage else { return }
     let draft = GenerativeFillDraft()
@@ -135,6 +136,7 @@ extension EditorStore {
   }
 
   func beginPromptToEdit() {
+    if OpenRouterPreferences.shared.preferred { openOpenRouter(.edit); return }
     finishLayerName()
     guard let target = promptEditTarget else { return }
     let draft = GenerativeFillDraft()
