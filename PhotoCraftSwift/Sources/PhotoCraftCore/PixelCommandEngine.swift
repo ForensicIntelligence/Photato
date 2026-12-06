@@ -34,13 +34,11 @@ enum PixelCommandEngine {
         try value.validate(in:d)
         let edited=try value.neighborhood(s)
         evaluate={_,x,y in edited.pixel(x:x,y:y)}
-      } else {evaluate=try a.spatialEvaluator(depth:d.depth,pixelCount:s.width * s.height)}
+      } else {evaluate=try a.spatialEvaluator(in:d,pixelCount:s.width * s.height)}
       let matrix = d.layers[i].coordinateTransform
       let before = d
-      let linearLookup:ColorLookupTransfer?
-      if before.depth == .f32,case .colorLookup(let settings)=a,settings.interpolation == .tetrahedral {
-        linearLookup=try ColorLookupTransfer(settings,depth:.f32)
-      }else{linearLookup=nil}
+      let evaluateLinear = try a.linearToneEvaluator(depth: before.depth)
+      let integerExposure = a.integerExposure(in: before) != nil
       for y in 0..<s.height {
         try Task.checkCancellation()
         for x in 0..<s.width {
@@ -48,8 +46,9 @@ enum PixelCommandEngine {
           let q = matrix.point(Double(x) + 0.5, Double(y) + 0.5)
           let coverage = before.selectionCoverage(x: Int(floor(q.x)), y: Int(floor(q.y)))
           if coverage == 0 { continue }
-          if let transfer=linearLookup {
-            let original=s.linearPixel(x:x,y:y),edited=transfer.applyLinear(original,x:Int(floor(q.x)),y:Int(floor(q.y)))
+          if let evaluateLinear {
+            let original = s.linearPixel(x: x, y: y)
+            let edited = evaluateLinear(original, Int(floor(q.x)), Int(floor(q.y)))
             let rgb=coverage==1 ? edited.rgb:original.rgb+(edited.rgb-original.rgb)*coverage
             let result=Pixel(rgb.x,rgb.y,rgb.z,original.a)
             guard result.isFinite else{throw CraftError.invalid("Adjustment result exceeds the floating-point range.")}
@@ -60,7 +59,12 @@ enum PixelCommandEngine {
           if case .modern(let value)=a,value.needsNeighborhood {edited=evaluate(p,x,y)}
           else {edited=evaluate(p, Int(floor(q.x)), Int(floor(q.y)))}
           let result: Pixel
-          if a.usesDocumentToneSpace {
+          if integerExposure {
+            // The selection is an exact byte ratio even in a 16-bit document.
+            let selectionByte = NormalLayerComposite.clippingOpacity(coverage, depth: .u8)
+            result = NormalLayerComposite.mixTone(before: p, after: edited, weight: selectionByte,
+              denominator: 255, depth: before.depth)
+          } else if a.usesDocumentToneSpace {
             result = LevelsTransfer.mix(p, with: edited, coverage: coverage, depth: before.depth)
             guard result.isFinite else {
               throw CraftError.invalid("Adjustment result exceeds the floating-point range.")

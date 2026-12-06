@@ -93,7 +93,7 @@ final class SmartObjectUnpackWorkflowTests: XCTestCase {
     let definition = try XCTUnwrap(AutomationCommand.definitions.first { $0.name == "smartObject.convertToLayers" })
     XCTAssertNoThrow(try JSONSerialization.data(withJSONObject: definition.schema))
     XCTAssertNoThrow(try JSONSerialization.data(withJSONObject: SmartObject.apiCapabilities))
-    XCTAssertEqual(AutomationCommand.definitions.count, 267)
+    XCTAssertEqual(AutomationCommand.definitions.count, AutomationTests.expectedCommandCount)
     XCTAssertEqual(ActionLibraryFile.maximumVersion, AutomationTests.expectedActionVersion)
     try PhotoshopMenuTests().withMenus { _, menu in
       func find(_ menu: NSMenu) -> NSMenuItem? {

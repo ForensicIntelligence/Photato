@@ -331,6 +331,13 @@ public struct LayerMaskSampler: Sendable {
   func featheredVectorCoverage(x: Int, y: Int) -> Float {
     featheredVector?.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5) ?? 1
   }
+  /// All exceptions to the constant coverage of an aligned pixel mask on the canvas.
+  func featheredPixelMaskRegions(in bounds: IntRect) throws -> [IntRect]? {
+    guard partialSelection == nil, let support = try pixel?.pagedFeatherSupport(in: bounds),
+      support.aligned else { return nil }
+    return support.rectangles
+  }
+
   func unitCoverageOfFeatheredPixelMask(in bounds: IntRect) throws -> Bool? {
     guard vector == nil, featheredVector == nil, partialSelection == nil else { return nil }
     return try pixel?.unitCoverageOfFeatheredMask(in: bounds)

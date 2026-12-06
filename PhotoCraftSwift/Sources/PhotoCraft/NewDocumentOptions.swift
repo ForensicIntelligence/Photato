@@ -5,6 +5,8 @@ import UniformTypeIdentifiers
 
 @MainActor final class NewDocumentOptions: NSStackView {
   let widthField = NSTextField(string: "1200")
+  let unitMenu = NSPopUpButton()
+  private var unit: DimensionUnit = .pixels
   let heightField = NSTextField(string: "800")
   let resolutionField = NSTextField(string: "72")
   let modeMenu = NSPopUpButton()
@@ -16,19 +18,24 @@ import UniformTypeIdentifiers
   var mode: DocumentColorMode { DocumentColorMode.componentModes[modeMenu.indexOfSelectedItem] }
   var depth: PixelDepth { PixelDepth.allCases[depthMenu.indexOfSelectedItem] }
 
-  init(settings: ColorSettings = .init()) {
+  init(settings: ColorSettings = .init(), dimensionUnit: DimensionUnit = .pixels) {
     self.settings = settings
-    super.init(frame: NSRect(x: 0, y: 0, width: 316, height: 421))
+    super.init(frame: NSRect(x: 0, y: 0, width: 316, height: 465))
     orientation = .vertical; alignment = .leading; spacing = 6
     edgeInsets = NSEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
     modeMenu.addItems(withTitles: DocumentColorMode.componentModes.map(\.title))
     depthMenu.addItems(withTitles: ["8 bit", "16 bit", "32 bit (float)"])
     depthMenu.menu?.autoenablesItems = false
+    unitMenu.addItems(withTitles: DimensionUnit.absoluteUnits.map(\.rawValue))
+    unitMenu.target = self
+    unitMenu.action = #selector(unitChanged)
+    unitMenu.selectItem(withTitle: dimensionUnit.rawValue)
+    unitChanged()
     backgroundMenu.addItems(withTitles: ["White", "Transparent", "Background Color"])
     modeMenu.target = self; modeMenu.action = #selector(modeChanged)
     depthMenu.target = self; depthMenu.action = #selector(depthChanged)
     for (label, view) in [
-      ("Width (pixels)", widthField), ("Height (pixels)", heightField),
+      ("Units", unitMenu), ("Width", widthField), ("Height", heightField),
       ("Resolution (pixels/inch)", resolutionField), ("Color Mode", modeMenu),
       ("Bit Depth", depthMenu), ("Background Contents", backgroundMenu),
     ] as [(String, NSView)] {
@@ -45,6 +52,19 @@ import UniformTypeIdentifiers
     resetProfile()
   }
   required init?(coder: NSCoder) { nil }
+
+  @objc func unitChanged() {
+    let next = DimensionUnit.absoluteUnits[unitMenu.indexOfSelectedItem]
+    let entered = Double(resolutionField.stringValue) ?? 72
+    let resolution = entered.isFinite && entered > 0 ? entered : 72
+    for field in [widthField, heightField] {
+      guard let value = Double(field.stringValue), value.isFinite else { continue }
+      let pixels = unit.pixels(value, original: 1, resolution: resolution)
+      field.stringValue = next.value(pixels, original: 1, resolution: resolution)
+        .formatted(.number.precision(.fractionLength(0...6)).grouping(.never).locale(Locale(identifier: "en_US_POSIX")))
+    }
+    unit = next
+  }
 
   @objc func modeChanged() {
     depthMenu.item(at: 2)?.isEnabled = mode.depths.contains(.f32)
@@ -73,10 +93,20 @@ import UniformTypeIdentifiers
     } catch { NSApp.presentError(error) }
   }
   func document(name: String, background: Pixel = .white) throws -> CraftDocument {
-    guard let width = Int(widthField.stringValue), let height = Int(heightField.stringValue),
-      let resolution = Double(resolutionField.stringValue) else {
-      throw CraftError.invalid("Enter whole-number dimensions and a valid resolution.")
+    guard let widthValue = Double(widthField.stringValue), let heightValue = Double(heightField.stringValue),
+      let resolution = Double(resolutionField.stringValue), resolution.isFinite, resolution > 0 else {
+      throw CraftError.invalid("Enter valid dimensions and resolution.")
     }
+    let widthPixels = unit.pixels(widthValue, original: 1, resolution: resolution)
+    let heightPixels = unit.pixels(heightValue, original: 1, resolution: resolution)
+    if unit == .pixels, widthPixels.rounded() != widthPixels || heightPixels.rounded() != heightPixels {
+      throw CraftError.invalid("Enter whole-number pixel dimensions.")
+    }
+    guard (1...Double(Surface.maxDimension)).contains(widthPixels.rounded()),
+      (1...Double(Surface.maxDimension)).contains(heightPixels.rounded()) else {
+      throw CraftError.invalid("Enter dimensions up to \(Surface.maxDimension) pixels per side.")
+    }
+    let width = Int(widthPixels.rounded()), height = Int(heightPixels.rounded())
     let fill: Pixel = backgroundMenu.indexOfSelectedItem == 1 ? .clear
       : backgroundMenu.indexOfSelectedItem == 2 ? background : .white
     var result = try CraftNSDocument.blankModel(width: width, height: height, depth: depth,

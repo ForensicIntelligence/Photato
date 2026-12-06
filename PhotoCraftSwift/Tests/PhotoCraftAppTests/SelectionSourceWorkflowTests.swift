@@ -125,7 +125,7 @@ final class SelectionSourceWorkflowTests:XCTestCase {
     let mapping=SelectionToolAPI.subjectSelectionCapability
     XCTAssertEqual((mapping["samplingFieldsByTool"] as? [String:String])?["magicWand"],"magicWand.settings.sampleAllLayers")
     XCTAssertNotNil(MagicWandAPI.capabilities["subjectSelection"])
-    XCTAssertEqual(AutomationCommand.definitions.count,267);XCTAssertEqual(ActionLibraryFile.maximumVersion,AutomationTests.expectedActionVersion)
+    XCTAssertEqual(AutomationCommand.definitions.count,AutomationTests.expectedCommandCount);XCTAssertEqual(ActionLibraryFile.maximumVersion,AutomationTests.expectedActionVersion)
     XCTAssertNoThrow(try JSONSerialization.data(withJSONObject:SelectionToolAPI.capabilities))
   }
 }

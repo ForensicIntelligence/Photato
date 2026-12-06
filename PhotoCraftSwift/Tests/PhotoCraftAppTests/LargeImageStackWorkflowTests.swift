@@ -100,7 +100,7 @@ final class LargeImageStackWorkflowTests:XCTestCase {
       let invalid=try await helper.edit(service,original,"document.imageStack",parameters);XCTAssertEqual(invalid,409);XCTAssertEqual(original.store.document,before)
       let capabilities=ImageStackSettings.apiCapabilities,capacity=try XCTUnwrap(capabilities["capacity"]as?[String:Any])
       XCTAssertEqual(capacity["maximumNativeSources"]as?Int,LayerLimits.maximumLayers);XCTAssertEqual(capacity["maximumAPISources"]as?Int,7);XCTAssertEqual(capacity["maximumDocumentPixels"]as?Int,90000000000)
-      XCTAssertNoThrow(try JSONSerialization.data(withJSONObject:capabilities));XCTAssertEqual(AutomationCommand.definitions.count,267)
+      XCTAssertNoThrow(try JSONSerialization.data(withJSONObject:capabilities));XCTAssertEqual(AutomationCommand.definitions.count,AutomationTests.expectedCommandCount)
       var settings=ImageStackSettings();settings.createSmartObject=true;settings.mode = .mean
       let d=try ImageStack.prepare([before,other.store.document],settings:settings).document,id=d.layers[0].id
       let program=try PhotoshopActionProgram(actionJSON:#"[{"_obj":"applyImageStackPluginRenderer","imageStackPlugin":{"_class":"$summ"},"name":"Stack"}]"#)

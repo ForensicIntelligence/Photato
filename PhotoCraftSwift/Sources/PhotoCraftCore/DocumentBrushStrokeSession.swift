@@ -7,6 +7,7 @@ public final class DocumentBrushStrokeSession {
   private let index: Int
   private let layerID: UUID
   private let brush: Brush
+  private let workingRaster: MaskAppliedPaintRaster
   private var stroke: BrushStrokeSession?
   private var points: [StrokePoint] = []
   private var finished = false
@@ -25,10 +26,13 @@ public final class DocumentBrushStrokeSession {
     var checked = document; try Command.stroke(layerID, [], brush).apply(to: &checked)
     guard checked == document else { throw CraftError.unsupported("This stroke requires document reconciliation.") }
     original = document; self.index = index; self.layerID = layerID; self.brush = brush
-    stroke = try BrushStrokeSession(surface: surface, brush:document.layers[index].backgroundBrush(brush),
+    let preserve = document.isTransparencyLocked(layerID)
+    let layer = document.layers[index]
+    workingRaster = try MaskAppliedPaintRaster(layer, pixels: surface,
+      canAddCoverage: !brush.erase && !preserve && brush.settings?.paintMode != .clear)
+    stroke = try BrushStrokeSession(surface: workingRaster.pixels, brush: layer.backgroundBrush(brush),
       selection: document.selection, selectionMask: document.selectionMask,
-      transform: document.layers[index].coordinateTransform,
-      preserveTransparency: document.isTransparencyLocked(layerID), allowingWideRaster: true)
+      transform: workingRaster.transform, preserveTransparency: preserve, allowingWideRaster: true)
   }
   public func hasInputPrefix(_ samples: [StrokePoint]) -> Bool {
     samples.count >= points.count && points.elementsEqual(samples.prefix(points.count))
@@ -45,7 +49,8 @@ public final class DocumentBrushStrokeSession {
     var result = original
     if let stroke {
       do {
-        result.layers[index].content = .raster(try stroke.append(samples, includingReleaseTail: includingReleaseTail))
+        let pixels = try stroke.append(samples, includingReleaseTail: includingReleaseTail)
+        result.layers[index] = workingRaster.applying(pixels)
         points.append(contentsOf: samples)
         return result
       } catch BrushRetentionError.coverageBudget {

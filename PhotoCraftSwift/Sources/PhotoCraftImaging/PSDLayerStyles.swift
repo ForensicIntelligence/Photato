@@ -77,36 +77,157 @@ enum PSDLayerStyles {
     supported.knocksOut = value.knocksOut
     return value == supported
   }
-  /// Adobe stores inactive legacy defaults alongside object-based effects.
-  /// Qualify the record framing and disabled flags before retaining the bytes.
-  static func validateInactiveLegacy(_ data: Data) throws {
+  private static let legacyShadowEnabledOffset = 38
+
+  /// The older record is a compatibility projection when an object-based
+  /// descriptor is present. Photoshop uses it directly for legacy-only files.
+  static func readLayerTags(_ tags: [String: Data], globalAngle: Double, globalAltitude: Double) throws -> LayerStyle? {
+    let single = try tags["lfx2"].map { try read($0, globalAngle: globalAngle, globalAltitude: globalAltitude) }
+    let multiple = try tags["lmfx"].map { try read($0, globalAngle: globalAngle, globalAltitude: globalAltitude) }
+    let legacy = tags["lrFX"]
+    let shadow = try legacy.flatMap(activeLegacyDropShadow)
+    if let modern = multiple ?? single { return modern }
+    guard let legacy, let shadow else { return nil }
+    let effect = try readLegacyDropShadow(Data(legacy[shadow]))
+    var style = LayerStyle(effects: [effect])
+    style.lightAngle = globalAngle
+    style.lightAltitude = globalAltitude
+    try style.validate()
+    return style
+  }
+
+  private static func activeLegacyDropShadow(_ data: Data) throws -> Range<Int>? {
     var reader = PSDReader(data: data)
     guard try reader.u16() == 0 else { throw CraftError.unsupported("Unknown legacy Photoshop layer effects version.") }
     let count = try reader.u16()
     guard (6...7).contains(count) else { throw CraftError.invalid("Invalid legacy layer effect count.") }
     let layouts: [String: (sizes: Set<Int>, enabledOffset: Int)] = [
-      "dsdw": ([41, 51], 38), "isdw": ([41, 51], 38), "oglw": ([32, 42], 30),
-      "iglw": ([33, 43], 30), "bevl": ([58, 78], 55), "sofi": ([34], 23),
+      "dsdw": ([41, 51], legacyShadowEnabledOffset), "isdw": ([41, 51], 38),
+      "oglw": ([32, 42], 30), "iglw": ([33, 43], 30), "bevl": ([58, 78], 55), "sofi": ([34], 23),
     ]
     var keys = Set<String>()
+    var shadow: Range<Int>?
     for _ in 0..<count {
       guard try reader.string(4) == "8BIM" else { throw CraftError.invalid("Invalid legacy layer effect signature.") }
       let key = try reader.string(4), size = try reader.u32()
       guard keys.insert(key).inserted else { throw CraftError.invalid("Duplicate legacy layer effect.") }
+      let start = data.startIndex + reader.offset
       if key == "cmnS" {
         guard size == 7, try reader.bytes(size) == Data([0, 0, 0, 0, 1, 0, 0]) else {
           throw CraftError.unsupported("Unrepresented legacy layer effect state.")
         }
       } else {
-        guard let layout = layouts[key], layout.sizes.contains(size),
-          try reader.bytes(size)[layout.enabledOffset] == 0 else {
-          throw CraftError.unsupported("Active or unrepresented legacy Photoshop layer effect \(key).")
+        guard let layout = layouts[key], layout.sizes.contains(size) else {
+          throw CraftError.unsupported("Unrepresented legacy Photoshop layer effect \(key).")
+        }
+        let bytes = try reader.bytes(size)
+        let flag = bytes[layout.enabledOffset]
+        guard flag <= 1 else { throw CraftError.invalid("Invalid legacy layer effect enabled flag.") }
+        if flag == 1 {
+          guard key == "dsdw" else {
+            throw CraftError.unsupported("Unrepresented active legacy Photoshop layer effect \(key).")
+          }
+          var record = PSDReader(data: bytes)
+          let version = try record.u32()
+          guard (version == 0 && size == 41) || (version == 2 && size == 51) else {
+            throw CraftError.unsupported("Unknown legacy Photoshop Drop Shadow version.")
+          }
+          shadow = start..<(start + size)
         }
       }
     }
     guard keys.contains("cmnS"), reader.remaining <= 3, try reader.consumePadding(0) else {
       throw CraftError.invalid("Invalid legacy layer effect padding or state.")
     }
+    return shadow
+  }
+
+  private static func readLegacyDropShadow(_ data: Data) throws -> LayerEffect {
+    var reader = PSDReader(data: data)
+    _ = try reader.u32()
+    var effect = LayerEffect(.dropShadow)
+    effect.size = Double(try reader.i32()) / 65_536
+    _ = try reader.u32() // Photoshop opens this historical intensity field with Spread at zero.
+    effect.angle = Double(try reader.i32()) / 65_536
+    effect.distance = Double(try reader.i32()) / 65_536
+    guard try reader.u16() == 0 else {
+      throw CraftError.unsupported("Legacy Photoshop Drop Shadow requires an RGB color.")
+    }
+    func component() throws -> Float {
+      let value = try reader.u16()
+      return value == 65_535 ? 1 : Float(value) / 65_536
+    }
+    effect.color = try Pixel(component(), component(), component())
+    _ = try reader.u16()
+    guard try reader.string(4) == "8BIM",
+          let mode = try PSDCodec.keys.firstIndex(of: reader.string(4)) else {
+      throw CraftError.unsupported("Unrepresented legacy Photoshop Drop Shadow blend mode.")
+    }
+    effect.blendMode = BlendMode.allCases[mode]
+    _ = try reader.u8()
+    let global = try reader.u8()
+    guard global <= 1 else { throw CraftError.invalid("Invalid legacy Global Light flag.") }
+    effect.useGlobalLight = global == 1
+    effect.opacity = legacyOpacity(try reader.u8())
+    try effect.validate()
+    return effect
+  }
+
+  private static func legacyOpacity(_ raw: UInt8) -> Float {
+    (Float(raw) * 100 / 255).rounded() / 100
+  }
+
+  /// Refresh any active legacy shadow projection so a saved edit never leaves
+  /// stale visible effects for readers that use the old record.
+  static func legacyProjection(_ original: Data, for style: LayerStyle, sharedLight: GlobalLight?) throws -> Data {
+    guard let record = try activeLegacyDropShadow(original) else { return original }
+    let shadows = style.effects.filter { $0.kind == .dropShadow }
+    var updated = original
+    guard shadows.count == 1, let shadow = shadows.first, style.enabled, style.scale == 100,
+          shadow.enabled, shadow.spread == 0, shadow.color.a == 1,
+          legacySupportsControls(shadow) else {
+      updated[record.lowerBound + legacyShadowEnabledOffset] = 0
+      return updated
+    }
+    let angle = shadow.useGlobalLight ? (sharedLight?.angle ?? style.lightAngle) : shadow.angle
+    let blend = PSDCodec.keys[BlendMode.allCases.firstIndex(of: shadow.blendMode)!]
+    func fixed(_ value: Double) -> Int { Int((value * 65_536).rounded()) }
+    func colorRecord(_ p: Pixel) -> Data {
+      var writer = PSDWriter()
+      writer.n(0, 2)
+      for component in [p.r, p.g, p.b] {
+        writer.n(min(65_535, fixed(Double(component))), 2)
+      }
+      writer.n(0, 2)
+      return writer.data
+    }
+
+    var writer = PSDWriter()
+    writer.data.append(original[record.lowerBound..<(record.lowerBound + 4)])
+    writer.n(fixed(shadow.size), 4)
+    writer.n(0, 4)
+    writer.n(fixed(angle), 4)
+    writer.n(fixed(shadow.distance), 4)
+    let color = colorRecord(shadow.color)
+    writer.data.append(color)
+    writer.text("8BIM" + blend)
+    writer.n(1, 1)
+    writer.n(shadow.useGlobalLight ? 1 : 0, 1)
+    let originalOpacity = original[record.lowerBound + 40]
+    writer.n(legacyOpacity(originalOpacity) == shadow.opacity
+      ? Int(originalOpacity) : Int((shadow.opacity * 255).rounded()), 1)
+    if record.count == 51 { writer.data.append(color) }
+    updated.replaceSubrange(record, with: writer.data)
+    return updated
+  }
+
+  private static func legacySupportsControls(_ effect: LayerEffect) -> Bool {
+    guard effect.distance >= 0 else { return false }
+    guard let advanced = effect.advanced else { return true }
+    let points = advanced.contour.points
+    let linear = points.isEmpty || (points == [[0, 0], [1, 1]]
+      && advanced.contour.smoothPoints?.contains(true) != true)
+    return linear && !advanced.antiAlias && advanced.knocksOut && advanced.noise == 0
   }
   static func write(_ style: LayerStyle, sharedLight: GlobalLight? = nil, original: Data? = nil,
                     patterns: [RasterPattern] = []) throws -> Data {

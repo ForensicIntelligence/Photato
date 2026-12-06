@@ -12,6 +12,8 @@ import PhotoCraftImaging
   @ObservationIgnored var warpPreviewChanged: (() -> Void)?
   var originalPath:SelectionContour?
   var pixelPreview:SelectedPixelTransformPreviewImage?
+  private(set) var directLayerPreview: DirectLayerMovePreview?
+  private let usesDirectLayerPreview: Bool
   var vectorPreviews: [PathTransformGeometry] = []
   var vectorPreview: (path: VectorPath, selection: PathTransformSelection)? {
     vectorPreviews.first { $0.choice.target == latest.pathTarget }.map { ($0.path, $0.choice.selection) }
@@ -39,7 +41,8 @@ import PhotoCraftImaging
   private var generation=0
   private(set) var closed=false
   init(_ document: CraftDocument, draft: TransformDraft, warp: WarpWorkspace? = nil,
-       viewportRequest: RasterPreviewRequest? = nil) {
+       viewportRequest: RasterPreviewRequest? = nil, useDirectLayerPreview: Bool = false) {
+    usesDirectLayerPreview = useDirectLayerPreview
     original = document
     latest = draft
     warpModel = warp
@@ -70,30 +73,40 @@ import PhotoCraftImaging
     let isRegional = viewportRequest.map { regionalSource?.supports($0) == true } ?? false
     let original=original,pixels=warpSeed == nil && pixelLayerID != nil,pixelMask=pixelMask,channelTarget=channelTarget,collectionLayerIDs=collectionLayerIDs,initialBounds=initialBounds,pathTarget=latest.pathTarget
     do {
-      let worker=Task.detached(priority:.userInitiated) { ()throws->(SelectionContour,SelectedPixelTransformPreviewSource?) in
+      let usesDirect = usesDirectLayerPreview
+      let previewLimit = latest.movingLayers ? 640 : 1024
+      let worker=Task.detached(priority:.userInitiated) { ()throws->(SelectionContour,SelectedPixelTransformPreviewSource?,DirectLayerMovePreview?) in
         if pathTarget != nil {
           let box = CGRect(x: initialBounds.x, y: initialBounds.y,
                            width: initialBounds.width, height: initialBounds.height)
           return (SelectionContour(CGPath(rect: box, transform: nil)),
-                  pixels ? try SelectedPixelTransformPreviewSource.prepare(original) : nil)
+                  pixels ? try SelectedPixelTransformPreviewSource.prepare(original) : nil, nil)
         }
         if collectionLayerIDs != nil || pixelMask || (channelTarget != nil && original.selection == nil) {
           let box = CGRect(x: initialBounds.x, y: initialBounds.y, width: initialBounds.width, height: initialBounds.height)
+          let direct = usesDirect && collectionLayerIDs != nil
+            ? try DirectLayerMovePreview.prepare(original, layerIDs: collectionLayerIDs ?? []) : nil
           return (SelectionContour(CGPath(rect: box, transform: nil)),
-                  isRegional ? nil : try SelectedPixelTransformPreviewSource.prepare(original))
+                  isRegional || direct != nil ? nil
+                    : try SelectedPixelTransformPreviewSource.prepare(original, maximumDimension: previewLimit), direct)
         }
         guard let mask=try original.coverageSelection(),let bounds=mask.bounds else{throw CraftError.invalid("The selection is empty.")}
         let path=try SelectionOutline.boundedPath(mask,region:bounds,sampleStep:max(1,(max(bounds.width,bounds.height)+511)/512))
-        return (path,pixels ? try SelectedPixelTransformPreviewSource.prepare(original):nil)
+        return (path,pixels ? try SelectedPixelTransformPreviewSource.prepare(original):nil,nil)
       }
       let path=try await withTaskCancellationHandler {try await worker.value} onCancel:{worker.cancel()};try Task.checkCancellation()
-      guard !closed else{return};originalPath=path.0;pixelSource=path.1
+      guard !closed else{return};originalPath=path.0;pixelSource=path.1;directLayerPreview=path.2
     }catch{if !closed && !Task.isCancelled {self.error=error.localizedDescription}}
     loading=false;guard !closed,!Task.isCancelled else{return};refresh(latest)
   }
   func refresh(_ draft:TransformDraft) {
     latest=draft;generation+=1
     guard !closed,!committing,!loading,!previewBusy,let originalPath else{return}
+    if directLayerPreview != nil {
+      var translation = CGAffineTransform(translationX: CGFloat(draft.moveOffsetX), y: CGFloat(draft.moveOffsetY))
+      previewPath = originalPath.path.copy(using: &translation)
+      return
+    }
     if let warpSeed { refreshFollowUp(draft, base: warpSeed); return }
     let generation=generation,pixelSource=pixelSource,pixelLayerID=pixelLayerID,pixelBackgroundColor=pixelBackgroundColor,pixelMask=pixelMask,maskViewMode=maskViewMode,channelTarget=channelTarget,channelBackgroundValue=channelBackgroundValue,channelOverlay=channelOverlay,collectionLayerIDs=collectionLayerIDs,original=original
     let regionalSource = regionalSource
@@ -260,6 +273,9 @@ private enum SelectionContourCopy {
         else { throw CraftError.invalid("The transform target changed. Restart Free Transform.") }
         try self.executeCompositePreparedEdit(edit.0,allowAuxiliary:draft.channelTarget != nil);if draft.movingLayers && draft.copyWholeLayers{self.selectMovedCopies(from:Set(original.layers.map(\.id)))};if self.document != original{self.onChange?(.changeDone)}
         self.updatePathChoices(edit.1)
+        if let preview = session.directLayerPreview {
+          self.pendingLayerMoveDisplay = (preview, draft.moveOffsetX, draft.moveOffsetY)
+        }
         self.transformDraft=nil;self.selectionTransform=nil;session.close();self.status=draft.pathTarget != nil ? draft.pathTransformTitle:draft.movingPixels || draft.movingLayers ? "Move":draft.selectedPixels ? "Free Transform":"Transform Selection";self.render()
       }catch{if !Task.isCancelled {session?.error=error.localizedDescription;if draft.movingPixels || draft.movingLayers{self?.cancelTransform();self?.error=error.localizedDescription}}}
       session?.committing=false;if self?.layerPanelGeneration==generation {self?.geometryBusy=false}

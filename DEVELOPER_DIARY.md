@@ -2,7 +2,15 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1015** · The 10 most recent entries, newest first.
+Source build **1016** · The 10 most recent entries, newest first.
+
+## 2026-12-06 — Step 1016 — Preserve Exposure coverage and prepare developer handoff
+
+The local Universal checkpoint includes the beta follow-up for floating windows, zoom and resize, default measurements and update checks. Flatten can reuse completed composite work and draws the baked Background directly in the qualified RGB32 path. Exposure now preserves tested transparency and uses measured channel and selection rounding. The handoff records how to run, test, compare and continue the app.
+
+The optimized Apple Silicon regression accounted for 6,587 cases. 6,497 passed, 75 failed, 15 skipped, and 0 were interrupted. The published source and download remain at 1015. Recorded development time is 28d 8h 52m 59s. The estimated desktop workflow parity remains 55%.
+
+[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1016) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1016.md) · [Developer handoff](DEVELOPER_HANDOFF.md)
 
 ## 2026-12-02 — Step 1015 — Improve floating windows, movable previews, and canvas feedback
 
@@ -111,7 +119,3 @@ Both Mac architectures passed 1,023 selected checks. The signed Universal macOS 
 **Development progress.** 25d 21h 1m 19s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1007) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1007.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-12-01 — Step 1006 — Verify authored preview planes through both APIs
-
-Existing nine-reference API regressions now compare the original plane count and original words. Two discovery fields describe verified preview arithmetic and transparent-white raster padding. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1006).

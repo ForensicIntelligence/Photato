@@ -7,6 +7,7 @@ import SwiftUI
   var documents: [CraftNSDocument] = []
   var activeDocument: CraftNSDocument?
   let floating: Bool
+  var screenMode = DocumentScreenMode.standard
   init(floating: Bool = false) { self.floating = floating }
   var revision = 0
   @ObservationIgnored weak var owner: DocumentWindows?
@@ -30,7 +31,28 @@ import SwiftUI
   }
 }
 
+enum DocumentScreenMode: Int, CaseIterable {
+  case standard, withMenuBar, canvasOnly
+
+  func next(backwards: Bool) -> Self {
+    let count = Self.allCases.count
+    return Self(rawValue: (rawValue + (backwards ? count - 1 : 1)) % count)!
+  }
+}
+
 @MainActor final class DocumentWorkspaceWindow: PhotatoWindow {
+  override var canBecomeKey: Bool {
+    super.canBecomeKey || (windowController as? DocumentWorkspaceController)
+      .map { $0.workspace.screenMode != .standard } == true
+  }
+
+  override var canBecomeMain: Bool {
+    if let group = windowController as? DocumentWorkspaceController,
+      !group.workspace.floating,
+      group.workspace.owner?.current?.workspace.floating == true { return false }
+    return super.canBecomeMain || (windowController as? DocumentWorkspaceController)
+      .map { $0.workspace.screenMode != .standard } == true
+  }
   override func sendEvent(_ event: NSEvent) {
     let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
     if event.type == .keyDown, event.keyCode == 48,
@@ -39,6 +61,20 @@ import SwiftUI
     {
       host.workspace.owner?.cycle(backwards: modifiers.contains(.shift))
       return
+    }
+    if event.type == .keyDown, !event.isARepeat, attachedSheet == nil, NSApp.modalWindow == nil,
+      !(firstResponder is NSTextView), !(firstResponder is NSTextField),
+      let host = windowController as? DocumentWorkspaceController,
+      let owner = host.workspace.owner, let presenter = owner.current, owner.canChangeDocument {
+      if event.charactersIgnoringModifiers?.lowercased() == "f",
+        modifiers.isEmpty || modifiers == [.shift] {
+        owner.setScreenMode(presenter.workspace.screenMode.next(backwards: modifiers.contains(.shift)))
+        return
+      }
+      if event.keyCode == 53, presenter.workspace.screenMode != .standard {
+        owner.setScreenMode(.standard)
+        return
+      }
     }
     if event.type == .keyDown, attachedSheet == nil, NSApp.modalWindow == nil,
       firstResponder === self || firstResponder is CraftCanvas,
@@ -59,15 +95,26 @@ import SwiftUI
       return
     }
     super.sendEvent(event)
-    if [.leftMouseDown, .rightMouseDown, .otherMouseDown].contains(event.type),
+    if [.leftMouseDown, .leftMouseUp, .rightMouseDown, .rightMouseUp,
+        .otherMouseDown, .otherMouseUp].contains(event.type),
       let host = windowController as? DocumentWorkspaceController, !host.workspace.floating {
       host.workspace.owner?.keepFloatingDocumentAboveFrame()
+      // AppKit and SwiftUI may finish window ordering after the responder returns.
+      DispatchQueue.main.async { [weak host] in host?.workspace.owner?.keepFloatingDocumentAboveFrame() }
     }
   }
 }
 
 @MainActor final class DocumentWorkspaceController: NSWindowController, NSWindowDelegate {
   let workspace: DocumentWorkspace
+  private struct WindowedPresentation {
+    let frame: CGRect
+    let style: NSWindow.StyleMask
+    let appOptions: NSApplication.PresentationOptions
+    let zoom: Double
+    let pan: CGSize
+  }
+  private var windowedPresentation: WindowedPresentation?
 
   init(workspace: DocumentWorkspace) {
     self.workspace = workspace
@@ -126,6 +173,39 @@ import SwiftUI
     }
   }
 
+  func setScreenMode(_ mode: DocumentScreenMode, showing store: EditorStore) {
+    guard let window, mode != workspace.screenMode, !window.styleMask.contains(.fullScreen) else { return }
+    if mode == .standard {
+      guard let previous = windowedPresentation else { return }
+      workspace.screenMode = .standard
+      window.styleMask = previous.style
+      window.setFrame(previous.frame, display: true)
+      NSApp.presentationOptions = previous.appOptions
+      store.setZoom(previous.zoom, center: true, resizeFloatingWindow: false)
+      store.pan = previous.pan
+      windowedPresentation = nil
+    } else {
+      guard let screen = window.screen ?? NSScreen.main else { return }
+      if windowedPresentation == nil {
+        windowedPresentation = WindowedPresentation(frame: window.frame, style: window.styleMask,
+          appOptions: NSApp.presentationOptions, zoom: store.effectiveZoom, pan: store.pan)
+      }
+      workspace.screenMode = mode
+      window.styleMask = [.borderless]
+      let target = mode == .canvasOnly ? screen.frame : screen.visibleFrame
+      NSApp.presentationOptions = mode == .canvasOnly ? [.autoHideDock, .autoHideMenuBar] : [.autoHideDock]
+      window.setFrame(target, display: true)
+      let viewport = CanvasViewport(documentSize: CGSize(width: store.document.width, height: store.document.height),
+        size: target.size, backingScale: window.backingScaleFactor, zoom: 0, pan: .zero)
+      store.setZoom(viewport.fitZoom, center: true, resizeFloatingWindow: false)
+    }
+    window.makeKeyAndOrderFront(nil)
+  }
+
+  func windowDidBecomeMain(_ notification: Notification) {
+    workspace.owner?.keepFloatingDocumentAboveFrame()
+  }
+
   func windowWillBeginSheet(_ notification: Notification) {
     workspace.owner?.sheetStateDidChange(in: self)
   }
@@ -144,7 +224,13 @@ import SwiftUI
 private struct DocumentWorkspaceRoot: View {
   @Bindable var workspace: DocumentWorkspace
   var body: some View {
-    if workspace.floating {
+    if workspace.screenMode != .standard,
+      let document = workspace.activeDocument ?? workspace.owner?.activeDocument {
+      WorkspaceView(store: document.store, workspace: workspace).documentPresentations(
+        DocumentSurfaceView(store: document.store, compact: true, screenMode: workspace.screenMode) {
+          workspace.owner?.activate(document) ?? true
+        })
+    } else if workspace.floating {
       if let document = workspace.activeDocument {
         WorkspaceView(store: document.store, workspace: workspace).documentPresentations(
           DocumentSurfaceView(
@@ -191,6 +277,9 @@ private struct DocumentWorkspaceRoot: View {
   private var deferredPresentations: [CraftNSDocument] = []
   @ObservationIgnored private var presentationDefaults: UserDefaults?
   private static let openAsTabsKey = "Photato.OpenDocumentsAsTabs"
+  var dimensionUnit: DimensionUnit = .pixels {
+    didSet { presentationDefaults?.set(dimensionUnit.rawValue, forKey: "Photato.DimensionUnit") }
+  }
   var opensAsTabs = true {
     didSet { presentationDefaults?.set(opensAsTabs, forKey: Self.openAsTabsKey) }
   }
@@ -198,6 +287,8 @@ private struct DocumentWorkspaceRoot: View {
   func usePresentationDefaults(_ defaults: UserDefaults) {
     presentationDefaults = defaults
     opensAsTabs = defaults.bool(forKey: Self.openAsTabsKey)
+    dimensionUnit = defaults.string(forKey: "Photato.DimensionUnit")
+      .flatMap(DimensionUnit.init(rawValue:)).flatMap { $0 == .percent ? nil : $0 } ?? .pixels
   }
 
   /// The frame hosts the editing controls even when its canvas is floating.
@@ -206,7 +297,39 @@ private struct DocumentWorkspaceRoot: View {
     guard let frame = applicationFrame?.window, frame.attachedSheet == nil,
       let current, current.workspace.floating,
       let floating = current.window, floating.isVisible, !floating.isMiniaturized else { return }
+    let ordering = NSApp.orderedWindows
+    if let imageOrder = ordering.firstIndex(where: { $0 === floating }),
+      let frameOrder = ordering.firstIndex(where: { $0 === frame }),
+      imageOrder < frameOrder { return }
     floating.order(.above, relativeTo: frame.windowNumber)
+  }
+
+  func setScreenMode(_ mode: DocumentScreenMode) {
+    guard canChangeDocument, let activeDocument, let current else { return }
+    current.setScreenMode(mode, showing: activeDocument.store)
+  }
+
+  func resizeFloatingWindow(for store: EditorStore) {
+    guard let group = groups.first(where: { $0.workspace.activeDocument?.store === store }),
+      group.workspace.floating, group.workspace.screenMode == .standard,
+      let window = group.window, window.isVisible, !window.inLiveResize,
+      !window.styleMask.contains(.fullScreen), let screen = window.screen else { return }
+    let visible = screen.visibleFrame
+    let original = window.frame
+    let scale = store.effectiveZoom / window.backingScaleFactor
+    let dimensions = CGSize(width: Double(store.document.width) * scale,
+      height: Double(store.document.height) * scale)
+    let content = CGSize(width: max(100, dimensions.width + 40 + 14),
+      height: max(78, dimensions.height + 40 + 14))
+    var frame = window.frameRect(forContentRect: CGRect(origin: .zero, size: content))
+    frame.size.width = min(frame.width, visible.width)
+    frame.size.height = min(frame.height, visible.height)
+    frame.origin.x = min(max(original.midX - frame.width / 2, visible.minX), visible.maxX - frame.width)
+    frame.origin.y = min(max(original.maxY - frame.height, visible.minY), visible.maxY - frame.height)
+    if frame != original { window.setFrame(frame, display: true) }
+    let viewport = window.contentRect(forFrameRect: frame).size
+    if dimensions.width + 14 <= viewport.width { store.pan.width = 0 }
+    if dimensions.height + 14 <= viewport.height { store.pan.height = 0 }
   }
 
   var canChangeDocument: Bool { canChangePresentation(allowTypeEditing: false) }
@@ -237,6 +360,9 @@ private struct DocumentWorkspaceRoot: View {
     guard let group = group(for: document) else { return false }
     if activeDocument === document { return true }
     guard canChangeDocument else { return false }
+    if let activeDocument, let current, current.workspace.screenMode != .standard {
+      current.setScreenMode(.standard, showing: activeDocument.store)
+    }
     panelDragging.finish()
     if let previous = activeDocument, previous !== document {
       previous.store.finishNumericField()
@@ -347,6 +473,9 @@ private struct DocumentWorkspaceRoot: View {
     guard let group = group(for: document),
       let index = group.workspace.documents.firstIndex(where: { $0 === document })
     else { return }
+    if group.workspace.screenMode != .standard {
+      group.setScreenMode(.standard, showing: document.store)
+    }
     group.workspace.documents.remove(at: index)
     if group.workspace.activeDocument === document {
       group.workspace.activeDocument =
@@ -411,6 +540,7 @@ private struct DocumentWorkspaceRoot: View {
   func float(_ document: CraftNSDocument) {
     guard let source = group(for: document), !source.workspace.floating, canChangeDocument
     else { return }
+    if source.workspace.screenMode != .standard { source.setScreenMode(.standard, showing: document.store) }
     // Keep the frame and its controls alive even when the last docked tab is detached.
     source.workspace.documents.removeAll { $0 === document }
     if source.workspace.activeDocument === document {
@@ -452,6 +582,9 @@ private struct DocumentWorkspaceRoot: View {
   func consolidate() {
     guard let destination = applicationFrame, canChangeDocument else { return }
     let selected = activeDocument
+    if let selected, let current, current.workspace.screenMode != .standard {
+      current.setScreenMode(.standard, showing: selected.store)
+    }
     let documents = groups.flatMap { $0.workspace.documents }
     for group in groups where group !== destination {
       group.workspace.documents = []

@@ -1,0 +1,18 @@
+[
+  {
+    "name": "noClip-32-clip-blue-deep.psd",
+    "depth": 32,
+    "visible": 3968,
+    "clipIsTarget": true,
+    "channel": "blue",
+    "knockout": "deep"
+  },
+  {
+    "name": "noClip-32-clip-gray-deep.psd",
+    "depth": 32,
+    "visible": 3968,
+    "clipIsTarget": true,
+    "channel": "gray",
+    "knockout": "deep"
+  }
+]

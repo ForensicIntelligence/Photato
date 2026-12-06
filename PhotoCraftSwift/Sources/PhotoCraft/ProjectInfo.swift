@@ -40,6 +40,7 @@ struct ProjectLinks: Decodable, Equatable {
 
 struct ProjectInfoView: View {
   let links: ProjectLinks
+  @Bindable var updates: PhotatoUpdates
   private let acknowledgments = ["plugsnpixels"]
   @State private var showLicenses = false
   var body: some View {
@@ -49,6 +50,8 @@ struct ProjectInfoView: View {
           .scaledToFit().frame(width: 72, height: 72).accessibilityHidden(true)
         VStack(alignment: .leading, spacing: 4) {
           Text("Photato").font(.title).fontWeight(.semibold)
+          Text(updates.installed?.displayName ?? "Unpackaged development build")
+            .font(.callout).textSelection(.enabled)
           Text("Native macOS editor · Development preview").font(.caption).foregroundStyle(
             .secondary)
         }
@@ -65,7 +68,14 @@ struct ProjectInfoView: View {
         if let url = links.repositoryURL { Link("Photato on GitHub", destination: url) }
         Link("Upstream PhotoCraft", destination: ProjectLinks.upstreamURL)
         Button("Licenses & Credits") { showLicenses = true }
+        Button("Check for Updates…") { updates.check(manual: true) }
+          .disabled(updates.checking)
       }.buttonStyle(.bordered)
+      if updates.checking { ProgressView("Checking for updates…").controlSize(.small) }
+      if let message = updates.message { Text(message).font(.callout).foregroundStyle(.secondary) }
+      if updates.available != nil {
+        Link("Download Universal Build", destination: PhotatoUpdates.downloadURL)
+      }
       Divider()
       VStack(alignment: .leading, spacing: 6) {
         Text("Thanks").font(.headline).accessibilityAddTraits(.isHeader)

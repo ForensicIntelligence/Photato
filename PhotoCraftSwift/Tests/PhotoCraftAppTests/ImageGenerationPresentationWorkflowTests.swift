@@ -93,7 +93,7 @@ final class ImageGenerationPresentationWorkflowTests: XCTestCase {
       XCTAssertEqual(caps["styleKeys"] as? [String], expected.styles.map(\.rawValue))
       XCTAssertEqual(caps["canvasSizeHintConfigured"] as? Bool, expected.usesCanvasSizeHint)
       XCTAssertEqual(caps["externalProviderStylesEnabled"] as? Bool, false)
-      XCTAssertEqual(AutomationCommand.definitions.count, 267)
+      XCTAssertEqual(AutomationCommand.definitions.count, AutomationTests.expectedCommandCount)
       let cancelled = try await helper.request(service, path: path, body: ["operation": "cancel",
         "revision": service.revision(document.store), "requestID": request.id.uuidString])
       XCTAssertEqual(cancelled.0.statusCode, 200)

@@ -16,6 +16,92 @@ final class InkModeInputTests: XCTestCase {
     document.layers[0].nativeMode = raster; document.layers[0].content = .raster(try raster.surface())
     try document.validate(); return document
   }
+  func testSavedPhotoshopProcessPlanesThroughFlattenConvertAndDelete() throws {
+    struct Reference: Decodable {
+      let width: Int
+      let height: Int
+      let depth: Int
+      let channels: Int
+      let planes: [[UInt32]]
+    }
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/OwnedProcessFlatten")
+    let cases = try JSONDecoder().decode([String: Reference].self,
+      from: Data(contentsOf: fixtures.appendingPathComponent("Expected.json")))
+    XCTAssertEqual(cases.count, 16)
+    for (name, reference) in cases.sorted(by: { $0.key < $1.key }) {
+      let source = try PSDCodec.read(fixtures.appendingPathComponent(name))
+      XCTAssertEqual(source.width, reference.width, name)
+      XCTAssertEqual(source.height, reference.height, name)
+      XCTAssertEqual(source.depth, reference.depth == 8 ? .u8 : .u16, name)
+      XCTAssertEqual(source.colorMode.componentCount, reference.channels, name)
+      let maximum: UInt32 = reference.depth == 8 ? 255 : 65_535
+      let count = source.width * source.height
+      let placement = source.colorMode == .cmyk ? reference.planes.map { $0.map { maximum - $0 } } : reference.planes
+      let densities = reference.planes.map { $0.map { maximum - $0 } }
+      func words(_ native: NativeModeRaster) -> [[UInt32]] {
+        (0..<reference.channels).map { component in
+          (0..<count).map { native.rawWord(component: component, index: $0) }
+        }
+      }
+      func plates(_ edit: CraftDocument) throws -> [[UInt32]] {
+        try edit.multichannelRaster().plates.map { plate in
+          (0..<count).map { plate.samples.rawWord(at: $0) }
+        }
+      }
+
+      var session = EditorSession(document: source)
+      try session.execute(FlattenPreparation.command(source))
+      let flattened = session.document
+      let native = try XCTUnwrap(flattened.layers.first?.nativeMode)
+      XCTAssertEqual(flattened.layers.count, 1, name)
+      XCTAssertTrue(flattened.layers[0].isBackground, name)
+      XCTAssertTrue(native.isOpaque, name)
+      XCTAssertEqual(flattened.modeDescriptor, source.modeDescriptor, name)
+      XCTAssertEqual(words(native), placement, name)
+      for format in [PSDFileFormat.psd, .psb] {
+        let saved = try PSDCodec.writeRasterLayers(flattened, format: format)
+        XCTAssertEqual(Int(saved[12]) << 8 | Int(saved[13]), reference.channels, name)
+        let expectedMergedWords = reference.planes.flatMap { $0 }
+        let expectedMergedBytes = expectedMergedWords.flatMap { word -> [UInt8] in
+          let low = UInt8(truncatingIfNeeded: word)
+          return reference.depth == 8 ? [low] : [UInt8(word >> 8), low]
+        }
+        // The default raw merged section ends with the concatenated process planes.
+        XCTAssertEqual(saved.suffix(expectedMergedBytes.count + 2), Data([0, 0] + expectedMergedBytes), name)
+        let reopened = try PSDCodec.read(saved)
+        let reopenedBackground = try XCTUnwrap(reopened.layers.first)
+        XCTAssertTrue(reopenedBackground.isBackground, name)
+        let components = try XCTUnwrap(reopenedBackground.nativeMode)
+        XCTAssertEqual(words(components), placement, name)
+
+        // Photoshop's flattened reference stores only a merged image, without
+        // a layer-and-mask section. Verify that representation too.
+        var reader = PSDReader(data: saved)
+        _ = try reader.bytes(26)
+        _ = try reader.section()
+        _ = try reader.section()
+        let layerSectionStart = reader.offset
+        _ = try reader.section(lengthBytes: format.sectionLengthBytes)
+        var flattenedContainer = Data(saved.prefix(layerSectionStart))
+        flattenedContainer.append(Data(repeating: 0, count: format.sectionLengthBytes))
+        flattenedContainer.append(saved.suffix(from: reader.offset))
+        let noLayerRecords = try PSDCodec.read(flattenedContainer)
+        let mergedBackground = try XCTUnwrap(noLayerRecords.layers.first)
+        XCTAssertTrue(mergedBackground.isBackground, name)
+        XCTAssertEqual(words(try XCTUnwrap(mergedBackground.nativeMode)), placement, name)
+      }
+      try session.undo()
+      XCTAssertEqual(session.document, source, name)
+      try session.execute(InkModeInput.multichannel(in: source, mergeVisible: true))
+      XCTAssertEqual(try plates(session.document), densities, name)
+      try session.undo()
+      let deletion = ProcessChannelDeletion(mode: source.colorMode, components: [0], mergeVisible: true)
+      try session.execute(InkModeInput.deleteProcess(deletion, in: source))
+      XCTAssertEqual(try plates(session.document), Array(densities.dropFirst()), name)
+    }
+  }
+
   func testConversionsKeepEveryNativeComponentSampleIncludingCMYKBlack() throws {
     for mode in DocumentColorMode.componentModes { for depth in [PixelDepth.u8, .u16] {
       let original = try source(mode, depth: depth), before = try XCTUnwrap(original.layers[0].nativeMode)
@@ -67,9 +153,15 @@ final class InkModeInputTests: XCTestCase {
         for component in plates.indices {
           for pixel in 0..<3 {
             let original = Int(bottom.rawWord(component: component, index: pixel))
-            let numerator = original * (maximum - opacity[pixel]) + topWords[component] * opacity[pixel]
-            let mixed = (numerator + maximum / 2) / maximum
-            let expected = UInt32(mode == .cmyk ? mixed : maximum - mixed)
+            let grid = depth == .u8 ? 255 : 32_768
+            func onGrid(_ raw: Int) -> Int {
+              (raw * grid + maximum / 2) / maximum
+            }
+            let b = onGrid(mode == .cmyk ? maximum - original : original)
+            let t = onGrid(mode == .cmyk ? maximum - topWords[component] : topWords[component])
+            let alpha = onGrid(opacity[pixel])
+            let mixed = (b * (grid - alpha) + t * alpha + grid / 2) / grid
+            let expected = UInt32(maximum - (mixed * maximum + grid / 2) / grid)
             XCTAssertEqual(plates[component].samples.rawWord(at: pixel), expected,
               "\(mode) \(depth), component \(component), sample \(pixel)")
           }
@@ -106,9 +198,19 @@ final class InkModeInputTests: XCTestCase {
     var converted = document
     try InkModeInput.multichannel(in: document, mergeVisible: true).apply(to: &converted)
     let plates = try converted.multichannelRaster().plates
-    XCTAssertEqual(plates.map { $0.samples.rawWord(at: 0) }, baseWords)
-    XCTAssertEqual(plates.map { $0.samples.rawWord(at: side * side - 3) }, baseWords)
-    XCTAssertEqual(plates.map { $0.samples.rawWord(at: side * side - 1) }, topWords)
+    let composedBase: [UInt32] = [1400, 15300, 30000, 52999]
+    let composedTop: [UInt32] = [61999, 11200, 36999, 17100]
+    XCTAssertEqual(plates.map { $0.samples.rawWord(at: 0) }, composedBase)
+    XCTAssertEqual(plates.map { $0.samples.rawWord(at: side * side - 3) }, composedBase)
+    XCTAssertEqual(plates.map { $0.samples.rawWord(at: side * side - 1) }, composedTop)
+    let flattened = try FlattenPreparation.prepare(document).result
+    let process = try XCTUnwrap(flattened.layers[0].nativeMode)
+    XCTAssertEqual(process.width, side)
+    XCTAssertEqual(process.height, side)
+    XCTAssertTrue(flattened.layers[0].isBackground)
+    XCTAssertEqual((0..<4).map { process.rawWord(component: $0, index: 0) }, composedBase)
+    XCTAssertEqual((0..<4).map { process.rawWord(component: $0, index: side * side - 1) }, composedTop)
+    XCTAssertLessThan(try NativeArchive.encodeChunked(flattened).count, 1_000_000)
     let archive = try NativeArchive.encodeChunked(converted)
     XCTAssertLessThan(archive.count, 1_000_000)
     XCTAssertEqual(try NativeArchive.decodePaged(archive), converted)

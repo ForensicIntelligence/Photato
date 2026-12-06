@@ -10,6 +10,15 @@ enum DimensionUnit: String, CaseIterable {
   case percent = "Percent"
   case inches = "Inches"
   case centimeters = "Centimeters"
+  static let absoluteUnits: [Self] = [.pixels, .inches, .centimeters]
+  func rulerSpacing(at scale: Double, resolution: Double) -> Double {
+    let pixelsPerUnit = pixels(1, original: 100, resolution: resolution)
+    let candidate = 72 / scale / pixelsPerUnit
+    let magnitude = pow(10, floor(log10(candidate)))
+    let multiple = [1.0, 2, 5, 10].first { $0 * magnitude >= candidate } ?? 10
+    return max(self == .pixels ? 1 : 0.000001, magnitude * multiple) * pixelsPerUnit
+  }
+
   func pixels(_ value: Double, original: Int, resolution: Double) -> Double {
     switch self {
     case .pixels: value
@@ -25,6 +34,19 @@ enum DimensionUnit: String, CaseIterable {
     case .inches: pixels / resolution
     case .centimeters: pixels / resolution * 2.54
     }
+  }
+}
+
+extension EditorStore {
+  var dimensionUnit: DimensionUnit { documentController?.documentWindows.dimensionUnit ?? .pixels }
+  var formattedDimensions: String {
+    let unit = dimensionUnit
+    let resolution = document.pixelsPerInch
+    let w = unit.value(Double(document.width), original: document.width, resolution: resolution)
+    let h = unit.value(Double(document.height), original: document.height, resolution: resolution)
+    let suffix = unit == .inches ? "in" : (unit == .centimeters ? "cm" : "px")
+    let format = FloatingPointFormatStyle<Double>().precision(.fractionLength(0...3)).grouping(.never)
+    return "\(w.formatted(format)) × \(h.formatted(format)) \(suffix)"
   }
 }
 
@@ -171,6 +193,7 @@ struct GeometrySheet: View {
       }
     }.padding(24).frame(width: 520).preferredColorScheme(.dark)
       .onAppear {
+        unit = store.dimensionUnit
         resolution = String(store.document.pixelsPerInch)
         if store.document.colorMode.isRestricted { interpolation = .nearest }
         resetDimensions(relative: false)

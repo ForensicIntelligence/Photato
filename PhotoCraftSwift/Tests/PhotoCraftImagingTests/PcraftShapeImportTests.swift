@@ -32,7 +32,26 @@ final class PcraftShapeImportTests:XCTestCase {
   }
   func testPristineOriginalRustCacheSamplesMatchExactly()throws{try compare(cached:true)}
   func testUncachedOriginalRustRectangleSamplesMatchExactly()throws{try compare(cached:false)}
-  func testUncachedOriginalRustCurvedStrokeSamplesMatchExactly()throws{try compare(cached:false,curveOnly:true)}
+  func testUncachedOriginalRustCurvedStrokeSamplesMatchExactly() throws {
+    try compare(cached: false, curveOnly: true)
+    let input = try file("shapes-f32.pcraft")
+    let document = try PcraftImport.read(input)
+    let curve = try XCTUnwrap(document.layers.first(where: { $0.name == "uncached-curve" }))
+    let shape = try XCTUnwrap(curve.shape)
+    var definition = try XCTUnwrap(shape.definition)
+    XCTAssertNotNil(shape.importedAppearance?.pixels)
+    let reopened = try NativeArchive.decode(NativeArchive.encodeChunked(document))
+    XCTAssertEqual(reopened, document)
+    definition.stroke.width += 1
+    var session = EditorSession(document: reopened)
+    try session.execute(.shape(.configure(curve.id, definition)))
+    let edited = try XCTUnwrap(session.document.layers.first(where: { $0.id == curve.id }))
+    XCTAssertNil(edited.shape?.importedAppearance?.pixels)
+    XCTAssertEqual(edited.shape?.definition?.stroke.width, definition.stroke.width)
+    try session.undo()
+    XCTAssertEqual(session.document, document)
+    XCTAssertEqual(try file("shapes-f32.pcraft"), input)
+  }
   func testEditingInvalidatesCacheAndSourceRejectsUnknownInvalidBudgetAndCancellation()async throws {
     let input=try file("shapes-u8.pcraft"),doc=try PcraftImport.read(input),layer=try XCTUnwrap(doc.layers.first{$0.name=="pattern-cache"});var definition=try XCTUnwrap(layer.shape?.definition)
     XCTAssertEqual(try Renderer.layerSurface(layer,in:doc).pixel(x:0,y:0).a,0)

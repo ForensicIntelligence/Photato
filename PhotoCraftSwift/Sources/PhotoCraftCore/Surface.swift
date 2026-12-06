@@ -2212,7 +2212,12 @@ extension Surface {
   /// Paged/implicit storage stays bounded; this is not a color-space conversion.
   public func quantizedStoredDepth(_ depth: PixelDepth) throws -> Surface {
     if depth == self.depth { return self }
-    let mapped = try mappedStoredSamples { $0.quantized(depth) }
+    return try quantizedStoredDepth(depth) { $0 }
+  }
+
+  package func quantizedStoredDepth(_ depth: PixelDepth, transforming transform: (Pixel) -> Pixel) throws -> Surface {
+    let mapped = try mappedStoredSamples { transform($0).quantized(depth) }
+    if depth == .f32 { return mapped }
     var output = try Surface(width: width, height: height, depth: depth,
       colorEncoding: colorEncoding)
     output.storedDefaultPixel = mapped.storedDefaultPixel

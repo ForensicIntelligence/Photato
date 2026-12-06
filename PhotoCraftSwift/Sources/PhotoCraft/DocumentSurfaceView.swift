@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// A document canvas has its own viewport; editing panels and dialogs live in the application frame.
+/// A document window owns its viewport and its document dialogs.
 struct DocumentSurfaceView: View {
   @Bindable var store: EditorStore
   var compact = false
+  var screenMode = DocumentScreenMode.standard
   var isActive = true
   var activateDocument: () -> Bool = { true }
   var body: some View {
@@ -14,11 +15,12 @@ struct DocumentSurfaceView: View {
             store: store, revision: store.cropRevision + store.regionRetouchRevision, zoom: store.zoom,
             pan: store.pan, selection: store.document.selection,
             showRulers: store.showRulers, showLayerBounds: store.showLayerBounds,
+            screenMode: screenMode,
             activateDocument: activateDocument
           )
           .id(store.identity)
           .workflowGuideAnchor(.canvas, when: isActive)
-          if isActive && store.transformDraft == nil && store.cropDraft == nil && store.regionRetouchDraft == nil {
+          if screenMode == .standard && isActive && store.transformDraft == nil && store.cropDraft == nil && store.regionRetouchDraft == nil {
             if store.document.selection != nil && store.promptEditTarget == nil {
               WorkspaceView(store: store).contextualActions.padding(.bottom, 18)
             } else if !store.geometryBusy && !store.aiBusy && store.generativeFillDraft == nil && !store.showAI &&
@@ -36,10 +38,13 @@ struct DocumentSurfaceView: View {
               .padding(.bottom, 18)
           }
         }
-        CanvasScroller(store: store, vertical: true, activateDocument: activateDocument).frame(
-          width: 14)
+        if screenMode == .standard {
+          CanvasScroller(store: store, vertical: true, activateDocument: activateDocument).frame(width: 14)
+        }
       }
-      if compact {
+      if screenMode != .standard {
+        EmptyView()
+      } else if compact {
         CanvasScroller(store: store, vertical: false, activateDocument: activateDocument).frame(
           height: 14
         ).padding(.trailing, 14)

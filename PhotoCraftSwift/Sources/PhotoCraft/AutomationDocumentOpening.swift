@@ -43,7 +43,7 @@ extension AutomationService {
     let count: [String: Any] = ["type": "integer", "minimum": 0]
     return [
       "desktop": "File > Open: Show All Readable Documents/All Documents, Format selector and cancellable background file/model/fingerprint reads. Earlier opened files stay open if a later read fails or is cancelled.",
-      "windowPresentation": "Desktop history and imported content are independent of the user’s Open Documents as Tabs preference. New desktop documents default to separate windows. Document dialogs are owned by the window displaying the canvas, and an empty workspace is omitted from document listings.",
+      "windowPresentation": "Desktop history and imported content are independent of the user’s Open Documents as Tabs preference. New desktop documents default to separate windows. Document dialogs are owned by the window displaying the canvas. Floating windows follow zoom within the screen. An empty workspace is omitted from document listings.",
       "formats": DocumentOpenFormat.availableCases.map { ["id": $0.rawValue, "title": $0.title] },
       "uploadPath": "/v1/documents/import", "uploadHeader": "X-Photato-Open-Format",
       "uploadHeaderSchema": ["type": "string", "enum": DocumentOpenFormat.availableCases.filter{$0 != .pdf}.map(\.rawValue)],

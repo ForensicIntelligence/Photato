@@ -104,6 +104,81 @@ final class ExposureWorkflowTests:XCTestCase {
       }
     }
   }
+  @MainActor func testSignedHDRExposureUsesTheSameDesktopAndAPITransfer() async throws {
+    var source = try CraftDocument(width: 2, height: 1, depth: .f32)
+    var raster = try Surface(width: 2, height: 1, depth: .f32, colorEncoding: .linearRGB)
+    raster.setLinearPixel(x: 0, y: 0, Pixel(-2, 0, 2.5, 1))
+    source.layers[0].content = .raster(raster)
+    let adjustment = ClassicAdjustment.exposure(.init(offset: -0.25, gammaCorrection: 2))
+    let expected = Pixel(-1.5, -0.5, 1.5, 1)
+    try await verifyExposure(source, adjustment: adjustment) { document in
+      let actual = try Renderer.composite(document).linearPixel(x: 0, y: 0)
+      XCTAssertTrue(actual.hasSameBits(as: expected))
+    }
+  }
+
+  @MainActor func testRGB16ExposureUsesTheSameDesktopAndAPITransfer() async throws {
+    var source = try CraftDocument(width: 2, height: 1, depth: .u16)
+    let gray: Float = 9_766 / 65_535
+    source.layers[0].content = .raster(try Surface(
+      width: 2, height: 1, depth: .u16, fill: Pixel(gray, gray, gray, 1)))
+    let adjustment = ClassicAdjustment.exposure(.init(exposure: 0.8, offset: -0.02, gammaCorrection: 1.2))
+    try await verifyExposure(source, adjustment: adjustment) { document in
+      let actual = try Renderer.composite(document).pixel(x: 0, y: 0)
+      let codes = [actual.r, actual.g, actual.b].map { Int(($0 * 65_535).rounded()) }
+      XCTAssertEqual(codes, [9_698, 9_698, 9_698])
+    }
+  }
+
+  @MainActor private func verifyExposure(_ source: CraftDocument, adjustment: ClassicAdjustment,
+    verify: (CraftDocument) throws -> Void) async throws {
+    let settings = try XCTUnwrap(adjustment.exposureSettings)
+    let desktop = EditorStore(document: source)
+    defer { desktop.renderTask?.cancel() }
+    desktop.beginClassicAdjustment(.exposure)
+    desktop.classicAdjustmentDraft?.adjustment = adjustment
+    desktop.commitClassicAdjustment()
+    await desktop.geometryTask?.value
+    XCTAssertNil(desktop.error)
+    try verify(desktop.document)
+    await desktop.undo()
+    XCTAssertEqual(desktop.document, source)
+
+    let helper = AutomationTests()
+    let transport = Transport(try PSDCodec.writeRasterLayers(source))
+    try await helper.withService(pressedMouseButtons: { 0 }, resourceTransport: transport) { service, document in
+      document.store.session = EditorSession(document: source)
+      try service.share(document)
+      let layer = try XCTUnwrap(source.activeLayerID)
+      let status = try await helper.edit(service, document, "adjustment.apply",
+        ["layerID": layer.uuidString, "adjustment": adjustment.apiObject])
+      XCTAssertEqual(status, 200)
+      try verify(document.store.document)
+      let undo = try await helper.edit(service, document, "history.undo")
+      XCTAssertEqual(undo, 200)
+      XCTAssertEqual(document.store.document, source)
+
+      service.setResourceJobsEnabled(true)
+      let edit: [String: Any] = [
+        "type": "adjustment_layer", "name": "Exposure",
+        "operation": ["type": "add", "placement": ["type": "top"]],
+        "adjustments": ["type": "exposure", "exposure": [
+          "exposureValue": settings.exposure, "offset": settings.offset, "gammaCorrection": settings.gammaCorrection,
+        ]],
+      ]
+      let job: [String: Any] = [
+        "image": ["source": ["url": "https://example.test/owned-exposure.psd"]],
+        "edits": ["layers": [edit]],
+        "outputs": [["mediaType": "image/vnd.adobe.photoshop", "destination": ["validityPeriod": 60]]],
+      ]
+      let output = try await AutomationActionJobsTests().output(service, submit: "/v2/create-composite", payload: job)
+      let reopened = try PSDCodec.read(output.2)
+      XCTAssertEqual(reopened.layers.last?.content, .adjustment(.classic(adjustment)))
+      try verify(reopened)
+      XCTAssertEqual(document.store.document, source)
+    }
+  }
+
   private actor Transport:AdobeResourceTransport {
     let bytes:Data
     init(_ bytes:Data){self.bytes=bytes}

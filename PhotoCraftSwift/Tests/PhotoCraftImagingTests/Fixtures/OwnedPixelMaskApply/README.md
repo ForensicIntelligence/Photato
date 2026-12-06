@@ -1,0 +1,5 @@
+# Apply Pixel Mask references
+
+Photato generated these owned two-layer Photoshop files from the synthetic Mask Boundary control and a deterministic pattern. Photoshop 2026 27.2.0 on Apple Silicon opened and saved each layered control. Its Apply Layer Mask command removed the pixel mask and baked its coverage into layer alpha. The published references use an independent PSD decoder for the original merged RGB planes and the applied layer's straight RGBA planes. All fifteen Adobe live and applied merged images agree. Component data is little-endian. The layer and mask can extend outside the canvas and use independent integer offsets.
+
+The comparisons cover 8-, 16- and 32-bit RGB with full density, partial density over a white mask exterior, and Feather at 1 and 2.5 px. The manifest records bounds, component format and the source and saved-file hashes. Output alpha is compared over the entire Photoshop rectangle. RGB is compared at every visible layer pixel. Photato currently retains the transparent padding of the original raster, so the test also checks that alpha remains zero in this padding. The source fixture is MIT OR Apache-2.0.

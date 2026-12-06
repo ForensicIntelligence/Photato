@@ -134,6 +134,7 @@ targets:
           CODE_SIGN_IDENTITY: Apple Development
           DEVELOPMENT_TEAM: PATM9DNCLA
           CODE_SIGN_ENTITLEMENTS: scripts/Photato-AppStore.entitlements
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) PHOTATO_APP_STORE"
           ENABLE_APP_SANDBOX: YES
           ENABLE_USER_SELECTED_FILES: readwrite
           ENABLE_INCOMING_NETWORK_CONNECTIONS: YES

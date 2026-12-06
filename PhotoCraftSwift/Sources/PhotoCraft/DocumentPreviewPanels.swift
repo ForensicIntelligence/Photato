@@ -113,11 +113,18 @@ struct DocumentPreviewPanels: NSViewRepresentable {
         guard Kind.current(in: store) == kind else { return }
         let host = NSHostingController(rootView: kind.content(in: store)
           .modifier(DocumentOperationAlert(store: store, active: true)))
-        let window = PhotatoPanel(contentRect: NSRect(x: 0, y: 0, width: 480, height: 440),
+        let limit = parent.screen?.visibleFrame.size ?? CGSize(width: 1440, height: 900)
+        let fitting = host.sizeThatFits(in: CGSize(width: min(1150, limit.width), height: 440))
+        host.sizingOptions = []
+        let size = CGSize(width: min(limit.width, max(420, fitting.width)),
+          height: min(max(280, limit.height - 38), max(280, fitting.height)))
+        let window = PhotatoPanel(contentRect: CGRect(origin: .zero, size: size),
           styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         window.title = kind.title(in: store)
         window.appearance = parent.appearance
         window.contentViewController = host
+        window.contentMinSize = CGSize(width: min(420, size.width), height: 240)
+        window.contentMaxSize = CGSize(width: max(size.width, limit.width), height: max(size.height, limit.height))
         window.isReleasedWhenClosed = false
         window.hidesOnDeactivate = false
         window.tabbingMode = .disallowed

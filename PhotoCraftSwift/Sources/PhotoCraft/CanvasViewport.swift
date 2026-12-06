@@ -5,11 +5,14 @@ import PhotoCraftImaging
 /// Display geometry only: zoom is backing pixels per image pixel; pan is in AppKit points.
 struct CanvasViewport {
   static let minimumZoom = 0.0001
-  static let maximumZoom = 32.0
-  // PhotoCraft canvas.rs, MIT OR Apache-2.0. Keep Float arithmetic for the source step thresholds.
-  static let steps: [Float] = [
-    0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.0033, 0.005, 0.0067, 0.01, 0.02, 0.03, 0.05, 0.0667, 0.1, 0.125, 0.1667, 0.25, 0.333, 0.5, 0.6667,
-    1, 2, 3, 4, 5, 6, 8, 12, 16, 32,
+  static let maximumZoom = 128.0
+  // Photoshop's measured View presets begin at 0.5% for the reference canvas.
+  // Retain smaller stops for navigating Photato's largest sparse canvases.
+  static let steps: [Double] = [
+    minimumZoom, 0.0002, 0.0005, 0.001, 0.002, 0.0033,
+    0.005, 0.007, 0.01, 0.015, 0.02, 0.03, 0.04, 0.05, 0.0625,
+    1.0 / 12, 0.125, 1.0 / 6, 0.25, 1.0 / 3, 0.5, 2.0 / 3,
+    1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 32, 64, maximumZoom,
   ]
   var documentSize: CGSize
   var size: CGSize
@@ -21,11 +24,12 @@ struct CanvasViewport {
     value.isFinite ? min(maximumZoom, max(minimumZoom, value)) : 1
   }
   static func step(from value: Double, inward: Bool) -> Double {
-    let current = Float(bounded(value))
-    return Double(
-      inward
-        ? steps.first(where: { $0 > current * 1.001 }) ?? 32
-        : steps.reversed().first(where: { $0 < current * 0.999 }) ?? Float(minimumZoom))
+    let current = bounded(value)
+    // A percentage typed from the two-decimal readout is still the same stop.
+    let tolerance = 0.00005
+    return inward
+      ? steps.first(where: { $0 > current + tolerance }) ?? maximumZoom
+      : steps.reversed().first(where: { $0 < current - tolerance }) ?? minimumZoom
   }
   var backing: Double { backingScale.isFinite && backingScale > 0 ? backingScale : 1 }
   var fitZoom: Double {
@@ -111,7 +115,9 @@ extension EditorStore {
     if priorScale != min(1, effectiveZoom) || (priorSize != size && document.width * document.height > Surface.maximumDensePixels) { render() }
     selectionTransform?.setTransformViewport(transformViewportRequest)
   }
-  func setZoom(_ value: Double, anchoredAt point: CGPoint? = nil, center: Bool = false) {
+  func setZoom(_ value: Double, anchoredAt point: CGPoint? = nil, center: Bool = false,
+    resizeFloatingWindow: Bool = true
+  ) {
     let priorScale = min(1, effectiveZoom)
     let next = CanvasViewport.bounded(value)
     pan =
@@ -122,6 +128,7 @@ extension EditorStore {
         anchoredAt: point ?? CGPoint(x: viewportSize.width / 2, y: viewportSize.height / 2))
     zoom = next
     measuredZoom = next
+    if resizeFloatingWindow { documentController?.documentWindows.resizeFloatingWindow(for: self) }
     if priorScale != min(1, effectiveZoom) { render() }
     selectionTransform?.setTransformViewport(transformViewportRequest)
   }

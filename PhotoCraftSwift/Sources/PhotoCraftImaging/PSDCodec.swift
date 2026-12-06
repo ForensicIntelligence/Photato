@@ -207,6 +207,7 @@ public enum PSDCodec {
     var mask: PSDMaskRecord?
     var blendIf: BlendIfSettings?
     var tags: [String: Data]
+    var style: LayerStyle?
     var section: Int
     var passThrough: Bool
     var clipped: Bool
@@ -408,6 +409,7 @@ public enum PSDCodec {
         channels: channels, format: format, name: name))
     }
     let colorMode = try PSDModeStorage.mode(mode), colorChannels = colorMode.componentCount
+    let usesProcessBackground = colorMode == .cmyk || colorMode == .lab
     let pixelDepth: PixelDepth = depth == 8 ? .u8 : depth == 16 ? .u16 : .f32
     guard [8, 16, 32].contains(depth), colorMode.depths.contains(pixelDepth),
       (colorChannels...56).contains(channels) else {
@@ -719,7 +721,9 @@ public enum PSDCodec {
               if case .rgb = $0.color { return true }; return false
             }
           } else { profileCoordinateGradient = false }
-          if let profile, !profileCoordinateGradient {
+          // Bounded RGB Exposure evaluates the retained document profile.
+          let profileCoordinateExposure = tag == "expA" && depth != 32
+          if let profile, !profileCoordinateGradient, !profileCoordinateExposure {
             let source = CGColorSpace(iccData: profile as CFData)
             let linearLookup:Bool
             if tag == "clrL", depth == 32, source?.model == .rgb {linearLookup=try ICCProfile.isLinear(profile)}
@@ -790,10 +794,8 @@ public enum PSDCodec {
           guard content.count == 4, content[0] <= 2, content.dropFirst().allSatisfy({ $0 == 0 }) else {
             throw CraftError.invalid("Invalid PSD knockout blending mode.")
           }
-        case "lfx2", "lmfx":
-          _ = try PSDLayerStyles.read(content)
-        case "lrFX":
-          try PSDLayerStyles.validateInactiveLegacy(content)
+        case "lfx2", "lmfx", "lrFX":
+          break // Resolve precedence after collecting all effect records.
         case "iOpa":
           guard content.count == 4, content.dropFirst().allSatisfy({ $0 == 0 }) else { throw CraftError.invalid("Invalid PSD fill opacity.") }
         case fillVariationTag:
@@ -821,9 +823,8 @@ public enum PSDCodec {
           throw CraftError.invalid("Invalid layer padding.")
         }
       }
-      if tags["lrFX"] != nil, tags["lfx2"] == nil, tags["lmfx"] == nil {
-        throw CraftError.unsupported("Legacy Photoshop layer effects require a matching object-based record.")
-      }
+      let style = try PSDLayerStyles.readLayerTags(tags, globalAngle: styleGlobalAngle,
+        globalAltitude: importedLight?.altitude ?? 30)
       let boardTags = PSDArtboards.keys.filter { tags[$0] != nil }
       guard boardTags.count<=1,boardTags.isEmpty || section==1 || section==2 else {
         throw CraftError.invalid("Artboard metadata requires one group header.")
@@ -870,7 +871,7 @@ public enum PSDCodec {
           name: layerName, x: left, y: top, w: w, h: h, channels: channelInfo,
           blend: BlendMode.allCases[keys.firstIndex(of: sectionBlend) ?? 0], opacity: opacity,
           visible: flags & 2 == 0,
-          protection: protection, mask: mask, blendIf: blendIf, tags: tags, section: section,
+          protection: protection, mask: mask, blendIf: blendIf, tags: tags, style: style, section: section,
           passThrough: sectionBlend == "pass", clipped: clipping == 1, placedLayerID: placedLayerID))
     }
     let embeddedFiles = try PSDSmartObjects.files(doc,
@@ -1072,9 +1073,17 @@ public enum PSDCodec {
       layer.visible = record.visible
       layer.protection = record.protection
       layer.sourceTags = record.tags
-      if let data = record.tags["lmfx"] ?? record.tags["lfx2"] {
-        var style = try PSDLayerStyles.read(data, globalAngle: styleGlobalAngle,
-                                            globalAltitude: importedLight?.altitude ?? 30)
+      layer.sourceTags?.removeValue(forKey: Layer.emptyRasterRecordTag)
+      layer.sourceTags?.removeValue(forKey: Layer.appliedMaskPaintFrameTag)
+      if record.w == 0, record.h == 0, record.section == 0,
+        colorMode == .rgb, native == nil, case .raster = layer.content {
+        layer.content = .raster(try Surface(width: doc.width, height: doc.height, depth: pixelDepth,
+          colorEncoding: depth == 32 ? .linearRGB : .sRGB))
+        layer.x = 0
+        layer.y = 0
+        layer.retainEmptyRasterRecord()
+      }
+      if var style = record.style {
         if style.effects.contains(where: { $0.kind == .patternOverlay }),
            let stored = record.tags["fxrp"] {
           let point = try PSDPatternFill.referencePoint(stored)
@@ -1188,7 +1197,8 @@ public enum PSDCodec {
       } else {
         try PSDText.restore(&layer, in: doc)
       }
-      let recognizesBackground = colorMode == .rgb || (colorMode == .grayscale && depth == 32 && tiffComposite == nil)
+      let recognizesBackground = colorMode == .rgb || (tiffComposite == nil
+        && (usesProcessBackground || (colorMode == .grayscale && depth == 32)))
       if layers.isEmpty,recognizesBackground,!placed,layer.parentID==nil,!layer.isClipped,layer.x==0,layer.y==0,layer.opacity==1,layer.blendMode == .normal,
         layer.mask==nil,layer.vectorMask==nil,layer.style==nil,layer.smartObject==nil,layer.protection.locksTransparency,
         !record.channels.contains(where:{$0.0 == -1}),case .raster(let pixels)=layer.content,pixels.width==doc.width,pixels.height==doc.height,try pixels.isOpaque() {
@@ -1244,8 +1254,10 @@ public enum PSDCodec {
         try paging.admitRaster(bytes:storageBytes(width:width,height:height))
         let native=try PSDModePaging.merged(width:width,height:height,depth:pixelDepth,descriptor:descriptor,
           imageChannels:imageChannels,transparency:mergedTransparency,reader:merged,context:paging)
-        var layer=Layer(name:"Background",content:.raster(try native.surface(backing:paging.backing)))
-        layer.nativeMode=native;doc.layers=[layer];doc.activeLayerID=layer.id
+        var layer = Layer(name: "Background", content: .raster(try native.surface(backing: paging.backing)))
+        layer.nativeMode = native
+        if usesProcessBackground && !mergedTransparency { layer.background = true }
+        doc.layers = [layer]; doc.activeLayerID = layer.id
       } else {
       let cost = storageBytes(width: width, height: height) + width * height * (colorChannels + 1) * (depth / 8)
       guard cost <= 512 * 1024 * 1024 else { throw CraftError.invalid("PSD mode pixels exceed the memory budget.") }
@@ -1270,7 +1282,9 @@ public enum PSDCodec {
           try native.set(p.r, component: 0, index: i)
         }
       }
-      var layer = Layer(name: "Background", content: .raster(try native.surface())); layer.nativeMode = native
+      var layer = Layer(name: "Background", content: .raster(try native.surface()))
+      layer.nativeMode = native
+      if usesProcessBackground && !mergedTransparency { layer.background = true }
       doc.layers = [layer]; doc.activeLayerID = layer.id
       }
     } else if count == 0,let paging {
@@ -1781,14 +1795,21 @@ public enum PSDCodec {
     }
   }
 
-  private static func supportsStoredRGB32NormalLayers(_ document: CraftDocument) -> Bool {
+  private static func supportsStoredRGB32NormalLayers(_ document: CraftDocument,
+    allowsAlignedMaskFilters: Bool = false) -> Bool {
     document.depth == .f32 && document.colorMode == .rgb
       && !PSDArtboards.keys.contains(where: { document.sourceMetadata?["psdGlobal_" + $0] != nil })
       && document.layers.allSatisfy { layer in
+        // A hidden layer cannot contribute to the saved preview used as evidence.
+        guard layer.visible, layer.opacity > 0 else { return true }
+        let feather = layer.effectiveMaskProperties.feather
+        let alignedFilter = allowsAlignedMaskFilters && layer.mask?.depth == .f32
+          && layer.maskCoordinateTransform.integralTranslation != nil
+          && (feather == 0 || feather == 1 || feather == 2.5)
         guard layer.affine == nil, layer.style == nil, layer.blendMode == .normal,
           layer.smartObject == nil, layer.smartFilters == nil, layer.importedSmartAppearance == nil,
           layer.vectorMask == nil, layer.warp == nil, layer.sourceProjection == nil, layer.video == nil,
-          RGB32NormalRenderer.supportsStoredPixelMask(layer),
+          RGB32NormalRenderer.supportsStoredPixelMask(layer) || alignedFilter,
           !PSDArtboards.keys.contains(where: { layer.sourceTags?[$0] != nil }) else { return false }
         if case .raster = layer.content { return true }
         return layer.isGroup
@@ -1798,10 +1819,12 @@ public enum PSDCodec {
   private static func storedRGB32PreviewLayout(_ document: CraftDocument) -> StoredRGB32PreviewLayout? {
     if RasterStackPreview.hasHierarchy(document) { return .hierarchy }
     let visible = document.layers.filter { $0.visible && $0.opacity > 0 }
-    guard (2...64).contains(visible.count), supportsStoredRGB32NormalLayers(document) else { return nil }
-    // The existing two-raster mask reader can validate those planes across a
-    // larger canvas without rendering temporary composite tiles.
-    if visible.count == 2, visible.contains(where: { $0.mask != nil }) { return nil }
+    guard (2...64).contains(visible.count),
+      supportsStoredRGB32NormalLayers(document, allowsAlignedMaskFilters: true) else { return nil }
+    // Use the direct two-raster check for masks with no filtered coverage.
+    // The deferred, bounded verifier can compare aligned filters after decoding.
+    if visible.count == 2, visible.contains(where: { $0.mask != nil }),
+      visible.allSatisfy(RGB32NormalRenderer.supportsStoredPixelMask) { return nil }
     return .flatStack
   }
 
@@ -1825,7 +1848,7 @@ public enum PSDCodec {
     let maximumLayerPixels = (testsWhitePadding ? 8 : 16) * 1024 * 1024
     guard (2...64).contains(layers.count), document.width <= maximumLayerPixels / layers.count / document.height,
       bandBytes <= witness.remainingHeapBytes / (testsWhitePadding ? 8 : 4),
-      supportsStoredRGB32NormalLayers(document)
+      supportsStoredRGB32NormalLayers(document, allowsAlignedMaskFilters: witness.layout == .flatStack)
     else { return }
 
     let canvas = IntRect(x: 0, y: 0, width: document.width, height: document.height)
@@ -3143,6 +3166,7 @@ public enum PSDCodec {
     let auxiliaryChannels: [AlphaChannel]
     let gray32: PSDGray32CompositeRows?
     let grayInteger: GrayscaleNormalComposite?
+    let opaqueProcess: NativeModeRaster?
   }
 
   private static func writeContainer(
@@ -3227,12 +3251,27 @@ public enum PSDCodec {
     } else {
       preservesOpaqueRGB32 = false
     }
+    // A single aligned opaque CMYK layer is already the merged print
+    // composite. A flattened Lab Background also owns the exact native preview.
+    let opaqueProcess: NativeModeRaster?
+    if includeComposite, doc.layers.count == 1, let layer = doc.layers.first,
+      doc.colorMode == .cmyk || (doc.colorMode == .lab && layer.isBackground),
+      InkModeInput.isAlignedRaster(layer, in: doc), let native = layer.nativeMode, native.isOpaque {
+      opaqueProcess = native
+    } else {
+      opaqueProcess = nil
+    }
     let mergedTransparency: Bool
     if let grayIntegerComposite {
       mergedTransparency = try grayIntegerComposite.hasTransparency()
       guard colorChannels + auxiliaryChannels.count + (mergedTransparency ? 1 : 0) <= 56 else {
         throw CraftError.unsupported("The grayscale image and its saved channels exceed Photoshop's 56-channel limit.")
       }
+    } else if opaqueProcess != nil, doc.layers.first?.isBackground == true {
+      guard colorChannels + auxiliaryChannels.count <= 56 else {
+        throw CraftError.unsupported("The process image and its saved channels exceed Photoshop's 56-channel limit.")
+      }
+      mergedTransparency = false
     } else {
       mergedTransparency = try maximizeCompatibility && !preservesOpaqueRGB32
         && gray32Composite?.hasOpaqueBackground != true && PSDAuxiliaryChannels.mergedTransparency(doc)
@@ -3380,7 +3419,7 @@ public enum PSDCodec {
       let isFill: Bool
       isFill = layer.isCanvasFill
       if case .raster(let pixels) = layer.content, layer.affine == nil {
-        surface = pixels
+        surface = layer.usesEmptyRasterRecord ? nil : pixels
       } else if shapeBounds != nil {
         surface = nil
       } else if case .fill(let color) = layer.content {
@@ -3443,7 +3482,9 @@ public enum PSDCodec {
       let processChannels = Array(0..<colorChannels)
       // Photoshop stores the zero-sized delimiter and deep RGB folder
       // transparency channels first. These records have no colour samples.
-      let processAndAlpha = depth != 8 && doc.colorMode == .rgb && layer.group?.passThrough == true
+      let alphaFirst = layer.usesEmptyRasterRecord
+        || (depth != 8 && doc.colorMode == .rgb && layer.group?.passThrough == true)
+      let processAndAlpha = alphaFirst
         ? [-1] + processChannels : processChannels + (layer.isBackground ? [] : [-1])
       let channelIDs = section == 3 ? [-1] + processChannels : processAndAlpha + maskPlan.channels.map(\.id)
       try records.n(channelIDs.count, 2)
@@ -3551,6 +3592,12 @@ public enum PSDCodec {
         }
         let data = try PSDLayerStyles.write(style, sharedLight: exportedLight, original: original,
                                             patterns: doc.patterns ?? [])
+        if let legacy = layer.sourceTags?["lrFX"] {
+          let projection = try PSDLayerStyles.legacyProjection(legacy, for: style, sharedLight: exportedLight)
+          extra.text("8BIMlrFX")
+          extra.section(projection)
+          if projection.count % 2 != 0 { extra.n(0, 1) }
+        }
         let aligned = data.count.isMultiple(of: 2) ? data : data + Data([0])
         extra.text("8BIM"); extra.text("lfx2"); extra.section(aligned)
         extra.text("8BIM"); extra.text("iOpa"); extra.section(Data([UInt8((style.fillOpacity * 255).rounded()), 0, 0, 0]))
@@ -3630,8 +3677,8 @@ public enum PSDCodec {
       }
       for (tag, content) in (layer.sourceTags ?? [:]).sorted(by: { $0.key < $1.key })
       where ![
-        "PhLG", "PhLF", "PhFE", "artb", "artd", "abdd", "luni", "lspf", "lyid", "lsct", "lsdk", "clbl", "vmsk", "vsms", "SoCo", "levl", "curv",
-        "hue2", "blnc", "clrL", "vibA", "blwh", "phfl", "mixr", "selc", "expA", "thrs", "post", "grdm", "PtFl", "GdFl", "lfx2", "lmfx", "iOpa", "knko",
+        Layer.emptyRasterRecordTag, Layer.appliedMaskPaintFrameTag, "PhLG", "PhLF", "PhFE", "artb", "artd", "abdd", "luni", "lspf", "lyid", "lsct", "lsdk", "clbl", "vmsk", "vsms", "SoCo", "levl", "curv",
+        "hue2", "blnc", "clrL", "vibA", "blwh", "phfl", "mixr", "selc", "expA", "thrs", "post", "grdm", "PtFl", "GdFl", "lfx2", "lmfx", "lrFX", "iOpa", "knko",
       ]
       .contains(tag) && !shapeTags.contains(where: { $0.0 == tag }) {
         // RGB channel exclusions come from the editable style, even after clearing them.
@@ -3662,7 +3709,7 @@ public enum PSDCodec {
       let layer = entry.0
       let surface: Surface?
       if case .raster(let pixels) = layer.content {
-        surface = pixels
+        surface = layer.usesEmptyRasterRecord ? nil : pixels
       } else if layer.isCanvasFill || layer.shape != nil {
         surface = try Renderer.layerSurface(layer, in: doc)
       } else {
@@ -3796,7 +3843,7 @@ public enum PSDCodec {
       maximizeCompatibility: maximizeCompatibility, transparency: mergedTransparency,
       whiteMatte: mergedTransparency || (preservesOpaqueRGB32 && importedOpaqueMatte == 1),
       depth: depth, colorChannels: colorChannels, auxiliaryChannels: auxiliaryChannels,
-      gray32: gray32Composite, grayInteger: grayIntegerComposite)
+      gray32: gray32Composite, grayInteger: grayIntegerComposite, opaqueProcess: opaqueProcess)
   }
 
   @inline(never)
@@ -3846,26 +3893,22 @@ public enum PSDCodec {
       || Renderer.groupCompositionExceedsBudget(doc,region:.init(x:0,y:0,width:doc.width,height:doc.height)))
       ? PSDCompositeRows(doc,transparency:whiteMatte):nil
     let sparseComposite = try pagedComposite?.sparseRows()
-    // An aligned opaque CMYK layer already is the composite in its native space.
-    // Separate spot channels are emitted independently below.
-    let retainedCMYK = doc.colorMode == .cmyk && doc.layers.count == 1
-      && InkModeInput.isAlignedRaster(doc.layers[0], in: doc)
-      && doc.layers[0].nativeMode?.isOpaque == true ? doc.layers[0].nativeMode : nil
-    let retainedCMYKRows: PSDNativeRowSupport?
-    if let retainedCMYK, retainedCMYK.requiresPagedArchive {
-      retainedCMYKRows = try PSDNativeRowSupport(width: doc.width, height: doc.height,
-        streams: (0..<colorChannels).map(retainedCMYK.storedComponentRanges))
-    } else { retainedCMYKRows = nil }
+    let opaqueProcess = plan.opaqueProcess
+    let opaqueProcessRows: PSDNativeRowSupport?
+    if let opaqueProcess, opaqueProcess.requiresPagedArchive {
+      opaqueProcessRows = try PSDNativeRowSupport(width: doc.width, height: doc.height,
+        streams: (0..<colorChannels).map(opaqueProcess.storedComponentRanges))
+    } else { opaqueProcessRows = nil }
     let pagedModeComposite = try gray32Composite == nil && grayIntegerComposite == nil
-      && retainedCMYK == nil && doc.modeDescriptor != nil
+      && opaqueProcess == nil && doc.modeDescriptor != nil
       && (doc.width > NativeModeRaster.maximumPixels / doc.height || doc.layers.contains(where: { $0.nativeMode?.requiresPagedArchive == true }))
       ? PSDModeCompositeRows(doc) : nil
     let composite = try gray32Composite == nil && grayIntegerComposite == nil
-      && pagedComposite == nil && pagedModeComposite == nil && retainedCMYK == nil
+      && pagedComposite == nil && pagedModeComposite == nil && opaqueProcess == nil
       ? Renderer.composite(doc) : nil
     let nativeComposite: NativeModeRaster?
-    if let retainedCMYK {
-      nativeComposite = retainedCMYK
+    if let opaqueProcess {
+      nativeComposite = opaqueProcess
     } else if let composite, let descriptor = doc.modeDescriptor {
       nativeComposite = try NativeModeRaster.converting(composite, to: descriptor.mode,
         depth: doc.depth, profile: descriptor.profile, intent: descriptor.intent)
@@ -3874,7 +3917,7 @@ public enum PSDCodec {
     }
     let repeatedRows: ((Int) -> Int)?
     if sparseComposite != nil || grayIntegerComposite?.usesSparseRows == true
-      || gray32Composite?.usesSparseRows == true || retainedCMYKRows != nil
+      || gray32Composite?.usesSparseRows == true || opaqueProcessRows != nil
       || storedAuxiliary.contains(where: { $0 != nil }) {
       repeatedRows = { index in
         let channel = index / doc.height, y = index % doc.height
@@ -3882,7 +3925,7 @@ public enum PSDCodec {
           return storedAuxiliary[channel - imageChannels]?.repeatedRows(from: y) ?? 1
         }
         return grayIntegerComposite?.repeatedRows(from: y) ?? gray32Composite?.repeatedRows(from: y) ?? sparseComposite?.repeatedRows(from: y)
-          ?? retainedCMYKRows?.repeatedRows(from: y) ?? 1
+          ?? opaqueProcessRows?.repeatedRows(from: y) ?? 1
       }
     } else { repeatedRows = nil }
     try PSDChannelWriter.write(width: doc.width, height: doc.height, depth: depth,
@@ -3896,9 +3939,9 @@ public enum PSDCodec {
         if let sparseComposite { return try sparseComposite.row(y, channel: channel, depth: depth) }
         if let pagedComposite {return try pagedComposite.row(y,channel:channel,depth:depth)}
         if let pagedModeComposite {return try pagedModeComposite.row(y,channel:channel,depth:depth)}
-        if let retainedCMYK, let retainedCMYKRows {
-          return try retainedCMYKRows.row(y, depth: depth) { position in
-            PSDModeStorage.mergedSample(retainedCMYK, component: channel, index: position)
+        if let opaqueProcess, let opaqueProcessRows {
+          return try opaqueProcessRows.row(y, depth: depth) { position in
+            PSDModeStorage.mergedSample(opaqueProcess, component: channel, index: position)
           }
         }
         var bytes: [UInt8] = []

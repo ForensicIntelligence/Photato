@@ -33,6 +33,13 @@ public enum LayerMergePreparation {
     if underlying == .down {
       // The destination blend mode remains external to the baked pixels.
       preparedSource.layers[index].blendMode = .normal
+      if source.depth == .f32, !plan.base.isClipped,
+        let upper = source.layers.first(where: { layerIDs.contains($0.id) }),
+        !upper.isClipped, case .raster = upper.content {
+        // A saved preview describes its original compositor. Stamp Down bakes
+        // new layer samples with the current host's rounding.
+        preparedSource.sourceMetadata?.removeValue(forKey: RGB32NormalRenderer.Arithmetic.metadataKey)
+      }
     }
     let bakingPlan = try LayerMergePlan(underlying, layerIDs: layerIDs, in: preparedSource)
     let rendered = try mergedDocument(preparedSource, layerIDs: layerIDs, operation: underlying,

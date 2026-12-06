@@ -45,7 +45,7 @@ final class IllustratorPathExportWorkflowTests: XCTestCase {
     XCTAssertEqual(actual, try IllustratorPathExport.encoded(source))
     XCTAssertEqual(store.document, source); XCTAssertTrue(store.session.undoStack.isEmpty)
     XCTAssertNil(store.illustratorExportID); XCTAssertNil(store.illustratorExportWorker); XCTAssertFalse(store.geometryBusy)
-    XCTAssertEqual(AutomationCommand.definitions.count, 267)
+    XCTAssertEqual(AutomationCommand.definitions.count, AutomationTests.expectedCommandCount)
   }
   @MainActor func testHTTPBytesMatchNativeAndStateSchemasWithNoDocumentRevisionOrDirtyChanges() async throws {
     let helper = AutomationTests(), source = try fixture()

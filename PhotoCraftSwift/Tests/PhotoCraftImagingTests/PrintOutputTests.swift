@@ -250,7 +250,10 @@ final class PrintOutputTests: XCTestCase {
     XCTAssertEqual(output.layout.source, source.selection)
     XCTAssertEqual(output.pages.map(\.label), ["Cyan", "Magenta", "Yellow", "Black", "Spot"])
     for index in baseWords.indices {
-      let expected = [baseWords[index], patchWords[index], patchWords[index] - 300].map { UInt16(65535 - $0) }
+      let expected = [baseWords[index], patchWords[index], patchWords[index] - 300].map { ink in
+        let paperValue = (Int(65_535 - ink) * 32_768 + 32_767) / 65_535
+        return UInt16((paperValue * 65_535 + 16_384) / 32_768)
+      }
       XCTAssertEqual(try grayWords(output.pages[index]), expected)
     }
     XCTAssertEqual(try grayWords(output.pages[4]), [65535, 65535, 0])
@@ -292,9 +295,13 @@ final class PrintOutputTests: XCTestCase {
     let output = try PrintOutput.prepare(d, settings: settings)
     XCTAssertEqual(output.pages.map(\.label), ["Cyan", "Magenta", "Yellow", "Black", "Spot Indigo"])
     for (component, page) in output.pages.prefix(4).enumerated() {
-      let ink = (Int(bottomWords[component]) * Int(65535 - alpha) + Int(topWords[component]) * Int(alpha) + 32767) / 65535
-      let untouched = Int(65535 - bottomWords[component])
-      XCTAssertEqual(try grayWords(page), [UInt16(65535 - ink), UInt16(untouched)])
+      func paperGrid(_ ink: UInt32) -> Int { (Int(65_535 - ink) * 32_768 + 32_767) / 65_535 }
+      func saved(_ paperValue: Int) -> UInt16 { UInt16((paperValue * 65_535 + 16_384) / 32_768) }
+      let coverage = (Int(alpha) * 32_768 + 32_767) / 65_535
+      let base = paperGrid(bottomWords[component])
+      let drawing = paperGrid(topWords[component])
+      let mixed = (base * (32_768 - coverage) + drawing * coverage + 16_384) / 32_768
+      XCTAssertEqual(try grayWords(page), [saved(mixed), saved(base)])
     }
     XCTAssertEqual(try grayWords(XCTUnwrap(output.pages.last)), [0xba98, 0xba98])
     settings.selectedArea = true

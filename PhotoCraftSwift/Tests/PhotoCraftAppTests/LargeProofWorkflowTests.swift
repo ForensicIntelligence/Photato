@@ -61,7 +61,7 @@ final class LargeProofWorkflowTests:XCTestCase {
       s.beginProof();let busy=try await h.edit(service,doc,"proof.configure",["settings":["enabled":true]]);XCTAssertEqual(busy,409);s.cancelProof()
       let id=try XCTUnwrap(service.shares.first?.id);service.revoke(id)
       let revoked=try await h.request(service,path:"/v1/documents/\(id)/proof-preview.png");XCTAssertEqual(revoked.0.statusCode,404)
-      XCTAssertEqual(ProofAPI.capabilities["maximumPixels"]as?Int,90_000_000_000);XCTAssertEqual(PrintAPI.capabilities["maximumPixels"]as?Int,8_388_608)
+      XCTAssertEqual(ProofAPI.capabilities["maximumPixels"]as?Int,90_000_000_000);XCTAssertEqual(PrintAPI.capabilities["maximumPixels"]as?Int,PrintLayout.maximumPixels)
       XCTAssertNoThrow(try JSONSerialization.data(withJSONObject:ProofAPI.capabilities));XCTAssertEqual(AutomationCommand.definitions.count,AutomationTests.expectedCommandCount)
       XCTAssertEqual(s.document,d);XCTAssertTrue(s.session.undoStack.isEmpty)
     }

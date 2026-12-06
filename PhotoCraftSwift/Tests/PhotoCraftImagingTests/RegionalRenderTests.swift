@@ -342,6 +342,82 @@ final class RegionalRenderTests: XCTestCase {
     try equalBits(edited.surface, Renderer.composite(d))
   }
 
+  func testVisibilityDamageMatchesFullCompositionAcrossRGBDepths() throws {
+    let canvas = IntRect(x: 0, y: 0, width: 19, height: 11)
+    let inset = IntRect(x: 6, y: 4, width: 6, height: 3)
+    let outside = IntRect(x: 25, y: 4, width: 6, height: 3)
+
+    for depth in PixelDepth.allCases {
+      let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+      func raster(_ rect: IntRect, seed: Int) throws -> Layer {
+        let pixels = try Surface(width: rect.width, height: rect.height, depth: depth, colorEncoding: encoding)
+          .compositingPixels(in: IntRect(x: 0, y: 0, width: rect.width, height: rect.height),
+            sampleEncoding: encoding) { x, y, _ in
+              let i = seed + x + rect.width * y
+              func channel(_ value: Int) -> Float { Float(value % 256) / 255 }
+              return Pixel(channel(i * 43 + 39), channel(i * 59 + 111),
+                channel(i * 17 + 7), channel(i * 39 + 133))
+            }
+        var layer = Layer(name: "Raster", content: .raster(pixels))
+        layer.x = rect.x
+        layer.y = rect.y
+        return layer
+      }
+      let first = try raster(canvas, seed: 3)
+      var second = try raster(canvas, seed: 15)
+      second.opacity = 137 / 255
+
+      func verify(_ changes: [Layer], expected: RenderSnapshot.Update, _ label: String) throws {
+        var document = try CraftDocument(width: canvas.width, height: canvas.height, depth: depth)
+        document.layers = [first, second] + changes
+        document.activeLayerID = document.layers.last?.id
+        let visible = try Renderer.render(document)
+        for visibility in [false, true] {
+          let previous = try Renderer.render(document)
+          for index in 2..<document.layers.count { document.layers[index].visible = visibility }
+          let update = try Renderer.renderVisibility(document, reusing: previous, alternate: nil)
+          XCTAssertEqual(update.update, expected, "\(depth), \(label), visible=\(visibility)")
+          XCTAssertEqual(try update.surface.rgbaData(depth: .f32, colorEncoding: encoding),
+            try Renderer.composite(document).rgbaData(depth: .f32, colorEncoding: encoding),
+            "\(depth), \(label), visible=\(visibility)")
+        }
+        let cached = try Renderer.renderVisibility(document, reusing: nil, alternate: visible)
+        XCTAssertEqual(cached.surface, visible.surface)
+      }
+
+      try verify([raster(canvas, seed: 9)], expected: .full, "canvas")
+      try verify([raster(inset, seed: 9)], expected: .region(inset), "partial")
+      try verify([raster(outside, seed: 11)], expected: .unchanged, "off-canvas")
+      let left = IntRect(x: 0, y: 0, width: 9, height: canvas.height)
+      let right = IntRect(x: 9, y: 0, width: 10, height: canvas.height)
+      try verify([raster(left, seed: 5), raster(right, seed: 9)], expected: .full, "combined footprint")
+      var multiply = try raster(outside, seed: 5)
+      multiply.blendMode = .multiply
+      try verify([multiply], expected: .full, "off-canvas change of compositor")
+    }
+  }
+
+  func testOffCanvasRGB32BaseVisibilityRecomputesRetainedHiddenColor() throws {
+    var document = try CraftDocument(width: 11, height: 7, depth: .f32)
+    var outside = Layer(name: "Off canvas", content: .raster(
+      try Surface(width: 4, height: 4, depth: .f32, fill: .white, colorEncoding: .linearRGB)))
+    outside.x = document.width + 1
+    let hiddenColor = Pixel(0.37, 0.5, 0.25, 0)
+    var pixels = try Surface(width: 4, height: 4, depth: .f32, colorEncoding: .linearRGB)
+    pixels.setLinearPixel(x: 0, y: 0, hiddenColor)
+    let retained = Layer(name: "Hidden color", content: .raster(pixels))
+    document.layers = [outside, retained]
+    document.activeLayerID = retained.id
+    let before = try Renderer.render(document)
+    XCTAssertTrue(before.surface.linearPixel(x: 0, y: 0).hasSameBits(as: .clear))
+    document.layers[0].visible = false
+    let after = try Renderer.renderVisibility(document, reusing: before, alternate: nil)
+    XCTAssertEqual(after.update, .full)
+    XCTAssertTrue(after.surface.linearPixel(x: 0, y: 0).hasSameBits(as: hiddenColor))
+    XCTAssertEqual(try after.surface.rgbaData(depth: .f32, colorEncoding: .linearRGB),
+      try Renderer.composite(document).rgbaData(depth: .f32, colorEncoding: .linearRGB))
+  }
+
   func testSignedZeroMetadataInvalidatesEvenThoughSwiftEqualityMatches() throws {
     var d = try CraftDocument(width: 3, height: 3, depth: .f32)
     d.layers[0].content = .fill(Pixel(0, 0.4, 1))

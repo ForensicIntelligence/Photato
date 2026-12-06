@@ -26,21 +26,21 @@ final class PSDAuxiliaryWorkflowTests:XCTestCase {
     await store.undo();XCTAssertEqual(store.document,d);await store.redo();XCTAssertEqual(store.document.alphaChannels?.last?.name,"Proof")
     XCTAssertEqual(try NativeArchive.decode(NativeArchive.encodeChunked(store.document)),store.document)
   }
-  @MainActor func testHTTPPSDTransfersPreserveChannelsAndRequireNative77()async throws {
+  @MainActor func testHTTPPSDTransfersPreserveExactFloatGrayAndRequireNative91()async throws {
     let helper=AutomationTests(),io=DocumentIOWorkflowTests()
     try await helper.withService(pressedMouseButtons:{0}){service,_ in
       defer{cleanup(service.controller)};service.setDocumentTransfersEnabled(true)
       let uploaded=try await io.request(service,path:"/v1/documents/import",data:input(),type:"application/x-photoshop")
       XCTAssertEqual(uploaded.0.statusCode,201,String(decoding:uploaded.1,as:UTF8.self))
       let object=try XCTUnwrap(JSONSerialization.jsonObject(with:uploaded.1)as?[String:Any]),id=try XCTUnwrap(object["id"]as?String),doc=try XCTUnwrap(service.shares.first?.document),before=doc.store.document
-      XCTAssertEqual(before.minimumArchiveVersion,77);XCTAssertEqual(before.alphaChannels?.count,2);XCTAssertNotNil(before.quickMask)
+      XCTAssertEqual(before.minimumArchiveVersion,91);XCTAssertEqual(before.alphaChannels?.count,2);XCTAssertNotNil(before.quickMask)
       for format in ["psd","psb"] {
         let response=try await helper.request(service,path:"/v1/documents/\(id)/file.\(format)");XCTAssertEqual(response.0.statusCode,200)
         let native=try DocumentIO.encode(before,format:format=="psb" ? .psb:.psd);XCTAssertEqual(response.1,native)
         let decoded=try PSDCodec.read(response.1);XCTAssertEqual(decoded.alphaChannels?.last?.psdSpotGray,before.alphaChannels?.last?.psdSpotGray)
       }
-      let old=try await helper.request(service,path:"/v1/documents/\(id)/file.photato",headers:["X-Photato-Archive-Version":"76"]);XCTAssertEqual(old.0.statusCode,422)
-      let saved=try await helper.request(service,path:"/v1/documents/\(id)/file.photato",headers:["X-Photato-Archive-Version":"77"]);XCTAssertEqual(saved.0.statusCode,200);XCTAssertEqual(try NativeArchive.decode(saved.1),before)
+      let old=try await helper.request(service,path:"/v1/documents/\(id)/file.photato",headers:["X-Photato-Archive-Version":"90"]);XCTAssertEqual(old.0.statusCode,422)
+      let saved=try await helper.request(service,path:"/v1/documents/\(id)/file.photato",headers:["X-Photato-Archive-Version":"91"]);XCTAssertEqual(saved.0.statusCode,200);XCTAssertEqual(try NativeArchive.decode(saved.1),before)
       let channels=try XCTUnwrap(service.state(service.shares[0],document:doc)["channels"]as?[[String:Any]])
       XCTAssertEqual((channels[1]["psd"]as?[String:Any])?["retainedFloat32SpotGray"]as?Bool,true)
       XCTAssertEqual(doc.store.document,before);XCTAssertTrue(doc.store.session.undoStack.isEmpty)

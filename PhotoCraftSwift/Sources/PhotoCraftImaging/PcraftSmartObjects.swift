@@ -5,14 +5,9 @@ import PhotoCraftCore
 /// have already passed through placement, warp and filters in the Rust engine.
 enum PcraftSmartObjects {
   struct Decoded {let source:SmartObject;let pixels:Surface}
-  @inline(never) static func layer(_ node:PcraftNode,name:String,project:PcraftProject,namespace:Data,parent:CraftDocument,
-    budget:inout Int,sources:inout [String:Decoded],linkedFiles:inout [String:PSDSmartObjects.File]?)throws->Layer {
-    let decoded = try original(node, project:project, namespace:namespace, parent:parent, budget:budget, sources:&sources,linkedFiles:&linkedFiles)
-    return try assemble(node, name:name, project:project, namespace:namespace, parent:parent, decoded:decoded, budget:&budget)
-  }
   // Opening a child must not retain the much larger layer/filter/cache assembly
   // frame for every admitted nesting level on a cooperative worker stack.
-  @inline(never) private static func original(_ node:PcraftNode,project:PcraftProject,namespace:Data,parent:CraftDocument,
+  @inline(never) static func original(_ node:PcraftNode,project:PcraftProject,namespace:Data,parent:CraftDocument,
     budget:Int,sources:inout [String:Decoded],linkedFiles:inout [String:PSDSmartObjects.File]?)throws->Decoded {
     try node.keys("kind source transform smart_filters cache psd_raw filters_enabled filter_mask warp stack_mode perspective")
     let origin=try node.field("source");try origin.keys("kind file_name blob path")
@@ -44,7 +39,7 @@ enum PcraftSmartObjects {
     }
     return decoded
   }
-  @inline(never) private static func assemble(_ node:PcraftNode,name:String,project:PcraftProject,namespace:Data,parent:CraftDocument,
+  @inline(never) static func assemble(_ node:PcraftNode,name:String,project:PcraftProject,namespace:Data,parent:CraftDocument,
     decoded:Decoded,budget:inout Int)throws->Layer {
     var layer=Layer(name:name,content:.raster(decoded.pixels));layer.smartObject=decoded.source
     let transform=try node.field("transform");try transform.keys("m");let values=try transform.field("m").array().map{try $0.double()}
@@ -110,7 +105,12 @@ enum PcraftSmartObjects {
     let name=try node.field("style").string(),key=name.prefix(1).lowercased()+name.dropFirst()
     guard let style=WarpStyle(rawValue:key) else{throw node.unsupported("Unknown source warp style.")}
     let bounds=try node.field("bounds").array().map{try $0.double()};guard bounds.count==4 else{throw node.invalid}
-    var warp=WarpDefinition();warp.style=style;warp.sourceBounds = .init(x:bounds[0],y:bounds[1],width:bounds[2]-bounds[0],height:bounds[3]-bounds[1])
+    var warp = WarpDefinition()
+    warp.style = style
+    // PhotoCraft archives use the parabolic Arch preset.
+    if style == .arch { warp.archGeometry = nil }
+    warp.sourceBounds = .init(x: bounds[0], y: bounds[1], width: bounds[2] - bounds[0],
+      height: bounds[3] - bounds[1])
     warp.bend=try node.optional("bend")?.double() ?? 0;warp.horizontalDistortion=try node.optional("hDistort")?.double() ?? 0;warp.verticalDistortion=try node.optional("vDistort")?.double() ?? 0;warp.vertical=try node.optional("vertical")?.boolean() ?? false
     if let mesh=node.optional("mesh") {
       try mesh.keys("us vs points")

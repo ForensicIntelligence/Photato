@@ -644,14 +644,15 @@ extension Command {
         selection: d.selection, selectionMask: d.selectionMask, preserveTransparency: preserve)
     case .stroke(let id, let points, var brush):
       let i = try index(id)
-      var s = try raster(i, allowLarge: true)
-      brush=d.layers[i].backgroundBrush(brush)
-      try Painter.stroke(
-        surface: &s, points: points, brush: brush, selection: d.selection,
-        selectionMask: d.selectionMask, offsetX: d.layers[i].x,
-        offsetY: d.layers[i].y, transform: d.layers[i].coordinateTransform,
-        preserveTransparency: d.isTransparencyLocked(id))
-      d.layers[i].content = .raster(s)
+      let layer = d.layers[i]
+      brush = layer.backgroundBrush(brush)
+      let preserve = d.isTransparencyLocked(id)
+      let work = try MaskAppliedPaintRaster(layer, pixels: raster(i, allowLarge: true),
+        canAddCoverage: !points.isEmpty && !brush.erase && !preserve && brush.settings?.paintMode != .clear)
+      var pixels = work.pixels
+      try Painter.stroke(surface: &pixels, points: points, brush: brush, selection: d.selection,
+        selectionMask: d.selectionMask, transform: work.transform, preserveTransparency: preserve)
+      d.layers[i] = work.applying(pixels)
     case .clear(let id):
       if d.layers.first(where:{$0.id==id})?.isBackground == true {try BackgroundLayer.apply(.clear(id,.white),to:&d);return}
       let i = try index(id)

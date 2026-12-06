@@ -16,34 +16,27 @@ final class ViewportTests: XCTestCase {
     return store
   }
 
-  func testZoomStepsRetainOriginalRustFloatBitsAboveFormerFloor() throws {
-    struct Oracle: Decodable {
-      let input_bits: UInt32
-      let direction: Int
-      let output_bits: UInt32
+  func testZoomStepsFollowTheObservedPhotoshopLadder() {
+    let presets: [Double] = [
+      0.005, 0.007, 0.01, 0.015, 0.02, 0.03, 0.04, 0.05, 0.0625,
+      1.0 / 12, 0.125, 1.0 / 6, 0.25, 1.0 / 3, 0.5, 2.0 / 3,
+      1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 32, 64, 128,
+    ]
+    for (lower, upper) in zip(presets, presets.dropFirst()) {
+      XCTAssertEqual(CanvasViewport.step(from: lower, inward: true), upper)
+      XCTAssertEqual(CanvasViewport.step(from: upper, inward: false), lower)
     }
-    let url = try XCTUnwrap(
-      Bundle.module.url(
-        forResource: "viewport-zoom-rust", withExtension: "json", subdirectory: "Fixtures"))
-    let cases = try JSONDecoder().decode([Oracle].self, from: Data(contentsOf: url))
-    XCTAssertEqual(cases.count, 220)
-    for item in cases {
-      let input = Float(bitPattern: item.input_bits)
-      // The new sub1% range deliberately replaces the original clamped floor.
-      if input < 0.01 || (input * 0.999 <= 0.01 && item.direction < 0) { continue }
-      let actual = CanvasViewport.step(
-        from: Double(Float(bitPattern: item.input_bits)), inward: item.direction > 0)
-      XCTAssertEqual(Float(actual).bitPattern, item.output_bits)
-    }
-    XCTAssertEqual(CanvasViewport.step(from: 1, inward: true), 2)
-    XCTAssertEqual(CanvasViewport.step(from: 32, inward: true), 32)
-    XCTAssertEqual(CanvasViewport.step(from: Double(Float(0.01)), inward: false), Double(Float(0.0067)))
-    XCTAssertEqual(CanvasViewport.step(from: 0.0001, inward: false), Double(Float(0.0001)))
+    XCTAssertEqual(CanvasViewport.step(from: 0.3333, inward: true), 0.5)
+    XCTAssertEqual(CanvasViewport.step(from: 0.6667, inward: false), 0.5)
+    XCTAssertEqual(CanvasViewport.step(from: 0.0001, inward: true), 0.0002)
+    XCTAssertEqual(CanvasViewport.step(from: 0.0001, inward: false), 0.0001)
+    XCTAssertEqual(CanvasViewport.step(from: 128, inward: true), 128)
   }
 
   @MainActor func testMenuZoomFromInitialFitMovesInRequestedDirectionAndPreservesDocument() throws {
-    let app = AppDelegate()
-    defer { for document in app.controller.documents { document.close() } }
+    let app = AppDelegate(workspaces: WorkspaceLibrary())
+    app.controller.documentWindows.opensAsTabs = true
+    defer { DocumentWorkspaceTests().cleanup(app.controller) }
     let doc = try DocumentWorkspaceTests().fixture(app.controller, name: "Viewport")
     let original = doc.store.document
     XCTAssertEqual(doc.store.effectiveZoom, 1)
@@ -146,8 +139,8 @@ final class ViewportTests: XCTestCase {
       try XCTUnwrap(CanvasViewport.parsePercentage(" 66.67% ", locale: en)), 0.6667, accuracy: 1e-12
     )
     XCTAssertEqual(CanvasViewport.parsePercentage("125,5%", locale: fr), 1.255)
-    XCTAssertEqual(CanvasViewport.parsePercentage("3200%", locale: en), 32)
-    for value in ["", "0", "-50", "NaN", "inf", "3201", "50junk", "50%%", "1,200"] {
+    XCTAssertEqual(CanvasViewport.parsePercentage("12800%", locale: en), 128)
+    for value in ["", "0", "-50", "NaN", "inf", "12801", "50junk", "50%%", "1,200"] {
       XCTAssertNil(CanvasViewport.parsePercentage(value, locale: en), value)
     }
     XCTAssertEqual(CanvasViewport.parsePercentage(CanvasViewport.percentage(32)), 32)
@@ -308,8 +301,8 @@ final class ViewportTests: XCTestCase {
     XCTAssertEqual(store.pan, .zero)
     allowed = true
     canvas.scrollWheel(with: scroll)
-    XCTAssertEqual(store.pan.width, -scroll.scrollingDeltaX)
-    XCTAssertEqual(store.pan.height, -scroll.scrollingDeltaY)
+    XCTAssertEqual(store.pan.width, scroll.scrollingDeltaX)
+    XCTAssertEqual(store.pan.height, scroll.scrollingDeltaY)
     cg.flags = .maskAlternate
     let zoom = try XCTUnwrap(NSEvent(cgEvent: cg))
     let point = canvas.convert(zoom.locationInWindow, from: nil)

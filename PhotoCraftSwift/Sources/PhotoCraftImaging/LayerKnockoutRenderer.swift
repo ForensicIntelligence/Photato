@@ -42,6 +42,12 @@ struct KnockoutScope {
 struct LayerKnockoutRenderer {
   let depth: PixelDepth
 
+  static func blendIf(for layer: Layer, style: LayerStyle, depth: PixelDepth) -> BlendIfRenderer? {
+    guard layer.blendMode == .normal,
+      let settings = style.blendIf, !settings.isDefault else { return nil }
+    return BlendIfRenderer(settings, depth: depth, opacity: layer.opacity, fill: style.fillOpacity)
+  }
+
   func normal(_ before: Pixel, _ source: Pixel, opacity: Float, opaque: Bool, seeded: Bool) throws -> Pixel? {
     if depth == .f32 {
       let a = unit(source.a) * RGB32NormalRenderer.expandedOpacity(opacity, opaque: opaque)
@@ -310,22 +316,29 @@ extension Renderer {
     }
     var plain = layer
     plain.style = nil
-    return KnockoutRasterInput(pixels: try isolatedContent(plain, in: document, cache: cache), x: 0, y: 0)
+    let pixels = try isolatedContent(plain, in: document, cache: cache,
+      promotesRGB16Opacity: layer.style?.knockout != nil && layer.mask != nil)
+    return KnockoutRasterInput(pixels: pixels, x: 0, y: 0)
   }
 
   static func compositeKnockoutRaster(_ layer: Layer, clips: [Layer], in document: CraftDocument,
     over backdrop: Surface, scope: KnockoutScope, cache: GroupRenderCache
   ) throws -> (surface: Surface, opaque: Bool) {
     let region = cache.bounds(document)
-    let raster = try knockoutRasterInput(layer, in: document, cache: cache)
     let source: KnockoutRasterInput
     if clips.isEmpty {
-      source = raster
+      source = try knockoutRasterInput(layer, in: document, cache: cache)
     } else {
       var plain = layer
       plain.style = nil
-      let isolated = try isolatedContent(plain, in: document, cache: cache)
-      let clustered = try compositeClips(clips, onto: isolated, in: document, cache: cache)
+      // The 16-bit mask is filtered and multiplied into raster coverage on
+      // the working grid before the clipping stack supplies its straight RGB.
+      let isolated = try isolatedContent(plain, in: document, cache: cache,
+        promotesRGB16Opacity: layer.style?.knockout != nil && layer.mask != nil)
+      let roundsKnockoutClips = document.depth != .u8
+        && layer.style?.knockout != nil && layer.style?.blendIf?.isDefault == false
+      let clustered = try compositeClips(clips, onto: isolated, in: document, cache: cache,
+        roundsKnockoutClips: roundsKnockoutClips)
       source = KnockoutRasterInput(pixels: clustered, x: 0, y: 0)
     }
     let linear = document.depth == .f32
@@ -333,6 +346,9 @@ extension Renderer {
     let renderer = LayerKnockoutRenderer(depth: document.depth)
     if let style = layer.style, let mode = style.knockout {
       let target = scope.target(for: mode)
+      let ranges = LayerKnockoutRenderer.blendIf(for: layer, style: style, depth: document.depth)
+      let isolatedFirst = linear && scope.startsEmpty && target.surface == nil
+        && layer.parentID.flatMap { id in document.layers.first { $0.id == id } }?.group?.passThrough == false
       let surface = try backdrop.compositingPixels(in: region, sampleEncoding: encoding) { x, y, before in
         guard source.contains(x, y) else { return nil }
         let pixel = source.sample(x, y, linear: linear)
@@ -340,6 +356,16 @@ extension Renderer {
         if let target = target.surface {
           behind = linear ? target.linearPixel(x: x, y: y) : target.pixel(x: x, y: y)
         } else { behind = nil }
+        if let ranges {
+          let mixed = try ranges.compositeNormalKnockout(pixel, over: before, revealing: behind,
+            targetOpaque: target.opaque,
+            opaqueClippingBase: !clips.isEmpty && scope.backdropOpaque && target.opaque)
+          if isolatedFirst, before.a == 0, let mixed, mixed.a > 0 {
+            // With no revealed color, the first contribution retains its straight RGB.
+            return Pixel(pixel.r, pixel.g, pixel.b, mixed.a)
+          }
+          return mixed
+        }
         return try renderer.knockout(before: before, source: pixel, target: behind,
           blendMode: layer.blendMode, opacity: layer.opacity, fill: style.fillOpacity, targetOpaque: target.opaque)
       }

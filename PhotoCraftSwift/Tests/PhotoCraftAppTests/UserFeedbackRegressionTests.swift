@@ -180,6 +180,8 @@ final class UserFeedbackRegressionTests: XCTestCase {
     let app = NSApplication.shared
     let controller = CraftDocumentController(workspaces: WorkspaceLibrary())
     let windows = controller.documentWindows
+    let previousTabPreference = windows.opensAsTabs
+    defer { windows.opensAsTabs = previousTabPreference }
     windows.opensAsTabs = false
     var model = try CraftDocument(width: 64, height: 48)
     let surface = try Surface(width: 12, height: 12, fill: .white)

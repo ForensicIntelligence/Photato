@@ -266,7 +266,13 @@ final class SmartObjectContentPlacementTests: XCTestCase {
       clone.smartObject = frame.smartObject
       shared.store.perform(.addLayer(clone))
       let before = shared.store.document
-      source.store.perform(.fill(source.store.document.layers[0].id, .white))
+      let sourceLayer = try XCTUnwrap(source.store.document.layers.first?.id)
+      let originalRevision = service.revision(source.store)
+      XCTAssertEqual(params["sourceRevision"] as? String, originalRevision)
+      source.store.perform(.fill(sourceLayer, .white))
+      XCTAssertEqual(service.revision(source.store), originalRevision)
+      source.store.perform(.fill(sourceLayer, .black))
+      XCTAssertNotEqual(service.revision(source.store), originalRevision)
       params["layerID"] = frame.id.uuidString
       params["contentPlacement"] = ["mode": "fit", "verticalAlign": "bottom"]
 

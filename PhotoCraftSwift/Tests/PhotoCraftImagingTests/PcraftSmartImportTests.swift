@@ -48,7 +48,16 @@ final class PcraftSmartImportTests:XCTestCase {
         let child=try SmartObjectIO.sourceDocument(object);XCTAssertEqual(child.width,object.width);XCTAssertEqual(child.height,object.height)
         XCTAssertTrue(try NativeArchive.decode(NativeArchive.encodeChunked(doc))==doc)
         if name=="projective-cached"{XCTAssertNotNil(layer.sourceProjection)}
-        if name=="warp-cached"{XCTAssertEqual(layer.warp?.style,.arch);XCTAssertEqual(layer.warp?.sourceBounds?.width,16)}
+        if name == "warp-cached" {
+          let warp = try XCTUnwrap(layer.warp)
+          XCTAssertEqual(warp.style, .arch)
+          XCTAssertNil(warp.archGeometry)
+          XCTAssertEqual(warp.sourceBounds?.width, 16)
+          // The source applies its parabolic shift before the horizontal taper.
+          let point = warp.point(4, 6, width: 16, height: 12)
+          XCTAssertEqual(point.x, 4, accuracy: 1e-12)
+          XCTAssertEqual(point.y, 4.891875, accuracy: 1e-12)
+        }
         if name=="mask-cached"{XCTAssertEqual(layer.maskCoordinateTransform,.identity);XCTAssertEqual(layer.effectiveMaskProperties.density,0.8)}
         if name=="filtermask-cached"{XCTAssertEqual(layer.smartFilters?.maskProperties.transform,.identity);XCTAssertEqual(layer.smartFilters?.filters.first?.opacity,0.65)}
         if name=="nested-cached"{XCTAssertNotNil(child.layers.first?.smartObject)}

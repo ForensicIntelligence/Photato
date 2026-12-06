@@ -213,5 +213,403 @@
   },
   "current_binary_sha256": "1eef7e769aa68fc6c688f4e3852c5627013e9a995213b86b76830d86a6b0818b",
   "native_access": "artifacts/runs/20261101T000927Z-302-exposure-workflow/native-access03.json",
-  "upstream_integrity": "artifacts/runs/20261101T000927Z-302-exposure-workflow/upstream-integrity02.json"
+  "upstream_integrity": "artifacts/runs/20261101T000927Z-302-exposure-workflow/upstream-integrity02.json",
+  "december_6_2026_integer_exposure": {
+    "photoshop_version": "27.2.0",
+    "source": "Synthetic RGB gradients processed through Photoshop's installed scripting interface on Apple Silicon",
+    "reference_psd_count": 73,
+    "additional_reduced_opacity_psds": 12,
+    "profiles": [
+      "Untagged",
+      "sRGB IEC61966-2.1",
+      "Display P3",
+      "Adobe RGB (1998)",
+      "ProPhoto RGB"
+    ],
+    "working_grid_diagnostic": {
+      "compared": 589842,
+      "different": 241,
+      "maximum_15_bit_delta": 1
+    },
+    "optimized_swift_exports": {
+      "arm64": {
+        "16-bit editable": {
+          "files": 47,
+          "sampleWords": 9240576,
+          "differentWords": 3768,
+          "pixels": 3080192,
+          "differentPixels": 3768,
+          "affectedPixels": 3080192,
+          "differentAffectedPixels": 3768,
+          "largestWordDifference": 2
+        },
+        "16-bit baked": {
+          "files": 10,
+          "sampleWords": 1966080,
+          "differentWords": 786,
+          "pixels": 655360,
+          "differentPixels": 786,
+          "affectedPixels": 655360,
+          "differentAffectedPixels": 786,
+          "largestWordDifference": 2
+        },
+        "8-bit baked": {
+          "files": 10,
+          "sampleWords": 7680,
+          "differentWords": 0,
+          "pixels": 2560,
+          "differentPixels": 0,
+          "affectedPixels": 2560,
+          "differentAffectedPixels": 0,
+          "largestWordDifference": 0
+        },
+        "8-bit editable": {
+          "files": 16,
+          "sampleWords": 12288,
+          "differentWords": 0,
+          "pixels": 4096,
+          "differentPixels": 0,
+          "affectedPixels": 4096,
+          "differentAffectedPixels": 0,
+          "largestWordDifference": 0
+        }
+      },
+      "x86_64": {
+        "16-bit editable": {
+          "files": 47,
+          "sampleWords": 9240576,
+          "differentWords": 3816,
+          "pixels": 3080192,
+          "differentPixels": 3816,
+          "affectedPixels": 3080192,
+          "differentAffectedPixels": 3816,
+          "largestWordDifference": 2
+        },
+        "16-bit baked": {
+          "files": 10,
+          "sampleWords": 1966080,
+          "differentWords": 816,
+          "pixels": 655360,
+          "differentPixels": 816,
+          "affectedPixels": 655360,
+          "differentAffectedPixels": 816,
+          "largestWordDifference": 2
+        },
+        "8-bit baked": {
+          "files": 10,
+          "sampleWords": 7680,
+          "differentWords": 0,
+          "pixels": 2560,
+          "differentPixels": 0,
+          "affectedPixels": 2560,
+          "differentAffectedPixels": 0,
+          "largestWordDifference": 0
+        },
+        "8-bit editable": {
+          "files": 16,
+          "sampleWords": 12288,
+          "differentWords": 0,
+          "pixels": 4096,
+          "differentPixels": 0,
+          "affectedPixels": 4096,
+          "differentAffectedPixels": 0,
+          "largestWordDifference": 0
+        }
+      }
+    },
+    "original_fixture_merged_sample_differences": {
+      "arm64": {
+        "rgb8": 0,
+        "rgb16": 0,
+        "rgb32": 0
+      },
+      "x86_64": {
+        "rgb8": 0,
+        "rgb16": 0,
+        "rgb32": 94
+      }
+    },
+    "native_suite_status": {
+      "arm64": {
+        "executed": 27,
+        "passed": 27
+      },
+      "x86_64": {
+        "executed": 27,
+        "passed": 26,
+        "known_rgb32_reference_failure": 1
+      },
+      "current_full_suite_rerun": false,
+      "deployment_target": "macOS 14.0"
+    },
+    "artifact_directory": "artifacts/runs/2026-12-06-integer-exposure",
+    "remaining": "Masked and other blend contexts, remaining RGB16 rounding, and Intel Photoshop RGB32 proof.",
+    "reopened_opacity_outputs": {
+      "arm64": {
+        "16 .psb": {
+          "words": 1179648,
+          "differentWords": 180,
+          "pixels": 393216,
+          "differentPixels": 180,
+          "largestDifference": 2
+        },
+        "16 .psd": {
+          "words": 1179648,
+          "differentWords": 180,
+          "pixels": 393216,
+          "differentPixels": 180,
+          "largestDifference": 2
+        },
+        "8 .psb": {
+          "words": 4608,
+          "differentWords": 0,
+          "pixels": 1536,
+          "differentPixels": 0,
+          "largestDifference": 0
+        },
+        "8 .psd": {
+          "words": 4608,
+          "differentWords": 0,
+          "pixels": 1536,
+          "differentPixels": 0,
+          "largestDifference": 0
+        }
+      },
+      "x86_64": {
+        "16 .psb": {
+          "words": 1179648,
+          "differentWords": 180,
+          "pixels": 393216,
+          "differentPixels": 180,
+          "largestDifference": 2
+        },
+        "16 .psd": {
+          "words": 1179648,
+          "differentWords": 180,
+          "pixels": 393216,
+          "differentPixels": 180,
+          "largestDifference": 2
+        },
+        "8 .psb": {
+          "words": 4608,
+          "differentWords": 0,
+          "pixels": 1536,
+          "differentPixels": 0,
+          "largestDifference": 0
+        },
+        "8 .psd": {
+          "words": 4608,
+          "differentWords": 0,
+          "pixels": 1536,
+          "differentPixels": 0,
+          "largestDifference": 0
+        }
+      }
+    },
+    "partial_mask_reference_psds": 8
+  },
+  "december_6_2026_mask_alpha_selection": {
+    "photoshop_version": "27.2.0",
+    "artifact_directory": "artifacts/runs/2026-12-06-masked-exposure",
+    "verified_exports": {
+      "arm64": {
+        "masked": {
+          "16 .psb": {
+            "words": 786432,
+            "differentWords": 78,
+            "pixels": 262144,
+            "differentPixels": 78,
+            "largestDifference": 2
+          },
+          "16 .psd": {
+            "words": 786432,
+            "differentWords": 78,
+            "pixels": 262144,
+            "differentPixels": 78,
+            "largestDifference": 2
+          },
+          "8 .psb": {
+            "words": 3072,
+            "differentWords": 0,
+            "pixels": 1024,
+            "differentPixels": 0,
+            "largestDifference": 0
+          },
+          "8 .psd": {
+            "words": 3072,
+            "differentWords": 0,
+            "pixels": 1024,
+            "differentPixels": 0,
+            "largestDifference": 0
+          }
+        },
+        "transparency": {
+          "16 .psb": {
+            "words": 2097152,
+            "differentWords": 132,
+            "pixels": 524288,
+            "differentPixels": 132,
+            "differentAlphaWords": 0,
+            "largestDifference": 2
+          },
+          "16 .psd": {
+            "words": 2097152,
+            "differentWords": 132,
+            "pixels": 524288,
+            "differentPixels": 132,
+            "differentAlphaWords": 0,
+            "largestDifference": 2
+          },
+          "8 .psb": {
+            "words": 8192,
+            "differentWords": 0,
+            "pixels": 2048,
+            "differentPixels": 0,
+            "differentAlphaWords": 0,
+            "largestDifference": 0
+          },
+          "8 .psd": {
+            "words": 8192,
+            "differentWords": 0,
+            "pixels": 2048,
+            "differentPixels": 0,
+            "differentAlphaWords": 0,
+            "largestDifference": 0
+          }
+        },
+        "destructive_selection": {
+          "grid-16-untagged-selection35": {
+            "words": 196608,
+            "nativeWordDifferences": 42,
+            "nativePixelDifferences": 42,
+            "modeledWordDifferences": 0
+          },
+          "grid-16-untagged-selection60": {
+            "words": 196608,
+            "nativeWordDifferences": 18,
+            "nativePixelDifferences": 18,
+            "modeledWordDifferences": 0
+          },
+          "grid-8-untagged-selection35": {
+            "words": 768,
+            "nativeWordDifferences": 0,
+            "nativePixelDifferences": 0,
+            "modeledWordDifferences": 0
+          },
+          "grid-8-untagged-selection60": {
+            "words": 768,
+            "nativeWordDifferences": 0,
+            "nativePixelDifferences": 0,
+            "modeledWordDifferences": 0
+          }
+        }
+      },
+      "x86_64": {
+        "masked": {
+          "16 .psb": {
+            "words": 786432,
+            "differentWords": 78,
+            "pixels": 262144,
+            "differentPixels": 78,
+            "largestDifference": 2
+          },
+          "16 .psd": {
+            "words": 786432,
+            "differentWords": 78,
+            "pixels": 262144,
+            "differentPixels": 78,
+            "largestDifference": 2
+          },
+          "8 .psb": {
+            "words": 3072,
+            "differentWords": 0,
+            "pixels": 1024,
+            "differentPixels": 0,
+            "largestDifference": 0
+          },
+          "8 .psd": {
+            "words": 3072,
+            "differentWords": 0,
+            "pixels": 1024,
+            "differentPixels": 0,
+            "largestDifference": 0
+          }
+        },
+        "transparency": {
+          "16 .psb": {
+            "words": 2097152,
+            "differentWords": 132,
+            "pixels": 524288,
+            "differentPixels": 132,
+            "differentAlphaWords": 0,
+            "largestDifference": 2
+          },
+          "16 .psd": {
+            "words": 2097152,
+            "differentWords": 132,
+            "pixels": 524288,
+            "differentPixels": 132,
+            "differentAlphaWords": 0,
+            "largestDifference": 2
+          },
+          "8 .psb": {
+            "words": 8192,
+            "differentWords": 0,
+            "pixels": 2048,
+            "differentPixels": 0,
+            "differentAlphaWords": 0,
+            "largestDifference": 0
+          },
+          "8 .psd": {
+            "words": 8192,
+            "differentWords": 0,
+            "pixels": 2048,
+            "differentPixels": 0,
+            "differentAlphaWords": 0,
+            "largestDifference": 0
+          }
+        },
+        "destructive_selection": {
+          "grid-16-untagged-selection35": {
+            "words": 196608,
+            "nativeWordDifferences": 42,
+            "nativePixelDifferences": 42,
+            "modeledWordDifferences": 0
+          },
+          "grid-16-untagged-selection60": {
+            "words": 196608,
+            "nativeWordDifferences": 18,
+            "nativePixelDifferences": 18,
+            "modeledWordDifferences": 0
+          },
+          "grid-8-untagged-selection35": {
+            "words": 768,
+            "nativeWordDifferences": 0,
+            "nativePixelDifferences": 0,
+            "modeledWordDifferences": 0
+          },
+          "grid-8-untagged-selection60": {
+            "words": 768,
+            "nativeWordDifferences": 0,
+            "nativePixelDifferences": 0,
+            "modeledWordDifferences": 0
+          }
+        }
+      }
+    },
+    "optimized_focus": {
+      "arm64": {
+        "passed": 29,
+        "failed": 0
+      },
+      "x86_64_under_rosetta": {
+        "passed": 28,
+        "failed": 1,
+        "strict_rgb32_differing_words": 94
+      },
+      "full_regression": "SOURCE_PUBLICATION_1016.json",
+      "unresolved_synthetic_live_preview_alpha": "Generic fallback with an adjustment differed by one stored RGB16 alpha code from the raster-only fixture. All Photoshop-authored layered output alpha samples matched."
+    },
+    "remaining": "One-grid-step RGB16 differences, other modes and blend combinations, and the Intel Photoshop RGB32 reference."
+  }
 }

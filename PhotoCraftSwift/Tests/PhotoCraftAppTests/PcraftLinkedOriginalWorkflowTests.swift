@@ -48,7 +48,7 @@ final class PcraftLinkedOriginalWorkflowTests:XCTestCase {
       let pcraft=try XCTUnwrap(AutomationService.documentOpeningCapabilities["pcraft"]as?[String:Any]),cap=try XCTUnwrap(pcraft["linkedEmbeddedOriginals"]as?[String:Any])
       XCTAssertEqual(cap["supported"]as?Bool,true);XCTAssertEqual(cap["blocks"]as?[String],["lnk2","lnk3","lnkD","lnkE"])
       XCTAssertEqual(pcraft["adobe"]as?String,"Photato-only input format; Adobe v2 input contract is unchanged.")
-      XCTAssertNoThrow(try JSONSerialization.data(withJSONObject:pcraft));XCTAssertEqual(AutomationCommand.definitions.count,267)
+      XCTAssertNoThrow(try JSONSerialization.data(withJSONObject:pcraft));XCTAssertEqual(AutomationCommand.definitions.count,AutomationTests.expectedCommandCount)
       XCTAssertEqual(try self.fixture("referenced-shared-u16.pcraft"),bytes)
     }
   }

@@ -204,7 +204,7 @@ final class GenerativeUpscaleTests:XCTestCase {
     }
   }
   @MainActor func testSchemaFactoryShortcutAndNativeControlLayout() throws {
-    XCTAssertEqual(AutomationCommand.definitions.count,269)
+    XCTAssertEqual(AutomationCommand.definitions.count,AutomationTests.expectedCommandCount)
     XCTAssertNoThrow(try JSONSerialization.data(withJSONObject:UpscaleAPI.capabilities))
     let store=EditorStore(document:try source(),actions:ActionLibrary());defer{store.renderTask?.cancel()}
     let state=try JSONDecoder().decode(AutomationValue.self,from:JSONSerialization.data(withJSONObject:UpscaleAPI.state(store)))

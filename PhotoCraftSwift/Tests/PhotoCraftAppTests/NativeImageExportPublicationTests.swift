@@ -44,7 +44,7 @@ final class NativeImageExportPublicationTests: XCTestCase {
       XCTAssertEqual(service.revision(document.store), revision)
       XCTAssertTrue(document.store.session.undoStack.isEmpty); XCTAssertFalse(document.isDocumentEdited)
       XCTAssertNotNil(ImageExportAPI.capabilities["nativePublication"])
-      XCTAssertEqual(AutomationCommand.definitions.count, 267)
+      XCTAssertEqual(AutomationCommand.definitions.count, AutomationTests.expectedCommandCount)
     }
   }
   func testSingleFileReplacementRetainsPermissionsAndFollowsSelectedSymlinkWithoutReplacingAlias() throws {

@@ -84,8 +84,9 @@ final class InkModeArchiveWorkflowTests: XCTestCase {
       XCTAssertNil(workspace.error)
       let native = store.document
       let plates = try native.multichannelRaster().plates
-      XCTAssertEqual(plates.map { $0.samples.rawWord(at: 0) }, frontWords)
-      XCTAssertEqual(plates.map { $0.samples.rawWord(at: 1) }, backWords)
+      // The retained component composite uses the verified Photoshop 16-bit grid.
+      XCTAssertEqual(plates.map { $0.samples.rawWord(at: 0) }, [61999, 13600, 22300, 37999])
+      XCTAssertEqual(plates.map { $0.samples.rawWord(at: 1) }, [4900, 15400, 28500, 49699])
       await store.undo()
       XCTAssertEqual(store.document, original)
 

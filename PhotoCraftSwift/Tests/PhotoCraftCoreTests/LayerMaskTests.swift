@@ -209,15 +209,15 @@ final class LayerMaskTests: XCTestCase {
     XCTAssertEqual(vertical, column)
   }
 
-  func testFeatherUsesGaussianSigmaAndExtendsAcrossMaskBounds() throws {
+  func testOnePixelFeatherMatchesTheMeasuredImpulseAcrossMaskBounds() throws {
     var l = try layer()
     l.mask = try Surface(width: 1, height: 1, fill: .white)
     l.maskProperties?.feather = 1
     let s = try MaskSampler(layer: l)
-    // Unit impulse through a separable Gaussian with sigma 1.
-    XCTAssertEqual(s.coverage(x: 7.5, y: 5.5), 0.1592, accuracy: 0.001)
-    XCTAssertEqual(s.coverage(x: 8.5, y: 5.5), 0.0966, accuracy: 0.001)
-    XCTAssertEqual(s.coverage(x: 8.5, y: 5.5), s.coverage(x: 6.5, y: 5.5), accuracy: 0.00001)
+    // The measured center row includes the round-off of each separable byte pass.
+    let expected = [0, 1, 7, 23, 36, 23, 7, 1, 0].map { Float($0) / 255 }
+    let actual = (-4...4).map { s.coverage(x: 7.5 + Double($0), y: 5.5) }
+    XCTAssertEqual(actual, expected)
   }
   func testCanvasBoundaryFeatherPreservesConstantMasksAtEveryDepth() throws {
     for depth in PixelDepth.allCases {

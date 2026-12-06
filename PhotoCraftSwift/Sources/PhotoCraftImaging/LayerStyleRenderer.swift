@@ -131,15 +131,29 @@ enum LayerStyleRenderer {
       let x0 = local.x + layer.x, y0 = local.y + layer.y
       let offset = start + (y0 - region.y) * stride + x0 - region.x
       try source.copyAlpha(in: local, to: &output, start: offset, stride: stride)
-      let mask = try cache.facts.map { try $0.mask(layer, region: region) }
-        ?? LayerMaskSampler.make(layer: layer, document: document, pixelRegion: region)
+      let integerNormal = Renderer.usesIntegerNormalRasterComposite(document, includingRGB16PixelMasks: true)
+      let usesRGB16WorkingGrid = integerNormal && document.depth == .u16
+      let quantizesRGB8Mask = integerNormal && document.depth == .u8 && layer.vectorMask?.enabled != true
+      let mask = try Renderer.flatRasterMask(layer, in: document, region: region, facts: cache.facts,
+        usesRGB16WorkingGrid: usesRGB16WorkingGrid)
       for y in 0..<local.height {
         try Task.checkCancellation()
         let row = offset + y * stride
         for x in 0..<local.width {
-          let coverage = mask?.coverage(x: Double(x0 + x) + 0.5, y: Double(y0 + y) + 0.5) ?? 1
-          let alpha = output[row + x] * coverage
-          output[row + x] = alpha > 0 ? unit(alpha) : 0
+          var alpha = output[row + x]
+          if let mask {
+            let coverage = mask.coverage(x: Double(x0 + x) + 0.5, y: Double(y0 + y) + 0.5)
+            alpha = Renderer.maskedRasterAlpha(alpha, coverage: coverage, usesRGB16WorkingGrid: usesRGB16WorkingGrid,
+              quantizesRGB8Mask: quantizesRGB8Mask)
+          }
+          // The isolated raster is at full opacity over a clear backdrop.
+          // Its integer Normal kernel still packs the resulting alpha.
+          if integerNormal {
+            let packed = NormalLayerComposite.working(alpha, depth: document.depth)
+            output[row + x] = NormalLayerComposite.normalized(packed, depth: document.depth)
+          } else {
+            output[row + x] = alpha > 0 ? unit(alpha) : 0
+          }
         }
       }
       return
@@ -151,6 +165,59 @@ enum LayerStyleRenderer {
       for x in 0..<region.width {
         output[row + x] = source.pixel(x: region.x + x, y: region.y + y).a
       }
+    }
+  }
+
+  /// Photoshop's sharp Multiply shadow over an opaque RGB8 or RGB16 Background.
+  private static func compositeSharpIntegerDropShadow(_ layer: Layer, style: LayerStyle, in document: CraftDocument,
+    over backdrop: Surface, region: IntRect) throws -> Surface? {
+    guard document.depth != .f32, document.colorMode == .rgb, style.enabled, style.fillOpacity == 1,
+      style.sourcePSDData == nil, style.referenceOffset == nil, layer.parentID == nil, !layer.isClipped,
+      layer.blendMode == .normal, layer.mask == nil, layer.vectorMask?.enabled != true,
+      layer.affine == nil, layer.shape == nil, layer.smartObject == nil, layer.smartFilters == nil,
+      layer.warp == nil, layer.sourceProjection == nil, layer.importedSmartAppearance == nil,
+      layer.nativeMode == nil, layer.sourceTags?["tsly"]?.first != 0,
+      case .raster(let raster) = layer.content, raster.depth == document.depth,
+      let base = document.layers.first, base.isBackground, base.visible,
+      document.layers.dropFirst().first(where: { $0.visible && $0.opacity > 0 })?.id == layer.id
+    else { return nil }
+    let effects = style.effects.filter { $0.enabled && $0.opacity > 0 }
+    guard effects.count == 1, let effect = effects.first, effect.kind == .dropShadow, effect.size == 0,
+      effect.blendMode == .multiply, effect.color.a == 1,
+      effect.advanced?.contour.points.isEmpty != false, (effect.advanced?.noise ?? 0) == 0
+    else { return nil }
+
+    let angle = effect.useGlobalLight
+      ? PSDGlobalLight.angle(document.globalLight?.angle ?? style.lightAngle) : effect.angle
+    let radians = angle * .pi / 180
+    let distance = effect.distance * (style.scale / 100)
+    let dx = Int((-cos(radians) * distance).rounded())
+    let dy = Int((sin(radians) * distance).rounded())
+    let depth = document.depth
+    let layerOpacity = NormalLayerComposite.clippingOpacity(layer.opacity, depth: depth)
+    let maximum = depth == .u8 ? 255 : 32768
+    return try backdrop.compositingPixels(in: region) { x, y, before in
+      let paint = raster.pixel(x: x - layer.x, y: y - layer.y)
+      let alpha = raster.pixel(x: x - layer.x - dx, y: y - layer.y - dy).a
+      var combined = before
+      if alpha > 0, paint.a != 1 {
+        // Promote the byte shape and byte opacity independently to the blend grid.
+        var shadow = effect.color
+        shadow.a = PixelDepth.u8.quantize(alpha)
+        combined = try NormalLayerComposite.blendClippedInteger(backdrop: combined,
+          source: shadow, mode: .multiply, opacity: effect.opacity, depth: depth)
+      }
+      if paint.a > 0 {
+        combined = Renderer.compositeIntegerNormalRaster(backdrop: combined,
+          source: paint, opacity: 1, depth: depth)
+      }
+      // The fully composed style is attenuated as one layer. This also uses the
+      // same RGB16 working grid for the exposed Background pixels.
+      if layerOpacity != maximum || depth == .u16 {
+        combined = NormalLayerComposite.integerComposite(backdrop: before,
+          source: combined, sourceAlpha: layerOpacity, depth: depth)
+      }
+      return combined.hasSameBits(as: before) ? nil : combined
     }
   }
 
@@ -204,6 +271,10 @@ enum LayerStyleRenderer {
         return blend.composite(pixel, over: base, mode: layer.blendMode, x: x, y: y,
           includesTransparentSource: sourceBounds?.contains(x, y) == true)
       }
+    }
+    if clips.isEmpty, let sharp = try compositeSharpIntegerDropShadow(layer, style: style, in: document,
+      over: backdrop, region: region) {
+      return sharp
     }
     let work = regional ? region : IntRect(x: 0, y: 0, width: document.width, height: document.height)
     if regional, clips.contains(where: {

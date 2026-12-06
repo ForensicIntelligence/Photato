@@ -692,6 +692,13 @@ import UniformTypeIdentifiers
           guide["preferences"] = controller.workflowGuidePreferences.capability
           result["workflowGuide"] = guide
         }
+        var desktop = Self.desktopPresentationCapabilities
+        desktop["dimensionUnit"] = controller.documentWindows.dimensionUnit.rawValue
+        if let build = PhotatoBuildIdentity(information: Bundle.main.infoDictionary ?? [:]) {
+          desktop["installedVersion"] = build.version
+          desktop["installedBuild"] = String(build.build)
+        }
+        result["desktopPresentation"] = desktop
         result["printingEnabled"] = printingEnabled
         result["printers"] = printingEnabled ? NSPrinter.printerNames : []
         result["photomergeState"] = ["open":controller.photomergeWorkspace != nil,"loading":controller.photomergeWorkspace?.loading ?? false,"rendering":controller.photomergeWorkspace?.rendering ?? false,"creatingFromAPI":photomergeOperationID != nil]
@@ -1597,7 +1604,7 @@ import UniformTypeIdentifiers
         guard store.isCompositeColorTarget, !store.editingMask, !store.smartFilterMaskEditing else {throw AutomationFailure(status:422,message:"Choose the composite document target for Flatten Image.")}
         let discard = try command.pathFlag("discardHiddenLayers",false)
         guard discard || FlattenImageEdit.hiddenLayerIDs(in:store.document).isEmpty else {throw AutomationFailure(status:422,message:"Hidden layers require discardHiddenLayers:true.")}
-        let prepare = store.flattenImagePreparation
+        let prepare = store.flattenPreparation()
         try await executePreparedOperation(document:document,shareID:id,revision:command.revision,allowPathTarget:true) {source in try prepare(source)}
         store.selectedLayerIDs = Set(store.document.activeLayerID.map{[$0]} ?? [])
         return .json(state(share,document:document))
@@ -2149,6 +2156,16 @@ import UniformTypeIdentifiers
     }
     return bytes as Data
   }
+  private static var desktopPresentationCapabilities: [String: Any] {
+    [
+      "dimensionUnits": DimensionUnit.absoluteUnits.map(\.rawValue),
+      "documentGeometryUnit": "Pixels",
+      "screenModes": ["standard", "withMenuBar", "canvasOnly"],
+      "floatingFramesFollowZoom": true,
+      "updates": PhotatoUpdates.usesGitHub ? "GitHub release check" : "Mac App Store",
+    ]
+  }
+
   static var capabilities: [String: Any] {
     func inventory(_ nodes: [EditorMenuNode], parents: [String] = []) -> [[String: Any]] {
       nodes.filter { $0.title != "-" }.flatMap { node -> [[String: Any]] in
@@ -2175,6 +2192,7 @@ import UniformTypeIdentifiers
       "recoverySalvage": recoverySalvageCapabilities,
       "documentClosing": documentClosingCapabilities,
       "documentOpening": documentOpeningCapabilities,
+      "desktopPresentation": desktopPresentationCapabilities,
       "recentDocuments": recentDocumentsCapabilities,
       "commands": AutomationCommand.definitions.map {
         [
@@ -2245,7 +2263,7 @@ import UniformTypeIdentifiers
         "outputs": ["image/png", "image/jpeg", "image/tiff", "image/vnd.adobe.photoshop"],
         "pngCompression": DocumentEncodingOptions.pngLevels,
         "layerOutputs": ["route": "POST /v2/create-composite", "field": "outputs[].layers", "references": "Exactly one id or name per reference; identifiers match the local document manifest. Names must resolve uniquely.", "cropModes": ["layer_bounds", "document_bounds", "trim_to_transparency"], "singleLayerDefault": "layer_bounds", "documentAndMultipleDefault": "document_bounds", "singleFormats": ["image/png", "image/jpeg", "image/tiff", "image/vnd.adobe.photoshop"], "multipleFormats": ["image/png", "image/jpeg", "image/tiff"], "engine": "Shared native ImageAssetSelection; single group/artboard PSD retains supported editable descendants.", "limits": "Local resource/layer budgets still apply. Temporal layer selection, full rich/group/clip/effect crop geometry, Photoshop pixels and remote service equivalence remain unqualified."],
-        "outputICC": ["field": "outputs[].iccProfile", "standardNames": ["sRGB IEC61966-2.1", "Adobe RGB (1998)", "Gray Gamma 2.2"], "customModes": ["rgb", "grayscale", "cmyk"], "customMaximumBytes": ICCProfile.maximumBytes, "engine": "Apple ColorSync", "schema": AdobeOutputProfile.schema, "limitations": "URL resources only; non-RGB output ICC requires PSD/TIFF; other named profiles and proprietary ACE defaults/output equality remain open. Custom 32-bit profiles must be linear. Each output converts independently; PSD retains supported editable layers."],
+        "outputICC": ["field": "outputs[].iccProfile", "standardNames": AdobeStandardProfile.names, "customModes": ["rgb", "grayscale", "cmyk"], "customMaximumBytes": ICCProfile.maximumBytes, "engine": "Apple ColorSync", "schema": AdobeOutputProfile.schema, "limitations": "URL resources only; non-RGB output ICC requires PSD/TIFF; other named profiles and proprietary ACE defaults/output equality remain open. Custom 32-bit profiles must be linear. Each output converts independently; PSD retains supported editable layers."],
         "encodingLimitations": "PNG action outputs retain RGB8/16 and flat Indexed8/Bitmap1. TIFF retains RGB/Gray8/16/32, CMYK/Lab8/16 and flat Indexed8/Bitmap1 with supported transparency and profiles. RGB32 PNG output requires PSD or TIFF instead. Photato encodingOptions includes TIFF byte order, channel layout and32-bit LZW/ZIP prediction, distinct from the Adobe output contract. Photato jobs can preserve supported TIFF layers with encodingOptions.tiffLayers=true and rle/zip tiffLayerCompression; Adobe TIFF output defaults remain flattened without new fields. JPEG output accepts the published quality enum and converts to opaque8-bit. Photato encodingOptions additionally selects baseline/optimized/progressive, matte and profile embedding; see documentTransfers.encodingOptions. Execute-actions rejects scan. Pyramids, Duotone/Multichannel and Photoshop JPEG quantization/scan parity remain unimplemented. See documentTransfers.restrictedFormats for exact restricted-mode storage limits. Supported layered TIFF inputs retain editable layers; see documentTransfers.layeredTIFF.",
         "photatoSubmit": "/v1/action-jobs", "photatoStatus": "/v1/action-jobs/{jobId}",
         "adobeProtectionSubmit": "/v2/create-composite",

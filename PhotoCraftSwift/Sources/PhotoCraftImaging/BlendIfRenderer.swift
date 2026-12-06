@@ -172,6 +172,85 @@ struct BlendIfRenderer {
     return visible > 0 ? blend(visible) : nil
   }
 
+  /// This Layer changes Fill on the revealed surface. Underlying Layer gates
+  /// the separate layer-opacity mix after the raster-alpha mix is complete.
+  func compositeNormalKnockout(_ source: Pixel, over backdrop: Pixel, revealing target: Pixel?,
+    targetOpaque: Bool, isClipped: Bool = false, opaqueClippingBase: Bool = false
+  ) throws -> Pixel? {
+    if depth == .f32 {
+      return try compositeFloatKnockout(source, over: backdrop, revealing: target,
+        targetOpaque: targetOpaque, isClipped: isClipped, opaqueClippingBase: opaqueClippingBase)
+    }
+    guard source.a > 0, opacityWork > 0 else { return nil }
+    let revealed = target ?? RGB32NormalRenderer.transparentWhite
+    let gatedFill = fraction(fillWork, integerCoverage(source, rules: foreground))
+    let painted = gatedFill == 0 ? revealed : NormalLayerComposite.integerComposite(
+      backdrop: revealed, source: source, sourceAlpha: gatedFill, depth: depth)
+    let alpha = NormalLayerComposite.working(source.a, depth: depth)
+    if underlying.isEmpty {
+      return NormalLayerComposite.attenuatePassThrough(before: backdrop, after: painted,
+        opacity: fraction(alpha, opacityWork), depth: depth)
+    }
+    let backdropAlpha = NormalLayerComposite.working(backdrop.a, depth: depth)
+    let coverage = integerCoverage(backdrop, rules: underlying)
+    let opacity = opacityWork - fraction(fraction(opacityWork, maximum - coverage), backdropAlpha)
+    let intermediate = NormalLayerComposite.attenuatePassThrough(before: backdrop, after: painted,
+      opacity: alpha, depth: depth)
+    return NormalLayerComposite.attenuatePassThrough(before: backdrop, after: intermediate,
+      opacity: opacity, depth: depth)
+  }
+
+  private func compositeFloatKnockout(_ source: Pixel, over backdrop: Pixel, revealing target: Pixel?,
+    targetOpaque: Bool, isClipped: Bool, opaqueClippingBase: Bool
+  ) throws -> Pixel? {
+    guard opacity > 0, source.a > 0 || !underlying.isEmpty else { return nil }
+    let revealed = target ?? RGB32NormalRenderer.transparentWhite
+    let coverage = normalFloatFill * floatCoverage(source, rules: foreground)
+    let painted: Pixel
+    if coverage == 0 {
+      painted = revealed
+    } else if targetOpaque && foreground.isEmpty {
+      // Normal Fill with no foreground range retains the opaque Fill arithmetic.
+      let keep = 1 - fill
+      painted = Pixel((revealed.r * keep).addingProduct(source.r, fill),
+        (revealed.g * keep).addingProduct(source.g, fill),
+        (revealed.b * keep).addingProduct(source.b, fill), 1)
+    } else if revealed.a == 0 {
+      painted = Pixel(source.r, source.g, source.b, coverage)
+    } else {
+      painted = try RGB32NormalRenderer.blend(revealed,
+        Pixel(source.r, source.g, source.b, coverage), opaque: targetOpaque, arithmetic: .fused)
+    }
+    let alpha = unit(source.a)
+    if underlying.isEmpty {
+      return try mixFloatKnockout(backdrop, painted: painted, opacity: alpha * normalFloatOpacity)
+    }
+    // An in-bounds zero-alpha source still passes through the separate
+    // underlying-range mix. The first pass preserves its unrounded coverage.
+    let intermediate = try mixFloatKnockout(backdrop, painted: painted, opacity: alpha)
+    let baseWeight = floatCoverage(backdrop, rules: underlying)
+    // Clipped layers use an opaque straight-color input. For an opaque
+    // clipping-base reveal, Photoshop also applies a sole Gray Underlying
+    // range directly to opacity. Its per-channel ranges use the coverage mix.
+    let directGate = isClipped || (opaqueClippingBase && underlying.count == 1 && underlying[0].channel == .gray)
+    let opacity = directGate ? normalFloatOpacity * baseWeight
+      : normalFloatOpacity - (normalFloatOpacity * (1 - baseWeight)) * backdrop.a
+    return try mixFloatKnockout(backdrop, painted: intermediate, opacity: opacity)
+  }
+
+  private func mixFloatKnockout(_ backdrop: Pixel, painted: Pixel, opacity: Float) throws -> Pixel {
+    if opacity == 0 { return backdrop }
+    let contribution = painted.a * opacity
+    let alpha = contribution.addingProduct(backdrop.a, 1 - opacity)
+    guard alpha > 0 else { return RGB32NormalRenderer.transparentWhite }
+    let weight = unit(contribution / alpha)
+    let result = Pixel(backdrop.r.addingProduct(painted.r - backdrop.r, weight),
+      backdrop.g.addingProduct(painted.g - backdrop.g, weight),
+      backdrop.b.addingProduct(painted.b - backdrop.b, weight), alpha)
+    guard result.isFinite else { throw CraftError.invalid("Knockout blend exceeds the floating-point range.") }
+    return result
+  }
+
   /// An adjustment gets its foreground tones from the fully evaluated color.
   /// Apply the resulting color to the existing coverage without painting alpha.
   func adjust(_ edited: Pixel, over before: Pixel, mode: BlendMode, mask: Float) -> Pixel? {

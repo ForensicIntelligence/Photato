@@ -248,8 +248,9 @@ enum PagedCanvasRenderer {
     var stored: [AnySequence<Int>] = []
     var featherKeys: [AnySequence<Int>] = []
     var feathers: [LayerMaskSampler] = []
-    var styleSupport: [IntRect] = []
+    var projectedSupport: [IntRect] = []
     let side = Surface.tileSide, columns = (d.width + side - 1) / side
+    let canvas = IntRect(x: 0, y: 0, width: d.width, height: d.height)
     let hasClippedLayer = d.layers.contains(where: \.isClipped)
     for layer in d.layers {
       if let style = layer.style, style.supportsRegionalEffects, !style.isChannelBlendingOnly,
@@ -266,8 +267,8 @@ enum PagedCanvasRenderer {
         }
         let geometries = shadows.map { LayerStyleRenderer.DropShadowGeometry($0, style: style, in: d) }
         func appendSupport(_ bounds: IntRect) {
-          styleSupport.append(bounds.clipped(toWidth: d.width, height: d.height))
-          for geometry in geometries { styleSupport.append(geometry.footprint(of: bounds, in: d)) }
+          projectedSupport.append(bounds.clipped(toWidth: d.width, height: d.height))
+          for geometry in geometries { projectedSupport.append(geometry.footprint(of: bounds, in: d)) }
         }
         let matchesCanvas = layer.x == 0 && layer.y == 0
           && source.width == d.width && source.height == d.height
@@ -307,10 +308,18 @@ enum PagedCanvasRenderer {
           return nil
         }
       }
-      if let mask=layer.mask,layer.effectiveMaskProperties.enabled {
-        guard mask.width==d.width,mask.height==d.height,
-          layer.maskCoordinateTransform == .identity,layer.effectiveMaskProperties.feather==0 else {return nil}
-        stored.append(mask.storedTileKeys)
+      if let mask = layer.mask, layer.effectiveMaskProperties.enabled {
+        if layer.effectiveMaskProperties.feather > 0 {
+          if let sampler = try facts.mask(layer) {
+            guard let regions = try sampler.featheredPixelMaskRegions(in: canvas) else { return nil }
+            // These tiles can vary even when all the vector Feather profiles agree.
+            projectedSupport.append(contentsOf: regions)
+          }
+        } else {
+          guard mask.width == d.width, mask.height == d.height,
+            layer.maskCoordinateTransform == .identity else { return nil }
+          stored.append(mask.storedTileKeys)
+        }
       }
       switch layer.content {
       case .raster(let surface):
@@ -329,8 +338,8 @@ enum PagedCanvasRenderer {
       case .text,.shape,.gradientFill,.patternFill:return nil
       }
     }
-    if !styleSupport.isEmpty {
-      let patches = GeometryPatchRegions(width: d.width, height: d.height, rectangles: styleSupport)
+    if !projectedSupport.isEmpty {
+      let patches = GeometryPatchRegions(width: d.width, height: d.height, rectangles: projectedSupport)
       stored.append(AnySequence(patches.lazy.flatMap { rect -> Range<Int> in
         let first = rect.y / side * columns + rect.x / side
         return first..<(first + (rect.width + side - 1) / side)

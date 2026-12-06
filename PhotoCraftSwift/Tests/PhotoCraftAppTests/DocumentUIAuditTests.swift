@@ -10,6 +10,8 @@ final class DocumentUIAuditTests: XCTestCase {
     _ = NSApplication.shared
     let controller = application.controller
     let windows = controller.documentWindows
+    let previousTabPreference = windows.opensAsTabs
+    defer { windows.opensAsTabs = previousTabPreference }
     windows.opensAsTabs = false
     var model = try CraftDocument(width: 128, height: 96)
     let pixels = try Surface(width: 128, height: 96, fill: .white)

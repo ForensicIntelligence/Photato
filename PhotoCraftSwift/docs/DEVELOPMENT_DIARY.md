@@ -1,3 +1,123 @@
+## December 6, 2026 · Masked Exposure and transparency
+
+Normal Exposure now combines the layer mask and opacity before adjusting the image. It also preserves the alpha of transparent layers beneath it. Destructive Exposure rounds after applying the selection’s byte ratio. All tested RGB8 pixels matched Photoshop, and at least 99.95% of RGB16 pixels matched in each of the three comparison groups. Every alpha sample matched in the transparent PSD and PSB tests. [Development record](DEVLOG.md#december-6-2026--combine-exposure-masks-and-layer-opacity-on-the-rgb-working-grid)
+
+## December 6, 2026 · Exposure in RGB8 and RGB16
+
+The original RGB16 Exposure files now match Photoshop’s merged samples in PSD and PSB on Apple Silicon and under Rosetta. Across the broader tests, all 6,656 RGB8 pixels matched. More than 99.87% of the tested RGB16 pixels matched at full adjustment opacity on each architecture. Photato now reopens editable Exposure with the tested RGB profiles and blends normal opacity over opaque pixels on the same working grid. The reduced-opacity files matched every RGB8 pixel and 99.95% of RGB16 pixels. Partial masks still differed in that run. [Development record](DEVLOG.md#december-6-2026--measure-and-implement-integer-exposure)
+
+## December 6, 2026 · HDR Exposure and native test startup
+
+Exposure now preserves negative RGB32 samples. The merged PSD and PSB samples all matched the saved Photoshop reference on Apple Silicon. Rosetta differed by one ULP in 94 of 27,648 samples against the same reference. The RGB16 comparison still failed in that run. The three workflows that crashed in the previous regression passed after Photato's document controller was installed at XCTest startup. The full Apple Silicon run passed 6,492 cases, failed 76 and skipped 15, with no crashes or new failures. The public build is still 1015. [Development record](DEVLOG.md#december-6-2026--start-native-tests-before-appkit-takes-the-controller-and-preserve-signed-exposure)
+
+## December 4–6, 2026 · Zoom stops and the Grayscale working profile
+
+Photato uses the zoom stops measured on a 3000 × 2000 Photoshop document, through 12,800%. Dot Gain 20% is now a named profile in both job interfaces for new Grayscale documents and supported exports. The optimized checks passed on Apple Silicon and under Rosetta. The full Apple Silicon regression recorded 77 failures, down from 102. The release remains at build 1015. [Development record](DEVLOG.md#december-4-2026--match-the-observed-zoom-stops-and-expose-dot-gain-20)
+
+## December 4, 2026 · Flatten CMYK and Lab layers
+
+Eligible 8- and 16-bit CMYK and Lab stacks now flatten their numerical channels over paper. Native tests matched 16 independently saved Photoshop references, including partly transparent layers. The merged PSD and PSB images retained the same values. The native editor, authenticated API and both Actions job routes passed, with 106 focused tests passing on each architecture. The candidate is local while release testing continues. [Development record](DEVLOG.md#december-4-2026--flatten-native-cmyk-and-lab-layers)
+
+## December 4, 2026 · Unchanged edits keep their revision
+
+The idle Layers filter no longer advances the API revision when a request leaves the document unchanged. The opacity and File Info checks cover this behavior. [Development record](DEVLOG.md#december-4-2026--keep-the-revision-on-an-unchanged-edit)
+
+## December 4, 2026 · Layer Comps reference restored
+
+Layer Comps and Global Light tests now find their pinned PSD reference in the relocated checkout. All 16 selected tests passed on both architectures. The reference remains local under its upstream terms. [Development record](DEVLOG.md#december-4-2026--restore-the-local-psd-reference)
+
+## December 4, 2026 · Faster HDR redraw after Flatten
+
+The editor can display a flattened 32-bit Background directly from its stored pixel tiles. Native tests matched 24 saved Photoshop composites and restored the two original layers with Undo. The live diary and product page link to one another, and the Universal download is build 1015. [Development record](DEVLOG.md#december-4-2026--verify-build-1015-and-reuse-the-flattened-background)
+
+## December 4, 2026 · Sharp Drop Shadow pixels
+
+Regional Drop Shadow now uses the same mask rounding as the full render. The tested sharp Multiply shadows over an opaque Background match Photoshop at 8 and 16 bits, including partial transparency, overlap and artwork outside the canvas. The native controls, Undo and authenticated API passed. Reduced Fill, combined masks, soft shadows and the 32-bit blend still need work. [Development record](DEVLOG.md#december-4-2026--match-sharp-drop-shadows-in-rgb8-and-rgb16)
+
+## December 4, 2026 · Faster Flatten over transparency
+
+Flatten Image now adds white and writes the final bit depth in the same tile pass. The native command preserved the original composite and Undo on the tested 8-, 16- and 32-bit Drop Shadow images. The public diary and product page link to one another and identify build 1015. The new Flatten work remains local while the full regression has failures. [Development record](DEVLOG.md#december-4-2026--verify-diary-links-and-speed-up-the-flatten-matte)
+
+## December 4, 2026 · Open PSDs with legacy Drop Shadow
+
+Photato opens and edits the Drop Shadow in files that keep both Photoshop effects records, and in the tested files that only have the older record. The affected Apply Layer Mask files now match Photoshop’s baked layer bounds and pixels. The shadow pixels in the merged previews still need work. [Development record](DEVLOG.md#december-4-2026--open-psds-with-legacy-drop-shadow)
+
+## December 4, 2026 · Apply Layer Mask bounds and painting
+
+Apply Layer Mask now trims the tested RGB layers to their surviving pixels. A layer hidden completely by its mask remains paintable and saves with the empty bounds Photoshop uses. The 42 reference files matched the stored layer and merged image samples in PSD and PSB. A sparse maximum-size canvas retained one pixel, then accepted a new brush mark at the opposite end. [Development record](DEVLOG.md#december-4-2026--apply-layer-mask-bounds-and-painting)
+
+## December 4, 2026 · Flatten at the default canvas size
+
+The default 1200 × 1200 canvas now qualifies for the faster Flatten command. A two-layer RGB32 file with Drop Shadow took 130 ms on Apple Silicon, down from 2.44 seconds. The comparison found no changed samples and Undo restored both layers. The public diary links back to Photato and records build 1015. [Development record](DEVLOG.md#december-4-2026--flatten-at-the-default-canvas-size)
+
+## December 4, 2026 · Apply Layer Mask
+
+Applying a mask that extends past the canvas now keeps the tested composite unchanged through the edit and PSD reopen. All 15 Photoshop references matched the baked alpha and visible layer color at 8, 16 and 32 bits. Their merged PSD and PSB samples also matched on Apple Silicon and under Rosetta. Photato retains the original empty layer padding where Photoshop trims it. [Development record](DEVLOG.md#december-4-2026--apply-an-off-canvas-pixel-mask)
+
+## December 4, 2026 · Faster HDR Flatten and the build 1015 website
+
+Flatten can reuse the finished image for small 32-bit raster documents. The 1100 × 825 Drop Shadow fixture dropped from 1.17 seconds to 89 ms on Apple Silicon. The stored and displayed samples matched, including values outside the normal display range. The website diary links back to Photato, and the Forensic Intelligence homepage now shows the actual build 1015 workspace. [Development record](DEVLOG.md#december-4-2026--build-1015-website-and-faster-hdr-flatten)
+
+## December 4, 2026 · Masked Knockout
+
+RGB16 Knockout now applies pixel masks on the working grid before evaluating Blend If. The Photoshop comparisons cover masks on the clipping base, upper layer and an unclipped layer, including Density, offset and 2.5 px Feather. All 40 tested references matched. [Development record](DEVLOG.md#december-4-2026--pixel-masks-with-knockout-and-blend-if)
+
+## December 4, 2026 · Knockout over a Background
+
+Fixed a Float32 opacity difference when Gray Blend If and Knockout are applied to the base of a clipping stack in a Pass Through group over an opaque Background. All 48 saved Photoshop references matched, including the Normal group and Green and Blue controls. [Development record](DEVLOG.md#december-4-2026--rgb32-knockout-over-a-background)
+
+## December 4, 2026 · Import curved strokes without a preview
+
+Photato reconstructs the original appearance of eligible solid strokes in PhotoCraft projects with no saved preview. The shape stays editable, and Undo restores its initial appearance. The original curve and six additional shapes matched all measured words at 8, 16 and 32 bits on both architectures. [Development record](DEVLOG.md#december-4-2026--reconstruct-missing-photocraft-stroke-previews)
+
+## December 4, 2026 · Nested Smart Object import
+
+Opening a PhotoCraft file with eight embedded Smart Object sources no longer exhausts the import worker's stack. The ninth source returns an error before a document is published. Migrated Arch warps keep their saved curvature. The reread artboard check now verifies the exported PNG itself, and all 1,920 pixels matched independently. [Development record](DEVLOG.md#december-4-2026--nested-smart-object-import-on-cooperative-workers)
+
+## December 4, 2026 · Whole-canvas mask Feather
+
+Adding a one-pixel Feather to a grouped 300,000 × 300,000 image had left the renderer working through the whole canvas. The renderer can now keep the uniform pixels implicit and work on the affected tiles. In the test it used five stored tiles and took 8 ms on Apple Silicon and 10 ms under Rosetta. The whole and regional renders agreed. Three Photoshop references matched all 12,675 tested alpha words on both architectures. [Development record](DEVLOG.md#december-4-2026--whole-canvas-pixel-mask-feather)
+
+## December 4, 2026 · RGB32 Stamp Down on Intel
+
+Three Photoshop files were carrying Apple Silicon preview rounding into a new Stamp Down edit on Intel. The stamp now uses the current Mac's rounding and leaves the saved preview setting in the document. All 18 stamp references matched on both architectures. The native command, Undo and Redo, authenticated API and both ActionJSON routes passed their checks. [Development record](DEVLOG.md#december-4-2026--rgb32-stamp-down-rounding)
+
+## December 4, 2026 · RGB16 Flatten and website verification
+
+Flatten now reuses the full-resolution preview on eligible compact RGB16 raster stacks. The 1100 × 825 drop-shadow fixture took 22 ms, down from 987 ms in build 1015. All 104 selected tests passed on Apple Silicon and under Rosetta. The live site remains on build 1015. Its diary links back to the Photato page, and the site manifest now agrees with the published download and diary. [Issue 8 benchmark](BETA_FEEDBACK_2026-12-03.md#december-4-rgb16-timing-follow-up)
+
+## December 4, 2026 · Knockout and Blend If in clipping masks
+
+Photato now matches all 36 tested Photoshop documents with Normal Knockout and Blend If on the base or upper raster of a clipping mask. The captures cover RGB8, RGB16 and RGB32, both Knockout modes, and the Gray, Green and Blue ranges. Fifteen controls also matched, including the case where the clipped layer is hidden. The existing Blending Options and authenticated API commands share the corrected renderer. [Development record](DEVLOG.md#december-4-2026--knockout-and-blend-if-in-clipping-masks)
+
+## December 4, 2026 · Website navigation
+
+The live diary now has a Back to Photato link. The product page opens step 1015 directly, and older entry links still work. The live site, screenshot and Universal download all correspond to the published build 1015. [Developer diary](https://forensicintelligence.ca/photato/diary.html) [Development record](DEVLOG.md#december-4-2026--photato-website-navigation)
+
+## December 4, 2026 · Faster Flatten Image
+
+Flatten Image now reuses the current preview when it matches a small RGB8 document. In the two-layer shadow tests, the native command took 12 ms at 640 × 480 and 47 ms at 1100 × 825, down from 229 ms and 1.01 s in build 1015. Output pixels matched and Undo restored the layers. The RGB16 fix also preserves baked pixels in saved Photato, PSD and PSB files while restoring the original Camera Raw preview behavior. [Issue 8 and measurements](BETA_FEEDBACK_2026-12-03.md#8-flatten-small-shadowed-images-faster)
+
+## December 4, 2026 · Knockout and Blend If
+
+Normal RGB8, RGB16 and RGB32 layers in the local candidate can use Shallow or Deep Knockout with This Layer and Underlying Layer ranges. All 72 Photoshop reference composites matched byte for byte, including the cases with translucent layers. Build 1015 remains the public release. [Development record](DEVLOG.md#december-4-2026--knockout-and-blend-if)
+
+## December 4, 2026 · Layer visibility redraw
+
+Photato refreshes the whole canvas when toggling a layer changes the compositing rules, even if the layer is outside the canvas. Partial visibility changes still redraw only the affected region when the existing pixels can be reused. The desktop and API use the same behavior. [Development record](DEVLOG.md#december-4-2026--layer-visibility-redraw)
+
+## December 3, 2026 beta follow-up
+
+The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
+
+## 2026-12-06 — Step 1016 — Preserve Exposure coverage and prepare developer handoff
+
+The local Universal checkpoint includes the beta follow-up for floating windows, zoom and resize, default measurements and update checks. Flatten can reuse completed composite work and draws the baked Background directly in the qualified RGB32 path. Exposure now preserves tested transparency and uses measured channel and selection rounding. The handoff records how to run, test, compare and continue the app.
+
+The optimized Apple Silicon regression accounted for 6,587 cases. 6,497 passed, 75 failed, 15 skipped, and 0 were interrupted. The published source and download remain at 1015. Recorded development time is 28d 8h 52m 59s. The estimated desktop workflow parity remains 55%.
+
+[Development record](DEVLOG.md#dev-step-1016) · [Qualification](SOURCE_PUBLICATION_1016.md) · [Developer handoff](../../DEVELOPER_HANDOFF.md)
+
 ## 2026-12-02 — Step 1015 — Improve floating windows, movable previews, and canvas feedback
 
 Photato opens to an empty workspace and opens images in separate windows by default. The option to open documents as tabs is in Settings. Floating images now own their dialogs. Layer Style, filters, Curves, Levels and other live adjustments use movable preview panels. Applied effects appear below their layers and can be opened for editing.
@@ -5247,11 +5367,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1015 -->
+<!-- current-status-step:1016 -->
 
-Floating images now own their dialogs. Live adjustments and filters open in movable panels, canvas previews stay within their panes, and Sky Replacement keeps the last completed preview visible during a drag. The audited UI and API workflows passed 176 regression tests. The estimated Photoshop 2026 desktop workflow parity remains 55%.
+The local build 1016 includes beta fixes and retains Photoshop-matched output in the tested Flatten and Exposure cases. The optimized Apple Silicon regression accounted for 6,587 cases. 6,497 passed, 75 failed, 15 skipped, and 0 were interrupted. Public build 1015 remains available. The estimated Photoshop 2026 desktop workflow parity remains 55%.
 
-[Development record](DEVLOG.md#dev-step-1015) · [Qualification](SOURCE_PUBLICATION_1015.md)
+[Development record](DEVLOG.md#dev-step-1016) · [Qualification](SOURCE_PUBLICATION_1016.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6472,6 +6592,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 1013 | [Add OpenRouter image generation and editing](DEVLOG.md#dev-step-1013) |
 | 2026-12-01 | 1014 | [Extend editable Knockout across RGB blend modes](DEVLOG.md#dev-step-1014) |
 | 2026-12-02 | 1015 | [Improve floating windows, movable previews, and canvas feedback](DEVLOG.md#dev-step-1015) |
+| 2026-12-06 | 1016 | [Preserve Exposure coverage and prepare developer handoff](DEVLOG.md#dev-step-1016) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

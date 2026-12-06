@@ -12,9 +12,11 @@ struct CanvasHost: NSViewRepresentable {
   var selection: IntRect?
   var showRulers: Bool
   var showLayerBounds: Bool
+  var screenMode = DocumentScreenMode.standard
   var activateDocument: () -> Bool = { true }
   func makeNSView(context: Context) -> CraftCanvas { CraftCanvas(store: store) }
   func updateNSView(_ view: CraftCanvas, context: Context) {
+    _ = store.dimensionUnit
     _ = store.eraserMode; _ = store.brushGesture?.eraserMode
     _ = store.brushOptions.paintMode; _ = store.brushGesture?.brush.settings?.paintMode
     _ = store.bucketOptions.clearsAlpha
@@ -22,6 +24,8 @@ struct CanvasHost: NSViewRepresentable {
     _ = store.eyedropperGesture; _ = store.eyedropperResult; _ = store.eyedropperSettings
     _ = store.selectionBorderDrag
     _ = store.transformDraft;_ = store.selectionTransform?.previewPath;_ = store.selectionTransform?.pixelPreview
+    _ = store.selectionTransform?.directLayerPreview
+    _ = store.pendingLayerMoveDisplay
     _ = store.selectionTransform?.vectorPreviews;_ = store.selectedPathChoices;_ = store.pathMarquee
     _ = store.pathWarp?.pathEdit; _ = store.pathWarp?.settings; _ = store.pathWarp?.showGuides
     _ = store.pathWarp?.selectedPoint; _ = store.pathWarp?.pathProjection
@@ -29,6 +33,7 @@ struct CanvasHost: NSViewRepresentable {
     _ = store.shapeGesture; _ = store.frameGesture; _ = store.frameTarget; _ = store.artboardGesture; _ = store.showArtboardNames; _ = store.showArtboardGuides
     view.store = store
     view.activateDocument = activateDocument
+    view.screenMode = screenMode
     view.synchronizeTool()
     view.synchronizeFrameProbe()
     if store.brushGesture == nil && store.cloneDraft == nil { view.drawingEvents.end() }
@@ -552,6 +557,7 @@ struct CanvasHost: NSViewRepresentable {
       size: bounds.size, backingScale: Double(window?.backingScaleFactor ?? 1), zoom: store.zoom,
       pan: store.pan)
   }
+  var screenMode = DocumentScreenMode.standard
   var scale: CGFloat { viewport.scale }
   var imageRect: CGRect { viewport.imageRect }
   func docPoint(_ event: NSEvent) -> CGPoint {
@@ -566,13 +572,15 @@ struct CanvasHost: NSViewRepresentable {
     c.saveGState()
     defer { c.restoreGState() }
     c.clip(to: bounds)
-    NSColor(srgbRed: 0.17, green: 0.17, blue: 0.17, alpha: 1).setFill()
+    let surround = screenMode == .canvasOnly ? 0.0 : (screenMode == .withMenuBar ? 0.5 : 0.17)
+    NSColor(srgbRed: surround, green: surround, blue: surround, alpha: 1).setFill()
     bounds.fill()
     let r = imageRect
     c.saveGState()
-    c.setShadow(
-      offset: CGSize(width: 0, height: 6), blur: 22,
-      color: NSColor.black.withAlphaComponent(0.35).cgColor)
+    if screenMode == .standard {
+      c.setShadow(offset: CGSize(width: 0, height: 6), blur: 22,
+        color: NSColor.black.withAlphaComponent(0.35).cgColor)
+    }
     c.setFillColor(NSColor.white.cgColor)
     c.fill(r)
     c.restoreGState()
@@ -581,7 +589,13 @@ struct CanvasHost: NSViewRepresentable {
     let cell: CGFloat = max(2, 8 * scale)
     checkerboard.draw(in: c, viewport: bounds, imageRect: r, cell: cell,
       backing: CGFloat(window?.backingScaleFactor ?? 1))
-    if store.transformDraft?.selectedPixels == true,
+    if let draft = store.transformDraft, let preview = store.selectionTransform?.directLayerPreview {
+      c.interpolationQuality = viewport.resolvedZoom >= 1 ? .none : .low
+      preview.draw(in: c, imageRect: r, scale: scale, dx: draft.moveOffsetX, dy: draft.moveOffsetY)
+    } else if let move = store.pendingLayerMoveDisplay {
+      c.interpolationQuality = viewport.resolvedZoom >= 1 ? .none : .low
+      move.preview.draw(in: c, imageRect: r, scale: scale, dx: move.dx, dy: move.dy)
+    } else if store.transformDraft?.selectedPixels == true,
        let preview = store.selectionTransform?.pixelPreview,
        preview.documentRegion == nil || preview.documentRegion == viewport.largeCanvasRequest.region {
       let target = preview.documentRegion.map {
@@ -665,7 +679,7 @@ struct CanvasHost: NSViewRepresentable {
       c.stroke(box)
     }
     drawDocumentGuides(in:c)
-    if store.showRulers { drawRulers(in: c, imageRect: r) }
+    if screenMode == .standard && store.showRulers { drawRulers(in: c, imageRect: r) }
   }
   func viewPoint(_ p: CGPoint) -> CGPoint {
     CGPoint(x: imageRect.minX + p.x * scale, y: imageRect.minY + p.y * scale)
@@ -701,7 +715,13 @@ struct CanvasHost: NSViewRepresentable {
     c.setFillColor(NSColor(calibratedWhite: 0.28, alpha: 1).cgColor)
     c.fill(CGRect(x: 0, y: 0, width: bounds.width, height: 18))
     c.fill(CGRect(x: 0, y: 0, width: 18, height: bounds.height))
-    let step = pow(10, floor(log10(max(1, 80 / scale))))
+    let unit = store.dimensionUnit
+    let resolution = store.document.pixelsPerInch
+    let step = unit.rulerSpacing(at: scale, resolution: resolution)
+    func label(_ position: Double) -> String {
+      unit.value(position, original: 1, resolution: resolution).formatted(
+        .number.precision(.fractionLength(0...5)).grouping(.never))
+    }
     let attrs: [NSAttributedString.Key: Any] = [
       .font: NSFont.systemFont(ofSize: 8), .foregroundColor: NSColor.lightGray,
     ]
@@ -714,7 +734,7 @@ struct CanvasHost: NSViewRepresentable {
       c.move(to: CGPoint(x: x, y: 13))
       c.addLine(to: CGPoint(x: x, y: 18))
       c.strokePath()
-      "\(Int(value))".draw(at: CGPoint(x: x + 2, y: 1), withAttributes: attrs)
+      label(value).draw(at: CGPoint(x: x + 2, y: 1), withAttributes: attrs)
     }
     for value in stride(
       from: floor(-r.minY / scale / step) * step, through: (bounds.height - r.minY) / scale,
@@ -727,7 +747,7 @@ struct CanvasHost: NSViewRepresentable {
       c.saveGState()
       c.translateBy(x: 2, y: y + 2)
       c.rotate(by: -.pi / 2)
-      "\(Int(value))".draw(at: .zero, withAttributes: attrs)
+      label(value).draw(at: .zero, withAttributes: attrs)
       c.restoreGState()
     }
   }

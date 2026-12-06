@@ -255,14 +255,24 @@ public enum LayerLayout {
   }
 
   /// Reframe raster storage while preserving the layer's document-space mask.
-  static func trimRasterStorage(_ layer: inout Layer, preservingHiddenRGB: Bool = false) throws {
+  static func trimRasterStorage(_ layer: inout Layer, preservingHiddenRGB: Bool = false,
+    emptyEditingCanvas: (width: Int, height: Int)? = nil) throws {
     guard layer.smartObject == nil, case .raster(let pixels) = layer.content else { return }
     let storedBounds = try preservingHiddenRGB
       ? pixels.matchingBounds { !$0.hasSameBits(as: .clear) }
       : pixels.contentBounds()
-    guard let bounds = storedBounds,
-      bounds != IntRect(x: 0, y: 0, width: pixels.width, height: pixels.height)
-    else { return }
+    guard let bounds = storedBounds else {
+      if let canvas = emptyEditingCanvas {
+        layer.content = .raster(try Surface(width: canvas.width, height: canvas.height,
+          depth: pixels.depth, colorEncoding: pixels.colorEncoding))
+        layer.x = 0
+        layer.y = 0
+        layer.affine = nil
+        layer.retainEmptyRasterRecord()
+      }
+      return
+    }
+    guard bounds != IntRect(x: 0, y: 0, width: pixels.width, height: pixels.height) else { return }
     let old = layer
     layer.content = .raster(try pixels.cropped(to: bounds))
     if let native = old.nativeMode { layer.nativeMode = try native.cropped(to: bounds) }
@@ -278,5 +288,23 @@ public enum LayerLayout {
       layer.maskProperties = properties
     }
     // Vector masks already use document coordinates and need no storage-frame correction.
+  }
+}
+
+extension Layer {
+  package static let emptyRasterRecordTag = "PhER"
+
+  /// Empty Photoshop records use a clear implicit canvas for editing. A paint
+  /// stroke gives the raster samples again, so later exports use ordinary bounds.
+  package var usesEmptyRasterRecord: Bool {
+    guard sourceTags?[Self.emptyRasterRecordTag] == Data([1]), !isBackground, nativeMode == nil, affine == nil,
+      smartObject == nil, sourceProjection == nil, case .raster(let pixels) = content, pixels.tileCount == 0
+    else { return false }
+    return pixels.defaultPixel.hasSameBits(as: .clear)
+  }
+
+  package mutating func retainEmptyRasterRecord() {
+    if sourceTags == nil { sourceTags = [:] }
+    sourceTags?[Self.emptyRasterRecordTag] = Data([1])
   }
 }

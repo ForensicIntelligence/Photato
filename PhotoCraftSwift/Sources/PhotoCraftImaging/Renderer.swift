@@ -111,7 +111,9 @@ public enum Renderer {
   }
 
   /// These aligned raster stacks use the measured integer Normal kernel.
-  static func usesIntegerNormalRasterComposite(_ document: CraftDocument) -> Bool {
+  static func usesIntegerNormalRasterComposite(
+    _ document: CraftDocument, includingRGB16PixelMasks: Bool = false
+  ) -> Bool {
     document.depth != .f32 && document.colorMode == .rgb && document.restrictedMode == nil
       && document.inkMode == nil && document.videoTimeline == nil && document.layers.allSatisfy { layer in
         guard !layer.isGroup, layer.parentID == nil, !layer.isClipped else { return false }
@@ -126,7 +128,11 @@ public enum Renderer {
         if document.depth == .u8 {
           return layer.mask.map { $0.depth == .u8 && layer.maskCoordinateTransform.mapsPixelGrid } ?? true
         }
-        return layer.vectorMask == nil && layer.mask == nil && layer.effectiveMaskProperties == MaskProperties()
+        guard layer.vectorMask == nil else { return false }
+        if layer.mask != nil {
+          return includingRGB16PixelMasks && MaskSampler.usesRGB16RasterWorkingGrid(on: layer)
+        }
+        return layer.effectiveMaskProperties == MaskProperties()
       }
   }
 
@@ -260,6 +266,10 @@ public enum Renderer {
 
   static func compositeIntegerNormalRaster(backdrop: Pixel, source: Pixel, opacity: Float, depth: PixelDepth) -> Pixel {
     if depth == .u8, source.a == 1, opacity == 1 { return source }
+    if depth == .u16 {
+      let weight = NormalLayerComposite.clippingOpacity(opacity, depth: .u16)
+      return NormalLayerComposite.compositeWithRGB16Opacity(backdrop: backdrop, source: source, opacity: weight)
+    }
     return NormalLayerComposite.composite(backdrop: backdrop, source: source, opacity: opacity, depth: depth)
   }
 
@@ -335,6 +345,15 @@ public enum Renderer {
     // layered RGB compositor's mode limits do not apply to printing plates.
     if inputTarget == nil, let ink = d.inkMode { return try ink.surface(region: region) }
     let requested = (region ?? IntRect(x: 0, y: 0, width: d.width, height: d.height)).clipped(toWidth: d.width, height: d.height)
+    if inputTarget == nil, videoTime == nil, !forLayerOutput,
+      requested == IntRect(x: 0, y: 0, width: d.width, height: d.height) {
+      if !preferPaged, let background = RGB32NormalRenderer.fullCanvasBackground(in: d) {
+        return background
+      }
+      if let pixels = singleBakedRGB16Background(in: d), let exact = try pixels.opaqueFloatComposite() {
+        return exact
+      }
+    }
     if requiresFullComposition(d),
       requested != IntRect(x:0,y:0,width:d.width,height:d.height) {
       let full=try compositeValidated(d,inputTarget:inputTarget,videoTime:videoTime)
@@ -376,6 +395,18 @@ public enum Renderer {
     return try compositePrepared(d, region: requested, inputTarget: inputTarget, video: videoTransitions,
       facts:d.width>Surface.maximumDensePixels/d.height ? CompositionFacts(d, vectorViewport: requested):nil,
       forLayerOutput: forLayerOutput)
+  }
+
+  /// A validated, baked Background is already the final RGB16 pixel grid.
+  /// Entering Normal blend arithmetic here would round it to RGB16 working values again.
+  static func singleBakedRGB16Background(in document: CraftDocument) -> Surface? {
+    guard document.depth == .u16, document.colorMode == .rgb, document.modeDescriptor == nil,
+      document.videoTimeline == nil, document.layers.count == 1, let layer = document.layers.first,
+      layer.isBackground, layer.visible, layer.importedSmartAppearance == nil,
+      FlattenPreparation.preservesBakedRGB16Samples(layer),
+      case .raster(let pixels) = layer.content, pixels.depth == .u16
+    else { return nil }
+    return pixels
   }
 
   private static func opaqueRawComposite(_ document: CraftDocument) throws -> Surface? {
@@ -466,6 +497,10 @@ public enum Renderer {
     let emptySample = forLayerOutput || useNormalStack ? RGB32NormalRenderer.transparentWhite : .clear
     var output = try emptyCanvas(d, fill: emptySample)
     guard region.width > 0, region.height > 0 else { return output }
+    if !forLayerOutput, inputTarget == nil, videoTransitions == nil,
+      let pixels = singleBakedRGB16Background(in: d) {
+      return try output.compositingPixels(in: region) { x, y, _ in pixels.pixel(x: x, y: y) }
+    }
     if useNormalStack {
       let cache = GroupRenderCache(inputTarget: inputTarget, region: region, video: videoTransitions,
         facts: facts, knockoutActive: activeKnockout)
@@ -542,7 +577,7 @@ public enum Renderer {
   {
     let region = (region ?? IntRect(x: 0, y: 0, width: d.width, height: d.height))
       .clipped(toWidth: d.width, height: d.height)
-    let integerNormalRaster = usesIntegerNormalRasterComposite(d)
+    let integerNormalRaster = usesIntegerNormalRasterComposite(d, includingRGB16PixelMasks: true)
     var output = backdrop
     for layer in layers where layer.visible && (layer.opacity > 0 || {if case .adjustment(.source)=layer.content{return true};return false}()) {
       try Task.checkCancellation()
@@ -579,6 +614,26 @@ public enum Renderer {
       && t.tx == t.tx.rounded() && t.ty == t.ty.rounded() && (feather == 0 || feather == 2.5)
   }
 
+  static func flatRasterMask(_ layer: Layer, in document: CraftDocument, region: IntRect,
+    facts: CompositionFacts?, usesRGB16WorkingGrid: Bool) throws -> LayerMaskSampler? {
+    guard layer.mask != nil || layer.vectorMask != nil else { return nil }
+    if usesRGB16WorkingGrid, layer.mask?.depth == .u16 {
+      return try LayerMaskSampler.make(layer: layer, document: document, pixelRegion: region,
+        vectorViewport: nil, usesRGB16RasterMath: true)
+    }
+    return try facts.map { try $0.mask(layer, region: region) }
+      ?? LayerMaskSampler.make(layer: layer, document: document, pixelRegion: region)
+  }
+
+  static func maskedRasterAlpha(_ alpha: Float, coverage: Float, usesRGB16WorkingGrid: Bool,
+    quantizesRGB8Mask: Bool) -> Float {
+    if usesRGB16WorkingGrid {
+      return NormalLayerComposite.applyClippedPixelMask(coverage, to: alpha, depth: .u16)
+    }
+    // The aligned RGB8 path rounds its mask before multiplying raw transparency.
+    return alpha * (quantizesRGB8Mask ? PixelDepth.u8.quantize(coverage) : coverage)
+  }
+
   // A style composites isolated content through compositeFlat again. Keep the
   // stack frame for ordinary pixels off that recursive dispatch path.
   @inline(never)
@@ -586,15 +641,8 @@ public enum Renderer {
     _ layer: Layer, in d: CraftDocument, over backdrop: consuming Surface,
     region: IntRect, facts: CompositionFacts?, integerNormalRaster: Bool, rgb16Opacity: Int?
   ) throws -> Surface {
-    let mask: LayerMaskSampler? = if layer.mask == nil && layer.vectorMask == nil {
-      nil
-    } else if rgb16Opacity != nil {
-      try LayerMaskSampler.make(layer: layer, document: d, pixelRegion: region,
-        vectorViewport: nil, usesRGB16RasterMath: true)
-    } else {
-      try facts.map { try $0.mask(layer, region: region) }
-        ?? LayerMaskSampler.make(layer: layer, document: d, pixelRegion: region)
-    }
+    let mask = try flatRasterMask(layer, in: d, region: region, facts: facts,
+      usesRGB16WorkingGrid: rgb16Opacity != nil || (integerNormalRaster && d.depth == .u16))
     return try compositeFlatPixels(layer, in: d, over: consume backdrop, region: region, mask: mask,
       patternPreparation: facts?.patternPreparation, integerNormalRaster: integerNormalRaster, rgb16Opacity: rgb16Opacity)
   }
@@ -621,14 +669,14 @@ public enum Renderer {
       let blendIf: BlendIfRenderer? = if let style = layer.style, let settings = style.blendIf, !settings.isDefault {
         BlendIfRenderer(settings, depth: d.depth, opacity: layer.opacity, fill: style.fillOpacity)
       } else { nil }
-      if d.depth == .f32,case .colorLookup(let settings)=adjustment,settings.interpolation == .tetrahedral {
-        let transfer=try ColorLookupTransfer(settings,depth:.f32)
+      if let evaluateLinear = try adjustment.linearToneEvaluator(depth: d.depth) {
         for y in region.y..<region.y+region.height {
           try Task.checkCancellation()
           for x in region.x..<region.x+region.width {
             let amount=unit(layer.opacity*(mask?.coverage(x:Double(x)+0.5,y:Double(y)+0.5) ?? 1))
             if amount==0{continue}
-            let before=output.linearPixel(x:x,y:y),after=transfer.applyLinear(before,x:x,y:y)
+            let before = output.linearPixel(x: x, y: y)
+            let after = evaluateLinear(before, x, y)
             if let blendIf {
               if let mixed = blendIf.adjust(after, over: before, mode: layer.blendMode,
                 mask: mask?.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5) ?? 1) {
@@ -650,8 +698,11 @@ public enum Renderer {
       if case .modern(let settings)=adjustment,settings.needsNeighborhood {
         let developed=try settings.neighborhood(output)
         evaluate={_,x,y in developed.pixel(x:x,y:y)}
-      } else {evaluate=try adjustment.spatialEvaluator(depth:d.depth, pixelCount:region.width * region.height)}
+      } else {evaluate=try adjustment.spatialEvaluator(in:d, pixelCount:region.width * region.height)}
       let documentTone = adjustment.usesDocumentToneSpace
+      let exposureOpacity: Int? = if layer.blendMode == .normal, adjustment.integerExposure(in: d) != nil {
+        NormalLayerComposite.clippingOpacity(layer.opacity, depth: d.depth)
+      } else { nil }
       output = try (consume output).compositingPixels(in: region) { x, y, b in
         let m = mask?.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5) ?? 1
         let amount = unit(layer.opacity * m)
@@ -664,6 +715,13 @@ public enum Renderer {
           guard let mixed = blendIf.adjust(edited, over: before, mode: layer.blendMode, mask: m) else { return nil }
           guard mixed.isFinite else { throw CraftError.invalid("Adjustment result exceeds the floating-point range.") }
           return linear ? SRGBTransfer.encoded(mixed) : mixed
+        }
+        if let exposureOpacity {
+          // Combine the mask and opacity on the working grid before blending the tone change.
+          let coverage = m == 1 ? exposureOpacity
+            : NormalLayerComposite.clippingAlpha(m, opacity: exposureOpacity, depth: d.depth)
+          return NormalLayerComposite.mixTone(before: b, after: p, weight: coverage,
+            denominator: d.depth == .u8 ? 255 : 32_768, depth: d.depth)
         }
         if documentTone, layer.blendMode == .normal {
           let mixed = LevelsTransfer.mix(b, with: p, coverage: amount, depth: d.depth)
@@ -803,6 +861,7 @@ public enum Renderer {
     if d.depth != .f32 {
       let area = IntRect(x: x0, y: y0, width: x1-x0, height: y1-y0)
       let quantizePixelMask = integerNormalRaster && d.depth == .u8 && layer.vectorMask?.enabled != true
+      let usesRGB16WorkingGrid = rgb16Opacity != nil || (integerNormalRaster && d.depth == .u16)
       let shapeOpacity: Int? = if d.depth == .u8, d.colorMode == .rgb,
         layer.shape != nil, mask == nil, layer.clipped != true, layer.style == nil, layer.blendMode == .normal {
         Int((layer.opacity * 255).rounded())
@@ -811,13 +870,8 @@ public enum Renderer {
         var p = surface.pixel(x: x - ox, y: y - oy)
         if let mask {
           let coverage = mask.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5)
-          // Photoshop rounds the prepared RGB8 pixel mask before multiplying
-          // by raw raster transparency.
-          if rgb16Opacity != nil {
-            p.a = NormalLayerComposite.applyClippedPixelMask(coverage, to: p.a, depth: .u16)
-          } else {
-            p.a *= quantizePixelMask ? PixelDepth.u8.quantize(coverage) : coverage
-          }
+          p.a = maskedRasterAlpha(p.a, coverage: coverage, usesRGB16WorkingGrid: usesRGB16WorkingGrid,
+            quantizesRGB8Mask: quantizePixelMask)
         }
         guard p.a > 0 else { return nil }
         if let rgb16Opacity {

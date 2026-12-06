@@ -23,7 +23,7 @@ enum RGB32HierarchyRenderer {
   static func composite(_ document: CraftDocument, region: IntRect, facts: CompositionFacts? = nil,
     emptySample: Pixel = .clear) throws -> Surface?
   {
-    guard !document.hasArtboards && !document.hasFrames, !document.layers.contains(where: { $0.style != nil && $0.style?.isChannelBlendingOnly != true }), document.depth == .f32,
+    guard !document.hasArtboards, !document.hasFrames, document.depth == .f32,
       var nodes = try nodes(document.children(of: nil), document: document, region: region,
         facts: facts, initialBackdrop: .empty)
     else { return nil }
@@ -100,7 +100,8 @@ enum RGB32HierarchyRenderer {
   private static func groupNode(
     _ layer: Layer, document: CraftDocument, region: IntRect, facts: CompositionFacts?, backdrop: Backdrop
   ) throws -> Node? {
-    guard layer.affine == nil && layer.blendMode == .normal else { return nil }
+    guard layer.affine == nil, layer.blendMode == .normal,
+      layer.style?.isChannelBlendingOnly != false else { return nil }
     let mask = try preparedMask(layer, document: document, region: region, facts: facts)
     let initialBackdrop = layer.group?.passThrough == true ? backdrop : .empty
     guard let children = try nodes(document.children(of: layer.id), document: document, region: region,
@@ -127,7 +128,8 @@ enum RGB32HierarchyRenderer {
   private static func rasterNode(
     _ layer: Layer, document: CraftDocument, region: IntRect, facts: CompositionFacts?
   ) throws -> Node? {
-    guard layer.affine == nil && layer.blendMode == .normal else { return nil }
+    guard layer.affine == nil, layer.blendMode == .normal,
+      layer.style?.isChannelBlendingOnly != false else { return nil }
     let mask = try preparedMask(layer, document: document, region: region, facts: facts)
     guard case .raster(let surface) = layer.content else { return nil }
     let opaque = try facts.map { try $0.opaqueBase(layer) } ?? RGB32NormalRenderer.hasOpaqueBase(layer, document: document)

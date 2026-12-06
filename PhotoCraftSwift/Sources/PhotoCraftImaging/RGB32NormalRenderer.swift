@@ -38,6 +38,19 @@ enum RGB32NormalRenderer {
     let maskedLayers: Set<UUID>
   }
 
+  /// A validated opaque Background seeds the entire RGB32 Normal composite.
+  /// When its pixels already use linear Float32 storage, the full render can
+  /// share those tiles without repeating the copy after Flatten Image.
+  static func fullCanvasBackground(in document: CraftDocument) -> Surface? {
+    guard document.depth == .f32, document.colorMode == .rgb, document.modeDescriptor == nil,
+      document.inkMode == nil, document.restrictedMode == nil, document.videoTimeline == nil,
+      document.layers.count == 1, let layer = document.layers.first,
+      layer.isBackground, layer.visible, layer.importedSmartAppearance == nil,
+      case .raster(let pixels) = layer.content, pixels.depth == .f32,
+      pixels.colorEncoding == .linearRGB else { return nil }
+    return pixels
+  }
+
   static func supportsLayerOutput(_ document: CraftDocument) -> Bool {
     guard document.depth == .f32 else { return false }
     return document.layers.allSatisfy { layer in
@@ -60,22 +73,41 @@ enum RGB32NormalRenderer {
       && transform.tx.rounded(.towardZero) == transform.tx && transform.ty.rounded(.towardZero) == transform.ty
   }
 
-  static func composite(_ document: CraftDocument, over backdrop: Surface, region: IntRect,
-    facts: CompositionFacts? = nil, forLayerOutput: Bool = false,
-    alphaFacts: AlphaFacts? = nil) throws -> Surface?
-  {
-    guard !document.layers.contains(where: { $0.style != nil && $0.style?.isChannelBlendingOnly != true }), document.depth == .f32,
+  private static func normalRasterLayers(_ document: CraftDocument) -> [Layer]? {
+    guard document.depth == .f32,
+      !document.layers.contains(where: { $0.style != nil && $0.style?.isChannelBlendingOnly != true }),
       !document.layers.contains(where: { $0.isGroup || $0.parentID != nil || $0.isClipped })
     else { return nil }
+    let layers = document.layers.filter { $0.visible && $0.opacity > 0 && $0.style?.restrictedChannels?.count != 3 }
+    return layers.allSatisfy { layer in
+      guard case .raster = layer.content else { return false }
+      return layer.affine == nil && layer.blendMode == .normal
+    } ? layers : nil
+  }
+
+  static func preservesOutsideVisibilityRegion(from old: CraftDocument, to new: CraftDocument) -> Bool {
+    switch (normalRasterLayers(old), normalRasterLayers(new)) {
+    case (nil, nil): return true
+    case let (before?, after?):
+      guard usesWhitePadding(old) == usesWhitePadding(new),
+        Arithmetic.observed(in: old) == Arithmetic.observed(in: new)
+      else { return false }
+      // Seeding and opacity proofs depend on the whole stack. A retained
+      // layer above a changed one may use different math outside its bounds.
+      let prefix = zip(before, after).prefix { $0.id == $1.id }.count
+      let beforeSuffix = Set(before.dropFirst(prefix).map(\.id))
+      return after.dropFirst(prefix).allSatisfy { !beforeSuffix.contains($0.id) }
+    default: return false
+    }
+  }
+
+  static func composite(_ document: CraftDocument, over backdrop: Surface, region: IntRect,
+    facts: CompositionFacts? = nil, forLayerOutput: Bool = false,
+    alphaFacts: AlphaFacts? = nil
+  ) throws -> Surface? {
+    guard let layers = normalRasterLayers(document) else { return nil }
     let writesLayer = forLayerOutput && supportsLayerOutput(document)
     let arithmetic = Arithmetic.observed(in: document) ?? .platform
-    let layers = document.layers.filter { $0.visible && $0.opacity > 0 && $0.style?.restrictedChannels?.count != 3 }
-    guard
-      layers.allSatisfy({ layer in
-        guard case .raster = layer.content else { return false }
-        return layer.affine == nil && layer.blendMode == .normal
-      })
-    else { return nil }
     var output = try usesWhitePadding(document)
       ? Renderer.emptyCanvas(document, fill: transparentWhite) : backdrop
     let opaqueBase: Bool

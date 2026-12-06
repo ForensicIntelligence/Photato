@@ -39,6 +39,8 @@ extension ClassicAdjustment {
   static var apiCapabilities: [String: Any] {
     ["commands":["adjustment.create","adjustment.set","adjustment.apply"],"schema":apiSchema,"pixelInvert":["command":"adjustment.apply","adjustment":pixelInvertSchema,"behavior":"Destructive RGB pixel inversion, selection-aware, no added layer, shared native CommandI and one Undo. Channels use channel.edit invert; masks/components retain their explicit operations. Complete Photoshop profile/HDR/output parity remains open."],
       "defaults":Kind.allCases.map { Self($0).apiObject },
+      "integerExposure": "RGB8 and RGB16 Exposure uses the document working grid. Normal adjustment layers combine the mask and opacity and preserve backdrop alpha. Destructive edits use the selection byte ratio.",
+      "hdrExposure": "RGB32 Exposure adjusts stored linear samples with a signed gamma curve. Eligible native, API, and Actions paths share the same transfer.",
       "units":"Exposure uses EV, normalized linear Offset and Gamma Correction; the other kinds use integer percentages. Mixer rows: Red, Green, Blue outputs; columns: Red, Green, Blue inputs, Constant. Selective Color rows: Reds, Yellows, Greens, Cyans, Blues, Magentas, Whites, Neutrals, Blacks; columns: Cyan, Magenta, Yellow, Black. Colors are opaque normalized RGB.",
       "persistence":"Native17 retains existing classic values/masks; complete Exposure requires Native67. Set replaces all settings of the existing kind; unspecified values use defaults. Apply bakes selected pixels as one Undo transaction.",
       "limitations":"RGB composite targets only. PhotoCraft approximation; Photoshop exact transfer, skin protection, Auto and full preset libraries are unqualified."]
@@ -65,13 +67,14 @@ extension AutomationCommand {
     }
     if let object=raw.jsonValue as? [String:Any],let kind=object["kind"] as? String,ModernAdjustment.Kind(rawValue:kind) != nil {return try modernAdjustmentCommand(document:document,raw:object)}
     if let object=raw.jsonValue as? [String:Any],object["kind"] as? String == "source" {return try sourceAdjustmentCommand(document:document,raw:object)}
-    let value = try ClassicAdjustment.decodeAPI(raw.jsonValue)
+    var value = try ClassicAdjustment.decodeAPI(raw.jsonValue)
     if name == "adjustment.create" {
       return .addLayer(try value.layer(in:document,name: parameters["name"] == nil ? nil : string("name")))
     }
     guard let id = UUID(uuidString:try string("layerID")), let layer = document.layers.first(where: { $0.id == id }) else { throw AutomationFailure(status:404,message:"Layer not found.") }
     if name == "adjustment.set" {
       guard case .adjustment(.classic(let old)) = layer.content, old.kind == value.kind else { throw AutomationFailure(status:422,message:"Adjustment type does not match the layer.") }
+      value.exposureSettings?.legacyPhotoCraftCurve = old.exposureSettings?.legacyPhotoCraftCurve
       return .replaceContent(id,.adjustment(.classic(value)))
     }
     guard case .raster = layer.content, layer.smartObject == nil else { throw AutomationFailure(status:422,message:"Apply requires an ordinary pixel layer.") }

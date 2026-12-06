@@ -135,7 +135,8 @@ public struct LayerStyle: Codable, Equatable, Sendable {
   }
   public func supportsBlendIf(on layer: Layer, in document: CraftDocument) -> Bool {
     guard document.colorMode == .rgb, document.inkMode == nil, document.restrictedMode == nil,
-      knockout == nil, !hasEffects, layer.group?.passThrough != true else { return false }
+      (knockout == nil || layer.blendMode == .normal),
+      !hasEffects, layer.group?.passThrough != true else { return false }
     let coversClippingBase: Bool
     switch layer.content {
     case .adjustment(.source): return false
@@ -152,7 +153,8 @@ public struct LayerStyle: Codable, Equatable, Sendable {
   public func supportsKnockout(on layer: Layer, in document: CraftDocument) -> Bool {
     guard document.colorMode == .rgb, document.inkMode == nil, document.restrictedMode == nil,
       !layer.isBackground, LayerKnockout.blendModes(depth: document.depth).contains(layer.blendMode),
-      !hasEffects, blendIf?.isDefault != false else { return false }
+      !hasEffects, (blendIf?.isDefault != false || layer.blendMode == .normal)
+    else { return false }
     switch layer.content {
     case .raster, .text, .shape, .fill, .gradientFill: return true
     default: return false

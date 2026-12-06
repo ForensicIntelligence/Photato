@@ -63,7 +63,8 @@ struct AdobeExposureEdit: Sendable {
       guard let n=raw as? NSNumber,CFGetTypeID(n) != CFBooleanGetTypeID(),n.doubleValue.isFinite,Float(n.doubleValue).isFinite else { throw AdobeAPIError.invalid("Invalid Exposure number.") }
       return Float(n.doubleValue)
     }
-    let settings = try ExposureAdjustment(exposure:number("exposureValue",previous.exposure),offset:number("offset",previous.offset),gammaCorrection:number("gammaCorrection",previous.gammaCorrection))
+    var settings = try ExposureAdjustment(exposure:number("exposureValue",previous.exposure),offset:number("offset",previous.offset),gammaCorrection:number("gammaCorrection",previous.gammaCorrection))
+    settings.legacyPhotoCraftCurve = previous.legacyPhotoCraftCurve
     try settings.validate()
     let id: UUID
     if let existing {

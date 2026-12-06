@@ -56,7 +56,7 @@ final class BlankVideoLayerTests:XCTestCase {
     try h.withMenus{app,menu in
       let item=try XCTUnwrap(h.allItems(menu).first{$0.identifier?.rawValue=="Layer > Video Layers > New Blank Video Layer"})
       XCTAssertEqual(item.action,#selector(AppDelegate.newBlankVideoLayer));XCTAssertEqual(item.keyEquivalent,"")
-      XCTAssertTrue(app.responds(to:item.action!));XCTAssertEqual(AutomationCommand.definitions.count,267)
+      XCTAssertTrue(app.responds(to:item.action!));XCTAssertEqual(AutomationCommand.definitions.count,AutomationTests.expectedCommandCount)
     }
     let s=EditorStore(document:try CraftDocument(width:12,height:8));defer{s.renderTask?.cancel()}
     XCTAssertFalse(s.canCreateBlankVideoLayer);let noTimeline=s.document;s.createBlankVideoLayer();XCTAssertEqual(s.document,noTimeline)

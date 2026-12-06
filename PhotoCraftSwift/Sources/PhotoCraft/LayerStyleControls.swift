@@ -401,7 +401,7 @@ struct LayerStyleSheet: View {
             } else { Text("Choose Add Effect to style this layer.").foregroundStyle(.secondary) }
             }
           }.padding(.trailing, 8)
-        }.frame(width: 400, height: 330)
+        }.frame(width: 400).frame(minHeight: 140, idealHeight: 330, maxHeight: .infinity)
       }
       }
       if let validationError { Text(validationError).foregroundStyle(.red).font(.caption) }

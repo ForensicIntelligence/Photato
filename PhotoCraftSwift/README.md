@@ -1,4 +1,6 @@
-**[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md)
+**[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md) · [Developer handoff](../DEVELOPER_HANDOFF.md)
+
+**Local handoff 1016.** Source, regression evidence, and the matching Universal preview are on the handoff branch. [Qualification](docs/SOURCE_PUBLICATION_1016.md)
 
 **Source checkpoint 1010.** Match RGB32 Blend If composites on Normal layers. [Qualification](docs/SOURCE_PUBLICATION_1010.md).
 

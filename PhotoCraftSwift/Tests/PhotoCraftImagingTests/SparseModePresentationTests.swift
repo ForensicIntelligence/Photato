@@ -42,10 +42,21 @@ final class SparseModePresentationTests: XCTestCase {
     var changed=d;try DocumentModeInput.command(request,in:d).apply(to:&changed)
     XCTAssertEqual(changed.colorMode,.grayscale);XCTAssertLessThan(changed.estimatedBytes,2_000_000)
   }
-  func testDenseInterchangeLimitsRejectBeforeAllocating() throws {
-    let d=try DocumentCreation.blank(width:300000,height:300000,depth:.u16,mode:.cmyk)
-    XCTAssertThrowsError(try PSDModeStorage.validateExport(d))
-    XCTAssertThrowsError(try TIFFModeStorage.write(try Renderer.composite(d),document:d,resolution:72,depth:.u16,metadata:nil,options:.init()))
-    XCTAssertThrowsError(try ColorProfileInput.command(.init(.assign,profile:try XCTUnwrap(d.modeDescriptor?.profile)),in:d))
+  func testMaximumComponentCanvasKeepsSparseProfileAssignmentAndEnforcesExportLimits() throws {
+    let source = try DocumentCreation.blank(width: 300_000, height: 300_000, depth: .u16, mode: .cmyk)
+    XCTAssertNoThrow(try PSDModeStorage.validateExport(source))
+    XCTAssertThrowsError(try PSDCodec.writeRasterLayers(source, format: .psd))
+    let display = try Renderer.composite(source)
+    XCTAssertThrowsError(try TIFFModeStorage.write(display, document: source, resolution: 72,
+      depth: .u16, metadata: nil, options: .init()))
+
+    let native = try XCTUnwrap(source.layers.first?.nativeMode)
+    var request = ColorProfileRequest(.assign, profile: native.profile)
+    request.removeProfile = true
+    var result = source
+    try ColorProfileInput.command(request, in: source).apply(to: &result)
+    XCTAssertEqual(result.profileIsUntagged, true)
+    XCTAssertEqual(result.layers[0].nativeMode, native)
+    XCTAssertLessThan(result.estimatedBytes, 2_000_000)
   }
 }

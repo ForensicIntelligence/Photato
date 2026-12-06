@@ -19,7 +19,7 @@ public struct FlattenImageEdit: Sendable {
     if document.animation != nil || document.videoTimeline != nil { return "Flattening every frame and retained Timeline source needs temporal composition. Create a still copy first." }
     if document.inkMode != nil || document.restrictedMode != nil { return "Indexed, Bitmap and ink-mode flattening require their palette/plate composition workflow." }
     if document.layers.count == 1, document.layers[0].isBackground { return "The image already has a single Background layer." }
-    if document.modeDescriptor != nil {
+    if document.modeDescriptor != nil, document.retainedProcessLayers == nil {
       guard document.layers.count == 1, let layer = document.layers.first,
         layer.nativeMode != nil, case .raster = layer.content,
         layer.visible, layer.opacity == 1, layer.blendMode == .normal,

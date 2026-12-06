@@ -119,7 +119,7 @@ struct CanvasRenderRequest: Sendable {
   var flattenImageConfirmationID: UUID?
   @ObservationIgnored var flattenImageAlert: NSAlert?
   @ObservationIgnored var flattenImageConfirmation: (@MainActor (FlattenImageRequest) -> Bool)?
-  @ObservationIgnored var flattenImagePreparation: @Sendable (CraftDocument) throws -> Command = FlattenPreparation.command
+  @ObservationIgnored var flattenImagePreparation: (@Sendable (CraftDocument) throws -> Command)?
   var confirmingLayerDeletion = false
   @ObservationIgnored var layerDeletionConfirmation:
     ((LayerDeletionRequest) -> LayerDeletionChoice)?
@@ -192,6 +192,7 @@ struct CanvasRenderRequest: Sendable {
   var canvasRasterPreview: CanvasRasterPreview?
   @ObservationIgnored var ordinaryCanvasImage = false
   var image: CGImage? { didSet { canvasRasterPreview = nil; ordinaryCanvasImage = false } }
+  var pendingLayerMoveDisplay: (preview: DirectLayerMovePreview, dx: Int, dy: Int)?
   var surface: Surface? { didSet { channelCompositeRevision = UUID() } }
   var patternCanvasPreview: PatternCanvasPreview?
   var rasterViewportPreview: RasterViewportPreview?
@@ -771,7 +772,12 @@ struct CanvasRenderRequest: Sendable {
       }
       if !coalescingChanges || !coalescedDirty { onChange?(.changeDone) }
       if coalescingChanges { coalescedDirty = true }
-      render()
+      let visibilityUpdate: Bool
+      switch command {
+      case .visibility, .layerVisibility: visibilityUpdate = true
+      default: visibilityUpdate = false
+      }
+      render(isLayerVisibilityUpdate: visibilityUpdate)
       status = command.label
     }
   }
@@ -854,7 +860,11 @@ struct CanvasRenderRequest: Sendable {
       return false
     }
   }
-  func render(isAnimationPlayback: Bool = false, startWorkerImmediately: Bool = false) {
+  @ObservationIgnored private var alternateLayerVisibilitySnapshot: RenderSnapshot?
+
+  func render(isAnimationPlayback: Bool = false, startWorkerImmediately: Bool = false,
+    isLayerVisibilityUpdate: Bool = false
+  ) {
     if let selectionTransform { selectionTransform.setTransformViewport(transformViewportRequest) }
     validatePathIsolation()
     layerContentFilter.refreshIfNeeded(in: self)
@@ -936,6 +946,10 @@ struct CanvasRenderRequest: Sendable {
       && (modeVisibility == nil || modeVisibility?.count == doc.colorMode.componentCount)
       && (inkVisibility == nil || inkVisibility?.count == doc.inkChannelTargets.count)
     let previous = renderSnapshot
+    let cachesVisibility = isLayerVisibilityUpdate && ordinaryCanvasImage
+      && document.width <= 1_048_576 / document.height
+    if !cachesVisibility { alternateLayerVisibilitySnapshot = nil }
+    let visibilitySnapshot = alternateLayerVisibilitySnapshot
     let interactiveBrush: InteractiveBrushPreview?
     switch painting {
     case .stroke?, .maskStroke?, .adjustmentBrush?: interactiveBrush = interactiveBrushPreview
@@ -957,7 +971,7 @@ struct CanvasRenderRequest: Sendable {
     switch painting { case .stroke?, .maskStroke?, .adjustmentBrush?: stableBrushCoverage = true; default: stableBrushCoverage = false }
     // Preserve only a previously published contour for this exact immutable
     // coverage/view during ordinary painting. Other contexts invalidate eagerly.
-    if !(stableBrushCoverage && selectionTool == nil && paintTools == nil
+    if !((stableBrushCoverage || isLayerVisibilityUpdate) && selectionTool == nil && paintTools == nil
       && sourceOutline.map { next in selectionPathRequest?.sharesSource(with: next) == true } == true) {
       selectionPath = nil; selectionPathRequest = nil
     }
@@ -1077,7 +1091,8 @@ struct CanvasRenderRequest: Sendable {
             preview = try regionalPreview.imageSamples(presentation, channels: channelView)
           }
         } else {
-          let full = try brushSnapshot ?? retouchSnapshot ?? Renderer.render(displayDocument, reusing: previous)
+          let full = try brushSnapshot ?? retouchSnapshot ??
+            Renderer.renderVisibility(displayDocument, reusing: previous, alternate: visibilitySnapshot)
           snapshot = full
           let composite: Surface
           if proofComposite, let onionSource {
@@ -1146,6 +1161,9 @@ struct CanvasRenderRequest: Sendable {
         let pair = try await withTaskCancellationHandler(
           operation: { try await worker.value }, onCancel: { worker.cancel() })
         guard !Task.isCancelled, let self, self.revision == request else { return }
+        if cachesVisibility, ordinaryDisplay, previous?.document != pair.0?.document {
+          self.alternateLayerVisibilitySnapshot = previous
+        }
         self.renderSnapshot = pair.0
         self.renderSnapshotSourceGeneration = unchangedRenderSource
         self.patternCanvasPreview = pair.9
@@ -1154,6 +1172,7 @@ struct CanvasRenderRequest: Sendable {
         self.image = pair.1
         self.canvasRasterPreview = pair.6
         self.ordinaryCanvasImage = ordinaryDisplay
+        self.pendingLayerMoveDisplay = nil
         self.canvasFrameTrace?.prepared(frameTraceToken, worker: pair.8)
         if !brushPoints.isEmpty {
           self.brushPreviewFrameCount += 1
@@ -1181,6 +1200,7 @@ struct CanvasRenderRequest: Sendable {
       } catch is CancellationError {} catch {
         guard !Task.isCancelled, let self, self.revision == request else { return }
         self.error = error.localizedDescription
+        self.pendingLayerMoveDisplay = nil
         self.rendering = false
       }
     }

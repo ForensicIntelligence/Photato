@@ -41,11 +41,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1015 -->
+<!-- current-status-step:1016 -->
 
-Floating images now own their dialogs. Live adjustments and filters open in movable panels, canvas previews stay within their panes, and Sky Replacement keeps the last completed preview visible during a drag. The audited UI and API workflows passed 176 regression tests. The estimated Photoshop 2026 desktop workflow parity remains 55%.
+The local build 1016 includes beta fixes and retains Photoshop-matched output in the tested Flatten and Exposure cases. The optimized Apple Silicon regression accounted for 6,587 cases. 6,497 passed, 75 failed, 15 skipped, and 0 were interrupted. Public build 1015 remains available. The estimated Photoshop 2026 desktop workflow parity remains 55%.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1015) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1015.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1016) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1016.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1266,5 +1266,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-01 | 1013 | [Add OpenRouter image generation and editing](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1013) |
 | 2026-12-01 | 1014 | [Extend editable Knockout across RGB blend modes](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1014) |
 | 2026-12-02 | 1015 | [Improve floating windows, movable previews, and canvas feedback](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1015) |
+| 2026-12-06 | 1016 | [Preserve Exposure coverage and prepare developer handoff](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1016) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

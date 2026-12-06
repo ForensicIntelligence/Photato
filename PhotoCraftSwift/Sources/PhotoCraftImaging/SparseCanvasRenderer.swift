@@ -43,6 +43,7 @@ enum SparseCanvasRenderer {
       if case .raster = $0.content { return $0.blendMode == .normal }; return false
     }
     let whitePadding = linearNormal && RGB32NormalRenderer.usesWhitePadding(d)
+    let integerNormalRaster = Renderer.usesIntegerNormalRasterComposite(d, includingRGB16PixelMasks: true)
     // An ordinary unfiltered Smart Object draws its validated raster cache.
     // Its retained source metadata does not change pointwise pixel composition.
     // PDF sources retain their independent preparation path.
@@ -62,11 +63,19 @@ enum SparseCanvasRenderer {
       let encodedMask = mask.colorEncoding == .linearRGB
         ? try mask.mappedStoredSamples(encoding:.sRGB) { SRGBTransfer.encoded($0) } : mask
       let numeric=try encodedMask.floatingStorageView().interpretingSamples(as:source.colorEncoding)
-      return try source.combiningStoredSamples(with:numeric) {pixel,mask in
-        var coverage=unit(mask.r)
-        if properties.inverted {coverage=1-coverage}
-        if properties.density != 1 {coverage=1-properties.density*(1-coverage)}
-        var pixel=pixel;pixel.a *= coverage;return pixel
+      let integer16 = integerNormalRaster && d.depth == .u16
+      let roundsDensity = integer16 && mask.depth == .u16
+      return try source.combiningStoredSamples(with: numeric) { pixel, sample in
+        var coverage = unit(sample.r)
+        if properties.inverted { coverage = 1 - coverage }
+        if properties.density != 1 {
+          coverage = roundsDensity ? MaskSampler.rgb16MaskDensity(coverage, density: properties.density)
+            : 1 - properties.density * (1 - coverage)
+        }
+        var pixel = pixel
+        pixel.a = integer16 ? NormalLayerComposite.applyClippedPixelMask(coverage, to: pixel.a, depth: .u16)
+          : pixel.a * coverage
+        return pixel
       }
     }
     if permitsSingleOpaqueCopy, !hasBlendIf, layers.count == 1, let layer = layers.first, layer.opacity == 1, layer.blendMode == .normal,
@@ -76,7 +85,6 @@ enum SparseCanvasRenderer {
       if share,layer.style?.restrictedChannels?.isEmpty != false { return try source.floatingStorageView() }
     }
     let arithmetic = RGB32NormalRenderer.Arithmetic.observed(in: d) ?? .platform
-    let integerNormalRaster = Renderer.usesIntegerNormalRasterComposite(d)
     let opaque: Bool
     if let alphaFacts {
       opaque = alphaFacts.opaqueBase

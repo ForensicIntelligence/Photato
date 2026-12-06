@@ -22,6 +22,8 @@ Keep private documents, unlicensed model weights, credentials, build caches, and
 
 Photato will be released as free and open-source software under MIT OR Apache-2.0. Contributions of code, bug reports, tests, documentation and accessibility improvements are welcome. The app contains no tipping or purchase system.
 
+The usual `./scripts/test.sh` command configures the generated XCTest bundle so every selected app test starts with Photato’s document controller. When using `xcrun xctest` directly on a SwiftPM bundle, first run `./scripts/configure-xctest.sh path/to/PhotatoPackageTests.xctest`. To test a compiled Intel bundle from an Apple Silicon Mac, launch XCTest with `arch -x86_64 xcrun xctest`.
+
 ## Development record
 
 The maintainer requires documentation of every development step, starting with the original source audit. [DEVLOG](docs/DEVLOG.md) is the narrative record, with an oldest-first index and stable step IDs. [DEVELOPMENT_HISTORY.json](docs/DEVELOPMENT_HISTORY.json) indexes the surviving evidence. These records are part of completing the work, not an optional release cleanup.

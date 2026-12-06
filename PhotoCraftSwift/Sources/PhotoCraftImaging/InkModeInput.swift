@@ -134,39 +134,49 @@ public enum InkModeInput {
 
   /// The existing gray component compositor preserves independent CMYK/Lab
   /// numbers in plain stacks. Render only the requested components.
-  static func retainedLayeredComponents(_ document: CraftDocument, indices: [Int], region: IntRect? = nil) throws -> NativeModeRaster? {
-    guard let descriptor = document.modeDescriptor, [.cmyk, .lab].contains(descriptor.mode) else { return nil }
-    let visible = document.layers.filter { $0.visible && $0.opacity > 0 }
-    guard !visible.isEmpty, visible.count > 1 || !isAlignedRaster(visible[0], in: document),
-      !document.layers.contains(where: { $0.isGroup || $0.parentID != nil || $0.isClipped }),
-      visible.allSatisfy({ layer in
-        layer.nativeMode != nil && layer.blendMode == .normal && layer.affine == nil
-          && layer.style == nil && layer.smartObject == nil && layer.smartFilters == nil
-          && layer.warp == nil && layer.sourceProjection == nil && layer.video == nil
-      }) else { return nil }
+  static func retainedLayeredComponents(_ document: CraftDocument, indices: [Int], region: IntRect? = nil,
+    includeAlignedRaster: Bool = false
+  ) throws -> NativeModeRaster? {
+    guard let descriptor = document.modeDescriptor, let visible = document.retainedProcessLayers,
+      includeAlignedRaster || visible.count > 1 || !isAlignedRaster(visible[0], in: document) else { return nil }
     var visibleDocument = document
     visibleDocument.layers = visible
     if !visible.contains(where: { $0.id == document.activeLayerID }) {
       visibleDocument.activeLayerID = visible.last?.id
     }
     let width = region?.width ?? document.width, height = region?.height ?? document.height, depth = document.depth
-    let white = try NativeModeRaster.converting(Surface(width: 1, height: 1, depth: depth, fill: .white),
-      to: descriptor.mode, depth: depth, profile: descriptor.profile, intent: descriptor.intent)
     var native = try NativeModeRaster(width: width, height: height, mode: descriptor.mode, depth: depth,
       profile: descriptor.profile, intent: descriptor.intent)
     for index in indices {
       let projection = try ModeChannelPresentation.singleComponent(visibleDocument, component: index, region: region)
       let preview = try region.map { try projection.cropped(to: $0) } ?? projection
-      let paper = white.value(component: index, index: 0)
-      let fill = descriptor.mode == .cmyk ? 1 - paper : paper
-      let baseline = try BackgroundLayer.opaque(preview, over: Pixel(fill, fill, fill))
-      let numeric = try baseline.mappedStoredSamples { p in
-        let value = descriptor.mode == .cmyk ? 1 - p.r : p.r
-        return Pixel(value, value, value).quantized(depth)
+      let inverted = descriptor.mode == .cmyk
+      let chroma = descriptor.mode == .lab && index != 0
+      let numeric = try preview.mappedStoredSamples { sample in
+        let value = paperSample(sample, depth: depth, inverted: inverted, chroma: chroma)
+        return Pixel(value, value, value)
       }.retaggedCoverageStorage(depth: depth)
       native = try native.replacingChannel(index, with: numeric)
     }
     return try native.replacingOpacity(with: Surface(width: width, height: height, depth: depth, fill: .white))
+  }
+
+  private static func paperSample(_ pixel: Pixel, depth: PixelDepth, inverted: Bool, chroma: Bool) -> Float {
+    let maximum = depth == .u8 ? 255 : 32_768
+    let color = NormalLayerComposite.working(pixel.r, depth: depth)
+    let alpha = NormalLayerComposite.working(pixel.a, depth: depth)
+    let composite: Int
+    if chroma {
+      // Lab paper is neutral on both chroma axes. Half ties round up in the
+      // encoded sample, unlike the darkness calculation for CMYK and Lab L.
+      let neutral = (maximum + 1) / 2
+      composite = (color * alpha + neutral * (maximum - alpha) + maximum / 2) / maximum
+    } else {
+      let darkness = ((maximum - color) * alpha + maximum / 2) / maximum
+      composite = maximum - darkness
+    }
+    let encoded = NormalLayerComposite.normalized(composite, depth: depth)
+    return inverted ? 1 - encoded : encoded
   }
 }
 

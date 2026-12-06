@@ -227,7 +227,12 @@ public struct PaintingEdit: Sendable {
         let inherited=d.ancestors(of:layer.id).reduce(LayerProtection()){ $0.union($1.protection) }
         let preserve=layer.protection.union(inherited).locksTransparency
         guard request.tool != .backgroundEraser || !preserve else { throw CraftError.invalid("Unlock transparency before using Background Eraser.") }
-        try paint(&surface,layer.coordinateTransform,false,preserve);layer.content = .raster(surface)
+        let addingTools: Set<PaintTool> = [.brush, .pencil, .mixerBrush, .patternStamp]
+        let work = try MaskAppliedPaintRaster(layer, pixels: surface,
+          canAddCoverage: !preserve && brush.settings?.paintMode != .clear && addingTools.contains(request.tool))
+        surface = work.pixels
+        try paint(&surface, work.transform, false, preserve)
+        layer = work.applying(surface)
       } else {
         guard !d.isLocked(id) else { throw CraftError.invalid("Unlock the layer and its groups before painting its mask.") }
         let smart:Bool;if case .smartFilterMask=target { smart=true;layer=try layer.filterMaskProjection() } else { smart=false }

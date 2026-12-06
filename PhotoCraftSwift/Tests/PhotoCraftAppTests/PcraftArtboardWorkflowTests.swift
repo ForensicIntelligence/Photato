@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import ImageIO
 import XCTest
 import PhotoCraftCore
 import PhotoCraftImaging
@@ -86,13 +87,37 @@ final class PcraftArtboardWorkflowTests:XCTestCase {
       let export = try await helper.request(service,path:path,body:["command":"artboard.export","revision":service.revision(document.store),
         "parameters":["layerIDs":[board.id.uuidString],"format":"png"]])
       XCTAssertEqual(export.0.statusCode,200)
-      let pixels = try Renderer.composite(RasterIO.read(export.1,name:"Export"))
-      XCTAssertEqual(export.1,try DocumentIO.encode(original.extractedArtboard(board.id),format:.png))
-      XCTAssertEqual(pixels.width,40);XCTAssertEqual(pixels.height,48)
-      for y in 0..<48 { for x in 0..<40 {
-        let p = pixels.pixel(x:x,y:y)
-        XCTAssertEqual([p.r,p.g,p.b,p.a].map { Int(($0*65535).rounded()) },[65535,32768,32768,65535])
-      } }
+      XCTAssertEqual(export.1, try DocumentIO.encode(original.extractedArtboard(board.id), format: .png))
+      // Check the exported samples before Open applies the RGB16 working-grid conversion.
+      let png = try XCTUnwrap(CGImageSourceCreateWithData(export.1 as CFData, nil))
+      let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(png, 0, nil))
+      XCTAssertEqual(image.width, 40)
+      XCTAssertEqual(image.height, 48)
+      let order = image.bitmapInfo.intersection(.byteOrderMask)
+      guard image.bitsPerComponent == 16, image.bitsPerPixel == 64, image.alphaInfo == .last,
+        order == .byteOrder16Little || order == .byteOrder16Big else {
+        return XCTFail("Expected straight RGBA16 artboard samples.")
+      }
+      let bytes = try XCTUnwrap(image.dataProvider?.data) as Data
+      guard image.bytesPerRow >= image.width * 8, bytes.count >= image.bytesPerRow * image.height else {
+        return XCTFail("The exported artboard is missing samples.")
+      }
+      let expectedWords: [UInt16] = [65_535, 32_768, 32_768, 65_535]
+      let mismatches = bytes.withUnsafeBytes { buffer in
+        var count = 0
+        for y in 0..<image.height {
+          for x in 0..<image.width {
+            let offset = y * image.bytesPerRow + x * 8
+            let words = (0..<4).map { channel in
+              let word = buffer.loadUnaligned(fromByteOffset: offset + 2 * channel, as: UInt16.self)
+              return order == .byteOrder16Little ? UInt16(littleEndian: word) : UInt16(bigEndian: word)
+            }
+            if words != expectedWords { count += 1 }
+          }
+        }
+        return count
+      }
+      XCTAssertEqual(mismatches, 0)
       let native = try await helper.request(service,path:"/v1/documents/\(share.id)/file.photato",headers:["X-Photato-Archive-Version":"92"])
       XCTAssertEqual(native.0.statusCode,200);XCTAssertEqual(try NativeArchive.decode(native.1),original)
       XCTAssertEqual(document.store.document,original);XCTAssertEqual(try fixture("negative-u16"),input)

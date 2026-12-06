@@ -898,6 +898,38 @@ final class LayerMergeRenderTests: XCTestCase {
     }
   }
 
+  func testRGB32StampDownUsesHostRoundingAndRetainsTheSavedPreviewMetadata() throws {
+    typealias Arithmetic = RGB32NormalRenderer.Arithmetic
+    #if arch(x86_64)
+    let host = "intel", saved = "arm"
+    let savedArithmetic = Arithmetic.fused
+    #else
+    let host = "arm", saved = "intel"
+    let savedArithmetic = Arithmetic.separate
+    #endif
+    let name = "ordinary-32-top-stamp"
+    var original = try PSDCodec.read(file("context-stamp/\(name)"))
+    let selected = try XCTUnwrap(original.layers.first { $0.name == "Layer 1" })
+    original.activeLayerID = selected.id
+    original.sourceMetadata?[Arithmetic.metadataKey] = Data([savedArithmetic.rawValue])
+    XCTAssertEqual(Arithmetic.observed(in: original), savedArithmetic)
+    let expected = try PSDCodec.read(file("context-stamp/\(host)-\(name)-stamped"))
+    let other = try PSDCodec.read(file("context-stamp/\(saved)-\(name)-stamped"))
+    func destinationSamples(_ document: CraftDocument) throws -> Data {
+      let layer = try XCTUnwrap(document.layers.first { $0.name == "Source" })
+      guard case .raster(let pixels) = layer.content else { throw CraftError.invalid("Expected the stamped raster.") }
+      return try pixels.rgbaData(depth: .f32, colorEncoding: .linearRGB)
+    }
+    let wanted = try destinationSamples(expected)
+    XCTAssertNotEqual(wanted, try destinationSamples(other))
+    let stamp = try LayerMergePreparation.prepare(original, layerIDs: [selected.id], operation: .stampDown)
+    let result = try stamp.applied(to: original)
+    XCTAssertEqual(result.sourceMetadata, original.sourceMetadata)
+    XCTAssertEqual(try destinationSamples(result), wanted)
+    let reopened = try PSDCodec.read(PSDCodec.writeRasterLayers(result, format: .psb))
+    XCTAssertEqual(try destinationSamples(reopened), wanted)
+  }
+
   func testPhotoshopOffCanvasBoundsHiddenPixelsAndActiveVisiblePosition() throws {
     let original = try PSDCodec.read(file("photoshop-source-geometry-hidden-rgb8"))
     for (operation, active, key) in [

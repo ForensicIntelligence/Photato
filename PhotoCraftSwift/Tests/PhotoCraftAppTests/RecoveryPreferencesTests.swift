@@ -212,7 +212,8 @@ final class RecoveryPreferencesTests: XCTestCase {
       XCTAssertEqual(file.keyEquivalent, "")
       let general = try XCTUnwrap(
         items.first { $0.identifier?.rawValue == "Photato > Settings… > General…" })
-      XCTAssertNil(general.action)
+      XCTAssertEqual(general.action, #selector(AppDelegate.generalPlacementPreferences))
+      XCTAssertTrue(app.validateMenuItem(general))
       XCTAssertEqual(general.keyEquivalent, "k")
       XCTAssertEqual(general.keyEquivalentModifierMask, [.command])
       let window = RecoveryPreferencesWindowController(controller: app.controller)

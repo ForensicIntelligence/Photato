@@ -1,5 +1,6 @@
 import AppKit
 import PhotoCraftCore
+import PhotoCraftImaging
 
 struct FlattenImageRequest {
   let original: CraftDocument
@@ -36,6 +37,11 @@ extension EditorStore {
     if stillPending { flattenImageConfirmationID = nil; geometryBusy = false }
     return approved && stillPending
   }
+  func flattenPreparation() -> @Sendable (CraftDocument) throws -> Command {
+    if let flattenImagePreparation { return flattenImagePreparation }
+    let snapshot = renderSnapshot
+    return { try FlattenPreparation.command($0, using: snapshot) }
+  }
   func requestFlattenImage() {
     finishLayerName(); guard canFlattenImage else { return }
     let request = FlattenImageRequest(original:document), generation = layerPanelGeneration, sessionID = sessionGeneration
@@ -43,7 +49,7 @@ extension EditorStore {
     guard document == request.original, generation == layerPanelGeneration, sessionID == sessionGeneration else {
       error = "The document changed. Choose Flatten Image again."; return
     }
-    let prepare = flattenImagePreparation
+    let prepare = flattenPreparation()
     performGeometry(label:"Flatten Image",prepare:prepare) { [weak self] in
       guard let self else { return }
       self.selectedLayerIDs = Set(self.document.activeLayerID.map{[$0]} ?? [])

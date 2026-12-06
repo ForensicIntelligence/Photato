@@ -6,8 +6,8 @@ import PhotoCraftImaging
 struct SelectedPixelTransformPreviewSource:Sendable {
   let document:CraftDocument
   let sx:Double,sy:Double
-  static func prepare(_ original:CraftDocument)throws->Self {
-    let ratio=min(1,1024/Double(max(original.width,original.height))),width=max(1,Int((Double(original.width)*ratio).rounded())),height=max(1,Int((Double(original.height)*ratio).rounded()))
+  static func prepare(_ original: CraftDocument, maximumDimension: Int = 1024) throws -> Self {
+    let ratio=min(1,Double(maximumDimension)/Double(max(original.width,original.height))),width=max(1,Int((Double(original.width)*ratio).rounded())),height=max(1,Int((Double(original.height)*ratio).rounded()))
     var proxy=original
     if width != original.width || height != original.height {try Command.imageSize(width,height,original.pixelsPerInch,.bilinear).apply(to:&proxy)}
     return Self(document:proxy,sx:Double(width)/Double(original.width),sy:Double(height)/Double(original.height))
@@ -82,6 +82,48 @@ struct LayerCollectionTransformViewport: Sendable {
     let samples = try viewport.imageSamples(request)
     let image = try ColorManagement.displayImage(samples, in: preview)
     return SelectedPixelTransformPreviewImage(image, documentRegion: request.region)
+  }
+}
+
+/// Reuses two prepared display images during a drag of a plain top raster.
+/// The committed edit still runs through the native layer move transaction.
+struct DirectLayerMovePreview: @unchecked Sendable {
+  let backdrop: CGImage
+  let artwork: CGImage
+  let origin: CGPoint
+
+  static func prepare(_ document: CraftDocument, layerIDs: [UUID]) throws -> Self? {
+    guard layerIDs.count == 1, let layer = document.layers.last, layerIDs.first == layer.id,
+      document.colorMode == .rgb, document.width <= 4_194_304 / document.height,
+      document.animation == nil, document.videoTimeline == nil, document.variables == nil,
+      layer.visible, !layer.isBackground, !layer.isClipped, layer.parentID == nil,
+      layer.opacity == 1, layer.blendMode == .normal, layer.style == nil,
+      layer.affine == nil, layer.warp == nil, layer.sourceProjection == nil,
+      layer.smartObject == nil, layer.smartFilters == nil, layer.mask == nil, layer.vectorMask == nil,
+      case .raster(let pixels) = layer.content,
+      pixels.width <= 4_194_304 / pixels.height
+    else { return nil }
+    var backing = document
+    backing.layers[backing.layers.count - 1].visible = false
+    let backdrop = try ColorManagement.displayImage(Renderer.composite(backing), in: document)
+    try Task.checkCancellation()
+    return Self(backdrop: backdrop, artwork: try ColorManagement.displayImage(pixels, in: document),
+      origin: CGPoint(x: layer.x, y: layer.y))
+  }
+
+  func draw(in context: CGContext, imageRect: CGRect, scale: CGFloat, dx: Int, dy: Int) {
+    func draw(_ image: CGImage, in rect: CGRect) {
+      context.saveGState()
+      context.translateBy(x: rect.minX, y: rect.maxY)
+      context.scaleBy(x: 1, y: -1)
+      context.draw(image, in: CGRect(origin: .zero, size: rect.size))
+      context.restoreGState()
+    }
+    draw(backdrop, in: imageRect)
+    let frame = CGRect(x: imageRect.minX + (origin.x + CGFloat(dx)) * scale,
+      y: imageRect.minY + (origin.y + CGFloat(dy)) * scale,
+      width: CGFloat(artwork.width) * scale, height: CGFloat(artwork.height) * scale)
+    draw(artwork, in: frame)
   }
 }
 

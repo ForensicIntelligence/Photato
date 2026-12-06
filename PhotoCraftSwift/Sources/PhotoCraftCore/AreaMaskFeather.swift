@@ -120,7 +120,8 @@ package struct AreaMaskFeather: Sendable {
   }
 
   init?(layer: Layer, source: Surface, radius: Double, canvas: (width: Int, height: Int)?,
-    roundsIntegerStages: Bool = true, usesRGB16Density: Bool = false, usesRGB32FolderMath: Bool = false) {
+    roundsIntegerStages: Bool = true, usesRGB16Density: Bool = false, usesRGB32FolderMath: Bool = false,
+    includesRasterInBounds: Bool = true) {
     let wide = radius > 100
     let raster: Surface?
     if case .raster(let value) = layer.content { raster = value } else { raster = nil }
@@ -128,9 +129,10 @@ package struct AreaMaskFeather: Sendable {
     if let canvas, let (mx, my) = Self.translation(layer.maskCoordinateTransform),
       let (rx, ry) = Self.translation(layer.coordinateTransform),
       (1...Surface.maxDimension).contains(canvas.width), (1...Surface.maxDimension).contains(canvas.height) {
-      let left = min(0, rx, mx), top = min(0, ry, my)
-      let right = max(canvas.width, rx + (raster?.width ?? 0), mx + source.width)
-      let bottom = max(canvas.height, ry + (raster?.height ?? 0), my + source.height)
+      let left = min(0, includesRasterInBounds ? rx : 0, mx)
+      let top = min(0, includesRasterInBounds ? ry : 0, my)
+      let right = max(canvas.width, includesRasterInBounds ? rx + (raster?.width ?? 0) : 0, mx + source.width)
+      let bottom = max(canvas.height, includesRasterInBounds ? ry + (raster?.height ?? 0) : 0, my + source.height)
       envelope = .init(x: left - mx, y: top - my, width: right - left, height: bottom - top)
     } else {
       envelope = nil
@@ -139,15 +141,27 @@ package struct AreaMaskFeather: Sendable {
     // the corresponding integer feather kernel.
     let rgb8Folder = layer.group?.passThrough == true && source.depth == .u8
       && Self.supportsRGB8FolderRadius(radius)
-    let integerDepth = roundsIntegerStages && envelope != nil && source.depth != .f32
-      && (raster?.depth == source.depth || rgb8Folder) ? source.depth : nil
-    let rgb32 = source.depth == .f32 && (raster?.depth == .f32 || usesRGB32FolderMath)
-    let taps = integerDepth == nil ? nil : Self.dyadicTaps[radius]
+    // Imported and newly created documents can still carry a byte mask over
+    // a deep raster. Photoshop files store it at the document's sample depth.
+    // Use that same work depth at 1 px so a Save As does not change coverage.
+    let alignedOnePixel = radius == 1 && raster != nil
+      && Self.translation(layer.coordinateTransform) != nil && Self.translation(layer.maskCoordinateTransform) != nil
+    let sampleDepth = if alignedOnePixel && source.depth == .u8, let raster { raster.depth }
+      else { source.depth }
+    let integerDepth = roundsIntegerStages && (envelope != nil || alignedOnePixel) && sampleDepth != .f32
+      && (raster?.depth == sampleDepth || rgb8Folder) ? sampleDepth : nil
+    let rgb32 = sampleDepth == .f32 && (raster?.depth == .f32 || usesRGB32FolderMath)
+    // A one-pixel raster Feather uses a measured seven-tap pass.
+    // Folder masks have their own radius eligibility.
+    let onePixelRasterTaps = alignedOnePixel ? [2, 18, 60, 96, 60, 18, 2] : nil
+    let taps = integerDepth == nil ? nil : (onePixelRasterTaps ?? Self.dyadicTaps[radius])
+    let floatOnePixel = rgb32 && alignedOnePixel
     let usesMeasuredFractional = rgb32
       || (radius == 2.5 && (integerDepth == .u8 || (integerDepth == .u16 && usesRGB16Density)))
     let measuredFractional = usesMeasuredFractional ? Self.measuredFractionalWidths(at: radius)
       : integerDepth != nil && radius == 3.5 ? [7, 7, 7, 3] : nil
-    guard let widths = taps.map({ [$0.count] }) ?? measuredFractional ?? Self.widths(at: radius),
+    guard let widths = taps.map({ [$0.count] }) ?? (floatOnePixel ? [7] : nil)
+      ?? measuredFractional ?? Self.widths(at: radius),
       wide || integerDepth != nil || rgb32
     else { return nil }
     self.widths = widths
@@ -155,6 +169,8 @@ package struct AreaMaskFeather: Sendable {
     self.taps = taps
     if rgb32 && radius == 0.25 {
       shortFloatKernel = usesRGB32FolderMath ? .vector([206, 25]) : .rasterQuarter
+    } else if floatOnePixel {
+      shortFloatKernel = .vector([96, 60, 18, 2])
     } else {
       shortFloatKernel = nil
     }
@@ -163,7 +179,7 @@ package struct AreaMaskFeather: Sendable {
       bounds = envelope
       extendEdges = true
     } else {
-      guard wide else { return nil }
+      guard wide || alignedOnePixel else { return nil }
       let pad = widths.reduce(0) { $0 + $1 / 2 }
       bounds = .init(x: -pad, y: -pad, width: source.width + 2 * pad, height: source.height + 2 * pad)
       extendEdges = false

@@ -3,6 +3,49 @@ import Foundation
 import PhotoCraftCore
 import PhotoCraftImaging
 
+/// Shared named profiles for Adobe-compatible document creation and export.
+enum AdobeStandardProfile: String, CaseIterable, Sendable {
+  case sRGB = "sRGB IEC61966-2.1"
+  case adobeRGB = "Adobe RGB (1998)"
+  case appleRGB = "Apple RGB"
+  case grayGamma22 = "Gray Gamma 2.2"
+  case dotGain20 = "Dot Gain 20%"
+
+  static let names = allCases.map(\.rawValue)
+
+  static func named(_ name: String) throws -> Self {
+    if let profile = Self(rawValue: name) { return profile }
+    if ["ColorMatch RGB", "Gray Gamma 1.8", "Dot Gain 10%", "Dot Gain 15%",
+      "Dot Gain 25%", "Dot Gain 30%"].contains(name) {
+      throw AdobeAPIError.unsupported("This named standard ICC profile is not implemented.")
+    }
+    throw AdobeAPIError.invalid("Unknown standard ICC profile.")
+  }
+
+  var mode: DocumentColorMode {
+    switch self {
+    case .grayGamma22, .dotGain20: .grayscale
+    case .sRGB, .adobeRGB, .appleRGB: .rgb
+    }
+  }
+
+  func data(depth: PixelDepth) throws -> Data {
+    let colorSpace: CFString
+    switch self {
+    case .appleRGB: return try NativeModeProfile.appleRGB(depth: depth)
+    case .dotGain20:
+      return try NativeModeProfile.atDepth(WorkingGrayProfiles.dotGain20, mode: .grayscale, depth: depth)
+    case .adobeRGB: colorSpace = CGColorSpace.adobeRGB1998
+    case .grayGamma22: colorSpace = CGColorSpace.genericGrayGamma2_2
+    case .sRGB: colorSpace = CGColorSpace.sRGB
+    }
+    guard let bytes = CGColorSpace(name: colorSpace)?.copyICCData() as Data? else {
+      throw AdobeAPIError.unsupported("The system ICC profile is unavailable.")
+    }
+    return try NativeModeProfile.atDepth(bytes, mode: mode, depth: depth)
+  }
+}
+
 /// Published PhotoshopOutput.iccProfile; uses the same conversion as the native dialog.
 struct AdobeOutputProfile: Hashable, Sendable {
   let name: String
@@ -24,9 +67,7 @@ struct AdobeOutputProfile: Hashable, Sendable {
       resource = try AdobeActionsRequest.url(source.string("url"), path: "outputs.iccProfile.source.url", httpsOnly: false)
     } else {
       guard value.fields["source"] == nil else { throw AdobeAPIError.invalid("A standard profile cannot have a source.") }
-      let names = ["Adobe RGB (1998)", "Apple RGB", "ColorMatch RGB", "sRGB IEC61966-2.1", "Dot Gain 10%", "Dot Gain 15%", "Dot Gain 20%", "Dot Gain 25%", "Dot Gain 30%", "Gray Gamma 1.8", "Gray Gamma 2.2"]
-      guard names.contains(name) else { throw AdobeAPIError.invalid("Unknown standard ICC profile.") }
-      guard ["Adobe RGB (1998)", "Apple RGB", "sRGB IEC61966-2.1", "Gray Gamma 2.2"].contains(name) else { throw AdobeAPIError.unsupported("This named ICC profile is not available in the native adapter yet.") }
+      _ = try AdobeStandardProfile.named(name)
       resource = nil
     }
   }
@@ -35,12 +76,8 @@ struct AdobeOutputProfile: Hashable, Sendable {
     if let resource {
       guard let data = resources[resource], data.count <= ICCProfile.maximumBytes else { throw AdobeAPIError.invalid("Custom output ICC is missing or exceeds 4 MiB.") }
       bytes = data
-    } else if name == "Apple RGB" {
-      bytes = try NativeModeProfile.appleRGB(depth: depth)
     } else {
-      let space = name == "Adobe RGB (1998)" ? CGColorSpace.adobeRGB1998 : name == "Gray Gamma 2.2" ? CGColorSpace.genericGrayGamma2_2 : CGColorSpace.sRGB
-      guard let data = CGColorSpace(name: space)?.copyICCData() as Data? else { throw AdobeAPIError.unsupported("The standard profile is unavailable.") }
-      bytes = try NativeModeProfile.atDepth(data, mode: name == "Gray Gamma 2.2" ? .grayscale : .rgb, depth: depth)
+      bytes = try AdobeStandardProfile.named(name).data(depth: depth)
     }
     let mode = try ProofSettings.mode(of: bytes)
     guard mode != .lab, imageMode == nil || imageMode == mode else { throw AdobeAPIError.invalid("Output ICC components do not match imageMode.") }
@@ -62,7 +99,7 @@ extension AdobeOutputProfile {
   static var schema: [String: Any] {
     ["oneOf": [
       BrushAPI.object(["type": ["type": "string", "const": "standard", "default": "standard"],
-        "name": ["type": "string", "enum": ["sRGB IEC61966-2.1", "Adobe RGB (1998)", "Apple RGB", "Gray Gamma 2.2"], "default": "sRGB IEC61966-2.1"],
+        "name": ["type": "string", "enum": AdobeStandardProfile.names, "default": "sRGB IEC61966-2.1"],
         "imageMode": BrushAPI.enumeration(["rgb", "grayscale"])], required: []),
       BrushAPI.object(["type": ["type": "string", "const": "custom"], "name": ["type": "string", "maxLength": 255],
         "imageMode": BrushAPI.enumeration(["rgb", "grayscale", "cmyk"]),

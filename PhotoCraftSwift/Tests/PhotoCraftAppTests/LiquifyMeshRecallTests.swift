@@ -185,7 +185,7 @@ final class LiquifyMeshRecallTests: XCTestCase {
       let busy = try await h.edit(service, doc, "filter.apply", parameters); XCTAssertEqual(busy, 409)
       store.cancelFilter()
       XCTAssertEqual(store.document, before); XCTAssertEqual(store.filterRecall.liquifyMeshes.revision, revision)
-      XCTAssertEqual(AutomationCommand.definitions.count, 267)
+      XCTAssertEqual(AutomationCommand.definitions.count, AutomationTests.expectedCommandCount)
       XCTAssertEqual(ActionLibraryFile.maximumVersion, AutomationTests.expectedActionVersion)
       XCTAssertNoThrow(try JSONSerialization.data(withJSONObject: FilterRecallAPI.capabilities))
       XCTAssertTrue((FilterRecallAPI.stateSchema["required"] as? [String] ?? []).contains("lastLiquifyMesh"))

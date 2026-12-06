@@ -28,15 +28,19 @@ final class MaskCommandTests: XCTestCase {
       XCTAssertNil(applied.layers[0].mask)
       XCTAssertNil(applied.layers[0].maskProperties)
       let pixels = try raster(applied.layers[0])
-      XCTAssertEqual(pixels.pixel(x: 0, y: 0).a, 0)
-      XCTAssertEqual(pixels.pixel(x: 3, y: 0).a, 1)
-      XCTAssertEqual(pixels.pixel(x: 0, y: 0).rgb, try raster(doc.layers[0]).pixel(x: 0, y: 0).rgb)
+      XCTAssertEqual(applied.layers[0].x, 2)
+      XCTAssertEqual(pixels.width, 2)
+      XCTAssertEqual(pixels.height, 2)
+      XCTAssertEqual(pixels.pixel(x: 0, y: 0).a, 1)
+      XCTAssertEqual(pixels.pixel(x: 1, y: 0).a, 1)
+      XCTAssertEqual(pixels.pixel(x: 0, y: 0).rgb, try raster(doc.layers[0]).pixel(x: 2, y: 0).rgb)
       XCTAssertEqual(session.undoStack.last?.label, "Apply Layer Mask")
       try session.execute(.createMask(id, .fromTransparency))
       let split = session.document.layers[0]
       XCTAssertEqual(try raster(split).pixel(x: 0, y: 0).a, 1)
-      XCTAssertEqual(split.mask?.pixel(x: 0, y: 0).r, 0)
-      XCTAssertEqual(split.mask?.pixel(x: 3, y: 0).r, 1)
+      let coverage = try MaskSampler(layer: split)
+      XCTAssertEqual(coverage.coverage(x: 0.5, y: 0.5), 0)
+      XCTAssertEqual(coverage.coverage(x: 3.5, y: 0.5), 1)
       XCTAssertEqual(
         try NativeArchive.decode(NativeArchive.encode(session.document)), session.document)
       try session.undo()
@@ -106,8 +110,14 @@ final class MaskCommandTests: XCTestCase {
       try session.execute(.applyMask(layer.id))
       let result = session.document.layers[0]
       let old = try raster(layer).pixel(x: 2, y: 2)
-      let expected = depth.quantize(old.a * (1 - 0.4 * 0.159241))
-      XCTAssertEqual(try raster(result).pixel(x: 2, y: 2).a, expected, accuracy: 0.00001)
+      // The impulse receives the center tap (96/256) on both axes.
+      // The integer paths round the filter stages and the resulting layer alpha.
+      let expected: Float = switch depth {
+      case .u8: 121 / 255
+      case .u16: 30_926 / 65_535
+      case .f32: 0.471875
+      }
+      XCTAssertEqual(try raster(result).pixel(x: 2, y: 2).a, expected)
       XCTAssertEqual(try raster(result).pixel(x: 2, y: 2).rgb, old.rgb)
       XCTAssertEqual(result.vectorMask, layer.vectorMask)
       XCTAssertEqual(result.opacity, layer.opacity)
@@ -154,6 +164,79 @@ final class MaskCommandTests: XCTestCase {
     XCTAssertNil(deleted.document.layers[0].maskProperties)
     try deleted.undo()
     XCTAssertEqual(deleted.document, doc)
+  }
+
+  func testApplySparseMaskAtMaximumCanvasCropsWithoutMaterializingTheCanvas() throws {
+    let side = Surface.maxDimension
+    var doc = try CraftDocument(width: side, height: side, depth: .u16)
+    let id = doc.layers[0].id
+    doc.layers[0].content = .raster(try Surface(width: side, height: side, depth: .u16, fill: .white))
+    var mask = try Surface(width: 2, height: 2, depth: .u16, fill: .black)
+    mask.setPixel(x: 1, y: 1, .white)
+    doc.layers[0].mask = mask
+    var options = MaskProperties()
+    options.transform = .translation(Double(side - 2), Double(side - 2))
+    doc.layers[0].maskProperties = options
+    var session = EditorSession(document: doc)
+    try session.execute(.applyMask(id))
+    let layer = session.document.layers[0]
+    let pixels = try raster(layer)
+    XCTAssertEqual(layer.x, side - 1)
+    XCTAssertEqual(layer.y, side - 1)
+    XCTAssertEqual(pixels.width, 1)
+    XCTAssertEqual(pixels.height, 1)
+    XCTAssertEqual(pixels.pixel(x: 0, y: 0), .white)
+    XCTAssertNil(layer.mask)
+    try session.undo()
+    XCTAssertEqual(session.document, doc)
+  }
+
+  func testAppliedMaskCropKeepsBrushAndPencilEditableOutsideTheStoredRaster() throws {
+    var document = try CraftDocument(width: 32, height: 24)
+    let id = document.layers[0].id
+    document.layers[0].content = .raster(try Surface(width: 32, height: 24, fill: .white))
+    document.selection = IntRect(x: 7, y: 5, width: 3, height: 2)
+    var session = EditorSession(document: document)
+    try session.execute(.createMask(id, .revealSelection))
+    try session.execute(.applyMask(id))
+    let cropped = try NativeArchive.decode(NativeArchive.encodeChunked(session.document))
+    XCTAssertEqual(cropped.layers[0].x, 7)
+    XCTAssertEqual(cropped.layers[0].y, 5)
+    XCTAssertEqual(try raster(cropped.layers[0]).width, 3)
+
+    var brush = Brush()
+    brush.size = 1
+    brush.hardness = 1
+    brush.color = .black
+    brush.settings = .init()
+    let marks = [StrokePoint(x: 18.5, y: 16.5)]
+    var painted = cropped
+    try Command.stroke(id, marks, brush).apply(to: &painted)
+    XCTAssertEqual(painted.layers[0].x, 0)
+    XCTAssertEqual(painted.layers[0].y, 0)
+    let pixels = try raster(painted.layers[0])
+    XCTAssertEqual(pixels.pixel(x: 7, y: 5), .white)
+    XCTAssertEqual(pixels.pixel(x: 18, y: 16), .black)
+    XCTAssertEqual(pixels.pixel(x: 6, y: 5), .clear)
+
+    let retained = try DocumentBrushStrokeSession(document: cropped, layerID: id, brush: brush)
+    XCTAssertEqual(try retained.append([]), cropped)
+    XCTAssertEqual(try retained.append(marks), painted)
+    var history = EditorSession(document: cropped)
+    try history.executePrepared(retained.prepareEdit(points: marks))
+    XCTAssertEqual(history.document, painted)
+    try history.undo()
+    XCTAssertEqual(history.document, cropped)
+
+    let pencil = PaintToolRequest(tool: .pencil, target: .pixels(id), points: marks, brush: brush)
+    let pencilLayer = try PaintingEdit.prepare(pencil, in: cropped).result.layers[0]
+    XCTAssertEqual(try raster(pencilLayer).pixel(x: 18, y: 16), .black)
+
+    var clipped = cropped
+    clipped.selection = IntRect(x: 7, y: 5, width: 3, height: 2)
+    let before = clipped
+    try Command.stroke(id, marks, brush).apply(to: &clipped)
+    XCTAssertEqual(clipped, before)
   }
 
   func testInvalidMaskOperationsAreTransactionalIncludingInheritedLocks() throws {

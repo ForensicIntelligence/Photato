@@ -88,9 +88,29 @@ public struct MaskSampler: Sendable {
     inverse = .translation(-Double(x) - Double(result?.origin.x ?? 0), -Double(y) - Double(result?.origin.y ?? 0))
   }
 
+  package static func usesRGB16RasterWorkingGrid(on layer: Layer) -> Bool {
+    guard case .raster(let pixels) = layer.content, pixels.depth == .u16,
+      let mask = layer.mask, mask.depth == .u8 || mask.depth == .u16,
+      layer.coordinateTransform.integralTranslation != nil,
+      layer.maskCoordinateTransform.integralTranslation != nil
+    else { return false }
+    let radius = layer.effectiveMaskProperties.feather
+    return radius == 0 || radius == 1 || radius == 2.5
+  }
+
   public init(
     layer: Layer, feather: Bool = true, canvasSize: (width: Int, height: Int)? = nil,
     usesLayerFeather: Bool = true, usesRGB16Density: Bool = false, usesRGB32FolderMath: Bool = false
+  ) throws {
+    try self.init(layer: layer, feather: feather, canvasSize: canvasSize,
+      usesLayerFeather: usesLayerFeather, usesRGB16Density: usesRGB16Density,
+      usesRGB32FolderMath: usesRGB32FolderMath, includesRasterInFeatherBounds: true)
+  }
+
+  init(
+    layer: Layer, feather: Bool = true, canvasSize: (width: Int, height: Int)? = nil,
+    usesLayerFeather: Bool = true, usesRGB16Density: Bool = false, usesRGB32FolderMath: Bool = false,
+    includesRasterInFeatherBounds: Bool
   ) throws {
     guard let source = layer.mask else { throw CraftError.invalid("Layer has no mask.") }
     properties = layer.effectiveMaskProperties
@@ -113,7 +133,7 @@ public struct MaskSampler: Sendable {
         if matrix.tx + Double(source.width) == Double(canvasSize.width) { edges.insert(.right) }
         if matrix.ty + Double(source.height) == Double(canvasSize.height) { edges.insert(.bottom) }
         let pixelsToDocument = layer.coordinateTransform
-        if case .raster(let pixels) = layer.content,
+        if includesRasterInFeatherBounds, case .raster(let pixels) = layer.content,
           pixelsToDocument.a == 1, pixelsToDocument.b == 0,
           pixelsToDocument.c == 0, pixelsToDocument.d == 1
         {
@@ -134,7 +154,7 @@ public struct MaskSampler: Sendable {
       let area = usesLayerFeather || radius > 100
         ? AreaMaskFeather(layer: layer, source: source, radius: radius, canvas: canvasSize,
             roundsIntegerStages: usesLayerFeather, usesRGB16Density: usesRGB16Density,
-            usesRGB32FolderMath: usesRGB32Density) : nil
+            usesRGB32FolderMath: usesRGB32Density, includesRasterInBounds: includesRasterInFeatherBounds) : nil
       let result = FeatheredMask(source: source, radius: properties.feather,
         outside: properties.outside, edges: edges, area: area)
       feathered = result
@@ -167,15 +187,15 @@ public struct MaskSampler: Sendable {
     } else {
       v = Self.sample(mask, x: p.x, y: p.y, outside: properties.outside)
     }
-    if roundingDensityAsByte {
-      return NormalLayerComposite.clippedMaskCoverage(properties.inverted ? 1 - v : v,
-        density: properties.density, depth: .u8)
-    }
-    return adjustedCoverage(sampleDepth?.quantize(v) ?? v)
+    let sample = roundingDensityAsByte ? v : (sampleDepth?.quantize(v) ?? v)
+    return adjustedCoverage(sample, roundingDensityAsByte: roundingDensityAsByte)
   }
 
-  @inline(__always) func adjustedCoverage(_ raw: Float) -> Float {
+  @inline(__always) func adjustedCoverage(_ raw: Float, roundingDensityAsByte: Bool = false) -> Float {
     let v = properties.inverted ? 1 - raw : raw
+    if roundingDensityAsByte {
+      return NormalLayerComposite.clippedMaskCoverage(v, density: properties.density, depth: .u8)
+    }
     // Full density is an identity operation. Subtracting twice from white
     // changes Float32 mask samples and therefore the resulting RGB32 composite.
     if properties.density == 1 { return v }
@@ -236,15 +256,15 @@ public struct MaskSampler: Sendable {
     return FeatherRegion(bounds: bounds, values: values, outside: properties.outside)
   }
 
-  struct PagedFeatherSupport {
+  package struct PagedFeatherSupport {
     let defaultCoverage: Float
-    let rectangles: [IntRect]
-    let aligned: Bool
+    package let rectangles: [IntRect]
+    package let aligned: Bool
   }
 
   /// Project the areas where a feathered mask can vary from a known coverage.
   /// Rectangles are local to the placed raster and include interpolation support.
-  func pagedFeatherSupport(in bounds: IntRect) throws -> PagedFeatherSupport? {
+  package func pagedFeatherSupport(in bounds: IntRect) throws -> PagedFeatherSupport? {
     guard let feathered else { return nil }
     let t = sourceToDocument
     let aligned = t.a == 1 && t.b == 0 && t.c == 0 && t.d == 1

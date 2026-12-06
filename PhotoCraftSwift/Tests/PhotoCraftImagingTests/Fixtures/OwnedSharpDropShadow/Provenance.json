@@ -1,0 +1,102 @@
+{
+  "captureDate": "2026-12-04",
+  "documents": {
+    "16-overlap-color.psd": {
+      "adobePSD": "4927450d14da38306bbda06f8ff295c2481bd310c171f4e34e5c4af25b9d5f88",
+      "sourceSHA256": "f5700589c19d19a5d830774fa6f8cdc1b2180f124525f7c665b53016093998f3"
+    },
+    "16-overlap-knockout-off.psd": {
+      "adobePSD": "1e503d519b16fc1b5b7baef44380b9840cbc9cd047a182e428123964f9553c25",
+      "sourceSHA256": "246d48509e4e94bb59f2e875a098a13f428116fe2731308dc7dc372f8a02b89f"
+    },
+    "16-overlap-layer-opacity.psd": {
+      "adobePSD": "996ee08b6631e3abfae6a8d59d20ee521609af0ac780ac1e79ea107980918d11",
+      "sourceSHA256": "526e5bb3d39e56ce6c05d406f33be6746209d156dcf64823096e255b75efe0b8"
+    },
+    "16-overlap.psd": {
+      "adobePSD": "fad944e7afa5fe38616cf12c43c1859e536cd8a01b975185dac7e5c431a1225a",
+      "sourceSHA256": "cb0a159b4d57d43d3dcb93cb19cd73c26320213bb5cdf1a0ff323751dd0a8b60"
+    },
+    "16-sharp-alpha.psd": {
+      "adobePSD": "854d39be8dbbbaa27b8776b6307a72510021bed85f95188a7db51f5e8d33db45",
+      "sourceSHA256": "aec0906aa8513cb30254bb9c57bcbeed3869aafadffeb884eadc3bd09f1eb9cd"
+    },
+    "16-sharp-color-alpha.psd": {
+      "adobePSD": "1e748cd45e158099f4f270b122815534cb27b5cc0bca5c9393b3eae9484e9bdd",
+      "sourceSHA256": "38a39b740a25e5d1623624a89e8860f2c7d6ac037c550b26bc71b4fb534f3edb"
+    },
+    "16-sharp-color.psd": {
+      "adobePSD": "e37880b823bfd3d8ec5b46b76eafe4b365ac24cd4f2c5876d04526acc25c73f0",
+      "sourceSHA256": "f2d03c7632ee18304015ebd61fb7669f5578110f78adc32960978c681c62ef91"
+    },
+    "16-sharp-edge.psd": {
+      "adobePSD": "d3586a74860a1998d667b6eec03e4ac39d5b8dc97995c4e4f29525d543372581",
+      "sourceSHA256": "552e58b196e9cfdf49c84fe27543d1822fe2ec6298c62554ea47e5e6e656094f"
+    },
+    "16-sharp-near.psd": {
+      "adobePSD": "21b963407a82e4145e585522d8643560f71c42feb636adf907b71ef6320cacc5",
+      "sourceSHA256": "d3ae7e7b14467b6aa6ad84479cbea6904fdc9a7bce648271605087e065f7bc33"
+    },
+    "16-sharp-opacity37.psd": {
+      "adobePSD": "a6e420587ebf0a044755f38ae378c70a3b4fd62485492289baecad039316e29c",
+      "sourceSHA256": "b642f1bf3ec01b12b8f506871a9547d2e8a11558ad5f8155073358a4185681ee"
+    },
+    "16-sharp-opacity63.psd": {
+      "adobePSD": "4016bd53468c9db2990cc627db531dc977ea50db4ab43a2f52e8620265216f71",
+      "sourceSHA256": "7a074fdcfb9f4b4a88838bb41280f044c4a3b31ac56b5c76be12a12c099b430a"
+    },
+    "16-sharp-white.psd": {
+      "adobePSD": "b282e2ca9c9a8dbb0e9abfe33fab03eeb4a514d96d3c3891efbaee7900c10229",
+      "sourceSHA256": "8419baec8f08219c65b297ea4f8c5c9f0398e0f9b124cb585827ab43bb30dd17"
+    },
+    "8-overlap-color.psd": {
+      "adobePSD": "cfa03bedbe04ded9a27366637e8d66b641ccf0a7d69cf411e9fc50eb44117af5",
+      "sourceSHA256": "9be8286b7b186ec893fe8d16c37ac4b82ee6634d3eb30f0a49314067ed52cd99"
+    },
+    "8-overlap-knockout-off.psd": {
+      "adobePSD": "d03c90cc3f30fecf3ffef51d15d90fbc34e8e046019181ff71d5ff90c00290bd",
+      "sourceSHA256": "0f50124e6d23d072921312aa76aeff28c7f4da6584d5d492822703208082b021"
+    },
+    "8-overlap-layer-opacity.psd": {
+      "adobePSD": "bd35aa0d76226baf77d07cf062bc17a2f99b39fe61cc145061fa7d56d10feeef",
+      "sourceSHA256": "8f652506136ed3134960530f93517e56d715cfdffdd0af40c3e6a12611000f11"
+    },
+    "8-overlap.psd": {
+      "adobePSD": "0173a0bc5a23e0e8707883a14c3397b650525b707b71ada2ee2ec5d5642978b6",
+      "sourceSHA256": "359010938b27046af82dac285bfef16f403602d3f3d3ad14df8492c546d91919"
+    },
+    "8-sharp-alpha.psd": {
+      "adobePSD": "f91659e88c5322dd24b3256fc25e9685e38643e5de2853608273b28b2c7731c3",
+      "sourceSHA256": "c88b259b50d5bf35cce8a2160c41ddc101a2adf67a8296a8734b9af7167f3a2b"
+    },
+    "8-sharp-color-alpha.psd": {
+      "adobePSD": "53b7bcbdf95f32b4eb198c51e01a3b8faae1c5468676ca817b48847c8482f276",
+      "sourceSHA256": "41118628d9822a79deb6d2b19f36ffb51adfabc5fe940cb6ee28429f54b6e1f4"
+    },
+    "8-sharp-color.psd": {
+      "adobePSD": "6520a121ded566ac1d1159d45e8e2319e1dc4747fce7cfd4c86ab22faff5091e",
+      "sourceSHA256": "44b0038e96e76162ea57256771e93479c7b4e055ec8faeaad1c9b480d27cb4c8"
+    },
+    "8-sharp-edge.psd": {
+      "adobePSD": "f1b3d1c443db71ea853f32c91081af5ae503ccd5cb04abec2b41d515cbcd6661",
+      "sourceSHA256": "e8aede90586e93a4c4018922a199c3e73c74d075f804b9845d599d0aa174c5b8"
+    },
+    "8-sharp-near.psd": {
+      "adobePSD": "6bb5a6ac392f98ba4c9af441dec13232536b342ed486ffa867a0afd8f7836d5f",
+      "sourceSHA256": "381d349b12ec0c0937c6281dd6154cbcd740ad3831662c0a45a22dd7491bf139"
+    },
+    "8-sharp-opacity37.psd": {
+      "adobePSD": "c846795711c8935753c869aec895f765151b3c370e186c58880a9afedb01decd",
+      "sourceSHA256": "471265c2e6670df9e7b6fd17a999923fa4109dc0b2e52d2ac4569acd80bc2357"
+    },
+    "8-sharp-opacity63.psd": {
+      "adobePSD": "66994915d036858f09695f574adaacb3e56ca4262760594cf938520929dc3ebe",
+      "sourceSHA256": "c03e28ccb013bb9fe5056a2a551587341cd83ce60c749cbaeabdaf93932e399a"
+    },
+    "8-sharp-white.psd": {
+      "adobePSD": "51848c49ed60df60ec5749d777f4770955f914bfc52f25a5bbad2af8472881f2",
+      "sourceSHA256": "5bcca8d49c6db8c347ffa0089bc2534d7f8f5834119ade0d21e163ef1ca49178"
+    }
+  },
+  "photoshopVersion": "27.2.0"
+}

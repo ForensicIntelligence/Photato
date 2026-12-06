@@ -13,6 +13,18 @@ public struct RenderSnapshot: Sendable {
 }
 
 extension Renderer {
+  /// Reuses a matched alternate image after toggling back to an already rendered
+  /// layer visibility state. Its damage is relative to the currently shown image.
+  public static func renderVisibility(_ document: CraftDocument, reusing previous: RenderSnapshot?,
+    alternate: RenderSnapshot?
+  ) throws -> RenderSnapshot {
+    try Task.checkCancellation()
+    if let alternate, alternate.document == document {
+      return RenderSnapshot(document: document, surface: alternate.surface, update: .full)
+    }
+    return try render(document, reusing: previous)
+  }
+
   /// Reuses pixels only when every compositing input outside the damaged region is unchanged.
   /// Neighborhood adjustments opt out of local reuse because a changed input can affect
   /// pixels outside the damaged region.
@@ -71,11 +83,18 @@ extension Renderer {
     // invalidate. Their numerical planes are the inputs to the preview.
     if old.inkMode != d.inkMode || old.isChannelOnly != d.isChannelOnly { return .full }
     if d.isChannelOnly, old.alphaChannels?.first?.pixels != d.alphaChannels?.first?.pixels { return .full }
+    // Entering or leaving the single RGB16 Background path changes whether the
+    // canvas passes through Normal blend math. Reuse would keep mixed rules.
+    if (singleBakedRGB16Background(in: old) != nil) != (singleBakedRGB16Background(in: d) != nil) { return .full }
+    if d.depth == .u16,
+      usesIntegerNormalRasterComposite(old, includingRGB16PixelMasks: true)
+        != usesIntegerNormalRasterComposite(d, includingRGB16PixelMasks: true) { return .full }
     if old.layers.count != d.layers.count {
       return try addedMaskedAdjustmentDamage(from: old, to: d)
         ?? addedPlainRasterDamage(from: old, to: d) ?? .full
     }
     if old != d, (old.layers + d.layers).contains(where: { ($0.style != nil && $0.style?.isChannelBlendingOnly != true) || $0.smartFilters != nil }) { return .full }
+    var localVisibility: Bool?
     let oldPatterns = old.patterns ?? []
     let newPatterns = d.patterns ?? []
     guard oldPatterns.count == newPatterns.count else { return .full }
@@ -107,6 +126,20 @@ extension Renderer {
         case .source, .levels, .curves, .hueSaturation, .colorBalance, .classic, .colorLookup, .tonalSteps, .gradientMap, .exposure,
           .brightnessContrast, .saturation, .invert, .grayscale:
           break
+        }
+      }
+      if before.visible != after.visible,
+        after.style == nil, after.smartFilters == nil, after.smartObject == nil, after.warp == nil,
+        after.sourceProjection == nil, after.importedSmartAppearance == nil,
+        case .raster(let pixels) = after.content {
+        var aligned = before
+        aligned.visible = after.visible
+        if aligned == after {
+          if localVisibility == nil { localVisibility = canLocalizeVisibility(from: old, to: d) }
+          guard localVisibility == true else { return .full }
+          include(footprint(IntRect(x: 0, y: 0, width: pixels.width, height: pixels.height),
+            transform: after.coordinateTransform, padding: after.affine == nil ? 0 : 1, document: d))
+          continue
         }
       }
       var lhs = before
@@ -180,7 +213,23 @@ extension Renderer {
         }
       }
     }
-    return region.map { .region($0) } ?? .unchanged
+    guard let region else { return .unchanged }
+    if localVisibility == true, region == IntRect(x: 0, y: 0, width: d.width, height: d.height) {
+      return .full
+    }
+    return .region(region)
+  }
+
+  private static func canLocalizeVisibility(from old: CraftDocument, to new: CraftDocument) -> Bool {
+    guard old.animation == nil, new.animation == nil, old.videoTimeline == nil, new.videoTimeline == nil,
+      old.variables == nil, new.variables == nil, new.colorMode == .rgb, !new.isChannelOnly,
+      !requiresFullComposition(new),
+      (old.layers + new.layers).allSatisfy({ $0.parentID == nil && !$0.isClipped && $0.group == nil })
+    else { return false }
+    if new.depth == .f32 { return RGB32NormalRenderer.preservesOutsideVisibilityRegion(from: old, to: new) }
+    // A hidden raster can change the integer compositor used by every layer.
+    return usesIntegerNormalRasterComposite(old, includingRGB16PixelMasks: true)
+      == usesIntegerNormalRasterComposite(new, includingRGB16PixelMasks: true)
   }
 
   private static func plainTransparentRaster(_ layer: Layer, _ pixels: Surface) -> Bool {

@@ -56,19 +56,26 @@ final class PSDAuxiliaryChannelTests:XCTestCase {
     }
   }
 
-  func testAllIndependentCompressedPlanesAndNative77PreserveEveryWord()throws {
+  func testAllIndependentCompressedPlanesPreserveEveryWordAndNegotiateNativeArchive()throws {
     let cases=try rows();XCTAssertEqual(cases.count,81)
     for row in cases {
-      let input=try data(row["file"]as!String),d=try PSDCodec.read(input)
-      // These synthetic Float32 fixtures include selected-area gray; native91 retains its exact source words.
-      let expectedArchive = (row["depth"]as!Int)==32 && row["independentCorpus"]as?Bool != true ? 91:77
-      try compare(d,row:row);XCTAssertEqual(d.minimumArchiveVersion,expectedArchive)
+      let file = try XCTUnwrap(row["file"] as? String)
+      let input = try data(file), d = try PSDCodec.read(input)
+      let mode = try XCTUnwrap(row["mode"] as? Int)
+      // The CMYK and Lab fixtures have an opaque merged image and no layer records.
+      // Retaining that Background requires native83. Exact saved gray in the
+      // synthetic Float32 fixtures requires native91.
+      let processBackground = mode == 4 || mode == 9
+      let retainsFloat32Gray = row["depth"] as? Int == 32 && row["independentCorpus"] as? Bool != true
+      let expectedArchive = retainsFloat32Gray ? 91 : processBackground ? 83 : 77
+      XCTAssertEqual(d.layers.first?.isBackground, processBackground, file)
+      try compare(d,row:row);XCTAssertEqual(d.minimumArchiveVersion,expectedArchive,file)
       XCTAssertEqual(try NativeArchive.decode(NativeArchive.encodeChunked(d)),d)
       if row["independentCorpus"]as?Bool != true {
         XCTAssertEqual(d.alphaChannels?.map(\.psdIdentifier),[41,73]);XCTAssertEqual(d.quickMask?.psdIdentifier,99)
         XCTAssertEqual(d.quickMask?.psdQuickMaskInitiallyEmpty,true)
       }else{XCTAssertNil(d.quickMask);XCTAssertTrue(d.alphaChannels?.allSatisfy{$0.spot != nil}==true)}
-      XCTAssertEqual(try data(row["file"]as!String),input)
+      XCTAssertEqual(try data(file),input)
     }
   }
   func testLayeredPSDPSBOutputsKeepPlanesAndAreCapturedForIndependentReader()throws {

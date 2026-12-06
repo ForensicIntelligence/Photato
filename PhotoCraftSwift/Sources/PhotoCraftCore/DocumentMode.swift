@@ -172,6 +172,21 @@ extension CraftDocument {
     }
   }
 
+  /// Flat Normal CMYK and Lab layers can be composed without reseparating their RGB caches.
+  package var retainedProcessLayers: [Layer]? {
+    guard let descriptor = modeDescriptor, [.cmyk, .lab].contains(descriptor.mode),
+      depth == .u8 || depth == .u16,
+      layers.allSatisfy({ !$0.isGroup && $0.parentID == nil && !$0.isClipped }) else { return nil }
+    let visible = layers.filter { $0.visible && $0.opacity > 0 }
+    guard !visible.isEmpty, visible.allSatisfy({ layer in
+      layer.nativeMode != nil && layer.blendMode == .normal && layer.affine == nil
+        && layer.style == nil && layer.smartObject == nil && layer.smartFilters == nil
+        && layer.warp == nil && layer.sourceProjection == nil && layer.importedSmartAppearance == nil
+        && layer.video == nil
+    }) else { return nil }
+    return visible
+  }
+
   func validateModeStorage() throws {
     if isChannelOnly {try validateChannelOnly();return}
     if inkMode != nil { try validateInkModeStorage(); return }

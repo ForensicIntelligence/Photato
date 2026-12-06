@@ -99,6 +99,77 @@ final class LayerKnockoutWorkflowTests: XCTestCase {
     }
   }
 
+  @MainActor func testKnockoutAndBlendIfUseSharedNativeAndAPIEdit() async throws {
+    for depth in [PixelDepth.u16, .f32] {
+      try await verifyCombinedStyleEdit(depth: depth)
+    }
+  }
+
+  @MainActor private func verifyCombinedStyleEdit(depth: PixelDepth) async throws {
+    var original = try CraftDocument(width: 4, height: 3, depth: depth)
+    let paint = try Surface(width: 4, height: 3, depth: depth, fill: Pixel(0.4, 0.3, 0.2, 0.6))
+    let layer = Layer(name: "Paint", content: .raster(paint))
+    original.layers.append(layer)
+    original.activeLayerID = layer.id
+    let band = BlendIfBand(
+      thisLayer: .init(blackStart: 29, blackEnd: 102, whiteStart: 159, whiteEnd: 213),
+      underlyingLayer: .init(blackStart: 47, blackEnd: 118, whiteStart: 172, whiteEnd: 228))
+    let store = EditorStore(document: original)
+    defer { store.renderTask?.cancel() }
+    store.beginBlendingOptions()
+    store.setBlendIf(.red, band: band)
+    XCTAssertTrue(store.canEditKnockout)
+    store.setLayerKnockout(.shallow)
+    XCTAssertTrue(store.canEditBlendIf)
+    await store.renderTask?.value
+    XCTAssertNil(store.error)
+    XCTAssertEqual(store.document, original)
+    store.commitLayerStyle()
+    let edited = store.document
+    let style = try XCTUnwrap(edited.layers.last?.style)
+    XCTAssertEqual(style.knockout, .shallow)
+    XCTAssertEqual(style.blendIf?[.red], band)
+    let assigned = try AdobeLayerIdentifiers.assigning(in: edited)
+    let manifest = try AdobeDocumentManifest.encode(assigned, title: "Combined style.psd", includeXmp: false)
+    let adobe = try XCTUnwrap(JSONSerialization.jsonObject(with: manifest) as? [String: Any])
+    let layers = try XCTUnwrap(adobe["layers"] as? [[String: Any]])
+    let blend = try XCTUnwrap(layers.first { $0["name"] as? String == layer.name }?["blendOptions"] as? [String: Any])
+    XCTAssertEqual(blend["knockout"] as? String, "shallow")
+    XCTAssertEqual(blend["blendMode"] as? String, "normal")
+    await store.undo()
+    XCTAssertEqual(store.document, original)
+
+    let client = AutomationTests()
+    try await client.withService(pressedMouseButtons: { 0 }) { service, file in
+      file.store.session = EditorSession(document: original)
+      try service.share(file)
+      let catalog = try await client.request(service, path: "/v1/capabilities")
+      let json = try XCTUnwrap(JSONSerialization.jsonObject(with: catalog.1) as? [String: Any])
+      let styles = try XCTUnwrap(json["layerStyles"] as? [String: Any])
+      let knockout = try XCTUnwrap(styles["knockout"] as? [String: Any])
+      let combined = try XCTUnwrap(knockout["combinedBlendIf"] as? [String: Any])
+      XCTAssertEqual(combined["depths"] as? [Int], [8, 16, 32])
+      let patch = try XCTUnwrap(style.apiObject as? [String: Any])
+      let params: [String: Any] = ["layerIDs": [layer.id.uuidString], "patch": [
+        "knockout": "shallow", "blendIf": try XCTUnwrap(patch["blendIf"]),
+      ]]
+      let status = try await client.edit(service, file, "layer.style.patch", params)
+      XCTAssertEqual(status, 200)
+      XCTAssertEqual(file.store.document, edited)
+      let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+      XCTAssertEqual(try Renderer.composite(file.store.document).rgbaData(depth: depth, colorEncoding: encoding),
+        try Renderer.composite(edited).rgbaData(depth: depth, colorEncoding: encoding))
+
+      var unsupported = original
+      unsupported.layers[1].blendMode = .multiply
+      file.store.session = EditorSession(document: unsupported)
+      let refused = try await client.edit(service, file, "layer.style.patch", params)
+      XCTAssertEqual(refused, 422)
+      XCTAssertEqual(file.store.document, unsupported)
+      XCTAssertTrue(file.store.session.undoStack.isEmpty)
+    }
+  }
+
   @MainActor func testWholeColorKnockoutSharesNativeAndAuthenticatedStyleControls() async throws {
     var original = try CraftDocument(width: 8, height: 6)
     let backdrop = try Surface(width: 8, height: 6, fill: Pixel(0.9, 0.65, 0.4, 0.75))

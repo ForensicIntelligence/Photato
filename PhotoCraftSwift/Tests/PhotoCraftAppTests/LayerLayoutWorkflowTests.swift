@@ -145,9 +145,13 @@ final class LayerLayoutWorkflowTests: XCTestCase {
       ),
     ] {
       let menu = try XCTUnwrap(layer.item(withTitle: title)?.submenu)
-      XCTAssertEqual(menu.items.map(\.title), names)
+      let commands = menu.items.filter { !$0.isHidden }
+      XCTAssertEqual(commands.map(\.title), names)
+      let reveal = try XCTUnwrap(menu.item(withTitle: "Show All Menu Items"))
+      XCTAssertTrue(reveal.isHidden)
+      XCTAssertEqual(reveal.action, #selector(AppDelegate.showAllMenuItems(_:)))
       XCTAssertTrue(
-        menu.items.allSatisfy {
+        commands.allSatisfy {
           $0.action == action && $0.keyEquivalent.isEmpty
             && $0.representedObject as? String == $0.title
         })

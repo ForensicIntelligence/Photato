@@ -123,7 +123,7 @@ final class LookupPropertyTransactionTests:XCTestCase {
       let rejected=try await helper.edit(service,document,"adjustment.set",parameters);XCTAssertEqual(rejected,422);XCTAssertEqual(document.store.document,locked)
       XCTAssertNotNil(AutomationService.colorLookupCapabilities["propertyPreparation"])
       XCTAssertNoThrow(try JSONSerialization.data(withJSONObject:AutomationService.colorLookupCapabilities))
-      XCTAssertEqual(AutomationCommand.definitions.count,267)
+      XCTAssertEqual(AutomationCommand.definitions.count,AutomationTests.expectedCommandCount)
     }
   }
 }

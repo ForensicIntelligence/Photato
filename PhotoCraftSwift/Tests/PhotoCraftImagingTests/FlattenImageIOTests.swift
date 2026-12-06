@@ -31,6 +31,29 @@ final class FlattenImageIOTests: XCTestCase {
     }
     try capture(JSONSerialization.data(withJSONObject:vectors,options:[.sortedKeys]),"flatten-analytical.json")
   }
+  func testFlattenMatteQuantizesStoredTilesWithoutChangingSamples() throws {
+    for depth in PixelDepth.allCases {
+      let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+      let size = Surface.tileSide * 2 + 3
+      var composite = try Surface(width: size, height: size, depth: .f32,
+        fill: Pixel(0.23, 0.52, 0.9, 0.375), colorEncoding: encoding)
+      if depth == .f32 {
+        composite.setLinearPixel(x: 2, y: 3, Pixel(2.4, -1.125, 0.3, 0.9))
+        composite.setLinearPixel(x: size - 1, y: size - 1, Pixel(-0.0, 2.375, -4))
+        composite.setLinearPixel(x: size - 2, y: size - 1, Pixel(3, -2, 8, 0))
+      } else {
+        composite.setPixel(x: 2, y: 3, Pixel(0.303, 0.157, 0.891, 0.9))
+        composite.setPixel(x: size - 1, y: size - 1, Pixel(0.483, 0.772, 0.372))
+        composite.setPixel(x: size - 2, y: size - 1, Pixel(0.53, 0.37, 0.49, 0))
+      }
+      let reference = try BackgroundLayer.opaque(composite, over: .white).quantizedStoredDepth(depth)
+      let result = try BackgroundLayer.opaque(composite, over: .white, storing: depth)
+      XCTAssertEqual(result, reference, depth.rawValue)
+      XCTAssertTrue(try result.isOpaque())
+      XCTAssertEqual(result.tileCount, composite.tileCount)
+    }
+  }
+
   func testRichVisibleArtworkBakesGroupsMasksTypeShapeStyleAdjustmentAndSmartSource() throws {
     for depth in PixelDepth.allCases {
       var d=try CraftDocument(width:64,height:48,depth:depth)
@@ -48,9 +71,159 @@ final class FlattenImageIOTests: XCTestCase {
       let result=try FlattenPreparation.prepare(d).result
       XCTAssertEqual(result.layers.count,1);XCTAssertEqual(result.layers[0].id,d.layers[0].id)
       XCTAssertEqual(try Renderer.composite(result).rgbaData(depth:depth),expected)
-      XCTAssertEqual(try NativeArchive.decode(NativeArchive.encodeChunked(result)),result)
+      let reopened = try NativeArchive.decode(NativeArchive.encodeChunked(result))
+      XCTAssertEqual(reopened, result)
+      if depth == .u16 {
+        XCTAssertEqual(try Renderer.compositePaged(reopened).rgbaData(depth: depth), expected)
+        let region = IntRect(x: 2, y: 5, width: 29, height: 21)
+        let expectedCrop = try Renderer.composite(d).cropped(to: region).rgbaData(depth: depth)
+        let regional = try Renderer.composite(reopened, region: region)
+        XCTAssertEqual(try regional.cropped(to: region).rgbaData(depth: depth), expectedCrop)
+        XCTAssertEqual(regional.pixel(x: 0, y: 0), .clear)
+      }
     }
   }
+  func testCompactShadowedRGB16FlattenMatchesPagedOutputWithAndWithoutCurrentPreview() throws {
+    try verifyCompactShadowedFlatten(depth: .u16)
+  }
+
+  func testCompactHDRFlattenPreservesExtendedSamplesWithOrWithoutCurrentPreview() throws {
+    try verifyCompactShadowedFlatten(depth: .f32)
+  }
+
+  func testFlattenedLinearRGB32BackgroundKeepsExactPixelsThroughFullAndRegionalRendering() throws {
+    let width = Surface.tileSide * 2 + 5
+    let height = Surface.tileSide + 3
+    var source = try CraftDocument(width: width, height: height, depth: .f32)
+    var base = try Surface(width: width, height: height, depth: .f32,
+      fill: Pixel(1.25, -0.25, 0.125), colorEncoding: .linearRGB)
+    let region = IntRect(x: width - 4, y: height - 3, width: 4, height: 3)
+    base.setLinearPixel(x: width - 1, y: height - 1,
+      Pixel(-0.0, Float.leastNonzeroMagnitude, -2.5))
+    source.layers[0].content = .raster(base)
+    source.sourceMetadata = [RGB32NormalRenderer.whitePaddingKey: Data([1])]
+    var artwork = Layer(name: "Shadowed pixels", content: .raster(try Surface(
+      width: 18, height: 21, depth: .f32, fill: Pixel(2.5, -1.5, 0.8, 0.73), colorEncoding: .linearRGB)))
+    artwork.style = LayerStyle(effects: [LayerEffect(.dropShadow)])
+    source.layers.append(artwork)
+    let before = try Renderer.render(source)
+    let flattened = try FlattenPreparation.prepare(source, using: before).result
+    guard case .raster(let stored) = flattened.layers[0].content else { return XCTFail("Background raster") }
+
+    let full = try Renderer.render(flattened)
+    XCTAssertEqual(full.surface, before.surface)
+    XCTAssertEqual(full.surface, stored)
+    XCTAssertEqual(try Renderer.compositePaged(flattened), stored)
+    let patch = try Renderer.composite(flattened, region: region)
+    XCTAssertEqual(try patch.cropped(to: region), try stored.cropped(to: region))
+
+    var edited = flattened
+    var updated = stored
+    let exact = Pixel(-0.0, Float.leastNonzeroMagnitude, -2.5)
+    updated.setLinearPixel(x: width - 2, y: height - 1, exact)
+    edited.layers[0].content = .raster(updated)
+    let redraw = try Renderer.render(edited, reusing: full)
+    XCTAssertEqual(redraw.surface, updated)
+    XCTAssertTrue(redraw.surface.linearPixel(x: width - 2, y: height - 1).hasSameBits(as: exact))
+    XCTAssertEqual(try Renderer.render(edited).surface, redraw.surface)
+  }
+
+  func testShadowedFlattenAtDefaultCanvasSizeMatchesThePagedResult() throws {
+    for depth in PixelDepth.allCases {
+      try verifyCompactShadowedFlatten(depth: depth, width: 1200, height: 1200)
+    }
+  }
+
+  private func verifyCompactShadowedFlatten(depth: PixelDepth, width: Int = 130, height: Int = 92) throws {
+    let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+    let paint = depth == .f32 ? Pixel(2.5, -1.5, 0.8, 0.73) : Pixel(0.15, 0.42, 0.8, 0.73)
+    var source = try CraftDocument(width: width, height: height, depth: depth)
+    source.layers[0].content = .raster(try Surface(
+      width: source.width, height: source.height, depth: depth,
+      fill: Pixel(0.6, 0.23, 0.31, 0.45), colorEncoding: encoding))
+    var shadowed = Layer(name: "Shadowed pixels", content: .raster(try Surface(
+      width: 45, height: 34, depth: depth, fill: paint, colorEncoding: encoding)))
+    shadowed.x = 11
+    shadowed.y = 14
+    shadowed.style = LayerStyle(effects: [LayerEffect(.dropShadow)])
+    source.layers.append(shadowed)
+    source.activeLayerID = shadowed.id
+    let stale = try Renderer.render(source)
+    source.layers[1].x += 19
+    let current = try Renderer.render(source)
+    func bytes(_ surface: Surface) throws -> Data {
+      try surface.rgbaData(depth: depth, colorEncoding: encoding)
+    }
+    XCTAssertNotEqual(try bytes(current.surface), try bytes(stale.surface))
+    let expected = try bytes(BackgroundLayer.opaque(Renderer.compositePaged(source), over: .white)
+      .quantizedStoredDepth(depth))
+    for (label, snapshot) in [("cold", nil), ("current", current), ("stale", stale)] {
+      let result = try FlattenPreparation.prepare(source, using: snapshot).result
+      XCTAssertEqual(result.layers.count, 1, label)
+      XCTAssertTrue(result.layers[0].isBackground, label)
+      guard case .raster(let pixels) = result.layers[0].content else {
+        return XCTFail("Flatten Image must produce a Background raster.")
+      }
+      XCTAssertEqual(pixels.depth, depth, label)
+      XCTAssertEqual(try bytes(pixels), expected, label)
+      XCTAssertEqual(try bytes(Renderer.composite(result)), expected, label)
+      if depth == .f32 {
+        let interior = pixels.linearPixel(x: 38, y: 21)
+        XCTAssertGreaterThan(interior.r, 1, label)
+        XCTAssertLessThan(interior.g, 0, label)
+      }
+    }
+  }
+
+  func testRGB16FlattenedBackgroundPreservesFullRangeWordsAcrossPreviewUpdates() throws {
+    var source = try CraftDocument(width: 130, height: 90, depth: .u16)
+    let color = Pixel(20123.0 / 65535, 37537.0 / 65535, 45717.0 / 65535)
+    let sourcePixels = try Surface(width: source.width, height: source.height, depth: .u16, fill: color)
+    source.layers[0].content = .raster(sourcePixels)
+    var flattened = try FlattenPreparation.prepare(source).result
+    guard case .raster(let pixels) = flattened.layers[0].content else {
+      return XCTFail("Flatten Image must produce a Background raster.")
+    }
+    let first = try Renderer.render(flattened)
+    XCTAssertEqual(try first.surface.rgbaData(depth: .u16), try pixels.rgbaData(depth: .u16))
+    var recolored = pixels
+    recolored.setPixel(x: 76, y: 59, Pixel(1279.0 / 65535, 8197.0 / 65535, 0.3))
+    flattened.layers[0].content = .raster(recolored)
+    let edited = try Renderer.render(flattened, reusing: first)
+    let exact = try recolored.rgbaData(depth: .u16)
+    XCTAssertEqual(try edited.surface.rgbaData(depth: .u16), exact)
+
+    let native = try NativeArchive.decode(NativeArchive.encodeChunked(flattened))
+    XCTAssertEqual(try Renderer.composite(native).rgbaData(depth: .u16), exact)
+    for format: PSDFileFormat in [.psd, .psb] {
+      let reopened = try PSDCodec.read(PSDCodec.writeRasterLayers(flattened, format: format))
+      XCTAssertEqual(try Renderer.composite(reopened).rgbaData(depth: .u16), exact)
+    }
+
+    var ordinaryBackground = flattened
+    ordinaryBackground.layers[0].sourceTags?.removeValue(forKey: "shmd")
+    let ordinary = try Renderer.render(ordinaryBackground, reusing: edited)
+    let sample = recolored.pixel(x: 76, y: 59)
+    let working = NormalLayerComposite.composite(backdrop: .clear, source: sample, depth: .u16)
+    XCTAssertFalse(working.hasSameBits(as: sample))
+    XCTAssertTrue(ordinary.surface.pixel(x: 76, y: 59).hasSameBits(as: working))
+    XCTAssertEqual(ordinary.update, .full)
+    let bakedAgain = try Renderer.render(flattened, reusing: ordinary)
+    XCTAssertEqual(bakedAgain.update, .full)
+    XCTAssertEqual(try bakedAgain.surface.rgbaData(depth: .u16), exact)
+
+    var withOverlay = flattened
+    withOverlay.layers.append(Layer(name: "Overlay",
+      content: .raster(try Surface(width: 2, height: 2, depth: .u16, fill: .black))))
+    let layered = try Renderer.render(withOverlay, reusing: edited)
+    XCTAssertEqual(layered.update, .full)
+    XCTAssertEqual(try layered.surface.rgbaData(depth: .u16),
+      try Renderer.composite(withOverlay).rgbaData(depth: .u16))
+    let restored = try Renderer.render(flattened, reusing: layered)
+    XCTAssertEqual(restored.update, .full)
+    XCTAssertEqual(try restored.surface.rgbaData(depth: .u16), try recolored.rgbaData(depth: .u16))
+  }
+
   func testMaximumSparseFlattenAndHiddenOnlyOutputDoNotMaterializeCanvas() throws {
     var d=try CraftDocument(width:300000,height:300000,depth:.f32)
     var source=try Surface(width:d.width,height:d.height,depth:.f32,fill:Pixel(4,-0.25,0.5,0.5)).interpretingSamples(as:.linearRGB)
@@ -93,13 +266,19 @@ final class FlattenImageIOTests: XCTestCase {
   func testNativeComponentPlanesRetainExactBytesAndUnsupportedStacksDoNotConvert() throws {
     for mode:DocumentColorMode in [.grayscale,.cmyk,.lab] {
       let source=try simple().convertingMode(.init(mode:mode,depth:.u16))
-      // The transparent fixture is deliberately rejected before any RGB reinterpretation.
-      XCTAssertThrowsError(try FlattenPreparation.prepare(source))
+      if mode == .grayscale {
+        XCTAssertThrowsError(try FlattenPreparation.prepare(source))
+      } else {
+        let flattened = try FlattenPreparation.prepare(source).result
+        let native = try XCTUnwrap(flattened.layers[0].nativeMode)
+        XCTAssertTrue(native.isOpaque)
+        XCTAssertEqual(flattened.modeDescriptor, source.modeDescriptor)
+      }
       var opaque=try CraftDocument(width:2,height:1).convertingMode(.init(mode:mode,depth:.u16))
       let native=try XCTUnwrap(opaque.layers[0].nativeMode)
       let result=try FlattenPreparation.prepare(opaque).result
       XCTAssertEqual(result.layers[0].nativeMode,native);XCTAssertEqual(result.modeDescriptor,opaque.modeDescriptor);XCTAssertTrue(result.layers[0].isBackground)
-      var copy=opaque.layers[0];copy.id=UUID();opaque.layers.append(copy);let before=opaque
+      var copy=opaque.layers[0];copy.id=UUID();copy.blendMode = .multiply;opaque.layers.append(copy);let before=opaque
       XCTAssertThrowsError(try FlattenPreparation.prepare(opaque));XCTAssertEqual(opaque,before)
     }
   }

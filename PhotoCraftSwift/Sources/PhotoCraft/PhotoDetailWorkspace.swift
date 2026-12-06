@@ -79,7 +79,8 @@ struct PhotoDetailSheet:View {
         Button("OK") { model.endGesture();store.filterDraft?.filter=model.filter;model.close();store.commitFilter() }.keyboardShortcut(.defaultAction).disabled(!model.ready)
       }.controlSize(.small)
       if let error=model.error { Text(error).foregroundStyle(.red).font(.caption) }
-    }.padding(16).frame(width:840,height:620)
+    }.padding(16).frame(minWidth: 640, idealWidth: 840)
+      .frame(minHeight: 420, idealHeight: 620, maxHeight: .infinity)
     .task { store.photoDetailWorkspace=model;guard model.image==nil,!model.rendering,let draft=store.filterDraft else{return};await model.prepare(document:store.document,draft:draft) }
     .onDisappear { model.close();if store.photoDetailWorkspace === model { store.photoDetailWorkspace=nil } }
   }

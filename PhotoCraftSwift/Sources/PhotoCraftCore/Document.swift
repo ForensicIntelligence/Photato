@@ -131,6 +131,38 @@ public enum Adjustment: Codable, Equatable, Sendable {
     let evaluate = evaluator(depth: depth)
     return { pixel, _, _ in evaluate(pixel) }
   }
+  package func integerExposure(in document: CraftDocument) -> ExposureAdjustment? {
+    guard document.depth != .f32, document.colorMode == .rgb,
+      case .classic(let adjustment) = self, adjustment.kind == .exposure,
+      let exposure = adjustment.exposureSettings, exposure.legacyPhotoCraftCurve != true
+    else { return nil }
+    return exposure
+  }
+
+  package func spatialEvaluator(in document: CraftDocument, pixelCount: Int = 0) throws
+    -> @Sendable (Pixel, Int, Int) -> Pixel {
+    if let exposure = integerExposure(in: document) {
+      let evaluate = exposure.documentIntegerEvaluator(depth: document.depth, profile: document.workingICC)
+      return { pixel, _, _ in evaluate(pixel) }
+    }
+    return try spatialEvaluator(depth: document.depth, pixelCount: pixelCount)
+  }
+  /// Adjustments that consume stored linear samples directly in RGB32.
+  package func linearToneEvaluator(depth: PixelDepth) throws -> (@Sendable (Pixel, Int, Int) -> Pixel)? {
+    guard depth == .f32 else { return nil }
+    switch self {
+    case .classic(let value) where value.kind == .exposure:
+      guard let settings = value.exposureSettings else { return nil }
+      let evaluate = settings.linearEvaluator()
+      return { pixel, _, _ in evaluate(pixel) }
+    case .colorLookup(let settings) where settings.interpolation == .tetrahedral:
+      let transfer = try ColorLookupTransfer(settings, depth: depth)
+      return { transfer.applyLinear($0, x: $1, y: $2) }
+    default:
+      return nil
+    }
+  }
+
   public var usesDocumentToneSpace: Bool {
     switch self {
     case .source, .levels, .curves, .hueSaturation, .colorBalance, .classic, .modern, .colorLookup, .tonalSteps, .gradientMap: true

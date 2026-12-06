@@ -57,13 +57,8 @@ public enum BackgroundLayer {
     if try source.isOpaque() { return source }
     let linear = source.colorEncoding == .linearRGB
     let fill = linear ? SRGBTransfer.linear(color) : color
-    func opaque(_ p: Pixel) -> Pixel {
-      if p.a == 1 { return p }
-      if p.a <= 0 { return fill }
-      return Pixel(p.r*p.a+fill.r*(1-p.a), p.g*p.a+fill.g*(1-p.a), p.b*p.a+fill.b*(1-p.a), 1)
-    }
     let rawDefault = linear ? try source.interpretingSamples(as: .sRGB).defaultPixel : source.defaultPixel
-    let newDefault = opaque(rawDefault)
+    let newDefault = opaqueSample(rawDefault, over: fill)
     let template = try Surface(width:source.width,height:source.height,depth:source.depth,fill:newDefault).interpretingSamples(as:source.colorEncoding)
     let builder = try Surface.PagedBuilder(template:template)
     let side = Surface.tileSide, columns = (source.width+side-1)/side
@@ -75,11 +70,33 @@ public enum BackgroundLayer {
       for y in 0..<height { for x in 0..<width {
         let p = linear ? source.linearPixel(x:left+x,y:top+y) : source.pixel(x:left+x,y:top+y)
         if p.a == 1 { patch.copyStoredSample(from:source,x:left+x,y:top+y,toX:x,toY:y) }
-        else { let value = opaque(p); if linear {patch.setLinearPixel(x:x,y:y,value)} else {patch.setPixel(x:x,y:y,value)} }
+        else { let value = opaqueSample(p, over: fill); if linear {patch.setLinearPixel(x:x,y:y,value)} else {patch.setPixel(x:x,y:y,value)} }
       } }
       try builder.append(patch,atX:left,atY:top)
     }
     return try builder.finish()
+  }
+
+  /// Matte a Float32 composite and store the result in one tile pass.
+  package static func opaque(
+    _ source: Surface, over color: Pixel, storing depth: PixelDepth
+  ) throws -> Surface {
+    guard source.depth == .f32 else {
+      return try opaque(source, over: color).quantizedStoredDepth(depth)
+    }
+    try validate(color)
+    if try source.isOpaque() { return try source.quantizedStoredDepth(depth) }
+    let fill = source.colorEncoding == .linearRGB ? SRGBTransfer.linear(color) : color
+    return try source.quantizedStoredDepth(depth) { opaqueSample($0, over: fill) }
+  }
+
+  private static func opaqueSample(_ pixel: Pixel, over fill: Pixel) -> Pixel {
+    if pixel.a == 1 { return pixel }
+    if pixel.a <= 0 { return fill }
+    let alpha = pixel.a
+    let remainder = 1 - alpha
+    return Pixel(pixel.r * alpha + fill.r * remainder, pixel.g * alpha + fill.g * remainder,
+      pixel.b * alpha + fill.b * remainder)
   }
 }
 extension CraftDocument {

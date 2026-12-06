@@ -127,8 +127,10 @@ final class AutomationActionJobsTests: XCTestCase {
       .appendingPathComponent("PhotoCraftImagingTests/Fixtures/layer-merge/context-stamp")
     #if arch(x86_64)
     let architecture = "intel"
+    let rawStampReference = "hdr-normal/intel-legacy-down.rgba"
     #else
     let architecture = "arm"
+    let rawStampReference = "original-profile-down-rgb32.rgba"
     #endif
     try await helper.withService(pressedMouseButtons: { 0 }, resourceTransport: transport) { service, shared in
       let untouched = shared.store.document
@@ -152,7 +154,8 @@ final class AutomationActionJobsTests: XCTestCase {
         for route in ["/v1/action-jobs", "/v2/execute-actions"] {
           let result = try await output(service, submit: route, payload: payload)
           outputs.append(result.2)
-          try AutomationLayerMergeTests().samePixels(PSDCodec.read(result.2), wanted)
+          try AutomationLayerMergeTests().samePixels(PSDCodec.read(result.2), wanted,
+            downReference: rawStampReference)
         }
         XCTAssertEqual(outputs.first, outputs.last)
       }

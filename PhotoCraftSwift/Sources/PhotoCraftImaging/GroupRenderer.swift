@@ -210,8 +210,9 @@ extension Renderer {
     try cache.insert(pixels, for: layer.id)
     return pixels
   }
-  static func isolatedContent(_ layer: Layer, in d: CraftDocument, cache: GroupRenderCache) throws
-    -> Surface
+  static func isolatedContent(_ layer: Layer, in d: CraftDocument, cache: GroupRenderCache,
+    promotesRGB16Opacity: Bool = false
+  ) throws -> Surface
   {
     if layer.isGroup {
       var result = try rawGroupContent(layer, in: d, cache: cache)
@@ -229,10 +230,12 @@ extension Renderer {
     source.opacity = 1
     source.blendMode = .normal
     return try compositeFlat(
-      [source], in: d, over: emptyCanvas(d), inputTarget: cache.inputTarget, region: cache.region, facts:cache.facts)
+      [source], in: d, over: emptyCanvas(d), inputTarget: cache.inputTarget, region: cache.region,
+      facts: cache.facts, promotesRGB16Opacity: promotesRGB16Opacity)
   }
   static func compositeClips(
-    _ clips: [Layer], onto base: Surface, in d: CraftDocument, cache: GroupRenderCache
+    _ clips: [Layer], onto base: Surface, in d: CraftDocument, cache: GroupRenderCache,
+    roundsKnockoutClips: Bool = false
   ) throws -> Surface {
     let region = cache.bounds(d)
     var result = base
@@ -251,6 +254,7 @@ extension Renderer {
       if let style = clip.style, style.knockout != nil {
         let source = try knockoutRasterInput(clip, in: d, cache: cache)
         let renderer = LayerKnockoutRenderer(depth: d.depth)
+        let ranges = LayerKnockoutRenderer.blendIf(for: clip, style: style, depth: d.depth)
         let linear = d.depth == .f32
         let encoding: SurfaceColorEncoding = linear ? .linearRGB : .sRGB
         result = try result.compositingPixels(in: region, sampleEncoding: encoding) { x, y, before in
@@ -258,8 +262,17 @@ extension Renderer {
           let initial = linear ? base.linearPixel(x: x, y: y) : base.pixel(x: x, y: y)
           let target = Pixel(initial.r, initial.g, initial.b, 1)
           let opaque = Pixel(before.r, before.g, before.b, 1)
-          guard var mixed = try renderer.knockout(before: opaque, source: source.sample(x, y, linear: linear),
-            target: target, blendMode: clip.blendMode, opacity: clip.opacity, fill: style.fillOpacity, targetOpaque: true) else { return nil }
+          let pixel = source.sample(x, y, linear: linear)
+          let rendered: Pixel?
+          if let ranges {
+            rendered = try ranges.compositeNormalKnockout(pixel, over: opaque, revealing: target,
+              targetOpaque: true, isClipped: true)
+          }
+          else {
+            rendered = try renderer.knockout(before: opaque, source: pixel, target: target,
+              blendMode: clip.blendMode, opacity: clip.opacity, fill: style.fillOpacity, targetOpaque: true)
+          }
+          guard var mixed = rendered else { return nil }
           mixed.a = before.a
           return mixed
         }
@@ -286,6 +299,25 @@ extension Renderer {
         continue
       }
       let source = try isolatedContent(clip, in: d, cache: cache)
+      if roundsKnockoutClips, clip.style == nil, clip.blendMode == .normal {
+        // Blend If reads the straight clipped color after clipping has rounded.
+        let linear = d.depth == .f32
+        result = try result.compositingPixels(in: region, sampleEncoding: linear ? .linearRGB : .sRGB) { x, y, backdrop in
+          guard backdrop.a > 0 else { return nil }
+          if linear {
+            let opaque = Pixel(backdrop.r, backdrop.g, backdrop.b, 1)
+            var paint = source.linearPixel(x: x, y: y)
+            paint.a = RGB32NormalRenderer.scaleAlpha(paint.a, by: clip.opacity,
+              flushSubnormal: clip.opacity != 1, arithmetic: .fused)
+            let mixed = try RGB32NormalRenderer.blend(opaque, paint, opaque: true,
+              forLayerOutput: true, arithmetic: .fused)
+            return Pixel(mixed.r, mixed.g, mixed.b, backdrop.a)
+          }
+          return try NormalLayerComposite.blendClippedInteger(backdrop: backdrop,
+            source: source.pixel(x: x, y: y), mode: .normal, opacity: clip.opacity, depth: .u16)
+        }
+        continue
+      }
       for y in region.y..<region.y + region.height {
         try Task.checkCancellation()
         for x in region.x..<region.x + region.width {

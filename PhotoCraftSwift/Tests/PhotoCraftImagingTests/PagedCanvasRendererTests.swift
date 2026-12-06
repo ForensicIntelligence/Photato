@@ -100,11 +100,79 @@ final class PagedCanvasRendererTests:XCTestCase {
     }
     do {_ = try await worker.value;XCTFail("Cancelled partial composition accepted")}catch is CancellationError {}
     XCTAssertEqual(doc,before)
-    var unsafe=try hierarchy(side:300_000,depth:.u8)
-    unsafe.layers[0].maskProperties=MaskProperties();unsafe.layers[0].maskProperties?.feather=1
-    XCTAssertThrowsError(try Renderer.composite(unsafe))
-    unsafe.layers[0].maskProperties=nil;unsafe.layers[0].vectorMask=VectorMask(path:VectorPath())
-    unsafe.layers[0].vectorMask?.feather=1
-    XCTAssertThrowsError(try Renderer.composite(unsafe))
+  }
+
+  func testWholeMaximumCanvasFeatheredMasksOnlyRenderAffectedPatches() throws {
+    let side = Surface.maxDimension
+    let canvas = IntRect(x: 0, y: 0, width: side, height: side)
+    for depth in PixelDepth.allCases {
+      let ordinary = try hierarchy(side: side, depth: depth)
+      var feathered = ordinary
+      var properties = MaskProperties()
+      properties.feather = 1
+      feathered.layers[0].maskProperties = properties
+      let original = feathered
+      var patches = 0
+      let full = try PagedCanvasRenderer.composite(feathered, region: canvas) { patches = $0 }
+      XCTAssertGreaterThan(patches, 0)
+      XCTAssertLessThanOrEqual(patches, 8)
+      XCTAssertLessThanOrEqual(full.tileCount, 8)
+      XCTAssertLessThan(full.allocatedBytes, 1024 * 1024)
+
+      let bounds = [
+        IntRect(x: 0, y: 0, width: 18, height: 18),
+        IntRect(x: 57, y: 57, width: 18, height: 18),
+        IntRect(x: side / 2, y: side / 2, width: 18, height: 18),
+        IntRect(x: side - 18, y: side - 18, width: 18, height: 18),
+      ]
+      let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+      for region in bounds {
+        let regional = try Renderer.composite(feathered, region: region)
+        XCTAssertEqual(try full.cropped(to: region).rgbaData(depth: .f32, colorEncoding: encoding),
+          try regional.cropped(to: region).rgbaData(depth: .f32, colorEncoding: encoding),
+          "\(depth) \(region)")
+      }
+      XCTAssertEqual(feathered, original)
+      let unfeathered = try Renderer.composite(ordinary)
+      XCTAssertNotEqual(full.pixel(x: side - 1, y: side - 1),
+        unfeathered.pixel(x: side - 1, y: side - 1))
+
+      var emptyVector = ordinary
+      emptyVector.layers[0].vectorMask = VectorMask(path: VectorPath())
+      emptyVector.layers[0].vectorMask?.feather = 1
+      XCTAssertEqual(try Renderer.composite(emptyVector), unfeathered)
+    }
+  }
+
+  func testAlignedFeatheredPixelMasksMatchTheFullDenseComposite() throws {
+    for depth in PixelDepth.allCases {
+      for variant in 0..<4 {
+        var document = try hierarchy(side: 149, depth: depth)
+        var properties = MaskProperties()
+        properties.feather = variant == 0 ? 1 : variant == 1 ? 3 : 8
+        properties.density = variant == 0 ? 1 : 0.67
+        properties.inverted = variant == 2
+        properties.outside = variant == 1 ? 0.17 : 0
+        let groupMask = variant == 3
+        if variant == 0 {
+          document.layers[0].maskProperties = properties
+        } else {
+          var mask = try Surface(width: 73, height: 91, depth: depth, fill: Pixel(0.6, 0.6, 0.6))
+          mask.setPixel(x: 1, y: 2, .black)
+          mask.setPixel(x: 71, y: 89, .white)
+          properties.transform = .translation(variant == 2 ? -9 : 63, 17)
+          let index = groupMask ? 3 : 0
+          document.layers[index].mask = mask
+          document.layers[index].maskProperties = properties
+        }
+        if groupMask { document.layers[3].content = .group(GroupContent(passThrough: true)) }
+        let full = IntRect(x: 0, y: 0, width: document.width, height: document.height)
+        let dense = try Renderer.composite(document)
+        let paged = try PagedCanvasRenderer.composite(document, region: full)
+        let encoding: SurfaceColorEncoding = depth == .f32 ? .linearRGB : .sRGB
+        XCTAssertEqual(try dense.rgbaData(depth: .f32, colorEncoding: encoding),
+          try paged.rgbaData(depth: .f32, colorEncoding: encoding), "\(depth), variant \(variant)")
+      }
+    }
   }
 }

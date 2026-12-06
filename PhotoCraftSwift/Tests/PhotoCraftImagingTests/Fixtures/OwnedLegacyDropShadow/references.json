@@ -1,0 +1,223 @@
+[
+  {
+    "file": "legacy-disabled.psd",
+    "enabled": true,
+    "distance": 2,
+    "opacity": 0.5,
+    "size": 0,
+    "angle": 120,
+    "globalLight": true,
+    "rgb": [
+      0,
+      0,
+      0
+    ],
+    "inputSHA256": "7b1b045f7049e1537ff2a3aac25e533a890b954bacdaa4d91317b5c83c361dd3",
+    "photoshopSavedSHA256": "54cb9e55c1b7ac3f7731224a1e7a9318c5b362ac3f82757d6b54b57dfef94ab2",
+    "mergedSHA256": "cacee5a1e8171ce204b2af4df9f0f6350de3d0f1de8e59b250e2bc416bb5abab"
+  },
+  {
+    "file": "legacy-distance.psd",
+    "enabled": true,
+    "distance": 2,
+    "opacity": 0.5,
+    "size": 0,
+    "angle": 120,
+    "globalLight": true,
+    "rgb": [
+      0,
+      0,
+      0
+    ],
+    "inputSHA256": "c4dbc225b3ef90aebb2047ad3e4ff7eb0b8ac7d9d2cdb5d1fe26062b47214874",
+    "photoshopSavedSHA256": "e53413db4f5c962efb20d0b28bb87a561d5266877b03c8ce4464d989600348e0",
+    "mergedSHA256": "cacee5a1e8171ce204b2af4df9f0f6350de3d0f1de8e59b250e2bc416bb5abab"
+  },
+  {
+    "file": "legacy-only-distance.psd",
+    "enabled": true,
+    "distance": 6,
+    "opacity": 0.5,
+    "size": 0,
+    "angle": 120,
+    "globalLight": true,
+    "rgb": [
+      0,
+      0,
+      0
+    ],
+    "inputSHA256": "53570a83362ce71f0f2df341a0482660b37c831a7c08d72b2ccb51b21349f4e2",
+    "photoshopSavedSHA256": "4e8a14be47ffa8b7cedf50d3f310d15d0873b818f9502bb138927cad46ae869a",
+    "mergedSHA256": "c34d139ae7978a5ff19781671db8f090c7d2b2aeff93106cbc25b937ad05d3ab"
+  },
+  {
+    "file": "legacy-only.psd",
+    "enabled": true,
+    "distance": 2,
+    "opacity": 0.5,
+    "size": 0,
+    "angle": 120,
+    "globalLight": true,
+    "rgb": [
+      0,
+      0,
+      0
+    ],
+    "inputSHA256": "086e500b2c060a6c98211c5e0e17ca43276fe56821fb3c1a5175dbffff3881d4",
+    "photoshopSavedSHA256": "169ca7d553d29c8295555c2673bcc2d6ef9240430aaedced828d23d1ebc09ec1",
+    "mergedSHA256": "cacee5a1e8171ce204b2af4df9f0f6350de3d0f1de8e59b250e2bc416bb5abab"
+  },
+  {
+    "file": "modern-disabled.psd",
+    "enabled": false,
+    "distance": 2,
+    "opacity": 0.5,
+    "size": 0,
+    "angle": 120,
+    "globalLight": true,
+    "rgb": [
+      0,
+      0,
+      0
+    ],
+    "inputSHA256": "4d061d10c4fe2fdff20b12130bbea0c3a9378423b1ba889f8859ec72e3a9eb40",
+    "photoshopSavedSHA256": "154a21957ea2d3ad24613a60d3758336aea6ea8ebceab4117bd86a627c0efe1f",
+    "mergedSHA256": "1b9cb3e4fade901c503701559e2d10067ed05d1d1c9e83d3722a31b07f191775"
+  },
+  {
+    "file": "modern-only.psd",
+    "enabled": true,
+    "distance": 2,
+    "opacity": 0.5,
+    "size": 0,
+    "angle": 120,
+    "globalLight": true,
+    "rgb": [
+      0,
+      0,
+      0
+    ],
+    "inputSHA256": "4d2cc1edf31f22dd5a19b4c6979a7d29c81acff520232a529d5033a593a521e2",
+    "photoshopSavedSHA256": "163c9be961dff071997fb3aeb02e098cea6d69c121ff422e8ebd44290ce6e415",
+    "mergedSHA256": "cacee5a1e8171ce204b2af4df9f0f6350de3d0f1de8e59b250e2bc416bb5abab"
+  },
+  {
+    "file": "original.psd",
+    "enabled": true,
+    "distance": 2,
+    "opacity": 0.5,
+    "size": 0,
+    "angle": 120,
+    "globalLight": true,
+    "rgb": [
+      0,
+      0,
+      0
+    ],
+    "inputSHA256": "14adfa8dfbb0dfb47752dac61663857ce6ed14888f61aac434bd9b964738594e",
+    "photoshopSavedSHA256": "938121bb99b2d717a4891e317c75d3b3be4a0627f57cb9f64788d030655866e1",
+    "mergedSHA256": "cacee5a1e8171ce204b2af4df9f0f6350de3d0f1de8e59b250e2bc416bb5abab"
+  },
+  {
+    "file": "legacy-only-color.psd",
+    "enabled": true,
+    "distance": 2,
+    "opacity": 0.5,
+    "size": 0,
+    "angle": 120,
+    "globalLight": true,
+    "rgb": [
+      1,
+      0.125,
+      0
+    ],
+    "inputSHA256": "7055b9628947ba29343583a600c76c146f468ee70661a18faf871948a1b96fd7",
+    "photoshopSavedSHA256": "9c0b5103fdfc7e44b9338f2b6a772f8748b08f5f8e4d6ea94dea17c441053ae4",
+    "mergedSHA256": "f273097d6ae2c93e6ad22d3a8c85702b41d64d39f6fea3c5663fd81906ee1654"
+  },
+  {
+    "file": "legacy-only-opacity127.psd",
+    "enabled": true,
+    "distance": 2,
+    "opacity": 0.5,
+    "size": 0,
+    "angle": 120,
+    "globalLight": true,
+    "rgb": [
+      0,
+      0,
+      0
+    ],
+    "inputSHA256": "6f9e715bed4d1ecff6047d5f519b6bc6a44a7ccfc02db634f83ffc61cb9571db",
+    "photoshopSavedSHA256": "733b51ec11c9c582bce6d453a4304a3ddfe6067e3a4ae2a0e847e73c83c0a509",
+    "mergedSHA256": "d542e1f102baccb94421171e99c3a7ba14e5ef0edec0c22bc723a7215111715c"
+  },
+  {
+    "file": "legacy-only-opacity254.psd",
+    "enabled": true,
+    "distance": 2,
+    "opacity": 1,
+    "size": 0,
+    "angle": 120,
+    "globalLight": true,
+    "rgb": [
+      0,
+      0,
+      0
+    ],
+    "inputSHA256": "849dd7383ced0728a56be4c6db8374363802f1401858a05ef2353504639721b1",
+    "photoshopSavedSHA256": "0c5a1641fa4b7df8743ad2066af00a3bcb647bc2450b90a8e2710f10f5f64746",
+    "mergedSHA256": "96df5edee8bf27104c1f7a492a4f1176790b59b02844d2a5bde91dfb977f728b"
+  },
+  {
+    "file": "legacy-only-soft.psd",
+    "enabled": true,
+    "distance": 6,
+    "opacity": 0.37,
+    "size": 5,
+    "angle": 45,
+    "globalLight": false,
+    "rgb": [
+      0,
+      0,
+      0
+    ],
+    "inputSHA256": "c9f8bad8e0ac98fa8b676ecd3662adb61b69265261537d174cc4d2cc1372708a",
+    "photoshopSavedSHA256": "cf17fd1516824ad284d2622eaf4a47a27f379c9d73b6cac12ce88dfb4b573b11",
+    "mergedSHA256": "c3dd64ebfbc86325cdadbbb13eb33187f215b297877b06bb2fb7ee6796eb801f"
+  },
+  {
+    "file": "legacy-only-v0.psd",
+    "enabled": true,
+    "distance": 2,
+    "opacity": 0.5,
+    "size": 0,
+    "angle": 120,
+    "globalLight": true,
+    "rgb": [
+      0.25,
+      0.5,
+      1
+    ],
+    "inputSHA256": "2515a1d31fc2efbfbe90270ab1802fe7a01b58918039b89cfb041bac4498df9e",
+    "photoshopSavedSHA256": "1d7a387257b3b36c2df3701ef6aa5e77f8352bba4b79fd04f74bc2629c21773b",
+    "mergedSHA256": "827345e2621a79916bb74a45cbcf96d7758a84742bae28cc0caf84203923132b"
+  },
+  {
+    "file": "modern-absent-shadow.psd",
+    "enabled": null,
+    "distance": 0,
+    "opacity": 0,
+    "size": 0,
+    "angle": 0,
+    "globalLight": false,
+    "rgb": [
+      0,
+      0,
+      0
+    ],
+    "inputSHA256": "535bde8110d91380cd95870922e72804ead32367706f81908660b65fc86f5b17",
+    "photoshopSavedSHA256": "7fb52dca32a1ee26531a1921ea617ccfd4f2b58ba3a30fca0b843bf2db582bdf",
+    "mergedSHA256": "1b9cb3e4fade901c503701559e2d10067ed05d1d1c9e83d3722a31b07f191775"
+  }
+]

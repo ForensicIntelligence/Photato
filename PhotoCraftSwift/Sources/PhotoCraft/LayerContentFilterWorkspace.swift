@@ -27,7 +27,13 @@ import PhotoCraftCore
     phase = .cancelled; message = "Layer content filtering cancelled."; revision = UUID()
   }
   func reset() {
-    cancel(); emptyIDs = nil; resolvedGeneration = nil; phase = .idle; message = nil
+    // Editing an unchanged value can still notify the session observer. An
+    // already idle evaluator has no observable state change to publish.
+    guard phase != .idle else { return }
+    task?.cancel(); task = nil
+    operationID = nil; candidate = nil; message = nil
+    emptyIDs = nil; resolvedGeneration = nil
+    phase = .idle; revision = UUID()
   }
   func close() { reset(); closed = true }
   func sourceChanged(in store: EditorStore) {

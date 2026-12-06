@@ -25,6 +25,7 @@ import SwiftUI
     keyboardShortcuts: KeyboardShortcutPreferences? = nil, menuAppearance: MenuAppearancePreferences? = nil,
     welcomeTourDefaults: UserDefaults? = nil) {
     self.welcomeTourDefaults = welcomeTourDefaults
+    updates = PhotatoUpdates(defaults: welcomeTourDefaults)
     controller = CraftDocumentController(
       workspaces: workspaces, recoveryPreferences: recoveryPreferences, recoveryIndex: recoveryIndex,
       colorSettings: colorSettings, paintPalette: paintPalette, eyedropperPreferences: eyedropperPreferences,
@@ -37,6 +38,7 @@ import SwiftUI
     controller.filterRecall.lensDefaults = lensDefaults ?? LensDefaultLibrary()
   }
   let projectLinks = ProjectLinks.bundled()
+  let updates: PhotatoUpdates
   private var projectInfoWindow: NSWindowController?
   private var automationWindow: NSWindowController?
   var generatedResultsWindow:GeneratedResultsWindowController?
@@ -123,6 +125,7 @@ import SwiftUI
       return
     }
     controller.startIndexedRecovery()
+    if updates.automaticallyChecks { updates.check(manual: false) }
     NSApp.activate(ignoringOtherApps: true)
     if controller.workflowGuidePreferences.opensAtLaunch { setWorkflowGuideVisible(true, takesFocus: false) }
     Task { [weak self] in self?.showWelcomeTourIfNeeded() }
@@ -167,7 +170,17 @@ import SwiftUI
     return false
   }
   func buildMenus() { installPhotoshopMenus() }
+  @objc func standardScreenMode() { controller.documentWindows.setScreenMode(.standard) }
+  @objc func menuBarScreenMode() { controller.documentWindows.setScreenMode(.withMenuBar) }
+  @objc func canvasOnlyScreenMode() { controller.documentWindows.setScreenMode(.canvasOnly) }
+
   func validateMenuItem(_ item: NSMenuItem) -> Bool {
+    if let mode = [#selector(standardScreenMode): DocumentScreenMode.standard,
+      #selector(menuBarScreenMode): .withMenuBar, #selector(canvasOnlyScreenMode): .canvasOnly][item.action ?? #selector(about)] {
+      let windows = controller.documentWindows
+      item.state = windows.current?.workspace.screenMode == mode ? .on : .off
+      return windows.activeDocument != nil && windows.canChangeDocument
+    }
     if item.action == #selector(runPanelShortcut(_:)) { return panelShortcutStore(item) != nil }
     if item.action == #selector(showKeyboardShortcuts) || item.action == #selector(showMenuAppearance)
       || item.action == #selector(showAllMenuItems(_:)) { return NSApp.modalWindow == nil }
@@ -566,7 +579,8 @@ import SwiftUI
     alert.informativeText = "Choose canvas dimensions, color mode and working precision."
     alert.addButton(withTitle: "Create")
     alert.addButton(withTitle: "Cancel")
-    let options = NewDocumentOptions(settings: controller.colorSettings.value)
+    let options = NewDocumentOptions(settings: controller.colorSettings.value,
+      dimensionUnit: controller.documentWindows.dimensionUnit)
     alert.accessoryView = options
     guard alert.runModal() == .alertFirstButtonReturn else { return }
     do {
@@ -761,7 +775,7 @@ import SwiftUI
   @objc func about() {
     if projectInfoWindow == nil {
       let host = NSHostingController(
-        rootView: ProjectInfoView(links: projectLinks))
+        rootView: ProjectInfoView(links: projectLinks, updates: updates))
       let window = PhotatoWindow(contentViewController: host)
       window.title = "About Photato"
       window.styleMask = [.titled, .closable]

@@ -27,6 +27,10 @@ enum PcraftShapes {
       guard let source=project.surfaces[cache.path],try PcraftSamples.depth(source.sample)==depth else{throw cache.unsupported("Shape cache depth must match the document.")}
       let placed=try PcraftSamples.placed(source,mask:false,budget:&budget)
       appearance.pixels=placed.surface;appearance.x=placed.x;appearance.y=placed.y
+    } else if let generated = try PcraftStrokeAppearance.render(definition, depth: depth, canvas: canvas, budget: &budget) {
+      appearance.pixels = generated.surface
+      appearance.x = generated.x
+      appearance.y = generated.y
     }
     if let raw=node.optional("psd_raw") {
       guard let data=project.blobs[try raw.string()],data.count<=4*1024*1024 else{throw raw.invalid}

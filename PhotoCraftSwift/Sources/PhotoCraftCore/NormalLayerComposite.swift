@@ -155,13 +155,28 @@ public enum NormalLayerComposite {
     let alpha = backdropAlpha + groupAlpha
     guard alpha > 0 else { return Pixel(before.r, before.g, before.b, 0) }
     let weight = (groupAlpha * maximum + alpha / 2) / alpha
+    return interpolatedRGB(before: before, after: after, weight: weight, denominator: maximum,
+      alpha: normalized(alpha, depth: depth), depth: depth)
+  }
+
+  /// Mix straight RGB samples on the working grid and preserve the original alpha.
+  package static func mixTone(before: Pixel, after: Pixel, weight: Int, denominator: Int, depth: PixelDepth) -> Pixel {
+    if weight == 0 || before.hasSameBits(as: after) { return before }
+    if weight == denominator { return Pixel(after.r, after.g, after.b, before.a) }
+    return interpolatedRGB(before: before, after: after, weight: weight, denominator: denominator,
+      alpha: before.a, depth: depth)
+  }
+
+  private static func interpolatedRGB(before: Pixel, after: Pixel, weight: Int, denominator: Int,
+    alpha: Float, depth: PixelDepth
+  ) -> Pixel {
     func mix(_ before: Float, _ after: Float) -> Float {
       let lower = working(before, depth: depth)
       let upper = working(after, depth: depth)
-      return normalized((lower * (maximum - weight) + upper * weight + maximum / 2) / maximum, depth: depth)
+      let code = (lower * (denominator - weight) + upper * weight + denominator / 2) / denominator
+      return normalized(code, depth: depth)
     }
-    return Pixel(mix(before.r, after.r), mix(before.g, after.g), mix(before.b, after.b),
-      normalized(alpha, depth: depth))
+    return Pixel(mix(before.r, after.r), mix(before.g, after.g), mix(before.b, after.b), alpha)
   }
 
   package static func clippingOpacity(_ opacity: Float, depth: PixelDepth) -> Int {

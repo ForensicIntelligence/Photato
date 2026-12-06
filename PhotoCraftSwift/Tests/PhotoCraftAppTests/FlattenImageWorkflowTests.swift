@@ -85,6 +85,76 @@ final class FlattenImageWorkflowTests: XCTestCase {
     XCTAssertEqual(flatten.key,"");XCTAssertEqual(NSStringFromSelector(#selector(AppDelegate.flattenImage)),"flattenImage")
     XCTAssertEqual(AutomationCommand.definitions.count, AutomationTests.expectedCommandCount);XCTAssertEqual(ActionLibraryFile.maximumVersion,AutomationTests.expectedActionVersion)
   }
+  @MainActor func testLayeredCMYKAndLabFlattenMatchPhotoshopThroughDesktopAndBothAPIs() async throws {
+    struct Reference: Decodable { let planes: [[UInt32]] }
+    let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("PhotoCraftImagingTests/Fixtures/OwnedProcessFlatten")
+    let references = try JSONDecoder().decode([String: Reference].self,
+      from: Data(contentsOf: fixtures.appendingPathComponent("Expected.json")))
+    for name in ["paper-cmyk-16-opacity.psd", "paper-lab-16-full.psd"] {
+      let data = try Data(contentsOf: fixtures.appendingPathComponent(name))
+      let source = try PSDCodec.read(data)
+      let expected = try XCTUnwrap(references[name]).planes
+      func verify(_ document: CraftDocument) throws {
+        XCTAssertEqual(document.colorMode, source.colorMode)
+        XCTAssertEqual(document.layers.count, 1)
+        XCTAssertTrue(document.layers[0].isBackground)
+        let native = try XCTUnwrap(document.layers[0].nativeMode)
+        XCTAssertTrue(native.isOpaque)
+        let words = (0..<native.mode.componentCount).map { component in
+          (0..<native.width * native.height).map { index -> UInt32 in
+            let sample = native.rawWord(component: component, index: index)
+            return native.mode == .cmyk ? 65_535 - sample : sample
+          }
+        }
+        XCTAssertEqual(words, expected, name)
+      }
+
+      let helper = AutomationTests(), jobs = AutomationActionJobsTests()
+      let transport = AutomationActionJobsTests.Transport()
+      await transport.set(data)
+      try await helper.withService(pressedMouseButtons: { 0 }, resourceTransport: transport) { service, document in
+        let store = document.store
+        store.session = EditorSession(document: source)
+        try service.share(document)
+        store.flattenImageConfirmation = { request in
+          XCTAssertEqual(request.hiddenLayerIDs.count, 1)
+          return true
+        }
+        XCTAssertTrue(store.canFlattenImage)
+        store.requestFlattenImage()
+        await store.geometryTask?.value
+        XCTAssertNil(store.error)
+        try verify(store.document)
+        _ = await store.requestHistory(redo: false).value
+        XCTAssertEqual(store.document, source)
+
+        let rejected = try await helper.edit(service, document, "layer.flatten")
+        XCTAssertEqual(rejected, 422)
+        let accepted = try await helper.edit(service, document, "layer.flatten", ["discardHiddenLayers": true])
+        XCTAssertEqual(accepted, 200)
+        try verify(store.document)
+        let undo = try await helper.edit(service, document, "history.undo")
+        XCTAssertEqual(undo, 200)
+        XCTAssertEqual(store.document, source)
+
+        service.setResourceJobsEnabled(true)
+        let payload: [String: Any] = [
+          "image": ["source": ["url": "https://example.test/flatten-process.psd"]],
+          "options": [
+            "actions": [["source": ["content": #"[{"_obj":"flattenImage"}]"#, "contentType": "application/json"]]],
+          ],
+          "outputs": [["mediaType": "image/vnd.adobe.photoshop", "destination": ["validityPeriod": 60]]],
+        ]
+        for route in ["/v1/action-jobs", "/v2/execute-actions"] {
+          let response = try await jobs.output(service, submit: route, payload: payload)
+          try verify(PSDCodec.read(response.2))
+        }
+        XCTAssertEqual(store.document, source)
+      }
+    }
+  }
+
   @MainActor func testOfficialFlattenEventRunsThroughBothHTTPJobInterfaces() async throws {
     let transport=AutomationActionJobsTests.Transport(),jobs=AutomationActionJobsTests()
     let source=try fixture(),encoded=try PSDCodec.writeRasterLayers(source)

@@ -153,9 +153,8 @@ struct WorkspaceView: View {
         Text(store.proofDisplayError == nil ? "Proof: " + store.effectiveProof.displayName : "Proof unavailable")
           .help(store.proofDisplayError ?? store.effectiveProof.displayName)
       }
-      Text(
-        "\(store.document.width) px × \(store.document.height) px  ·  \(ColorManagement.name(store.document))"
-      ).padding(.horizontal, 14)
+      Text("\(store.formattedDimensions)  ·  \(ColorManagement.name(store.document))")
+        .padding(.horizontal, 14)
       CanvasScroller(store: store, vertical: false, activateDocument: activateCanvas).frame(
         maxWidth: .infinity
       ).frame(height: 14)

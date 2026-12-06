@@ -54,7 +54,7 @@ final class AdobeDocumentCreationTests: XCTestCase {
     } }
   }
   func testStandardAndCustomProfilesRemainModeSpecificAndBounded() throws {
-    for (mode, title) in [(DocumentColorMode.rgb, "Adobe RGB (1998)"), (.rgb, "sRGB IEC61966-2.1"), (.grayscale, "Gray Gamma 2.2")] {
+    for (mode, title) in [(DocumentColorMode.rgb, "Adobe RGB (1998)"), (.rgb, "sRGB IEC61966-2.1"), (.grayscale, "Gray Gamma 2.2"), (.grayscale, "Dot Gain 20%")] {
       for depth in mode.depths {
         var raw = image(mode, depth)
         raw["iccProfile"] = ["type": "standard", "name": title, "imageMode": mode.rawValue]
@@ -78,6 +78,23 @@ final class AdobeDocumentCreationTests: XCTestCase {
     raw["iccProfile"] = ["type": "custom", "name": "nonlinear", "source": ["url": profileURL.absoluteString]]
     XCTAssertThrowsError(try request(raw).creation?.document(resources: [profileURL: NativeModeProfile.standard(.rgb, depth: .u8)]))
   }
+  func testDotGain20ExportUsesTheNativeWorkingProfile() throws {
+    var payload = body(image(.rgb, .u16))
+    let profile = ["type": "standard", "name": "Dot Gain 20%", "imageMode": "grayscale"]
+    payload["outputs"] = [
+      ["mediaType": "image/vnd.adobe.photoshop", "destination": ["validityPeriod": 60], "iccProfile": profile],
+    ]
+    let request = try AdobeActionsRequest(data: JSONSerialization.data(withJSONObject: payload), createComposite: true)
+    let data = try XCTUnwrap(AdobeActionAssets.execute(request, input: Data()).first).data
+    let result = try AdobeActionAssets.decode(data)
+    XCTAssertEqual(result.colorMode, .grayscale)
+    XCTAssertEqual(result.modeDescriptor?.profile, WorkingGrayProfiles.dotGain20)
+    XCTAssertEqual(result.depth, .u16)
+
+    let mismatch = try AdobeOutputProfile(["type": "standard", "name": "Dot Gain 20%", "imageMode": "rgb"])
+    XCTAssertThrowsError(try mismatch.data(resources: [:], depth: .u16))
+  }
+
   func testInvalidAndUnsupportedParametersFailBeforeJobsOrAllocations() throws {
     let cases: [([String: Any], Int)] = [
       (["width": true], 400), (["height": 0], 400), (["height": 2.5], 400),
@@ -124,7 +141,14 @@ final class AdobeDocumentCreationTests: XCTestCase {
       controls.depthMenu.selectItem(at: try XCTUnwrap(PixelDepth.allCases.firstIndex(of: depth)))
       controls.depthChanged()
       let actual = try controls.document(name: "Mode creation")
-      let expected = try XCTUnwrap(request(image(mode, depth)).creation).document()
+      var raw = image(mode, depth)
+      if mode == .grayscale, depth != .f32 {
+        XCTAssertEqual(actual.modeDescriptor?.profile, WorkingGrayProfiles.dotGain20)
+        let omittedICC = try XCTUnwrap(request(raw).creation).document()
+        XCTAssertEqual(omittedICC.modeDescriptor?.profile, try NativeModeProfile.standard(mode, depth: depth))
+        raw["iccProfile"] = ["type": "standard", "name": "Dot Gain 20%", "imageMode": "grayscale"]
+      }
+      let expected = try XCTUnwrap(request(raw).creation).document()
       XCTAssertEqual(actual.layers[0].nativeMode, expected.layers[0].nativeMode)
       XCTAssertEqual(actual.modeDescriptor, expected.modeDescriptor)
       XCTAssertEqual(actual.pixelsPerInch, 300)
@@ -155,10 +179,11 @@ final class AdobeDocumentCreationTests: XCTestCase {
         for depth in mode.depths {
         let plain = image(mode, depth)
         var variants = [plain]
-        if mode == .rgb {
-          var apple = plain
-          apple["iccProfile"] = ["type": "standard", "name": "Apple RGB", "imageMode": "rgb"]
-          variants.append(apple)
+        if mode == .rgb || mode == .grayscale {
+          var named = plain
+          let profile = mode == .rgb ? "Apple RGB" : "Dot Gain 20%"
+          named["iccProfile"] = ["type": "standard", "name": profile, "imageMode": mode.rawValue]
+          variants.append(named)
         }
         for raw in variants {
           let expected = try XCTUnwrap(request(raw).creation).document()
@@ -193,7 +218,7 @@ final class AdobeDocumentCreationTests: XCTestCase {
     for mode in DocumentColorMode.componentModes { for depth in mode.depths {
       let raw = image(mode, depth); _ = try request(raw); examples.append(body(raw))
     } }
-    for (mode, name) in [(DocumentColorMode.rgb, "sRGB IEC61966-2.1"), (.rgb, "Adobe RGB (1998)"), (.rgb, "Apple RGB"), (.grayscale, "Gray Gamma 2.2")] {
+    for (mode, name) in [(DocumentColorMode.rgb, "sRGB IEC61966-2.1"), (.rgb, "Adobe RGB (1998)"), (.rgb, "Apple RGB"), (.grayscale, "Gray Gamma 2.2"), (.grayscale, "Dot Gain 20%")] {
       var raw = image(mode, .u16); raw["iccProfile"] = ["type": "standard", "name": name, "imageMode": mode.rawValue]
       _ = try request(raw); examples.append(body(raw))
     }

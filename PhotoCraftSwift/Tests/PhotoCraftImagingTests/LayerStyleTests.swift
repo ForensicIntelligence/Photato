@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import XCTest
 @testable import PhotoCraftCore
@@ -28,9 +29,16 @@ final class LayerStyleTests: XCTestCase {
       properties.density = 0.61
       properties.feather = 1.5
       properties.transform = .translation(1, 2)
-      for applyMask in [false, true] {
-        layer.mask = applyMask ? mask : nil
-        layer.maskProperties = applyMask ? properties : nil
+      var variants: [(String, Surface?, MaskProperties?)] = [
+        ("no mask", nil, nil), ("fractional feather", mask, properties)
+      ]
+      if depth == .u16 {
+        properties.feather = 2.5
+        variants.append(("working-grid feather", try mask.quantizedStoredDepth(.u16), properties))
+      }
+      for (label, samples, settings) in variants {
+        layer.mask = samples
+        layer.maskProperties = settings
         document.layers = [layer]
         let cache = GroupRenderCache(region: region, facts: CompositionFacts(document, vectorViewport: region))
         let isolated = try LayerStyleRenderer.styledContent(layer, clips: [], in: document, cache: cache)
@@ -43,7 +51,41 @@ final class LayerStyleTests: XCTestCase {
         }
         try LayerStyleRenderer.copyShadowAlpha(layer, clips: [], in: document, cache: cache,
           region: region, to: &copied, start: start, stride: stride)
-        XCTAssertEqual(copied.map(\.bitPattern), original.map(\.bitPattern), "\(depth), mask \(applyMask)")
+        let mismatches = zip(copied, original).reduce(0) { count, samples in
+          count + (samples.0.bitPattern == samples.1.bitPattern ? 0 : 1)
+        }
+        XCTAssertEqual(mismatches, 0, "\(depth), \(label)")
+      }
+    }
+  }
+
+  func testSharpIntegerDropShadowMatchesSavedPhotoshopPixels() throws {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .appendingPathComponent("Fixtures/OwnedSharpDropShadow")
+    let expected = try JSONDecoder().decode([String: String].self,
+      from: Data(contentsOf: root.appendingPathComponent("ExpectedRGBA.json")))
+    XCTAssertEqual(expected.count, 24)
+
+    for (name, digest) in expected.sorted(by: { $0.key < $1.key }) {
+      let document = try PSDCodec.read(root.appendingPathComponent(name))
+      XCTAssertEqual(document.layers.count, 2, name)
+      let full = try Renderer.composite(document)
+      let samples = try full.rgbaData(depth: document.depth)
+      XCTAssertEqual(SHA256.hash(data: samples).map { String(format: "%02x", $0) }.joined(), digest, name)
+      let paged = try Renderer.compositePaged(document)
+      XCTAssertEqual(try paged.rgbaData(depth: document.depth), samples, name)
+      let region = IntRect(x: 7, y: 12, width: 34, height: 31)
+      let crop = try Renderer.composite(document, region: region)
+      XCTAssertEqual(try crop.cropped(to: region).rgbaData(depth: document.depth),
+        try full.cropped(to: region).rgbaData(depth: document.depth), name)
+
+      if name.hasSuffix("-overlap-layer-opacity.psd") {
+        for format in PSDFileFormat.allCases {
+          let saved = try PSDCodec.writeRasterLayers(document, format: format)
+          let reopened = try PSDCodec.read(saved)
+          XCTAssertEqual(try Renderer.composite(reopened).rgbaData(depth: document.depth), samples,
+            "\(name) \(format)")
+        }
       }
     }
   }
@@ -748,6 +790,96 @@ final class LayerStyleTests: XCTestCase {
     var d=try fixture();d.layers[0].style=LayerStyle(effects:[effect(.bevelEmboss)])
     XCTAssertThrowsError(try PSDCodec.writeRasterLayers(d))
   }
+  private struct LegacyShadowReference: Decodable {
+    let file: String
+    let enabled: Bool?
+    let distance: Double
+    let opacity: Float
+    let size: Double
+    let angle: Double
+    let globalLight: Bool
+    let rgb: [Float]
+  }
+
+  func testLegacyDropShadowUsesPhotoshopPrecedenceAndNumericValues() throws {
+    let root = try XCTUnwrap(Bundle.module.url(forResource: "references", withExtension: "json",
+      subdirectory: "Fixtures/OwnedLegacyDropShadow")).deletingLastPathComponent()
+    let references = try JSONDecoder().decode([LegacyShadowReference].self,
+      from: Data(contentsOf: root.appendingPathComponent("references.json")))
+    XCTAssertEqual(references.count, 13)
+    for reference in references {
+      let document = try PSDCodec.read(root.appendingPathComponent(reference.file))
+      let layer = try XCTUnwrap(document.layers.last)
+      let effects = layer.style?.effects ?? []
+      guard let expectedEnabled = reference.enabled else {
+        XCTAssertTrue(effects.isEmpty, reference.file)
+        continue
+      }
+      XCTAssertEqual(effects.count, 1, reference.file)
+      let shadow = try XCTUnwrap(effects.first)
+      XCTAssertEqual(shadow.kind, .dropShadow, reference.file)
+      XCTAssertEqual(shadow.enabled, expectedEnabled, reference.file)
+      XCTAssertEqual(shadow.distance, reference.distance, reference.file)
+      XCTAssertEqual(shadow.size, reference.size, reference.file)
+      XCTAssertEqual(shadow.spread, 0, reference.file)
+      XCTAssertEqual(shadow.opacity, reference.opacity, reference.file)
+      XCTAssertEqual(shadow.angle, reference.angle, reference.file)
+      XCTAssertEqual(shadow.useGlobalLight, reference.globalLight, reference.file)
+      XCTAssertEqual(shadow.blendMode, .multiply, reference.file)
+      XCTAssertEqual([shadow.color.r, shadow.color.g, shadow.color.b], reference.rgb, reference.file)
+    }
+  }
+
+  func testLegacyDropShadowRemainsEditableThroughBothFormatsAndUndo() throws {
+    let fixture = try XCTUnwrap(Bundle.module.url(forResource: "legacy-only-v0",
+      withExtension: "psd", subdirectory: "Fixtures/OwnedLegacyDropShadow"))
+    let input = try PSDCodec.read(fixture)
+    let layer = try XCTUnwrap(input.layers.last)
+    var style = try XCTUnwrap(layer.style)
+    style.effects[0].distance = 7
+    style.effects[0].opacity = 0.63
+    style.effects[0].angle = -45
+    style.effects[0].useGlobalLight = false
+    var session = EditorSession(document: input)
+    try session.execute(.layerStyle([layer.id], style))
+    let expected = try Renderer.composite(session.document).rgbaData(depth: .u8)
+    XCTAssertNotEqual(try Renderer.composite(input).rgbaData(depth: .u8), expected)
+    XCTAssertEqual(try NativeArchive.decode(NativeArchive.encodeChunked(session.document)), session.document)
+
+    for format in PSDFileFormat.allCases {
+      let reopened = try PSDCodec.read(PSDCodec.writeRasterLayers(session.document, format: format))
+      let exported = try XCTUnwrap(reopened.layers.last)
+      XCTAssertEqual(exported.style?.effects, style.effects)
+      XCTAssertEqual(try Renderer.composite(reopened).rgbaData(depth: .u8), expected)
+      let legacy = try XCTUnwrap(exported.sourceTags?["lrFX"])
+      let fallback = try PSDLayerStyles.readLayerTags(["lrFX": legacy], globalAngle: 120, globalAltitude: 30)
+      XCTAssertEqual(fallback?.effects, style.effects)
+    }
+
+    var modernOnly = style
+    modernOnly.effects[0].spread = 15
+    var advanced = session.document
+    try Command.layerStyle([layer.id], modernOnly).apply(to: &advanced)
+    for format in PSDFileFormat.allCases {
+      let reopened = try PSDCodec.read(PSDCodec.writeRasterLayers(advanced, format: format))
+      let exported = try XCTUnwrap(reopened.layers.last)
+      XCTAssertEqual(exported.style?.effects, modernOnly.effects)
+      let legacy = try XCTUnwrap(exported.sourceTags?["lrFX"])
+      XCTAssertNil(try PSDLayerStyles.readLayerTags(["lrFX": legacy], globalAngle: 120, globalAltitude: 30))
+    }
+
+    try session.execute(.layerStyle([layer.id], nil))
+    for format in PSDFileFormat.allCases {
+      let reopened = try PSDCodec.read(PSDCodec.writeRasterLayers(session.document, format: format))
+      XCTAssertTrue(reopened.layers.last?.style?.effects.isEmpty ?? true)
+      XCTAssertNil(reopened.layers.last?.sourceTags?["lrFX"])
+    }
+    try session.undo()
+    XCTAssertEqual(session.document.layers.last?.style, style)
+    try session.undo()
+    XCTAssertEqual(session.document, input)
+  }
+
   func testPhotoshopGradientOverlaysStayEditableWithOriginalRecords() throws {
     let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
       .appendingPathComponent("Fixtures/PSDGradientOverlay")
@@ -786,9 +918,10 @@ final class LayerStyleTests: XCTestCase {
           "\(entry.name) row \(row.y)")
       }
       var activeLegacy = try XCTUnwrap(layer.sourceTags?["lrFX"])
-      let shadow = try XCTUnwrap(activeLegacy.range(of: Data("8BIMdsdw".utf8)))
+      let shadow = try XCTUnwrap(activeLegacy.range(of: Data("8BIMisdw".utf8)))
       activeLegacy[shadow.upperBound + 4 + 38] = 1
-      XCTAssertThrowsError(try PSDLayerStyles.validateInactiveLegacy(activeLegacy))
+      XCTAssertThrowsError(try PSDLayerStyles.readLayerTags(["lrFX": activeLegacy],
+        globalAngle: 120, globalAltitude: 30))
       XCTAssertEqual(try NativeArchive.decode(NativeArchive.encode(document)), document)
       for format in PSDFileFormat.allCases {
         let bytes = try PSDCodec.writeRasterLayers(document, compression: .raw, format: format)

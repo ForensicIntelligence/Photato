@@ -123,6 +123,216 @@ final class KnockoutTests: XCTestCase {
     }
   }
 
+  private struct CombinedReference: Decodable {
+    let file: String
+    let sha256: String
+    let depth: Int
+    let knockout: Int
+    let ranges: String
+    let fill: Int
+    let opaque: Bool
+    let samples: String?
+    let samplesSHA256: String?
+  }
+
+  func testPhotoshopNormalKnockoutWithBlendIfAtBothIntegerDepths() throws {
+    try verifyCombinedReferences(in: "OwnedKnockoutBlendIf", count: 48)
+  }
+
+  func testPhotoshopNormalKnockoutWithBlendIfInRGB32() throws {
+    try verifyCombinedReferences(in: "OwnedKnockoutBlendIfRGB32", count: 24)
+  }
+
+  private func verifyCombinedReferences(in folder: String, count: Int) throws {
+    let manifest = try Data(contentsOf: fixture("references.json", folder: folder))
+    let references = try JSONDecoder().decode([CombinedReference].self, from: manifest)
+    XCTAssertEqual(references.count, count)
+    for item in references {
+      let input = try Data(contentsOf: fixture(item.file, folder: folder))
+      XCTAssertEqual(SHA256.hash(data: input).map { String(format: "%02x", $0) }.joined(), item.sha256)
+      let document = try PSDCodec.read(input)
+      let source = try XCTUnwrap(document.layers.first { $0.name == "Paint" })
+      XCTAssertEqual(source.style?.knockout, item.knockout == 1 ? .shallow : .deep)
+      let band = source.style?.blendIf?[.red] ?? .full
+      XCTAssertEqual(band.thisLayer != .full, item.ranges == "this" || item.ranges == "both")
+      XCTAssertEqual(band.underlyingLayer != .full, item.ranges == "underlying" || item.ranges == "both")
+      let full = try Renderer.composite(document)
+      let encoding: SurfaceColorEncoding = item.depth == 32 ? .linearRGB : .sRGB
+      let measured: Data
+      let expected: Data
+      if item.opaque {
+        let reference = try merged(input)
+        XCTAssertEqual(reference.channels, 3, item.file)
+        measured = Data(renderedPlanes(full, depth: item.depth, channels: 3, matte: false))
+        expected = Data(reference.bytes)
+      } else {
+        let sampleFile = try XCTUnwrap(item.samples)
+        expected = try Data(contentsOf: fixture(sampleFile, folder: folder))
+        XCTAssertEqual(SHA256.hash(data: expected).map { String(format: "%02x", $0) }.joined(),
+          try XCTUnwrap(item.samplesSHA256))
+        measured = try full.rgbaData(depth: document.depth, colorEncoding: encoding)
+      }
+      XCTAssertEqual(measured.count, expected.count, item.file)
+      XCTAssertEqual(zip(measured, expected).count(where: { $0 != $1 }), 0, item.file)
+
+      let region = IntRect(x: 7, y: 14, width: 33, height: 21)
+      let partial = try Renderer.composite(document, region: region)
+      XCTAssertEqual(try partial.cropped(to: region).rgbaData(depth: document.depth, colorEncoding: encoding),
+        try full.cropped(to: region).rgbaData(depth: document.depth, colorEncoding: encoding), item.file)
+      if item.ranges == "both", item.fill == 123, item.knockout == 1 {
+        let native = try NativeArchive.decode(NativeArchive.encodeChunked(document))
+        XCTAssertEqual(native.layers.first { $0.id == source.id }?.style, source.style, item.file)
+        for format in PSDFileFormat.allCases {
+          let file = try PSDCodec.writeRasterLayers(document, format: format)
+          let restored = try PSDCodec.read(file)
+          let style = try XCTUnwrap(restored.layers.first { $0.name == source.name }?.style)
+          XCTAssertEqual(style.knockout, source.style?.knockout)
+          XCTAssertEqual(style.blendIf, source.style?.blendIf)
+          XCTAssertEqual(try Renderer.composite(restored).rgbaData(depth: document.depth, colorEncoding: encoding),
+            try full.rgbaData(depth: document.depth, colorEncoding: encoding), "\(item.file) \(format)")
+        }
+      }
+    }
+  }
+
+  private struct ClippingReference: Decodable {
+    let name: String
+    let depth: Int
+    let visible: Int
+    let channel: BlendIfChannel
+    let knockout: LayerKnockout
+    let clipIsTarget: Bool
+    let passThrough: Bool
+    let background: Bool?
+    let fill: Int?
+    let opacity: Int?
+    let maskVariant: String?
+    let layeredSHA256: String
+    let stampedRGBA_SHA256: String
+  }
+
+  func testPhotoshopKnockoutAndBlendIfOnClippingBaseAndClip() throws {
+    try verifyClippingReferences(in: "OwnedKnockoutBlendIfClipping", count: 36)
+  }
+
+  func testPhotoshopKnockoutAndBlendIfAcrossGroupAndBackgroundBoundaries() throws {
+    try verifyClippingReferences(in: "OwnedKnockoutBlendIfBoundaries", count: 48)
+  }
+
+  func testPhotoshopMaskedKnockoutAndBlendIfOnClippingBaseAndClip() throws {
+    try verifyClippingReferences(in: "OwnedKnockoutBlendIfMasks", count: 36)
+  }
+
+  private func verifyClippingReferences(in folder: String, count: Int) throws {
+    let manifest = try Data(contentsOf: fixture("references.json", folder: folder))
+    let references = try JSONDecoder().decode([ClippingReference].self, from: manifest)
+    XCTAssertEqual(references.count, count)
+    let band = BlendIfBand(thisLayer: .init(blackStart: 19, blackEnd: 84, whiteStart: 149, whiteEnd: 213),
+      underlyingLayer: .init(blackStart: 34, blackEnd: 103, whiteStart: 170, whiteEnd: 233))
+    let region = IntRect(x: 15, y: 13, width: 39, height: 28)
+    for item in references {
+      let input = try Data(contentsOf: fixture(item.name, folder: folder))
+      XCTAssertEqual(SHA256.hash(data: input).map { String(format: "%02x", $0) }.joined(), item.layeredSHA256)
+      let document = try PSDCodec.read(input)
+      let scope = try XCTUnwrap(document.layers.first { $0.name == "Scope" })
+      let members = document.children(of: scope.id)
+      XCTAssertEqual(members.map(\.name), ["Clipping base", "Clipped raster"])
+      XCTAssertEqual(scope.group?.passThrough, item.passThrough)
+      XCTAssertEqual(document.layers.contains(where: \.isBackground), item.background ?? false)
+      let base = try XCTUnwrap(members.first), clip = try XCTUnwrap(members.last)
+      XCTAssertTrue(base.clipsBlendAsGroup)
+      XCTAssertTrue(clip.isClipped)
+      let target = item.clipIsTarget ? clip : base
+      XCTAssertEqual(target.style?.knockout, item.knockout)
+      XCTAssertEqual(target.style?.blendIf?[item.channel], band)
+      XCTAssertEqual(target.opacity, Float(item.opacity ?? 181) / 255)
+      XCTAssertEqual(target.style?.fillOpacity, Float(item.fill ?? 123) / 255)
+      if let mask = item.maskVariant {
+        XCTAssertNotNil(target.mask, item.name)
+        let properties = target.effectiveMaskProperties
+        XCTAssertTrue(properties.enabled, item.name)
+        XCTAssertEqual(properties.density, mask == "density" ? Float(171) / 255 : 1, item.name)
+        XCTAssertEqual(properties.feather, mask == "feather" ? 2.5 : 0, item.name)
+        if mask == "offset" {
+          // Photoshop's saved record pads the original (3, -2) mask on
+          // the left and bottom. Its pixels retain the authored offset.
+          let savedMask = try XCTUnwrap(target.mask)
+          XCTAssertEqual(target.maskCoordinateTransform, .translation(0, -2), item.name)
+          XCTAssertEqual(savedMask.width, 67, item.name)
+          XCTAssertEqual(savedMask.height, 66, item.name)
+        } else {
+          XCTAssertEqual(target.maskCoordinateTransform, .identity, item.name)
+        }
+      }
+      let expected = try Data(contentsOf: fixture(item.name + ".rgba", folder: folder))
+      XCTAssertEqual(SHA256.hash(data: expected).map { String(format: "%02x", $0) }.joined(), item.stampedRGBA_SHA256)
+      let encoding: SurfaceColorEncoding = item.depth == 32 ? .linearRGB : .sRGB
+      let full = try Renderer.composite(document)
+      let actual = try full.rgbaData(depth: document.depth, colorEncoding: encoding)
+      XCTAssertEqual(expected.count, document.width * document.height * 4 * (item.depth / 8))
+      assertClippingSamples(actual, expected, depth: item.depth, visibleCount: item.visible, name: item.name)
+      let crop = try Renderer.composite(document, region: region).cropped(to: region)
+      XCTAssertEqual(try crop.rgbaData(depth: document.depth, colorEncoding: encoding),
+        try full.cropped(to: region).rgbaData(depth: document.depth, colorEncoding: encoding), item.name)
+      if item.channel == .blue, item.knockout == .deep {
+        let reopened = try NativeArchive.decode(NativeArchive.encodeChunked(document))
+        XCTAssertEqual(reopened, document)
+        for format in PSDFileFormat.allCases {
+          let data = try PSDCodec.writeRasterLayers(document, format: format)
+          let restored = try PSDCodec.read(data)
+          XCTAssertEqual(restored.layers.first { $0.name == target.name }?.style, target.style)
+          XCTAssertEqual(try Renderer.composite(restored).rgbaData(depth: document.depth, colorEncoding: encoding),
+            actual, "\(item.name) \(format)")
+        }
+      }
+    }
+  }
+
+  func testHiddenKnockoutClipPreservesNormalRGB32GroupOutput() throws {
+    struct VisibilityReference: Decodable {
+      let name: String
+      let visible: Int
+      let channel: BlendIfChannel
+    }
+    let folder = "OwnedKnockoutBlendIfClipping"
+    let manifest = try Data(contentsOf: fixture("visibility.json", folder: folder))
+    let items = try JSONDecoder().decode([VisibilityReference].self, from: manifest)
+    XCTAssertEqual(items.count, 2)
+    for item in items {
+      let document = try PSDCodec.read(Data(contentsOf: fixture(item.name, folder: folder)))
+      let clip = try XCTUnwrap(document.layers.first { $0.name == "Clipped raster" })
+      XCTAssertFalse(clip.visible)
+      XCTAssertTrue(clip.isClipped)
+      XCTAssertEqual(RGB32NormalRenderer.Arithmetic.observed(in: document), .fused)
+      XCTAssertEqual(clip.style?.knockout, .deep)
+      let band = try XCTUnwrap(clip.style?.blendIf?[item.channel])
+      XCTAssertNotEqual(band, .full)
+      let reference = try Data(contentsOf: fixture(item.name + ".rgba", folder: folder))
+      let surface = try Renderer.composite(document)
+      let actual = try surface.rgbaData(depth: .f32, colorEncoding: .linearRGB)
+      assertClippingSamples(actual, reference, depth: 32, visibleCount: item.visible, name: item.name)
+    }
+  }
+
+  private func assertClippingSamples(_ actual: Data, _ expected: Data, depth: Int, visibleCount: Int,
+    name: String, file: StaticString = #filePath, line: UInt = #line) {
+    XCTAssertEqual(actual.count, expected.count, name, file: file, line: line)
+    guard actual.count == expected.count else { return }
+    let bytesPerSample = depth / 8
+    let bytesPerPixel = 4 * bytesPerSample
+    var visible = 0
+    var differences = 0
+    for offset in stride(from: 0, to: expected.count, by: bytesPerPixel) {
+      let alpha = (offset + 3 * bytesPerSample)..<(offset + bytesPerPixel)
+      let hasColor = expected[alpha].contains(where: { $0 != 0 })
+      if hasColor { visible += 1 }
+      let comparable = hasColor ? offset..<(offset + bytesPerPixel) : alpha
+      if actual[comparable] != expected[comparable] { differences += 1 }
+    }
+    XCTAssertEqual(visible, visibleCount, name, file: file, line: line)
+    XCTAssertEqual(differences, 0, name, file: file, line: line)
+  }
+
   func testNativeArchiveAndStyleClearingPreserveEditableKnockout() throws {
     let source = try Data(contentsOf: fixture("Adobe-pass-bg1-ko2-op137-fill96-d32.psd"))
     var document = try PSDCodec.read(source)
