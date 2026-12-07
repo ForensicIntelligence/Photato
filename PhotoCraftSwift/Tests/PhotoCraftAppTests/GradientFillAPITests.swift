@@ -147,8 +147,12 @@ final class GradientFillAPITests: XCTestCase {
       XCTAssertEqual(document.store.gradientFillState["canEditActive"] as? Bool, true)
       let before = try XCTUnwrap(document.store.activeGradientWidget)
       let status = try await helper.edit(service, document, GradientFillAPI.command,
-        ["layerID": id.uuidString, "fill": ["placement": ["offsetX": 0.25]]])
+        ["layerID": id.uuidString, "fill": ["placement": ["offsetX": 0.25],
+          "gradient": ["interpolateFinalStop": true]]])
       XCTAssertEqual(status, 200)
+      let activeFill = try XCTUnwrap(document.store.gradientFillState["activeFill"] as? [String: Any])
+      let gradient = try XCTUnwrap(activeFill["gradient"] as? [String: Any])
+      XCTAssertEqual(gradient["interpolateFinalStop"] as? Bool, true)
       let after = try XCTUnwrap(document.store.activeGradientWidget)
       XCTAssertNotEqual(before.start, after.start)
       XCTAssertEqual(after.fill, try self.fill(document.store.document, id))

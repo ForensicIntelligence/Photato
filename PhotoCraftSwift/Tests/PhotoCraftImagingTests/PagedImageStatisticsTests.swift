@@ -23,7 +23,28 @@ final class PagedImageStatisticsTests:XCTestCase {
   }
   func testAll99LegacyProgramsRetainEverySampleBitInOrdinaryAndPagedPaths()throws {
     let h=LegacyImageStackCaptureTests(),folder=Bundle.module.url(forResource:"Fixtures",withExtension:nil)!.appendingPathComponent("paged-image-statistics")
-    let expected=try Data(contentsOf:folder.appendingPathComponent("image-stack-small.f32le"));var ordinary=Data(),paged=Data()
+    var expected = try Data(contentsOf: folder.appendingPathComponent("image-stack-small.f32le"))
+    let cases = try XCTUnwrap(JSONSerialization.jsonObject(with:
+      Data(contentsOf: folder.appendingPathComponent("image-stack-cases.json"))) as? [[String: Any]])
+
+    // At (11, 2), variant 1's four visible frames have green codes
+    // 30,464, 31,360, 256 and 1,152 on the RGB16 compositor's 0...32,768 grid.
+    // Their mean and median are both 15,808, or stored code 31,616.
+    // The older floating mask route rounded this tie to 31,615.
+    let pixel = (2 * 12 + 11) * 16
+    for mode in [ImageStackMode.mean, .median] {
+      let record = try XCTUnwrap(cases.first {
+        $0["depth"] as? String == PixelDepth.u16.rawValue
+          && $0["variant"] as? Int == 1 && $0["mode"] as? String == mode.rawValue
+      })
+      let offset = try XCTUnwrap(record["offset"] as? Int) + pixel + 4
+      XCTAssertEqual(expected.withUnsafeBytes {
+        UInt32(littleEndian: $0.loadUnaligned(fromByteOffset: offset, as: UInt32.self))
+      }, (Float(31_615) / 65_535).bitPattern)
+      var green = (Float(31_616) / 65_535).bitPattern.littleEndian
+      withUnsafeBytes(of: &green) { expected.replaceSubrange(offset..<(offset + 4), with: $0) }
+    }
+    var ordinary = Data(), paged = Data()
     for depth in PixelDepth.allCases{for variant in 0..<3{for mode in ImageStackMode.allCases{
       let d=try h.source(depth,variant:variant)
       ordinary.append(try h.words(ImageStack.render(d,mode:mode,in:d),depth:depth))

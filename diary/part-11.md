@@ -120,11 +120,17 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-07 — Step 1018 — Preserve imported gradients and RGB16 Smart Object pixels
+
+Imported PhotoCraft gradients now preserve their original final-stop rounding. RGB16 Smart Objects also retain visible source samples when the stored raster extends past the canvas. The Crop and Image Stack regressions now compare the stored PSB representation and the independently calculated RGB16 values.
+
+The full optimized Apple Silicon run accounted for all 6,590 cases. 6,560 passed, 14 failed and 16 skipped. There were no interruptions. 7 previously failing cases passed. No new cases failed. The Universal preview passed signature, macOS 14 deployment target and offscreen launch checks on Apple Silicon and Intel under Rosetta. The desktop parity estimate remains 55%. Recorded development time is 28d 11h 23m 55s. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1018) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1018.md)
+
 ## 2026-12-07 — Step 1017 — Faster Exposure previews and measured HDR Clone Stamp
 
 Exposure now reuses its measured transfer in large RGB previews. Native linear RGB32 Clone Stamp uses the arithmetic measured in Photoshop, with exact results at 100 tested pixels. The branch carries a matching Universal preview and its regression receipt.
 
-The complete 6,590-case Apple Silicon run of the Clone Stamp update is underway. The last completed full run covered the Exposure changes and recorded 6,551 passes, 21 failures and 16 skips, with no new failing test IDs. The desktop parity estimate remains 55%. Recorded development time is 28d 10h 19m 17s. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1017) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1017.md)
+The complete 6,590-case Apple Silicon run passed 6,553 tests, failed 21 and skipped 16. Both new Clone Stamp tests passed. Every case was accounted for and the failure list was identical to the preceding Exposure run. The desktop parity estimate remains 55%. Recorded development time is 28d 10h 19m 17s. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1017) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1017.md)
 
 ## 2026-12-06 — Step 1016 — Preserve Exposure coverage and prepare developer handoff
 

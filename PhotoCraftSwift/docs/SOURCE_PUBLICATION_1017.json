@@ -123,8 +123,58 @@
       "logSHA256": "3981cab13846ff0de005d55410aa62c31e65485f7f6390d8e82f636464975725"
     },
     "latestFullAppleSilicon": {
-      "state": "running",
-      "expected": 6590
+      "state": "completed",
+      "expected": 6590,
+      "counts": {
+        "passed": 6553,
+        "failed": 21,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [
+        "PhotoCraftAppTests.PhotoBlendLegacyCaptureTests/testCaptureOpaqueBlendProgramsWithoutChangingSource",
+        "PhotoCraftCoreTests.CloneStrokeSessionTests/testEveryPrefixMatchesPreservedPreOptimizationPixels",
+        "PhotoCraftCoreTests.FocusStrokeSessionTests/testCompleteAndIncrementalPrefixesMatchPreOptimizationPixels",
+        "PhotoCraftCoreTests.ShapeBlurKernelTests/testPhotoshopOwnedTriangleEightBitReference",
+        "PhotoCraftCoreTests.ShapeBlurKernelTests/testPhotoshopOwnedTriangleFloatReference",
+        "PhotoCraftImagingTests.LargeCropIOTests/testLargePSBCropRetainsEditedWordsAllDepthsAndPSDRejectsOversize",
+        "PhotoCraftImagingTests.LightingImportTests/testUncachedProgramsMatchIndependentOriginalWordsExactly",
+        "PhotoCraftImagingTests.PagedCanvasRendererTests/testAll24PriorNativeStacksRemainBitExactThroughPagedComposition",
+        "PhotoCraftImagingTests.PagedColorProfileTests/testDenseAndPagedRetainAllFrozenLegacyWordsAndExplicitErrors",
+        "PhotoCraftImagingTests.PagedImageStatisticsTests/testAll99LegacyProgramsRetainEverySampleBitInOrdinaryAndPagedPaths",
+        "PhotoCraftImagingTests.PagedSoftProofTests/testAll104ProgramsMatchEveryFrozenLegacyAndPagedSampleBit",
+        "PhotoCraftImagingTests.PcraftFillImportTests/testImportedFillContentMatchesIndependentRustRGBA8",
+        "PhotoCraftImagingTests.PcraftFillImportTests/testImportedGradientRampsMatchOriginalRustFloatBits",
+        "PhotoCraftImagingTests.PcraftFilterImportTests/testUncachedProgramsMatchStrictOriginalEngineWords",
+        "PhotoCraftImagingTests.PcraftSmartImportTests/testUncachedSmartRenderingMatchesExactOriginalEngineWords",
+        "PhotoCraftImagingTests.PcraftTextImportTests/testUncachedSourceTextCompositeMatchesExactOriginalWords",
+        "PhotoCraftImagingTests.RelightImportTests/testUncachedRelightMatchesIndependentOriginalWords",
+        "PhotoCraftImagingTests.SourceAdjustmentImportTests/testOriginalDepthEncodedCompositeWordsExactly",
+        "PhotoCraftImagingTests.SourceDisplacementImportTests/testBoundProgramsMatchIndependentOriginalMapWordsStrictly",
+        "PhotoCraftImagingTests.SourceDisplacementImportTests/testUnresolvedSmartProgramsMatchOriginalIdentityExactly",
+        "PhotoCraftImagingTests.SourceLayerEffectTests/testAllOriginalEffectReferenceWordsExactly"
+      ],
+      "interrupted": {},
+      "comparisonToExposure": {
+        "priorCounts": {
+          "passed": 6551,
+          "failed": 21,
+          "skipped": 16
+        },
+        "currentCounts": {
+          "passed": 6553,
+          "failed": 21,
+          "skipped": 16
+        },
+        "failuresResolved": [],
+        "newFailures": [],
+        "previousInterruptions": [],
+        "repeatedInterruptions": [],
+        "newInterruptions": [],
+        "missingCases": [],
+        "unexpectedCases": []
+      }
     },
     "independentCloneAdobeComparison": {
       "arm64": {

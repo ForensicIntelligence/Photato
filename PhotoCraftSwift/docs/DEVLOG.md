@@ -1375,7 +1375,24 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1015 | 2026-12-02 | [Improve floating windows, movable previews, and canvas feedback](#dev-step-1015) |
 | 1016 | 2026-12-06 | [Preserve Exposure coverage and prepare developer handoff](#dev-step-1016) |
 | 1017 | 2026-12-07 | [Faster Exposure previews and measured HDR Clone Stamp](#dev-step-1017) |
+| 1018 | 2026-12-07 | [Preserve imported gradients and RGB16 Smart Object pixels](#dev-step-1018) |
 <!-- history-index:end -->
+
+<a id="dev-step-1018"></a>
+
+## 2026-12-07 — Step 1018 — Preserve imported gradients and RGB16 Smart Object pixels
+
+Build 1017’s 6,590-case optimized Apple Silicon run finished with 6,553 passes, 21 failures and 16 skips. The maintainer asked for the failures to be repaired, a new build to be committed and the goal to pause afterward. Both the starting failure list and the final outcomes remain in the qualification receipts.
+
+The large Crop test compared encoded sRGB after writing linear RGB32 PSB. Before editing, complete native buffers and a raw PSB control identified the same red-word change in both cropped and uncropped files. The linear buffers were exact. LargeCropIOTests.swift now checks the format's stored representation and still checks PSD rejection. Its temporary capture hooks were replaced by the full stored-word assertion. The original diagnostic results stay in the local run evidence. PagedImageStatisticsTests.swift keeps the frozen file and replaces the two proven reference words in memory using the independently calculated RGB16 working-grid result.
+
+A scalar reconstruction compared the PhotoCraft gradient ramp’s 1,028 words and isolated two endpoint differences. Gradient.swift and PcraftFills.swift retain the original final-stop interpolation rule for editable imports. GradientFillRenderer.swift avoids applying the standard RGB8 overlay shortcut to that compatibility option. AutomationShapes.swift and AutomationGradientFills.swift expose the optional field through the existing schemas. The existing Gradient Fill API and import tests check the state and archive. No Adobe route was added.
+
+The first focused Apple Silicon run passed all 54 selected cases. A second diagnostic isolated the RGB16 Smart Object changes before the filter stage. In the default displacement control, the decoded child was exact and the placed preview differed in 684 words. Cropping the test source to its logical canvas before preview generation matched all 28 bound and unresolved references. SmartObjectIO.swift then extended the existing direct-source behavior to stored rasters that cover the canvas. The renderer limits composition to the logical canvas. The same change applies through native opening and API-backed documents.
+
+The first transfer tracing hook stopped during the focus test. The corrected diagnostic collected 112 unique differing power inputs, each with the newer arithmetic matching an independent 85-digit calculation. The temporary old-power run passes all historical Apple Silicon focus prefixes and leaves three Clone assertions red. A retained translated Intel build reports 234 historical focus assertion differences. No production transfer rollback or legacy fingerprint change was made. The Shape Blur threshold probe reproduced the previous one-cell discrepancy. Alternate rounding changed other controls, so the exact Adobe references remain open.
+
+The final optimized ARM command used the existing XCTest launcher with the Crop, gradient, Image Stack, legacy lighting, relight and displacement filters. An isolated source inventory then ran the full XCTest set. The full optimized Apple Silicon run accounted for all 6,590 cases. 6,560 passed, 14 failed and 16 skipped. There were no interruptions. 7 previously failing cases passed. No new cases failed. SwiftPM built the Intel tests successfully. Its Apple Silicon discovery helper could not load the Intel-only XCTest bundle. Running the built bundle directly with the translated XCTest runner passed all eight selected cases. The stable branch remains at 1015 while the remaining cases are investigated. The handoff points to all unresolved cases. Resume by tracing translated Lighting Effects outside placed source bounds, supplying original Gray32 inputs to the historical profile tests, and capturing independent Shape Blur edge controls. [Qualification and exact failure IDs](SOURCE_PUBLICATION_1018.md)
 
 <a id="dev-step-1017"></a>
 
@@ -1383,7 +1400,7 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 
 The development branch includes the tested working-copy changes since 1016. Exposure composition of a 1,200 × 1,200 canvas reached 5.0 ms in RGB8 and 15.6 ms in RGB16 on Apple Silicon with identical Float32 output. The native RGB32 Clone Stamp matches the saved Photoshop layer words across 100 opaque stamp pixels. The qualification includes 39 Exposure passes, 41 passes in the affected Clone Stamp and focus group and its two inherited strict failures.
 
-The complete 6,590-case Apple Silicon run of the Clone Stamp update is underway. The last completed full run covered the Exposure changes and recorded 6,551 passes, 21 failures and 16 skips, with no new failing test IDs. The Universal preview passed strict verification, target inspection and offscreen launch on both architectures. The stable release stays at build 1015. Estimated desktop workflow parity remains 55%. Recorded development time is 28d 10h 19m 17s. [Qualification](SOURCE_PUBLICATION_1017.md)
+The complete 6,590-case Apple Silicon run passed 6,553 tests, failed 21 and skipped 16. Both new Clone Stamp tests passed. Every case was accounted for and the failure list was identical to the preceding Exposure run. The Universal preview passed strict verification, target inspection and offscreen launch on both architectures. The stable release stays at build 1015. Estimated desktop workflow parity remains 55%. Recorded development time is 28d 10h 19m 17s. [Qualification](SOURCE_PUBLICATION_1017.md)
 
 <a id="dev-step-1016"></a>
 

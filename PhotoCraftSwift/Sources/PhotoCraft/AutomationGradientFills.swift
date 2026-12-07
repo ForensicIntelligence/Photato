@@ -33,7 +33,7 @@ enum GradientFillAPI {
     ["command": command, "patchSchema": patchSchema, "stateSchema": stateSchema, "actionsVersion": 47,
      "resultSchema": ["type": "object", "required": ["revision", "gradientFills"],
        "properties": ["revision": ["type": "string"], "gradientFills": stateSchema]],
-     "behavior": "Edits an existing live Gradient Fill through the same setGradientFill command as native Properties and canvas controls. Omitted object fields retain current values; supplied stop arrays replace the whole array. Colours must be captured, not foreground/background references. One Undo; masks, layer identity, placement transform and unrelated fields remain intact.",
+     "behavior": "Edits an existing live Gradient Fill through the same setGradientFill command as native Properties and canvas controls. Omitted object fields retain current values; supplied stop arrays replace the whole array. Colours must be captured, not foreground/background references. One Undo; masks, layer identity, placement transform and unrelated fields remain intact. Imported PhotoCraft fills expose interpolateFinalStop in their gradient definition to retain exact final-segment rounding.",
      "coordinates": "Angle is counterclockwise degrees; scale and offsets are fractions, not UI percentages. Offset uses the native aligned layer/artboard/canvas reference frame.",
      "limits": "Native GradientFill validation and existing API sharing/body limits apply. Up to 1000 colour and 1000 opacity stops. Empty root patch, unknown fields, nonfinite/out-of-range values and non-gradient targets reject atomically.",
      "adobe": "Photato extension. No corresponding live Gradient Fill route or qualified actionJSON descriptor is added to the pinned Adobe v2 contract.",

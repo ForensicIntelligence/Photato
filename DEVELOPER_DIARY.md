@@ -2,13 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1017** · The 10 most recent entries, newest first.
+Source build **1018** · The 10 most recent entries, newest first.
+
+## 2026-12-07 — Step 1018 — Preserve imported gradients and RGB16 Smart Object pixels
+
+Imported PhotoCraft gradients now preserve their original final-stop rounding. RGB16 Smart Objects also retain visible source samples when the stored raster extends past the canvas. The Crop and Image Stack regressions now compare the stored PSB representation and the independently calculated RGB16 values.
+
+The full optimized Apple Silicon run accounted for all 6,590 cases. 6,560 passed, 14 failed and 16 skipped. There were no interruptions. 7 previously failing cases passed. No new cases failed. The Universal preview passed signature, macOS 14 deployment target and offscreen launch checks on Apple Silicon and Intel under Rosetta. The desktop parity estimate remains 55%. Recorded development time is 28d 11h 23m 55s. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1018) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1018.md)
 
 ## 2026-12-07 — Step 1017 — Faster Exposure previews and measured HDR Clone Stamp
 
 Exposure now reuses its measured transfer in large RGB previews. Native linear RGB32 Clone Stamp uses the arithmetic measured in Photoshop, with exact results at 100 tested pixels. The branch carries a matching Universal preview and its regression receipt.
 
-The complete 6,590-case Apple Silicon run of the Clone Stamp update is underway. The last completed full run covered the Exposure changes and recorded 6,551 passes, 21 failures and 16 skips, with no new failing test IDs. The desktop parity estimate remains 55%. Recorded development time is 28d 10h 19m 17s. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1017) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1017.md)
+The complete 6,590-case Apple Silicon run passed 6,553 tests, failed 21 and skipped 16. Both new Clone Stamp tests passed. Every case was accounted for and the failure list was identical to the preceding Exposure run. The desktop parity estimate remains 55%. Recorded development time is 28d 10h 19m 17s. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1017) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1017.md)
 
 ## 2026-12-06 — Step 1016 — Preserve Exposure coverage and prepare developer handoff
 
@@ -99,15 +105,3 @@ Both optimized architectures passed 1,096 selected checks. The tested Photoshop 
 Full 32-bit Blend If compositing, knockout, layer effect interactions and other advanced blending cases still need qualification. These comparisons cover the documented fixtures.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1009) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1009.md) · [Reference notes](PhotoCraftSwift/docs/BLEND_IF_1009.md)
-
-## 2026-12-01 — Step 1008 — Filter grouped layers and advanced blending settings
-
-Photato’s Layers panel and authenticated API can filter folders and their descendants or find layers that use advanced blending settings.
-
-Closing sibling folders hides their contents and moves a hidden selection to its visible parent. Advanced Blending matches independent clipping, RGB channel restrictions and retained enabled effect flags. Editable PSD and PSB saves use the current channel restrictions once and remove the block when the restrictions are cleared.
-
-Both optimized architectures passed all 1,067 selected checks. The independently authored Photoshop PSD kept the expected filter matches through native, PSD and PSB saves. The native Group picker, sibling disclosure and child-to-parent selection were exercised on the signed Apple Silicon app.
-
-Blend If, knockout and some transparency options remain open. The qualified release preserves the documented limits of earlier RGB32 comparisons.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1008) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1008.md) · [Reference notes](PhotoCraftSwift/docs/LAYER_GROUP_FILTER_1008.md)

@@ -12391,7 +12391,14 @@
       "id": "dev-step-1017",
       "title": "2026-12-07 \u2014 Step 1017 \u2014 Faster Exposure previews and measured HDR Clone Stamp",
       "link": "DEVLOG.md#dev-step-1017",
-      "section_sha256": "2867d27d4c90c48c8723ba3b32517d907c2ebc37c6f32c7ee39a8f4273e5ea94",
+      "section_sha256": "3641e060c090a5d5a42c9c54fabf317bdc06525982465f302610279cf500b49e",
+      "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1018",
+      "title": "2026-12-07 \u2014 Step 1018 \u2014 Preserve imported gradients and RGB16 Smart Object pixels",
+      "link": "DEVLOG.md#dev-step-1018",
+      "section_sha256": "6cbc2671063266193e339f4376c35509ad5d7ff0c50f028cbb5fb3d0bea865f8",
       "references_explicitly_named_in_entry": []
     }
   ],
@@ -15192,8 +15199,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "7b379cfae74818a43f625d7100771135c297c93dd629f947b9d6d4dda8986d4f",
-      "bytes": 206061,
+      "sha256": "26f3e9efe9c5a7bd0b22bb7bd252b98e603f83a47553523a75c2bfee96d0a04d",
+      "bytes": 206092,
       "rolling_current_snapshot": false
     },
     {
@@ -15234,6 +15241,12 @@
     },
     {
       "path": "artifacts/classic-detail-oracle-comparisons/5ABC2AFE-C64C-4507-AC6F-458AB4DB292C.json",
+      "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
+      "bytes": 4394,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/classic-detail-oracle-comparisons/651E9056-6D92-4DBE-A862-FEF39097FE05.json",
       "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
       "bytes": 4394,
       "rolling_current_snapshot": false
@@ -15330,6 +15343,12 @@
     },
     {
       "path": "artifacts/gallery-oracle-comparisons/3E9A5701-8CD2-40F5-9FE5-186F916EC591.json",
+      "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
+      "bytes": 5678,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/gallery-oracle-comparisons/408DE56E-DED0-42F8-90D8-2DD9BB5F9925.json",
       "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
       "bytes": 5678,
       "rolling_current_snapshot": false
@@ -15444,7 +15463,7 @@
     },
     {
       "path": "artifacts/layer-layout-512-layers.json",
-      "sha256": "abd2389dc4f8e7e664e26578021da7cdf4aa9cf0b5ea832c15944807bc13b138",
+      "sha256": "fd0b0f2c350addad0553fd7c08fc81ba33fcf3f36f80ec1964faa11acfe9c6a8",
       "bytes": 190,
       "rolling_current_snapshot": false
     },
@@ -15516,6 +15535,12 @@
     },
     {
       "path": "artifacts/other-video-oracle-comparisons/6537B131-452E-4335-9E87-3810906C8221.json",
+      "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
+      "bytes": 4528,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/other-video-oracle-comparisons/72853118-4F6F-47FD-8ECF-38D29C373103.json",
       "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
       "bytes": 4528,
       "rolling_current_snapshot": false
@@ -15594,6 +15619,12 @@
     },
     {
       "path": "artifacts/pixelate-oracle-comparisons/5DF037D8-E103-429C-8C07-0549D62A0589.json",
+      "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
+      "bytes": 1861,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/pixelate-oracle-comparisons/65531F76-724D-4CE1-B780-2801AC8BBCDE.json",
       "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
       "bytes": 1861,
       "rolling_current_snapshot": false
@@ -15719,6 +15750,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/procedural-oracle-comparisons/B1104A23-A4FF-4136-99C9-2A80AEC05970.json",
+      "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
+      "bytes": 6770,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/procedural-oracle-comparisons/B92EEBA2-35D2-4339-B1B2-8CC87E032E38.json",
       "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
       "bytes": 6770,
@@ -15834,6 +15871,12 @@
     },
     {
       "path": "artifacts/render-oracle-comparisons/E49DF63E-7F2F-4DEB-86D5-798A8BC08518.json",
+      "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
+      "bytes": 1234,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/render-oracle-comparisons/F8925819-4B2C-433C-B1CA-D3025A10D394.json",
       "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
       "bytes": 1234,
       "rolling_current_snapshot": false
@@ -30392,6 +30435,1314 @@
       }
     },
     {
+      "path": "artifacts/runs/2026-12-07-build-1017-final/comparison-to-exposure.json",
+      "sha256": "09f5cbe62e7759cc9bb6d9b5d47c2d5da0cc303a8f4926756e7238f693321fbe",
+      "bytes": 347,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1017-final/full-arm64.json",
+      "sha256": "81c6cb312c5d4c43745eb454a61d321c616a8604e38251162bbe9008746fe47b",
+      "bytes": 2433,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/app-capture.log",
+      "sha256": "74aebbf96e83cc9e86a33383a481fa2ce20a08b512f25ec04998943d3b770e9c",
+      "bytes": 1341,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 09:41:21.658",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 1,
+        "seconds": 0.052,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/arm64-target.txt",
+      "sha256": "ad855594706789eac8cb5a2a223a41740c00a4c3d2ebcd3bf674664aee0ede7b",
+      "bytes": 279,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/build-final-intel.log",
+      "sha256": "4b0373a14dcfc6bd043587954785ead39645a284084a03eaad280039035fb5d0",
+      "bytes": 25174,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/build-intel.log",
+      "sha256": "2501d312e17dbeefad92114ffa2c2a7eb7d170fd4323b763b5ecb6bd3b85c3ce",
+      "bytes": 51368,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/check-legacy-profile-input.log",
+      "sha256": "7e519091fd9ce6c7900b7e35652325b28c6317e0be65494cb7db9215a220a9e3",
+      "bytes": 832,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/check-smart-source-extent-build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/check-smart-source-extent.log",
+      "sha256": "a99537eb0d8af47f333888ad559aa4cb08c1bdb3842d2ab3be28054f58f5ea79",
+      "bytes": 614,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/code-comparison.json",
+      "sha256": "512b5ee065d154709d2948367ac523751c0741ce2b2ea4330ffed635bcd17ccd",
+      "bytes": 258,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/comparison-to-1017.json",
+      "sha256": "31559877b318702ff009190e029ff5f7a9cc257bd28498c387381a4990f75814",
+      "bytes": 1125,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/crop-controls/crop-f32-encoding.json",
+      "sha256": "5d0aa212ecccdb36d9bee7194ecbe85d91bfa9d285e2ea0c570eb2ec32e23de0",
+      "bytes": 133,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/focus-original-reference-x86_64.log",
+      "sha256": "4e51a5d78e54e5ec3cc13f18c1874d8a8b09120772511c8f927c011de2d78153",
+      "bytes": 109427,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 09:57:24.096",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 234,
+        "seconds": 5.64,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/focus-transfer-measurement-retry.log",
+      "sha256": "115aa7c08d0d8e7641b74830a1dc845100fc8dd9336abfa20653f6b8b70c04b1",
+      "bytes": 33883,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 09:56:25.394",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 71,
+        "seconds": 2.207,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/focus-transfer-measurement.log",
+      "sha256": "8e1ba32989d5376928a699bf06e16dc2182526e8f0d946a9c583062166177d5c",
+      "bytes": 342,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 09:50:10.493",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/focus-transfer-proof.json",
+      "sha256": "fb95b8de4e1d2a3a2175d09be45d4f5d11b340f18ee1f3dcb623af5e09431b77",
+      "bytes": 141,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/focused-arm64.log",
+      "sha256": "e7197667652dae41b6575c7242dc99f43d92c502e12541e9d8a8cd3924a54fa1",
+      "bytes": 104296,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:07:29.784",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 54,
+        "failures": 0,
+        "seconds": 1.873,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/focused-final-arm64.log",
+      "sha256": "620dbd0cf3bb6f2611bbe581499e4834c8fdc78215e0dd61efc1dd2279fcd5a7",
+      "bytes": 76690,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:13:58.319",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 72,
+        "failures": 2,
+        "seconds": 13.629,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/focused-final-intel.log",
+      "sha256": "c1fecf40f6527cf3b7ef3422574e07c5fd5640b6b56606540f2bb8346dfc7fb6",
+      "bytes": 3872,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:24:38.872",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 8,
+        "failures": 0,
+        "seconds": 2.758,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAITests-001.log",
+      "sha256": "a8b2e266efeea7601adaec52ed460e7f0c6320b49f732fad4052d4d251f0d1a7",
+      "bytes": 6334,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:14:15.709",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 19,
+        "failures": 0,
+        "seconds": 0.012,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-001.log",
+      "sha256": "455729c83b6690d23eea2c9f8ff34c4e5a06175f3cf2f6edb06071c270fac3ce",
+      "bytes": 40004,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:14:15.711",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 3.175,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-002.log",
+      "sha256": "57bf5e718fce3f0871a0bcfe4f02ba5604b9aa0fcd6df10256f51ce662ccd52f",
+      "bytes": 41604,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:14:19.053",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 12.826,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-003.log",
+      "sha256": "9d51a1d2545f27f4599991b5bf33042b98e674591cf7dac58a4b1e0b11c92f49",
+      "bytes": 40152,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:14:32.060",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 19.389,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-004.log",
+      "sha256": "a7cae59f1f3f4ddaf58cc909036ad5f393384b9a3a2312a8a824e381192c6b59",
+      "bytes": 44591,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:14:51.624",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 13.602,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-005.log",
+      "sha256": "bf8ce3267b987bb0dab7da2c0d9470c06755e8b782014e93e9d7ef129a30dbb4",
+      "bytes": 43484,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:15:05.390",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 15.193,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-006.log",
+      "sha256": "5c49e47b7369863d0d8ac906e91fdc360b274a67552c8f87aa046504411d36e0",
+      "bytes": 43556,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:15:20.753",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 11.426,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-007.log",
+      "sha256": "5bd9f0f96fb40150db03f66ebc1b10caa7d8c228449ce05bff4160143610a410",
+      "bytes": 42427,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:15:32.325",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 53.935,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-008.log",
+      "sha256": "30ab08d530f64b208e84e1ff48ac83a1baccd1f63209ddbdeb526d3c599ba37d",
+      "bytes": 39593,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:16:26.411",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 22.071,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-009.log",
+      "sha256": "ab96317f4c007954f6ef256ea82e107e531142b86ef1625681434dc6fc4252ee",
+      "bytes": 45096,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:16:48.649",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 10.866,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-010.log",
+      "sha256": "4ddc907213c1e6d093d76c0cc6bbcfb6dafe7da1fbb50545cccdcf7b6bc3289f",
+      "bytes": 41818,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:16:59.711",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.002,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-011.log",
+      "sha256": "a0dea964635938e1d067fa0f598d2911b8b36d821ae13d7b56c63b18c9d75383",
+      "bytes": 37931,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:17:21.650",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 4.448,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-012.log",
+      "sha256": "b9b965fcc929affcfbe05fe52cb89f5e78879e90fe0d0cda665b1fbadd5019af",
+      "bytes": 39972,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:17:26.235",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 17.338,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-013.log",
+      "sha256": "7151da2640c2f1353bbd1e02666ee14c0545054feb1d60349e53efaf7a4e9dd3",
+      "bytes": 45610,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:17:43.743",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 49.247,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-014.log",
+      "sha256": "05fe0df20e821b251d890fd38a110bf1e4d7685529010f5a979e0b59039c093e",
+      "bytes": 39639,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:18:33.146",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 11.098,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-015.log",
+      "sha256": "e4aaf653fc9b6e3f54fbadd05235d4fa3fb90a1c98e4aac64df5fccbd61b7fc4",
+      "bytes": 41321,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:18:44.395",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 17.285,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-016.log",
+      "sha256": "6ead35a836d63ab50702c7ad85b878d0fdefb6b227241693d9f084dc37afd312",
+      "bytes": 44129,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:19:01.814",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 3,
+        "failures": 0,
+        "seconds": 0.076,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-017.log",
+      "sha256": "e4e71feac395860e19281124d4203f025b32a11bc79261223bc502b77b578f41",
+      "bytes": 43716,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:19:27.354",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 33.314,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-018.log",
+      "sha256": "85cf52345e4ee5ea3a481d4ea7fcfef08544943ca404a5c9fb734cc3e9954843",
+      "bytes": 49020,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:20:00.852",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 22.463,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-019.log",
+      "sha256": "ba837108e3f080f9a393ab6f65d20a019af9428309707822a98c5598ffb88ef1",
+      "bytes": 40288,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:20:23.486",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 64.828,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-020.log",
+      "sha256": "b10c2fc769c3f18722f582b2831148df4f2ad0de402c41fdbaf126f00aad18da",
+      "bytes": 44660,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:21:28.508",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 7.885,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-021.log",
+      "sha256": "de503811fa5c27a0483543c2f677727e466715272285133337e0c3cfafe328f9",
+      "bytes": 48661,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:21:36.542",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 1,
+        "seconds": 24.244,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-022.log",
+      "sha256": "b0841a5be101cd4efec1ddefb23a00d522830bef983733cbe69534fe54129703",
+      "bytes": 45190,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:22:00.977",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 14.082,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-023.log",
+      "sha256": "01c0722746e2c097eb11d90c436a7d93014a3ee4b2b70117615c7c14661c8d1a",
+      "bytes": 62358,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:22:15.237",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 57.105,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-024.log",
+      "sha256": "bcce64cea30bd89a47e2b9c6c3fb5253a36cf6ed72d459f5c5aa2b53cc73f46f",
+      "bytes": 69236,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:23:12.546",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 44.903,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-025.log",
+      "sha256": "0f5af727b21daef059035d6e512abf44d87783c623552eae26dedd618d662cff",
+      "bytes": 39975,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:23:57.593",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 13.278,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-026.log",
+      "sha256": "b26159d8366cff6f7be2f25e8cd22b5a71186f12fe7195c546d52e9faaa0e4aa",
+      "bytes": 42791,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:24:11.020",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 12,
+        "failures": 0,
+        "seconds": 0.213,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-027.log",
+      "sha256": "50831b91c91779857f47b7b452a6ef6aa3efd6c6ade5ace91ec37114191e10e8",
+      "bytes": 42572,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:24:25.049",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 6,
+        "failures": 0,
+        "seconds": 1.806,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-028.log",
+      "sha256": "67e1f75e69aa74ca1b13e77012ef6597252882262c80bc6641b20b873f365ff8",
+      "bytes": 45064,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:24:33.902",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 24.803,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-029.log",
+      "sha256": "38bc522835eb726a8d05f3ec0cc53e9c34d1d029a86a629b8181e4542dd5a197",
+      "bytes": 56153,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:24:58.867",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 33.837,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-030.log",
+      "sha256": "24fb9272e57f5c83377222df3e98b5dab50fb4f61493274698c8372d84a64595",
+      "bytes": 39943,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:25:32.880",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 8.287,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-031.log",
+      "sha256": "0a042c719ee10bbcc459764e4ecfa987e47896983ce7c98e0698bf61dc73dd77",
+      "bytes": 41433,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:25:41.340",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 22.949,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftAppTests-032.log",
+      "sha256": "5a94e4e712f50d0b6ba7baff51d6ff3a3ae6e3646fcc5ab53cb783db44478c26",
+      "bytes": 9728,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:26:04.503",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 35,
+        "failures": 0,
+        "seconds": 7.794,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftCoreTests-001.log",
+      "sha256": "bcd8f837513ac2e61b26e4a2ad773db441eb969ae5f14ba83343d31d2b9af6dd",
+      "bytes": 34050,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:14:15.835",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 6.261,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftCoreTests-002.log",
+      "sha256": "09549d7d8a7f826171b24f1ae5e5f3ff4e75d7a0aebd406e21d9ee14eb911534",
+      "bytes": 32195,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:14:22.230",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 4.4,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftCoreTests-003.log",
+      "sha256": "7ceaa4c9c31040f85327ddf84f80cfcdbdef79ee870b156446c3254b74e07f51",
+      "bytes": 46010,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:14:26.794",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 30,
+        "seconds": 2.024,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftCoreTests-004.log",
+      "sha256": "e7519b2b600f877a7e344c149385590e22c731a26abfce46fe418f06cbb8b022",
+      "bytes": 31937,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:14:28.991",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 0.651,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftCoreTests-005.log",
+      "sha256": "d5ef516c81f10a408661f0276a779304d3c994547f93356810a56dd351655b0c",
+      "bytes": 65345,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:14:29.786",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 71,
+        "seconds": 2.597,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftCoreTests-006.log",
+      "sha256": "809e46b02846d180276f8d5abdfbbec0037901e4e925830b61ebc8aa630a5bb6",
+      "bytes": 33394,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:14:32.516",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 2.4,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftCoreTests-007.log",
+      "sha256": "aa4938ed8f4c80736f8cd5061086884e6ae8982f29c34c83397c2b157b80b583",
+      "bytes": 32207,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:14:35.089",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 0.634,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftCoreTests-008.log",
+      "sha256": "d3cb22f8923e840af19a5a9c0c0e899e14ba9775d6efef6d1ab963c3d65b6010",
+      "bytes": 33224,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:14:35.874",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 4.481,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftCoreTests-009.log",
+      "sha256": "316af52e43d10c88f40bd56c2e822657e00f4a444f2ce39d2c58c27c30d25c24",
+      "bytes": 33444,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:14:40.482",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 53.665,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftCoreTests-010.log",
+      "sha256": "35b2da95ee259d021c1b0ef14d8e227fc208492be33c2e52fb0fc0a1daa6ee52",
+      "bytes": 34801,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:15:34.301",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 0.402,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftCoreTests-011.log",
+      "sha256": "2ae419e29e5970ed301467122f27cf2044ba2756a7226978a90dd9aac9c16e7f",
+      "bytes": 33462,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:15:34.874",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 2.225,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftCoreTests-012.log",
+      "sha256": "e0bd4cac724edb3226074a0d31059abf626783198ad8ec478e1bafe336b8a3d5",
+      "bytes": 33840,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:15:37.283",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 2,
+        "seconds": 11.387,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftCoreTests-013.log",
+      "sha256": "6c1662edafe603ce81632ca9cb42b77ddbfc516c56513caf60115595308fcf56",
+      "bytes": 32847,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:15:48.826",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 0.76,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftCoreTests-014.log",
+      "sha256": "fad448a898c6e50cd1723d378d7ccd3c124b46f29d037b490170a67e7026e8d2",
+      "bytes": 30442,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:15:49.718",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 0.463,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftCoreTests-015.log",
+      "sha256": "b865bd1d65fdc459b2a3ba10f1072959b63357ef74abbe30559534d323a11a3c",
+      "bytes": 1990,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:15:50.335",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 5,
+        "failures": 0,
+        "seconds": 0.129,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftImagingTests-001.log",
+      "sha256": "f0a9ca4fc3670bc8f569b3adf4a9243daed5b5e326cb5b8c6ce793685df539b5",
+      "bytes": 36156,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:15:50.572",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 1.63,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftImagingTests-002.log",
+      "sha256": "fcf8c980170a8bef214e7f371e5109aa7fc25536f9cc2b694000c52195c74c09",
+      "bytes": 37841,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:15:52.335",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 13.481,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftImagingTests-003.log",
+      "sha256": "6a310589ebc367c441a89aeb3672241fa5cecbf122a49f6bdc30f46f500426d2",
+      "bytes": 34794,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:16:05.947",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 8.958,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftImagingTests-004.log",
+      "sha256": "d203516bfb8d248bfd711891acef71008305094f8378812f8c8a9313dc199cef",
+      "bytes": 35270,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:16:15.065",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 2,
+        "seconds": 14.859,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftImagingTests-005.log",
+      "sha256": "9521d062f76d334c158b5beec51536e0dc358749e9a88f59ca23f85d61661e8d",
+      "bytes": 35738,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:16:30.060",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 2,
+        "failures": 0,
+        "seconds": 0.025,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftImagingTests-006.log",
+      "sha256": "ba299a72be98e65814e4e29538b0cdd359934e0337d4a0d0f46b68ec5c70aafd",
+      "bytes": 34621,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:16:42.358",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 15.636,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftImagingTests-007.log",
+      "sha256": "cc42256ec3f467b4dbe4c29728aabdaf9678ca75387d3dff8e511306a256aa55",
+      "bytes": 34545,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:16:58.181",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 47.654,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftImagingTests-008.log",
+      "sha256": "9b299188f5326bc579690f748e7995f43c281e26bd64a7ef10f33cdba0c3c702",
+      "bytes": 33665,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:17:45.981",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 39.981,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftImagingTests-009.log",
+      "sha256": "cfb0a3f13b842623c121085835f70960c5d53fd05fefd20652fb3d191a1124ed",
+      "bytes": 55262,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:18:26.125",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 58,
+        "seconds": 67.546,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftImagingTests-010.log",
+      "sha256": "44f100e7023df8d74646a62ad90e5e8201680fa347478c527f866ebffd182e18",
+      "bytes": 108164,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:19:33.836",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 201,
+        "seconds": 36.734,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftImagingTests-011.log",
+      "sha256": "e04fa30189d1345546cfa13738eedfd08eb45d794ab7a9da7846194e7f82210a",
+      "bytes": 49281,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:20:10.723",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 16.727,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftImagingTests-012.log",
+      "sha256": "06e8cf39b23257a9ca4de71adfece8a11a87ee3f22dda73ebdab7654503e80d8",
+      "bytes": 35481,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:20:27.598",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 14.843,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftImagingTests-013.log",
+      "sha256": "d60a7aeba95982676314bfe1262772014f7fb931e043099c76e710d4d62178cf",
+      "bytes": 68394,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:20:42.615",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 93,
+        "seconds": 13.987,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftImagingTests-014.log",
+      "sha256": "a4dff3130ba751d03274236e511feaebd1cf6cc9227b7bd3d501022232ba44f1",
+      "bytes": 34533,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:20:56.793",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 110,
+        "failures": 0,
+        "seconds": 19.226,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/PhotoCraftImagingTests-015.log",
+      "sha256": "f4aa45a04897d6c0a53e83b4a824f6cc8f247628fd914d9b8fba4e1a7bf67680",
+      "bytes": 12548,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:21:16.155",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 39,
+        "failures": 0,
+        "seconds": 5.022,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/contact-sheet-cancellation-001.log",
+      "sha256": "4cb1942418305af8b0c99c7b6905fedfa6bfa9e885ee8f3dcc37adef25ebd658",
+      "bytes": 899,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:26:12.417",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.163,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64-logs/maximum-paged-canvas-001.log",
+      "sha256": "01335d42206f5a49e16b116d93b65f9a710d6cd0be84cd2d691a5c812c8555a6",
+      "bytes": 951,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:21:21.294",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.008,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-arm64.json",
+      "sha256": "14944b43285801517d600ed512216b9aa1655ea0b2b26993b4eaaec27d96a719",
+      "bytes": 1657,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/full-inventory.txt",
+      "sha256": "b79fcad5d138718b1c88b9caf1d38d215d5e8037e14a4e3f80f9ebc23fc66bf4",
+      "bytes": 672558,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/imaging-capture.log",
+      "sha256": "71ef78660c6bf4e24e185d362313ef734e9e66dbcc16aa61fcd4bf97531030fb",
+      "bytes": 15762,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 09:41:18.094",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 4,
+        "failures": 39,
+        "seconds": 3.463,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/inspect-displacement.log",
+      "sha256": "548078c73406fe8c9398872dc67433a1d5244e87e7c7e75fb3f47e9f534fef20",
+      "bytes": 1248,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/intel-test-build.log",
+      "sha256": "ee9707d25441955d6b9a72973491b4aad6b547a35badbd9c27a5602a2e9aa242",
+      "bytes": 87704,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/legacy-powf.log",
+      "sha256": "8c451b813a3b94df77a6c3dff27b99cd34448082c4b70bb614568d1ebef3fe07",
+      "bytes": 2717,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 09:46:51.611",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 2,
+        "failures": 3,
+        "seconds": 2.036,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/lighting-source-words.json",
+      "sha256": "4ab9659c0cf1e6434b2dd7c8245b8e1b2f9173ba2f8e924fc1781cad60b9da6f",
+      "bytes": 11617,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/package-1018.log",
+      "sha256": "07f26a8961cd2a804df173ab7eabd7eb7e2ffb53e0a911c36c3bb7066914f25f",
+      "bytes": 1504,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/package-code-comparison.log",
+      "sha256": "1c402d8bb74f90e3c407f0488b1d109ed2e4134cf43bf1f7a393ee9adb110bbc",
+      "bytes": 228,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/regression.log",
+      "sha256": "a0bd03025d07722a06374131a1efa41f3bdb0a0c92b59e5bd4c770f4bfd40a70",
+      "bytes": 3686,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/translated-lighting-final.log",
+      "sha256": "839daf9db7edd1be2b1989c0ebed22f58dd8d6dd3103d78a4f98a54ec11a1a1b",
+      "bytes": 1593,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 10:14:52.673",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 2,
+        "seconds": 0.64,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1018-regression/x86_64-target.txt",
+      "sha256": "39d60c489baa48ed73a20875193844986f4175ae2bc9c2b901007188c804f3db",
+      "bytes": 280,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/runs/2026-12-07-exposure-preview/exposure-preview-after.log",
       "sha256": "b2f9294e294487cda34b6bd45a6debd51ceb6d21bc7c6b0eb57286ca0757fb94",
       "bytes": 69079,
@@ -30981,6 +32332,12 @@
     },
     {
       "path": "artifacts/stylize-oracle-comparisons/8C5F7387-FC35-4F55-8DE2-3195A8A919F5.json",
+      "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
+      "bytes": 2765,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/stylize-oracle-comparisons/A65C8AEF-BB3F-4234-A9C5-A72062996ED9.json",
       "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
       "bytes": 2765,
       "rolling_current_snapshot": false
@@ -32733,8 +34090,8 @@
     },
     {
       "path": "docs/AUTOMATION_API.md",
-      "sha256": "d09c83f8a17300a28517c675d50916ea56de585f42f7f10d0349aef471ed64ad",
-      "bytes": 844919,
+      "sha256": "75767e19fa171c7684a6fc2f56ab658b433f73bcf6fe1aae0b87c8909f2bc034",
+      "bytes": 845409,
       "rolling_current_snapshot": false
     },
     {
@@ -33699,8 +35056,8 @@
     },
     {
       "path": "docs/CURRENT_WORK_ORDER.md",
-      "sha256": "11a0dc5c13035845e6cf90fe69ff38bfb3b90442746b3940668fb4dcd7f91d8b",
-      "bytes": 256214,
+      "sha256": "a483542158429d880498febced5955a5e6a5b1f107ca2a0b316587a6df86952e",
+      "bytes": 256477,
       "rolling_current_snapshot": false
     },
     {
@@ -33777,14 +35134,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "d68b9675dd4c943e6969f1a49f6c7158be50bf70bde86e8915a7a8fa6c3d098c",
-      "bytes": 1367866,
+      "sha256": "282a5064c10b07d75e454b481760d64f053b018ac38786762cdf4319f6a93085",
+      "bytes": 1368832,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "6ec31718d5f67021d2e9126e5962bed3eddfaa988e153d0d77cfa5185fd6850e",
-      "bytes": 5657622,
+      "sha256": "2876102c8c14a1bcb06fa2953e2851c2e2d80e5812420fa13730043e44fc2044",
+      "bytes": 5661645,
       "rolling_current_snapshot": false
     },
     {
@@ -39009,14 +40366,26 @@
     },
     {
       "path": "docs/SOURCE_PUBLICATION_1017.json",
-      "sha256": "988ca835df2cd7b19147ae2e2b079810ce608b76844b3b624b623333a8b7ece3",
-      "bytes": 12132,
+      "sha256": "fbbdfdf1804b22f0b512c48be9e0d43b186b27b6e3a9c99fb24a61f151aaf0ab",
+      "bytes": 15154,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/SOURCE_PUBLICATION_1017.md",
-      "sha256": "589bb394636dd4819f1ad625a6350903f1cc991544ef8fb392d22bd58f7247cd",
-      "bytes": 2086,
+      "sha256": "f482b0e5644484450b732f63e295e91df42df28bd75dd6a690d109bc99d1385c",
+      "bytes": 2083,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1018.json",
+      "sha256": "7d406c1b4ce3cee2bd7932ebe99bcdefbb8838c7aa078747a7869d6c281154fe",
+      "bytes": 7128,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1018.md",
+      "sha256": "7ab1af942e0a80a7f34c54c85ad4bd5f491d294e1bb49aa6dc296c623280f886",
+      "bytes": 7610,
       "rolling_current_snapshot": false
     },
     {
@@ -44397,8 +45766,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "228242685d2eed5e2de69145ad632d3747fbd7a3d846f04a5e85b1ec8fbc0019",
-      "bytes": 567618,
+      "sha256": "962fc1c0ee1ce94bb8aecd9c05580da3bc8d5f28670ec5c904e69787e6f83b6c",
+      "bytes": 567881,
       "rolling_current_snapshot": false
     },
     {
@@ -46917,9 +48286,9 @@
     }
   ],
   "counts": {
-    "milestones": 1017,
-    "evidence_files": 3976,
-    "logs": 1056,
+    "milestones": 1018,
+    "evidence_files": 4081,
+    "logs": 1141,
     "missing_explicit_references": 695
   }
 }

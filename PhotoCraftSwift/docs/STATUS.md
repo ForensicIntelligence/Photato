@@ -1,6 +1,8 @@
 > **Masked Exposure.** The normal RGB8 and RGB16 adjustment now combines the raster mask and opacity and preserves backdrop alpha. Destructive Exposure uses the exact selection byte ratio. The measured RGB8 exports match Photoshop, and the RGB16 comparisons exceed 99.95% exact pixels. [Qualification](DEVLOG.md#december-6-2026--combine-exposure-masks-and-layer-opacity-on-the-rgb-working-grid)
 
-**Development build 1017.** The complete 6,590-case Apple Silicon run of the Clone Stamp update is underway. The last completed full run covered the Exposure changes and recorded 6,551 passes, 21 failures and 16 skips, with no new failing test IDs. Next parity work includes historical encoded-Float32 Clone and focus prefix failures, and Photoshop coverage for reduced opacity and transformed strokes. [Qualification](SOURCE_PUBLICATION_1017.md)
+**Development build 1018.** The full optimized Apple Silicon run accounted for all 6,590 cases. 6,560 passed, 14 failed and 16 skipped. There were no interruptions. 7 previously failing cases passed. No new cases failed. [Qualification](SOURCE_PUBLICATION_1018.md)
+
+**Development build 1017.** The complete 6,590-case Apple Silicon run passed 6,553 tests, failed 21 and skipped 16. Both new Clone Stamp tests passed. Every case was accounted for and the failure list was identical to the preceding Exposure run. Next parity work includes historical encoded-Float32 Clone and focus prefix failures, and Photoshop coverage for reduced opacity and transformed strokes. [Qualification](SOURCE_PUBLICATION_1017.md)
 
 **Faster Exposure previews.** Eligible flat RGB8 and RGB16 Exposure matches the sequential compositor on Apple Silicon and Rosetta. All 39 selected Apple Silicon tests passed. The full 6,588-case run recorded 6,551 passes, 21 failures and 16 skips, with no new failing test IDs. [Timing and sample checks](EXPOSURE_REFERENCES.json)
 

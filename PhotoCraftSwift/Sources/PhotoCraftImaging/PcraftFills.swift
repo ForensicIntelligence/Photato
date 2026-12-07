@@ -57,9 +57,10 @@ enum PcraftFills {
     placement.style=native;placement.angle=try node.field("angle").float();placement.scale=try node.field("scale").float();placement.reverse=try node.field("reverse").boolean()
     if let offset=node.optional("offset") {let pair=try offset.array();guard pair.count==2 else{throw offset.invalid};placement.offsetX=try pair[0].float();placement.offsetY=try pair[1].float()}
     // Rust fill ramps use piecewise linear encoded RGB, independently of tool ramps.
-    let definition=GradientDefinition(name:"Imported PhotoCraft gradient",colors:stops,
+    var definition=GradientDefinition(name:"Imported PhotoCraft gradient",colors:stops,
       opacity:opacity.isEmpty ? (colors.allSatisfy{$0.1.a==1} ? []:alpha):opacity,
       smoothness:0,method:.classic)
+    definition.interpolateFinalStop = true
     let fill=GradientFill(gradient:definition,placement:placement,aligned:try node.optional("align")?.boolean() ?? true,dither:try node.optional("dither")?.boolean() ?? false)
     try fill.validate();return fill
   }

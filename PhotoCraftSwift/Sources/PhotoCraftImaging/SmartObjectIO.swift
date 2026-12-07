@@ -171,12 +171,15 @@ public enum SmartObjectIO {
       let visible = document.layers.filter { $0.visible && $0.opacity > 0 }
       if visible.count == 1, let layer = visible.first,
         case .raster(let pixels) = layer.content, pixels.depth == .u16,
-        pixels.width == document.width, pixels.height == document.height,
+        pixels.width >= document.width, pixels.height >= document.height,
         layer.x == 0, layer.y == 0, layer.affine == nil, layer.opacity == 1,
         layer.blendMode == .normal, layer.parentID == nil, !layer.isClipped,
         layer.style == nil, layer.mask == nil, layer.vectorMask == nil,
         layer.smartObject == nil, layer.smartFilters == nil, layer.warp == nil,
         layer.sourceProjection == nil, layer.importedSmartAppearance == nil {
+        // A tile-aligned stored layer may extend beyond its logical canvas.
+        // The flat renderer clips the sampling region to the canvas without
+        // requantizing the visible source words on the RGB16 blend grid.
         try document.validate()
         return try Renderer.compositeFlat(document.layers, in: document,
           over: Renderer.emptyCanvas(document), allowIntegerNormalRaster: false)

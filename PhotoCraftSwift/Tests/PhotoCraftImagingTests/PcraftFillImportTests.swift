@@ -22,6 +22,7 @@ final class PcraftFillImportTests:XCTestCase {
         XCTAssertEqual(fill.placement.style,style);XCTAssertEqual(fill.placement.angle,37);XCTAssertEqual(fill.placement.scale,1.3)
         XCTAssertTrue(fill.placement.reverse);XCTAssertFalse(fill.aligned);XCTAssertFalse(fill.dither)
         XCTAssertEqual(fill.gradient.method,.classic);XCTAssertEqual(fill.gradient.smoothness,0)
+        XCTAssertEqual(fill.gradient.interpolateFinalStop, true)
         XCTAssertEqual(fill.gradient.colors.map(\.position),[0,0.4,1]);XCTAssertEqual(fill.gradient.colors.map(\.midpoint),[0.5,0.3,0.7])
         XCTAssertEqual(fill.gradient.opacity.map(\.opacity),[0.25,0.9,0.45])
       }

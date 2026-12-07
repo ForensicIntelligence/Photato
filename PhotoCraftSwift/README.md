@@ -1,6 +1,6 @@
 **[Developer Diary](../DEVELOPER_DIARY.md)** · [Full diary archive](../diary/README.md) · [Developer handoff](../DEVELOPER_HANDOFF.md)
 
-**Development preview 1017.** Faster editable Exposure and measured HDR Clone Stamp. [Qualification](docs/SOURCE_PUBLICATION_1017.md)
+**Development preview 1018.** Preserves original gradient endpoint rounding and visible RGB16 Smart Object samples. [Qualification](docs/SOURCE_PUBLICATION_1018.md)
 
 **Source checkpoint 1010.** Match RGB32 Blend If composites on Normal layers. [Qualification](docs/SOURCE_PUBLICATION_1010.md).
 

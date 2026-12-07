@@ -1,0 +1,184 @@
+{
+  "build": 1018,
+  "baseSourceBuild": 1017,
+  "base": "a3929c2d556f4e5d8a1b4f372a71c3bc7c943f03",
+  "status": "development-preview",
+  "branch": "development",
+  "qualification": {
+    "firstFocusedAppleSilicon": {
+      "executed": 54,
+      "passed": 54,
+      "failed": 0,
+      "skipped": 0,
+      "failedAssertions": 0,
+      "failingCases": [],
+      "seconds": 1.873,
+      "logSHA256": "e7197667652dae41b6575c7242dc99f43d92c502e12541e9d8a8cd3924a54fa1"
+    },
+    "finalFocusedAppleSilicon": {
+      "executed": 72,
+      "passed": 71,
+      "failed": 1,
+      "skipped": 0,
+      "failedAssertions": 2,
+      "failingCases": [
+        "PhotoCraftImagingTests.LightingImportTests/testUncachedProgramsMatchIndependentOriginalWordsExactly"
+      ],
+      "seconds": 13.629,
+      "logSHA256": "620dbd0cf3bb6f2611bbe581499e4834c8fdc78215e0dd61efc1dd2279fcd5a7"
+    },
+    "finalFocusedRosetta": {
+      "executed": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "failedAssertions": 0,
+      "failingCases": [],
+      "seconds": 2.758,
+      "logSHA256": "c1fecf40f6527cf3b7ef3422574e07c5fd5640b6b56606540f2bb8346dfc7fb6"
+    },
+    "fullAppleSilicon": {
+      "expected": 6590,
+      "counts": {
+        "passed": 6560,
+        "failed": 14,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [
+        "PhotoCraftAppTests.PhotoBlendLegacyCaptureTests/testCaptureOpaqueBlendProgramsWithoutChangingSource",
+        "PhotoCraftCoreTests.CloneStrokeSessionTests/testEveryPrefixMatchesPreservedPreOptimizationPixels",
+        "PhotoCraftCoreTests.FocusStrokeSessionTests/testCompleteAndIncrementalPrefixesMatchPreOptimizationPixels",
+        "PhotoCraftCoreTests.ShapeBlurKernelTests/testPhotoshopOwnedTriangleEightBitReference",
+        "PhotoCraftCoreTests.ShapeBlurKernelTests/testPhotoshopOwnedTriangleFloatReference",
+        "PhotoCraftImagingTests.LightingImportTests/testUncachedProgramsMatchIndependentOriginalWordsExactly",
+        "PhotoCraftImagingTests.PagedCanvasRendererTests/testAll24PriorNativeStacksRemainBitExactThroughPagedComposition",
+        "PhotoCraftImagingTests.PagedColorProfileTests/testDenseAndPagedRetainAllFrozenLegacyWordsAndExplicitErrors",
+        "PhotoCraftImagingTests.PagedSoftProofTests/testAll104ProgramsMatchEveryFrozenLegacyAndPagedSampleBit",
+        "PhotoCraftImagingTests.PcraftFilterImportTests/testUncachedProgramsMatchStrictOriginalEngineWords",
+        "PhotoCraftImagingTests.PcraftSmartImportTests/testUncachedSmartRenderingMatchesExactOriginalEngineWords",
+        "PhotoCraftImagingTests.PcraftTextImportTests/testUncachedSourceTextCompositeMatchesExactOriginalWords",
+        "PhotoCraftImagingTests.SourceAdjustmentImportTests/testOriginalDepthEncodedCompositeWordsExactly",
+        "PhotoCraftImagingTests.SourceLayerEffectTests/testAllOriginalEffectReferenceWordsExactly"
+      ],
+      "interrupted": {},
+      "comparisonTo1017": {
+        "priorCounts": {
+          "passed": 6553,
+          "failed": 21,
+          "skipped": 16
+        },
+        "currentCounts": {
+          "passed": 6560,
+          "failed": 14,
+          "skipped": 16
+        },
+        "failuresResolved": [
+          "PhotoCraftImagingTests.LargeCropIOTests/testLargePSBCropRetainsEditedWordsAllDepthsAndPSDRejectsOversize",
+          "PhotoCraftImagingTests.PagedImageStatisticsTests/testAll99LegacyProgramsRetainEverySampleBitInOrdinaryAndPagedPaths",
+          "PhotoCraftImagingTests.PcraftFillImportTests/testImportedFillContentMatchesIndependentRustRGBA8",
+          "PhotoCraftImagingTests.PcraftFillImportTests/testImportedGradientRampsMatchOriginalRustFloatBits",
+          "PhotoCraftImagingTests.RelightImportTests/testUncachedRelightMatchesIndependentOriginalWords",
+          "PhotoCraftImagingTests.SourceDisplacementImportTests/testBoundProgramsMatchIndependentOriginalMapWordsStrictly",
+          "PhotoCraftImagingTests.SourceDisplacementImportTests/testUnresolvedSmartProgramsMatchOriginalIdentityExactly"
+        ],
+        "newFailures": [],
+        "previousInterruptions": [],
+        "repeatedInterruptions": [],
+        "newInterruptions": [],
+        "missingCases": [],
+        "unexpectedCases": []
+      }
+    },
+    "displacementProbe": {
+      "rgb16FixtureCount": 14,
+      "boundAndUnresolvedComparisons": 28,
+      "sampleMismatches": 0,
+      "logSHA256": "a99537eb0d8af47f333888ad559aa4cb08c1bdb3842d2ab3be28054f58f5ea79"
+    },
+    "focusTransferDiagnostic": {
+      "pairs": 112,
+      "mismatches": [],
+      "precisionDecimalDigits": 85,
+      "operandsByExponent": {
+        "3ed55555": 84,
+        "4019999a": 28
+      }
+    },
+    "legacyGrayProfileDiagnostic": {
+      "profilePrograms": 16,
+      "matchingWithOriginalColorSyncGrayInput": 16,
+      "matchingWithCurrentPhotoshopQualifiedGrayInput": 0,
+      "logSHA256": "7e519091fd9ce6c7900b7e35652325b28c6317e0be65494cb7db9215a220a9e3"
+    },
+    "historicalImageStackCorrections": [
+      {
+        "mode": "mean",
+        "depth": "u16",
+        "variant": 1,
+        "x": 11,
+        "y": 2,
+        "channel": "green",
+        "rgb16WorkingCode": 15808,
+        "oldStoredCode": 31615,
+        "correctStoredCode": 31616
+      },
+      {
+        "mode": "median",
+        "depth": "u16",
+        "variant": 1,
+        "x": 11,
+        "y": 2,
+        "channel": "green",
+        "rgb16WorkingCode": 15808,
+        "oldStoredCode": 31615,
+        "correctStoredCode": 31616
+      }
+    ],
+    "developmentHistory": {
+      "milestones": 1018,
+      "missingHistoricalReferences": 695,
+      "addedMissingReferences": 0
+    }
+  },
+  "preview": {
+    "build": 1018,
+    "bundleIdentifier": "ca.forensicintelligence.photato.preview",
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 104713121,
+    "archiveSHA256": "699bbe9e5eca1596f4837986a192d39b56246ced1fbc44b428b34534a95ab936",
+    "binarySHA256": "257fa7eba387ea59be99c9399abc4a50e7e11db6828a887b7ef8c27707f07e4e",
+    "verifiedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "macOSMinimum": "14.0",
+    "signing": "ad hoc",
+    "codeSignaturePageSize": 16384,
+    "archiveMethod": "ditto with libdeflate level 12 for entries of 1 KiB or larger",
+    "architectureInputSHA256": {
+      "arm64": "d88ee3040e81d8f700d206a935dfbdecb9a4dddd1f6365ccd684f49177d407f1",
+      "x86_64": "41f0c9457bcbef745fef08149b2394c00e840a10c80afde438efb738a7d7f0a7"
+    },
+    "offscreenLaunch": {
+      "arm64": "7ec15f76e68cab450802c7d650acf099fab185906992560f1dbd239d1bcdbe45",
+      "x86_64": "8332bde02957467e75fed92e604f2a75e8a96cb29bf3d182622e0d2a87ca8463"
+    },
+    "compiledTextAndConstantDataComparison": {
+      "arm64": {
+        "sectionCount": 32,
+        "textSHA256": "b27c75697741845086cf99c380d1725f53d930664ca0b9b80fdc1cf494c871fb"
+      },
+      "x86_64": {
+        "sectionCount": 30,
+        "textSHA256": "d9ff142b7fb0b0a3834e5359fd06c0b0ea9fa3807c1d33cb9624f76d09d87faa"
+      }
+    }
+  },
+  "developmentProgress": {
+    "elapsedSeconds": 2460235,
+    "elapsed": "28d 11h 23m 55s",
+    "estimatedPhotoshop2026DesktopParityPercent": 55
+  }
+}

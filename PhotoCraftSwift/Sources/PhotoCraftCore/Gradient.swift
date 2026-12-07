@@ -75,6 +75,9 @@ public struct GradientDefinition: Codable, Equatable, Sendable {
   public var opacity: [GradientOpacityStop]
   public var smoothness: Float
   public var method: GradientMethod
+  /// Imported PhotoCraft fills retain their final segment's Float32 arithmetic.
+  /// Older native gradients decode with the authored endpoint behavior.
+  public var interpolateFinalStop: Bool?
   public init(
     name: String = "Custom", colors: [GradientColorStop],
     opacity: [GradientOpacityStop] = [], smoothness: Float = 1,
@@ -165,12 +168,15 @@ public struct GradientRamp: Sendable {
   private let opacity: [Stop]
   private let smoothness: Float
   private let method: GradientMethod
+  private let interpolateFinalStop: Bool
   public init(
     _ gradient: GradientDefinition, foreground: Pixel = .black, background: Pixel = .white
   ) throws {
     let gradient = try gradient.resolved(foreground: foreground, background: background)
     method = gradient.method
     smoothness = gradient.smoothness
+    interpolateFinalStop = gradient.interpolateFinalStop == true
+      && gradient.method == .classic && gradient.smoothness == 0
     opacity = Self.prepare(
       gradient.opacity.sorted { $0.position < $1.position }.map {
         Stop(position: $0.position, midpoint: $0.midpoint, value: SIMD3(repeating: $0.opacity))
@@ -220,8 +226,10 @@ public struct GradientRamp: Sendable {
       let alpha = opacity.isEmpty ? 1 : Self.held(opacity, t: t).x
       return Pixel(rgb.x, rgb.y, rgb.z, alpha)
     }
-    let rgb = Self.outOfSpace(Self.sample(colors, t: t, smoothness: smoothness), method: method)
-    let alpha = opacity.isEmpty ? 1 : unit(Self.sample(opacity, t: t, smoothness: smoothness).x)
+    let rgb = Self.outOfSpace(Self.sample(colors, t: t, smoothness: smoothness,
+      interpolateFinalStop: interpolateFinalStop), method: method)
+    let alpha = opacity.isEmpty ? 1 : unit(Self.sample(opacity, t: t, smoothness: smoothness,
+      interpolateFinalStop: interpolateFinalStop).x)
     return Pixel(rgb.x, rgb.y, rgb.z, alpha)
   }
 
@@ -264,11 +272,14 @@ public struct GradientRamp: Sendable {
     }
     return stops[max(0, low - 1)].value
   }
-  private static func sample(_ colors: [Stop], t: Float, smoothness: Float) -> SIMD3<Float> {
+  private static func sample(_ colors: [Stop], t: Float, smoothness: Float,
+    interpolateFinalStop: Bool
+  ) -> SIMD3<Float> {
     let value: SIMD3<Float>
+    let finalPosition = colors[colors.count - 1].position
     if t <= colors[0].position {
       value = colors[0].value
-    } else if t >= colors[colors.count - 1].position {
+    } else if t > finalPosition || (!interpolateFinalStop && t == finalPosition) {
       value = colors[colors.count - 1].value
     } else {
       let i = colorEnd(t, stops: colors)

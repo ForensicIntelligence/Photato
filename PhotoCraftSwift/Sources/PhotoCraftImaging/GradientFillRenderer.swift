@@ -47,7 +47,8 @@ private struct ClassicOverlay8 {
   init?(_ fill: GradientFill, frame: IntRect) {
     let gradient = fill.gradient, placement = fill.placement
     let angle = placement.angle.truncatingRemainder(dividingBy: 360)
-    guard gradient.method == .classic, gradient.smoothness == 0, placement.style == .linear, !fill.dither,
+    guard gradient.method == .classic, gradient.smoothness == 0, gradient.interpolateFinalStop != true,
+      placement.style == .linear, !fill.dither,
       angle == 0 || abs(angle) == 90 || abs(angle) == 180,
       gradient.colors.count == 2, gradient.colors[0].position == 0, gradient.colors[1].position == 1,
       gradient.colors[0].midpoint == 0.5, case .rgb(let a) = gradient.colors[0].color,
