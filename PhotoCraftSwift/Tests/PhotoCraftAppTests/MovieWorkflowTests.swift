@@ -49,18 +49,26 @@ final class MovieWorkflowTests:XCTestCase {
     let helper=AutomationTests()
     try await helper.withService(pressedMouseButtons:{0}) {service,target in
       try service.share(target)
-      var model=try CraftDocument(width:512,height:512,depth:.u16)
-      let surface=try Surface(width:512,height:512,depth:.u16,fill:Pixel(0.3,0.4,0.5))
+      var model=try CraftDocument(width:384,height:384,depth:.u16)
+      var surface=try Surface(width:384,height:384,depth:.u16,fill:Pixel(0.3,0.4,0.5))
+      for y in stride(from:0,to:384,by:48) {
+        for x in stride(from:0,to:384,by:48) {
+          surface.setPixel(x:x,y:y,Pixel(Float(x)/384,Float(y)/384,0.5))
+        }
+      }
       var layer=Layer(name:"Owned cancellation sequence",content:.raster(surface))
       layer.video=VideoClip(frames:Array(repeating:surface,count:24),frameRate:24)
       model.layers=[layer];model.activeLayerID=layer.id;model.videoTimeline=VideoTimeline(frameRate:24,durationFrames:24)
-      let source=CraftNSDocument(model:model);service.controller.addDocument(source);try service.share(source)
+      let source=CraftNSDocument(model:model);service.controller.addDocument(source)
       defer{source.store.renderTask?.cancel();target.store.renderTask?.cancel();service.controller.removeDocument(source)}
+      try service.share(source)
       let id=try XCTUnwrap(service.shares.first(where:{$0.document===source})?.id),before=target.store.document
       for revoke in [false,true] {
         service.setDocumentTransfersEnabled(true)
         let worker=Task{try await helper.edit(service,target,"video.place",["sourceDocumentID":id.uuidString,"sourceRevision":service.revision(source.store)])}
-        for _ in 0..<200 where target.store.moviePlacementID == nil {try await Task.sleep(for:.milliseconds(5))}
+        for step in 0..<2000 where target.store.moviePlacementID == nil {
+          if step < 200 { await Task.yield() } else { try await Task.sleep(for:.milliseconds(1)) }
+        }
         let operation=try XCTUnwrap(target.store.moviePlacementID)
         if revoke {service.setDocumentTransfersEnabled(false)} else {
           let cancelled=try await helper.edit(service,target,"video.place.cancel",["operationID":operation.uuidString]);XCTAssertEqual(cancelled,200)

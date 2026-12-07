@@ -35,7 +35,7 @@ final class PagedFilterCacheTests:XCTestCase {
     let source=try PSDFileSource(url);XCTAssertGreaterThan(source.count,45_000_000)
     let masks=try PSDSmartFilters.masks(in:d,readers:[PSDReader(file:source)],paging:PSDRasterPaging.Context(heapByteLimit:128*1_024*1_024))
     let mask=try XCTUnwrap(masks[d.layers[0].id.uuidString]).pixels
-    XCTAssertEqual(mask.width,6000);XCTAssertEqual(mask.height,1500);XCTAssertGreaterThan(mask.mappedBytes,144_000_000);XCTAssertLessThan(mask.allocatedBytes,8*1_024*1_024)
+    XCTAssertEqual(mask.width,6000);XCTAssertEqual(mask.height,1500);XCTAssertEqual(mask.tileCount,0);XCTAssertLessThan(mask.allocatedBytes,8*1_024*1_024)
     XCTAssertTrue(try mask.allStoredSamplesSatisfy{$0.r==1 && $0.g==1 && $0.b==1 && $0.a==1})
     XCTAssertLessThanOrEqual(source.metrics.maximumReadBytes,65_536);XCTAssertLessThanOrEqual(source.metrics.peakCachedBytes,8*65_536)
     try source.validateUnchanged()
@@ -78,7 +78,7 @@ final class PagedFilterCacheTests:XCTestCase {
       let layer=reopened.layers[0],source=try XCTUnwrap(layer.smartObject)
       XCTAssertEqual(source.width,6000);XCTAssertEqual(source.height,1500)
       XCTAssertEqual(layer.smartFilters?.filters[0].filter,d.layers[0].smartFilters?.filters[0].filter)
-      let mask=try XCTUnwrap(layer.smartFilters?.mask);XCTAssertGreaterThan(mask.mappedBytes,0)
+      let mask=try XCTUnwrap(layer.smartFilters?.mask);XCTAssertEqual(mask.width,6000);XCTAssertEqual(mask.height,1500);XCTAssertEqual(mask.tileCount,0)
       XCTAssertTrue(try mask.allStoredSamplesSatisfy{$0.r==1 && $0.a==1})
       let rect=IntRect(x:2990,y:745,width:23,height:13)
       XCTAssertEqual(try Renderer.composite(d,region:rect).cropped(to:rect).rgbaData(depth:.f32),

@@ -214,32 +214,37 @@ enum CylinderHandle: CaseIterable {
   }
   private func prepareLayer(_ layerID: UUID) {
     rendering = true
-    let token = generation, source = source, value = settings
-    let needOriginal = originalImage == nil
+    let source = source
+    var next: (Int, WarpDefinition, Bool)? = (generation, settings, originalImage == nil)
     task = Task { [weak self] in
-      do {
-        let worker = Task.detached(priority: .userInitiated) { () throws -> (WarpEdit, CGImage, CGImage?) in
-          let edit = try SmartObjectIO.prepareWarp(source, layerID: layerID, warp: value)
-          let bounds = try RasterPreviewRequest.overview(width: source.width, height: source.height)
-          let frame = try ColorManagement.displayImage(bounds.reducing(Renderer.composite(edit.result)), in: source)
-          let original = needOriginal ? try ColorManagement.displayImage(bounds.reducing(Renderer.composite(source)), in: source) : nil
-          return (edit, frame, original)
+      while !Task.isCancelled, let (token, value, needOriginal) = next {
+        do {
+          let worker = Task.detached(priority: .userInitiated) { () throws -> (WarpEdit, CGImage, CGImage?) in
+            let edit = try SmartObjectIO.prepareWarp(source, layerID: layerID, warp: value)
+            let bounds = try RasterPreviewRequest.overview(width: source.width, height: source.height)
+            let frame = try ColorManagement.displayImage(bounds.reducing(Renderer.composite(edit.result)), in: source)
+            let original = needOriginal ? try ColorManagement.displayImage(bounds.reducing(Renderer.composite(source)), in: source) : nil
+            return (edit, frame, original)
+          }
+          let result = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+          try Task.checkCancellation()
+          guard let self, !self.closed else { return }
+          // Only the newest draft may become an undoable document edit.
+          if self.generation == token { self.edit = result.0 }
+          self.image = result.1
+          if let before = result.2 { self.originalImage = before }
+        } catch {
+          if let self, !self.closed, !Task.isCancelled, self.generation == token {
+            self.error = error.localizedDescription
+          }
         }
-        let result = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
-        try Task.checkCancellation()
-        guard let self, !self.closed else { return }
-        // Only the newest draft may become an undoable document edit.
-        if self.generation == token { self.edit = result.0 }
-        self.image = result.1
-        if let before = result.2 { self.originalImage = before }
-      } catch {
-        if let self, !self.closed, !Task.isCancelled, self.generation == token {
-          self.error = error.localizedDescription
+        guard let self, !self.closed, !Task.isCancelled else { return }
+        if self.generation == token {
+          self.rendering = false
+          return
         }
+        next = (self.generation, self.settings, self.originalImage == nil)
       }
-      guard let self, !self.closed, !Task.isCancelled else { return }
-      self.rendering = false
-      if self.generation != token { self.prepareLayer(layerID) }
     }
   }
   private func refreshPaths(_ context: PathWarpContext) {
@@ -251,25 +256,31 @@ enum CylinderHandle: CaseIterable {
   }
   private func preparePaths(_ context: PathWarpContext) {
     rendering = true
-    let token = generation, source = source
-    let request = PathWarpRequest(choices: context.choices, matrix: context.matrix, settings: settings,
-                                  matrixAfter: pathProjection)
+    let source = source
+    var next: (Int, WarpDefinition, ProjectiveTransform)? = (generation, settings, pathProjection)
     task = Task { [weak self] in
-      do {
-        let worker = Task.detached(priority: .userInitiated) { try PathWarpEdit.prepare(request, in: source) }
-        let result = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
-        try Task.checkCancellation()
-        guard let self, !self.closed else { return }
-        self.pathEdit = result
-        self.pathPreviewChanged?()
-      } catch {
-        if let self, !self.closed, self.generation == token, !Task.isCancelled {
-          self.error = error.localizedDescription
+      while !Task.isCancelled, let (token, value, projection) = next {
+        let request = PathWarpRequest(choices: context.choices, matrix: context.matrix, settings: value,
+                                      matrixAfter: projection)
+        do {
+          let worker = Task.detached(priority: .userInitiated) { try PathWarpEdit.prepare(request, in: source) }
+          let result = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+          try Task.checkCancellation()
+          guard let self, !self.closed else { return }
+          self.pathEdit = result
+          self.pathPreviewChanged?()
+        } catch {
+          if let self, !self.closed, self.generation == token, !Task.isCancelled {
+            self.error = error.localizedDescription
+          }
         }
+        guard let self, !self.closed, !Task.isCancelled else { return }
+        if self.generation == token {
+          self.rendering = false
+          return
+        }
+        next = (self.generation, self.settings, self.pathProjection)
       }
-      guard let self, !self.closed, !Task.isCancelled else { return }
-      self.rendering = false
-      if self.generation != token { self.preparePaths(context) }
     }
   }
   func close() { closed=true;generation += 1;task?.cancel();task=nil;rendering=false }

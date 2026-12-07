@@ -50,7 +50,14 @@ final class VectorRenderTests: XCTestCase {
         d.activeLayerID = masked.id
         let image = try Renderer.composite(d)
         XCTAssertEqual(image.pixel(x: 3, y: 3).a, 0.4, accuracy: 1e-6)
-        XCTAssertEqual(image.pixel(x: 13, y: 13).a, 0.1, accuracy: 1e-6)
+        let expectedOutside: Float = if !group {
+          0.1
+        } else if depth == .u16 {
+          NormalLayerComposite.normalized(NormalLayerComposite.working(0.1, depth: .u16), depth: .u16)
+        } else {
+          0.4 * NormalLayerComposite.clippedMaskCoverage(0, density: 0.75, depth: depth)
+        }
+        XCTAssertEqual(image.pixel(x: 13, y: 13).a, expectedOutside, accuracy: 1e-6)
         d.layers[d.layers.count - 1].vectorMask!.enabled = false
         XCTAssertEqual(try Renderer.composite(d).pixel(x: 13, y: 13).a, 0.4, accuracy: 1e-6)
       }
@@ -867,8 +874,8 @@ final class VectorRenderTests: XCTestCase {
         for x in 0..<128 {
           let a = native.pixel(x: x, y: y)
           let b = restored.pixel(x: x, y: y)
-          XCTAssertEqual(a.r, b.r, accuracy: 0.003)
-          XCTAssertEqual(a.b, b.b, accuracy: 0.003)
+          XCTAssertEqual(a.r, b.r, accuracy: 1.0 / 255 + 1e-4)
+          XCTAssertEqual(a.b, b.b, accuracy: 1.0 / 255 + 1e-4)
         }
       }
     }

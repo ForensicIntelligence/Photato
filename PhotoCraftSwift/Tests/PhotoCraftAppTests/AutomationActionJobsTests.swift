@@ -641,6 +641,9 @@ final class AutomationActionJobsTests: XCTestCase {
       XCTAssertEqual(shared.store.document, untouched)
       XCTAssertTrue(shared.store.session.undoStack.isEmpty)
       payload["edits"] = ["layers": [["name": "Owned Pixels", "operation": ["type": "move"]]]]
+      let invalidMove = try await helper.request(service, path: "/v2/create-composite", body: payload)
+      XCTAssertEqual(invalidMove.0.statusCode, 400)
+      payload["edits"] = ["layers": [["name": "Owned Pixels", "operation": ["type": "duplicate"]]]]
       let unsupported = try await helper.request(service, path: "/v2/create-composite", body: payload)
       XCTAssertEqual(unsupported.0.statusCode, 422)
     }

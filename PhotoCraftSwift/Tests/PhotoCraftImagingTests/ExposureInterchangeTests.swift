@@ -172,6 +172,54 @@ final class ExposureInterchangeTests: XCTestCase {
     }
   }
 
+  func testLargeFlatExposurePreviewMatchesSequentialRenderingAndPhotoshopSamples() throws {
+    let profile = try NativeModeProfile.appleRGB()
+    let settings = ClassicAdjustment.exposure(.init(exposure: 0.8, offset: -0.02, gammaCorrection: 1.2))
+    let region = IntRect(x: 9, y: 13, width: 271, height: 253)
+    for depth in [PixelDepth.u8, .u16] {
+      let maximum: Float = depth == .u8 ? 255 : 65_535
+      let input: [UInt16] = depth == .u8 ? [0, 2, 34, 47, 64, 89, 128, 210, 255]
+        : [0, 333, 8600, 9766, 12000, 18200, 32768, 59000, 65535]
+      let expected: [UInt16] = depth == .u8 ? [0, 1, 41, 59, 81, 111, 155, 233, 255]
+        : [0, 166, 10244, 11972, 15052, 22878, 39735, 62279, 65535]
+      var document = try CraftDocument(width: 373, height: 279, depth: depth)
+      document.workingICC = profile
+      let values = input.map { Float($0) / maximum }
+      var raster = try Surface(width: document.width, height: document.height, depth: depth)
+      raster.mapPixels { x, y, _ in
+        let i = x % values.count
+        let alpha: Float = y % 5 == 0 ? 1 : y % 5 == 1 ? 0 : 0.65
+        return Pixel(values[i], values[(i + 2) % values.count], values[(i + 5) % values.count], alpha)
+      }
+      document.layers[0].content = .raster(raster)
+      var exposure = try settings.layer(in: document)
+      exposure.opacity = 0.5
+      document.layers.append(exposure)
+
+      let empty = try Renderer.emptyCanvas(document)
+      let sequential = try Renderer.compositeFlat(document.layers, in: document, over: empty)
+      let optimized = try XCTUnwrap(FlatToneRenderer.composite(document, region: region))
+      let sequentialRegion = try Renderer.compositeFlat(document.layers, in: document, over: empty, region: region)
+      let full = try Renderer.composite(document)
+      XCTAssertTrue(try optimized.rgbaData(depth: .f32) == sequentialRegion.rgbaData(depth: .f32))
+      XCTAssertTrue(try full.rgbaData(depth: .f32) == sequential.rgbaData(depth: .f32))
+      XCTAssertEqual(input.indices.map { UInt16((full.pixel(x: $0, y: 0).r * maximum).rounded()) }, expected)
+
+      var invert = Layer(name: "Invert", content: .adjustment(.invert))
+      invert.opacity = 0.39
+      document.layers.insert(invert, at: 1)
+      let mixed = try Renderer.composite(document)
+      let reference = try Renderer.compositeFlat(document.layers, in: document, over: empty)
+      XCTAssertTrue(try mixed.rgbaData(depth: .f32) == reference.rgbaData(depth: .f32))
+
+      document.layers[2].mask?.setPixel(x: 15, y: 27, .black)
+      XCTAssertNil(try FlatToneRenderer.composite(document, region: region))
+      let masked = try Renderer.composite(document, region: region)
+      let maskedReference = try Renderer.compositeFlat(document.layers, in: document, over: empty, region: region)
+      XCTAssertTrue(try masked.rgbaData(depth: .f32) == maskedReference.rgbaData(depth: .f32))
+    }
+  }
+
   func testMaskedExposureMatchesPhotoshopBeforeAndAfterPSDAndPSBRoundTrips() throws {
     // Each row uses a different mask word measured in the saved Photoshop ramp.
     let cases: [(depth: PixelDepth, input: [UInt16], mask: [UInt16],
@@ -251,17 +299,9 @@ final class ExposureInterchangeTests: XCTestCase {
 
     // The Photoshop capture preserved the backdrop alpha and saved white-matted RGB.
     var transparent = source
-    // Start from the measured backdrop alpha to isolate the color adjustment from
-    // differences in the lower raster's opacity compositing kernel.
-    let capturedAlpha: Float = 42661 / maximum
-    var translucent = pixels
-    for x in input.indices {
-      var pixel = translucent.pixel(x: x, y: 0)
-      pixel.a = capturedAlpha
-      translucent.setPixel(x: x, y: 0, pixel)
-    }
-    transparent.layers[0].content = .raster(translucent)
+    transparent.layers[0].opacity = 0.65
     let backdrop = try Renderer.composite(transparent)
+    XCTAssertEqual(UInt16((backdrop.pixel(x: 0, y: 0).a * maximum).rounded()), 42_661)
     var adjustment = try value.layer(in: transparent)
     let mask: Float = 42597 / maximum
     adjustment.mask = try Surface(width: input.count, height: 1, depth: .u16, fill: Pixel(mask, mask, mask, 1))

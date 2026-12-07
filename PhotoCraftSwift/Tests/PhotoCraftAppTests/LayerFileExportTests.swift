@@ -32,9 +32,10 @@ final class LayerFileExportTests: XCTestCase {
     XCTAssertEqual(native.layers.map(\.name),["Green","Parent"]); XCTAssertEqual([native.width,native.height],[6,4])
     let request = try AdobeLayerOutput(["layers":[["id":4]],"cropMode":"document_bounds"],createComposite:true,mediaType:.png)
     let adobe = try request.document(d)
-    XCTAssertEqual(try Renderer.composite(native).rgbaData(depth:.f32),try Renderer.composite(adobe).rgbaData(depth:.f32)); XCTAssertEqual(try Renderer.composite(native).pixel(x:3,y:2).a,0.5)
+    let expectedOpacity = Float(128) / 255
+    XCTAssertEqual(try Renderer.composite(native).rgbaData(depth:.f32),try Renderer.composite(adobe).rgbaData(depth:.f32)); XCTAssertEqual(try Renderer.composite(native).pixel(x:3,y:2).a,expectedOpacity)
     options.trim=true; let trimmed = try LayerFileExport.variation(d,layer:d.layers[3],options:options)
-    XCTAssertEqual([trimmed.width,trimmed.height],[2,2]); XCTAssertEqual(try Renderer.composite(trimmed).pixel(x:0,y:0).a,0.5)
+    XCTAssertEqual([trimmed.width,trimmed.height],[2,2]); XCTAssertEqual(try Renderer.composite(trimmed).pixel(x:0,y:0).a,expectedOpacity)
     var assets=ImageExportSettings(); assets.target = .layers; assets.ids=[d.layers[3].id]
     let exportAs=try ImageAssetExport.assets(d,settings:assets)[0].2
     XCTAssertEqual(try Renderer.composite(exportAs).rgbaData(depth:.f32),try Renderer.composite(trimmed).rgbaData(depth:.f32)); XCTAssertEqual(d,before)

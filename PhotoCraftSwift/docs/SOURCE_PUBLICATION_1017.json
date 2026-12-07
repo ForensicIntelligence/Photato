@@ -1,0 +1,181 @@
+{
+  "build": 1017,
+  "baseSourceBuild": 1016,
+  "base": "9f945a872fc5f5d04478bdc3f15a0f8f7edac24f",
+  "status": "development-preview",
+  "branch": "development",
+  "qualification": {
+    "exposureFullAppleSilicon": {
+      "expected": 6588,
+      "counts": {
+        "passed": 6551,
+        "failed": 21,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [
+        "PhotoCraftAppTests.PhotoBlendLegacyCaptureTests/testCaptureOpaqueBlendProgramsWithoutChangingSource",
+        "PhotoCraftCoreTests.CloneStrokeSessionTests/testEveryPrefixMatchesPreservedPreOptimizationPixels",
+        "PhotoCraftCoreTests.FocusStrokeSessionTests/testCompleteAndIncrementalPrefixesMatchPreOptimizationPixels",
+        "PhotoCraftCoreTests.ShapeBlurKernelTests/testPhotoshopOwnedTriangleEightBitReference",
+        "PhotoCraftCoreTests.ShapeBlurKernelTests/testPhotoshopOwnedTriangleFloatReference",
+        "PhotoCraftImagingTests.LargeCropIOTests/testLargePSBCropRetainsEditedWordsAllDepthsAndPSDRejectsOversize",
+        "PhotoCraftImagingTests.LightingImportTests/testUncachedProgramsMatchIndependentOriginalWordsExactly",
+        "PhotoCraftImagingTests.PagedCanvasRendererTests/testAll24PriorNativeStacksRemainBitExactThroughPagedComposition",
+        "PhotoCraftImagingTests.PagedColorProfileTests/testDenseAndPagedRetainAllFrozenLegacyWordsAndExplicitErrors",
+        "PhotoCraftImagingTests.PagedImageStatisticsTests/testAll99LegacyProgramsRetainEverySampleBitInOrdinaryAndPagedPaths",
+        "PhotoCraftImagingTests.PagedSoftProofTests/testAll104ProgramsMatchEveryFrozenLegacyAndPagedSampleBit",
+        "PhotoCraftImagingTests.PcraftFillImportTests/testImportedFillContentMatchesIndependentRustRGBA8",
+        "PhotoCraftImagingTests.PcraftFillImportTests/testImportedGradientRampsMatchOriginalRustFloatBits",
+        "PhotoCraftImagingTests.PcraftFilterImportTests/testUncachedProgramsMatchStrictOriginalEngineWords",
+        "PhotoCraftImagingTests.PcraftSmartImportTests/testUncachedSmartRenderingMatchesExactOriginalEngineWords",
+        "PhotoCraftImagingTests.PcraftTextImportTests/testUncachedSourceTextCompositeMatchesExactOriginalWords",
+        "PhotoCraftImagingTests.RelightImportTests/testUncachedRelightMatchesIndependentOriginalWords",
+        "PhotoCraftImagingTests.SourceAdjustmentImportTests/testOriginalDepthEncodedCompositeWordsExactly",
+        "PhotoCraftImagingTests.SourceDisplacementImportTests/testBoundProgramsMatchIndependentOriginalMapWordsStrictly",
+        "PhotoCraftImagingTests.SourceDisplacementImportTests/testUnresolvedSmartProgramsMatchOriginalIdentityExactly",
+        "PhotoCraftImagingTests.SourceLayerEffectTests/testAllOriginalEffectReferenceWordsExactly"
+      ],
+      "interrupted": {},
+      "comparisonTo1016": {
+        "priorCounts": {
+          "passed": 6497,
+          "failed": 75,
+          "skipped": 15
+        },
+        "currentCounts": {
+          "passed": 6551,
+          "failed": 21,
+          "skipped": 16
+        },
+        "failuresResolved": [
+          "PhotoCraftAppTests.AlphaChannelWorkflowTests/testDesktopQuickMaskPaintingFilterHistoryAndGuards",
+          "PhotoCraftAppTests.AutomationActionJobsTests/testLayerProtectionCreateCompositeHTTPJob",
+          "PhotoCraftAppTests.BackgroundReplacementTests/testSolidColorReopensEditableAtAllRGBDepths",
+          "PhotoCraftAppTests.CloneExpansionWorkflowTests/testCroppedLayerPreviewCancelRepeatedSamplingAndUndo",
+          "PhotoCraftAppTests.ForegroundWorkflowTests/testCoreMaskCoordinatesPixelsSelectionPersistenceAndHistoryAtAllDepths",
+          "PhotoCraftAppTests.GeneratedVariationTests/testRestoringEditedNonprimaryAlphaAndHDRWorkingPixelsKeepsEveryOutputBit",
+          "PhotoCraftAppTests.GenerativeFillVariationTests/testThreeVariantsSwitchAndRoundTripWithTheOuterMaskAtEveryRGBDepth",
+          "PhotoCraftAppTests.GenerativeUpscaleTests/testRealCoreMLProviderContractAndLearnedOutput",
+          "PhotoCraftAppTests.GroupWorkflowTests/testGroupBoundsAndTransformPreviewMatchesCommittedGeometry",
+          "PhotoCraftAppTests.InkModeControlsTests/testMenusHostedControlsAndStateSchemas",
+          "PhotoCraftAppTests.LargeResourceJobTests/testActualFortyMillionRGB32SamplesDecodeThroughResourcePaging",
+          "PhotoCraftAppTests.LayerFileExportTests/testAncestorOpacityAndDocumentBoundsAreSharedWithPublishedAdobeLayerOutputs",
+          "PhotoCraftAppTests.LegacyRGB8ComponentTests/testAllSixteenModifiersKeepSelectedChannelBrushCursorAndDispatch",
+          "PhotoCraftAppTests.MovieWorkflowTests/testActivePlacementCancellationAndPermissionRevocation",
+          "PhotoCraftAppTests.PanelDockColumnTests/testCollapsedDockHasAccessibleNativeIconsAndRetainsPanelPayloads",
+          "PhotoCraftAppTests.PanelDockColumnTests/testColumnPersistenceMigrationResetAndMalformedFilePreservation",
+          "PhotoCraftAppTests.RawDevelopmentWorkflowTests/testFileOpenPreservesSourceWithoutWritableRAWAssociation",
+          "PhotoCraftAppTests.RawFilmstripTests/testFilmstripBatchExportKeepsOriginalsAndNumbersCollidingNames",
+          "PhotoCraftAppTests.RawFilmstripTests/testFilmstripSelectionSynchronizationUndoAndOpenCopies",
+          "PhotoCraftAppTests.RestrictedModeWorkflowTests/testMenuBindingsHostedDialogsAndCloseCancellation",
+          "PhotoCraftAppTests.RestrictedModeWorkflowTests/testSharedMasterPaletteMatchesNativeAndRejectsStaleOrChangingSources",
+          "PhotoCraftAppTests.SelectedPixelMoveWorkflowTests/testRealCanvasMouseDragCopiesSelectedActivePixelsAndCommitsOneUndo",
+          "PhotoCraftAppTests.SelectionWorkflowTests/testFractionalSelectionCreatesActualLayerMaskAndUndo",
+          "PhotoCraftAppTests.TransparencyRecoveryTests/testSmoothRecoveryRetainsOpaqueCoverageAndCorrectsColorAtAllDepths",
+          "PhotoCraftAppTests.UtilityPanelTests/testLegacyCatalogMigrationRetainsExistingTopologyAndAddsUtilitiesOnce",
+          "PhotoCraftAppTests.WarpWorkflowTests/testCylinderControlsUndoCommitAndAuthenticatedAPI",
+          "PhotoCraftAppTests.WarpWorkflowTests/testNativePreviewLocalUndoCancelCommitAndAPI",
+          "PhotoCraftAppTests.WideAngleWorkflowTests/testNative31SmartFilterSourceRetentionMaskAndInterchangeBoundary",
+          "PhotoCraftCoreTests.ComponentPlaneTests/testInkIntegrationKeepsLegacyBytesLimitsAndCheapUniformHistory",
+          "PhotoCraftCoreTests.PagedWarpTests/testActualDenseOutputBeyondEightMegapixelsRetainsTranslatedSamplesInPagedStorage",
+          "PhotoCraftCoreTests.PathWarpFollowUpTests/testRepeatedTransformsAfterWarpReprojectTheSameCurvesAndPreserveScope",
+          "PhotoCraftImagingTests.HueSaturationReferenceTests/testRangeColorTrailerRegeneratesAfterEditsAndRejectsUnrepresentedData",
+          "PhotoCraftImagingTests.LargeSelectionFileTests/testPrintingPlateLimitStaysExplicitAndNamesTrimOnlyFormatTerminator",
+          "PhotoCraftImagingTests.LargeSkyReplacementTests/testMaximumCanvasEditableOutputRetainsSmallKernelWordsAndArchive",
+          "PhotoCraftImagingTests.LightEditingPreviewTests/testProjectionOnlyPausesSpatialLightAboveEditedInputAndRetainsSource",
+          "PhotoCraftImagingTests.MaskedAdjustmentDamageTests/testBlackMasksAndFullyCoveredPixelsRetainExactBackdropAndUnmaskedResult",
+          "PhotoCraftImagingTests.MaskedAdjustmentDamageTests/testEveryBrushAdjustmentAddedOverRasterMatchesCompleteRenderAtAllDepthsAndBlends",
+          "PhotoCraftImagingTests.ModernAdjustmentRenderingTests/testFourLayerKindsMaskOpacityRegionalPixelsAndSourcePreservation",
+          "PhotoCraftImagingTests.PDFImageSmartObjectTests/testSelectedImagesKeepWholePDFAndRenderOriginalSamplesAcrossDepths",
+          "PhotoCraftImagingTests.PSBTests/testExternalUnsupportedShapeContentRemainsExplicitForPSDAndPSB",
+          "PhotoCraftImagingTests.PSDColorBalanceTests/testMaskOpacityLinearFloatMixAndNoStaleContentTags",
+          "PhotoCraftImagingTests.PSDEditableWarpTests/testCylinderPSDEmbeddedAndLinkedReopenAndReplaceWithoutFlattening",
+          "PhotoCraftImagingTests.PSDEditableWarpTests/testLinkedWarpPreviewRelinksAndKeepsPlacedMaskWithoutWarpingMaskTwice",
+          "PhotoCraftImagingTests.PSDPDFSmartObjectTests/testProjectedPDFVectorMaskRemainsEditableAcrossPSDPSBAndRelink",
+          "PhotoCraftImagingTests.PSDProjectiveSmartObjectTests/testMissingProjectedLinkKeepsBothDescriptorsAndPreviewAcrossPSDPSBAndNative",
+          "PhotoCraftImagingTests.PagedFilterCacheTests/testFileCacheSkipsLargePlanesAndPagesEveryNineMillionMaskSample",
+          "PhotoCraftImagingTests.PagedFilterCacheTests/testLargePSDPSBNativeFilesRetainEditableFilterSourceMaskAndPixels",
+          "PhotoCraftImagingTests.PagedFilterCacheTests/testStreamedCacheMatchesSixPriorWireAndThreePagedMaskVectors",
+          "PhotoCraftImagingTests.PagedVectorRasterizerTests/testLargePathSelectionEmptyInverseCancellationAndFeatherBoundary",
+          "PhotoCraftImagingTests.QuickMaskGraySemanticsTests/testImportedSelectedFloat32RawWordsSurviveNativeAndPSDRoundTrips",
+          "PhotoCraftImagingTests.RemoveWiresPreparationTests/testOnlyWireWithinSelectionChangesAtEachRGBDepth",
+          "PhotoCraftImagingTests.SmartFilterTests/testLocksMalformedStacksAndOversizeAreAtomic",
+          "PhotoCraftImagingTests.VectorRenderTests/testPSDVectorMetadataAndSavedPathsRoundTripAtAllDepths",
+          "PhotoCraftImagingTests.VectorRenderTests/testPixelAndVectorMasksMultiplyAtEveryDepthIncludingGroups"
+        ],
+        "newFailures": [],
+        "previousInterruptions": [],
+        "repeatedInterruptions": [],
+        "newInterruptions": [],
+        "missingCases": [],
+        "unexpectedCases": []
+      }
+    },
+    "focusedAppleSilicon": {
+      "passed": 41,
+      "failed": 2,
+      "failingCases": [
+        "PhotoCraftCoreTests.CloneStrokeSessionTests/testEveryPrefixMatchesPreservedPreOptimizationPixels",
+        "PhotoCraftCoreTests.FocusStrokeSessionTests/testCompleteAndIncrementalPrefixesMatchPreOptimizationPixels"
+      ],
+      "logSHA256": "3981cab13846ff0de005d55410aa62c31e65485f7f6390d8e82f636464975725"
+    },
+    "latestFullAppleSilicon": {
+      "state": "running",
+      "expected": 6590
+    },
+    "independentCloneAdobeComparison": {
+      "arm64": {
+        "matchedAdobeInteriorPixels": 100,
+        "totalInteriorPixels": 100,
+        "photatoRasterSHA256": "6f459766510958e2d4f4c6a5dbe4964ad5d98088d704330d4a2a379b7521c6c4"
+      },
+      "x86_64": {
+        "matchedAdobeInteriorPixels": 100,
+        "totalInteriorPixels": 100,
+        "photatoRasterSHA256": "6f459766510958e2d4f4c6a5dbe4964ad5d98088d704330d4a2a379b7521c6c4"
+      }
+    }
+  },
+  "preview": {
+    "build": 1017,
+    "bundleIdentifier": "ca.forensicintelligence.photato.preview",
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 104714903,
+    "archiveSHA256": "090221c093a69fd7d5f06f05a46e6315ce6b67d159d370a2d4ea08709a421d7c",
+    "binarySHA256": "a6901cf5882a4ef0a8a75e6fbc99cd2091476b66fb06283dd59e0e10a744132a",
+    "verifiedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "macOSMinimum": "14.0",
+    "signing": "ad hoc",
+    "archiveMethod": "ditto with libdeflate level 12 for entries of 1 KiB or larger",
+    "codeSignaturePageSize": 16384,
+    "architectureInputSHA256": {
+      "arm64": "d2f27d91cac14b569336268cd336cd90d5e9ab76bb31ac6882f8d3cdd19c4b13",
+      "x86_64": "4a5d8e7e5d6f9a80dd016df6c75aaab5ee50b59f8efd1551b1066396d8b31b01"
+    },
+    "offscreenLaunch": {
+      "arm64": "7ec15f76e68cab450802c7d650acf099fab185906992560f1dbd239d1bcdbe45",
+      "x86_64": "8332bde02957467e75fed92e604f2a75e8a96cb29bf3d182622e0d2a87ca8463"
+    },
+    "compiledTextAndConstantDataComparison": {
+      "arm64": {
+        "sectionCount": 32,
+        "textSHA256": "0b5a3a11a4be2349b040a654d52f0e34cf0c9e571b890e0646cd77947f8ae49f"
+      },
+      "x86_64": {
+        "sectionCount": 30,
+        "textSHA256": "64495f4f1872da5a61739c836c6dd34059e810f0d31b24cf8955216ca42fd281"
+      }
+    }
+  },
+  "developmentProgress": {
+    "elapsedSeconds": 2456357,
+    "elapsed": "28d 10h 19m 17s",
+    "estimatedPhotoshop2026DesktopParityPercent": 55
+  }
+}

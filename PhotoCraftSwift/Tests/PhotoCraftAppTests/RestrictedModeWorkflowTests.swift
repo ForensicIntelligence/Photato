@@ -107,6 +107,7 @@ final class RestrictedModeWorkflowTests: XCTestCase {
       defer { window.close() }
       XCTAssertLessThanOrEqual(view.fittingSize.width, 880); XCTAssertLessThanOrEqual(view.fittingSize.height, 620)
       let path = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("artifacts/runs/20261028T101734Z-221-indexed-bitmap")
+      try FileManager.default.createDirectory(at: path, withIntermediateDirectories: true)
       if let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) { view.cacheDisplay(in: view.bounds, to: bitmap); if let data = bitmap.representation(using: .png, properties: [:]) { try data.write(to: path.appendingPathComponent("controls-\(kind.rawValue)-\(UUID()).png")) } }
       model.close()
     }
@@ -180,7 +181,7 @@ final class RestrictedModeWorkflowTests: XCTestCase {
       let mutation = Task { @MainActor in
         for _ in 0..<10000 {
           if document.store.geometryBusy {
-            try other.store.session.execute(.renameLayer(other.store.document.layers[0].id, "Changed master")); return
+            try other.store.session.execute(.backgroundLayer(.toLayer(other.store.document.layers[0].id, .init(name: "Changed master")))); return
           }
           await Task.yield()
         }

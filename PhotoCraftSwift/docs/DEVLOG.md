@@ -14,6 +14,32 @@ Follow [the development-record requirements](../CONTRIBUTING.md#development-reco
 
 For a readable account of the project from the beginning, see [Photato development diary](DEVELOPMENT_DIARY.md). It links the complete milestone sequence to the detailed entries below and labels retrospective and in-progress work.
 
+## December 7, 2026 · Match the saved Photoshop RGB32 Clone Stamp samples
+
+The earlier 1016 and post-Exposure tests reproduce 30 failed encoded-Float32 Clone prefix assertions and 71 focus prefix assertions. The original references remain intact. The independently measured problem in native linear RGB32 was a second color transfer during sampling and writing. The full stamp even wrote a source word directly where Photoshop rounds the interpolation against the destination. The standalone sRGB round-trip probe reproduced channel-word changes. The first raw-only test PSD was rejected by Photoshop. A layered PSD from the project writer opened, and Adobe saved the owned Clone Stamp output. An independent decoder compared the editable layer planes.
+
+At 100% opacity and flow the saved Photoshop sample centers matched the separately rounded subtraction and addition in all four HDR bands. A direct source copy would differ in 50 of the 100 measured interior pixels. The corrected Swift path reads and writes stored linear values, interpolates the opaque Normal stamp on that grid, and uses premultiplied linear source resampling for transformed samples. Apple Silicon and translated Intel matched the same 100 measured pixels. An additional half-opacity capture did not complete, so it supplies no numerical qualification. [Clone Stamp reference](CLONE_STAMP_REFERENCES.json)
+
+The first transformed test passed a fractional offset through the identity mapping, which deliberately rounds to the integer source grid. Its corrected 200% transform exercises the intended half-pixel sampling. The final optimized affected run passed 41 of 43 tests. The two inherited strict encoded-float prefix failures reproduce. The new tests compare committed and incremental output, native archives, Undo and premultiplied sample words. No saved legacy fingerprints were replaced.
+
+## December 7, 2026 · Speed up editable Exposure previews
+
+The flat-tone renderer now uses the document-aware RGB8 and RGB16 Exposure evaluator and its existing opacity rounding. It uses the mask sampler to prove full coverage over the region. This includes the white mask created by the editor and both API paths. Painted, feathered and vector masks continue through normal compositing. The initial regression failed because the accelerator returned no result for an Exposure layer. The first implementation still declined the default mask and had one failure in 39 focused cases. The repaired guard admits a proven neutral mask and retains the painted-mask fallback.
+
+In the optimized 1,200 × 1,200 test, Apple Silicon median composition went from 199.4 ms to 5.0 ms in RGB8 and 235.9 ms to 15.6 ms in RGB16. Rosetta went from 385.1 ms to 11.1 ms and 466.6 ms to 25.2 ms. The complete Float32 RGBA buffers match the sequential renderer and each other on both architecture slices. Nine independent Photoshop controls per depth match in the large preview path. The time measurement covers composition. [Raw timing and sample hashes](EXPOSURE_REFERENCES.json)
+
+All 39 focused optimized Apple Silicon native, API and imaging cases passed. The tests cover full and regional rendering, mixed adjustment stacks, a spatial mask fallback, and the two API surfaces. The stronger previously measured RGB16 alpha test now applies 65% layer opacity over the source and checks the saved word 42661, including after applying Exposure. PSD and PSB sample comparisons and Undo remain in the test. [Native and API tests](../Tests/PhotoCraftAppTests/ExposureWorkflowTests.swift) · [Interchange tests](../Tests/PhotoCraftImagingTests/ExposureInterchangeTests.swift)
+
+The full optimized Apple Silicon regression for the Exposure change ran 6,588 cases. It passed 6,551, failed 21 and skipped 16, with no missing cases, interruptions or new failing IDs. The Workflow Guide submenu case from the preceding full run passed. The 21 remaining failures keep the release gate open. [Case list and previous run comparison](EXPOSURE_REFERENCES.json)
+
+## December 7, 2026 · Reproduce build 1016 regressions and isolate Shape Blur coverage
+
+The canonical Photato-current checkout was already modified after build 1016. A binary-aware diff preserved all 40 changed paths before testing. The changes include native Warp preview scheduling, RGB16 rendering, linked Smart Object preview preparation and test expectations. The optimized Apple Silicon rebuild used the existing SwiftPM launcher. Direct XCTest reran the 75 previously failing IDs in three module-specific processes with isolated test homes. It recorded 53 passes, 21 failures and one skip for the acquired upscaling model. Both code and tests had changed. The full current regression and Photoshop qualification of these changes remain open. [Per-case outcomes and log hashes](REGRESSION_TRIAGE_2026-12-07.json)
+
+The complete run on that same working-copy snapshot reported 6,549 passes, 22 failures and 16 skips across 6,587 cases, with no interruptions or missing results. One submenu highlight case failed in the full run and passed three isolated reruns. Keep the full-run failure in the record. The 21 other failures match the focused rerun. One of build 1016’s failing tests now skips because its acquired model was unavailable. The new Exposure implementation is outside this test snapshot. [Full-run comparison and exact case IDs](REGRESSION_TRIAGE_2026-12-07.json)
+
+The two existing Shape Blur triangle fixtures reproduce against the current core. The 8-bit output matches 69 of 70 affected pixels. All 73 affected RGB32 pixels differ. Recovering the relative weights from the saved impulse identifies one cell at kernel coordinate (10, 3) with current weight 90 and Photoshop weight 82. That raises the native normalization sum from 14,297 to 14,305. Exact area clipping puts the cell on the 11/32 threshold. Another exact threshold at (10, 8) already matches Photoshop, so lowering every tie changes a correct cell. Preserve the native antialiasing while collecting new controls. A disposable scripting probe confirmed Shape Blur command dispatch on Photoshop 27.2.0. The temporary preset probe stalled before producing another reference image. [Adobe filter reference](https://helpx.adobe.com/photoshop/desktop/effects-filters/blur-sharpen-filters/filter-effects-reference.html) · [Prior non-square measurements](SOURCE_PUBLICATION_900.md)
+
 ## December 6, 2026 · Combine Exposure masks and layer opacity on the RGB working grid
 
 The existing eight Photoshop 27.2.0 references pair two nonwhite raster masks with 50% and 100% adjustment opacity. The renderer now multiplies the sampled mask by the stored opacity on the RGB8 or RGB16 working grid, rounds the combined coverage, and applies it once to the Exposure result over opaque pixels. The new test places two captured mask words on different rows and checks dense, paged, regional, PSD and PSB rendering. Existing native and API routes use the same renderer. [Adobe adjustment-layer reference](https://helpx.adobe.com/photoshop/desktop/adjust-color/color-corrections/apply-color-adjustments-with-adjustments-panel.html)
@@ -1348,7 +1374,16 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1014 | 2026-12-01 | [Extend editable Knockout across RGB blend modes](#dev-step-1014) |
 | 1015 | 2026-12-02 | [Improve floating windows, movable previews, and canvas feedback](#dev-step-1015) |
 | 1016 | 2026-12-06 | [Preserve Exposure coverage and prepare developer handoff](#dev-step-1016) |
+| 1017 | 2026-12-07 | [Faster Exposure previews and measured HDR Clone Stamp](#dev-step-1017) |
 <!-- history-index:end -->
+
+<a id="dev-step-1017"></a>
+
+## 2026-12-07 — Step 1017 — Faster Exposure previews and measured HDR Clone Stamp
+
+The development branch includes the tested working-copy changes since 1016. Exposure composition of a 1,200 × 1,200 canvas reached 5.0 ms in RGB8 and 15.6 ms in RGB16 on Apple Silicon with identical Float32 output. The native RGB32 Clone Stamp matches the saved Photoshop layer words across 100 opaque stamp pixels. The qualification includes 39 Exposure passes, 41 passes in the affected Clone Stamp and focus group and its two inherited strict failures.
+
+The complete 6,590-case Apple Silicon run of the Clone Stamp update is underway. The last completed full run covered the Exposure changes and recorded 6,551 passes, 21 failures and 16 skips, with no new failing test IDs. The Universal preview passed strict verification, target inspection and offscreen launch on both architectures. The stable release stays at build 1015. Estimated desktop workflow parity remains 55%. Recorded development time is 28d 10h 19m 17s. [Qualification](SOURCE_PUBLICATION_1017.md)
 
 <a id="dev-step-1016"></a>
 

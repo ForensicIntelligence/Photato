@@ -133,7 +133,11 @@ final class ComponentPlaneTests: XCTestCase {
     XCTAssertLessThan(edited.residentSampleBytes, 20000)
     XCTAssertEqual(source.rawWord(at: 4095), 32768); XCTAssertEqual(source.rawWord(at: 4096), 32768)
     XCTAssertEqual(edited.rawWord(at: 4095), 0); XCTAssertEqual(edited.rawWord(at: 4096), 65535)
-    XCTAssertThrowsError(try InkPlane(width: 4096, height: 2049, depth: .u16))
+    let paged = try InkPlane(width: 4096, height: 2049, depth: .u16)
+    XCTAssertTrue(paged.requiresPagedArchive)
+    XCTAssertEqual(paged.residentSampleBytes, 0)
+    XCTAssertThrowsError(try paged.bytes)
+    XCTAssertThrowsError(try InkPlane(width: 300_001, height: 1, depth: .u16))
     let data = (0..<10007).reduce(into: Data()) { bytes, i in let v = UInt16(truncatingIfNeeded: i * 511); bytes.append(UInt8(truncatingIfNeeded: v)); bytes.append(UInt8(v >> 8)) }
     let exact = try InkPlane(width: 10007, height: 1, depth: .u16, bytes: data)
     XCTAssertEqual(try exact.bytes, data)

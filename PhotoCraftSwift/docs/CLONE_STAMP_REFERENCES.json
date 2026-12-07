@@ -10,5 +10,116 @@
   "reason": "Mac locked; cannot inspect Photoshop UI or obtain current stroke renders",
   "source_snapshot_modified": false,
   "last_live_check": "2026-10-08: CUA reports Mac locked; no Photoshop operation was sent",
-  "cropped_target_evidence": "Native full-size target equivalence and persistence tests; direct Photoshop edge/extent output is not yet qualified"
+  "cropped_target_evidence": "Native full-size target equivalence and persistence tests; direct Photoshop edge/extent output is not yet qualified",
+  "december_7_2026_float32_opaque_clone": {
+    "application": "Photoshop 2026 27.2.0",
+    "capture": "Owned 512 \u00d7 256 RGB32 layered PSD. Normal clone, 21 px hard brush, 100% opacity and flow, Current Layer, macOS Option-click sampling. Independently decoded Raw and ZIP-predicted editable Lr32 layer planes.",
+    "photoshop": {
+      "sourceSHA256": "8b8beae6fdb9e5b175f197f877555816f652aba12b96ef870a2bb27716ce03d8",
+      "photoshopSHA256": "e594068efa9165bcac962f0dfde4baa23eaf46639b994e70e12e5de836eec53b",
+      "sourceRasterPixelsExact": 65536,
+      "testedInteriorPixels": 100,
+      "matchingInteriorPixels": 100,
+      "differentWhenDirectlyCopyingSourcePixels": 50,
+      "bands": [
+        {
+          "documentY": 32,
+          "sourceRGBA": [
+            "3e5e3546",
+            "3f3b38ef",
+            "3ff81438",
+            "3f800000"
+          ],
+          "destinationBeforeRGBA": [
+            "3f1282e8",
+            "3e9f3cb4",
+            "3e50dd83",
+            "3f800000"
+          ],
+          "destinationAfterRGBA": [
+            "3e5e3546",
+            "3f3b38ef",
+            "3ff81438",
+            "3f800000"
+          ]
+        },
+        {
+          "documentY": 96,
+          "sourceRGBA": [
+            "bd35d356",
+            "3e051def",
+            "4012c693",
+            "3f800000"
+          ],
+          "destinationBeforeRGBA": [
+            "3f1282e8",
+            "3e9f3cb4",
+            "3e50dd83",
+            "3f800000"
+          ],
+          "destinationAfterRGBA": [
+            "bd35d350",
+            "3e051def",
+            "4012c693",
+            "3f800000"
+          ]
+        },
+        {
+          "documentY": 160,
+          "sourceRGBA": [
+            "3bbe9c88",
+            "3fdb476b",
+            "be3afe1e",
+            "3f800000"
+          ],
+          "destinationBeforeRGBA": [
+            "3f1282e8",
+            "3e9f3cb4",
+            "3e50dd83",
+            "3f800000"
+          ],
+          "destinationAfterRGBA": [
+            "3bbe9c80",
+            "3fdb476b",
+            "be3afe1d",
+            "3f800000"
+          ]
+        },
+        {
+          "documentY": 224,
+          "sourceRGBA": [
+            "3eb33637",
+            "3f41561e",
+            "3e9092cd",
+            "3f800000"
+          ],
+          "destinationBeforeRGBA": [
+            "3f1282e8",
+            "3e9f3cb4",
+            "3e50dd83",
+            "3f800000"
+          ],
+          "destinationAfterRGBA": [
+            "3eb33637",
+            "3f41561e",
+            "3e9092cd",
+            "3f800000"
+          ]
+        }
+      ]
+    },
+    "optimizedPhotato": {
+      "arm64": {
+        "matchedAdobeInteriorPixels": 100,
+        "totalInteriorPixels": 100,
+        "photatoRasterSHA256": "6f459766510958e2d4f4c6a5dbe4964ad5d98088d704330d4a2a379b7521c6c4"
+      },
+      "x86_64": {
+        "matchedAdobeInteriorPixels": 100,
+        "totalInteriorPixels": 100,
+        "photatoRasterSHA256": "6f459766510958e2d4f4c6a5dbe4964ad5d98088d704330d4a2a379b7521c6c4"
+      }
+    },
+    "remaining": "Reduced-opacity and translucent Photoshop Clone Stamp capture, more blend modes and transformed Photoshop sampling, and the original encoded-float clone and focus prefix failures."
+  }
 }

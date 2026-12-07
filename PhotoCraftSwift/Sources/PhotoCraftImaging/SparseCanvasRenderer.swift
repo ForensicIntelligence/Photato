@@ -43,7 +43,7 @@ enum SparseCanvasRenderer {
       if case .raster = $0.content { return $0.blendMode == .normal }; return false
     }
     let whitePadding = linearNormal && RGB32NormalRenderer.usesWhitePadding(d)
-    let integerNormalRaster = Renderer.usesIntegerNormalRasterComposite(d, includingRGB16PixelMasks: true)
+    let integerNormalRaster = Renderer.usesIntegerNormalRasterForFlatStack(d)
     // An ordinary unfiltered Smart Object draws its validated raster cache.
     // Its retained source metadata does not change pointwise pixel composition.
     // PDF sources retain their independent preparation path.
@@ -78,7 +78,8 @@ enum SparseCanvasRenderer {
         return pixel
       }
     }
-    if permitsSingleOpaqueCopy, !hasBlendIf, layers.count == 1, let layer = layers.first, layer.opacity == 1, layer.blendMode == .normal,
+    if permitsSingleOpaqueCopy, !hasBlendIf, !(integerNormalRaster && d.depth == .u16),
+      layers.count == 1, let layer = layers.first, layer.opacity == 1, layer.blendMode == .normal,
       case .raster = layer.content,
       let source=sources.first,source.colorEncoding == (d.depth == .f32 ? .linearRGB : .sRGB) {
       let share = try source.allStoredSamplesSatisfy { $0.a == 1 }
@@ -149,7 +150,7 @@ enum SparseCanvasRenderer {
       } else {
         output = try output.combiningStoredSamples(with: source) { backdrop, pixel in
           guard pixel.a > 0 else { return backdrop }
-          if integerNormalRaster {
+          if integerNormalRaster, case .raster = layer.content {
             return Renderer.compositeIntegerNormalRaster(backdrop: backdrop, source: pixel, opacity: layer.opacity, depth: d.depth)
           }
           let mixed = d.depth == .f32

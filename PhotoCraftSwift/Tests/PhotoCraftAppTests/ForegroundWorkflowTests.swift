@@ -28,9 +28,11 @@ final class ForegroundWorkflowTests: XCTestCase {
       let result = session.document
       XCTAssertEqual(result.layers[0].content, original.layers[0].content)
       XCTAssertEqual(result.selection, original.selection)
-      XCTAssertEqual(result.layers[0].maskProperties?.transform, try original.layers[0].coordinateTransform.inverted())
-      XCTAssertEqual(result.layers[0].mask?.pixel(x: 2, y: 2).r, 1)
-      XCTAssertEqual(result.layers[0].mask?.pixel(x: 0, y: 0).r, 0)
+      XCTAssertEqual(result.layers[0].maskProperties?.transform,
+        try original.layers[0].coordinateTransform.inverted() * .translation(1, 1))
+      let sampler = try MaskSampler(layer: result.layers[0])
+      XCTAssertEqual(sampler.coverage(x: 2.5, y: 2.5), 1)
+      XCTAssertEqual(sampler.coverage(x: 0.5, y: 0.5), 0)
       XCTAssertEqual(try NativeArchive.decode(NativeArchive.encode(result)), result)
       let image = try Renderer.composite(result)
       XCTAssertEqual(image.pixel(x: 0, y: 0).a, 0)

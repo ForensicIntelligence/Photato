@@ -87,8 +87,7 @@ extension Renderer {
     // canvas passes through Normal blend math. Reuse would keep mixed rules.
     if (singleBakedRGB16Background(in: old) != nil) != (singleBakedRGB16Background(in: d) != nil) { return .full }
     if d.depth == .u16,
-      usesIntegerNormalRasterComposite(old, includingRGB16PixelMasks: true)
-        != usesIntegerNormalRasterComposite(d, includingRGB16PixelMasks: true) { return .full }
+      usesIntegerNormalRasterForFlatStack(old) != usesIntegerNormalRasterForFlatStack(d) { return .full }
     if old.layers.count != d.layers.count {
       return try addedMaskedAdjustmentDamage(from: old, to: d)
         ?? addedPlainRasterDamage(from: old, to: d) ?? .full
@@ -228,8 +227,7 @@ extension Renderer {
     else { return false }
     if new.depth == .f32 { return RGB32NormalRenderer.preservesOutsideVisibilityRegion(from: old, to: new) }
     // A hidden raster can change the integer compositor used by every layer.
-    return usesIntegerNormalRasterComposite(old, includingRGB16PixelMasks: true)
-      == usesIntegerNormalRasterComposite(new, includingRGB16PixelMasks: true)
+    return usesIntegerNormalRasterForFlatStack(old) == usesIntegerNormalRasterForFlatStack(new)
   }
 
   private static func plainTransparentRaster(_ layer: Layer, _ pixels: Surface) -> Bool {

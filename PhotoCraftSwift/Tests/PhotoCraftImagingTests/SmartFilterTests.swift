@@ -91,7 +91,7 @@ final class SmartFilterTests: XCTestCase {
     var invalidTarget = session.document
     XCTAssertThrowsError(try Command.smartFilterMask(id, .visibility(id, false)).apply(to: &invalidTarget))
     var oversized = try SmartObjectTests().converted()
-    oversized.layers[0].affine = .scale(1000, 1000)
+    oversized.layers[0].affine = .scale(10_000, 10_000)
     let huge = oversized
     var hugeSession = EditorSession(document: huge)
     XCTAssertThrowsError(try hugeSession.execute(.applyFilter(huge.layers[0].id, RasterFilter(.cameraRaw))))

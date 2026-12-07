@@ -64,7 +64,13 @@ extension Layer {
   /// masks while presenting it as a derived raster; never change the live source.
   public func originalSmartAppearanceLayer()throws->Layer? {
     guard let appearance=pristineSmartAppearance,let pixels=appearance.pixels else{return nil}
-    let maskWorld=maskCoordinateTransform
+    var maskWorld=maskCoordinateTransform
+    if abs(maskWorld.a - 1) <= 1e-12, abs(maskWorld.b) <= 1e-12,
+      abs(maskWorld.c) <= 1e-12, abs(maskWorld.d - 1) <= 1e-12,
+      abs(maskWorld.tx - maskWorld.tx.rounded()) <= 1e-12,
+      abs(maskWorld.ty - maskWorld.ty.rounded()) <= 1e-12 {
+      maskWorld = .translation(maskWorld.tx.rounded(), maskWorld.ty.rounded())
+    }
     var result=self;result.content = .raster(pixels);result.x=appearance.x;result.y=appearance.y
     result.affine=nil;result.sourceProjection=nil;result.warp=nil;result.smartFilters=nil
     result.smartObject=nil;result.importedSmartAppearance=nil

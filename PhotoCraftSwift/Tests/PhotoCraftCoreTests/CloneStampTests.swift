@@ -50,6 +50,80 @@ final class CloneStampTests: XCTestCase {
       XCTAssertEqual(output.pixel(x: 0, y: 0), source.pixel(x: 0, y: 0))
     }
   }
+  func testPhotoshopOpaqueHDRCloneMatchesStoredChannelWords() throws {
+    // Captured from the editable Photoshop layer, including signed and extended RGB values.
+    let samples: [SIMD3<UInt32>] = [
+      SIMD3(0x3e5e3546, 0x3f3b38ef, 0x3ff81438),
+      SIMD3(0xbd35d356, 0x3e051def, 0x4012c693),
+      SIMD3(0x3bbe9c88, 0x3fdb476b, 0xbe3afe1e),
+      SIMD3(0x3eb33637, 0x3f41561e, 0x3e9092cd),
+    ]
+    let expected: [SIMD3<UInt32>] = [
+      SIMD3(0x3e5e3546, 0x3f3b38ef, 0x3ff81438),
+      SIMD3(0xbd35d350, 0x3e051def, 0x4012c693),
+      SIMD3(0x3bbe9c80, 0x3fdb476b, 0xbe3afe1d),
+      SIMD3(0x3eb33637, 0x3f41561e, 0x3e9092cd),
+    ]
+    let backdrop = Pixel(Float(bitPattern: 0x3f1282e8),
+      Float(bitPattern: 0x3e9f3cb4), Float(bitPattern: 0x3e50dd83))
+    var original = try Surface(width: 32, height: 48, depth: .f32, colorEncoding: .linearRGB)
+    for y in 0..<original.height {
+      let band = samples[y / 12]
+      for x in 0..<original.width {
+        original.setLinearPixel(x: x, y: y, x < 16
+          ? Pixel(Float(bitPattern: band.x), Float(bitPattern: band.y), Float(bitPattern: band.z))
+          : backdrop)
+      }
+    }
+    var document = try CraftDocument(width: original.width, height: original.height, depth: .f32)
+    document.layers[0].content = .raster(original)
+    let id = document.layers[0].id
+    var controls = brush()
+    controls.size = 9
+    for (band, expectedRGB) in expected.enumerated() {
+      let y = 6 + 12 * band
+      let point = StrokePoint(x: 25.5, y: Double(y) + 0.5)
+      let stroke = CloneStroke(source: .init(surface: original),
+        mapping: .init(source: .init(8.5, point.y), anchor: .init(point.x, point.y)),
+        brush: controls, points: [point])
+      let preview = try CloneStrokeSession(surface: original, stroke: stroke, transform: .identity)
+      var editor = EditorSession(document: document)
+      try editor.execute(.cloneStamp(id, stroke))
+      guard case .raster(let committed) = editor.document.layers[0].content else {
+        return XCTFail("Clone Stamp should keep the raster editable.")
+      }
+      XCTAssertEqual(committed, preview.surface)
+      for row in (y - 2)...(y + 2) {
+        for column in 23...27 {
+          let p = committed.linearPixel(x: column, y: row)
+          XCTAssertEqual(SIMD3(p.r.bitPattern, p.g.bitPattern, p.b.bitPattern), expectedRGB)
+          XCTAssertEqual(p.a, 1)
+        }
+      }
+      XCTAssertTrue(committed.linearPixel(x: 8, y: y).hasSameBits(as: original.linearPixel(x: 8, y: y)))
+      XCTAssertTrue(committed.linearPixel(x: 31, y: y).hasSameBits(as: backdrop))
+      XCTAssertEqual(try NativeArchive.decode(NativeArchive.encode(editor.document)), editor.document)
+      try editor.undo()
+      XCTAssertEqual(editor.document, document)
+    }
+  }
+
+  func testNativeLinearHDRCloneInterpolatesPremultipliedSourceSamples() throws {
+    var source = try Surface(width: 2, height: 1, depth: .f32, colorEncoding: .linearRGB)
+    let left = Pixel(-0.9337112, 1.713117, 0.005817, 0.5)
+    let right = Pixel(0.2170001, 1.938117, -0.177, 1)
+    source.setLinearPixel(x: 0, y: 0, left)
+    source.setLinearPixel(x: 1, y: 0, right)
+    var output = try Surface(width: 1, height: 1, depth: .f32, colorEncoding: .linearRGB)
+    var mapping = CloneMapping(source: .init(1, 0.5), anchor: .init(0.5, 0.5))
+    mapping.width = 200
+    let stroke = CloneStroke(source: .init(surface: source), mapping: mapping,
+      brush: brush(), points: [.init(x: 0.5, y: 0.5)])
+    try ClonePainter.paint(stroke, on: &output, transform: .identity)
+    let rgb = (left.rgb * 0.25 + right.rgb * 0.5) / 0.75
+    XCTAssertTrue(output.linearPixel(x: 0, y: 0).hasSameBits(as: Pixel(rgb.x, rgb.y, rgb.z, 0.75)))
+  }
+
   func testFlowAccumulatesUnderOpacityCeilingAndFractionalSelection() throws {
     var source = try Surface(width: 8, height: 8, depth: .f32, fill: .white)
     source.setPixel(x: 0, y: 0, Pixel(1, 0, 0, 0))

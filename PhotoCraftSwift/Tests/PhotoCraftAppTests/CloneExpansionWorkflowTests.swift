@@ -33,7 +33,7 @@ final class CloneExpansionWorkflowTests: XCTestCase {
     store.chooseTool(WorkspaceCatalog.tool("clone"))
     await store.retouchPreviewTask?.value; await store.renderTask?.value
     store.setCloneSource(at: .init(42.5, 32.5))
-    let expected = Pixel(0.3, 0.7, 0.2).quantized(.u16)
+    let expected = NormalLayerComposite.composite(backdrop: .clear, source: Pixel(0.3, 0.7, 0.2).quantized(.u16), depth: .u16)
     store.beginClone(.init(x: 12.5, y: 12.5))
     await store.clonePrepareTask?.value
     await store.retouchPreviewTask?.value; await store.renderTask?.value

@@ -638,6 +638,8 @@ The authenticated `retouch.stroke` operation uses the native depth converter bef
 
 ### Sampling for Clone Stamp and Healing Brush (checkpoint 724)
 
+Clone Stamp uses stored linear samples for native RGB32 targets, including authenticated commands and recorded replay. Opaque Normal stamping uses the measured Photoshop interpolation during native preview and commit. [Sample evidence](CLONE_STAMP_REFERENCES.json)
+
 The authenticated `retouch.stroke` operation can use the matching raw canvas render for multilayer sampling. The request format, source selection and editable correction-layer history are the same. A stale render or a different sampled layer stack triggers fresh composition. [Retouch guide](RETOUCH_SAMPLE_REUSE.md)
 
 ### Refine Hair (checkpoint 723)
@@ -4558,6 +4560,8 @@ The resource test keeps the same original F32 fill project for every output requ
 Full-control layers require `X-Photato-Archive-Version: 67` for native download; new semantic recipes require Actions23. Existing feature documents keep their previous minimum version. Legacy gain-only Exposure content remains readable with its original operation. Adjustment Brush accepts the full controls; existing legacy EV-only brush edits retain gain-only behavior. New/retyped API brushes without the new fields retain gain-only behavior; include Offset or Gamma Correction to select full controls. Existing full-control layers retain their model during partial edits. Source03 HTTP checks pass for both forms.
 
 RGB8 and RGB16 use the measured RGB working grid and the document’s supported scalar profile exponent. The same Swift transfer runs for editable layers, destructive edits, and Photato and Adobe-compatible jobs. Normal Exposure combines raster mask coverage with layer opacity on the working grid and preserves the underlying alpha. Destructive Exposure uses the selection byte ratio before rounding the adjusted sample. RGB32 Exposure uses stored linear samples and retains signed shadows and extended highlights. Native archives preserve the earlier bounded transfer on imported PhotoCraft layers. PSD and PSB preserve the standard Exposure controls. Exact output across all profiles, non-RGB modes, masks and blend combinations is still open. See [Exposure references](EXPOSURE_REFERENCES.json) and [Adobe API compatibility](ADOBE_API_COMPATIBILITY.json).
+
+Eligible flat RGB8 and RGB16 previews reuse the same document-profile transfer and opacity calculation, including the default white mask. Spatial masks continue through the shared compositor. The behavior also applies to eligible preview requests after an API edit. [Verification](EXPOSURE_REFERENCES.json)
 
 ### Published Adobe Exposure layers
 

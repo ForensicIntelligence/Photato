@@ -76,10 +76,19 @@ final class HueSaturationReferenceTests: XCTestCase {
       XCTAssertThrowsError(try PSDHueSaturation.read(edited.prefix(length)))
     }
     XCTAssertThrowsError(try PSDHueSaturation.read(edited + Data([0])))
-    for offset in 100..<136 {
-      var invalid = edited
-      invalid[offset] ^= 1
-      XCTAssertThrowsError(try PSDHueSaturation.read(invalid))
+    var custom = edited
+    custom[101] = 4
+    let customRead = try PSDHueSaturation.read(custom)
+    XCTAssertEqual(customRead.ranges[0].displayColor, HueRangeColor(hue: 4, saturation: 100, lightness: 50))
+    XCTAssertEqual(try PSDHueSaturation.write(customRead), custom)
+    for rangeIndex in 0..<6 {
+      let base = 100 + rangeIndex * 6
+      for (fieldOffset, badValue) in [(0, UInt16(361)), (2, UInt16(101)), (4, UInt16(101))] {
+        var invalid = edited
+        invalid[base + fieldOffset] = UInt8(badValue >> 8)
+        invalid[base + fieldOffset + 1] = UInt8(badValue & 0xff)
+        XCTAssertThrowsError(try PSDHueSaturation.read(invalid))
+      }
     }
   }
   func testSavedPhotoshopCompositesMeasureRemainingPixelDifferences() throws {

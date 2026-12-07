@@ -125,11 +125,13 @@ final class RawDevelopmentWorkflowTests: XCTestCase {
     let url = folder.appendingPathComponent("Camera.dng"); try data().write(to:url)
     let prepared = try PreparedLocalDocument.read(url,format:.raw); XCTAssertNil(prepared.format)
     let document = prepared.makeDocument(url:url)
+    let initialWindowGroups = controller.documentWindows.groups.count
     controller.addDocument(document)
     defer {document.store.renderTask?.cancel();controller.removeDocument(document)}
     XCTAssertTrue(NSDocumentController.shared === controller)
     XCTAssertTrue(document.ownerController === controller)
-    XCTAssertTrue(controller.documentWindows.groups.isEmpty)
+    XCTAssertNil(controller.documentWindows.group(for: document))
+    XCTAssertEqual(controller.documentWindows.groups.count, initialWindowGroups)
     XCTAssertNil(document.fileURL); XCTAssertEqual(document.importedSourceURL,url); XCTAssertTrue(document.openRawDevelopmentOnDisplay)
     XCTAssertEqual(document.store.document.layers[0].smartObject?.data,try data()); XCTAssertTrue(DocumentIO.readableTypes.contains("public.camera-raw-image"))
   }

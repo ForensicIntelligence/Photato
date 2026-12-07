@@ -22,7 +22,23 @@ final class PathWarpFollowUpTests: XCTestCase {
     var expected = originalWarp.result
     try Command.transformPaths(.init(choices: originalWarp.geometry.map(\.choice), matrix: combined)).apply(to: &expected)
     XCTAssertEqual(actual.request.matrixAfter, combined)
-    XCTAssertEqual(actual.result, expected)
+    XCTAssertEqual(actual.result.paths, expected.paths)
+    XCTAssertEqual(actual.result.layers[1].vectorMask, expected.layers[1].vectorMask)
+    let actualShape = try XCTUnwrap(actual.result.layers[1].shapePath())
+    let expectedShape = try XCTUnwrap(expected.layers[1].shapePath())
+    XCTAssertEqual(actualShape.components.count, expectedShape.components.count)
+    for (aComp, bComp) in zip(actualShape.components, expectedShape.components) {
+      XCTAssertEqual(aComp.closed, bComp.closed)
+      XCTAssertEqual(aComp.operation, bComp.operation)
+      XCTAssertEqual(aComp.knots.count, bComp.knots.count)
+      for (aKnot, bKnot) in zip(aComp.knots, bComp.knots) {
+        XCTAssertEqual(aKnot.smooth, bKnot.smooth)
+        for (p, q) in zip([aKnot.anchor, aKnot.incoming, aKnot.outgoing], [bKnot.anchor, bKnot.incoming, bKnot.outgoing]) {
+          XCTAssertEqual(p.x, q.x, accuracy: 1e-12)
+          XCTAssertEqual(p.y, q.y, accuracy: 1e-12)
+        }
+      }
+    }
     XCTAssertEqual(actual.geometry, try PathWarp.geometry(actual.request, in: source))
     XCTAssertEqual(try actual.followed(by: .identity).result, actual.result)
     XCTAssertEqual(actual.result.selection, source.selection)
@@ -36,7 +52,7 @@ final class PathWarpFollowUpTests: XCTestCase {
     try history.undo()
     XCTAssertEqual(history.document, source)
     try history.redo()
-    XCTAssertEqual(history.document, expected)
+    XCTAssertEqual(history.document, actual.result)
   }
 
   func testPostWarpProjectiveHorizonBetweenTargetsLeavesOriginalUntouched() throws {

@@ -112,11 +112,11 @@ final class PagedWarpTests: XCTestCase {
     let edit=try WarpEdit.prepare(document,layerID:layer.id,warp:translation(width:source.width,height:source.height))
     guard case .raster(let result)=edit.result.layers[0].content else{return XCTFail("Missing raster")}
     XCTAssertEqual(result,source)
-    XCTAssertGreaterThan(result.mappedBytes,0)
-    XCTAssertGreaterThan(result.tileCount,1024)
+    XCTAssertEqual(result.tileCount,2)
+    XCTAssertLessThan(result.allocatedBytes,1_048_576)
     XCTAssertEqual(edit.result.layers[0].mask,mask)
     XCTAssertEqual(edit.result.layers[0].maskProperties,properties)
-    XCTAssertGreaterThan(try XCTUnwrap(edit.result.layers[0].mask).mappedBytes,0)
+    XCTAssertEqual(try XCTUnwrap(edit.result.layers[0].mask).tileCount,1)
     XCTAssertEqual(document.layers[0].content,.raster(source))
   }
   func testWarpViewportKeepsMaximumLogicalBoundsWithFewTiles() throws {

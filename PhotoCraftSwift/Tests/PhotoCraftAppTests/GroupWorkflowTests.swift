@@ -36,7 +36,7 @@ final class GroupWorkflowTests: XCTestCase {
     XCTAssertEqual(s.document.layers, original.layers)
     s.renderTask?.cancel()
   }
-  @MainActor func testGroupBoundsAndTransformPreviewMatchesCommittedGeometry() throws {
+  @MainActor func testGroupBoundsAndTransformPreviewMatchesCommittedGeometry() async throws {
     let s = try store()
     let ids = s.document.layers.map(\.id)
     s.select(ids[0])
@@ -46,18 +46,24 @@ final class GroupWorkflowTests: XCTestCase {
     XCTAssertEqual(s.activeLayerBounds, IntRect(x: 0, y: 0, width: 10, height: 7))
     s.beginTransform()
     var draft = try XCTUnwrap(s.transformDraft)
-    draft.centerX += 2
-    draft.centerY += 3
+    let session = try XCTUnwrap(s.selectionTransform)
+    draft.selectionQuad = draft.selectionQuad?.map { PathPoint($0.x + 2, $0.y + 3) }
     s.updateTransform(draft)
-    let preview = s.previewDocument
+    await SelectedPixelTransformWorkflowTests().settle(session)
+    XCTAssertNil(session.error)
+    XCTAssertNotNil(session.pixelPreview)
+    XCTAssertEqual(s.document, before)
+    s.commitTransform()
+    await session.commitTask?.value
+    XCTAssertNil(session.error)
     var committed = before
-    try Command.transform(draft.layerID, draft.delta, .nearest).apply(to: &committed)
+    try Command.transform(draft.layerID, .translation(2, 3), .nearest).apply(to: &committed)
     for id in ids {
-      let a = try XCTUnwrap(preview.layers.first { $0.id == id })
+      let a = try XCTUnwrap(s.document.layers.first { $0.id == id })
       let b = try XCTUnwrap(committed.layers.first { $0.id == id })
       XCTAssertEqual(a.coordinateTransform, b.coordinateTransform)
     }
-    s.cancelTransform()
+    await s.undo()
     XCTAssertEqual(s.document, before)
     s.renderTask?.cancel()
   }

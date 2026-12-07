@@ -325,8 +325,9 @@ final class WarpWorkflowTests:XCTestCase {
       let stale=try await api.edit(service,doc,"layer.warp",params,revision:revision);XCTAssertEqual(stale,409)
       let invalid=try await api.edit(service,doc,"layer.warp",["layerID":id.uuidString,"settings":["style":"custom"]]);XCTAssertEqual(invalid,400)
       let share=try XCTUnwrap(service.shares.first?.id)
-      let rejected=try await api.request(service,path:"/v1/documents/\(share)/file.photato",headers:["X-Photato-Archive-Version":"23"]);XCTAssertEqual(rejected.0.statusCode,422)
-      let saved=try await api.request(service,path:"/v1/documents/\(share)/file.photato",headers:["X-Photato-Archive-Version":"24"]);XCTAssertEqual(saved.0.statusCode,200);XCTAssertTrue(try NativeArchive.decode(saved.1) == expected)
+      let minimum = expected.minimumArchiveVersion
+      let rejected=try await api.request(service,path:"/v1/documents/\(share)/file.photato",headers:["X-Photato-Archive-Version":"\(minimum - 1)"]);XCTAssertEqual(rejected.0.statusCode,422)
+      let saved=try await api.request(service,path:"/v1/documents/\(share)/file.photato",headers:["X-Photato-Archive-Version":"\(minimum)"]);XCTAssertEqual(saved.0.statusCode,200);XCTAssertTrue(try NativeArchive.decode(saved.1) == expected)
       doc.store.beginWarp();let busy=try await api.edit(service,doc,"layer.warp",params);XCTAssertEqual(busy,409);doc.store.cancelWarp()
       let undo=try await api.edit(service,doc,"history.undo");XCTAssertEqual(undo,200);XCTAssertTrue(doc.store.document == d)
     }

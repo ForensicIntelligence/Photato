@@ -114,6 +114,9 @@ final class LegacyRGB8ComponentTests: XCTestCase {
         let flags=modifiers.enumerated().reduce(NSEvent.ModifierFlags()){ bits&(1<<$1.offset)==0 ? $0:$0.union($1.element) }
         canvas.updateCursorModifiers(flags);XCTAssertEqual(canvas.toolCursor,tool.cursor(modifiers:flags))
         XCTAssertTrue(s.canUseComponentCanvasTool);s.beginBrush(.init(x:2.5,y:2.5),zoom:1,alternate:flags.contains(.option))
+        if tool == .eraser && flags.contains(.option) {
+          XCTAssertNil(s.brushPreviewCommand);XCTAssertTrue(s.status.contains("Erase to History"));continue
+        }
         guard case .modeComponents(let edit)=try XCTUnwrap(s.brushPreviewCommand)else{return XCTFail()}
         XCTAssertEqual(edit.components,[0]);if case .stroke(_,let brush)=edit.operation {XCTAssertEqual(brush.erase,tool == .eraser)}else{XCTFail()}
         s.cancelBrush()

@@ -15,7 +15,14 @@ final class PDFImageSmartObjectTests: XCTestCase {
         let expected = try PDFImages.documents(data,name:"Reference",settings:settings)[0]
         XCTAssertEqual(object.data,data);XCTAssertEqual(object.width,info.width);XCTAssertEqual(object.height,info.height)
         XCTAssertEqual(object.pdfSource?.page,info.page);XCTAssertEqual(object.pdfSource?.image,info.number)
-        XCTAssertEqual(try pixels.rgbaData(depth:depth),try Renderer.composite(expected).rgbaData(depth:depth))
+        if depth == .u16 {
+          let expectedPixels = try pixels.mappedStoredSamples {
+            NormalLayerComposite.composite(backdrop: .clear, source: $0, depth: .u16)
+          }
+          XCTAssertEqual(try expectedPixels.rgbaData(depth:depth),try Renderer.composite(expected).rgbaData(depth:depth))
+        } else {
+          XCTAssertEqual(try pixels.rgbaData(depth:depth),try Renderer.composite(expected).rgbaData(depth:depth))
+        }
         XCTAssertEqual(try PDFSmartObjectIO.surface(object,width:info.width,height:info.height,in:parent),pixels)
         var doc = parent;var layer = Layer(name:"Image",content:.raster(pixels));layer.smartObject = object;doc.layers = [layer];doc.activeLayerID = layer.id
         XCTAssertEqual(try NativeArchive.decode(NativeArchive.encodeChunked(doc)),doc)

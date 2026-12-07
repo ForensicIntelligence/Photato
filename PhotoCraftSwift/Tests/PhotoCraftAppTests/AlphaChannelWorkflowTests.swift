@@ -16,7 +16,7 @@ final class AlphaChannelWorkflowTests: XCTestCase {
     var brush = Brush(); brush.size = 4; brush.hardness = 1; brush.color = .black
     store.stroke([.init(x:8,y:8)],brush:brush)
     XCTAssertEqual(store.document.quickMask?.pixels.pixel(x:8,y:8).r,0); XCTAssertEqual(store.document.layers,d.layers)
-    XCTAssertFalse(store.canCopy()); XCTAssertFalse(store.canBeginSelectMask); XCTAssertTrue(store.canUseMenuFill)
+    XCTAssertTrue(store.canCopy()); XCTAssertFalse(store.canCopy(merged: true)); XCTAssertFalse(store.canBeginSelectMask); XCTAssertTrue(store.canUseMenuFill)
     XCTAssertThrowsError(try store.executeEditorCommand(.newPixelLayer(.init(name:"Wrong target"))))
     XCTAssertEqual(store.document.layers,d.layers)
     let before = store.document

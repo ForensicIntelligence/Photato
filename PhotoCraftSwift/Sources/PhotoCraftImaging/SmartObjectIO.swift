@@ -166,6 +166,22 @@ public enum SmartObjectIO {
   }
   static func sourceComposite(_ document:CraftDocument)throws->Surface {
     if document.colorMode == .rgb,document.width>maximumCanvasPixels/document.height {return try Renderer.compositePaged(document)}
+    if document.depth == .u16, document.colorMode == .rgb, document.restrictedMode == nil,
+      document.inkMode == nil, document.videoTimeline == nil, document.modeDescriptor == nil {
+      let visible = document.layers.filter { $0.visible && $0.opacity > 0 }
+      if visible.count == 1, let layer = visible.first,
+        case .raster(let pixels) = layer.content, pixels.depth == .u16,
+        pixels.width == document.width, pixels.height == document.height,
+        layer.x == 0, layer.y == 0, layer.affine == nil, layer.opacity == 1,
+        layer.blendMode == .normal, layer.parentID == nil, !layer.isClipped,
+        layer.style == nil, layer.mask == nil, layer.vectorMask == nil,
+        layer.smartObject == nil, layer.smartFilters == nil, layer.warp == nil,
+        layer.sourceProjection == nil, layer.importedSmartAppearance == nil {
+        try document.validate()
+        return try Renderer.compositeFlat(document.layers, in: document,
+          over: Renderer.emptyCanvas(document), allowIntegerNormalRaster: false)
+      }
+    }
     return try Renderer.composite(document)
   }
   public static func placed(data: Data, fileName: String, in parent: CraftDocument,

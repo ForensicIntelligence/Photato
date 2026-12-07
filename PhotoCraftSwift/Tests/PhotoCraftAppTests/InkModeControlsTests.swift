@@ -106,6 +106,7 @@ final class InkModeControlsTests: XCTestCase {
       defer { window.close() }; view.layoutSubtreeIfNeeded(); window.displayIfNeeded()
       XCTAssertLessThanOrEqual(view.fittingSize.width, 900); XCTAssertLessThanOrEqual(view.fittingSize.height, 640)
       let run = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("artifacts/runs/20261028T152212Z-222-ink-modes")
+      try FileManager.default.createDirectory(at: run, withIntermediateDirectories: true)
       if let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) { view.cacheDisplay(in: view.bounds, to: bitmap); if let png = bitmap.representation(using: .png, properties: [:]) { try png.write(to: run.appendingPathComponent("controls-\(kind.rawValue)-\(UUID()).png")) } }
       XCTAssertNoThrow(try JSONSerialization.data(withJSONObject: InkModeAPI.capabilities)); XCTAssertNoThrow(try JSONSerialization.data(withJSONObject: store.inkModeState))
     }

@@ -2,7 +2,13 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1016** · The 10 most recent entries, newest first.
+Source build **1017** · The 10 most recent entries, newest first.
+
+## 2026-12-07 — Step 1017 — Faster Exposure previews and measured HDR Clone Stamp
+
+Exposure now reuses its measured transfer in large RGB previews. Native linear RGB32 Clone Stamp uses the arithmetic measured in Photoshop, with exact results at 100 tested pixels. The branch carries a matching Universal preview and its regression receipt.
+
+The complete 6,590-case Apple Silicon run of the Clone Stamp update is underway. The last completed full run covered the Exposure changes and recorded 6,551 passes, 21 failures and 16 skips, with no new failing test IDs. The desktop parity estimate remains 55%. Recorded development time is 28d 10h 19m 17s. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1017) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1017.md)
 
 ## 2026-12-06 — Step 1016 — Preserve Exposure coverage and prepare developer handoff
 
@@ -105,17 +111,3 @@ Both optimized architectures passed all 1,067 selected checks. The independently
 Blend If, knockout and some transparency options remain open. The qualified release preserves the documented limits of earlier RGB32 comparisons.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1008) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1008.md) · [Reference notes](PhotoCraftSwift/docs/LAYER_GROUP_FILTER_1008.md)
-
-## 2026-12-01 — Step 1007 — Preserve authored RGB32 previews and independent clipping
-
-Photato preserves verified RGB32 preview arithmetic in eligible flat and grouped Photoshop documents. Normal clipping with Blend Clipped Layers as Group disabled now matches the measured Photoshop output at an empty stack start, inside an isolated Normal group, or over an opaque backdrop.
-
-Each optimized Mac architecture matched all 70,200 source pixels from two flat references and 36,864 from nine clipping references. The 22 PSD and PSB exports matched 214,128 stored pixels per architecture. Both action APIs and native saves use the same Swift engine.
-
-Independent root and Pass Through clipping over partially transparent backdrops still differs. These comparisons check the stored preview planes in the named fixtures. Full Photoshop workflow and whole-file parity remain open.
-
-Both Mac architectures passed 1,023 selected checks. The signed Universal macOS 14+ preview passed both offscreen checks.
-
-**Development progress.** 25d 21h 1m 19s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1007) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1007.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).

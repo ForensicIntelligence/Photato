@@ -9,7 +9,7 @@ final class LargeResourceJobTests: XCTestCase {
   private func body(image: [String:Any]? = nil, photato: Bool = false,
                     action: String = #"[{"_obj":"select","_target":[{"_ref":"channel","_enum":"channel","_value":"RGB"}]}]"#) -> [String:Any] {
     var output: [String:Any] = ["mediaType":"image/vnd.adobe.photoshop", "destination":["validityPeriod":60]]
-    if photato { output["encodingOptions"] = ["psdLayerCompression":"zipPrediction", "psdCompositeCompression":"zipPrediction"] }
+    if photato { output["encodingOptions"] = ["psdLayerCompression":"zipPrediction", "psdMaximizeCompatibility":false] }
     return ["image":image ?? ["source":["url":sourceURL]], "options":["actions":[["source":["contentType":"application/json", "content":action]]]], "outputs":[output]]
   }
   @MainActor func testMaximumLogicalAdmissionAndPublishedBlankCreationKeepIndependentLimits() throws {
@@ -54,7 +54,7 @@ final class LargeResourceJobTests: XCTestCase {
     let changed = Pixel(2.25,-0.125,0.375,0.5)
     pixels.setLinearPixel(x:4097,y:1987,changed)
     d.layers[0].content = .raster(pixels)
-    let input = try PSDCodec.writeRasterLayers(d,format:.psb,compositeCompression:.zipPrediction)
+    let input = try PSDCodec.writeRasterLayers(d,format:.psb,maximizeCompatibility:false)
     XCTAssertLessThan(input.count,AdobeActionAssets.maximumResourceBytes)
     let result = try AdobeActionAssets.decode(input)
     XCTAssertEqual(result.width,8000); XCTAssertEqual(result.height,5000)
@@ -69,7 +69,7 @@ final class LargeResourceJobTests: XCTestCase {
     XCTAssertEqual(mismatches,0,"Compare every decoded logical RGB32/alpha sample against the authored source.")
     let request = try AdobeActionsRequest(data:JSONSerialization.data(withJSONObject:body(photato:true)),allowPhotatoOptions:true)
     let output = try XCTUnwrap(AdobeActionAssets.execute(request,document:result).first).data
-    let native = try PSDCodec.writeRasterLayers(result,compositeCompression:.zipPrediction)
+    let native = try PSDCodec.writeRasterLayers(result,maximizeCompatibility:false)
     XCTAssertEqual(output,native)
     XCTAssertEqual(Array(output[4..<6]),[0,1],"The existing Photoshop output contract remains PSD.")
   }

@@ -120,9 +120,10 @@ final class LargeSelectionFileTests: XCTestCase {
 
   func testPrintingPlateLimitStaysExplicitAndNamesTrimOnlyFormatTerminator() throws {
     let vector = try XCTUnwrap(vectors().first { $0.kind == 2 })
-    XCTAssertThrowsError(try PSDCodec.readPaged(input(vector))) { error in
-      XCTAssertTrue(error.localizedDescription.contains("printing plates"))
-    }
+    let document = try PSDCodec.readPaged(input(vector))
+    XCTAssertEqual(document.width, vector.width)
+    XCTAssertEqual(document.height, vector.height)
+    XCTAssertNotNil(document.inkMode)
     var data = PSDWriter(); data.n(1025, 4)
     for _ in 0..<1024 { data.n(65, 2) }; data.n(0, 2)
     let names = try PSDInkChannels.names([.init(id: 1045, data: data.data, raw: Data())], count: 1)

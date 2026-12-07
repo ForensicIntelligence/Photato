@@ -94,11 +94,23 @@ public enum ClonePainter {
     _ source: Surface, x: Double, y: Double, nearest: Bool, linear: Bool,
     outside: Pixel, grayscale: Bool
   ) -> Pixel {
+    sample(source, x: x, y: y, nearest: nearest, linear: linear, outside: outside,
+      grayscale: grayscale, outputEncoding: .sRGB)
+  }
+
+  private static func sample(
+    _ source: Surface, x: Double, y: Double, nearest: Bool, linear: Bool,
+    outside: Pixel, grayscale: Bool, outputEncoding: SurfaceColorEncoding
+  ) -> Pixel {
     guard x.isFinite, y.isFinite, abs(x) < 10_000_000, abs(y) < 10_000_000 else { return .clear }
+    let storedLinear = outputEncoding == .linearRGB
+    let convert = linear && !storedLinear
     func pixel(_ x: Int, _ y: Int) -> Pixel {
-      let p =
-        x < 0 || y < 0 || x >= source.width || y >= source.height
-        ? outside : source.pixel(x: x, y: y)
+      let inBounds = x >= 0 && y >= 0 && x < source.width && y < source.height
+      if storedLinear {
+        return inBounds ? source.linearPixel(x: x, y: y) : SRGBTransfer.linear(outside)
+      }
+      let p = inBounds ? source.pixel(x: x, y: y) : outside
       // Pixel masks store scalar coverage in red; their stored alpha is not coverage.
       return grayscale ? Pixel(unit(p.r), unit(p.r), unit(p.r)) : p
     }
@@ -111,7 +123,7 @@ public enum ClonePainter {
     let ty = Float(fy - floor(fy))
     func pm(_ x: Int, _ y: Int) -> SIMD4<Float> {
       let raw = pixel(x, y)
-      let p = linear ? SRGBTransfer.linear(raw) : raw
+      let p = convert ? SRGBTransfer.linear(raw) : raw
       return SIMD4(p.r * p.a, p.g * p.a, p.b * p.a, p.a)
     }
     let value =
@@ -119,7 +131,7 @@ public enum ClonePainter {
       + (pm(ix, iy + 1) * (1 - tx) + pm(ix + 1, iy + 1) * tx) * ty
     guard value.w > 1e-8 else { return .clear }
     let result = Pixel(value.x / value.w, value.y / value.w, value.z / value.w, unit(value.w))
-    return linear ? SRGBTransfer.encoded(result) : result
+    return convert ? SRGBTransfer.encoded(result) : result
   }
   /// Native translation of PhotoCraft's round-tip smoothstep falloff.
   public static func coverage(distance: Float, radius: Float, hardness: Float) -> Float {
@@ -185,6 +197,9 @@ public enum ClonePainter {
       && map.tx == map.tx.rounded() && map.ty == map.ty.rounded()
     let original = backdrop ?? surface
     let brush = stroke.brush
+    let nativeLinear = surface.colorEncoding == .linearRGB && !stroke.mask
+    let linearBlend = surface.depth == .f32 && !stroke.mask
+    let convertForBlend = linearBlend && !nativeLinear
     let columns = coverage.columns
     let tiles = coverage.tiles
     var result = surface
@@ -206,41 +221,40 @@ public enum ClonePainter {
         let at = map.point(Double(x) + 0.5, Double(y) + 0.5)
         var ink = sample(
           stroke.source.surface, x: at.x, y: at.y, nearest: nearest,
-          linear: surface.depth == .f32 && !stroke.mask,
-          outside: stroke.source.outside, grayscale: stroke.mask)
+          linear: linearBlend, outside: stroke.source.outside, grayscale: stroke.mask,
+          outputEncoding: nativeLinear ? .linearRGB : .sRGB)
         guard ink.a > 0 else { continue }
-        var before = original.pixel(x: x, y: y)
+        var before = nativeLinear ? original.linearPixel(x: x, y: y) : original.pixel(x: x, y: y)
         if preserveTransparency && !stroke.mask && before.a <= 0 { continue }
         if stroke.mask {
           ink = Pixel(unit(ink.r), unit(ink.r), unit(ink.r), ink.a)
           before = Pixel(unit(before.r), unit(before.r), unit(before.r))
         }
         let out: Pixel
-        if preserveTransparency && !stroke.mask {
-          if surface.depth == .f32 {
-            out = SRGBTransfer.encoded(ProtectedPixels.composite(brush.mode,
-              backdrop: SRGBTransfer.linear(before), source: SRGBTransfer.linear(ink),
-              opacity: opacity, x: dx, y: dy))
-          } else {
-            out = ProtectedPixels.composite(brush.mode, backdrop: before, source: ink,
-              opacity: opacity, x: dx, y: dy)
-          }
-        } else if brush.mode == .normal && opacity == 1 && ink.a == 1 {
+        if nativeLinear && brush.mode == .normal && before.a == 1 && ink.a == 1 {
+          // Photoshop's opaque RGB32 stamp separately rounds the subtract,
+          // multiply and add, including at 100% brush coverage.
+          let rgb = before.rgb + (ink.rgb - before.rgb) * opacity
+          out = Pixel(rgb.x, rgb.y, rgb.z)
+        } else if !preserveTransparency && brush.mode == .normal && opacity == 1 && ink.a == 1 {
           out = ink
-        } else if surface.depth == .f32 && !stroke.mask {
-          out = SRGBTransfer.encoded(
-            brush.mode.composite(
-              backdrop: SRGBTransfer.linear(before), source: SRGBTransfer.linear(ink),
-              opacity: opacity, x: dx, y: dy))
         } else {
-          out = brush.mode.composite(backdrop: before, source: ink, opacity: opacity, x: dx, y: dy)
+          let destination = convertForBlend ? SRGBTransfer.linear(before) : before
+          let source = convertForBlend ? SRGBTransfer.linear(ink) : ink
+          let blended = preserveTransparency && !stroke.mask
+            ? ProtectedPixels.composite(brush.mode, backdrop: destination, source: source,
+                opacity: opacity, x: dx, y: dy)
+            : brush.mode.composite(backdrop: destination, source: source, opacity: opacity, x: dx, y: dy)
+          out = convertForBlend ? SRGBTransfer.encoded(blended) : blended
         }
         guard out.isFinite else {
           throw CraftError.invalid("Clone Stamp produced a non-finite sample.")
         }
         let stored = out.quantized(surface.depth)
-        if !stored.hasSameBits(as: surface.pixel(x: x, y: y)) {
-          result.setPixel(x: x, y: y, stored)
+        let previous = nativeLinear ? surface.linearPixel(x: x, y: y) : surface.pixel(x: x, y: y)
+        if !stored.hasSameBits(as: previous) {
+          if nativeLinear { result.setLinearPixel(x: x, y: y, stored) }
+          else { result.setPixel(x: x, y: y, stored) }
           changed = true
         }
       }

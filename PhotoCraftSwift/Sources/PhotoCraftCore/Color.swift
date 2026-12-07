@@ -210,6 +210,7 @@ public enum BlendMode: String, CaseIterable, Codable, Sendable {
   @inline(__always)
   static func sourceOver(backdrop b: Pixel, source s: SIMD3<Float>, alpha a: Float, blend: SIMD3<Float>) -> Pixel {
     let ab = unit(b.a)
+    if ab <= 0 { return Pixel(s.x, s.y, s.z, a) }
     let ao = a + ab * (1 - a)
     let c = ((1 - a) * ab * b.rgb + (1 - ab) * a * s + a * ab * blend) / ao
     return Pixel(c.x, c.y, c.z, ao)

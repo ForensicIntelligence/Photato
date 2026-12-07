@@ -44,7 +44,8 @@ extension Renderer {
   {
     let input = try ShapeRenderer.rasterInput(layer, in: document)
     let source = try layer.isGroup ? preparingShapeRasters(in: document) : document
-    return try isolatedContent(input, in: source, cache: GroupRenderCache(region: region))
+    return try isolatedContent(input, in: source, cache: GroupRenderCache(region: region),
+      allowIntegerNormalRaster: false)
   }
   static func compositeStack(
     _ layers: [Layer], in d: CraftDocument, over backdrop: Surface,
@@ -211,7 +212,7 @@ extension Renderer {
     return pixels
   }
   static func isolatedContent(_ layer: Layer, in d: CraftDocument, cache: GroupRenderCache,
-    promotesRGB16Opacity: Bool = false
+    promotesRGB16Opacity: Bool = false, allowIntegerNormalRaster: Bool = true
   ) throws -> Surface
   {
     if layer.isGroup {
@@ -231,7 +232,8 @@ extension Renderer {
     source.blendMode = .normal
     return try compositeFlat(
       [source], in: d, over: emptyCanvas(d), inputTarget: cache.inputTarget, region: cache.region,
-      facts: cache.facts, promotesRGB16Opacity: promotesRGB16Opacity)
+      facts: cache.facts, promotesRGB16Opacity: promotesRGB16Opacity,
+      allowIntegerNormalRaster: allowIntegerNormalRaster)
   }
   static func compositeClips(
     _ clips: [Layer], onto base: Surface, in d: CraftDocument, cache: GroupRenderCache,

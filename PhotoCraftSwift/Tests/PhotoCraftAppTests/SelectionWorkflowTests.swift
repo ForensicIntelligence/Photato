@@ -84,8 +84,11 @@ final class SelectionWorkflowTests: XCTestCase {
     store.addMask()
     store.renderTask?.cancel()
     XCTAssertTrue(store.editingMask)
-    let mask = try XCTUnwrap(store.activeLayer?.mask)
-    XCTAssertEqual(mask.pixel(x: 2, y: 0).r, 128.0 / 255, accuracy: 0.004)
+    let layer = try XCTUnwrap(store.activeLayer)
+    let mask = try XCTUnwrap(layer.mask)
+    XCTAssertEqual(mask.width, 3)
+    XCTAssertEqual(mask.pixel(x: 1, y: 0).r, 128.0 / 255, accuracy: 0.004)
+    XCTAssertEqual(try MaskSampler(layer: layer).coverage(x: 2.5, y: 0.5), 128.0 / 255, accuracy: 0.004)
     XCTAssertEqual(
       try Renderer.composite(store.document).pixel(x: 2, y: 0).a, 128.0 / 255, accuracy: 0.004)
     await store.undo()

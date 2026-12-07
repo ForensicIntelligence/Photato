@@ -60,8 +60,10 @@ final class PagedVectorRasterizerTests:XCTestCase {
       XCTAssertEqual(empty.coverage(x:150_000,y:150_000),inverted ? 0:1)
       XCTAssertEqual(try empty.coverageSurface().tileCount,0)
     }
-    var unsafe=try document(side:300_000,depth:.u8,inverted:false,grouped:false)
-    unsafe.layers[0].vectorMask?.feather=1;XCTAssertThrowsError(try Renderer.composite(unsafe))
+    var feathered=try document(side:300_000,depth:.u8,inverted:false,grouped:false)
+    feathered.layers[0].vectorMask?.feather=1
+    let featheredResult=try Renderer.composite(feathered)
+    XCTAssertLessThan(featheredResult.allocatedBytes,64*1_024*1_024)
     let worker=Task.detached {withUnsafeCurrentTask{$0?.cancel()};return try VectorRasterizer.coverage(path,width:300_000,height:300_000)}
     do {_ = try await worker.value;XCTFail("Cancelled coverage accepted")}catch is CancellationError {}
   }

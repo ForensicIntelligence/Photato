@@ -611,5 +611,155 @@
       "unresolved_synthetic_live_preview_alpha": "Generic fallback with an adjustment differed by one stored RGB16 alpha code from the raster-only fixture. All Photoshop-authored layered output alpha samples matched."
     },
     "remaining": "One-grid-step RGB16 differences, other modes and blend combinations, and the Intel Photoshop RGB32 reference."
+  },
+  "december_7_2026_flat_preview": {
+    "scope": "Eligible flat RGB8 and RGB16 renders with editable Normal Exposure, including the default white raster mask. Release Swift imaging targets on Apple Silicon and Rosetta.",
+    "measurements": {
+      "arm64": [
+        {
+          "acceleratedMilliseconds": [
+            5.016088485717773,
+            7.277011871337891,
+            4.827022552490234
+          ],
+          "bitDepth": "8 bit",
+          "exactPhotoshopControls": 9,
+          "height": 1200,
+          "sampleSHA256": "4db96ca91680be868e688b47b39f2ae17820902935ca0aae219491b0e10a6a53",
+          "sequentialMilliseconds": [
+            198.39799404144287,
+            199.3570327758789,
+            199.95605945587158
+          ],
+          "width": 1200,
+          "acceleratedMedianMilliseconds": 5.0,
+          "sequentialMedianMilliseconds": 199.4
+        },
+        {
+          "acceleratedMilliseconds": [
+            18.333077430725098,
+            15.567898750305176,
+            13.76199722290039
+          ],
+          "bitDepth": "16 bit",
+          "exactPhotoshopControls": 9,
+          "height": 1200,
+          "sampleSHA256": "4d489fa313ab3db2fd35b1bb3b117eac2cb5b74e787ce6e6107318e51884ccce",
+          "sequentialMilliseconds": [
+            235.89098453521729,
+            235.98599433898926,
+            233.79898071289062
+          ],
+          "width": 1200,
+          "acceleratedMedianMilliseconds": 15.6,
+          "sequentialMedianMilliseconds": 235.9
+        }
+      ],
+      "x86_64": [
+        {
+          "acceleratedMilliseconds": [
+            12.174010276794434,
+            11.065006256103516,
+            9.784102439880371
+          ],
+          "bitDepth": "8 bit",
+          "exactPhotoshopControls": 9,
+          "height": 1200,
+          "sampleSHA256": "4db96ca91680be868e688b47b39f2ae17820902935ca0aae219491b0e10a6a53",
+          "sequentialMilliseconds": [
+            385.11502742767334,
+            382.8350305557251,
+            386.3619565963745
+          ],
+          "width": 1200,
+          "acceleratedMedianMilliseconds": 11.1,
+          "sequentialMedianMilliseconds": 385.1
+        },
+        {
+          "acceleratedMilliseconds": [
+            27.016043663024902,
+            25.233983993530273,
+            24.95598793029785
+          ],
+          "bitDepth": "16 bit",
+          "exactPhotoshopControls": 9,
+          "height": 1200,
+          "sampleSHA256": "4d489fa313ab3db2fd35b1bb3b117eac2cb5b74e787ce6e6107318e51884ccce",
+          "sequentialMilliseconds": [
+            464.19596672058105,
+            466.64202213287354,
+            476.12690925598145
+          ],
+          "width": 1200,
+          "acceleratedMedianMilliseconds": 25.2,
+          "sequentialMedianMilliseconds": 466.6
+        }
+      ]
+    },
+    "method": "A 1200 by 1200 color raster with fully transparent, partially transparent and opaque pixels and a profile-matched Exposure layer at 50% opacity. Compared complete Float32 RGBA bytes after each sequential and accelerated render. Median of three measurements after one warm-up.",
+    "photoshopControls": "Nine previously captured half-opacity Photoshop 27.2.0 samples per depth, in a 256 by 256 fixture that activates the flat renderer. The native Apple RGB profile carries the same working scalar exponent as the captured ProPhoto RGB profile.",
+    "focusedAppleSilicon": {
+      "passed": 39,
+      "failed": 0,
+      "logSHA256": "bd0e59b09a7d4713ab8f337a706b52651a509199906e4210616653c3232b2e60"
+    },
+    "alpha": "The strengthened RGB16 test uses the saved 65% opacity on the original opaque raster. The backdrop and the adjusted pixels retain the measured 42661 alpha word.",
+    "previousFullRegression": "REGRESSION_TRIAGE_2026-12-07.json",
+    "limitations": "Timings cover composition only. Display presentation, native Intel hardware, remaining Shape Blur thresholds, and strict RGB32 Exposure under Rosetta remain open.",
+    "fullAppleSilicon": {
+      "expected": 6588,
+      "counts": {
+        "passed": 6551,
+        "failed": 21,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [
+        "PhotoCraftAppTests.PhotoBlendLegacyCaptureTests/testCaptureOpaqueBlendProgramsWithoutChangingSource",
+        "PhotoCraftCoreTests.CloneStrokeSessionTests/testEveryPrefixMatchesPreservedPreOptimizationPixels",
+        "PhotoCraftCoreTests.FocusStrokeSessionTests/testCompleteAndIncrementalPrefixesMatchPreOptimizationPixels",
+        "PhotoCraftCoreTests.ShapeBlurKernelTests/testPhotoshopOwnedTriangleEightBitReference",
+        "PhotoCraftCoreTests.ShapeBlurKernelTests/testPhotoshopOwnedTriangleFloatReference",
+        "PhotoCraftImagingTests.LargeCropIOTests/testLargePSBCropRetainsEditedWordsAllDepthsAndPSDRejectsOversize",
+        "PhotoCraftImagingTests.LightingImportTests/testUncachedProgramsMatchIndependentOriginalWordsExactly",
+        "PhotoCraftImagingTests.PagedCanvasRendererTests/testAll24PriorNativeStacksRemainBitExactThroughPagedComposition",
+        "PhotoCraftImagingTests.PagedColorProfileTests/testDenseAndPagedRetainAllFrozenLegacyWordsAndExplicitErrors",
+        "PhotoCraftImagingTests.PagedImageStatisticsTests/testAll99LegacyProgramsRetainEverySampleBitInOrdinaryAndPagedPaths",
+        "PhotoCraftImagingTests.PagedSoftProofTests/testAll104ProgramsMatchEveryFrozenLegacyAndPagedSampleBit",
+        "PhotoCraftImagingTests.PcraftFillImportTests/testImportedFillContentMatchesIndependentRustRGBA8",
+        "PhotoCraftImagingTests.PcraftFillImportTests/testImportedGradientRampsMatchOriginalRustFloatBits",
+        "PhotoCraftImagingTests.PcraftFilterImportTests/testUncachedProgramsMatchStrictOriginalEngineWords",
+        "PhotoCraftImagingTests.PcraftSmartImportTests/testUncachedSmartRenderingMatchesExactOriginalEngineWords",
+        "PhotoCraftImagingTests.PcraftTextImportTests/testUncachedSourceTextCompositeMatchesExactOriginalWords",
+        "PhotoCraftImagingTests.RelightImportTests/testUncachedRelightMatchesIndependentOriginalWords",
+        "PhotoCraftImagingTests.SourceAdjustmentImportTests/testOriginalDepthEncodedCompositeWordsExactly",
+        "PhotoCraftImagingTests.SourceDisplacementImportTests/testBoundProgramsMatchIndependentOriginalMapWordsStrictly",
+        "PhotoCraftImagingTests.SourceDisplacementImportTests/testUnresolvedSmartProgramsMatchOriginalIdentityExactly",
+        "PhotoCraftImagingTests.SourceLayerEffectTests/testAllOriginalEffectReferenceWordsExactly"
+      ],
+      "interrupted": {},
+      "previousWorkingCopyComparison": {
+        "priorCounts": {
+          "passed": 6549,
+          "failed": 22,
+          "skipped": 16
+        },
+        "currentCounts": {
+          "passed": 6551,
+          "failed": 21,
+          "skipped": 16
+        },
+        "failuresResolved": [
+          "PhotoCraftAppTests.WorkflowGuideTests/testGuideOutlinesAParentMenuRowAndThenTheExactSubmenuCommand"
+        ],
+        "newFailures": [],
+        "previousInterruptions": [],
+        "repeatedInterruptions": [],
+        "newInterruptions": [],
+        "missingCases": [],
+        "unexpectedCases": []
+      }
+    }
   }
 }

@@ -16,7 +16,7 @@ final class PSBTests: XCTestCase {
           return XCTFail("Unexpected error: \(error)")
         }
         XCTAssertTrue(message.contains("sn2P"), message)
-        XCTAssertTrue(message.contains("Import cancelled to preserve its contents"), message)
+        XCTAssertTrue(message.contains("vector content generator"), message)
       }
     }
   }

@@ -80,7 +80,7 @@ final class QuickMaskGraySemanticsTests: XCTestCase {
       let id = number(at + 4, 2); at += 6
       let name = number(at, 1); at += 1 + name; if (1 + name) % 2 != 0 { at += 1 }
       let length = number(at, 4); at += 4
-      if id == 1077 { bytes[at + 4 + 12] = 0; found = true }
+      if id == 1077 { bytes[at + length - 1] = 0; found = true }
       at += length + length % 2
     }
     XCTAssertTrue(found)

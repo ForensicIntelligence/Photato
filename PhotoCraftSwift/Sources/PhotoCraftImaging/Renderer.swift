@@ -120,7 +120,9 @@ public enum Renderer {
         guard layer.visible, layer.opacity > 0 else { return true }
         guard case .raster(let source) = layer.content else { return false }
         guard source.depth == document.depth, layer.blendMode == .normal, layer.affine == nil,
-          layer.style == nil, layer.shape == nil, layer.smartObject == nil,
+          layer.style == nil, layer.shape == nil,
+          layer.smartObject.map({ $0.rawDevelopment == nil && $0.pdfSource == nil && $0.linkedSource == nil }) ?? true,
+          layer.importedSmartAppearance == nil,
           layer.warp == nil, layer.smartFilters == nil, layer.sourceProjection == nil
         else { return false }
         // Normal RGB8 raster layers combine their mask coverage with raw
@@ -134,6 +136,48 @@ public enum Renderer {
         }
         return layer.effectiveMaskProperties == MaskProperties()
       }
+  }
+
+  /// Flat RGB16 stacks with aligned Normal rasters plus non-source adjustments or
+  /// plain solid fills keep those raster layers on the same 0...32768 working grid,
+  /// so adding a masked adjustment or background fill never alters untouched pixels.
+  static func usesIntegerNormalRasterForFlatStack(_ document: CraftDocument) -> Bool {
+    if usesIntegerNormalRasterComposite(document, includingRGB16PixelMasks: true) { return true }
+    guard document.depth == .u16, document.colorMode == .rgb, document.restrictedMode == nil,
+      document.inkMode == nil, document.videoTimeline == nil
+    else { return false }
+    var hasRaster = false
+    for layer in document.layers {
+      guard !layer.isGroup, layer.parentID == nil, !layer.isClipped else { return false }
+      guard layer.visible, layer.opacity > 0 else { continue }
+      switch layer.content {
+      case .raster(let source):
+        guard source.depth == .u16, layer.blendMode == .normal, layer.affine == nil,
+          layer.style == nil, layer.shape == nil,
+          layer.smartObject.map({ $0.rawDevelopment == nil && $0.pdfSource == nil && $0.linkedSource == nil }) ?? true,
+          layer.importedSmartAppearance == nil,
+          layer.warp == nil, layer.smartFilters == nil, layer.sourceProjection == nil,
+          layer.vectorMask == nil
+        else { return false }
+        if layer.mask != nil {
+          guard MaskSampler.usesRGB16RasterWorkingGrid(on: layer) else { return false }
+        } else {
+          guard layer.effectiveMaskProperties == MaskProperties() else { return false }
+        }
+        hasRaster = true
+      case .adjustment(.source):
+        return false
+      case .adjustment:
+        guard layer.style == nil else { return false }
+      case .fill:
+        guard layer.blendMode == .normal, layer.style == nil, layer.affine == nil,
+          layer.vectorMask == nil, layer.mask == nil
+        else { return false }
+      default:
+        return false
+      }
+    }
+    return hasRaster
   }
 
   struct RGB8PassThroughStack {
@@ -439,13 +483,23 @@ public enum Renderer {
     for i in d.layers.indices where d.layers[i].smartObject?.pdfSource != nil {
       d.layers[i] = try PDFSmartObjectIO.renderedLayer(d.layers[i],in:d)
     }
-    for i in d.layers.indices where d.layers[i].smartFilters != nil || d.layers[i].warp != nil || d.layers[i].sourceProjection != nil || d.layers[i].importedSmartAppearance != nil {
+    for i in d.layers.indices {
+      let layer = d.layers[i]
+      let derivedLinkedPreview: Bool
+      if layer.sourceTags?["PhLC"] != nil, let preview = try layer.linkedSmartObjectPreview() {
+        derivedLinkedPreview = preview.projectiveSourceToCache != nil || preview.warp != nil
+      } else {
+        derivedLinkedPreview = false
+      }
+      guard layer.smartFilters != nil || layer.warp != nil || layer.sourceProjection != nil
+        || layer.importedSmartAppearance != nil || derivedLinkedPreview
+      else { continue }
       // Keep the Smart Object on the same composition path as the unfiltered
       // source. This copy can still prepare its placement, warp, or PDF source.
       if let stack = d.layers[i].smartFilters, d.layers[i].importedSmartAppearance == nil,
         d.layers[i].smartObject?.linkedSource == nil, try stack.hasNoVisibleEffect() {
         d.layers[i].smartFilters = nil
-        if d.layers[i].warp == nil && d.layers[i].sourceProjection == nil { continue }
+        if d.layers[i].warp == nil && d.layers[i].sourceProjection == nil && !derivedLinkedPreview { continue }
       }
       d.layers[i] = try SmartFilterEngine.renderedLayer(d.layers[i], in: d)
     }
@@ -571,13 +625,13 @@ public enum Renderer {
   static func compositeFlat(
     _ layers: [Layer], in d: CraftDocument, over backdrop: Surface,
     inputTarget: UUID? = nil, region: IntRect? = nil, facts: CompositionFacts? = nil,
-    promotesRGB16Opacity: Bool = false
+    promotesRGB16Opacity: Bool = false, allowIntegerNormalRaster: Bool = true
   ) throws
     -> Surface
   {
     let region = (region ?? IntRect(x: 0, y: 0, width: d.width, height: d.height))
       .clipped(toWidth: d.width, height: d.height)
-    let integerNormalRaster = usesIntegerNormalRasterComposite(d, includingRGB16PixelMasks: true)
+    let integerNormalRaster = allowIntegerNormalRaster && usesIntegerNormalRasterForFlatStack(d)
     var output = backdrop
     for layer in layers where layer.visible && (layer.opacity > 0 || {if case .adjustment(.source)=layer.content{return true};return false}()) {
       try Task.checkCancellation()
@@ -877,7 +931,7 @@ public enum Renderer {
         if let rgb16Opacity {
           return NormalLayerComposite.compositeWithRGB16Opacity(backdrop: backdrop, source: p, opacity: rgb16Opacity)
         }
-        if integerNormalRaster {
+        if integerNormalRaster, case .raster = layer.content {
           return compositeIntegerNormalRaster(backdrop: backdrop, source: p, opacity: layer.opacity, depth: d.depth)
         }
         if let shapeOpacity {

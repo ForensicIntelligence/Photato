@@ -59,6 +59,7 @@ final class AutomationTests: XCTestCase {
     _ = NSApplication.shared
     let controller = CraftDocumentController(
       workspaces: WorkspaceLibrary(), recoveryPreferences: recoveryPreferences, recoveryIndex: recoveryIndex)
+    let preexistingDocuments = Set(controller.documents.map(ObjectIdentifier.init))
     let document = CraftNSDocument(
       model: try CraftNSDocument.blankModel(width: 4, height: 3, background: .clear), actions: actions, brushes: brushes, skies:skies, shapes:shapes, patterns:patterns, styles:styles,
       prepareHistory: prepareHistory)
@@ -69,8 +70,11 @@ final class AutomationTests: XCTestCase {
       applicationTerminator: applicationTerminator)
     defer {
       service.stop()
-      document.store.renderTask?.cancel()
-      controller.removeDocument(document)
+      for open in controller.documents.compactMap({ $0 as? CraftNSDocument })
+        where !preexistingDocuments.contains(ObjectIdentifier(open)) {
+        open.store.renderTask?.cancel()
+        controller.removeDocument(open)
+      }
     }
     service.start()
     for _ in 0..<100 where !service.isRunning { try await Task.sleep(for: .milliseconds(20)) }

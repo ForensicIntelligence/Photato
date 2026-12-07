@@ -221,7 +221,7 @@ final class PanelDockColumnTests: XCTestCase {
     let old = PanelDock(layout: WorkspaceLayout())
     let oldData = try JSONEncoder().encode(old)
     let decoded = try JSONDecoder().decode(PanelDock.self, from: oldData)
-    XCTAssertEqual(decoded.catalogVersion, 3)
+    XCTAssertEqual(decoded.catalogVersion, 4)
     XCTAssertEqual(decoded.orderedColumns.map(\.id), ["utility", PanelDockColumn.primaryID])
     XCTAssertTrue(
       decoded.groups.filter { !$0.panels.contains(where: \.isUtility) }
@@ -324,7 +324,7 @@ final class PanelDockColumnTests: XCTestCase {
     let icons = descendants(host, PanelDockTabButton.self).filter { $0.image != nil }
     XCTAssertEqual(
       Set(icons.map(\.title)),
-      Set(WorkspacePanel.allCases.filter { ![WorkspacePanel.cloneSource, .character, .paragraph].contains($0) }.map(\.rawValue)))
+      Set(WorkspacePanel.allCases.filter { ![WorkspacePanel.cloneSource, .character, .paragraph, .styles].contains($0) }.map(\.rawValue)))
     let swatches = try XCTUnwrap(icons.first { $0.title == "Swatches" })
     XCTAssertEqual(swatches.imagePosition, .imageOnly)
     XCTAssertEqual(swatches.accessibilityLabel(), "Swatches panel")
