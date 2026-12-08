@@ -43,7 +43,7 @@ This is independent implementation with black-box compatibility research. Resear
 <!-- current-status:start -->
 <!-- current-status-step:1019 -->
 
-Build 1019 is published on the `development` branch with **6,574 passed, 0 failed, and 16 skipped** across all 6,590 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. GitHub's `main` branch remains at stable build 1015. The estimated desktop workflow parity remains 55%.
+Build 1019 is published on `main` and `development` with **6,574 passed, 0 failed, and 16 skipped** across all 6,590 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. The estimated desktop workflow parity remains 55%.
 
 [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1019) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1019.md)
 <!-- current-status:end -->

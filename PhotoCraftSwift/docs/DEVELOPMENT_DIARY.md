@@ -122,7 +122,7 @@ The local preview shows the build number in About, checks for updates, supports 
 
 Shape Blur now matches the saved Photoshop triangle samples in RGB8 and RGB32. Lighting Effects preserves the two-pixel edge around a translated PhotoCraft Smart Object. Imported Angle gradients, adjustments, uncached Smart Objects, uncached PhotoCraft text (all 324,000 sample words across RGB8, RGB16, and RGB32), and all 357 uncached PhotoCraft Smart Filter programs (274,176 words) match their frozen source expectations bit for bit without modifying any fixture bytes or changing native Photoshop 2026 rendering. Historical Source13 paged composition parity also matches all 24 frozen stacks alongside current dense-versus-paged equality, and Clone Stamp and Focus match the historical Apple Silicon stroke references for encoded RGB32 surfaces.
 
-The final complete optimized Apple Silicon regression accounted for all 6,590 cases: **6,574 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions — resolving all 14 failures from build 1018 as well as the Workflow Guide menu-coordinate test. The Universal build 1019 archive (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict signature verification and offscreen workspace launches on Apple Silicon and under Rosetta. Build 1019 is on the `development` branch; `main` remains at stable build 1015. Estimated Photoshop 2026 desktop workflow parity remains 55%. [Development record](DEVLOG.md#dev-step-1019) · [Qualification](SOURCE_PUBLICATION_1019.md)
+The final complete optimized Apple Silicon regression accounted for all 6,590 cases: **6,574 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions — resolving all 14 failures from build 1018 as well as the Workflow Guide menu-coordinate test. The Universal build 1019 archive (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict signature verification and offscreen workspace launches on Apple Silicon and under Rosetta. Build 1019 is published on both `development` and `main`. Estimated Photoshop 2026 desktop workflow parity remains 55%. [Development record](DEVLOG.md#dev-step-1019) · [Qualification](SOURCE_PUBLICATION_1019.md)
 
 ## 2026-12-07 — Step 1018 — Preserve imported gradients and RGB16 Smart Object pixels
 
@@ -5395,7 +5395,7 @@ This is independent implementation with black-box compatibility research. Resear
 <!-- current-status:start -->
 <!-- current-status-step:1019 -->
 
-Build 1019 is published on the `development` branch with **6,574 passed, 0 failed, and 16 skipped** across all 6,590 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. GitHub's `main` branch remains at stable build 1015. The estimated desktop workflow parity remains 55%.
+Build 1019 is published on `main` and `development` with **6,574 passed, 0 failed, and 16 skipped** across all 6,590 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. The estimated desktop workflow parity remains 55%.
 
 [Development record](DEVLOG.md#dev-step-1019) · [Qualification](SOURCE_PUBLICATION_1019.md)
 <!-- current-status:end -->

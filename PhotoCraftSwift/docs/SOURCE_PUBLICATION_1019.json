@@ -43,7 +43,7 @@
     "PhotoCraftSwift/Tests/PhotoCraftImagingTests/PagedSoftProofTests.swift": "d94c1a4e63820eb5416abd05c4fbd5a9e3ba228df7afbd77082fc0b778025d39",
     "PhotoCraftSwift/scripts/Info.plist": "28018bdf1da03a4f28ed966ee3f6b5cbefb6e08ccc3652dc95e5e9cf8dfcfda6"
   },
-  "status": "development-preview",
+  "status": "published",
   "revision": "verified",
   "qualification": {
     "appleSiliconFocused": {
@@ -466,5 +466,5 @@
       "x86_64": "8f238ce2b67b7f2ca6bf9f20b66d201c08bdbacfac77d3fecad5f66f8d794cc5"
     }
   },
-  "branch": "development"
+  "branch": "main"
 }

@@ -1,6 +1,6 @@
-# Photato development build 1019
+# Photato build 1019
 
-The complete optimized Apple Silicon regression ran all 6,590 tests: **6,574 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. All 14 failures from build 1018 are resolved, and the Workflow Guide failure from the earlier build 1019 local candidate is resolved. GitHub's `development` branch carries build 1019 and `main` remains at stable build 1015. The estimated desktop workflow parity remains 55%.
+The complete optimized Apple Silicon regression ran all 6,590 tests: **6,574 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. All 14 failures from build 1018 are resolved, and the Workflow Guide failure from the earlier build 1019 local candidate is resolved. GitHub's `main` and `development` branches both carry build 1019. The estimated desktop workflow parity remains 55%.
 
 ## Repairs
 
