@@ -2,7 +2,13 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1019** · The 10 most recent entries, newest first.
+Source build **1020** · The 10 most recent entries, newest first.
+
+## 2026-12-08 — Step 1020 — Implement 17 Layer, Style, Edit, Selection, and View commands
+
+Added 17 pending Photoshop 2026 commands across the shared Swift engine, native menus, and Photato `/v1` Automation API: Delete Hidden Layers, Rasterize All Layers, Flatten All Masks, Hide/Show All Effects, Scale Effects, Toggle Last State (`Alt+Cmd+Z` / `F1`), Edit > Purge (`Undo`, `Clipboard`, `Histories`, `Video Cache`, `All`), Select > Grow and Select > Similar (across RGB8/RGB16/RGB32), and View commands (`200%`, `Fit Layer(s) on Screen`, `Print Size`, and non-destructive `Flip Horizontal` with mirrored pointer mapping). Reconciled 6 already-bound menu commands in the command ledger, moving 23 commands out of pending (494 partial, 163 pending of 657).
+
+The complete optimized Apple Silicon regression accounted for all 6,601 cases: **6,585 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. The Universal build 1020 archive (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict signature verification and offscreen workspace launches on Apple Silicon and under Rosetta. Build 1020 is published on both `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 57%. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1020) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1020.md)
 
 ## 2026-12-07 — Step 1019 — Repair Shape Blur, Lighting Effects, and PhotoCraft imports
 
@@ -85,17 +91,3 @@ The qualified Knockout paths cover Normal RGB layers, Fill Opacity, group bounda
 Recorded development time was 26d 1h 24m 06s. The overall Photoshop 2026 desktop workflow estimate remains 55%.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1011) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1011.md) · [Reference notes](PhotoCraftSwift/docs/KNOCKOUT_1011.md)
-
-## 2026-12-01 — Step 1010 — Match RGB32 Blend If composites on Normal layers
-
-Photato matches the tested Photoshop RGB32 Normal layer composites when either Blend If range is active, including mixed opacity and fill.
-
-The renderer keeps the source and backdrop interpolation in linear color, preserves transparent areas outside the raster, and uses the full lower layer when the viewport covers only part of a document.
-
-Both optimized architectures passed 1,097 selected checks. The native RGB32 matrices matched 110,592 visible pixel and alpha samples in 27 Photoshop files. Nine files matched the decoded PSD composite and preserved their ranges and rendered samples through editable PSB.
-
-The tested cases cover Normal pixel layers. RGB32 adjustments, other blend modes, clipping and effect combinations need additional comparisons.
-
-Recorded development time was 25d 23h 57m 55s. The overall Photoshop 2026 desktop workflow estimate remains 55%.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1010) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1010.md) · [Reference notes](PhotoCraftSwift/docs/BLEND_IF_1010.md)

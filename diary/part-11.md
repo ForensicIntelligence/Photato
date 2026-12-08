@@ -1,13 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-12.md) · [Next page](part-10.md)
 
-## December 7, 2026 · Regression triage and Shape Blur
-
-Of 75 previously failing Apple Silicon cases, 53 passed in a focused rerun, 21 failed and one model-dependent test skipped. The full working-copy run recorded 6,549 passes, 22 failures and 16 skips. The one newly failing case passed three isolated reruns. The working copy includes source and test changes after build 1016. Shape Blur’s two triangle failures trace to one edge cell. Its extra weight changes all 73 affected RGB32 samples. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-7-2026--reproduce-build-1016-regressions-and-isolate-shape-blur-coverage)
-
-## December 6, 2026 · Masked Exposure and transparency
-
-Normal Exposure now combines the layer mask and opacity before adjusting the image. It also preserves the alpha of transparent layers beneath it. Destructive Exposure rounds after applying the selection’s byte ratio. All tested RGB8 pixels matched Photoshop, and at least 99.95% of RGB16 pixels matched in each of the three comparison groups. Every alpha sample matched in the transparent PSD and PSB tests. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-6-2026--combine-exposure-masks-and-layer-opacity-on-the-rgb-working-grid)
-
 ## December 6, 2026 · Exposure in RGB8 and RGB16
 
 The original RGB16 Exposure files now match Photoshop’s merged samples in PSD and PSB on Apple Silicon and under Rosetta. Across the broader tests, all 6,656 RGB8 pixels matched. More than 99.87% of the tested RGB16 pixels matched at full adjustment opacity on each architecture. Photato now reopens editable Exposure with the tested RGB profiles and blends normal opacity over opaque pixels on the same working grid. The reduced-opacity files matched every RGB8 pixel and 99.95% of RGB16 pixels. Partial masks still differed in that run. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-6-2026--measure-and-implement-integer-exposure)
@@ -115,6 +107,12 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 ## December 3, 2026 beta follow-up
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md)
+
+## 2026-12-08 — Step 1020 — Implement 17 Layer, Style, Edit, Selection, and View commands
+
+Added 17 pending Photoshop 2026 commands across the shared Swift engine, native menus, and Photato `/v1` Automation API: Delete Hidden Layers, Rasterize All Layers, Flatten All Masks, Hide/Show All Effects, Scale Effects, Toggle Last State (`Alt+Cmd+Z` / `F1`), Edit > Purge (`Undo`, `Clipboard`, `Histories`, `Video Cache`, `All`), Select > Grow and Select > Similar (across RGB8/RGB16/RGB32), and View commands (`200%`, `Fit Layer(s) on Screen`, `Print Size`, and non-destructive `Flip Horizontal` with mirrored pointer mapping). Reconciled 6 already-bound menu commands in the command ledger, moving 23 commands out of pending (494 partial, 163 pending of 657).
+
+The complete optimized Apple Silicon regression accounted for all 6,601 cases: **6,585 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. The Universal build 1020 archive (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict signature verification and offscreen workspace launches on Apple Silicon and under Rosetta. Build 1020 is published on both `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 57%. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1020) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1020.md)
 
 ## 2026-12-07 — Step 1019 — Repair Shape Blur, Lighting Effects, and PhotoCraft imports
 

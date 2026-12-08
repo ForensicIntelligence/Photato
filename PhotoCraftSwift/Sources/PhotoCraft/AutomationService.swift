@@ -1011,6 +1011,9 @@ import UniformTypeIdentifiers
         store.restoreEmptyDeletionSelection(selected)
         return .json(state(share, document: document))
       }
+      if CommandDeltaAPI.commandNames.contains(command.name) {
+        return try await executeCommandDelta(command, share: share, document: document)
+      }
       if command.name == "layerComps.edit" {
         guard store.canEditLayerComps else { throw AutomationFailure(status:409,message:"Finish the current edit before using Layer Comps.") }
         try await executeLayerComp(command, document: document, shareID: id)
@@ -2361,6 +2364,7 @@ import UniformTypeIdentifiers
       "flattenImage":FlattenImageAPI.capabilities,
       "layerMerge":LayerMergeAPI.capabilities,
       "emptyLayerDeletion":EmptyLayerDeletionAPI.capabilities,
+      "commandDeltas":CommandDeltaAPI.capabilities,
       "layerLinks":LayerLinksAPI.capabilities,
       "layerSelection":LayerSelectionAPI.capabilities,
       "layerFilter":LayerFilterAPI.capabilities,

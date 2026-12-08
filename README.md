@@ -1,6 +1,6 @@
 # Photato
 
-> ## 🎉 55% to Photoshop 2026 Parity!
+> ## 🎉 57% to Photoshop 2026 Parity!
 >
 > This is our current estimate of desktop workflow parity. See what works today and what’s still in progress in the [Developer Diary](DEVELOPER_DIARY.md).
 
@@ -24,9 +24,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 1019.** Build 1019 passed 6,574 of 6,590 optimized Apple Silicon tests with 0 failures and 16 optional-model/corpus skips, and ships a verified Universal (`arm64` + `x86_64`) archive. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1019.md)
+**Development alpha — source build 1020.** Build 1020 adds 17 Layer, Style, Edit, Selection, and View commands (494 partial / 163 pending of 657), passed 6,585 of 6,601 optimized Apple Silicon tests with 0 failures and 16 optional-model/corpus skips, and ships a verified Universal (`arm64` + `x86_64`) archive. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1020.md)
 
-**Development progress.** 28d 11h 23m 55s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 28d 14h 30m 00s of recorded work · 57% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 

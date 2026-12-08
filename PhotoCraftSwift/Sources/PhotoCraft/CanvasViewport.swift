@@ -19,6 +19,7 @@ struct CanvasViewport {
   var backingScale: Double
   var zoom: Double
   var pan: CGSize
+  var flippedHorizontal: Bool = false
 
   static func bounded(_ value: Double) -> Double {
     value.isFinite ? min(maximumZoom, max(minimumZoom, value)) : 1
@@ -58,7 +59,15 @@ struct CanvasViewport {
       y: (size.height - height) / 2 + pan.height, width: width, height: height)
   }
   func documentPoint(at point: CGPoint) -> CGPoint {
-    CGPoint(x: (point.x - imageRect.minX) / scale, y: (point.y - imageRect.minY) / scale)
+    let rawX = (point.x - imageRect.minX) / scale
+    return CGPoint(
+      x: flippedHorizontal ? documentSize.width - rawX : rawX,
+      y: (point.y - imageRect.minY) / scale)
+  }
+  func viewPoint(for docPoint: CGPoint) -> CGPoint {
+    CGPoint(
+      x: flippedHorizontal ? imageRect.maxX - docPoint.x * scale : imageRect.minX + docPoint.x * scale,
+      y: imageRect.minY + docPoint.y * scale)
   }
   func pan(for newZoom: Double, anchoredAt point: CGPoint) -> CGSize {
     let documentPoint = documentPoint(at: point)
@@ -89,7 +98,8 @@ extension EditorStore {
   var viewport: CanvasViewport {
     CanvasViewport(
       documentSize: CGSize(width: document.width, height: document.height),
-      size: viewportSize, backingScale: viewportBackingScale, zoom: zoom, pan: pan)
+      size: viewportSize, backingScale: viewportBackingScale, zoom: zoom, pan: pan,
+      flippedHorizontal: canvasFlippedHorizontal)
   }
   var transformViewportRequest: RasterPreviewRequest? {
     guard document.width > Surface.maximumDensePixels / document.height else { return nil }

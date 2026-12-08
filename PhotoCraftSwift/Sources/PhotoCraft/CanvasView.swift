@@ -555,7 +555,7 @@ struct CanvasHost: NSViewRepresentable {
     CanvasViewport(
       documentSize: CGSize(width: store.document.width, height: store.document.height),
       size: bounds.size, backingScale: Double(window?.backingScaleFactor ?? 1), zoom: store.zoom,
-      pan: store.pan)
+      pan: store.pan, flippedHorizontal: store.canvasFlippedHorizontal)
   }
   var screenMode = DocumentScreenMode.standard
   var scale: CGFloat { viewport.scale }
@@ -589,6 +589,10 @@ struct CanvasHost: NSViewRepresentable {
     let cell: CGFloat = max(2, 8 * scale)
     checkerboard.draw(in: c, viewport: bounds, imageRect: r, cell: cell,
       backing: CGFloat(window?.backingScaleFactor ?? 1))
+    if store.canvasFlippedHorizontal {
+      c.translateBy(x: r.minX + r.maxX, y: 0)
+      c.scaleBy(x: -1, y: 1)
+    }
     if let draft = store.transformDraft, let preview = store.selectionTransform?.directLayerPreview {
       c.interpolationQuality = viewport.resolvedZoom >= 1 ? .none : .low
       preview.draw(in: c, imageRect: r, scale: scale, dx: draft.moveOffsetX, dy: draft.moveOffsetY)
@@ -682,7 +686,7 @@ struct CanvasHost: NSViewRepresentable {
     if screenMode == .standard && store.showRulers { drawRulers(in: c, imageRect: r) }
   }
   func viewPoint(_ p: CGPoint) -> CGPoint {
-    CGPoint(x: imageRect.minX + p.x * scale, y: imageRect.minY + p.y * scale)
+    viewport.viewPoint(for: p)
   }
   override func menu(for event:NSEvent)->NSMenu? {
     pathWarpMenu() ?? selectionTransformMenu(for: event) ?? pathComponentLayoutMenu() ?? super.menu(for: event)

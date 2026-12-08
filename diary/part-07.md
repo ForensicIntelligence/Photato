@@ -41,11 +41,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1019 -->
+<!-- current-status-step:1020 -->
 
-Build 1019 is published on `main` and `development` with **6,574 passed, 0 failed, and 16 skipped** across all 6,590 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. The estimated desktop workflow parity remains 55%.
+Build 1020 is published on `main` and `development` with **6,585 passed, 0 failed, and 16 skipped** across all 6,601 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Command coverage stands at 494 partial and 163 pending out of 657 commands; estimated desktop workflow parity is 57%.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1019) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1019.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1020) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1020.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1270,5 +1270,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-07 | 1017 | [Faster Exposure previews and measured HDR Clone Stamp](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1017) |
 | 2026-12-07 | 1018 | [Preserve imported gradients and RGB16 Smart Object pixels](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1018) |
 | 2026-12-07 | 1019 | [Repair Shape Blur, Lighting Effects, and PhotoCraft imports](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1019) |
+| 2026-12-08 | 1020 | [Implement 17 Layer, Style, Edit, Selection, and View commands](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1020) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

@@ -118,6 +118,12 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-08 — Step 1020 — Implement 17 Layer, Style, Edit, Selection, and View commands
+
+Added 17 pending Photoshop 2026 commands across the shared Swift engine, native menus, and Photato `/v1` Automation API: Delete Hidden Layers, Rasterize All Layers, Flatten All Masks, Hide/Show All Effects, Scale Effects, Toggle Last State (`Alt+Cmd+Z` / `F1`), Edit > Purge (`Undo`, `Clipboard`, `Histories`, `Video Cache`, `All`), Select > Grow and Select > Similar (across RGB8/RGB16/RGB32), and View commands (`200%`, `Fit Layer(s) on Screen`, `Print Size`, and non-destructive `Flip Horizontal` with mirrored pointer mapping). Reconciled 6 already-bound menu commands in the command ledger, moving 23 commands out of pending (494 partial, 163 pending of 657).
+
+The complete optimized Apple Silicon regression accounted for all 6,601 cases: **6,585 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. The Universal build 1020 archive (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict signature verification and offscreen workspace launches on Apple Silicon and under Rosetta. Build 1020 is published on both `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 57%. [Development record](DEVLOG.md#dev-step-1020) · [Qualification](SOURCE_PUBLICATION_1020.md)
+
 ## 2026-12-07 — Step 1019 — Repair Shape Blur, Lighting Effects, and PhotoCraft imports
 
 Shape Blur now matches the saved Photoshop triangle samples in RGB8 and RGB32. Lighting Effects preserves the two-pixel edge around a translated PhotoCraft Smart Object. Imported Angle gradients, adjustments, uncached Smart Objects, uncached PhotoCraft text (all 324,000 sample words across RGB8, RGB16, and RGB32), and all 357 uncached PhotoCraft Smart Filter programs (274,176 words) match their frozen source expectations bit for bit without modifying any fixture bytes or changing native Photoshop 2026 rendering. Historical Source13 paged composition parity also matches all 24 frozen stacks alongside current dense-versus-paged equality, and Clone Stamp and Focus match the historical Apple Silicon stroke references for encoded RGB32 surfaces.
@@ -5393,11 +5399,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1019 -->
+<!-- current-status-step:1020 -->
 
-Build 1019 is published on `main` and `development` with **6,574 passed, 0 failed, and 16 skipped** across all 6,590 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. The estimated desktop workflow parity remains 55%.
+Build 1020 is published on `main` and `development` with **6,585 passed, 0 failed, and 16 skipped** across all 6,601 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Command coverage stands at 494 partial and 163 pending out of 657 commands; estimated desktop workflow parity is 57%.
 
-[Development record](DEVLOG.md#dev-step-1019) · [Qualification](SOURCE_PUBLICATION_1019.md)
+[Development record](DEVLOG.md#dev-step-1020) · [Qualification](SOURCE_PUBLICATION_1020.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6622,6 +6628,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-07 | 1017 | [Faster Exposure previews and measured HDR Clone Stamp](DEVLOG.md#dev-step-1017) |
 | 2026-12-07 | 1018 | [Preserve imported gradients and RGB16 Smart Object pixels](DEVLOG.md#dev-step-1018) |
 | 2026-12-07 | 1019 | [Repair Shape Blur, Lighting Effects, and PhotoCraft imports](DEVLOG.md#dev-step-1019) |
+| 2026-12-08 | 1020 | [Implement 17 Layer, Style, Edit, Selection, and View commands](DEVLOG.md#dev-step-1020) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

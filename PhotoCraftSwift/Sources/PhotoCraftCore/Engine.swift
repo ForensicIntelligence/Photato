@@ -756,6 +756,29 @@ public struct EditorSession: Sendable {
   public mutating func redo(validate: (CraftDocument) throws -> Void = { _ in }) throws {
     try autoreleasepool { try navigateHistory(redo: true, validate: validate) }
   }
+  /// Removes the Undo history states while retaining the current document unchanged.
+  @discardableResult
+  public mutating func purgeUndo() -> Bool {
+    let had = !undoStack.isEmpty
+    undoStack.removeAll()
+    endCoalescing()
+    if redoStack.isEmpty {
+      scratchStore = nil
+      restoredTiles = nil
+    }
+    return had
+  }
+  /// Removes all Undo and Redo history states and releases history scratch files.
+  @discardableResult
+  public mutating func purgeHistories() -> Bool {
+    let had = !undoStack.isEmpty || !redoStack.isEmpty || scratchStore != nil || restoredTiles != nil
+    undoStack.removeAll()
+    redoStack.removeAll()
+    endCoalescing()
+    scratchStore = nil
+    restoredTiles = nil
+    return had
+  }
   private mutating func navigateHistory(
     redo: Bool, validate: (CraftDocument) throws -> Void
   ) throws {

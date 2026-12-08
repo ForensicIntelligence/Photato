@@ -1,0 +1,108 @@
+{
+  "build": 1020,
+  "baseSourceBuild": 1019,
+  "base": "c6d9a05ef29b9aea6d512bf21bf6443f63337047",
+  "status": "published",
+  "revision": "verified",
+  "branch": "main",
+  "workingSourceAndTestSHA256": {
+    "PhotoCraftSwift/Sources/PhotoCraft/Application.swift": "755fd61234e1321f922a07096bd2bf204872e1436495d3306702c811a3219eb7",
+    "PhotoCraftSwift/Sources/PhotoCraft/AutomationCommandDeltas.swift": "3cad4bb0df3e06623a36f59411f4ef99e6875260037e923d56bc1520f03152ea",
+    "PhotoCraftSwift/Sources/PhotoCraft/AutomationCommands.swift": "57142b5cb6899a3e368125fd83f060bf4d6fd51835738503fae10edc0ff46f3a",
+    "PhotoCraftSwift/Sources/PhotoCraft/AutomationService.swift": "524e985719ca1aa32c59a8e39faf84f3efea0594e997e4c02d99f12ba9c2fb67",
+    "PhotoCraftSwift/Sources/PhotoCraft/CanvasView.swift": "62047b3247289445f9724048117ded582692bb325d397bf9864197ac302390b3",
+    "PhotoCraftSwift/Sources/PhotoCraft/CanvasViewport.swift": "4ea56716d633d1e73268650cd44eeb66e58efe629be4bedb2bf7764c8cfc673f",
+    "PhotoCraftSwift/Sources/PhotoCraft/CommandDeltaControls.swift": "8d046a0149e0a9808c81e55dea6d7abb416a874b9ff6260afe2ceabe6bbb6588",
+    "PhotoCraftSwift/Sources/PhotoCraft/EditorStore.swift": "216c9085cf1b02026e6ddc2e6db460e258b741994528bc199d4d32da25fbf9a3",
+    "PhotoCraftSwift/Sources/PhotoCraft/PhotoshopMenus.swift": "79a3b278222fe93a4b8ddc1a69af9af1910720b174a6aa32b0e7999c4ca69e2b",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/Engine.swift": "da46b526333c1d9a289acdb3317c0db0d2fe3e35a4e3b42164ded846f6ebfbf1",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/HiddenLayerDeletion.swift": "590a9ee0c26daa4171ff09027a6dd89eb5e16fa66e9422d625e49592ea861da9",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/LayerStyleBatch.swift": "9efe7ad7d567acbd211eede578b4ee98b22c0a9003749c938481127079f0e25a",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/SelectionColorExpand.swift": "a5fe1bb3001591be7c5abc2ac4842062e6339f468da0fca83fcfe45cc54b6d23",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/LayerRasterizeAll.swift": "1010365949f8ec00351ab60c3c503229bbbf6f2435711027add9b67c8b213aff",
+    "PhotoCraftSwift/Tests/PhotoCraftAppTests/AutomationTests.swift": "67367b91f22bcdc8f277ae4e67771ee56156be80298909e86b6bcaa8c48bc783",
+    "PhotoCraftSwift/Tests/PhotoCraftAppTests/CommandDeltaWorkflowTests.swift": "1ba14bb3e29f53dce586e1ae107416b44267a54c45b5ecd2d1154f642b882f1c",
+    "PhotoCraftSwift/Tests/PhotoCraftCoreTests/CommandDeltaCoreTests.swift": "0c5677736f78194ed423011a926731ba2201119533997de8026a4b6f30fa1294",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/CommandDeltaImagingTests.swift": "3092288ddcfda7a28050cf2fd08e5ada6fd0a7fcb52058bcee4393d20516979d",
+    "PhotoCraftSwift/scripts/Info.plist": "1765b1cd017676aba29c3cfb646ec4dbe20b0ca85741f276f73813f91415f6c1"
+  },
+  "commandParity": {
+    "total": 657,
+    "partial": 494,
+    "pending": 163,
+    "addedInBuild1020": 17,
+    "reconciledAlreadyBound": 6,
+    "automationCommands": 319
+  },
+  "qualification": {
+    "appleSiliconFull": {
+      "expected": 6601,
+      "counts": {
+        "passed": 6585,
+        "failed": 0,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [],
+      "skippedCases": [
+        "PhotoCraftAppTests.GenerativeExpandTests/testRealModelsCropHandlesNativeAPIAndUndo",
+        "PhotoCraftAppTests.GenerativeExpandTests/testRealWideCanvasMatchesNativeAndHTTPWithOneUndo",
+        "PhotoCraftAppTests.GenerativeFillVariationTests/testRealPromptWorkerReusePreservesSeededPixelsAcrossRequests",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testNativeAndAPIProduceTheSameLocalFillAndOneUndo",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testPromptChangesSelectedSubjectAndNativeMatchesHTTPAtSameSeed",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testPromptedBatchAfterReopeningMatchesNativeAndHTTP",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testRealGenerateSimilarAfterReopeningMatchesNativeAndHTTP",
+        "PhotoCraftAppTests.GenerativeUpscaleTests/testRealCoreMLProviderContractAndLearnedOutput",
+        "PhotoCraftAppTests.LocalGeneratedBackgroundTests/testRealBackgroundPropertiesAndHTTPUseSameSeed",
+        "PhotoCraftAppTests.LocalGeneratedImageReferenceTests/testRealReferenceNativeAndAuthenticatedHTTPProduceIdenticalPixels",
+        "PhotoCraftAppTests.LocalGeneratedImageTests/testRealLocalImageNativeAndHTTPMatchWithSameSeed",
+        "PhotoCraftAppTests.LocalPromptEditTests/testRealInstructionNativeAndHTTPMatchWithSameSeed",
+        "PhotoCraftAppTests.LocalReferenceFillTests/testRealReferenceFillMatchesEditorAndHTTPAtSameSeed",
+        "PhotoCraftAppTests.SaveOpacityResponsivenessTests/testOwned24And36MPMeasurementsUseExactWritablePolicy",
+        "PhotoCraftAppTests.SelectionOutlineResponsivenessTests/testOwned24And36MPContoursMatchFrozenTraversalAndRecordCPUCosts",
+        "PhotoCraftImagingTests.LocalGenerativeFillTests/testPinnedCoreMLModelGeneratesAnEditableFill"
+      ],
+      "interrupted": {},
+      "elapsedSeconds": 668.38,
+      "summarySHA256": "01bb71b2cddf3247615f274bdb1db6e61d62e7a10bc11a5d0fd17ff675d3860b",
+      "comparisonTo1019": {
+        "priorCounts": {
+          "passed": 6574,
+          "failed": 0,
+          "skipped": 16
+        },
+        "currentCounts": {
+          "passed": 6585,
+          "failed": 0,
+          "skipped": 16
+        },
+        "newTestsAdded": 11,
+        "newFailures": [],
+        "missingCases": []
+      }
+    }
+  },
+  "developmentProgress": {
+    "elapsed": "28d 14h 30m 00s",
+    "estimatedPhotoshop2026DesktopParityPercent": 57
+  },
+  "preview": {
+    "build": 1020,
+    "binaryBytes": 142299616,
+    "binarySHA256": "a6b4a33039986fe1dcbdc6df16c50a9d3dd779b02409d7a340f49255eb5dfcad",
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 102366804,
+    "archiveSHA256": "c37f5738f67afed3a85de8732922dc9f745813027d07ff80c385c02c664fc4b0",
+    "verifiedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "macOSMinimum": "14.0",
+    "signing": "ad hoc",
+    "offscreenLaunch": {
+      "arm64": "c03283c6123065adc94010979e79600539d8dd6eb6fb360e55d6671ae0961de8",
+      "x86_64": "526398117b21b8592c85b32f8343e7eb8f9e68c993467a42709e76508bd07e6e"
+    }
+  }
+}

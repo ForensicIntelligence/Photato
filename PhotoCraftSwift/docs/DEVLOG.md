@@ -1377,7 +1377,18 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1017 | 2026-12-07 | [Faster Exposure previews and measured HDR Clone Stamp](#dev-step-1017) |
 | 1018 | 2026-12-07 | [Preserve imported gradients and RGB16 Smart Object pixels](#dev-step-1018) |
 | 1019 | 2026-12-07 | [Repair Shape Blur, Lighting Effects, and PhotoCraft imports](#dev-step-1019) |
+| 1020 | 2026-12-08 | [Implement 17 Layer, Style, Edit, Selection, and View commands](#dev-step-1020) |
 <!-- history-index:end -->
+
+<a id="dev-step-1020"></a>
+
+## 2026-12-08 — Step 1020 — Implement 17 Layer, Style, Edit, Selection, and View commands
+
+Implemented 17 pending Photoshop 2026 command deltas end-to-end across Core/Imaging, native desktop menus and dialogs, and the authenticated Photato `/v1` Automation API (9 new commands bringing `AutomationCommand.definitions` from 310 to 319), while reconciling 6 already-bound menu commands in COMMAND_PARITY.csv (moving 23 commands from `pending` to `partial`: 494 partial, 163 pending out of 657).
+
+HiddenLayerDeletion.swift implements Layer > Delete > Hidden Layers (and `layers.deleteHidden`) to remove unlocked hidden layers and hidden-group descendants in one Undo step while retaining Background, locked layers, and at least one surviving layer. LayerStyleBatch.swift implements Layer > Layer Style > Hide All Effects / Show All Effects (`layerStyle.hideAllEffects`), Layer > Layer Style > Scale Effects (`layerStyle.scaleEffects`, 1–1000% with parameter clamping and validation), and File > Scripts > Flatten All Masks (`layers.flattenAllMasks`, reusing the qualified pixel-mask application engine). LayerRasterizeAll.swift implements Layer > Rasterize > All Layers (`layers.rasterizeAll`) and SelectionColorExpand.swift implements Select > Grow (contiguous 4-way flood) and Select > Similar (global channel-range expansion) across RGB8, RGB16, and RGB32 (`selection.grow`, `selection.similar`). Engine.swift adds `EditorSession.purgeUndo()` and `EditorSession.purgeHistories()`, and CommandDeltaControls.swift wires Edit > Toggle Last State (`Alt+Cmd+Z` and `F1`), Edit > Purge (`Clipboard`, `Histories`, `Video Cache`, `All`, plus `document.purge`), and View commands (`200%`, `Fit Layer(s) on Screen`, `Print Size`, and non-destructive `Flip Horizontal` with mirrored pointer/view coordinate mapping in CanvasViewport.swift and CanvasView.swift).
+
+CommandDeltaCoreTests.swift (5 tests), CommandDeltaImagingTests.swift (2 tests), and CommandDeltaWorkflowTests.swift (4 tests) verify all 17 commands, menu bindings, shortcuts, Undo/Redo, range validation, and HTTP API revision guards. The complete optimized Apple Silicon regression accounted for all 6,601 cases with **6,585 passed, 0 failed, 16 skipped, 0 missing, and 0 interruptions** in 668.4 seconds. The Universal build 1020 archive (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signature verification and offscreen workspace launches on Apple Silicon and under Rosetta. [Qualification](SOURCE_PUBLICATION_1020.md)
 
 <a id="dev-step-1019"></a>
 

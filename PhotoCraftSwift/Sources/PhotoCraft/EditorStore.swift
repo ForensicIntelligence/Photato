@@ -239,6 +239,8 @@ struct CanvasRenderRequest: Sendable {
     set { workspaceLibrary.layout.visibility = newValue }
   }
   var showRulers = false
+  var canvasFlippedHorizontal = false
+  var lastHistoryActionWasUndo = false
   var autoSelect = true
   var lastPixelStroke=PixelPaintSettings()
   var lastPixelFill=PixelPaintSettings()

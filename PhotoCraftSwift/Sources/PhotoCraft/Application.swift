@@ -205,6 +205,7 @@ import SwiftUI
     }
     if item.action == #selector(arrangeLayerStack(_:)) { return LayerStackOperation.allCases.first(where: { $0.title == item.title }).map { store?.canArrangeLayerStack($0) == true } ?? false }
     if item.action == #selector(deleteEmptyLayers) { return store?.canDeleteEmptyLayers == true }
+    if let result = validateCommandDeltaMenu(item) { return result }
     if item.action == #selector(exportLayersToFiles) { return store?.canExportLayerFiles == true }
     if item.action == #selector(exportPathsToIllustrator) { return canPresentIllustratorPathExport }
     if [#selector(export), #selector(exportLayerAssets), #selector(quickExportAssets), #selector(quickExportLayerAssets), #selector(exportPreferences)].contains(item.action) {
