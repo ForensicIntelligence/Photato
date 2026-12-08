@@ -1,8 +1,4 @@
-[Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-10.md)
-
-## December 7, 2026 · Faster RGB Exposure previews
-
-On the 1,200 × 1,200 Apple Silicon test, RGB16 Exposure composition dropped from 236 ms to 16 ms. Apple Silicon and Rosetta produced the same samples as the sequential renderer and matched 18 saved Photoshop controls. All 39 selected Apple Silicon tests passed. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-7-2026--speed-up-editable-exposure-previews)
+[Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-12.md) · [Next page](part-10.md)
 
 ## December 7, 2026 · Regression triage and Shape Blur
 
@@ -119,6 +115,12 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 ## December 3, 2026 beta follow-up
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md)
+
+## 2026-12-07 — Step 1019 — Repair Shape Blur, Lighting Effects, and PhotoCraft imports
+
+Shape Blur now matches the saved Photoshop triangle samples in RGB8 and RGB32. Lighting Effects preserves the two-pixel edge around a translated PhotoCraft Smart Object. Imported Angle gradients, adjustments, uncached Smart Objects, uncached PhotoCraft text (all 324,000 sample words across RGB8, RGB16, and RGB32), and all 357 uncached PhotoCraft Smart Filter programs (274,176 words) match their frozen source expectations bit for bit without modifying any fixture bytes or changing native Photoshop 2026 rendering. Historical Source13 paged composition parity also matches all 24 frozen stacks alongside current dense-versus-paged equality, and Clone Stamp and Focus match the historical Apple Silicon stroke references for encoded RGB32 surfaces.
+
+The final complete optimized Apple Silicon regression accounted for all 6,590 cases: **6,574 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions — resolving all 14 failures from build 1018 as well as the Workflow Guide menu-coordinate test. The Universal build 1019 archive (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict signature verification and offscreen workspace launches on Apple Silicon and under Rosetta. Build 1019 is on the `development` branch; `main` remains at stable build 1015. Estimated Photoshop 2026 desktop workflow parity remains 55%. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1019) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1019.md)
 
 ## 2026-12-07 — Step 1018 — Preserve imported gradients and RGB16 Smart Object pixels
 
@@ -1430,4 +1432,4 @@ All 775 selected optimized tests passed on Apple Silicon and translated Intel. B
 
 [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-904) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_904.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
-[Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-10.md)
+[Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-12.md) · [Next page](part-10.md)

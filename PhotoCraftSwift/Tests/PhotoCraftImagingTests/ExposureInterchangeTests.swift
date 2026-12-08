@@ -33,7 +33,7 @@ final class ExposureInterchangeTests: XCTestCase {
       let bytes=try fixture("exposure-\(bits).pcraft"),d=try PcraftImport.read(bytes)
       XCTAssertEqual(d.layers.count,2)
       var settings = ExposureAdjustment(exposure: 0.5, offset: 0.01, gammaCorrection: 1.2)
-      if bits != "f32" { settings.legacyPhotoCraftCurve = true }
+      settings.legacyPhotoCraftCurve = true
       XCTAssertEqual(d.layers[1].content, .adjustment(.classic(.exposure(settings))))
       XCTAssertEqual(try NativeArchive.decode(NativeArchive.encode(d)),d)
       let reference=try XCTUnwrap(JSONSerialization.jsonObject(with:fixture("expected-\(bits).json"))as?[String:Any])

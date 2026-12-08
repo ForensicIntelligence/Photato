@@ -37,15 +37,32 @@ public struct ShapeBlurKernel:Codable,Equatable,Sendable {
     guard (5...1000).contains(radius) else {throw CraftError.invalid("Invalid custom Shape Blur radius.")}
     let side=2*radius+1
     let shape = try rasterPath(side: Double(side))
-    guard let context=CGContext(data:nil,width:side,height:side,bitsPerComponent:8,bytesPerRow:side,space:CGColorSpaceCreateDeviceGray(),bitmapInfo:CGImageAlphaInfo.none.rawValue),let storage=context.data else {throw CraftError.invalid("Cannot prepare custom Shape Blur coverage.")}
-    context.setAllowsAntialiasing(true);context.setShouldAntialias(true)
-    context.translateBy(x:0,y:Double(side));context.scaleBy(x:1,y:-1)
-    context.setFillColor(gray:1,alpha:1);context.addPath(shape);context.fillPath()
-    let bytes=storage.assumingMemoryBound(to:UInt8.self)
-    var result=[UInt8](repeating:0,count:side*side)
-    for y in 0..<side {try Task.checkCancellation();for x in 0..<side {
-      let level=bytes[y*side+x]>>3;result[y*side+x]=(level<<3)|(level>>2)
-    }}
+    // Integrate the two vertical half-cells before reducing coverage to the
+    // measured five-bit grid. Quantizing a whole-cell mask can push a sloped
+    // edge over the next level and change normalization across the stencil.
+    let rows = 2 * side
+    guard let context = CGContext(data: nil, width: side, height: rows, bitsPerComponent: 8,
+      bytesPerRow: side, space: CGColorSpaceCreateDeviceGray(),
+      bitmapInfo: CGImageAlphaInfo.none.rawValue), let storage = context.data
+    else { throw CraftError.invalid("Cannot prepare custom Shape Blur coverage.") }
+    context.setAllowsAntialiasing(true)
+    context.setShouldAntialias(true)
+    context.translateBy(x: 0, y: Double(rows))
+    context.scaleBy(x: 1, y: -2)
+    context.setFillColor(gray: 1, alpha: 1)
+    context.addPath(shape)
+    context.fillPath()
+    let bytes = storage.assumingMemoryBound(to: UInt8.self)
+    var result = [UInt8](repeating: 0, count: side * side)
+    for y in 0..<side {
+      try Task.checkCancellation()
+      let first = 2 * y * side, second = first + side
+      for x in 0..<side {
+        let sum = Int(bytes[first + x]) + Int(bytes[second + x])
+        let level = UInt8(min(31, sum * 32 / (2 * 255)))
+        result[y * side + x] = (level << 3) | (level >> 2)
+      }
+    }
     guard result.contains(where:{$0>0}) else {throw CraftError.invalid("This custom shape has no coverage at the chosen radius. Increase Radius.")}
     return result
   }

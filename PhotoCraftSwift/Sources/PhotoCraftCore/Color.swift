@@ -56,16 +56,22 @@ public enum SRGBTransfer {
   static func roundedPower(_ base: Float, _ exponent: Float) -> Float {
     Float(pow(Double(base), Double(exponent)))
   }
-  public static func linear(_ value: Float) -> Float {
+  public static func linear(_ value: Float) -> Float { decode(value, power: roundedPower) }
+  public static func encoded(_ value: Float) -> Float { encode(value, power: roundedPower) }
+
+  @inline(__always)
+  private static func decode(_ value: Float, power: (Float, Float) -> Float) -> Float {
     if value == 0 || abs(value) == 1 { return value }
     let a = abs(value)
-    let v = a <= 0.04045 ? a / 12.92 : roundedPower((a + 0.055) / 1.055, 2.4)
+    let v = a <= 0.04045 ? a / 12.92 : power((a + 0.055) / 1.055, 2.4)
     return value < 0 ? -v : v
   }
-  public static func encoded(_ value: Float) -> Float {
+
+  @inline(__always)
+  private static func encode(_ value: Float, power: (Float, Float) -> Float) -> Float {
     if value == 0 || abs(value) == 1 { return value }
     let a = abs(value)
-    let v = a <= 0.0031308 ? a * 12.92 : 1.055 * roundedPower(a, 1 / 2.4) - 0.055
+    let v = a <= 0.0031308 ? a * 12.92 : 1.055 * power(a, 1 / 2.4) - 0.055
     return value < 0 ? -v : v
   }
   public static func linear(_ p: Pixel) -> Pixel {
@@ -73,6 +79,24 @@ public enum SRGBTransfer {
   }
   public static func encoded(_ p: Pixel) -> Pixel {
     Pixel(encoded(p.r), encoded(p.g), encoded(p.b), p.a)
+  }
+
+  /// Earlier RGB32 raster surfaces stored the encoded components. Their retouch
+  /// round trip used the platform Float32 transfer before native linear storage.
+  package static func legacyRetouchLinear(_ value: Float) -> Float {
+    decode(value, power: powf)
+  }
+
+  package static func legacyRetouchEncoded(_ value: Float) -> Float {
+    encode(value, power: powf)
+  }
+
+  package static func legacyRetouchLinear(_ p: Pixel) -> Pixel {
+    Pixel(decode(p.r, power: powf), decode(p.g, power: powf), decode(p.b, power: powf), p.a)
+  }
+
+  package static func legacyRetouchEncoded(_ p: Pixel) -> Pixel {
+    Pixel(encode(p.r, power: powf), encode(p.g, power: powf), encode(p.b, power: powf), p.a)
   }
 }
 
@@ -213,6 +237,28 @@ public enum BlendMode: String, CaseIterable, Codable, Sendable {
     if ab <= 0 { return Pixel(s.x, s.y, s.z, a) }
     let ao = a + ab * (1 - a)
     let c = ((1 - a) * ab * b.rgb + (1 - ab) * a * s + a * ab * blend) / ao
+    return Pixel(c.x, c.y, c.z, ao)
+  }
+
+  /// Historical Source13 composite path before the clear-backdrop shortcut was added.
+  package func legacySource13Composite(
+    backdrop b: Pixel, source s: Pixel, opacity: Float = 1, x: Int = 0, y: Int = 0
+  ) -> Pixel {
+    var a = unit(s.a * opacity)
+    if self == .dissolve {
+      var h =
+        UInt64(truncatingIfNeeded: x) &* 0x9e37_79b1_85eb_ca87 ^ UInt64(truncatingIfNeeded: y)
+        &* 0xc2b2_ae3d_27d4_eb4f
+      h ^= h >> 33
+      h &*= 0xff51_afd7_ed55_8ccd
+      h ^= h >> 33
+      a = Float(h & 0xffffff) / 16_777_216 < a ? 1 : 0
+    }
+    if a <= 0 { return b }
+    let ab = unit(b.a)
+    let ao = a + ab * (1 - a)
+    let blend = rgb(b.rgb, s.rgb)
+    let c = ((1 - a) * ab * b.rgb + (1 - ab) * a * s.rgb + a * ab * blend) / ao
     return Pixel(c.x, c.y, c.z, ao)
   }
 }

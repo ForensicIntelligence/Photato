@@ -8,17 +8,20 @@ final class GroupRenderCache {
   let facts: CompositionFacts?
   let disabledTransitions: Set<UUID>
   let knockoutActive: Bool
-  func suppressing(_ id:UUID)->GroupRenderCache {GroupRenderCache(inputTarget:inputTarget,region:region,video:video,disabledTransitions:disabledTransitions.union([id]),facts:facts,knockoutActive:knockoutActive)}
-  func fullCanvas()->GroupRenderCache {GroupRenderCache(inputTarget:inputTarget,video:video,disabledTransitions:disabledTransitions,facts:facts,knockoutActive:knockoutActive)}
+  let historicalSource13: Bool
+  func suppressing(_ id:UUID)->GroupRenderCache {GroupRenderCache(inputTarget:inputTarget,region:region,video:video,disabledTransitions:disabledTransitions.union([id]),facts:facts,knockoutActive:knockoutActive,historicalSource13:historicalSource13)}
+  func fullCanvas()->GroupRenderCache {GroupRenderCache(inputTarget:inputTarget,video:video,disabledTransitions:disabledTransitions,facts:facts,knockoutActive:knockoutActive,historicalSource13:historicalSource13)}
   func window(_ bounds: IntRect) -> GroupRenderCache {
     if region == bounds { return self }
     return GroupRenderCache(inputTarget: inputTarget, region: bounds, video: video,
-      disabledTransitions: disabledTransitions, facts: facts, knockoutActive: knockoutActive)
+      disabledTransitions: disabledTransitions, facts: facts, knockoutActive: knockoutActive,
+      historicalSource13: historicalSource13)
   }
   func crossfade(from id:UUID)->VideoTransitionRenderContext.Active? {video?.active.first{$0.transition.kind == .crossFade && $0.transition.previousLayerID==id && !disabledTransitions.contains($0.transition.id)}}
   func fade(on id:UUID)->VideoTransitionRenderContext.Active? {video?.active.first{$0.transition.kind != .crossFade && $0.transition.layerID==id && !disabledTransitions.contains($0.transition.id)}}
-  init(inputTarget: UUID? = nil, region: IntRect? = nil, video:VideoTransitionRenderContext?=nil, disabledTransitions:Set<UUID>=[],facts:CompositionFacts?=nil,knockoutActive:Bool=false) {
+  init(inputTarget: UUID? = nil, region: IntRect? = nil, video:VideoTransitionRenderContext?=nil, disabledTransitions:Set<UUID>=[],facts:CompositionFacts?=nil,knockoutActive:Bool=false,historicalSource13:Bool=false) {
     self.knockoutActive = knockoutActive
+    self.historicalSource13 = historicalSource13
     self.inputTarget = inputTarget
     self.region = region;self.video=video;self.disabledTransitions=disabledTransitions;self.facts=facts
   }
@@ -133,33 +136,54 @@ extension Renderer {
         full.maskProperties = nil
         full.vectorMask = nil
         var adjusted = try compositeFlat(
-          [full], in: d, over: output, inputTarget: cache.inputTarget, region: cache.region, facts:cache.facts)
+          [full], in: d, over: output, inputTarget: cache.inputTarget, region: cache.region, facts:cache.facts,
+          allowIntegerNormalRaster: !cache.historicalSource13, historicalSource13: cache.historicalSource13)
         adjusted = try compositeClips(clips, onto: adjusted, in: d, cache: cache)
         output = try mixGroup(before: output, after: adjusted, layer: base, in: d, region: region, facts:cache.facts)
       } else if clips.isEmpty && !base.isGroup {
         output = try compositeFlat(
           [base], in: d, over: output, inputTarget: cache.inputTarget, region: cache.region, facts: cache.facts,
-          promotesRGB16Opacity: true)
+          promotesRGB16Opacity: !cache.historicalSource13,
+          allowIntegerNormalRaster: !cache.historicalSource13, historicalSource13: cache.historicalSource13)
       } else {
         let source = try isolatedContent(base, in: d, cache: cache)
         if base.clipsBlendAsGroup {
           let clipped = try compositeClips(clips, onto: source, in: d, cache: cache)
-          output = try blendCanvas(clipped, over: output, layer: base, in: d, region: region)
+          output = try blendCanvas(clipped, over: output, layer: base, in: d, region: region,
+            historicalSource13: cache.historicalSource13)
         } else {
           var preblended = source
-          try preblended.mapPixels(in: region) { x, y, p in
-            var opaque = p
-            opaque.a = 1
-            var blended = compositePixel(
-              base.blendMode, backdrop: output.pixel(x: x, y: y), source: opaque,
-              opacity: 1, depth: d.depth, x: x, y: y)
-            blended.a = p.a
-            return blended
+          if cache.historicalSource13 && d.depth == .f32 {
+            for y in region.y..<region.y + region.height {
+              try Task.checkCancellation()
+              for x in region.x..<region.x + region.width {
+                let raw = preblended.linearPixel(x: x, y: y)
+                var opaque = SRGBTransfer.legacyRetouchEncoded(raw)
+                opaque.a = 1
+                var blended = compositePixel(
+                  base.blendMode,
+                  backdrop: SRGBTransfer.legacyRetouchEncoded(output.linearPixel(x: x, y: y)),
+                  source: opaque, opacity: 1, depth: d.depth, x: x, y: y, historicalSource13: true)
+                blended.a = raw.a
+                preblended.setLinearPixel(x: x, y: y, SRGBTransfer.legacyRetouchLinear(blended))
+              }
+            }
+          } else {
+            try preblended.mapPixels(in: region) { x, y, p in
+              var opaque = p
+              opaque.a = 1
+              var blended = compositePixel(
+                base.blendMode, backdrop: output.pixel(x: x, y: y), source: opaque,
+                opacity: 1, depth: d.depth, x: x, y: y, historicalSource13: cache.historicalSource13)
+              blended.a = p.a
+              return blended
+            }
           }
           let clipped = try compositeClips(clips, onto: preblended, in: d, cache: cache)
           var normal = base
           normal.blendMode = .normal
-          output = try blendCanvas(clipped, over: output, layer: normal, in: d, region: region)
+          output = try blendCanvas(clipped, over: output, layer: normal, in: d, region: region,
+            historicalSource13: cache.historicalSource13)
         }
       }
       if let fade=cache.fade(on:base.id) {output=try fadeTransition(fade,layer:base,clips:clips,before:transitionBackdrop,after:output,in:d,cache:cache)}
@@ -232,8 +256,9 @@ extension Renderer {
     source.blendMode = .normal
     return try compositeFlat(
       [source], in: d, over: emptyCanvas(d), inputTarget: cache.inputTarget, region: cache.region,
-      facts: cache.facts, promotesRGB16Opacity: promotesRGB16Opacity,
-      allowIntegerNormalRaster: allowIntegerNormalRaster)
+      facts: cache.facts, promotesRGB16Opacity: promotesRGB16Opacity && !cache.historicalSource13,
+      allowIntegerNormalRaster: allowIntegerNormalRaster && !cache.historicalSource13,
+      historicalSource13: cache.historicalSource13)
   }
   static func compositeClips(
     _ clips: [Layer], onto base: Surface, in d: CraftDocument, cache: GroupRenderCache,
@@ -330,7 +355,8 @@ extension Renderer {
             b.a = 1
             var p = compositeLinearPixel(
               clip.blendMode, backdrop: b,
-              source: source.linearPixel(x: x, y: y), opacity: clip.opacity, x: x, y: y)
+              source: source.linearPixel(x: x, y: y), opacity: clip.opacity, x: x, y: y,
+              historicalSource13: cache.historicalSource13)
             p.a = alpha
             result.setLinearPixel(x: x, y: y, p)
             continue
@@ -341,7 +367,8 @@ extension Renderer {
           b.a = 1
           var p = compositePixel(
             clip.blendMode, backdrop: b, source: source.pixel(x: x, y: y),
-            opacity: clip.opacity, depth: d.depth, x: x, y: y)
+            opacity: clip.opacity, depth: d.depth, x: x, y: y,
+            historicalSource13: cache.historicalSource13)
           p.a = alpha
           result.setPixel(x: x, y: y, p)
         }
@@ -350,7 +377,8 @@ extension Renderer {
     return result
   }
   static func blendCanvas(
-    _ source: Surface, over backdrop: Surface, layer: Layer, in d: CraftDocument, region: IntRect
+    _ source: Surface, over backdrop: Surface, layer: Layer, in d: CraftDocument, region: IntRect,
+    historicalSource13: Bool = false
   ) throws -> Surface {
     var result = backdrop
     for y in region.y..<region.y + region.height {
@@ -363,7 +391,8 @@ extension Renderer {
             x: x, y: y,
             compositeLinearPixel(
               layer.blendMode, backdrop: backdrop.linearPixel(x: x, y: y),
-              source: p, opacity: layer.opacity, x: x, y: y))
+              source: p, opacity: layer.opacity, x: x, y: y,
+              historicalSource13: historicalSource13))
           continue
         }
         let p = source.pixel(x: x, y: y)
@@ -372,7 +401,8 @@ extension Renderer {
           x: x, y: y,
           compositePixel(
             layer.blendMode, backdrop: backdrop.pixel(x: x, y: y),
-            source: p, opacity: layer.opacity, depth: d.depth, x: x, y: y))
+            source: p, opacity: layer.opacity, depth: d.depth, x: x, y: y,
+            historicalSource13: historicalSource13))
       }
     }
     return result

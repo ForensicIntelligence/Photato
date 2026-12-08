@@ -5,6 +5,34 @@ import PhotoCraftCore
 /// Separate from native Photoshop adjustment paths: source blending always uses
 /// b + (a-b)*coverage, then the document's original whole-level RGBA grid.
 enum SourceAdjustmentComposition {
+  static func originalSettings(for adjustment: Adjustment) -> SourceAdjustment? {
+    switch adjustment {
+    case .source(let settings):
+      return settings
+    case .classic(let settings):
+      guard settings.kind == .exposure, let exposure = settings.exposureSettings,
+        exposure.legacyPhotoCraftCurve == true else { return nil }
+      return SourceAdjustment(.exposure, parameters: [
+        "exposure": exposure.exposure, "offset": exposure.offset, "gamma": exposure.gammaCorrection,
+      ])
+    default:
+      return nil
+    }
+  }
+
+  /// PhotoCraft's Normal blend multiplies by the rounded Float32 reciprocal.
+  /// Preserve that operation order for the input to an imported adjustment.
+  static func normalComposite(backdrop: Pixel, source: Pixel, opacity: Float) -> Pixel {
+    let alpha = source.a * opacity
+    guard alpha > 0 else { return backdrop }
+    let retained = backdrop.a * (1 - alpha)
+    let total = alpha + retained
+    let premultiplied = backdrop.rgb * retained + source.rgb * alpha
+    let reciprocal = 1 / total
+    let rgb = reciprocal.isFinite ? premultiplied * reciprocal : premultiplied / total
+    return Pixel(rgb.x, rgb.y, rgb.z, total)
+  }
+
   static func composite(_ settings:SourceAdjustment,layer:Layer,document:CraftDocument,over input:Surface,region:IntRect,mask:LayerMaskSampler?)throws->Surface {
     let transfer=try SourceAdjustmentTransfer(settings,depth:document.depth)
     var output=input

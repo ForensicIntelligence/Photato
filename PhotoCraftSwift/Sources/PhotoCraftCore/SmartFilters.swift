@@ -100,7 +100,8 @@ public enum SmartFilterEngine {
       if let source=item.filter.distortion?.source,source.map==nil,stack != document.layers[i].smartFilters,stack?.enabled==true,item.enabled,item.opacity>0,layer.pristineSmartAppearance?.pixels==nil{throw CraftError.invalid("Bind the original displacement map before changing this active Smart Filter.")}
 
       if let settings=item.filter.lensBlur {
-        if stack?.enabled==true && item.enabled && item.opacity>0 && layer.pristineSmartAppearance?.pixels==nil {
+        if stack?.enabled==true && item.enabled && item.opacity>0 && layer.pristineSmartAppearance?.pixels==nil
+          && !OriginalSmartRendering.supportsLensBlur(layer, settings: settings, in: document) {
           try settings.validateSources(layer:layer,document:document)
         }else{try settings.validateStoredSources(layer:layer,document:document)}
       }
@@ -146,6 +147,9 @@ public enum SmartFilterEngine {
     guard layer.smartObject != nil else { return layer }
     if let original=try layer.originalSmartAppearanceLayer(){return original}
     if try layer.linkedSmartObjectPreview() != nil {var cached=layer;cached.smartObject=nil;cached.smartFilters=nil;return cached}
+    if sourceSamples == nil, let original = try OriginalSmartRendering.render(layer, in: document) {
+      return try resolvedRaster(layer, pixels: original.pixels, bounds: original.bounds)
+    }
     var layer = try WarpRaster.baked(layer, in: document, samples: sourceSamples)
     guard let stack = layer.smartFilters else { layer.smartObject = nil; layer.importedSmartAppearance=nil; return layer }
     try stack.validate()
@@ -154,10 +158,23 @@ public enum SmartFilterEngine {
     let paged=forcePaged || bounds.width>RasterFilterEngine.maximumPixels/bounds.height
     let base = paged ? try PagedSmartFilterStorage.placed(source,transform:layer.coordinateTransform,bounds:bounds)
       : try RasterGeometry.render(source, transform: layer.coordinateTransform, bounds: bounds, method: .bicubic, clampEdges: true)
-    let rendered = try renderStack(stack, on: layer, in: document, base: base, bounds: bounds, paged: paged)
+    let placement = stack.filters.contains { $0.enabled && $0.opacity > 0 && $0.filter.lighting != nil }
+      ? try placedSourceBounds(layer, source: source) : nil
+    let rendered = try renderStack(stack, on: layer, in: document, base: base, bounds: bounds,
+      paged: paged, placedBounds: placement)
+    return try resolvedRaster(layer, pixels: rendered.pixels, bounds: rendered.bounds)
+  }
+
+  private static func resolvedRaster(_ layer: Layer, pixels: Surface, bounds: IntRect) throws -> Layer {
     var result = layer
-    result.content = .raster(rendered.pixels); result.x = rendered.bounds.x; result.y = rendered.bounds.y; result.affine = nil
-    result.smartObject = nil; result.smartFilters = nil
+    result.content = .raster(pixels)
+    result.x = bounds.x
+    result.y = bounds.y
+    result.affine = nil
+    result.warp = nil
+    result.sourceProjection = nil
+    result.smartObject = nil
+    result.smartFilters = nil
     result.importedSmartAppearance = nil
     if layer.mask != nil {
       result.maskProperties = layer.effectiveMaskProperties
@@ -242,7 +259,8 @@ public enum SmartFilterEngine {
 
   private static func renderStack(_ stack: SmartFilterStack, on layer: Layer, in document: CraftDocument,
     base source: Surface, bounds extent: IntRect, paged: Bool,
-    startingWith prefix: Surface? = nil) throws -> (pixels: Surface, bounds: IntRect) {
+    startingWith prefix: Surface? = nil, placedBounds: IntRect? = nil
+  ) throws -> (pixels: Surface, bounds: IntRect) {
     var base = source, bounds = extent
     var x = bounds.x, y = bounds.y
     var current = prefix ?? base
@@ -268,7 +286,10 @@ public enum SmartFilterEngine {
           guard document.colorMode == .rgb,document.inkMode==nil,document.restrictedMode==nil else{throw CraftError.unsupported("Lighting Effects requires an RGB image target.")}
           try settings.validateReferences(in:document)
           let texture=settings.textureChannelID.flatMap{id in document.alphaChannels?.first{$0.id==id}?.pixels}
-          filtered=try LightingEngine.render(current,settings:settings,referenceBounds:IntRect(x:0,y:0,width:document.width,height:document.height),pixelToDocument:.translation(Double(x),Double(y)),texture:texture)
+          filtered = try LightingEngine.render(current, settings: settings,
+            referenceBounds: IntRect(x: 0, y: 0, width: document.width, height: document.height),
+            pixelToDocument: .translation(Double(x), Double(y)), texture: texture,
+            placedBounds: placedBounds)
         } else if let settings=item.filter.relight {
           guard document.colorMode == .rgb,document.inkMode==nil,document.restrictedMode==nil else{throw CraftError.unsupported("Relight currently supports RGB editing.")}
           filtered=try RelightEngine.render(current,settings:settings,canvasWidth:document.width,canvasHeight:document.height)
@@ -361,6 +382,14 @@ public enum SmartFilterEngine {
       extraSources: pointwise ? [mask] : [], implicitOperation: implicit, operation: applySample)
   }
 
+  private static func placedSourceBounds(_ layer: Layer, source: Surface) throws -> IntRect {
+    if let projection = layer.sourceProjection {
+      return try projection.followed(by: layer.coordinateTransform)
+        .bounds(width: source.width, height: source.height)
+    }
+    return try layer.coordinateTransform.bounds(width: source.width, height: source.height)
+  }
+
   public static func renderBounds(_ layer: Layer, in document: CraftDocument) throws -> IntRect {
     try renderBounds(layer, in: document, allowPagedRaster: false)
   }
@@ -368,7 +397,7 @@ public enum SmartFilterEngine {
   static func renderBounds(_ layer: Layer, in document: CraftDocument, allowPagedRaster: Bool) throws -> IntRect {
     if let cached=try layer.originalSmartAppearanceLayer(),case .raster(let pixels)=cached.content{return try cached.coordinateTransform.bounds(width:pixels.width,height:pixels.height)}
     guard case .raster(let source) = layer.content else { throw CraftError.invalid("Missing Smart Object source pixels.") }
-    let placed = try layer.sourceProjection.map{try $0.followed(by:layer.coordinateTransform).bounds(width:source.width,height:source.height)} ?? layer.coordinateTransform.bounds(width: source.width, height: source.height)
+    let placed = try placedSourceBounds(layer, source: source)
     let x = min(0, placed.x), y = min(0, placed.y)
     let bounds = IntRect(x: x, y: y, width: max(document.width, placed.x + placed.width) - x,
       height: max(document.height, placed.y + placed.height) - y)

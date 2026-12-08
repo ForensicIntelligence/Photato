@@ -29,13 +29,30 @@ enum PcraftFilterBlurGallery {
     try s.validate();var f=RasterFilter(.blurGallery);f.gallery=s;return f
   }
   private static func explicitPin(_ node:PcraftNode,mode:BlurGallerySettings.Mode)throws->BlurGallerySettings.Pin {
-    let keys=mode == .field ? "x y blur":mode == .iris ? "x y radius_x radius_y angle roundness feather blur":"x y radius_x radius_y angle blur_angle"
-    try node.keys(keys);for key in keys.split(separator:" "){_ = try node.field(String(key))}
-    var pin=BlurGallerySettings.Pin();pin.x=Double(try node.field("x").float());pin.y=Double(try node.field("y").float())
-    if mode == .field || mode == .iris{pin.blur=Double(try node.field("blur").float())}
-    if mode != .field{pin.radiusX=Double(try node.field("radius_x").float());pin.radiusY=Double(try node.field("radius_y").float());pin.angle=Double(try node.field("angle").float())}
-    if mode == .iris{pin.roundness=Double(try node.field("roundness").float());pin.feather=Double(try node.field("feather").float())}
-    if mode == .spin{pin.blurAngle=Double(try node.field("blur_angle").float());pin.feather=0.85}
+    let keys=mode == .field ? "x y blur":mode == .iris ? "x y radius_x radius_y radiusX radiusY angle roundness feather blur":"x y radius_x radius_y radiusX radiusY angle blur_angle blurAngle"
+    try node.keys(keys)
+    var pin=BlurGallerySettings.Pin()
+    if mode == .spin { pin.radiusX = 0.3; pin.radiusY = 0.3; pin.feather = 0.85 }
+    if let v=node.optional("x"){pin.x=Double(try v.float())}
+    if let v=node.optional("y"){pin.y=Double(try v.float())}
+    if mode == .field || mode == .iris, let v=node.optional("blur"){pin.blur=Double(try v.float())}
+    if mode != .field {
+      // Original Rust IrisPin/SpinPin deserialize with #[serde(rename_all = "camelCase", default)],
+      // so snake_case radius_x/radius_y/blur_angle keys are validated for schema but retain defaults.
+      if let v=node.optional("radius_x"){_ = try v.float()}
+      if let v=node.optional("radius_y"){_ = try v.float()}
+      if let v=node.optional("radiusX"){pin.radiusX=Double(try v.float())}
+      if let v=node.optional("radiusY"){pin.radiusY=Double(try v.float())}
+      if let v=node.optional("angle"){pin.angle=Double(try v.float())}
+    }
+    if mode == .iris {
+      if let v=node.optional("roundness"){pin.roundness=Double(try v.float())}
+      if let v=node.optional("feather"){pin.feather=Double(try v.float())}
+    }
+    if mode == .spin {
+      if let v=node.optional("blur_angle"){_ = try v.float()}
+      if let v=node.optional("blurAngle"){pin.blurAngle=Double(try v.float())}
+    }
     return pin
   }
 }

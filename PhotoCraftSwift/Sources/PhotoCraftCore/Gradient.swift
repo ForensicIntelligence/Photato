@@ -219,6 +219,9 @@ public struct GradientRamp: Sendable {
     return low
   }
   public func sample(_ t: Float) -> Pixel {
+    sample(t, legacyPower: false)
+  }
+  package func sample(_ t: Float, legacyPower: Bool) -> Pixel {
     guard t.isFinite else { return .clear }
     let t = unit(t)
     if method == .stripes {
@@ -227,7 +230,7 @@ public struct GradientRamp: Sendable {
       return Pixel(rgb.x, rgb.y, rgb.z, alpha)
     }
     let rgb = Self.outOfSpace(Self.sample(colors, t: t, smoothness: smoothness,
-      interpolateFinalStop: interpolateFinalStop), method: method)
+      interpolateFinalStop: interpolateFinalStop), method: method, legacyPower: legacyPower)
     let alpha = opacity.isEmpty ? 1 : unit(Self.sample(opacity, t: t, smoothness: smoothness,
       interpolateFinalStop: interpolateFinalStop).x)
     return Pixel(rgb.x, rgb.y, rgb.z, alpha)
@@ -308,8 +311,11 @@ public struct GradientRamp: Sendable {
   static func linear(_ c: Float) -> Float {
     c <= 0.04045 ? c / 12.92 : SRGBTransfer.roundedPower((c + 0.055) / 1.055, 2.4)
   }
-  static func encoded(_ c: Float) -> Float {
+  static func encoded(_ c: Float, legacyPower: Bool = false) -> Float {
     let c = unit(c)
+    if legacyPower {
+      return c <= 0.0031308 ? 12.92 * c : 1.055 * powf(c, 1 / 2.4) - 0.055
+    }
     return c <= 0.0031308 ? 12.92 * c : 1.055 * SRGBTransfer.roundedPower(c, 1 / 2.4) - 0.055
   }
   static func intoSpace(_ p: SIMD3<Float>, method: GradientMethod) -> SIMD3<Float> {
@@ -326,19 +332,19 @@ public struct GradientRamp: Sendable {
       1.9779985 * l - 2.4285922 * m + 0.4505937 * s,
       0.025904037 * l + 0.78277177 * m - 0.80867577 * s)
   }
-  static func outOfSpace(_ p: SIMD3<Float>, method: GradientMethod) -> SIMD3<Float> {
+  static func outOfSpace(_ p: SIMD3<Float>, method: GradientMethod, legacyPower: Bool = false) -> SIMD3<Float> {
     if method == .classic || method == .stripes {
       return SIMD3(unit(p.x), unit(p.y), unit(p.z))
     }
-    if method == .linear { return SIMD3(encoded(p.x), encoded(p.y), encoded(p.z)) }
+    if method == .linear { return SIMD3(encoded(p.x, legacyPower: legacyPower), encoded(p.y, legacyPower: legacyPower), encoded(p.z, legacyPower: legacyPower)) }
     func cube(_ v: Float) -> Float { v * v * v }
     let l = cube(p.x + 0.39633778 * p.y + 0.21580376 * p.z)
     let m = cube(p.x - 0.105561346 * p.y - 0.06385417 * p.z)
     let s = cube(p.x - 0.08948418 * p.y - 1.2914855 * p.z)
     return SIMD3(
-      encoded(4.0767417 * l - 3.3077116 * m + 0.23096994 * s),
-      encoded(-1.268438 * l + 2.6097574 * m - 0.34131938 * s),
-      encoded(-0.0041960863 * l - 0.7034186 * m + 1.7076147 * s))
+      encoded(4.0767417 * l - 3.3077116 * m + 0.23096994 * s, legacyPower: legacyPower),
+      encoded(-1.268438 * l + 2.6097574 * m - 0.34131938 * s, legacyPower: legacyPower),
+      encoded(-0.0041960863 * l - 0.7034186 * m + 1.7076147 * s, legacyPower: legacyPower))
   }
   public static func dither(_ pixel: Pixel, x: Int, y: Int) -> Pixel {
     var hash =

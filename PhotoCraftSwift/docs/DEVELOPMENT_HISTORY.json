@@ -12400,6 +12400,13 @@
       "link": "DEVLOG.md#dev-step-1018",
       "section_sha256": "6cbc2671063266193e339f4376c35509ad5d7ff0c50f028cbb5fb3d0bea865f8",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1019",
+      "title": "2026-12-07 \u2014 Step 1019 \u2014 Repair Shape Blur, Lighting Effects, and PhotoCraft imports",
+      "link": "DEVLOG.md#dev-step-1019",
+      "section_sha256": "d6ca4c3380a9a024518004452bba0a385d58e493182e5f7a81e4384e11b72b81",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -15270,6 +15277,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/classic-detail-oracle-comparisons/8CEA0A59-A4A6-4637-96BA-B7F422DD346C.json",
+      "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
+      "bytes": 4394,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/classic-detail-oracle-comparisons/8E3D6F96-8C5D-494C-8AC1-D3A21F0E7EF3.json",
+      "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
+      "bytes": 4394,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/classic-detail-oracle-comparisons/9FB7B412-5D7D-4242-87A0-20F16E62836C.json",
       "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
       "bytes": 4394,
@@ -15277,6 +15296,12 @@
     },
     {
       "path": "artifacts/classic-detail-oracle-comparisons/A0ECF9CB-970C-439D-A1F1-B89A0AD982BD.json",
+      "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
+      "bytes": 4394,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/classic-detail-oracle-comparisons/BB8F0CAB-54B3-4478-8963-DAAF2267CF8C.json",
       "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
       "bytes": 4394,
       "rolling_current_snapshot": false
@@ -15294,6 +15319,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/classic-detail-oracle-comparisons/D7CBAFD9-F263-4B81-9EAB-AC6E7BF78979.json",
+      "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
+      "bytes": 4394,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/classic-detail-oracle-comparisons/DB74F592-9057-4E0E-B61F-8EFC58D73D93.json",
       "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
       "bytes": 4394,
@@ -15301,6 +15332,18 @@
     },
     {
       "path": "artifacts/classic-detail-oracle-comparisons/E1D561A7-42B0-4FCE-94FF-BD7DA8A24F8E.json",
+      "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
+      "bytes": 4394,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/classic-detail-oracle-comparisons/EDC0142A-8A13-4658-B865-39C05C491BE7.json",
+      "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
+      "bytes": 4394,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/classic-detail-oracle-comparisons/F2D9B416-36CD-4C5F-87A0-ED3EEA50DB00.json",
       "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
       "bytes": 4394,
       "rolling_current_snapshot": false
@@ -15372,6 +15415,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/gallery-oracle-comparisons/5C920F03-CBAB-402C-B781-8387A8F7CB1F.json",
+      "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
+      "bytes": 5678,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/gallery-oracle-comparisons/6D8247CA-9978-4C57-811F-529E0F981AF1.json",
+      "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
+      "bytes": 5678,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/gallery-oracle-comparisons/844EC73F-67FE-4C64-9D6A-D0E655B695D7.json",
       "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
       "bytes": 5678,
@@ -15414,7 +15469,31 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/gallery-oracle-comparisons/B8D5816E-DFD0-40F6-9F3A-EE0DC1F2D797.json",
+      "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
+      "bytes": 5678,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/gallery-oracle-comparisons/C9CB9684-A421-4140-AD58-302FF9181B0B.json",
+      "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
+      "bytes": 5678,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/gallery-oracle-comparisons/DF2A3E87-74AD-4ADF-8B3A-D4C2C1162505.json",
+      "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
+      "bytes": 5678,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/gallery-oracle-comparisons/F0923899-8BD2-45BA-AAA6-EF9C228055B4.json",
+      "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
+      "bytes": 5678,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/gallery-oracle-comparisons/F14B8579-5E26-42C0-8069-36E1FC1787DC.json",
       "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
       "bytes": 5678,
       "rolling_current_snapshot": false
@@ -15463,7 +15542,7 @@
     },
     {
       "path": "artifacts/layer-layout-512-layers.json",
-      "sha256": "fd0b0f2c350addad0553fd7c08fc81ba33fcf3f36f80ec1964faa11acfe9c6a8",
+      "sha256": "5e5d9b5d7667d4cf77c9fd31ae12366b2b3c460253dee060f8b9bd08b6864055",
       "bytes": 190,
       "rolling_current_snapshot": false
     },
@@ -15492,6 +15571,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/other-video-oracle-comparisons/24097929-CB3D-4112-A9C6-4F35AD5F4006.json",
+      "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
+      "bytes": 4528,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/other-video-oracle-comparisons/262BEA7D-4098-4E65-AEAB-6DFCBF60568B.json",
       "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
       "bytes": 4528,
@@ -15505,6 +15590,18 @@
     },
     {
       "path": "artifacts/other-video-oracle-comparisons/2CFB37EA-30A9-49BE-A458-5663482487D5.json",
+      "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
+      "bytes": 4528,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/other-video-oracle-comparisons/37FF27FC-D0B1-4435-8F6C-86D678E25A50.json",
+      "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
+      "bytes": 4528,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/other-video-oracle-comparisons/411C0F72-98F7-499D-955B-E21B8B6A603A.json",
       "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
       "bytes": 4528,
       "rolling_current_snapshot": false
@@ -15534,6 +15631,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/other-video-oracle-comparisons/5E77EE9B-3BBA-4E22-9349-833275DD6807.json",
+      "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
+      "bytes": 4528,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/other-video-oracle-comparisons/6537B131-452E-4335-9E87-3810906C8221.json",
       "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
       "bytes": 4528,
@@ -15541,6 +15644,12 @@
     },
     {
       "path": "artifacts/other-video-oracle-comparisons/72853118-4F6F-47FD-8ECF-38D29C373103.json",
+      "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
+      "bytes": 4528,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/other-video-oracle-comparisons/8138CE29-F53C-4365-9125-917C533017E4.json",
       "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
       "bytes": 4528,
       "rolling_current_snapshot": false
@@ -15559,6 +15668,12 @@
     },
     {
       "path": "artifacts/other-video-oracle-comparisons/ABE06C9A-7D9F-4D55-A6A5-7B8B8636B294.json",
+      "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
+      "bytes": 4528,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/other-video-oracle-comparisons/C72AA2E3-4908-4440-8D19-76547DBB3095.json",
       "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
       "bytes": 4528,
       "rolling_current_snapshot": false
@@ -15594,7 +15709,25 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/pixelate-oracle-comparisons/0514DCCA-60C7-49C4-ADA9-F434B1800D92.json",
+      "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
+      "bytes": 1861,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/pixelate-oracle-comparisons/0A2AC089-2FF5-4580-87F8-1B4357310BAA.json",
+      "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
+      "bytes": 1861,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/pixelate-oracle-comparisons/1BA3D07F-CC1A-493D-83C0-0092305F9F01.json",
+      "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
+      "bytes": 1861,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/pixelate-oracle-comparisons/355AF4B6-8001-4FE3-95D1-38503627402B.json",
       "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
       "bytes": 1861,
       "rolling_current_snapshot": false
@@ -15654,6 +15787,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/pixelate-oracle-comparisons/998F36FB-D4A0-410E-A063-385081E33AB2.json",
+      "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
+      "bytes": 1861,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/pixelate-oracle-comparisons/A40AFD9C-7ED5-43C1-B87D-0857D7FC592A.json",
       "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
       "bytes": 1861,
@@ -15666,6 +15805,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/pixelate-oracle-comparisons/B301CFFA-0DDE-4578-BD89-5FEBCF02D7A5.json",
+      "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
+      "bytes": 1861,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/pixelate-oracle-comparisons/B75968AF-CF2E-45EF-8B19-2996D9F785E5.json",
       "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
       "bytes": 1861,
@@ -15673,6 +15818,12 @@
     },
     {
       "path": "artifacts/pixelate-oracle-comparisons/D06E1E9C-E057-4DDE-AC7E-D6A109F6EF2A.json",
+      "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
+      "bytes": 1861,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/pixelate-oracle-comparisons/D4866B56-29F9-489F-AD7E-A0F21B7C7C35.json",
       "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
       "bytes": 1861,
       "rolling_current_snapshot": false
@@ -15750,7 +15901,25 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/procedural-oracle-comparisons/A2F3616D-FD18-4871-B387-91B2EFD64228.json",
+      "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
+      "bytes": 6770,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/procedural-oracle-comparisons/B1104A23-A4FF-4136-99C9-2A80AEC05970.json",
+      "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
+      "bytes": 6770,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/procedural-oracle-comparisons/B1F87DFE-4FCA-4D31-9523-DCE0F3CE4AA1.json",
+      "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
+      "bytes": 6770,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/procedural-oracle-comparisons/B58104C8-5846-420A-B963-117B0CAC2FEF.json",
       "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
       "bytes": 6770,
       "rolling_current_snapshot": false
@@ -15768,6 +15937,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/procedural-oracle-comparisons/BE36B932-E6A0-4274-AC9B-16E6456089A9.json",
+      "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
+      "bytes": 6770,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/procedural-oracle-comparisons/BF79E520-732B-4739-8A34-3584278A30EE.json",
       "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
       "bytes": 6770,
@@ -15775,6 +15950,18 @@
     },
     {
       "path": "artifacts/procedural-oracle-comparisons/CA1CA49B-39CE-45EA-B2A3-DEB4C7E8BCDA.json",
+      "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
+      "bytes": 6770,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/procedural-oracle-comparisons/DB829B73-68FD-4CE2-AC37-732CA2EF29B3.json",
+      "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
+      "bytes": 6770,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/procedural-oracle-comparisons/DD7EB311-8088-46A8-AC7B-261C56CA62E3.json",
       "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
       "bytes": 6770,
       "rolling_current_snapshot": false
@@ -15792,6 +15979,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/render-oracle-comparisons/0E131C4F-814B-4E59-987B-B3726D3601AC.json",
+      "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
+      "bytes": 1234,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/render-oracle-comparisons/27BEA896-6F9D-4B01-9EB8-4337E4DFE41E.json",
       "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
       "bytes": 1234,
@@ -15799,6 +15992,12 @@
     },
     {
       "path": "artifacts/render-oracle-comparisons/2D0D8075-5351-49BD-8701-5AEEAA33694B.json",
+      "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
+      "bytes": 1234,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/render-oracle-comparisons/352A2AF9-3963-42AF-AA2C-1F86B858EC7F.json",
       "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
       "bytes": 1234,
       "rolling_current_snapshot": false
@@ -15817,6 +16016,12 @@
     },
     {
       "path": "artifacts/render-oracle-comparisons/4F1E361F-58D3-4659-9239-C4DA4877E962.json",
+      "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
+      "bytes": 1234,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/render-oracle-comparisons/530C0670-BD15-4F21-A178-3FCAF71F73EA.json",
       "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
       "bytes": 1234,
       "rolling_current_snapshot": false
@@ -15846,6 +16051,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/render-oracle-comparisons/BDBDAC20-4F30-4356-AFFD-F5F1A39D080E.json",
+      "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
+      "bytes": 1234,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/render-oracle-comparisons/BEDADAB1-89B7-4B8E-9A08-DDE2D2956B5D.json",
       "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
       "bytes": 1234,
@@ -15864,6 +16075,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/render-oracle-comparisons/D9BEC01C-0D75-4195-A173-78A24328FDC7.json",
+      "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
+      "bytes": 1234,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/render-oracle-comparisons/DDB1223B-0FD9-4ABC-8596-FD5CAD6E615E.json",
       "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
       "bytes": 1234,
@@ -15877,6 +16094,12 @@
     },
     {
       "path": "artifacts/render-oracle-comparisons/F8925819-4B2C-433C-B1CA-D3025A10D394.json",
+      "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
+      "bytes": 1234,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/render-oracle-comparisons/FA5956A4-D687-41C3-82C8-0DE71E6B660D.json",
       "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
       "bytes": 1234,
       "rolling_current_snapshot": false
@@ -31743,6 +31966,690 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/adjustments/adjustments-focused-arm64.log",
+      "sha256": "add5dd54b428ac6cd09aa01411b77b6b80e02647ac528b07158647e759fa7678",
+      "bytes": 146457,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 13:33:20.830",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 52,
+        "failures": 201,
+        "seconds": 35.461,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/adjustments/adjustments-focused-intel.log",
+      "sha256": "fcb46fabc87ad563cfc77144392937b5e4a5934f4ff52be310efb96218f22da1",
+      "bytes": 123621,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 13:37:31.822",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 49,
+        "failures": 308,
+        "seconds": 72.934,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/adjustments/comparison-to-1018.json",
+      "sha256": "9ac006e0c0d7ddae49e0f7ff59077c0cfb03a77c1839692a876664b89cafa2cd",
+      "bytes": 1165,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/adjustments/full-apple-silicon.json",
+      "sha256": "4b616ff06e46345928aa5c95383bb690ab6dde899870003d5a227121ac842d68",
+      "bytes": 839,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/combined/comparison-to-1018.json",
+      "sha256": "aa8093889d2240a586f05d8fb421ef122dafc458ed494e1dc794ad05c00f5dcd",
+      "bytes": 1380,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/combined/full-apple-silicon.json",
+      "sha256": "9a4da0329f5ec06f5e0dae2680d65e2087196831fab4b63be5131531b1d93818",
+      "bytes": 624,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/combined/smart-compile-superseded.txt",
+      "sha256": "7b7bf0d8008d5f03d21cfeecebf3c18bf755ac25e2ac12081a4d19a726072747",
+      "bytes": 135,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/initial/comparison-to-1018.json",
+      "sha256": "c888d409a31ef9f70f382bb5dfea2c403b8c54a899dbfd3f0ee17f7c78319b34",
+      "bytes": 1061,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/initial/final-focused-arm64.log",
+      "sha256": "411b24729a272095f5996508211cc4ef83a38f7ece5e853aa6a7f9b5cdaf9636",
+      "bytes": 260691,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 13:09:47.660",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 138,
+        "failures": 411,
+        "seconds": 118.94,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/initial/final-focused-intel.log",
+      "sha256": "80beff4c94bf6d9485052310e27c1fa0519c63a1e7c8e254dda99acf1af513af",
+      "bytes": 388772,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 13:22:48.796",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 136,
+        "failures": 892,
+        "seconds": 203.349,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/initial/first-repairs-arm64.log",
+      "sha256": "5a959206ddc3acfabbbfcd87b8fd17bd3d10e646e2334d89bb3f7bdb1c257dd7",
+      "bytes": 82838,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "build_failed",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/initial/full-apple-silicon.json",
+      "sha256": "06595ae4c5dfd7a7d7c600290c5081ddd9f333afb973fa5b680df367e340e3f4",
+      "bytes": 943,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/initial/package-1019.log",
+      "sha256": "c0422a6b4f583d95b0379c4e06482a9a2ebd8c00e4b5328dfcd6ac69dbd7d1f3",
+      "bytes": 1752,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/initial/regression-focused-arm64.log",
+      "sha256": "f62cf5df6fdd8e3da40b79496a5dfef826b24206ba45f8440928b5d54afae02f",
+      "bytes": 251548,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 12:55:05.208",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 138,
+        "failures": 420,
+        "seconds": 119.228,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/autoblend-capture.log",
+      "sha256": "e44fb924c8cc876156a3d53ac053e06737c4b3bc0b49529376f9b9d6b814eb4b",
+      "bytes": 144,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/current-retouch-handoffs.log",
+      "sha256": "98c338472a79a0b746e499cb5cd0bd9dfe05946439fa4835963f052b3bfb662d",
+      "bytes": 866,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/legacy-adjustments-reciprocal-intel.log",
+      "sha256": "a340d414ac97e7879b33b57a07f6e3d32c9cf78eaf230c993f9782cf2640de2a",
+      "bytes": 335,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/legacy-adjustments-reciprocal-probe.log",
+      "sha256": "a340d414ac97e7879b33b57a07f6e3d32c9cf78eaf230c993f9782cf2640de2a",
+      "bytes": 335,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/legacy-retouch/Focus-arm64.log",
+      "sha256": "5a0cf524823f79bdabc3a234b988c78cab8c5cf0827758191a41252ae093f74f",
+      "bytes": 78,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/legacy-retouch/Focus-x86_64.log",
+      "sha256": "8a8754e3464c1b5236080af45b64e81fb6e69a90cc78aaff7b5b4e9bbfaa2f6b",
+      "bytes": 560,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/legacy-retouch/arm64-retry.log",
+      "sha256": "9cf7438bcb3d0a9196148852c81ff456de2312c53ac2043c67ee2e66a5427d78",
+      "bytes": 921,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/legacy-retouch/x86_64-retry.log",
+      "sha256": "8782726c01bfc08a2ba41f544fad330bdb37f5a6fd1c29cf300faf9aa36c6b78",
+      "bytes": 1147,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/lighting-power/arm64.log",
+      "sha256": "b2bbe273f3f7111ab0eb752af711407ce8980ccf8d82d6d3e02fba9177d19629",
+      "bytes": 507,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/lighting-power/x86_64.log",
+      "sha256": "956ff16a2db772fc20d3861210994b70fdbe01f79af0717497331631375fce8a",
+      "bytes": 519,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/native-adjustments-arm64.log",
+      "sha256": "c0f5d8045c2c47f41131c3a6686bfe1819606e2f47b7bdd32189ede9fe7fec75",
+      "bytes": 35,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/native-adjustments-intel.log",
+      "sha256": "c0f5d8045c2c47f41131c3a6686bfe1819606e2f47b7bdd32189ede9fe7fec75",
+      "bytes": 35,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/paged-source13.log",
+      "sha256": "865f3acb88e6089045e595c9af8e16b4968bcbcf93af44682d3496bc214e1b0e",
+      "bytes": 1196,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/proof-stored-alpha-replay.log",
+      "sha256": "6d56b788e50870767ade0486bab2249f8975b2dd54c226d4ecae5ff90f9ab0ad",
+      "bytes": 987,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/shape-independent-controls.log",
+      "sha256": "1a241943ee665fd515135590f510fd2989777c7925a771b58b21f179114532e5",
+      "bytes": 301,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/source-angle-probe.log",
+      "sha256": "4acce65fa14c585dbbb28603ed8f5b6b87fa0f54a25804b7470f4bcbce70a2f3",
+      "bytes": 825,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/uncached-smart/arm64-retry.log",
+      "sha256": "1579042882151952e3c1fca0436c0fe9019928fc48a8b244469ab0627b09eb30",
+      "bytes": 434,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/uncached-smart/integrated-proof.log",
+      "sha256": "1579042882151952e3c1fca0436c0fe9019928fc48a8b244469ab0627b09eb30",
+      "bytes": 434,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/uncached-smart/proof.log",
+      "sha256": "1579042882151952e3c1fca0436c0fe9019928fc48a8b244469ab0627b09eb30",
+      "bytes": 434,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/uncached-smart/smart-source-stage.log",
+      "sha256": "b33bdc3f8e50960ecba80f4b7a1783c359e7a4899b638211bdb250b4d29bf11e",
+      "bytes": 3534,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/probes/uncached-smart/x86_64-retry.log",
+      "sha256": "1579042882151952e3c1fca0436c0fe9019928fc48a8b244469ab0627b09eb30",
+      "bytes": 434,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/captures/source-adjustment-composite-words.json",
+      "sha256": "b6fad946cdc9b333485d60c6e9c24d194d1ed6e98e78922b4f03c985bc185686",
+      "bytes": 21244,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/captures/source-effect-project-words.json",
+      "sha256": "13871c18d918f7a4f73b405f18b65b81dfa42ceedbbf6641b6f70ca7700fe35f",
+      "bytes": 15148,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/captures/source-effect-words.json",
+      "sha256": "707d4cf08db9b99ffa32b42b17bba9cb1c019c8fd307f89879164357d7bd23e7",
+      "bytes": 19978,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/captures/source-filter-uncached-words.json",
+      "sha256": "58622957400c9ea1311f3bda698b415eaad1c0d559760ee1db816dbb20e1606f",
+      "bytes": 56501,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/captures/source-smart-uncached-words.json",
+      "sha256": "68cd8eba1e88c526d716f05f7f2abe5d56ada2b3bfc2cdc71d481de1ed319101",
+      "bytes": 1540,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/captures/source-text-uncached-comparisons.json",
+      "sha256": "6e92fec1e65da7eb1d7cadb555195e431e34178cc7cc4aa87a4c0f0b03c5d1a8",
+      "bytes": 1192,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/comparison-to-1018.json",
+      "sha256": "14f67c20e96d6d06fecd02fd2d5fd58e2a21ccfdeb56938f4752dfe177bfb226",
+      "bytes": 1600,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/full-apple-silicon.json",
+      "sha256": "22aa1508cf8bf7d3c80361a23a2a11fbb906e33f41e6605721c9abd4b4f06e73",
+      "bytes": 618,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/full-inventory.txt",
+      "sha256": "b79fcad5d138718b1c88b9caf1d38d215d5e8037e14a4e3f80f9ebc23fc66bf4",
+      "bytes": 672558,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/package/arm64-target.txt",
+      "sha256": "a88dea6f1cfe0b34bdc901a81e46716e95f717aa582a8bc3f1ee17521873b47c",
+      "bytes": 290,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/package/code-comparison.json",
+      "sha256": "11f2074fcba3528e3b3cb7b6695dd4862fdf2b89abf9dbe322aedd1f0511b9b8",
+      "bytes": 258,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/package/package-verified-1019.log",
+      "sha256": "8942aa6c7fedcff5f5ee5de6ce89dd5e063d2b7f3db2cc6c37986a9ce131a82a",
+      "bytes": 1842,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/package/x86_64-target.txt",
+      "sha256": "8a0cfd8852a697989ae980f87e9e08eb1e7aa9b687f0a836e71af34998d757aa",
+      "bytes": 291,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/regression.log",
+      "sha256": "9c2c2fd3b6a199b84c9f2942bc89ac352248ee5833ad5c5fe81271c5fdbc4ca9",
+      "bytes": 3759,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/verified-capture.log",
+      "sha256": "5e13e337be6b0e289c74073edc0ffebddb645b778256ee7e013e4258394e0086",
+      "bytes": 71743,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 14:18:10.939",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 5,
+        "failures": 188,
+        "seconds": 10.262,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/verified-focused-arm64.log",
+      "sha256": "ab4424d8f4f1bc0c9cae66f6519d41e98782841c61698ce4709877ee8b189512",
+      "bytes": 45891,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 14:17:51.263",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 39,
+        "failures": 0,
+        "seconds": 13.089,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/verified-focused-intel.log",
+      "sha256": "ad6aa6f6344f28d578eaefd1d03f234caf91d4305ff4e98432f1bd509ed72b28",
+      "bytes": 253031,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 14:17:59.888",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 72,
+        "failures": 572,
+        "seconds": 93.733,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/workflow-guide/corrected-shard/attempt-1.log",
+      "sha256": "9fd9c7122fe497853baa2d1dae5f03c77326584be179ffaa6541a0438367228f",
+      "bytes": 9728,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 14:41:47.950",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 35,
+        "failures": 0,
+        "seconds": 9.734,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/workflow-guide/corrected-shard/attempt-2.log",
+      "sha256": "9dff6ff20330dd1e4520e36a4ac40a02a2b07b089ca0f30eca365c03b4b59d44",
+      "bytes": 9734,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 14:41:57.803",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 35,
+        "failures": 0,
+        "seconds": 13.199,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/workflow-guide/guide-repair-focused.log",
+      "sha256": "28168c85e0c32f8742790d367fb09bdbc7eb127317cf3fbe3955461dbf65d228",
+      "bytes": 14801,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 14:41:33.433",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 10,
+        "failures": 0,
+        "seconds": 10.655,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/workflow-guide/isolated/attempt-1.log",
+      "sha256": "201a6e883182458f04c41d8b28fbc6f09da171f8a5b47493a48849e898f065a4",
+      "bytes": 899,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 14:31:53.114",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.92,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/workflow-guide/isolated/attempt-2.log",
+      "sha256": "1287c04f39a72b9b3f18f2aec1c0748e711194edaea1f246e015527bb50da172",
+      "bytes": 899,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 14:31:54.150",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.905,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/workflow-guide/isolated/attempt-3.log",
+      "sha256": "20669b94df05e3696933fdcf84c2625e8bf6af8c5d00c310a5d27f6422580af9",
+      "bytes": 899,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 14:31:55.167",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.9,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/workflow-guide/isolated/attempt-4.log",
+      "sha256": "cb6760b1228f13aaf61e492038cdd1fee99267d20ad920ff5dc576f002171fd8",
+      "bytes": 899,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 14:31:56.181",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.906,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/workflow-guide/isolated/attempt-5.log",
+      "sha256": "a543ffb863a9b82b2f0c3fa88da5f8abc1ed036a59bb8e306f0cb055058c24b0",
+      "bytes": 899,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 14:31:57.201",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.899,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/workflow-guide/original-shard/attempt-1.log",
+      "sha256": "9d651aed347fe789034630ec781177bfa7cd1058b8de0a9b31e12c60b4dcdd76",
+      "bytes": 10077,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 14:35:40.133",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 35,
+        "failures": 1,
+        "seconds": 12.328,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-07-build-1019-regression/verified/workflow-guide/original-shard/attempt-2.log",
+      "sha256": "0de52d607d70bccb9757a7dd3e8a33485ae721da2bf4239d8a455e736304a510",
+      "bytes": 10077,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-07 14:35:52.575",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 35,
+        "failures": 1,
+        "seconds": 13.444,
+        "outcome": "failed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
       "path": "artifacts/runs/2026-12-07-exposure-preview/exposure-preview-after.log",
       "sha256": "b2f9294e294487cda34b6bd45a6debd51ceb6d21bc7c6b0eb57286ca0757fb94",
       "bytes": 69079,
@@ -32265,6 +33172,1233 @@
       }
     },
     {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_00.log",
+      "sha256": "84acc299c742c96b6e1b98d1043d6c0114e17c42fe06abe2e6cde2b5e29193f8",
+      "bytes": 36593,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:29.166",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 2.771,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_01.log",
+      "sha256": "53da98de2393ad0d5946a1f770381d21ce419c2a61d97589dd782c79fca08896",
+      "bytes": 39389,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:32.135",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 9.849,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_02.log",
+      "sha256": "9da27fd8e5d1eef6532c78a756c6c620410f3f75a3d95089fde31e9914154f2b",
+      "bytes": 34519,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:42.216",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 19.53,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_03.log",
+      "sha256": "143d5cf01a9cb4424a5dbb8e91196eb0937361c6077aab819a5542e3e02664cd",
+      "bytes": 38960,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:42:01.985",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 8.564,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_04.log",
+      "sha256": "46c229b7b7367b0d08c2d0671990e402de8521e0aa936a3fa9c70d71ae6a5c4a",
+      "bytes": 40570,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:42:10.788",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 15.135,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_05.log",
+      "sha256": "ab6f517bcdbab9e5dc92140b6ddaa1c2ffe524d4c49d5d1629e5015ba254ba0a",
+      "bytes": 40688,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:42:26.161",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 15.667,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_06.log",
+      "sha256": "0152f7a3ff24d5a7ccf406007fb89a975de2b530b6aeabb0c4579e7c4c5f3cb3",
+      "bytes": 40413,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:42:42.054",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 5.1,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_07.log",
+      "sha256": "7a4dce8f888afb492428d2a9e1a1bfafc5113d4cfcc9ef3324a49c0daa8b387a",
+      "bytes": 38449,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:42:47.379",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 53.331,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_08.log",
+      "sha256": "e0ab652faf528943fc409e1fae1e246e4f21c3ee9380d34e63b500c15ae3b449",
+      "bytes": 36829,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:43:40.933",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 16.378,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_09.log",
+      "sha256": "1f4d4cd82cc6a3694166abb5397581bb6ff8f803f833147d477341776812f47b",
+      "bytes": 38149,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:43:57.517",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 12.314,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_10.log",
+      "sha256": "3d981df56ecfc705f70892d6c2b262572b84219dfb7257b33b9343e2ebbb0140",
+      "bytes": 39010,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:44:10.074",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 3,
+        "failures": 0,
+        "seconds": 0.003,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_11.log",
+      "sha256": "5dd2a05871e5dd67032e47da6ef5f3f247b7ef494dc03fdcb4a3784baf167650",
+      "bytes": 34570,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:44:29.205",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 3.928,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_12.log",
+      "sha256": "ab2cafaffdd6fc23eebde2c7c67fb6fa2d07b528b10ddfa5f05dbb3c2343c8ac",
+      "bytes": 34918,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:44:33.343",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 10.68,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_13.log",
+      "sha256": "5131fb04dcfaa7277c92bfd4e5fc5eb45d1276bdaa241fe2fd369ccabef38ad0",
+      "bytes": 42825,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:44:44.228",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 47.822,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_14.log",
+      "sha256": "e0c3502ee0abc338d57128318119ddea829808c65de193ad2767ed5655e8aaca",
+      "bytes": 38904,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:45:32.267",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 6.791,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_15.log",
+      "sha256": "3963939049ed094b3c19f911f591ba88231e1db379a915ca094487db8fbb8a13",
+      "bytes": 32994,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:45:39.259",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 12.624,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_16.log",
+      "sha256": "793c0b366ffaf30d053502d07316aa2c0974827a830ccf1bc08495c5164ab0d4",
+      "bytes": 40297,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:45:52.100",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 24.1,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_17.log",
+      "sha256": "fbf3068d5e095a862957a1d20dad5e8fbd8e8b29558b0116d2cae01a5f268231",
+      "bytes": 41790,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:46:16.435",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 6,
+        "failures": 0,
+        "seconds": 0.172,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_18.log",
+      "sha256": "196c9a3e7f36c16377d17096feadcc775ff387ef8c853454fae5198d498fa451",
+      "bytes": 49033,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:46:30.518",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 34.265,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_19.log",
+      "sha256": "842fb36867e6e4d24f84c5a762d816efaaad31473b41f352667541d5c89cbf5c",
+      "bytes": 33049,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:47:05.020",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 20.688,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_20.log",
+      "sha256": "d1fb686590f227e4c0c26b5108b9e1c5766e78aa4cdfe2c467637ca78fdfe4d3",
+      "bytes": 36430,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:47:25.929",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 60.009,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_21.log",
+      "sha256": "b6979623f1e131b8084ff95f1e9592a6dad1283d37bff8ac19590342ef6525a7",
+      "bytes": 43409,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:48:26.187",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 6.363,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_22.log",
+      "sha256": "bfdf0168bb19d8c69a508fb1c46434a81628d55721618606594988aaaca9c171",
+      "bytes": 43660,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:48:32.758",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 21.929,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_23.log",
+      "sha256": "1b54424e98cc5c8695de45cd4a84c94c000285ee96f37e031200b42d8dfce14d",
+      "bytes": 41139,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:48:54.912",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 20.599,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_24.log",
+      "sha256": "016020ff7104e5f549be9c8a6f1d1c8dd9708eb8b23ee0cc4c656235f19bea29",
+      "bytes": 48832,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:49:15.744",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 41.327,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_25.log",
+      "sha256": "b62c7dd3a9bfed7c6626085f1b9ea870375eb8430ae6b6fe2c837bfb93f94982",
+      "bytes": 77998,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:49:57.274",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 42.541,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_26.log",
+      "sha256": "9d3ea937785359a58d7343265edb0d29f78a8c837e840be54fc2d3f623f590b8",
+      "bytes": 29610,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:50:40.040",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 6.724,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_27.log",
+      "sha256": "a61318b8d84e219def6a333f61de67e1d655b5711fc7e22522f927663fb22578",
+      "bytes": 44045,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:50:46.978",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 18.31,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_28.log",
+      "sha256": "60ec3b26d976a7997cd6d64b40c82f2443c182da22e0d7ebd0a01de0d77134c9",
+      "bytes": 37105,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:51:05.529",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 4,
+        "failures": 0,
+        "seconds": 0.331,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_29.log",
+      "sha256": "b80ab26fb0b358251a7f3cd8e6cff4d7f4c4224dbff056db342b31470c07d353",
+      "bytes": 38303,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:51:13.742",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 11,
+        "failures": 0,
+        "seconds": 0.113,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_30.log",
+      "sha256": "46192d2388dc044bbbd6d63ed498015a0df29139e31988762a5ca327e2ec3d8c",
+      "bytes": 52970,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:51:21.937",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 27.489,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_31.log",
+      "sha256": "d06ba13824d597f8822fec38199f6a7961d5756dc6ba9065b45ea99780d349fa",
+      "bytes": 41329,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:51:49.655",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 26.941,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_32.log",
+      "sha256": "18b3155eee4ad671f501459b60dcd04581fb382f375399a66f358bf1531fea6b",
+      "bytes": 37067,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:52:16.822",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 7.06,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_33.log",
+      "sha256": "54ce845a291987b754b9076fb8e85a445739b3c53ab7f09b4142112717a36dfb",
+      "bytes": 37245,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:52:24.108",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 15.985,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/app_34.log",
+      "sha256": "fca9f996c00aaa669896bc3ab5630886e82d66263dafd8b2fb10e26eadc99f4e",
+      "bytes": 12027,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:52:40.312",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 42,
+        "failures": 0,
+        "seconds": 12.652,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/iso_00.log",
+      "sha256": "754f91d794117d9a169e28d60a4ad6c28a099ab3b228f60295b2c571fcc1d703",
+      "bytes": 900,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:52:53.178",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.152,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/iso_01.log",
+      "sha256": "77e85711c804a37e3f0c004afdc606d20a56fee99a55c33b0caf7f93f7e9e27d",
+      "bytes": 870,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:52:53.545",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.097,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/iso_02.log",
+      "sha256": "f43248106c05a6379d2f68c42f3d08a1613b8866c1e4c1dfee0bd550867957cf",
+      "bytes": 890,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:52:53.839",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.116,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/iso_03.log",
+      "sha256": "1b492c6a279b5d978992bea6bf12cffd5712830a4213535623485b7ca1d66d96",
+      "bytes": 980,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:52:54.170",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 1.078,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/iso_04.log",
+      "sha256": "7c4bfdae6dad5249c6d4b1576909802e087f8f5acbaaff0581bd274b89e98125",
+      "bytes": 890,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:43:10.513",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.146,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/iso_05.log",
+      "sha256": "8e1f76ef7b3268bc2e5385c1710bb0369ea18b6b968464eb464d6163e795fb16",
+      "bytes": 902,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:43:10.868",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.035,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/iso_06.log",
+      "sha256": "9930e51b6e14249533b9394b6ba62844726b11e9ee2d11de1eaa07c5a2570dc9",
+      "bytes": 952,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:43:11.108",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.003,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/iso_07.log",
+      "sha256": "c56f0f910d516813026ff0114f02c4e01299b6a309aa0ad4dcc67989e6093162",
+      "bytes": 930,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:43:11.310",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.004,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/iso_08.log",
+      "sha256": "8d63aea77d8d2358ac4bc4d8fdca1f881f351da5c292394edc89cb581b27570e",
+      "bytes": 910,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:43:11.508",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.002,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/iso_09.log",
+      "sha256": "ca8be625d740c5bf24e1a1560f5fd840406848dd0d8194c54c25ca2c734d405e",
+      "bytes": 902,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:43:11.706",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.013,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/iso_10.log",
+      "sha256": "3cb063efa1843fa53a3a97559f276d8b58e492f09fc2d54fb9950d9b714280b5",
+      "bytes": 890,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:43:11.915",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.001,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/iso_11.log",
+      "sha256": "475427aad7563535dba8bf1344e4e53e94e264f5395dc502c799fae50aa373c1",
+      "bytes": 942,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:43:12.114",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.08,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/iso_12.log",
+      "sha256": "d60f3e7e1b5845721e9f59878386d5eeed433516d4970a3a150bb7c1bde0b487",
+      "bytes": 944,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:43:12.390",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.028,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/iso_13.log",
+      "sha256": "423804f5c4122da2edbf970de73aabca96e27fa0e06eb8a6929e3990aad5b902",
+      "bytes": 934,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:43:12.619",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 1,
+        "failures": 0,
+        "seconds": 0.039,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_00.log",
+      "sha256": "729a50fbc435c60397a56ee8cfe14b8d119d88fc2ff8b487c99948dd6431fbb1",
+      "bytes": 31216,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:29.166",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 0.896,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_01.log",
+      "sha256": "eb6611a338bb5f9959813b42072e90b13166291fe019145f4e26615bf81867b5",
+      "bytes": 29828,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:29.166",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 9.014,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_02.log",
+      "sha256": "65db6646ea650f933583834902d5f29d4d9896453e016a1502a11a6441b35a25",
+      "bytes": 29112,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:29.166",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 1.83,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_03.log",
+      "sha256": "85db4d633453ef07ed1f117a71ab4d1d8297d44f77e9a792f9a43cae21c3b864",
+      "bytes": 28880,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:29.166",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 0.74,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_04.log",
+      "sha256": "ea375b9ec1a2027d36f52cd6b82c42a964e8f6e2a87e510c142081bab13c3c11",
+      "bytes": 29803,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:30.127",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 2.564,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_05.log",
+      "sha256": "f355676eab9052756190f4cf70039a3b68f331a623824825fcf094d0d0894571",
+      "bytes": 29779,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:30.275",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 1.568,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_06.log",
+      "sha256": "bb3e574fe06c8d7976d6eb3d1bcae17ec9d8566158cb0708e80a2a2ad714002d",
+      "bytes": 30166,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:31.216",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 1.093,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_07.log",
+      "sha256": "3171aa1db1522e481ce565194d68dbe8b01c1769eab83f3e16bd8cdb59ce289c",
+      "bytes": 28862,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:32.071",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 0.603,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_08.log",
+      "sha256": "61f33bf2cdda168ed70b529f655ec32b42ec3eae6511ef7cc4c87fc7c6edc0d8",
+      "bytes": 31025,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:32.522",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 4.495,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_09.log",
+      "sha256": "dceb5209e520be2fe5ac6e613029e096edc6fa8912add03f967cfc8e2cdf1829",
+      "bytes": 30650,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:32.891",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 57.46,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_10.log",
+      "sha256": "3bfe2fb4852830cd29b485b00d8d211fd748544fbf93a93d3130627870e91b53",
+      "bytes": 31814,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:32.891",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 0.209,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_11.log",
+      "sha256": "1afae80bffaf6871d8e6525296a3f3477b60eb0e4c3994609d970bae57e766e1",
+      "bytes": 30521,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:33.322",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 1.719,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_12.log",
+      "sha256": "f084ddc2b9f1559d62b4fb1904831ea027f11579d56bb1cc8e016f53d747f2d3",
+      "bytes": 29670,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:35.270",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 11.65,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_13.log",
+      "sha256": "db67f72f2ccbbe57ed57b69d03acebf5c8c95c31ce3b725afc03b0df5cdb64c1",
+      "bytes": 30981,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:37.237",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 0.892,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_14.log",
+      "sha256": "e0a895f79b79f9f004c08197dfcc16a4a42b788d9ba12248c1cd6312835c4a2d",
+      "bytes": 27839,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:38.363",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 0.671,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_15.log",
+      "sha256": "7495e56fe855e0fcf9569f29ba55f7bd8a07eb1a2a2a0a29eb4ce28eff133f5f",
+      "bytes": 30909,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:38.388",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 1.129,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_16.log",
+      "sha256": "d72145fb0b6983df0969bf0261a21c64c8cff2951a9c04c144fb472543f90163",
+      "bytes": 33107,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:39.252",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 2.352,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_17.log",
+      "sha256": "fb16485220b69eeac349f57c75f7519a5bd8db0bd62520066c3c7c756e556e68",
+      "bytes": 34171,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:39.745",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 12.446,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_18.log",
+      "sha256": "6b0f76709d6c122ac8baf75514501edb92863aca1d1dc808bbc24ac181daf71f",
+      "bytes": 32533,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:41.836",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 12.176,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_19.log",
+      "sha256": "cc5acf99bdc6a7fa2244d05b4132c916c1d27d7ca0456d8989daf196354c9e13",
+      "bytes": 30733,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:47.145",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 10.001,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_20.log",
+      "sha256": "91c64a21ed68f4159f1b3e9304e79b501c781709d259c5495bdbaca988c8b93f",
+      "bytes": 32483,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:52.414",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 3,
+        "failures": 0,
+        "seconds": 0.002,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_21.log",
+      "sha256": "3a723a1d262706f0bd13459fd89a6f9d530521ee233e7d4b88a5c7eb4eaef63d",
+      "bytes": 32277,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:54.245",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 15.724,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_22.log",
+      "sha256": "95d544f61caf352d8280d9ac8abe3b7c89e83c78dfcbac6c18b8aa1a7d3877bd",
+      "bytes": 31160,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:41:57.388",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 44.188,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_23.log",
+      "sha256": "aa4c2fe0b4a0b604be2f9dfefdc70def01580ad3c6497b417ebfe480adc9be23",
+      "bytes": 30587,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:42:05.757",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 34.829,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_24.log",
+      "sha256": "b4830a87a5a950832db9c8f9bc739e9069529dc3a99905afd148c630a707700f",
+      "bytes": 30601,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:42:10.226",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 63.982,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_25.log",
+      "sha256": "6d67abbaf245a885a03de070b26016e547c7b0aceb34caa0d058c29b974cee3f",
+      "bytes": 32023,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:42:30.580",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 35.228,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_26.log",
+      "sha256": "78547c059fccc63acfc61476098fe3f329b7008fdadbe016dbe35702bcae96f9",
+      "bytes": 32562,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:42:40.823",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 9.394,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_27.log",
+      "sha256": "556441f8d1dc064fd43d7523621bd1a324738c5b548f71227a44e54b22945498",
+      "bytes": 46178,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:42:41.812",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 16.415,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_28.log",
+      "sha256": "479093dd8a791a49974e89fa580ccd01419427afb201e75ff45aa41e963fd774",
+      "bytes": 32428,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:42:50.435",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 11.211,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_29.log",
+      "sha256": "8f5eab0f8abf32f99df3f61b3a06128ae753d589934e7b91c0fbf8a3f7538ccd",
+      "bytes": 32731,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:42:58.453",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 19.736,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_30.log",
+      "sha256": "1d87d315f6fbfcc54e57584d94680191219b8d300e62ebeedcf27305813a8fa8",
+      "bytes": 30533,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:43:01.869",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 100,
+        "failures": 0,
+        "seconds": 11.931,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/other_31.log",
+      "sha256": "1aa61acc6d2950e0cf18931d2c108ec2385cd7c5ae276f4875cd4781bb3cb459",
+      "bytes": 11152,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": "2026-12-08 12:43:06.036",
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "tests": 34,
+        "failures": 0,
+        "seconds": 4.256,
+        "outcome": "passed",
+        "scope": "last reported XCTest summary only"
+      }
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/package/package-summary.json",
+      "sha256": "d528200427bbb88aa00f165e30441150ca99088bd77d44e9cc63e90ea6adb86b",
+      "bytes": 876,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/runs/2026-12-08-build-1019-final/summary.json",
+      "sha256": "fbb36bc809fada03a9576ffacdfd4694d35cd2b2061cc0adc9a88aa2a2b6c28a",
+      "bytes": 1944,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/solid-corpus-comparison.json",
       "sha256": "5c658ca95203e159378f3ffbf5dcad0acff1a30218a212f867ffe766483ed2df",
       "bytes": 1275,
@@ -32283,6 +34417,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/stylize-oracle-comparisons/2291AB0C-8FCD-42F1-8D27-943D1D0F8F59.json",
+      "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
+      "bytes": 2765,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/stylize-oracle-comparisons/248583C7-E7CB-4525-A1C0-7BDD008BEAA7.json",
+      "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
+      "bytes": 2765,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/stylize-oracle-comparisons/255A8446-1951-4296-8A95-762C91009F8E.json",
       "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
       "bytes": 2765,
@@ -32290,6 +34436,12 @@
     },
     {
       "path": "artifacts/stylize-oracle-comparisons/505888FC-1EE6-4637-8C1B-3127CE25BED6.json",
+      "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
+      "bytes": 2765,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/stylize-oracle-comparisons/558050BA-1E74-4347-9EBE-9DD4B2FA4DFB.json",
       "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
       "bytes": 2765,
       "rolling_current_snapshot": false
@@ -32337,7 +34489,19 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/stylize-oracle-comparisons/A0D95590-C0E0-484D-8176-5F8AFCDEA3D4.json",
+      "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
+      "bytes": 2765,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/stylize-oracle-comparisons/A65C8AEF-BB3F-4234-A9C5-A72062996ED9.json",
+      "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
+      "bytes": 2765,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/stylize-oracle-comparisons/B04C3030-DE93-4EC4-B579-FB4349506F0C.json",
       "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
       "bytes": 2765,
       "rolling_current_snapshot": false
@@ -32362,6 +34526,12 @@
     },
     {
       "path": "artifacts/stylize-oracle-comparisons/D4E70A98-24DF-4185-8D6B-DD4CC3304053.json",
+      "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
+      "bytes": 2765,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/stylize-oracle-comparisons/D8A97906-3BB4-4741-B369-AFFE09707410.json",
       "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
       "bytes": 2765,
       "rolling_current_snapshot": false
@@ -35134,14 +37304,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "282a5064c10b07d75e454b481760d64f053b018ac38786762cdf4319f6a93085",
-      "bytes": 1368832,
+      "sha256": "c59e1ee6156c00c1e5acb5bf20730ed7a789bdd89c818b2774b16b3432dacac9",
+      "bytes": 1370655,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "2876102c8c14a1bcb06fa2953e2851c2e2d80e5812420fa13730043e44fc2044",
-      "bytes": 5661645,
+      "sha256": "4ac46ec484d9b5cc35d4b82075c98165db6e6701706c25a3790787b2904dd520",
+      "bytes": 5666575,
       "rolling_current_snapshot": false
     },
     {
@@ -40386,6 +42556,18 @@
       "path": "docs/SOURCE_PUBLICATION_1018.md",
       "sha256": "7ab1af942e0a80a7f34c54c85ad4bd5f491d294e1bb49aa6dc296c623280f886",
       "bytes": 7610,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1019.json",
+      "sha256": "0af29b1b7fbf5c40243160c85daabe86233208c8040614822fb7f29c90462c0a",
+      "bytes": 24033,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1019.md",
+      "sha256": "e0f1f8a92b3f24ab012fbe34f12a7a4f5ee11fb3eeace7aa114b9cd61e434da0",
+      "bytes": 8903,
       "rolling_current_snapshot": false
     },
     {
@@ -48286,9 +50468,9 @@
     }
   ],
   "counts": {
-    "milestones": 1018,
-    "evidence_files": 4081,
-    "logs": 1141,
+    "milestones": 1019,
+    "evidence_files": 4270,
+    "logs": 1265,
     "missing_explicit_references": 695
   }
 }

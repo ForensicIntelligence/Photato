@@ -20,7 +20,11 @@ final class PagedSoftProofTests:XCTestCase {
   func testAll104ProgramsMatchEveryFrozenLegacyAndPagedSampleBit()throws {
     let helper=LegacySoftProofCaptureTests(),expected=try Data(contentsOf:folder.appendingPathComponent("soft-proof-small.f32le"))
     var ordinary=Data(),paged=Data()
-    for (d,p)in try helper.programs(){ordinary.append(try helper.words(SoftProof.surface(d,settings:p)));paged.append(try helper.words(PagedSoftProof.surface(d,settings:p)))}
+    for (document, settings) in try helper.programs() {
+      let composite = try helper.historicalComposite(document)
+      ordinary.append(try helper.words(SoftProof.surface(document, composite: composite, settings: settings)))
+      paged.append(try helper.words(PagedSoftProof.surface(document, composite: composite, settings: settings)))
+    }
     XCTAssertEqual(ordinary,expected);XCTAssertEqual(paged,expected);XCTAssertEqual(expected.count,159744)
     if let path=ProcessInfo.processInfo.environment["PHOTATO_TEST_CAPTURE_DIR"]{
       try paged.write(to:URL(fileURLWithPath:path).appendingPathComponent("soft-proof-paged-small.f32le"))

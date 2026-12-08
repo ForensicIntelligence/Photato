@@ -156,7 +156,7 @@ public enum RasterGeometry {
   }
   /// The same premultiplied kernel also samples authoritative numerical planes.
   /// Callers supply checked logical pixels, including transparent outside samples.
-  static func sampleValues(width:Int,height:Int,x:Double,y:Double,method:Resampling,
+  package static func sampleValues(width:Int,height:Int,x:Double,y:Double,method:Resampling,
     clampEdges:Bool,pixelAt:(Int,Int)->Pixel)->Pixel {
     guard x.isFinite, y.isFinite, abs(x) < 10_000_000, abs(y) < 10_000_000 else { return .clear }
     func pixel(_ ix:Int,_ iy:Int)->Pixel {

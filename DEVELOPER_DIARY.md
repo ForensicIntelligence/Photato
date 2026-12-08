@@ -2,7 +2,13 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1018** · The 10 most recent entries, newest first.
+Source build **1019** · The 10 most recent entries, newest first.
+
+## 2026-12-07 — Step 1019 — Repair Shape Blur, Lighting Effects, and PhotoCraft imports
+
+Shape Blur now matches the saved Photoshop triangle samples in RGB8 and RGB32. Lighting Effects preserves the two-pixel edge around a translated PhotoCraft Smart Object. Imported Angle gradients, adjustments, uncached Smart Objects, uncached PhotoCraft text (all 324,000 sample words across RGB8, RGB16, and RGB32), and all 357 uncached PhotoCraft Smart Filter programs (274,176 words) match their frozen source expectations bit for bit without modifying any fixture bytes or changing native Photoshop 2026 rendering. Historical Source13 paged composition parity also matches all 24 frozen stacks alongside current dense-versus-paged equality, and Clone Stamp and Focus match the historical Apple Silicon stroke references for encoded RGB32 surfaces.
+
+The final complete optimized Apple Silicon regression accounted for all 6,590 cases: **6,574 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions — resolving all 14 failures from build 1018 as well as the Workflow Guide menu-coordinate test. The Universal build 1019 archive (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict signature verification and offscreen workspace launches on Apple Silicon and under Rosetta. Build 1019 is on the `development` branch; `main` remains at stable build 1015. Estimated Photoshop 2026 desktop workflow parity remains 55%. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1019) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1019.md)
 
 ## 2026-12-07 — Step 1018 — Preserve imported gradients and RGB16 Smart Object pixels
 
@@ -93,15 +99,3 @@ The tested cases cover Normal pixel layers. RGB32 adjustments, other blend modes
 Recorded development time was 25d 23h 57m 55s. The overall Photoshop 2026 desktop workflow estimate remains 55%.
 
 [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1010) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1010.md) · [Reference notes](PhotoCraftSwift/docs/BLEND_IF_1010.md)
-
-## 2026-12-01 — Step 1009 — Add editable Blend If ranges to layers
-
-Photato can edit Blend If for pixel and adjustment layers through Blending Options and the authenticated API. Gray and RGB ranges remain editable in PSD and PSB files.
-
-A separate range for This Layer and Underlying Layer controls how the current layer blends into the artwork below. The Layers filter finds active ranges. The adjustment renderer preserves existing transparency, and 16-bit Posterize uses the corrected boundary calculation.
-
-Both optimized architectures passed 1,096 selected checks. The tested Photoshop references matched all 249,856 RGB8 and RGB16 raster pixels and 65,536 adjustment pixels in every saved channel. Four clear-backdrop RGB32 files also matched 16,384 alpha words.
-
-Full 32-bit Blend If compositing, knockout, layer effect interactions and other advanced blending cases still need qualification. These comparisons cover the documented fixtures.
-
-[Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1009) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1009.md) · [Reference notes](PhotoCraftSwift/docs/BLEND_IF_1009.md)

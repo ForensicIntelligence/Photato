@@ -2,7 +2,7 @@ import Foundation
 import Compression
 import CryptoKit
 import PhotoCraftCore
-import PhotoCraftImaging
+@testable import PhotoCraftImaging
 import XCTest
 @testable import PhotoCraft
 
@@ -38,7 +38,14 @@ final class PhotoBlendLegacyCaptureTests: XCTestCase {
     for (name, source, settings) in try programs() {
       let original = source, offset = bytes.count
       let edit = try PhotoBlend.prepare(source, layerIDs: Set(source.layers.map(\.id)), settings: settings)
-      bytes.append(try words(Renderer.composite(edit.result)))
+      // The frozen capture covers Auto-Blend preparation. Recreate its
+      // original integer-document composite before checking the exact words.
+      let document = edit.result
+      let output = try document.depth == .f32
+        ? Renderer.composite(document)
+        : Renderer.compositeFlat(document.layers, in: document,
+            over: Renderer.emptyCanvas(document), allowIntegerNormalRaster: false)
+      bytes.append(words(output))
       XCTAssertEqual(source, original)
       cases.append(["name": name, "offset": offset, "bytes": bytes.count - offset,
         "layers": edit.result.layers.count, "visible": edit.result.layers.map(\.visible)])

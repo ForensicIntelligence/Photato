@@ -105,6 +105,7 @@ public enum ClonePainter {
     guard x.isFinite, y.isFinite, abs(x) < 10_000_000, abs(y) < 10_000_000 else { return .clear }
     let storedLinear = outputEncoding == .linearRGB
     let convert = linear && !storedLinear
+    let legacyEncoding = source.depth == .f32 && source.colorEncoding == .sRGB
     func pixel(_ x: Int, _ y: Int) -> Pixel {
       let inBounds = x >= 0 && y >= 0 && x < source.width && y < source.height
       if storedLinear {
@@ -123,7 +124,9 @@ public enum ClonePainter {
     let ty = Float(fy - floor(fy))
     func pm(_ x: Int, _ y: Int) -> SIMD4<Float> {
       let raw = pixel(x, y)
-      let p = convert ? SRGBTransfer.linear(raw) : raw
+      let p = convert
+        ? (legacyEncoding ? SRGBTransfer.legacyRetouchLinear(raw) : SRGBTransfer.linear(raw))
+        : raw
       return SIMD4(p.r * p.a, p.g * p.a, p.b * p.a, p.a)
     }
     let value =
@@ -131,7 +134,8 @@ public enum ClonePainter {
       + (pm(ix, iy + 1) * (1 - tx) + pm(ix + 1, iy + 1) * tx) * ty
     guard value.w > 1e-8 else { return .clear }
     let result = Pixel(value.x / value.w, value.y / value.w, value.z / value.w, unit(value.w))
-    return convert ? SRGBTransfer.encoded(result) : result
+    guard convert else { return result }
+    return legacyEncoding ? SRGBTransfer.legacyRetouchEncoded(result) : SRGBTransfer.encoded(result)
   }
   /// Native translation of PhotoCraft's round-tip smoothstep falloff.
   public static func coverage(distance: Float, radius: Float, hardness: Float) -> Float {
@@ -239,13 +243,26 @@ public enum ClonePainter {
         } else if !preserveTransparency && brush.mode == .normal && opacity == 1 && ink.a == 1 {
           out = ink
         } else {
-          let destination = convertForBlend ? SRGBTransfer.linear(before) : before
-          let source = convertForBlend ? SRGBTransfer.linear(ink) : ink
-          let blended = preserveTransparency && !stroke.mask
-            ? ProtectedPixels.composite(brush.mode, backdrop: destination, source: source,
-                opacity: opacity, x: dx, y: dy)
-            : brush.mode.composite(backdrop: destination, source: source, opacity: opacity, x: dx, y: dy)
-          out = convertForBlend ? SRGBTransfer.encoded(blended) : blended
+          let destination = convertForBlend ? SRGBTransfer.legacyRetouchLinear(before) : before
+          let source = convertForBlend ? SRGBTransfer.legacyRetouchLinear(ink) : ink
+          let blended: Pixel
+          if preserveTransparency && !stroke.mask {
+            blended = ProtectedPixels.composite(brush.mode, backdrop: destination, source: source,
+              opacity: opacity, x: dx, y: dy)
+          } else if convertForBlend && brush.mode == .normal && destination.a == 0 {
+            let alpha = unit(source.a * opacity)
+            if alpha > 0 {
+              // Preserve the original premultiply/unpremultiply rounding over clear.
+              let rgb = (SIMD3<Float>.zero + source.rgb * alpha) / alpha
+              blended = Pixel(rgb.x, rgb.y, rgb.z, alpha)
+            } else {
+              blended = destination
+            }
+          } else {
+            blended = brush.mode.composite(backdrop: destination, source: source, opacity: opacity,
+              x: dx, y: dy)
+          }
+          out = convertForBlend ? SRGBTransfer.legacyRetouchEncoded(blended) : blended
         }
         guard out.isFinite else {
           throw CraftError.invalid("Clone Stamp produced a non-finite sample.")

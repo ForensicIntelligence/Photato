@@ -6,7 +6,16 @@ public enum LightingEngine {
   static func dot(_ a:SIMD3<Float>,_ b:SIMD3<Float>)->Float{a.x*b.x+a.y*b.y+a.z*b.z}
   static func read(_ s:Surface,_ x:Int,_ y:Int)->Pixel {let xx=max(0,min(s.width-1,x)),yy=max(0,min(s.height-1,y));return s.depth == .f32 ? s.linearPixel(x:xx,y:yy):s.pixel(x:xx,y:yy)}
   static func write(_ s:inout Surface,_ x:Int,_ y:Int,_ p:Pixel){if s.depth == .f32{s.setLinearPixel(x:x,y:y,p)}else{s.setPixel(x:x,y:y,p)}}
-  public static func render(_ source:Surface,settings:LightingSettings,referenceBounds:IntRect?=nil,pixelToDocument:Transform2D = .identity,texture:Surface?=nil)throws->Surface {
+  public static func render(_ source: Surface, settings: LightingSettings, referenceBounds: IntRect? = nil,
+    pixelToDocument: Transform2D = .identity, texture: Surface? = nil
+  ) throws -> Surface {
+    try render(source, settings: settings, referenceBounds: referenceBounds,
+      pixelToDocument: pixelToDocument, texture: texture, placedBounds: nil)
+  }
+
+  static func render(_ source: Surface, settings: LightingSettings, referenceBounds: IntRect?,
+    pixelToDocument: Transform2D, texture: Surface?, placedBounds: IntRect?
+  ) throws -> Surface {
     try settings.validate();try Task.checkCancellation()
     guard source.width<=RasterFilterEngine.maximumPixels/source.height else{throw CraftError.unsupported("Lighting Effects retains its8,388,608-pixel source limit.")}
     if settings.texture == .alphaChannel && texture==nil{throw CraftError.invalid("Missing Lighting Effects alpha texture.")}
@@ -35,6 +44,12 @@ public enum LightingEngine {
       if x%128==0{try Task.checkCancellation()}
       let p=read(source,x,y);guard p.isFinite,max(abs(p.r),abs(p.g),abs(p.b))<=1e12 else{throw CraftError.invalid("Lighting input exceeds its supported numeric range.")}
       let q=pixelToDocument.point(Double(x)+0.5,Double(y)+0.5),fx=Float(q.x),fy=Float(q.y)
+      // The source effect may write highlights in its two-pixel halo. Clear
+      // padding beyond it must stay clear when the Smart Filter canvas expands.
+      if let placedBounds, p.hasSameBits(as: .clear),
+        q.x < Double(placedBounds.x - 2) || q.y < Double(placedBounds.y - 2)
+          || q.x >= Double(placedBounds.x + placedBounds.width + 2)
+          || q.y >= Double(placedBounds.y + placedBounds.height + 2) { continue }
       var n=SIMD3<Float>(0,0,1)
       if settings.texture != .none && height>0 {
         let hx=(bump(x+1,y)-bump(x-1,y))*0.5*height,hy=(bump(x,y+1)-bump(x,y-1))*0.5*height

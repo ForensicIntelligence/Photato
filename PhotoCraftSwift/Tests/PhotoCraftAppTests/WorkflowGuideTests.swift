@@ -468,24 +468,48 @@ final class WorkflowGuideTests: XCTestCase {
 
   func open() {
     let deadline = ProcessInfo.processInfo.systemUptime + 0.5
+    let anchor = NSPoint(x: 500, y: 400)
     let popupLevel = Int(CGWindowLevelForKey(.popUpMenuWindow))
     let timer = Timer(timeInterval: 0.02, repeats: true) { [self] _ in
       MainActor.assumeIsolated {
-        let row = item.accessibilityFrame()
+        let row = menuRowOnScreen(near: anchor, level: popupLevel)
         let panel = guide.highlighter.overlay
-        // AppKit positions the row after menu tracking begins. Give the production
-        // layout retry time to find it before cancelling the popup.
-        let isRowOutlined = panel.map {
-          !row.isEmpty && $0.level.rawValue > popupLevel && $0.frame.contains(row)
-        } ?? false
-        guard isRowOutlined || ProcessInfo.processInfo.systemUptime >= deadline else { return }
-        frame = row
-        outline = panel
-        menu.cancelTracking()
+        if let row, let panel, panel.level.rawValue > popupLevel, panel.frame.contains(row) {
+          frame = row
+          outline = panel
+          menu.cancelTracking()
+        } else if ProcessInfo.processInfo.systemUptime >= deadline {
+          frame = row
+          outline = panel
+          menu.cancelTracking()
+        }
       }
     }
     RunLoop.main.add(timer, forMode: .eventTracking)
-    _ = menu.popUp(positioning: nil, at: NSPoint(x: 500, y: 400), in: nil)
+    _ = menu.popUp(positioning: nil, at: anchor, in: nil)
     timer.invalidate()
+  }
+
+  private func menuRowOnScreen(near anchor: NSPoint, level: Int) -> NSRect? {
+    let row = item.accessibilityFrame()
+    guard !row.isEmpty, let primary = NSScreen.screens.first,
+      let windows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]]
+    else { return nil }
+    for window in windows where window[kCGWindowOwnerPID as String] as? Int32 == getpid()
+      && window[kCGWindowLayer as String] as? Int == level {
+      guard let fields = window[kCGWindowBounds as String] as? [String: Any],
+        let bounds = CGRect(dictionaryRepresentation: fields as CFDictionary) else { continue }
+      let popup = NSRect(x: bounds.minX, y: primary.frame.maxY - bounds.maxY,
+        width: bounds.width, height: bounds.height)
+      guard popup.insetBy(dx: -8, dy: -8).contains(anchor) else { continue }
+      if popup.contains(row) { return row }
+      // AppKit can report the row relative to the popup during tracking.
+      // Use the WindowServer's popup origin to compare the cue in screen coordinates.
+      let local = NSRect(origin: .zero, size: popup.size)
+      guard local.contains(row) else { continue }
+      return NSRect(x: popup.minX + row.minX, y: popup.maxY - row.maxY,
+        width: row.width, height: row.height)
+    }
+    return nil
   }
 }

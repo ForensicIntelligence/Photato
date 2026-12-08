@@ -47,8 +47,13 @@ public struct GradientMapTransfer: Sendable {
     self.depth = depth
   }
   public func apply(_ pixel: Pixel, x: Int = 0, y: Int = 0) -> Pixel {
+    apply(pixel, x: x, y: y, legacyPower: false)
+  }
+  package func apply(_ pixel: Pixel, x: Int = 0, y: Int = 0, legacyPower: Bool) -> Pixel {
     guard pixel.isFinite, pixel.a > 0 else { return pixel }
-    let working = depth == .f32 ? SRGBTransfer.linear(pixel) : pixel
+    let working = depth == .f32
+      ? (legacyPower ? SRGBTransfer.legacyRetouchLinear(pixel) : SRGBTransfer.linear(pixel))
+      : pixel
     guard working.isFinite else { return Pixel(.nan, .nan, .nan, pixel.a) }
     var tone: Float
     if depth == .u16 {
@@ -65,13 +70,16 @@ public struct GradientMapTransfer: Sendable {
       if depth == .u8 { tone = (tone * 4096).rounded() / 4096 }
     }
     if settings.reverse { tone = 1 - tone }
-    var result = toneSamples?[Int((tone * 4096).rounded())] ?? ramp.sample(tone)
+    var result = legacyPower ? ramp.sample(tone, legacyPower: true)
+      : (toneSamples?[Int((tone * 4096).rounded())] ?? ramp.sample(tone))
     if settings.dither {
       // Source PhotoCraft ordered dither; exact Photoshop noise remains unqualified.
       let noise = ((Self.bayer[(y & 3) * 4 + (x & 3)] + 0.5) / 16 - 0.5) / 255
       result = Pixel(unit(result.r + noise), unit(result.g + noise), unit(result.b + noise))
     }
     result.a = pixel.a
-    return depth == .f32 ? SRGBTransfer.encoded(result) : result
+    return depth == .f32
+      ? (legacyPower ? SRGBTransfer.legacyRetouchEncoded(result) : SRGBTransfer.encoded(result))
+      : result
   }
 }

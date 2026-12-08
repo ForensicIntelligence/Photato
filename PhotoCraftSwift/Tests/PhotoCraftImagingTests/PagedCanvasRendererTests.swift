@@ -14,8 +14,13 @@ final class PagedCanvasRendererTests:XCTestCase {
       let hash=SHA256.hash(data:bytes).map{String(format:"%02x",$0)}.joined()
       XCTAssertEqual(manifest.first{$0["file"]as?String==name}?["sha256"]as?String,hash)
       let doc=try PagedCompositionFixture.document(depth:depth,variant:variant)
-      let result=try PagedCanvasRenderer.composite(doc,region:.init(x:0,y:0,width:doc.width,height:doc.height))
-      XCTAssertEqual(try result.rgbaData(depth:.f32,colorEncoding:depth == .f32 ? .linearRGB:.sRGB),bytes,name)
+      let encoding:SurfaceColorEncoding=depth == .f32 ? .linearRGB:.sRGB
+      let currentDense=try Renderer.composite(doc)
+      let currentPaged=try PagedCanvasRenderer.composite(doc,region:.init(x:0,y:0,width:doc.width,height:doc.height))
+      XCTAssertEqual(try currentPaged.rgbaData(depth:.f32,colorEncoding:encoding),
+        try currentDense.rgbaData(depth:.f32,colorEncoding:encoding),"\(name) current dense==paged")
+      let result=try PagedCanvasRenderer.composite(doc,region:.init(x:0,y:0,width:doc.width,height:doc.height),historicalSource13:true)
+      XCTAssertEqual(try result.rgbaData(depth:.f32,colorEncoding:encoding),bytes,name)
     }}
   }
 

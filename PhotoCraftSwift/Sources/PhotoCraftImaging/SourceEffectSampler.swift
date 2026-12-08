@@ -26,7 +26,13 @@ struct SourceEffectSampler:Sendable {
     case .reflected:t=abs((along-corner)/(chord/2))
     case .radial:t=sqrt(dx*dx+dy*dy)/(extent/2)
     case .diamond:t=(abs(along)+abs(across))/(extent/2)
-    case .angle:let turn=(a-atan2(-dy,dx))/(2*Float.pi),r=turn.truncatingRemainder(dividingBy:1);t=r<0 ? r+1:r
+    case .angle:
+      // Rust's source-gradient constants round to nearest Float32. Swift's
+      // Float.pi rounds toward zero, which shifts the sampled color and opacity.
+      let origin = p.angle * Float(Double.pi / 180)
+      let turn = (origin - atan2(-dy, dx)) / Float(2 * Double.pi)
+      let remainder = turn.truncatingRemainder(dividingBy: 1)
+      t = remainder < 0 ? remainder + 1 : remainder
     }
     return p.reverse ? 1-unit(t):unit(t)
   }

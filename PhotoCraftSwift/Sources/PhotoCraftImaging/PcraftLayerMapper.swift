@@ -172,7 +172,7 @@ final class PcraftLayerMapper {
         try values.keys("exposure offset gamma")
         var settings = try ExposureAdjustment(exposure: values.field("exposure").float(),
           offset: values.field("offset").float(), gammaCorrection: values.field("gamma").float())
-        if depth != .f32 { settings.legacyPhotoCraftCurve = true }
+        settings.legacyPhotoCraftCurve = true
         try settings.validate()
         return Layer(name: try item.field("name").string(), content: .adjustment(.classic(.exposure(settings))))
       }

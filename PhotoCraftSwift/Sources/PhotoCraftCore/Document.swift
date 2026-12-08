@@ -520,7 +520,8 @@ public struct CraftDocument: Codable, Equatable, Sendable {
         for item in stack.filters {
           try item.filter.lighting?.validateReferences(in:self)
           if let settings=item.filter.lensBlur {
-            if stack.enabled && item.enabled && item.opacity>0 && l.pristineSmartAppearance?.pixels==nil {
+            if stack.enabled && item.enabled && item.opacity>0 && l.pristineSmartAppearance?.pixels==nil
+              && !OriginalSmartRendering.supportsLensBlur(l, settings: settings, in: self) {
               try settings.validateSources(layer:l,document:self)
             }else{try settings.validateStoredSources(layer:l,document:self)}
           }

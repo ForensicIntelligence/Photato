@@ -1,0 +1,470 @@
+{
+  "build": 1019,
+  "baseSourceBuild": 1018,
+  "base": "8699acc4e881ffdb962108714968ce809647cff5",
+  "githubHeadsAtVerification": {
+    "development": "8699acc4e881ffdb962108714968ce809647cff5",
+    "main": "fa199c6defd6411dea59bdc2b179d58c4fe27de9"
+  },
+  "workingSourceAndTestSHA256": {
+    "PhotoCraftSwift/Sources/PhotoCraftCore/CloneStamp.swift": "2d28d256bba0be0ac7a24673e2aa1f0379e7d67d61052fea670ab73325b4bcd1",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/Color.swift": "bf1145249cf5fd27e6651eef83dfa200e71af1fbb20ad681f122d33bb6812913",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/Document.swift": "2e1fef80b493ee322717421085ad2daff04a97925ad3ce29129a05b46ba4bd1d",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/FocusWorkBuffer.swift": "d9e69ca6264e430ac2b32a337e7a430eb1d1f6e9e14c2fb01995aca3ab9f7c06",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/GalleryArtistic.swift": "359f455689a6812c447a1f255eb4b838e6dd4dbe3325b533a082f6d325f8296c",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/GalleryBrushDistort.swift": "9bf44655240fdb59183e1756a2e5ebdc3c14cdb07f077d52219e881d57f1c47c",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/GalleryCustomTexture.swift": "ec584e8d9169baba331be02aa1e5e5201323f0e0657b6a19890c9d423b98ee71",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/GalleryMath.swift": "5493c26daa5675d96abe46d94126dc66ecd38e91a3f58ac95351e5576981a2e7",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/GallerySketch.swift": "9d567fdc3daeb06e753129b7d0b62290d3a29c5b8d57ddf58b5fa0501d1abe88",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/GalleryTexture.swift": "a62998d488c43839839ac20b4e1533c520e51b4ab0df2bbfdcdad6d501e05ba7",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/Geometry.swift": "0da851315a94c6eb59d78cd956070fce5b48c884046947931be09b1c3b4f21dd",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/Gradient.swift": "a0f8ca49250285593825ebe645f63941f43bdab07eb29928afe586d439344e97",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/GradientMap.swift": "6d42ba2605bcc3ca3b8b02c751e5ccb8854af3b4e4154fede1bf0f23472708d7",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/LightingEngine.swift": "440d511fb32a3b23882ec59e3bb69929847ab8fb27a35e6ac94d074af67352f7",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/OriginalFilterRendering.swift": "c59102e9bf9632c3231c6774e5fa30e2c54e24da8a7f5b473072850f52fdcc39",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/OriginalSmartRendering.swift": "f4c4c3b90d6643614028691f79c924960cbf8a3fa245d92bd80f7ecb2b4bb2e3",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/ShapeBlurKernel.swift": "a8f89da78c6b416eff0c405e22629db18bc7b6108f059797bdbd86b306f53dea",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/SmartFilters.swift": "27066cc6afccde74e72ff480fd0adc5cf30ddd92ad8de23b1af59d4bdd7c3ea8",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/GroupRenderer.swift": "b0961b991804d7e930277b792154fbb41d2bf711f885a53c94a36cefd2ddcd96",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/OriginalTextRendering.swift": "0569b93699bf29b76832d61175207240c843995233278f8416a109113f4ca45b",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/PagedCanvasRenderer.swift": "f001b7662ed81df56fa2c0409d4aab3243a6f2356870a3817652ecc97a523aa7",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/PcraftFilterBlurGallery.swift": "a5a5b5265da2f21f47abdc8a7c0fe58c98efb4ab4e07227c2abb7fc1599a6cbd",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/PcraftLayerMapper.swift": "42c09ef5302cb54c5a2f98e5eecabd2f318d2b75abf8ee1383ed7f1c162dc8b8",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/Renderer.swift": "ae10d08a927d605cec850a038eca31da00a5037bc3c283fa117d78b2cd6bec69",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/SmartObjectIO.swift": "39fbd49f89fdbf1dc62c1ea5df5e19cceed2ebdc8931d6c206dfbe3c483a375c",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/SourceAdjustmentComposition.swift": "00693520ded2b47bd0b616e8b49fafeabb458312cb95a5945aae20f4ec739913",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/SourceEffectSampler.swift": "f1df2c288cbe6e3e774e03bdfd297559687f07166118482a525834b40deb2ef4",
+    "PhotoCraftSwift/Tests/PhotoCraftAppTests/PhotoBlendLegacyCaptureTests.swift": "824f47be9570b4ef8977fed9956a7d8ead89ac794d1c25fb7c6a79edc00cbc6a",
+    "PhotoCraftSwift/Tests/PhotoCraftAppTests/WorkflowGuideTests.swift": "19ae9eef55baecd99a70542c58864ee1eb7431959b362cd849d65b3942fa7f76",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/ExposureInterchangeTests.swift": "736bf885c7146951b54919acddd87553395b9cf33fc047c5f8cef5c97fe499f1",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/LegacyColorProfileCaptureTests.swift": "6e1dcc9cfc84018f48708005a0ead023480cee2ccd95ed28718fd735ec891ecc",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/LegacySoftProofCaptureTests.swift": "ba69d11a80387cb7a5fe42d91e92c6617e2274a6a3d8544c8618c77ee6547377",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/PagedCanvasRendererTests.swift": "52565efcef9fad0282ac812de86b21ae43eb237e27c7e96d30b6ef562cadf7ef",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/PagedSoftProofTests.swift": "d94c1a4e63820eb5416abd05c4fbd5a9e3ba228df7afbd77082fc0b778025d39",
+    "PhotoCraftSwift/scripts/Info.plist": "28018bdf1da03a4f28ed966ee3f6b5cbefb6e08ccc3652dc95e5e9cf8dfcfda6"
+  },
+  "status": "development-preview",
+  "revision": "verified",
+  "qualification": {
+    "appleSiliconFocused": {
+      "counts": {
+        "passed": 39
+      },
+      "failingCases": [],
+      "logSHA256": "ab4424d8f4f1bc0c9cae66f6519d41e98782841c61698ce4709877ee8b189512"
+    },
+    "initialFocusedAppleSilicon": {
+      "counts": {
+        "failed": 7,
+        "passed": 131
+      },
+      "failingCases": [
+        "PhotoCraftCoreTests.CloneStrokeSessionTests/testEveryPrefixMatchesPreservedPreOptimizationPixels",
+        "PhotoCraftCoreTests.FocusStrokeSessionTests/testCompleteAndIncrementalPrefixesMatchPreOptimizationPixels",
+        "PhotoCraftImagingTests.PagedCanvasRendererTests/testAll24PriorNativeStacksRemainBitExactThroughPagedComposition",
+        "PhotoCraftImagingTests.PcraftFilterImportTests/testUncachedProgramsMatchStrictOriginalEngineWords",
+        "PhotoCraftImagingTests.PcraftSmartImportTests/testUncachedSmartRenderingMatchesExactOriginalEngineWords",
+        "PhotoCraftImagingTests.PcraftTextImportTests/testUncachedSourceTextCompositeMatchesExactOriginalWords",
+        "PhotoCraftImagingTests.SourceAdjustmentImportTests/testOriginalDepthEncodedCompositeWordsExactly"
+      ],
+      "logSHA256": "411b24729a272095f5996508211cc4ef83a38f7ece5e853aa6a7f9b5cdaf9636"
+    },
+    "firstFullAppleSilicon": {
+      "expected": 6590,
+      "counts": {
+        "passed": 6567,
+        "failed": 7,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [
+        "PhotoCraftCoreTests.CloneStrokeSessionTests/testEveryPrefixMatchesPreservedPreOptimizationPixels",
+        "PhotoCraftCoreTests.FocusStrokeSessionTests/testCompleteAndIncrementalPrefixesMatchPreOptimizationPixels",
+        "PhotoCraftImagingTests.PagedCanvasRendererTests/testAll24PriorNativeStacksRemainBitExactThroughPagedComposition",
+        "PhotoCraftImagingTests.PcraftFilterImportTests/testUncachedProgramsMatchStrictOriginalEngineWords",
+        "PhotoCraftImagingTests.PcraftSmartImportTests/testUncachedSmartRenderingMatchesExactOriginalEngineWords",
+        "PhotoCraftImagingTests.PcraftTextImportTests/testUncachedSourceTextCompositeMatchesExactOriginalWords",
+        "PhotoCraftImagingTests.SourceAdjustmentImportTests/testOriginalDepthEncodedCompositeWordsExactly"
+      ],
+      "interrupted": {}
+    },
+    "adjustmentsFullAppleSilicon": {
+      "expected": 6590,
+      "counts": {
+        "passed": 6568,
+        "failed": 6,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [
+        "PhotoCraftCoreTests.CloneStrokeSessionTests/testEveryPrefixMatchesPreservedPreOptimizationPixels",
+        "PhotoCraftCoreTests.FocusStrokeSessionTests/testCompleteAndIncrementalPrefixesMatchPreOptimizationPixels",
+        "PhotoCraftImagingTests.PagedCanvasRendererTests/testAll24PriorNativeStacksRemainBitExactThroughPagedComposition",
+        "PhotoCraftImagingTests.PcraftFilterImportTests/testUncachedProgramsMatchStrictOriginalEngineWords",
+        "PhotoCraftImagingTests.PcraftSmartImportTests/testUncachedSmartRenderingMatchesExactOriginalEngineWords",
+        "PhotoCraftImagingTests.PcraftTextImportTests/testUncachedSourceTextCompositeMatchesExactOriginalWords"
+      ],
+      "interrupted": {}
+    },
+    "combinedFullAppleSilicon": {
+      "expected": 6590,
+      "counts": {
+        "passed": 6570,
+        "failed": 4,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [
+        "PhotoCraftCoreTests.FocusStrokeSessionTests/testCompleteAndIncrementalPrefixesMatchPreOptimizationPixels",
+        "PhotoCraftImagingTests.PagedCanvasRendererTests/testAll24PriorNativeStacksRemainBitExactThroughPagedComposition",
+        "PhotoCraftImagingTests.PcraftFilterImportTests/testUncachedProgramsMatchStrictOriginalEngineWords",
+        "PhotoCraftImagingTests.PcraftTextImportTests/testUncachedSourceTextCompositeMatchesExactOriginalWords"
+      ],
+      "interrupted": {}
+    },
+    "fullAppleSiliconTestInventorySHA256": "b79fcad5d138718b1c88b9caf1d38d215d5e8037e14a4e3f80f9ebc23fc66bf4",
+    "fullAppleSiliconBuildOutputsReceiptSHA256": "51e2a9b1236e1f89f8aebaf705bd63686f96f632f70cbc5f983ee90f1c3353d3",
+    "workflowGuideReruns": {
+      "case": "PhotoCraftAppTests.WorkflowGuideTests/testGuideOutlinesAParentMenuRowAndThenTheExactSubmenuCommand",
+      "isolated": [
+        {
+          "counts": {
+            "passed": 1
+          },
+          "failingCases": [],
+          "logSHA256": "201a6e883182458f04c41d8b28fbc6f09da171f8a5b47493a48849e898f065a4"
+        },
+        {
+          "counts": {
+            "passed": 1
+          },
+          "failingCases": [],
+          "logSHA256": "1287c04f39a72b9b3f18f2aec1c0748e711194edaea1f246e015527bb50da172"
+        },
+        {
+          "counts": {
+            "passed": 1
+          },
+          "failingCases": [],
+          "logSHA256": "20669b94df05e3696933fdcf84c2625e8bf6af8c5d00c310a5d27f6422580af9"
+        },
+        {
+          "counts": {
+            "passed": 1
+          },
+          "failingCases": [],
+          "logSHA256": "cb6760b1228f13aaf61e492038cdd1fee99267d20ad920ff5dc576f002171fd8"
+        },
+        {
+          "counts": {
+            "passed": 1
+          },
+          "failingCases": [],
+          "logSHA256": "a543ffb863a9b82b2f0c3fa88da5f8abc1ed036a59bb8e306f0cb055058c24b0"
+        }
+      ],
+      "originalShard": [
+        {
+          "counts": {
+            "passed": 34,
+            "failed": 1
+          },
+          "failingCases": [
+            "PhotoCraftAppTests.WorkflowGuideTests/testGuideOutlinesAParentMenuRowAndThenTheExactSubmenuCommand"
+          ],
+          "logSHA256": "9d651aed347fe789034630ec781177bfa7cd1058b8de0a9b31e12c60b4dcdd76"
+        },
+        {
+          "counts": {
+            "passed": 34,
+            "failed": 1
+          },
+          "failingCases": [
+            "PhotoCraftAppTests.WorkflowGuideTests/testGuideOutlinesAParentMenuRowAndThenTheExactSubmenuCommand"
+          ],
+          "logSHA256": "0de52d607d70bccb9757a7dd3e8a33485ae721da2bf4239d8a455e736304a510"
+        }
+      ],
+      "correctedTestMeasurement": {
+        "counts": {
+          "passed": 10
+        },
+        "failingCases": [],
+        "logSHA256": "28168c85e0c32f8742790d367fb09bdbc7eb127317cf3fbe3955461dbf65d228"
+      },
+      "correctedOriginalShard": [
+        {
+          "counts": {
+            "passed": 35
+          },
+          "failingCases": [],
+          "logSHA256": "9fd9c7122fe497853baa2d1dae5f03c77326584be179ffaa6541a0438367228f"
+        },
+        {
+          "counts": {
+            "passed": 35
+          },
+          "failingCases": [],
+          "logSHA256": "9dff6ff20330dd1e4520e36a4ac40a02a2b07b089ca0f30eca365c03b4b59d44"
+        }
+      ],
+      "applicationSliceSHA256": "049e8bebc46194212b70ffbb5c3b084f39a36ffd61b544367f5012260e96488c",
+      "correctedTestBuildSHA256": "477f0b55206831c44816c1e1e7cf157a13e56e9e3232af008bb82db24a8a5a42"
+    },
+    "outstandingAppleSiliconCases": [],
+    "remainingSourceFilterControls": {
+      "exact": 357,
+      "different": 0,
+      "error": 0,
+      "totalWords": 274176,
+      "changedWords": 0
+    },
+    "remainingSourceTextControls": [
+      {
+        "depth": "u8",
+        "words": 108000,
+        "changed": 0
+      },
+      {
+        "depth": "u16",
+        "words": 108000,
+        "changed": 0
+      },
+      {
+        "depth": "f32",
+        "words": 108000,
+        "changed": 0
+      }
+    ],
+    "uncachedSmartIndependentComparison": {
+      "programs": 12,
+      "differences": 0,
+      "implementationProbeSHA256": "1579042882151952e3c1fca0436c0fe9019928fc48a8b244469ab0627b09eb30"
+    },
+    "legacyFocusComparison": {
+      "historicalComparisons": 1404,
+      "appleSiliconDifferences": 0,
+      "rosettaDifferences": 234,
+      "armSHA256": "5a0cf524823f79bdabc3a234b988c78cab8c5cf0827758191a41252ae093f74f",
+      "intelSHA256": "8a8754e3464c1b5236080af45b64e81fb6e69a90cc78aaff7b5b4e9bbfaa2f6b"
+    },
+    "legacyCloneComparison": {
+      "originalPrefixes": 144,
+      "appleSiliconDifferences": 0,
+      "rosettaDifferences": 27,
+      "armSHA256": "9cf7438bcb3d0a9196148852c81ff456de2312c53ac2043c67ee2e66a5427d78",
+      "intelSHA256": "8782726c01bfc08a2ba41f544fad330bdb37f5a6fd1c29cf300faf9aa36c6b78"
+    },
+    "rosettaLightingPowerReplay": {
+      "sampledOperands": 32118,
+      "differentPlatformValues": 198,
+      "remainingDifferencesWithOriginalValues": 0,
+      "arm64LogSHA256": "b2bbe273f3f7111ab0eb752af711407ce8980ccf8d82d6d3e02fba9177d19629",
+      "intelLogSHA256": "956ff16a2db772fc20d3861210994b70fdbe01f79af0717497331631375fce8a"
+    },
+    "legacyAdjustmentIndependentReplay": {
+      "programs": 129,
+      "differences": 0,
+      "arm64LogSHA256": "a340d414ac97e7879b33b57a07f6e3d32c9cf78eaf230c993f9782cf2640de2a",
+      "x86_64LogSHA256": "a340d414ac97e7879b33b57a07f6e3d32c9cf78eaf230c993f9782cf2640de2a"
+    },
+    "retouchPreviewAgainstCompleteStroke": {
+      "clonePrefixes": 144,
+      "focusPrefixes": 648,
+      "differences": 0,
+      "arm64LogSHA256": "98c338472a79a0b746e499cb5cd0bd9dfe05946439fa4835963f052b3bfb662d"
+    },
+    "appleSiliconFull": {
+      "expected": 6590,
+      "counts": {
+        "passed": 6574,
+        "failed": 0,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [],
+      "skippedCases": [
+        "PhotoCraftAppTests.GenerativeExpandTests/testRealModelsCropHandlesNativeAPIAndUndo",
+        "PhotoCraftAppTests.GenerativeExpandTests/testRealWideCanvasMatchesNativeAndHTTPWithOneUndo",
+        "PhotoCraftAppTests.GenerativeFillVariationTests/testRealPromptWorkerReusePreservesSeededPixelsAcrossRequests",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testNativeAndAPIProduceTheSameLocalFillAndOneUndo",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testPromptChangesSelectedSubjectAndNativeMatchesHTTPAtSameSeed",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testPromptedBatchAfterReopeningMatchesNativeAndHTTP",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testRealGenerateSimilarAfterReopeningMatchesNativeAndHTTP",
+        "PhotoCraftAppTests.GenerativeUpscaleTests/testRealCoreMLProviderContractAndLearnedOutput",
+        "PhotoCraftAppTests.LocalGeneratedBackgroundTests/testRealBackgroundPropertiesAndHTTPUseSameSeed",
+        "PhotoCraftAppTests.LocalGeneratedImageReferenceTests/testRealReferenceNativeAndAuthenticatedHTTPProduceIdenticalPixels",
+        "PhotoCraftAppTests.LocalGeneratedImageTests/testRealLocalImageNativeAndHTTPMatchWithSameSeed",
+        "PhotoCraftAppTests.LocalPromptEditTests/testRealInstructionNativeAndHTTPMatchWithSameSeed",
+        "PhotoCraftAppTests.LocalReferenceFillTests/testRealReferenceFillMatchesEditorAndHTTPAtSameSeed",
+        "PhotoCraftAppTests.SaveOpacityResponsivenessTests/testOwned24And36MPMeasurementsUseExactWritablePolicy",
+        "PhotoCraftAppTests.SelectionOutlineResponsivenessTests/testOwned24And36MPContoursMatchFrozenTraversalAndRecordCPUCosts",
+        "PhotoCraftImagingTests.LocalGenerativeFillTests/testPinnedCoreMLModelGeneratesAnEditableFill"
+      ],
+      "interrupted": {},
+      "elapsedSeconds": 686.3,
+      "summarySHA256": "fbb36bc809fada03a9576ffacdfd4694d35cd2b2061cc0adc9a88aa2a2b6c28a",
+      "comparisonTo1018": {
+        "priorCounts": {
+          "passed": 6560,
+          "failed": 14,
+          "skipped": 16
+        },
+        "currentCounts": {
+          "passed": 6574,
+          "failed": 0,
+          "skipped": 16
+        },
+        "failuresResolved": [
+          "PhotoCraftAppTests.PhotoBlendLegacyCaptureTests/testCaptureOpaqueBlendProgramsWithoutChangingSource",
+          "PhotoCraftCoreTests.CloneStrokeSessionTests/testEveryPrefixMatchesPreservedPreOptimizationPixels",
+          "PhotoCraftCoreTests.FocusStrokeSessionTests/testCompleteAndIncrementalPrefixesMatchPreOptimizationPixels",
+          "PhotoCraftCoreTests.ShapeBlurKernelTests/testPhotoshopOwnedTriangleEightBitReference",
+          "PhotoCraftCoreTests.ShapeBlurKernelTests/testPhotoshopOwnedTriangleFloatReference",
+          "PhotoCraftImagingTests.LightingImportTests/testUncachedProgramsMatchIndependentOriginalWordsExactly",
+          "PhotoCraftImagingTests.PagedCanvasRendererTests/testAll24PriorNativeStacksRemainBitExactThroughPagedComposition",
+          "PhotoCraftImagingTests.PagedColorProfileTests/testDenseAndPagedRetainAllFrozenLegacyWordsAndExplicitErrors",
+          "PhotoCraftImagingTests.PagedSoftProofTests/testAll104ProgramsMatchEveryFrozenLegacyAndPagedSampleBit",
+          "PhotoCraftImagingTests.PcraftFilterImportTests/testUncachedProgramsMatchStrictOriginalEngineWords",
+          "PhotoCraftImagingTests.PcraftSmartImportTests/testUncachedSmartRenderingMatchesExactOriginalEngineWords",
+          "PhotoCraftImagingTests.PcraftTextImportTests/testUncachedSourceTextCompositeMatchesExactOriginalWords",
+          "PhotoCraftImagingTests.SourceAdjustmentImportTests/testOriginalDepthEncodedCompositeWordsExactly",
+          "PhotoCraftImagingTests.SourceLayerEffectTests/testAllOriginalEffectReferenceWordsExactly"
+        ],
+        "newFailures": [],
+        "previousInterruptions": [],
+        "repeatedInterruptions": [],
+        "newInterruptions": [],
+        "missingCases": [],
+        "unexpectedCases": []
+      }
+    },
+    "intelFocusedUnderRosetta": {
+      "counts": {
+        "passed": 65,
+        "failed": 7
+      },
+      "failingCases": [
+        "PhotoCraftCoreTests.CloneStrokeSessionTests/testEveryPrefixMatchesPreservedPreOptimizationPixels",
+        "PhotoCraftCoreTests.FocusStrokeSessionTests/testCompleteAndIncrementalPrefixesMatchPreOptimizationPixels",
+        "PhotoCraftImagingTests.ExposureInterchangeTests/testIndependentPhotoshopMergedSampleEquality",
+        "PhotoCraftImagingTests.LightingImportTests/testUncachedProgramsMatchIndependentOriginalWordsExactly",
+        "PhotoCraftImagingTests.PagedColorProfileTests/testDenseAndPagedRetainAllFrozenLegacyWordsAndExplicitErrors",
+        "PhotoCraftImagingTests.PagedSoftProofTests/testAll104ProgramsMatchEveryFrozenLegacyAndPagedSampleBit",
+        "PhotoCraftImagingTests.PagedSoftProofTests/testProofBeforeAreaReductionMatchesFrozenAndPatchBoundaries"
+      ],
+      "logSHA256": "ad6aa6f6344f28d578eaefd1d03f234caf91d4305ff4e98432f1bd509ed72b28"
+    },
+    "shapeBlur": {
+      "controls": [
+        "triangle RGB8 radius 5",
+        "triangle RGB32 radius 5",
+        "concave L RGB8 radius 5",
+        "trapezoid RGB8 radius 7"
+      ],
+      "largerTriangleFloat32CoverageResidual": {
+        "radius6": 1,
+        "radius17": 4
+      },
+      "controlLogSHA256": "1a241943ee665fd515135590f510fd2989777c7925a771b58b21f179114532e5"
+    },
+    "legacyColorSyncProofInputs": {
+      "softProofProgramsReproduced": 104,
+      "directProofSHA256": "6d56b788e50870767ade0486bab2249f8975b2dd54c226d4ecae5ff90f9ab0ad"
+    },
+    "legacyAutoBlend": {
+      "programs": 24,
+      "correctedCaptureSHA256": "94c5dd66889d368fd8aed26147a1d475006ea11baaf699a5f2978a1cc0aaa7c3"
+    },
+    "angleGradient": {
+      "expectedFrames": 3,
+      "independentWordsPerFrame": 2852,
+      "originalSwiftPiWord": "40490fda",
+      "nearestFloat32PiWord": "40490fdb"
+    },
+    "priorCandidateFullAppleSilicon": {
+      "expected": 6590,
+      "counts": {
+        "passed": 6570,
+        "skipped": 16,
+        "failed": 4
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [
+        "PhotoCraftAppTests.WorkflowGuideTests/testGuideOutlinesAParentMenuRowAndThenTheExactSubmenuCommand",
+        "PhotoCraftImagingTests.PagedCanvasRendererTests/testAll24PriorNativeStacksRemainBitExactThroughPagedComposition",
+        "PhotoCraftImagingTests.PcraftFilterImportTests/testUncachedProgramsMatchStrictOriginalEngineWords",
+        "PhotoCraftImagingTests.PcraftTextImportTests/testUncachedSourceTextCompositeMatchesExactOriginalWords"
+      ],
+      "interrupted": {},
+      "comparisonTo1018": {
+        "priorCounts": {
+          "passed": 6560,
+          "failed": 14,
+          "skipped": 16
+        },
+        "currentCounts": {
+          "passed": 6570,
+          "skipped": 16,
+          "failed": 4
+        },
+        "failuresResolved": [
+          "PhotoCraftAppTests.PhotoBlendLegacyCaptureTests/testCaptureOpaqueBlendProgramsWithoutChangingSource",
+          "PhotoCraftCoreTests.CloneStrokeSessionTests/testEveryPrefixMatchesPreservedPreOptimizationPixels",
+          "PhotoCraftCoreTests.FocusStrokeSessionTests/testCompleteAndIncrementalPrefixesMatchPreOptimizationPixels",
+          "PhotoCraftCoreTests.ShapeBlurKernelTests/testPhotoshopOwnedTriangleEightBitReference",
+          "PhotoCraftCoreTests.ShapeBlurKernelTests/testPhotoshopOwnedTriangleFloatReference",
+          "PhotoCraftImagingTests.LightingImportTests/testUncachedProgramsMatchIndependentOriginalWordsExactly",
+          "PhotoCraftImagingTests.PagedColorProfileTests/testDenseAndPagedRetainAllFrozenLegacyWordsAndExplicitErrors",
+          "PhotoCraftImagingTests.PagedSoftProofTests/testAll104ProgramsMatchEveryFrozenLegacyAndPagedSampleBit",
+          "PhotoCraftImagingTests.PcraftSmartImportTests/testUncachedSmartRenderingMatchesExactOriginalEngineWords",
+          "PhotoCraftImagingTests.SourceAdjustmentImportTests/testOriginalDepthEncodedCompositeWordsExactly",
+          "PhotoCraftImagingTests.SourceLayerEffectTests/testAllOriginalEffectReferenceWordsExactly"
+        ],
+        "newFailures": [
+          "PhotoCraftAppTests.WorkflowGuideTests/testGuideOutlinesAParentMenuRowAndThenTheExactSubmenuCommand"
+        ],
+        "previousInterruptions": [],
+        "repeatedInterruptions": [],
+        "newInterruptions": [],
+        "missingCases": [],
+        "unexpectedCases": []
+      }
+    },
+    "historicalPagedComposition": {
+      "stacks": 24,
+      "currentDenseVsPagedMismatches": 0,
+      "historicalSource13VsFrozenMismatches": 0
+    }
+  },
+  "developmentProgress": {
+    "elapsed": "28d 11h 27m 40s",
+    "elapsedSeconds": 2460460,
+    "estimatedPhotoshop2026DesktopParityPercent": 55,
+    "repairSessionWallClockSeconds": 7694
+  },
+  "preview": {
+    "build": 1019,
+    "binarySHA256": "0f9e87a5cd331748215a148784b7460113d7c16fd6f5ac9122a8833a233ad725",
+    "binaryBytes": 142009216,
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 102224341,
+    "archiveSHA256": "ce54048be0aef1c1a27f382fd74e99f32262c8eba7431868c88be523244767da",
+    "verifiedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "macOSMinimum": "14.0",
+    "signing": "ad hoc",
+    "offscreenLaunch": {
+      "arm64": "521f2a54b7b4e9a677695d675771d2a5802489e9a9e80c098d02beda04e11783",
+      "x86_64": "8f238ce2b67b7f2ca6bf9f20b66d201c08bdbacfac77d3fecad5f66f8d794cc5"
+    }
+  },
+  "branch": "development"
+}

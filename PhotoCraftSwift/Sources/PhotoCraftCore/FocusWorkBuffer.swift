@@ -184,9 +184,13 @@ final class FocusWorkBuffer {
     let tx = Float(x - floor(x))
     let ty = Float(y - floor(y))
     if tx == 0 && ty == 0 { return pixel(ix, iy) }
+    let linear = depth == .f32 && !focus.mask
+    let legacy = source.surface.depth == .f32 && source.surface.colorEncoding == .sRGB
     func pm(_ x: Int, _ y: Int) -> SIMD4<Float> {
       var p = pixel(x, y)
-      if depth == .f32 && !focus.mask { p = SRGBTransfer.linear(p) }
+      if linear {
+        p = legacy ? SRGBTransfer.legacyRetouchLinear(p) : SRGBTransfer.linear(p)
+      }
       return SIMD4(p.r * p.a, p.g * p.a, p.b * p.a, p.a)
     }
     let v =
@@ -194,6 +198,7 @@ final class FocusWorkBuffer {
       + (pm(ix, iy + 1) * (1 - tx) + pm(ix + 1, iy + 1) * tx) * ty
     if v.w <= 1e-8 { return .clear }
     let p = Pixel(v.x / v.w, v.y / v.w, v.z / v.w, v.w)
-    return depth == .f32 && !focus.mask ? SRGBTransfer.encoded(p) : p
+    guard linear else { return p }
+    return legacy ? SRGBTransfer.legacyRetouchEncoded(p) : SRGBTransfer.encoded(p)
   }
 }

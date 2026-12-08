@@ -4,6 +4,13 @@ import Foundation
 /// Double running sums retain the source's stable box-window accumulation.
 enum GalleryMath {
   typealias V=SIMD3<Float>
+  struct Context {
+    var ox: Int = 0
+    var oy: Int = 0
+    var bounds: IntRect? = nil
+    var legacyShade: Bool = false
+    static let `default` = Context()
+  }
   static func poll(_ i:Int)throws{if i & 4095 == 0{try Task.checkCancellation()}}
   static func clamp(_ v:Float,_ lo:Float=0,_ hi:Float=1)->Float{min(hi,max(lo,v))}
   static func lum(_ p:V)->Float{0.299*p.x+0.587*p.y+0.114*p.z}
@@ -24,18 +31,29 @@ enum GalleryMath {
   static func stroke(_ x:Int,_ y:Int,_ d:(Int,Int),_ length:Float,_ width:Float,_ seed:UInt32)->Float{let dx=Float(d.0),dy=Float(d.1),l=max(1e-6,sqrt(dx*dx+dy*dy)),ux=dx/l,uy=dy/l;return noise((Float(x)*ux+Float(y)*uy)/max(0.5,length),(-Float(x)*uy+Float(y)*ux)/max(0.3,width),seed)}
   static func direction(_ name:String)->(Int,Int){switch name{case "horizontal":(1,0);case "vertical":(0,1);case "leftDiagonal":(1,1);default:(1,-1)}}
   static func light(_ name:String)->(Float,Float){let s:Float=1/sqrt(2);switch name{case "bottom":return(0,1);case "bottomLeft":return(-s,s);case "left":return(-1,0);case "topLeft":return(-s,-s);case "topRight":return(s,-s);case "right":return(1,0);case "bottomRight":return(s,s);default:return(0,-1)}}
-  static func shade(_ gx:Float,_ gy:Float,_ l:(Float,Float),_ k:Float)->Float{let nx = -k*gx,ny = -k*gy,n=sqrt(nx*nx+ny*ny+1);return (nx*l.0+ny*l.1+1)/n}
-  static func weave(_ x:Float,_ y:Float,_ p:Float,_ amplitude:Float)->Float{let cx=Int(floor(x/p)),cy=Int(floor(y/p)),ridge=sin((cx+cy)%2==0 ? mod(y,p)/p * .pi:mod(x,p)/p * .pi);return ridge*(1-amplitude)+noise(x/(p*0.7),y/(p*2),97)*amplitude}
-  static func texture(_ name:String,_ xx:Float,_ yy:Float,_ scale:Float)->Float{
+  static func shade(_ gx:Float,_ gy:Float,_ l:(Float,Float),_ k:Float,legacy:Bool=false)->Float{let nx = -k*gx,ny = -k*gy,n=sqrt(nx*nx+ny*ny+1);if legacy{let ll=sqrt(l.0*l.0+l.1*l.1+1),d=(nx*l.0+ny*l.1+1)/(n*ll);return d/(1/ll)};return (nx*l.0+ny*l.1+1)/n}
+  static func weave(_ x:Float,_ y:Float,_ p:Float,_ amplitude:Float,legacy:Bool=false)->Float{
+    let cx=Int(floor(x/p)),cy=Int(floor(y/p))
+    let ridge:Float
+    if legacy {
+      let pi = OriginalFilterRendering.rustPi
+      let overH = OriginalFilterRendering.remEuclid(cx + cy, 2) == 0
+      ridge = sinf(overH ? (OriginalFilterRendering.remEuclid(y, p) / p * pi) : (OriginalFilterRendering.remEuclid(x, p) / p * pi))
+    } else {
+      ridge = sin((cx+cy)%2==0 ? mod(y,p)/p * .pi:mod(x,p)/p * .pi)
+    }
+    return ridge*(1-amplitude)+noise(x/(p*0.7),y/(p*2),97)*amplitude
+  }
+  static func texture(_ name:String,_ xx:Float,_ yy:Float,_ scale:Float,legacy:Bool=false)->Float{
     let x=xx/scale,y=yy/scale
     switch name{
-    case "brick":let xo=x+(Int(floor(y/12))%2==0 ? 0:12),u=mod(xo,24),v=mod(y,12),d=min(min(u,24-u),min(v,12-v));return smooth(0.6,2.2,d)*(0.85+0.15*noise(x/3,y/3,91))
-    case "burlap":return weave(x,y,7,0.35)
-    case "canvas":return weave(x,y,3.5,0.18)
+    case "brick":let xo=x+(Int(floor(y/12))%2==0 ? 0:12),u=legacy ? OriginalFilterRendering.remEuclid(xo,24):mod(xo,24),v=legacy ? OriginalFilterRendering.remEuclid(y,12):mod(y,12),d=min(min(u,24-u),min(v,12-v));return smooth(0.6,2.2,d)*(0.85+0.15*noise(x/3,y/3,91))
+    case "burlap":return weave(x,y,7,0.35,legacy:legacy)
+    case "canvas":return weave(x,y,3.5,0.18,legacy:legacy)
     case "sandstone":return fbm(x/7,y/7,93)*0.7+hash(Int(x),Int(y),0,94)*0.3
-    case "blocks":let u=mod(x,18)/18,v=mod(y,18)/18;return min(1,min(min(u,1-u),min(v,1-v))*4)
+    case "blocks":let u=(legacy ? OriginalFilterRendering.remEuclid(x,18):mod(x,18))/18,v=(legacy ? OriginalFilterRendering.remEuclid(y,18):mod(y,18))/18;return min(1,min(min(u,1-u),min(v,1-v))*4)
     case "frosted":return fbm(x/2.5,y/2.5,95)
-    case "tinyLens":let u=(mod(x,12)/12-0.5)*2,v=(mod(y,12)/12-0.5)*2;return sqrt(max(0,1-u*u-v*v))
+    case "tinyLens":let u=((legacy ? OriginalFilterRendering.remEuclid(x,12):mod(x,12))/12-0.5)*2,v=((legacy ? OriginalFilterRendering.remEuclid(y,12):mod(y,12))/12-0.5)*2;return sqrt(max(0,1-u*u-v*v))
     default:return 0.5
     }
   }
@@ -44,8 +62,8 @@ enum GalleryMath {
     for j in -1...1{for i in -1...1{let a=cx+i,b=cy+j,qx=(Float(a)+0.1+0.8*hash(a,b,11,seed))*cell,qy=(Float(b)+0.1+0.8*hash(a,b,12,seed))*cell,d=sqrt((qx-x)*(qx-x)+(qy-y)*(qy-y));if d<first{second=first;first=d;px=qx;py=qy}else if d<second{second=d}}};return(first,second,px,py)
   }
   static func highlight(_ p:V,_ l:Float,_ area:Float,_ intensity:Float)->V{guard area>0 else{return p};let m=smooth(1-area/20*0.75,1.02,l)*(1-intensity/10*0.6);return map(p){$0+(1-$0)*m}}
-  static func sample(_ p:[V],_ w:Int,_ h:Int,_ x:Float,_ y:Float)->V{let fx=clamp(x-0.5,0,Float(w-1)),fy=clamp(y-0.5,0,Float(h-1)),x0=Int(floor(fx)),y0=Int(floor(fy)),x1=min(w-1,x0+1),y1=min(h-1,y0+1),a=fx-Float(x0),b=fy-Float(y0);return mix(mix(p[y0*w+x0],p[y0*w+x1],a),mix(p[y1*w+x0],p[y1*w+x1],a),b)}
-  static func at(_ p:[V],_ w:Int,_ h:Int,_ x:Int,_ y:Int)->V{p[min(h-1,max(0,y))*w+min(w-1,max(0,x))]}
+  static func sample(_ p:[V],_ w:Int,_ h:Int,_ x:Float,_ y:Float,_ ctx:Context = .default)->V{let fx=clamp(x-0.5-Float(ctx.ox),0,Float(w-1)),fy=clamp(y-0.5-Float(ctx.oy),0,Float(h-1)),x0=Int(floor(fx)),y0=Int(floor(fy)),x1=min(w-1,x0+1),y1=min(h-1,y0+1),a=fx-Float(x0),b=fy-Float(y0);return mix(mix(p[y0*w+x0],p[y0*w+x1],a),mix(p[y1*w+x0],p[y1*w+x1],a),b)}
+  static func at(_ p:[V],_ w:Int,_ h:Int,_ x:Int,_ y:Int,_ ctx:Context = .default)->V{p[min(h-1,max(0,y-ctx.oy))*w+min(w-1,max(0,x-ctx.ox))]}
   static func line(_ input:[Float],_ w:Int,_ h:Int,_ n:Int,_ d:(Int,Int),_ radius:Int)throws->[Float]{
     guard radius>0 else{return input};var output=input
     func inside(_ x:Int,_ y:Int)->Bool{x>=0 && y>=0 && x<w && y<h}
@@ -74,9 +92,9 @@ enum GalleryMath {
       for(dx,dy)in [(-offset,-offset),(offset,-offset),(-offset,offset),(offset,offset)]{let i=(min(h-1,max(0,y+dy))*w+min(w-1,max(0,x+dx)))*5,v=moments[i+4]-moments[i+3]*moments[i+3];if v<best{best=v;out[y*w+x]=V(moments[i],moments[i+1],moments[i+2])}}
     }};return out
   }
-  static func texturize(_ input:[V],_ w:Int,_ e:GalleryEffect,_ relief:Float?=nil)throws->[V]{
-    if let texture=e.texture {return try customTexturize(input,w,e,texture,relief)}
+  static func texturize(_ input:[V],_ w:Int,_ e:GalleryEffect,_ relief:Float?=nil,_ ctx:Context = .default)throws->[V]{
+    if let texture=e.texture {return try customTexturize(input,w,e,texture,relief,ctx)}
     let r=relief ?? e.get("relief");guard r>0 else{return input};let scale=clamp(e.get("scaling")/100,0.5,2),l=light(e.choice("light")),k=r/50*3,sign:Float=e.flag("invert") ? -1:1,kind=e.choice("texture");var out=input
-    for i in input.indices{try poll(i);let x=Float(i%w),y=Float(i/w),gx=(texture(kind,x+1,y,scale)-texture(kind,x-1,y,scale))*0.5*sign,gy=(texture(kind,x,y+1,scale)-texture(kind,x,y-1,scale))*0.5*sign;out[i]=input[i]*clamp(shade(gx,gy,l,k),0,2)};return out
+    for i in input.indices{try poll(i);let x=Float(ctx.ox+i%w),y=Float(ctx.oy+i/w),gx=(texture(kind,x+1,y,scale,legacy:ctx.legacyShade)-texture(kind,x-1,y,scale,legacy:ctx.legacyShade))*0.5*sign,gy=(texture(kind,x,y+1,scale,legacy:ctx.legacyShade)-texture(kind,x,y-1,scale,legacy:ctx.legacyShade))*0.5*sign;out[i]=input[i]*clamp(shade(gx,gy,l,k,legacy:ctx.legacyShade),0,2)};return out
   }
 }

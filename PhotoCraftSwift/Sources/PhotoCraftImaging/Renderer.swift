@@ -7,6 +7,9 @@ public enum Renderer {
   public static var maximumCompositionPatchPixels: Int {PagedCanvasRenderer.patchWidth*PagedCanvasRenderer.patchHeight}
   public static var maximumCompositionMaskCacheBytes: Int {CompositionFacts.maximumDerivedMaskCacheBytes}
   public static func layerSurface(_ layer: Layer, in document: CraftDocument) throws -> Surface {
+    try layerSurface(layer, in: document, historicalSource13: false)
+  }
+  static func layerSurface(_ layer: Layer, in document: CraftDocument, historicalSource13: Bool) throws -> Surface {
     switch layer.content {
     case .raster(let s): return s
     case .gradientFill(let fill): return try gradientSurface(fill, layer: layer, in: document)
@@ -99,8 +102,18 @@ public enum Renderer {
   }
   static func compositePixel(
     _ blend: BlendMode, backdrop: Pixel, source: Pixel,
-    opacity: Float, depth: PixelDepth, x: Int, y: Int
+    opacity: Float, depth: PixelDepth, x: Int, y: Int,
+    historicalSource13: Bool = false
   ) -> Pixel {
+    if historicalSource13 {
+      if depth == .f32 {
+        return SRGBTransfer.legacyRetouchEncoded(
+          blend.legacySource13Composite(
+            backdrop: SRGBTransfer.legacyRetouchLinear(backdrop),
+            source: SRGBTransfer.legacyRetouchLinear(source), opacity: opacity, x: x, y: y))
+      }
+      return blend.legacySource13Composite(backdrop: backdrop, source: source, opacity: opacity, x: x, y: y)
+    }
     if depth == .f32 {
       return SRGBTransfer.encoded(
         blend.composite(
@@ -340,12 +353,16 @@ public enum Renderer {
   /// Linear storage avoids an encoded Float32 round trip between layers.
   static func compositeLinearPixel(
     _ blend: BlendMode, backdrop: Pixel, source: Pixel,
-    opacity: Float, x: Int, y: Int
+    opacity: Float, x: Int, y: Int,
+    historicalSource13: Bool = false
   ) -> Pixel {
     let alpha = unit(source.a * opacity)
     if alpha == 0 { return backdrop }
     if blend == .normal && (alpha == 1 || backdrop.a == 0) {
       return Pixel(source.r, source.g, source.b, alpha)
+    }
+    if historicalSource13 {
+      return blend.legacySource13Composite(backdrop: backdrop, source: source, opacity: opacity, x: x, y: y)
     }
     return blend.composite(backdrop: backdrop, source: source, opacity: opacity, x: x, y: y)
   }
@@ -531,7 +548,7 @@ public enum Renderer {
   /// Sources/transitions are prepared once before bounded patch composition.
   static func compositePrepared(_ d: CraftDocument, region: IntRect, inputTarget: UUID? = nil,
     video videoTransitions: VideoTransitionRenderContext? = nil, facts: CompositionFacts? = nil,
-    forLayerOutput: Bool = false
+    forLayerOutput: Bool = false, historicalSource13: Bool = false
   ) throws -> Surface {
     let activeKnockout = d.layers.contains { $0.visible && $0.opacity > 0 && $0.style?.knockout != nil }
     // A zero-fill raster without an active effect contributes no pixels. In a
@@ -602,20 +619,22 @@ public enum Renderer {
         }
         return output
       }
-      if inputTarget == nil, videoTransitions == nil,
+      if !historicalSource13, inputTarget == nil, videoTransitions == nil,
         let linear = try RGB32HierarchyRenderer.composite(d, region: region, facts: facts, emptySample: emptySample)
       {
         return linear
       }
       return try compositeStack(
         d.children(of: nil), in: d, over: output,
-        cache: GroupRenderCache(inputTarget: inputTarget, region: region, video:videoTransitions, facts:facts))
+        cache: GroupRenderCache(inputTarget: inputTarget, region: region, video:videoTransitions, facts:facts,
+          historicalSource13: historicalSource13))
     }
-    if !forLayerOutput, inputTarget == nil, let toned = try FlatToneRenderer.composite(d, region: region) {
+    if !historicalSource13, !forLayerOutput, inputTarget == nil, let toned = try FlatToneRenderer.composite(d, region: region) {
       return toned
     }
     return try compositeFlat(
-      d.layers, in: d, over: output, inputTarget: inputTarget, region: region, facts: facts)
+      d.layers, in: d, over: output, inputTarget: inputTarget, region: region, facts: facts,
+      allowIntegerNormalRaster: !historicalSource13, historicalSource13: historicalSource13)
   }
   static func emptyCanvas(_ d: CraftDocument, fill: Pixel = .clear) throws -> Surface {
     try Surface(
@@ -625,13 +644,18 @@ public enum Renderer {
   static func compositeFlat(
     _ layers: [Layer], in d: CraftDocument, over backdrop: Surface,
     inputTarget: UUID? = nil, region: IntRect? = nil, facts: CompositionFacts? = nil,
-    promotesRGB16Opacity: Bool = false, allowIntegerNormalRaster: Bool = true
+    promotesRGB16Opacity: Bool = false, allowIntegerNormalRaster: Bool = true,
+    historicalSource13: Bool = false
   ) throws
     -> Surface
   {
     let region = (region ?? IntRect(x: 0, y: 0, width: d.width, height: d.height))
       .clipped(toWidth: d.width, height: d.height)
-    let integerNormalRaster = allowIntegerNormalRaster && usesIntegerNormalRasterForFlatStack(d)
+    let hasOriginalTone = d.sourceMetadata?["pcraft.manifest"] != nil && d.layers.contains { layer in
+      guard case .adjustment(let adjustment) = layer.content else { return false }
+      return SourceAdjustmentComposition.originalSettings(for: adjustment) != nil
+    }
+    let integerNormalRaster = allowIntegerNormalRaster && !historicalSource13 && !hasOriginalTone && usesIntegerNormalRasterForFlatStack(d)
     var output = backdrop
     for layer in layers where layer.visible && (layer.opacity > 0 || {if case .adjustment(.source)=layer.content{return true};return false}()) {
       try Task.checkCancellation()
@@ -646,7 +670,7 @@ public enum Renderer {
           cache: GroupRenderCache(inputTarget: inputTarget, region: region, facts: facts))
         continue
       }
-      let rgb16Opacity: Int? = if promotesRGB16Opacity, d.depth == .u16, d.colorMode == .rgb,
+      let rgb16Opacity: Int? = if promotesRGB16Opacity, !hasOriginalTone, d.depth == .u16, d.colorMode == .rgb,
         case .raster(let source) = layer.content, source.depth == .u16, layer.blendMode == .normal,
         layer.vectorMask == nil, layer.affine == nil, layer.warp == nil,
         layer.smartObject == nil, layer.smartFilters == nil, layer.sourceProjection == nil,
@@ -655,7 +679,8 @@ public enum Renderer {
         NormalLayerComposite.clippingOpacity(layer.opacity, depth: .u16)
       } else { nil }
       output = try compositeFlatContent(layer, in: d, over: consume output, region: region,
-        facts: facts, integerNormalRaster: integerNormalRaster, rgb16Opacity: rgb16Opacity)
+        facts: facts, integerNormalRaster: integerNormalRaster, rgb16Opacity: rgb16Opacity,
+        hasOriginalTone: hasOriginalTone, historicalSource13: historicalSource13)
     }
     return output
   }
@@ -693,12 +718,15 @@ public enum Renderer {
   @inline(never)
   private static func compositeFlatContent(
     _ layer: Layer, in d: CraftDocument, over backdrop: consuming Surface,
-    region: IntRect, facts: CompositionFacts?, integerNormalRaster: Bool, rgb16Opacity: Int?
+    region: IntRect, facts: CompositionFacts?, integerNormalRaster: Bool, rgb16Opacity: Int?,
+    hasOriginalTone: Bool = false, historicalSource13: Bool = false
   ) throws -> Surface {
     let mask = try flatRasterMask(layer, in: d, region: region, facts: facts,
       usesRGB16WorkingGrid: rgb16Opacity != nil || (integerNormalRaster && d.depth == .u16))
     return try compositeFlatPixels(layer, in: d, over: consume backdrop, region: region, mask: mask,
-      patternPreparation: facts?.patternPreparation, integerNormalRaster: integerNormalRaster, rgb16Opacity: rgb16Opacity)
+      patternPreparation: facts?.patternPreparation, integerNormalRaster: integerNormalRaster,
+      rgb16Opacity: rgb16Opacity, hasOriginalTone: hasOriginalTone,
+      historicalSource13: historicalSource13)
   }
 
   static func compositeBlendIfAdjustment(_ layer: Layer, in document: CraftDocument, over backdrop: Surface,
@@ -713,10 +741,13 @@ public enum Renderer {
   private static func compositeFlatPixels(
     _ layer: Layer, in d: CraftDocument, over backdrop: consuming Surface,
     region: IntRect, mask: LayerMaskSampler?, patternPreparation: PatternFillSampler.PreparationCache?,
-    integerNormalRaster: Bool, rgb16Opacity: Int?
+    integerNormalRaster: Bool, rgb16Opacity: Int?, hasOriginalTone: Bool,
+    historicalSource13: Bool = false
   ) throws -> Surface {
     var output = backdrop
-    if case .adjustment(.source(let settings))=layer.content {
+    if case .adjustment(let adjustment) = layer.content,
+      let settings = SourceAdjustmentComposition.originalSettings(for: adjustment)
+    {
       return try SourceAdjustmentComposition.composite(settings,layer:layer,document:d,over:output,region:region,mask:mask)
     }
     if case .adjustment(let adjustment) = layer.content {
@@ -752,11 +783,40 @@ public enum Renderer {
       if case .modern(let settings)=adjustment,settings.needsNeighborhood {
         let developed=try settings.neighborhood(output)
         evaluate={_,x,y in developed.pixel(x:x,y:y)}
+      } else if historicalSource13, case .gradientMap(let settings) = adjustment {
+        let transfer = try GradientMapTransfer(settings, depth: d.depth, pixelCount: region.width * region.height)
+        evaluate = { transfer.apply($0, x: $1, y: $2, legacyPower: true) }
       } else {evaluate=try adjustment.spatialEvaluator(in:d, pixelCount:region.width * region.height)}
       let documentTone = adjustment.usesDocumentToneSpace
       let exposureOpacity: Int? = if layer.blendMode == .normal, adjustment.integerExposure(in: d) != nil {
         NormalLayerComposite.clippingOpacity(layer.opacity, depth: d.depth)
       } else { nil }
+      if historicalSource13, d.depth == .f32 {
+        let legacyEvaluate: @Sendable (Pixel, Int, Int) -> Pixel
+        if case .gradientMap(let settings) = adjustment {
+          let transfer = try GradientMapTransfer(settings, depth: d.depth, pixelCount: region.width * region.height)
+          legacyEvaluate = { transfer.apply($0, x: $1, y: $2, legacyPower: true) }
+        } else {
+          legacyEvaluate = evaluate
+        }
+        output = try (consume output).compositingPixels(in: region, sampleEncoding: .linearRGB) { x, y, raw in
+          let m = mask?.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5) ?? 1
+          let amount = unit(layer.opacity * m)
+          guard amount != 0 else { return nil }
+          let b = SRGBTransfer.legacyRetouchEncoded(raw)
+          let p = legacyEvaluate(b, x, y)
+          if documentTone, layer.blendMode == .normal {
+            if amount == 1 { return SRGBTransfer.legacyRetouchLinear(p) }
+            let before = SRGBTransfer.legacyRetouchLinear(b)
+            let after = SRGBTransfer.legacyRetouchLinear(p)
+            let rgb = before.rgb + (after.rgb - before.rgb) * amount
+            return Pixel(rgb.x, rgb.y, rgb.z, b.a)
+          }
+          let c = b.rgb + (layer.blendMode.rgb(b.rgb, p.rgb) - b.rgb) * amount
+          return SRGBTransfer.legacyRetouchLinear(Pixel(c.x, c.y, c.z, b.a))
+        }
+        return output
+      }
       output = try (consume output).compositingPixels(in: region) { x, y, b in
         let m = mask?.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5) ?? 1
         let amount = unit(layer.opacity * m)
@@ -831,15 +891,23 @@ public enum Renderer {
     let surface: Surface
     let sourceX: Int
     let sourceY: Int
+    let preplacedSourceText: Bool
     if ShapeRenderer.usesViewportRaster(layer) {
       guard let patch = try ShapeRenderer.viewportRaster(layer, in: d, region: region) else { return output }
       surface = patch.surface
       sourceX = patch.x
       sourceY = patch.y
+      preplacedSourceText = false
+    } else if !historicalSource13, let rendered = try OriginalTextRendering.render(layer, in: d) {
+      surface = rendered.surface
+      sourceX = rendered.x
+      sourceY = rendered.y
+      preplacedSourceText = true
     } else {
-      surface = try layerSurface(layer, in: d)
+      surface = try layerSurface(layer, in: d, historicalSource13: historicalSource13)
       sourceX = 0
       sourceY = 0
+      preplacedSourceText = false
     }
     // Fill layers cover the full canvas, independent of crop offsets.
     let isFill: Bool = {
@@ -847,7 +915,9 @@ public enum Renderer {
       return false
     }()
     let alignedTypeOrigin: (x: Int, y: Int)?
-    if layer.affine != nil, case .text = layer.content {
+    if preplacedSourceText {
+      alignedTypeOrigin = (0, 0)
+    } else if layer.affine != nil, case .text = layer.content {
       let transform = layer.coordinateTransform
       if transform == .translation(transform.tx, transform.ty),
         let x = Int(exactly: transform.tx), let y = Int(exactly: transform.ty),
@@ -887,20 +957,37 @@ public enum Renderer {
           }
           var p =
             isFill
-            ? surface.pixel(x: x, y: y)
-            : RasterGeometry.sample(surface, x: local.x, y: local.y, method: .bilinear,
-                clampEdges: clampBackgroundEdges)
+            ? (historicalSource13 && surface.colorEncoding == .linearRGB
+              ? SRGBTransfer.legacyRetouchEncoded(surface.linearPixel(x: x, y: y))
+              : surface.pixel(x: x, y: y))
+            : (historicalSource13 && surface.colorEncoding == .linearRGB
+              ? RasterGeometry.sampleValues(width: surface.width, height: surface.height,
+                  x: local.x, y: local.y, method: .bilinear, clampEdges: clampBackgroundEdges) { ix, iy in
+                  (0..<surface.width).contains(ix) && (0..<surface.height).contains(iy)
+                    ? SRGBTransfer.legacyRetouchEncoded(surface.linearPixel(x: ix, y: iy)) : .clear
+                }
+              : RasterGeometry.sample(surface, x: local.x, y: local.y, method: .bilinear,
+                  clampEdges: clampBackgroundEdges))
           if let linkedPreviewDepth {
             p = p.quantized(linkedPreviewDepth)
           }
           p.a *= mask?.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5) ?? 1
           guard p.a > 0 else { continue }
-          output.setPixel(
-            x: x, y: y,
-            compositePixel(
+          if historicalSource13 && d.depth == .f32 {
+            let mixed = compositePixel(
               layer.blendMode,
-              backdrop: output.pixel(x: x, y: y), source: p, opacity: layer.opacity,
-              depth: d.depth, x: x, y: y))
+              backdrop: SRGBTransfer.legacyRetouchEncoded(output.linearPixel(x: x, y: y)),
+              source: p, opacity: layer.opacity, depth: d.depth, x: x, y: y,
+              historicalSource13: true)
+            output.setLinearPixel(x: x, y: y, SRGBTransfer.legacyRetouchLinear(mixed))
+          } else {
+            output.setPixel(
+              x: x, y: y,
+              compositePixel(
+                layer.blendMode,
+                backdrop: output.pixel(x: x, y: y), source: p, opacity: layer.opacity,
+                depth: d.depth, x: x, y: y, historicalSource13: historicalSource13))
+          }
         }
       }
       return output
@@ -912,6 +999,20 @@ public enum Renderer {
     let x1 = min(region.x + region.width, ox + surface.width)
     let y1 = min(region.y + region.height, oy + surface.height)
     if x0 >= x1 || y0 >= y1 { return output }
+    if hasOriginalTone, layer.blendMode == .normal, case .raster = layer.content,
+      layer.smartObject == nil, layer.shape == nil
+    {
+      let area = IntRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)
+      let encoding: SurfaceColorEncoding = d.depth == .f32 ? .linearRGB : .sRGB
+      return try (consume output).compositingPixels(in: area, sampleEncoding: encoding) { x, y, backdrop in
+        var sample = encoding == .linearRGB
+          ? surface.linearPixel(x: x - ox, y: y - oy)
+          : surface.pixel(x: x - ox, y: y - oy)
+        sample.a *= mask?.coverage(x: Double(x) + 0.5, y: Double(y) + 0.5) ?? 1
+        guard sample.a > 0 else { return nil }
+        return SourceAdjustmentComposition.normalComposite(backdrop: backdrop, source: sample, opacity: layer.opacity)
+      }
+    }
     if d.depth != .f32 {
       let area = IntRect(x: x0, y: y0, width: x1-x0, height: y1-y0)
       let quantizePixelMask = integerNormalRaster && d.depth == .u8 && layer.vectorMask?.enabled != true
@@ -927,7 +1028,13 @@ public enum Renderer {
           p.a = maskedRasterAlpha(p.a, coverage: coverage, usesRGB16WorkingGrid: usesRGB16WorkingGrid,
             quantizesRGB8Mask: quantizePixelMask)
         }
-        guard p.a > 0 else { return nil }
+        if p.a <= 0 {
+          if preplacedSourceText, mask == nil, layer.blendMode == .normal, layer.opacity == 1,
+            backdrop.hasSameBits(as: .clear), !p.hasSameBits(as: .clear) {
+            return p
+          }
+          return nil
+        }
         if let rgb16Opacity {
           return NormalLayerComposite.compositeWithRGB16Opacity(backdrop: backdrop, source: p, opacity: rgb16Opacity)
         }
@@ -938,7 +1045,7 @@ public enum Renderer {
           return compositeRGB8NormalShape(backdrop: backdrop, source: p, opacity: shapeOpacity)
         }
         return compositePixel(layer.blendMode, backdrop: backdrop, source: p,
-          opacity: layer.opacity, depth: d.depth, x: x, y: y)
+          opacity: layer.opacity, depth: d.depth, x: x, y: y, historicalSource13: historicalSource13)
       }
       return output
     }
@@ -951,7 +1058,7 @@ public enum Renderer {
         output.setLinearPixel(
           x: x, y: y,
           compositeLinearPixel(layer.blendMode, backdrop: output.linearPixel(x: x, y: y),
-            source: p, opacity: layer.opacity, x: x, y: y))
+            source: p, opacity: layer.opacity, x: x, y: y, historicalSource13: historicalSource13))
       }
     }
     return output

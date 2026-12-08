@@ -44,10 +44,11 @@ enum PagedCanvasRenderer {
 
   static func composite(_ d: CraftDocument, region: IntRect, inputTarget: UUID? = nil,
     video: VideoTransitionRenderContext? = nil, forLayerOutput: Bool = false,
-    backing: RasterTileStore? = nil, onPatch: ((Int) -> Void)? = nil
+    backing: RasterTileStore? = nil, onPatch: ((Int) -> Void)? = nil,
+    historicalSource13: Bool = false
   ) throws -> Surface {
     try compose(d, region: region, inputTarget: inputTarget, video: video, forLayerOutput: forLayerOutput,
-      backing: backing, onPatch: onPatch, preview: nil)
+      backing: backing, onPatch: onPatch, preview: nil, historicalSource13: historicalSource13)
   }
 
   static func reducedPatternPreview(_ d: CraftDocument, request: RasterPreviewRequest,
@@ -61,7 +62,8 @@ enum PagedCanvasRenderer {
 
   private static func compose(_ d: CraftDocument, region: IntRect, inputTarget: UUID?,
     video: VideoTransitionRenderContext?, forLayerOutput: Bool, backing: RasterTileStore?, onPatch: ((Int) -> Void)?,
-    preview: (request: RasterPreviewRequest, projection: RasterPreviewProjection)?
+    preview: (request: RasterPreviewRequest, projection: RasterPreviewProjection)?,
+    historicalSource13: Bool = false
   ) throws -> Surface {
     guard d.layers.allSatisfy({$0.warp==nil}) else{throw CraftError.invalid("Prepare warped sources before paged composition.")}
     try Task.checkCancellation();try validateResources(d)
@@ -80,7 +82,7 @@ enum PagedCanvasRenderer {
     }
     var reachedInput=false
     func render(_ rect:IntRect) throws -> Surface {
-      do {return try Renderer.compositePrepared(d,region:rect,inputTarget:inputTarget,video:video,facts:facts,forLayerOutput:forLayerOutput)}
+      do {return try Renderer.compositePrepared(d,region:rect,inputTarget:inputTarget,video:video,facts:facts,forLayerOutput:forLayerOutput,historicalSource13:historicalSource13)}
       catch let captured as AdjustmentInputReached {reachedInput=true;return captured.surface}
     }
     let layerSupport = forLayerOutput && sources == nil && region == complete && video == nil

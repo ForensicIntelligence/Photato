@@ -7,7 +7,9 @@ import XCTest
 /// Owned samples captured before replacing the dense profile-operation path.
 /// These freeze ColorSync behavior on the observed host, not Adobe ACE output.
 final class LegacyColorProfileCaptureTests: XCTestCase {
-  func fixture(_ depth: PixelDepth, mode: DocumentColorMode?, width: Int = 67, height: Int = 3) throws -> CraftDocument {
+  func fixture(_ depth: PixelDepth, mode: DocumentColorMode?, width: Int = 67, height: Int = 3,
+    historicalGray: Bool = false
+  ) throws -> CraftDocument {
     var document = try CraftDocument(width: width, height: height, depth: depth)
     var pixels = try Surface(width: width, height: height, depth: depth,
       colorEncoding: depth == .f32 ? .linearRGB : .sRGB)
@@ -22,6 +24,11 @@ final class LegacyColorProfileCaptureTests: XCTestCase {
     document.layers[0].content = .raster(pixels)
     if let mode {
       document = try document.convertingMode(.init(mode: mode, depth: depth))
+      // The frozen profile outputs start with the original ColorSync gray
+      // samples. The current Photoshop-qualified converter has its own test cases.
+      if historicalGray, mode == .grayscale, depth == .f32 {
+        try document.replaceGrayFixtureWithHistoricalColorSyncInput(pixels)
+      }
     }
     return document
   }
@@ -30,7 +37,7 @@ final class LegacyColorProfileCaptureTests: XCTestCase {
     for depth in PixelDepth.allCases {
       let modes: [DocumentColorMode] = depth == .f32 ? [.rgb, .grayscale] : [.rgb, .grayscale, .cmyk, .lab]
       for sourceMode: DocumentColorMode? in [nil] + modes.map(Optional.some) {
-        let source = try fixture(depth, mode: sourceMode)
+        let source = try fixture(depth, mode: sourceMode, historicalGray: true)
         for destination in modes {
           let profile = try destination == .rgb
             ? NativeModeProfile.atDepth(XCTUnwrap(CGColorSpace(name: CGColorSpace.displayP3)?.copyICCData() as Data?), mode: .rgb, depth: depth)
@@ -85,5 +92,16 @@ final class LegacyColorProfileCaptureTests: XCTestCase {
       try JSONSerialization.data(withJSONObject: outcomes, options: [.sortedKeys, .prettyPrinted])
         .write(to: URL(fileURLWithPath: folder).appendingPathComponent("color-profile-legacy-outcomes.json"), options: .withoutOverwriting)
     }
+  }
+}
+
+extension CraftDocument {
+  /// Restore the source plane supplied to the original ColorSync captures.
+  mutating func replaceGrayFixtureWithHistoricalColorSyncInput(_ pixels: Surface) throws {
+    let descriptor = try XCTUnwrap(modeDescriptor)
+    let gray = try NativeModeRaster.converting(pixels, to: .grayscale, depth: depth,
+      profile: descriptor.profile, intent: descriptor.intent)
+    layers[0].nativeMode = gray
+    layers[0].content = .raster(try gray.surface())
   }
 }
