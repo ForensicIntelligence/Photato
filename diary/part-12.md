@@ -104,4 +104,46 @@ Photato now matches all 36 tested Photoshop documents with Normal Knockout and B
 
 The live diary now has a Back to Photato link. The product page opens step 1015 directly, and older entry links still work. The live site, screenshot and Universal download all correspond to the published build 1015. [Developer diary](https://forensicintelligence.ca/photato/diary.html) [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--photato-website-navigation)
 
+## December 4, 2026 · Faster Flatten Image
+
+Flatten Image now reuses the current preview when it matches a small RGB8 document. In the two-layer shadow tests, the native command took 12 ms at 640 × 480 and 47 ms at 1100 × 825, down from 229 ms and 1.01 s in build 1015. Output pixels matched and Undo restored the layers. The RGB16 fix also preserves baked pixels in saved Photato, PSD and PSB files while restoring the original Camera Raw preview behavior. [Issue 8 and measurements](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md#8-flatten-small-shadowed-images-faster)
+
+## December 4, 2026 · Knockout and Blend If
+
+Normal RGB8, RGB16 and RGB32 layers in the local candidate can use Shallow or Deep Knockout with This Layer and Underlying Layer ranges. All 72 Photoshop reference composites matched byte for byte, including the cases with translucent layers. Build 1015 remains the public release. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--knockout-and-blend-if)
+
+## December 4, 2026 · Layer visibility redraw
+
+Photato refreshes the whole canvas when toggling a layer changes the compositing rules, even if the layer is outside the canvas. Partial visibility changes still redraw only the affected region when the existing pixels can be reused. The desktop and API use the same behavior. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--layer-visibility-redraw)
+
+## December 3, 2026 beta follow-up
+
+The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md)
+
+## 2026-12-09 — Step 1042 — Complete Phase 1: remaining Settings tabs, Window/View/Help commands, MENU_PARITY sync (718/732), and Universal build 1042
+
+Completed the final Phase 1 desktop menu commands: the remaining 4 `Photato > Settings…` tabs (`Notifications`, `Image Processing`, `Technology Previews`, `Product Improvement`), `View > Actual Size`, `Plugins > Plugins Panel`, `Window > Canvas HUD`, `Comments`, `Materials`, `Version History`, `Application Frame`, `Contextual Task Bar`, and `Help > What's New…`, `System Info…`, and `GPU Compatibility…` (live Metal GPU/VRAM inspection). Synchronized `MENU_PARITY.csv` directly from `PhotoshopMenuTests` (**718 / 732** live desktop menu commands — **100%** of local commands, leaving only 14 Adobe-cloud/account-only placeholders).
+
+The complete optimized Apple Silicon regression accounted for all **6,632** cases: **6,616 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. Universal Build 1042 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signature verification and offscreen workspace launches on Apple Silicon and under Rosetta, and is published on both `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 80%. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1042) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1041 — Implement Local AI Denoise, AI Sharpen, 6 Neural Filters, DICOM loader, and PDF Presentation exporter
+
+Added `Filter > AI Denoise…` (edge-preserving multi-scale bilateral luma/chroma denoising), `Filter > AI Sharpen…` (halo-suppressed adaptive deconvolution sharpening), `Filter > Neural Filters…` (6 local modes: Skin Smoothing, Colorize, Super Zoom 2×, Style Transfer, Depth Blur, JPEG Artifacts Removal), `File > Scripts > Load Multiple DICOM Files…` (`DICOMParser` Part 10 8/16-bit grayscale & RGB loader), `File > Automate > PDF Presentation…` (`PDFPresentationExporter` multi-page CoreGraphics PDF writer), `File > Open as Smart Object…`, and `File > Import from iPhone or iPad`. Verified in `Phase1CoreTests`, `Phase1ImagingTests`, and `Phase1WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1041) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1040 — Implement remaining OpenType tags, Dynamic Text presets, Match Font, and Type Language Options
+
+Added all 7 remaining `Type > OpenType` tags (`jalt`, `jp78`, `expt`, `trad`, `palt`, `hkna`, `ital`), all 4 `Type > Convert to Dynamic Text` modes (`Block`, `Circle`, `Arch`, `Bow` wired to `TextGeometry.Mode`), `Type > Match Font…` (`FontMatcherEngine` ranking installed macOS fonts from selection geometry), and all 12 `Type > Language Options` CJK/Middle-Eastern toggles and Arabic/Hindi/Farsi numeral transformations. Verified in `Phase1CoreTests`, `Phase1ImagingTests`, and `Phase1WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1040) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1039 — Implement Layer Copy CSS/SVG, Rasterize Type/Smart Object/Layer Style, PDF Presets, and OpenColorIO Settings
+
+Added `Layer > Copy CSS` and `Layer > Copy SVG` (`LayerExportMarkupEngine`), bound `Layer > Smart Objects > Rasterize`, `Layer > Rasterize > Type`, `Layer > Rasterize > Layer Style`, `Generative`, and `3D`, and implemented `Edit > Paste Special > Paste without Formatting`, `Edit > Transform > Convert warp anchor point`, `Toggle Guides`, `Edit > Adobe PDF Presets…` (`PDFPresetsStore`), `Edit > Remote Connections…`, and `Edit > OpenColorIO Settings…`. Verified in `Phase1CoreTests` and `Phase1WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1039) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1038 — Implement Type Mask and Rotate View interactive tools — 65 / 65 toolbar tools native
+
+Completed the final 2 unported toolbar tools in `WorkspaceCatalog.swift`: **Type Mask** (`TypeMaskRasterizer`, horizontal and vertical CoreText antialiased glyph selection mask with Quick-Mask canvas preview and `SelectionMode` combining) and **Rotate View** (`ViewRotationMath`, non-destructive viewport rotation with 15° Shift snap and compass rose HUD). All **65 / 65** Photoshop toolbar tools now have native `EditorTool` implementations (`0` unported). Verified in `Phase1ImagingTests`, `Phase1WorkflowTests`, and `WorkspaceTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1038) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1037 — Implement History Brush and Art History Brush tools with History Panel source selection
+
+Added interactive **History Brush** (`Y`) and **Art History Brush** (`Y`) tools backed by `HistoryBrushEngine` and `Phase1DocumentImaging`, painting and rendering 8 deterministic artistic dab styles (`Tight/Loose Short/Medium/Long`, `Dab`, `Tight/Loose Curl`) sampled directly from any selectable history snapshot in `HistoryPanel`. Verified with selection masks and Undo/Redo in `Phase1CoreTests` and `Phase1WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1037) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-11.md)

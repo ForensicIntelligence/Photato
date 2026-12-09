@@ -31,6 +31,10 @@ struct CanvasHost: NSViewRepresentable {
     _ = store.pathWarp?.selectedPoint; _ = store.pathWarp?.pathProjection
     _ = store.guideDraft?.previewLines; _ = store.guideGesture; _ = store.showCanvasGuides; _ = store.guidesLocked; _ = store.selectedGuideIDs
     _ = store.viewOverlays; _ = store.documentSlices; _ = store.documentNotes; _ = store.countMarkers
+    _ = store.perspectiveCropQuad; _ = store.selectedSliceID; _ = store.sliceDragRect
+    _ = store.colorSamplers; _ = store.rulerMeasurement; _ = store.countGroups
+    _ = store.historyStrokePoints; _ = store.typeMaskEditing; _ = store.typeMaskText; _ = store.typeMaskOrigin
+    _ = store.showCanvasHUD; _ = store.showContextualTaskBar
     _ = store.pixelAspectRatioCorrection; _ = store.pixelAspectRatioFactor
     _ = store.patternPreview; _ = store.pixelArtPreview; _ = store.canvasRotationDegrees
     _ = store.shapeGesture; _ = store.frameGesture; _ = store.frameTarget; _ = store.artboardGesture; _ = store.showArtboardNames; _ = store.showArtboardGuides
@@ -270,6 +274,7 @@ struct CanvasHost: NSViewRepresentable {
   var cropStart: CropDraft?
   var cropHandle = -1
   var cropLineGesture = false
+  var phase1Gesture = Phase1CanvasGestureState()
   var selectionTransformGestureMode:SelectionTransformMode?
   var transformStart: TransformDraft?
   var artworkDrag: CanvasArtworkDrag?
@@ -592,6 +597,11 @@ struct CanvasHost: NSViewRepresentable {
     let cell: CGFloat = max(2, 8 * scale)
     checkerboard.draw(in: c, viewport: bounds, imageRect: r, cell: cell,
       backing: CGFloat(window?.backingScaleFactor ?? 1))
+    if abs(store.canvasRotationDegrees) > 0.01 {
+      c.translateBy(x: r.midX, y: r.midY)
+      c.rotate(by: CGFloat(store.canvasRotationDegrees * .pi / 180.0))
+      c.translateBy(x: -r.midX, y: -r.midY)
+    }
     if store.canvasFlippedHorizontal {
       c.translateBy(x: r.minX + r.maxX, y: 0)
       c.scaleBy(x: -1, y: 1)
@@ -711,6 +721,7 @@ struct CanvasHost: NSViewRepresentable {
     }
     drawDocumentGuides(in:c)
     drawWave2Overlays(in: c, imageRect: r)
+    drawPhase1ToolOverlays(in: c, imageRect: r)
     if screenMode == .standard && store.showRulers { drawRulers(in: c, imageRect: r) }
   }
   func viewPoint(_ p: CGPoint) -> CGPoint {
@@ -899,6 +910,7 @@ struct CanvasHost: NSViewRepresentable {
     if beginFrameGesture(event, at: p) { return }
     if beginArtboardGesture(event, at: p) { return }
     if beginCropGesture(event,at:p) { return }
+    if beginPhase1ToolGesture(event, at: p) { return }
     if beginRegionRetouchGesture(event,at:p) { return }
     if let draft = store.transformDraft, !spaceHeld {
       transformStart = draft
@@ -1069,6 +1081,7 @@ struct CanvasHost: NSViewRepresentable {
     if dragFrameGesture(event) { return }
     if dragArtboardGesture(event) { return }
     if dragCropGesture(event) { return }
+    if dragPhase1ToolGesture(event) { return }
     if dragRegionRetouchGesture(event) { return }
     if dragRemoveGesture(event) { return }
     if store.gradientGesture != nil {
@@ -1199,6 +1212,7 @@ struct CanvasHost: NSViewRepresentable {
     if endFrameGesture(event) { return }
     if endArtboardGesture(event) { return }
     if endCropGesture(event) { return }
+    if endPhase1ToolGesture(event) { return }
     if endRegionRetouchGesture(event) { return }
     if endRemoveGesture(event) { return }
     if store.gradientGesture != nil {

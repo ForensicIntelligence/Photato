@@ -1,15 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)
 
-## 2026-11-21 — Step 693 — Reuse prepared pattern samples across render patches
-
-Pattern Fill layers and Pattern Overlays share prepared source texels across patches of the same composition.
-
-The 5 × 5 and 512 × 512 oblique sources matched build 692 byte for byte in both optimized architectures. Native Fit and soft proof for the separate 70,000 × 520 reference document produced the same PNGs as build 692. Tests covered negative wrap, transparent texels, linked origins, RGB8 reduced grids, source replacement and the cache budget.
-
-460 of 463 selected tests passed in Apple Silicon Debug, optimized Apple Silicon and optimized Intel under Rosetta. The same three failures reproduced build 692's assertions. Four additional storage tests passed in Debug. Both signed macOS 14+ preview slices launched offscreen. Xcode built the corrected project directly in arm64 Debug with signing disabled, then the built app opened a workspace offscreen. Wide nonperiodic fit still evaluates each source pixel. Interactive timing on fully covered maximum-size documents and Photoshop zoom comparison remain open. The local Photoshop document query timed out.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-693) · [Details](../PhotoCraftSwift/docs/PATTERN_SAMPLING_693.md).
-
 ## 2026-11-21 — Step 692 — Reduce wide oblique Pattern Overlays in bounded patches
 
 Fit on Screen and the local PNG overview reduce supported wide oblique Pattern Overlays without retaining the full composite.
@@ -1539,11 +1529,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1033 -->
+<!-- current-status-step:1042 -->
 
-Build 1033 is published on `main` and `development` with **6,599 passed, 0 failed, and 16 skipped** across all 6,615 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Command coverage reaches **657 of 657 cataloged commands implemented (0 pending)** across desktop menus and 349 Photato `/v1` API commands; estimated desktop workflow parity is 75%.
+Build 1042 is published on `main` and `development` with **6,616 passed, 0 failed, and 16 skipped** across all 6,632 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Phase 1 is complete: **65 / 65** toolbar tools are natively mapped (`0` unported), **657 / 657** cataloged commands in `COMMAND_PARITY.csv` are implemented (`0 pending`), and **718 / 732** desktop menu commands in `MENU_PARITY.csv` are live (leaving only 14 Adobe-cloud/account-only placeholders); estimated desktop workflow parity is 80%.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1033) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1042) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
 <!-- current-status:end -->
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)

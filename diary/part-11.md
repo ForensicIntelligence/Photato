@@ -1,20 +1,16 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-12.md) · [Next page](part-10.md)
 
-## December 4, 2026 · Faster Flatten Image
+## 2026-12-09 — Step 1036 — Implement Color Sampler, Ruler, and multi-group Count interactive canvas tools
 
-Flatten Image now reuses the current preview when it matches a small RGB8 document. In the two-layer shadow tests, the native command took 12 ms at 640 × 480 and 47 ms at 1100 × 825, down from 229 ms and 1.01 s in build 1015. Output pixels matched and Undo restored the layers. The RGB16 fix also preserves baked pixels in saved Photato, PSD and PSB files while restoring the original Camera Raw preview behavior. [Issue 8 and measurements](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md#8-flatten-small-shadowed-images-faster)
+Added interactive **Color Sampler** (`I`, up to 10 numbered `#1`–`#10` canvas pins with Point/3×3/5×5/11×11 RGB/CMYK/Lab/HSB/Hex readouts), **Ruler** (`I`, live drag distance/angle/dx/dy, Option-drag protractor arm, and one-click Straighten Layer via `ArbitraryCanvasRotation`), and multi-group **Count** (`I`, numbered markers with group switcher, Option-click delete/renumber, and Measurement Log sync). Verified in `Phase1CoreTests` and `Phase1WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1036) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
 
-## December 4, 2026 · Knockout and Blend If
+## 2026-12-09 — Step 1035 — Implement interactive Slice tool and PNG slice asset exporter
 
-Normal RGB8, RGB16 and RGB32 layers in the local candidate can use Shallow or Deep Knockout with This Layer and Underlying Layer ranges. All 72 Photoshop reference composites matched byte for byte, including the cases with translucent layers. Build 1015 remains the public release. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--knockout-and-blend-if)
+Added the interactive **Slice** tool (`C`) with canvas drag-to-create, hit-test selection, `Divide` into `rows × columns` grids, delete/lock/clear controls, and `SliceAssetExporter` exporting every `DocumentSlice` region to individual PNG files. Verified in `Phase1CoreTests`, `Phase1ImagingTests`, and `Phase1WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1035) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
 
-## December 4, 2026 · Layer visibility redraw
+## 2026-12-09 — Step 1034 — Implement interactive Perspective Crop tool with exact 3x3 homography rectification
 
-Photato refreshes the whole canvas when toggling a layer changes the compositing rules, even if the layer is outside the canvas. Partial visibility changes still redraw only the affected region when the existing pixels can be reused. The desktop and API use the same behavior. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--layer-visibility-redraw)
-
-## December 3, 2026 beta follow-up
-
-The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md)
+Added the interactive **Perspective Crop** tool (`C`) backed by `PerspectiveCropQuad` and `PerspectiveCropEngine` (exact 3×3 projective homography solver with partial pivoting and premultiplied bilinear inverse-mapping rectification), 3×3 perspective grid canvas overlay, draggable corner handles, and W/H/Resolution Options Bar. Verified in `Phase1CoreTests` and `Phase1WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1034) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
 
 ## 2026-12-09 — Step 1033 — Implement File Automate, Save for Web, Generate Image Assets, Import Notes/Device, and Scripts Browse — 0 pending commands
 

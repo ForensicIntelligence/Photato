@@ -58,6 +58,15 @@ public enum EditorTool: String, CaseIterable, Identifiable, Sendable {
   case curvaturePen = "Curvature Pen"
   case pathSelection = "Path Selection"
   case directSelection = "Direct Selection"
+  case perspectiveCrop = "Perspective Crop"
+  case slice = "Slice"
+  case colorSampler = "Color Sampler"
+  case ruler = "Ruler"
+  case count = "Count"
+  case historyBrush = "History Brush"
+  case artHistoryBrush = "Art History Brush"
+  case typeMask = "Type Mask"
+  case rotateView = "Rotate View"
   var usesRetouchStroke: Bool {
     samplesRetouchSource || self == .spotHealing || toningTool != nil || focusTool != nil
   }
@@ -127,14 +136,15 @@ enum WorkspaceCatalog {
     ],
     [
       .init("crop", "Crop", "crop", "C", .crop),
-      .init("perspectiveCrop", "Perspective Crop", "crop.rotate", "C"),
-      .init("slice", "Slice", "scissors", "C"),
+      .init("perspectiveCrop", "Perspective Crop", "crop.rotate", "C", .perspectiveCrop),
+      .init("slice", "Slice", "scissors", "C", .slice),
     ],
     [.init("frame", "Frame", "rectangle.badge.xmark", "K", .frame)],
     [
       .init("eyedropper", "Eyedropper", "eyedropper", "I", .eyedropper),
-      .init("colorSampler", "Color Sampler", "eyedropper.halffull", "I"),
-      .init("ruler", "Ruler", "ruler", "I"), .init("count", "Count", "number", "I"),
+      .init("colorSampler", "Color Sampler", "eyedropper.halffull", "I", .colorSampler),
+      .init("ruler", "Ruler", "ruler", "I", .ruler),
+      .init("count", "Count", "number", "I", .count),
     ],
     [
       .init("spotHealing", "Spot Healing Brush", "bandage", "J", .spotHealing),
@@ -157,8 +167,8 @@ enum WorkspaceCatalog {
       .init("patternStamp", "Pattern Stamp", "seal.fill", "S", .patternStamp),
     ],
     [
-      .init("historyBrush", "History Brush", "clock.arrow.circlepath", "Y"),
-      .init("artHistoryBrush", "Art History Brush", "paintbrush", "Y"),
+      .init("historyBrush", "History Brush", "clock.arrow.circlepath", "Y", .historyBrush),
+      .init("artHistoryBrush", "Art History Brush", "paintbrush", "Y", .artHistoryBrush),
     ],
     [
       .init("eraser", "Eraser", "eraser", "E", .eraser),
@@ -188,7 +198,7 @@ enum WorkspaceCatalog {
     [
       .init("text", "Horizontal Type", "textformat", "T", .text),
       .init("verticalType", "Vertical Type", "textformat.alt", "T", .verticalText),
-      .init("typeMask", "Type Mask", "t.square", "T"),
+      .init("typeMask", "Type Mask", "t.square", "T", .typeMask),
     ],
     [
       .init("pathSelection", "Path Selection", "cursorarrow", "A", .pathSelection),
@@ -204,7 +214,7 @@ enum WorkspaceCatalog {
     ],
     [
       .init("hand", "Hand", "hand.draw", "H", .hand),
-      .init("rotateView", "Rotate View", "rotate.right", "R"),
+      .init("rotateView", "Rotate View", "rotate.right", "R", .rotateView),
     ],
     [.init("zoom", "Zoom", "magnifyingglass", "Z", .zoom)],
   ]

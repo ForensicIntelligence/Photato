@@ -173,6 +173,6 @@ final class SinglePixelMarqueeWorkflowTests: XCTestCase {
     XCTAssertTrue(store.chooseShortcut("m", cycle: true)); XCTAssertEqual(store.tool, .ellipticalMarquee)
     XCTAssertTrue(store.chooseShortcut("m", cycle: true)); XCTAssertEqual(store.tool, .marquee)
     XCTAssertTrue((ToolCursorAPI.capabilities["tools"] as? [String])?.contains(EditorTool.rowMarquee.id) == true)
-    XCTAssertEqual(EditorTool.allCases.count, 56)
+    XCTAssertEqual(EditorTool.allCases.count, 65)
   }
 }

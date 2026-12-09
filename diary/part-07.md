@@ -1236,5 +1236,14 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-09 | 1031 | [Implement unified 16-tab Photato Settings window and persistent preference store](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1031) |
 | 2026-12-09 | 1032 | [Implement Edit Search palette, Check Spelling, Toolbar customization, and Preset Manager](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1032) |
 | 2026-12-09 | 1033 | [Implement File Automate, Save for Web, Generate Image Assets, Import Notes/Device, and Scripts Browse — 0 pending commands](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1033) |
+| 2026-12-09 | 1034 | [Implement interactive Perspective Crop tool with exact 3x3 homography rectification](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1034) |
+| 2026-12-09 | 1035 | [Implement interactive Slice tool and PNG slice asset exporter](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1035) |
+| 2026-12-09 | 1036 | [Implement Color Sampler, Ruler, and multi-group Count interactive canvas tools](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1036) |
+| 2026-12-09 | 1037 | [Implement History Brush and Art History Brush tools with History Panel source selection](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1037) |
+| 2026-12-09 | 1038 | [Implement Type Mask and Rotate View interactive tools — 65 / 65 toolbar tools native](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1038) |
+| 2026-12-09 | 1039 | [Implement Layer Copy CSS/SVG, Rasterize Type/Smart Object/Layer Style, PDF Presets, and OpenColorIO Settings](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1039) |
+| 2026-12-09 | 1040 | [Implement remaining OpenType tags, Dynamic Text presets, Match Font, and Type Language Options](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1040) |
+| 2026-12-09 | 1041 | [Implement Local AI Denoise, AI Sharpen, 6 Neural Filters, DICOM loader, and PDF Presentation exporter](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1041) |
+| 2026-12-09 | 1042 | [Complete Phase 1: remaining Settings tabs, Window/View/Help commands, MENU_PARITY sync (718/732), and Universal build 1042](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1042) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

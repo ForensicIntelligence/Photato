@@ -1391,7 +1391,72 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1031 | 2026-12-09 | [Implement unified 16-tab Photato Settings window and persistent preference store](#dev-step-1031) |
 | 1032 | 2026-12-09 | [Implement Edit Search palette, Check Spelling, Toolbar customization, and Preset Manager](#dev-step-1032) |
 | 1033 | 2026-12-09 | [Implement File Automate, Save for Web, Generate Image Assets, Import Notes/Device, and Scripts Browse — 0 pending commands](#dev-step-1033) |
+| 1034 | 2026-12-09 | [Implement interactive Perspective Crop tool with exact 3x3 homography rectification](#dev-step-1034) |
+| 1035 | 2026-12-09 | [Implement interactive Slice tool and PNG slice asset exporter](#dev-step-1035) |
+| 1036 | 2026-12-09 | [Implement Color Sampler, Ruler, and multi-group Count interactive canvas tools](#dev-step-1036) |
+| 1037 | 2026-12-09 | [Implement History Brush and Art History Brush tools with History Panel source selection](#dev-step-1037) |
+| 1038 | 2026-12-09 | [Implement Type Mask and Rotate View interactive tools — 65 / 65 toolbar tools native](#dev-step-1038) |
+| 1039 | 2026-12-09 | [Implement Layer Copy CSS/SVG, Rasterize Type/Smart Object/Layer Style, PDF Presets, and OpenColorIO Settings](#dev-step-1039) |
+| 1040 | 2026-12-09 | [Implement remaining OpenType tags, Dynamic Text presets, Match Font, and Type Language Options](#dev-step-1040) |
+| 1041 | 2026-12-09 | [Implement Local AI Denoise, AI Sharpen, 6 Neural Filters, DICOM loader, and PDF Presentation exporter](#dev-step-1041) |
+| 1042 | 2026-12-09 | [Complete Phase 1: remaining Settings tabs, Window/View/Help commands, MENU_PARITY sync (718/732), and Universal build 1042](#dev-step-1042) |
 <!-- history-index:end -->
+
+<a id="dev-step-1042"></a>
+
+## 2026-12-09 — Step 1042 — Complete Phase 1: remaining Settings tabs, Window/View/Help commands, MENU_PARITY sync (718/732), and Universal build 1042
+
+Completed the final Phase 1 desktop menu commands in Wave5AnalysisSettingsFileControls.swift and Phase1LocalMenuControls.swift: the 4 remaining Photato > Settings tabs (`Notifications`, `Image Processing`, `Technology Previews`, `Product Improvement`), `View > Actual Size` (display DPI vs document PPI), `Plugins > Plugins Panel`, `Window > Canvas HUD`, `Comments`, `Materials`, `Version History`, `Application Frame`, `Contextual Task Bar`, and `Help > What's New…`, `System Info…`, and `GPU Compatibility…` (live `MTLCreateSystemDefaultDevice()` capability check). Synchronized `MENU_PARITY.csv` directly from `PhotoshopMenuTests` (**718 / 732** live desktop menu commands, leaving only 14 Adobe-cloud/account-only placeholders).
+
+The complete optimized Apple Silicon regression accounted for all **6,632** cases: **6,616 passed, 0 failed, 16 skipped, 0 missing, and 0 interruptions**. Universal Build 1042 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signature verification and offscreen workspace launches on Apple Silicon and under Rosetta. Both `development` and `main` carry build 1042. Estimated Photoshop 2026 desktop workflow parity rises to 80%. [Qualification](SOURCE_PUBLICATION_1042.md)
+
+<a id="dev-step-1041"></a>
+
+## 2026-12-09 — Step 1041 — Implement Local AI Denoise, AI Sharpen, 6 Neural Filters, DICOM loader, and PDF Presentation exporter
+
+Implemented `LocalAIFilterEngine` and `DICOMParser` in Phase1LocalCommandsEngine.swift, `PDFPresentationExporter` in Phase1ImagingBridge.swift, and desktop dialogs in Phase1LocalMenuControls.swift covering `Filter > AI Denoise…`, `Filter > AI Sharpen…`, `Filter > Neural Filters…` (Skin Smoothing, Colorize, Super Zoom 2×, Style Transfer, Depth Blur, JPEG Artifacts Removal), `File > Scripts > Load Multiple DICOM Files…`, `File > Automate > PDF Presentation…`, `File > Open as Smart Object…`, and `File > Import from iPhone or iPad`. Verified in Phase1CoreTests.swift, Phase1ImagingTests.swift, and Phase1WorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1042.md)
+
+<a id="dev-step-1040"></a>
+
+## 2026-12-09 — Step 1040 — Implement remaining OpenType tags, Dynamic Text presets, Match Font, and Type Language Options
+
+Implemented `TypeExtendedEngine` in Phase1LocalCommandsEngine.swift, `FontMatcherEngine` in Phase1ImagingBridge.swift, and menu handlers in Phase1LocalMenuControls.swift covering all 7 remaining `Type > OpenType` tags (`jalt`, `jp78`, `expt`, `trad`, `palt`, `hkna`, `ital`), all 4 `Type > Convert to Dynamic Text` presets (`Block`, `Circle`, `Arch`, `Bow`), `Type > Match Font…`, and all 12 `Type > Language Options` CJK/Middle-Eastern toggles and numeral transforms. Verified in Phase1CoreTests.swift, Phase1ImagingTests.swift, and Phase1WorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1042.md)
+
+<a id="dev-step-1039"></a>
+
+## 2026-12-09 — Step 1039 — Implement Layer Copy CSS/SVG, Rasterize Type/Smart Object/Layer Style, PDF Presets, and OpenColorIO Settings
+
+Implemented `LayerExportMarkupEngine` (`Layer > Copy CSS` and `Layer > Copy SVG`), `PDFExportPreset`/`PDFPresetsStore`, and `OpenColorIOSettings` in Phase1LocalCommandsEngine.swift and Phase1LocalMenuControls.swift, plus menu bindings for `Layer > Smart Objects > Rasterize`, `Layer > Rasterize > Type / Layer Style / Generative / 3D`, `Edit > Paste Special > Paste without Formatting`, `Edit > Transform > Convert warp anchor point / Toggle Guides`, `Edit > Adobe PDF Presets…`, `Edit > Remote Connections…`, and `Edit > OpenColorIO Settings…`. Verified in Phase1CoreTests.swift and Phase1WorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1042.md)
+
+<a id="dev-step-1038"></a>
+
+## 2026-12-09 — Step 1038 — Implement Type Mask and Rotate View interactive tools — 65 / 65 toolbar tools native
+
+Implemented `TypeMaskRasterizer` (CoreText horizontal and vertical glyph coverage mask + `TypeMaskSelectionCombiner`) and `ViewRotationMath` (non-destructive viewport canvas rotation with 15° Shift snap and compass rose HUD) in Phase1ToolsEngine.swift, Phase1ImagingBridge.swift, CanvasView.swift, and Phase1InteractiveTools.swift. All **65 / 65** Photoshop toolbar tools in WorkspaceCatalog.swift now have native `EditorTool` mappings (`0` unported). Verified in Phase1ImagingTests.swift, Phase1WorkflowTests.swift, WorkspaceTests.swift, and SinglePixelMarqueeWorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1042.md)
+
+<a id="dev-step-1037"></a>
+
+## 2026-12-09 — Step 1037 — Implement History Brush and Art History Brush tools with History Panel source selection
+
+Implemented `HistoryBrushEngine` and `Phase1DocumentImaging` History/Art History stroke painting across all 8 `ArtHistoryStyle` modes (`Tight Short/Medium/Long`, `Loose Medium/Long`, `Dab`, `Tight/Loose Curl`), wired to canvas gestures, Options Bar controls, and a per-row History Brush source selector in HistoryPanel.swift. Verified in Phase1CoreTests.swift and Phase1WorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1042.md)
+
+<a id="dev-step-1036"></a>
+
+## 2026-12-09 — Step 1036 — Implement Color Sampler, Ruler, and multi-group Count interactive canvas tools
+
+Implemented `ColorSamplerEngine` (up to 10 persistent `#1`–`#10` RGB/CMYK/Lab/HSB/Hex pins with N×N average sampling), `RulerMeasurement` (distance, dx/dy, angle, Option-drag protractor arm, and one-click Straighten Layer via `ArbitraryCanvasRotation`), and multi-group `CountToolGroup` in Phase1ToolsEngine.swift and Phase1InteractiveTools.swift. Verified in Phase1CoreTests.swift and Phase1WorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1042.md)
+
+<a id="dev-step-1035"></a>
+
+## 2026-12-09 — Step 1035 — Implement interactive Slice tool and PNG slice asset exporter
+
+Implemented `SliceToolEngine` (hit-testing, `rows × columns` grid division, surface cropping), `SliceAssetExporter` (batch PNG export), and interactive canvas drag-to-create/select/divide/delete/lock gestures and Options Bar controls in Phase1ToolsEngine.swift, Phase1ImagingBridge.swift, and Phase1InteractiveTools.swift. Verified in Phase1CoreTests.swift, Phase1ImagingTests.swift, and Phase1WorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1042.md)
+
+<a id="dev-step-1034"></a>
+
+## 2026-12-09 — Step 1034 — Implement interactive Perspective Crop tool with exact 3x3 homography rectification
+
+Implemented `PerspectiveCropQuad`, exact 3×3 projective homography solver with partial pivoting, and premultiplied bilinear inverse-mapping rectification in Phase1ToolsEngine.swift and Phase1ImagingBridge.swift, wired to interactive 4-corner 3×3 grid canvas dragging and W/H/Resolution Options Bar controls in Phase1InteractiveTools.swift. Verified in Phase1CoreTests.swift and Phase1WorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1042.md)
 
 <a id="dev-step-1033"></a>
 

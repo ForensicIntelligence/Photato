@@ -118,6 +118,44 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-09 — Step 1042 — Complete Phase 1: remaining Settings tabs, Window/View/Help commands, MENU_PARITY sync (718/732), and Universal build 1042
+
+Completed the final Phase 1 desktop menu commands: the remaining 4 `Photato > Settings…` tabs (`Notifications`, `Image Processing`, `Technology Previews`, `Product Improvement`), `View > Actual Size`, `Plugins > Plugins Panel`, `Window > Canvas HUD`, `Comments`, `Materials`, `Version History`, `Application Frame`, `Contextual Task Bar`, and `Help > What's New…`, `System Info…`, and `GPU Compatibility…` (live Metal GPU/VRAM inspection). Synchronized `MENU_PARITY.csv` directly from `PhotoshopMenuTests` (**718 / 732** live desktop menu commands — **100%** of local commands, leaving only 14 Adobe-cloud/account-only placeholders).
+
+The complete optimized Apple Silicon regression accounted for all **6,632** cases: **6,616 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. Universal Build 1042 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signature verification and offscreen workspace launches on Apple Silicon and under Rosetta, and is published on both `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 80%. [Development record](DEVLOG.md#dev-step-1042) · [Qualification](SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1041 — Implement Local AI Denoise, AI Sharpen, 6 Neural Filters, DICOM loader, and PDF Presentation exporter
+
+Added `Filter > AI Denoise…` (edge-preserving multi-scale bilateral luma/chroma denoising), `Filter > AI Sharpen…` (halo-suppressed adaptive deconvolution sharpening), `Filter > Neural Filters…` (6 local modes: Skin Smoothing, Colorize, Super Zoom 2×, Style Transfer, Depth Blur, JPEG Artifacts Removal), `File > Scripts > Load Multiple DICOM Files…` (`DICOMParser` Part 10 8/16-bit grayscale & RGB loader), `File > Automate > PDF Presentation…` (`PDFPresentationExporter` multi-page CoreGraphics PDF writer), `File > Open as Smart Object…`, and `File > Import from iPhone or iPad`. Verified in `Phase1CoreTests`, `Phase1ImagingTests`, and `Phase1WorkflowTests`. [Development record](DEVLOG.md#dev-step-1041) · [Qualification](SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1040 — Implement remaining OpenType tags, Dynamic Text presets, Match Font, and Type Language Options
+
+Added all 7 remaining `Type > OpenType` tags (`jalt`, `jp78`, `expt`, `trad`, `palt`, `hkna`, `ital`), all 4 `Type > Convert to Dynamic Text` modes (`Block`, `Circle`, `Arch`, `Bow` wired to `TextGeometry.Mode`), `Type > Match Font…` (`FontMatcherEngine` ranking installed macOS fonts from selection geometry), and all 12 `Type > Language Options` CJK/Middle-Eastern toggles and Arabic/Hindi/Farsi numeral transformations. Verified in `Phase1CoreTests`, `Phase1ImagingTests`, and `Phase1WorkflowTests`. [Development record](DEVLOG.md#dev-step-1040) · [Qualification](SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1039 — Implement Layer Copy CSS/SVG, Rasterize Type/Smart Object/Layer Style, PDF Presets, and OpenColorIO Settings
+
+Added `Layer > Copy CSS` and `Layer > Copy SVG` (`LayerExportMarkupEngine`), bound `Layer > Smart Objects > Rasterize`, `Layer > Rasterize > Type`, `Layer > Rasterize > Layer Style`, `Generative`, and `3D`, and implemented `Edit > Paste Special > Paste without Formatting`, `Edit > Transform > Convert warp anchor point`, `Toggle Guides`, `Edit > Adobe PDF Presets…` (`PDFPresetsStore`), `Edit > Remote Connections…`, and `Edit > OpenColorIO Settings…`. Verified in `Phase1CoreTests` and `Phase1WorkflowTests`. [Development record](DEVLOG.md#dev-step-1039) · [Qualification](SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1038 — Implement Type Mask and Rotate View interactive tools — 65 / 65 toolbar tools native
+
+Completed the final 2 unported toolbar tools in `WorkspaceCatalog.swift`: **Type Mask** (`TypeMaskRasterizer`, horizontal and vertical CoreText antialiased glyph selection mask with Quick-Mask canvas preview and `SelectionMode` combining) and **Rotate View** (`ViewRotationMath`, non-destructive viewport rotation with 15° Shift snap and compass rose HUD). All **65 / 65** Photoshop toolbar tools now have native `EditorTool` implementations (`0` unported). Verified in `Phase1ImagingTests`, `Phase1WorkflowTests`, and `WorkspaceTests`. [Development record](DEVLOG.md#dev-step-1038) · [Qualification](SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1037 — Implement History Brush and Art History Brush tools with History Panel source selection
+
+Added interactive **History Brush** (`Y`) and **Art History Brush** (`Y`) tools backed by `HistoryBrushEngine` and `Phase1DocumentImaging`, painting and rendering 8 deterministic artistic dab styles (`Tight/Loose Short/Medium/Long`, `Dab`, `Tight/Loose Curl`) sampled directly from any selectable history snapshot in `HistoryPanel`. Verified with selection masks and Undo/Redo in `Phase1CoreTests` and `Phase1WorkflowTests`. [Development record](DEVLOG.md#dev-step-1037) · [Qualification](SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1036 — Implement Color Sampler, Ruler, and multi-group Count interactive canvas tools
+
+Added interactive **Color Sampler** (`I`, up to 10 numbered `#1`–`#10` canvas pins with Point/3×3/5×5/11×11 RGB/CMYK/Lab/HSB/Hex readouts), **Ruler** (`I`, live drag distance/angle/dx/dy, Option-drag protractor arm, and one-click Straighten Layer via `ArbitraryCanvasRotation`), and multi-group **Count** (`I`, numbered markers with group switcher, Option-click delete/renumber, and Measurement Log sync). Verified in `Phase1CoreTests` and `Phase1WorkflowTests`. [Development record](DEVLOG.md#dev-step-1036) · [Qualification](SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1035 — Implement interactive Slice tool and PNG slice asset exporter
+
+Added the interactive **Slice** tool (`C`) with canvas drag-to-create, hit-test selection, `Divide` into `rows × columns` grids, delete/lock/clear controls, and `SliceAssetExporter` exporting every `DocumentSlice` region to individual PNG files. Verified in `Phase1CoreTests`, `Phase1ImagingTests`, and `Phase1WorkflowTests`. [Development record](DEVLOG.md#dev-step-1035) · [Qualification](SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1034 — Implement interactive Perspective Crop tool with exact 3x3 homography rectification
+
+Added the interactive **Perspective Crop** tool (`C`) backed by `PerspectiveCropQuad` and `PerspectiveCropEngine` (exact 3×3 projective homography solver with partial pivoting and premultiplied bilinear inverse-mapping rectification), 3×3 perspective grid canvas overlay, draggable corner handles, and W/H/Resolution Options Bar. Verified in `Phase1CoreTests` and `Phase1WorkflowTests`. [Development record](DEVLOG.md#dev-step-1034) · [Qualification](SOURCE_PUBLICATION_1042.md)
+
 ## 2026-12-09 — Step 1033 — Implement File Automate, Save for Web, Generate Image Assets, Import Notes/Device, and Scripts Browse — 0 pending commands
 
 Completed the final 8 pending Photoshop 2026 commands, clearing all 163 remaining pending items in `COMMAND_PARITY.csv` (**657 partial, 0 pending out of 657 commands**) and reaching **349** Photato `/v1` Automation API commands. Added `File > Automate > Create Droplet…`, `Conditional Mode Change…`, `Lens Correction…`, `File > Export > Save for Web…` (`Alt+Shift+Cmd+S`), `ImageAssetsGenerator` (`generate.imageAssets`), `File > Import > Notes…` (`notes.import`), `Images from Device…`, and `File > Scripts > Browse…`.
@@ -5453,11 +5491,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1033 -->
+<!-- current-status-step:1042 -->
 
-Build 1033 is published on `main` and `development` with **6,599 passed, 0 failed, and 16 skipped** across all 6,615 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Command coverage reaches **657 of 657 cataloged commands implemented (0 pending)** across desktop menus and 349 Photato `/v1` API commands; estimated desktop workflow parity is 75%.
+Build 1042 is published on `main` and `development` with **6,616 passed, 0 failed, and 16 skipped** across all 6,632 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Phase 1 is complete: **65 / 65** toolbar tools are natively mapped (`0` unported), **657 / 657** cataloged commands in `COMMAND_PARITY.csv` are implemented (`0 pending`), and **718 / 732** desktop menu commands in `MENU_PARITY.csv` are live (leaving only 14 Adobe-cloud/account-only placeholders); estimated desktop workflow parity is 80%.
 
-[Development record](DEVLOG.md#dev-step-1033) · [Qualification](SOURCE_PUBLICATION_1033.md)
+[Development record](DEVLOG.md#dev-step-1042) · [Qualification](SOURCE_PUBLICATION_1042.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6696,6 +6734,15 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-09 | 1031 | [Implement unified 16-tab Photato Settings window and persistent preference store](DEVLOG.md#dev-step-1031) |
 | 2026-12-09 | 1032 | [Implement Edit Search palette, Check Spelling, Toolbar customization, and Preset Manager](DEVLOG.md#dev-step-1032) |
 | 2026-12-09 | 1033 | [Implement File Automate, Save for Web, Generate Image Assets, Import Notes/Device, and Scripts Browse — 0 pending commands](DEVLOG.md#dev-step-1033) |
+| 2026-12-09 | 1034 | [Implement interactive Perspective Crop tool with exact 3x3 homography rectification](DEVLOG.md#dev-step-1034) |
+| 2026-12-09 | 1035 | [Implement interactive Slice tool and PNG slice asset exporter](DEVLOG.md#dev-step-1035) |
+| 2026-12-09 | 1036 | [Implement Color Sampler, Ruler, and multi-group Count interactive canvas tools](DEVLOG.md#dev-step-1036) |
+| 2026-12-09 | 1037 | [Implement History Brush and Art History Brush tools with History Panel source selection](DEVLOG.md#dev-step-1037) |
+| 2026-12-09 | 1038 | [Implement Type Mask and Rotate View interactive tools — 65 / 65 toolbar tools native](DEVLOG.md#dev-step-1038) |
+| 2026-12-09 | 1039 | [Implement Layer Copy CSS/SVG, Rasterize Type/Smart Object/Layer Style, PDF Presets, and OpenColorIO Settings](DEVLOG.md#dev-step-1039) |
+| 2026-12-09 | 1040 | [Implement remaining OpenType tags, Dynamic Text presets, Match Font, and Type Language Options](DEVLOG.md#dev-step-1040) |
+| 2026-12-09 | 1041 | [Implement Local AI Denoise, AI Sharpen, 6 Neural Filters, DICOM loader, and PDF Presentation exporter](DEVLOG.md#dev-step-1041) |
+| 2026-12-09 | 1042 | [Complete Phase 1: remaining Settings tabs, Window/View/Help commands, MENU_PARITY sync (718/732), and Universal build 1042](DEVLOG.md#dev-step-1042) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

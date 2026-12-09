@@ -1,8 +1,8 @@
 # Photato
 
-> ## 🎉 75% to Photoshop 2026 Parity!
+> ## 🎉 80% to Photoshop 2026 Parity!
 >
-> All **657 of 657** cataloged Photoshop 2026 commands are now implemented (`0 pending`); this estimate reflects overall desktop workflow depth and pixel-level qualification progress. See what works today and what’s still in progress in the [Developer Diary](DEVELOPER_DIARY.md).
+> All **65 / 65** toolbar tools are now natively mapped, **657 / 657** cataloged Photoshop 2026 commands are implemented (`0 pending`), and **718 / 732** desktop menu commands are live (leaving only 14 Adobe-cloud/account-only placeholders); this estimate reflects overall desktop workflow depth and pixel-level qualification progress. See what works today and what’s still in progress in the [Developer Diary](DEVELOPER_DIARY.md).
 
 Photato is a native Swift image editor for macOS 14 and later. It is an independent port of [PhotoCraft](https://github.com/storytold/photocraft), with Photoshop 2026 workflow compatibility as a development goal.
 
@@ -24,9 +24,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 1033.** Build 1033 completes Steps 1021–1033 (clearing all 163 remaining pending commands: **657 partial / 0 pending of 657**, 349 Photato `/v1` API commands), passed **6,599 of 6,615** optimized Apple Silicon tests with **0 failures** and 16 optional-model/corpus skips, and ships a verified Universal (`arm64` + `x86_64`) archive. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
+**Development alpha — source build 1042.** Build 1042 completes Phase 1 (Steps 1034–1042: all **9 remaining interactive toolbar tools** for **65 / 65** native tools, all **62 remaining local desktop menu commands** for **718 / 732** live menu items, **657 / 657** command ledger, and 349 Photato `/v1` API commands), passed **6,616 of 6,632** optimized Apple Silicon tests with **0 failures** and 16 optional-model/corpus skips, and ships a verified Universal (`arm64` + `x86_64`) archive. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
 
-**Development progress.** 28d 18h 30m 00s of recorded work · 75% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 28d 20h 15m 00s of recorded work · 80% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 

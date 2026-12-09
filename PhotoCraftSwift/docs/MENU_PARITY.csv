@@ -4,26 +4,26 @@ Photato > About Photato…,command,about,,0,partial native operation
 Photato > Generated Results…,command,generatedResults,,0,partial native operation
 Photato > About Plugins,submenu,submenuAction:,,0,structure only
 Photato > Settings…,submenu,submenuAction:,,0,structure only
-Photato > Settings… > General…,command,unavailable,k,1048576,disabled placeholder
-Photato > Settings… > Interface…,command,unavailable,,0,disabled placeholder
-Photato > Settings… > Workspace…,command,unavailable,,0,disabled placeholder
-Photato > Settings… > Notifications…,command,unavailable,,0,disabled placeholder
-Photato > Settings… > Tools…,command,unavailable,,0,disabled placeholder
-Photato > Settings… > History…,command,unavailable,,0,disabled placeholder
+Photato > Settings… > General…,command,generalPlacementPreferences,k,1048576,partial native operation
+Photato > Settings… > Interface…,command,showPhotatoSettingsTab:,,0,partial native operation
+Photato > Settings… > Workspace…,command,showPhotatoSettingsTab:,,0,partial native operation
+Photato > Settings… > Notifications…,command,showPhotatoSettingsTab:,,0,partial native operation
+Photato > Settings… > Tools…,command,showPhotatoSettingsTab:,,0,partial native operation
+Photato > Settings… > History…,command,showPhotatoSettingsTab:,,0,partial native operation
 Photato > Settings… > File Handling…,command,fileHandlingPreferences,,0,partial native operation
-Photato > Settings… > Export…,command,unavailable,,0,disabled placeholder
-Photato > Settings… > Performance…,command,unavailable,,0,disabled placeholder
-Photato > Settings… > Image Processing…,command,unavailable,,0,disabled placeholder
-Photato > Settings… > Scratch Disks…,command,unavailable,,0,disabled placeholder
-Photato > Settings… > Cursors…,command,unavailable,,0,disabled placeholder
-Photato > Settings… > Transparency & Gamut…,command,unavailable,,0,disabled placeholder
-Photato > Settings… > Units & Rulers…,command,unavailable,,0,disabled placeholder
-"Photato > Settings… > Guides, Grid & Slices…",command,unavailable,,0,disabled placeholder
-Photato > Settings… > Plugins…,command,unavailable,,0,disabled placeholder
-Photato > Settings… > Type…,command,unavailable,,0,disabled placeholder
-Photato > Settings… > Enhanced Controls…,command,unavailable,,0,disabled placeholder
-Photato > Settings… > Technology Previews…,command,unavailable,,0,disabled placeholder
-Photato > Settings… > Product Improvement…,command,unavailable,,0,disabled placeholder
+Photato > Settings… > Export…,command,showPhotatoSettingsTab:,,0,partial native operation
+Photato > Settings… > Performance…,command,showPhotatoSettingsTab:,,0,partial native operation
+Photato > Settings… > Image Processing…,command,showPhotatoSettingsTab:,,0,partial native operation
+Photato > Settings… > Scratch Disks…,command,showPhotatoSettingsTab:,,0,partial native operation
+Photato > Settings… > Cursors…,command,showPhotatoSettingsTab:,,0,partial native operation
+Photato > Settings… > Transparency & Gamut…,command,showPhotatoSettingsTab:,,0,partial native operation
+Photato > Settings… > Units & Rulers…,command,showPhotatoSettingsTab:,,0,partial native operation
+"Photato > Settings… > Guides, Grid & Slices…",command,showPhotatoSettingsTab:,,0,partial native operation
+Photato > Settings… > Plugins…,command,showPhotatoSettingsTab:,,0,partial native operation
+Photato > Settings… > Type…,command,showPhotatoSettingsTab:,,0,partial native operation
+Photato > Settings… > Enhanced Controls…,command,showPhotatoSettingsTab:,,0,partial native operation
+Photato > Settings… > Technology Previews…,command,showPhotatoSettingsTab:,,0,partial native operation
+Photato > Settings… > Product Improvement…,command,showPhotatoSettingsTab:,,0,partial native operation
 Photato > Settings… > Camera Raw…,command,cameraRawPreferences,,0,partial native operation
 Photato > Services,submenu,submenuAction:,,0,structure only
 Photato > Hide Photato,command,hide,h,1310720,partial native operation
@@ -35,7 +35,7 @@ File > New…,command,newFile,n,1048576,partial native operation
 File > New from Clipboard,command,newFromClipboard,,0,partial native operation
 File > Open…,command,openFile,o,1048576,partial native operation
 File > Browse in Bridge…,command,unavailable,o,1572864,disabled placeholder
-File > Open as Smart Object…,command,unavailable,,0,disabled placeholder
+File > Open as Smart Object…,command,openAsSmartObjectDialog,,0,partial native operation
 File > Open Recent,submenu,submenuAction:,,0,structure only
 File > Close,command,closeWindow,w,1048576,partial native operation
 File > Close All,command,closeAllDocuments,w,1572864,partial native operation
@@ -51,7 +51,7 @@ File > Export,submenu,submenuAction:,,0,structure only
 File > Export > Quick Export as PNG,command,quickExportAssets,,0,partial native operation
 File > Export > Export As…,command,export,w,1703936,partial native operation
 File > Export > Export Preferences…,command,exportPreferences,,0,partial native operation
-File > Export > Save for Web…,command,unavailable,s,1703936,disabled placeholder
+File > Export > Save for Web…,command,saveForWebDialog,s,1703936,partial native operation
 File > Export > Artboards to Files…,command,exportArtboardFiles,,0,partial native operation
 File > Export > Artboards to PDF…,command,exportArtboardPDF,,0,partial native operation
 File > Export > Layer Comps to Files…,command,exportLayerCompFiles,,0,partial native operation
@@ -59,7 +59,7 @@ File > Export > Layer Comps to PDF…,command,exportLayerCompPDF,,0,partial nati
 File > Export > Layers to Files…,command,exportLayersToFiles,,0,partial native operation
 File > Export > Color Lookup Tables…,command,exportColorLookupTables,,0,partial native operation
 File > Export > Data Sets as Files…,command,exportVariableDataSets,,0,partial native operation
-File > Export > Paths to Illustrator…,command,unavailable,,0,disabled placeholder
+File > Export > Paths to Illustrator…,command,exportPathsToIllustrator,,0,partial native operation
 File > Export > Render Video…,command,renderVideo,,0,partial native operation
 File > Export > Export Layers to PSD…,command,exportPSD,,0,partial native operation
 File > Search Adobe Stock…,command,unavailable,,0,disabled placeholder
@@ -71,62 +71,62 @@ File > Place Free Adobe Stock Images…,command,unavailable,,0,disabled placehol
 File > Package…,command,packageLinkedSmartObjects,,0,partial native operation
 File > Automate,submenu,submenuAction:,,0,structure only
 File > Automate > Batch…,command,showBatch,,0,partial native operation
-File > Automate > PDF Presentation…,command,unavailable,,0,disabled placeholder
-File > Automate > Create Droplet…,command,unavailable,,0,disabled placeholder
+File > Automate > PDF Presentation…,command,pdfPresentationDialog,,0,partial native operation
+File > Automate > Create Droplet…,command,createDropletDialog,,0,partial native operation
 File > Automate > Generator Plugins,submenu,submenuAction:,,0,structure only
 File > Automate > Crop and Straighten Photos,command,cropAndStraightenPhotos,,0,partial native operation
 File > Automate > Contact Sheet II…,command,contactSheet,,0,partial native operation
-File > Automate > Conditional Mode Change…,command,unavailable,,0,disabled placeholder
+File > Automate > Conditional Mode Change…,command,conditionalModeChangeDialog,,0,partial native operation
 File > Automate > Fit Image…,command,fitImage,,0,partial native operation
-File > Automate > Lens Correction…,command,unavailable,,0,disabled placeholder
+File > Automate > Lens Correction…,command,rasterFilterDialog:,,0,partial native operation
 File > Automate > Merge to HDR Pro…,command,hdrMerge,,0,partial native operation
 File > Automate > Photomerge…,command,photomerge,,0,partial native operation
 File > Scripts,submenu,submenuAction:,,0,structure only
 File > Scripts > Image Processor…,command,imageProcessor,,0,partial native operation
 File > Scripts > Delete All Empty Layers,command,deleteEmptyLayers,,0,partial native operation
-File > Scripts > Flatten All Layer Effects,command,unavailable,,0,disabled placeholder
-File > Scripts > Flatten All Masks,command,unavailable,,0,disabled placeholder
+File > Scripts > Flatten All Layer Effects,command,flattenAllLayerEffects,,0,partial native operation
+File > Scripts > Flatten All Masks,command,flattenAllMasks,,0,partial native operation
 File > Scripts > Script Events Manager…,command,showScriptEvents,,0,partial native operation
 File > Scripts > Load Files into Stack…,command,loadImageStack,,0,partial native operation
-File > Scripts > Load Multiple DICOM Files…,command,unavailable,,0,disabled placeholder
+File > Scripts > Load Multiple DICOM Files…,command,loadMultipleDICOMDialog,,0,partial native operation
 File > Scripts > Statistics…,command,imageStatistics,,0,partial native operation
-File > Scripts > Browse…,command,unavailable,,0,disabled placeholder
+File > Scripts > Browse…,command,browseScriptsDialog,,0,partial native operation
 File > Import,submenu,submenuAction:,,0,structure only
 File > Import > Variable Data Sets…,command,importVariableDataSets,,0,partial native operation
 File > Import > Video Frames to Layers…,command,videoFramesToLayers,,0,partial native operation
-File > Import > Images from Device…,command,unavailable,,0,disabled placeholder
-File > Import > Notes…,command,unavailable,,0,disabled placeholder
+File > Import > Images from Device…,command,importImagesFromDeviceDialog,,0,partial native operation
+File > Import > Notes…,command,importNotesDialog,,0,partial native operation
 File > Import from iPhone or iPad,submenu,submenuAction:,,0,structure only
-File > Import from iPhone or iPad > Take Photo,command,unavailable,,0,disabled placeholder
-File > Import from iPhone or iPad > Scan Documents,command,unavailable,,0,disabled placeholder
-File > Import from iPhone or iPad > Add Sketch,command,unavailable,,0,disabled placeholder
+File > Import from iPhone or iPad > Take Photo,command,importFromDeviceCommand:,,0,partial native operation
+File > Import from iPhone or iPad > Scan Documents,command,importFromDeviceCommand:,,0,partial native operation
+File > Import from iPhone or iPad > Add Sketch,command,importFromDeviceCommand:,,0,partial native operation
 File > File Info…,command,fileInfoDialog,i,1703936,partial native operation
-File > Version History,command,unavailable,,0,disabled placeholder
+File > Version History,command,showVersionHistoryPanel,,0,partial native operation
 File > Print…,command,printDocument,p,1048576,partial native operation
 File > Print One Copy,command,printOneCopy,p,1703936,partial native operation
 Edit,submenu,submenuAction:,,0,structure only
 Edit > Undo,command,undo,z,1048576,partial native operation
 Edit > Redo,command,redo,z,1179648,partial native operation
-Edit > Toggle Last State,command,unavailable,z,1572864,disabled placeholder
-Edit > Fade…,command,unavailable,f,1179648,disabled placeholder
+Edit > Toggle Last State,command,toggleLastState,z,1572864,partial native operation
+Edit > Fade…,command,fadeDialog,f,1179648,partial native operation
 Edit > Cut,command,cut:,x,1048576,partial native operation
 Edit > Copy,command,copy:,c,1048576,partial native operation
 Edit > Copy Merged,command,copyMerged,c,1179648,partial native operation
 Edit > Paste,command,paste:,v,1048576,partial native operation
 Edit > Paste Special,submenu,submenuAction:,,0,structure only
-Edit > Paste Special > Paste without Formatting,command,unavailable,,0,disabled placeholder
+Edit > Paste Special > Paste without Formatting,command,pasteWithoutFormattingCommand,,0,partial native operation
 Edit > Paste Special > Paste in Place,command,pasteInPlace,v,1179648,partial native operation
 Edit > Paste Special > Paste Into,command,pasteInto,v,1703936,partial native operation
 Edit > Paste Special > Paste Outside,command,pasteOutside,,0,partial native operation
 Edit > Clear,command,clear,,0,partial native operation
-Edit > Search,command,unavailable,f,1048576,disabled placeholder
-Edit > Check Spelling…,command,unavailable,,0,disabled placeholder
+Edit > Search,command,showPhotatoSearch,f,1048576,partial native operation
+Edit > Check Spelling…,command,checkSpellingDialog,,0,partial native operation
 Edit > Find and Replace Text…,command,findReplaceText,,0,partial native operation
 Edit > Fill…,command,fillDialog,,131072,partial native operation
 Edit > Stroke…,command,strokeSelectionDialog,,0,partial native operation
 Edit > Content-Aware Fill…,command,contentAwareFill,,0,partial native operation
-Edit > Generative Fill…,command,unavailable,,0,disabled placeholder
-Edit > Generate Image…,command,unavailable,,0,disabled placeholder
+Edit > Generative Fill…,command,generativeFill,,0,partial native operation
+Edit > Generate Image…,command,generateImage,,0,partial native operation
 Edit > Prompt to Edit…,command,promptToEdit,,0,partial native operation
 Edit > Create with Apple Intelligence…,command,ai,,0,partial native operation
 Edit > Content-Aware Scale,command,contentAwareScale,c,1703936,partial native operation
@@ -134,19 +134,19 @@ Edit > Puppet Warp,command,rasterFilterDialog:,,0,partial native operation
 Edit > Perspective Warp,command,rasterFilterDialog:,,0,partial native operation
 Edit > Free Transform,command,freeTransform,t,1048576,partial native operation
 Edit > Transform,submenu,submenuAction:,,0,structure only
-Edit > Transform > Again,command,unavailable,t,1179648,disabled placeholder
+Edit > Transform > Again,command,transformAgain,t,1179648,partial native operation
 Edit > Transform > Scale,command,transformScaleMode,,0,partial native operation
 Edit > Transform > Rotate,command,transformRotateMode,,0,partial native operation
 Edit > Transform > Skew,command,transformSkewMode,,0,partial native operation
 Edit > Transform > Distort,command,transformDistortMode,,0,partial native operation
 Edit > Transform > Perspective,command,transformPerspectiveMode,,0,partial native operation
 Edit > Transform > Warp,command,warpLayer,,0,partial native operation
-Edit > Transform > Split Warp Horizontally,command,unavailable,,0,disabled placeholder
-Edit > Transform > Split Warp Vertically,command,unavailable,,0,disabled placeholder
-Edit > Transform > Split Warp Crosswise,command,unavailable,,0,disabled placeholder
-Edit > Transform > Remove Warp Split,command,unavailable,,0,disabled placeholder
-Edit > Transform > Convert warp anchor point,command,unavailable,,0,disabled placeholder
-Edit > Transform > Toggle Guides,command,unavailable,,0,disabled placeholder
+Edit > Transform > Split Warp Horizontally,command,splitWarpHorizontally,,0,partial native operation
+Edit > Transform > Split Warp Vertically,command,splitWarpVertically,,0,partial native operation
+Edit > Transform > Split Warp Crosswise,command,splitWarpCrosswise,,0,partial native operation
+Edit > Transform > Remove Warp Split,command,removeWarpSplit,,0,partial native operation
+Edit > Transform > Convert warp anchor point,command,convertWarpAnchorPointCommand,,0,partial native operation
+Edit > Transform > Toggle Guides,command,toggleTransformGuidesCommand,,0,partial native operation
 Edit > Transform > Rotate 180°,command,rotateLayer180,,0,partial native operation
 Edit > Transform > Rotate 90° Clockwise,command,rotateLayerCW,,0,partial native operation
 Edit > Transform > Rotate 90° Counter Clockwise,command,rotateLayerCCW,,0,partial native operation
@@ -159,23 +159,23 @@ Edit > Define Brush Preset…,command,defineBrushPreset,,0,partial native operat
 Edit > Define Pattern…,command,definePattern,,0,partial native operation
 Edit > Define Custom Shape…,command,defineCustomShape,,0,partial native operation
 Edit > Purge,submenu,submenuAction:,,0,structure only
-Edit > Purge > Clipboard,command,unavailable,,0,disabled placeholder
-Edit > Purge > Histories,command,unavailable,,0,disabled placeholder
-Edit > Purge > All,command,unavailable,,0,disabled placeholder
-Edit > Purge > Video Cache,command,unavailable,,0,disabled placeholder
-Edit > Adobe PDF Presets…,command,unavailable,,0,disabled placeholder
+Edit > Purge > Clipboard,command,purgeCommand:,,0,partial native operation
+Edit > Purge > Histories,command,purgeCommand:,,0,partial native operation
+Edit > Purge > All,command,purgeCommand:,,0,partial native operation
+Edit > Purge > Video Cache,command,purgeCommand:,,0,partial native operation
+Edit > Adobe PDF Presets…,command,adobePDFPresetsDialog,,0,partial native operation
 Edit > Presets,submenu,submenuAction:,,0,structure only
-Edit > Presets > Preset Manager…,command,unavailable,,0,disabled placeholder
-Edit > Presets > Migrate Presets,command,unavailable,,0,disabled placeholder
-Edit > Remote Connections…,command,unavailable,,0,disabled placeholder
+Edit > Presets > Preset Manager…,command,showPresetManager,,0,partial native operation
+Edit > Presets > Migrate Presets,command,migratePresetsCommand,,0,partial native operation
+Edit > Remote Connections…,command,remoteConnectionsDialog,,0,partial native operation
 Edit > Color Settings…,command,colorSettingsDialog,k,1179648,partial native operation
-Edit > OpenColorIO Settings…,command,unavailable,,0,disabled placeholder
+Edit > OpenColorIO Settings…,command,openColorIOSettingsDialog,,0,partial native operation
 Edit > Assign Profile…,command,colorProfileDialog:,,0,partial native operation
 Edit > Convert to Profile…,command,colorProfileDialog:,,0,partial native operation
 Edit > Customize Save Dialog File Formats,command,customizeSaveDialogFileFormats,,0,partial native operation
 Edit > Keyboard Shortcuts…,command,showKeyboardShortcuts,k,1703936,partial native operation
-Edit > Menus…,command,unavailable,m,1703936,disabled placeholder
-Edit > Toolbar…,command,unavailable,,0,disabled placeholder
+Edit > Menus…,command,showMenuAppearance,m,1703936,partial native operation
+Edit > Toolbar…,command,showToolbarCustomization,,0,partial native operation
 Image,submenu,submenuAction:,,0,structure only
 Image > Mode,submenu,submenuAction:,,0,structure only
 Image > Mode > Bitmap,command,restrictedModeDialog:,,0,partial native operation
@@ -191,7 +191,7 @@ Image > Mode > 16 Bits/Channel,command,documentModeDialog:,,0,partial native ope
 Image > Mode > 32 Bits/Channel,command,documentModeDialog:,,0,partial native operation
 Image > Mode > Color Table…,command,restrictedModeDialog:,,0,partial native operation
 Image > Adjustments,submenu,submenuAction:,,0,structure only
-Image > Adjustments > Brightness/Contrast…,command,unavailable,,0,disabled placeholder
+Image > Adjustments > Brightness/Contrast…,command,brightnessContrastDialog,,0,partial native operation
 Image > Adjustments > Levels…,command,levels,l,1048576,partial native operation
 Image > Adjustments > Curves…,command,curves,m,1048576,partial native operation
 Image > Adjustments > Exposure…,command,exposureAdjustment,,0,partial native operation
@@ -217,7 +217,7 @@ Image > Auto Tone,command,autoTone,l,1179648,partial native operation
 Image > Auto Contrast,command,autoContrast,l,1703936,partial native operation
 Image > Auto Color,command,autoColor,b,1179648,partial native operation
 Image > Image Size…,command,imageSize,i,1572864,partial native operation
-Image > Generative Upscale…,command,unavailable,u,1703936,disabled placeholder
+Image > Generative Upscale…,command,generativeUpscale,u,1703936,partial native operation
 Image > Canvas Size…,command,canvasSize,c,1572864,partial native operation
 Image > Image Rotation,submenu,submenuAction:,,0,structure only
 Image > Image Rotation > 180°,command,rotateCanvas:,,0,partial native operation
@@ -236,17 +236,17 @@ Image > Variables,submenu,submenuAction:,,0,structure only
 Image > Variables > Define…,command,defineVariables,,0,partial native operation
 Image > Variables > Data Sets…,command,editVariableDataSets,,0,partial native operation
 Image > Apply Data Set…,command,applyVariableDataSet,,0,partial native operation
-Image > Trap…,command,unavailable,,0,disabled placeholder
+Image > Trap…,command,trapDialog,,0,partial native operation
 Image > Analysis,submenu,submenuAction:,,0,structure only
 Image > Analysis > Set Measurement Scale,submenu,submenuAction:,,0,structure only
-Image > Analysis > Set Measurement Scale > Default,command,unavailable,,0,disabled placeholder
-Image > Analysis > Set Measurement Scale > Custom…,command,unavailable,,0,disabled placeholder
+Image > Analysis > Set Measurement Scale > Default,command,setDefaultMeasurementScale,,0,partial native operation
+Image > Analysis > Set Measurement Scale > Custom…,command,customMeasurementScaleDialog,,0,partial native operation
 Image > Analysis > Select Data Points,submenu,submenuAction:,,0,structure only
-Image > Analysis > Select Data Points > Custom…,command,unavailable,,0,disabled placeholder
-Image > Analysis > Record Measurements,command,unavailable,m,1179648,disabled placeholder
-Image > Analysis > Ruler Tool,command,unavailable,,0,disabled placeholder
-Image > Analysis > Count Tool,command,unavailable,,0,disabled placeholder
-Image > Analysis > Place Scale Marker…,command,unavailable,,0,disabled placeholder
+Image > Analysis > Select Data Points > Custom…,command,selectMeasurementDataPointsDialog,,0,partial native operation
+Image > Analysis > Record Measurements,command,recordMeasurementsCommand,m,1179648,partial native operation
+Image > Analysis > Ruler Tool,command,selectAnalysisRulerTool,,0,partial native operation
+Image > Analysis > Count Tool,command,selectAnalysisCountTool,,0,partial native operation
+Image > Analysis > Place Scale Marker…,command,placeScaleMarkerDialog,,0,partial native operation
 Layer,submenu,submenuAction:,,0,structure only
 Layer > New,submenu,submenuAction:,,0,structure only
 Layer > New > Layer…,command,newLayer,n,1179648,partial native operation
@@ -260,12 +260,12 @@ Layer > New > Frame from Layers…,command,frameFromLayers,,0,partial native ope
 Layer > New > Convert to Frame,command,convertToFrame,,0,partial native operation
 Layer > New > Layer Via Copy,command,layerViaCopy,j,1048576,partial native operation
 Layer > New > Layer Via Cut,command,layerViaCut,j,1179648,partial native operation
-Layer > Copy CSS,command,unavailable,,0,disabled placeholder
-Layer > Copy SVG,command,unavailable,,0,disabled placeholder
+Layer > Copy CSS,command,copyLayerCSSCommand,,0,partial native operation
+Layer > Copy SVG,command,copyLayerSVGCommand,,0,partial native operation
 Layer > Duplicate Layer…,command,duplicate,,0,partial native operation
 Layer > Delete,submenu,submenuAction:,,0,structure only
 Layer > Delete > Layer,command,delete,,0,partial native operation
-Layer > Delete > Hidden Layers,command,unavailable,,0,disabled placeholder
+Layer > Delete > Hidden Layers,command,deleteHiddenLayers,,0,partial native operation
 Layer > Quick Export as PNG,command,quickExportLayerAssets,',1179648,partial native operation
 Layer > Export As…,command,exportLayerAssets,',1703936,partial native operation
 Layer > Rename Layer…,command,renameLayer,,0,partial native operation
@@ -285,9 +285,9 @@ Layer > Layer Style > Copy Layer Style,command,layerStyleMenu:,,0,partial native
 Layer > Layer Style > Paste Layer Style,command,layerStyleMenu:,,0,partial native operation
 Layer > Layer Style > Clear Layer Style,command,layerStyleMenu:,,0,partial native operation
 Layer > Layer Style > Global Light…,command,layerStyleMenu:,,0,partial native operation
-Layer > Layer Style > Create Layer,command,unavailable,,0,disabled placeholder
-Layer > Layer Style > Hide All Effects,command,unavailable,,0,disabled placeholder
-Layer > Layer Style > Scale Effects…,command,unavailable,,0,disabled placeholder
+Layer > Layer Style > Create Layer,command,createStyleLayer,,0,partial native operation
+Layer > Layer Style > Hide All Effects,command,toggleAllLayerEffects,,0,partial native operation
+Layer > Layer Style > Scale Effects…,command,scaleLayerEffectsDialog,,0,partial native operation
 Layer > Smart Filter,submenu,submenuAction:,,0,structure only
 Layer > Smart Filter > Disable Smart Filters,command,smartFilterCommand:,,0,partial native operation
 Layer > Smart Filter > Delete Filter Mask,command,smartFilterCommand:,,0,partial native operation
@@ -299,7 +299,7 @@ Layer > New Fill Layer > Gradient…,command,newGradientFill,,0,partial native o
 Layer > New Fill Layer > Pattern…,command,newPatternFill,,0,partial native operation
 Layer > New Adjustment Layer,submenu,submenuAction:,,0,structure only
 Layer > New Adjustment Layer > Color and vibrance…,command,newColorVibrance,,0,partial native operation
-Layer > New Adjustment Layer > Brightness/Contrast…,command,unavailable,,0,disabled placeholder
+Layer > New Adjustment Layer > Brightness/Contrast…,command,newBrightnessContrastLayer,,0,partial native operation
 Layer > New Adjustment Layer > Levels…,command,newLevels,,0,partial native operation
 Layer > New Adjustment Layer > Curves…,command,newCurves,,0,partial native operation
 Layer > New Adjustment Layer > Exposure…,command,newExposureAdjustment,,0,partial native operation
@@ -317,7 +317,7 @@ Layer > New Adjustment Layer > Gradient Map…,command,newGradientMap,,0,partial
 Layer > New Adjustment Layer > Light…,command,newLight,,0,partial native operation
 Layer > New Adjustment Layer > Clarity and dehaze…,command,newClarityDehaze,,0,partial native operation
 Layer > New Adjustment Layer > Grain…,command,newGrain,,0,partial native operation
-Layer > Harmonize,command,unavailable,,0,disabled placeholder
+Layer > Harmonize,command,harmonizeSubject,,0,partial native operation
 Layer > Layer Content Options…,command,layerContentOptions,,0,partial native operation
 Layer > Layer Mask,submenu,submenuAction:,,0,structure only
 Layer > Layer Mask > Reveal All,command,maskRevealAll,,0,partial native operation
@@ -367,33 +367,33 @@ Layer > Smart Objects > Stack Mode > Skewness,command,imageStackMode:,,0,partial
 Layer > Smart Objects > Stack Mode > Standard Deviation,command,imageStackMode:,,0,partial native operation
 Layer > Smart Objects > Stack Mode > Summation,command,imageStackMode:,,0,partial native operation
 Layer > Smart Objects > Stack Mode > Variance,command,imageStackMode:,,0,partial native operation
-Layer > Smart Objects > Rasterize,command,unavailable,,0,disabled placeholder
+Layer > Smart Objects > Rasterize,command,rasterizeActiveSmartObjectCommand,,0,partial native operation
 Layer > Video Layers,submenu,submenuAction:,,0,structure only
 Layer > Video Layers > New Video Layer from File…,command,newVideoLayer,,0,partial native operation
 Layer > Video Layers > New Blank Video Layer,command,newBlankVideoLayer,,0,partial native operation
-Layer > Video Layers > Insert Blank Frame,command,unavailable,,0,disabled placeholder
-Layer > Video Layers > Duplicate Frame,command,unavailable,,0,disabled placeholder
-Layer > Video Layers > Delete Frame,command,unavailable,,0,disabled placeholder
-Layer > Video Layers > Replace Footage…,command,unavailable,,0,disabled placeholder
-Layer > Video Layers > Interpret Footage…,command,unavailable,,0,disabled placeholder
-Layer > Video Layers > Show Altered Video,command,unavailable,,0,disabled placeholder
-Layer > Video Layers > Restore Frame,command,unavailable,,0,disabled placeholder
-Layer > Video Layers > Restore All Frames,command,unavailable,,0,disabled placeholder
-Layer > Video Layers > Reload Frame,command,unavailable,,0,disabled placeholder
-Layer > Video Layers > Rasterize,command,unavailable,,0,disabled placeholder
+Layer > Video Layers > Insert Blank Frame,command,insertBlankVideoFrame,,0,partial native operation
+Layer > Video Layers > Duplicate Frame,command,duplicateVideoFrame,,0,partial native operation
+Layer > Video Layers > Delete Frame,command,deleteVideoFrame,,0,partial native operation
+Layer > Video Layers > Replace Footage…,command,replaceVideoFootageDialog,,0,partial native operation
+Layer > Video Layers > Interpret Footage…,command,interpretVideoFootageDialog,,0,partial native operation
+Layer > Video Layers > Show Altered Video,command,toggleShowAlteredVideo,,0,partial native operation
+Layer > Video Layers > Restore Frame,command,restoreVideoFrame,,0,partial native operation
+Layer > Video Layers > Restore All Frames,command,restoreAllVideoFrames,,0,partial native operation
+Layer > Video Layers > Reload Frame,command,reloadVideoFrame,,0,partial native operation
+Layer > Video Layers > Rasterize,command,rasterizeVideoLayer,,0,partial native operation
 Layer > Rasterize,submenu,submenuAction:,,0,structure only
-Layer > Rasterize > Type,command,unavailable,,0,disabled placeholder
+Layer > Rasterize > Type,command,rasterizeType,,0,partial native operation
 Layer > Rasterize > Shape,command,rasterizeShape,,0,partial native operation
-Layer > Rasterize > Fill Content,command,unavailable,,0,disabled placeholder
+Layer > Rasterize > Fill Content,command,rasterizeFillContent,,0,partial native operation
 Layer > Rasterize > Vector Mask,command,rasterizeVectorMask,,0,partial native operation
 Layer > Rasterize > Smart Object,command,rasterize,,0,partial native operation
-Layer > Rasterize > Generative,command,unavailable,,0,disabled placeholder
-Layer > Rasterize > Video,command,unavailable,,0,disabled placeholder
-Layer > Rasterize > 3D,command,unavailable,,0,disabled placeholder
-Layer > Rasterize > Layer Style,command,unavailable,,0,disabled placeholder
+Layer > Rasterize > Generative,command,rasterizeGenerativeOr3DCommand,,0,partial native operation
+Layer > Rasterize > Video,command,rasterizeVideoLayer,,0,partial native operation
+Layer > Rasterize > 3D,command,rasterizeGenerativeOr3DCommand,,0,partial native operation
+Layer > Rasterize > Layer Style,command,rasterizeLayerStyleCommand,,0,partial native operation
 Layer > Rasterize > Layer,command,rasterize,,0,partial native operation
-Layer > Rasterize > All Layers,command,unavailable,,0,disabled placeholder
-Layer > New Layer Based Slice,command,unavailable,,0,disabled placeholder
+Layer > Rasterize > All Layers,command,rasterizeAllLayers,,0,partial native operation
+Layer > New Layer Based Slice,command,newLayerBasedSlice,,0,partial native operation
 Layer > Group Layers,command,groupLayers,g,1048576,partial native operation
 Layer > Ungroup Layers,command,ungroupLayers,g,1179648,partial native operation
 Layer > Hide Layers,command,toggleLayerVisibility,",",1048576,partial native operation
@@ -404,10 +404,10 @@ Layer > Arrange > Send Backward,command,arrangeLayerStack:,[,1048576,partial nat
 Layer > Arrange > Send to Back,command,arrangeLayerStack:,[,1179648,partial native operation
 Layer > Arrange > Reverse,command,arrangeLayerStack:,,0,partial native operation
 Layer > Combine Shapes,submenu,submenuAction:,,0,structure only
-Layer > Combine Shapes > Unite Shapes,command,unavailable,,0,disabled placeholder
-Layer > Combine Shapes > Subtract Front Shape,command,unavailable,,0,disabled placeholder
-Layer > Combine Shapes > Unite Shapes at Overlap,command,unavailable,,0,disabled placeholder
-Layer > Combine Shapes > Subtract Shapes at Overlap,command,unavailable,,0,disabled placeholder
+Layer > Combine Shapes > Unite Shapes,command,combineShapesCommand:,,0,partial native operation
+Layer > Combine Shapes > Subtract Front Shape,command,combineShapesCommand:,,0,partial native operation
+Layer > Combine Shapes > Unite Shapes at Overlap,command,combineShapesCommand:,,0,partial native operation
+Layer > Combine Shapes > Subtract Shapes at Overlap,command,combineShapesCommand:,,0,partial native operation
 Layer > Align,submenu,submenuAction:,,0,structure only
 Layer > Align > Top Edges,command,alignLayers:,,0,partial native operation
 Layer > Align > Vertical Centers,command,alignLayers:,,0,partial native operation
@@ -431,10 +431,10 @@ Layer > Merge Layers,command,mergeLayers,e,1048576,partial native operation
 Layer > Merge Visible,command,mergeVisible,e,1179648,partial native operation
 Layer > Flatten Image,command,flattenImage,,0,partial native operation
 Layer > Matting,submenu,submenuAction:,,0,structure only
-Layer > Matting > Color Decontaminate…,command,unavailable,,0,disabled placeholder
-Layer > Matting > Defringe…,command,unavailable,,0,disabled placeholder
-Layer > Matting > Remove Black Matte,command,unavailable,,0,disabled placeholder
-Layer > Matting > Remove White Matte,command,unavailable,,0,disabled placeholder
+Layer > Matting > Color Decontaminate…,command,colorDecontaminateDialog,,0,partial native operation
+Layer > Matting > Defringe…,command,defringeDialog,,0,partial native operation
+Layer > Matting > Remove Black Matte,command,removeBlackMatte,,0,partial native operation
+Layer > Matting > Remove White Matte,command,removeWhiteMatte,,0,partial native operation
 Layer > Photato Adjustments,submenu,submenuAction:,,0,structure only
 Layer > Photato Adjustments > Black & White,command,grayscale,,0,partial native operation
 Layer > Photato Adjustments > Exposure +1,command,exposure,,0,partial native operation
@@ -444,16 +444,16 @@ Type > Panels,submenu,submenuAction:,,0,structure only
 Type > Panels > Character Panel,command,characterPanel,,0,partial native operation
 Type > Panels > Paragraph Panel,command,paragraphPanel,,0,partial native operation
 Type > Panels > Glyphs Panel,command,showGlyphs,,0,partial native operation
-Type > Panels > Character Styles Panel,command,unavailable,,0,disabled placeholder
-Type > Panels > Paragraph Styles Panel,command,unavailable,,0,disabled placeholder
+Type > Panels > Character Styles Panel,command,showCharacterStylesPanel,,0,partial native operation
+Type > Panels > Paragraph Styles Panel,command,showParagraphStylesPanel,,0,partial native operation
 Type > Anti-Alias,submenu,submenuAction:,,0,structure only
-Type > Anti-Alias > None,command,unavailable,,0,disabled placeholder
-Type > Anti-Alias > Sharp,command,unavailable,,0,disabled placeholder
-Type > Anti-Alias > Crisp,command,unavailable,,0,disabled placeholder
-Type > Anti-Alias > Strong,command,unavailable,,0,disabled placeholder
-Type > Anti-Alias > Smooth,command,unavailable,,0,disabled placeholder
-Type > Anti-Alias > Mac LCD,command,unavailable,,0,disabled placeholder
-Type > Anti-Alias > Mac,command,unavailable,,0,disabled placeholder
+Type > Anti-Alias > None,command,selectTypeAntiAlias:,,0,partial native operation
+Type > Anti-Alias > Sharp,command,selectTypeAntiAlias:,,0,partial native operation
+Type > Anti-Alias > Crisp,command,selectTypeAntiAlias:,,0,partial native operation
+Type > Anti-Alias > Strong,command,selectTypeAntiAlias:,,0,partial native operation
+Type > Anti-Alias > Smooth,command,selectTypeAntiAlias:,,0,partial native operation
+Type > Anti-Alias > Mac LCD,command,selectTypeAntiAlias:,,0,partial native operation
+Type > Anti-Alias > Mac,command,selectTypeAntiAlias:,,0,partial native operation
 Type > Orientation,submenu,submenuAction:,,0,structure only
 Type > Orientation > Horizontal,command,horizontalType,,0,partial native operation
 Type > Orientation > Vertical,command,verticalType,,0,partial native operation
@@ -468,52 +468,52 @@ Type > OpenType > Titling Alternates,command,toggleTypeFeature:,,0,partial nativ
 Type > OpenType > Ornaments,command,toggleTypeFeature:,,0,partial native operation
 Type > OpenType > Ordinals,command,toggleTypeFeature:,,0,partial native operation
 Type > OpenType > Fractions,command,toggleTypeFeature:,,0,partial native operation
-Type > OpenType > Justification Alternates,command,unavailable,,0,disabled placeholder
-Type > OpenType > Japanese 78,command,unavailable,,0,disabled placeholder
-Type > OpenType > Japanese Expert,command,unavailable,,0,disabled placeholder
-Type > OpenType > Japanese Traditional,command,unavailable,,0,disabled placeholder
-Type > OpenType > Proportional Metrics,command,unavailable,,0,disabled placeholder
-Type > OpenType > Kana,command,unavailable,,0,disabled placeholder
-Type > OpenType > Roman Italics,command,unavailable,,0,disabled placeholder
-Type > Create Work Path,command,unavailable,,0,disabled placeholder
-Type > Convert to Shape,command,unavailable,,0,disabled placeholder
+Type > OpenType > Justification Alternates,command,toggleExtendedOpenTypeCommand:,,0,partial native operation
+Type > OpenType > Japanese 78,command,toggleExtendedOpenTypeCommand:,,0,partial native operation
+Type > OpenType > Japanese Expert,command,toggleExtendedOpenTypeCommand:,,0,partial native operation
+Type > OpenType > Japanese Traditional,command,toggleExtendedOpenTypeCommand:,,0,partial native operation
+Type > OpenType > Proportional Metrics,command,toggleExtendedOpenTypeCommand:,,0,partial native operation
+Type > OpenType > Kana,command,toggleExtendedOpenTypeCommand:,,0,partial native operation
+Type > OpenType > Roman Italics,command,toggleExtendedOpenTypeCommand:,,0,partial native operation
+Type > Create Work Path,command,createWorkPathFromType,,0,partial native operation
+Type > Convert to Shape,command,convertTypeToShape,,0,partial native operation
 Type > Rasterize Type Layer,command,rasterizeType,,0,partial native operation
 Type > Convert Text Shape Type,command,convertTypeShape,,0,partial native operation
 Type > Convert to Dynamic Text,submenu,submenuAction:,,0,structure only
-Type > Convert to Dynamic Text > Block,command,unavailable,,0,disabled placeholder
-Type > Convert to Dynamic Text > Circle,command,unavailable,,0,disabled placeholder
-Type > Convert to Dynamic Text > Arch,command,unavailable,,0,disabled placeholder
-Type > Convert to Dynamic Text > Bow,command,unavailable,,0,disabled placeholder
+Type > Convert to Dynamic Text > Block,command,convertToDynamicTextCommand:,,0,partial native operation
+Type > Convert to Dynamic Text > Circle,command,convertToDynamicTextCommand:,,0,partial native operation
+Type > Convert to Dynamic Text > Arch,command,convertToDynamicTextCommand:,,0,partial native operation
+Type > Convert to Dynamic Text > Bow,command,convertToDynamicTextCommand:,,0,partial native operation
 Type > Warp Text…,command,warpType,,0,partial native operation
-Type > Match Font…,command,unavailable,,0,disabled placeholder
+Type > Match Font…,command,matchFontDialog,,0,partial native operation
 Type > Font Preview Size,submenu,submenuAction:,,0,structure only
-Type > Font Preview Size > None,command,unavailable,,0,disabled placeholder
-Type > Font Preview Size > Small,command,unavailable,,0,disabled placeholder
-Type > Font Preview Size > Medium,command,unavailable,,0,disabled placeholder
-Type > Font Preview Size > Large,command,unavailable,,0,disabled placeholder
-Type > Font Preview Size > Extra Large,command,unavailable,,0,disabled placeholder
-Type > Font Preview Size > Huge,command,unavailable,,0,disabled placeholder
+Type > Font Preview Size > None,command,selectFontPreviewSize:,,0,partial native operation
+Type > Font Preview Size > Small,command,selectFontPreviewSize:,,0,partial native operation
+Type > Font Preview Size > Medium,command,selectFontPreviewSize:,,0,partial native operation
+Type > Font Preview Size > Large,command,selectFontPreviewSize:,,0,partial native operation
+Type > Font Preview Size > Extra Large,command,selectFontPreviewSize:,,0,partial native operation
+Type > Font Preview Size > Huge,command,selectFontPreviewSize:,,0,partial native operation
 Type > Language Options,submenu,submenuAction:,,0,structure only
-Type > Language Options > Default Features,command,unavailable,,0,disabled placeholder
-Type > Language Options > East Asian Features,command,unavailable,,0,disabled placeholder
-Type > Language Options > Middle Eastern Features,command,unavailable,,0,disabled placeholder
-Type > Language Options > Standard Vertical Roman Alignment,command,unavailable,,0,disabled placeholder
-Type > Language Options > Tate-chu-yoko,command,unavailable,,0,disabled placeholder
-Type > Language Options > Top-to-Top Leading,command,unavailable,,0,disabled placeholder
-Type > Language Options > Bottom-to-Bottom Leading,command,unavailable,,0,disabled placeholder
-Type > Language Options > LTR Arabic Digits - 123%,command,unavailable,,0,disabled placeholder
-Type > Language Options > RTL Arabic Digits - %123,command,unavailable,,0,disabled placeholder
-Type > Language Options > Hindi Digits,command,unavailable,,0,disabled placeholder
-Type > Language Options > Farsi Digits,command,unavailable,,0,disabled placeholder
-Type > Language Options > Kashidas,command,unavailable,,0,disabled placeholder
-Type > Language Options > Default Direction,command,unavailable,,0,disabled placeholder
-Type > Language Options > Left-to-Right Character Direction,command,unavailable,,0,disabled placeholder
-Type > Language Options > Right-to-Left Character Direction,command,unavailable,,0,disabled placeholder
-Type > Update All Text Layers,command,unavailable,,0,disabled placeholder
-Type > Manage Missing Fonts,command,unavailable,,0,disabled placeholder
-Type > Paste Lorem Ipsum,command,unavailable,,0,disabled placeholder
-Type > Load Default Type Styles,command,unavailable,,0,disabled placeholder
-Type > Save Default Type Styles,command,unavailable,,0,disabled placeholder
+Type > Language Options > Default Features,command,selectTypeLanguageOption:,,0,partial native operation
+Type > Language Options > East Asian Features,command,selectTypeLanguageOption:,,0,partial native operation
+Type > Language Options > Middle Eastern Features,command,selectTypeLanguageOption:,,0,partial native operation
+Type > Language Options > Standard Vertical Roman Alignment,command,toggleTypeLanguageFlagCommand:,,0,partial native operation
+Type > Language Options > Tate-chu-yoko,command,toggleTypeLanguageFlagCommand:,,0,partial native operation
+Type > Language Options > Top-to-Top Leading,command,toggleTypeLanguageFlagCommand:,,0,partial native operation
+Type > Language Options > Bottom-to-Bottom Leading,command,toggleTypeLanguageFlagCommand:,,0,partial native operation
+Type > Language Options > LTR Arabic Digits - 123%,command,selectTypeDigitStyleCommand:,,0,partial native operation
+Type > Language Options > RTL Arabic Digits - %123,command,selectTypeDigitStyleCommand:,,0,partial native operation
+Type > Language Options > Hindi Digits,command,selectTypeDigitStyleCommand:,,0,partial native operation
+Type > Language Options > Farsi Digits,command,selectTypeDigitStyleCommand:,,0,partial native operation
+Type > Language Options > Kashidas,command,toggleTypeLanguageFlagCommand:,,0,partial native operation
+Type > Language Options > Default Direction,command,selectTypeCharacterDirectionCommand:,,0,partial native operation
+Type > Language Options > Left-to-Right Character Direction,command,selectTypeCharacterDirectionCommand:,,0,partial native operation
+Type > Language Options > Right-to-Left Character Direction,command,selectTypeCharacterDirectionCommand:,,0,partial native operation
+Type > Update All Text Layers,command,updateAllTextLayers,,0,partial native operation
+Type > Manage Missing Fonts,command,manageMissingFontsDialog,,0,partial native operation
+Type > Paste Lorem Ipsum,command,pasteLoremIpsum,,0,partial native operation
+Type > Load Default Type Styles,command,loadDefaultTypeStyles,,0,partial native operation
+Type > Save Default Type Styles,command,saveDefaultTypeStyles,,0,partial native operation
 Type > Type Properties,command,propertiesPanel,,0,partial native operation
 Select,submenu,submenuAction:,,0,structure only
 Select > All,command,selectAll,a,1048576,partial native operation
@@ -535,8 +535,8 @@ Select > Modify > Smooth…,command,smoothSelection,,0,partial native operation
 Select > Modify > Expand…,command,expandSelection,,0,partial native operation
 Select > Modify > Contract…,command,contractSelection,,0,partial native operation
 Select > Modify > Feather…,command,featherSelection,,131072,partial native operation
-Select > Grow,command,unavailable,,0,disabled placeholder
-Select > Similar,command,unavailable,,0,disabled placeholder
+Select > Grow,command,growSelection,,0,partial native operation
+Select > Similar,command,similarSelection,,0,partial native operation
 Select > Transform Selection,command,transformSelection,,0,partial native operation
 Select > Edit in Quick Mask Mode,command,toggleQuickMask,,0,partial native operation
 Select > Load Selection…,command,loadSelectionChannel,,0,partial native operation
@@ -544,12 +544,12 @@ Select > Save Selection…,command,saveSelectionChannel,,0,partial native operat
 Filter,submenu,submenuAction:,,0,structure only
 Filter > Last Filter,command,repeatLastFilter:,f,1310720,partial native operation
 Filter > Convert for Smart Filters,command,convertSmartObject,,0,partial native operation
-Filter > Neural Filters…,command,unavailable,,0,disabled placeholder
+Filter > Neural Filters…,command,neuralFiltersDialog,,0,partial native operation
 Filter > Filter Gallery…,command,rasterFilterDialog:,,0,partial native operation
 Filter > Adaptive Wide Angle…,command,rasterFilterDialog:,a,1703936,partial native operation
 Filter > Camera Raw Filter…,command,rasterFilterDialog:,a,1179648,partial native operation
-Filter > AI Denoise…,command,unavailable,,0,disabled placeholder
-Filter > AI Sharpen…,command,unavailable,,0,disabled placeholder
+Filter > AI Denoise…,command,aiDenoiseDialog,,0,partial native operation
+Filter > AI Sharpen…,command,aiSharpenDialog,,0,partial native operation
 Filter > Lens Correction…,command,rasterFilterDialog:,r,1179648,partial native operation
 Filter > Liquify…,command,rasterFilterDialog:,x,1179648,partial native operation
 Filter > Vanishing Point…,command,vanishingPoint,v,1572864,partial native operation
@@ -641,73 +641,73 @@ View > Proof Setup > Working Magenta Plate,command,proofCommand:,,0,partial nati
 View > Proof Setup > Working Yellow Plate,command,proofCommand:,,0,partial native operation
 View > Proof Setup > Working Black Plate,command,proofCommand:,,0,partial native operation
 View > Proof Setup > Working CMY Plates,command,proofCommand:,,0,partial native operation
-View > Proof Setup > Legacy Macintosh RGB (Gamma 1.8),command,unavailable,,0,disabled placeholder
+View > Proof Setup > Legacy Macintosh RGB (Gamma 1.8),command,proofCommand:,,0,partial native operation
 View > Proof Setup > Internet Standard RGB (sRGB),command,proofCommand:,,0,partial native operation
 View > Proof Setup > Monitor RGB,command,proofCommand:,,0,partial native operation
-View > Proof Setup > Color Blindness - Protanopia-type,command,unavailable,,0,disabled placeholder
-View > Proof Setup > Color Blindness - Deuteranopia-type,command,unavailable,,0,disabled placeholder
+View > Proof Setup > Color Blindness - Protanopia-type,command,proofCommand:,,0,partial native operation
+View > Proof Setup > Color Blindness - Deuteranopia-type,command,proofCommand:,,0,partial native operation
 View > Proof Colors,command,proofCommand:,y,1048576,partial native operation
 View > Gamut Warning,command,proofCommand:,y,1179648,partial native operation
 View > Pixel Aspect Ratio,submenu,submenuAction:,,0,structure only
-View > Pixel Aspect Ratio > Custom Pixel Aspect Ratio…,command,unavailable,,0,disabled placeholder
-View > Pixel Aspect Ratio > Delete Pixel Aspect Ratio…,command,unavailable,,0,disabled placeholder
-View > Pixel Aspect Ratio > Reset Pixel Aspect Ratios…,command,unavailable,,0,disabled placeholder
-View > Pixel Aspect Ratio > Square,command,unavailable,,0,disabled placeholder
-View > Pixel Aspect Ratio > D1/DV NTSC (0.91),command,unavailable,,0,disabled placeholder
-View > Pixel Aspect Ratio > D1/DV PAL (1.09),command,unavailable,,0,disabled placeholder
-View > Pixel Aspect Ratio > D1/DV NTSC Widescreen (1.21),command,unavailable,,0,disabled placeholder
-View > Pixel Aspect Ratio > HDV 1080/DVCPRO HD 720 (1.33),command,unavailable,,0,disabled placeholder
-View > Pixel Aspect Ratio > D1/DV PAL Widescreen (1.46),command,unavailable,,0,disabled placeholder
-View > Pixel Aspect Ratio > Anamorphic 2:1 (2),command,unavailable,,0,disabled placeholder
-View > Pixel Aspect Ratio > DVCPRO HD 1080 (1.5),command,unavailable,,0,disabled placeholder
-View > Pixel Aspect Ratio Correction,command,unavailable,,0,disabled placeholder
-View > 32-bit Preview Options…,command,unavailable,,0,disabled placeholder
+View > Pixel Aspect Ratio > Custom Pixel Aspect Ratio…,command,customPixelAspectRatioDialog,,0,partial native operation
+View > Pixel Aspect Ratio > Delete Pixel Aspect Ratio…,command,deletePixelAspectRatioDialog,,0,partial native operation
+View > Pixel Aspect Ratio > Reset Pixel Aspect Ratios…,command,resetPixelAspectRatios,,0,partial native operation
+View > Pixel Aspect Ratio > Square,command,selectPixelAspectRatio:,,0,partial native operation
+View > Pixel Aspect Ratio > D1/DV NTSC (0.91),command,selectPixelAspectRatio:,,0,partial native operation
+View > Pixel Aspect Ratio > D1/DV PAL (1.09),command,selectPixelAspectRatio:,,0,partial native operation
+View > Pixel Aspect Ratio > D1/DV NTSC Widescreen (1.21),command,selectPixelAspectRatio:,,0,partial native operation
+View > Pixel Aspect Ratio > HDV 1080/DVCPRO HD 720 (1.33),command,selectPixelAspectRatio:,,0,partial native operation
+View > Pixel Aspect Ratio > D1/DV PAL Widescreen (1.46),command,selectPixelAspectRatio:,,0,partial native operation
+View > Pixel Aspect Ratio > Anamorphic 2:1 (2),command,selectPixelAspectRatio:,,0,partial native operation
+View > Pixel Aspect Ratio > DVCPRO HD 1080 (1.5),command,selectPixelAspectRatio:,,0,partial native operation
+View > Pixel Aspect Ratio Correction,command,togglePixelAspectRatioCorrection,,0,partial native operation
+View > 32-bit Preview Options…,command,thirtyTwoBitPreviewOptionsDialog,,0,partial native operation
 View > Zoom In,command,zoomIn,+,1048576,partial native operation
 View > Zoom Out,command,zoomOut,-,1048576,partial native operation
 View > Fit on Screen,command,fit,0,1048576,partial native operation
-View > Fit Layer(s) on Screen,command,unavailable,,0,disabled placeholder
+View > Fit Layer(s) on Screen,command,fitLayersOnScreen,,0,partial native operation
 View > Fit Artboard on Screen,command,fitArtboard,,0,partial native operation
 View > 100%,command,actual,1,1048576,partial native operation
-View > 200%,command,unavailable,,0,disabled placeholder
-View > Print Size,command,unavailable,,0,disabled placeholder
-View > Actual Size,command,unavailable,,0,disabled placeholder
-View > Flip Horizontal,command,unavailable,,0,disabled placeholder
-View > Pattern Preview,command,unavailable,,0,disabled placeholder
+View > 200%,command,twoHundredPercent,,0,partial native operation
+View > Print Size,command,printSize,,0,partial native operation
+View > Actual Size,command,zoomActualSizeCommand,,0,partial native operation
+View > Flip Horizontal,command,toggleViewFlipHorizontal,,0,partial native operation
+View > Pattern Preview,command,togglePatternPreview,,0,partial native operation
 View > Screen Mode,submenu,submenuAction:,,0,structure only
-View > Screen Mode > Standard Screen Mode,command,unavailable,,0,disabled placeholder
-View > Screen Mode > Full Screen Mode With Menu Bar,command,unavailable,,0,disabled placeholder
-View > Screen Mode > Full Screen Mode,command,unavailable,,0,disabled placeholder
-View > Extras,command,unavailable,h,1048576,disabled placeholder
+View > Screen Mode > Standard Screen Mode,command,standardScreenMode,,0,partial native operation
+View > Screen Mode > Full Screen Mode With Menu Bar,command,menuBarScreenMode,,0,partial native operation
+View > Screen Mode > Full Screen Mode,command,canvasOnlyScreenMode,,0,partial native operation
+View > Extras,command,toggleViewExtras,h,1048576,partial native operation
 View > Show,submenu,submenuAction:,,0,structure only
-View > Show > Layer Edges,command,unavailable,,0,disabled placeholder
-View > Show > Selection Edges,command,unavailable,,0,disabled placeholder
-View > Show > Target Path,command,unavailable,h,1179648,disabled placeholder
-View > Show > Grid,command,unavailable,',1048576,disabled placeholder
+View > Show > Layer Edges,command,toggleViewShowOverlay:,,0,partial native operation
+View > Show > Selection Edges,command,toggleViewShowOverlay:,,0,partial native operation
+View > Show > Target Path,command,toggleViewShowOverlay:,h,1179648,partial native operation
+View > Show > Grid,command,toggleViewShowOverlay:,',1048576,partial native operation
 View > Show > Guides,command,toggleCanvasGuides,;,1048576,partial native operation
 View > Show > Canvas Guides,command,toggleCanvasGuides,,0,partial native operation
 View > Show > Artboard Guides,command,toggleArtboardGuides,,0,partial native operation
 View > Show > Artboard Names,command,toggleArtboardNames,,0,partial native operation
-View > Show > Count,command,unavailable,,0,disabled placeholder
-View > Show > Smart Guides,command,unavailable,,0,disabled placeholder
-View > Show > Slices,command,unavailable,,0,disabled placeholder
-View > Show > Notes,command,unavailable,,0,disabled placeholder
-View > Show > Pixel Grid,command,unavailable,,0,disabled placeholder
-View > Show > Pattern Preview Tile Bounds,command,unavailable,,0,disabled placeholder
-View > Show > Mesh,command,unavailable,,0,disabled placeholder
-View > Show > Edit Pins,command,unavailable,,0,disabled placeholder
-View > Show > All,command,unavailable,,0,disabled placeholder
-View > Show > None,command,unavailable,,0,disabled placeholder
-View > Show > Show Extras Options…,command,unavailable,,0,disabled placeholder
+View > Show > Count,command,toggleViewShowOverlay:,,0,partial native operation
+View > Show > Smart Guides,command,toggleViewShowOverlay:,,0,partial native operation
+View > Show > Slices,command,toggleViewShowOverlay:,,0,partial native operation
+View > Show > Notes,command,toggleViewShowOverlay:,,0,partial native operation
+View > Show > Pixel Grid,command,toggleViewShowOverlay:,,0,partial native operation
+View > Show > Pattern Preview Tile Bounds,command,toggleViewShowOverlay:,,0,partial native operation
+View > Show > Mesh,command,toggleViewShowOverlay:,,0,partial native operation
+View > Show > Edit Pins,command,toggleViewShowOverlay:,,0,partial native operation
+View > Show > All,command,viewShowAll,,0,partial native operation
+View > Show > None,command,viewShowNone,,0,partial native operation
+View > Show > Show Extras Options…,command,showExtrasOptionsDialog,,0,partial native operation
 View > Rulers,command,rulers,r,1048576,partial native operation
 View > Snap,command,toggleSnapping,;,1179648,partial native operation
 View > Snap To,submenu,submenuAction:,,0,structure only
 View > Snap To > Guides,command,toggleGuideSnap,,0,partial native operation
-View > Snap To > Grid,command,unavailable,,0,disabled placeholder
-View > Snap To > Layers,command,unavailable,,0,disabled placeholder
-View > Snap To > Slices,command,unavailable,,0,disabled placeholder
-View > Snap To > Document Bounds,command,unavailable,,0,disabled placeholder
-View > Snap To > All,command,unavailable,,0,disabled placeholder
-View > Snap To > None,command,unavailable,,0,disabled placeholder
+View > Snap To > Grid,command,toggleSnapToTarget:,,0,partial native operation
+View > Snap To > Layers,command,toggleSnapToTarget:,,0,partial native operation
+View > Snap To > Slices,command,toggleSnapToTarget:,,0,partial native operation
+View > Snap To > Document Bounds,command,toggleSnapToTarget:,,0,partial native operation
+View > Snap To > All,command,snapToAll,,0,partial native operation
+View > Snap To > None,command,snapToNone,,0,partial native operation
 View > Guides,submenu,submenuAction:,,0,structure only
 View > Guides > Edit Selected Guides,command,editCanvasGuides,,0,partial native operation
 View > Guides > Lock Guides,command,lockCanvasGuides,;,1572864,partial native operation
@@ -718,39 +718,39 @@ View > Guides > Clear Canvas Guides,command,clearCanvasGuides,,0,partial native 
 View > Guides > New Guide…,command,newCanvasGuide,,0,partial native operation
 View > Guides > New Guide Layout…,command,newCanvasGuideLayout,,0,partial native operation
 View > Guides > New Guides From Shape,command,newGuidesFromShape,,0,partial native operation
-View > Lock Slices,command,unavailable,,0,disabled placeholder
-View > Clear Slices,command,unavailable,,0,disabled placeholder
+View > Lock Slices,command,toggleLockSlices,,0,partial native operation
+View > Clear Slices,command,clearSlices,,0,partial native operation
 Plugins,submenu,submenuAction:,,0,structure only
-Plugins > Plugins Panel,command,unavailable,,0,disabled placeholder
+Plugins > Plugins Panel,command,showPluginsPanel,,0,partial native operation
 Window,submenu,submenuAction:,,0,structure only
 Window > Arrange,submenu,submenuAction:,,0,structure only
-Window > Arrange > Tile All Vertically,command,unavailable,,0,disabled placeholder
-Window > Arrange > Tile All Horizontally,command,unavailable,,0,disabled placeholder
-Window > Arrange > 2-up Horizontal,command,unavailable,,0,disabled placeholder
-Window > Arrange > 2-up Vertical,command,unavailable,,0,disabled placeholder
-Window > Arrange > 3-up Horizontal,command,unavailable,,0,disabled placeholder
-Window > Arrange > 3-up Vertical,command,unavailable,,0,disabled placeholder
-Window > Arrange > 3-up Stacked,command,unavailable,,0,disabled placeholder
-Window > Arrange > 4-up,command,unavailable,,0,disabled placeholder
-Window > Arrange > 6-up,command,unavailable,,0,disabled placeholder
+Window > Arrange > Tile All Vertically,command,arrangeDocumentWindows:,,0,partial native operation
+Window > Arrange > Tile All Horizontally,command,arrangeDocumentWindows:,,0,partial native operation
+Window > Arrange > 2-up Horizontal,command,arrangeDocumentWindows:,,0,partial native operation
+Window > Arrange > 2-up Vertical,command,arrangeDocumentWindows:,,0,partial native operation
+Window > Arrange > 3-up Horizontal,command,arrangeDocumentWindows:,,0,partial native operation
+Window > Arrange > 3-up Vertical,command,arrangeDocumentWindows:,,0,partial native operation
+Window > Arrange > 3-up Stacked,command,arrangeDocumentWindows:,,0,partial native operation
+Window > Arrange > 4-up,command,arrangeDocumentWindows:,,0,partial native operation
+Window > Arrange > 6-up,command,arrangeDocumentWindows:,,0,partial native operation
 Window > Arrange > Consolidate All to Tabs,command,consolidateDocumentWindows,,0,partial native operation
-Window > Arrange > Cascade,command,unavailable,,0,disabled placeholder
-Window > Arrange > Tile,command,unavailable,,0,disabled placeholder
+Window > Arrange > Cascade,command,arrangeDocumentWindows:,,0,partial native operation
+Window > Arrange > Tile,command,arrangeDocumentWindows:,,0,partial native operation
 Window > Arrange > Float in Window,command,floatDocumentWindow,,0,partial native operation
 Window > Arrange > Float All in Windows,command,floatAllDocumentWindows,,0,partial native operation
-Window > Arrange > Match Zoom,command,unavailable,,0,disabled placeholder
-Window > Arrange > Match Location,command,unavailable,,0,disabled placeholder
-Window > Arrange > Match Rotation,command,unavailable,,0,disabled placeholder
-Window > Arrange > Match All,command,unavailable,,0,disabled placeholder
-Window > Arrange > New Window,command,unavailable,,0,disabled placeholder
+Window > Arrange > Match Zoom,command,matchZoomWindows,,0,partial native operation
+Window > Arrange > Match Location,command,matchLocationWindows,,0,partial native operation
+Window > Arrange > Match Rotation,command,matchRotationWindows,,0,partial native operation
+Window > Arrange > Match All,command,matchAllWindows,,0,partial native operation
+Window > Arrange > New Window,command,newWindowForActiveDocument,,0,partial native operation
 Window > Arrange > Minimize,command,minimizeDocumentWindow,m,1310720,partial native operation
 Window > Arrange > Bring All to Front,command,bringDocumentWindowsToFront,,0,partial native operation
 Window > Workspace,submenu,submenuAction:,,0,structure only
 Window > Workspace > Essentials (Default),command,selectEssentialsWorkspace,,0,partial native operation
-Window > Workspace > Motion,command,unavailable,,0,disabled placeholder
-Window > Workspace > Painting,command,unavailable,,0,disabled placeholder
-Window > Workspace > Photography,command,unavailable,,0,disabled placeholder
-Window > Workspace > Graphic and Web,command,unavailable,,0,disabled placeholder
+Window > Workspace > Motion,command,selectBuiltInWorkspace:,,0,partial native operation
+Window > Workspace > Painting,command,selectBuiltInWorkspace:,,0,partial native operation
+Window > Workspace > Photography,command,selectBuiltInWorkspace:,,0,partial native operation
+Window > Workspace > Graphic and Web,command,selectBuiltInWorkspace:,,0,partial native operation
 Window > Workspace > Reset Essentials,command,resetWorkspace,,0,partial native operation
 Window > Workspace > New Workspace…,command,newWorkspace,,0,partial native operation
 Window > Workspace > Delete Workspace…,command,deleteWorkspace,,0,partial native operation
@@ -760,27 +760,27 @@ Window > Actions,command,showActions,,524288,partial native operation
 Window > Adjustments,command,adjustmentsPanel,,0,partial native operation
 Window > Brush Settings,command,showBrushSettings,,0,partial native operation
 Window > Brushes,command,showBrushes,,0,partial native operation
-Window > Canvas HUD,command,unavailable,,0,disabled placeholder
+Window > Canvas HUD,command,toggleCanvasHUDCommand,,0,partial native operation
 Window > Channels,command,channelsPanel,,0,partial native operation
 Window > Character,command,characterPanel,,0,partial native operation
-Window > Character Styles,command,unavailable,,0,disabled placeholder
+Window > Character Styles,command,showCharacterStylesPanel,,0,partial native operation
 Window > Clone Source,command,cloneSourcePanel,,0,partial native operation
 Window > Color,command,colorPanel,,0,partial native operation
-Window > Comments,command,unavailable,,0,disabled placeholder
+Window > Comments,command,showCommentsPanel,,0,partial native operation
 Window > Glyphs,command,showGlyphs,,0,partial native operation
 Window > Gradients,command,gradientsPanel,,0,partial native operation
-Window > Histogram,command,unavailable,,0,disabled placeholder
+Window > Histogram,command,showHistogramPanel,,0,partial native operation
 Window > History,command,historyPanel,,0,partial native operation
-Window > Info,command,unavailable,,0,disabled placeholder
+Window > Info,command,showInfoPanel,,0,partial native operation
 Window > Layer Comps,command,showLayerComps,,0,partial native operation
 Window > Layers,command,layersPanel,,0,partial native operation
 Window > Libraries,command,librariesPanel,,0,partial native operation
-Window > Materials,command,unavailable,,0,disabled placeholder
-Window > Measurement Log,command,unavailable,,0,disabled placeholder
-Window > Navigator,command,unavailable,,0,disabled placeholder
-Window > Notes,command,unavailable,,0,disabled placeholder
+Window > Materials,command,showMaterialsPanel,,0,partial native operation
+Window > Measurement Log,command,showMeasurementLogPanel,,0,partial native operation
+Window > Navigator,command,showNavigatorPanel,,0,partial native operation
+Window > Notes,command,showNotesPanel,,0,partial native operation
 Window > Paragraph,command,paragraphPanel,,0,partial native operation
-Window > Paragraph Styles,command,unavailable,,0,disabled placeholder
+Window > Paragraph Styles,command,showParagraphStylesPanel,,0,partial native operation
 Window > Paths,command,pathsPanel,,0,partial native operation
 Window > Patterns,command,patternsPanel,,0,partial native operation
 Window > Properties,command,propertiesPanel,,0,partial native operation
@@ -788,18 +788,18 @@ Window > Shapes,command,showShapes,,0,partial native operation
 Window > Styles,command,stylesPanel,,0,partial native operation
 Window > Swatches,command,swatchesPanel,,0,partial native operation
 Window > Timeline,command,showTimeline,,0,partial native operation
-Window > Tool Presets,command,unavailable,,0,disabled placeholder
-Window > Version History,command,unavailable,,0,disabled placeholder
-Window > Application Frame,command,unavailable,,0,disabled placeholder
-Window > Options,command,unavailable,,0,disabled placeholder
-Window > Tools,command,unavailable,,0,disabled placeholder
-Window > Contextual Task Bar,command,unavailable,,0,disabled placeholder
+Window > Tool Presets,command,showToolPresetsPanel,,0,partial native operation
+Window > Version History,command,showVersionHistoryPanel,,0,partial native operation
+Window > Application Frame,command,toggleApplicationFrameCommand,,0,partial native operation
+Window > Options,command,toggleOptionsBar,,0,partial native operation
+Window > Tools,command,toggleToolsBar,,0,partial native operation
+Window > Contextual Task Bar,command,toggleContextualTaskBarCommand,,0,partial native operation
 Help,submenu,submenuAction:,,0,structure only
 Help > Photato Help…,command,help,/,1179648,partial native operation
 Help > Hands-on Tutorials…,command,showWelcomeTour,,0,partial native operation
-Help > What's New…,command,unavailable,,0,disabled placeholder
-Help > System Info…,command,unavailable,,0,disabled placeholder
-Help > GPU Compatibility…,command,unavailable,,0,disabled placeholder
+Help > What's New…,command,showWhatsNewDialog,,0,partial native operation
+Help > System Info…,command,showSystemInfoDialog,,0,partial native operation
+Help > GPU Compatibility…,command,showGPUCompatibilityDialog,,0,partial native operation
 Help > Learn more about generative credits,command,unavailable,,0,disabled placeholder
 Help > Adobe generative AI user guidelines,command,unavailable,,0,disabled placeholder
 Help > Manage My Account…,command,unavailable,,0,disabled placeholder

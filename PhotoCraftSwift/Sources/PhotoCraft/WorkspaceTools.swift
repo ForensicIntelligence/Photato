@@ -282,6 +282,9 @@ extension WorkspaceView {
         }
       case .crop:
         cropOptions
+      case .perspectiveCrop, .slice, .colorSampler, .ruler, .count,
+           .historyBrush, .artHistoryBrush, .typeMask, .rotateView:
+        Phase1ToolOptionsView(store: store)
       case .text, .verticalText:
         Picker("Font", selection: Binding(get: { store.typeEditor.map { NativeTextLayout.styles($0.typingAttributes, dpi: store.document.pixelsPerInch).0.font } ?? store.fontName }, set: { value in store.fontName = value; if store.typeEditingDraft != nil { store.formatType { s, _ in s.font = value } } })) {
           ForEach(

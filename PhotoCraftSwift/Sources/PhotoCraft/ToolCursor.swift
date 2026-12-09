@@ -268,6 +268,14 @@ extension EditorTool {
     case .gradient: return .symbol("rectangle.lefthalf.filled", flags.contains(.shift) ? .constrain : nil)
     case .eyedropper: return .colorSample(target:flags.contains(.option) ? .background:.foreground,available:!flags.contains(.shift))
     case .pen, .freeformPen, .curvaturePen: return .symbol("pencil.tip")
+    case .perspectiveCrop: return .symbol("crop.rotate", ToolCursor.geometry(flags))
+    case .slice: return .symbol("scissors")
+    case .colorSampler: return .symbol(option ? "scissors" : "eyedropper.halffull")
+    case .ruler: return .symbol("ruler")
+    case .count: return .symbol(option ? "minus.circle" : "plus.circle")
+    case .historyBrush, .artHistoryBrush: return .crosshair
+    case .typeMask: return .text
+    case .rotateView: return .symbol("rotate.right")
     }
   }
 }

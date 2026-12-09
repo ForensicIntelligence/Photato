@@ -1,3 +1,5 @@
+> **Build 1042 (Phase 1 complete).** All **65 / 65** Photoshop toolbar tools are now natively mapped (`0` unported), **657 / 657** cataloged commands in `COMMAND_PARITY.csv` are implemented (`0 pending`), and **718 / 732** desktop menu commands in `MENU_PARITY.csv` are live (only 14 Adobe-cloud/account-only placeholders remain). The full optimized Apple Silicon regression ran all **6,632** cases: **6,616 passed, 0 failed, 16 skipped, 0 missing, 0 interruptions**. [Qualification](SOURCE_PUBLICATION_1042.md)
+
 > **Masked Exposure.** The normal RGB8 and RGB16 adjustment now combines the raster mask and opacity and preserves backdrop alpha. Destructive Exposure uses the exact selection byte ratio. The measured RGB8 exports match Photoshop, and the RGB16 comparisons exceed 99.95% exact pixels. [Qualification](DEVLOG.md#december-6-2026--combine-exposure-masks-and-layer-opacity-on-the-rgb-working-grid)
 
 **Development build 1018.** The full optimized Apple Silicon run accounted for all 6,590 cases. 6,560 passed, 14 failed and 16 skipped. There were no interruptions. 7 previously failing cases passed. No new cases failed. [Qualification](SOURCE_PUBLICATION_1018.md)

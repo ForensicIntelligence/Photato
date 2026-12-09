@@ -2,46 +2,48 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1033** · The 10 most recent entries, newest first.
+Source build **1042** · The 10 most recent entries, newest first.
+
+## 2026-12-09 — Step 1042 — Complete Phase 1: remaining Settings tabs, Window/View/Help commands, MENU_PARITY sync (718/732), and Universal build 1042
+
+Completed the final Phase 1 desktop menu commands: the remaining 4 `Photato > Settings…` tabs (`Notifications`, `Image Processing`, `Technology Previews`, `Product Improvement`), `View > Actual Size`, `Plugins > Plugins Panel`, `Window > Canvas HUD`, `Comments`, `Materials`, `Version History`, `Application Frame`, `Contextual Task Bar`, and `Help > What's New…`, `System Info…`, and `GPU Compatibility…` (live Metal GPU/VRAM inspection). Synchronized `MENU_PARITY.csv` directly from `PhotoshopMenuTests` (**718 / 732** live desktop menu commands — **100%** of local commands, leaving only 14 Adobe-cloud/account-only placeholders).
+
+The complete optimized Apple Silicon regression accounted for all **6,632** cases: **6,616 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. Universal Build 1042 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signature verification and offscreen workspace launches on Apple Silicon and under Rosetta, and is published on both `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 80%. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1042) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1041 — Implement Local AI Denoise, AI Sharpen, 6 Neural Filters, DICOM loader, and PDF Presentation exporter
+
+Added `Filter > AI Denoise…` (edge-preserving multi-scale bilateral luma/chroma denoising), `Filter > AI Sharpen…` (halo-suppressed adaptive deconvolution sharpening), `Filter > Neural Filters…` (6 local modes: Skin Smoothing, Colorize, Super Zoom 2×, Style Transfer, Depth Blur, JPEG Artifacts Removal), `File > Scripts > Load Multiple DICOM Files…` (`DICOMParser` Part 10 8/16-bit grayscale & RGB loader), `File > Automate > PDF Presentation…` (`PDFPresentationExporter` multi-page CoreGraphics PDF writer), `File > Open as Smart Object…`, and `File > Import from iPhone or iPad`. Verified in `Phase1CoreTests`, `Phase1ImagingTests`, and `Phase1WorkflowTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1041) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1040 — Implement remaining OpenType tags, Dynamic Text presets, Match Font, and Type Language Options
+
+Added all 7 remaining `Type > OpenType` tags (`jalt`, `jp78`, `expt`, `trad`, `palt`, `hkna`, `ital`), all 4 `Type > Convert to Dynamic Text` modes (`Block`, `Circle`, `Arch`, `Bow` wired to `TextGeometry.Mode`), `Type > Match Font…` (`FontMatcherEngine` ranking installed macOS fonts from selection geometry), and all 12 `Type > Language Options` CJK/Middle-Eastern toggles and Arabic/Hindi/Farsi numeral transformations. Verified in `Phase1CoreTests`, `Phase1ImagingTests`, and `Phase1WorkflowTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1040) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1039 — Implement Layer Copy CSS/SVG, Rasterize Type/Smart Object/Layer Style, PDF Presets, and OpenColorIO Settings
+
+Added `Layer > Copy CSS` and `Layer > Copy SVG` (`LayerExportMarkupEngine`), bound `Layer > Smart Objects > Rasterize`, `Layer > Rasterize > Type`, `Layer > Rasterize > Layer Style`, `Generative`, and `3D`, and implemented `Edit > Paste Special > Paste without Formatting`, `Edit > Transform > Convert warp anchor point`, `Toggle Guides`, `Edit > Adobe PDF Presets…` (`PDFPresetsStore`), `Edit > Remote Connections…`, and `Edit > OpenColorIO Settings…`. Verified in `Phase1CoreTests` and `Phase1WorkflowTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1039) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1038 — Implement Type Mask and Rotate View interactive tools — 65 / 65 toolbar tools native
+
+Completed the final 2 unported toolbar tools in `WorkspaceCatalog.swift`: **Type Mask** (`TypeMaskRasterizer`, horizontal and vertical CoreText antialiased glyph selection mask with Quick-Mask canvas preview and `SelectionMode` combining) and **Rotate View** (`ViewRotationMath`, non-destructive viewport rotation with 15° Shift snap and compass rose HUD). All **65 / 65** Photoshop toolbar tools now have native `EditorTool` implementations (`0` unported). Verified in `Phase1ImagingTests`, `Phase1WorkflowTests`, and `WorkspaceTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1038) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1037 — Implement History Brush and Art History Brush tools with History Panel source selection
+
+Added interactive **History Brush** (`Y`) and **Art History Brush** (`Y`) tools backed by `HistoryBrushEngine` and `Phase1DocumentImaging`, painting and rendering 8 deterministic artistic dab styles (`Tight/Loose Short/Medium/Long`, `Dab`, `Tight/Loose Curl`) sampled directly from any selectable history snapshot in `HistoryPanel`. Verified with selection masks and Undo/Redo in `Phase1CoreTests` and `Phase1WorkflowTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1037) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1036 — Implement Color Sampler, Ruler, and multi-group Count interactive canvas tools
+
+Added interactive **Color Sampler** (`I`, up to 10 numbered `#1`–`#10` canvas pins with Point/3×3/5×5/11×11 RGB/CMYK/Lab/HSB/Hex readouts), **Ruler** (`I`, live drag distance/angle/dx/dy, Option-drag protractor arm, and one-click Straighten Layer via `ArbitraryCanvasRotation`), and multi-group **Count** (`I`, numbered markers with group switcher, Option-click delete/renumber, and Measurement Log sync). Verified in `Phase1CoreTests` and `Phase1WorkflowTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1036) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1035 — Implement interactive Slice tool and PNG slice asset exporter
+
+Added the interactive **Slice** tool (`C`) with canvas drag-to-create, hit-test selection, `Divide` into `rows × columns` grids, delete/lock/clear controls, and `SliceAssetExporter` exporting every `DocumentSlice` region to individual PNG files. Verified in `Phase1CoreTests`, `Phase1ImagingTests`, and `Phase1WorkflowTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1035) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1034 — Implement interactive Perspective Crop tool with exact 3x3 homography rectification
+
+Added the interactive **Perspective Crop** tool (`C`) backed by `PerspectiveCropQuad` and `PerspectiveCropEngine` (exact 3×3 projective homography solver with partial pivoting and premultiplied bilinear inverse-mapping rectification), 3×3 perspective grid canvas overlay, draggable corner handles, and W/H/Resolution Options Bar. Verified in `Phase1CoreTests` and `Phase1WorkflowTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1034) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
 
 ## 2026-12-09 — Step 1033 — Implement File Automate, Save for Web, Generate Image Assets, Import Notes/Device, and Scripts Browse — 0 pending commands
 
 Completed the final 8 pending Photoshop 2026 commands, clearing all 163 remaining pending items in `COMMAND_PARITY.csv` (**657 partial, 0 pending out of 657 commands**) and reaching **349** Photato `/v1` Automation API commands. Added `File > Automate > Create Droplet…`, `Conditional Mode Change…`, `Lens Correction…`, `File > Export > Save for Web…` (`Alt+Shift+Cmd+S`), `ImageAssetsGenerator` (`generate.imageAssets`), `File > Import > Notes…` (`notes.import`), `Images from Device…`, and `File > Scripts > Browse…`.
 
 The complete optimized Apple Silicon regression accounted for all **6,615** cases: **6,599 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. The Universal build 1033 archive (`arm64` + `x86_64`, macOS 14.0 minimum, 98.44 MiB) passed strict ad-hoc signature verification and offscreen workspace launches on Apple Silicon and under Rosetta. Build 1033 is published on both `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 75%. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1033) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
-
-## 2026-12-09 — Step 1032 — Implement Edit Search palette, Check Spelling, Toolbar customization, and Preset Manager
-
-Added 6 pending Edit and Preset commands: `Edit > Search` (`Cmd+F`) live command/layer search palette, `Edit > Check Spelling…` (`NSSpellChecker` with atomic Undo replacement), `Edit > Toolbar…` customization, and `Edit > Presets > Preset Manager…`, `Migrate Presets`, and JSON `Export/Import Presets`. Verified in `Wave45WorkflowTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1032) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
-
-## 2026-12-09 — Step 1031 — Implement unified 16-tab Photato Settings window and persistent preference store
-
-Added all 16 pending preference commands across `Photato > Settings…` (`Interface`, `Workspace`, `Tools`, `History`, `Export`, `Performance`, `Scratch Disks`, `Cursors`, `Transparency & Gamut`, `Units & Rulers`, `Guides, Grid & Slices`, `Plugins`, `Type`, `Enhanced Controls`, `AI Integrations`, and `Raw Defaults`) backed by persistent `PhotatoSettingsStore`, multi-tab `PhotatoSettingsView`, and `settings.configure` API. Verified in `Wave45WorkflowTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1031) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
-
-## 2026-12-09 — Step 1030 — Implement Image Analysis measurement scale, quantitative logging, Ruler/Count tools, and Scale Markers
-
-Added all 6 pending `Image > Analysis` commands: `Set Measurement Scale` (Default/Custom), `Select Data Points`, `Record Measurements` (`Shift+Cmd+M` computing area, perimeter, gray stats, count, and integrated density into Measurement Log with CSV export), `Ruler Tool`, `Count Tool`, and `Place Scale Marker…`, plus `analysis.measure` and `analysis.scaleMarker` APIs. Verified in `Wave45ImagingTests` and `Wave45WorkflowTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1030) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
-
-## 2026-12-09 — Step 1029 — Implement all 11 Video Layer frame, footage, restore, reload, and rasterize commands
-
-Added all 11 pending Video Layer commands across sparse and sampled `VideoFrames`: `Insert Blank Frame`, `Duplicate Frame`, `Delete Frame`, `Replace Footage…`, `Interpret Footage…` (1–240 fps), `Show Altered Video`, `Restore Frame`, `Restore All Frames`, `Reload Frame`, and Video Layer `Rasterize` (`Layer > Video Layers > Rasterize` and `Layer > Rasterize > Video`), plus `video.frameOp` API. Verified with Undo/Redo in `Wave45CoreTests` and `Wave45WorkflowTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1029) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
-
-## 2026-12-09 — Step 1028 — Implement Type Work Path, Convert to Shape, Missing Font resolution, Lorem Ipsum, and Default Type Styles
-
-Added 8 pending Typography commands: `Type > Create Work Path` and `Type > Convert to Shape` (CoreText `CTFontCreatePathForGlyph` outline extraction), `Update All Text Layers`, `Manage/Replace All Missing Fonts`, `Paste Lorem Ipsum`, and `Load/Save Default Type Styles`, plus 5 Photato `/v1` APIs. Verified with Undo/Redo in `Wave45ImagingTests` and `Wave45WorkflowTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1028) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
-
-## 2026-12-09 — Step 1027 — Implement Type Anti-Alias modes, Font Preview Size, and Language Options
-
-Added 15 pending Typography commands: all 7 `Type > Anti-Alias` modes wired onto `TextTypography.antialiasMode` (`type.antiAlias`), `Type > Font Preview Size` (`None` through `Huge`), and `Type > Language Options` (`Default Features`, `East Asian Features`, `Middle Eastern Features`, `Middle Eastern & South Asian Composer`). Verified in `Wave45ImagingTests` and `Wave45WorkflowTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1027) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
-
-## 2026-12-09 — Step 1026 — Implement built-in Workspace presets, 9 floating utility panels, and Options/Tools toggles
-
-Added 18 pending Workspace and Window Panel commands: built-in workspaces (`Photography`, `Painting`, `Graphic and Web`, `Motion`, `Pixel Art`), 9 floating utility panels (`Histogram`, `Info` (`F8`), `Navigator`, `Notes`, `Measurement Log`, `Character Styles`, `Paragraph Styles`, `Tool Presets`, `Modifier Keys`), and `Window > Options` / `Window > Tools` toggles plus `workspace.preset` and `window.panel` APIs. Verified in `Wave23WorkflowTests` and `SavedWorkspaceTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1026) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
-
-## 2026-12-09 — Step 1025 — Implement Window Arrange multi-document layouts, New Window, and Match View
-
-Added all 16 pending `Window > Arrange` commands: deterministic tiling and cascade layouts (`Tile All Vertically/Horizontally`, `2-up`, `3-up`, `4-up`, `6-up`, `Cascade`, `Tile`), `New Window`, and `Match Zoom`, `Match Location`, `Match Rotation`, and `Match All` across open documents, plus `window.arrange` and `window.matchView` APIs. Verified in `Wave23WorkflowTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1025) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
-
-## 2026-12-09 — Step 1024 — Implement Pixel Aspect Ratio, 32-bit Preview, Pattern/Pixel Art Preview, and Color Blindness Proofing
-
-Added 15 pending View and Proofing commands: all 9 `Pixel Aspect Ratio` presets + Custom/Delete/Reset + `Pixel Aspect Ratio Correction`, `32-bit Preview Options…`, `Pattern Preview`, `Pixel Art Preview`, and linear-sRGB Viénot-Brettel `Protanopia` & `Deuteranopia` color-blindness soft proofing across contiguous and paged documents, plus 3 view APIs. Verified in `Wave23ImagingTests` and `Wave23WorkflowTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1024) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)

@@ -118,6 +118,8 @@ final class KeyboardShortcutTests: XCTestCase {
               "tool:brush": ["key": "h", "modifierBits": 0],
               "tool:quickMask": ["key": "z", "modifierBits": 0],
               "tool:zoom": ["key": "y", "modifierBits": 0],
+              "tool:historyBrush": NSNull(),
+              "tool:artHistoryBrush": NSNull(),
               "tool:hand": NSNull(),
               "tool:swapColors": NSNull(),
             ],

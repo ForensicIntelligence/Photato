@@ -469,6 +469,7 @@ import PhotoCraftCore
     for path in Self.fontPreviewSizeMenus.keys { actions[path] = #selector(selectFontPreviewSize(_:)) }
     for path in Self.typeLanguageMenus.keys { actions[path] = #selector(selectTypeLanguageOption(_:)) }
     for path in Self.settingsTabMenuPaths.keys { actions[path] = #selector(showPhotatoSettingsTab(_:)) }
+    registerPhase1LocalMenuActions(into: &actions)
     actions["View > Proof Colors"] = #selector(proofCommand(_:))
     actions["View > Gamut Warning"] = #selector(proofCommand(_:))
     for path in Self.inkModeMenus.keys { actions[path] = #selector(inkModeDialog(_:)) }

@@ -22,6 +22,10 @@ enum PhotatoSettingsTab: String, CaseIterable, Identifiable, Sendable {
   case plugIns = "Plugins"
   case type = "Type"
   case enhancedControls = "Enhanced Controls"
+  case notifications = "Notifications"
+  case imageProcessing = "Image Processing"
+  case technologyPreviews = "Technology Previews"
+  case productImprovement = "Product Improvement"
   case integrations = "AI Integrations"
   case rawDefaults = "Raw Defaults"
 
@@ -42,6 +46,10 @@ enum PhotatoSettingsTab: String, CaseIterable, Identifiable, Sendable {
     case .plugIns: "puzzlepiece.extension"
     case .type: "textformat"
     case .enhancedControls: "slider.horizontal.3"
+    case .notifications: "bell"
+    case .imageProcessing: "cpu"
+    case .technologyPreviews: "flask"
+    case .productImprovement: "chart.bar"
     case .integrations: "sparkles"
     case .rawDefaults: "camera.aperture"
     }
@@ -103,6 +111,11 @@ struct PhotatoSettingsModel: Codable, Equatable, Sendable {
   // Enhanced Controls
   var showContextualTaskBar: Bool = true
   var liveBrushTipPreview: Bool = true
+  // Notifications, Image Processing, Technology Previews, Product Improvement
+  var enableDesktopNotifications: Bool = true
+  var selectionProcessingMode: String = "Device (Faster Results)"
+  var enableNativeCanvasPreviews: Bool = true
+  var shareAnonymousDiagnostics: Bool = false
   // AI Integrations & Raw Defaults
   var aiIntegrationProvider: String = "On-Device / OpenRouter"
   var rawDefaultProfile: String = "Camera Settings"
@@ -228,6 +241,17 @@ struct PhotatoSettingsView: View {
             case .enhancedControls:
               Toggle("Show Contextual Task Bar", isOn: $settings.model.showContextualTaskBar)
               Toggle("Live Brush Tip Preview", isOn: $settings.model.liveBrushTipPreview)
+            case .notifications:
+              Toggle("Enable Desktop Notifications", isOn: $settings.model.enableDesktopNotifications)
+            case .imageProcessing:
+              Picker("Select Subject / Remove Background", selection: $settings.model.selectionProcessingMode) {
+                Text("Device (Faster Results)").tag("Device (Faster Results)")
+                Text("High Precision Local CoreML").tag("High Precision Local CoreML")
+              }
+            case .technologyPreviews:
+              Toggle("Enable Native Metal Canvas Previews", isOn: $settings.model.enableNativeCanvasPreviews)
+            case .productImprovement:
+              Toggle("Share Anonymous Local Diagnostics", isOn: $settings.model.shareAnonymousDiagnostics)
             case .integrations:
               TextField("Provider", text: $settings.model.aiIntegrationProvider)
               Text("Configure OpenRouter API keys in Photato → Settings… → OpenRouter…").font(.caption).foregroundStyle(.secondary)
@@ -550,6 +574,10 @@ extension EditorStore {
     "Photato > Settings… > Plugins…": .plugIns,
     "Photato > Settings… > Type…": .type,
     "Photato > Settings… > Enhanced Controls…": .enhancedControls,
+    "Photato > Settings… > Notifications…": .notifications,
+    "Photato > Settings… > Image Processing…": .imageProcessing,
+    "Photato > Settings… > Technology Previews…": .technologyPreviews,
+    "Photato > Settings… > Product Improvement…": .productImprovement,
   ]
 
   // MARK: - Step 1030 Image > Analysis

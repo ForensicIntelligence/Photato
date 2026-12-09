@@ -13,10 +13,11 @@ enum WorkflowGuideContext: String {
          .paintBucket, .gradient, .patternStamp, .backgroundEraser, .magicEraser: self = .brush
     case .cloneStamp, .healingBrush, .spotHealing, .blur, .sharpen, .smudge, .dodge, .burn,
          .sponge, .patch, .contentAwareMove, .redEye, .remove: self = .retouch
-    case .crop: self = .crop
-    case .zoom, .hand: self = .navigation
-    case .eyedropper: self = .color
-    case .text, .verticalText: self = .type
+    case .crop, .perspectiveCrop, .slice: self = .crop
+    case .zoom, .hand, .rotateView, .ruler, .count: self = .navigation
+    case .eyedropper, .colorSampler: self = .color
+    case .text, .verticalText, .typeMask: self = .type
+    case .historyBrush, .artHistoryBrush: self = .brush
     case .rectangle, .ellipse, .triangle, .polygon, .star, .line, .customShape, .pen, .freeformPen,
          .curvaturePen, .pathSelection, .directSelection, .frame, .artboard: self = .shape
     }

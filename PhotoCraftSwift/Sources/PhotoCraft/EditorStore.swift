@@ -219,6 +219,9 @@ struct CanvasRenderRequest: Sendable {
         objectFinder.cancel(); peopleWorkspace.close()
         artboardGesture = nil; artboardNeighborPress = nil; frameGesture = nil; shapeGesture = nil; cancelShapeCreation(); cancelPathFill(); _ = finishType()
         if oldValue == .crop { cancelCrop() }
+        if oldValue == .perspectiveCrop { cancelPerspectiveCrop() }
+        if tool == .perspectiveCrop { ensurePerspectiveCropQuad() }
+        if oldValue == .typeMask { cancelTypeMask() }
         if oldValue.regionRetouchKind != nil { cancelRegionRetouch() }
         if oldValue == .remove { cancelRemove() }
         if oldValue.usesSelectionStroke {cancelBrush()}
@@ -254,6 +257,30 @@ struct CanvasRenderRequest: Sendable {
   var pixelArtPreview = false
   var documentNotes: [DocumentNote] = []
   var countMarkers: [CountMarker] = []
+  var perspectiveCropQuad: PerspectiveCropQuad?
+  var perspectiveCropWidth = ""
+  var perspectiveCropHeight = ""
+  var perspectiveCropResolution = ""
+  var selectedSliceID: UUID?
+  var sliceDragRect: IntRect?
+  var colorSamplers: [ColorSamplerPoint] = []
+  var colorSamplerSize: Int = 1
+  var rulerMeasurement: RulerMeasurement?
+  var countGroups: [CountToolGroup] = [CountToolGroup()]
+  var activeCountGroupID: UUID?
+  var historyBrushSourceIndex: Int = 0
+  var historyBrushBlendMode: PhotoCraftCore.BlendMode = .normal
+  var artHistoryOptions = ArtHistoryBrushOptions()
+  var historyStrokePoints: [StrokePoint] = []
+  var typeMaskOrientation: TypeMaskOrientation = .horizontal
+  var typeMaskText = "Type Mask"
+  var typeMaskOrigin: PathPoint?
+  var typeMaskEditing = false
+  var showCanvasHUD = false
+  var showContextualTaskBar = true
+  var applicationFrameEnabled = true
+  var typeLanguageState = TypeLanguageOptionsState()
+  var openColorIO = OpenColorIOSettings()
   var measurementScale = MeasurementScale()
   var measurementDataPoints = MeasurementDataPoints()
   var measurementLog: [MeasurementRecord] = []

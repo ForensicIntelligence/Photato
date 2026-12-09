@@ -224,6 +224,7 @@ import SwiftUI
     if let result = validateWave3Menu(item) { return result }
     if let result = validateWave4Menu(item) { return result }
     if let result = validateWave5Menu(item) { return result }
+    if let result = validatePhase1LocalMenu(item) { return result }
     if item.action == #selector(exportLayersToFiles) { return store?.canExportLayerFiles == true }
     if item.action == #selector(exportPathsToIllustrator) { return canPresentIllustratorPathExport }
     if [#selector(export), #selector(exportLayerAssets), #selector(quickExportAssets), #selector(quickExportLayerAssets), #selector(exportPreferences)].contains(item.action) {
