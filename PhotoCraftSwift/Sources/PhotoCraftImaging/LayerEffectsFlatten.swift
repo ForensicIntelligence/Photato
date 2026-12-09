@@ -34,6 +34,10 @@ public enum LayerEffectsFlatten {
       else { continue }
       let rendered = try renderIsolatedStyledLayer(layer, in: result)
       result.layers[index].content = .raster(rendered)
+      if let nm = layer.nativeMode, let prevRGB = try? nm.surface(),
+         let reconciled = try? nm.reconciled(with: rendered, previous: prevRGB) {
+        result.layers[index].nativeMode = reconciled
+      }
       result.layers[index].x = 0
       result.layers[index].y = 0
       result.layers[index].affine = nil
@@ -79,18 +83,23 @@ public enum LayerEffectsFlatten {
       probe.style = singleStyle
       let withEffect = try renderIsolatedStyledLayer(probe, in: document)
       // Extract the effect's standalone raster contribution (outside-body effects keep pixels where base is clear or changed).
+      let linear = withEffect.colorEncoding == .linearRGB
       var diff = try Surface(
         width: document.width, height: document.height,
         depth: document.depth, colorEncoding: withEffect.colorEncoding)
       let isBelow = effect.kind == .dropShadow || effect.kind == .outerGlow
       for y in 0..<document.height {
         for x in 0..<document.width {
-          let a = baseRendered.pixel(x: x, y: y)
-          let b = withEffect.pixel(x: x, y: y)
+          let a = linear ? baseRendered.linearPixel(x: x, y: y) : baseRendered.pixel(x: x, y: y)
+          let b = linear ? withEffect.linearPixel(x: x, y: y) : withEffect.pixel(x: x, y: y)
           if isBelow {
-            if a.a < 0.999 && b.a > 0 { diff.setPixel(x: x, y: y, b) }
+            if a.a < 0.999 && b.a > 0 {
+              if linear { diff.setLinearPixel(x: x, y: y, b) } else { diff.setPixel(x: x, y: y, b) }
+            }
           } else {
-            if b != a && b.a > 0 { diff.setPixel(x: x, y: y, b) }
+            if b != a && b.a > 0 {
+              if linear { diff.setLinearPixel(x: x, y: y, b) } else { diff.setPixel(x: x, y: y, b) }
+            }
           }
         }
       }

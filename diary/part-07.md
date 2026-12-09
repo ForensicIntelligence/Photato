@@ -1,22 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## The brief and the decisions that shaped the project
-
-The original brief was to inspect PhotoCraft, plan the port, implement it module by module, and test each module. The target became Photoshop 2026 functionality in a fully native Swift application for macOS 14 and later, with a universal application for Apple Silicon and Intel. Optional Apple AI belongs behind platform and availability checks. The maintainer clarified at step335 that Rust is a source of inspiration, not a required first parity milestone. Missing Photoshop workflows determine the work, regardless of whether Rust implements them.
-
-The maintainer then made several decisions that continue to govern development:
-
-- Use Photoshop's interface, menu structure and factory shortcuts by default. A visible menu item does not establish that its function is implemented.
-- Allow Apple's Private Cloud Compute as well as eligible on-device features, and describe which service is actually used.
-- Release the work as an open-source fork with clear PhotoCraft attribution. Name the application **Photato**, and use the supplied icon.
-- The earlier optional App Store tip experiment was removed at step237. The current release is free and open source, with no purchases or paid feature unlocks.
-- Include a native Xcode project alongside the package-based build and test workflow.
-- Maintain both the Photato API and an interface compatible with the published Adobe Photoshop API wherever that contract defines the operation. Desktop and API operations share the native engine.
-- Record every development change, including failures and removals, from the beginning.
-- Follow the current seven-pass order: **major quick wins, major still needed, minor quick wins, minor still needed, major cleanup, minor cleanup, final settings/checks**. UI, menus, shortcuts, APIs and focused tests stay with each delivered function. Full original acceptance still governs package closure.
-
-These decisions were made at different points. The dated account below preserves those changes instead of rewriting the past as though the final requirements existed from day one.
-
 ## 7 October 2026
 
 ### Establishing the native application
@@ -1245,5 +1228,17 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-09 | 1040 | [Implement remaining OpenType tags, Dynamic Text presets, Match Font, and Type Language Options](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1040) |
 | 2026-12-09 | 1041 | [Implement Local AI Denoise, AI Sharpen, 6 Neural Filters, DICOM loader, and PDF Presentation exporter](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1041) |
 | 2026-12-09 | 1042 | [Complete Phase 1: remaining Settings tabs, Window/View/Help commands, MENU_PARITY sync (718/732), and Universal build 1042](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1042) |
+| 2026-12-09 | 1043 | [Upgrade Layer Matting, Trap, Fade, and Brightness/Contrast for linear RGB32 HDR and 300k paged surfaces](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1043) |
+| 2026-12-09 | 1044 | [Upgrade Perspective Crop, History Brush, and AI Denoise/Sharpen for HDR RGB32 and paged tiles](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1044) |
+| 2026-12-09 | 1045 | [Add 16-bit and unclamped 32-bit HDR readouts to Color Sampler](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1045) |
+| 2026-12-09 | 1046 | [Implement native multi-mode pixel engines across all 8 Photoshop color modes](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1046) |
+| 2026-12-09 | 1047 | [Implement 300,000 × 300,000 paged/sparse tile streaming for Slices, Type Mask, and Measurement](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1047) |
+| 2026-12-09 | 1048 | [Implement multi-mode CMYK/Lab/Grayscale and HDR RGB32 Blend If evaluation](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1048) |
+| 2026-12-09 | 1049 | [Implement 3-pass Gaussian soft Drop Shadows with contours, reduced Fill, and combined masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1049) |
+| 2026-12-09 | 1050 | [Implement unified 27-blend-mode + Shallow/Deep Knockout + Blend If + combined mask compositor](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1050) |
+| 2026-12-09 | 1051 | [Upgrade Layer Effects flattening and Create Layer for linear RGB32 HDR and multi-mode documents](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1051) |
+| 2026-12-09 | 1052 | [Implement Selected-Pixel Nonlinear Warp and native multi-mode selected-pixel transforms](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1052) |
+| 2026-12-09 | 1053 | [Implement Camera Raw Detail sharpening, Optical Lens Blur bokeh, and Compound Mask Graphs](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1053) |
+| 2026-12-09 | 1054 | [Complete Phase 2: full 6,642-case regression sweep, Universal build 1054, and parity docs](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1054) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

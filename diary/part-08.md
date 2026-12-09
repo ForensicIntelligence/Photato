@@ -1,15 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)
 
-## 2026-11-21 — Step 692 — Reduce wide oblique Pattern Overlays in bounded patches
-
-Fit on Screen and the local PNG overview reduce supported wide oblique Pattern Overlays without retaining the full composite.
-
-Fractional edges matched retained rendering at RGB8, RGB16 and RGB32 in the tested composite, channel and proof views. The proof test also preserved a sparse implicit backdrop across the maximum canvas. Authenticated composite, channel and proof PNGs matched their retained native controls. The separate AppKit probe fitted and proofed a fully covered 70,000 × 520 document on both architectures.
-
-458 of 461 selected tests passed in Apple Silicon Debug, optimized Apple Silicon and optimized Intel under Rosetta. The same three failures reproduced build 691's assertions. Both signed macOS 14+ preview slices launched offscreen. Large nonperiodic fits still evaluate source pixels and can take seconds or longer. End-to-end timing for a fully covered maximum-size oblique Fit remains open. The Photoshop 2026 document-count query timed out, leaving live zoom comparison open.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-692) · [Details](../PhotoCraftSwift/docs/PAGED_PATTERN_REDUCTION_692.md).
-
 ## 2026-11-21 — Step 691 — Fit quarter-turn Pattern Overlays on large canvases
 
 Fit on Screen and the local PNG overview now handle eligible quarter-turn Pattern Overlays on canvases up to 300,000 × 300,000.
@@ -1529,11 +1519,28 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1042 -->
+<!-- current-status-step:1054 -->
 
-Build 1042 is published on `main` and `development` with **6,616 passed, 0 failed, and 16 skipped** across all 6,632 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Phase 1 is complete: **65 / 65** toolbar tools are natively mapped (`0` unported), **657 / 657** cataloged commands in `COMMAND_PARITY.csv` are implemented (`0 pending`), and **718 / 732** desktop menu commands in `MENU_PARITY.csv` are live (leaving only 14 Adobe-cloud/account-only placeholders); estimated desktop workflow parity is 80%.
+Build 1054 is published on `main` and `development` with **6,626 passed, 0 failed, and 16 skipped** across all 6,642 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Phase 2 is complete: RGB16 & unclamped linear RGB32 HDR across matting/tools/AI filters/styles, all 8 native Photoshop color modes, 300k × 300k paged tile streaming, soft contour Drop Shadows, unified 27-blend-mode + Knockout + Blend If compositing, Selected-Pixel Warp, and Camera Raw Detail/Lens Blur/Mask Graphs; estimated desktop workflow parity is 86%.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1042) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1054) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
 <!-- current-status:end -->
+
+## The brief and the decisions that shaped the project
+
+The original brief was to inspect PhotoCraft, plan the port, implement it module by module, and test each module. The target became Photoshop 2026 functionality in a fully native Swift application for macOS 14 and later, with a universal application for Apple Silicon and Intel. Optional Apple AI belongs behind platform and availability checks. The maintainer clarified at step335 that Rust is a source of inspiration, not a required first parity milestone. Missing Photoshop workflows determine the work, regardless of whether Rust implements them.
+
+The maintainer then made several decisions that continue to govern development:
+
+- Use Photoshop's interface, menu structure and factory shortcuts by default. A visible menu item does not establish that its function is implemented.
+- Allow Apple's Private Cloud Compute as well as eligible on-device features, and describe which service is actually used.
+- Release the work as an open-source fork with clear PhotoCraft attribution. Name the application **Photato**, and use the supplied icon.
+- The earlier optional App Store tip experiment was removed at step237. The current release is free and open source, with no purchases or paid feature unlocks.
+- Include a native Xcode project alongside the package-based build and test workflow.
+- Maintain both the Photato API and an interface compatible with the published Adobe Photoshop API wherever that contract defines the operation. Desktop and API operations share the native engine.
+- Record every development change, including failures and removals, from the beginning.
+- Follow the current seven-pass order: **major quick wins, major still needed, minor quick wins, minor still needed, major cleanup, minor cleanup, final settings/checks**. UI, menus, shortcuts, APIs and focused tests stay with each delivered function. Full original acceptance still governs package closure.
+
+These decisions were made at different points. The dated account below preserves those changes instead of rewriting the past as though the final requirements existed from day one.
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)

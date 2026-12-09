@@ -118,6 +118,56 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-09 — Step 1054 — Complete Phase 2: full 6,642-case regression sweep, Universal build 1054, and parity docs
+
+Added `Phase2CoreTests` and `Phase2ImagingTests` verifying HDR RGB32/RGB16 preservation, all 8 native color modes, 300k × 300k paged streaming, soft Drop Shadows, unified 27-blend-mode + Knockout + Blend If compositing, Selected-Pixel Warp, and Camera Raw Detail/Lens Blur/Mask Graphs.
+
+The complete optimized Apple Silicon regression accounted for all **6,642** cases: **6,626 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. Universal Build 1054 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signature verification and offscreen workspace launches on Apple Silicon and under Rosetta, and is published on both `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 86%. [Development record](DEVLOG.md#dev-step-1054) · [Qualification](SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1053 — Implement Camera Raw Detail sharpening, Optical Lens Blur bokeh, and Compound Mask Graphs
+
+Implemented `Phase2CameraRawEngine` delivering frequency-separated edge-masked Camera Raw Detail sharpening and luma/chroma noise reduction across RGB8/RGB16/RGB32/paged surfaces, depth-guided Optical Lens Blur across 5 aperture shapes (`5-Blade`, `6-Blade`, `7-Blade`, `8-Blade`, `Circular`) with unclamped linear HDR Bokeh Boost, and arbitrary `Add`/`Subtract`/`Intersect` Compound Mask Graph evaluation (`Linear Gradient`, `Radial Gradient`, `Luminance Range`, `Color Range`, `Depth Range`). Verified in `Phase2CoreTests`. [Development record](DEVLOG.md#dev-step-1053) · [Qualification](SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1052 — Implement Selected-Pixel Nonlinear Warp and native multi-mode selected-pixel transforms
+
+Implemented `Phase2SelectedPixelWarp` applying all 15 analytic `WarpStyle` presets and custom cubic Bézier grids exclusively to selected pixels via Newton inverse mapping, coherent selection-mask warping, hole fill, and linear RGB32 HDR preservation, plus projective selected-pixel transforms directly on native `CMYK`, `Lab`, and `Grayscale` rasters. Verified in `Phase2CoreTests`. [Development record](DEVLOG.md#dev-step-1052) · [Qualification](SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1051 — Upgrade Layer Effects flattening and Create Layer for linear RGB32 HDR and multi-mode documents
+
+Upgraded `LayerEffectsFlatten` (`prepareCreateStyleLayers` and `prepareFlattenAllEffects`) to preserve `colorEncoding == .linearRGB` and unclamped HDR values when materializing style layers and to reconcile `NativeModeRaster` planes on flattened multi-mode stacks. Verified in `Phase2ImagingTests`. [Development record](DEVLOG.md#dev-step-1051) · [Qualification](SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1050 — Implement unified 27-blend-mode + Shallow/Deep Knockout + Blend If + combined mask compositor
+
+Implemented `Phase2CompositingEngine` combining all 27 Photoshop `BlendMode`s, Shallow/Deep `LayerKnockout`, split-feather This Layer / Underlying Layer Blend If, independent Fill and Layer Opacity, Clipping masks, and combined pixel + vector masks in both sRGB and linear RGB32 HDR. Verified in `Phase2CoreTests`. [Development record](DEVLOG.md#dev-step-1050) · [Qualification](SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1049 — Implement 3-pass Gaussian soft Drop Shadows with contours, reduced Fill, and combined masks
+
+Implemented `Phase2LayerStyleEngine` with 3-pass separable Kovesi Gaussian blur, dilation spread, deterministic noise jitter, 6 Photoshop `SoftShadowContour` curves (`Linear`, `Cone`, `Gaussian`, `Half Round`, `Ring`, `Rolling Slope`), independent `fillOpacity` (0%–100%), `layerKnocksOutShadow`, and combined pixel + vector mask hiding across RGB8, RGB16, and linear RGB32. Verified in `Phase2CoreTests`. [Development record](DEVLOG.md#dev-step-1049) · [Qualification](SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1048 — Implement multi-mode CMYK/Lab/Grayscale and HDR RGB32 Blend If evaluation
+
+Implemented `Phase2CompositingEngine.evaluateNativeModeBlendIf` across native `CMYK`, `Lab`, and `Grayscale` component planes and extended RGB/HDR Blend If ramps (`blendIfFactor`, `evaluateBlendIf`) to operate cleanly in linear RGB32 tone space. Verified in `Phase2CoreTests`. [Development record](DEVLOG.md#dev-step-1048) · [Qualification](SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1047 — Implement 300,000 × 300,000 paged/sparse tile streaming for Slices, Type Mask, and Measurement
+
+Implemented `Phase2PagedEngine` (`activeTileWindows`, `cropPagedSurface`, `applyPagedSelectionMask`, `measureDocument`) streaming 300,000 × 300,000 sparse/paged surfaces tile-by-tile without dense allocation, and wired `ImageAnalysisEngine.measure` in `Wave5AnalysisFileEngine.swift` for paged, `f32`, and multi-mode documents. Verified in `Phase2CoreTests` and `Phase2ImagingTests`. [Development record](DEVLOG.md#dev-step-1047) · [Qualification](SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1046 — Implement native multi-mode pixel engines across all 8 Photoshop color modes
+
+Implemented `Phase2ColorModeEngine` with exact native channel sampling across all 8 Photoshop color modes (`RGB`, `CMYK`, `Lab`, `Grayscale`, `Multichannel`, `Duotone`, `Indexed`, `Bitmap`), direct CMYK/Lab/Grayscale Perspective Crop rectification and History Brush painting (wired via `Phase1ImagingBridge.swift`), and Lab `L*`-only / CMYK-plate-aware AI Denoise and AI Sharpen. Verified in `Phase2CoreTests` and `Phase2ImagingTests`. [Development record](DEVLOG.md#dev-step-1046) · [Qualification](SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1045 — Add 16-bit and unclamped 32-bit HDR readouts to Color Sampler
+
+Upgraded `ColorSampleReadout` and `ColorSamplerEngine.sample` in `Phase1ToolsEngine.swift` to expose exact Photoshop 16-bit (`0...32768`) channel integers (`r16`, `g16`, `b16`) and unclamped 32-bit float HDR values (`rFloat`, `gFloat`, `bFloat`) alongside RGB8/CMYK/Lab/HSB/Hex readouts. Verified in `Phase2CoreTests`. [Development record](DEVLOG.md#dev-step-1045) · [Qualification](SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1044 — Upgrade Perspective Crop, History Brush, and AI Denoise/Sharpen for HDR RGB32 and paged tiles
+
+Upgraded `PerspectiveCropEngine.rectifySurface` (nearest/bilinear/bicubic resampling + unclamped linear RGB32), `HistoryBrushEngine` (linear RGB32 HDR preservation), and `LocalAIFilterEngine` (`applyAIDenoise` & `applyAISharpen` with tone-mapped bilateral guidance and sparse paged tile streaming). Verified in `Phase2CoreTests`. [Development record](DEVLOG.md#dev-step-1044) · [Qualification](SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1043 — Upgrade Layer Matting, Trap, Fade, and Brightness/Contrast for linear RGB32 HDR and 300k paged surfaces
+
+Upgraded `LayerMatting.swift` (`prepareRemoveMatte`, `prepareDefringe`, `prepareColorDecontaminate`, `prepareTrap`, `prepareFade`, and `prepareBrightnessContrast`) to preserve `colorEncoding == .linearRGB`, retain unclamped HDR RGB32 highlights (`> 1.0`) and negative samples (`< 0.0`), and stream tile-by-tile across 300,000 × 300,000 paged surfaces. Verified in `Phase2CoreTests`. [Development record](DEVLOG.md#dev-step-1043) · [Qualification](SOURCE_PUBLICATION_1054.md)
+
 ## 2026-12-09 — Step 1042 — Complete Phase 1: remaining Settings tabs, Window/View/Help commands, MENU_PARITY sync (718/732), and Universal build 1042
 
 Completed the final Phase 1 desktop menu commands: the remaining 4 `Photato > Settings…` tabs (`Notifications`, `Image Processing`, `Technology Previews`, `Product Improvement`), `View > Actual Size`, `Plugins > Plugins Panel`, `Window > Canvas HUD`, `Comments`, `Materials`, `Version History`, `Application Frame`, `Contextual Task Bar`, and `Help > What's New…`, `System Info…`, and `GPU Compatibility…` (live Metal GPU/VRAM inspection). Synchronized `MENU_PARITY.csv` directly from `PhotoshopMenuTests` (**718 / 732** live desktop menu commands — **100%** of local commands, leaving only 14 Adobe-cloud/account-only placeholders).
@@ -5491,11 +5541,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1042 -->
+<!-- current-status-step:1054 -->
 
-Build 1042 is published on `main` and `development` with **6,616 passed, 0 failed, and 16 skipped** across all 6,632 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Phase 1 is complete: **65 / 65** toolbar tools are natively mapped (`0` unported), **657 / 657** cataloged commands in `COMMAND_PARITY.csv` are implemented (`0 pending`), and **718 / 732** desktop menu commands in `MENU_PARITY.csv` are live (leaving only 14 Adobe-cloud/account-only placeholders); estimated desktop workflow parity is 80%.
+Build 1054 is published on `main` and `development` with **6,626 passed, 0 failed, and 16 skipped** across all 6,642 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Phase 2 is complete: RGB16 & unclamped linear RGB32 HDR across matting/tools/AI filters/styles, all 8 native Photoshop color modes, 300k × 300k paged tile streaming, soft contour Drop Shadows, unified 27-blend-mode + Knockout + Blend If compositing, Selected-Pixel Warp, and Camera Raw Detail/Lens Blur/Mask Graphs; estimated desktop workflow parity is 86%.
 
-[Development record](DEVLOG.md#dev-step-1042) · [Qualification](SOURCE_PUBLICATION_1042.md)
+[Development record](DEVLOG.md#dev-step-1054) · [Qualification](SOURCE_PUBLICATION_1054.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6743,6 +6793,18 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-09 | 1040 | [Implement remaining OpenType tags, Dynamic Text presets, Match Font, and Type Language Options](DEVLOG.md#dev-step-1040) |
 | 2026-12-09 | 1041 | [Implement Local AI Denoise, AI Sharpen, 6 Neural Filters, DICOM loader, and PDF Presentation exporter](DEVLOG.md#dev-step-1041) |
 | 2026-12-09 | 1042 | [Complete Phase 1: remaining Settings tabs, Window/View/Help commands, MENU_PARITY sync (718/732), and Universal build 1042](DEVLOG.md#dev-step-1042) |
+| 2026-12-09 | 1043 | [Upgrade Layer Matting, Trap, Fade, and Brightness/Contrast for linear RGB32 HDR and 300k paged surfaces](DEVLOG.md#dev-step-1043) |
+| 2026-12-09 | 1044 | [Upgrade Perspective Crop, History Brush, and AI Denoise/Sharpen for HDR RGB32 and paged tiles](DEVLOG.md#dev-step-1044) |
+| 2026-12-09 | 1045 | [Add 16-bit and unclamped 32-bit HDR readouts to Color Sampler](DEVLOG.md#dev-step-1045) |
+| 2026-12-09 | 1046 | [Implement native multi-mode pixel engines across all 8 Photoshop color modes](DEVLOG.md#dev-step-1046) |
+| 2026-12-09 | 1047 | [Implement 300,000 × 300,000 paged/sparse tile streaming for Slices, Type Mask, and Measurement](DEVLOG.md#dev-step-1047) |
+| 2026-12-09 | 1048 | [Implement multi-mode CMYK/Lab/Grayscale and HDR RGB32 Blend If evaluation](DEVLOG.md#dev-step-1048) |
+| 2026-12-09 | 1049 | [Implement 3-pass Gaussian soft Drop Shadows with contours, reduced Fill, and combined masks](DEVLOG.md#dev-step-1049) |
+| 2026-12-09 | 1050 | [Implement unified 27-blend-mode + Shallow/Deep Knockout + Blend If + combined mask compositor](DEVLOG.md#dev-step-1050) |
+| 2026-12-09 | 1051 | [Upgrade Layer Effects flattening and Create Layer for linear RGB32 HDR and multi-mode documents](DEVLOG.md#dev-step-1051) |
+| 2026-12-09 | 1052 | [Implement Selected-Pixel Nonlinear Warp and native multi-mode selected-pixel transforms](DEVLOG.md#dev-step-1052) |
+| 2026-12-09 | 1053 | [Implement Camera Raw Detail sharpening, Optical Lens Blur bokeh, and Compound Mask Graphs](DEVLOG.md#dev-step-1053) |
+| 2026-12-09 | 1054 | [Complete Phase 2: full 6,642-case regression sweep, Universal build 1054, and parity docs](DEVLOG.md#dev-step-1054) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

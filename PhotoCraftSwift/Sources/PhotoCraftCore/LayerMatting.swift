@@ -34,7 +34,62 @@ public enum LayerMatting {
     return index
   }
 
+  /// Reads a pixel in the surface's native storage space (unclamped linear HDR for linearRGB).
+  private static func readSample(_ surface: Surface, x: Int, y: Int) -> Pixel {
+    surface.colorEncoding == .linearRGB ? surface.linearPixel(x: x, y: y) : surface.pixel(x: x, y: y)
+  }
+
+  /// Writes a pixel in the surface's native storage space (preserving unclamped HDR for linearRGB).
+  private static func writeSample(_ surface: inout Surface, x: Int, y: Int, _ p: Pixel) {
+    if surface.colorEncoding == .linearRGB {
+      surface.setLinearPixel(x: x, y: y, p)
+    } else {
+      surface.setPixel(x: x, y: y, p)
+    }
+  }
+
+  /// Clamps only for integer / non-linear depths; preserves unclamped HDR on Float32 linear surfaces.
+  private static func clampComponent(_ value: Float, linearHDR: Bool) -> Float {
+    guard value.isFinite else { return 0 }
+    return linearHDR ? value : min(1, max(0, value))
+  }
+
+  /// Returns the deduplicated tile coordinate windows covering populated tiles (expanded by `haloTiles`).
+  private static func tileWindows(for surface: Surface, haloTiles: Int = 0) -> [IntRect] {
+    let side = Surface.tileSide
+    let cols = max(1, (surface.width + side - 1) / side)
+    let rows = max(1, (surface.height + side - 1) / side)
+    if !surface.isPagedSurface {
+      return [IntRect(x: 0, y: 0, width: surface.width, height: surface.height)]
+    }
+    var visited = Set<Int>()
+    var rects: [IntRect] = []
+    for key in surface.storedTileKeys {
+      let tc = key % cols
+      let tr = key / cols
+      for dr in -haloTiles...haloTiles {
+        let nr = tr + dr
+        guard nr >= 0 && nr < rows else { continue }
+        for dc in -haloTiles...haloTiles {
+          let nc = tc + dc
+          guard nc >= 0 && nc < cols else { continue }
+          let nk = nr * cols + nc
+          if visited.insert(nk).inserted {
+            let x0 = nc * side
+            let y0 = nr * side
+            rects.append(IntRect(
+              x: x0, y: y0,
+              width: min(side, surface.width - x0),
+              height: min(side, surface.height - y0)))
+          }
+        }
+      }
+    }
+    return rects
+  }
+
   /// Removes black or white edge fringe from semi-transparent pixels (`0 < a < 1`).
+  /// Supports RGB8, RGB16, unclamped linear RGB32 (HDR), and 300k x 300k paged surfaces.
   public static func prepareRemoveMatte(
     _ document: CraftDocument, layerID: UUID, white: Bool
   ) throws -> Command {
@@ -43,26 +98,32 @@ public enum LayerMatting {
     guard case .raster(let source) = document.layers[index].content else {
       throw CraftError.invalid("Missing raster pixels.")
     }
-    guard source.width <= Surface.maximumDensePixels / source.height else {
-      throw CraftError.unsupported("Matting requires a dense pixel layer up to 16 megapixels.")
-    }
+    let linearHDR = source.depth == .f32 && source.colorEncoding == .linearRGB
     var updated = source
-    updated.mapPixels { _, _, p in
-      guard p.a > 0 && p.a < 1 else { return p }
-      let invA = 1.0 / p.a
-      if white {
-        let bias = 1.0 - p.a
-        return Pixel(
-          min(1, max(0, (p.r - bias) * invA)),
-          min(1, max(0, (p.g - bias) * invA)),
-          min(1, max(0, (p.b - bias) * invA)),
-          p.a)
-      } else {
-        return Pixel(
-          min(1, max(0, p.r * invA)),
-          min(1, max(0, p.g * invA)),
-          min(1, max(0, p.b * invA)),
-          p.a)
+    for window in tileWindows(for: source) {
+      try Task.checkCancellation()
+      for y in window.y..<(window.y + window.height) {
+        for x in window.x..<(window.x + window.width) {
+          let p = readSample(source, x: x, y: y)
+          guard p.a > 0 && p.a < 1 else { continue }
+          let invA = 1.0 / p.a
+          let out: Pixel
+          if white {
+            let bias = 1.0 - p.a
+            out = Pixel(
+              clampComponent((p.r - bias) * invA, linearHDR: linearHDR),
+              clampComponent((p.g - bias) * invA, linearHDR: linearHDR),
+              clampComponent((p.b - bias) * invA, linearHDR: linearHDR),
+              p.a)
+          } else {
+            out = Pixel(
+              clampComponent(p.r * invA, linearHDR: linearHDR),
+              clampComponent(p.g * invA, linearHDR: linearHDR),
+              clampComponent(p.b * invA, linearHDR: linearHDR),
+              p.a)
+          }
+          writeSample(&updated, x: x, y: y, out)
+        }
       }
     }
     var result = document
@@ -73,6 +134,7 @@ public enum LayerMatting {
   }
 
   /// Replaces fringe RGB on semi-transparent edge pixels using higher-alpha interior neighbors within `width` px.
+  /// Supports RGB8, RGB16, unclamped linear RGB32 (HDR), and paged/sparse surfaces.
   public static func prepareDefringe(
     _ document: CraftDocument, layerID: UUID, width: Int
   ) throws -> Command {
@@ -84,46 +146,41 @@ public enum LayerMatting {
     guard case .raster(let source) = document.layers[index].content else {
       throw CraftError.invalid("Missing raster pixels.")
     }
-    guard source.width <= Surface.maximumDensePixels / source.height else {
-      throw CraftError.unsupported("Defringe requires a dense pixel layer up to 16 megapixels.")
-    }
+    let linearHDR = source.depth == .f32 && source.colorEncoding == .linearRGB
     let w = source.width, h = source.height
-    var out = try Surface(width: w, height: h, depth: source.depth, colorEncoding: source.colorEncoding)
+    var out = source
     let r = min(width, 32)
-    for y in 0..<h {
+    for window in tileWindows(for: source) {
       try Task.checkCancellation()
-      for x in 0..<w {
-        let p = source.pixel(x: x, y: y)
-        guard p.a > 0 && p.a < 0.999 else {
-          if p != .clear { out.setPixel(x: x, y: y, p) }
-          continue
-        }
-        var sumR: Float = 0, sumG: Float = 0, sumB: Float = 0, sumW: Float = 0
-        let y0 = max(0, y - r), y1 = min(h - 1, y + r)
-        let x0 = max(0, x - r), x1 = min(w - 1, x + r)
-        for ny in y0...y1 {
-          for nx in x0...x1 {
-            let np = source.pixel(x: nx, y: ny)
-            if np.a > p.a {
-              let dist = hypot(Float(nx - x), Float(ny - y))
-              if dist <= Float(width) {
-                let weight = (np.a - p.a) / max(1, dist)
-                sumR += np.r * weight
-                sumG += np.g * weight
-                sumB += np.b * weight
-                sumW += weight
+      for y in window.y..<(window.y + window.height) {
+        for x in window.x..<(window.x + window.width) {
+          let p = readSample(source, x: x, y: y)
+          guard p.a > 0 && p.a < 0.999 else { continue }
+          var sumR: Float = 0, sumG: Float = 0, sumB: Float = 0, sumW: Float = 0
+          let y0 = max(0, y - r), y1 = min(h - 1, y + r)
+          let x0 = max(0, x - r), x1 = min(w - 1, x + r)
+          for ny in y0...y1 {
+            for nx in x0...x1 {
+              let np = readSample(source, x: nx, y: ny)
+              if np.a > p.a {
+                let dist = hypot(Float(nx - x), Float(ny - y))
+                if dist <= Float(width) {
+                  let weight = (np.a - p.a) / max(1, dist)
+                  sumR += np.r * weight
+                  sumG += np.g * weight
+                  sumB += np.b * weight
+                  sumW += weight
+                }
               }
             }
           }
-        }
-        if sumW > 0 {
-          out.setPixel(x: x, y: y, Pixel(
-            min(1, max(0, sumR / sumW)),
-            min(1, max(0, sumG / sumW)),
-            min(1, max(0, sumB / sumW)),
-            p.a))
-        } else {
-          out.setPixel(x: x, y: y, p)
+          if sumW > 0 {
+            writeSample(&out, x: x, y: y, Pixel(
+              clampComponent(sumR / sumW, linearHDR: linearHDR),
+              clampComponent(sumG / sumW, linearHDR: linearHDR),
+              clampComponent(sumB / sumW, linearHDR: linearHDR),
+              p.a))
+          }
         }
       }
     }
@@ -133,6 +190,7 @@ public enum LayerMatting {
   }
 
   /// Decontaminates edge fringe color on semi-transparent pixels by `amount` (0...1).
+  /// Supports RGB8, RGB16, unclamped linear RGB32 (HDR), and paged/sparse surfaces.
   public static func prepareColorDecontaminate(
     _ document: CraftDocument, layerID: UUID, amount: Float
   ) throws -> Command {
@@ -144,42 +202,36 @@ public enum LayerMatting {
     guard case .raster(let source) = document.layers[index].content else {
       throw CraftError.invalid("Missing raster pixels.")
     }
-    guard source.width <= Surface.maximumDensePixels / source.height else {
-      throw CraftError.unsupported("Color Decontaminate requires a dense pixel layer up to 16 megapixels.")
-    }
     let w = source.width, h = source.height
-    var out = try Surface(width: w, height: h, depth: source.depth, colorEncoding: source.colorEncoding)
+    var out = source
     let r = 4
-    for y in 0..<h {
+    for window in tileWindows(for: source) {
       try Task.checkCancellation()
-      for x in 0..<w {
-        let p = source.pixel(x: x, y: y)
-        guard p.a > 0 && p.a < 0.999 && amount > 0 else {
-          if p != .clear { out.setPixel(x: x, y: y, p) }
-          continue
-        }
-        var best = p
-        var bestA = p.a
-        let y0 = max(0, y - r), y1 = min(h - 1, y + r)
-        let x0 = max(0, x - r), x1 = min(w - 1, x + r)
-        for ny in y0...y1 {
-          for nx in x0...x1 {
-            let np = source.pixel(x: nx, y: ny)
-            if np.a > bestA {
-              bestA = np.a
-              best = np
+      for y in window.y..<(window.y + window.height) {
+        for x in window.x..<(window.x + window.width) {
+          let p = readSample(source, x: x, y: y)
+          guard p.a > 0 && p.a < 0.999 && amount > 0 else { continue }
+          var best = p
+          var bestA = p.a
+          let y0 = max(0, y - r), y1 = min(h - 1, y + r)
+          let x0 = max(0, x - r), x1 = min(w - 1, x + r)
+          for ny in y0...y1 {
+            for nx in x0...x1 {
+              let np = readSample(source, x: nx, y: ny)
+              if np.a > bestA {
+                bestA = np.a
+                best = np
+              }
             }
           }
-        }
-        if bestA > p.a {
-          let mix = amount * (1 - p.a)
-          out.setPixel(x: x, y: y, Pixel(
-            p.r + (best.r - p.r) * mix,
-            p.g + (best.g - p.g) * mix,
-            p.b + (best.b - p.b) * mix,
-            p.a))
-        } else {
-          out.setPixel(x: x, y: y, p)
+          if bestA > p.a {
+            let mix = amount * (1 - p.a)
+            writeSample(&out, x: x, y: y, Pixel(
+              p.r + (best.r - p.r) * mix,
+              p.g + (best.g - p.g) * mix,
+              p.b + (best.b - p.b) * mix,
+              p.a))
+          }
         }
       }
     }
@@ -189,6 +241,7 @@ public enum LayerMatting {
   }
 
   /// Prepress color trapping (`Image > Trap…`): spreads lighter channel components by `width` px across contrast edges.
+  /// Supports RGB8, RGB16, linear RGB32 (HDR), and paged/sparse surfaces.
   public static func prepareTrap(_ document: CraftDocument, width: Int) throws -> Command {
     try document.validate()
     guard (1...100).contains(width) else {
@@ -200,40 +253,36 @@ public enum LayerMatting {
     else {
       throw CraftError.invalid("Trap requires a single unlocked raster layer (flatten image first).")
     }
-    guard source.width <= Surface.maximumDensePixels / source.height else {
-      throw CraftError.unsupported("Trap requires a dense canvas up to 16 megapixels.")
-    }
     let w = source.width, h = source.height
-    var out = try Surface(width: w, height: h, depth: source.depth, colorEncoding: source.colorEncoding)
+    var out = source
     let r = min(width, 16)
-    for y in 0..<h {
+    for window in tileWindows(for: source, haloTiles: 1) {
       try Task.checkCancellation()
-      for x in 0..<w {
-        let p = source.pixel(x: x, y: y)
-        var maxR = p.r, maxG = p.g, maxB = p.b
-        let y0 = max(0, y - r), y1 = min(h - 1, y + r)
-        let x0 = max(0, x - r), x1 = min(w - 1, x + r)
-        for ny in y0...y1 {
-          for nx in x0...x1 {
-            let np = source.pixel(x: nx, y: ny)
-            if np.a > 0 {
-              maxR = max(maxR, np.r)
-              maxG = max(maxG, np.g)
-              maxB = max(maxB, np.b)
+      for y in window.y..<(window.y + window.height) {
+        for x in window.x..<(window.x + window.width) {
+          let p = readSample(source, x: x, y: y)
+          var maxR = p.r, maxG = p.g, maxB = p.b
+          let y0 = max(0, y - r), y1 = min(h - 1, y + r)
+          let x0 = max(0, x - r), x1 = min(w - 1, x + r)
+          for ny in y0...y1 {
+            for nx in x0...x1 {
+              let np = readSample(source, x: nx, y: ny)
+              if np.a > 0 {
+                maxR = max(maxR, np.r)
+                maxG = max(maxG, np.g)
+                maxB = max(maxB, np.b)
+              }
             }
           }
-        }
-        // Subtle spread of lighter channels into darker neighbors to prevent misregistration gaps.
-        let lum = 0.2126 * p.r + 0.7152 * p.g + 0.0722 * p.b
-        let maxLum = 0.2126 * maxR + 0.7152 * maxG + 0.0722 * maxB
-        if maxLum > lum + 0.05 {
-          out.setPixel(x: x, y: y, Pixel(
-            max(p.r, maxR * 0.5 + p.r * 0.5),
-            max(p.g, maxG * 0.5 + p.g * 0.5),
-            max(p.b, maxB * 0.5 + p.b * 0.5),
-            p.a))
-        } else if p != .clear {
-          out.setPixel(x: x, y: y, p)
+          let lum = 0.2126 * p.r + 0.7152 * p.g + 0.0722 * p.b
+          let maxLum = 0.2126 * maxR + 0.7152 * maxG + 0.0722 * maxB
+          if maxLum > lum + 0.05 {
+            writeSample(&out, x: x, y: y, Pixel(
+              max(p.r, maxR * 0.5 + p.r * 0.5),
+              max(p.g, maxG * 0.5 + p.g * 0.5),
+              max(p.b, maxB * 0.5 + p.b * 0.5),
+              p.a))
+          }
         }
       }
     }
@@ -243,6 +292,7 @@ public enum LayerMatting {
   }
 
   /// Blends the active raster layer's pixels from `current` over `previous` at `opacity` and `mode` (`Edit > Fade…`).
+  /// Supports RGB8, RGB16, linear RGB32 (HDR), and paged/sparse surfaces.
   public static func prepareFade(
     previous: CraftDocument,
     current: CraftDocument,
@@ -264,26 +314,47 @@ public enum LayerMatting {
     else {
       throw CraftError.invalid("Fade applies immediately after a pixel edit on the active raster layer.")
     }
-    guard curSurf.width <= Surface.maximumDensePixels / curSurf.height else {
-      throw CraftError.unsupported("Fade requires a dense raster layer up to 16 megapixels.")
-    }
-    var blended = try Surface(
-      width: curSurf.width, height: curSurf.height,
-      depth: curSurf.depth, colorEncoding: curSurf.colorEncoding)
-    for y in 0..<curSurf.height {
-      try Task.checkCancellation()
-      for x in 0..<curSurf.width {
-        let before = prevSurf.pixel(x: x, y: y)
-        let after = curSurf.pixel(x: x, y: y)
-        let pixel: Pixel
-        if opacity <= 0 {
-          pixel = before
-        } else if opacity >= 1 && mode == .normal {
-          pixel = after
-        } else {
-          pixel = mode.composite(backdrop: before, source: after, opacity: opacity, x: x, y: y)
+    let linearHDR = curSurf.depth == .f32 && curSurf.colorEncoding == .linearRGB
+    var blended = prevSurf
+    let windows: [IntRect]
+    if curSurf.isPagedSurface || prevSurf.isPagedSurface {
+      var seen = Set<Int>()
+      let side = Surface.tileSide
+      let cols = max(1, (curSurf.width + side - 1) / side)
+      var rects: [IntRect] = []
+      for key in Array(curSurf.storedTileKeys) + Array(prevSurf.storedTileKeys) {
+        if seen.insert(key).inserted {
+          let x0 = (key % cols) * side
+          let y0 = (key / cols) * side
+          rects.append(IntRect(x: x0, y: y0, width: min(side, curSurf.width - x0), height: min(side, curSurf.height - y0)))
         }
-        if pixel != .clear { blended.setPixel(x: x, y: y, pixel) }
+      }
+      windows = rects
+    } else {
+      windows = [IntRect(x: 0, y: 0, width: curSurf.width, height: curSurf.height)]
+    }
+    for window in windows {
+      try Task.checkCancellation()
+      for y in window.y..<(window.y + window.height) {
+        for x in window.x..<(window.x + window.width) {
+          let before = readSample(prevSurf, x: x, y: y)
+          let after = readSample(curSurf, x: x, y: y)
+          let pixel: Pixel
+          if opacity <= 0 {
+            pixel = before
+          } else if opacity >= 1 && mode == .normal {
+            pixel = after
+          } else if linearHDR && mode == .normal {
+            let outA = after.a * opacity + before.a * (1 - opacity)
+            let r = before.r + (after.r - before.r) * opacity
+            let g = before.g + (after.g - before.g) * opacity
+            let b = before.b + (after.b - before.b) * opacity
+            pixel = Pixel(r, g, b, min(1, max(0, outA)))
+          } else {
+            pixel = mode.composite(backdrop: before, source: after, opacity: opacity, x: x, y: y)
+          }
+          writeSample(&blended, x: x, y: y, pixel)
+        }
       }
     }
     var result = current
@@ -292,7 +363,7 @@ public enum LayerMatting {
   }
 
   /// Destructive Brightness/Contrast on the active raster layer (`Image > Adjustments > Brightness/Contrast…`).
-  /// `brightness` is in `-1...1` (UI `-100...100`), `contrast` is in `0...3` (UI `-100...100` mapped via `1 + c/100`).
+  /// Supports RGB8, RGB16, unclamped linear RGB32 (HDR), and paged/sparse surfaces.
   public static func prepareBrightnessContrast(
     _ document: CraftDocument, layerID: UUID, brightness: Float, contrast: Float
   ) throws -> Command {
@@ -306,23 +377,27 @@ public enum LayerMatting {
     guard case .raster(let source) = document.layers[index].content else {
       throw CraftError.invalid("Missing raster pixels.")
     }
-    guard source.width <= Surface.maximumDensePixels / source.height else {
-      throw CraftError.unsupported("Brightness/Contrast requires a dense raster layer up to 16 megapixels.")
-    }
+    let linearHDR = source.depth == .f32 && source.colorEncoding == .linearRGB
     let layer = document.layers[index]
     let matrix = layer.coordinateTransform
     let adj = Adjustment.brightnessContrast(brightness, contrast)
     var updated = source
-    updated.mapPixels { x, y, p in
-      guard p.a > 0 else { return p }
-      let q = matrix.point(Double(x) + 0.5, Double(y) + 0.5)
-      let cov = document.selectionCoverage(x: Int(floor(q.x)), y: Int(floor(q.y)))
-      guard cov > 0 else { return p }
-      let mapped = adj.apply(p)
-      let r = min(1, max(0, p.r + (mapped.r - p.r) * cov))
-      let g = min(1, max(0, p.g + (mapped.g - p.g) * cov))
-      let b = min(1, max(0, p.b + (mapped.b - p.b) * cov))
-      return Pixel(r, g, b, p.a)
+    for window in tileWindows(for: source) {
+      try Task.checkCancellation()
+      for y in window.y..<(window.y + window.height) {
+        for x in window.x..<(window.x + window.width) {
+          let p = readSample(source, x: x, y: y)
+          guard p.a > 0 else { continue }
+          let q = matrix.point(Double(x) + 0.5, Double(y) + 0.5)
+          let cov = document.selectionCoverage(x: Int(floor(q.x)), y: Int(floor(q.y)))
+          guard cov > 0 else { continue }
+          let mapped = adj.apply(p)
+          let r = clampComponent(p.r + (mapped.r - p.r) * cov, linearHDR: linearHDR)
+          let g = clampComponent(p.g + (mapped.g - p.g) * cov, linearHDR: linearHDR)
+          let b = clampComponent(p.b + (mapped.b - p.b) * cov, linearHDR: linearHDR)
+          writeSample(&updated, x: x, y: y, Pixel(r, g, b, p.a))
+        }
+      }
     }
     var result = document
     result.layers[index].content = .raster(updated)

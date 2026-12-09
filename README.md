@@ -1,8 +1,8 @@
 # Photato
 
-> ## 🎉 80% to Photoshop 2026 Parity!
+> ## 🎉 86% to Photoshop 2026 Parity!
 >
-> All **65 / 65** toolbar tools are now natively mapped, **657 / 657** cataloged Photoshop 2026 commands are implemented (`0 pending`), and **718 / 732** desktop menu commands are live (leaving only 14 Adobe-cloud/account-only placeholders); this estimate reflects overall desktop workflow depth and pixel-level qualification progress. See what works today and what’s still in progress in the [Developer Diary](DEVELOPER_DIARY.md).
+> All **65 / 65** toolbar tools are natively mapped, **657 / 657** cataloged Photoshop 2026 commands are implemented (`0 pending`), and **718 / 732** desktop menu commands are live (leaving only 14 Adobe-cloud/account-only placeholders). Phase 2 adds unclamped linear RGB32 HDR & RGB16 precision, all 8 native color modes (`RGB`, `CMYK`, `Lab`, `Grayscale`, `Multichannel`, `Duotone`, `Indexed`, `Bitmap`), 300k × 300k paged tile streaming, soft contour Drop Shadows, unified 27-blend-mode + Knockout + Blend If compositing, Selected-Pixel Warp, and Camera Raw Detail, Lens Blur & Compound Mask Graphs. See what works today and what’s still in progress in the [Developer Diary](DEVELOPER_DIARY.md).
 
 Photato is a native Swift image editor for macOS 14 and later. It is an independent port of [PhotoCraft](https://github.com/storytold/photocraft), with Photoshop 2026 workflow compatibility as a development goal.
 
@@ -24,9 +24,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 1042.** Build 1042 completes Phase 1 (Steps 1034–1042: all **9 remaining interactive toolbar tools** for **65 / 65** native tools, all **62 remaining local desktop menu commands** for **718 / 732** live menu items, **657 / 657** command ledger, and 349 Photato `/v1` API commands), passed **6,616 of 6,632** optimized Apple Silicon tests with **0 failures** and 16 optional-model/corpus skips, and ships a verified Universal (`arm64` + `x86_64`) archive. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+**Development alpha — source build 1054.** Build 1054 completes Phase 2 (Steps 1043–1054: RGB16 & unclamped linear RGB32 HDR across matting/tools/AI filters/styles, all 8 native Photoshop color modes, 300k × 300k paged tile streaming, soft Drop Shadows with contours & reduced Fill, unified 27-blend-mode + Shallow/Deep Knockout + Blend If compositing, Selected-Pixel Nonlinear Warp, and Camera Raw Detail, Optical Lens Blur & Compound Mask Graphs), passed **6,626 of 6,642** optimized Apple Silicon tests with **0 failures** and 16 optional-model/corpus skips, and ships a verified Universal (`arm64` + `x86_64`) archive. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
 
-**Development progress.** 28d 20h 15m 00s of recorded work · 80% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 28d 22h 00m 00s of recorded work · 86% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 

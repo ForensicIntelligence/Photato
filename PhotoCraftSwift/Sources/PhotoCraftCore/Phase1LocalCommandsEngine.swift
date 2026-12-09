@@ -448,11 +448,13 @@ public struct NeuralFilterSettings: Codable, Equatable, Sendable {
 
 public enum LocalAIFilterEngine {
   /// Edge-preserving bilateral luma/chroma noise reduction.
+  /// Preserves `colorEncoding` (unclamped linear RGB32 HDR) and supports paged/sparse tiles.
   public static func applyAIDenoise(_ surface: Surface, settings: AIDenoiseSettings) throws -> Surface {
     try settings.validate()
     guard settings.strength > 0.001 || settings.colorNoiseReduction > 0.001 else { return surface }
+    let linearHDR = surface.depth == .f32 && surface.colorEncoding == .linearRGB
     let w = surface.width, h = surface.height
-    var out = try Surface(width: w, height: h, depth: surface.depth, fill: .clear)
+    var out = surface
     let r = settings.radius
     let sigmaS = max(0.8, Double(r) * 0.85)
     let sigmaLuma = max(0.02, (1.0 - settings.preserveDetails * 0.8) * 0.25 * max(0.15, settings.strength))
@@ -461,90 +463,139 @@ public enum LocalAIFilterEngine {
     let inv2L = 1.0 / (2.0 * sigmaLuma * sigmaLuma)
     let inv2C = 1.0 / (2.0 * sigmaChroma * sigmaChroma)
 
-    for y in 0..<h {
-      for x in 0..<w {
-        let c = surface.pixel(x: x, y: y)
-        let cY = 0.299 * Double(c.r) + 0.587 * Double(c.g) + 0.114 * Double(c.b)
-        let cCb = Double(c.b) - cY
-        let cCr = Double(c.r) - cY
+    func readPx(_ x: Int, _ y: Int) -> Pixel {
+      linearHDR ? surface.linearPixel(x: x, y: y) : surface.pixel(x: x, y: y)
+    }
+    func toneGuide(_ v: Double) -> Double {
+      linearHDR ? (v / (1.0 + abs(v))) : v
+    }
 
-        var sumY = 0.0, wY = 0.0
-        var sumCb = 0.0, sumCr = 0.0, wC = 0.0
-        for dy in -r...r {
-          let sy = max(0, min(h - 1, y + dy))
-          for dx in -r...r {
-            let sx = max(0, min(w - 1, x + dx))
-            let p = surface.pixel(x: sx, y: sy)
-            let pY = 0.299 * Double(p.r) + 0.587 * Double(p.g) + 0.114 * Double(p.b)
-            let pCb = Double(p.b) - pY
-            let pCr = Double(p.r) - pY
+    let windows: [IntRect]
+    if surface.isPagedSurface {
+      let side = Surface.tileSide
+      let cols = max(1, (w + side - 1) / side)
+      windows = surface.storedTileKeys.map { key in
+        let x0 = (key % cols) * side, y0 = (key / cols) * side
+        return IntRect(x: x0, y: y0, width: min(side, w - x0), height: min(side, h - y0))
+      }
+    } else {
+      windows = [IntRect(x: 0, y: 0, width: w, height: h)]
+    }
 
-            let spatial = exp(-Double(dx * dx + dy * dy) * inv2S)
-            let dY = pY - cY
-            let wl = spatial * exp(-(dY * dY) * inv2L)
-            sumY += pY * wl
-            wY += wl
+    for window in windows {
+      try Task.checkCancellation()
+      for y in window.y..<(window.y + window.height) {
+        for x in window.x..<(window.x + window.width) {
+          let c = readPx(x, y)
+          let cY = 0.299 * Double(c.r) + 0.587 * Double(c.g) + 0.114 * Double(c.b)
+          let cCb = Double(c.b) - cY
+          let cCr = Double(c.r) - cY
+          let gCY = toneGuide(cY), gCCb = toneGuide(cCb), gCCr = toneGuide(cCr)
 
-            let dC2 = (pCb - cCb) * (pCb - cCb) + (pCr - cCr) * (pCr - cCr)
-            let wc = spatial * exp(-dC2 * inv2C)
-            sumCb += pCb * wc
-            sumCr += pCr * wc
-            wC += wc
+          var sumY = 0.0, wY = 0.0
+          var sumCb = 0.0, sumCr = 0.0, wC = 0.0
+          for dy in -r...r {
+            let sy = max(0, min(h - 1, y + dy))
+            for dx in -r...r {
+              let sx = max(0, min(w - 1, x + dx))
+              let p = readPx(sx, sy)
+              let pY = 0.299 * Double(p.r) + 0.587 * Double(p.g) + 0.114 * Double(p.b)
+              let pCb = Double(p.b) - pY
+              let pCr = Double(p.r) - pY
+
+              let spatial = exp(-Double(dx * dx + dy * dy) * inv2S)
+              let dY = toneGuide(pY) - gCY
+              let wl = spatial * exp(-(dY * dY) * inv2L)
+              sumY += pY * wl
+              wY += wl
+
+              let dCb = toneGuide(pCb) - gCCb
+              let dCr = toneGuide(pCr) - gCCr
+              let wc = spatial * exp(-(dCb * dCb + dCr * dCr) * inv2C)
+              sumCb += pCb * wc
+              sumCr += pCr * wc
+              wC += wc
+            }
           }
+          let filtY = wY > 0 ? sumY / wY : cY
+          let filtCb = wC > 0 ? sumCb / wC : cCb
+          let filtCr = wC > 0 ? sumCr / wC : cCr
+
+          let outY = cY + (filtY - cY) * settings.strength
+          let outCb = cCb + (filtCb - cCb) * settings.colorNoiseReduction
+          let outCr = cCr + (filtCr - cCr) * settings.colorNoiseReduction
+
+          let rRaw = outY + outCr
+          let bRaw = outY + outCb
+          let gRaw = (outY - 0.299 * rRaw - 0.114 * bRaw) / 0.587
+          let rr = Float(linearHDR ? rRaw : max(0, min(1, rRaw)))
+          let gg = Float(linearHDR ? gRaw : max(0, min(1, gRaw)))
+          let bb = Float(linearHDR ? bRaw : max(0, min(1, bRaw)))
+          if linearHDR { out.setLinearPixel(x: x, y: y, Pixel(rr, gg, bb, c.a)) }
+          else { out.setPixel(x: x, y: y, Pixel(rr, gg, bb, c.a)) }
         }
-        let filtY = wY > 0 ? sumY / wY : cY
-        let filtCb = wC > 0 ? sumCb / wC : cCb
-        let filtCr = wC > 0 ? sumCr / wC : cCr
-
-        let outY = cY + (filtY - cY) * settings.strength
-        let outCb = cCb + (filtCb - cCb) * settings.colorNoiseReduction
-        let outCr = cCr + (filtCr - cCr) * settings.colorNoiseReduction
-
-        let rr = Float(max(0, min(1, outY + outCr)))
-        let bb = Float(max(0, min(1, outY + outCb)))
-        let gg = Float(max(0, min(1, (outY - 0.299 * Double(rr) - 0.114 * Double(bb)) / 0.587)))
-        out.setPixel(x: x, y: y, Pixel(rr, gg, bb, c.a))
       }
     }
     return out
   }
 
   /// Halo-suppressed iterative adaptive deconvolution sharpening.
+  /// Preserves `colorEncoding` (unclamped linear RGB32 HDR) and supports paged/sparse tiles.
   public static func applyAISharpen(_ surface: Surface, settings: AISharpenSettings) throws -> Surface {
     try settings.validate()
     guard settings.amount > 0.001 else { return surface }
+    let linearHDR = surface.depth == .f32 && surface.colorEncoding == .linearRGB
     let w = surface.width, h = surface.height
     var current = surface
     let rad = max(1, Int(settings.radius.rounded()))
     let stepGain = Float(settings.amount / Double(settings.iterations)) * 0.6
     let noiseGate = Float(settings.suppressNoise * 0.08)
 
+    let windows: [IntRect]
+    if surface.isPagedSurface {
+      let side = Surface.tileSide
+      let cols = max(1, (w + side - 1) / side)
+      windows = surface.storedTileKeys.map { key in
+        let x0 = (key % cols) * side, y0 = (key / cols) * side
+        return IntRect(x: x0, y: y0, width: min(side, w - x0), height: min(side, h - y0))
+      }
+    } else {
+      windows = [IntRect(x: 0, y: 0, width: w, height: h)]
+    }
+
     for _ in 0..<settings.iterations {
-      var next = try Surface(width: w, height: h, depth: surface.depth, fill: .clear)
-      for y in 0..<h {
-        for x in 0..<w {
-          let c = current.pixel(x: x, y: y)
-          var br: Float = 0, bg: Float = 0, bb: Float = 0, wSum: Float = 0
-          for dy in -rad...rad {
-            let sy = max(0, min(h - 1, y + dy))
-            for dx in -rad...rad {
-              let sx = max(0, min(w - 1, x + dx))
-              let wt = Float(exp(-Double(dx * dx + dy * dy) / max(0.5, 2.0 * settings.radius * settings.radius)))
-              let p = current.pixel(x: sx, y: sy)
-              br += p.r * wt; bg += p.g * wt; bb += p.b * wt; wSum += wt
+      var next = current
+      for window in windows {
+        try Task.checkCancellation()
+        for y in window.y..<(window.y + window.height) {
+          for x in window.x..<(window.x + window.width) {
+            let c = linearHDR ? current.linearPixel(x: x, y: y) : current.pixel(x: x, y: y)
+            var br: Float = 0, bg: Float = 0, bb: Float = 0, wSum: Float = 0
+            for dy in -rad...rad {
+              let sy = max(0, min(h - 1, y + dy))
+              for dx in -rad...rad {
+                let sx = max(0, min(w - 1, x + dx))
+                let wt = Float(exp(-Double(dx * dx + dy * dy) / max(0.5, 2.0 * settings.radius * settings.radius)))
+                let p = linearHDR ? current.linearPixel(x: sx, y: sy) : current.pixel(x: sx, y: sy)
+                br += p.r * wt; bg += p.g * wt; bb += p.b * wt; wSum += wt
+              }
+            }
+            let mr = br / wSum, mg = bg / wSum, mb = bb / wSum
+            func detail(_ v: Float, _ m: Float) -> Float {
+              let d = v - m
+              let scale = linearHDR ? max(1.0, abs(m)) : 1.0
+              if abs(d) < noiseGate * scale { return 0 }
+              return max(-0.25 * scale, min(0.25 * scale, d))
+            }
+            let rOut = c.r + detail(c.r, mr) * stepGain
+            let gOut = c.g + detail(c.g, mg) * stepGain
+            let bOut = c.b + detail(c.b, mb) * stepGain
+            if linearHDR {
+              next.setLinearPixel(x: x, y: y, Pixel(rOut, gOut, bOut, c.a))
+            } else {
+              next.setPixel(x: x, y: y, Pixel(max(0, min(1, rOut)), max(0, min(1, gOut)), max(0, min(1, bOut)), c.a))
             }
           }
-          let mr = br / wSum, mg = bg / wSum, mb = bb / wSum
-          func detail(_ v: Float, _ m: Float) -> Float {
-            let d = v - m
-            if abs(d) < noiseGate { return 0 }
-            // Soft-clamp halo overshoot
-            return max(-0.25, min(0.25, d))
-          }
-          let rr = max(0, min(1, c.r + detail(c.r, mr) * stepGain))
-          let gg = max(0, min(1, c.g + detail(c.g, mg) * stepGain))
-          let bbOut = max(0, min(1, c.b + detail(c.b, mb) * stepGain))
-          next.setPixel(x: x, y: y, Pixel(rr, gg, bbOut, c.a))
         }
       }
       current = next

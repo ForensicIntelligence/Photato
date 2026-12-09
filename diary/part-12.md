@@ -120,6 +120,56 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-09 — Step 1054 — Complete Phase 2: full 6,642-case regression sweep, Universal build 1054, and parity docs
+
+Added `Phase2CoreTests` and `Phase2ImagingTests` verifying HDR RGB32/RGB16 preservation, all 8 native color modes, 300k × 300k paged streaming, soft Drop Shadows, unified 27-blend-mode + Knockout + Blend If compositing, Selected-Pixel Warp, and Camera Raw Detail/Lens Blur/Mask Graphs.
+
+The complete optimized Apple Silicon regression accounted for all **6,642** cases: **6,626 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. Universal Build 1054 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signature verification and offscreen workspace launches on Apple Silicon and under Rosetta, and is published on both `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 86%. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1054) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1053 — Implement Camera Raw Detail sharpening, Optical Lens Blur bokeh, and Compound Mask Graphs
+
+Implemented `Phase2CameraRawEngine` delivering frequency-separated edge-masked Camera Raw Detail sharpening and luma/chroma noise reduction across RGB8/RGB16/RGB32/paged surfaces, depth-guided Optical Lens Blur across 5 aperture shapes (`5-Blade`, `6-Blade`, `7-Blade`, `8-Blade`, `Circular`) with unclamped linear HDR Bokeh Boost, and arbitrary `Add`/`Subtract`/`Intersect` Compound Mask Graph evaluation (`Linear Gradient`, `Radial Gradient`, `Luminance Range`, `Color Range`, `Depth Range`). Verified in `Phase2CoreTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1053) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1052 — Implement Selected-Pixel Nonlinear Warp and native multi-mode selected-pixel transforms
+
+Implemented `Phase2SelectedPixelWarp` applying all 15 analytic `WarpStyle` presets and custom cubic Bézier grids exclusively to selected pixels via Newton inverse mapping, coherent selection-mask warping, hole fill, and linear RGB32 HDR preservation, plus projective selected-pixel transforms directly on native `CMYK`, `Lab`, and `Grayscale` rasters. Verified in `Phase2CoreTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1052) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1051 — Upgrade Layer Effects flattening and Create Layer for linear RGB32 HDR and multi-mode documents
+
+Upgraded `LayerEffectsFlatten` (`prepareCreateStyleLayers` and `prepareFlattenAllEffects`) to preserve `colorEncoding == .linearRGB` and unclamped HDR values when materializing style layers and to reconcile `NativeModeRaster` planes on flattened multi-mode stacks. Verified in `Phase2ImagingTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1051) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1050 — Implement unified 27-blend-mode + Shallow/Deep Knockout + Blend If + combined mask compositor
+
+Implemented `Phase2CompositingEngine` combining all 27 Photoshop `BlendMode`s, Shallow/Deep `LayerKnockout`, split-feather This Layer / Underlying Layer Blend If, independent Fill and Layer Opacity, Clipping masks, and combined pixel + vector masks in both sRGB and linear RGB32 HDR. Verified in `Phase2CoreTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1050) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1049 — Implement 3-pass Gaussian soft Drop Shadows with contours, reduced Fill, and combined masks
+
+Implemented `Phase2LayerStyleEngine` with 3-pass separable Kovesi Gaussian blur, dilation spread, deterministic noise jitter, 6 Photoshop `SoftShadowContour` curves (`Linear`, `Cone`, `Gaussian`, `Half Round`, `Ring`, `Rolling Slope`), independent `fillOpacity` (0%–100%), `layerKnocksOutShadow`, and combined pixel + vector mask hiding across RGB8, RGB16, and linear RGB32. Verified in `Phase2CoreTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1049) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1048 — Implement multi-mode CMYK/Lab/Grayscale and HDR RGB32 Blend If evaluation
+
+Implemented `Phase2CompositingEngine.evaluateNativeModeBlendIf` across native `CMYK`, `Lab`, and `Grayscale` component planes and extended RGB/HDR Blend If ramps (`blendIfFactor`, `evaluateBlendIf`) to operate cleanly in linear RGB32 tone space. Verified in `Phase2CoreTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1048) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1047 — Implement 300,000 × 300,000 paged/sparse tile streaming for Slices, Type Mask, and Measurement
+
+Implemented `Phase2PagedEngine` (`activeTileWindows`, `cropPagedSurface`, `applyPagedSelectionMask`, `measureDocument`) streaming 300,000 × 300,000 sparse/paged surfaces tile-by-tile without dense allocation, and wired `ImageAnalysisEngine.measure` in `Wave5AnalysisFileEngine.swift` for paged, `f32`, and multi-mode documents. Verified in `Phase2CoreTests` and `Phase2ImagingTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1047) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1046 — Implement native multi-mode pixel engines across all 8 Photoshop color modes
+
+Implemented `Phase2ColorModeEngine` with exact native channel sampling across all 8 Photoshop color modes (`RGB`, `CMYK`, `Lab`, `Grayscale`, `Multichannel`, `Duotone`, `Indexed`, `Bitmap`), direct CMYK/Lab/Grayscale Perspective Crop rectification and History Brush painting (wired via `Phase1ImagingBridge.swift`), and Lab `L*`-only / CMYK-plate-aware AI Denoise and AI Sharpen. Verified in `Phase2CoreTests` and `Phase2ImagingTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1046) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1045 — Add 16-bit and unclamped 32-bit HDR readouts to Color Sampler
+
+Upgraded `ColorSampleReadout` and `ColorSamplerEngine.sample` in `Phase1ToolsEngine.swift` to expose exact Photoshop 16-bit (`0...32768`) channel integers (`r16`, `g16`, `b16`) and unclamped 32-bit float HDR values (`rFloat`, `gFloat`, `bFloat`) alongside RGB8/CMYK/Lab/HSB/Hex readouts. Verified in `Phase2CoreTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1045) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1044 — Upgrade Perspective Crop, History Brush, and AI Denoise/Sharpen for HDR RGB32 and paged tiles
+
+Upgraded `PerspectiveCropEngine.rectifySurface` (nearest/bilinear/bicubic resampling + unclamped linear RGB32), `HistoryBrushEngine` (linear RGB32 HDR preservation), and `LocalAIFilterEngine` (`applyAIDenoise` & `applyAISharpen` with tone-mapped bilateral guidance and sparse paged tile streaming). Verified in `Phase2CoreTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1044) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
+
+## 2026-12-09 — Step 1043 — Upgrade Layer Matting, Trap, Fade, and Brightness/Contrast for linear RGB32 HDR and 300k paged surfaces
+
+Upgraded `LayerMatting.swift` (`prepareRemoveMatte`, `prepareDefringe`, `prepareColorDecontaminate`, `prepareTrap`, `prepareFade`, and `prepareBrightnessContrast`) to preserve `colorEncoding == .linearRGB`, retain unclamped HDR RGB32 highlights (`> 1.0`) and negative samples (`< 0.0`), and stream tile-by-tile across 300,000 × 300,000 paged surfaces. Verified in `Phase2CoreTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1043) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
+
 ## 2026-12-09 — Step 1042 — Complete Phase 1: remaining Settings tabs, Window/View/Help commands, MENU_PARITY sync (718/732), and Universal build 1042
 
 Completed the final Phase 1 desktop menu commands: the remaining 4 `Photato > Settings…` tabs (`Notifications`, `Image Processing`, `Technology Previews`, `Product Improvement`), `View > Actual Size`, `Plugins > Plugins Panel`, `Window > Canvas HUD`, `Comments`, `Materials`, `Version History`, `Application Frame`, `Contextual Task Bar`, and `Help > What's New…`, `System Info…`, and `GPU Compatibility…` (live Metal GPU/VRAM inspection). Synchronized `MENU_PARITY.csv` directly from `PhotoshopMenuTests` (**718 / 732** live desktop menu commands — **100%** of local commands, leaving only 14 Adobe-cloud/account-only placeholders).
@@ -145,5 +195,23 @@ Completed the final 2 unported toolbar tools in `WorkspaceCatalog.swift`: **Type
 ## 2026-12-09 — Step 1037 — Implement History Brush and Art History Brush tools with History Panel source selection
 
 Added interactive **History Brush** (`Y`) and **Art History Brush** (`Y`) tools backed by `HistoryBrushEngine` and `Phase1DocumentImaging`, painting and rendering 8 deterministic artistic dab styles (`Tight/Loose Short/Medium/Long`, `Dab`, `Tight/Loose Curl`) sampled directly from any selectable history snapshot in `HistoryPanel`. Verified with selection masks and Undo/Redo in `Phase1CoreTests` and `Phase1WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1037) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1036 — Implement Color Sampler, Ruler, and multi-group Count interactive canvas tools
+
+Added interactive **Color Sampler** (`I`, up to 10 numbered `#1`–`#10` canvas pins with Point/3×3/5×5/11×11 RGB/CMYK/Lab/HSB/Hex readouts), **Ruler** (`I`, live drag distance/angle/dx/dy, Option-drag protractor arm, and one-click Straighten Layer via `ArbitraryCanvasRotation`), and multi-group **Count** (`I`, numbered markers with group switcher, Option-click delete/renumber, and Measurement Log sync). Verified in `Phase1CoreTests` and `Phase1WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1036) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1035 — Implement interactive Slice tool and PNG slice asset exporter
+
+Added the interactive **Slice** tool (`C`) with canvas drag-to-create, hit-test selection, `Divide` into `rows × columns` grids, delete/lock/clear controls, and `SliceAssetExporter` exporting every `DocumentSlice` region to individual PNG files. Verified in `Phase1CoreTests`, `Phase1ImagingTests`, and `Phase1WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1035) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1034 — Implement interactive Perspective Crop tool with exact 3x3 homography rectification
+
+Added the interactive **Perspective Crop** tool (`C`) backed by `PerspectiveCropQuad` and `PerspectiveCropEngine` (exact 3×3 projective homography solver with partial pivoting and premultiplied bilinear inverse-mapping rectification), 3×3 perspective grid canvas overlay, draggable corner handles, and W/H/Resolution Options Bar. Verified in `Phase1CoreTests` and `Phase1WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1034) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1042.md)
+
+## 2026-12-09 — Step 1033 — Implement File Automate, Save for Web, Generate Image Assets, Import Notes/Device, and Scripts Browse — 0 pending commands
+
+Completed the final 8 pending Photoshop 2026 commands, clearing all 163 remaining pending items in `COMMAND_PARITY.csv` (**657 partial, 0 pending out of 657 commands**) and reaching **349** Photato `/v1` Automation API commands. Added `File > Automate > Create Droplet…`, `Conditional Mode Change…`, `Lens Correction…`, `File > Export > Save for Web…` (`Alt+Shift+Cmd+S`), `ImageAssetsGenerator` (`generate.imageAssets`), `File > Import > Notes…` (`notes.import`), `Images from Device…`, and `File > Scripts > Browse…`.
+
+The complete optimized Apple Silicon regression accounted for all **6,615** cases: **6,599 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. The Universal build 1033 archive (`arm64` + `x86_64`, macOS 14.0 minimum, 98.44 MiB) passed strict ad-hoc signature verification and offscreen workspace launches on Apple Silicon and under Rosetta. Build 1033 is published on both `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 75%. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1033) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-11.md)

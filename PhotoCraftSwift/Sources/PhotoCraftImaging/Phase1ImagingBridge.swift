@@ -103,21 +103,41 @@ public enum TypeMaskRasterizer {
 // MARK: - 1b. Imaging Convenience Bridges for Perspective Crop & History Brush
 
 public enum Phase1DocumentImaging {
-  /// Applies perspective crop using `Renderer.composite(document)`.
+  /// Applies perspective crop using `Phase2ColorModeEngine` for native CMYK/Lab/Grayscale layers
+  /// or `Renderer.composite(document)` for RGB (preserving RGB16 & unclamped linear RGB32 HDR).
   public static func applyPerspectiveCrop(
     to document: CraftDocument,
     quad: PerspectiveCropQuad,
     outputWidth: Int? = nil,
     outputHeight: Int? = nil,
-    resolution: Double? = nil
+    resolution: Double? = nil,
+    resampling: Resampling = .bilinear
   ) throws -> CraftDocument {
+    if document.layers.count == 1, let first = document.layers.first, let nm = first.nativeMode {
+      let rectifiedNM = try Phase2ColorModeEngine.rectifyNativeMode(
+        nm, quad: quad, outputWidth: outputWidth, outputHeight: outputHeight, resampling: resampling)
+      let rgbSurf = try rectifiedNM.surface()
+      var next = document
+      next.width = rectifiedNM.width
+      next.height = rectifiedNM.height
+      if let resolution, resolution.isFinite, resolution >= 1 { next.resolution = resolution }
+      var layer = Layer(name: first.name, content: .raster(rgbSurf))
+      layer.nativeMode = rectifiedNM
+      layer.background = first.background
+      next.layers = [layer]
+      next.activeLayerID = layer.id
+      next.selection = nil
+      next.selectionMask = nil
+      next.guides = nil
+      return next
+    }
     let composite = try Renderer.composite(document)
     return try PerspectiveCropEngine.apply(
       to: document, composite: composite, quad: quad,
       outputWidth: outputWidth, outputHeight: outputHeight, resolution: resolution)
   }
 
-  /// Paints a History Brush stroke using either the matching source layer or `Renderer.composite(sourceDocument)`.
+  /// Paints a History Brush stroke across RGB8/RGB16/linear RGB32 OR native CMYK/Lab/Grayscale layers.
   public static func paintHistoryStroke(
     onto targetDocument: CraftDocument,
     layerID: UUID,
@@ -126,6 +146,13 @@ public enum Phase1DocumentImaging {
     brush: Brush,
     blendMode: BlendMode = .normal
   ) throws -> CraftDocument {
+    if let layer = targetDocument.layers.first(where: { $0.id == layerID }),
+       layer.nativeMode != nil,
+       sourceDocument.layers.first(where: { $0.id == layerID })?.nativeMode != nil {
+      return try Phase2ColorModeEngine.paintNativeModeHistoryStroke(
+        onto: targetDocument, layerID: layerID, sourceDocument: sourceDocument,
+        points: points, brush: brush)
+    }
     let layer = targetDocument.layers.first(where: { $0.id == layerID })
     let srcSurface: Surface
     let inLayerCoords: Bool

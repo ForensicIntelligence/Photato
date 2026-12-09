@@ -15,6 +15,13 @@ public enum ImageAnalysisEngine {
   ) throws -> MeasurementRecord {
     try document.validate()
     try scale.validate()
+    // For paged/large documents or non-RGB native modes, stream directly through Phase2PagedEngine
+    if document.width > Surface.maximumDensePixels / max(1, document.height)
+       || document.layers.contains(where: { $0.nativeMode != nil })
+       || document.depth == .f32 {
+      return try Phase2PagedEngine.measureDocument(
+        document, scale: scale, countMarkers: countMarkers, label: label)
+    }
     let composite = try Renderer.composite(document)
     let bounds = document.selection ?? IntRect(x: 0, y: 0, width: document.width, height: document.height)
     let mask = document.selectionMask

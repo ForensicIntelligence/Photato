@@ -137,11 +137,13 @@ public enum PerspectiveCropEngine {
   }
 
   /// Rectifies a surface using inverse projective mapping from the destination rectangle to `quad`.
+  /// Preserves `depth` (u8, u16, f32) and `colorEncoding` (unclamped linear RGB32 HDR).
   public static func rectifySurface(
     _ source: Surface,
     quad: PerspectiveCropQuad,
     outputWidth: Int? = nil,
-    outputHeight: Int? = nil
+    outputHeight: Int? = nil,
+    resampling: Resampling = .bilinear
   ) throws -> Surface {
     try quad.validate()
     let outW = max(1, min(16384, outputWidth ?? quad.naturalWidth))
@@ -153,9 +155,22 @@ public enum PerspectiveCropEngine {
       PathPoint(0, Double(outH)),
     ]
     let h = try solveHomography(from: dst, to: quad.corners)
-    var out = try Surface(width: outW, height: outH, depth: source.depth, fill: .clear)
+    let linear = source.colorEncoding == .linearRGB
+    var out = try Surface(width: outW, height: outH, depth: source.depth, fill: .clear, colorEncoding: source.colorEncoding)
     let sw = source.width
     let sh = source.height
+
+    func readPx(_ x: Int, _ y: Int) -> Pixel {
+      let cx = max(0, min(sw - 1, x)), cy = max(0, min(sh - 1, y))
+      return linear ? source.linearPixel(x: cx, y: cy) : source.pixel(x: cx, y: cy)
+    }
+    func cubicWeight(_ t: Float) -> Float {
+      let a = abs(t)
+      if a <= 1 { return 1.5 * a * a * a - 2.5 * a * a + 1 }
+      if a < 2 { return -0.5 * a * a * a + 2.5 * a * a - 4 * a + 2 }
+      return 0
+    }
+
     for y in 0..<outH {
       let dy = Double(y) + 0.5
       for x in 0..<outW {
@@ -167,32 +182,50 @@ public enum PerspectiveCropEngine {
         guard sx >= -0.5, sy >= -0.5, sx <= Double(sw) - 0.5, sy <= Double(sh) - 0.5 else {
           continue
         }
-        let x0 = Int(floor(sx))
-        let y0 = Int(floor(sy))
-        let fx = Float(sx - Double(x0))
-        let fy = Float(sy - Double(y0))
-        let cx0 = max(0, min(sw - 1, x0))
-        let cy0 = max(0, min(sh - 1, y0))
-        let cx1 = max(0, min(sw - 1, x0 + 1))
-        let cy1 = max(0, min(sh - 1, y0 + 1))
-        let p00 = source.pixel(x: cx0, y: cy0)
-        let p10 = source.pixel(x: cx1, y: cy0)
-        let p01 = source.pixel(x: cx0, y: cy1)
-        let p11 = source.pixel(x: cx1, y: cy1)
-        // Premultiplied bilinear interpolation
-        let w00 = (1 - fx) * (1 - fy)
-        let w10 = fx * (1 - fy)
-        let w01 = (1 - fx) * fy
-        let w11 = fx * fy
-        let a = p00.a * w00 + p10.a * w10 + p01.a * w01 + p11.a * w11
-        if a <= 1e-6 {
-          out.setPixel(x: x, y: y, .clear)
-        } else {
-          let r = (p00.r * p00.a * w00 + p10.r * p10.a * w10 + p01.r * p01.a * w01 + p11.r * p11.a * w11) / a
-          let g = (p00.g * p00.a * w00 + p10.g * p10.a * w10 + p01.g * p01.a * w01 + p11.g * p11.a * w11) / a
-          let b = (p00.b * p00.a * w00 + p10.b * p10.a * w10 + p01.b * p01.a * w01 + p11.b * p11.a * w11) / a
-          out.setPixel(x: x, y: y, Pixel(r, g, b, min(1, max(0, a))))
+        let sampled: Pixel
+        switch resampling {
+        case .nearest:
+          sampled = readPx(Int(sx.rounded()), Int(sy.rounded()))
+        case .bilinear:
+          let x0 = Int(floor(sx)), y0 = Int(floor(sy))
+          let fx = Float(sx - Double(x0)), fy = Float(sy - Double(y0))
+          let p00 = readPx(x0, y0), p10 = readPx(x0 + 1, y0)
+          let p01 = readPx(x0, y0 + 1), p11 = readPx(x0 + 1, y0 + 1)
+          let w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy)
+          let w01 = (1 - fx) * fy, w11 = fx * fy
+          let a = p00.a * w00 + p10.a * w10 + p01.a * w01 + p11.a * w11
+          if a <= 1e-6 {
+            sampled = .clear
+          } else {
+            let r = (p00.r * p00.a * w00 + p10.r * p10.a * w10 + p01.r * p01.a * w01 + p11.r * p11.a * w11) / a
+            let g = (p00.g * p00.a * w00 + p10.g * p10.a * w10 + p01.g * p01.a * w01 + p11.g * p11.a * w11) / a
+            let b = (p00.b * p00.a * w00 + p10.b * p10.a * w10 + p01.b * p01.a * w01 + p11.b * p11.a * w11) / a
+            sampled = Pixel(r, g, b, min(1, max(0, a)))
+          }
+        case .bicubic:
+          let x0 = Int(floor(sx)), y0 = Int(floor(sy))
+          let fx = Float(sx - Double(x0)), fy = Float(sy - Double(y0))
+          var pr: Float = 0, pg: Float = 0, pb: Float = 0, pa: Float = 0
+          for ky in -1...2 {
+            let wy = cubicWeight(Float(ky) - fy)
+            for kx in -1...2 {
+              let w = cubicWeight(Float(kx) - fx) * wy
+              let p = readPx(x0 + kx, y0 + ky)
+              pr += p.r * p.a * w; pg += p.g * p.a * w; pb += p.b * p.a * w; pa += p.a * w
+            }
+          }
+          let clampedA = min(1, max(0, pa))
+          if clampedA <= 1e-6 {
+            sampled = .clear
+          } else {
+            let r = linear ? pr / clampedA : min(1, max(0, pr / clampedA))
+            let g = linear ? pg / clampedA : min(1, max(0, pg / clampedA))
+            let b = linear ? pb / clampedA : min(1, max(0, pb / clampedA))
+            sampled = Pixel(r, g, b, clampedA)
+          }
         }
+        if linear { out.setLinearPixel(x: x, y: y, sampled) }
+        else { out.setPixel(x: x, y: y, sampled) }
       }
     }
     return out
@@ -312,6 +345,14 @@ public struct ColorSampleReadout: Codable, Equatable, Sendable {
   public var g8: Int
   public var b8: Int
   public var a8: Int
+  /// Photoshop 16-bit readout scale (`0...32768`).
+  public var r16: Int
+  public var g16: Int
+  public var b16: Int
+  /// Unclamped 32-bit float HDR readout (preserves values > 1.0 and < 0.0).
+  public var rFloat: Float
+  public var gFloat: Float
+  public var bFloat: Float
   public var c: Int
   public var m: Int
   public var y: Int
@@ -325,6 +366,9 @@ public struct ColorSampleReadout: Codable, Equatable, Sendable {
   public var hex: String
 
   public init(pixel: Pixel) {
+    rFloat = pixel.r
+    gFloat = pixel.g
+    bFloat = pixel.b
     let rf = Double(unit(pixel.r))
     let gf = Double(unit(pixel.g))
     let bf = Double(unit(pixel.b))
@@ -333,6 +377,9 @@ public struct ColorSampleReadout: Codable, Equatable, Sendable {
     g8 = Int((gf * 255).rounded())
     b8 = Int((bf * 255).rounded())
     a8 = Int((af * 255).rounded())
+    r16 = Int((rf * 32768).rounded())
+    g16 = Int((gf * 32768).rounded())
+    b16 = Int((bf * 32768).rounded())
     hex = String(format: "#%02X%02X%02X", r8, g8, b8)
 
     // Naive device CMYK readout
@@ -383,15 +430,17 @@ public enum ColorSamplerEngine {
   public static let maxSamplers = 10
 
   /// Samples an N x N square neighborhood centered at (x, y) in `surface`.
+  /// Preserves unclamped linear HDR float values on `.linearRGB` surfaces.
   public static func sample(in surface: Surface, at x: Double, y: Double, sampleSize: Int = 1) -> ColorSampleReadout {
     let radius = max(0, sampleSize / 2)
     let cx = max(0, min(surface.width - 1, Int(floor(x))))
     let cy = max(0, min(surface.height - 1, Int(floor(y))))
+    let linear = surface.colorEncoding == .linearRGB
     var sr = 0.0, sg = 0.0, sb = 0.0, sa = 0.0
     var count = 0.0
     for py in max(0, cy - radius)...min(surface.height - 1, cy + radius) {
       for px in max(0, cx - radius)...min(surface.width - 1, cx + radius) {
-        let p = surface.pixel(x: px, y: py)
+        let p = linear ? surface.linearPixel(x: px, y: py) : surface.pixel(x: px, y: py)
         sr += Double(p.r)
         sg += Double(p.g)
         sb += Double(p.b)
@@ -666,16 +715,19 @@ public enum HistoryBrushEngine {
       }
     }
 
+    let linearDest = destSurface.colorEncoding == .linearRGB
+    let linearSrc = sourceComposite.colorEncoding == .linearRGB
     for (key, alpha) in touchedAlpha {
       let px = key % w
       let py = key / w
       let srcX = usesLayerCoords ? px : (px + layer.x)
       let srcY = usesLayerCoords ? py : (py + layer.y)
       guard srcX >= 0, srcX < sourceComposite.width, srcY >= 0, srcY < sourceComposite.height else { continue }
-      let srcPx = sourceComposite.pixel(x: srcX, y: srcY)
-      let dstPx = destSurface.pixel(x: px, y: py)
-      let blended = compositePixel(src: srcPx, dst: dstPx, opacity: Float(alpha), mode: blendMode)
-      destSurface.setPixel(x: px, y: py, blended)
+      let srcPx = linearSrc ? sourceComposite.linearPixel(x: srcX, y: srcY) : sourceComposite.pixel(x: srcX, y: srcY)
+      let dstPx = linearDest ? destSurface.linearPixel(x: px, y: py) : destSurface.pixel(x: px, y: py)
+      let blended = compositePixel(src: srcPx, dst: dstPx, opacity: Float(alpha), mode: blendMode, linearHDR: linearDest)
+      if linearDest { destSurface.setLinearPixel(x: px, y: py, blended) }
+      else { destSurface.setPixel(x: px, y: py, blended) }
     }
 
     var next = targetDocument
@@ -787,14 +839,19 @@ public enum HistoryBrushEngine {
     return next
   }
 
-  private static func compositePixel(src: Pixel, dst: Pixel, opacity: Float, mode: BlendMode) -> Pixel {
+  private static func compositePixel(src: Pixel, dst: Pixel, opacity: Float, mode: BlendMode, linearHDR: Bool = false) -> Pixel {
     let a = min(1, max(0, src.a * opacity))
     guard a > 1e-6 else { return dst }
-    let blended = Pixel(
-      mode.channel(dst.r, src.r),
-      mode.channel(dst.g, src.g),
-      mode.channel(dst.b, src.b),
-      src.a)
+    let blended: Pixel
+    if linearHDR && mode == .normal {
+      blended = src
+    } else {
+      blended = Pixel(
+        mode.channel(dst.r, src.r),
+        mode.channel(dst.g, src.g),
+        mode.channel(dst.b, src.b),
+        src.a)
+    }
     let outA = a + dst.a * (1 - a)
     guard outA > 1e-6 else { return .clear }
     let r = (blended.r * a + dst.r * dst.a * (1 - a)) / outA
