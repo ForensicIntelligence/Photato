@@ -30,6 +30,9 @@ struct CanvasHost: NSViewRepresentable {
     _ = store.pathWarp?.pathEdit; _ = store.pathWarp?.settings; _ = store.pathWarp?.showGuides
     _ = store.pathWarp?.selectedPoint; _ = store.pathWarp?.pathProjection
     _ = store.guideDraft?.previewLines; _ = store.guideGesture; _ = store.showCanvasGuides; _ = store.guidesLocked; _ = store.selectedGuideIDs
+    _ = store.viewOverlays; _ = store.documentSlices; _ = store.documentNotes; _ = store.countMarkers
+    _ = store.pixelAspectRatioCorrection; _ = store.pixelAspectRatioFactor
+    _ = store.patternPreview; _ = store.pixelArtPreview; _ = store.canvasRotationDegrees
     _ = store.shapeGesture; _ = store.frameGesture; _ = store.frameTarget; _ = store.artboardGesture; _ = store.showArtboardNames; _ = store.showArtboardGuides
     view.store = store
     view.activateDocument = activateDocument
@@ -593,6 +596,12 @@ struct CanvasHost: NSViewRepresentable {
       c.translateBy(x: r.minX + r.maxX, y: 0)
       c.scaleBy(x: -1, y: 1)
     }
+    if store.pixelAspectRatioCorrection && abs(store.pixelAspectRatioFactor - 1.0) > 0.001 {
+      let cx = r.midX
+      c.translateBy(x: cx, y: 0)
+      c.scaleBy(x: CGFloat(store.pixelAspectRatioFactor), y: 1)
+      c.translateBy(x: -cx, y: 0)
+    }
     if let draft = store.transformDraft, let preview = store.selectionTransform?.directLayerPreview {
       c.interpolationQuality = viewport.resolvedZoom >= 1 ? .none : .low
       preview.draw(in: c, imageRect: r, scale: scale, dx: draft.moveOffsetX, dy: draft.moveOffsetY)
@@ -619,7 +628,7 @@ struct CanvasHost: NSViewRepresentable {
       c.saveGState()
       c.translateBy(x: r.minX, y: r.maxY)
       c.scaleBy(x: 1, y: -1)
-      c.interpolationQuality = viewport.resolvedZoom >= 1 ? .none : .high
+      c.interpolationQuality = (store.pixelArtPreview || viewport.resolvedZoom >= 1) ? .none : .high
       c.draw(image, in: CGRect(origin: .zero, size: r.size))
       c.restoreGState()
     }
@@ -642,6 +651,24 @@ struct CanvasHost: NSViewRepresentable {
       c.draw(overlay,in:CGRect(origin:.zero,size:r.size));c.restoreGState()
     }
     c.restoreGState()
+    if store.patternPreview, let image = store.image, r.width > 4, r.height > 4 {
+      c.saveGState()
+      c.setAlpha(0.72)
+      c.interpolationQuality = store.pixelArtPreview ? .none : .low
+      for dy in -1...1 {
+        for dx in -1...1 where dx != 0 || dy != 0 {
+          let tile = r.offsetBy(dx: CGFloat(dx) * r.width, dy: CGFloat(dy) * r.height)
+          if tile.intersects(bounds) {
+            c.saveGState()
+            c.translateBy(x: tile.minX, y: tile.maxY)
+            c.scaleBy(x: 1, y: -1)
+            c.draw(image, in: CGRect(origin: .zero, size: tile.size))
+            c.restoreGState()
+          }
+        }
+      }
+      c.restoreGState()
+    }
     drawEyedropperRing(in:c)
     drawCloneOverlay(in: c)
     drawGradientOverlay(in: c)
@@ -683,6 +710,7 @@ struct CanvasHost: NSViewRepresentable {
       c.stroke(box)
     }
     drawDocumentGuides(in:c)
+    drawWave2Overlays(in: c, imageRect: r)
     if screenMode == .standard && store.showRulers { drawRulers(in: c, imageRect: r) }
   }
   func viewPoint(_ p: CGPoint) -> CGPoint {

@@ -118,6 +118,60 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-09 — Step 1033 — Implement File Automate, Save for Web, Generate Image Assets, Import Notes/Device, and Scripts Browse — 0 pending commands
+
+Completed the final 8 pending Photoshop 2026 commands, clearing all 163 remaining pending items in `COMMAND_PARITY.csv` (**657 partial, 0 pending out of 657 commands**) and reaching **349** Photato `/v1` Automation API commands. Added `File > Automate > Create Droplet…`, `Conditional Mode Change…`, `Lens Correction…`, `File > Export > Save for Web…` (`Alt+Shift+Cmd+S`), `ImageAssetsGenerator` (`generate.imageAssets`), `File > Import > Notes…` (`notes.import`), `Images from Device…`, and `File > Scripts > Browse…`.
+
+The complete optimized Apple Silicon regression accounted for all **6,615** cases: **6,599 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. The Universal build 1033 archive (`arm64` + `x86_64`, macOS 14.0 minimum, 98.44 MiB) passed strict ad-hoc signature verification and offscreen workspace launches on Apple Silicon and under Rosetta. Build 1033 is published on both `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 75%. [Development record](DEVLOG.md#dev-step-1033) · [Qualification](SOURCE_PUBLICATION_1033.md)
+
+## 2026-12-09 — Step 1032 — Implement Edit Search palette, Check Spelling, Toolbar customization, and Preset Manager
+
+Added 6 pending Edit and Preset commands: `Edit > Search` (`Cmd+F`) live command/layer search palette, `Edit > Check Spelling…` (`NSSpellChecker` with atomic Undo replacement), `Edit > Toolbar…` customization, and `Edit > Presets > Preset Manager…`, `Migrate Presets`, and JSON `Export/Import Presets`. Verified in `Wave45WorkflowTests`. [Development record](DEVLOG.md#dev-step-1032) · [Qualification](SOURCE_PUBLICATION_1033.md)
+
+## 2026-12-09 — Step 1031 — Implement unified 16-tab Photato Settings window and persistent preference store
+
+Added all 16 pending preference commands across `Photato > Settings…` (`Interface`, `Workspace`, `Tools`, `History`, `Export`, `Performance`, `Scratch Disks`, `Cursors`, `Transparency & Gamut`, `Units & Rulers`, `Guides, Grid & Slices`, `Plugins`, `Type`, `Enhanced Controls`, `AI Integrations`, and `Raw Defaults`) backed by persistent `PhotatoSettingsStore`, multi-tab `PhotatoSettingsView`, and `settings.configure` API. Verified in `Wave45WorkflowTests`. [Development record](DEVLOG.md#dev-step-1031) · [Qualification](SOURCE_PUBLICATION_1033.md)
+
+## 2026-12-09 — Step 1030 — Implement Image Analysis measurement scale, quantitative logging, Ruler/Count tools, and Scale Markers
+
+Added all 6 pending `Image > Analysis` commands: `Set Measurement Scale` (Default/Custom), `Select Data Points`, `Record Measurements` (`Shift+Cmd+M` computing area, perimeter, gray stats, count, and integrated density into Measurement Log with CSV export), `Ruler Tool`, `Count Tool`, and `Place Scale Marker…`, plus `analysis.measure` and `analysis.scaleMarker` APIs. Verified in `Wave45ImagingTests` and `Wave45WorkflowTests`. [Development record](DEVLOG.md#dev-step-1030) · [Qualification](SOURCE_PUBLICATION_1033.md)
+
+## 2026-12-09 — Step 1029 — Implement all 11 Video Layer frame, footage, restore, reload, and rasterize commands
+
+Added all 11 pending Video Layer commands across sparse and sampled `VideoFrames`: `Insert Blank Frame`, `Duplicate Frame`, `Delete Frame`, `Replace Footage…`, `Interpret Footage…` (1–240 fps), `Show Altered Video`, `Restore Frame`, `Restore All Frames`, `Reload Frame`, and Video Layer `Rasterize` (`Layer > Video Layers > Rasterize` and `Layer > Rasterize > Video`), plus `video.frameOp` API. Verified with Undo/Redo in `Wave45CoreTests` and `Wave45WorkflowTests`. [Development record](DEVLOG.md#dev-step-1029) · [Qualification](SOURCE_PUBLICATION_1033.md)
+
+## 2026-12-09 — Step 1028 — Implement Type Work Path, Convert to Shape, Missing Font resolution, Lorem Ipsum, and Default Type Styles
+
+Added 8 pending Typography commands: `Type > Create Work Path` and `Type > Convert to Shape` (CoreText `CTFontCreatePathForGlyph` outline extraction), `Update All Text Layers`, `Manage/Replace All Missing Fonts`, `Paste Lorem Ipsum`, and `Load/Save Default Type Styles`, plus 5 Photato `/v1` APIs. Verified with Undo/Redo in `Wave45ImagingTests` and `Wave45WorkflowTests`. [Development record](DEVLOG.md#dev-step-1028) · [Qualification](SOURCE_PUBLICATION_1033.md)
+
+## 2026-12-09 — Step 1027 — Implement Type Anti-Alias modes, Font Preview Size, and Language Options
+
+Added 15 pending Typography commands: all 7 `Type > Anti-Alias` modes wired onto `TextTypography.antialiasMode` (`type.antiAlias`), `Type > Font Preview Size` (`None` through `Huge`), and `Type > Language Options` (`Default Features`, `East Asian Features`, `Middle Eastern Features`, `Middle Eastern & South Asian Composer`). Verified in `Wave45ImagingTests` and `Wave45WorkflowTests`. [Development record](DEVLOG.md#dev-step-1027) · [Qualification](SOURCE_PUBLICATION_1033.md)
+
+## 2026-12-09 — Step 1026 — Implement built-in Workspace presets, 9 floating utility panels, and Options/Tools toggles
+
+Added 18 pending Workspace and Window Panel commands: built-in workspaces (`Photography`, `Painting`, `Graphic and Web`, `Motion`, `Pixel Art`), 9 floating utility panels (`Histogram`, `Info` (`F8`), `Navigator`, `Notes`, `Measurement Log`, `Character Styles`, `Paragraph Styles`, `Tool Presets`, `Modifier Keys`), and `Window > Options` / `Window > Tools` toggles plus `workspace.preset` and `window.panel` APIs. Verified in `Wave23WorkflowTests` and `SavedWorkspaceTests`. [Development record](DEVLOG.md#dev-step-1026) · [Qualification](SOURCE_PUBLICATION_1033.md)
+
+## 2026-12-09 — Step 1025 — Implement Window Arrange multi-document layouts, New Window, and Match View
+
+Added all 16 pending `Window > Arrange` commands: deterministic tiling and cascade layouts (`Tile All Vertically/Horizontally`, `2-up`, `3-up`, `4-up`, `6-up`, `Cascade`, `Tile`), `New Window`, and `Match Zoom`, `Match Location`, `Match Rotation`, and `Match All` across open documents, plus `window.arrange` and `window.matchView` APIs. Verified in `Wave23WorkflowTests`. [Development record](DEVLOG.md#dev-step-1025) · [Qualification](SOURCE_PUBLICATION_1033.md)
+
+## 2026-12-09 — Step 1024 — Implement Pixel Aspect Ratio, 32-bit Preview, Pattern/Pixel Art Preview, and Color Blindness Proofing
+
+Added 15 pending View and Proofing commands: all 9 `Pixel Aspect Ratio` presets + Custom/Delete/Reset + `Pixel Aspect Ratio Correction`, `32-bit Preview Options…`, `Pattern Preview`, `Pixel Art Preview`, and linear-sRGB Viénot-Brettel `Protanopia` & `Deuteranopia` color-blindness soft proofing across contiguous and paged documents, plus 3 view APIs. Verified in `Wave23ImagingTests` and `Wave23WorkflowTests`. [Development record](DEVLOG.md#dev-step-1024) · [Qualification](SOURCE_PUBLICATION_1033.md)
+
+## 2026-12-09 — Step 1023 — Implement View Extras, Show overlays, Snap To targets, and document Slices
+
+Added 23 pending View overlay, snapping, and slicing commands: `View > Extras` (`Cmd+H`), all `View > Show` overlays & `Show Extras Options…`, all `View > Snap To` targets, `Layer > New Layer Based Slice`, `View > Lock Slices`, and `View > Clear Slices`, plus `view.overlays`, `view.snapTo`, and `slices.manage` APIs. Verified in `Wave23WorkflowTests`. [Development record](DEVLOG.md#dev-step-1023) · [Qualification](SOURCE_PUBLICATION_1033.md)
+
+## 2026-12-09 — Step 1022 — Implement Transform Again, Warp Splits, Combine Shapes, and Convert Selection to Shape
+
+Added 11 pending Transform and Shape commands: `Edit > Transform > Again` (`Shift+Cmd+T`), Warp split commands (`Split Warp Horizontally / Vertically / Crosswise`, `Remove Warp Split`), all 5 `Layer > Combine Shapes` boolean/merge operations, and `Select > Convert to Shape`, plus `shapes.combine` and `selection.convertToShape` APIs. Verified with Undo/Redo in `Wave1CoreTests` and `Wave1WorkflowTests`. [Development record](DEVLOG.md#dev-step-1022) · [Qualification](SOURCE_PUBLICATION_1033.md)
+
+## 2026-12-09 — Step 1021 — Implement Layer Matting, Image Trap, Edit Fade, Brightness/Contrast, and Layer Effect flattening
+
+Added 10 pending Layer, Image, Edit, and Script commands: `Layer > Matting` (`Remove Black Matte`, `Remove White Matte`, `Defringe…`, `Color Decontaminate…`), `Image > Trap…`, `Edit > Fade…` (`Shift+Cmd+F`), destructive & non-destructive `Brightness/Contrast…`, `File > Scripts > Flatten All Layer Effects`, and `Layer > Layer Style > Create Layer`, plus 6 Photato `/v1` APIs. Verified with Undo/Redo in `Wave1CoreTests`, `Wave1ImagingTests`, and `Wave1WorkflowTests`. [Development record](DEVLOG.md#dev-step-1021) · [Qualification](SOURCE_PUBLICATION_1033.md)
+
 ## 2026-12-08 — Step 1020 — Implement 17 Layer, Style, Edit, Selection, and View commands
 
 Added 17 pending Photoshop 2026 commands across the shared Swift engine, native menus, and Photato `/v1` Automation API: Delete Hidden Layers, Rasterize All Layers, Flatten All Masks, Hide/Show All Effects, Scale Effects, Toggle Last State (`Alt+Cmd+Z` / `F1`), Edit > Purge (`Undo`, `Clipboard`, `Histories`, `Video Cache`, `All`), Select > Grow and Select > Similar (across RGB8/RGB16/RGB32), and View commands (`200%`, `Fit Layer(s) on Screen`, `Print Size`, and non-destructive `Flip Horizontal` with mirrored pointer mapping). Reconciled 6 already-bound menu commands in the command ledger, moving 23 commands out of pending (494 partial, 163 pending of 657).
@@ -5399,11 +5453,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1020 -->
+<!-- current-status-step:1033 -->
 
-Build 1020 is published on `main` and `development` with **6,585 passed, 0 failed, and 16 skipped** across all 6,601 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Command coverage stands at 494 partial and 163 pending out of 657 commands; estimated desktop workflow parity is 57%.
+Build 1033 is published on `main` and `development` with **6,599 passed, 0 failed, and 16 skipped** across all 6,615 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Command coverage reaches **657 of 657 cataloged commands implemented (0 pending)** across desktop menus and 349 Photato `/v1` API commands; estimated desktop workflow parity is 75%.
 
-[Development record](DEVLOG.md#dev-step-1020) · [Qualification](SOURCE_PUBLICATION_1020.md)
+[Development record](DEVLOG.md#dev-step-1033) · [Qualification](SOURCE_PUBLICATION_1033.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6629,6 +6683,19 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-07 | 1018 | [Preserve imported gradients and RGB16 Smart Object pixels](DEVLOG.md#dev-step-1018) |
 | 2026-12-07 | 1019 | [Repair Shape Blur, Lighting Effects, and PhotoCraft imports](DEVLOG.md#dev-step-1019) |
 | 2026-12-08 | 1020 | [Implement 17 Layer, Style, Edit, Selection, and View commands](DEVLOG.md#dev-step-1020) |
+| 2026-12-09 | 1021 | [Implement Layer Matting, Image Trap, Edit Fade, Brightness/Contrast, and Layer Effect flattening](DEVLOG.md#dev-step-1021) |
+| 2026-12-09 | 1022 | [Implement Transform Again, Warp Splits, Combine Shapes, and Convert Selection to Shape](DEVLOG.md#dev-step-1022) |
+| 2026-12-09 | 1023 | [Implement View Extras, Show overlays, Snap To targets, and document Slices](DEVLOG.md#dev-step-1023) |
+| 2026-12-09 | 1024 | [Implement Pixel Aspect Ratio, 32-bit Preview, Pattern/Pixel Art Preview, and Color Blindness Proofing](DEVLOG.md#dev-step-1024) |
+| 2026-12-09 | 1025 | [Implement Window Arrange multi-document layouts, New Window, and Match View](DEVLOG.md#dev-step-1025) |
+| 2026-12-09 | 1026 | [Implement built-in Workspace presets, 9 floating utility panels, and Options/Tools toggles](DEVLOG.md#dev-step-1026) |
+| 2026-12-09 | 1027 | [Implement Type Anti-Alias modes, Font Preview Size, and Language Options](DEVLOG.md#dev-step-1027) |
+| 2026-12-09 | 1028 | [Implement Type Work Path, Convert to Shape, Missing Font resolution, Lorem Ipsum, and Default Type Styles](DEVLOG.md#dev-step-1028) |
+| 2026-12-09 | 1029 | [Implement all 11 Video Layer frame, footage, restore, reload, and rasterize commands](DEVLOG.md#dev-step-1029) |
+| 2026-12-09 | 1030 | [Implement Image Analysis measurement scale, quantitative logging, Ruler/Count tools, and Scale Markers](DEVLOG.md#dev-step-1030) |
+| 2026-12-09 | 1031 | [Implement unified 16-tab Photato Settings window and persistent preference store](DEVLOG.md#dev-step-1031) |
+| 2026-12-09 | 1032 | [Implement Edit Search palette, Check Spelling, Toolbar customization, and Preset Manager](DEVLOG.md#dev-step-1032) |
+| 2026-12-09 | 1033 | [Implement File Automate, Save for Web, Generate Image Assets, Import Notes/Device, and Scripts Browse — 0 pending commands](DEVLOG.md#dev-step-1033) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

@@ -1,25 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)
 
-## 2026-11-21 — Step 695 — Keep advanced Drop Shadows editable in PSD and PSB
-
-Drop Shadow contour corners, anti-aliasing, noise and knockout now work through the editor and the Adobe-compatible create-composite route. Supported shadows remain editable in PSD and PSB.
-
-A native editor test covers Preview, commit and Undo/Redo. The Photato style-patch and Adobe-compatible job tests preserve the contour and its corner flags. Owned 8-, 16- and 32-bit files reopen with their controls and Photato renders unchanged. An independent descriptor reader checked noise, knockout, anti-aliasing, local light, and all five contour points in six exports. The complete files match across all three builds tested. All 138 prior effect fixtures produced identical direct and imported-project output on both architectures.
-
-468 of 469 selected tests passed in arm64 Debug, optimized arm64 and Intel under Rosetta. The same strict original PhotoCraft effect fixture still fails with identical assertions. The two unrelated hard-coded Automation count expectations now use the shared catalog count. The checked-in Xcode project built in arm64 Debug with signing disabled. Both signed macOS 14+ preview slices opened offscreen. The changed controls were inspected offscreen in Light and Dark. The installed Photoshop instance timed out on a document query. Exact Adobe shadow opacity, curve interpolation, anti-aliasing and randomized noise output still need Adobe-authored reference measurements. Large-canvas advanced style processing and advanced interchange for other effects remain open.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-695) · [Details](../PhotoCraftSwift/docs/ADVANCED_DROP_SHADOW_695.md).
-
-## 2026-11-21 — Step 694 — Write layer styles by tile and reuse opacity checks
-
-Advanced layer effects write their final pixels by tile. Ordinary raster writes also reuse an opacity result owned by a single surface.
-
-Both tested wide oblique Pattern Overlay fits and the separate native Fit and soft-proof PNGs match build 693 byte for byte. The RGB8, RGB16 and RGB32 layer-style regression probe matched the previous build for all 138 cases in both direct rendering and imported-project rendering. The mapped-raster tests check that an edited copy and its original can certify opacity independently, and that tile writes reproduce scalar storage in each tested sample encoding and depth.
-
-462 of 465 selected tests passed in Apple Silicon Debug, optimized Apple Silicon and optimized Intel under Rosetta. The three inherited failures reproduced the same assertions: two outdated Automation count expectations and one strict original PhotoCraft effect fixture. All 27 additional Brush Dynamics and canvas diagnostics tests passed in Debug. The Xcode Debug build and both ad hoc signed macOS 14+ preview slices opened workspaces offscreen. The installed Photoshop instance timed out on a document query. The saved Photoshop Pattern Overlay reference still passes. Live Photoshop Fit sampling and physical editing cadence remain open.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-694) · [Details](../PhotoCraftSwift/docs/STYLE_PIXEL_WRITES_694.md).
-
 ## 2026-11-21 — Step 693 — Reuse prepared pattern samples across render patches
 
 Pattern Fill layers and Pattern Overlays share prepared source texels across patches of the same composition.
@@ -1517,5 +1497,53 @@ The current source passes 114 focused methods in Debug and each optimized archit
 - [503 — Review people before removal](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-503)
 
 [Source delivery, validation and remaining gaps](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_503.md). The standalone website and canonical historical-evidence pipeline remain separately pending.
+
+## Source update — 8 November2026
+
+Build500 passes its42 focused Debug tests and the same42 optimized tests on Apple Silicon and translated Intel. Actual sandboxed export, Cancel/history and normal Quit checks pass. This source snapshot includes the work through500; it does not establish full Photoshop parity or a full-suite pass.
+
+- [487 — Share the person-selection model](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-487)
+- [488 — Image styles and canvas size](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-488)
+- [489 — Native Remove tool](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-489)
+- [490 — Generated backgrounds](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-490)
+- [491 — Reference images for generation](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-491)
+- [492 — Reviewed edit plans](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-492)
+- [493 — Profile changes on large documents](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-493)
+- [494 — Directory durability](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-494)
+- [495 — Paged Warp](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-495)
+- [496 — PSD vector path semantics](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-496)
+- [497 — Untagged files and sandboxed copies](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-497)
+- [498 — Large colour-mode files](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-498)
+- [499 — Paths to Illustrator](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-499)
+- [500 — Repair native asset export](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-500)
+
+The detailed private attempt records remain retained. The canonical history-index and website refresh are still pending; [delivery details](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_500.md).
+
+# Photato development diary
+
+<!-- process-note:start -->
+## Source code and compatibility testing
+
+Photato is a native Swift image editor targeting Photoshop 2026 functionality. The open-source PhotoCraft Rust project provides inspiration and licensed implementation material. Photoshop 2026 defines the behavior we need to reproduce. Ported code keeps its MIT/Apache licensing and credits. We record the source and license of dependencies and test fixtures.
+
+For Photoshop compatibility, we use public Adobe documentation and Photoshop’s normal interface with our own test artwork. We record controls, defaults, shortcuts and results, and examine saved files. Some compatibility facts come from installed metadata and script definitions; Adobe’s script code is not incorporated into Photato.
+
+We port licensed PhotoCraft code where suitable and write independent Swift code for the editor, macOS interface and APIs. We have not decompiled or disassembled Photoshop executables, extracted proprietary algorithm code, or copied Adobe’s proprietary implementation into Photato.
+
+Tests compare results with the original Rust implementation, public file specifications and Photoshop-generated test files. They cover editing, previews, cancellation, undo/redo, saving and APIs. Byte-identical results are claimed only for tested cases. Mismatches and untested behavior remain in the record, along with source/build hashes, commands, failed attempts and repairs.
+
+This is independent implementation with black-box compatibility research. Research and implementation happen within the same project, so this is not a claim of formal clean-room separation. Observing behavior and examining saved files are part of the process; the diary does not claim that no reverse engineering of any kind occurred. The restriction on decompiling, disassembling or copying Photoshop’s proprietary implementation remains explicit.
+
+<!-- process-note:end -->
+
+**Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
+
+<!-- current-status:start -->
+<!-- current-status-step:1033 -->
+
+Build 1033 is published on `main` and `development` with **6,599 passed, 0 failed, and 16 skipped** across all 6,615 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Command coverage reaches **657 of 657 cataloged commands implemented (0 pending)** across desktop menus and 349 Photato `/v1` API commands; estimated desktop workflow parity is 75%.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1033) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
+<!-- current-status:end -->
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)

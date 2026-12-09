@@ -1,53 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## Source update — 8 November2026
-
-Build500 passes its42 focused Debug tests and the same42 optimized tests on Apple Silicon and translated Intel. Actual sandboxed export, Cancel/history and normal Quit checks pass. This source snapshot includes the work through500; it does not establish full Photoshop parity or a full-suite pass.
-
-- [487 — Share the person-selection model](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-487)
-- [488 — Image styles and canvas size](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-488)
-- [489 — Native Remove tool](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-489)
-- [490 — Generated backgrounds](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-490)
-- [491 — Reference images for generation](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-491)
-- [492 — Reviewed edit plans](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-492)
-- [493 — Profile changes on large documents](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-493)
-- [494 — Directory durability](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-494)
-- [495 — Paged Warp](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-495)
-- [496 — PSD vector path semantics](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-496)
-- [497 — Untagged files and sandboxed copies](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-497)
-- [498 — Large colour-mode files](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-498)
-- [499 — Paths to Illustrator](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-499)
-- [500 — Repair native asset export](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-500)
-
-The detailed private attempt records remain retained. The canonical history-index and website refresh are still pending; [delivery details](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_500.md).
-
-# Photato development diary
-
-<!-- process-note:start -->
-## Source code and compatibility testing
-
-Photato is a native Swift image editor targeting Photoshop 2026 functionality. The open-source PhotoCraft Rust project provides inspiration and licensed implementation material. Photoshop 2026 defines the behavior we need to reproduce. Ported code keeps its MIT/Apache licensing and credits. We record the source and license of dependencies and test fixtures.
-
-For Photoshop compatibility, we use public Adobe documentation and Photoshop’s normal interface with our own test artwork. We record controls, defaults, shortcuts and results, and examine saved files. Some compatibility facts come from installed metadata and script definitions; Adobe’s script code is not incorporated into Photato.
-
-We port licensed PhotoCraft code where suitable and write independent Swift code for the editor, macOS interface and APIs. We have not decompiled or disassembled Photoshop executables, extracted proprietary algorithm code, or copied Adobe’s proprietary implementation into Photato.
-
-Tests compare results with the original Rust implementation, public file specifications and Photoshop-generated test files. They cover editing, previews, cancellation, undo/redo, saving and APIs. Byte-identical results are claimed only for tested cases. Mismatches and untested behavior remain in the record, along with source/build hashes, commands, failed attempts and repairs.
-
-This is independent implementation with black-box compatibility research. Research and implementation happen within the same project, so this is not a claim of formal clean-room separation. Observing behavior and examining saved files are part of the process; the diary does not claim that no reverse engineering of any kind occurred. The restriction on decompiling, disassembling or copying Photoshop’s proprietary implementation remains explicit.
-
-<!-- process-note:end -->
-
-**Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
-
-<!-- current-status:start -->
-<!-- current-status-step:1020 -->
-
-Build 1020 is published on `main` and `development` with **6,585 passed, 0 failed, and 16 skipped** across all 6,601 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Command coverage stands at 494 partial and 163 pending out of 657 commands; estimated desktop workflow parity is 57%.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1020) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1020.md)
-<!-- current-status:end -->
-
 ## The brief and the decisions that shaped the project
 
 The original brief was to inspect PhotoCraft, plan the port, implement it module by module, and test each module. The target became Photoshop 2026 functionality in a fully native Swift application for macOS 14 and later, with a universal application for Apple Silicon and Intel. Optional Apple AI belongs behind platform and availability checks. The maintainer clarified at step335 that Rust is a source of inspiration, not a required first parity milestone. Missing Photoshop workflows determine the work, regardless of whether Rust implements them.
@@ -1271,5 +1223,18 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-07 | 1018 | [Preserve imported gradients and RGB16 Smart Object pixels](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1018) |
 | 2026-12-07 | 1019 | [Repair Shape Blur, Lighting Effects, and PhotoCraft imports](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1019) |
 | 2026-12-08 | 1020 | [Implement 17 Layer, Style, Edit, Selection, and View commands](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1020) |
+| 2026-12-09 | 1021 | [Implement Layer Matting, Image Trap, Edit Fade, Brightness/Contrast, and Layer Effect flattening](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1021) |
+| 2026-12-09 | 1022 | [Implement Transform Again, Warp Splits, Combine Shapes, and Convert Selection to Shape](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1022) |
+| 2026-12-09 | 1023 | [Implement View Extras, Show overlays, Snap To targets, and document Slices](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1023) |
+| 2026-12-09 | 1024 | [Implement Pixel Aspect Ratio, 32-bit Preview, Pattern/Pixel Art Preview, and Color Blindness Proofing](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1024) |
+| 2026-12-09 | 1025 | [Implement Window Arrange multi-document layouts, New Window, and Match View](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1025) |
+| 2026-12-09 | 1026 | [Implement built-in Workspace presets, 9 floating utility panels, and Options/Tools toggles](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1026) |
+| 2026-12-09 | 1027 | [Implement Type Anti-Alias modes, Font Preview Size, and Language Options](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1027) |
+| 2026-12-09 | 1028 | [Implement Type Work Path, Convert to Shape, Missing Font resolution, Lorem Ipsum, and Default Type Styles](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1028) |
+| 2026-12-09 | 1029 | [Implement all 11 Video Layer frame, footage, restore, reload, and rasterize commands](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1029) |
+| 2026-12-09 | 1030 | [Implement Image Analysis measurement scale, quantitative logging, Ruler/Count tools, and Scale Markers](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1030) |
+| 2026-12-09 | 1031 | [Implement unified 16-tab Photato Settings window and persistent preference store](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1031) |
+| 2026-12-09 | 1032 | [Implement Edit Search palette, Check Spelling, Toolbar customization, and Preset Manager](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1032) |
+| 2026-12-09 | 1033 | [Implement File Automate, Save for Web, Generate Image Assets, Import Notes/Device, and Scripts Browse — 0 pending commands](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1033) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

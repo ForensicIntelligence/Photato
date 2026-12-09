@@ -240,7 +240,27 @@ struct CanvasRenderRequest: Sendable {
   }
   var showRulers = false
   var canvasFlippedHorizontal = false
+  var canvasRotationDegrees: Double = 0
+  var viewOverlays = ViewOverlayOptions()
+  var snapToOptions = SnapToOptions()
+  var documentSlices: [DocumentSlice] = []
+  var slicesLocked = false
+  var pixelAspectRatioPreset: PixelAspectRatioPreset = .square
+  var pixelAspectRatioFactor: Double = 1.0
+  var pixelAspectRatioCorrection = false
+  var customPixelAspectRatios: [CustomPixelAspectRatio] = []
+  var thirtyTwoBitPreview = ThirtyTwoBitPreviewOptions()
+  var patternPreview = false
+  var pixelArtPreview = false
+  var documentNotes: [DocumentNote] = []
+  var countMarkers: [CountMarker] = []
+  var measurementScale = MeasurementScale()
+  var measurementDataPoints = MeasurementDataPoints()
+  var measurementLog: [MeasurementRecord] = []
+  var hoverDocumentPoint: CGPoint?
+  var hoverSampledPixel: Pixel?
   var lastHistoryActionWasUndo = false
+  var lastTransformDelta: (Transform2D, Resampling)?
   var autoSelect = true
   var lastPixelStroke=PixelPaintSettings()
   var lastPixelFill=PixelPaintSettings()

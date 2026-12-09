@@ -28,6 +28,10 @@ import AppKit
     case #selector(selectEssentialsWorkspace):
       item.state = library.activeName == "Essentials" ? .on : .off
       return available
+    case #selector(selectBuiltInWorkspace(_:)):
+      let title = item.title
+      item.state = library.activeName == title ? .on : .off
+      return available
     case #selector(selectSavedWorkspace(_:)):
       guard let name = item.representedObject as? String else { return false }
       item.state = name == library.activeName ? .on : .off
@@ -66,6 +70,22 @@ import AppKit
       var settings = preferences.settings
       settings.selectedSetID = nil
       try preferences.replace(settings)
+    }
+  }
+
+  @objc func selectBuiltInWorkspace(_ item: NSMenuItem) {
+    let preset = item.title
+    guard WorkspaceState.builtInPresetNames.contains(preset) else { return }
+    performWorkspaceChange { library in
+      try library.select(preset)
+    }
+    if preset == "Motion" {
+      store?.timelineVisible = true
+    } else if preset == "Pixel Art" {
+      store?.pixelArtPreview = true
+      store?.viewOverlays.pixelGrid = true
+    } else if preset == "Photography" {
+      showHistogramPanel()
     }
   }
 

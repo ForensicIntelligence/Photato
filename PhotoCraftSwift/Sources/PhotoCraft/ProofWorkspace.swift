@@ -58,6 +58,8 @@ extension AppDelegate {
     case "Proof Colors": settings.enabled.toggle()
     case "Gamut Warning": settings.gamutWarning.toggle()
     case "Legacy Macintosh RGB (Gamma 1.8)": settings = settings.selectingLegacyMacintosh(preserveNumbers: store.document.colorMode == .rgb)
+    case "Color Blindness - Protanopia-type": settings = settings.selectingColorBlindness(.protanopia)
+    case "Color Blindness - Deuteranopia-type": settings = settings.selectingColorBlindness(.deuteranopia)
     case "Internet Standard RGB (sRGB)":
       settings.device = .sRGB; settings.profile = nil; settings.profileName = "sRGB"; settings.plate = .composite; settings.preserveNumbers = true; settings.enabled = true
     case "Monitor RGB":
@@ -78,6 +80,8 @@ extension AppDelegate {
     case "Proof Colors": checked = settings.enabled
     case "Gamut Warning": checked = settings.gamutWarning
     case "Legacy Macintosh RGB (Gamma 1.8)": checked = settings.device == .legacyMacintoshRGB
+    case "Color Blindness - Protanopia-type": checked = settings.device == .protanopia
+    case "Color Blindness - Deuteranopia-type": checked = settings.device == .deuteranopia
     case "Internet Standard RGB (sRGB)": checked = settings.device == .sRGB
     case "Monitor RGB": checked = settings.device == .custom && settings.profileName == "Monitor RGB"
     default: checked = Self.proofMenus[item.title].map { settings.device == .workingCMYK && settings.plate == $0 } ?? false
@@ -111,6 +115,8 @@ struct ProofSheet: View {
             store.previewProof()
           })) { Text("Working CMYK").tag(ProofSettings.Device.workingCMYK); Text("sRGB").tag(ProofSettings.Device.sRGB)
             Text("Apple RGB (Gamma 1.8)").tag(ProofSettings.Device.legacyMacintoshRGB)
+            Text("Color Blindness - Protanopia-type").tag(ProofSettings.Device.protanopia)
+            Text("Color Blindness - Deuteranopia-type").tag(ProofSettings.Device.deuteranopia)
             if model.settings.device == .custom, model.settings.profile != nil { Text(model.settings.profileName).tag(ProofSettings.Device.custom) }
           }
           Button("Choose ICC Profile…", action: chooseProfile)

@@ -352,6 +352,7 @@ extension EditorStore {
     "Filter > Filter Gallery…": .filterGallery,
     "Filter > Adaptive Wide Angle…": .adaptiveWideAngle,
     "Filter > Lens Correction…": .lensCorrection,
+    "File > Automate > Lens Correction…": .lensCorrection,
     "Filter > Blur Gallery > Field Blur…": .blurGallery,
     "Filter > Blur Gallery > Iris Blur…": .blurGallery,
     "Filter > Blur Gallery > Tilt-Shift…": .blurGallery,

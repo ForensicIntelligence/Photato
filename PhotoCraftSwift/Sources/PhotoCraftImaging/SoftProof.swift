@@ -6,7 +6,9 @@ import PhotoCraftCore
 
 /// View settings only: never serialized into document pixels or edit history.
 public struct ProofSettings: Codable, Equatable, Sendable {
-  public enum Device: String, Codable, CaseIterable, Sendable { case workingCMYK, sRGB, custom, legacyMacintoshRGB }
+  public enum Device: String, Codable, CaseIterable, Sendable {
+    case workingCMYK, sRGB, custom, legacyMacintoshRGB, protanopia, deuteranopia
+  }
   public enum Plate: String, Codable, CaseIterable, Sendable { case composite, cyan, magenta, yellow, black, cmy }
   public var enabled = false
   public var gamutWarning = false
@@ -24,8 +26,32 @@ public struct ProofSettings: Codable, Equatable, Sendable {
   public var gamutThreshold: Float = 4
   public init() {}
   public var active: Bool { enabled || gamutWarning }
-  public var gamutWarningAvailable: Bool { device != .legacyMacintoshRGB }
-  public var displayName: String { device == .legacyMacintoshRGB ? "Macintosh" : device == .workingCMYK && profile == nil ? "Generic CMYK" : device == .sRGB ? "sRGB" : profileName }
+  public var gamutWarningAvailable: Bool {
+    device != .legacyMacintoshRGB && device != .protanopia && device != .deuteranopia
+  }
+  public var displayName: String {
+    switch device {
+    case .legacyMacintoshRGB: "Macintosh"
+    case .protanopia: "Protanopia-type"
+    case .deuteranopia: "Deuteranopia-type"
+    case .workingCMYK where profile == nil: "Generic CMYK"
+    case .sRGB: "sRGB"
+    default: profileName
+    }
+  }
+  public func selectingColorBlindness(_ kind: Device) -> Self {
+    var result = self
+    result.device = kind
+    result.profile = nil
+    result.profileName = kind == .protanopia ? "Color Blindness - Protanopia-type" : "Color Blindness - Deuteranopia-type"
+    result.enabled = true
+    result.gamutWarning = false
+    result.plate = .composite
+    result.preserveNumbers = false
+    result.simulatePaper = false
+    result.simulateBlack = false
+    return result
+  }
   /// Factory preset observed in Photoshop 2026; independent of edit history.
   public func selectingLegacyMacintosh(preserveNumbers: Bool = true) -> Self {
     var result = self
@@ -40,7 +66,7 @@ public struct ProofSettings: Codable, Equatable, Sendable {
     case .workingCMYK:
       if let profile { try NativeModeProfile.validate(profile, mode: .cmyk, depth: .u16); return profile }
       return try NativeModeProfile.standard(.cmyk, depth: .u16)
-    case .sRGB: return try NativeModeProfile.standard(.rgb, depth: .u16)
+    case .sRGB, .protanopia, .deuteranopia: return try NativeModeProfile.standard(.rgb, depth: .u16)
     case .legacyMacintoshRGB: return try NativeModeProfile.appleRGB()
     case .custom:
       guard let profile else { throw CraftError.invalid("Choose a proof profile.") }; return profile
@@ -57,7 +83,7 @@ public struct ProofSettings: Codable, Equatable, Sendable {
       [warningColor.r, warningColor.g, warningColor.b, warningOpacity].allSatisfy({ (0...1).contains($0) }),
       gamutThreshold.isFinite, (0.01...100).contains(gamutThreshold) else { throw CraftError.invalid("Invalid proof or gamut-warning settings.") }
     guard gamutWarningAvailable || !gamutWarning else { throw CraftError.invalid("Gamut Warning is unavailable for the legacy Macintosh proof preset.") }
-    if device == .legacyMacintoshRGB, profile != nil { throw CraftError.invalid("The built-in Apple RGB profile cannot be replaced. Choose a custom proof profile instead.") }
+    if (device == .legacyMacintoshRGB || device == .protanopia || device == .deuteranopia), profile != nil { throw CraftError.invalid("The built-in proof profile cannot be replaced. Choose a custom proof profile instead.") }
     if let profile { _ = try Self.mode(of: profile) }
     let mode = try Self.mode(of: resolvedProfile())
     guard plate == .composite || mode == .cmyk else { throw CraftError.invalid("Ink plate proofing requires a CMYK profile.") }
@@ -183,6 +209,9 @@ public enum SoftProof {
       for x in 0..<document.width {
         let alpha = original.pixel(x: x, y: y).a
         var p = Pixel(unit(display[x * 3]), unit(display[x * 3 + 1]), unit(display[x * 3 + 2]), alpha)
+        if settings.enabled, settings.device == .protanopia || settings.device == .deuteranopia {
+          p = Self.simulateColorBlindness(p, protanopia: settings.device == .protanopia)
+        }
         if settings.enabled, let plateIndex { let v = 1 - unit(device[x * proofCount + plateIndex]); p = Pixel(v, v, v, alpha) }
         if settings.gamutWarning, warnings[x], alpha > 0 {
           let a = settings.warningOpacity, c = settings.warningColor
@@ -205,5 +234,32 @@ public enum SoftProof {
     }
     let pixels=try surface(document,composite:composite,settings:settings)
     return try RasterIO.displayImage(request?.reducing(pixels) ?? pixels)
+  }
+
+  /// Viénot, Brettel & Mollon (1999) dichromacy simulation in linear sRGB space.
+  public static func simulateColorBlindness(_ pixel: Pixel, protanopia: Bool) -> Pixel {
+    let lr = SRGBTransfer.linear(unit(pixel.r))
+    let lg = SRGBTransfer.linear(unit(pixel.g))
+    let lb = SRGBTransfer.linear(unit(pixel.b))
+    let sr: Float
+    let sg: Float
+    let sb: Float
+    if protanopia {
+      // Protanopia (L-cone deficiency) projection matrix in linear sRGB
+      sr = 0.152286 * lr + 1.052583 * lg - 0.204868 * lb
+      sg = 0.114503 * lr + 0.786281 * lg + 0.099216 * lb
+      sb = -0.003882 * lr - 0.048116 * lg + 1.051998 * lb
+    } else {
+      // Deuteranopia (M-cone deficiency) projection matrix in linear sRGB
+      sr = 0.367322 * lr + 0.860646 * lg - 0.227968 * lb
+      sg = 0.280085 * lr + 0.672501 * lg + 0.047413 * lb
+      sb = -0.011820 * lr + 0.042940 * lg + 0.968881 * lb
+    }
+    return Pixel(
+      SRGBTransfer.encoded(unit(sr)),
+      SRGBTransfer.encoded(unit(sg)),
+      SRGBTransfer.encoded(unit(sb)),
+      pixel.a
+    )
   }
 }

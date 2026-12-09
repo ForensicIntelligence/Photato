@@ -1378,7 +1378,100 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1018 | 2026-12-07 | [Preserve imported gradients and RGB16 Smart Object pixels](#dev-step-1018) |
 | 1019 | 2026-12-07 | [Repair Shape Blur, Lighting Effects, and PhotoCraft imports](#dev-step-1019) |
 | 1020 | 2026-12-08 | [Implement 17 Layer, Style, Edit, Selection, and View commands](#dev-step-1020) |
+| 1021 | 2026-12-09 | [Implement Layer Matting, Image Trap, Edit Fade, Brightness/Contrast, and Layer Effect flattening](#dev-step-1021) |
+| 1022 | 2026-12-09 | [Implement Transform Again, Warp Splits, Combine Shapes, and Convert Selection to Shape](#dev-step-1022) |
+| 1023 | 2026-12-09 | [Implement View Extras, Show overlays, Snap To targets, and document Slices](#dev-step-1023) |
+| 1024 | 2026-12-09 | [Implement Pixel Aspect Ratio, 32-bit Preview, Pattern/Pixel Art Preview, and Color Blindness Proofing](#dev-step-1024) |
+| 1025 | 2026-12-09 | [Implement Window Arrange multi-document layouts, New Window, and Match View](#dev-step-1025) |
+| 1026 | 2026-12-09 | [Implement built-in Workspace presets, 9 floating utility panels, and Options/Tools toggles](#dev-step-1026) |
+| 1027 | 2026-12-09 | [Implement Type Anti-Alias modes, Font Preview Size, and Language Options](#dev-step-1027) |
+| 1028 | 2026-12-09 | [Implement Type Work Path, Convert to Shape, Missing Font resolution, Lorem Ipsum, and Default Type Styles](#dev-step-1028) |
+| 1029 | 2026-12-09 | [Implement all 11 Video Layer frame, footage, restore, reload, and rasterize commands](#dev-step-1029) |
+| 1030 | 2026-12-09 | [Implement Image Analysis measurement scale, quantitative logging, Ruler/Count tools, and Scale Markers](#dev-step-1030) |
+| 1031 | 2026-12-09 | [Implement unified 16-tab Photato Settings window and persistent preference store](#dev-step-1031) |
+| 1032 | 2026-12-09 | [Implement Edit Search palette, Check Spelling, Toolbar customization, and Preset Manager](#dev-step-1032) |
+| 1033 | 2026-12-09 | [Implement File Automate, Save for Web, Generate Image Assets, Import Notes/Device, and Scripts Browse — 0 pending commands](#dev-step-1033) |
 <!-- history-index:end -->
+
+<a id="dev-step-1033"></a>
+
+## 2026-12-09 — Step 1033 — Implement File Automate, Save for Web, Generate Image Assets, Import Notes/Device, and Scripts Browse — 0 pending commands
+
+Completed the final 8 pending Photoshop 2026 commands in COMMAND_PARITY.csv, bringing Photato to **657 of 657 cataloged commands implemented (0 pending)** and **349** Photato `/v1` Automation API commands. Wave5AnalysisFileEngine.swift and Wave5AnalysisSettingsFileControls.swift implement File > Automate > Create Droplet (portable JSON `DropletRecipe`), File > Automate > Conditional Mode Change (via shared `DocumentModeInput`), File > Automate > Lens Correction (wired to shared `LensCorrectionWorkspace`), File > Export > Save for Web (`Alt+Shift+Cmd+S` via live PNG/JPG/GIF `ImageAssetExport`), `ImageAssetsGenerator` (Photoshop Generator layer-name syntax parsing and layer asset export plus `generate.imageAssets` API), File > Import > Notes (`DocumentNotesIO` plus `notes.import` API), File > Import > Images from Device (macOS Image Capture status handler noting WIA is Windows-only), and File > Scripts > Browse (`ActionLibraryFile` runner).
+
+The complete optimized Apple Silicon regression executed all **6,615** cases: **6,599 passed, 0 failed, 16 skipped, 0 missing, and 0 interruptions** in 682.4 seconds. The Universal build 1033 archive (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signature verification and offscreen workspace launches on Apple Silicon and under Rosetta. Both `development` and `main` carry build 1033. Estimated desktop workflow parity rises to 75% while full pixel-level Photoshop 2026 acceptance remains an ongoing qualification target. [Qualification](SOURCE_PUBLICATION_1033.md)
+
+<a id="dev-step-1032"></a>
+
+## 2026-12-09 — Step 1032 — Implement Edit Search palette, Check Spelling, Toolbar customization, and Preset Manager
+
+Implemented 6 pending Edit and Preset commands in Wave5AnalysisSettingsFileControls.swift: Edit > Search (`Cmd+F`) opening a live searchable palette across menu commands and document layers with direct dispatch/selection; Edit > Check Spelling using macOS `NSSpellChecker` with interactive replacement and atomic Undo; Edit > Toolbar (`ToolbarCustomizationView` persisted via `UserDefaults` with Restore Defaults); and Edit > Presets > Preset Manager, Migrate Presets, and Export/Import Presets (`PresetExportBundle` JSON archive export/import). Verified in Wave45WorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1033.md)
+
+<a id="dev-step-1031"></a>
+
+## 2026-12-09 — Step 1031 — Implement unified 16-tab Photato Settings window and persistent preference store
+
+Implemented all 16 pending preference commands (`Photato > Settings… > Interface…`, `Workspace…`, `Tools…`, `History…`, `Export…`, `Performance…`, `Scratch Disks…`, `Cursors…`, `Transparency & Gamut…`, `Units & Rulers…`, `Guides, Grid & Slices…`, `Plugins…`, `Type…`, `Enhanced Controls…`, plus `AI Integrations` and `Raw Defaults`) via `PhotatoSettingsStore` and `PhotatoSettingsView` in Wave5AnalysisSettingsFileControls.swift plus `settings.configure` on the Photato `/v1` API. Each Settings menu item opens the unified multi-tab window directly to its corresponding tab with persistence and Reset Defaults. Verified in Wave45WorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1033.md)
+
+<a id="dev-step-1030"></a>
+
+## 2026-12-09 — Step 1030 — Implement Image Analysis measurement scale, quantitative logging, Ruler/Count tools, and Scale Markers
+
+Implemented all 6 pending Image > Analysis commands in Wave5AnalysisFileEngine.swift and Wave5AnalysisSettingsFileControls.swift: Set Measurement Scale (Default / Custom), Select Data Points, Record Measurements (`Shift+Cmd+M` computing area, perimeter, width/height, count, min/max/mean gray, and integrated density into the Measurement Log with CSV export), Ruler Tool and Count Tool selection, and Place Scale Marker (rendering calibrated scale-bar and unit label overlay layers in one Undo step), plus `analysis.measure` and `analysis.scaleMarker` API commands. Verified in Wave45ImagingTests.swift and Wave45WorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1033.md)
+
+<a id="dev-step-1029"></a>
+
+## 2026-12-09 — Step 1029 — Implement all 11 Video Layer frame, footage, restore, reload, and rasterize commands
+
+Implemented all 11 pending Video Layer commands in VideoLayerOperations.swift and Wave4TypeVideoControls.swift across both sparse and sampled `VideoFrames`: Insert Blank Frame, Duplicate Frame, Delete Frame, Replace Footage, Interpret Footage (1–240 fps), Show Altered Video toggle, Restore Frame, Restore All Frames, Reload Frame, and Video Layer Rasterize (`Layer > Video Layers > Rasterize` and `Layer > Rasterize > Video`), plus `video.frameOp` on the Photato `/v1` API. Verified with Undo/Redo in Wave45CoreTests.swift and Wave45WorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1033.md)
+
+<a id="dev-step-1028"></a>
+
+## 2026-12-09 — Step 1028 — Implement Type Work Path, Convert to Shape, Missing Font resolution, Lorem Ipsum, and Default Type Styles
+
+Implemented 8 pending Typography commands in TypeOutlineEngine.swift and Wave4TypeVideoControls.swift: Type > Create Work Path (CoreText `CTFontCreatePathForGlyph` outline extraction into the document Work Path), Type > Convert to Shape (glyph outlines into an editable `ShapeDefinition` layer), Type > Update All Text Layers, Manage/Replace All Missing Fonts (`NSFontManager` detection and fallback substitution), Type > Paste Lorem Ipsum, and Load/Save Default Type Styles, plus 5 Photato `/v1` API commands (`type.createWorkPath`, `type.convertToShape`, `type.updateAll`, `type.resolveMissingFonts`, `type.pasteLoremIpsum`). Verified with Undo/Redo in Wave45ImagingTests.swift and Wave45WorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1033.md)
+
+<a id="dev-step-1027"></a>
+
+## 2026-12-09 — Step 1027 — Implement Type Anti-Alias modes, Font Preview Size, and Language Options
+
+Implemented 15 pending Typography preference and rendering-mode commands in TypeOutlineEngine.swift and Wave4TypeVideoControls.swift: all Type > Anti-Alias modes (`None`, `Sharp`, `Crisp`, `Strong`, `Smooth`, `Mac LCD` / `windowsLCD`, `Mac` / `windows`) wired onto `TextTypography.antialiasMode` with atomic Undo and `type.antiAlias` API; all Type > Font Preview Size choices (`None`, `Small`, `Medium`, `Large`, `Extra Large`, `Huge`); and Type > Language Options (`Default Features`, `East Asian Features`, `Middle Eastern Features`, `Middle Eastern & South Asian Composer`). Verified in Wave45ImagingTests.swift and Wave45WorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1033.md)
+
+<a id="dev-step-1026"></a>
+
+## 2026-12-09 — Step 1026 — Implement built-in Workspace presets, 9 floating utility panels, and Options/Tools toggles
+
+Implemented 18 pending Workspace and Window Panel commands in SavedWorkspaces.swift, WorkspaceMenus.swift, and Wave3ArrangeWorkspacePanels.swift: built-in workspace presets (`Photography`, `Painting`, `Graphic and Web`, `Motion`, and `Pixel Art` without polluting `customNames`), 9 live floating utility panels (`Histogram`, `Info` (`F8`), `Navigator`, `Notes`, `Measurement Log`, `Character Styles`, `Paragraph Styles`, `Tool Presets`, and `Modifier Keys`, plus `Type > Panels` links), and `Window > Options` / `Window > Tools` bar toggles with `workspace.preset` and `window.panel` API commands. Verified in Wave23WorkflowTests.swift and SavedWorkspaceTests.swift. [Qualification](SOURCE_PUBLICATION_1033.md)
+
+<a id="dev-step-1025"></a>
+
+## 2026-12-09 — Step 1025 — Implement Window Arrange multi-document layouts, New Window, and Match View
+
+Implemented all 16 pending `Window > Arrange` commands in Wave3ArrangeWorkspacePanels.swift: deterministic multi-document tiling and cascading (`Tile All Vertically`, `Tile All Horizontally`, `2-up Horizontal`, `2-up Vertical`, `3-up Horizontal`, `3-up Vertical`, `3-up Stacked`, `4-up`, `6-up`, `Cascade`, `Tile`), `New Window` companion view creation, and `Match Zoom`, `Match Location`, `Match Rotation`, and `Match All` view synchronization across open documents, plus `window.arrange` and `window.matchView` API commands. Verified in Wave23WorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1033.md)
+
+<a id="dev-step-1024"></a>
+
+## 2026-12-09 — Step 1024 — Implement Pixel Aspect Ratio, 32-bit Preview, Pattern/Pixel Art Preview, and Color Blindness Proofing
+
+Implemented 15 pending View display and proofing commands in ViewDisplayOptions.swift, SoftProof.swift, ProofWorkspace.swift, CanvasView.swift, and Wave2ViewControls.swift: all 9 Pixel Aspect Ratio presets plus Custom/Delete/Reset and non-destructive Pixel Aspect Ratio Correction; 32-bit Preview Options (display exposure/gamma); Pattern Preview tiled wrap-around canvas preview; Pixel Art Preview nearest-neighbor sampling; and linear-sRGB Viénot-Brettel Protanopia and Deuteranopia color-blindness soft proofing across contiguous and paged documents, plus `view.pixelAspectRatio`, `view.thirtyTwoBitPreview`, and `view.previewMode` API commands. Verified in Wave23ImagingTests.swift and Wave23WorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1033.md)
+
+<a id="dev-step-1023"></a>
+
+## 2026-12-09 — Step 1023 — Implement View Extras, Show overlays, Snap To targets, and document Slices
+
+Implemented 23 pending View overlay, snapping, and slicing commands in ViewDisplayOptions.swift, Wave2ViewControls.swift, and CanvasView.swift: `View > Extras` (`Cmd+H`), all `View > Show` overlays (`Layer Edges`, `Selection Edges`, `Target Path`, `Grid`, `Count`, `Smart Guides`, `Slices`, `Notes`, `Pixel Grid`, `Brush Preview`, `Mesh`, `Edit Pins`, `All`, `None`, `Show Extras Options…`), `View > Snap To` targets (`Grid`, `Layers`, `Slices`, `Document Bounds`, `All`, `None`), and document slicing (`Layer > New Layer Based Slice`, `View > Lock Slices`, `View > Clear Slices`), plus `view.overlays`, `view.snapTo`, and `slices.manage` API commands. Verified in Wave23WorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1033.md)
+
+<a id="dev-step-1022"></a>
+
+## 2026-12-09 — Step 1022 — Implement Transform Again, Warp Splits, Combine Shapes, and Convert Selection to Shape
+
+Implemented 11 pending Transform and Shape commands in ShapeCombine.swift, TransformEditing.swift, and Wave1CommandControls.swift: `Edit > Transform > Again` (`Shift+Cmd+T`) replaying the last committed Free Transform delta, `Edit > Transform > Split Warp Horizontally / Vertically / Crosswise / Remove Warp Split` wired to `WarpWorkspace`, all 5 `Layer > Combine Shapes` boolean/merge operations (`Unite`, `Subtract Front`, `Intersect`, `Exclude`, `Merge Shape Components`), and `Select > Convert to Shape`, plus `shapes.combine` and `selection.convertToShape` API commands. Verified with Undo/Redo in Wave1CoreTests.swift and Wave1WorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1033.md)
+
+<a id="dev-step-1021"></a>
+
+## 2026-12-09 — Step 1021 — Implement Layer Matting, Image Trap, Edit Fade, Brightness/Contrast, and Layer Effect flattening
+
+Implemented 10 pending Layer, Image, Edit, and Script commands in LayerMatting.swift, LayerEffectsFlatten.swift, and Wave1CommandControls.swift: `Layer > Matting` (`Remove Black Matte`, `Remove White Matte`, `Defringe…`, `Color Decontaminate…`), `Image > Trap…`, `Edit > Fade…` (`Shift+Cmd+F` blending over the prior undo state at chosen opacity and BlendMode), destructive `Image > Adjustments > Brightness/Contrast…`, non-destructive `Layer > New Adjustment Layer > Brightness/Contrast…`, `File > Scripts > Flatten All Layer Effects`, and `Layer > Layer Style > Create Layer`, plus 6 Photato `/v1` API commands (`layer.matting`, `image.trap`, `edit.fade`, `layer.brightnessContrast`, `layers.flattenAllEffects`, `layerStyle.createLayers`). Verified with Undo/Redo in Wave1CoreTests.swift, Wave1ImagingTests.swift, and Wave1WorkflowTests.swift. [Qualification](SOURCE_PUBLICATION_1033.md)
 
 <a id="dev-step-1020"></a>
 

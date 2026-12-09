@@ -66,6 +66,19 @@ import SwiftUI
   var saveFormatsWindow: SaveDialogFormatsWindowController?
   var openRouterSettingsWindow: NSWindowController?
   var colorSettingsWindow: ColorSettingsWindowController?
+  var histogramWindow: NSWindowController?
+  var infoWindow: NSWindowController?
+  var navigatorWindow: NSWindowController?
+  var notesWindow: NSWindowController?
+  var measurementLogWindow: NSWindowController?
+  var characterStylesWindow: NSWindowController?
+  var paragraphStylesWindow: NSWindowController?
+  var toolPresetsWindow: NSWindowController?
+  var modifierKeysWindow: NSWindowController?
+  var unifiedSettingsWindow: NSWindowController?
+  var searchPaletteWindow: NSWindowController?
+  var toolbarEditorWindow: NSWindowController?
+  var presetManagerWindow: NSWindowController?
   private(set) lazy var automation = AutomationService(controller: controller)
   var documentWindowMenu: NSMenu?
   var workspaceMenu: NSMenu?
@@ -206,6 +219,11 @@ import SwiftUI
     if item.action == #selector(arrangeLayerStack(_:)) { return LayerStackOperation.allCases.first(where: { $0.title == item.title }).map { store?.canArrangeLayerStack($0) == true } ?? false }
     if item.action == #selector(deleteEmptyLayers) { return store?.canDeleteEmptyLayers == true }
     if let result = validateCommandDeltaMenu(item) { return result }
+    if let result = validateWave1Menu(item) { return result }
+    if let result = validateWave2Menu(item) { return result }
+    if let result = validateWave3Menu(item) { return result }
+    if let result = validateWave4Menu(item) { return result }
+    if let result = validateWave5Menu(item) { return result }
     if item.action == #selector(exportLayersToFiles) { return store?.canExportLayerFiles == true }
     if item.action == #selector(exportPathsToIllustrator) { return canPresentIllustratorPathExport }
     if [#selector(export), #selector(exportLayerAssets), #selector(quickExportAssets), #selector(quickExportLayerAssets), #selector(exportPreferences)].contains(item.action) {

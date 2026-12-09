@@ -223,7 +223,8 @@ final class SavedWorkspaceTests: XCTestCase {
       XCTAssertEqual(library.activeName, "Retouch")
       XCTAssertEqual(
         menu.item(withTitle: "Lock Workspace")?.action, #selector(AppDelegate.lockWorkspace))
-      XCTAssertNil(menu.item(withTitle: "Photography")?.action)
+      XCTAssertEqual(
+        menu.item(withTitle: "Photography")?.action, #selector(AppDelegate.selectBuiltInWorkspace(_:)))
     }
   }
 

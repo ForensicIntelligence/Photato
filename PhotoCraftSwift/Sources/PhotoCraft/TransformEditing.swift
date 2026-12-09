@@ -291,6 +291,7 @@ extension EditorStore {
       transformDraft = nil; clearContentAwareScale(); performGeometry(.contentAwareScale(edit)); return
     }
     transformDraft = nil
+    lastTransformDelta = (draft.delta, draft.interpolation)
     performGeometry(.transform(draft.layerID, draft.delta, draft.interpolation))
   }
   var previewDocument: CraftDocument {

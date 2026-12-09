@@ -1,14 +1,14 @@
 # Photato developer handoff
 
-Updated December 8, 2026
+Updated December 9, 2026
 
 This is the starting point for a developer taking over Photato. It explains what runs today, where changes belong, how we compare the application with Photoshop 2026, and how to decide whether a result is ready to publish.
 
 ## Start here
 
 - **Product.** Photato is a free and open-source native Swift image editor for macOS 14 and later. The same source builds for Apple Silicon and Intel. Local AI features have their own hardware, OS, model, and entitlement requirements.
-- **Public baseline.** Build **1020** is published on `main` and `development` with a verified Universal (`arm64` + `x86_64`, macOS 14.0+) archive. The README’s **57%** is a desktop workflow estimate (494 partial and 163 pending out of 657 commands). Use the command and output ledgers when assessing an individual workflow. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1020.md) · [Public diary](https://forensicintelligence.ca/photato/diary.html)
-- **Current verification checkpoint.** Build 1020 passed **6,585 of 6,601** optimized Apple Silicon tests with **0 failures, 16 skips, and 0 missing** (0 crashes/interruptions), adding 17 pending Photoshop 2026 commands across Core/Imaging, desktop menus, and the Photato `/v1` API. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1020.md)
+- **Public baseline.** Build **1033** is published on `main` and `development` with a verified Universal (`arm64` + `x86_64`, macOS 14.0+) archive. The README’s **75%** is a desktop workflow estimate (**657 partial and 0 pending out of 657 cataloged commands**, with 349 Photato `/v1` Automation API commands). Use the command and output ledgers when assessing an individual workflow. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md) · [Public diary](https://forensicintelligence.ca/photato/diary.html)
+- **Current verification checkpoint.** Build 1033 passed **6,599 of 6,615** optimized Apple Silicon tests with **0 failures, 16 skips, and 0 missing** (0 crashes/interruptions), completing Steps 1021–1033 across Core/Imaging, desktop menus/panels, and the Photato `/v1` API. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
 - **Read next.** Use the current work order to pick a task, the status document for the latest facts, and the diary for how each checkpoint was reached. Large historical notes sometimes describe a state that has since changed. Newer qualification records and executable tests decide current behavior. [Work order](PhotoCraftSwift/docs/CURRENT_WORK_ORDER.md) · [Status](PhotoCraftSwift/docs/STATUS.md) · [Developer diary](PhotoCraftSwift/docs/DEVELOPMENT_DIARY.md)
 
 ## Provenance and the compatibility target

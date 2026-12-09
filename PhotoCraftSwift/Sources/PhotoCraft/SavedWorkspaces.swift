@@ -34,10 +34,49 @@ struct WorkspaceState: Codable, Equatable {
   var active = "Essentials"
   var workspaces = [SavedWorkspace(name: "Essentials", saved: .init(), lastUsed: .init())]
 
+  static let builtInPresetNames = [
+    "Essentials", "Motion", "Painting", "Photography", "Graphic and Web", "Pixel Art",
+  ]
   static let reservedNames = [
     "Essentials", "Essentials (Default)", "Motion", "Painting", "Photography", "Graphic and Web",
     "Pixel Art",
   ]
+
+  static func builtInLayout(for name: String) -> WorkspaceLayout {
+    var layout = WorkspaceLayout()
+    switch name {
+    case "Photography":
+      layout.dockWidth = 340
+      layout.colorTab = .color
+      layout.propertiesTab = .adjustments
+      layout.layersTab = .layers
+    case "Painting":
+      layout.dockWidth = 320
+      layout.colorTab = .swatches
+      layout.propertiesTab = .properties
+      layout.layersTab = .layers
+      layout.doubleTools = true
+    case "Graphic and Web":
+      layout.dockWidth = 330
+      layout.colorTab = .swatches
+      layout.propertiesTab = .properties
+      layout.layersTab = .layers
+    case "Motion":
+      layout.dockWidth = 300
+      layout.colorTab = .color
+      layout.propertiesTab = .properties
+      layout.layersTab = .layers
+    case "Pixel Art":
+      layout.dockWidth = 290
+      layout.colorTab = .swatches
+      layout.propertiesTab = .properties
+      layout.layersTab = .layers
+      layout.doubleTools = false
+    default:
+      break
+    }
+    return layout
+  }
   static let maximumCount = 128
   static let maximumBytes = 2 * 1024 * 1024
 
@@ -67,9 +106,13 @@ struct WorkspaceState: Codable, Equatable {
     for workspace in workspaces {
       guard try Self.normalizedName(workspace.name) == workspace.name,
         !names.contains(where: { Self.sameName($0, workspace.name) }),
-        workspace.name == "Essentials"
+        Self.builtInPresetNames.contains(workspace.name)
           || !Self.reservedNames.contains(where: { Self.sameName($0, workspace.name) })
       else { throw CraftError.invalid("Invalid or duplicate workspace name.") }
+      if Self.builtInPresetNames.contains(workspace.name),
+         workspace.saved != Self.builtInLayout(for: workspace.name) {
+        throw CraftError.invalid("Built-in workspace saved layout mismatch.")
+      }
       try workspace.saved.validate()
       try workspace.lastUsed.validate()
       names.append(workspace.name)
@@ -123,7 +166,9 @@ struct WorkspaceState: Codable, Equatable {
   }
 
   var activeName: String { state.active }
-  var customNames: [String] { state.workspaces.dropFirst().map(\.name) }
+  var customNames: [String] {
+    state.workspaces.map(\.name).filter { !WorkspaceState.builtInPresetNames.contains($0) }
+  }
   var deletableNames: [String] { customNames.filter { $0 != activeName } }
   private var activeIndex: Int { state.workspaces.firstIndex { $0.name == state.active }! }
   var layout: WorkspaceLayout {
@@ -222,10 +267,14 @@ struct WorkspaceState: Codable, Equatable {
   }
 
   func select(_ name: String) throws {
-    guard state.workspaces.contains(where: { $0.name == name }) else {
-      throw CraftError.invalid("Workspace not found.")
-    }
     var next = state
+    if !next.workspaces.contains(where: { $0.name == name }) {
+      guard WorkspaceState.builtInPresetNames.contains(name) else {
+        throw CraftError.invalid("Workspace not found.")
+      }
+      let factory = WorkspaceState.builtInLayout(for: name)
+      next.workspaces.append(SavedWorkspace(name: name, saved: factory, lastUsed: factory))
+    }
     next.active = name
     try commit(next)
   }
