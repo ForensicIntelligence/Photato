@@ -521,7 +521,7 @@ public enum Phase2CompositingEngine {
     case .difference:
       blended = Pixel(abs(backdrop.r - source.r), abs(backdrop.g - source.g), abs(backdrop.b - source.b), 1)
     case .divide:
-      func div(_ b: Float, _ s: Float) -> Float { abs(s) < 1e-6 ? (b > 0 ? 65504 : 0) : b / s }
+      func div(_ b: Float, _ s: Float) -> Float { abs(s) < 1e-12 ? (b > 1e-12 ? 65504 : 0) : b / s }
       blended = Pixel(div(backdrop.r, source.r), div(backdrop.g, source.g), div(backdrop.b, source.b), 1)
     default:
       // Fall back to standard Photoshop W3C blend equation for bounded modes
@@ -917,6 +917,9 @@ public enum Phase2CompositingEngine {
       return out
     }
 
+    let opEff = depth == .f32 ? Float(NormalLayerComposite.clippingOpacity(op, depth: .u8)) / 255.0 : op
+    let fillEff = depth == .f32 ? Float(NormalLayerComposite.clippingOpacity(fill, depth: .u8)) / 255.0 : fill
+
     for y in 0..<h {
       try Task.checkCancellation()
       for x in 0..<w {
@@ -932,8 +935,8 @@ public enum Phase2CompositingEngine {
         let bif = evaluateBlendIf(settings: blendIf, source: sp, backdrop: bg, linearHDR: linear)
         guard bif > 1e-6 else { continue }
 
-        let effectiveCoverage = shapeMask * op * bif
-        let effectiveFill = effectiveCoverage * fill
+        let effectiveCoverage = shapeMask * opEff * bif
+        let effectiveFill = effectiveCoverage * fillEff
 
         // Knockout punches through intermediate layers to the knockout target (group base for shallow, Background/clear for deep)
         let basePixel: Pixel

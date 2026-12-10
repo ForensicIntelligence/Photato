@@ -1,6 +1,6 @@
 # Photato
 
-> ## 🎉 86% to Photoshop 2026 Parity!
+> ## 🎉 87% to Photoshop 2026 Parity!
 >
 > All **65 / 65** toolbar tools are natively mapped, **657 / 657** cataloged Photoshop 2026 commands are implemented (`0 pending`), and **718 / 732** desktop menu commands are live (leaving only 14 Adobe-cloud/account-only placeholders). Phase 2 adds unclamped linear RGB32 HDR & RGB16 precision, all 8 native color modes (`RGB`, `CMYK`, `Lab`, `Grayscale`, `Multichannel`, `Duotone`, `Indexed`, `Bitmap`), 300k × 300k paged tile streaming, soft contour Drop Shadows, unified 27-blend-mode + Knockout + Blend If compositing, Selected-Pixel Warp, and Camera Raw Detail, Lens Blur & Compound Mask Graphs. See what works today and what’s still in progress in the [Developer Diary](DEVELOPER_DIARY.md).
 
@@ -24,9 +24,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 1055.** Build 1055 calibrates Phase 1 & Phase 2 kernels against **live Adobe Photoshop 2026 (`27.2.0`)** captures: **48 of 59** tested cases now match Photoshop **100.000% bit-exact (`MAXERR = 0`)** (up from 1 / 52 prior to calibration), including all 25 non-Normal/Dissolve Blend Modes (RGB8), split-feather Blend If, Soft Drop Shadow across sizes 3/5/8/12 and Fill 0%/50%/100% (RGB8), Remove Black/White Matte (RGB8 & RGB16), Defringe (RGB8), Edit > Fade (RGB8 & RGB16), Legacy Brightness/Contrast (RGB8 & RGB16 negative), and Modern Contrast (RGB8), with 11 remaining open cases documented transparently in the output audit. The full Apple Silicon regression passed **6,629 of 6,645** optimized tests with **0 failures** and 16 optional-model/corpus skips, and ships a verified Universal (`arm64` + `x86_64`) archive. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1055.md)
+**Development alpha — source build 1056.** Build 1056 expands live **Adobe Photoshop 2026 (`27.2.0`)** pixel-oracle calibration across **97 total cases** spanning RGB8, RGB16, HDR32 (32-bit linear float), Native CMYK (8 & 16-bit), Native Lab (8 & 16-bit), Native Grayscale (8 & 16-bit), and Camera Raw Detail / Lens Blur: **82 of 97** cases now match live Photoshop **100.000% exact (`MAXERR = 0` on integer grids, `<= 7.63e-6` on HDR32 float)**. Original 59-case RGB8/RGB16 parity rose from `48 / 59` to **52 / 59 at 100.000%** (`MAXERR = 0`) by closing `bc_legacy_pos_rgb16` (`4,097`-entry 15-bit LUT), `defringe_w1/w2_rgb16` (convex corner 8-bit quantization), and `bc_modern_pos_rgb8` (reverse-engineered CS3–2026 Modern Brightness cubic-Hermite shoulder), with `bc_modern_pos_rgb16` at `255 / 256` unique levels (`98.438%` pixel exact, `100.000%` within 1 15-bit step) and Warp envelopes jumping to `94.85%` Flag / `79.32%` Bulge / `55.69%` Arc. The new 38-case expanded oracle hits **30 / 38 at 100.000%**: **10 / 10** HDR32 unclamped blends & matting, **8 / 10** Native CMYK8/16 blends & Modern B/C, **8 / 10** Native Lab8/16 blends (Overlay-on-chroma for Multiply/Screen) & `L*`-only Modern B/C, and **4 / 6** Grayscale8/16 Modern B/C & Fade. All 15 remaining `<99%` cases are documented transparently in the output audit. The full Apple Silicon regression passed **6,633 of 6,649** optimized tests with **0 failures** and 16 optional-model/corpus skips, and ships a verified Universal (`arm64` + `x86_64`) archive. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1056.md)
 
-**Development progress.** 28d 23h 30m 00s of recorded work · 86% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 29d 01h 30m 00s of recorded work · 87% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 

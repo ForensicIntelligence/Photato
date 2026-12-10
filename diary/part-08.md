@@ -1519,11 +1519,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1055 -->
+<!-- current-status-step:1056 -->
 
-Build 1055 is published on `main` and `development` with **6,629 passed, 0 failed, and 16 skipped** across all 6,645 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle verification calibrated Phase 1 & Phase 2 kernels from 1 / 52 to **48 / 59 cases at literal 100.000% (`MAXERR = 0`)** (all 25 Blend Modes, split-feather Blend If, Soft Drop Shadow RGB8 across sizes 3/5/8/12 & Fill 0–100%, Remove Black/White Matte RGB8/16, Defringe RGB8, Edit > Fade RGB8/16, Legacy Brightness/Contrast RGB8 & RGB16 negative, and Modern Contrast RGB8), with the 11 remaining open cases recorded in `OUTPUT_PARITY_AUDIT.md`.
+Build 1056 is published on `main` and `development` with **6,633 passed, 0 failed, and 16 skipped** across all 6,649 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle verification expanded to **97 total cases** with **82 / 97 at literal 100.000% exact** (`52 / 59` original RGB8/RGB16 cases + `30 / 38` expanded HDR32, Native CMYK8/16, Native Lab8/16, and Native Grayscale8/16 cases), with all 15 remaining `<99%` cases documented transparently in `OUTPUT_PARITY_AUDIT.md`.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1055) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1055.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1056) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1056.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project

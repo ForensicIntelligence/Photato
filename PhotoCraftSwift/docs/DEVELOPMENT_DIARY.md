@@ -118,6 +118,15 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-09 — Step 1056 — Expanded live Photoshop 27.2.0 pixel-oracle calibration (82 / 97 cases at 100.000% exact)
+
+Closed 4 more of the original 11 open RGB8/RGB16 Photoshop `27.2.0` oracle cases to literal **100.000% (`MAXERR = 0`)** (lifting the original 59-case suite from `48 / 59` to **52 / 59 at 100.000%**) and expanded live Photoshop `27.2.0` verification to **38 new multi-mode and HDR32 cases**, bringing the combined total to **82 / 97 cases at literal 100.000% exact**:
+
+- **Closed RGB8/RGB16 cases (`LayerMatting.swift` & `Phase2WarpAndCameraRawEngine.swift`):** Implemented Photoshop's `4,097`-entry 15-bit LUT with linear interpolation (`bc_legacy_pos_rgb16` -> `100.000%`), convex-corner 8-bit boundary quantization for 16-bit Defringe (`defringe_w1/w2_rgb16` -> `100.000%`), and the reverse-engineered Adobe CS3–2026 Modern Brightness cubic-Hermite highlight shoulder (`bc_modern_pos_rgb8` -> `100.000%`, verified across 23/23 live Photoshop captures; `bc_modern_pos_rgb16` hits `255 / 256` unique levels / `98.438%` pixel exact / `100.000%` within 1 15-bit step `2/65535`). Extracted Photoshop's exact 8-point ruled-cubic Bézier warp envelopes (`warp_flag_rgb8` `51.9% -> 94.85%`, `warp_bulge_rgb8` `51.6% -> 79.32%`, `warp_arc_rgb8` `35.2% -> 55.69%`).
+- **Expanded 38-case HDR32 & Native Color-Mode oracle (`Phase2CompositingEngine.swift` & `Phase2ColorModeAndPagedEngine.swift`):** **30 / 38 at literal 100.000% exact** — **10 / 10** HDR32 (all 8 valid 32-bit float blend modes within `1.19e-7` using Photoshop's byte-quantized opacity + unclamped Black/White Matte with `> 2.3` HDR values within `7.63e-6`), **8 / 10** Native CMYK8/16 (6/6 blends in inverted reflectance domain + 2/2 Modern B/C), **8 / 10** Native Lab8/16 (6/6 blends using `.overlay` on `a*`/`b*` chroma planes for Multiply/Screen + 2/2 `L*`-only Modern B/C), and **4 / 6** Native Grayscale8/16 (Modern B/C + Fade Normal 50%). All 15 remaining `<99%` cases are documented transparently in `OUTPUT_PARITY_AUDIT.md`.
+
+Expanded `Phase2PhotoshopOracleTests` to 7 tests covering Modern B/C, Legacy `4,097`-LUT, Defringe RGB16 corner quantization, HDR32 unclamped blends/matting, and Native CMYK/Lab/Grayscale blends & Modern B/C. The full optimized Apple Silicon regression accounted for all **6,649** cases: **6,633 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. Universal Build 1056 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signature verification and offscreen workspace launches on Apple Silicon and under Rosetta, and is published on both `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 87%. [Development record](DEVLOG.md#dev-step-1056) · [Qualification](SOURCE_PUBLICATION_1056.md)
+
 ## 2026-12-09 — Step 1055 — Live Adobe Photoshop 27.2.0 >99% pixel-oracle calibration (48 / 59 cases at 100.000% exact)
 
 Ran an independent 59-case live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle verification suite against newly implemented Phase 1 & Phase 2 kernels and rebuilt the core integer arithmetic in `LayerMatting.swift` and `Phase2CompositingEngine.swift` to match Photoshop's exact 8-bit and 15-bit working-grid formulas. Passing `>99%` exact all-channel agreement (both whole image and affected region) rose from **1 / 52** before calibration to **48 / 59 at literal 100.000% (`MAXERR = 0`)**: all 25 non-Normal/Dissolve Blend Modes (RGB8), split-feather Blend If (RGB8), Soft Drop Shadow across sizes 3/5/8/12 and Fill 0%/50%/100% (RGB8), Remove Black/White Matte (RGB8 & RGB16), Defringe (RGB8), Edit > Fade (RGB8 & RGB16), Legacy Brightness/Contrast (RGB8 & RGB16 negative), and Modern Contrast (RGB8). The remaining 11 open cases (6 RGB16 micro-step deltas, 2 Modern Brightness shoulder curves, and 3 Selected-Pixel Warp geometry cases) are documented transparently in `OUTPUT_PARITY_AUDIT.md`.
@@ -5547,11 +5556,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1055 -->
+<!-- current-status-step:1056 -->
 
-Build 1055 is published on `main` and `development` with **6,629 passed, 0 failed, and 16 skipped** across all 6,645 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle verification calibrated Phase 1 & Phase 2 kernels from 1 / 52 to **48 / 59 cases at literal 100.000% (`MAXERR = 0`)** (all 25 Blend Modes, split-feather Blend If, Soft Drop Shadow RGB8 across sizes 3/5/8/12 & Fill 0–100%, Remove Black/White Matte RGB8/16, Defringe RGB8, Edit > Fade RGB8/16, Legacy Brightness/Contrast RGB8 & RGB16 negative, and Modern Contrast RGB8), with the 11 remaining open cases recorded in `OUTPUT_PARITY_AUDIT.md`.
+Build 1056 is published on `main` and `development` with **6,633 passed, 0 failed, and 16 skipped** across all 6,649 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle verification expanded to **97 total cases** with **82 / 97 at literal 100.000% exact** (`52 / 59` original RGB8/RGB16 cases + `30 / 38` expanded HDR32, Native CMYK8/16, Native Lab8/16, and Native Grayscale8/16 cases), with all 15 remaining `<99%` cases documented transparently in `OUTPUT_PARITY_AUDIT.md`.
 
-[Development record](DEVLOG.md#dev-step-1055) · [Qualification](SOURCE_PUBLICATION_1055.md)
+[Development record](DEVLOG.md#dev-step-1056) · [Qualification](SOURCE_PUBLICATION_1056.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6812,6 +6821,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-09 | 1053 | [Implement Camera Raw Detail sharpening, Optical Lens Blur bokeh, and Compound Mask Graphs](DEVLOG.md#dev-step-1053) |
 | 2026-12-09 | 1054 | [Complete Phase 2: full 6,642-case regression sweep, Universal build 1054, and parity docs](DEVLOG.md#dev-step-1054) |
 | 2026-12-09 | 1055 | [Live Adobe Photoshop 27.2.0 >99% pixel-oracle calibration (48 / 59 cases at 100.000% exact)](DEVLOG.md#dev-step-1055) |
+| 2026-12-09 | 1056 | [Expanded live Photoshop 27.2.0 pixel-oracle calibration (82 / 97 cases at 100.000% exact)](DEVLOG.md#dev-step-1056) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

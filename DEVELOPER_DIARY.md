@@ -2,7 +2,16 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1055** · The 10 most recent entries, newest first.
+Source build **1056** · The 10 most recent entries, newest first.
+
+## 2026-12-09 — Step 1056 — Expanded live Photoshop 27.2.0 pixel-oracle calibration (82 / 97 cases at 100.000% exact)
+
+Closed 4 more of the original 11 open RGB8/RGB16 Photoshop `27.2.0` oracle cases to literal **100.000% (`MAXERR = 0`)** (lifting the original 59-case suite from `48 / 59` to **52 / 59 at 100.000%**) and expanded live Photoshop `27.2.0` verification to **38 new multi-mode and HDR32 cases**, bringing the combined total to **82 / 97 cases at literal 100.000% exact**:
+
+- **Closed RGB8/RGB16 cases (`LayerMatting.swift` & `Phase2WarpAndCameraRawEngine.swift`):** Implemented Photoshop's `4,097`-entry 15-bit LUT with linear interpolation (`bc_legacy_pos_rgb16` -> `100.000%`), convex-corner 8-bit boundary quantization for 16-bit Defringe (`defringe_w1/w2_rgb16` -> `100.000%`), and the reverse-engineered Adobe CS3–2026 Modern Brightness cubic-Hermite highlight shoulder (`bc_modern_pos_rgb8` -> `100.000%`, verified across 23/23 live Photoshop captures; `bc_modern_pos_rgb16` hits `255 / 256` unique levels / `98.438%` pixel exact / `100.000%` within 1 15-bit step `2/65535`). Extracted Photoshop's exact 8-point ruled-cubic Bézier warp envelopes (`warp_flag_rgb8` `51.9% -> 94.85%`, `warp_bulge_rgb8` `51.6% -> 79.32%`, `warp_arc_rgb8` `35.2% -> 55.69%`).
+- **Expanded 38-case HDR32 & Native Color-Mode oracle (`Phase2CompositingEngine.swift` & `Phase2ColorModeAndPagedEngine.swift`):** **30 / 38 at literal 100.000% exact** — **10 / 10** HDR32 (all 8 valid 32-bit float blend modes within `1.19e-7` using Photoshop's byte-quantized opacity + unclamped Black/White Matte with `> 2.3` HDR values within `7.63e-6`), **8 / 10** Native CMYK8/16 (6/6 blends in inverted reflectance domain + 2/2 Modern B/C), **8 / 10** Native Lab8/16 (6/6 blends using `.overlay` on `a*`/`b*` chroma planes for Multiply/Screen + 2/2 `L*`-only Modern B/C), and **4 / 6** Native Grayscale8/16 (Modern B/C + Fade Normal 50%). All 15 remaining `<99%` cases are documented transparently in `OUTPUT_PARITY_AUDIT.md`.
+
+Expanded `Phase2PhotoshopOracleTests` to 7 tests covering Modern B/C, Legacy `4,097`-LUT, Defringe RGB16 corner quantization, HDR32 unclamped blends/matting, and Native CMYK/Lab/Grayscale blends & Modern B/C. The full optimized Apple Silicon regression accounted for all **6,649** cases: **6,633 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. Universal Build 1056 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signature verification and offscreen workspace launches on Apple Silicon and under Rosetta, and is published on both `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 87%. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1056) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1056.md)
 
 ## 2026-12-09 — Step 1055 — Live Adobe Photoshop 27.2.0 >99% pixel-oracle calibration (48 / 59 cases at 100.000% exact)
 
@@ -43,7 +52,3 @@ Implemented `Phase2CompositingEngine.evaluateNativeModeBlendIf` across native `C
 ## 2026-12-09 — Step 1047 — Implement 300,000 × 300,000 paged/sparse tile streaming for Slices, Type Mask, and Measurement
 
 Implemented `Phase2PagedEngine` (`activeTileWindows`, `cropPagedSurface`, `applyPagedSelectionMask`, `measureDocument`) streaming 300,000 × 300,000 sparse/paged surfaces tile-by-tile without dense allocation, and wired `ImageAnalysisEngine.measure` in `Wave5AnalysisFileEngine.swift` for paged, `f32`, and multi-mode documents. Verified in `Phase2CoreTests` and `Phase2ImagingTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1047) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
-
-## 2026-12-09 — Step 1046 — Implement native multi-mode pixel engines across all 8 Photoshop color modes
-
-Implemented `Phase2ColorModeEngine` with exact native channel sampling across all 8 Photoshop color modes (`RGB`, `CMYK`, `Lab`, `Grayscale`, `Multichannel`, `Duotone`, `Indexed`, `Bitmap`), direct CMYK/Lab/Grayscale Perspective Crop rectification and History Brush painting (wired via `Phase1ImagingBridge.swift`), and Lab `L*`-only / CMYK-plate-aware AI Denoise and AI Sharpen. Verified in `Phase2CoreTests` and `Phase2ImagingTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1046) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)

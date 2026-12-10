@@ -34,14 +34,107 @@ public enum Phase2SelectedPixelWarp {
     let bw = Double(max(1, selBounds.width))
     let bh = Double(max(1, selBounds.height))
 
+    // Exact Photoshop 2026 (27.2.0) 8-point ruled-cubic Bézier warp envelopes for Arc, Bulge, and Flag
+    // (measured directly from Photoshop's `customEnvelopeWarp.meshPoints` to 1e-8 precision).
+    func photoshopRuledEnvelope() -> ([(Double, Double)], [(Double, Double)], [Double])? {
+      guard !warp.vertical, abs(warp.horizontalDistortion) < 1e-6, abs(warp.verticalDistortion) < 1e-6 else {
+        return nil
+      }
+      let b = warp.bend / 100.0
+      let aspect = bw / max(1.0, bh)
+      switch warp.style {
+      case .flag:
+        let top = [(0.0, 0.0), (1.0 / 3.0, -2.0 * b), (2.0 / 3.0, 2.0 * b), (1.0, 0.0)]
+        let bot = [(0.0, 1.0), (1.0 / 3.0, 1.0 - 2.0 * b), (2.0 / 3.0, 1.0 + 2.0 * b), (1.0, 1.0)]
+        let knots = [0.0, 1.0 / 16.0, 2.0 / 16.0, 4.0 / 16.0, 6.0 / 16.0, 8.0 / 16.0,
+                     10.0 / 16.0, 12.0 / 16.0, 14.0 / 16.0, 15.0 / 16.0, 1.0]
+        return (top, bot, knots)
+      case .bulge:
+        let theta = b * Double.pi / 2.0
+        let t2 = tan(theta / 2.0)
+        let dx = (1.0 / 3.0) * (1.0 - t2 * t2)
+        let dy = (2.0 / 3.0) * t2 * aspect
+        let top = [(0.0, 0.0), (dx, -dy), (1.0 - dx, -dy), (1.0, 0.0)]
+        let bot = [(0.0, 1.0), (dx, 1.0 + dy), (1.0 - dx, 1.0 + dy), (1.0, 1.0)]
+        return (top, bot, [0.0, 0.25, 0.5, 0.75, 1.0])
+      case .arc:
+        let theta = b * Double.pi / 2.0
+        let t2 = tan(theta / 2.0)
+        let dx = (1.0 / 3.0) * (1.0 - t2 * t2)
+        let dy = (2.0 / 3.0) * t2 * aspect
+        let s = sin(theta), c = cos(theta)
+        let bot = [(0.0, 1.0), (dx, 1.0 - dy), (1.0 - dx, 1.0 - dy), (1.0, 1.0)]
+        let x0 = -s / aspect
+        let y0 = 1.0 - c
+        let armAdd = (4.0 / 3.0) * t2
+        let x1 = x0 + dx + (armAdd * c) / aspect
+        let y1 = y0 - dy - armAdd * s
+        let top = [(x0, y0), (x1, y1), (1.0 - x1, y1), (1.0 - x0, y0)]
+        return (top, bot, [0.0, 0.25, 0.5, 0.75, 1.0])
+      default:
+        return nil
+      }
+    }
+
+    func evalCubic(_ pts: [(Double, Double)], _ u: Double) -> (Double, Double) {
+      let s = 1.0 - u
+      let b0 = s * s * s, b1 = 3.0 * s * s * u, b2 = 3.0 * s * u * u, b3 = u * u * u
+      return (
+        b0 * pts[0].0 + b1 * pts[1].0 + b2 * pts[2].0 + b3 * pts[3].0,
+        b0 * pts[0].1 + b1 * pts[1].1 + b2 * pts[2].1 + b3 * pts[3].1
+      )
+    }
+
+    let psEnvelope = photoshopRuledEnvelope()
+    let psQuadSamples: [(Double, Double, (Double, Double), (Double, Double), (Double, Double), (Double, Double))] = {
+      guard let (top, bot, knots) = psEnvelope else { return [] }
+      var q: [(Double, Double, (Double, Double), (Double, Double), (Double, Double), (Double, Double))] = []
+      for i in 0..<(knots.count - 1) {
+        let u0 = knots[i], u1 = knots[i + 1]
+        q.append((u0, u1, evalCubic(top, u0), evalCubic(top, u1), evalCubic(bot, u0), evalCubic(bot, u1)))
+      }
+      return q
+    }()
+
     // Build forward displacement lookup on normalized selection grid and invert via Gauss-Newton iteration
     func forwardPoint(u: Double, v: Double) -> PathPoint {
+      if let (top, bot, _) = psEnvelope {
+        let t = evalCubic(top, u), b = evalCubic(bot, u)
+        let nx = (1.0 - v) * t.0 + v * b.0
+        let ny = (1.0 - v) * t.1 + v * b.1
+        return PathPoint(Double(selBounds.x) + nx * bw, Double(selBounds.y) + ny * bh)
+      }
       let local = warp.point(u * bw, v * bh, width: bw, height: bh)
       return PathPoint(Double(selBounds.x) + local.x, Double(selBounds.y) + local.y)
     }
 
-    // Invert forwardPoint(u, v) = (targetX, targetY) with 6 damped Newton steps (accurate to < 1e-4 px)
+    // Invert forwardPoint(u, v) = (targetX, targetY)
     func inverseUV(docX: Double, docY: Double) -> (Double, Double)? {
+      if !psQuadSamples.isEmpty {
+        let qx = (docX - Double(selBounds.x)) / bw
+        let qy = (docY - Double(selBounds.y)) / bh
+        for (u0, u1, p00, p10, p01, p11) in psQuadSamples {
+          var a = 0.5, b = 0.5
+          for _ in 0..<10 {
+            let fx = (1 - a) * (1 - b) * p00.0 + a * (1 - b) * p10.0 + (1 - a) * b * p01.0 + a * b * p11.0
+            let fy = (1 - a) * (1 - b) * p00.1 + a * (1 - b) * p10.1 + (1 - a) * b * p01.1 + a * b * p11.1
+            let rx = fx - qx, ry = fy - qy
+            if rx * rx + ry * ry < 1e-12 { break }
+            let j00 = (1 - b) * (p10.0 - p00.0) + b * (p11.0 - p01.0)
+            let j01 = (1 - a) * (p01.0 - p00.0) + a * (p11.0 - p10.0)
+            let j10 = (1 - b) * (p10.1 - p00.1) + b * (p11.1 - p01.1)
+            let j11 = (1 - a) * (p01.1 - p00.1) + a * (p11.1 - p10.1)
+            let det = j00 * j11 - j01 * j10
+            guard abs(det) > 1e-12 else { break }
+            a -= (j11 * rx - j01 * ry) / det
+            b -= (-j10 * rx + j00 * ry) / det
+          }
+          if a >= -0.04 && a <= 1.04 && b >= -0.04 && b <= 1.04 {
+            return (u0 + a * (u1 - u0), b)
+          }
+        }
+        return nil
+      }
       var u = (docX - Double(selBounds.x)) / bw
       var v = (docY - Double(selBounds.y)) / bh
       let eps = 1e-3

@@ -1413,7 +1413,27 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1053 | 2026-12-09 | [Implement Camera Raw Detail sharpening, Optical Lens Blur bokeh, and Compound Mask Graphs](#dev-step-1053) |
 | 1054 | 2026-12-09 | [Complete Phase 2: full 6,642-case regression sweep, Universal build 1054, and parity docs](#dev-step-1054) |
 | 1055 | 2026-12-09 | [Live Adobe Photoshop 27.2.0 >99% pixel-oracle calibration (48 / 59 cases at 100.000% exact)](#dev-step-1055) |
+| 1056 | 2026-12-09 | [Expanded live Photoshop 27.2.0 pixel-oracle calibration (82 / 97 cases at 100.000% exact)](#dev-step-1056) |
 <!-- history-index:end -->
+
+<a id="dev-step-1056"></a>
+
+## 2026-12-09 — Step 1056 — Expanded live Photoshop 27.2.0 pixel-oracle calibration (82 / 97 cases at 100.000% exact)
+
+Followed up on the 11 remaining open RGB8/RGB16 cases from Step 1055 and captured an additional **38 live Adobe Photoshop 2026 (`27.2.0`)** ground-truth PSDs (`artifacts/runs/2026-12-09-ps2026-expanded-oracle`, gitignored) covering HDR32 (32-bit linear float), Native CMYK (8 & 16-bit), Native Lab (8 & 16-bit), Native Grayscale (8 & 16-bit), and Camera Raw Detail / Optical Lens Blur, decoded with an independent multi-mode Python PSD reader (supporting raw/RLE/ZIP/ZIP-predict including 32-bit 4-stripe byte-delta de-interleave and `8BIMLr16`/`8BIMLr32`). Combined exact parity reached **82 / 97 cases at literal 100.000%** (`52 / 59` original + `30 / 38` expanded):
+
+- **Original 59-case follow-up (`LayerMatting.swift` & `Phase2WarpAndCameraRawEngine.swift`) — `48 / 59 -> 52 / 59` at `100.000%` (`MAXERR = 0`):**
+  - `bc_legacy_pos_rgb16` -> **`100.000%` (`MAXERR = 0`)**: implemented Photoshop's exact `4,097`-entry 15-bit working-grid LUT (`k = 0...4096`, `x = k * 8`) with linear interpolation `(tbl[w >> 3] * (8 - (w & 7)) + tbl[(w >> 3) + 1] * (w & 7) + 4) >> 3` (also verified `12,280 / 12,280 = 100.000%` on a dense 12,288-step RGB16 capture).
+  - `defringe_w1_rgb16` & `defringe_w2_rgb16` -> **`100.000%` (`MAXERR = 0`)**: Photoshop quantizes convex opaque corner pixels (`>= 2` non-opaque cardinal neighbors) through its 8-bit boundary lookup `(((w15 * 255 + 16,384) / 32,768) * 32,768 + 127) / 255` before propagating to adjacent fringe pixels.
+  - `bc_modern_pos_rgb8` -> **`100.000%` (`MAXERR = 0`)** & `bc_modern_pos_rgb16` -> **`98.438%` pixel exact / `255 / 256` (`99.609%`) unique levels / `100.000%` within 1 15-bit step (`2/65535`)**: reverse-engineered Adobe's CS3–2026 Modern Brightness curve (`m = 2^(B/110)`, linear segment up to `u_k = 0.5 / m`, C¹ cubic Hermite shoulder to `(1, 1)` with exact endpoint slope `s_1 = max(0.1, 1 / (1 + 12*(m - 1)))`, recursive composition for `B > 100`, exact inverse for `B < 0`, followed by `0.095` quadratic Modern Contrast). Verified across 23/23 live Photoshop 27.2.0 captures (`B ∈ [-150..+150]`, `C ∈ [-100..+100]`).
+  - Selected-Pixel Warp (`warp_arc_rgb8`, `warp_bulge_rgb8`, `warp_flag_rgb8`): extracted Photoshop's exact 8-point ruled-cubic Bézier envelopes (`1e-8` precision from `smartObjectMore.warp.customEnvelopeWarp.meshPoints`) + adaptive quad subdivision, lifting `warp_flag_rgb8` from `51.9% -> 94.85%`, `warp_bulge_rgb8` from `51.6% -> 79.32%`, and `warp_arc_rgb8` from `35.2% -> 55.69%` (remaining delta from Photoshop's internal 2-pass scanline warp + edge supersampling stays transparently open).
+  - Soft Drop Shadow RGB16 (`shadow_soft_fill0/50/100_rgb16`) remains open at `98.047%` whole (`MAXERR = 2 / 65535 = 0.003%`, single 15-bit rounding step).
+- **Expanded 38-case multi-mode & HDR32 oracle (`Phase2CompositingEngine.swift` & `Phase2ColorModeAndPagedEngine.swift`) — `30 / 38` at `100.000%`:**
+  - **HDR32 (32-bit Linear Float, `10 / 10` = `100.000%`):** Quantized `.f32` layer/fill opacity via `Float(NormalLayerComposite.clippingOpacity(op, depth: .u8)) / 255.0` (`70% -> 179/255`) and refined `.divide` zero guard (`1e-12`). All 8/8 valid 32-bit blend modes (`normal`, `multiply`, `linearDodge`, `difference`, `darken`, `lighten`, `divide`, `subtract`) hit **100.000% (`MAXERR = 2.98e-8 .. 1.19e-7`)**, and both Black/White Matting modes with unclamped `> 2.3` HDR values hit **100.000% (`MAXERR = 7.63e-6`)**.
+  - **Native CMYK8/16 (`8 / 10` = `100.000%`, `MAXERR = 0`), Native Lab8/16 (`8 / 10` = `100.000%`, `MAXERR = 0`), Native Grayscale8/16 (`4 / 6` = `100.000%`, `MAXERR = 0`):** Added `Phase2ColorModeEngine.compositeNativeMode` (exact integer 8-bit/15-bit compositing in CMYK's inverted reflectance domain, and Photoshop's exact Lab rule applying `.overlay` on `a*`/`b*` chroma planes for `.multiply`/`.screen` while blending `L*` with `mode`) and `Phase2ColorModeEngine.applyPhotoshopBrightnessContrast` (shared Modern & Legacy B/C + `4,097`-entry 15-bit LUT, `L*`-only in Lab).
+  - Open expanded cases (`8 / 38`): Legacy B/C on Gray8 (`79.688%` exact, `100.000%` within `±1`), Gray16 (`35.938%`), CMYK8/16 (`14.062%`), Lab8/16 (`37.500%`), plus `detail_usm_rgb8` (`70.605%`) and `lensblur_hex_r5_rgb8` (`62.793%`).
+
+Expanded `Phase2PhotoshopOracleTests.swift` from 3 to 7 tests. The full optimized Apple Silicon regression accounted for all **6,649** cases: **6,633 passed, 0 failed, 16 skipped, 0 missing, 0 interruptions** (703.5s). Universal Build 1056 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published to `development` and `main`. [Qualification](SOURCE_PUBLICATION_1056.md)
 
 <a id="dev-step-1055"></a>
 
