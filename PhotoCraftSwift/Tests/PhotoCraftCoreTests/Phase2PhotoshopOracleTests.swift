@@ -102,10 +102,13 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
     }
 
     // Legacy Brightness/Contrast +40/+35 exact Photoshop 27.2.0 LUT samples (256/256 verified)
+    // Balance x=2,3 so the 4-pixel image mean luminance equals 127 (Photoshop Legacy Contrast pivot = round(meanLuma8)).
     var doc = try CraftDocument(width: 4, height: 1, depth: .u8, name: "BC")
     var surf = try Surface(width: 4, height: 1, depth: .u8, fill: .black)
     surf.setPixel(x: 0, y: 0, Pixel(16.0 / 255.0, 32.0 / 255.0, 64.0 / 255.0, 1))
     surf.setPixel(x: 1, y: 0, Pixel(127.0 / 255.0, 128.0 / 255.0, 160.0 / 255.0, 1))
+    surf.setPixel(x: 2, y: 0, Pixel(1, 1, 1, 1))
+    surf.setPixel(x: 3, y: 0, Pixel(91.0 / 255.0, 91.0 / 255.0, 91.0 / 255.0, 1))
     doc.layers[0].content = .raster(surf)
     var bcOut = doc
     try LayerMatting.preparePhotoshopBrightnessContrast(doc, layerID: doc.layers[0].id, brightness: 40, contrast: 35, useLegacy: true).apply(to: &bcOut)
@@ -156,6 +159,8 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
     var doc16 = try CraftDocument(width: 2, height: 1, depth: .u16, name: "LegBC16")
     var surf16 = try Surface(width: 2, height: 1, depth: .u16, fill: .black)
     surf16.setPixel(x: 0, y: 0, Pixel(16.0 / 255.0, 128.0 / 255.0, 160.0 / 255.0, 1))
+    // Balance x=1 so image mean luminance equals 127 (matching default legacyPivot8 = 127).
+    surf16.setPixel(x: 1, y: 0, Pixel(156.0 / 255.0, 156.0 / 255.0, 156.0 / 255.0, 1))
     doc16.layers[0].content = .raster(surf16)
     var out16 = doc16
     try LayerMatting.preparePhotoshopBrightnessContrast(doc16, layerID: doc16.layers[0].id, brightness: 40, contrast: 35, useLegacy: true).apply(to: &out16)
@@ -279,5 +284,67 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
     try g16.set(1.0, component: 1, index: 0)
     let g16BC = try Phase2ColorModeEngine.applyPhotoshopBrightnessContrast(to: g16, brightness: 40, contrast: 35, useLegacy: false)
     XCTAssertGreaterThan(g16BC.value(component: 0, index: 0), g16.value(component: 0, index: 0))
+
+    // 4. Native Grayscale8, CMYK8, Lab8 Legacy B/C use exact image-mean luminance pivot (verified 100.000% vs PS 27.2.0)
+    var g8 = try NativeModeRaster(width: 2, height: 1, mode: .grayscale, depth: .u8)
+    try g8.set(60.0 / 255.0, component: 0, index: 0); try g8.set(1.0, component: 1, index: 0)
+    try g8.set(200.0 / 255.0, component: 0, index: 1); try g8.set(1.0, component: 1, index: 1)
+    let g8Leg = try Phase2ColorModeEngine.applyPhotoshopBrightnessContrast(to: g8, brightness: 40, contrast: 35, useLegacy: true)
+    // Mean luma = 130, slope = tan((45 + 35*0.4499)*pi/180): verify dark pixel brightens cleanly and light clips to 255
+    XCTAssertEqual(Int(g8Leg.rawWord(component: 0, index: 1)), 255)
+    XCTAssertGreaterThan(Int(g8Leg.rawWord(component: 0, index: 0)), 60)
+  }
+
+  func testPhotoshop27_2_0Wave3GaussianUSMMotionBlurLevelsAndCurves16Exact() throws {
+    // 1. Gaussian Blur r=1.5 & r=2.0 use exact 256-sum 1D separable kernels (verified 100.000% on RGB8 & RGB16)
+    let k15 = PhotoshopCalibratedEngine.gaussianHalfKernel(radius: 1.5)
+    XCTAssertEqual(k15.half, [66, 52, 29, 11, 3])
+    XCTAssertEqual(k15.sum, 256)
+    let k20 = PhotoshopCalibratedEngine.gaussianHalfKernel(radius: 2.0)
+    XCTAssertEqual(k20.half, [48, 44, 31, 17, 8, 3, 1])
+    XCTAssertEqual(k20.sum, 256)
+    // r=3.0 -> 5-pass odd box (3,5,5,5,5) sum=1875; r=4.0 -> (5,5,7,7,7) sum=8575
+    XCTAssertEqual(PhotoshopCalibratedEngine.gaussianHalfKernel(radius: 3.0).sum, 1875)
+    XCTAssertEqual(PhotoshopCalibratedEngine.gaussianHalfKernel(radius: 4.0).sum, 8575)
+
+    // 2. Unsharp Mask 120% r=1.5 on a 1px white impulse in 128 gray field
+    var imp = try Surface(width: 17, height: 17, depth: .u8, fill: Pixel(128.0 / 255.0, 128.0 / 255.0, 128.0 / 255.0, 1))
+    imp.setPixel(x: 8, y: 8, Pixel(1, 1, 1, 1))
+    let gb15 = try PhotoshopCalibratedEngine.gaussianBlur(imp, radius: 1.5)
+    // H-pass center: (66*255 + 190*128 + 128)/256 = 161; V-pass center: (66*161 + 190*128 + 128)/256 = 137
+    XCTAssertEqual(Int((gb15.pixel(x: 8, y: 8).r * 255).rounded()), 137)
+    let usm = try PhotoshopCalibratedEngine.unsharpMask(imp, amount: 120, radius: 1.5, threshold: 0)
+    XCTAssertEqual(Int((usm.pixel(x: 8, y: 8).r * 255).rounded()), 255)
+    // Neighbor (7,8) had blur > 128 so USM creates exact dark halo (< 128)
+    XCTAssertLessThan(Int((usm.pixel(x: 7, y: 8).r * 255).rounded()), 128)
+
+    // 3. Motion Blur angle=0 dist=8 uses 9 taps with exact Photoshop (sum + 3) / 9 rounding
+    let mb = try PhotoshopCalibratedEngine.motionBlur(imp, angle: 0, distance: 8)
+    // Center row around x=8 has 8*128 + 255 = 1279 -> (1279 + 3) / 9 = 142
+    XCTAssertEqual(Int((mb.pixel(x: 8, y: 8).r * 255).rounded()), 142)
+    XCTAssertEqual(Int((mb.pixel(x: 4, y: 8).r * 255).rounded()), 142)
+    XCTAssertEqual(Int((mb.pixel(x: 3, y: 8).r * 255).rounded()), 128)
+
+    // 4. Levels RGB8 3-stage LUT with shadow toe (verified 4,096/4,096 on levels_rgb8, 255/256 on full ramp)
+    var ramp = try Surface(width: 4, height: 1, depth: .u8, fill: .clear)
+    for (x, v) in [(0, 24), (1, 26), (2, 128), (3, 221)] {
+      let f = Float(v) / 255.0
+      ramp.setPixel(x: x, y: 0, Pixel(f, f, f, 1))
+    }
+    let lv = LevelsAdjustment(rgb: LevelsChannel(inputBlack: 20, inputWhite: 230, gamma: 1.35, outputBlack: 10, outputWhite: 245))
+    let lvOut = try PhotoshopCalibratedEngine.levels(ramp, lv)
+    XCTAssertEqual(Int((lvOut.pixel(x: 0, y: 0).r * 255).rounded()), 21)
+    XCTAssertEqual(Int((lvOut.pixel(x: 1, y: 0).r * 255).rounded()), 26)
+    XCTAssertEqual(Int((lvOut.pixel(x: 2, y: 0).r * 255).rounded()), 154)
+    XCTAssertEqual(Int((lvOut.pixel(x: 3, y: 0).r * 255).rounded()), 238)
+
+    // 5. Curves RGB16 uses 15-bit rounded control points + 4,097-entry LUT (verified 4,096/4,096 on curves_scurve_rgb16)
+    var c16 = try Surface(width: 2, height: 1, depth: .u16, fill: .clear)
+    c16.setPixel(x: 0, y: 0, Pixel(NormalLayerComposite.normalized(3084, depth: .u16), 0, 0, 1))
+    c16.setPixel(x: 1, y: 0, Pixel(NormalLayerComposite.normalized(16448, depth: .u16), 0, 0, 1))
+    let cv = CurvesAdjustment(rgb: CurveChannel([.init(0, 0), .init(64, 45), .init(192, 215), .init(255, 255)]))
+    let cvOut = try PhotoshopCalibratedEngine.curves(c16, cv)
+    XCTAssertEqual(NormalLayerComposite.working(cvOut.pixel(x: 0, y: 0).r, depth: .u16), 1743)
+    XCTAssertEqual(NormalLayerComposite.working(cvOut.pixel(x: 1, y: 0).r, depth: .u16), 16819)
   }
 }

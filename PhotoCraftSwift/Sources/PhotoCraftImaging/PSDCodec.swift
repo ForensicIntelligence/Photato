@@ -557,9 +557,10 @@ public enum PSDCodec {
           doc.sourceMetadata?["psdGlobal_extn"] = content
         } else {
           if tag == "OCIO" {
-            let icc=try PSDColorMetadata.usesICC(content)
-            let unmanaged=try colorMode == .rgb && PSDColorMetadata.permitsUnmanagedRGB(
-              content,untagged:doc.profileIsUntagged==true,hasEmbeddedICC:profile != nil)
+            let icc = try PSDColorMetadata.usesICC(content)
+            let unmanaged = try (colorMode == .rgb && PSDColorMetadata.permitsUnmanagedRGB(
+              content, untagged: doc.profileIsUntagged == true, hasEmbeddedICC: profile != nil))
+              || (colorMode == .lab && PSDColorMetadata.isNeutralUnmanaged(content))
             guard icc || unmanaged else {
               throw CraftError.unsupported("OpenColorIO-managed or unrepresented Photoshop color metadata is not ported yet.")
             }

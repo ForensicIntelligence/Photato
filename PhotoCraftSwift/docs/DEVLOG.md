@@ -1415,7 +1415,26 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1055 | 2026-12-09 | [Live Adobe Photoshop 27.2.0 >99% pixel-oracle calibration (48 / 59 cases at 100.000% exact)](#dev-step-1055) |
 | 1056 | 2026-12-09 | [Expanded live Photoshop 27.2.0 pixel-oracle calibration (82 / 97 cases at 100.000% exact)](#dev-step-1056) |
 | 1057 | 2026-12-09 | [Dual Photato /v1 and Adobe Photoshop API v2 Web Studios (natively served + standalone)](#dev-step-1057) |
+| 1058 | 2026-12-10 | [Wave 3 live Photoshop 27.2.0 pixel-oracle calibration (103 / 119 cases at 100.000% exact)](#dev-step-1058) |
 <!-- history-index:end -->
+
+<a id="dev-step-1058"></a>
+
+## 2026-12-10 — Step 1058 — Wave 3 live Photoshop 27.2.0 pixel-oracle calibration (103 / 119 cases at 100.000% exact)
+
+Closed 7 previously open cases from the 38-case expanded oracle (6 non-RGB Legacy Brightness/Contrast + Camera Raw Detail `detail_usm_rgb8` -> **37 / 38 = 97.4% at 100.000%**) and captured + calibrated **22 new live Adobe Photoshop 2026 (`27.2.0`) Wave 3 core filter & tone PSDs** (`artifacts/runs/2026-12-10-ps2026-wave3-oracle`, gitignored), lifting combined live Photoshop `27.2.0` exact parity from **82 / 97** to **103 / 119 (`86.6%`) at literal 100.000% exact**:
+
+- **Lab `OCIO` PSD Import (`PSDCodec.swift`):** Permitted Photoshop `27.2.0`'s neutral unmanaged `OCIO` block (`Knd = "none"`, empty `display`/`view`) on `.lab` PSDs while keeping active OpenColorIO configs rejected. Verified by `Phase2ImagingTests.testLabPSDAllowsPhotoshop27_2_0NeutralUnmanagedOCIOBlock`.
+- **Non-RGB Legacy Brightness/Contrast (`LayerMatting.swift`, `Phase2ColorModeAndPagedEngine.swift`):** Implemented Photoshop's image-mean luminance pivot (`pivot8 = round(meanLuma8)` using `0.30R+0.59G+0.11B` on RGB, `0.30*pC*pK+0.59*pM*pK+0.11*pY*pK` on CMYK inverted reflectance, and channel-0 mean on Grayscale/Lab), `.rounded()` on 8-bit, and `mid15 = round(pivot8 * 32768 / 255)` in the `4,097`-entry 15-bit LUT for 16-bit. All **10 / 10** Legacy B/C captures across RGB/CMYK/Lab/Grayscale (8 & 16-bit) hit **4,096 / 4,096 = 100.000% (`MAXERR = 0`)**.
+- **Wave 3 Calibrated Engine (`PhotoshopCalibratedEngine.swift`, `Phase2WarpAndCameraRawEngine.swift`):** Implemented standalone Photoshop-calibrated kernels leaving all legacy Rust `.rgba` fixture evaluators untouched (`0` regressions):
+  - `Gaussian Blur`: exact `256`-sum 1D separable half-weights for `r <= 2.0` (`[96,60,18,2]` at `r=1.0`, `[66,52,29,11,3]` at `r=1.5`, `[48,44,31,17,8,3,1]` at `r=2.0`) with rounded H-then-V integer passes (`gblur_r1_5_rgb8`, `gblur_r2_rgb8`, `gblur_r2_rgb16` -> **100.000%**, `MAXERR = 0`); 5-pass odd-width box convolution matching variance `r^2` for `r > 2.0` (`(3,5,5,5,5)` for `r=3.0`, `(5,5,7,7,7)` for `r=4.0`, matching Photoshop 16-bit 1D impulses within `1/32768`; `gblur_r4_rgb8` `81.421%` exact / `100.000% <= 1` byte, `highpass_r3_rgb8` `78.149%` exact / `100.000% <= 1` byte).
+  - `Unsharp Mask`: `clamp(round(orig + (orig - blur) * amount/100))` wired into unmasked 8/16-bit `Phase2CameraRawEngine.applyDetail` (`usm_120_r1_5_rgb8` & `detail_usm_rgb8` -> **100.000%**, `MAXERR = 0`).
+  - `Motion Blur`: exact `(sum + (taps - 2)/2) / taps` (`(sum + 3) / 9` for `d = 8`) on axis-aligned passes (`mblur_a0_d8_rgb8` -> **100.000%**, `MAXERR = 0`).
+  - `Levels`: 3-stage 8-bit integer LUT with linear shadow toe `t0 = 8.5/255` for `gamma > 1` (`255/256` on full 0–255 ramp; `levels_rgb8` -> **100.000%**, `MAXERR = 0`).
+  - `Curves`: 15-bit integer-rounded control points + natural cubic spline + `4,097`-entry 15-bit LUT (`curves_scurve_rgb8` & `curves_scurve_rgb16` -> **100.000%**, `MAXERR = 0`).
+  - Remaining 16 open `<99%` cases across all 119 live captures (7 original + 1 expanded `lensblur_hex_r5_rgb8` + 8 Wave 3) are recorded transparently in `OUTPUT_PARITY_AUDIT.md`.
+
+Added `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Wave3GaussianUSMMotionBlurLevelsAndCurves16Exact` and `Phase2ImagingTests.testLabPSDAllowsPhotoshop27_2_0NeutralUnmanagedOCIOBlock`. The full optimized Apple Silicon regression accounted for all **6,652** cases: **6,636 passed, 0 failed, 16 skipped, 0 missing, 0 interruptions** (`690.3s`). Universal Build 1058 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published to `development` and `main`. [Qualification](SOURCE_PUBLICATION_1058.md)
 
 <a id="dev-step-1057"></a>
 

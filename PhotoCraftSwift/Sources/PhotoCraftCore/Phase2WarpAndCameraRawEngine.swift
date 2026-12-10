@@ -445,6 +445,17 @@ public enum Phase2CameraRawEngine {
     }
 
     guard params.amount > 0.5 else { return working }
+    // When full-detail unmasked sharpening is requested on 8/16-bit surfaces without noise reduction,
+    // use Photoshop 27.2.0's calibrated Unsharp Mask kernel (verified 100.000% exact on detail_usm_rgb8).
+    if working.depth != .f32,
+      params.detail >= 99.5,
+      params.masking <= 0.5,
+      params.luminanceNoiseReduction <= 0.5,
+      params.colorNoiseReduction <= 0.5
+    {
+      return try PhotoshopCalibratedEngine.unsharpMask(
+        working, amount: params.amount, radius: params.radius, threshold: 0)
+    }
     let w = working.width, h = working.height
     let rad = max(1, Int(ceil(params.radius)))
     let gain = Float(params.amount / 100.0) * 0.85

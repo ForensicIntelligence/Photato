@@ -524,9 +524,37 @@ public enum Phase2ColorModeEngine {
     let depth = source.depth
     let invertCMYK = source.mode == .cmyk
     let targetComponents: [Int] = source.mode == .lab ? [0] : Array(0..<source.mode.componentCount)
+
+    // Compute Photoshop's exact 8-bit mean-luminance pivot for Legacy Contrast across Grayscale, CMYK, Lab, and RGB
+    var legacyPivot8 = 127
+    if useLegacy && contrast != 0 {
+      var sumL = 0.0
+      let total = w * h
+      for i in 0..<total {
+        switch source.mode {
+        case .cmyk:
+          let pC = 1.0 - Double(unit(source.value(component: 0, index: i)))
+          let pM = 1.0 - Double(unit(source.value(component: 1, index: i)))
+          let pY = 1.0 - Double(unit(source.value(component: 2, index: i)))
+          let pK = 1.0 - Double(unit(source.value(component: 3, index: i)))
+          sumL += (0.30 * (pC * pK) + 0.59 * (pM * pK) + 0.11 * (pY * pK)) * 255.0
+        case .rgb:
+          let r = Double(unit(source.value(component: 0, index: i)))
+          let g = Double(unit(source.value(component: 1, index: i)))
+          let b = Double(unit(source.value(component: 2, index: i)))
+          sumL += (0.30 * r + 0.59 * g + 0.11 * b) * 255.0
+        default:
+          sumL += Double(unit(source.value(component: 0, index: i))) * 255.0
+        }
+      }
+      if total > 0 {
+        legacyPivot8 = min(255, max(0, Int((sumL / Double(total)).rounded())))
+      }
+    }
+
     let lut4097: [Int] = depth == .u16
       ? LayerMatting.buildPhotoshopBrightnessContrastLUT4097(
-          brightness: brightness, contrast: contrast, useLegacy: useLegacy)
+          brightness: brightness, contrast: contrast, useLegacy: useLegacy, legacyPivot8: legacyPivot8)
       : []
     var out = source
 
@@ -543,7 +571,8 @@ public enum Phase2ColorModeEngine {
             let w8 = Int((unit(uVal) * 255.0).rounded())
             let mapped = Int(floor(
               LayerMatting.evaluatePhotoshopBrightnessContrast(
-                Double(w8) / 255.0, brightness: brightness, contrast: contrast, useLegacy: useLegacy) * 255.0 + 0.5))
+                Double(w8) / 255.0, brightness: brightness, contrast: contrast,
+                useLegacy: useLegacy, legacyPivot8: legacyPivot8) * 255.0 + 0.5))
             outNorm = Float(min(255, max(0, mapped))) / 255.0
           } else if depth == .u16 {
             let w15 = NormalLayerComposite.working(uVal, depth: .u16)
@@ -555,7 +584,8 @@ public enum Phase2ColorModeEngine {
             outNorm = NormalLayerComposite.normalized(min(32_768, max(0, mapped)), depth: .u16)
           } else {
             outNorm = Float(LayerMatting.evaluatePhotoshopBrightnessContrast(
-              Double(uVal), brightness: brightness, contrast: contrast, useLegacy: useLegacy, linearHDR: true))
+              Double(uVal), brightness: brightness, contrast: contrast,
+              useLegacy: useLegacy, linearHDR: true, legacyPivot8: legacyPivot8))
           }
           try out.set(invertCMYK ? (1.0 - outNorm) : outNorm, component: c, index: i)
         }

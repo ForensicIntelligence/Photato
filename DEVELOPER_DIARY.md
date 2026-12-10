@@ -2,7 +2,17 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1057** · The 10 most recent entries, newest first.
+Source build **1058** · The 10 most recent entries, newest first.
+
+## 2026-12-10 — Step 1058 — Wave 3 live Photoshop 27.2.0 pixel-oracle calibration (103 / 119 cases at 100.000% exact)
+
+Closed **21 more live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle cases** to literal **100.000% exact (`MAXERR = 0`)**, lifting combined live Photoshop `27.2.0` exact parity from **82 / 97** (Build 1056) to **103 / 119 (`86.6%`)**:
+
+- **Photoshop `27.2.0` Lab `OCIO` PSD Import Fix (`PSDCodec.swift`):** Permitted Photoshop `27.2.0`'s neutral unmanaged `OCIO` descriptor (`Knd = "none"`, empty `ocio_display_view`) on `.lab` documents while still rejecting active OpenColorIO configurations; verified by `Phase2ImagingTests.testLabPSDAllowsPhotoshop27_2_0NeutralUnmanagedOCIOBlock`.
+- **All 6 Non-RGB Legacy Brightness/Contrast Cases Closed (`LayerMatting.swift`, `Phase2ColorModeAndPagedEngine.swift`):** Discovered Photoshop's Legacy Contrast pivot equals `round(meanLuma8)` of the image (`0.30R + 0.59G + 0.11B` for RGB, inverted reflectance `0.30*pC*pK + 0.59*pM*pK + 0.11*pY*pK` for CMYK, channel 0 mean for Grayscale/Lab), using `.rounded()` on 8-bit and `mid15 = round(pivot8 * 32768 / 255)` in the `4,097`-entry 15-bit LUT for 16-bit. All **10 / 10** Legacy B/C captures across RGB8/16, CMYK8/16, Lab8/16, and Grayscale8/16 now hit **4,096 / 4,096 = 100.000% (`MAXERR = 0`)**.
+- **Wave 3 Calibrated Core Filter & Tone Engine (`PhotoshopCalibratedEngine.swift`, `Phase2WarpAndCameraRawEngine.swift`):** Captured **22 new live Photoshop `27.2.0` core filter & tone PSDs** and implemented Photoshop's calibrated integer kernels without breaking any legacy Rust `.rgba` fixtures: exact `256`-sum 1D separable Gaussian kernels for `r <= 2.0` (`r = 1.0`: `[96,60,18,2]`, `r = 1.5`: `[66,52,29,11,3]`, `r = 2.0`: `[48,44,31,17,8,3,1]`) and 5-pass odd-width box convolution for `r > 2.0` (`(3,5,5,5,5)` for `r = 3.0`, `(5,5,7,7,7)` for `r = 4.0`, matching Photoshop 16-bit 1D impulses within `1/32768`), calibrated Unsharp Mask (also closing `detail_usm_rgb8` in the expanded oracle -> **37 / 38 = 97.4% at 100.000%**), axis-aligned Motion Blur (`(sum + 3) / 9` for `d = 8`), 3-stage 8-bit Levels with linear shadow toe (`255/256` on full 0–255 ramp, `4,096/4,096` on `levels_rgb8`), and 15-bit rounded `4,097`-LUT Curves (`4,096/4,096` on `curves_scurve_rgb16`). **14 / 22** Wave 3 cases hit literal **100.000% (`MAXERR = 0`)** (`gblur_r4_rgb8` and `highpass_r3_rgb8` reach `81.4%` / `78.1%` exact and `100.000%` within `<= 1` byte); all 16 remaining `<99%` cases across all 119 captures remain transparently tracked in `OUTPUT_PARITY_AUDIT.md`.
+
+Added `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Wave3GaussianUSMMotionBlurLevelsAndCurves16Exact` and `Phase2ImagingTests.testLabPSDAllowsPhotoshop27_2_0NeutralUnmanagedOCIOBlock`. The full optimized Apple Silicon regression accounted for all **6,652** cases: **6,636 passed, 0 failed, 16 skipped, 0 missing, 0 interruptions**. Universal Build 1058 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 89%. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1058) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1058.md)
 
 ## 2026-12-09 — Step 1057 — Dual Photato /v1 and Adobe Photoshop API v2 Web Studios (natively served + standalone)
 
@@ -54,7 +64,3 @@ Implemented `Phase2CompositingEngine` combining all 27 Photoshop `BlendMode`s, S
 ## 2026-12-09 — Step 1049 — Implement 3-pass Gaussian soft Drop Shadows with contours, reduced Fill, and combined masks
 
 Implemented `Phase2LayerStyleEngine` with 3-pass separable Kovesi Gaussian blur, dilation spread, deterministic noise jitter, 6 Photoshop `SoftShadowContour` curves (`Linear`, `Cone`, `Gaussian`, `Half Round`, `Ring`, `Rolling Slope`), independent `fillOpacity` (0%–100%), `layerKnocksOutShadow`, and combined pixel + vector mask hiding across RGB8, RGB16, and linear RGB32. Verified in `Phase2CoreTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1049) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
-
-## 2026-12-09 — Step 1048 — Implement multi-mode CMYK/Lab/Grayscale and HDR RGB32 Blend If evaluation
-
-Implemented `Phase2CompositingEngine.evaluateNativeModeBlendIf` across native `CMYK`, `Lab`, and `Grayscale` component planes and extended RGB/HDR Blend If ramps (`blendIfFactor`, `evaluateBlendIf`) to operate cleanly in linear RGB32 tone space. Verified in `Phase2CoreTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1048) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)

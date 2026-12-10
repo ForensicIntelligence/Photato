@@ -1519,11 +1519,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1057 -->
+<!-- current-status-step:1058 -->
 
-Build 1057 is published on `main` and `development` with **6,634 passed, 0 failed, and 16 skipped** across all 6,650 optimized Apple Silicon tests (0 missing; 1 AppKit batch retried 27/27 clean) and a verified Universal (`arm64` + `x86_64`) preview archive. Adds the dual **Photato `/v1` Web Studio** and **Adobe Photoshop API v2 Web Studio** (`web-studio/` and natively served same-origin by Photato’s built-in HTTP server in `AutomationBrowser.swift`), alongside Build 1056’s **82 / 97** live Photoshop 27.2.0 `100.000%`-exact pixel-oracle parity.
+Build 1058 is published on `main` and `development` with **6,636 passed, 0 failed, and 16 skipped** across all 6,652 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Adds `PhotoshopCalibratedEngine.swift`, fixes real Photoshop `27.2.0` Lab `OCIO` PSD import, closes all 6 non-RGB Legacy B/C cases + `detail_usm_rgb8` (`37 / 38` expanded oracle at `100.000%`), and calibrates Wave 3 core filters & tone (`14 / 22` at `100.000%`), bringing combined live Photoshop `27.2.0` exact parity to **103 / 119 (`86.6%`) at literal 100.000% exact**.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1057) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1057.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1058) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1058.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project

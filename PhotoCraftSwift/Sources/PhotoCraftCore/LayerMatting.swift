@@ -542,21 +542,23 @@ public enum LayerMatting {
     brightness: Int,
     contrast: Int,
     useLegacy: Bool,
-    linearHDR: Bool = false
+    linearHDR: Bool = false,
+    legacyPivot8: Int = 127
   ) -> Double {
     let bShift = Double(brightness)
     let cVal = Double(contrast)
     if useLegacy {
+      let piv = Double(legacyPivot8)
       let delta8 = Double(Int((Double(abs(contrast)) * 128.0 / 100.0).rounded()))
       let x = u * 255.0
       let y: Double
       if contrast >= 0 {
         let denom = max(1.0, 256.0 - 2.0 * delta8)
         let slope = 255.0 / denom
-        y = (x + bShift - 127.0) * slope + 127.0
+        y = ((x + bShift - piv) * slope).rounded() + piv
       } else {
         let slope = (256.0 - 2.0 * delta8) / 255.0
-        y = (x - 127.0) * slope + 127.0 + bShift
+        y = ((x - piv) * slope).rounded() + piv + bShift
       }
       return linearHDR ? (y / 255.0) : min(1.0, max(0.0, y / 255.0))
     }
@@ -610,11 +612,12 @@ public enum LayerMatting {
   public static func buildPhotoshopBrightnessContrastLUT4097(
     brightness: Int,
     contrast: Int,
-    useLegacy: Bool
+    useLegacy: Bool,
+    legacyPivot8: Int = 127
   ) -> [Int] {
     let bShift = Double(brightness)
     let cVal = Double(contrast)
-    let mid15 = 16_320.0
+    let mid15 = Double(Int((Double(legacyPivot8) * 32_768.0 / 255.0).rounded()))
     let b15 = Double(Int((bShift * 32_768.0 / 255.0).rounded()))
     let delta15 = floor(Double(abs(contrast)) * 16_384.0 / 100.0)
     let s15 = contrast >= 0
@@ -659,13 +662,34 @@ public enum LayerMatting {
     let depth = source.depth
     let linearHDR = depth == .f32 && source.colorEncoding == .linearRGB
 
+    // Compute Photoshop's 8-bit mean-luminance pivot for Legacy Contrast across the active layer
+    var legacyPivot8 = 127
+    if useLegacy && contrast != 0 {
+      var sumL = 0.0, countL = 0
+      for window in tileWindows(for: source) {
+        for y in window.y..<(window.y + window.height) {
+          for x in window.x..<(window.x + window.width) {
+            let p = readSample(source, x: x, y: y)
+            guard p.a > 0 else { continue }
+            sumL += (0.30 * Double(unit(p.r)) + 0.59 * Double(unit(p.g)) + 0.11 * Double(unit(p.b))) * 255.0
+            countL += 1
+          }
+        }
+      }
+      if countL > 0 {
+        legacyPivot8 = min(255, max(0, Int((sumL / Double(countL)).rounded())))
+      }
+    }
+
     func mapUnit(_ u: Double) -> Double {
       evaluatePhotoshopBrightnessContrast(
-        u, brightness: brightness, contrast: contrast, useLegacy: useLegacy, linearHDR: linearHDR)
+        u, brightness: brightness, contrast: contrast, useLegacy: useLegacy,
+        linearHDR: linearHDR, legacyPivot8: legacyPivot8)
     }
 
     let lut4097: [Int] = depth == .u16
-      ? buildPhotoshopBrightnessContrastLUT4097(brightness: brightness, contrast: contrast, useLegacy: useLegacy)
+      ? buildPhotoshopBrightnessContrastLUT4097(
+          brightness: brightness, contrast: contrast, useLegacy: useLegacy, legacyPivot8: legacyPivot8)
       : []
 
     let layer = document.layers[index]

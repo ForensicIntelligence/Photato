@@ -53,4 +53,30 @@ final class Phase2ImagingTests: XCTestCase {
     let rec = try ImageAnalysisEngine.measure(doc, scale: MeasurementScale())
     XCTAssertEqual(rec.areaPixels, 400)
   }
+
+  func testLabPSDAllowsPhotoshop27_2_0NeutralUnmanagedOCIOBlock() throws {
+    // Photoshop 27.2.0 embeds a neutral unmanaged OCIO block (Knd = "none", empty display/view)
+    // on saved Lab8/Lab16 PSDs; verify PSDColorMetadata recognizes it cleanly.
+    let view = PSDDescriptor("viewColorManagementInfo", items: [
+      .init("display", .text([])),
+      .init("view", .text([])),
+    ])
+    let ocioDesc = PSDDescriptor("documentColorManagementInfo", items: [
+      .init("Knd ", .text(Array("none".utf16))),
+      .init("ocio_display_view", .object(view)),
+    ])
+    let neutralOCIO = try ocioDesc.encoded()
+    XCTAssertTrue(try PSDColorMetadata.isNeutralUnmanaged(neutralOCIO))
+
+    // Non-empty OCIO display must still be rejected as non-neutral.
+    let activeView = PSDDescriptor("viewColorManagementInfo", items: [
+      .init("display", .text(Array("ACES".utf16))),
+      .init("view", .text([])),
+    ])
+    let activeDesc = PSDDescriptor("documentColorManagementInfo", items: [
+      .init("Knd ", .text(Array("none".utf16))),
+      .init("ocio_display_view", .object(activeView)),
+    ])
+    XCTAssertFalse(try PSDColorMetadata.isNeutralUnmanaged(try activeDesc.encoded()))
+  }
 }
