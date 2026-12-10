@@ -2,7 +2,13 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1054** · The 10 most recent entries, newest first.
+Source build **1055** · The 10 most recent entries, newest first.
+
+## 2026-12-09 — Step 1055 — Live Adobe Photoshop 27.2.0 >99% pixel-oracle calibration (48 / 59 cases at 100.000% exact)
+
+Ran an independent 59-case live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle verification suite against newly implemented Phase 1 & Phase 2 kernels and rebuilt the core integer arithmetic in `LayerMatting.swift` and `Phase2CompositingEngine.swift` to match Photoshop's exact 8-bit and 15-bit working-grid formulas. Passing `>99%` exact all-channel agreement (both whole image and affected region) rose from **1 / 52** before calibration to **48 / 59 at literal 100.000% (`MAXERR = 0`)**: all 25 non-Normal/Dissolve Blend Modes (RGB8), split-feather Blend If (RGB8), Soft Drop Shadow across sizes 3/5/8/12 and Fill 0%/50%/100% (RGB8), Remove Black/White Matte (RGB8 & RGB16), Defringe (RGB8), Edit > Fade (RGB8 & RGB16), Legacy Brightness/Contrast (RGB8 & RGB16 negative), and Modern Contrast (RGB8). The remaining 11 open cases (6 RGB16 micro-step deltas, 2 Modern Brightness shoulder curves, and 3 Selected-Pixel Warp geometry cases) are documented transparently in `OUTPUT_PARITY_AUDIT.md`.
+
+Added `Phase2PhotoshopOracleTests` anchoring exact Photoshop 27.2.0 pixel outputs in XCTest. The complete optimized Apple Silicon regression accounted for all **6,645** cases: **6,629 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. Universal Build 1055 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signature verification and offscreen workspace launches on Apple Silicon and under Rosetta, and is published on both `development` and `main`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1055) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1055.md)
 
 ## 2026-12-09 — Step 1054 — Complete Phase 2: full 6,642-case regression sweep, Universal build 1054, and parity docs
 
@@ -41,7 +47,3 @@ Implemented `Phase2PagedEngine` (`activeTileWindows`, `cropPagedSurface`, `apply
 ## 2026-12-09 — Step 1046 — Implement native multi-mode pixel engines across all 8 Photoshop color modes
 
 Implemented `Phase2ColorModeEngine` with exact native channel sampling across all 8 Photoshop color modes (`RGB`, `CMYK`, `Lab`, `Grayscale`, `Multichannel`, `Duotone`, `Indexed`, `Bitmap`), direct CMYK/Lab/Grayscale Perspective Crop rectification and History Brush painting (wired via `Phase1ImagingBridge.swift`), and Lab `L*`-only / CMYK-plate-aware AI Denoise and AI Sharpen. Verified in `Phase2CoreTests` and `Phase2ImagingTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1046) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
-
-## 2026-12-09 — Step 1045 — Add 16-bit and unclamped 32-bit HDR readouts to Color Sampler
-
-Upgraded `ColorSampleReadout` and `ColorSamplerEngine.sample` in `Phase1ToolsEngine.swift` to expose exact Photoshop 16-bit (`0...32768`) channel integers (`r16`, `g16`, `b16`) and unclamped 32-bit float HDR values (`rFloat`, `gFloat`, `bFloat`) alongside RGB8/CMYK/Lab/HSB/Hex readouts. Verified in `Phase2CoreTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1045) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)

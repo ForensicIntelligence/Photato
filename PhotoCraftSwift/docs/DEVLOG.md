@@ -1412,7 +1412,24 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1052 | 2026-12-09 | [Implement Selected-Pixel Nonlinear Warp and native multi-mode selected-pixel transforms](#dev-step-1052) |
 | 1053 | 2026-12-09 | [Implement Camera Raw Detail sharpening, Optical Lens Blur bokeh, and Compound Mask Graphs](#dev-step-1053) |
 | 1054 | 2026-12-09 | [Complete Phase 2: full 6,642-case regression sweep, Universal build 1054, and parity docs](#dev-step-1054) |
+| 1055 | 2026-12-09 | [Live Adobe Photoshop 27.2.0 >99% pixel-oracle calibration (48 / 59 cases at 100.000% exact)](#dev-step-1055) |
 <!-- history-index:end -->
+
+<a id="dev-step-1055"></a>
+
+## 2026-12-09 — Step 1055 — Live Adobe Photoshop 27.2.0 >99% pixel-oracle calibration (48 / 59 cases at 100.000% exact)
+
+Executed a 59-case live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle verification harness (`artifacts/runs/2026-12-09-ps2026-phase12-oracle`, gitignored) using owned 64×64 RGB8 and RGB16 synthetic PSDs and an independent Python PSD decoder checking both whole-image and affected-region exact all-channel agreement (`>99%` acceptance floor). The initial uncalibrated baseline passed only **1 / 52** cases (`matte_black_rgb8` = 99.773%). Rebuilt `LayerMatting.swift` and `Phase2CompositingEngine.swift` to match Photoshop 27.2.0's exact integer 8-bit and 15-bit (`0...32,768`) working-grid arithmetic:
+
+- **Matting (`prepareRemoveMatte`)**: exact integer `min(m, (c * m + (a >> 1)) / a)` for Black Matte and invert-black-invert for White Matte (`100.000%`, `MAXERR = 0` on RGB8 & RGB16).
+- **Defringe (`prepareDefringe`)**: nearest-opaque RGB propagation (`100.000%`, `MAXERR = 0` on RGB8 `w=1,2`; `99.121%` whole / `96.545%` affected on RGB16 with `MAXERR = 64/65535`).
+- **Edit > Fade (`prepareFade`)**: exact integer 8-bit & 15-bit working-grid blend (`100.000%`, `MAXERR = 0` on Normal 50% & Multiply 65%, RGB8 & RGB16).
+- **Brightness/Contrast (`preparePhotoshopBrightnessContrast`)**: exact integer Legacy midpoint (`mid8 = 127`, `mid15 = 16,320`) and slope (`100.000%`, `MAXERR = 0` on RGB8 `±` and RGB16 negative; RGB16 positive `71.631%`, `MAXERR = 2/65535`), plus exact `0.095` piecewise-quadratic Modern Contrast (`100.000%`, `MAXERR = 0` across `C = +35, -25, +100` RGB8). Modern Brightness shoulder (`maxErr = 3` RGB8, `680` RGB16) remains open.
+- **All 25 non-Normal/Dissolve Blend Modes & Split-Feather Blend If (`Phase2CompositingEngine`)**: exact integer `blendIntegerChannel` / `blendIntegerRGB` / `blendIntegerPixel` (`opByte = 179` at 70%, 256-entry W3C Soft Light LUT, truncating-toward-zero `SetLum` `ClipColor` using `NormalLayerComposite.workingLuma`, inclusive integer Blend If with two-stage `attenuatePassThrough`) — **25 / 25 blend modes + split-feather Blend If at 100.000% (`MAXERR = 0`)** on RGB8.
+- **Soft Drop Shadow (`Phase2LayerStyleEngine`)**: replaced 3-pass Gaussian with Photoshop's exact zero-shift 2-pass symmetric integer box blur (`symmetricTwoPassBoxBlurInt`) — **6 / 6 RGB8 cases (`size = 3, 5, 8, 12`, `fillOpacity = 0%, 50%, 100%`) at 100.000% (`MAXERR = 0`)**; RGB16 Fill 0/50/100% at `98.047%` whole (`MAXERR = 2/65535`, single 15-bit step).
+- **Selected-Pixel Warp (`warp_arc_rgb8`, `warp_bulge_rgb8`, `warp_flag_rgb8`)**: remains open (`35.2%–51.9%` whole) pending Photoshop Bézier envelope and vacated-selection transparency calibration.
+
+Added `Phase2PhotoshopOracleTests.swift` (3 tests anchored to measured Photoshop 27.2.0 pixel samples). The full optimized Apple Silicon regression accounted for all **6,645** cases: **6,629 passed, 0 failed, 16 skipped, 0 missing, 0 interruptions** (684.4s). Universal Build 1055 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published to `development` and `main`. [Qualification](SOURCE_PUBLICATION_1055.md)
 
 <a id="dev-step-1054"></a>
 

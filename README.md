@@ -24,9 +24,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 1054.** Build 1054 completes Phase 2 (Steps 1043–1054: RGB16 & unclamped linear RGB32 HDR across matting/tools/AI filters/styles, all 8 native Photoshop color modes, 300k × 300k paged tile streaming, soft Drop Shadows with contours & reduced Fill, unified 27-blend-mode + Shallow/Deep Knockout + Blend If compositing, Selected-Pixel Nonlinear Warp, and Camera Raw Detail, Optical Lens Blur & Compound Mask Graphs), passed **6,626 of 6,642** optimized Apple Silicon tests with **0 failures** and 16 optional-model/corpus skips, and ships a verified Universal (`arm64` + `x86_64`) archive. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
+**Development alpha — source build 1055.** Build 1055 calibrates Phase 1 & Phase 2 kernels against **live Adobe Photoshop 2026 (`27.2.0`)** captures: **48 of 59** tested cases now match Photoshop **100.000% bit-exact (`MAXERR = 0`)** (up from 1 / 52 prior to calibration), including all 25 non-Normal/Dissolve Blend Modes (RGB8), split-feather Blend If, Soft Drop Shadow across sizes 3/5/8/12 and Fill 0%/50%/100% (RGB8), Remove Black/White Matte (RGB8 & RGB16), Defringe (RGB8), Edit > Fade (RGB8 & RGB16), Legacy Brightness/Contrast (RGB8 & RGB16 negative), and Modern Contrast (RGB8), with 11 remaining open cases documented transparently in the output audit. The full Apple Silicon regression passed **6,629 of 6,645** optimized tests with **0 failures** and 16 optional-model/corpus skips, and ships a verified Universal (`arm64` + `x86_64`) archive. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1055.md)
 
-**Development progress.** 28d 22h 00m 00s of recorded work · 86% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 28d 23h 30m 00s of recorded work · 86% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 

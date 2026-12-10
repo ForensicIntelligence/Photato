@@ -40,6 +40,14 @@ Build 971 also matches stored mask data, editable paths and merged output in 128
 | RGB16 and grayscale PNG with explicit opacity or transparency keys | 6 | Exact decoded colour and opacity in all six cases, including a reopened RGBA16 copy |
 | HEIC Camera Raw import and Lens Blur | 8 | Below the exact threshold |
 | Oblique RGB16 canvas rotation | 11 | Matching dimensions and remaining RGB16 sample differences, including eight line and impulse charts |
+| Build 1055: All 25 non-Normal/Dissolve Blend Modes (RGB8, 70% opacity) | 25 | **100.000% exact (`MAXERR = 0`)** against live Adobe Photoshop 27.2.0 (102,400 / 102,400 pixels) |
+| Build 1055: Split-feather Blend If (RGB8) | 1 | **100.000% exact (`MAXERR = 0`)** against live Adobe Photoshop 27.2.0 |
+| Build 1055: Soft Drop Shadow (`size = 3, 5, 8, 12`, `fill = 0%, 50%, 100%`) | 9 | **6 / 6 RGB8 cases 100.000% exact (`MAXERR = 0`)**; 3 RGB16 cases open (`98.047%` whole, `79.2%–89.8%` affected, `MAXERR = 2/65535` = 1 step on 15-bit grid) |
+| Build 1055: Layer Matting (`Remove Black Matte`, `Remove White Matte`) | 4 | **4 / 4 RGB8 & RGB16 cases 100.000% exact (`MAXERR = 0`)** against live Adobe Photoshop 27.2.0 |
+| Build 1055: Layer Defringe (`width = 1, 2`) | 4 | **2 / 2 RGB8 cases 100.000% exact (`MAXERR = 0`)**; 2 RGB16 cases open (`99.121%` whole, `96.545%` affected, `MAXERR = 64/65535` on corner-adjacent fringe pixels) |
+| Build 1055: Edit > Fade (`Normal 50%`, `Multiply 65%`) | 4 | **4 / 4 RGB8 & RGB16 cases 100.000% exact (`MAXERR = 0`)** against live Adobe Photoshop 27.2.0 |
+| Build 1055: Brightness/Contrast (Legacy & Modern) | 9 | **6 / 9 cases 100.000% exact (`MAXERR = 0`)**: Legacy RGB8 `±`, Legacy RGB16 negative, Modern Contrast RGB8 (`C = +35, -25, +100`). Open: Legacy RGB16 positive (`71.631%`, `MAXERR = 2/65535`) and Modern Brightness shoulder (`bc_modern_pos_rgb8` `MAXERR = 3`, `bc_modern_pos_rgb16` `MAXERR = 680`) |
+| Build 1055: Selected-Pixel Warp (`Arc`, `Bulge`, `Flag`, RGB8) | 3 | Open (`35.2%–51.9%` whole); needs Photoshop Bézier envelope + vacated-selection transparency calibration |
 
 Coverage still needs the context-dependent settings, additional formats and the two API entry points wherever supported.
 Both optimized slices preserved all 24,966 stored RGB32 mask samples. Five owned PSDs matched all 50,000 RGBA pixels. The unfeathered path without a saved plane matched 9,809 of 10,000 pixels. A separate 12.25 px feather case kept the raw mask samples and still differed in the merged result.

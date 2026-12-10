@@ -1,0 +1,173 @@
+{
+  "build": 1055,
+  "baseSourceBuild": 1054,
+  "base": "3df7810c76a7414cd5422f37b9e3a45739ebd66c",
+  "status": "published",
+  "revision": "verified",
+  "branch": "main",
+  "stepsCompleted": [
+    1055
+  ],
+  "workingSourceAndTestSHA256": {
+    "PhotoCraftSwift/Sources/PhotoCraftCore/LayerMatting.swift": "3e2fb59e158023819dc63dc2b763875ce3122ad41b2ae52ba7c978fc355b27cc",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/Phase2CompositingEngine.swift": "59fc5ae986d336e76732221325e80a437f521d62d293e3298058919cba736369",
+    "PhotoCraftSwift/Tests/PhotoCraftCoreTests/Phase2PhotoshopOracleTests.swift": "d7a9c04fc2d708f6df4c2de11657ce354b7d02608bf13af9160907df1af1bf30",
+    "PhotoCraftSwift/scripts/Info.plist": "2ad82f8415c3f8ef6e141c413aedaf97aefcdefb3328ab9f03b24e6cd6bc2054"
+  },
+  "photoshop2026OracleSummary": {
+    "photoshopVersion": "27.2.0",
+    "totalCases": 59,
+    "exact100PercentPassed": 48,
+    "belowThresholdOpen": 11,
+    "priorBaselinePassed": "1 / 52",
+    "exact100PercentFamilies": [
+      "All 25 non-Normal/Dissolve Blend Modes (RGB8, 70% opacity, 102,400/102,400 pixels)",
+      "Split-feather Blend If (RGB8)",
+      "Soft Drop Shadow (RGB8: size 3, 5, 8, 12; Fill 0%, 50%, 100%)",
+      "Remove Black Matte & Remove White Matte (RGB8 & RGB16)",
+      "Defringe width 1 & 2 (RGB8)",
+      "Edit > Fade Normal 50% & Multiply 65% (RGB8 & RGB16)",
+      "Legacy Brightness/Contrast (RGB8 pos/neg & RGB16 neg)",
+      "Modern Contrast C=+35, -25, +100 (RGB8)"
+    ],
+    "openCases": [
+      {
+        "case": "defringe_w1_rgb16",
+        "wholePercent": 99.121,
+        "affectedPercent": 96.545,
+        "maxErr": 64
+      },
+      {
+        "case": "defringe_w2_rgb16",
+        "wholePercent": 99.121,
+        "affectedPercent": 96.545,
+        "maxErr": 64
+      },
+      {
+        "case": "shadow_soft_fill0_rgb16",
+        "wholePercent": 98.047,
+        "affectedPercent": 89.796,
+        "maxErr": 2
+      },
+      {
+        "case": "shadow_soft_fill50_rgb16",
+        "wholePercent": 98.047,
+        "affectedPercent": 89.796,
+        "maxErr": 2
+      },
+      {
+        "case": "shadow_soft_fill100_rgb16",
+        "wholePercent": 98.047,
+        "affectedPercent": 79.167,
+        "maxErr": 2
+      },
+      {
+        "case": "bc_legacy_pos_rgb16",
+        "wholePercent": 71.631,
+        "affectedPercent": 71.624,
+        "maxErr": 2
+      },
+      {
+        "case": "bc_modern_pos_rgb8",
+        "wholePercent": 7.788,
+        "affectedPercent": 7.653,
+        "maxErr": 3
+      },
+      {
+        "case": "bc_modern_pos_rgb16",
+        "wholePercent": 0.024,
+        "affectedPercent": 0.0,
+        "maxErr": 680
+      },
+      {
+        "case": "warp_arc_rgb8",
+        "wholePercent": 35.205,
+        "affectedPercent": 1.338,
+        "maxErr": 255
+      },
+      {
+        "case": "warp_bulge_rgb8",
+        "wholePercent": 51.562,
+        "affectedPercent": 3.502,
+        "maxErr": 153
+      },
+      {
+        "case": "warp_flag_rgb8",
+        "wholePercent": 51.929,
+        "affectedPercent": 0.0,
+        "maxErr": 255
+      }
+    ]
+  },
+  "qualification": {
+    "appleSiliconFull": {
+      "expected": 6645,
+      "counts": {
+        "passed": 6629,
+        "failed": 0,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [],
+      "skippedCases": [
+        "PhotoCraftAppTests.GenerativeExpandTests/testRealModelsCropHandlesNativeAPIAndUndo",
+        "PhotoCraftAppTests.GenerativeExpandTests/testRealWideCanvasMatchesNativeAndHTTPWithOneUndo",
+        "PhotoCraftAppTests.GenerativeFillVariationTests/testRealPromptWorkerReusePreservesSeededPixelsAcrossRequests",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testNativeAndAPIProduceTheSameLocalFillAndOneUndo",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testPromptChangesSelectedSubjectAndNativeMatchesHTTPAtSameSeed",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testPromptedBatchAfterReopeningMatchesNativeAndHTTP",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testRealGenerateSimilarAfterReopeningMatchesNativeAndHTTP",
+        "PhotoCraftAppTests.GenerativeUpscaleTests/testRealCoreMLProviderContractAndLearnedOutput",
+        "PhotoCraftAppTests.LocalGeneratedBackgroundTests/testRealBackgroundPropertiesAndHTTPUseSameSeed",
+        "PhotoCraftAppTests.LocalGeneratedImageReferenceTests/testRealReferenceNativeAndAuthenticatedHTTPProduceIdenticalPixels",
+        "PhotoCraftAppTests.LocalGeneratedImageTests/testRealLocalImageNativeAndHTTPMatchWithSameSeed",
+        "PhotoCraftAppTests.LocalPromptEditTests/testRealInstructionNativeAndHTTPMatchWithSameSeed",
+        "PhotoCraftAppTests.LocalReferenceFillTests/testRealReferenceFillMatchesEditorAndHTTPAtSameSeed",
+        "PhotoCraftAppTests.SaveOpacityResponsivenessTests/testOwned24And36MPMeasurementsUseExactWritablePolicy",
+        "PhotoCraftAppTests.SelectionOutlineResponsivenessTests/testOwned24And36MPContoursMatchFrozenTraversalAndRecordCPUCosts",
+        "PhotoCraftImagingTests.LocalGenerativeFillTests/testPinnedCoreMLModelGeneratesAnEditableFill"
+      ],
+      "interrupted": {},
+      "elapsedSeconds": 684.37,
+      "summarySHA256": "a87dd3e02911e7ef11109fe2f95860e41e19efbe3a9efccda5ff42d0cda49e85",
+      "comparisonTo1054": {
+        "priorCounts": {
+          "passed": 6626,
+          "failed": 0,
+          "skipped": 16
+        },
+        "currentCounts": {
+          "passed": 6629,
+          "failed": 0,
+          "skipped": 16
+        },
+        "newTestsAdded": 3,
+        "newFailures": [],
+        "missingCases": []
+      }
+    }
+  },
+  "developmentProgress": {
+    "elapsed": "28d 23h 30m 00s",
+    "estimatedPhotoshop2026DesktopParityPercent": 86
+  },
+  "preview": {
+    "build": 1055,
+    "binaryBytes": 146019264,
+    "binarySHA256": "081f3e53194573cebdc4a2acad9981eb3174a25fddef27a57b660a36144b96cd",
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 103951648,
+    "archiveSHA256": "cd60bf952d5b4e5fc3fcf8bdc82f492387134bbb1f56411384df7e9bb1923bd7",
+    "verifiedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "macOSMinimum": "14.0",
+    "signing": "ad hoc",
+    "offscreenLaunch": {
+      "arm64": "a21203d8933206baf99619144421c77a7a4a6c9845070fca2b5ea682d019daaf",
+      "x86_64": "7d0370ccde9abeeb30dd71a4d4ff32087e6583716123a6bbe51bde01c96174d9"
+    }
+  }
+}

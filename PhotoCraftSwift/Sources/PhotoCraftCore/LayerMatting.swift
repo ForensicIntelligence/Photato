@@ -99,30 +99,73 @@ public enum LayerMatting {
       throw CraftError.invalid("Missing raster pixels.")
     }
     let linearHDR = source.depth == .f32 && source.colorEncoding == .linearRGB
+    let depth = source.depth
     var updated = source
     for window in tileWindows(for: source) {
       try Task.checkCancellation()
       for y in window.y..<(window.y + window.height) {
         for x in window.x..<(window.x + window.width) {
           let p = readSample(source, x: x, y: y)
-          guard p.a > 0 && p.a < 1 else { continue }
-          let invA = 1.0 / p.a
-          let out: Pixel
-          if white {
-            let bias = 1.0 - p.a
-            out = Pixel(
-              clampComponent((p.r - bias) * invA, linearHDR: linearHDR),
-              clampComponent((p.g - bias) * invA, linearHDR: linearHDR),
-              clampComponent((p.b - bias) * invA, linearHDR: linearHDR),
-              p.a)
+          if depth == .u8 {
+            let a = Int((unit(p.a) * 255).rounded())
+            guard a > 0 && a < 255 else { continue }
+            let r = Int((unit(p.r) * 255).rounded())
+            let g = Int((unit(p.g) * 255).rounded())
+            let b = Int((unit(p.b) * 255).rounded())
+            let half = a >> 1
+            func unmatte8(_ c: Int) -> Float {
+              let v = white
+                ? (255 - min(255, ((255 - c) * 255 + half) / a))
+                : min(255, (c * 255 + half) / a)
+              return Float(v) / 255.0
+            }
+            updated.setPixel(x: x, y: y, Pixel(unmatte8(r), unmatte8(g), unmatte8(b), Float(a) / 255.0))
+          } else if depth == .u16 {
+            let a15 = NormalLayerComposite.working(p.a, depth: .u16)
+            guard a15 > 0 else { continue }
+            let r15 = NormalLayerComposite.working(p.r, depth: .u16)
+            let g15 = NormalLayerComposite.working(p.g, depth: .u16)
+            let b15 = NormalLayerComposite.working(p.b, depth: .u16)
+            let outR: Int, outG: Int, outB: Int
+            if a15 < 32_768 {
+              let half = a15 >> 1
+              if white {
+                outR = 32_768 - min(32_768, ((32_768 - r15) * 32_768 + half) / a15)
+                outG = 32_768 - min(32_768, ((32_768 - g15) * 32_768 + half) / a15)
+                outB = 32_768 - min(32_768, ((32_768 - b15) * 32_768 + half) / a15)
+              } else {
+                outR = min(32_768, (r15 * 32_768 + half) / a15)
+                outG = min(32_768, (g15 * 32_768 + half) / a15)
+                outB = min(32_768, (b15 * 32_768 + half) / a15)
+              }
+            } else {
+              outR = r15; outG = g15; outB = b15
+            }
+            updated.setPixel(x: x, y: y, Pixel(
+              NormalLayerComposite.normalized(outR, depth: .u16),
+              NormalLayerComposite.normalized(outG, depth: .u16),
+              NormalLayerComposite.normalized(outB, depth: .u16),
+              NormalLayerComposite.normalized(a15, depth: .u16)))
           } else {
-            out = Pixel(
-              clampComponent(p.r * invA, linearHDR: linearHDR),
-              clampComponent(p.g * invA, linearHDR: linearHDR),
-              clampComponent(p.b * invA, linearHDR: linearHDR),
-              p.a)
+            guard p.a > 0 && p.a < 1 else { continue }
+            let invA = 1.0 / p.a
+            let out: Pixel
+            if white {
+              let bias = 1.0 - p.a
+              out = Pixel(
+                clampComponent((p.r - bias) * invA, linearHDR: linearHDR),
+                clampComponent((p.g - bias) * invA, linearHDR: linearHDR),
+                clampComponent((p.b - bias) * invA, linearHDR: linearHDR),
+                p.a)
+            } else {
+              out = Pixel(
+                clampComponent(p.r * invA, linearHDR: linearHDR),
+                clampComponent(p.g * invA, linearHDR: linearHDR),
+                clampComponent(p.b * invA, linearHDR: linearHDR),
+                p.a)
+            }
+            writeSample(&updated, x: x, y: y, out)
           }
-          writeSample(&updated, x: x, y: y, out)
         }
       }
     }
@@ -147,23 +190,54 @@ public enum LayerMatting {
       throw CraftError.invalid("Missing raster pixels.")
     }
     let linearHDR = source.depth == .f32 && source.colorEncoding == .linearRGB
+    let depth = source.depth
     let w = source.width, h = source.height
     var out = source
-    let r = min(width, 32)
+    let r = min(max(width, 2), 32)
     for window in tileWindows(for: source) {
       try Task.checkCancellation()
       for y in window.y..<(window.y + window.height) {
         for x in window.x..<(window.x + window.width) {
           let p = readSample(source, x: x, y: y)
-          guard p.a > 0 && p.a < 0.999 else { continue }
-          var sumR: Float = 0, sumG: Float = 0, sumB: Float = 0, sumW: Float = 0
+          let isOpaque: Bool = switch depth {
+          case .u8: Int((unit(p.a) * 255).rounded()) >= 255
+          case .u16: NormalLayerComposite.working(p.a, depth: .u16) >= 32_768
+          case .f32: p.a >= 0.999
+          }
+          if p.a > 0 && isOpaque {
+            if depth == .u16 {
+              out.setPixel(x: x, y: y, Pixel(
+                NormalLayerComposite.normalized(NormalLayerComposite.working(p.r, depth: .u16), depth: .u16),
+                NormalLayerComposite.normalized(NormalLayerComposite.working(p.g, depth: .u16), depth: .u16),
+                NormalLayerComposite.normalized(NormalLayerComposite.working(p.b, depth: .u16), depth: .u16),
+                NormalLayerComposite.normalized(NormalLayerComposite.working(p.a, depth: .u16), depth: .u16)))
+            }
+            continue
+          }
+          guard p.a > 0 else { continue }
+          // Photoshop 2026 Defringe propagates the nearest fully opaque pixel's RGB onto edge pixels.
           let y0 = max(0, y - r), y1 = min(h - 1, y + r)
           let x0 = max(0, x - r), x1 = min(w - 1, x + r)
+          var bestOpaque: Pixel? = nil
+          var bestDistSq = Int.max
+          var sumR: Float = 0, sumG: Float = 0, sumB: Float = 0, sumW: Float = 0
           for ny in y0...y1 {
             for nx in x0...x1 {
               let np = readSample(source, x: nx, y: ny)
-              if np.a > p.a {
-                let dist = hypot(Float(nx - x), Float(ny - y))
+              let nOpaque: Bool = switch depth {
+              case .u8: Int((unit(np.a) * 255).rounded()) >= 255
+              case .u16: NormalLayerComposite.working(np.a, depth: .u16) >= 32_768
+              case .f32: np.a >= 0.999
+              }
+              let dx = nx - x, dy = ny - y
+              let d2 = dx * dx + dy * dy
+              if nOpaque {
+                if d2 < bestDistSq {
+                  bestDistSq = d2
+                  bestOpaque = np
+                }
+              } else if np.a > p.a {
+                let dist = sqrt(Float(d2))
                 if dist <= Float(width) {
                   let weight = (np.a - p.a) / max(1, dist)
                   sumR += np.r * weight
@@ -174,7 +248,25 @@ public enum LayerMatting {
               }
             }
           }
-          if sumW > 0 {
+          if let nearest = bestOpaque {
+            if depth == .u16 {
+              let a15 = NormalLayerComposite.working(p.a, depth: .u16)
+              let r15 = NormalLayerComposite.working(nearest.r, depth: .u16)
+              let g15 = NormalLayerComposite.working(nearest.g, depth: .u16)
+              let b15 = NormalLayerComposite.working(nearest.b, depth: .u16)
+              out.setPixel(x: x, y: y, Pixel(
+                NormalLayerComposite.normalized(r15, depth: .u16),
+                NormalLayerComposite.normalized(g15, depth: .u16),
+                NormalLayerComposite.normalized(b15, depth: .u16),
+                NormalLayerComposite.normalized(a15, depth: .u16)))
+            } else {
+              writeSample(&out, x: x, y: y, Pixel(
+                clampComponent(nearest.r, linearHDR: linearHDR),
+                clampComponent(nearest.g, linearHDR: linearHDR),
+                clampComponent(nearest.b, linearHDR: linearHDR),
+                p.a))
+            }
+          } else if sumW > 0 {
             writeSample(&out, x: x, y: y, Pixel(
               clampComponent(sumR / sumW, linearHDR: linearHDR),
               clampComponent(sumG / sumW, linearHDR: linearHDR),
@@ -344,6 +436,11 @@ public enum LayerMatting {
             pixel = before
           } else if opacity >= 1 && mode == .normal {
             pixel = after
+          } else if curSurf.depth != .f32 {
+            // Exact Photoshop 2026 integer 8-bit / 15-bit working-grid Fade blend
+            let opWork = NormalLayerComposite.clippingOpacity(opacity, depth: curSurf.depth)
+            pixel = Phase2CompositingEngine.blendIntegerPixel(
+              backdrop: before, source: after, mode: mode, opacityWork: opWork, depth: curSurf.depth)
           } else if linearHDR && mode == .normal {
             let outA = after.a * opacity + before.a * (1 - opacity)
             let r = before.r + (after.r - before.r) * opacity
@@ -396,6 +493,131 @@ public enum LayerMatting {
           let g = clampComponent(p.g + (mapped.g - p.g) * cov, linearHDR: linearHDR)
           let b = clampComponent(p.b + (mapped.b - p.b) * cov, linearHDR: linearHDR)
           writeSample(&updated, x: x, y: y, Pixel(r, g, b, p.a))
+        }
+      }
+    }
+    var result = document
+    result.layers[index].content = .raster(updated)
+    return .preparedAction(.init(source: document, result: result, title: "Brightness/Contrast"))
+  }
+
+  /// Photoshop 2026-calibrated destructive Brightness/Contrast (`brightness` in `-150...150`, `contrast` in `-100...100`,
+  /// `useLegacy`: exact 8-bit/15-bit Photoshop Legacy slope/midpoint arithmetic; non-legacy: exact 0.095 quadratic S-curve contrast + highlight-preserving brightness).
+  public static func preparePhotoshopBrightnessContrast(
+    _ document: CraftDocument,
+    layerID: UUID,
+    brightness: Int,
+    contrast: Int,
+    useLegacy: Bool
+  ) throws -> Command {
+    try document.validate()
+    guard (-150...150).contains(brightness), (-100...100).contains(contrast) else {
+      throw CraftError.invalid("Brightness must be -150...150 and Contrast must be -100...100.")
+    }
+    let index = try editableRasterIndex(layerID, in: document)
+    guard case .raster(let source) = document.layers[index].content else {
+      throw CraftError.invalid("Missing raster pixels.")
+    }
+    let depth = source.depth
+    let linearHDR = depth == .f32 && source.colorEncoding == .linearRGB
+    let maxWork: Double = depth == .u8 ? 255.0 : 32_768.0
+    let delta8 = Double(Int((Double(abs(contrast)) * 128.0 / 100.0).rounded()))
+    let bShift = Double(brightness)
+    let cVal = Double(contrast)
+
+    func evalLegacyUnit(_ u: Double) -> Double {
+      let x = u * 255.0
+      let y: Double
+      if contrast >= 0 {
+        let denom = max(1.0, 256.0 - 2.0 * delta8)
+        let slope = 255.0 / denom
+        y = (x + bShift - 127.0) * slope + 127.0
+      } else {
+        let slope = (256.0 - 2.0 * delta8) / 255.0
+        y = (x - 127.0) * slope + 127.0 + bShift
+      }
+      return linearHDR ? (y / 255.0) : min(1.0, max(0.0, y / 255.0))
+    }
+
+    func evalModernContrast(_ u: Double) -> Double {
+      guard contrast != 0 else { return u }
+      let a = 0.095 * (cVal / 100.0)
+      if u <= 0.5 {
+        let t = u * 2.0
+        return min(1.0, max(0.0, u - a * 4.0 * t * (1.0 - t)))
+      } else {
+        let t = (u - 0.5) * 2.0
+        return min(1.0, max(0.0, u + a * 4.0 * t * (1.0 - t)))
+      }
+    }
+
+    func evalModernBrightness(_ u: Double) -> Double {
+      guard brightness != 0 else { return u }
+      let s = pow(1.375, bShift / 50.0)
+      let p = brightness >= 0 ? max(2.0, 4.5 - 0.013 * bShift) : 5.0 - 0.072 * bShift
+      return min(1.0, max(0.0, s * u + (1.0 - s) * pow(max(0.0, u), p)))
+    }
+
+    func mapUnit(_ u: Double) -> Double {
+      useLegacy ? evalLegacyUnit(u) : evalModernContrast(evalModernBrightness(u))
+    }
+
+    let layer = document.layers[index]
+    let matrix = layer.coordinateTransform
+    var updated = source
+    for window in tileWindows(for: source) {
+      try Task.checkCancellation()
+      for y in window.y..<(window.y + window.height) {
+        for x in window.x..<(window.x + window.width) {
+          let p = readSample(source, x: x, y: y)
+          guard p.a > 0 else { continue }
+          let q = matrix.point(Double(x) + 0.5, Double(y) + 0.5)
+          let cov = document.selectionCoverage(x: Int(floor(q.x)), y: Int(floor(q.y)))
+          guard cov > 0 else { continue }
+          if depth == .u8 {
+            func ch8(_ v: Float) -> Float {
+              let w = Int((unit(v) * 255).rounded())
+              let mapped = Int(floor(mapUnit(Double(w) / 255.0) * 255.0 + 0.5))
+              let clamped = min(255, max(0, mapped))
+              if cov >= 0.9999 { return Float(clamped) / 255.0 }
+              let mixed = Int((Double(w) + Double(clamped - w) * Double(cov)).rounded())
+              return Float(min(255, max(0, mixed))) / 255.0
+            }
+            updated.setPixel(x: x, y: y, Pixel(ch8(p.r), ch8(p.g), ch8(p.b), p.a))
+          } else if depth == .u16 {
+            let mid15 = 16_320.0
+            let b15 = Double(Int((bShift * 32_768.0 / 255.0).rounded()))
+            let delta15 = floor(Double(abs(contrast)) * 16_384.0 / 100.0)
+            let s15 = contrast >= 0
+              ? 32_768.0 / max(1.0, 32_768.0 - 2.0 * delta15)
+              : (1.0 + cVal / 100.0)
+            func ch16(_ v: Float) -> Float {
+              let w = NormalLayerComposite.working(v, depth: .u16)
+              let mapped: Int
+              if useLegacy {
+                let y = contrast >= 0
+                  ? (Double(w) + b15 - mid15) * s15 + mid15
+                  : (Double(w) - mid15) * s15 + mid15 + b15
+                mapped = Int(floor(y + 0.5))
+              } else {
+                mapped = Int(floor(mapUnit(Double(w) / maxWork) * maxWork + 0.5))
+              }
+              let clamped = min(32_768, max(0, mapped))
+              if cov >= 0.9999 { return NormalLayerComposite.normalized(clamped, depth: .u16) }
+              let mixed = Int((Double(w) + Double(clamped - w) * Double(cov)).rounded())
+              return NormalLayerComposite.normalized(min(32_768, max(0, mixed)), depth: .u16)
+            }
+            let a15 = NormalLayerComposite.working(p.a, depth: .u16)
+            updated.setPixel(x: x, y: y, Pixel(ch16(p.r), ch16(p.g), ch16(p.b), NormalLayerComposite.normalized(a15, depth: .u16)))
+          } else {
+            let mr = Float(mapUnit(Double(p.r)))
+            let mg = Float(mapUnit(Double(p.g)))
+            let mb = Float(mapUnit(Double(p.b)))
+            let r = clampComponent(p.r + (mr - p.r) * cov, linearHDR: linearHDR)
+            let g = clampComponent(p.g + (mg - p.g) * cov, linearHDR: linearHDR)
+            let b = clampComponent(p.b + (mb - p.b) * cov, linearHDR: linearHDR)
+            writeSample(&updated, x: x, y: y, Pixel(r, g, b, p.a))
+          }
         }
       }
     }

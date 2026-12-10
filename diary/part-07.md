@@ -1240,5 +1240,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-09 | 1052 | [Implement Selected-Pixel Nonlinear Warp and native multi-mode selected-pixel transforms](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1052) |
 | 2026-12-09 | 1053 | [Implement Camera Raw Detail sharpening, Optical Lens Blur bokeh, and Compound Mask Graphs](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1053) |
 | 2026-12-09 | 1054 | [Complete Phase 2: full 6,642-case regression sweep, Universal build 1054, and parity docs](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1054) |
+| 2026-12-09 | 1055 | [Live Adobe Photoshop 27.2.0 >99% pixel-oracle calibration (48 / 59 cases at 100.000% exact)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1055) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
