@@ -414,23 +414,33 @@ import UniformTypeIdentifiers
 
   @objc func pdfPresentationDialog() {
     guard let store else { return }
-    let alert = NSAlert()
-    alert.messageText = "PDF Presentation"
-    alert.informativeText = "Export open document(s) as a multi-page PDF document or presentation."
-    alert.addButton(withTitle: "Save…")
-    alert.addButton(withTitle: "Cancel")
-    let acc = NSView(frame: NSRect(x: 0, y: 0, width: 280, height: 84))
     let includeAll = NSButton(checkboxWithTitle: "Include All Open Documents", target: nil, action: nil)
     includeAll.state = .on
-    includeAll.frame = NSRect(x: 0, y: 58, width: 270, height: 20)
     let includeNames = NSButton(checkboxWithTitle: "Include Filename Labels", target: nil, action: nil)
     includeNames.state = .on
-    includeNames.frame = NSRect(x: 0, y: 32, width: 270, height: 20)
-    let presetPopup = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 270, height: 26))
+    let presetPopup = NSPopUpButton()
     presetPopup.addItems(withTitles: PDFPresetsStore.shared.allPresets.map(\.name))
-    acc.addSubview(includeAll); acc.addSubview(includeNames); acc.addSubview(presetPopup)
-    alert.accessoryView = acc
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    presetPopup.translatesAutoresizingMaskIntoConstraints = false
+    presetPopup.widthAnchor.constraint(equalToConstant: 240).isActive = true
+
+    let stack = NSStackView()
+    stack.orientation = .vertical
+    stack.alignment = .leading
+    stack.spacing = 10
+    stack.addArrangedSubview(PhotoshopDialogChrome.sectionHeader("Source Files"))
+    stack.addArrangedSubview(includeAll)
+    stack.addArrangedSubview(includeNames)
+    stack.addArrangedSubview(PhotoshopDialogChrome.sectionHeader("Output Options"))
+    stack.addArrangedSubview(PhotoshopDialogChrome.row(label: "PDF Preset:", labelWidth: 82, control: presetPopup))
+
+    let dialog = PhotoshopModalDialog(
+      title: "PDF Presentation",
+      subtitle: "Export open document(s) as a multi-page PDF document or presentation.",
+      content: stack,
+      okTitle: "Save…",
+      minWidth: 380
+    )
+    guard dialog.runModal() == .OK else { return }
 
     let save = NSSavePanel()
     save.allowedContentTypes = [.pdf]
@@ -477,18 +487,23 @@ import UniformTypeIdentifiers
     guard let store else { return }
     let labels = store.historyStateLabels
     let current = store.session.undoStack.count
-    let alert = NSAlert()
-    alert.messageText = "Version History — \(store.document.name)"
-    alert.informativeText = "Select any local history snapshot to restore (\(labels.count) recorded states)."
-    alert.addButton(withTitle: "Restore Selected")
-    alert.addButton(withTitle: "Close")
-    let popup = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 320, height: 28))
+    let popup = NSPopUpButton()
+    popup.translatesAutoresizingMaskIntoConstraints = false
+    popup.widthAnchor.constraint(equalToConstant: 320).isActive = true
     for (i, label) in labels.enumerated() {
       popup.addItem(withTitle: "\(i + 1). \(label)\(i == current ? " (Current)" : "")")
     }
     popup.selectItem(at: min(current, max(0, labels.count - 1)))
-    alert.accessoryView = popup
-    if alert.runModal() == .alertFirstButtonReturn {
+    let row = PhotoshopDialogChrome.row(label: "Snapshot:", labelWidth: 72, control: popup)
+    let dialog = PhotoshopModalDialog(
+      title: "Version History — \(store.document.name)",
+      subtitle: "Select any local history snapshot to restore (\(labels.count) recorded states).",
+      content: row,
+      okTitle: "Restore Selected",
+      cancelTitle: "Close",
+      minWidth: 440
+    )
+    if dialog.runModal() == .OK {
       store.selectHistoryState(popup.indexOfSelectedItem)
     }
   }
@@ -520,32 +535,38 @@ import UniformTypeIdentifiers
 
   @objc func adobePDFPresetsDialog() {
     let presets = PDFPresetsStore.shared
-    let alert = NSAlert()
-    alert.messageText = "Adobe PDF Presets"
-    alert.informativeText = "Manage PDF export presets used by Save As PDF and PDF Presentation."
-    alert.addButton(withTitle: "New Preset…")
-    alert.addButton(withTitle: "Done")
     let listText = presets.allPresets.map { "• \($0.name) — \($0.standard), \($0.imageDPI) ppi, \($0.compression)" }.joined(separator: "\n")
-    let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 420, height: 140))
+    let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 440, height: 150))
+    scroll.hasVerticalScroller = true
+    scroll.borderType = .bezelBorder
     let tv = NSTextView(frame: scroll.bounds)
     tv.string = listText
     tv.isEditable = false
     tv.font = NSFont.monospacedSystemFont(ofSize: 11, weight: .regular)
     scroll.documentView = tv
-    alert.accessoryView = scroll
-    if alert.runModal() == .alertFirstButtonReturn {
-      let create = NSAlert()
-      create.messageText = "New PDF Preset"
-      create.addButton(withTitle: "Create")
-      create.addButton(withTitle: "Cancel")
-      let acc = NSView(frame: NSRect(x: 0, y: 0, width: 260, height: 60))
+    let dialog = PhotoshopModalDialog(
+      title: "Adobe PDF Presets",
+      subtitle: "Manage PDF export presets used by Save As PDF and PDF Presentation.",
+      content: scroll,
+      okTitle: "New Preset…",
+      cancelTitle: "Done",
+      minWidth: 480
+    )
+    if dialog.runModal() == .OK {
       let nameF = NSTextField(string: "Custom Print 300")
-      nameF.frame = NSRect(x: 0, y: 32, width: 250, height: 24)
       let dpiF = NSTextField(string: "300")
-      dpiF.frame = NSRect(x: 0, y: 2, width: 100, height: 24)
-      acc.addSubview(nameF); acc.addSubview(dpiF)
-      create.accessoryView = acc
-      if create.runModal() == .alertFirstButtonReturn {
+      nameF.translatesAutoresizingMaskIntoConstraints = false
+      nameF.widthAnchor.constraint(equalToConstant: 210).isActive = true
+      dpiF.translatesAutoresizingMaskIntoConstraints = false
+      dpiF.widthAnchor.constraint(equalToConstant: 90).isActive = true
+      let stack = NSStackView()
+      stack.orientation = .vertical
+      stack.alignment = .leading
+      stack.spacing = 10
+      stack.addArrangedSubview(PhotoshopDialogChrome.row(label: "Name:", labelWidth: 80, control: nameF))
+      stack.addArrangedSubview(PhotoshopDialogChrome.row(label: "Resolution:", labelWidth: 80, control: dpiF, unit: "ppi"))
+      let create = PhotoshopModalDialog(title: "New PDF Preset", content: stack, okTitle: "Create", minWidth: 340, initialFirstResponder: nameF)
+      if create.runModal() == .OK {
         presets.addCustom(name: nameF.stringValue, standard: "PDF/X-4:2008", dpi: Int(dpiF.stringValue) ?? 300)
         store?.status = "Created PDF preset \(nameF.stringValue)"
       }
@@ -554,51 +575,53 @@ import UniformTypeIdentifiers
 
   @objc func remoteConnectionsDialog() {
     let settings = PhotatoSettingsStore.shared
-    let alert = NSAlert()
-    alert.messageText = "Remote Connections"
-    alert.informativeText = "Control local Automation API & remote tool connections."
-    alert.addButton(withTitle: "OK")
-    alert.addButton(withTitle: "Open Automation Panel")
-    alert.addButton(withTitle: "Cancel")
     let cb = NSButton(checkboxWithTitle: "Enable Remote Connections (Local Automation Server)", target: nil, action: nil)
     cb.state = settings.model.enableRemoteConnections ? .on : .off
-    alert.accessoryView = cb
-    let resp = alert.runModal()
-    if resp == .alertFirstButtonReturn {
+    var openAutomation = false
+    let dialog = PhotoshopModalDialog(
+      title: "Remote Connections",
+      subtitle: "Control local Automation API & remote tool connections.",
+      content: cb,
+      okTitle: "OK",
+      extraButtons: [("Open Automation Panel…", { openAutomation = true; NSApp.stopModal(withCode: .cancel) })],
+      minWidth: 420
+    )
+    let resp = dialog.runModal()
+    if openAutomation {
+      showAutomation()
+    } else if resp == .OK {
       settings.model.enableRemoteConnections = (cb.state == .on)
       settings.save()
       store?.status = settings.model.enableRemoteConnections ? "Remote connections enabled" : "Remote connections disabled"
-    } else if resp == .alertSecondButtonReturn {
-      showAutomation()
     }
   }
 
   @objc func openColorIOSettingsDialog() {
     guard let store else { return }
-    let alert = NSAlert()
-    alert.messageText = "OpenColorIO Settings"
-    alert.informativeText = "Configure OpenColorIO (OCIO) working space and display/view transform."
-    alert.addButton(withTitle: "OK")
-    alert.addButton(withTitle: "Cancel")
-    let acc = NSView(frame: NSRect(x: 0, y: 0, width: 320, height: 112))
     let enabled = NSButton(checkboxWithTitle: "Enable OpenColorIO Color Management", target: nil, action: nil)
     enabled.state = store.openColorIO.enabled ? .on : .off
-    enabled.frame = NSRect(x: 0, y: 88, width: 310, height: 20)
-    let wsLabel = NSTextField(labelWithString: "Working Space:")
-    wsLabel.frame = NSRect(x: 0, y: 58, width: 100, height: 22)
     let wsField = NSTextField(string: store.openColorIO.workingSpace)
-    wsField.frame = NSRect(x: 104, y: 58, width: 210, height: 22)
-    let dispLabel = NSTextField(labelWithString: "Display:")
-    dispLabel.frame = NSRect(x: 0, y: 30, width: 100, height: 22)
     let dispField = NSTextField(string: store.openColorIO.display)
-    dispField.frame = NSRect(x: 104, y: 30, width: 210, height: 22)
-    let viewLabel = NSTextField(labelWithString: "View Transform:")
-    viewLabel.frame = NSRect(x: 0, y: 2, width: 100, height: 22)
     let viewField = NSTextField(string: store.openColorIO.viewTransform)
-    viewField.frame = NSRect(x: 104, y: 2, width: 210, height: 22)
-    [enabled, wsLabel, wsField, dispLabel, dispField, viewLabel, viewField].forEach { acc.addSubview($0) }
-    alert.accessoryView = acc
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    for f in [wsField, dispField, viewField] {
+      f.translatesAutoresizingMaskIntoConstraints = false
+      f.widthAnchor.constraint(equalToConstant: 220).isActive = true
+    }
+    let stack = NSStackView()
+    stack.orientation = .vertical
+    stack.alignment = .leading
+    stack.spacing = 10
+    stack.addArrangedSubview(enabled)
+    stack.addArrangedSubview(PhotoshopDialogChrome.row(label: "Working Space:", labelWidth: 108, control: wsField))
+    stack.addArrangedSubview(PhotoshopDialogChrome.row(label: "Display:", labelWidth: 108, control: dispField))
+    stack.addArrangedSubview(PhotoshopDialogChrome.row(label: "View Transform:", labelWidth: 108, control: viewField))
+    let dialog = PhotoshopModalDialog(
+      title: "OpenColorIO Settings",
+      subtitle: "Configure OpenColorIO (OCIO) working space and display/view transform.",
+      content: stack,
+      minWidth: 390
+    )
+    guard dialog.runModal() == .OK else { return }
     store.openColorIO.enabled = (enabled.state == .on)
     store.openColorIO.workingSpace = wsField.stringValue
     store.openColorIO.display = dispField.stringValue
@@ -638,19 +661,18 @@ import UniformTypeIdentifiers
     guard let store else { return }
     let available = NSFontManager.shared.availableFonts
     let matches = (try? FontMatcherEngine.matchFonts(in: store.document, availableFonts: available, limit: 12)) ?? []
-    let alert = NSAlert()
-    alert.messageText = "Match Font"
-    alert.informativeText = store.document.selection != nil
+    let subtitle = store.document.selection != nil
       ? "Ranked installed fonts matching the selected region's stroke weight and geometry:"
       : "Tip: Make a rectangular selection around text for best results. Ranked local fonts:"
-    alert.addButton(withTitle: "Apply Font")
-    alert.addButton(withTitle: "Cancel")
-    let popup = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 320, height: 28))
+    let popup = NSPopUpButton()
+    popup.translatesAutoresizingMaskIntoConstraints = false
+    popup.widthAnchor.constraint(equalToConstant: 320).isActive = true
     for m in matches {
       popup.addItem(withTitle: "\(m.fontName)  (\(m.category) · \(Int(m.score.rounded()))%)")
     }
-    alert.accessoryView = popup
-    if alert.runModal() == .alertFirstButtonReturn, matches.indices.contains(popup.indexOfSelectedItem) {
+    let row = PhotoshopDialogChrome.row(label: "Font:", labelWidth: 56, control: popup)
+    let dialog = PhotoshopModalDialog(title: "Match Font", subtitle: subtitle, content: row, okTitle: "Apply Font", minWidth: 420)
+    if dialog.runModal() == .OK, matches.indices.contains(popup.indexOfSelectedItem) {
       let chosen = matches[popup.indexOfSelectedItem].fontName
       store.fontName = chosen
       store.status = "Matched font set to \(chosen)"
@@ -683,74 +705,78 @@ import UniformTypeIdentifiers
 
   @objc func aiDenoiseDialog() {
     guard let store, store.canApplyLocalAIFilter else { return }
-    let alert = NSAlert()
-    alert.messageText = "AI Denoise"
-    alert.informativeText = "Edge-preserving multi-scale luma and chroma noise reduction."
-    alert.addButton(withTitle: "Apply")
-    alert.addButton(withTitle: "Cancel")
-    let acc = NSView(frame: NSRect(x: 0, y: 0, width: 260, height: 84))
-    let sL = NSTextField(labelWithString: "Strength (0-100%):"); sL.frame = NSRect(x: 0, y: 58, width: 150, height: 22)
-    let sF = NSTextField(string: "50"); sF.frame = NSRect(x: 156, y: 58, width: 90, height: 22)
-    let dL = NSTextField(labelWithString: "Preserve Detail (%):"); dL.frame = NSRect(x: 0, y: 30, width: 150, height: 22)
-    let dF = NSTextField(string: "60"); dF.frame = NSRect(x: 156, y: 30, width: 90, height: 22)
-    let cL = NSTextField(labelWithString: "Color Noise (%):"); cL.frame = NSRect(x: 0, y: 2, width: 150, height: 22)
-    let cF = NSTextField(string: "40"); cF.frame = NSRect(x: 156, y: 2, width: 90, height: 22)
-    [sL, sF, dL, dF, cL, cF].forEach { acc.addSubview($0) }
-    alert.accessoryView = acc
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    let strength = PhotoshopSliderControl(title: "Strength:", value: 50, range: 0...100, decimals: 0, unit: "%", labelWidth: 118)
+    let detail = PhotoshopSliderControl(title: "Preserve Detail:", value: 60, range: 0...100, decimals: 0, unit: "%", labelWidth: 118)
+    let chroma = PhotoshopSliderControl(title: "Color Noise:", value: 40, range: 0...100, decimals: 0, unit: "%", labelWidth: 118)
+    let stack = NSStackView(views: [strength.view, detail.view, chroma.view])
+    stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 12
+    [strength.view, detail.view, chroma.view].forEach { $0.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true }
+    let dialog = PhotoshopModalDialog(
+      title: "AI Denoise",
+      subtitle: "Edge-preserving multi-scale luma and chroma noise reduction.",
+      content: stack,
+      okTitle: "Apply",
+      minWidth: 360
+    )
+    guard dialog.runModal() == .OK else { return }
     let settings = AIDenoiseSettings(
-      strength: min(1, max(0, (Double(sF.stringValue) ?? 50) / 100.0)),
-      preserveDetails: min(1, max(0, (Double(dF.stringValue) ?? 60) / 100.0)),
-      colorNoiseReduction: min(1, max(0, (Double(cF.stringValue) ?? 40) / 100.0)))
+      strength: strength.doubleValue / 100.0,
+      preserveDetails: detail.doubleValue / 100.0,
+      colorNoiseReduction: chroma.doubleValue / 100.0)
     store.applyAIDenoise(settings)
   }
 
   @objc func aiSharpenDialog() {
     guard let store, store.canApplyLocalAIFilter else { return }
-    let alert = NSAlert()
-    alert.messageText = "AI Sharpen"
-    alert.informativeText = "Halo-suppressed adaptive deconvolution sharpening."
-    alert.addButton(withTitle: "Apply")
-    alert.addButton(withTitle: "Cancel")
-    let acc = NSView(frame: NSRect(x: 0, y: 0, width: 260, height: 84))
-    let aL = NSTextField(labelWithString: "Amount (0-200%):"); aL.frame = NSRect(x: 0, y: 58, width: 150, height: 22)
-    let aF = NSTextField(string: "65"); aF.frame = NSRect(x: 156, y: 58, width: 90, height: 22)
-    let rL = NSTextField(labelWithString: "Radius (0.3-4.0):"); rL.frame = NSRect(x: 0, y: 30, width: 150, height: 22)
-    let rF = NSTextField(string: "1.2"); rF.frame = NSRect(x: 156, y: 30, width: 90, height: 22)
-    let nL = NSTextField(labelWithString: "Suppress Noise (%):"); nL.frame = NSRect(x: 0, y: 2, width: 150, height: 22)
-    let nF = NSTextField(string: "25"); nF.frame = NSRect(x: 156, y: 2, width: 90, height: 22)
-    [aL, aF, rL, rF, nL, nF].forEach { acc.addSubview($0) }
-    alert.accessoryView = acc
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    let amount = PhotoshopSliderControl(title: "Amount:", value: 65, range: 0...200, decimals: 0, unit: "%", labelWidth: 118)
+    let radius = PhotoshopSliderControl(title: "Radius:", value: 1.2, range: 0.3...4.0, decimals: 1, unit: "px", labelWidth: 118)
+    let suppress = PhotoshopSliderControl(title: "Suppress Noise:", value: 25, range: 0...100, decimals: 0, unit: "%", labelWidth: 118)
+    let stack = NSStackView(views: [amount.view, radius.view, suppress.view])
+    stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 12
+    [amount.view, radius.view, suppress.view].forEach { $0.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true }
+    let dialog = PhotoshopModalDialog(
+      title: "AI Sharpen",
+      subtitle: "Halo-suppressed adaptive deconvolution sharpening.",
+      content: stack,
+      okTitle: "Apply",
+      minWidth: 360
+    )
+    guard dialog.runModal() == .OK else { return }
     let settings = AISharpenSettings(
-      amount: min(2, max(0, (Double(aF.stringValue) ?? 65) / 100.0)),
-      radius: min(4, max(0.3, Double(rF.stringValue) ?? 1.2)),
-      suppressNoise: min(1, max(0, (Double(nF.stringValue) ?? 25) / 100.0)))
+      amount: amount.doubleValue / 100.0,
+      radius: radius.doubleValue,
+      suppressNoise: suppress.doubleValue / 100.0)
     store.applyAISharpen(settings)
   }
 
   @objc func neuralFiltersDialog() {
     guard let store, store.canApplyLocalAIFilter else { return }
-    let alert = NSAlert()
-    alert.messageText = "Neural Filters"
-    alert.informativeText = "Apply local on-device Neural Filters to the active raster layer."
-    alert.addButton(withTitle: "Apply")
-    alert.addButton(withTitle: "Cancel")
-    let acc = NSView(frame: NSRect(x: 0, y: 0, width: 280, height: 84))
-    let kindPopup = NSPopUpButton(frame: NSRect(x: 0, y: 54, width: 270, height: 26))
+    let kindPopup = NSPopUpButton()
     kindPopup.addItems(withTitles: NeuralFilterKind.allCases.map(\.rawValue))
-    let sL = NSTextField(labelWithString: "Strength (%):"); sL.frame = NSRect(x: 0, y: 28, width: 120, height: 22)
-    let sF = NSTextField(string: "60"); sF.frame = NSRect(x: 126, y: 28, width: 140, height: 22)
-    let mL = NSTextField(labelWithString: "Smoothness (%):"); mL.frame = NSRect(x: 0, y: 2, width: 120, height: 22)
-    let mF = NSTextField(string: "50"); mF.frame = NSRect(x: 126, y: 2, width: 140, height: 22)
-    [kindPopup, sL, sF, mL, mF].forEach { acc.addSubview($0) }
-    alert.accessoryView = acc
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    kindPopup.translatesAutoresizingMaskIntoConstraints = false
+    kindPopup.widthAnchor.constraint(equalToConstant: 230).isActive = true
+    let strength = PhotoshopSliderControl(title: "Strength:", value: 60, range: 0...100, decimals: 0, unit: "%", labelWidth: 108)
+    let smooth = PhotoshopSliderControl(title: "Smoothness:", value: 50, range: 0...100, decimals: 0, unit: "%", labelWidth: 108)
+    let stack = NSStackView(views: [
+      PhotoshopDialogChrome.row(label: "Filter:", labelWidth: 72, control: kindPopup),
+      strength.view,
+      smooth.view,
+    ])
+    stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 12
+    [strength.view, smooth.view].forEach { $0.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true }
+    let dialog = PhotoshopModalDialog(
+      title: "Neural Filters",
+      subtitle: "Apply local on-device Neural Filters to the active raster layer.",
+      content: stack,
+      okTitle: "Apply",
+      minWidth: 380
+    )
+    guard dialog.runModal() == .OK else { return }
     let kind = NeuralFilterKind.allCases[max(0, min(NeuralFilterKind.allCases.count - 1, kindPopup.indexOfSelectedItem))]
     let settings = NeuralFilterSettings(
       kind: kind,
-      strength: min(1, max(0, (Double(sF.stringValue) ?? 60) / 100.0)),
-      smoothness: min(1, max(0, (Double(mF.stringValue) ?? 50) / 100.0)))
+      strength: strength.doubleValue / 100.0,
+      smoothness: smooth.doubleValue / 100.0)
     store.applyNeuralFilter(settings)
   }
 
@@ -781,18 +807,23 @@ import UniformTypeIdentifiers
 
   @objc func showCommentsPanel() {
     guard let store else { return }
-    let alert = NSAlert()
-    alert.messageText = "Document Comments"
     let summary = store.documentNotes.isEmpty
       ? "No review comments on this document yet."
       : store.documentNotes.enumerated().map { "#\($0.offset + 1) (\($0.element.author)): \($0.element.text)" }.joined(separator: "\n")
-    alert.informativeText = summary
-    alert.addButton(withTitle: "Add Comment")
-    alert.addButton(withTitle: "Close")
-    let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 320, height: 24))
+    let field = NSTextField()
     field.placeholderString = "Write a review comment…"
-    alert.accessoryView = field
-    if alert.runModal() == .alertFirstButtonReturn {
+    field.translatesAutoresizingMaskIntoConstraints = false
+    field.widthAnchor.constraint(equalToConstant: 340).isActive = true
+    let dialog = PhotoshopModalDialog(
+      title: "Document Comments",
+      subtitle: summary,
+      content: field,
+      okTitle: "Add Comment",
+      cancelTitle: "Close",
+      minWidth: 400,
+      initialFirstResponder: field
+    )
+    if dialog.runModal() == .OK {
       let text = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
       if !text.isEmpty {
         store.documentNotes.append(DocumentNote(text: text))
@@ -839,18 +870,22 @@ import UniformTypeIdentifiers
 
   @objc func showSystemInfoDialog() {
     let info = Self.collectSystemInfoText()
-    let alert = NSAlert()
-    alert.messageText = "Photato System Info"
-    alert.addButton(withTitle: "Copy")
-    alert.addButton(withTitle: "Close")
-    let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 460, height: 220))
+    let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 480, height: 240))
+    scroll.hasVerticalScroller = true
+    scroll.borderType = .bezelBorder
     let tv = NSTextView(frame: scroll.bounds)
     tv.string = info
     tv.isEditable = false
     tv.font = NSFont.monospacedSystemFont(ofSize: 11, weight: .regular)
     scroll.documentView = tv
-    alert.accessoryView = scroll
-    if alert.runModal() == .alertFirstButtonReturn {
+    let dialog = PhotoshopModalDialog(
+      title: "System Info",
+      content: scroll,
+      okTitle: "Copy",
+      cancelTitle: "Close",
+      minWidth: 520
+    )
+    if dialog.runModal() == .OK {
       let pb = NSPasteboard.general
       pb.clearContents()
       pb.setString(info, forType: .string)

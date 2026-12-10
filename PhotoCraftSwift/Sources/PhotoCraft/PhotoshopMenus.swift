@@ -597,15 +597,10 @@ import PhotoCraftCore
   @objc func fillDialog() {
     if store?.canUsePixelPaint == true{presentPixelPaint(.fill);return}
     guard let store, store.canUseMenuFill else { return }
-    let alert = NSAlert()
-    alert.messageText = "Fill"
-    alert.informativeText =
-      store.editingComponent || store.document.inkMode != nil
+    let subtitle = store.editingComponent || store.document.inkMode != nil
       ? "Fill the selected color channel in Normal mode. Other channels and transparency are preserved."
       : "Fill the selection using Normal mode at 100% opacity."
-    alert.addButton(withTitle: "OK")
-    alert.addButton(withTitle: "Cancel")
-    let contents = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 240, height: 28))
+    let contents = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 220, height: 26))
     contents.addItems(withTitles: [
       "Foreground Color", "Background Color", "Black", "50% Gray", "White",
     ])
@@ -613,23 +608,21 @@ import PhotoCraftCore
     contents.setAccessibilityLabel("Contents")
     let opacity = NSTextField(string: "100")
     opacity.setAccessibilityLabel("Opacity (%)")
-    opacity.frame.size = NSSize(width: 80, height: 24)
+    opacity.translatesAutoresizingMaskIntoConstraints = false
+    opacity.widthAnchor.constraint(equalToConstant: 72).isActive = true
+
+    let stack = NSStackView()
+    stack.orientation = .vertical
+    stack.alignment = .leading
+    stack.spacing = 10
+    stack.addArrangedSubview(PhotoshopDialogChrome.sectionHeader("Contents"))
+    stack.addArrangedSubview(PhotoshopDialogChrome.row(label: "Contents:", labelWidth: 90, control: contents))
     if store.editingComponent || store.document.inkMode != nil {
-      // NSAlert measures the accessory's frame before presenting. A zero-frame
-      // stack overlaps the informative text even though its children have sizes.
-      let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 240, height: 72))
-      contents.frame = NSRect(x: 0, y: 42, width: 240, height: 28)
-      let label = NSTextField(labelWithString: "Opacity (%):")
-      label.frame = NSRect(x: 0, y: 8, width: 110, height: 24)
-      opacity.frame = NSRect(x: 120, y: 8, width: 80, height: 24)
-      accessory.addSubview(contents)
-      accessory.addSubview(label)
-      accessory.addSubview(opacity)
-      alert.accessoryView = accessory
-    } else {
-      alert.accessoryView = contents
+      stack.addArrangedSubview(PhotoshopDialogChrome.sectionHeader("Blending"))
+      stack.addArrangedSubview(PhotoshopDialogChrome.row(label: "Opacity:", labelWidth: 90, control: opacity, unit: "%"))
     }
-    guard alert.runModal() == .alertFirstButtonReturn, store.canUseMenuFill else { return }
+    let dialog = PhotoshopModalDialog(title: "Fill", subtitle: subtitle, content: stack, okTitle: "OK", minWidth: 360)
+    guard dialog.runModal() == .OK, store.canUseMenuFill else { return }
     guard let percent = Float(opacity.stringValue), percent.isFinite, (0...100).contains(percent)
     else {
       store.error = "Enter an opacity from 0 to 100 percent."

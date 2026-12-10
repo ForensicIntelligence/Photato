@@ -22,10 +22,14 @@ extension EditorStore {
     let labels=["Frames Before:","Frames After:","Frame Spacing:","Max Opacity (%):","Min Opacity (%):","Blend Mode:",""]
     let grid=NSGridView(views:zip(labels,controls).map{[NSTextField(labelWithString:$0),$1]});grid.rowSpacing=8;grid.columnSpacing=12
     controls.forEach{$0.widthAnchor.constraint(equalToConstant:180).isActive=true};grid.setFrameSize(grid.fittingSize)
-    let alert=NSAlert();alert.messageText="Onion Skin Settings";alert.informativeText="Show nearby frames while editing. Onion skins are preview-only and are excluded from image and movie exports."
-    alert.accessoryView=grid;alert.addButton(withTitle:"OK");alert.addButton(withTitle:"Cancel")
+    let dialog = PhotoshopModalDialog(
+      title: "Onion Skin Settings",
+      subtitle: "Show nearby frames while editing. Onion skins are preview-only and excluded from exports.",
+      content: grid,
+      minWidth: 360
+    )
     let finish:(NSApplication.ModalResponse)->Void = { [weak self] response in
-      guard response == .alertFirstButtonReturn,let self else{return}
+      guard response == .OK,let self else{return}
       do {
         guard self.document==snapshot,self.layerPanelGeneration==generation,self.canUseTimeline else{throw CraftError.invalid("The document changed. Reopen Onion Skin Settings.")}
         guard let a=Int(before.stringValue),let b=Int(after.stringValue),let step=Int(spacing.stringValue),let lo=Float(minimum.stringValue),let hi=Float(maximum.stringValue),let mode=BlendMode(rawValue:blend.titleOfSelectedItem ?? "") else{throw CraftError.invalid("Enter valid onion-skin settings.")}
@@ -33,7 +37,7 @@ extension EditorStore {
         try value.validate();self.editVideo(.workspace(.onionSkin(value)))
       }catch{self.error=error.localizedDescription}
     }
-    if let window=NSApp.keyWindow{alert.beginSheetModal(for:window,completionHandler:finish)}else{finish(alert.runModal())}
+    if let window=NSApp.keyWindow{dialog.beginSheet(for:window,completion:finish)}else{finish(dialog.runModal())}
   }
 }
 struct TimelineWorkspaceMenu:View {

@@ -229,21 +229,25 @@ extension EditorStore {
     guard let store else { return }
     let available = Set(NSFontManager.shared.availableFonts)
     let missing = TypeOutlineEngine.missingFonts(in: store.document, available: available)
-    let alert = NSAlert()
-    alert.messageText = "Manage Missing Fonts"
     if missing.isEmpty {
-      alert.informativeText = "All fonts used by text layers in this document are available on this Mac."
-      alert.addButton(withTitle: "OK")
-      _ = alert.runModal()
+      let msg = NSTextField(wrappingLabelWithString: "All fonts used by text layers in this document are available on this Mac.")
+      let dialog = PhotoshopModalDialog(title: "Resolve Missing Fonts", content: msg, okTitle: "OK", cancelTitle: nil, minWidth: 360)
+      _ = dialog.runModal()
       return
     }
-    alert.informativeText = "Missing fonts: \(missing.joined(separator: ", ")). Replace all missing fonts with:"
-    alert.addButton(withTitle: "Replace All")
-    alert.addButton(withTitle: "Cancel")
-    let popup = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 240, height: 28))
+    let popup = NSPopUpButton()
     popup.addItems(withTitles: ["HelveticaNeue", "ArialMT", "Georgia", "TimesNewRomanPSMT", "Menlo-Regular"])
-    alert.accessoryView = popup
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    popup.translatesAutoresizingMaskIntoConstraints = false
+    popup.widthAnchor.constraint(equalToConstant: 220).isActive = true
+    let row = PhotoshopDialogChrome.row(label: "Replacement:", labelWidth: 96, control: popup)
+    let dialog = PhotoshopModalDialog(
+      title: "Resolve Missing Fonts",
+      subtitle: "Missing fonts: \(missing.joined(separator: ", "))",
+      content: row,
+      okTitle: "Replace All",
+      minWidth: 380
+    )
+    guard dialog.runModal() == .OK else { return }
     store.resolveMissingFonts(fallbackFont: popup.titleOfSelectedItem ?? "HelveticaNeue")
   }
 
@@ -289,15 +293,18 @@ extension EditorStore {
 
   @objc func interpretVideoFootageDialog() {
     guard let store, store.canEditActiveVideoLayer, let clip = store.activeLayer?.video else { return }
-    let alert = NSAlert()
-    alert.messageText = "Interpret Footage"
-    alert.informativeText = "Specify the assumed frame rate (1–240 fps) for this video layer."
-    alert.addButton(withTitle: "OK")
-    alert.addButton(withTitle: "Cancel")
     let field = NSTextField(string: String(format: "%.2f", clip.frameRate))
-    field.frame = NSRect(x: 0, y: 0, width: 140, height: 24)
-    alert.accessoryView = field
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    field.translatesAutoresizingMaskIntoConstraints = false
+    field.widthAnchor.constraint(equalToConstant: 96).isActive = true
+    let row = PhotoshopDialogChrome.row(label: "Assume Frame Rate:", labelWidth: 132, control: field, unit: "fps")
+    let dialog = PhotoshopModalDialog(
+      title: "Interpret Footage",
+      subtitle: "Specify the assumed frame rate (1–240 fps) for this video layer.",
+      content: row,
+      minWidth: 340,
+      initialFirstResponder: field
+    )
+    guard dialog.runModal() == .OK else { return }
     guard let fps = Double(field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)),
       fps.isFinite, (1...240).contains(fps)
     else {

@@ -2,7 +2,17 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1060** · The 10 most recent entries, newest first.
+Source build **1061** · The 10 most recent entries, newest first.
+
+## 2026-12-10 — Step 1061 — Photoshop 2026 Window & Dialog Parity Overhaul + Auto-Clipboard New Document Window
+
+Audited every window and dialog in Photato against Adobe Photoshop 2026 (`27.2.0`) and recrafted every divergent Photoshop-counterpart dialog to match Photoshop 2026 dark chrome, layout, presets, and controls while preserving Photato-added capabilities:
+
+- **Authentic Photoshop 2026 `File > New…` (`NewDocumentWindow.swift`):** Replaced the `NSAlert()` popup with a 2-pane dark **New Document** window featuring automatic **`Clipboard`** preset detection (exact width, height, PPI, color mode, and bit depth from native `ClipboardContent` and external PNG/TIFF clipboards, auto-selected on open), all 8 Photoshop categories (`Recent`, `Saved`, `Photo`, `Print`, `Art & Illustration`, `Web`, `Mobile`, `Film & Video`), proportional preset cards with double-click creation, and a full right-hand Preset Details inspector (`Pixels`/`Inches`/`Centimeters`/`Millimeters`/`Points`/`Picas`, Portrait/Landscape toggle, `Artboards` checkbox, `Pixels/Inch` & `Pixels/Centimeter`, custom background swatch, collapsible Advanced Options).
+- **34 Bare `NSAlert()` Form Dialogs Recrafted (`PhotoshopDialog.swift`):** Built reusable dark Photoshop modal chrome (`PhotoshopModalDialog`, `PhotoshopSliderControl`) and upgraded `Fill`, `Stroke`, `Brightness/Contrast` (sliders + `Use Legacy` wired to calibrated `preparePhotoshopBrightnessContrast`), `Fade`, `Defringe`, `Color Decontaminate`, `Trap`, `Scale Effects`, `Make Work Path`, `Stroke Path`, `Save Path`, `Show Extras Options`, `Pixel Aspect Ratio`, `32-bit Preview Options`, `Resolve Missing Fonts`, `Interpret Footage`, `Render Video`, `Onion Skin Settings`, `Convert to Video Timeline`, `Measurement Scale`, `Select Data Points`, `Place Scale Marker`, `Conditional Mode Change`, `New/Delete Workspace`, `New Style`, `Brush/Shape Name`, `Variables`, and local menu dialogs (`PDF Presentation`, `Adobe PDF Presets`, `OpenColorIO`, `Match Font`, `AI Denoise`/`Sharpen`/`Neural Filters` with sliders, `System Info`). Synced global dark app appearance with `Settings > Interface > Color Theme`.
+- **Image Size & Canvas Size (`GeometrySheet.swift`):** Added Photoshop's 3×3 directional arrow Anchor grid + `Black`/`Gray` extension colors in `Canvas Size`, and `Fit To:` presets + `Pixels/Centimeter` + `mm`/`pt`/`pc` units in `Image Size`.
+
+Added 5 permanent unit tests in `PhotoshopDialogParityTests`. The full optimized Apple Silicon regression accounted for all **6,659** cases: **6,643 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1061 (`arm64` + `x86_64`, macOS 14.0 minimum, `99.01 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 94%. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1061) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1061.md)
 
 ## 2026-12-10 — Step 1060 — 114 / 119 live Photoshop 27.2.0 cases passing >= 99.0% exact (Expanded Oracle 38 / 38 = 100%)
 
@@ -76,7 +86,3 @@ Implemented `Phase2CameraRawEngine` delivering frequency-separated edge-masked C
 ## 2026-12-09 — Step 1052 — Implement Selected-Pixel Nonlinear Warp and native multi-mode selected-pixel transforms
 
 Implemented `Phase2SelectedPixelWarp` applying all 15 analytic `WarpStyle` presets and custom cubic Bézier grids exclusively to selected pixels via Newton inverse mapping, coherent selection-mask warping, hole fill, and linear RGB32 HDR preservation, plus projective selected-pixel transforms directly on native `CMYK`, `Lab`, and `Grayscale` rasters. Verified in `Phase2CoreTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1052) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
-
-## 2026-12-09 — Step 1051 — Upgrade Layer Effects flattening and Create Layer for linear RGB32 HDR and multi-mode documents
-
-Upgraded `LayerEffectsFlatten` (`prepareCreateStyleLayers` and `prepareFlattenAllEffects`) to preserve `colorEncoding == .linearRGB` and unclamped HDR values when materializing style layers and to reconcile `NativeModeRaster` planes on flattened multi-mode stacks. Verified in `Phase2ImagingTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1051) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)

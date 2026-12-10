@@ -131,5 +131,12 @@ struct ShapesPanelRoot:View {
     if shapesWindow==nil{let panel=FloatingPanelWindow(contentRect:NSRect(x:160,y:160,width:360,height:460),styleMask:[.titled,.closable,.resizable,.utilityWindow],backing:.buffered,defer:false);panel.title="Shapes";panel.isReleasedWhenClosed=false;panel.isFloatingPanel=true;panel.hidesOnDeactivate=true;panel.documents=controller.documentWindows;panel.appearance=NSAppearance(named:.darkAqua);panel.tabbingMode = .disallowed;panel.contentView=NSHostingView(rootView:ShapesPanelRoot(documents:controller.documentWindows));shapesWindow=NSWindowController(window:panel)}
     shapesWindow?.showWindow(nil)
   }
-  @objc func defineCustomShape(){guard let store,store.canDrawShapes else{return};let alert=NSAlert();alert.messageText="Shape Name";let field=NSTextField(string:"Custom Shape");field.frame=NSRect(x:0,y:0,width:260,height:24);alert.accessoryView=field;alert.addButton(withTitle:"OK");alert.addButton(withTitle:"Cancel");guard alert.runModal() == .alertFirstButtonReturn else{return};do{_=try store.defineShape(name:field.stringValue);showShapes()}catch{store.error=error.localizedDescription}}
+  @objc func defineCustomShape(){
+    guard let store,store.canDrawShapes else{return}
+    let field=NSTextField(string:"Custom Shape");field.translatesAutoresizingMaskIntoConstraints=false;field.widthAnchor.constraint(equalToConstant:230).isActive=true
+    let row = PhotoshopDialogChrome.row(label: "Name:", labelWidth: 56, control: field)
+    let dialog = PhotoshopModalDialog(title: "Shape Name", content: row, okTitle: "OK", minWidth: 330, initialFirstResponder: field)
+    guard dialog.runModal() == .OK else{return}
+    do{_=try store.defineShape(name:field.stringValue);showShapes()}catch{store.error=error.localizedDescription}
+  }
 }

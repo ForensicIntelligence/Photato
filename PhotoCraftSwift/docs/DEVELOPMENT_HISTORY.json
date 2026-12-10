@@ -12734,6 +12734,13 @@
           "rolling_current_snapshot": false
         }
       ]
+    },
+    {
+      "id": "dev-step-1061",
+      "title": "2026-12-10 \u2014 Step 1061 \u2014 Photoshop 2026 Window & Dialog Parity Overhaul + Auto-Clipboard New Document Window",
+      "link": "DEVLOG.md#dev-step-1061",
+      "section_sha256": "4029e6728ff4dbf3cdbbb801233b5fa0f39be3fab35c6a92da5e395b18d90c07",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -15676,6 +15683,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/classic-detail-oracle-comparisons/9B76CE28-67FF-44BC-AE49-1F8EB007EB71.json",
+      "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
+      "bytes": 4394,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/classic-detail-oracle-comparisons/9D38AEB8-C5FE-4598-A351-804AF85AC033.json",
       "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
       "bytes": 4394,
@@ -15689,6 +15702,12 @@
     },
     {
       "path": "artifacts/classic-detail-oracle-comparisons/A0ECF9CB-970C-439D-A1F1-B89A0AD982BD.json",
+      "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
+      "bytes": 4394,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/classic-detail-oracle-comparisons/A57940FD-7DF7-4343-BF8F-0660890C2B55.json",
       "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
       "bytes": 4394,
       "rolling_current_snapshot": false
@@ -15880,6 +15899,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/gallery-oracle-comparisons/8D01A899-8855-42F4-B6E1-EE070CB5512F.json",
+      "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
+      "bytes": 5678,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/gallery-oracle-comparisons/A6309BE5-348A-4CEC-8FB3-A33BC96C9DB4.json",
       "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
       "bytes": 5678,
@@ -15893,6 +15918,12 @@
     },
     {
       "path": "artifacts/gallery-oracle-comparisons/AF47EBE8-F60E-45DE-8633-56FEF2A6160B.json",
+      "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
+      "bytes": 5678,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/gallery-oracle-comparisons/B3242E52-BD3B-4BE4-8D47-93B4797F1A9A.json",
       "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
       "bytes": 5678,
       "rolling_current_snapshot": false
@@ -16001,7 +16032,7 @@
     },
     {
       "path": "artifacts/layer-layout-512-layers.json",
-      "sha256": "ffe20ea4738685787d8fb7032e05ffe8d9f945ba52b705575fb67d87443f1b7f",
+      "sha256": "1c1ea34008e76ff374c19c1eb024dee7683f4f9727017747a600dc7e8857b129",
       "bytes": 190,
       "rolling_current_snapshot": false
     },
@@ -16114,6 +16145,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/other-video-oracle-comparisons/5CE94DE7-88F2-439F-AC32-06150255E2B2.json",
+      "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
+      "bytes": 4528,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/other-video-oracle-comparisons/5E00A430-575F-4FE3-85E6-D63AB40117CE.json",
       "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
       "bytes": 4528,
@@ -16175,6 +16212,12 @@
     },
     {
       "path": "artifacts/other-video-oracle-comparisons/ABE06C9A-7D9F-4D55-A6A5-7B8B8636B294.json",
+      "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
+      "bytes": 4528,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/other-video-oracle-comparisons/B7F0B388-5EF0-4A18-BCD2-5B918B407BA0.json",
       "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
       "bytes": 4528,
       "rolling_current_snapshot": false
@@ -16384,6 +16427,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/pixelate-oracle-comparisons/B2463947-BD04-4F6E-88D6-DB18ABFA0DB9.json",
+      "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
+      "bytes": 1861,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/pixelate-oracle-comparisons/B301CFFA-0DDE-4578-BD89-5FEBCF02D7A5.json",
       "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
       "bytes": 1861,
@@ -16439,6 +16488,12 @@
     },
     {
       "path": "artifacts/procedural-oracle-comparisons/1208EB60-0FAB-42AE-84B1-D72313E58167.json",
+      "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
+      "bytes": 6770,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/procedural-oracle-comparisons/1B80B03C-AE5A-4EF6-A7FC-16933238CEF7.json",
       "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
       "bytes": 6770,
       "rolling_current_snapshot": false
@@ -16811,6 +16866,12 @@
     },
     {
       "path": "artifacts/render-oracle-comparisons/F3D517F7-A10B-446C-85BD-361240A0E405.json",
+      "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
+      "bytes": 1234,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/render-oracle-comparisons/F69BDBE6-AA26-4406-BC20-83EA6CBF56C6.json",
       "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
       "bytes": 1234,
       "rolling_current_snapshot": false
@@ -42559,6 +42620,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/stylize-oracle-comparisons/5EC17C9A-8274-4E45-BC1C-9F53E07F5496.json",
+      "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
+      "bytes": 2765,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/stylize-oracle-comparisons/6278D7CF-135D-44E2-94E5-F1984EC09E00.json",
       "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
       "bytes": 2765,
@@ -45458,14 +45525,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "f85312b89e7d765c458b92b23664f469183d686b71d734faf95729cc273de561",
-      "bytes": 1417726,
+      "sha256": "babcb0e54823b44aa836e7153c476333c42b88859823351dccfda7563ede64f5",
+      "bytes": 1420948,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "90a4f36660d1f71738a2d9a749862432debc7369096ebb3bed50afb3297421e4",
-      "bytes": 5722687,
+      "sha256": "2a5a829ec85957479d3fae454770e6d53dd4241fe23ba79fdebc1672b55a3bdc",
+      "bytes": 5726471,
       "rolling_current_snapshot": false
     },
     {
@@ -50842,6 +50909,18 @@
       "path": "docs/SOURCE_PUBLICATION_1060.md",
       "sha256": "88fd6fd1d4edcd2320ac09b217a5fa367f7f182bf3c4b20996aaaea85191d7d1",
       "bytes": 4971,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1061.json",
+      "sha256": "c227a2ad4474c83ad39656462e6db80152c0d5e6e7ea8506bfedde1d3fd5034d",
+      "bytes": 4839,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1061.md",
+      "sha256": "74c593206c9fd6a5f1492d209be3efd4d0d3dcf86188d1f1756620887467f25c",
+      "bytes": 5722,
       "rolling_current_snapshot": false
     },
     {
@@ -56222,8 +56301,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "493a0f3de8f3b76e0acdac9cd00b57a68e35f2c4c48e1eb7b02d476c440d8f11",
-      "bytes": 576907,
+      "sha256": "d2cf9dd9742592a3018c10fcbfd82a89077c5c28be46c4c6819cfe8e29324cd9",
+      "bytes": 578472,
       "rolling_current_snapshot": false
     },
     {
@@ -58742,8 +58821,8 @@
     }
   ],
   "counts": {
-    "milestones": 1060,
-    "evidence_files": 4863,
+    "milestones": 1061,
+    "evidence_files": 4875,
     "logs": 1753,
     "missing_explicit_references": 695
   }

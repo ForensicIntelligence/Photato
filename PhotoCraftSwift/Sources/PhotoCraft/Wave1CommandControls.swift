@@ -96,6 +96,15 @@ extension EditorStore {
     }
   }
 
+  func applyPhotoshopBrightnessContrast(brightness: Int, contrast: Int, useLegacy: Bool) {
+    finishLayerName()
+    guard canRunLayerMatting, let id = activeLayer?.id else { return }
+    performGeometry(label: "Brightness/Contrast") { source in
+      try LayerMatting.preparePhotoshopBrightnessContrast(
+        source, layerID: id, brightness: brightness, contrast: contrast, useLegacy: useLegacy)
+    }
+  }
+
   func addBrightnessContrastAdjustmentLayer() {
     finishLayerName()
     guard canBeginLayerCreation else { return }
@@ -228,16 +237,19 @@ extension EditorStore {
 
   @objc func defringeDialog() {
     guard let store, store.canRunLayerMatting else { return }
-    let alert = NSAlert()
-    alert.messageText = "Defringe"
-    alert.informativeText = "Replace fringe colors around semi-transparent edges (1–200 pixels)."
-    alert.addButton(withTitle: "OK")
-    alert.addButton(withTitle: "Cancel")
     let field = NSTextField(string: "1")
-    field.frame = NSRect(x: 0, y: 0, width: 120, height: 24)
+    field.translatesAutoresizingMaskIntoConstraints = false
+    field.widthAnchor.constraint(equalToConstant: 80).isActive = true
     field.setAccessibilityLabel("Width (pixels)")
-    alert.accessoryView = field
-    guard alert.runModal() == .alertFirstButtonReturn, store.canRunLayerMatting else { return }
+    let row = PhotoshopDialogChrome.row(label: "Width:", labelWidth: 72, control: field, unit: "pixels")
+    let dialog = PhotoshopModalDialog(
+      title: "Defringe",
+      subtitle: "Replace fringe colors around semi-transparent edges (1–200 pixels).",
+      content: row,
+      minWidth: 320,
+      initialFirstResponder: field
+    )
+    guard dialog.runModal() == .OK, store.canRunLayerMatting else { return }
     guard let w = Int(field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)),
       (1...200).contains(w)
     else {
@@ -249,37 +261,33 @@ extension EditorStore {
 
   @objc func colorDecontaminateDialog() {
     guard let store, store.canRunLayerMatting else { return }
-    let alert = NSAlert()
-    alert.messageText = "Color Decontaminate"
-    alert.informativeText = "Blend semi-transparent fringe colors toward interior colors (0%–100%)."
-    alert.addButton(withTitle: "OK")
-    alert.addButton(withTitle: "Cancel")
-    let field = NSTextField(string: "50")
-    field.frame = NSRect(x: 0, y: 0, width: 120, height: 24)
-    field.setAccessibilityLabel("Amount (%)")
-    alert.accessoryView = field
-    guard alert.runModal() == .alertFirstButtonReturn, store.canRunLayerMatting else { return }
-    guard let pct = Float(field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)),
-      pct.isFinite, (0...100).contains(pct)
-    else {
-      store.error = "Enter an amount between 0 and 100 percent."
-      return
-    }
-    store.colorDecontaminateLayer(amount: pct / 100)
+    let amount = PhotoshopSliderControl(title: "Amount:", value: 50, range: 0...100, decimals: 0, unit: "%")
+    let dialog = PhotoshopModalDialog(
+      title: "Color Decontaminate",
+      subtitle: "Blend semi-transparent fringe colors toward interior colors.",
+      content: amount.view,
+      minWidth: 340,
+      initialFirstResponder: amount.field
+    )
+    guard dialog.runModal() == .OK, store.canRunLayerMatting else { return }
+    store.colorDecontaminateLayer(amount: Float(amount.doubleValue / 100.0))
   }
 
   @objc func trapDialog() {
     guard let store, store.canRunImageTrap else { return }
-    let alert = NSAlert()
-    alert.messageText = "Trap"
-    alert.informativeText = "Specify trapping width (1–100 pixels) to reduce prepress misregistration gaps."
-    alert.addButton(withTitle: "OK")
-    alert.addButton(withTitle: "Cancel")
     let field = NSTextField(string: "1")
-    field.frame = NSRect(x: 0, y: 0, width: 120, height: 24)
+    field.translatesAutoresizingMaskIntoConstraints = false
+    field.widthAnchor.constraint(equalToConstant: 80).isActive = true
     field.setAccessibilityLabel("Width (pixels)")
-    alert.accessoryView = field
-    guard alert.runModal() == .alertFirstButtonReturn, store.canRunImageTrap else { return }
+    let row = PhotoshopDialogChrome.row(label: "Width:", labelWidth: 72, control: field, unit: "pixels")
+    let dialog = PhotoshopModalDialog(
+      title: "Trap",
+      subtitle: "Specify trapping width (1–100 pixels) to reduce prepress misregistration gaps.",
+      content: row,
+      minWidth: 320,
+      initialFirstResponder: field
+    )
+    guard dialog.runModal() == .OK, store.canRunImageTrap else { return }
     guard let w = Int(field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)),
       (1...100).contains(w)
     else {
@@ -291,64 +299,67 @@ extension EditorStore {
 
   @objc func fadeDialog() {
     guard let store, store.canFadeLastEdit else { return }
-    let alert = NSAlert()
-    alert.messageText = "Fade"
-    alert.informativeText = "Blend the most recent pixel edit over the previous state."
-    alert.addButton(withTitle: "OK")
-    alert.addButton(withTitle: "Cancel")
-    let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 240, height: 64))
-    let opLabel = NSTextField(labelWithString: "Opacity (%):")
-    opLabel.frame = NSRect(x: 0, y: 36, width: 90, height: 24)
-    let opField = NSTextField(string: "50")
-    opField.frame = NSRect(x: 96, y: 36, width: 140, height: 24)
-    opField.setAccessibilityLabel("Opacity (%)")
-    let modeLabel = NSTextField(labelWithString: "Mode:")
-    modeLabel.frame = NSRect(x: 0, y: 4, width: 90, height: 24)
-    let modePopup = NSPopUpButton(frame: NSRect(x: 96, y: 2, width: 140, height: 28))
+    let opacity = PhotoshopSliderControl(title: "Opacity:", value: 100, range: 0...100, decimals: 0, unit: "%")
+    let modePopup = NSPopUpButton()
     modePopup.addItems(withTitles: BlendMode.allCases.map(\.rawValue))
-    accessory.addSubview(opLabel); accessory.addSubview(opField)
-    accessory.addSubview(modeLabel); accessory.addSubview(modePopup)
-    alert.accessoryView = accessory
-    guard alert.runModal() == .alertFirstButtonReturn, store.canFadeLastEdit else { return }
-    guard let pct = Float(opField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)),
-      pct.isFinite, (0...100).contains(pct)
-    else {
-      store.error = "Enter an opacity from 0 to 100 percent."
-      return
-    }
+    modePopup.translatesAutoresizingMaskIntoConstraints = false
+    modePopup.widthAnchor.constraint(equalToConstant: 190).isActive = true
+
+    let stack = NSStackView()
+    stack.orientation = .vertical
+    stack.alignment = .leading
+    stack.spacing = 12
+    stack.addArrangedSubview(opacity.view)
+    stack.addArrangedSubview(PhotoshopDialogChrome.row(label: "Mode:", labelWidth: 72, control: modePopup))
+    opacity.view.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+
+    let dialog = PhotoshopModalDialog(
+      title: "Fade",
+      content: stack,
+      minWidth: 340,
+      initialFirstResponder: opacity.field
+    )
+    guard dialog.runModal() == .OK, store.canFadeLastEdit else { return }
     let mode = BlendMode.allCases.indices.contains(modePopup.indexOfSelectedItem)
       ? BlendMode.allCases[modePopup.indexOfSelectedItem] : .normal
-    store.fadeLastEdit(opacity: pct / 100, mode: mode)
+    store.fadeLastEdit(opacity: Float(opacity.doubleValue / 100.0), mode: mode)
   }
 
   @objc func brightnessContrastDialog() {
     guard let store, store.canRunLayerMatting else { return }
-    let alert = NSAlert()
-    alert.messageText = "Brightness/Contrast"
-    alert.informativeText = "Adjust brightness (-100 to 100) and contrast (-100 to 100) on the active pixel layer."
-    alert.addButton(withTitle: "OK")
-    alert.addButton(withTitle: "Cancel")
-    let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 240, height: 64))
-    let bLabel = NSTextField(labelWithString: "Brightness:")
-    bLabel.frame = NSRect(x: 0, y: 36, width: 90, height: 24)
-    let bField = NSTextField(string: "0")
-    bField.frame = NSRect(x: 96, y: 36, width: 140, height: 24)
-    let cLabel = NSTextField(labelWithString: "Contrast:")
-    cLabel.frame = NSRect(x: 0, y: 4, width: 90, height: 24)
-    let cField = NSTextField(string: "0")
-    cField.frame = NSRect(x: 96, y: 4, width: 140, height: 24)
-    accessory.addSubview(bLabel); accessory.addSubview(bField)
-    accessory.addSubview(cLabel); accessory.addSubview(cField)
-    alert.accessoryView = accessory
-    guard alert.runModal() == .alertFirstButtonReturn, store.canRunLayerMatting else { return }
-    guard let b = Float(bField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)),
-      let c = Float(cField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)),
-      b.isFinite, (-100...100).contains(b), c.isFinite, (-100...100).contains(c)
-    else {
-      store.error = "Enter Brightness and Contrast values from -100 to 100."
-      return
-    }
-    store.applyBrightnessContrast(brightness: b / 100, contrast: max(0, 1 + c / 100))
+    let brightness = PhotoshopSliderControl(title: "Brightness:", value: 0, range: -150...150, decimals: 0)
+    let contrast = PhotoshopSliderControl(title: "Contrast:", value: 0, range: -100...100, decimals: 0)
+    let legacy = NSButton(checkboxWithTitle: "Use Legacy", target: nil, action: nil)
+    legacy.state = .off
+
+    let stack = NSStackView()
+    stack.orientation = .vertical
+    stack.alignment = .leading
+    stack.spacing = 12
+    stack.addArrangedSubview(brightness.view)
+    stack.addArrangedSubview(contrast.view)
+    stack.addArrangedSubview(legacy)
+    brightness.view.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+    contrast.view.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+
+    let dialog = PhotoshopModalDialog(
+      title: "Brightness/Contrast",
+      content: stack,
+      okTitle: "OK",
+      extraButtons: [
+        ("Reset", {
+          brightness.setValue(0, notify: false)
+          contrast.setValue(0, notify: false)
+          legacy.state = .off
+        }),
+      ],
+      minWidth: 360,
+      initialFirstResponder: brightness.field
+    )
+    guard dialog.runModal() == .OK, store.canRunLayerMatting else { return }
+    let b = max(-150, min(150, brightness.intValue))
+    let c = max(-100, min(100, contrast.intValue))
+    store.applyPhotoshopBrightnessContrast(brightness: b, contrast: c, useLegacy: legacy.state == .on)
   }
 
   @objc func newBrightnessContrastLayer() { store?.addBrightnessContrastAdjustmentLayer() }

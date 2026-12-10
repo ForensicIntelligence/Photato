@@ -85,6 +85,7 @@ import SwiftUI
   var recentDocumentsMenu: NSMenu?
   var store: EditorStore? { (controller.currentDocument as? CraftNSDocument)?.store }
   func applicationDidFinishLaunching(_ notification: Notification) {
+    PhotoshopDialogChrome.applyAppAppearance()
     buildMenus()
     if CommandLine.arguments.contains("--snapshot-layer-panel-options") {
       layerPanelOptionsSnapshot()
@@ -594,23 +595,25 @@ import SwiftUI
     store?.fit()
   }
   @objc func newFile() {
-    let alert = NSAlert()
-    alert.messageText = "New Document"
-    alert.informativeText = "Choose canvas dimensions, color mode and working precision."
-    alert.addButton(withTitle: "Create")
-    alert.addButton(withTitle: "Cancel")
-    let options = NewDocumentOptions(settings: controller.colorSettings.value,
-      dimensionUnit: controller.documentWindows.dimensionUnit)
-    alert.accessoryView = options
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    let fallbackName = controller.nextUntitledName
+    let dialog = NewDocumentDialog(
+      defaultName: fallbackName,
+      settings: controller.colorSettings.value,
+      dimensionUnit: controller.documentWindows.dimensionUnit,
+      backgroundColor: store?.backgroundColor ?? .white
+    )
+    guard dialog.runModal() == .OK else { return }
     do {
-      let model = try options.document(name: controller.nextUntitledName,
-        background: store?.backgroundColor ?? .white)
+      let model = try dialog.buildDocument(fallbackName: fallbackName)
       let doc = CraftNSDocument(model: model)
       doc.fileType = CraftNSDocument.nativeType
       controller.addDocument(doc)
       doc.makeWindowControllers()
       doc.showWindows()
+      if abs(dialog.selectedPixelAspectRatio - 1.0) > 0.001 {
+        doc.store.pixelAspectRatioFactor = dialog.selectedPixelAspectRatio
+        doc.store.pixelAspectRatioCorrection = true
+      }
     } catch { NSApp.presentError(error) }
   }
   @objc func openFile() { controller.openDocument(nil) }

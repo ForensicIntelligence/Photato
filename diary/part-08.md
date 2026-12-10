@@ -1519,11 +1519,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1060 -->
+<!-- current-status-step:1061 -->
 
-Build 1060 is published on `main` and `development` with **6,638 passed, 0 failed, and 16 skipped** across all 6,654 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Closes 6 more live Photoshop `27.2.0` oracle cases (`bc_modern_pos_rgb16` and `levels_rgb16` to literal `100.000%`, `shadow_soft_fill0/50/100_rgb16` to `99.561%`, and `lensblur_hex_r5_rgb8` to `99.268%` — bringing the Expanded 38-case suite to **38 / 38 = 100.0%**), lifting combined live Photoshop `27.2.0` parity to **114 / 119 (`95.8%`) passing `>= 99.0%` exact** (**110 / 119 at literal `100.000%`**).
+Build 1061 is published on `main` and `development` with **6,643 passed, 0 failed, and 16 skipped** across all 6,659 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.01 MiB`) preview archive. Completes a full Photoshop 2026 window & dialog parity overhaul: recrafts `File > New…` with auto-detected **Clipboard** preset + all 8 Photoshop categories and full Preset Details inspector, replaces 34 bare `NSAlert()` form dialogs with unified dark Photoshop modal chrome, upgrades `Image Size` (`Fit To:` presets + `mm`/`pt`/`pc` + `Pixels/cm`) and `Canvas Size` (3×3 directional arrow Anchor grid), and maintains **114 / 119 (`95.8%`)** live Photoshop `27.2.0` pixel-oracle parity (**110 / 119 at literal `100.000%`**).
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1060) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1060.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1061) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1061.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project

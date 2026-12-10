@@ -134,7 +134,16 @@ import AppKit
   @objc func newWorkspace() {
     guard controller.documentWindows.canChangeDocument else { return }
     let (alert, field) = makeNewWorkspaceAlert()
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    let body = alert.accessoryView ?? NSView()
+    let dialog = PhotoshopModalDialog(
+      title: "New Workspace",
+      subtitle: "Save the current panel layout.",
+      content: body,
+      okTitle: "Save",
+      minWidth: 340,
+      initialFirstResponder: field
+    )
+    guard dialog.runModal() == .OK else { return }
     let name: String
     do { name = try WorkspaceState.normalizedName(field.stringValue) } catch {
       reportWorkspaceError(error)
@@ -172,8 +181,16 @@ import AppKit
     guard controller.documentWindows.canChangeDocument,
       !controller.workspaces.deletableNames.isEmpty
     else { return }
-    let (alert, picker) = makeDeleteWorkspaceAlert()
-    guard alert.runModal() == .alertFirstButtonReturn, let name = picker.titleOfSelectedItem else {
+    let (_, picker) = makeDeleteWorkspaceAlert()
+    let row = PhotoshopDialogChrome.row(label: "Workspace:", labelWidth: 80, control: picker)
+    let dialog = PhotoshopModalDialog(
+      title: "Delete Workspace",
+      subtitle: "Select a saved workspace to delete. Switch workspaces first to delete the current one.",
+      content: row,
+      okTitle: "Delete",
+      minWidth: 380
+    )
+    guard dialog.runModal() == .OK, let name = picker.titleOfSelectedItem else {
       return
     }
     performWorkspaceChange { try $0.delete(name) }

@@ -10,16 +10,20 @@ extension EditorStore {
     let grid = NSGridView(views: [[NSTextField(labelWithString: "Frame Rate:"), field]])
     field.widthAnchor.constraint(equalToConstant: 100).isActive = true
     grid.setFrameSize(grid.fittingSize)
-    let alert = NSAlert()
-    alert.messageText = "Convert to Video Timeline"
-    alert.informativeText = "Keep editable layers and convert frame compositions to Hold keyframes. The chosen rate samples the existing sequence; the duration rounds up to a complete video frame."
+    var subtitle = "Keep editable layers and convert frame compositions to Hold keyframes. The chosen rate samples the existing sequence; the duration rounds up to a complete video frame."
     if document.animation?.retainedVideoSource != nil {
-      alert.informativeText += " Original audio resumes when frame order and delays are unchanged. If you changed timing, audio stays in the recoverable original Timeline."
+      subtitle += " Original audio resumes when frame order and delays are unchanged."
     }
-    alert.accessoryView = grid
-    alert.addButton(withTitle: "Convert"); alert.addButton(withTitle: "Cancel")
+    let dialog = PhotoshopModalDialog(
+      title: "Convert to Video Timeline",
+      subtitle: subtitle,
+      content: grid,
+      okTitle: "Convert",
+      minWidth: 360,
+      initialFirstResponder: field
+    )
     let finish: (NSApplication.ModalResponse) -> Void = { [weak self] response in
-      guard response == .alertFirstButtonReturn, let self else { return }
+      guard response == .OK, let self else { return }
       guard self.canUseTimeline, self.document == source else {
         self.error = "The animation changed. Reopen conversion settings."; return
       }
@@ -28,8 +32,8 @@ extension EditorStore {
       }
       self.editTimeline(.convertToVideo(rate))
     }
-    if let window = NSApp.keyWindow { alert.beginSheetModal(for: window, completionHandler: finish) }
-    else { finish(alert.runModal()) }
+    if let window = NSApp.keyWindow { dialog.beginSheet(for: window, completion: finish) }
+    else { finish(dialog.runModal()) }
   }
 
   func presentVideoFrameConversion() {

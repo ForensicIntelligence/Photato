@@ -113,17 +113,20 @@ extension EditorStore {
   }
   func renamePath() {
     guard selectedVectorPath != nil else { return }
-    let alert = NSAlert()
-    alert.messageText = "Save Path"
     let input = NSTextField(
       string: "Path \((document.paths?.filter { !$0.isWorkPath }.count ?? 0) + 1)")
-    input.frame = NSRect(x: 0, y: 0, width: 240, height: 24)
+    input.translatesAutoresizingMaskIntoConstraints = false
+    input.widthAnchor.constraint(equalToConstant: 210).isActive = true
     input.setAccessibilityLabel("Path name")
-    alert.accessoryView = input
-    alert.addButton(withTitle: "Save")
-    alert.addButton(withTitle: "Cancel")
-    alert.window.initialFirstResponder = input
-    if alert.runModal() == .alertFirstButtonReturn { saveSelectedPath(name: input.stringValue) }
+    let row = PhotoshopDialogChrome.row(label: "Name:", labelWidth: 64, control: input)
+    let dialog = PhotoshopModalDialog(
+      title: "Save Path",
+      content: row,
+      okTitle: "OK",
+      minWidth: 320,
+      initialFirstResponder: input
+    )
+    if dialog.runModal() == .OK { saveSelectedPath(name: input.stringValue) }
   }
   func deleteSelectedPath() {
     switch pathTarget {

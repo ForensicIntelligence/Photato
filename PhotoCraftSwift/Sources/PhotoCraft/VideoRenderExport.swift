@@ -64,12 +64,16 @@ extension EditorStore {
   func presentRenderVideo() {
     guard canRenderVideo else{return}
     let snapshot=document,generation=layerPanelGeneration,accessory=VideoRenderAccessory(document:document)
-    let settings=NSAlert();settings.messageText="Render Video"
-    settings.informativeText="Export a movie from the Timeline. Frame numbers start at 1. Output is SDR Rec. 709 with square pixels. Transparency is composited on black unless preserved. Uncompressed movies use QuickTime row metadata that some readers do not support."
-    settings.accessoryView=accessory.view;settings.addButton(withTitle:"Continue…");settings.addButton(withTitle:"Cancel")
+    let settings = PhotoshopModalDialog(
+      title: "Render Video",
+      subtitle: "Export a movie from the Timeline. Frame numbers start at 1. Output is SDR Rec. 709 with square pixels.",
+      content: accessory.view,
+      okTitle: "Render…",
+      minWidth: 440
+    )
     let window=NSApp.keyWindow
     let configure:(NSApplication.ModalResponse)->Void = { [weak self] response in
-      guard response == .alertFirstButtonReturn,let self else{return}
+      guard response == .OK,let self else{return}
       do {
         let options=try accessory.options();_=try options.plan(for:snapshot)
         let panel=NSSavePanel();panel.title="Render Video";panel.prompt="Render"
@@ -97,7 +101,7 @@ extension EditorStore {
         if let window{panel.beginSheetModal(for:window,completionHandler:save)}else{panel.begin(completionHandler:save)}
       }catch{self.error=error.localizedDescription}
     }
-    if let window{settings.beginSheetModal(for:window,completionHandler:configure)}else{configure(settings.runModal())}
+    if let window{settings.beginSheet(for:window,completion:configure)}else{configure(settings.runModal())}
   }
 }
 // A detached worker transfers exclusive ownership to MainActor before publication.

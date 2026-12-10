@@ -130,28 +130,37 @@ extension EditorStore {
   func presentVariables(dataSets: Bool = false, importData: Bool = false, applyOnly: Bool = false) {
     guard canEditVariables else { return }
     let snapshot = document, generation = layerPanelGeneration, model = VariableEditorModel(document, dataSets: dataSets || importData || applyOnly)
-    let alert = NSAlert(); alert.messageText = applyOnly ? "Apply Data Set" : "Variables"
-    alert.informativeText = "Define layer variables and generate variations from named data sets."
-    alert.addButton(withTitle: applyOnly ? "Apply" : "OK"); alert.addButton(withTitle: "Cancel")
-    if !applyOnly { alert.addButton(withTitle: "Apply") }
-    model.onBusyChanged = { [weak alert] busy in
-      guard let alert else { return }
-      for (index, button) in alert.buttons.enumerated() where index != 1 { button.isEnabled = !busy }
-    }
-    let host = NSHostingView(rootView: VariablesSheet(model: model, window: { [weak alert] in alert?.window }))
-    host.frame = NSRect(x: 0, y: 0, width: 780, height: 465); alert.accessoryView = host
+    var applyRequested = false
+    var dialogRef: PhotoshopModalDialog?
+    let host = NSHostingView(rootView: VariablesSheet(model: model, window: { [weak dialogRef] in dialogRef?.panel }))
+    host.frame = NSRect(x: 0, y: 0, width: 780, height: 465)
+    let extras: [(String, () -> Void)] = applyOnly ? [] : [("Apply", {
+      applyRequested = true
+      if let p = dialogRef?.panel, let parent = p.sheetParent { parent.endSheet(p, returnCode: .OK) }
+      else if let p = dialogRef?.panel, NSApp.modalWindow === p { NSApp.stopModal(withCode: .OK) }
+    })]
+    let dialog = PhotoshopModalDialog(
+      title: applyOnly ? "Apply Data Set" : "Variables",
+      subtitle: "Define layer variables and generate variations from named data sets.",
+      content: host,
+      okTitle: applyOnly ? "Apply" : "OK",
+      extraButtons: extras,
+      minWidth: 820
+    )
+    dialogRef = dialog
+    model.onBusyChanged = { [weak dialog] busy in dialog?.isPrimaryEnabled = !busy }
     let finish: (NSApplication.ModalResponse) -> Void = { [weak self] response in
       model.cancel()
-      guard response == .alertFirstButtonReturn || response == .alertThirdButtonReturn, let self else { return }
+      guard response == .OK, let self else { return }
       guard self.canEditVariables, self.document == snapshot, self.layerPanelGeneration == generation else { self.error = "The template changed. Reopen Variables."; return }
-      let apply = applyOnly || response == .alertThirdButtonReturn
+      let apply = applyOnly || applyRequested
       guard !apply || model.rowID != nil else { self.error = "Choose a data set to apply."; return }
       self.performGeometry(.variables(.configure(model.settings, apply: apply ? model.rowID : nil)))
     }
     if let window = NSApp.keyWindow {
-      alert.beginSheetModal(for: window, completionHandler: finish)
-      if importData { model.chooseDataFile(window: alert.window) }
-    } else { finish(alert.runModal()) }
+      dialog.beginSheet(for: window, completion: finish)
+      if importData { model.chooseDataFile(window: dialog.panel) }
+    } else { finish(dialog.runModal()) }
   }
 }
 extension AppDelegate {

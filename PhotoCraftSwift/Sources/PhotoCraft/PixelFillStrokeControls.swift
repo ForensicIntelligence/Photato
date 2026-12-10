@@ -96,9 +96,10 @@ extension AppDelegate{
     guard let store else{return};store.finishNumericField();store.finishLayerName();guard store.canUsePixelPaint else{return};let source=store.document,target=store.nativePixelPaintTarget
     var settings=kind == .stroke ? store.lastPixelStroke:store.lastPixelFill;settings.color=store.brush.color
     let scalar:Bool;if let target{switch target{case .mask,.channel:scalar=true;default:scalar=false}}else{scalar=false}
-    let accessory=PixelPaintAccessory(kind:kind,settings:settings,scalar:scalar,background:store.backgroundColor,allowContentAware:store.canBeginContentAwareFill,patterns:store.pixelFillPatterns,selectedPatternID:store.lastPixelFillPatternID ?? store.patterns.selected?.id,patternBusy:store.patterns.busy,allowClear:store.canClearPixelPaint),alert=NSAlert();alert.messageText=kind.title;alert.addButton(withTitle:"OK");alert.addButton(withTitle:"Cancel");alert.accessoryView=accessory.view
+    let accessory=PixelPaintAccessory(kind:kind,settings:settings,scalar:scalar,background:store.backgroundColor,allowContentAware:store.canBeginContentAwareFill,patterns:store.pixelFillPatterns,selectedPatternID:store.lastPixelFillPatternID ?? store.patterns.selected?.id,patternBusy:store.patterns.busy,allowClear:store.canClearPixelPaint)
     if kind == .fill{let wanted=store.lastPixelFillContents;if wanted != "Pattern" || store.canFillWithPattern{accessory.contents.selectItem(withTitle:wanted)};accessory.contentsChanged()}
-    guard alert.runModal() == .alertFirstButtonReturn else{return}
+    let dialog = PhotoshopModalDialog(title: kind.title, content: accessory.view, okTitle: "OK", minWidth: 380)
+    guard dialog.runModal() == .OK else{return}
     guard store.document==source,store.nativePixelPaintTarget==target,store.canUsePixelPaint else{store.error="The Fill/Stroke target changed while the dialog was open.";return}
     if kind == .fill{store.lastPixelFillContents=accessory.contents.titleOfSelectedItem ?? "Foreground Color"}
     if kind == .fill,accessory.contents.titleOfSelectedItem=="Content-Aware…"{store.beginContentAwareFill();return}

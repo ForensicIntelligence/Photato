@@ -273,8 +273,10 @@ struct BrushPanelRoot:View {
   }
   @objc func defineBrushPreset(){
     guard let store,store.canUseBrush else{return}
-    let alert=NSAlert();alert.messageText="Brush Name";let field=NSTextField(string:"Custom Brush");field.frame=NSRect(x:0,y:0,width:260,height:24);alert.accessoryView=field;alert.addButton(withTitle:"OK");alert.addButton(withTitle:"Cancel")
-    guard alert.runModal() == .alertFirstButtonReturn else{return}
+    let field=NSTextField(string:"Custom Brush");field.translatesAutoresizingMaskIntoConstraints=false;field.widthAnchor.constraint(equalToConstant:230).isActive=true
+    let row = PhotoshopDialogChrome.row(label: "Name:", labelWidth: 56, control: field)
+    let dialog = PhotoshopModalDialog(title: "Brush Name", content: row, okTitle: "OK", minWidth: 330, initialFirstResponder: field)
+    guard dialog.runModal() == .OK else{return}
     store.geometryTask=Task{do{_ = try await store.defineBrush(name:field.stringValue);showBrushes()}catch{store.error=error.localizedDescription}}
   }
 }

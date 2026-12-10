@@ -266,10 +266,10 @@ struct PhotatoSettingsView: View {
         }
         Divider()
         HStack {
-          Button("Reset Defaults") { settings.resetDefaults() }
+          Button("Reset Defaults") { settings.resetDefaults(); PhotoshopDialogChrome.applyAppAppearance(theme: settings.model.themeBrightness) }
           Spacer()
           Button("Cancel") { onClose() }.keyboardShortcut(.cancelAction)
-          Button("OK") { settings.save(); onClose() }.keyboardShortcut(.defaultAction)
+          Button("OK") { settings.save(); PhotoshopDialogChrome.applyAppAppearance(theme: settings.model.themeBrightness); onClose() }.keyboardShortcut(.defaultAction)
         }
       }.padding(16).frame(maxWidth: .infinity, maxHeight: .infinity)
     }.frame(width: 660, height: 440)
@@ -589,27 +589,28 @@ extension EditorStore {
 
   @objc func customMeasurementScaleDialog() {
     guard let store else { return }
-    let alert = NSAlert()
-    alert.messageText = "Measurement Scale"
-    alert.informativeText = "Define how many pixels correspond to a logical unit."
-    alert.addButton(withTitle: "OK")
-    alert.addButton(withTitle: "Cancel")
-    let acc = NSView(frame: NSRect(x: 0, y: 0, width: 260, height: 92))
-    let pLabel = NSTextField(labelWithString: "Pixel Length:")
-    pLabel.frame = NSRect(x: 0, y: 64, width: 100, height: 24)
     let pField = NSTextField(string: String(format: "%g", store.measurementScale.pixelLength))
-    pField.frame = NSRect(x: 106, y: 64, width: 150, height: 24)
-    let lLabel = NSTextField(labelWithString: "Logical Length:")
-    lLabel.frame = NSRect(x: 0, y: 34, width: 100, height: 24)
     let lField = NSTextField(string: String(format: "%g", store.measurementScale.logicalLength))
-    lField.frame = NSRect(x: 106, y: 34, width: 150, height: 24)
-    let uLabel = NSTextField(labelWithString: "Logical Units:")
-    uLabel.frame = NSRect(x: 0, y: 4, width: 100, height: 24)
     let uField = NSTextField(string: store.measurementScale.logicalUnits)
-    uField.frame = NSRect(x: 106, y: 4, width: 150, height: 24)
-    for v in [pLabel, pField, lLabel, lField, uLabel, uField] { acc.addSubview(v) }
-    alert.accessoryView = acc
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    for f in [pField, lField, uField] {
+      f.translatesAutoresizingMaskIntoConstraints = false
+      f.widthAnchor.constraint(equalToConstant: 160).isActive = true
+    }
+    let stack = NSStackView()
+    stack.orientation = .vertical
+    stack.alignment = .leading
+    stack.spacing = 10
+    stack.addArrangedSubview(PhotoshopDialogChrome.row(label: "Pixel Length:", labelWidth: 106, control: pField))
+    stack.addArrangedSubview(PhotoshopDialogChrome.row(label: "Logical Length:", labelWidth: 106, control: lField))
+    stack.addArrangedSubview(PhotoshopDialogChrome.row(label: "Logical Units:", labelWidth: 106, control: uField))
+    let dialog = PhotoshopModalDialog(
+      title: "Measurement Scale",
+      subtitle: "Define how many pixels correspond to a logical unit.",
+      content: stack,
+      minWidth: 340,
+      initialFirstResponder: pField
+    )
+    guard dialog.runModal() == .OK else { return }
     guard let px = Double(pField.stringValue), let lg = Double(lField.stringValue) else {
       store.error = "Enter valid numeric scale lengths."
       return
@@ -624,25 +625,24 @@ extension EditorStore {
 
   @objc func selectMeasurementDataPointsDialog() {
     guard let store else { return }
-    let alert = NSAlert()
-    alert.messageText = "Select Data Points"
-    alert.informativeText = "Choose metrics recorded into the Measurement Log."
-    alert.addButton(withTitle: "OK")
-    alert.addButton(withTitle: "Cancel")
     let items: [(String, WritableKeyPath<MeasurementDataPoints, Bool>)] = [
       ("Area", \.area), ("Perimeter", \.perimeter), ("Width & Height", \.widthHeight),
       ("Count", \.count), ("Gray Value (Min/Max/Mean)", \.grayValueStats), ("Integrated Density", \.integratedDensity),
     ]
-    let stack = NSStackView(); stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 4
+    let stack = NSStackView(); stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 6
     var checks: [(NSButton, WritableKeyPath<MeasurementDataPoints, Bool>)] = []
     for (title, kp) in items {
       let btn = NSButton(checkboxWithTitle: title, target: nil, action: nil)
       btn.state = store.measurementDataPoints[keyPath: kp] ? .on : .off
       stack.addArrangedSubview(btn); checks.append((btn, kp))
     }
-    stack.frame = NSRect(x: 0, y: 0, width: 240, height: 150)
-    alert.accessoryView = stack
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    let dialog = PhotoshopModalDialog(
+      title: "Select Data Points",
+      subtitle: "Choose metrics recorded into the Measurement Log.",
+      content: stack,
+      minWidth: 320
+    )
+    guard dialog.runModal() == .OK else { return }
     for (btn, kp) in checks { store.measurementDataPoints[keyPath: kp] = btn.state == .on }
   }
 
@@ -666,23 +666,27 @@ extension EditorStore {
 
   @objc func placeScaleMarkerDialog() {
     guard let store else { return }
-    let alert = NSAlert()
-    alert.messageText = "Place Scale Marker"
-    alert.informativeText = "Specify marker length in \(store.measurementScale.logicalUnits)."
-    alert.addButton(withTitle: "OK")
-    alert.addButton(withTitle: "Cancel")
-    let acc = NSView(frame: NSRect(x: 0, y: 0, width: 250, height: 64))
-    let lenLabel = NSTextField(labelWithString: "Length:")
-    lenLabel.frame = NSRect(x: 0, y: 36, width: 70, height: 24)
     let lenField = NSTextField(string: "100")
-    lenField.frame = NSRect(x: 76, y: 36, width: 170, height: 24)
-    let posLabel = NSTextField(labelWithString: "Position:")
-    posLabel.frame = NSRect(x: 0, y: 4, width: 70, height: 24)
-    let posPopup = NSPopUpButton(frame: NSRect(x: 76, y: 2, width: 170, height: 28))
+    lenField.translatesAutoresizingMaskIntoConstraints = false
+    lenField.widthAnchor.constraint(equalToConstant: 120).isActive = true
+    let posPopup = NSPopUpButton()
     posPopup.addItems(withTitles: ImageAnalysisEngine.ScaleMarkerPosition.allCases.map(\.rawValue))
-    for v in [lenLabel, lenField, posLabel, posPopup] { acc.addSubview(v) }
-    alert.accessoryView = acc
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    posPopup.translatesAutoresizingMaskIntoConstraints = false
+    posPopup.widthAnchor.constraint(equalToConstant: 170).isActive = true
+    let stack = NSStackView()
+    stack.orientation = .vertical
+    stack.alignment = .leading
+    stack.spacing = 10
+    stack.addArrangedSubview(PhotoshopDialogChrome.row(label: "Length:", labelWidth: 72, control: lenField, unit: store.measurementScale.logicalUnits))
+    stack.addArrangedSubview(PhotoshopDialogChrome.row(label: "Position:", labelWidth: 72, control: posPopup))
+    let dialog = PhotoshopModalDialog(
+      title: "Place Scale Marker",
+      subtitle: "Specify marker length in \(store.measurementScale.logicalUnits).",
+      content: stack,
+      minWidth: 340,
+      initialFirstResponder: lenField
+    )
+    guard dialog.runModal() == .OK else { return }
     guard let length = Double(lenField.stringValue), length.isFinite, length > 0 else {
       store.error = "Enter a positive marker length."
       return
@@ -808,16 +812,19 @@ extension EditorStore {
 
   @objc func conditionalModeChangeDialog() {
     guard let store else { return }
-    let alert = NSAlert()
-    alert.messageText = "Conditional Mode Change"
-    alert.informativeText = "Convert document to target color mode if its current mode matches."
-    alert.addButton(withTitle: "OK")
-    alert.addButton(withTitle: "Cancel")
-    let popup = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 220, height: 28))
+    let popup = NSPopUpButton()
     let targets: [DocumentColorMode] = [.rgb, .grayscale, .cmyk, .lab]
-    popup.addItems(withTitles: targets.map { $0.rawValue.uppercased() })
-    alert.accessoryView = popup
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    popup.addItems(withTitles: targets.map(\.title))
+    popup.translatesAutoresizingMaskIntoConstraints = false
+    popup.widthAnchor.constraint(equalToConstant: 200).isActive = true
+    let row = PhotoshopDialogChrome.row(label: "Target Mode:", labelWidth: 96, control: popup)
+    let dialog = PhotoshopModalDialog(
+      title: "Conditional Mode Change",
+      subtitle: "Convert document to target color mode.",
+      content: row,
+      minWidth: 360
+    )
+    guard dialog.runModal() == .OK else { return }
     let target = targets[max(0, popup.indexOfSelectedItem)]
     store.conditionalModeChange(ifCurrentIn: Set(DocumentColorMode.allCases), target: target)
   }

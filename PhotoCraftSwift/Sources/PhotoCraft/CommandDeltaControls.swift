@@ -293,24 +293,17 @@ extension EditorStore {
 
   @objc func scaleLayerEffectsDialog() {
     guard let store, store.canScaleLayerEffects else { return }
-    let alert = NSAlert()
-    alert.messageText = "Scale Effects"
-    alert.informativeText = "Scale the spatial parameters of all layer effects on the active layer (1%–1000%)."
-    alert.addButton(withTitle: "OK")
-    alert.addButton(withTitle: "Cancel")
-    let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 220, height: 32))
-    let label = NSTextField(labelWithString: "Scale (%):")
-    label.frame = NSRect(x: 0, y: 4, width: 80, height: 24)
-    let field = NSTextField(string: "100")
-    field.frame = NSRect(x: 88, y: 4, width: 100, height: 24)
-    field.setAccessibilityLabel("Scale (%)")
-    accessory.addSubview(label)
-    accessory.addSubview(field)
-    alert.accessoryView = accessory
-    guard alert.runModal() == .alertFirstButtonReturn, store.canScaleLayerEffects else { return }
-    guard let percent = Double(field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)),
-      percent.isFinite, (1...1000).contains(percent)
-    else {
+    let scale = PhotoshopSliderControl(title: "Scale:", value: 100, range: 1...1000, decimals: 0, unit: "%")
+    let dialog = PhotoshopModalDialog(
+      title: "Scale Effects",
+      subtitle: "Scale the spatial parameters of all layer effects on the active layer (1%–1000%).",
+      content: scale.view,
+      minWidth: 340,
+      initialFirstResponder: scale.field
+    )
+    guard dialog.runModal() == .OK, store.canScaleLayerEffects else { return }
+    let percent = scale.doubleValue
+    guard percent.isFinite, (1...1000).contains(percent) else {
       store.error = "Enter a scale percentage from 1 to 1000."
       return
     }

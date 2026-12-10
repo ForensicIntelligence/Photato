@@ -106,10 +106,45 @@ extension EditorStore {
     performGeometry(label:stroke ? "Stroke Path":"Fill Path",prepare:{try PathPainting.command(path,document:$0,layerID:id,brush:brush,stroke:stroke,simulatePressure:simulatePressure)})
   }
   func showMakeWorkPath() {
-    let alert=NSAlert();alert.messageText="Make Work Path";alert.informativeText="Tolerance (0.5–10 pixels)";let field=NSTextField(string:String(pathCurveFit));field.frame=NSRect(x:0,y:0,width:200,height:24);alert.accessoryView=field;alert.addButton(withTitle:"OK");alert.addButton(withTitle:"Cancel")
-    if alert.runModal() == .alertFirstButtonReturn{guard let value=Double(field.stringValue),value.isFinite,(0.5...10).contains(value) else{error="Tolerance must be 0.5–10 pixels.";return};pathCurveFit=value;makeWorkPath()}
+    let field = NSTextField(string: String(pathCurveFit))
+    field.translatesAutoresizingMaskIntoConstraints = false
+    field.widthAnchor.constraint(equalToConstant: 90).isActive = true
+    let row = PhotoshopDialogChrome.row(label: "Tolerance:", labelWidth: 80, control: field, unit: "pixels")
+    let dialog = PhotoshopModalDialog(
+      title: "Make Work Path",
+      subtitle: "Tolerance (0.5–10 pixels)",
+      content: row,
+      minWidth: 300,
+      initialFirstResponder: field
+    )
+    if dialog.runModal() == .OK {
+      guard let value = Double(field.stringValue), value.isFinite, (0.5...10).contains(value) else {
+        error = "Tolerance must be 0.5–10 pixels."
+        return
+      }
+      pathCurveFit = value
+      makeWorkPath()
+    }
   }
   func showStrokePath() {
-    let alert=NSAlert();alert.messageText="Stroke Path";alert.informativeText="Uses the current Brush tip, size, foreground color and dynamics.";let check=NSButton(checkboxWithTitle:"Simulate Pressure",target:nil,action:nil);check.frame=NSRect(x:0,y:0,width:240,height:24);alert.accessoryView=check;alert.addButton(withTitle:"Stroke");alert.addButton(withTitle:"Cancel");if alert.runModal() == .alertFirstButtonReturn{paintSelectedPath(stroke:true,simulatePressure:check.state == .on)}
+    let toolPopup = NSPopUpButton()
+    toolPopup.addItems(withTitles: ["Brush"])
+    toolPopup.translatesAutoresizingMaskIntoConstraints = false
+    toolPopup.widthAnchor.constraint(equalToConstant: 180).isActive = true
+    let check = NSButton(checkboxWithTitle: "Simulate Pressure", target: nil, action: nil)
+    let stack = NSStackView()
+    stack.orientation = .vertical
+    stack.alignment = .leading
+    stack.spacing = 10
+    stack.addArrangedSubview(PhotoshopDialogChrome.row(label: "Tool:", labelWidth: 64, control: toolPopup))
+    stack.addArrangedSubview(check)
+    let dialog = PhotoshopModalDialog(
+      title: "Stroke Path",
+      subtitle: "Uses the current Brush tip, size, foreground color and dynamics.",
+      content: stack,
+      okTitle: "OK",
+      minWidth: 320
+    )
+    if dialog.runModal() == .OK { paintSelectedPath(stroke: true, simulatePressure: check.state == .on) }
   }
 }

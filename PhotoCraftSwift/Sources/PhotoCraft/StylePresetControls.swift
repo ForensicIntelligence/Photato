@@ -56,15 +56,14 @@ extension EditorStore {
     do {
       guard !styles.busy,!styles.loadFailed else {throw CraftError.invalid("Resolve the saved style library error or wait for it to finish.")}
       let source=try StylePresetSaveSource(self),parent=stylePresetDestination
-      let alert=NSAlert();alert.messageText="New Style";alert.addButton(withTitle:"OK");alert.addButton(withTitle:"Cancel")
       let name=NSTextField(string:"Style \(styles.state.nodes.filter{!$0.isGroup}.count+1)");name.placeholderString="Style name";name.setAccessibilityLabel("Style name")
       let effects=NSButton(checkboxWithTitle:"Include Layer Effects",target:nil,action:nil);effects.state = .on
       let blending=NSButton(checkboxWithTitle:"Include Layer Blending Options",target:nil,action:nil)
-      let stack=NSStackView(views:[NSTextField(labelWithString:"Name:"),name,effects,blending]);stack.orientation = .vertical;stack.alignment = .leading;stack.spacing=8;stack.frame=NSRect(x:0,y:0,width:320,height:114);name.widthAnchor.constraint(equalToConstant:320).isActive=true
-      alert.accessoryView=stack
+      let stack=NSStackView(views:[PhotoshopDialogChrome.row(label:"Name:",labelWidth:56,control:name),effects,blending]);stack.orientation = .vertical;stack.alignment = .leading;stack.spacing=10;name.translatesAutoresizingMaskIntoConstraints=false;name.widthAnchor.constraint(equalToConstant:250).isActive=true
       guard let window=NSApp.keyWindow else{return}
-      alert.beginSheetModal(for:window){[weak self]response in
-        guard response == .alertFirstButtonReturn,let self else{return}
+      let dialog = PhotoshopModalDialog(title: "New Style", content: stack, okTitle: "OK", minWidth: 360, initialFirstResponder: name)
+      dialog.beginSheet(for: window) { [weak self] response in
+        guard response == .OK,let self else{return}
         let text=name.stringValue,a=effects.state == .on,b=blending.state == .on
         self.styleLibraryTask=Task { [weak self] in
           guard let self else{return}
@@ -72,7 +71,6 @@ extension EditorStore {
           catch {self.error=error.localizedDescription}
         }
       }
-      window.attachedSheet?.makeFirstResponder(name)
     }catch{self.error=error.localizedDescription}
   }
   func beginStyleLibraryName(group:Bool=false,rename:UUID?=nil) {

@@ -118,6 +118,16 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-10 — Step 1061 — Photoshop 2026 Window & Dialog Parity Overhaul + Auto-Clipboard New Document Window
+
+Audited every window and dialog in Photato against Adobe Photoshop 2026 (`27.2.0`) and recrafted every divergent Photoshop-counterpart dialog to match Photoshop 2026 dark chrome, layout, presets, and controls while preserving Photato-added capabilities:
+
+- **Authentic Photoshop 2026 `File > New…` (`NewDocumentWindow.swift`):** Replaced the `NSAlert()` popup with a 2-pane dark **New Document** window featuring automatic **`Clipboard`** preset detection (exact width, height, PPI, color mode, and bit depth from native `ClipboardContent` and external PNG/TIFF clipboards, auto-selected on open), all 8 Photoshop categories (`Recent`, `Saved`, `Photo`, `Print`, `Art & Illustration`, `Web`, `Mobile`, `Film & Video`), proportional preset cards with double-click creation, and a full right-hand Preset Details inspector (`Pixels`/`Inches`/`Centimeters`/`Millimeters`/`Points`/`Picas`, Portrait/Landscape toggle, `Artboards` checkbox, `Pixels/Inch` & `Pixels/Centimeter`, custom background swatch, collapsible Advanced Options).
+- **34 Bare `NSAlert()` Form Dialogs Recrafted (`PhotoshopDialog.swift`):** Built reusable dark Photoshop modal chrome (`PhotoshopModalDialog`, `PhotoshopSliderControl`) and upgraded `Fill`, `Stroke`, `Brightness/Contrast` (sliders + `Use Legacy` wired to calibrated `preparePhotoshopBrightnessContrast`), `Fade`, `Defringe`, `Color Decontaminate`, `Trap`, `Scale Effects`, `Make Work Path`, `Stroke Path`, `Save Path`, `Show Extras Options`, `Pixel Aspect Ratio`, `32-bit Preview Options`, `Resolve Missing Fonts`, `Interpret Footage`, `Render Video`, `Onion Skin Settings`, `Convert to Video Timeline`, `Measurement Scale`, `Select Data Points`, `Place Scale Marker`, `Conditional Mode Change`, `New/Delete Workspace`, `New Style`, `Brush/Shape Name`, `Variables`, and local menu dialogs (`PDF Presentation`, `Adobe PDF Presets`, `OpenColorIO`, `Match Font`, `AI Denoise`/`Sharpen`/`Neural Filters` with sliders, `System Info`). Synced global dark app appearance with `Settings > Interface > Color Theme`.
+- **Image Size & Canvas Size (`GeometrySheet.swift`):** Added Photoshop's 3×3 directional arrow Anchor grid + `Black`/`Gray` extension colors in `Canvas Size`, and `Fit To:` presets + `Pixels/Centimeter` + `mm`/`pt`/`pc` units in `Image Size`.
+
+Added 5 permanent unit tests in `PhotoshopDialogParityTests`. The full optimized Apple Silicon regression accounted for all **6,659** cases: **6,643 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1061 (`arm64` + `x86_64`, macOS 14.0 minimum, `99.01 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 94%. [Development record](DEVLOG.md#dev-step-1061) · [Qualification](SOURCE_PUBLICATION_1061.md)
+
 ## 2026-12-10 — Step 1060 — 114 / 119 live Photoshop 27.2.0 cases passing >= 99.0% exact (Expanded Oracle 38 / 38 = 100%)
 
 Closed **6 more of the 11 open live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle cases** to `>= 99.0%` exact (including 2 to literal `100.000%`, `MAXERR = 0`) with zero regressions across all 119 captures, lifting combined live Photoshop `27.2.0` parity from **108 / 119 (`90.8%`)** to **114 / 119 (`95.8%`) passing `>= 99.0%` exact** (**110 / 119 at literal `100.000%`**, and closing the **Expanded 38-case HDR32/CMYK/Lab/Gray/ACR suite to 38 / 38 = 100.0%**):
@@ -5600,11 +5610,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1060 -->
+<!-- current-status-step:1061 -->
 
-Build 1060 is published on `main` and `development` with **6,638 passed, 0 failed, and 16 skipped** across all 6,654 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Closes 6 more live Photoshop `27.2.0` oracle cases (`bc_modern_pos_rgb16` and `levels_rgb16` to literal `100.000%`, `shadow_soft_fill0/50/100_rgb16` to `99.561%`, and `lensblur_hex_r5_rgb8` to `99.268%` — bringing the Expanded 38-case suite to **38 / 38 = 100.0%**), lifting combined live Photoshop `27.2.0` parity to **114 / 119 (`95.8%`) passing `>= 99.0%` exact** (**110 / 119 at literal `100.000%`**).
+Build 1061 is published on `main` and `development` with **6,643 passed, 0 failed, and 16 skipped** across all 6,659 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.01 MiB`) preview archive. Completes a full Photoshop 2026 window & dialog parity overhaul: recrafts `File > New…` with auto-detected **Clipboard** preset + all 8 Photoshop categories and full Preset Details inspector, replaces 34 bare `NSAlert()` form dialogs with unified dark Photoshop modal chrome, upgrades `Image Size` (`Fit To:` presets + `mm`/`pt`/`pc` + `Pixels/cm`) and `Canvas Size` (3×3 directional arrow Anchor grid), and maintains **114 / 119 (`95.8%`)** live Photoshop `27.2.0` pixel-oracle parity (**110 / 119 at literal `100.000%`**).
 
-[Development record](DEVLOG.md#dev-step-1060) · [Qualification](SOURCE_PUBLICATION_1060.md)
+[Development record](DEVLOG.md#dev-step-1061) · [Qualification](SOURCE_PUBLICATION_1061.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6870,6 +6880,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-10 | 1058 | [Wave 3 live Photoshop 27.2.0 pixel-oracle calibration (103 / 119 cases at 100.000% exact)](DEVLOG.md#dev-step-1058) |
 | 2026-12-10 | 1059 | [Wave 3 completion: 108 / 119 live Photoshop 27.2.0 cases at 100.000% exact](DEVLOG.md#dev-step-1059) |
 | 2026-12-10 | 1060 | [114 / 119 live Photoshop 27.2.0 cases passing >= 99.0% exact (Expanded Oracle 38 / 38 = 100%)](DEVLOG.md#dev-step-1060) |
+| 2026-12-10 | 1061 | [Photoshop 2026 Window & Dialog Parity Overhaul + Auto-Clipboard New Document Window](DEVLOG.md#dev-step-1061) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

@@ -1,0 +1,28 @@
+# Photato build 1061 (Step 1061 — Full Photoshop 2026 Window & Dialog Parity Overhaul + Auto-Clipboard New Document Window)
+
+The complete optimized Apple Silicon regression ran all **6,659** tests: **6,643 passed, 0 failed, and 16 skipped**, with 0 missing and 0 crashes. Build 1061 audits every window and dialog in Photato against Adobe Photoshop 2026 (`27.2.0`) and recrafts every divergent Photoshop-counterpart dialog to match Photoshop 2026 chrome, layout, presets, and controls while preserving Photato-exclusive capabilities. GitHub's `main` and `development` branches both carry build 1061.
+
+## Window & Dialog Recraft Summary
+
+- **File > New… (`NewDocumentWindow.swift`):** Replaced the bare `NSAlert()` popup with an authentic 2-pane dark Photoshop 2026 **New Document** window (`900 × 610`):
+  - **Auto-detected `Clipboard` preset (`ClipboardDocumentProbe`):** Inspects both Photato native `ClipboardContent` and external `NSPasteboard` PNG/TIFF headers (`CGImageSource`) to extract exact pixel width, height, PPI resolution, color mode, and bit depth; automatically displays and selects the **`Clipboard`** tile in `Recent` whenever an image is on the clipboard (matching Photoshop 2026's copy -> New -> Create -> Paste workflow).
+  - **All 8 Photoshop 2026 category tabs:** `Recent` (with persisted recent dimensions), `Saved` (save/delete custom presets), `Photo`, `Print`, `Art & Illustration`, `Web`, `Mobile`, and `Film & Video`, with proportional aspect-ratio preset cards and double-click to create.
+  - **Full Preset Details right-hand inspector:** Editable document name, Width/Height, all 6 Photoshop document units (`Pixels`, `Inches`, `Centimeters`, `Millimeters`, `Points`, `Picas`), Portrait/Landscape orientation toggle, `Artboards` checkbox (creates `Artboard 1` with an editable layer inside), Resolution + `Pixels/Inch` or `Pixels/Centimeter`, Color Mode + Bit Depth, Background Contents (`White`, `Black`, `Background Color`, `Transparent`, `Custom…` + `NSColorWell`), and collapsible `Advanced Options` (Color Profile + Pixel Aspect Ratio).
+- **Shared Dark Photoshop Modal Chrome (`PhotoshopDialog.swift`):** Added `PhotoshopModalDialog`, `PhotoshopSliderControl`, and `PhotoshopDialogChrome`, plus global `NSApp.appearance` dark theme wiring in `Application.swift` (synced live with `Photato Settings > Interface > Color Theme`).
+- **34 Bare `NSAlert()` Form Dialogs Recrafted into Photoshop 2026 Dark Modal Dialogs:** `Edit > Fill…` (full & channel), `Edit > Stroke…`, `Image > Adjustments > Brightness/Contrast…` (upgraded with `-150…150` Brightness slider, `-100…100` Contrast slider, `Use Legacy` checkbox wired to `preparePhotoshopBrightnessContrast`, and `Reset`), `Edit > Fade…` (Opacity slider + Mode), `Layer > Matting > Defringe…`, `Color Decontaminate…` (slider), `Image > Trap…`, `Layer > Layer Style > Scale Effects…` (1–1000% slider), `Make Work Path…`, `Stroke Path…` (Tool + Simulate Pressure), `Save Path…`, `Show Extras Options…`, `Custom Pixel Aspect Ratio…`, `Delete Pixel Aspect Ratio…`, `32-bit Preview Options…` (Exposure & Gamma sliders), `Resolve Missing Fonts…`, `Interpret Footage…`, `Render Video…`, `Onion Skin Settings…`, `Convert to Video Timeline…`, `Measurement Scale…`, `Select Data Points…`, `Place Scale Marker…`, `Conditional Mode Change…`, `New Workspace…`, `Delete Workspace…`, `New Style…`, `Brush Name…`, `Shape Name…`, `Variables / Apply Data Set…`, `PDF Presentation…`, `Version History…`, `Adobe PDF Presets…`, `New PDF Preset…`, `Remote Connections…`, `OpenColorIO Settings…`, `Match Font…`, `AI Denoise…` (3 sliders), `AI Sharpen…` (3 sliders), `Neural Filters…` (sliders), `Document Comments…`, and `System Info…`.
+- **Image Size & Canvas Size (`GeometrySheet.swift`):** Added `Millimeters`, `Points`, and `Picas` units, Photoshop's **3×3 directional arrow Anchor grid** + `Black`/`Gray` extension colors in `Canvas Size`, and **`Fit To:`** presets + `Pixels/Inch` / `Pixels/Centimeter` resolution unit picker in `Image Size`.
+- **Automated tests added:** 5 permanent unit tests in `PhotoshopDialogParityTests` covering native & PNG clipboard auto-detection, all 8 preset categories, unit conversions, Portrait/Landscape swap, Artboard creation, custom saved preset persistence, and `PhotoshopModalDialog` / `PhotoshopSliderControl` chrome.
+
+## Universal preview verification
+
+- **Archive:** `downloads/Photato-universal.zip` (`103,816,222` bytes / `99.01 MiB`, `1,017 KiB` headroom below GitHub's `100 MiB` limit, SHA-256 `0832f82ffa8a54a4f1175a612ac211050f8b11b2f58eca29344fcc464c996fc4`)
+- **Universal binary:** `Photato Preview.app/Contents/MacOS/Photato` (`142,928,304` bytes, SHA-256 `d54daf04689785f107da7f579e63c91386d0b22d7540cab7f08d418e7585e6d2`, slices `arm64` + `x86_64`, `minos 14.0`)
+- **Signing:** ad hoc (`codesign --verify --deep --strict` passed)
+- **Offscreen workspace launches (`--snapshot`):**
+  - Apple Silicon (`arm64`): passed (`176,202` bytes, SHA-256 `697aa5e818ccb49d2d1a7d9734ae84fafe6037035c9dd66790535ff886d74319`)
+  - Intel under Rosetta (`x86_64`): passed (`175,381` bytes, SHA-256 `bbfe4aecd80b73ca42d00c71607a5dd3ce7af2632312b9a8d7393db9aa6e7835`)
+
+## Qualification boundaries
+
+- **Full regression:** 6,643 passed, 0 failed, 16 skipped (14 optional on-device CoreML diffusion/upscaling tests + 2 large-corpus responsiveness tests), 0 missing, 0 crashes on Apple Silicon (`arm64`).
+- **Unverified / open:** physical Intel hardware execution, macOS 14 runtime execution, live Adobe Firefly Services cloud credentials, and the 5 remaining open `<99%` pixel-oracle cases documented in `OUTPUT_PARITY_AUDIT.md`.

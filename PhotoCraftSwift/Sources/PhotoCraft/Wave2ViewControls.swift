@@ -349,11 +349,6 @@ extension CraftCanvas {
 
   @objc func showExtrasOptionsDialog() {
     guard let store else { return }
-    let alert = NSAlert()
-    alert.messageText = "Show Extras Options"
-    alert.informativeText = "Choose which canvas overlays appear when View > Extras is enabled."
-    alert.addButton(withTitle: "OK")
-    alert.addButton(withTitle: "Cancel")
     let toggles: [(String, WritableKeyPath<ViewOverlayOptions, Bool>)] = [
       ("Selection Edges", \.selectionEdges),
       ("Target Path", \.targetPath),
@@ -371,7 +366,7 @@ extension CraftCanvas {
     let stack = NSStackView()
     stack.orientation = .vertical
     stack.alignment = .leading
-    stack.spacing = 4
+    stack.spacing = 6
     var buttons: [(NSButton, WritableKeyPath<ViewOverlayOptions, Bool>)] = []
     for (title, kp) in toggles {
       let btn = NSButton(checkboxWithTitle: title, target: nil, action: nil)
@@ -379,9 +374,13 @@ extension CraftCanvas {
       stack.addArrangedSubview(btn)
       buttons.append((btn, kp))
     }
-    stack.frame = NSRect(x: 0, y: 0, width: 240, height: CGFloat(toggles.count * 22 + 8))
-    alert.accessoryView = stack
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    let dialog = PhotoshopModalDialog(
+      title: "Show Extras Options",
+      subtitle: "Choose which canvas overlays appear when View > Extras is enabled.",
+      content: stack,
+      minWidth: 320
+    )
+    guard dialog.runModal() == .OK else { return }
     for (btn, kp) in buttons {
       store.viewOverlays[keyPath: kp] = btn.state == .on
     }
@@ -407,24 +406,26 @@ extension CraftCanvas {
 
   @objc func customPixelAspectRatioDialog() {
     guard let store else { return }
-    let alert = NSAlert()
-    alert.messageText = "Custom Pixel Aspect Ratio"
-    alert.informativeText = "Enter a name and pixel aspect ratio factor (0.1 to 10.0)."
-    alert.addButton(withTitle: "OK")
-    alert.addButton(withTitle: "Cancel")
-    let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 250, height: 64))
-    let nameLabel = NSTextField(labelWithString: "Name:")
-    nameLabel.frame = NSRect(x: 0, y: 36, width: 70, height: 24)
     let nameField = NSTextField(string: "Custom PAR")
-    nameField.frame = NSRect(x: 76, y: 36, width: 170, height: 24)
-    let factorLabel = NSTextField(labelWithString: "Factor:")
-    factorLabel.frame = NSRect(x: 0, y: 4, width: 70, height: 24)
+    nameField.translatesAutoresizingMaskIntoConstraints = false
+    nameField.widthAnchor.constraint(equalToConstant: 190).isActive = true
     let factorField = NSTextField(string: String(format: "%.2f", store.pixelAspectRatioFactor))
-    factorField.frame = NSRect(x: 76, y: 4, width: 170, height: 24)
-    accessory.addSubview(nameLabel); accessory.addSubview(nameField)
-    accessory.addSubview(factorLabel); accessory.addSubview(factorField)
-    alert.accessoryView = accessory
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
+    factorField.translatesAutoresizingMaskIntoConstraints = false
+    factorField.widthAnchor.constraint(equalToConstant: 100).isActive = true
+    let stack = NSStackView()
+    stack.orientation = .vertical
+    stack.alignment = .leading
+    stack.spacing = 10
+    stack.addArrangedSubview(PhotoshopDialogChrome.row(label: "Name:", labelWidth: 72, control: nameField))
+    stack.addArrangedSubview(PhotoshopDialogChrome.row(label: "Factor:", labelWidth: 72, control: factorField))
+    let dialog = PhotoshopModalDialog(
+      title: "Custom Pixel Aspect Ratio",
+      subtitle: "Enter a name and pixel aspect ratio factor (0.1 to 10.0).",
+      content: stack,
+      minWidth: 340,
+      initialFirstResponder: nameField
+    )
+    guard dialog.runModal() == .OK else { return }
     guard let f = Double(factorField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)) else {
       store.error = "Enter a valid numeric pixel aspect ratio."
       return
@@ -435,14 +436,13 @@ extension CraftCanvas {
 
   @objc func deletePixelAspectRatioDialog() {
     guard let store, !store.customPixelAspectRatios.isEmpty else { return }
-    let alert = NSAlert()
-    alert.messageText = "Delete Pixel Aspect Ratio"
-    alert.addButton(withTitle: "Delete")
-    alert.addButton(withTitle: "Cancel")
-    let popup = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 240, height: 28))
+    let popup = NSPopUpButton()
     popup.addItems(withTitles: store.customPixelAspectRatios.map(\.name))
-    alert.accessoryView = popup
-    guard alert.runModal() == .alertFirstButtonReturn, let name = popup.titleOfSelectedItem else { return }
+    popup.translatesAutoresizingMaskIntoConstraints = false
+    popup.widthAnchor.constraint(equalToConstant: 220).isActive = true
+    let row = PhotoshopDialogChrome.row(label: "Preset:", labelWidth: 64, control: popup)
+    let dialog = PhotoshopModalDialog(title: "Delete Pixel Aspect Ratio", content: row, okTitle: "Delete", minWidth: 340)
+    guard dialog.runModal() == .OK, let name = popup.titleOfSelectedItem else { return }
     store.deleteCustomPixelAspectRatio(name: name)
   }
 
@@ -451,31 +451,30 @@ extension CraftCanvas {
 
   @objc func thirtyTwoBitPreviewOptionsDialog() {
     guard let store else { return }
-    let alert = NSAlert()
-    alert.messageText = "32-bit Preview Options"
-    alert.informativeText = "Adjust display-only Exposure (-20 to +20) and Gamma (0.1 to 9.99) for 32-bit HDR previews."
-    alert.addButton(withTitle: "OK")
-    alert.addButton(withTitle: "Cancel")
-    let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 250, height: 64))
-    let expLabel = NSTextField(labelWithString: "Exposure:")
-    expLabel.frame = NSRect(x: 0, y: 36, width: 78, height: 24)
-    let expField = NSTextField(string: String(format: "%.2f", store.thirtyTwoBitPreview.exposure))
-    expField.frame = NSRect(x: 84, y: 36, width: 160, height: 24)
-    let gamLabel = NSTextField(labelWithString: "Gamma:")
-    gamLabel.frame = NSRect(x: 0, y: 4, width: 78, height: 24)
-    let gamField = NSTextField(string: String(format: "%.2f", store.thirtyTwoBitPreview.gamma))
-    gamField.frame = NSRect(x: 84, y: 4, width: 160, height: 24)
-    accessory.addSubview(expLabel); accessory.addSubview(expField)
-    accessory.addSubview(gamLabel); accessory.addSubview(gamField)
-    alert.accessoryView = accessory
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
-    guard let exp = Double(expField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)),
-      let gam = Double(gamField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines))
-    else {
-      store.error = "Enter numeric Exposure and Gamma values."
-      return
-    }
-    do { try store.setThirtyTwoBitPreview(exposure: exp, gamma: gam) }
+    let exp = PhotoshopSliderControl(
+      title: "Exposure:", value: store.thirtyTwoBitPreview.exposure, range: -20...20, decimals: 2
+    )
+    let gam = PhotoshopSliderControl(
+      title: "Gamma:", value: store.thirtyTwoBitPreview.gamma, range: 0.1...9.99, decimals: 2
+    )
+    let stack = NSStackView()
+    stack.orientation = .vertical
+    stack.alignment = .leading
+    stack.spacing = 12
+    stack.addArrangedSubview(exp.view)
+    stack.addArrangedSubview(gam.view)
+    exp.view.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+    gam.view.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+    let dialog = PhotoshopModalDialog(
+      title: "32-bit Preview Options",
+      subtitle: "Display-only Exposure and Gamma for 32-bit HDR previews.",
+      content: stack,
+      extraButtons: [("Reset", { exp.setValue(0, notify: false); gam.setValue(1, notify: false) })],
+      minWidth: 360,
+      initialFirstResponder: exp.field
+    )
+    guard dialog.runModal() == .OK else { return }
+    do { try store.setThirtyTwoBitPreview(exposure: exp.doubleValue, gamma: gam.doubleValue) }
     catch { store.error = error.localizedDescription }
   }
 
