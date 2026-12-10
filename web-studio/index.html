@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Photato vs Adobe Photoshop API v2 · Web Studio Demo</title>
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="badge-icon">P</div>
+      <div class="brand-title">
+        Photoshop-on-the-Web API Showcase
+        <span class="pill">Build 1056</span>
+      </div>
+    </div>
+    <nav class="nav-switch">
+      <a class="nav-link active" href="index.html">Compare APIs</a>
+      <a class="nav-link" href="photato-api-studio.html">Photato /v1 Studio</a>
+      <a class="nav-link" href="adobe-api-studio.html">Adobe v2 Studio</a>
+    </nav>
+  </header>
+
+  <main class="hub-wrap">
+    <section class="hero">
+      <h1>Can you re-create Photoshop on the web using either API?</h1>
+      <p>
+        <strong>Short answer:</strong> With <strong>Photato’s native <code>/v1</code> API</strong>, <em>yes</em> — it is a
+        <strong>stateful, live, revision-tracked document editor API</strong> with 300+ commands (interactive brush strokes,
+        selections, layers, styles, adjustments, filters, matting, undo/redo, and real-time PNG compositing synced with the desktop app).
+        With <strong>Adobe’s published Photoshop API v2</strong>, <em>not for live interactive brushing</em> — it is a
+        <strong>stateless, asynchronous batch-job REST API</strong> (<code>202 Accepted</code> &rarr; poll <code>/v2/status/{jobId}</code> &rarr; download output asset)
+        designed for headless compositing, Lightroom/Camera Raw edits, ActionJSON pipelines, and background removal.
+        Photato implements <strong>both</strong> over one native Swift engine — try both web studios below right now!
+      </p>
+    </section>
+
+    <section class="card-grid">
+      <article class="studio-card photato">
+        <h2>
+          <span class="badge-icon">P</span>
+          Photato Native <code>/v1</code> Web Studio
+        </h2>
+        <p>
+          A genuine interactive Photoshop-style web editor powered by Photato’s stateful <code>/v1/documents/{id}/commands</code>
+          endpoint. Paint directly on the canvas, draw marching-ants selections, edit layers &amp; blend modes, apply calibrated
+          adjustments &amp; filters, and undo/redo — with live HTTP wire inspection and instant sandbox fallback.
+        </p>
+        <ul>
+          <li><strong>Interactive Canvas Tools:</strong> Brush (<code>paint.stroke</code>), Eraser, Rect/Ellipse Marquee (<code>selection.rectangle</code> / <code>selection.shape</code>), Fill (<code>pixels.fill</code>), Move (<code>layer.move</code>), Type (<code>text.create</code>), Eyedropper</li>
+          <li><strong>Live Layer Stack:</strong> Visibility, opacity, blend modes, new/duplicate/rename/flatten, Remove Background (<code>layer.removeBackground</code>), Drop Shadow (<code>layer.style</code>)</li>
+          <li><strong>Calibrated Tone &amp; Filters:</strong> Brightness/Contrast, Exposure, Vibrance, Gaussian Blur, Unsharp Mask, Add Noise, Matting (<code>layer.matting</code>), Edit &gt; Fade (<code>edit.fade</code>)</li>
+          <li><strong>Shared Desktop Sync:</strong> Every edit shares one native Undo/Redo history with Photato on macOS</li>
+        </ul>
+        <div class="card-cta">
+          <a class="cta-btn photato" href="photato-api-studio.html">Open Photato /v1 Studio &rarr;</a>
+        </div>
+      </article>
+
+      <article class="studio-card adobe">
+        <h2>
+          <span class="badge-icon" style="background:#2680eb;color:#fff">Ps</span>
+          Adobe Photoshop API v2 Web Studio
+        </h2>
+        <p>
+          An interactive Photoshop-on-the-Web job workbench implementing the published <strong>Adobe Firefly Services Photoshop API v2</strong>
+          contract. Target <strong>Photato’s local v2 adapter</strong> (free, on your Mac), <strong>Adobe Firefly Services Cloud</strong>
+          (<code>image.adobe.io</code>), or the <strong>built-in async job simulator</strong>.
+        </p>
+        <ul>
+          <li><strong>All 6 Published v2 Job Routes:</strong> <code>/v2/create-composite</code>, <code>/v2/execute-actions</code>, <code>/v2/edit</code>, <code>/v2/remove-background</code>, <code>/v2/generate-manifest</code>, <code>/v2/create-artboard</code></li>
+          <li><strong>Real Async Job Lifecycle:</strong> Visualizes <code>HTTP 202 {jobId, statusUrl}</code> &rarr; polling <code>GET /v2/status/{jobId}</code> (<code>not_started</code> &rarr; <code>running</code> &rarr; <code>succeeded</code>) &rarr; rendered output preview</li>
+          <li><strong>Visual Builders + Editable JSON:</strong> Build multi-layer composites, Photoshop <code>actionJSON</code> filter chains, and Lightroom tone sliders without hand-writing JSON (or edit raw JSON directly!)</li>
+          <li><strong>Side-by-Side Wire Inspector:</strong> Inspect exact headers (<code>Authorization</code> + <code>x-api-key</code>), request JSON, status polls, and <code>curl</code> commands</li>
+        </ul>
+        <div class="card-cta">
+          <a class="cta-btn adobe" href="adobe-api-studio.html">Open Adobe v2 Studio &rarr;</a>
+        </div>
+      </article>
+    </section>
+
+    <h2 style="margin:0 0 12px;font-size:16px">Architectural Parity Matrix: Re-creating Photoshop in a Browser</h2>
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th style="width:22%">Capability</th>
+          <th style="width:39%">Photato Native <code>/v1</code> API</th>
+          <th style="width:39%">Adobe Photoshop API v2 (<code>/v2/*</code>)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Architecture</strong></td>
+          <td><span class="tag-yes">Stateful live session</span> — revision-tracked shared documents + instant <code>preview.png</code></td>
+          <td><span class="tag-partial">Stateless async batch jobs</span> — upload URL &rarr; <code>202</code> &rarr; poll <code>/v2/status/{jobId}</code> &rarr; download URL</td>
+        </tr>
+        <tr>
+          <td><strong>Freehand Painting &amp; Pointer Tools</strong></td>
+          <td><span class="tag-yes">Full native support</span> — <code>paint.stroke</code> (up to 4,096 pressure/tilt samples), Eraser, Magnetic Lasso, Gradient, Clone/Healing</td>
+          <td><span class="tag-no">Not supported</span> — no interactive pointer/brush endpoints in published v2 contract</td>
+        </tr>
+        <tr>
+          <td><strong>Selections &amp; Marching Ants</strong></td>
+          <td><span class="tag-yes">Full support</span> — Rect, Ellipse, Polygon, Magic Wand, Color Range, Focus Area, Select Subject, Select Sky, Feather, Inverse</td>
+          <td><span class="tag-no">Not interactive</span> — only headless subject cutout via <code>/v2/remove-background</code></td>
+        </tr>
+        <tr>
+          <td><strong>Multi-Layer Compositing &amp; Styles</strong></td>
+          <td><span class="tag-yes">Live layer CRUD</span> — instant rename, reorder, opacity, 27 blend modes, masks, Drop Shadow, Knockout, Blend If, Warp</td>
+          <td><span class="tag-yes">Declarative batch</span> — <code>POST /v2/create-composite</code> edits/adds layers, text, Smart Objects, exposure &amp; renders PSD/PNG/JPEG</td>
+        </tr>
+        <tr>
+          <td><strong>Adjustments &amp; Filters</strong></td>
+          <td><span class="tag-yes">300+ live commands</span> — Tone, Curves, Levels, B/C, Camera Raw, Liquify, Blur Gallery, Matting, Edit &gt; Fade</td>
+          <td><span class="tag-partial">Two job paths</span> — <code>/v2/edit</code> (Lightroom tone/color/detail) + <code>/v2/execute-actions</code> (<code>actionJSON</code> filters &amp; adjustments)</td>
+        </tr>
+        <tr>
+          <td><strong>Undo / Redo &amp; Desktop Sync</strong></td>
+          <td><span class="tag-yes">Shared Undo stack</span> — <code>history.undo</code> / <code>history.redo</code> synced live with macOS Photato windows</td>
+          <td><span class="tag-no">No history stack</span> — client must track prior output asset URLs manually</td>
+        </tr>
+        <tr>
+          <td><strong>Color Modes &amp; Bit Depth</strong></td>
+          <td><span class="tag-yes">All 8 modes (8/16/32-bit HDR)</span> — RGB, CMYK, Lab, Grayscale, Duotone, Multichannel, Indexed, Bitmap</td>
+          <td><span class="tag-yes">4 component modes</span> — RGB/Grayscale (8/16/32-bit), CMYK/Lab (8/16-bit) via <code>ImageParameters</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="code-strip">
+      <strong>Tip — Connecting to a live Photato app (zero CORS issues):</strong><br>
+      Run <code>python3 web-studio/serve.py</code> and open <code>http://127.0.0.1:8787/</code> — or open either HTML file directly in Sandbox Mode with zero setup!
+    </div>
+  </main>
+</body>
+</html>

@@ -498,4 +498,26 @@ final class AutomationTests: XCTestCase {
       }
     }
   }
+
+  @MainActor func testSameOriginWebStudiosServeWithoutLeakingToken() async throws {
+    try await withService { service, _ in
+      let token = try XCTUnwrap(service.token)
+      let checks: [(String, String)] = [
+        ("/", "Photoshop-on-the-Web API Showcase"),
+        ("/index.html", "Photato /v1 Studio"),
+        ("/photato-api-studio.html", "Photato Web Studio"),
+        ("/photato", "Photato Web Studio"),
+        ("/adobe-api-studio.html", "Adobe Photoshop API v2 Studio"),
+        ("/adobe", "Adobe Photoshop API v2 Studio"),
+        ("/studio.css", "--bg-chrome"),
+      ]
+      for (path, marker) in checks {
+        let (resp, body) = try await request(service, path: path, authenticate: false)
+        XCTAssertEqual(resp.statusCode, 200, path)
+        let text = String(decoding: body, as: UTF8.self)
+        XCTAssertTrue(text.contains(marker), "Missing marker '\(marker)' in \(path)")
+        XCTAssertFalse(text.contains(token), "Bearer token leaked in \(path)")
+      }
+    }
+  }
 }

@@ -1,0 +1,107 @@
+{
+  "build": 1057,
+  "baseSourceBuild": 1056,
+  "base": "db821bf8e5c57054f0f4362708c845cf6026dc6c",
+  "status": "published",
+  "revision": "verified",
+  "branch": "main",
+  "stepsCompleted": [
+    1057
+  ],
+  "workingSourceAndTestSHA256": {
+    "PhotoCraftSwift/Sources/PhotoCraft/AutomationBrowser.swift": "fb84d130ad1ba1d767eb27c163c813abfcd4d32e220d26646ce15a9e441292e8",
+    "PhotoCraftSwift/Tests/PhotoCraftAppTests/AutomationTests.swift": "fe16f95198971ea4699900800608c63a44b597bed5b3742d719bd98a43a7db33",
+    "PhotoCraftSwift/scripts/Info.plist": "3ec0e9c3e67f1c007ece45f590233cf3a65d0d024529a45a7f7dccd0cef1d4a2",
+    "web-studio/index.html": "cdbad18403fd15ff26a348f151a2c1ea6609bf5a6de979c1e2689dff78145d16",
+    "web-studio/photato-api-studio.html": "bb996838b97f113747d9f60dadfc267e0b9b10a00a2c01e0ee058d38e63633bd",
+    "web-studio/adobe-api-studio.html": "faa7a97c2ae3fe23f6c95a60ae33a97b488e36db1792017c40dcae6caf121f76",
+    "web-studio/studio.css": "38fbe2bd2d487bb3dc929ec2c8f015e87eef755179e60523e42696a36c0fac32",
+    "web-studio/serve.py": "5af46093878cb20d47ef2fc350910334753dd876149d440b3d11dab395c70be1"
+  },
+  "webStudioSummary": {
+    "servedRoutes": [
+      "/",
+      "/index.html",
+      "/photato-api-studio.html",
+      "/photato",
+      "/adobe-api-studio.html",
+      "/adobe",
+      "/studio.css"
+    ],
+    "photatoV1Studio": "Stateful interactive Photoshop-style web editor backed by /v1/capabilities, /v1/documents, /v1/documents/{id}/preview.png, and /v1/documents/{id}/commands with Sandbox Mode fallback and live wire inspector.",
+    "adobeV2Studio": "Asynchronous batch-job workbench covering /v2/create-composite, /v2/execute-actions, /v2/edit, /v2/remove-background, /v2/generate-manifest, /v2/create-artboard, and /v2/status/{jobId} polling targeting Job Simulator, Photato Local v2 Adapter, or Adobe Firefly Services."
+  },
+  "qualification": {
+    "appleSiliconFull": {
+      "expected": 6650,
+      "counts": {
+        "passed": 6634,
+        "failed": 0,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [],
+      "skippedCases": [
+        "PhotoCraftAppTests.GenerativeExpandTests/testRealModelsCropHandlesNativeAPIAndUndo",
+        "PhotoCraftAppTests.GenerativeExpandTests/testRealWideCanvasMatchesNativeAndHTTPWithOneUndo",
+        "PhotoCraftAppTests.GenerativeFillVariationTests/testRealPromptWorkerReusePreservesSeededPixelsAcrossRequests",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testNativeAndAPIProduceTheSameLocalFillAndOneUndo",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testPromptChangesSelectedSubjectAndNativeMatchesHTTPAtSameSeed",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testPromptedBatchAfterReopeningMatchesNativeAndHTTP",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testRealGenerateSimilarAfterReopeningMatchesNativeAndHTTP",
+        "PhotoCraftAppTests.GenerativeUpscaleTests/testRealCoreMLProviderContractAndLearnedOutput",
+        "PhotoCraftAppTests.LocalGeneratedBackgroundTests/testRealBackgroundPropertiesAndHTTPUseSameSeed",
+        "PhotoCraftAppTests.LocalGeneratedImageReferenceTests/testRealReferenceNativeAndAuthenticatedHTTPProduceIdenticalPixels",
+        "PhotoCraftAppTests.LocalGeneratedImageTests/testRealLocalImageNativeAndHTTPMatchWithSameSeed",
+        "PhotoCraftAppTests.LocalPromptEditTests/testRealInstructionNativeAndHTTPMatchWithSameSeed",
+        "PhotoCraftAppTests.LocalReferenceFillTests/testRealReferenceFillMatchesEditorAndHTTPAtSameSeed",
+        "PhotoCraftAppTests.SaveOpacityResponsivenessTests/testOwned24And36MPMeasurementsUseExactWritablePolicy",
+        "PhotoCraftAppTests.SelectionOutlineResponsivenessTests/testOwned24And36MPContoursMatchFrozenTraversalAndRecordCPUCosts",
+        "PhotoCraftImagingTests.LocalGenerativeFillTests/testPinnedCoreMLModelGeneratesAnEditableFill"
+      ],
+      "interrupted": {
+        "app_26": "Signal -11 during RecoverySourceTests batch run; all 27 missing cases passed on isolated retry."
+      },
+      "elapsedSeconds": 690.3,
+      "summarySHA256": "7ec5a29b299cfd9560a5fdacff44fa5d6c818c3b5bc35314c96529a480d5c8fe",
+      "comparisonTo1056": {
+        "priorCounts": {
+          "passed": 6633,
+          "failed": 0,
+          "skipped": 16
+        },
+        "currentCounts": {
+          "passed": 6634,
+          "failed": 0,
+          "skipped": 16
+        },
+        "newTestsAdded": 1,
+        "newFailures": [],
+        "missingCases": []
+      }
+    }
+  },
+  "developmentProgress": {
+    "elapsed": "29d 02h 15m 00s",
+    "estimatedPhotoshop2026DesktopParityPercent": 87
+  },
+  "preview": {
+    "build": 1057,
+    "binaryBytes": 146315440,
+    "binarySHA256": "f7abc5ee2ac656ad7c30ce3ff3e67617385886b1336fd80fad6585a16193bd6b",
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 104034729,
+    "archiveSHA256": "c442e8a9a05cd1ac7984e257c33dcd9e090c30758474132e0afbca97a910c5fe",
+    "verifiedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "macOSMinimum": "14.0",
+    "signing": "ad hoc",
+    "offscreenLaunch": {
+      "arm64": "a21203d8933206baf99619144421c77a7a4a6c9845070fca2b5ea682d019daaf",
+      "x86_64": "7d0370ccde9abeeb30dd71a4d4ff32087e6583716123a6bbe51bde01c96174d9"
+    }
+  }
+}

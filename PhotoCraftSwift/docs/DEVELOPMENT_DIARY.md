@@ -118,6 +118,16 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-09 — Step 1057 — Dual Photato /v1 and Adobe Photoshop API v2 Web Studios (natively served + standalone)
+
+Added a zero-dependency dual web studio showcase under `web-studio/` and embedded all pages directly into Photato’s built-in same-origin HTTP server (`AutomationBrowser.swift`):
+
+- **Comparison Hub (`/` and `/index.html`):** Explains and demonstrates the architectural distinction between Photato’s stateful live `/v1` document API (suitable for real-time interactive Photoshop-on-the-web editing) and Adobe’s stateless asynchronous `/v2/*` batch-job API (`POST` -> `HTTP 202` -> `/v2/status/{jobId}`).
+- **Photato Native `/v1` Web Studio (`/photato-api-studio.html`, `/photato`):** Interactive Photoshop-style dark workspace with pointer tools (`Move`, `Rect/Ellipse Marquee` with marching ants, `Brush`, `Eraser`, `Fill`, `Type`, `Eyedropper`), live Layers panel (thumbnails, visibility, opacity, blend modes, Drop Shadow, Remove BG, Flatten), Build 1056–calibrated Modern Brightness/Contrast, Exposure/Saturation, filters, matting, Edit > Fade, shared Undo/Redo, and a live `/v1` Wire Inspector with copyable `curl` commands. Works immediately in Sandbox Mode and auto-detects `location.origin` when served from Photato.
+- **Adobe Photoshop API v2 Studio (`/adobe-api-studio.html`, `/adobe`):** Covers all 6 published v2 job routes (`/v2/create-composite`, `/v2/execute-actions`, `/v2/edit`, `/v2/remove-background`, `/v2/generate-manifest`, `/v2/create-artboard`) with visual builders, editable JSON payloads, Before/After split preview, `/v2/status/{jobId}` job queue timeline, and target switching between the Job Simulator, Photato’s local v2 adapter, and Adobe Firefly Services Cloud (`image.adobe.io`). Includes `web-studio/serve.py` for CORS-free local proxying when running standalone.
+
+Added `AutomationTests.testSameOriginWebStudiosServeWithoutLeakingToken` verifying HTTP 200 delivery and zero bearer-token leakage across all 7 studio routes. The full optimized Apple Silicon regression accounted for all **6,650** cases: **6,634 passed, 0 failed, 16 skipped, 0 missing** (1 AppKit batch interrupted during `RecoverySourceTests` and passed 27/27 on isolated retry). Universal Build 1057 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. [Development record](DEVLOG.md#dev-step-1057) · [Qualification](SOURCE_PUBLICATION_1057.md)
+
 ## 2026-12-09 — Step 1056 — Expanded live Photoshop 27.2.0 pixel-oracle calibration (82 / 97 cases at 100.000% exact)
 
 Closed 4 more of the original 11 open RGB8/RGB16 Photoshop `27.2.0` oracle cases to literal **100.000% (`MAXERR = 0`)** (lifting the original 59-case suite from `48 / 59` to **52 / 59 at 100.000%**) and expanded live Photoshop `27.2.0` verification to **38 new multi-mode and HDR32 cases**, bringing the combined total to **82 / 97 cases at literal 100.000% exact**:
@@ -5556,11 +5566,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1056 -->
+<!-- current-status-step:1057 -->
 
-Build 1056 is published on `main` and `development` with **6,633 passed, 0 failed, and 16 skipped** across all 6,649 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle verification expanded to **97 total cases** with **82 / 97 at literal 100.000% exact** (`52 / 59` original RGB8/RGB16 cases + `30 / 38` expanded HDR32, Native CMYK8/16, Native Lab8/16, and Native Grayscale8/16 cases), with all 15 remaining `<99%` cases documented transparently in `OUTPUT_PARITY_AUDIT.md`.
+Build 1057 is published on `main` and `development` with **6,634 passed, 0 failed, and 16 skipped** across all 6,650 optimized Apple Silicon tests (0 missing; 1 AppKit batch retried 27/27 clean) and a verified Universal (`arm64` + `x86_64`) preview archive. Adds the dual **Photato `/v1` Web Studio** and **Adobe Photoshop API v2 Web Studio** (`web-studio/` and natively served same-origin by Photato’s built-in HTTP server in `AutomationBrowser.swift`), alongside Build 1056’s **82 / 97** live Photoshop 27.2.0 `100.000%`-exact pixel-oracle parity.
 
-[Development record](DEVLOG.md#dev-step-1056) · [Qualification](SOURCE_PUBLICATION_1056.md)
+[Development record](DEVLOG.md#dev-step-1057) · [Qualification](SOURCE_PUBLICATION_1057.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6822,6 +6832,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-09 | 1054 | [Complete Phase 2: full 6,642-case regression sweep, Universal build 1054, and parity docs](DEVLOG.md#dev-step-1054) |
 | 2026-12-09 | 1055 | [Live Adobe Photoshop 27.2.0 >99% pixel-oracle calibration (48 / 59 cases at 100.000% exact)](DEVLOG.md#dev-step-1055) |
 | 2026-12-09 | 1056 | [Expanded live Photoshop 27.2.0 pixel-oracle calibration (82 / 97 cases at 100.000% exact)](DEVLOG.md#dev-step-1056) |
+| 2026-12-09 | 1057 | [Dual Photato /v1 and Adobe Photoshop API v2 Web Studios (natively served + standalone)](DEVLOG.md#dev-step-1057) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

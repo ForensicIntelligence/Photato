@@ -2,7 +2,17 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1056** · The 10 most recent entries, newest first.
+Source build **1057** · The 10 most recent entries, newest first.
+
+## 2026-12-09 — Step 1057 — Dual Photato /v1 and Adobe Photoshop API v2 Web Studios (natively served + standalone)
+
+Added a zero-dependency dual web studio showcase under `web-studio/` and embedded all pages directly into Photato’s built-in same-origin HTTP server (`AutomationBrowser.swift`):
+
+- **Comparison Hub (`/` and `/index.html`):** Explains and demonstrates the architectural distinction between Photato’s stateful live `/v1` document API (suitable for real-time interactive Photoshop-on-the-web editing) and Adobe’s stateless asynchronous `/v2/*` batch-job API (`POST` -> `HTTP 202` -> `/v2/status/{jobId}`).
+- **Photato Native `/v1` Web Studio (`/photato-api-studio.html`, `/photato`):** Interactive Photoshop-style dark workspace with pointer tools (`Move`, `Rect/Ellipse Marquee` with marching ants, `Brush`, `Eraser`, `Fill`, `Type`, `Eyedropper`), live Layers panel (thumbnails, visibility, opacity, blend modes, Drop Shadow, Remove BG, Flatten), Build 1056–calibrated Modern Brightness/Contrast, Exposure/Saturation, filters, matting, Edit > Fade, shared Undo/Redo, and a live `/v1` Wire Inspector with copyable `curl` commands. Works immediately in Sandbox Mode and auto-detects `location.origin` when served from Photato.
+- **Adobe Photoshop API v2 Studio (`/adobe-api-studio.html`, `/adobe`):** Covers all 6 published v2 job routes (`/v2/create-composite`, `/v2/execute-actions`, `/v2/edit`, `/v2/remove-background`, `/v2/generate-manifest`, `/v2/create-artboard`) with visual builders, editable JSON payloads, Before/After split preview, `/v2/status/{jobId}` job queue timeline, and target switching between the Job Simulator, Photato’s local v2 adapter, and Adobe Firefly Services Cloud (`image.adobe.io`). Includes `web-studio/serve.py` for CORS-free local proxying when running standalone.
+
+Added `AutomationTests.testSameOriginWebStudiosServeWithoutLeakingToken` verifying HTTP 200 delivery and zero bearer-token leakage across all 7 studio routes. The full optimized Apple Silicon regression accounted for all **6,650** cases: **6,634 passed, 0 failed, 16 skipped, 0 missing** (1 AppKit batch interrupted during `RecoverySourceTests` and passed 27/27 on isolated retry). Universal Build 1057 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1057) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1057.md)
 
 ## 2026-12-09 — Step 1056 — Expanded live Photoshop 27.2.0 pixel-oracle calibration (82 / 97 cases at 100.000% exact)
 
@@ -48,7 +58,3 @@ Implemented `Phase2LayerStyleEngine` with 3-pass separable Kovesi Gaussian blur,
 ## 2026-12-09 — Step 1048 — Implement multi-mode CMYK/Lab/Grayscale and HDR RGB32 Blend If evaluation
 
 Implemented `Phase2CompositingEngine.evaluateNativeModeBlendIf` across native `CMYK`, `Lab`, and `Grayscale` component planes and extended RGB/HDR Blend If ramps (`blendIfFactor`, `evaluateBlendIf`) to operate cleanly in linear RGB32 tone space. Verified in `Phase2CoreTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1048) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
-
-## 2026-12-09 — Step 1047 — Implement 300,000 × 300,000 paged/sparse tile streaming for Slices, Type Mask, and Measurement
-
-Implemented `Phase2PagedEngine` (`activeTileWindows`, `cropPagedSurface`, `applyPagedSelectionMask`, `measureDocument`) streaming 300,000 × 300,000 sparse/paged surfaces tile-by-tile without dense allocation, and wired `ImageAnalysisEngine.measure` in `Wave5AnalysisFileEngine.swift` for paged, `f32`, and multi-mode documents. Verified in `Phase2CoreTests` and `Phase2ImagingTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1047) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)

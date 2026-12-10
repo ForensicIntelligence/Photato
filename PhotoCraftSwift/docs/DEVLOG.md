@@ -1414,7 +1414,20 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1054 | 2026-12-09 | [Complete Phase 2: full 6,642-case regression sweep, Universal build 1054, and parity docs](#dev-step-1054) |
 | 1055 | 2026-12-09 | [Live Adobe Photoshop 27.2.0 >99% pixel-oracle calibration (48 / 59 cases at 100.000% exact)](#dev-step-1055) |
 | 1056 | 2026-12-09 | [Expanded live Photoshop 27.2.0 pixel-oracle calibration (82 / 97 cases at 100.000% exact)](#dev-step-1056) |
+| 1057 | 2026-12-09 | [Dual Photato /v1 and Adobe Photoshop API v2 Web Studios (natively served + standalone)](#dev-step-1057) |
 <!-- history-index:end -->
+
+<a id="dev-step-1057"></a>
+
+## 2026-12-09 — Step 1057 — Dual Photato /v1 and Adobe Photoshop API v2 Web Studios (natively served + standalone)
+
+Built a zero-dependency web showcase under `web-studio/` (`index.html`, `photato-api-studio.html`, `adobe-api-studio.html`, `studio.css`, and CORS-free `serve.py`) and embedded all four web assets directly into Photato’s built-in same-origin HTTP server (`PhotoCraftSwift/Sources/PhotoCraft/AutomationBrowser.swift`) so users can launch either studio directly from Photato’s API endpoint with zero CORS configuration:
+
+- **Served same-origin routes:** `/` and `/index.html` (Comparison Hub), `/photato-api-studio.html` and `/photato` (Photato `/v1` Web Studio), `/adobe-api-studio.html` and `/adobe` (Adobe Photoshop API v2 Studio), `/studio.css` (shared dark studio theme), plus retained `/legacy`, `/client.js`, and `/style.css` compatibility routes.
+- **Photato `/v1` Web Studio:** Stateful Photoshop-style browser editor supporting pointer tools (`paint.stroke`, `eraserMode`, `selection.rectangle`, `selection.shape`, `pixels.fill`, `layer.move`, `text.create`, `color.sample`), live layer CRUD/blend modes/styles/matting/Remove BG/Flatten, Build 1056–calibrated Modern Brightness/Contrast, filters, Edit > Fade, Undo/Redo, and a live `/v1` HTTP Wire Inspector with copyable `curl`. Auto-detects `location.origin` when served natively by Photato and works out-of-the-box in Sandbox Mode.
+- **Adobe Photoshop API v2 Studio:** Visual job workbench covering all 6 published Adobe v2 endpoints (`/v2/create-composite`, `/v2/execute-actions`, `/v2/edit`, `/v2/remove-background`, `/v2/generate-manifest`, `/v2/create-artboard`) with editable JSON payloads, Before/After split viewport, async `HTTP 202` -> `/v2/status/{jobId}` polling queue, and target switching across the Job Simulator, Photato’s local v2 adapter, and Adobe Firefly Services Cloud (`image.adobe.io`).
+
+Added `AutomationTests.testSameOriginWebStudiosServeWithoutLeakingToken` (`25 / 25` `AutomationTests` passed in release mode). The full optimized Apple Silicon regression accounted for all **6,650** cases: **6,634 passed, 0 failed, 16 skipped, 0 missing** (690.3s; 1 AppKit batch `app_26` interrupted during `RecoverySourceTests` and passed 27/27 on isolated retry). Universal Build 1057 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published to `development` and `main`. [Qualification](SOURCE_PUBLICATION_1057.md)
 
 <a id="dev-step-1056"></a>
 

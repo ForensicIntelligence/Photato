@@ -12682,6 +12682,13 @@
           "rolling_current_snapshot": false
         }
       ]
+    },
+    {
+      "id": "dev-step-1057",
+      "title": "2026-12-09 \u2014 Step 1057 \u2014 Dual Photato /v1 and Adobe Photoshop API v2 Web Studios (natively served + standalone)",
+      "link": "DEVLOG.md#dev-step-1057",
+      "section_sha256": "338be30691b98ee8ad7f0e58b06ec724857ef1f9e9a117f0f457e7e57836d23e",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -15528,6 +15535,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/classic-detail-oracle-comparisons/4D93FBC4-BB8E-4796-A479-7DD89FCE16E7.json",
+      "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
+      "bytes": 4394,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/classic-detail-oracle-comparisons/4F91BA5C-8E91-49AF-9B8B-A501E8E8E503.json",
       "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
       "bytes": 4394,
@@ -15768,6 +15781,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/gallery-oracle-comparisons/73DFC7FC-87D5-4D3E-86DD-B7DFA073EC5C.json",
+      "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
+      "bytes": 5678,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/gallery-oracle-comparisons/7D67535D-41D4-4871-97E2-878B15835DFC.json",
       "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
       "bytes": 5678,
@@ -15901,7 +15920,7 @@
     },
     {
       "path": "artifacts/layer-layout-512-layers.json",
-      "sha256": "6f6f826f1a0899f4c156b2438e7e27eb0d0222c7d3cdb30490d1a132634b5277",
+      "sha256": "aac583dccd892994deed15d8bb1e854842e7402492468ed184481a32bc154a0a",
       "bytes": 190,
       "rolling_current_snapshot": false
     },
@@ -15921,6 +15940,12 @@
       "path": "artifacts/menu-parity-report.json",
       "sha256": "c09ea9eaae3112fa0da9a286012ea0155c9097025563fe2781da2468d5cc70e2",
       "bytes": 161941,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/other-video-oracle-comparisons/09C49B2C-4742-4268-AA0F-3F70B7EFAF94.json",
+      "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
+      "bytes": 4528,
       "rolling_current_snapshot": false
     },
     {
@@ -16260,6 +16285,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/pixelate-oracle-comparisons/BA92A167-CDC6-445C-B347-64314B69D96E.json",
+      "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
+      "bytes": 1861,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/pixelate-oracle-comparisons/D06E1E9C-E057-4DDE-AC7E-D6A109F6EF2A.json",
       "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
       "bytes": 1861,
@@ -16440,6 +16471,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/procedural-oracle-comparisons/E5967488-4215-4471-994D-0F6A6040B282.json",
+      "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
+      "bytes": 6770,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/procedural-oracle-comparisons/E70B8131-0B52-44DE-87D0-0903967FD6DF.json",
       "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
       "bytes": 6770,
@@ -16465,6 +16502,12 @@
     },
     {
       "path": "artifacts/render-oracle-comparisons/0E131C4F-814B-4E59-987B-B3726D3601AC.json",
+      "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
+      "bytes": 1234,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/render-oracle-comparisons/148FF12F-8257-4126-883B-D4493F3C9C28.json",
       "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
       "bytes": 1234,
       "rolling_current_snapshot": false
@@ -39861,6 +39904,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/stylize-oracle-comparisons/1AD8D54A-220A-4BD9-8848-50A2A16E7C1C.json",
+      "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
+      "bytes": 2765,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/stylize-oracle-comparisons/22211A6F-4433-40DF-B6A4-5D7FB2CF5F55.json",
       "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
       "bytes": 2765,
@@ -42796,14 +42845,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "65b0aff9f1f7d2d4e5cb2ed786fbe0221042f0662782abef4cfe89870c225449",
-      "bytes": 1404971,
+      "sha256": "8430179872ea2d93aa67767c12f45e3cd3303a39c123656e04af5c28990d9499",
+      "bytes": 1407563,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "39a8189391a6817c7e5aa98c7058d673979fd431772114e267b122dbd19249b0",
-      "bytes": 5708484,
+      "sha256": "68276b00a1e7875c8a4b097f7285fe152c873c7e404fe9f683a93b641fc4e49d",
+      "bytes": 5711144,
       "rolling_current_snapshot": false
     },
     {
@@ -48132,6 +48181,18 @@
       "path": "docs/SOURCE_PUBLICATION_1056.md",
       "sha256": "666363ddd12e1a4f5f2124134a079dc5516e25b6e77700f4301b626dc1228e46",
       "bytes": 6476,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1057.json",
+      "sha256": "7a2e2bfe32e404bd5c2903eb67930fe768e31731952327cf4b4a293630a2ee8b",
+      "bytes": 5280,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1057.md",
+      "sha256": "7690bda6305b61ef1b8d1e7be8da5f87b61e083ccb3591f4386781c2fc3d78bf",
+      "bytes": 4147,
       "rolling_current_snapshot": false
     },
     {
@@ -53512,8 +53573,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "61de3cffa93facbb1a84f0ce1245c9082b474347861b8c154716641f41fd3fa0",
-      "bytes": 571621,
+      "sha256": "ef5d72939f98cd98da33e0f7ff7f81cefa826c1dd88826522c5e96583a60c4d4",
+      "bytes": 572450,
       "rolling_current_snapshot": false
     },
     {
@@ -56032,8 +56093,8 @@
     }
   ],
   "counts": {
-    "milestones": 1056,
-    "evidence_files": 4663,
+    "milestones": 1057,
+    "evidence_files": 4672,
     "logs": 1591,
     "missing_explicit_references": 695
   }
