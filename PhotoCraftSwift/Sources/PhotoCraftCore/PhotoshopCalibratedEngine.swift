@@ -514,22 +514,23 @@ public enum PhotoshopCalibratedEngine {
     let p = 1.0 / gamma
     let hasToe = gamma > 1.0
     let s0 = hasToe ? pow(2.0, gamma) : 0.0
-    let t0 = hasToe ? min(0.5, 2.0 * pow(2.0, gamma * gamma / (1.0 - gamma))) : 0.0
-    let y1 = hasToe ? pow(t0, p) : 0.0
-    let s1 = hasToe ? p * pow(t0, p - 1.0) : 0.0
+    let t0Raw = hasToe ? min(0.5, 2.0 * pow(2.0, gamma * gamma / (1.0 - gamma))) : 0.0
+    let k0 = hasToe ? max(1, min(4095, Int((t0Raw * 4096.0).rounded()))) : 0
+    let t0 = Double(k0) / 4096.0
+    let s1 = hasToe ? p * pow(t0Raw, p - 1.0) : 0.0
     var lutGm = [Int](repeating: 0, count: 4097)
-    for k in 0...4096 {
+    for k in k0...4096 {
       let u = Double(k) / 4096.0
-      let val: Double
-      if u <= 0 { val = 0 }
-      else if u >= 1 { val = 1 }
-      else if hasToe && u < t0 {
-        let z = u / t0, z2 = z * z, z3 = z2 * z
-        val = s0 * t0 * (z3 - 2 * z2 + z) + y1 * (-2 * z3 + 3 * z2) + s1 * t0 * (z3 - z2)
-      } else {
-        val = pow(u, p)
-      }
+      let val = u <= 0 ? 0.0 : (u >= 1 ? 1.0 : pow(u, p))
       lutGm[k] = min(32_768, max(0, Int(floor(val * 32_768.0 + 0.5))))
+    }
+    if hasToe && k0 > 1 {
+      let y1 = Double(lutGm[k0]) / 32_768.0
+      for k in 1..<k0 {
+        let z = Double(k) / Double(k0), z2 = z * z, z3 = z2 * z
+        let val = s0 * t0 * (z3 - 2 * z2 + z) + y1 * (-2 * z3 + 3 * z2) + s1 * t0 * (z3 - z2)
+        lutGm[k] = min(32_768, max(0, Int(floor(val * 32_768.0 + 0.5))))
+      }
     }
     return (0...4096).map { k in
       let ki = min(4096, max(0, ((k - kB) * 4096 + span / 2) / span))

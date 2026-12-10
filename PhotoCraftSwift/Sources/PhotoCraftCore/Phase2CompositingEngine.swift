@@ -183,6 +183,22 @@ public enum Phase2LayerStyleEngine {
       }
     }
 
+    if size > 1 && width > 0 && height > 0 && input.count == width * height && input.contains(where: { $0 > 255 }) {
+      // Photoshop 2026 16-bit (15-bit working grid) Drop Shadow runs 4 alternating 1D box passes
+      // (H -> V -> H -> V) dividing after each pass with rounding biases (r0, r0, r0-1, r0-1).
+      var cur = input
+      var next = [Int](repeating: 0, count: count)
+      let b0 = size / 2, b1 = max(0, b0 - 1)
+      let passes: [(Bool, Int, Int, Int)] = [
+        (true, r0, r1, b0), (false, r0, r1, b0), (true, r1, r0, b1), (false, r1, r0, b1),
+      ]
+      for (isH, lo, hi, bias) in passes {
+        if isH { try passH(cur, &next, lo: lo, hi: hi) } else { try passV(cur, &next, lo: lo, hi: hi) }
+        for i in 0..<count { cur[i] = (next[i] + bias) / size }
+      }
+      return cur
+    }
+
     try passH(input, &tmp1, lo: r0, hi: r1)
     try passH(tmp1, &tmp2, lo: r1, hi: r0)
     try passV(tmp2, &tmp1, lo: r0, hi: r1)

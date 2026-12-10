@@ -568,7 +568,7 @@ public enum LayerMatting {
       if bPos > 100 {
         return evalModernBrightnessPos(evalModernBrightnessPos(val, 100), bPos - 100)
       }
-      let m = pow(2.0, Double(bPos) / 110.0)
+      let m = Double(powf(2.0, Float(bPos) / Float(110.0)))
       let uk = 0.5 / m
       if val <= uk { return m * val }
       let s1 = max(0.1, 1.0 / (1.0 + 12.0 * (m - 1.0)))

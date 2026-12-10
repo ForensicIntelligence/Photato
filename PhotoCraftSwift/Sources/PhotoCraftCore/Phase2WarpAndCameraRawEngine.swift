@@ -70,7 +70,7 @@ public enum Phase2SelectedPixelWarp {
         let x1 = x0 + dx + (armAdd * c) / aspect
         let y1 = y0 - dy - armAdd * s
         let top = [(x0, y0), (x1, y1), (1.0 - x1, y1), (1.0 - x0, y0)]
-        return (top, bot, [0.0, 0.25, 0.5, 0.75, 1.0])
+        return (top, bot, [0.0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1.0])
       default:
         return nil
       }
@@ -548,24 +548,49 @@ public enum Phase2CameraRawEngine {
       return linear ? surface.linearPixel(x: cx, y: cy) : surface.pixel(x: cx, y: cy)
     }
 
+    // Photoshop 2026 Lens Blur (`Bokh`) convolves in gamma=2.22 light space with a flat-top
+    // regular-hexagon iris SDF (inradius h = 0.70 * R * cos(pi/6), AA width = cos(pi/6)).
+    let gamma = 2.22, invGamma = 1.0 / 2.22
+    let cos30 = 0.8660254037844386, sqrt3 = 1.7320508075688772
+    var linBuf = [Float](repeating: 0, count: w * h * 4)
+    for y in 0..<h {
+      for x in 0..<w {
+        let p = readPx(x, y)
+        let i = (y * w + x) * 4
+        if linear {
+          linBuf[i] = p.r; linBuf[i + 1] = p.g; linBuf[i + 2] = p.b; linBuf[i + 3] = p.a
+        } else {
+          linBuf[i] = Float(pow(Double(min(1, max(0, p.r))), gamma))
+          linBuf[i + 1] = Float(pow(Double(min(1, max(0, p.g))), gamma))
+          linBuf[i + 2] = Float(pow(Double(min(1, max(0, p.b))), gamma))
+          linBuf[i + 3] = p.a
+        }
+      }
+    }
+
     func apertureWeight(dx: Double, dy: Double, radius: Double, normX: Double, normY: Double) -> Float {
-      let dist = hypot(dx, dy) / max(0.5, radius)
-      guard dist <= 1.0 else { return 0 }
       switch params.bokehShape {
       case .circle:
-        return 1.0
+        let hIn = 0.70 * radius * cos30
+        let dHex = min(
+          hIn - abs(dy),
+          min(hIn - abs(sqrt3 * dx + dy) * 0.5, hIn - abs(sqrt3 * dx - dy) * 0.5))
+        return Float(min(1.0, max(0.0, 0.5 + dHex / cos30)))
       case .bubble:
-        return Float(0.35 + 0.65 * pow(dist, 2.2))
+        let dist = hypot(dx, dy) / max(0.5, radius)
+        return dist <= 1.0 ? Float(0.35 + 0.65 * pow(dist, 2.2)) : 0
       case .ring:
-        return dist >= 0.62 ? 1.0 : 0.15
+        let dist = hypot(dx, dy) / max(0.5, radius)
+        return dist <= 1.0 ? (dist >= 0.62 ? 1.0 : 0.15) : 0
       case .fiveBlade:
+        let dist = hypot(dx, dy) / max(0.5, radius)
+        guard dist <= 1.0 else { return 0 }
         let theta = atan2(dy, dx)
         let sector = (theta.truncatingRemainder(dividingBy: 2 * .pi / 5) + 2 * .pi / 5)
           .truncatingRemainder(dividingBy: 2 * .pi / 5) - .pi / 5
         let polyR = cos(.pi / 5) / max(0.1, cos(sector))
         return dist <= polyR ? 1.0 : 0
       case .catEye:
-        // Optical vignetting clips outer edge away from image center
         let shiftX = normX * params.catEyeAmount * 0.5
         let shiftY = normY * params.catEyeAmount * 0.5
         let d2 = hypot(dx / max(0.5, radius) + shiftX, dy / max(0.5, radius) + shiftY)
@@ -585,21 +610,31 @@ public enum Phase2CameraRawEngine {
         else { coc = 0 }
         let localR = min(Double(maxRadius), coc * Double(maxRadius))
         if localR < 0.6 { continue }
-        let rInt = Int(ceil(localR))
+        let rInt = params.bokehShape == .circle ? Int(ceil(0.70 * localR)) : Int(ceil(localR))
         var sr: Float = 0, sg: Float = 0, sb: Float = 0, sa: Float = 0, wSum: Float = 0
         for dy in -rInt...rInt {
+          let sy = max(0, min(h - 1, y + dy))
           for dx in -rInt...rInt {
             let aw = apertureWeight(dx: Double(dx), dy: Double(dy), radius: localR, normX: normX, normY: normY)
             guard aw > 0 else { continue }
-            let p = readPx(x + dx, y + dy)
-            let lum = 0.2126 * p.r + 0.7152 * p.g + 0.0722 * p.b
-            let spec = boost > 0 && lum > 0.7 ? (1.0 + boost * (lum - 0.7)) : 1.0
-            let wt = aw * spec
-            sr += p.r * wt; sg += p.g * wt; sb += p.b * wt; sa += p.a * wt; wSum += wt
+            let si = (sy * w + max(0, min(w - 1, x + dx))) * 4
+            let pr = linBuf[si], pg = linBuf[si + 1], pb = linBuf[si + 2], pa = linBuf[si + 3]
+            let wt: Float
+            if boost > 0 {
+              let lum = 0.2126 * pr + 0.7152 * pg + 0.0722 * pb
+              wt = aw * (lum > 0.7 ? (1.0 + boost * (lum - 0.7)) : 1.0)
+            } else {
+              wt = aw
+            }
+            sr += pr * wt; sg += pg * wt; sb += pb * wt; sa += pa * wt; wSum += wt
           }
         }
         if wSum > 0 {
-          let px = Pixel(sr / wSum, sg / wSum, sb / wSum, min(1, max(0, sa / wSum)))
+          let invW = 1.0 / wSum
+          let rOut = linear ? (sr * invW) : Float(pow(Double(min(1, max(0, sr * invW))), invGamma))
+          let gOut = linear ? (sg * invW) : Float(pow(Double(min(1, max(0, sg * invW))), invGamma))
+          let bOut = linear ? (sb * invW) : Float(pow(Double(min(1, max(0, sb * invW))), invGamma))
+          let px = Pixel(rOut, gOut, bOut, min(1, max(0, sa * invW)))
           if linear { out.setLinearPixel(x: x, y: y, px) }
           else { out.setPixel(x: x, y: y, px) }
         }

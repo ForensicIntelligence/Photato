@@ -118,6 +118,18 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-10 — Step 1060 — 114 / 119 live Photoshop 27.2.0 cases passing >= 99.0% exact (Expanded Oracle 38 / 38 = 100%)
+
+Closed **6 more of the 11 open live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle cases** to `>= 99.0%` exact (including 2 to literal `100.000%`, `MAXERR = 0`) with zero regressions across all 119 captures, lifting combined live Photoshop `27.2.0` parity from **108 / 119 (`90.8%`)** to **114 / 119 (`95.8%`) passing `>= 99.0%` exact** (**110 / 119 at literal `100.000%`**, and closing the **Expanded 38-case HDR32/CMYK/Lab/Gray/ACR suite to 38 / 38 = 100.0%**):
+
+- **Modern Brightness/Contrast RGB16 (`bc_modern_pos_rgb16` -> 100.000%):** Using `Float32` (`Double(powf(2.0, Float(bPos) / 110.0))`) for the Modern Brightness slope `m` in `LayerMatting.swift` hits **4,096 / 4,096 = 100.000% (`MAXERR = 0`)** with zero regressions across RGB8, CMYK, Lab, and Grayscale.
+- **Levels RGB16 (`levels_rgb16` -> 100.000%):** Quantizing the `2^gamma` shadow-toe join knot `k0 = round(t0 * 4096)` on the 4,097-knot LUT and anchoring the cubic Hermite endpoint to `lutGm[k0] / 32768.0` in `PhotoshopCalibratedEngine.swift` lifts `levels_rgb16` from `94.922%` to **4,096 / 4,096 = 100.000% (`MAXERR = 0`)**.
+- **Soft Drop Shadow RGB16 (`shadow_soft_fill0/50/100_rgb16` -> 99.561%):** Running Photoshop's alternating 4-pass 1D box blur (`H -> V -> H -> V` with biases `(2, 2, 1, 1)`) for 15-bit working-grid silhouettes in `Phase2CompositingEngine.swift` lifts all three RGB16 soft Drop Shadow captures from `91.28%` to **4,078 / 4,096 = 99.561% exact (`100.000% <= 1` 15-bit step, `MAXERR = 2/65535`)** while keeping all 6 RGB8 cases at `100.000%`.
+- **Optical Lens Blur (`lensblur_hex_r5_rgb8` -> 99.268%, `MAXERR = 1`):** Convolving RGB8/16 Optical Lens Blur in power-law `gamma = 2.22` light space with Photoshop's flat-top regular-hexagon iris SDF (`h = 0.70 * R * cos(pi/6)`, `aa = cos(pi/6)`) jumps `lensblur_hex_r5_rgb8` from `62.79% (MAXERR = 50)` to **4,066 / 4,096 = 99.268% exact (`100.000% <= 1` byte)**, closing the Expanded 38-case suite to **38 / 38 (100.0%)**.
+- **Arc Warp refinement (`warp_arc_rgb8` `55.69% -> 62.79%`):** Expanding `.arc` subdivision from 4 to 8 quads cuts chord sagitta error (`MAXERR 135 -> 105`); only 5 open `<99%` cases remain across all 119 captures.
+
+Added `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1060RGB16AndLensBlurParity`. The full optimized Apple Silicon regression accounted for all **6,654** cases: **6,638 passed, 0 failed, 16 skipped, 0 missing, 0 interruptions**. Universal Build 1060 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 92%. [Development record](DEVLOG.md#dev-step-1060) · [Qualification](SOURCE_PUBLICATION_1060.md)
+
 ## 2026-12-10 — Step 1059 — Wave 3 completion: 108 / 119 live Photoshop 27.2.0 cases at 100.000% exact
 
 Closed **5 more Wave 3 live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle cases** to literal **100.000% exact (`MAXERR = 0`)** and upgraded all 3 remaining Wave 3 cases into near-exact agreement, lifting Wave 3 from **14 / 22** to **19 / 22 (`86.4%`)** and crossing the **90% literal-bit-exact milestone** across all 119 live Photoshop `27.2.0` captures (**108 / 119 = 90.8% at literal 100.000% exact**):
@@ -5588,11 +5600,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1059 -->
+<!-- current-status-step:1060 -->
 
-Build 1059 is published on `main` and `development` with **6,637 passed, 0 failed, and 16 skipped** across all 6,653 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Completes Wave 3 calibration in `PhotoshopCalibratedEngine.swift` (`19 / 22` Wave 3 cases at literal `100.000%`, plus `levels_rgb16` at `100.000% <= 1` 15-bit step, `huesat_master_rgb8` at `100.000% <= 1` byte, and `vibrance_rgb8` at `MAXERR = 3` with Saturation-only `100.000%`), bringing combined live Photoshop `27.2.0` exact parity to **108 / 119 (`90.8%`) at literal 100.000% exact**.
+Build 1060 is published on `main` and `development` with **6,638 passed, 0 failed, and 16 skipped** across all 6,654 optimized Apple Silicon tests (0 missing, 0 interruptions) and a verified Universal (`arm64` + `x86_64`) preview archive. Closes 6 more live Photoshop `27.2.0` oracle cases (`bc_modern_pos_rgb16` and `levels_rgb16` to literal `100.000%`, `shadow_soft_fill0/50/100_rgb16` to `99.561%`, and `lensblur_hex_r5_rgb8` to `99.268%` — bringing the Expanded 38-case suite to **38 / 38 = 100.0%**), lifting combined live Photoshop `27.2.0` parity to **114 / 119 (`95.8%`) passing `>= 99.0%` exact** (**110 / 119 at literal `100.000%`**).
 
-[Development record](DEVLOG.md#dev-step-1059) · [Qualification](SOURCE_PUBLICATION_1059.md)
+[Development record](DEVLOG.md#dev-step-1060) · [Qualification](SOURCE_PUBLICATION_1060.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6857,6 +6869,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-09 | 1057 | [Dual Photato /v1 and Adobe Photoshop API v2 Web Studios (natively served + standalone)](DEVLOG.md#dev-step-1057) |
 | 2026-12-10 | 1058 | [Wave 3 live Photoshop 27.2.0 pixel-oracle calibration (103 / 119 cases at 100.000% exact)](DEVLOG.md#dev-step-1058) |
 | 2026-12-10 | 1059 | [Wave 3 completion: 108 / 119 live Photoshop 27.2.0 cases at 100.000% exact](DEVLOG.md#dev-step-1059) |
+| 2026-12-10 | 1060 | [114 / 119 live Photoshop 27.2.0 cases passing >= 99.0% exact (Expanded Oracle 38 / 38 = 100%)](DEVLOG.md#dev-step-1060) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

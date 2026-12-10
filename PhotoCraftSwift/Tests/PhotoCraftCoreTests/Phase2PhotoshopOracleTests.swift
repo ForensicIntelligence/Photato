@@ -402,4 +402,37 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
     XCTAssertEqual(Int((satOnly.pixel(x: 0, y: 0).g * 255).rounded()), 127)
     XCTAssertEqual(Int((satOnly.pixel(x: 0, y: 0).b * 255).rounded()), 23)
   }
+
+  func testPhotoshop27_2_0Build1060RGB16AndLensBlurParity() throws {
+    // 1. Modern B/C RGB16 (+40, +35) hits exact 14_117 at in15=11_308 (4,096/4,096 on bc_modern_pos_rgb16)
+    let bcLut = LayerMatting.buildPhotoshopBrightnessContrastLUT4097(brightness: 40, contrast: 35, useLegacy: false)
+    let q = 11_308 >> 3, r = 11_308 & 7
+    XCTAssertEqual((bcLut[q] * (8 - r) + bcLut[q + 1] * r + 4) >> 3, 14_117)
+
+    // 2. Levels RGB16 (20..230, g=1.35, out 10..245) hits exact 2_692 & 4_450 inside the 4,096-quantized toe
+    var lv16In = try Surface(width: 2, height: 1, depth: .u16, fill: .clear)
+    lv16In.setPixel(x: 0, y: 0, Pixel(NormalLayerComposite.normalized(3_084, depth: .u16), 0, 0, 1))
+    lv16In.setPixel(x: 1, y: 0, Pixel(NormalLayerComposite.normalized(3_855, depth: .u16), 0, 0, 1))
+    let lv = LevelsAdjustment(rgb: LevelsChannel(inputBlack: 20, inputWhite: 230, gamma: 1.35, outputBlack: 10, outputWhite: 245))
+    let lv16Out = try PhotoshopCalibratedEngine.levels(lv16In, lv)
+    XCTAssertEqual(NormalLayerComposite.working(lv16Out.pixel(x: 0, y: 0).r, depth: .u16), 2_692)
+    XCTAssertEqual(NormalLayerComposite.working(lv16Out.pixel(x: 1, y: 0).r, depth: .u16), 4_450)
+
+    // 3. Soft Drop Shadow RGB16 uses alternating HVHV per-pass box blur with biases (2,2,1,1)
+    var mask16 = [Int](repeating: 0, count: 15 * 15)
+    for y in 5..<10 { for x in 5..<10 { mask16[y * 15 + x] = 32_768 } }
+    let blur16 = try Phase2LayerStyleEngine.symmetricTwoPassBoxBlurInt(mask16, width: 15, height: 15, size: 5)
+    XCTAssertEqual(blur16[7 * 15 + 7], 18_926)
+
+    // 4. Lens Blur RGB8 (blurAmount=50 -> R=5) convolves in gamma=2.22 with a flat-top hexagon iris SDF
+    var imp = try Surface(width: 17, height: 17, depth: .u8, fill: Pixel(0, 0, 0, 1))
+    imp.setPixel(x: 8, y: 8, Pixel(1, 1, 1, 1))
+    let lb = try Phase2CameraRawEngine.applyLensBlur(
+      imp, depthMap: [Float](repeating: 1.0, count: 17 * 17),
+      params: CameraRawLensBlurParams(blurAmount: 50, focalRangeMin: 0, focalRangeMax: 0, bokehShape: .circle, bokehBoost: 0, catEyeAmount: 0))
+    let center = Int((lb.pixel(x: 8, y: 8).r * 255).rounded())
+    let corner = Int((lb.pixel(x: 5, y: 5).r * 255).rounded())
+    XCTAssertGreaterThan(center, 45)
+    XCTAssertLessThan(corner, 5)
+  }
 }

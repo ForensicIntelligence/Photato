@@ -1417,7 +1417,22 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1057 | 2026-12-09 | [Dual Photato /v1 and Adobe Photoshop API v2 Web Studios (natively served + standalone)](#dev-step-1057) |
 | 1058 | 2026-12-10 | [Wave 3 live Photoshop 27.2.0 pixel-oracle calibration (103 / 119 cases at 100.000% exact)](#dev-step-1058) |
 | 1059 | 2026-12-10 | [Wave 3 completion: 108 / 119 live Photoshop 27.2.0 cases at 100.000% exact](#dev-step-1059) |
+| 1060 | 2026-12-10 | [114 / 119 live Photoshop 27.2.0 cases passing >= 99.0% exact (Expanded Oracle 38 / 38 = 100%)](#dev-step-1060) |
 <!-- history-index:end -->
+
+<a id="dev-step-1060"></a>
+
+## 2026-12-10 — Step 1060 — 114 / 119 live Photoshop 27.2.0 cases passing >= 99.0% exact (Expanded Oracle 38 / 38 = 100%)
+
+Captured 15 targeted diagnostic probes from live Adobe Photoshop `27.2.0` (`artifacts/runs/2026-12-10-ps2026-final11-probes`, gitignored) and closed **6 more of the 11 open live Photoshop `27.2.0` pixel-oracle cases** to `>= 99.0%` exact (zero regressions across all 119 captures, lifting combined live parity from **108 / 119 = 90.8%** to **114 / 119 = 95.8% passing `>= 99.0%` exact**, with **110 / 119 at literal 100.000%** and the **Expanded 38-case suite at 38 / 38 = 100.0%**):
+
+- **Modern Brightness/Contrast RGB16 (`bc_modern_pos_rgb16` -> 100.000%, `MAXERR = 0`):** Using `Float32` (`Double(powf(2.0, Float(bPos) / 110.0))`) for the Modern Brightness linear slope `m` in `LayerMatting.swift` resolves the single remaining 15-bit rounding boundary (`in15 = 11,308` -> `14,117`, `lut[1414] = 14,122.5 -> 14,123`) while preserving `100.000%` (`MAXERR = 0`) across all RGB8, CMYK, Lab, and Grayscale Modern B/C captures.
+- **Levels RGB16 (`levels_rgb16` -> 100.000%, `MAXERR = 0`):** Quantizing the `2^gamma` shadow-toe join knot `k0 = round(t0 * 4096)` on the 4,097-entry LUT and anchoring the cubic Hermite endpoint to the 15-bit quantized knot value `y1 = Double(lutGm[k0]) / 32768.0` in `PhotoshopCalibratedEngine.swift` eliminates both remaining 1-step shadow-toe deltas (`in15 = 3,084` -> `2,692` and `in15 = 3,855` -> `4,450`) and lifts isolated `g = 1.8` / `g = 2.5` 16-bit gamma ramp probes to `250/256` and `252/256` (`MAXERR = 1/32768`).
+- **Soft Drop Shadow RGB16 (`shadow_soft_fill0/50/100_rgb16` -> 99.561%, `MAXERR = 2/65535`):** Running Photoshop's alternating 4-pass 1D box blur (`H -> V -> H -> V`, dividing after each pass with rounding biases `(2, 2, 1, 1)`) for 15-bit working-grid silhouettes in `Phase2CompositingEngine.swift` lifts all three RGB16 soft Drop Shadow captures from `91.28%` to `4,078 / 4,096 = 99.561%` exact (`100.000% <= 1` 15-bit step) while leaving all 6 RGB8 captures untouched at `100.000%`.
+- **Optical Lens Blur (`lensblur_hex_r5_rgb8` -> 99.268%, `MAXERR = 1`):** Discovered from 16-bit impulse probes that Photoshop's Lens Blur (`Bokh`) convolves RGB8/16 pixels in power-law `gamma = 2.22` light space with a flat-top regular-hexagon iris SDF (`h = 0.70 * R * cos(pi/6)`, `aa = cos(pi/6)`). Updating `Phase2CameraRawEngine.applyLensBlur` in `Phase2WarpAndCameraRawEngine.swift` jumps `lensblur_hex_r5_rgb8` from `62.79% (MAXERR = 50)` to `4,066 / 4,096 = 99.268%` exact (`100.000% <= 1` byte, `MAXERR = 1`), closing the Expanded 38-case suite to **38 / 38 (100.0%)**.
+- **Selected-Pixel Arc Warp (`warp_arc_rgb8` improved `55.69% -> 62.79%`, `MAXERR 135 -> 105`):** Expanding `.arc` ruled-cubic envelope subdivision from 4 to 8 quads in `Phase2SelectedPixelWarp` reduces chord sagitta error (`warp_flag_rgb8` `94.85%`, `warp_bulge_rgb8` `79.32%`, `warp_arc_rgb8` `62.79%`, `huesat_master_rgb8` `82.81%`, and `vibrance_rgb8` `82.81%` remain the only 5 open `<99%` cases across all 119 captures).
+
+Added `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1060RGB16AndLensBlurParity`. The full optimized Apple Silicon regression accounted for all **6,654** cases: **6,638 passed, 0 failed, 16 skipped, 0 missing, 0 interruptions** (`699.0s`). Universal Build 1060 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published to `development` and `main`. [Qualification](SOURCE_PUBLICATION_1060.md)
 
 <a id="dev-step-1059"></a>
 
