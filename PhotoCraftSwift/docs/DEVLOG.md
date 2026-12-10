@@ -1416,7 +1416,23 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1056 | 2026-12-09 | [Expanded live Photoshop 27.2.0 pixel-oracle calibration (82 / 97 cases at 100.000% exact)](#dev-step-1056) |
 | 1057 | 2026-12-09 | [Dual Photato /v1 and Adobe Photoshop API v2 Web Studios (natively served + standalone)](#dev-step-1057) |
 | 1058 | 2026-12-10 | [Wave 3 live Photoshop 27.2.0 pixel-oracle calibration (103 / 119 cases at 100.000% exact)](#dev-step-1058) |
+| 1059 | 2026-12-10 | [Wave 3 completion: 108 / 119 live Photoshop 27.2.0 cases at 100.000% exact](#dev-step-1059) |
 <!-- history-index:end -->
+
+<a id="dev-step-1059"></a>
+
+## 2026-12-10 — Step 1059 — Wave 3 completion: 108 / 119 live Photoshop 27.2.0 cases at 100.000% exact
+
+Captured 19 isolated calibration probes from live Adobe Photoshop `27.2.0` (`artifacts/runs/2026-12-10-ps2026-wave3-oracle/cal_wave3_p2`, gitignored) and completed Wave 3 core filter & tone calibration in `PhotoshopCalibratedEngine.swift` (zero changes to legacy Rust `.rgba` fixture evaluators, `0` regressions), closing **5 more Wave 3 cases to literal 100.000% (`MAXERR = 0`)** (`19 / 22 = 86.4%` Wave 3 exact; **108 / 119 = 90.8%** combined across all 119 live Photoshop `27.2.0` captures) and bringing all 3 remaining Wave 3 cases into near-exact agreement:
+
+- **Gaussian Blur (`r > 2.0`) & High Pass (`gblur_r4_rgb8`, `highpass_r3_rgb8` -> 100.000%, `MAXERR = 0`):** Pre-pad once by total box radius and execute 5 descending **2D** integer box passes (`[7,7,7,5,5]` for `r=4`, `[5,5,5,5,3]` for `r=3`), dividing once by `bw * bw` per pass. Verified `4,096 / 4,096 = 100.000%` (`MAXERR = 0`) on 8-bit AND isolated 16-bit captures (`gblur_r4_rgb16`, `highpass_r3_rgb16`).
+- **Motion Blur (`mblur_a45_d8_rgb8` -> 100.000%, `MAXERR = 0`):** 3-pass vertical bicubic (`a = -0.75`) shear -> 1D horizontal integer box (`taps = round(dist * cos(theta)) + 1`, `(sum + (taps - 2) / 2) / taps`) -> inverse vertical shear, with exact `±1.0` slope at `±45°` (eliminating a 1-ULP IEEE-754 tie drift in `tan(45° * pi / 180)`) and transpose for `|angle| > 45°`. Both `0°` and `45°` hit `4,096 / 4,096 = 100.000%` (`MAXERR = 0`).
+- **Color Balance Midtones (`colorbal_mid_rgb8` -> 100.000%, `MAXERR = 0`):** Channel-independent gamma `round(2^((s - shift)/100) * 100) / 100` with `shift = (max(s) + min(s)) / 2` when `preserveLuminosity == true`. Verified `4,096 / 4,096 = 100.000%` (`MAXERR = 0`) across all 4 preserve-luminosity on/off captures.
+- **Hue/Saturation (`huesat_colorize_rgb8` -> 100.000%, `huesat_master_rgb8` -> 82.812%, `MAXERR = 1`):** Exact integer HSL Colorize (`L = (mx + mn) >> 1`, `c = (min(L, 255 - L) * ((sat * 255) / 100)) / 127`, `hByte = round(hue * 255 / 360)`) hits `4,096 / 4,096 = 100.000%` (`MAXERR = 0`) and `256 / 256` on a full 0–255 gray ramp. Master 1,536-step integer HSL (`L -> S -> H`) lifts `huesat_master_rgb8` from `55.86% (MAXERR = 2)` to `82.812%` exact (`100.000% <= 1` byte, `MAXERR = 1`; `96.88%` on isolated `hue +30°`).
+- **16-bit Levels (`levels_rgb16` -> 94.922%, `MAXERR = 2/65535`) & Vibrance (`vibrance_rgb8` -> 82.812%, `MAXERR = 3`):** 3-stage `4,097`-knot 16-bit Levels with analytical `2^gamma` cubic Hermite shadow toe (`t0 = 2 * 2^(gamma^2 / (1 - gamma))`) lifts `levels_rgb16` from `6.27% (MAXERR = 142)` to `94.922%` exact / `100.000% <= 1` 15-bit step (`255/256` on 16-bit gamma ramp). Linear sRGB Vibrance with skin-tone protection + exact ProPhoto-Y (`[0.2880402, 0.7118741, 0.0000857]`) Saturation hits `4,096 / 4,096 = 100.000%` (`MAXERR = 0`) on Saturation-only and lifts `vibrance_rgb8` from `43.36% (MAXERR = 48)` to `82.812%` exact (`92.188% <= 1` byte, `MAXERR = 3`).
+- **Remaining 11 open `<99%` cases across all 119 live captures** (7 original + 1 expanded `lensblur_hex_r5_rgb8` + 3 Wave 3) remain transparently tracked in `OUTPUT_PARITY_AUDIT.md`.
+
+Added `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Wave3CompletionColorBalanceHueSatMotion45Box5Levels16Vibrance`. The full optimized Apple Silicon regression accounted for all **6,653** cases: **6,637 passed, 0 failed, 16 skipped, 0 missing, 0 interruptions** (`698.0s`). Universal Build 1059 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published to `development` and `main`. [Qualification](SOURCE_PUBLICATION_1059.md)
 
 <a id="dev-step-1058"></a>
 

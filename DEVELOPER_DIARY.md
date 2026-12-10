@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1058** · The 10 most recent entries, newest first.
+Source build **1059** · The 10 most recent entries, newest first.
+
+## 2026-12-10 — Step 1059 — Wave 3 completion: 108 / 119 live Photoshop 27.2.0 cases at 100.000% exact
+
+Closed **5 more Wave 3 live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle cases** to literal **100.000% exact (`MAXERR = 0`)** and upgraded all 3 remaining Wave 3 cases into near-exact agreement, lifting Wave 3 from **14 / 22** to **19 / 22 (`86.4%`)** and crossing the **90% literal-bit-exact milestone** across all 119 live Photoshop `27.2.0` captures (**108 / 119 = 90.8% at literal 100.000% exact**):
+
+- **5-Pass Descending 2D Integer Box Blur (`gblur_r4_rgb8`, `highpass_r3_rgb8` -> 100.000%):** Discovered that for `radius > 2.0`, Photoshop `27.2.0` pre-pads the source once by the total box radius and runs 5 descending **2D** `bw × bw` integer box passes (`[7,7,7,5,5]` for `r=4`, `[5,5,5,5,3]` for `r=3`), dividing once by `bw * bw` per pass. Both `gblur_r4_rgb8` and `highpass_r3_rgb8` (plus isolated 16-bit probes `gblur_r4_rgb16` and `highpass_r3_rgb16`) hit **4,096 / 4,096 = 100.000% (`MAXERR = 0`)**.
+- **3-Pass Bicubic-Shear Motion Blur (`mblur_a45_d8_rgb8` -> 100.000%):** Unified arbitrary-angle Motion Blur around Photoshop's vertical bicubic (`a = -0.75`) shear -> 1D horizontal integer box (`taps = round(dist * cos(theta)) + 1`, `(sum + (taps - 2) / 2) / taps`) -> inverse vertical shear with exact `±1.0` slope at `±45°` and transpose for `|angle| > 45°`. Both `0°` and `45°` hit **4,096 / 4,096 = 100.000% (`MAXERR = 0`)**.
+- **Color Balance Midtones (`colorbal_mid_rgb8` -> 100.000%):** Implemented per-channel gamma `round(2^((s - shift)/100) * 100) / 100` where `shift = (max(s) + min(s)) / 2` when `preserveLuminosity == true`; verified **4,096 / 4,096 = 100.000% (`MAXERR = 0`)** across all 4 preserve-luminosity on/off captures.
+- **Hue/Saturation Colorize (`huesat_colorize_rgb8` -> 100.000%) & Master HSL (`huesat_master_rgb8` -> 82.812%, `MAXERR = 1`):** Exact integer HSL Colorize (`c = (min(L, 255 - L) * ((sat * 255) / 100)) / 127`) hits **4,096 / 4,096 = 100.000% (`MAXERR = 0`)** and **256 / 256** on a full 0–255 gray ramp; integer 1,536-step Master HSL (`L -> S -> H`) lifts `huesat_master_rgb8` from `55.86% (MAXERR = 2)` to **82.812% exact / 100.000% within `<= 1` byte (`MAXERR = 1`)**.
+- **16-bit Levels (`levels_rgb16` -> 94.922%, `MAXERR = 2/65535`) & Vibrance (`vibrance_rgb8` -> 82.812%, `MAXERR = 3`):** 3-stage `4,097`-knot 16-bit Levels with analytical `2^gamma` cubic Hermite shadow toe (`t0 = 2 * 2^(gamma^2 / (1 - gamma))`) lifts `levels_rgb16` from `6.27% (MAXERR = 142)` to **94.922% exact / 100.000% within `<= 1` 15-bit step (`MAXERR = 2/65535`)** (`255/256` on 16-bit gamma ramp). Linear sRGB Vibrance with skin-tone protection + exact ProPhoto-Y (`[0.2880402, 0.7118741, 0.0000857]`) Saturation hits **100.000% (`MAXERR = 0`)** on Saturation-only and lifts `vibrance_rgb8` from `43.36% (MAXERR = 48)` to **82.812% exact (`MAXERR = 3`)**.
+
+Added `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Wave3CompletionColorBalanceHueSatMotion45Box5Levels16Vibrance`. The full optimized Apple Silicon regression accounted for all **6,653** cases: **6,637 passed, 0 failed, 16 skipped, 0 missing, 0 interruptions**. Universal Build 1059 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 90%. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1059) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1059.md)
 
 ## 2026-12-10 — Step 1058 — Wave 3 live Photoshop 27.2.0 pixel-oracle calibration (103 / 119 cases at 100.000% exact)
 
@@ -60,7 +72,3 @@ Upgraded `LayerEffectsFlatten` (`prepareCreateStyleLayers` and `prepareFlattenAl
 ## 2026-12-09 — Step 1050 — Implement unified 27-blend-mode + Shallow/Deep Knockout + Blend If + combined mask compositor
 
 Implemented `Phase2CompositingEngine` combining all 27 Photoshop `BlendMode`s, Shallow/Deep `LayerKnockout`, split-feather This Layer / Underlying Layer Blend If, independent Fill and Layer Opacity, Clipping masks, and combined pixel + vector masks in both sRGB and linear RGB32 HDR. Verified in `Phase2CoreTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1050) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
-
-## 2026-12-09 — Step 1049 — Implement 3-pass Gaussian soft Drop Shadows with contours, reduced Fill, and combined masks
-
-Implemented `Phase2LayerStyleEngine` with 3-pass separable Kovesi Gaussian blur, dilation spread, deterministic noise jitter, 6 Photoshop `SoftShadowContour` curves (`Linear`, `Cone`, `Gaussian`, `Half Round`, `Ring`, `Rolling Slope`), independent `fillOpacity` (0%–100%), `layerKnocksOutShadow`, and combined pixel + vector mask hiding across RGB8, RGB16, and linear RGB32. Verified in `Phase2CoreTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1049) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)

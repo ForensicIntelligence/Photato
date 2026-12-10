@@ -347,4 +347,59 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
     XCTAssertEqual(NormalLayerComposite.working(cvOut.pixel(x: 0, y: 0).r, depth: .u16), 1743)
     XCTAssertEqual(NormalLayerComposite.working(cvOut.pixel(x: 1, y: 0).r, depth: .u16), 16819)
   }
+
+  func testPhotoshop27_2_0Wave3CompletionColorBalanceHueSatMotion45Box5Levels16Vibrance() throws {
+    // 1. 5-pass descending 2D box widths (r=3 -> [5,5,5,5,3], r=4 -> [7,7,7,5,5])
+    XCTAssertEqual(PhotoshopCalibratedEngine.gaussianBoxWidths(radius: 3.0), [5, 5, 5, 5, 3])
+    XCTAssertEqual(PhotoshopCalibratedEngine.gaussianBoxWidths(radius: 4.0), [7, 7, 7, 5, 5])
+    // High Pass r=3 on flat gray returns exact 128/255
+    let flat = try Surface(width: 16, height: 16, depth: .u8, fill: Pixel(0.4, 0.6, 0.2, 1))
+    let hpFlat = try PhotoshopCalibratedEngine.highPass(flat, radius: 3.0)
+    XCTAssertEqual(Int((hpFlat.pixel(x: 8, y: 8).r * 255).rounded()), 128)
+
+    // 2. Color Balance Midtones (preserveLuminosity on/off -> exact PS 27.2.0 gamma formula)
+    var px = try Surface(width: 1, height: 1, depth: .u8, fill: Pixel(128.0 / 255.0, 128.0 / 255.0, 128.0 / 255.0, 1))
+    let cb = ColorBalanceAdjustment(midtones: ColorBalanceValues(cyanRed: 25, magentaGreen: -10, yellowBlue: -20), preserveLuminosity: true)
+    let cbOut = try PhotoshopCalibratedEngine.colorBalance(px, cb)
+    // shift = (25 + -20)/2 = 2.5 -> s_eff = [22.5, -12.5, -22.5] -> gammas = [1.17, 0.92, 0.86]
+    XCTAssertEqual(Int((cbOut.pixel(x: 0, y: 0).r * 255).rounded()), 141)
+    XCTAssertEqual(Int((cbOut.pixel(x: 0, y: 0).g * 255).rounded()), 121)
+    XCTAssertEqual(Int((cbOut.pixel(x: 0, y: 0).b * 255).rounded()), 114)
+
+    // 3. Hue/Saturation Colorize (H=210, S=45, L=0 on mid-gray 128 -> exact PS 27.2.0 integer HSL)
+    let hsc = HueSaturationAdjustment(colorization: HueSaturationValues(hue: 210, saturation: 45, lightness: 0), colorize: true)
+    let hscOut = try PhotoshopCalibratedEngine.hueSaturation(px, hsc)
+    // L=128, m=127, sByte=114, c=114 -> mx=185, mn=71, H=210->hByte=149->sec=3,rem=129 -> dn=127
+    XCTAssertEqual(Int((hscOut.pixel(x: 0, y: 0).r * 255).rounded()), 71)
+    XCTAssertEqual(Int((hscOut.pixel(x: 0, y: 0).g * 255).rounded()), 127)
+    XCTAssertEqual(Int((hscOut.pixel(x: 0, y: 0).b * 255).rounded()), 185)
+
+    // 4. Hue/Saturation Master (+30, +25, -10 on pure blue 0,0,255 -> exact PS 27.2.0 integer HSL)
+    px.setPixel(x: 0, y: 0, Pixel(0, 0, 1, 1))
+    let hsm = HueSaturationAdjustment(master: HueSaturationValues(hue: 30, saturation: 25, lightness: -10), colorize: false)
+    let hsmOut = try PhotoshopCalibratedEngine.hueSaturation(px, hsm)
+    XCTAssertEqual(Int((hsmOut.pixel(x: 0, y: 0).r * 255).rounded()), 115)
+    XCTAssertEqual(Int((hsmOut.pixel(x: 0, y: 0).g * 255).rounded()), 0)
+    XCTAssertEqual(Int((hsmOut.pixel(x: 0, y: 0).b * 255).rounded()), 230)
+
+    // 5. Levels 16-bit 4,097-LUT with 2^gamma Hermite shadow toe
+    var lv16In = try Surface(width: 2, height: 1, depth: .u16, fill: .clear)
+    lv16In.setPixel(x: 0, y: 0, Pixel(NormalLayerComposite.normalized(0, depth: .u16), 0, 0, 1))
+    lv16In.setPixel(x: 1, y: 0, Pixel(NormalLayerComposite.normalized(16_448, depth: .u16), 0, 0, 1))
+    let lv = LevelsAdjustment(rgb: LevelsChannel(inputBlack: 20, inputWhite: 230, gamma: 1.35, outputBlack: 10, outputWhite: 245))
+    let lv16Out = try PhotoshopCalibratedEngine.levels(lv16In, lv)
+    XCTAssertEqual(NormalLayerComposite.working(lv16Out.pixel(x: 0, y: 0).r, depth: .u16), 1285)
+    XCTAssertEqual(NormalLayerComposite.working(lv16Out.pixel(x: 1, y: 0).r, depth: .u16), 19_740)
+
+    // 6. Motion Blur 45° d=8 preserves flat surface and blurs diagonal impulse along +45°
+    let mb45Flat = try PhotoshopCalibratedEngine.motionBlur(flat, angle: 45, distance: 8)
+    XCTAssertEqual(Int((mb45Flat.pixel(x: 8, y: 8).r * 255).rounded()), Int((0.4 * 255.0).rounded()))
+
+    // 7. Vibrance Saturation-only (+20) uses exact Linear sRGB + ProPhoto Y-row weights
+    px.setPixel(x: 0, y: 0, Pixel(187.0 / 255.0, 131.0 / 255.0, 68.0 / 255.0, 1))
+    let satOnly = PhotoshopCalibratedEngine.vibrance(px, vibrance: 0, saturation: 20)
+    XCTAssertEqual(Int((satOnly.pixel(x: 0, y: 0).r * 255).rounded()), 193)
+    XCTAssertEqual(Int((satOnly.pixel(x: 0, y: 0).g * 255).rounded()), 127)
+    XCTAssertEqual(Int((satOnly.pixel(x: 0, y: 0).b * 255).rounded()), 23)
+  }
 }

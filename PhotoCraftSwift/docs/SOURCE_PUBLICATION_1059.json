@@ -1,0 +1,138 @@
+{
+  "build": 1059,
+  "baseSourceBuild": 1058,
+  "base": "8197627c5f8d11d81e50d9ea33d90e8da790ef0d",
+  "status": "published",
+  "revision": "verified",
+  "branch": "main",
+  "stepsCompleted": [
+    1059
+  ],
+  "workingSourceAndTestSHA256": {
+    "PhotoCraftSwift/Sources/PhotoCraftCore/PhotoshopCalibratedEngine.swift": "d7a1935a7d3a5e710bec25ddadd6a6a5ddd8fca89fbeba2c9bd40ce013ae8e0a",
+    "PhotoCraftSwift/Tests/PhotoCraftCoreTests/Phase2PhotoshopOracleTests.swift": "75c797affd5c4f0afc21a3ffc7f2af012d8ac95f4b09d680d657905b8742a714",
+    "PhotoCraftSwift/scripts/Info.plist": "02dced6f97a5df7c427d37e2a8718c900765b02fac5477b7e1648d3b3e31b4fe"
+  },
+  "livePhotoshopOracleSummary": {
+    "photoshopVersion": "27.2.0",
+    "totalCases": 119,
+    "exact100PercentCases": 108,
+    "openCases": 11,
+    "suites": {
+      "originalRGB8And16": {
+        "total": 59,
+        "exact100Percent": 52,
+        "open": 7
+      },
+      "expandedHDR32CMYKLabGrayACR": {
+        "total": 38,
+        "exact100Percent": 37,
+        "open": 1
+      },
+      "wave3CoreToneAndFilters": {
+        "total": 22,
+        "exact100Percent": 19,
+        "open": 3,
+        "closedIn1059": [
+          "colorbal_mid_rgb8",
+          "gblur_r4_rgb8",
+          "highpass_r3_rgb8",
+          "huesat_colorize_rgb8",
+          "mblur_a45_d8_rgb8"
+        ],
+        "withinOneStep100Percent": [
+          "levels_rgb16",
+          "huesat_master_rgb8"
+        ],
+        "improvedIn1059": {
+          "levels_rgb16": {
+            "exactPct": 94.922,
+            "within1StepPct": 100.0,
+            "maxErr16": 2
+          },
+          "huesat_master_rgb8": {
+            "exactPct": 82.812,
+            "within1StepPct": 100.0,
+            "maxErr8": 1
+          },
+          "vibrance_rgb8": {
+            "exactPct": 82.812,
+            "within1StepPct": 92.188,
+            "maxErr8": 3
+          }
+        }
+      }
+    }
+  },
+  "qualification": {
+    "appleSiliconFull": {
+      "expected": 6653,
+      "counts": {
+        "passed": 6637,
+        "failed": 0,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [],
+      "skippedCases": [
+        "PhotoCraftAppTests.GenerativeExpandTests/testRealModelsCropHandlesNativeAPIAndUndo",
+        "PhotoCraftAppTests.GenerativeExpandTests/testRealWideCanvasMatchesNativeAndHTTPWithOneUndo",
+        "PhotoCraftAppTests.GenerativeFillVariationTests/testRealPromptWorkerReusePreservesSeededPixelsAcrossRequests",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testNativeAndAPIProduceTheSameLocalFillAndOneUndo",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testPromptChangesSelectedSubjectAndNativeMatchesHTTPAtSameSeed",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testPromptedBatchAfterReopeningMatchesNativeAndHTTP",
+        "PhotoCraftAppTests.GenerativeFillWorkflowTests/testRealGenerateSimilarAfterReopeningMatchesNativeAndHTTP",
+        "PhotoCraftAppTests.GenerativeUpscaleTests/testRealCoreMLProviderContractAndLearnedOutput",
+        "PhotoCraftAppTests.LocalGeneratedBackgroundTests/testRealBackgroundPropertiesAndHTTPUseSameSeed",
+        "PhotoCraftAppTests.LocalGeneratedImageReferenceTests/testRealReferenceNativeAndAuthenticatedHTTPProduceIdenticalPixels",
+        "PhotoCraftAppTests.LocalGeneratedImageTests/testRealLocalImageNativeAndHTTPMatchWithSameSeed",
+        "PhotoCraftAppTests.LocalPromptEditTests/testRealInstructionNativeAndHTTPMatchWithSameSeed",
+        "PhotoCraftAppTests.LocalReferenceFillTests/testRealReferenceFillMatchesEditorAndHTTPAtSameSeed",
+        "PhotoCraftAppTests.SaveOpacityResponsivenessTests/testOwned24And36MPMeasurementsUseExactWritablePolicy",
+        "PhotoCraftAppTests.SelectionOutlineResponsivenessTests/testOwned24And36MPContoursMatchFrozenTraversalAndRecordCPUCosts",
+        "PhotoCraftImagingTests.LocalGenerativeFillTests/testPinnedCoreMLModelGeneratesAnEditableFill"
+      ],
+      "interrupted": {},
+      "elapsedSeconds": 697.98,
+      "summarySHA256": "abf463c4c88cca0628615a2fabf5c383b399e7847065218b298da3a315074182",
+      "comparisonTo1058": {
+        "priorCounts": {
+          "passed": 6636,
+          "failed": 0,
+          "skipped": 16
+        },
+        "currentCounts": {
+          "passed": 6637,
+          "failed": 0,
+          "skipped": 16
+        },
+        "newTestsAdded": 1,
+        "newFailures": [],
+        "missingCases": []
+      }
+    }
+  },
+  "developmentProgress": {
+    "elapsed": "29d 06h 00m 00s",
+    "estimatedPhotoshop2026DesktopParityPercent": 90
+  },
+  "preview": {
+    "build": 1059,
+    "binaryBytes": 147640816,
+    "binarySHA256": "2f73832cf75c3fcb645a11375731b832b189bcf53bef4e7ae01114ade09d17e9",
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 104459439,
+    "archiveSHA256": "dc2bbc1085534d0022bf928aaa2955ad69518ca5e8a34b0deed4d733a803a41a",
+    "verifiedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "macOSMinimum": "14.0",
+    "signing": "ad hoc",
+    "offscreenLaunch": {
+      "arm64": "697aa5e818ccb49d2d1a7d9734ae84fafe6037035c9dd66790535ff886d74319",
+      "x86_64": "bbfe4aecd80b73ca42d00c71607a5dd3ce7af2632312b9a8d7393db9aa6e7835"
+    }
+  }
+}
