@@ -763,4 +763,131 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
     XCTAssertEqual(rgb8(za, 16, 34), [164, 106, 100])
     XCTAssertEqual(rgb8(za, 32, 2), [121, 84, 134])
   }
+
+  /// Build 1066 — Wave 6 live Adobe Photoshop 27.2.0 Layer Styles & Blending Options parity assertions:
+  /// verifies calibrated Color Overlay (+ Fill Opacity 0%), Gradient Overlay (Linear, Radial, Angle,
+  /// Reflected, Diamond), Stroke (Outside, Inside, Center, Multiply 75%), Drop Shadow (Soft + Spread),
+  /// Inner Shadow (Hard, Soft, Choke), Outer Glow, Inner Glow (Edge & Center), Satin, Inner Bevel Smooth,
+  /// and Multi-Style Stack against live PS 27.2.0 RGB8 ground-truth pixel probes.
+  func testPhotoshop27_2_0Build1066Wave6LayerStylesParity() throws {
+    func px(_ r: Int, _ g: Int, _ b: Int, _ a: Int = 255) -> Pixel {
+      Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, Float(a) / 255)
+    }
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+
+    var bg = try Surface(width: 64, height: 64, depth: .u8, fill: px(128, 128, 128))
+    for y in 32..<64 {
+      for x in 0..<32 { bg.setPixel(x: x, y: y, px(210, 195, 170)) }
+      for x in 32..<64 { bg.setPixel(x: x, y: y, px(75, 110, 155)) }
+    }
+    var shape = try Surface(width: 64, height: 64, depth: .u8, fill: .clear)
+    for y in 18..<46 {
+      for x in 18..<46 {
+        if x >= 38 && y < 26 { continue }
+        shape.setPixel(x: x, y: y, x < 32 ? px(220, 95, 70) : px(50, 160, 185))
+      }
+    }
+
+    func render(_ effects: [LayerEffect], fillOpacity: Float = 1) -> Surface {
+      var st = LayerStyle(effects: effects)
+      st.fillOpacity = fillOpacity
+      st.lightAngle = 120
+      st.lightAltitude = 30
+      return PhotoshopCalibratedEngine.renderLayerStyle(layer: shape, over: bg, style: st)
+    }
+    func makeGrad(_ style: GradientStyle, angle: Float, reversed: Bool = false) -> GradientFill {
+      var p = GradientPlacement()
+      p.style = style; p.angle = angle; p.reverse = reversed; p.scale = 1
+      let def = GradientDefinition(
+        name: "RedBlue",
+        colors: [
+          GradientColorStop(0, .rgb(px(240, 40, 40)), midpoint: 0.5),
+          GradientColorStop(1, .rgb(px(30, 80, 240)), midpoint: 0.5),
+        ],
+        opacity: [
+          GradientOpacityStop(0, 1, midpoint: 0.5),
+          GradientOpacityStop(1, 1, midpoint: 0.5),
+        ])
+      return GradientFill(gradient: def, placement: p, aligned: true, dither: false)
+    }
+
+    // 1-3. Color Overlay + Fill Opacity 0%
+    var co1 = LayerEffect(.colorOverlay); co1.color = px(40, 130, 235); co1.blendMode = .normal; co1.opacity = 1
+    XCTAssertEqual(rgb8(render([co1]), 25, 25), [40, 130, 235])
+    var co2 = LayerEffect(.colorOverlay); co2.color = px(240, 180, 40); co2.blendMode = .multiply; co2.opacity = 0.70
+    XCTAssertEqual(rgb8(render([co2]), 25, 25), [211, 75, 29])
+    var co3 = LayerEffect(.colorOverlay); co3.color = px(255, 60, 180); co3.blendMode = .screen; co3.opacity = 0.60
+    let co3Out = render([co3], fillOpacity: 0)
+    XCTAssertEqual(rgb8(co3Out, 25, 25), [204, 146, 182])
+    XCTAssertEqual(rgb8(co3Out, 25, 40), [237, 203, 206])
+
+    // 4-9. Gradient Overlay (all 5 styles + reversed)
+    var g1 = LayerEffect(.gradientOverlay); g1.gradient = makeGrad(.linear, angle: 90); g1.opacity = 1
+    XCTAssertEqual(rgb8(render([g1]), 25, 27), [89, 69, 183])
+    var g2 = LayerEffect(.gradientOverlay); g2.gradient = makeGrad(.linear, angle: 0, reversed: true); g2.opacity = 1
+    XCTAssertEqual(rgb8(render([g2]), 27, 25), [89, 69, 183])
+    var g3 = LayerEffect(.gradientOverlay); g3.gradient = makeGrad(.radial, angle: 90); g3.opacity = 1
+    XCTAssertEqual(rgb8(render([g3]), 25, 25), [83, 70, 190])
+    var g4 = LayerEffect(.gradientOverlay); g4.gradient = makeGrad(.angle, angle: 90); g4.opacity = 1
+    XCTAssertEqual(rgb8(render([g4]), 25, 25), [48, 77, 223])
+    var g5 = LayerEffect(.gradientOverlay); g5.gradient = makeGrad(.reflected, angle: 45); g5.opacity = 1
+    XCTAssertEqual(rgb8(render([g5]), 27, 18), [181, 51, 97])
+    var g6 = LayerEffect(.gradientOverlay); g6.gradient = makeGrad(.diamond, angle: 90); g6.opacity = 1
+    XCTAssertEqual(rgb8(render([g6]), 25, 25), [30, 80, 240])
+
+    // 10-13. Stroke (8.8 fixed-point 256-362-572 chamfer + two-step compositing)
+    var s1 = LayerEffect(.stroke); s1.position = .outside; s1.size = 3; s1.color = px(25, 25, 30); s1.opacity = 1
+    XCTAssertEqual(rgb8(render([s1]), 16, 15), [92, 92, 93])
+    var s2 = LayerEffect(.stroke); s2.position = .inside; s2.size = 3; s2.color = px(255, 230, 50); s2.opacity = 1
+    XCTAssertEqual(rgb8(render([s2]), 20, 20), [255, 230, 50])
+    var s3 = LayerEffect(.stroke); s3.position = .center; s3.size = 4; s3.color = px(20, 200, 90); s3.opacity = 1
+    XCTAssertEqual(rgb8(render([s3]), 16, 16), [109, 140, 121])
+    var s4 = LayerEffect(.stroke); s4.position = .outside; s4.size = 3; s4.color = px(180, 40, 200); s4.blendMode = .multiply; s4.opacity = 0.75
+    XCTAssertEqual(rgb8(render([s4]), 17, 15), [107, 66, 112])
+
+    // 14-18. Drop Shadow & Inner Shadow (including Spread/Choke chamfer dilation)
+    var ds1 = LayerEffect(.dropShadow); ds1.color = .black; ds1.blendMode = .multiply; ds1.opacity = 0.75; ds1.useGlobalLight = false; ds1.angle = 120; ds1.distance = 4; ds1.size = 5
+    XCTAssertEqual(rgb8(render([ds1]), 48, 40), [53, 77, 109])
+    var ds2 = LayerEffect(.dropShadow); ds2.color = px(10, 20, 60); ds2.blendMode = .multiply; ds2.opacity = 0.75; ds2.useGlobalLight = false; ds2.angle = 135; ds2.distance = 5; ds2.spread = 50; ds2.size = 6
+    XCTAssertEqual(rgb8(render([ds2]), 50, 40), [21, 34, 66])
+    var is1 = LayerEffect(.innerShadow); is1.color = .black; is1.blendMode = .multiply; is1.opacity = 0.75; is1.useGlobalLight = false; is1.angle = 120; is1.distance = 4; is1.size = 0
+    XCTAssertEqual(rgb8(render([is1]), 19, 19), [55, 24, 18])
+    var is2 = LayerEffect(.innerShadow); is2.color = .black; is2.blendMode = .multiply; is2.opacity = 0.75; is2.useGlobalLight = false; is2.angle = 120; is2.distance = 4; is2.size = 5
+    XCTAssertEqual(rgb8(render([is2]), 20, 20), [95, 41, 30])
+    var is3 = LayerEffect(.innerShadow); is3.color = px(20, 10, 40); is3.blendMode = .multiply; is3.opacity = 0.75; is3.useGlobalLight = false; is3.angle = 120; is3.distance = 4; is3.spread = 40; is3.size = 6
+    XCTAssertEqual(rgb8(render([is3]), 21, 21), [78, 31, 29])
+
+    // 19-21. Outer Glow & Inner Glow (Edge & Center)
+    var og = LayerEffect(.outerGlow); og.color = px(255, 240, 130); og.blendMode = .screen; og.opacity = 0.75; og.size = 6
+    XCTAssertEqual(rgb8(render([og]), 16, 30), [181, 178, 155])
+    var ige = LayerEffect(.innerGlow); ige.color = px(255, 250, 180); ige.blendMode = .screen; ige.opacity = 0.75; ige.size = 5
+    XCTAssertEqual(rgb8(render([ige]), 19, 30), [232, 151, 117])
+    var igc = LayerEffect(.innerGlow); igc.color = px(120, 240, 255); igc.blendMode = .screen; igc.opacity = 0.75; igc.size = 5
+    var igcAdv = LayerEffectAdvanced(); igcAdv.glowSource = .center; igcAdv.range = 0.5; igc.advanced = igcAdv
+    XCTAssertEqual(rgb8(render([igc]), 28, 30), [232, 208, 209])
+
+    // 22. Satin (unrounded raw box2 diff * opacity)
+    var sat = LayerEffect(.satin); sat.color = px(30, 10, 60); sat.blendMode = .multiply; sat.opacity = 0.50; sat.angle = 19; sat.distance = 6; sat.size = 6
+    var satAdv = LayerEffectAdvanced(); satAdv.satinInverted = true; sat.advanced = satAdv
+    XCTAssertEqual(rgb8(render([sat]), 24, 20), [125, 50, 44])
+
+    // 23. Bevel & Emboss (Inner Bevel Smooth Prewitt surface-normal lighting)
+    var bev = LayerEffect(.bevelEmboss); bev.useGlobalLight = false; bev.angle = 120; bev.depth = 100; bev.size = 5; bev.soften = 0
+    bev.highlightColor = .white; bev.highlightOpacity = 0.75; bev.shadowColor = .black; bev.shadowOpacity = 0.75
+    let bevOut = render([bev])
+    XCTAssertEqual(rgb8(bevOut, 25, 19), [238, 177, 164])
+    XCTAssertEqual(rgb8(bevOut, 44, 32), [25, 79, 91])
+
+    // 24. Multi-Style Stack (Drop Shadow + Color Overlay + Inner Shadow + Stroke Outside)
+    var stDS = LayerEffect(.dropShadow); stDS.color = .black; stDS.blendMode = .multiply; stDS.opacity = 0.70; stDS.useGlobalLight = false; stDS.angle = 120; stDS.distance = 4; stDS.size = 4
+    var stIS = LayerEffect(.innerShadow); stIS.color = .black; stIS.blendMode = .multiply; stIS.opacity = 0.60; stIS.useGlobalLight = false; stIS.angle = 120; stIS.distance = 3; stIS.size = 3
+    var stST = LayerEffect(.stroke); stST.position = .outside; stST.size = 2; stST.color = px(20, 20, 25); stST.blendMode = .normal; stST.opacity = 1
+    var stCO = LayerEffect(.colorOverlay); stCO.color = px(40, 140, 240); stCO.blendMode = .normal; stCO.opacity = 0.50
+    let stOut = render([stDS, stIS, stST, stCO])
+    XCTAssertEqual(rgb8(stOut, 20, 20), [69, 63, 83])
+    XCTAssertEqual(rgb8(stOut, 48, 40), [55, 81, 114])
+  }
 }

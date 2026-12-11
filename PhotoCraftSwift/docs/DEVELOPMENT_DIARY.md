@@ -118,6 +118,18 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-11 — Step 1066 — Wave 6 Live Photoshop 27.2.0 Layer Styles & Blending Options Oracle (22 / 24 = 91.7%, 21 / 24 Bit-Exact, Combined 184 / 191 = 96.3%)
+
+Expanded live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **24 new deterministic Layer Styles & Blending Options PSDs (Wave 6)**, jumping from `1 / 24` (`4.2%`) baseline to **22 / 24 (`91.7%`) passing `>= 99.0%` exact on BOTH whole output AND affected region** (**21 / 24 = `87.5%` literal `100.000%` bit-exact, `MAXERR = 0`**; **24 / 24 = `100.0%` at `100.000% <= 1` byte**) and raising combined Waves 1–6 live Photoshop `27.2.0` parity to **184 / 191 (`96.3%`) >= `99.0%` exact** (**166 / 191 = `86.9%` bit-exact**, **187 / 191 = `97.9%` at `100.000% <= 1` byte**, zero regressions across Waves 1–5):
+
+- **Calibrated Wave 6 Layer Styles Engine (`PhotoshopCalibratedLayerStyles.swift`):**
+  - Unified 8.8 fixed-point `(256, 362, 572)` knight-move chamfer distance (`lsChamfer256`) and two-step Stroke opacity-then-coverage compositing deliver literal `100.000%` (`4,096 / 4,096`, `MAXERR = 0`) across all 4 Strokes (`Outside`, `Inside`, `Center`, `Outside Multiply 75%`), `drop_shadow_spread50_s6_rgb8`, and `inner_shadow_choke40_s6_rgb8`.
+  - Shared 2-pass symmetric integer box blur (`lsBox2Raw`) with unrounded Glow `range/256` scaling and unrounded Satin difference-opacity scaling delivers literal `100.000%` on `drop_shadow_soft5_d4`, `inner_shadow_hard_d4`, `inner_shadow_soft5_d4`, `outer_glow_soft6_scr75`, `inner_glow_center5_scr75`, `satin_mult50_inv`, and `99.976%` whole / `99.740%` affected (`MAXERR = 1`) on `inner_glow_edge5_scr75`.
+  - 4097-entry Photoshop Smoothness (`Intr = 4096`) cubic Hermite gradient LUT with integer pixel origin delivers literal `100.000%` on Linear (`90°`, `0°` Reversed), Radial (`min(bw, bh)/2`), Reflected (`45°`), and Diamond gradients, alongside literal `100.000%` on all 3 Color Overlays (including `Fill Opacity = 0%` blending over backdrop) and the 4-effect Multi-Style Stack.
+  - Only 2 Wave 6 cases remain below `99.0%` affected, both at `100.000% <= 1` byte (`MAXERR = 1`): `grad_overlay_angle_rgb8` (`99.536%` whole / `97.361%` affected) and `bevel_inner_smooth_s5_rgb8` (`98.657%` whole / `87.965%` affected via Prewitt `(1,1,1)/6` surface-normal lighting).
+
+Added permanent regression test `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1066Wave6LayerStylesParity`. The full optimized Apple Silicon regression accounted for all **6,664** cases: **6,648 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1066 (`arm64` + `x86_64`, macOS 14.0 minimum, `99.62 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 98%. [Development record](DEVLOG.md#dev-step-1066) · [Qualification](SOURCE_PUBLICATION_1066.md)
+
 ## 2026-12-11 — Step 1065 — Wave 5b Live Photoshop 27.2.0 Distort Precision Closure — All 7 Cases Closed (162 / 167 = 97.0%, 145 / 167 Bit-Exact)
 
 Closed **all 7 near-exact Wave 5 Distort cases** against live Adobe Photoshop 2026 (`27.2.0`), lifting Wave 5 from `13 / 24` to **20 / 24 (`83.3%`) passing `>= 99.0%` exact** (**12 / 24 at literal `100.000%`, `MAXERR = 0`**; **10 / 10 Distort filters passing at `99.15%–100.000%` exact and `100.000% <= 1` byte**) and raising combined Waves 1–5 live Photoshop `27.2.0` parity to **162 / 167 (`97.0%`) >= `99.0%` exact** (**145 / 167 = `86.8%` bit-exact**, **163 / 167 = `97.6%` at `100.000% <= 1` byte**, zero regressions across Waves 1–4):
@@ -5653,11 +5665,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1065 -->
+<!-- current-status-step:1066 -->
 
-Build 1065 is published on `main` and `development` with **6,647 passed, 0 failed, and 16 skipped** across all 6,663 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `98.83 MiB`) preview archive. Closes **all 7 near-exact Wave 5 Distort cases** against live Adobe Photoshop 2026 (`27.2.0`) via exact `16.8` fixed-point `255`-denominator 2-stage bilinear resampling, `2.14` fixed-point `sqrt(1 + q^2)` radial LUT, and `/ 57` radian scaling — lifting Wave 5 to **20 / 24 (`83.3%`) >= `99.0%` exact** (**12 / 24 literal `100.000%`**, **10 / 10 Distort filters passing**) and combined live Photoshop `27.2.0` parity to **162 / 167 (`97.0%`) >= `99.0%` exact** (**145 / 167 = `86.8%` bit-exact**, **163 / 167 = `97.6%` at `100.000% <= 1` byte**, zero regressions across Waves 1–4).
+Build 1066 is published on `main` and `development` with **6,648 passed, 0 failed, and 16 skipped** across all 6,664 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.62 MiB`) preview archive. Expands live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **24 new deterministic Layer Styles & Blending Options PSDs (Wave 6)** — jumping from `1 / 24` (`4.2%`) baseline to **22 / 24 (`91.7%`) >= `99.0%` exact on BOTH whole output AND affected region** (**21 / 24 literal `100.000%`**, **24 / 24 at `100.000% <= 1` byte**) and lifting combined Waves 1–6 live Photoshop `27.2.0` parity to **184 / 191 (`96.3%`) >= `99.0%` exact** (**166 / 191 = `86.9%` bit-exact**, **187 / 191 = `97.9%` at `100.000% <= 1` byte**, zero regressions across Waves 1–5).
 
-[Development record](DEVLOG.md#dev-step-1065) · [Qualification](SOURCE_PUBLICATION_1065.md)
+[Development record](DEVLOG.md#dev-step-1066) · [Qualification](SOURCE_PUBLICATION_1066.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6928,6 +6940,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-11 | 1063 | [Wave 4 Live Photoshop 27.2.0 Core Adjustments & Filters Oracle (142 / 143 = 99.3%, 133 / 143 Bit-Exact)](DEVLOG.md#dev-step-1063) |
 | 2026-12-11 | 1064 | [Wave 5 Live Photoshop 27.2.0 Distort, Blur/Detail, Pixelate, Stylize & Video Oracle (155 / 167 = 92.8%, 142 / 167 Bit-Exact)](DEVLOG.md#dev-step-1064) |
 | 2026-12-11 | 1065 | [Wave 5b Live Photoshop 27.2.0 Distort Precision Closure — All 7 Cases Closed (162 / 167 = 97.0%, 145 / 167 Bit-Exact)](DEVLOG.md#dev-step-1065) |
+| 2026-12-11 | 1066 | [Wave 6 Live Photoshop 27.2.0 Layer Styles & Blending Options Oracle (22 / 24 = 91.7%, 21 / 24 Bit-Exact, Combined 184 / 191 = 96.3%)](DEVLOG.md#dev-step-1066) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

@@ -1509,11 +1509,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1065 -->
+<!-- current-status-step:1066 -->
 
-Build 1065 is published on `main` and `development` with **6,647 passed, 0 failed, and 16 skipped** across all 6,663 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `98.83 MiB`) preview archive. Closes **all 7 near-exact Wave 5 Distort cases** against live Adobe Photoshop 2026 (`27.2.0`) via exact `16.8` fixed-point `255`-denominator 2-stage bilinear resampling, `2.14` fixed-point `sqrt(1 + q^2)` radial LUT, and `/ 57` radian scaling — lifting Wave 5 to **20 / 24 (`83.3%`) >= `99.0%` exact** (**12 / 24 literal `100.000%`**, **10 / 10 Distort filters passing**) and combined live Photoshop `27.2.0` parity to **162 / 167 (`97.0%`) >= `99.0%` exact** (**145 / 167 = `86.8%` bit-exact**, **163 / 167 = `97.6%` at `100.000% <= 1` byte**, zero regressions across Waves 1–4).
+Build 1066 is published on `main` and `development` with **6,648 passed, 0 failed, and 16 skipped** across all 6,664 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.62 MiB`) preview archive. Expands live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **24 new deterministic Layer Styles & Blending Options PSDs (Wave 6)** — jumping from `1 / 24` (`4.2%`) baseline to **22 / 24 (`91.7%`) >= `99.0%` exact on BOTH whole output AND affected region** (**21 / 24 literal `100.000%`**, **24 / 24 at `100.000% <= 1` byte**) and lifting combined Waves 1–6 live Photoshop `27.2.0` parity to **184 / 191 (`96.3%`) >= `99.0%` exact** (**166 / 191 = `86.9%` bit-exact**, **187 / 191 = `97.9%` at `100.000% <= 1` byte**, zero regressions across Waves 1–5).
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1065) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1065.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1066) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1066.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
