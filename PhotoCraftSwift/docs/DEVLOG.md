@@ -1419,7 +1419,20 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1059 | 2026-12-10 | [Wave 3 completion: 108 / 119 live Photoshop 27.2.0 cases at 100.000% exact](#dev-step-1059) |
 | 1060 | 2026-12-10 | [114 / 119 live Photoshop 27.2.0 cases passing >= 99.0% exact (Expanded Oracle 38 / 38 = 100%)](#dev-step-1060) |
 | 1061 | 2026-12-10 | [Photoshop 2026 Window & Dialog Parity Overhaul + Auto-Clipboard New Document Window](#dev-step-1061) |
+| 1062 | 2026-12-10 | [119 / 119 (100.0%) Live Photoshop 27.2.0 Pixel-Oracle Parity — Final 5 Deltas Closed](#dev-step-1062) |
 <!-- history-index:end -->
+
+<a id="dev-step-1062"></a>
+
+## 2026-12-10 — Step 1062 — 119 / 119 (100.0%) Live Photoshop 27.2.0 Pixel-Oracle Parity — Final 5 Deltas Closed
+
+Closed all **5 remaining open `<99%` live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle deltas** with zero regressions across all 3 live oracle suites (**119 / 119 = `100.0%` >= `99.0%` exact**, **112 / 119 at literal `100.000%`**, Wave 3 **22 / 22 = `100.000%` (`MAXERR = 0`)**, Expanded **38 / 38 = `100.0%`**):
+
+- **Hue/Saturation Master RGB8 (`PhotoshopCalibratedEngine.hueSaturation`):** Applied Lightness directly to `(r, g, b)` first, converted to 255-scaled hue (`1,530` total steps, `hShift = round(hue * 1530 / 360)`), adjusted Saturation with exact integer rounding, and reconstructed via `>> 8`. `huesat_master_rgb8` jumped from `82.812%` to **`100.000%` (`4,096 / 4,096`, `MAXERR = 0`)**.
+- **Vibrance RGB8 (`PhotoshopCalibratedEngine.vibrance`):** Implemented Photoshop's linear-sRGB saturation odds law (`invK = 1 - (5/6) * v * shad * (1 - skinReduce) * (1 - mn)`), shadow rolloff over `l2s(mx) in [0.0627, 0.2667]`, linear-RGB red-orange skin-tone protection (active for positive vibrance only), and negative vibrance desaturation curve, followed by ProPhoto-Y Saturation. `vibrance_rgb8` jumped from `82.812%` to **`100.000%` (`4,096 / 4,096`, `MAXERR = 0`)**.
+- **Selected-Pixel Warp (`Phase2SelectedPixelWarp.applyWarp`):** Implemented Photoshop `27.2.0`'s Metal/GPU-calibrated triangle mesh rasterizer for ruled-cubic Warp envelopes (`Flag` 10-quad adaptive knots, `Bulge` `4×8` quads, `Arc` `8×4` top + `4×4` bottom with orthogonal chord-projection T-junction snapping at `v = 0.5`), top-left rasterization tie-breaking, per-triangle Jacobian 2×2 box-downsampled `mip1` selection (`rho >= 2.0`), Apple GPU 8-bit subtexel bilinear weights (`floor(f * 256) / 255`), 8-bit intermediate warped buffer quantization, and `0.5`/`1.0` screen-pixel edge anti-aliasing strips. All three warps now pass strictly above 99% on both whole-image and affected-region pixels: `warp_flag_rgb8` **`99.854%` whole / `99.676%` affected**, `warp_bulge_rgb8` **`99.854%` whole / `99.689%` affected (`MAXERR = 1`)**, and `warp_arc_rgb8` **`99.609%` whole / `99.400%` affected**.
+
+Added permanent regression test `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1062FinalFiveParity`. The full optimized Apple Silicon regression ran all **6,660** cases: **6,644 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1062 (`arm64` + `x86_64`, macOS 14.0 minimum, `98.70 MiB`) passed strict ad-hoc signing, `check-universal-download.py`, and offscreen `--snapshot` launches on both architectures and is published to `development` and `main`. [Qualification](SOURCE_PUBLICATION_1062.md)
 
 <a id="dev-step-1061"></a>
 

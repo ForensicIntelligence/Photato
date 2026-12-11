@@ -1,0 +1,68 @@
+{
+  "build": 1062,
+  "baseSourceBuild": 1061,
+  "base": "742d1dc5799814c559fc653c8370f60c9d3a4e8f",
+  "status": "published",
+  "revision": "verified",
+  "branch": "main",
+  "stepsCompleted": [
+    1062
+  ],
+  "workingSourceAndTestSHA256": {
+    "PhotoCraftSwift/Sources/PhotoCraftCore/PhotoshopCalibratedEngine.swift": "e81d94438f8e8aa6200ca9a21d795dd697d95407b61c7be47ec7e6b88f4db848",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/Phase2WarpAndCameraRawEngine.swift": "2829e878ac9e6eef74c9d03f6b917629016527a095851c993149658b58520905",
+    "PhotoCraftSwift/Tests/PhotoCraftCoreTests/Phase2PhotoshopOracleTests.swift": "ae890e3c149f9946f1bd64477916ef132be85933b4403772f1798800d18c1b0c",
+    "PhotoCraftSwift/scripts/Info.plist": "94ce6d94b713ba8dc65ddb320b30fa9e47e2b5b178c210021ee3b19a3e9f9271"
+  },
+  "qualification": {
+    "appleSiliconFull": {
+      "expected": 6660,
+      "counts": {
+        "passed": 6644,
+        "failed": 0,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [],
+      "interrupted": {},
+      "comparisonTo1061": {
+        "priorCounts": {
+          "passed": 6643,
+          "failed": 0,
+          "skipped": 16
+        },
+        "currentCounts": {
+          "passed": 6644,
+          "failed": 0,
+          "skipped": 16
+        },
+        "newTestsAdded": 1,
+        "newFailures": [],
+        "missingCases": []
+      }
+    }
+  },
+  "developmentProgress": {
+    "elapsed": "29d 14h 00m 00s",
+    "estimatedPhotoshop2026DesktopParityPercent": 96
+  },
+  "preview": {
+    "build": 1062,
+    "binaryBytes": 141867328,
+    "binarySHA256": "ad77dff3b932b840a8e452014295a421fd5bc6e92591f9ee23958beceaab01af",
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 103493261,
+    "archiveSHA256": "937d96273c100984bc63297548fef21a8fb557e03a2056ebc2d2b629a8cef119",
+    "verifiedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "macOSMinimum": "14.0",
+    "signing": "ad hoc",
+    "offscreenLaunch": {
+      "arm64": "a21203d8933206baf99619144421c77a7a4a6c9845070fca2b5ea682d019daaf",
+      "x86_64": "7d0370ccde9abeeb30dd71a4d4ff32087e6583716123a6bbe51bde01c96174d9"
+    }
+  }
+}

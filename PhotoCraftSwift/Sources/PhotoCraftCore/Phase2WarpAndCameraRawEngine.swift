@@ -86,6 +86,366 @@ public enum Phase2SelectedPixelWarp {
     }
 
     let psEnvelope = photoshopRuledEnvelope()
+
+    func readSrc(_ x: Int, _ y: Int) -> Pixel {
+      let cx = max(0, min(w - 1, x)), cy = max(0, min(h - 1, y))
+      return linear ? original.linearPixel(x: cx, y: cy) : original.pixel(x: cx, y: cy)
+    }
+    func selCov(_ x: Int, _ y: Int) -> Float {
+      guard x >= 0, y >= 0, x < selMask.width, y < selMask.height else { return 0 }
+      return Float(selMask.byte(at: y * selMask.width + x)) / 255.0
+    }
+
+    // Photoshop 2026 (27.2.0) GPU-calibrated triangle mesh rasterizer for ruled-cubic Warp envelopes
+    // (Flag, Bulge, Arc): matches Photoshop's Metal hardware bilinear sampling (8-bit subtexel weights),
+    // 2x2 box-downsampled mip1 selection at Jacobian rho >= 2.0, top-left tie-breaking, TL-BR quad
+    // splitting, orthogonal chord-projection T-junction stitching, and 0.5/1.0 screen-pixel edge AA.
+    if let (envTop, envBot, _) = psEnvelope, resampling != .nearest {
+      struct WarpTri {
+        let p0: (Double, Double), p1: (Double, Double), p2: (Double, Double)
+        let uv0: (Double, Double), uv1: (Double, Double), uv2: (Double, Double)
+        let rho: Double
+        let isPad: Bool
+        let minX: Int, minY: Int, maxX: Int, maxY: Int
+      }
+
+      func envPt(_ u: Double, _ v: Double) -> (Double, Double) {
+        let t = evalCubic(envTop, u), b = evalCubic(envBot, u)
+        return (
+          Double(selBounds.x) + bw * ((1.0 - v) * t.0 + v * b.0),
+          Double(selBounds.y) + bh * ((1.0 - v) * t.1 + v * b.1)
+        )
+      }
+
+      func triJacobian(
+        _ p0: (Double, Double), _ p1: (Double, Double), _ p2: (Double, Double),
+        _ uv0: (Double, Double), _ uv1: (Double, Double), _ uv2: (Double, Double)
+      ) -> Double {
+        let den = (p1.1 - p2.1) * (p0.0 - p2.0) + (p2.0 - p1.0) * (p0.1 - p2.1)
+        guard abs(den) > 1e-12 else { return 1.0 }
+        let dl0dx = (p1.1 - p2.1) / den, dl0dy = (p2.0 - p1.0) / den
+        let dl1dx = (p2.1 - p0.1) / den, dl1dy = (p0.0 - p2.0) / den
+        let dl2dx = -dl0dx - dl1dx, dl2dy = -dl0dy - dl1dy
+        let dudx = bw * (dl0dx * uv0.0 + dl1dx * uv1.0 + dl2dx * uv2.0)
+        let dudy = bw * (dl0dy * uv0.0 + dl1dy * uv1.0 + dl2dy * uv2.0)
+        let dvdx = bh * (dl0dx * uv0.1 + dl1dx * uv1.1 + dl2dx * uv2.1)
+        let dvdy = bh * (dl0dy * uv0.1 + dl1dy * uv1.1 + dl2dy * uv2.1)
+        return max(hypot(dudx, dvdx), hypot(dudy, dvdy))
+      }
+
+      func makeTri(
+        _ p0: (Double, Double), _ p1: (Double, Double), _ p2: (Double, Double),
+        _ uv0: (Double, Double), _ uv1: (Double, Double), _ uv2: (Double, Double),
+        _ rho: Double, _ isPad: Bool
+      ) -> WarpTri {
+        let loX = max(0, Int(floor(min(p0.0, min(p1.0, p2.0)))) - 1)
+        let loY = max(0, Int(floor(min(p0.1, min(p1.1, p2.1)))) - 1)
+        let hiX = min(document.width, Int(ceil(max(p0.0, max(p1.0, p2.0)))) + 1)
+        let hiY = min(document.height, Int(ceil(max(p0.1, max(p1.1, p2.1)))) + 1)
+        return WarpTri(p0: p0, p1: p1, p2: p2, uv0: uv0, uv1: uv1, uv2: uv2,
+                       rho: rho, isPad: isPad, minX: loX, minY: loY, maxX: hiX, maxY: hiY)
+      }
+
+      var mainTris: [WarpTri] = []
+      var padTris: [WarpTri] = []
+      func addPadEdge(
+        _ pa: (Double, Double), _ pb: (Double, Double),
+        _ uva: (Double, Double), _ uvb: (Double, Double),
+        _ oppA: (Double, Double), _ oppB: (Double, Double),
+        _ rho: Double, _ side: Int // 0=top, 1=bottom, 2=left, 3=right
+      ) {
+        let useMip1 = rho >= 2.0 && selBounds.width >= 2 && selBounds.height >= 2
+        let dScr = useMip1 ? 1.0 : 0.5
+        let padU = dScr / bw
+        let padV = dScr / bh
+        func extPt(_ p: (Double, Double), _ opp: (Double, Double)) -> (Double, Double) {
+          let vx = p.0 - opp.0, vy = p.1 - opp.1
+          let len = hypot(vx, vy)
+          let frac = len > 1e-9 ? dScr / len : 0.0
+          return (p.0 + vx * frac, p.1 + vy * frac)
+        }
+        let pa2 = extPt(pa, oppA)
+        let pb2 = extPt(pb, oppB)
+        let uva2: (Double, Double), uvb2: (Double, Double)
+        switch side {
+        case 0: uva2 = (uva.0, -padV); uvb2 = (uvb.0, -padV)
+        case 1: uva2 = (uva.0, 1.0 + padV); uvb2 = (uvb.0, 1.0 + padV)
+        case 2: uva2 = (-padU, uva.1); uvb2 = (-padU, uvb.1)
+        default: uva2 = (1.0 + padU, uva.1); uvb2 = (1.0 + padU, uvb.1)
+        }
+        padTris.append(makeTri(pa, pb, pb2, uva, uvb, uvb2, rho, true))
+        padTris.append(makeTri(pa, pb2, pa2, uva, uvb2, uva2, rho, true))
+      }
+
+      func addQuad(
+        _ u0: Double, _ u1: Double, _ v0: Double, _ v1: Double,
+        _ p00: (Double, Double), _ p10: (Double, Double),
+        _ p01: (Double, Double), _ p11: (Double, Double),
+        _ isTop: Bool, _ isBot: Bool, _ isLeft: Bool, _ isRight: Bool
+      ) {
+        let r1 = triJacobian(p00, p10, p11, (u0, v0), (u1, v0), (u1, v1))
+        let r2 = triJacobian(p00, p11, p01, (u0, v0), (u1, v1), (u0, v1))
+        mainTris.append(makeTri(p00, p10, p11, (u0, v0), (u1, v0), (u1, v1), r1, false))
+        mainTris.append(makeTri(p00, p11, p01, (u0, v0), (u1, v1), (u0, v1), r2, false))
+        if isTop { addPadEdge(p00, p10, (u0, v0), (u1, v0), p01, p11, r1, 0) }
+        if isBot { addPadEdge(p01, p11, (u0, v1), (u1, v1), p00, p10, r2, 1) }
+        if isLeft { addPadEdge(p00, p01, (u0, v0), (u0, v1), p10, p11, r2, 2) }
+        if isRight { addPadEdge(p10, p11, (u1, v0), (u1, v1), p00, p01, r1, 3) }
+      }
+
+      switch warp.style {
+      case .flag:
+        let us = [0.0, 1.0 / 16.0, 2.0 / 16.0, 4.0 / 16.0, 6.0 / 16.0, 8.0 / 16.0,
+                  10.0 / 16.0, 12.0 / 16.0, 14.0 / 16.0, 15.0 / 16.0, 1.0]
+        for i in 0..<(us.count - 1) {
+          let u0 = us[i], u1 = us[i + 1]
+          addQuad(u0, u1, 0.0, 1.0, envPt(u0, 0), envPt(u1, 0), envPt(u0, 1), envPt(u1, 1),
+                  true, true, i == 0, i == us.count - 2)
+        }
+      case .bulge:
+        let nu = 4, nv = 8
+        for i in 0..<nu {
+          let u0 = Double(i) / Double(nu), u1 = Double(i + 1) / Double(nu)
+          for j in 0..<nv {
+            let v0 = Double(j) / Double(nv), v1 = Double(j + 1) / Double(nv)
+            addQuad(u0, u1, v0, v1, envPt(u0, v0), envPt(u1, v0), envPt(u0, v1), envPt(u1, v1),
+                    j == 0, j == nv - 1, i == 0, i == nu - 1)
+          }
+        }
+      case .arc:
+        // Orthogonal projection of odd u vertices at v = 0.5 onto the 4-col chord (matches PS 27.2.0 T-junction)
+        func snapMidChord(_ uOdd: Double) -> (Double, Double) {
+          let pa = envPt(uOdd - 0.125, 0.5), pb = envPt(uOdd + 0.125, 0.5), pm = envPt(uOdd, 0.5)
+          let vx = pb.0 - pa.0, vy = pb.1 - pa.1
+          let len2 = vx * vx + vy * vy
+          let t = len2 > 1e-12 ? ((pm.0 - pa.0) * vx + (pm.1 - pa.1) * vy) / len2 : 0.5
+          return (pa.0 + t * vx, pa.1 + t * vy)
+        }
+        for i in 0..<8 {
+          let u0 = Double(i) / 8.0, u1 = Double(i + 1) / 8.0
+          for j in 0..<4 {
+            let v0 = Double(j) / 8.0, v1 = Double(j + 1) / 8.0
+            let p00 = envPt(u0, v0), p10 = envPt(u1, v0)
+            var p01 = envPt(u0, v1), p11 = envPt(u1, v1)
+            if j == 3 {
+              if i % 2 == 1 { p01 = snapMidChord(u0) }
+              else { p11 = snapMidChord(u1) }
+            }
+            addQuad(u0, u1, v0, v1, p00, p10, p01, p11, j == 0, false, i == 0, i == 7)
+          }
+        }
+        for i in 0..<4 {
+          let u0 = Double(i) / 4.0, u1 = Double(i + 1) / 4.0
+          for j in 0..<4 {
+            let v0 = 0.5 + Double(j) / 8.0, v1 = 0.5 + Double(j + 1) / 8.0
+            addQuad(u0, u1, v0, v1, envPt(u0, v0), envPt(u1, v0), envPt(u0, v1), envPt(u1, v1),
+                    false, j == 3, i == 0, i == 3)
+          }
+        }
+      default:
+        break
+      }
+
+      // Build premultiplied selection texture mip0 (selBounds.width x selBounds.height) and 2x2 box mip1
+      let sw = selBounds.width, sh = selBounds.height
+      var mip0 = [(Double, Double, Double, Double, Double)](repeating: (0, 0, 0, 0, 0), count: sw * sh)
+      for sy in 0..<sh {
+        let dy = selBounds.y + sy, ly = dy - layer.y
+        for sx in 0..<sw {
+          let dx = selBounds.x + sx, lx = dx - layer.x
+          guard lx >= 0, ly >= 0, lx < w, ly < h else { continue }
+          let c = Double(selCov(dx, dy))
+          guard c > 1e-6 else { continue }
+          let px = readSrc(lx, ly)
+          let pa = Double(px.a) * c
+          mip0[sy * sw + sx] = (Double(px.r) * pa, Double(px.g) * pa, Double(px.b) * pa, pa, c)
+        }
+      }
+      let mw = max(1, sw / 2), mh = max(1, sh / 2)
+      let hasMip1 = sw >= 2 && sh >= 2
+      var mip1 = [(Double, Double, Double, Double, Double)](repeating: (0, 0, 0, 0, 0), count: hasMip1 ? mw * mh : 0)
+      if hasMip1 {
+        for y in 0..<mh {
+          for x in 0..<mw {
+            let a = mip0[(2 * y) * sw + (2 * x)]
+            let b = mip0[(2 * y) * sw + (2 * x + 1)]
+            let c = mip0[(2 * y + 1) * sw + (2 * x)]
+            let d = mip0[(2 * y + 1) * sw + (2 * x + 1)]
+            mip1[y * mw + x] = (
+              0.25 * (a.0 + b.0 + c.0 + d.0),
+              0.25 * (a.1 + b.1 + c.1 + d.1),
+              0.25 * (a.2 + b.2 + c.2 + d.2),
+              0.25 * (a.3 + b.3 + c.3 + d.3),
+              0.25 * (a.4 + b.4 + c.4 + d.4)
+            )
+          }
+        }
+      }
+
+      // Compute rasterization bounds covering both old selection (for hole clearing) and all warped triangles
+      var minX = selBounds.x, minY = selBounds.y
+      var maxX = selBounds.x + selBounds.width, maxY = selBounds.y + selBounds.height
+      for t in mainTris { minX = min(minX, t.minX); minY = min(minY, t.minY); maxX = max(maxX, t.maxX); maxY = max(maxY, t.maxY) }
+      for t in padTris { minX = min(minX, t.minX); minY = min(minY, t.minY); maxX = max(maxX, t.maxX); maxY = max(maxY, t.maxY) }
+      minX = max(0, minX); minY = max(0, minY)
+      maxX = min(document.width, maxX); maxY = min(document.height, maxY)
+      let rw = max(0, maxX - minX), rh = max(0, maxY - minY)
+
+      // Rasterize triangles into hit buffer using top-left tie-breaking (main triangles take priority over pad strips)
+      var hitU = [Double](repeating: 0, count: rw * rh)
+      var hitV = [Double](repeating: 0, count: rw * rh)
+      var hitUseMip1 = [Bool](repeating: false, count: rw * rh)
+      var hitState = [UInt8](repeating: 0, count: rw * rh) // 0=none, 1=pad, 2=main
+
+      func rasterize(_ tri: WarpTri, state: UInt8) {
+        let x0 = tri.p0.0, y0 = tri.p0.1
+        var x1 = tri.p1.0, y1 = tri.p1.1
+        var x2 = tri.p2.0, y2 = tri.p2.1
+        var area = (x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0)
+        guard abs(area) > 1e-12 else { return }
+        var uv0 = tri.uv0, uv1 = tri.uv1, uv2 = tri.uv2
+        if area < 0 {
+          swap(&x1, &x2); swap(&y1, &y2); swap(&uv1, &uv2)
+          area = -area
+        }
+        let invArea = 1.0 / area
+        let tl01 = (y0 == y1 && x1 > x0) || (y1 < y0)
+        let tl12 = (y1 == y2 && x2 > x1) || (y2 < y1)
+        let tl20 = (y2 == y0 && x0 > x2) || (y0 < y2)
+        let eps = 1e-9
+        let useMip = hasMip1 && tri.rho >= 2.0
+        let yStart = max(minY, tri.minY), yEnd = min(maxY, tri.maxY)
+        let xStart = max(minX, tri.minX), xEnd = min(maxX, tri.maxX)
+        guard xStart < xEnd && yStart < yEnd else { return }
+        for dy in yStart..<yEnd {
+          let py = Double(dy) + 0.5
+          let rowOff = (dy - minY) * rw
+          for dx in xStart..<xEnd {
+            let idx = rowOff + (dx - minX)
+            if hitState[idx] >= state { continue }
+            let px = Double(dx) + 0.5
+            let e01 = (x1 - x0) * (py - y0) - (y1 - y0) * (px - x0)
+            guard tl01 ? (e01 > -eps) : (e01 > eps) else { continue }
+            let e12 = (x2 - x1) * (py - y1) - (y2 - y1) * (px - x1)
+            guard tl12 ? (e12 > -eps) : (e12 > eps) else { continue }
+            let e20 = (x0 - x2) * (py - y2) - (y0 - y2) * (px - x2)
+            guard tl20 ? (e20 > -eps) : (e20 > eps) else { continue }
+            let l0 = e12 * invArea, l1 = e20 * invArea, l2 = e01 * invArea
+            hitU[idx] = l0 * uv0.0 + l1 * uv1.0 + l2 * uv2.0
+            hitV[idx] = l0 * uv0.1 + l1 * uv1.1 + l2 * uv2.1
+            hitUseMip1[idx] = useMip
+            hitState[idx] = state
+          }
+        }
+      }
+
+      for t in mainTris { rasterize(t, state: 2) }
+      for t in padTris { rasterize(t, state: 1) }
+
+      let isU8 = original.depth == .u8 && !linear
+      var outSurf = original
+      var newMaskSurf = try Surface(width: document.width, height: document.height, depth: .u8, fill: .clear)
+      var maskMinX = document.width, maskMinY = document.height, maskMaxX = -1, maskMaxY = -1
+
+      for dy in minY..<maxY {
+        try Task.checkCancellation()
+        let rowOff = (dy - minY) * rw
+        for dx in minX..<maxX {
+          let lx = dx - layer.x, ly = dy - layer.y
+          guard lx >= 0, ly >= 0, lx < w, ly < h else { continue }
+          let oldCov = selCov(dx, dy)
+          let oldPx = readSrc(lx, ly)
+          let basePx: Pixel
+          if oldCov <= 1e-6 {
+            basePx = oldPx
+          } else if isBg {
+            basePx = Pixel(
+              oldPx.r * (1 - oldCov) + holeColor.r * oldCov,
+              oldPx.g * (1 - oldCov) + holeColor.g * oldCov,
+              oldPx.b * (1 - oldCov) + holeColor.b * oldCov, 1)
+          } else {
+            basePx = Pixel(oldPx.r, oldPx.g, oldPx.b, oldPx.a * (1 - oldCov))
+          }
+
+          let hIdx = rowOff + (dx - minX)
+          var warpedPx = Pixel.clear
+          var warpedCov: Float = 0
+          if hitState[hIdx] != 0 {
+            let u = hitU[hIdx], v = hitV[hIdx]
+            let useM1 = hitUseMip1[hIdx]
+            let tw = useM1 ? mw : sw
+            let th = useM1 ? mh : sh
+            let tx = u * Double(tw) - 0.5
+            let ty = v * Double(th) - 0.5
+            let x0 = Int(floor(tx)), y0 = Int(floor(ty))
+            let fx: Double, fy: Double
+            if isU8 {
+              fx = Double(min(255, Int(floor((tx - Double(x0)) * 256.0)))) / 255.0
+              fy = Double(min(255, Int(floor((ty - Double(y0)) * 256.0)))) / 255.0
+            } else {
+              fx = tx - Double(x0); fy = ty - Double(y0)
+            }
+            let w00 = (1.0 - fx) * (1.0 - fy), w10 = fx * (1.0 - fy)
+            let w01 = (1.0 - fx) * fy, w11 = fx * fy
+            var ar = 0.0, ag = 0.0, ab = 0.0, aa = 0.0, ac = 0.0
+            @inline(__always) func accum(_ ix: Int, _ iy: Int, _ wt: Double) {
+              guard ix >= 0, iy >= 0, ix < tw, iy < th else { return }
+              let p = useM1 ? mip1[iy * tw + ix] : mip0[iy * tw + ix]
+              ar += p.0 * wt; ag += p.1 * wt; ab += p.2 * wt; aa += p.3 * wt; ac += p.4 * wt
+            }
+            accum(x0, y0, w00); accum(x0 + 1, y0, w10)
+            accum(x0, y0 + 1, w01); accum(x0 + 1, y0 + 1, w11)
+            warpedCov = Float(min(1.0, max(0.0, ac)))
+            if aa > 1e-6 {
+              if isU8 {
+                let qa = (aa * 255.0).rounded() / 255.0
+                let qr = (ar / aa * 255.0).rounded() / 255.0
+                let qg = (ag / aa * 255.0).rounded() / 255.0
+                let qb = (ab / aa * 255.0).rounded() / 255.0
+                warpedPx = Pixel(Float(qr), Float(qg), Float(qb), Float(min(1.0, max(0.0, qa))))
+              } else {
+                warpedPx = Pixel(Float(ar / aa), Float(ag / aa), Float(ab / aa), Float(min(1.0, max(0.0, aa))))
+              }
+            }
+          }
+
+          if warpedCov > 0.001 {
+            maskMinX = min(maskMinX, dx); maskMinY = min(maskMinY, dy)
+            maskMaxX = max(maskMaxX, dx); maskMaxY = max(maskMaxY, dy)
+            newMaskSurf.setPixel(x: dx, y: dy, Pixel(1, 1, 1, warpedCov))
+          }
+
+          let outPx: Pixel
+          if isU8 {
+            let pa = Double(warpedPx.a), ba = Double(basePx.a)
+            let oa = pa + ba * (1.0 - pa)
+            if oa <= 1e-6 {
+              outPx = .clear
+            } else {
+              let r = floor(((Double(warpedPx.r) * pa + Double(basePx.r) * ba * (1.0 - pa)) / oa) * 255.0 + 0.5) / 255.0
+              let g = floor(((Double(warpedPx.g) * pa + Double(basePx.g) * ba * (1.0 - pa)) / oa) * 255.0 + 0.5) / 255.0
+              let b = floor(((Double(warpedPx.b) * pa + Double(basePx.b) * ba * (1.0 - pa)) / oa) * 255.0 + 0.5) / 255.0
+              let a = floor(oa * 255.0 + 0.5) / 255.0
+              outPx = Pixel(Float(r), Float(g), Float(b), Float(a))
+            }
+          } else {
+            outPx = Phase2CompositingEngine.blendPixel(
+              backdrop: basePx, source: warpedPx, opacity: 1.0, mode: .normal, linearHDR: linear)
+          }
+          if linear { outSurf.setLinearPixel(x: lx, y: ly, outPx) }
+          else { outSurf.setPixel(x: lx, y: ly, outPx) }
+        }
+      }
+
+      var next = document
+      next.layers[idx].content = .raster(outSurf)
+      if maskMaxX >= maskMinX && maskMaxY >= maskMinY {
+        next.selection = IntRect(x: maskMinX, y: maskMinY, width: maskMaxX - maskMinX + 1, height: maskMaxY - maskMinY + 1)
+        next.selectionMask = try SelectionMask(coverage: newMaskSurf)
+      }
+      return next
+    }
+
     let psQuadSamples: [(Double, Double, (Double, Double), (Double, Double), (Double, Double), (Double, Double))] = {
       guard let (top, bot, knots) = psEnvelope else { return [] }
       var q: [(Double, Double, (Double, Double), (Double, Double), (Double, Double), (Double, Double))] = []
@@ -174,14 +534,6 @@ public enum Phase2SelectedPixelWarp {
     minX = max(0, minX); minY = max(0, minY)
     maxX = min(document.width, maxX); maxY = min(document.height, maxY)
 
-    func readSrc(_ x: Int, _ y: Int) -> Pixel {
-      let cx = max(0, min(w - 1, x)), cy = max(0, min(h - 1, y))
-      return linear ? original.linearPixel(x: cx, y: cy) : original.pixel(x: cx, y: cy)
-    }
-    func selCov(_ x: Int, _ y: Int) -> Float {
-      guard x >= 0, y >= 0, x < selMask.width, y < selMask.height else { return 0 }
-      return Float(selMask.byte(at: y * selMask.width + x)) / 255.0
-    }
     func sampleWarped(sx: Double, sy: Double) -> (Pixel, Float) {
       let lx = sx - Double(layer.x) - 0.5
       let ly = sy - Double(layer.y) - 0.5

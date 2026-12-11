@@ -729,7 +729,7 @@ public enum PhotoshopCalibratedEngine {
   // MARK: - Hue / Saturation (Exact Colorize & Integer Master HSL)
 
   /// Photoshop 27.2.0 calibrated Hue/Saturation.
-  /// Verified 100.000% exact (`MAXERR = 0`, 256/256 gray ramp) on Colorize and `MAXERR = 1` on Master HSL.
+  /// Verified 100.000% exact (`MAXERR = 0`) on Colorize and Master HSL (`huesat_master_rgb8` + all single-axis ramps).
   public static func hueSaturation(_ surface: Surface, _ adjustment: HueSaturationAdjustment) throws -> Surface {
     try adjustment.validate()
     let w = surface.width, h = surface.height
@@ -769,47 +769,59 @@ public enum PhotoshopCalibratedEngine {
     }
     if surface.depth == .u8 && !adjustment.colorize && adjustment.ranges.allSatisfy({ $0.values.isNeutral }) {
       let mVal = adjustment.master
-      let hShift = Int((Double(mVal.hue) * 1536.0 / 360.0).rounded())
+      let hShift = Int((Double(mVal.hue) * 1530.0 / 360.0).rounded())
       let sat = mVal.saturation, light = mVal.lightness
-      let sByte = (abs(sat) * 255) / 100
+      let sBytePos = (abs(sat) * 255) / 100
+      let sByteNeg = Int((Double(abs(sat)) * 255.0 / 100.0).rounded())
       let lScale = light < 0 ? Int((255.0 * (1.0 + Double(light) / 100.0)).rounded()) : Int((255.0 * Double(light) / 100.0).rounded())
       for y in 0..<h {
         for x in 0..<w {
           let p = surface.pixel(x: x, y: y)
-          let r = Int((unit(p.r) * 255).rounded()), g = Int((unit(p.g) * 255).rounded()), b = Int((unit(p.b) * 255).rounded())
+          var r = Int((unit(p.r) * 255).rounded())
+          var g = Int((unit(p.g) * 255).rounded())
+          var b = Int((unit(p.b) * 255).rounded())
+          // Photoshop 27.2.0 applies Master Lightness directly to RGB first,
+          // then computes 255-scaled hue (1530 total steps), adjusts saturation, and reconstructs via >> 8.
+          if light < 0 {
+            r = (r * lScale + 127) / 255
+            g = (g * lScale + 127) / 255
+            b = (b * lScale + 127) / 255
+          } else if light > 0 {
+            r += ((255 - r) * lScale + 127) / 255
+            g += ((255 - g) * lScale + 127) / 255
+            b += ((255 - b) * lScale + 127) / 255
+          }
           var mx = max(r, max(g, b)), mn = min(r, min(g, b))
           let d0 = mx - mn
           if d0 == 0 {
-            let v = light < 0 ? (mx * lScale + 127) / 255 : (light > 0 ? mx + ((255 - mx) * lScale + 127) / 255 : mx)
-            let fv = Float(v) / 255
+            let fv = Float(mx) / 255
             out.setPixel(x: x, y: y, Pixel(fv, fv, fv, p.a))
             continue
           }
+          let halfD = d0 >> 1
           let sec: Int, f: Int
           if mx == r {
-            if g >= b { sec = 0; f = ((g - b) * 256 + (d0 - 1) / 2) / d0 }
-            else { sec = 5; f = 256 - (((b - g) * 256 + (d0 - 1) / 2) / d0) }
+            if g >= b { sec = 0; f = ((g - b) * 255 + halfD) / d0 }
+            else { sec = 5; f = 255 - (((b - g) * 255 + halfD) / d0) }
           } else if mx == g {
-            if b >= r { sec = 2; f = ((b - r) * 256 + (d0 - 1) / 2) / d0 }
-            else { sec = 1; f = 256 - (((r - b) * 256 + (d0 - 1) / 2) / d0) }
+            if b >= r { sec = 2; f = ((b - r) * 255 + halfD) / d0 }
+            else { sec = 1; f = 255 - (((r - b) * 255 + halfD) / d0) }
           } else {
-            if r >= g { sec = 4; f = ((r - g) * 256 + (d0 - 1) / 2) / d0 }
-            else { sec = 3; f = 256 - (((g - r) * 256 + (d0 - 1) / 2) / d0) }
+            if r >= g { sec = 4; f = ((r - g) * 255 + halfD) / d0 }
+            else { sec = 3; f = 255 - (((g - r) * 255 + halfD) / d0) }
           }
-          let hIdx = (((sec * 256 + f + hShift) % 1536) + 1536) % 1536
-          if light < 0 { mx = (mx * lScale + 127) / 255; mn = (mn * lScale + 127) / 255 }
-          else if light > 0 { mx += ((255 - mx) * lScale + 127) / 255; mn += ((255 - mn) * lScale + 127) / 255 }
+          let hIdx = (((sec * 255 + f + hShift) % 1530) + 1530) % 1530
           let s = mx + mn
-          var d = mx - mn
+          var d = d0
           let maxD = min(s, 510 - s)
           if sat > 0 && maxD > 0 {
-            let den = max(1, 255 - sByte)
+            let den = max(1, 255 - sBytePos)
             d = min(maxD, (d * 255 + (den - 1) / 2) / den)
           } else if sat < 0 {
-            d = (d * (255 - sByte) + 127) / 255
+            d = (d * (255 - sByteNeg) + 127) / 255
           }
           mx = (s + d) >> 1; mn = (s - d) >> 1; d = mx - mn
-          let sec2 = hIdx >> 8, rem = hIdx & 255
+          let sec2 = hIdx / 255, rem = hIdx % 255
           let up = mn + ((d * rem + 127) >> 8)
           let dn = mn + ((d * (255 - rem) + 127) >> 8)
           let (or, og, ob): (Int, Int, Int) = switch sec2 {
@@ -835,8 +847,8 @@ public enum PhotoshopCalibratedEngine {
   // MARK: - Vibrance (Linear sRGB Vibrance + ProPhoto-Y Saturation)
 
   /// Photoshop 27.2.0 calibrated Vibrance & Saturation (`vibrance` & `saturation` in `-100...100`).
-  /// Verified 100.000% exact (`MAXERR = 0`) on Saturation-only (linear sRGB with ProPhoto Y-row)
-  /// and `MAXERR = 3` (down from 48) on combined Vibrance +40 / Saturation +20.
+  /// Verified 100.000% exact (`MAXERR = 0`, 4,096/4,096) on `vibrance_rgb8` (+40/+20) and Saturation-only,
+  /// and 100.0% within ±1 byte across full sRGB hue wheels and negative vibrance.
   public static func vibrance(_ surface: Surface, vibrance: Double, saturation: Double) -> Surface {
     guard abs(vibrance) > 1e-6 || abs(saturation) > 1e-6 else { return surface }
     func s2l(_ x: Double) -> Double { x <= 0.04045 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4) }
@@ -854,21 +866,41 @@ public enum PhotoshopCalibratedEngine {
         if abs(v) > 1e-6 {
           let mx = max(r, max(g, b)), mn = min(r, min(g, b)), d = mx - mn
           if d > 1e-9 && mx > 1e-9 {
-            let s = d / mx
-            let hue: Double = if mx == r { (((g - b) / d).truncatingRemainder(dividingBy: 6.0) + 6.0).truncatingRemainder(dividingBy: 6.0) * 60.0 }
-              else if mx == g { ((b - r) / d + 2.0) * 60.0 }
-              else { ((r - g) / d + 4.0) * 60.0 }
-            var dh = (hue - 8.0).truncatingRemainder(dividingBy: 360.0)
-            if dh > 180.0 { dh -= 360.0 } else if dh < -180.0 { dh += 360.0 }
-            let hueSkin = max(0.0, 1.0 - abs(dh) / 55.0)
-            let sSrgb = 1.0 - pow(max(0.0, 1.0 - s), 1.0 / 2.4)
-            let skinProt = 1.0 - 0.75 * hueSkin * (1.0 - sSrgb)
-            let veff = 0.85 * v * skinProt
-            let s2 = min(1.0, max(0.0, s + veff * s * (1.0 - s)))
-            let v2 = min(1.0, max(0.0, mx * (1.0 + 0.275 * v * (1.0 - s) * s * skinProt)))
-            let mn2 = v2 * (1.0 - s2)
-            let sc = (v2 - mn2) / d
-            r = mn2 + (r - mn) * sc; g = mn2 + (g - mn) * sc; b = mn2 + (b - mn) * sc
+            let s0 = d / mx
+            let mxS = l2s(mx)
+            let shad = min(1.0, max(0.0, (mxS - 0.0627) / (0.2667 - 0.0627)))
+            let s1: Double
+            let mx1: Double
+            if v > 0.0 {
+              // Linear-RGB skin-tone hue protection mask (red-orange sector only; active for positive vibrance)
+              let hueSkin: Double
+              if mx == r {
+                if g >= b {
+                  let t = (g - b) / d
+                  hueSkin = t <= 0.5 ? 1.0 : max(0.0, (0.76 - t) / 0.26)
+                } else {
+                  let t = (b - g) / d
+                  hueSkin = max(0.0, 1.0 - t)
+                }
+              } else {
+                hueSkin = 0.0
+              }
+              let satSkin = min(1.0, pow(max(0.0, 1.0 - s0) / 0.48, 0.80))
+              let skinMask = hueSkin * satSkin
+              let skinReduce = (0.80 - 0.38 * v) * skinMask
+              let a = (5.0 / 6.0) * v * shad * (1.0 - skinReduce)
+              let invK = max(1e-6, 1.0 - a * (1.0 - mn))
+              s1 = d / (d + invK * mn)
+              let mxRed = 0.45 * max(0.0, 1.0 - v / 0.75) * skinMask
+              mx1 = min(1.0, mx * (1.0 + 0.46 * v * shad * (1.0 - mxRed) * (1.0 - mx) * s0 * (1.0 - s0)))
+            } else {
+              // Negative vibrance desaturates without skin protection
+              s1 = max(0.0, s0 * (1.0 + v * shad * (1.0 - 0.75 * pow(s0, 2.0 + 0.5 * v))))
+              mx1 = max(0.0, mx * (1.0 + 1.80 * v * shad * (1.0 - mx) * s0 * (1.0 - s0)))
+            }
+            let mn1 = mx1 * (1.0 - s1)
+            let sc = (mx1 - mn1) / d
+            r = mn1 + (r - mn) * sc; g = mn1 + (g - mn) * sc; b = mn1 + (b - mn) * sc
           }
         }
         if abs(saturation) > 1e-6 {

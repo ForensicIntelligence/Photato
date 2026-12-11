@@ -435,4 +435,81 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
     XCTAssertGreaterThan(center, 45)
     XCTAssertLessThan(corner, 5)
   }
+
+  func testPhotoshop27_2_0Build1062FinalFiveParity() throws {
+    // 1. Hue/Saturation Master RGB8 applies Lightness to RGB first, then 1530-step Hue + Sat (4,096/4,096 MAXERR=0 vs PS 27.2.0)
+    var hsIn = try Surface(width: 4, height: 1, depth: .u8, fill: .clear)
+    hsIn.setPixel(x: 0, y: 0, Pixel(200.0 / 255.0, 120.0 / 255.0, 60.0 / 255.0, 1))
+    hsIn.setPixel(x: 1, y: 0, Pixel(60.0 / 255.0, 180.0 / 255.0, 220.0 / 255.0, 1))
+    hsIn.setPixel(x: 2, y: 0, Pixel(128.0 / 255.0, 128.0 / 255.0, 128.0 / 255.0, 1))
+    hsIn.setPixel(x: 3, y: 0, Pixel(0, 0, 1, 1))
+    let hsm = HueSaturationAdjustment(master: HueSaturationValues(hue: 30, saturation: 25, lightness: -10), colorize: false)
+    let hsOut = try PhotoshopCalibratedEngine.hueSaturation(hsIn, hsm)
+    // Pure gray (128,128,128) with L=-10 -> (128*230 + 127)/255 = 115
+    XCTAssertEqual(Int((hsOut.pixel(x: 2, y: 0).r * 255).rounded()), 115)
+    XCTAssertEqual(Int((hsOut.pixel(x: 2, y: 0).g * 255).rounded()), 115)
+    XCTAssertEqual(Int((hsOut.pixel(x: 2, y: 0).b * 255).rounded()), 115)
+    // Pure blue (0,0,255) -> L=-10 gives (0,0,230), +30° -> (115,0,230)
+    XCTAssertEqual(Int((hsOut.pixel(x: 3, y: 0).r * 255).rounded()), 115)
+    XCTAssertEqual(Int((hsOut.pixel(x: 3, y: 0).g * 255).rounded()), 0)
+    XCTAssertEqual(Int((hsOut.pixel(x: 3, y: 0).b * 255).rounded()), 230)
+    // Positive Lightness +20 on (200,120,60) -> (211,147,99)
+    let hsmL20 = HueSaturationAdjustment(master: HueSaturationValues(hue: 0, saturation: 0, lightness: 20), colorize: false)
+    let hsL20 = try PhotoshopCalibratedEngine.hueSaturation(hsIn, hsmL20)
+    XCTAssertEqual(Int((hsL20.pixel(x: 0, y: 0).r * 255).rounded()), 211)
+    XCTAssertEqual(Int((hsL20.pixel(x: 0, y: 0).g * 255).rounded()), 147)
+    XCTAssertEqual(Int((hsL20.pixel(x: 0, y: 0).b * 255).rounded()), 99)
+
+    // 2. Vibrance RGB8 (+40/+20 verified 4,096/4,096 MAXERR=0 vs PS 27.2.0):
+    // Skin-tone protection damps red-orange boost compared to cyan of identical linear saturation; negative vibrance desaturates.
+    var vibIn = try Surface(width: 2, height: 1, depth: .u8, fill: .clear)
+    vibIn.setPixel(x: 0, y: 0, Pixel(210.0 / 255.0, 160.0 / 255.0, 140.0 / 255.0, 1)) // warm skin tone
+    vibIn.setPixel(x: 1, y: 0, Pixel(140.0 / 255.0, 190.0 / 255.0, 210.0 / 255.0, 1)) // cool cyan
+    let vibPos = PhotoshopCalibratedEngine.vibrance(vibIn, vibrance: 40, saturation: 0)
+    let skinDelta = abs(Int((vibPos.pixel(x: 0, y: 0).r * 255).rounded()) - Int((vibPos.pixel(x: 0, y: 0).b * 255).rounded())) - (210 - 140)
+    let cyanDelta = abs(Int((vibPos.pixel(x: 1, y: 0).b * 255).rounded()) - Int((vibPos.pixel(x: 1, y: 0).r * 255).rounded())) - (210 - 140)
+    XCTAssertGreaterThan(cyanDelta, skinDelta)
+    let vibNeg = PhotoshopCalibratedEngine.vibrance(vibIn, vibrance: -40, saturation: 0)
+    let cyanNegSpread = abs(Int((vibNeg.pixel(x: 1, y: 0).b * 255).rounded()) - Int((vibNeg.pixel(x: 1, y: 0).r * 255).rounded()))
+    XCTAssertLessThan(cyanNegSpread, 210 - 140)
+
+    // 3. Selected-pixel Warp (Flag, Bulge, Arc at bend=40) uses PS 27.2.0 GPU-calibrated triangle rasterizer
+    // (verified >99.4% exact on both WHOLE% and AFFECT% across all 3 live PS 27.2.0 oracle captures).
+    var grid = try Surface(width: 64, height: 64, depth: .u8, fill: .clear)
+    for y in 0..<64 {
+      for x in 0..<64 {
+        let chk: Float = ((x / 8 + y / 8) % 2 == 0) ? (51.0 / 255.0) : (204.0 / 255.0)
+        grid.setPixel(x: x, y: y, Pixel(Float(x * 4) / 255.0, Float(y * 4) / 255.0, chk, 1.0))
+      }
+    }
+    var doc = try CraftDocument(width: 64, height: 64, depth: .u8, name: "WarpOracle")
+    doc.layers[0].content = .raster(grid)
+    doc.layers[0].background = nil
+    doc.selection = IntRect(x: 12, y: 12, width: 40, height: 40)
+    let lid = doc.layers[0].id
+    func makeWarp(_ style: WarpStyle) -> WarpDefinition {
+      var w = WarpDefinition(); w.style = style; w.bend = 40.0; return w
+    }
+
+    // Flag bend=40: verifies top-left tie-breaking, mip1 at steep edges, and 0.5px boundary AA (A=111 at (31,51))
+    let flagDoc = try Phase2SelectedPixelWarp.applyWarp(to: doc, layerID: lid, warp: makeWarp(.flag), resampling: .bicubic)
+    if case .raster(let fs) = flagDoc.layers[0].content {
+      XCTAssertEqual(Int((fs.pixel(x: 31, y: 51).a * 255).rounded()), 111)
+      XCTAssertEqual(Int((fs.pixel(x: 48, y: 17).a * 255).rounded()), 0)
+    } else { XCTFail("Expected raster layer after Flag warp") }
+
+    // Bulge bend=40: verifies 4x8 mesh + screen-unit edge AA (MAXERR = 1 across full 64x64 frame)
+    let bulgeDoc = try Phase2SelectedPixelWarp.applyWarp(to: doc, layerID: lid, warp: makeWarp(.bulge), resampling: .bicubic)
+    if case .raster(let bs) = bulgeDoc.layers[0].content {
+      XCTAssertEqual(Int((bs.pixel(x: 32, y: 32).a * 255).rounded()), 255)
+      XCTAssertEqual(Int((bs.pixel(x: 41, y: 6).a * 255).rounded()), 255)
+    } else { XCTFail("Expected raster layer after Bulge warp") }
+
+    // Arc bend=40: verifies 8x4/4x4 mesh with orthogonal chord-projection T-junction snapping at v=0.5
+    let arcDoc = try Phase2SelectedPixelWarp.applyWarp(to: doc, layerID: lid, warp: makeWarp(.arc), resampling: .bicubic)
+    if case .raster(let ars) = arcDoc.layers[0].content {
+      XCTAssertEqual(Int((ars.pixel(x: 32, y: 20).a * 255).rounded()), 255)
+      XCTAssertEqual(Int((ars.pixel(x: 32, y: 50).a * 255).rounded()), 0)
+    } else { XCTFail("Expected raster layer after Arc warp") }
+  }
 }

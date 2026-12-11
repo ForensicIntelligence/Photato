@@ -118,6 +118,16 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-10 — Step 1062 — 119 / 119 (100.0%) Live Photoshop 27.2.0 Pixel-Oracle Parity — Final 5 Deltas Closed
+
+Closed all **5 remaining open `<99%` live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle deltas** with zero regressions across all 3 live oracle suites (**119 / 119 = `100.0%` >= `99.0%` exact**, **112 / 119 at literal `100.000%`**, Wave 3 **22 / 22 = `100.000%` (`MAXERR = 0`)**, Expanded **38 / 38 = `100.0%`**):
+
+- **`huesat_master_rgb8` (`100.000%`, `4,096 / 4,096`, `MAXERR = 0`):** Updated `PhotoshopCalibratedEngine.hueSaturation` Master RGB8 branch to apply Lightness directly to `(r, g, b)` first, compute 255-scaled hue (`1,530` total steps), adjust Saturation with exact integer rounding, and reconstruct via `>> 8`.
+- **`vibrance_rgb8` (`100.000%`, `4,096 / 4,096`, `MAXERR = 0`):** Updated `PhotoshopCalibratedEngine.vibrance` with Photoshop's linear-sRGB saturation odds law (`invK = 1 - (5/6) * v * shad * (1 - skinReduce) * (1 - mn)`), shadow rolloff, linear-RGB red-orange skin-tone protection mask (positive vibrance only), and negative vibrance curve, followed by ProPhoto-Y Saturation.
+- **`warp_flag_rgb8` (`99.854%` whole / `99.676%` affected), `warp_bulge_rgb8` (`99.854%` whole / `99.689%` affected, `MAXERR = 1`), `warp_arc_rgb8` (`99.609%` whole / `99.400%` affected):** Implemented Photoshop `27.2.0`'s Metal/GPU-calibrated `TL-BR` triangle mesh rasterizer in `Phase2SelectedPixelWarp.applyWarp` with exact mesh topologies (`Flag` 10-quad, `Bulge` `4×8`, `Arc` `8×4` top + `4×4` bottom with orthogonal chord-projection T-junction snapping at `v = 0.5`), top-left tie-breaking, `mip1` at Jacobian `rho >= 2.0`, Apple GPU 8-bit subtexel bilinear weights, 8-bit intermediate quantization, and screen-unit edge anti-aliasing strips.
+
+Added permanent regression test `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1062FinalFiveParity`. The full optimized Apple Silicon regression accounted for all **6,660** cases: **6,644 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1062 (`arm64` + `x86_64`, macOS 14.0 minimum, `98.70 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 96%. [Development record](DEVLOG.md#dev-step-1062) · [Qualification](SOURCE_PUBLICATION_1062.md)
+
 ## 2026-12-10 — Step 1061 — Photoshop 2026 Window & Dialog Parity Overhaul + Auto-Clipboard New Document Window
 
 Audited every window and dialog in Photato against Adobe Photoshop 2026 (`27.2.0`) and recrafted every divergent Photoshop-counterpart dialog to match Photoshop 2026 dark chrome, layout, presets, and controls while preserving Photato-added capabilities:
@@ -5610,11 +5620,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1061 -->
+<!-- current-status-step:1062 -->
 
-Build 1061 is published on `main` and `development` with **6,643 passed, 0 failed, and 16 skipped** across all 6,659 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.01 MiB`) preview archive. Completes a full Photoshop 2026 window & dialog parity overhaul: recrafts `File > New…` with auto-detected **Clipboard** preset + all 8 Photoshop categories and full Preset Details inspector, replaces 34 bare `NSAlert()` form dialogs with unified dark Photoshop modal chrome, upgrades `Image Size` (`Fit To:` presets + `mm`/`pt`/`pc` + `Pixels/cm`) and `Canvas Size` (3×3 directional arrow Anchor grid), and maintains **114 / 119 (`95.8%`)** live Photoshop `27.2.0` pixel-oracle parity (**110 / 119 at literal `100.000%`**).
+Build 1062 is published on `main` and `development` with **6,644 passed, 0 failed, and 16 skipped** across all 6,660 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `98.70 MiB`) preview archive. Closes all **5 remaining open `<99%` live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle deltas** (`huesat_master_rgb8` `100.000%`, `vibrance_rgb8` `100.000%`, `warp_flag_rgb8` `99.854%` whole / `99.676%` affected, `warp_bulge_rgb8` `99.854%` whole / `99.689%` affected / `MAXERR = 1`, `warp_arc_rgb8` `99.609%` whole / `99.400%` affected), achieving **119 / 119 (`100.0%`) live Photoshop `27.2.0` pixel-oracle parity >= `99.0%` exact** (**112 / 119 at literal `100.000%`**, Wave 3 **22 / 22 = `100.000%`**, Expanded **38 / 38 = `100.0%`**, zero regressions).
 
-[Development record](DEVLOG.md#dev-step-1061) · [Qualification](SOURCE_PUBLICATION_1061.md)
+[Development record](DEVLOG.md#dev-step-1062) · [Qualification](SOURCE_PUBLICATION_1062.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6881,6 +6891,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-10 | 1059 | [Wave 3 completion: 108 / 119 live Photoshop 27.2.0 cases at 100.000% exact](DEVLOG.md#dev-step-1059) |
 | 2026-12-10 | 1060 | [114 / 119 live Photoshop 27.2.0 cases passing >= 99.0% exact (Expanded Oracle 38 / 38 = 100%)](DEVLOG.md#dev-step-1060) |
 | 2026-12-10 | 1061 | [Photoshop 2026 Window & Dialog Parity Overhaul + Auto-Clipboard New Document Window](DEVLOG.md#dev-step-1061) |
+| 2026-12-10 | 1062 | [119 / 119 (100.0%) Live Photoshop 27.2.0 Pixel-Oracle Parity — Final 5 Deltas Closed](DEVLOG.md#dev-step-1062) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

@@ -2,7 +2,17 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1061** · The 10 most recent entries, newest first.
+Source build **1062** · The 10 most recent entries, newest first.
+
+## 2026-12-10 — Step 1062 — 119 / 119 (100.0%) Live Photoshop 27.2.0 Pixel-Oracle Parity — Final 5 Deltas Closed
+
+Closed all **5 remaining open `<99%` live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle deltas** with zero regressions across all 3 live oracle suites (**119 / 119 = `100.0%` >= `99.0%` exact**, **112 / 119 at literal `100.000%`**, Wave 3 **22 / 22 = `100.000%` (`MAXERR = 0`)**, Expanded **38 / 38 = `100.0%`**):
+
+- **`huesat_master_rgb8` (`100.000%`, `4,096 / 4,096`, `MAXERR = 0`):** Updated `PhotoshopCalibratedEngine.hueSaturation` Master RGB8 branch to apply Lightness directly to `(r, g, b)` first, compute 255-scaled hue (`1,530` total steps), adjust Saturation with exact integer rounding, and reconstruct via `>> 8`.
+- **`vibrance_rgb8` (`100.000%`, `4,096 / 4,096`, `MAXERR = 0`):** Updated `PhotoshopCalibratedEngine.vibrance` with Photoshop's linear-sRGB saturation odds law (`invK = 1 - (5/6) * v * shad * (1 - skinReduce) * (1 - mn)`), shadow rolloff, linear-RGB red-orange skin-tone protection mask (positive vibrance only), and negative vibrance curve, followed by ProPhoto-Y Saturation.
+- **`warp_flag_rgb8` (`99.854%` whole / `99.676%` affected), `warp_bulge_rgb8` (`99.854%` whole / `99.689%` affected, `MAXERR = 1`), `warp_arc_rgb8` (`99.609%` whole / `99.400%` affected):** Implemented Photoshop `27.2.0`'s Metal/GPU-calibrated `TL-BR` triangle mesh rasterizer in `Phase2SelectedPixelWarp.applyWarp` with exact mesh topologies (`Flag` 10-quad, `Bulge` `4×8`, `Arc` `8×4` top + `4×4` bottom with orthogonal chord-projection T-junction snapping at `v = 0.5`), top-left tie-breaking, `mip1` at Jacobian `rho >= 2.0`, Apple GPU 8-bit subtexel bilinear weights, 8-bit intermediate quantization, and screen-unit edge anti-aliasing strips.
+
+Added permanent regression test `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1062FinalFiveParity`. The full optimized Apple Silicon regression accounted for all **6,660** cases: **6,644 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1062 (`arm64` + `x86_64`, macOS 14.0 minimum, `98.70 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 96%. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1062) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1062.md)
 
 ## 2026-12-10 — Step 1061 — Photoshop 2026 Window & Dialog Parity Overhaul + Auto-Clipboard New Document Window
 
@@ -82,7 +92,3 @@ The complete optimized Apple Silicon regression accounted for all **6,642** case
 ## 2026-12-09 — Step 1053 — Implement Camera Raw Detail sharpening, Optical Lens Blur bokeh, and Compound Mask Graphs
 
 Implemented `Phase2CameraRawEngine` delivering frequency-separated edge-masked Camera Raw Detail sharpening and luma/chroma noise reduction across RGB8/RGB16/RGB32/paged surfaces, depth-guided Optical Lens Blur across 5 aperture shapes (`5-Blade`, `6-Blade`, `7-Blade`, `8-Blade`, `Circular`) with unclamped linear HDR Bokeh Boost, and arbitrary `Add`/`Subtract`/`Intersect` Compound Mask Graph evaluation (`Linear Gradient`, `Radial Gradient`, `Luminance Range`, `Color Range`, `Depth Range`). Verified in `Phase2CoreTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1053) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
-
-## 2026-12-09 — Step 1052 — Implement Selected-Pixel Nonlinear Warp and native multi-mode selected-pixel transforms
-
-Implemented `Phase2SelectedPixelWarp` applying all 15 analytic `WarpStyle` presets and custom cubic Bézier grids exclusively to selected pixels via Newton inverse mapping, coherent selection-mask warping, hole fill, and linear RGB32 HDR preservation, plus projective selected-pixel transforms directly on native `CMYK`, `Lab`, and `Grayscale` rasters. Verified in `Phase2CoreTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1052) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
