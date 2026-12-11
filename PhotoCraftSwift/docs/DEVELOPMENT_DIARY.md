@@ -118,6 +118,17 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-11 — Step 1065 — Wave 5b Live Photoshop 27.2.0 Distort Precision Closure — All 7 Cases Closed (162 / 167 = 97.0%, 145 / 167 Bit-Exact)
+
+Closed **all 7 near-exact Wave 5 Distort cases** against live Adobe Photoshop 2026 (`27.2.0`), lifting Wave 5 from `13 / 24` to **20 / 24 (`83.3%`) passing `>= 99.0%` exact** (**12 / 24 at literal `100.000%`, `MAXERR = 0`**; **10 / 10 Distort filters passing at `99.15%–100.000%` exact and `100.000% <= 1` byte**) and raising combined Waves 1–5 live Photoshop `27.2.0` parity to **162 / 167 (`97.0%`) >= `99.0%` exact** (**145 / 167 = `86.8%` bit-exact**, **163 / 167 = `97.6%` at `100.000% <= 1` byte**, zero regressions across Waves 1–4):
+
+- **Exact 16.8 Fixed-Point `255`-Denominator Bilinear & LUT Calibration (`PhotoshopCalibratedEngine.swift`):**
+  - 16-bit coordinate-ramp captures in live Photoshop `27.2.0` revealed Photoshop's exact classic Distort resampling pipeline (`v = floor(s * 256 + 0.5)`, `k = (r == 0) ? 0 : (r - 1)`, 2-stage H-then-V `(a * (255 - k) + b * k + 127) / 255`), verified **`40,960 / 40,960` (`100.000%`) bit-exact** across all 10 Distort filters.
+  - Upgraded `psDistortRadiusQ` to a `2.14` fixed-point (`* 16384`) 256-entry `sqrt(1 + (q/256)^2)` table and switched `twirl` & `zigzag(.aroundCenter)` to Photoshop's classic `/ 57.0` radian scaling with `16.16` quantized `ZigZag Around` angle steps.
+  - Promoted `polar_polar2rect_rgb8` (`98.389% -> 100.000%`), `polar_rect2polar_rgb8` (`99.048% -> 100.000%`), and `shear_wrap_rgb8` (`99.805% -> 100.000%`) to literal `4,096 / 4,096` bit-exact (`MAXERR = 0`), and lifted `pinch_m50` (`99.951%`), `twirl_90` (`99.927%`), `pinch_p50` (`99.854%`), `spherize_normal_50` (`99.805%`), `spherize_horiz_50` (`99.707%`), `zigzag_around` (`99.634%`, `MAXERR 5 -> 1`), and `zigzag_pond` (`99.146%`, `MAXERR 23 -> 1`) all past `99.1%`.
+
+Added permanent regression test `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1065Wave5bDistortParity`. The full optimized Apple Silicon regression accounted for all **6,663** cases: **6,647 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1065 (`arm64` + `x86_64`, macOS 14.0 minimum, `98.83 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 98%. [Development record](DEVLOG.md#dev-step-1065) · [Qualification](SOURCE_PUBLICATION_1065.md)
+
 ## 2026-12-11 — Step 1064 — Wave 5 Live Photoshop 27.2.0 Distort, Blur/Detail, Pixelate, Stylize & Video Oracle (155 / 167 = 92.8%, 142 / 167 Bit-Exact)
 
 Expanded live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **24 new deterministic filter PSDs (Wave 5)** spanning Distort, Blur/Sharpen/Noise, Pixelate, Stylize, and Video, jumping from `2 / 24` baseline to **13 / 24 (`54.2%`) passing `>= 99.0%` exact** (**9 / 24 at literal `100.000%`, `MAXERR = 0`**; **18 / 24 at `100.000%` within `<= 1` byte**; **20 / 24 at `>= 99.90%` within `<= 1` byte**) and lifting combined live Photoshop `27.2.0` coverage to **155 / 167 (`92.8%`) >= `99.0%` exact** (**142 / 167 = `85.0%` bit-exact**, **161 / 167 = `96.4%` at `100.000% <= 1` byte**, zero regressions across Waves 1–4):
@@ -5642,11 +5653,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1064 -->
+<!-- current-status-step:1065 -->
 
-Build 1064 is published on `main` and `development` with **6,646 passed, 0 failed, and 16 skipped** across all 6,662 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `98.83 MiB`) preview archive. Expands live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **24 new Wave 5 deterministic filter cases** across Distort, Blur/Detail, Pixelate, Stylize, and Video (**13 / 24 = `54.2%` >= `99.0%` exact**, **9 / 24 at literal `100.000%`**, **18 / 24 at `100.000% <= 1` byte**, **20 / 24 at `>= 99.90% <= 1` byte**), bringing combined live Photoshop `27.2.0` parity to **155 / 167 (`92.8%`) >= `99.0%` exact** (**142 / 167 = `85.0%` bit-exact**, **161 / 167 = `96.4%` at `100.000% <= 1` byte**, zero regressions across Waves 1–4).
+Build 1065 is published on `main` and `development` with **6,647 passed, 0 failed, and 16 skipped** across all 6,663 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `98.83 MiB`) preview archive. Closes **all 7 near-exact Wave 5 Distort cases** against live Adobe Photoshop 2026 (`27.2.0`) via exact `16.8` fixed-point `255`-denominator 2-stage bilinear resampling, `2.14` fixed-point `sqrt(1 + q^2)` radial LUT, and `/ 57` radian scaling — lifting Wave 5 to **20 / 24 (`83.3%`) >= `99.0%` exact** (**12 / 24 literal `100.000%`**, **10 / 10 Distort filters passing**) and combined live Photoshop `27.2.0` parity to **162 / 167 (`97.0%`) >= `99.0%` exact** (**145 / 167 = `86.8%` bit-exact**, **163 / 167 = `97.6%` at `100.000% <= 1` byte**, zero regressions across Waves 1–4).
 
-[Development record](DEVLOG.md#dev-step-1064) · [Qualification](SOURCE_PUBLICATION_1064.md)
+[Development record](DEVLOG.md#dev-step-1065) · [Qualification](SOURCE_PUBLICATION_1065.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6916,6 +6927,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-10 | 1062 | [119 / 119 (100.0%) Live Photoshop 27.2.0 Pixel-Oracle Parity — Final 5 Deltas Closed](DEVLOG.md#dev-step-1062) |
 | 2026-12-11 | 1063 | [Wave 4 Live Photoshop 27.2.0 Core Adjustments & Filters Oracle (142 / 143 = 99.3%, 133 / 143 Bit-Exact)](DEVLOG.md#dev-step-1063) |
 | 2026-12-11 | 1064 | [Wave 5 Live Photoshop 27.2.0 Distort, Blur/Detail, Pixelate, Stylize & Video Oracle (155 / 167 = 92.8%, 142 / 167 Bit-Exact)](DEVLOG.md#dev-step-1064) |
+| 2026-12-11 | 1065 | [Wave 5b Live Photoshop 27.2.0 Distort Precision Closure — All 7 Cases Closed (162 / 167 = 97.0%, 145 / 167 Bit-Exact)](DEVLOG.md#dev-step-1065) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

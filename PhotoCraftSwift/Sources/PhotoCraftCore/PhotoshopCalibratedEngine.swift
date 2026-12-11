@@ -2038,17 +2038,24 @@ public enum PhotoshopCalibratedEngine {
 
   // MARK: - Wave 5 Calibrated Distort Helpers & Filters (Photoshop 27.2.0)
 
-  /// Photoshop's classic 256-entry `sqrt(1 + q^2)` radial distance table (`q = floor(min * 256 / max) / 256`).
+  /// Photoshop's classic 256-entry 2.14 fixed-point `sqrt(1 + (q/256)^2)` radial distance table
+  /// (`int16_t` scaled by `16384`, indexed by `floor(min * 256 / max)`).
+  private static let psDistortSqrt14Table: [Double] = (0...256).map { q in
+    let qf = Double(q) / 256.0
+    return floor(sqrt(1.0 + qf * qf) * 16384.0 + 0.5) / 16384.0
+  }
+
   private static func psDistortRadiusQ(_ dx: Double, _ dy: Double) -> Double {
     var a = abs(dx), b = abs(dy)
     if b > a { swap(&a, &b) }
     if a == 0 { return 0 }
-    let q = Double(Int(floor(b * 256.0 / a))) / 256.0
-    return a * sqrt(1.0 + q * q)
+    let qi = min(256, max(0, Int(floor(b * 256.0 / a))))
+    return a * psDistortSqrt14Table[qi]
   }
 
-  /// Photoshop's classic Distort 2-stage horizontal-then-vertical bilinear sampler (with `-1/512` non-integer
-  /// fixed-point coordinate truncation bias and wrap-then-clamp edge behavior).
+  /// Photoshop's classic Distort 8-bit 2-stage horizontal-then-vertical fixed-point bilinear sampler:
+  /// coordinates quantize to 16.8 (`v = round(s * 256)`), fractional weight maps `r in 1...255 -> k = r - 1`
+  /// (`r == 0 -> k = 0`), and each axis blends via `(a * (255 - k) + b * k + 127) / 255`.
   private static func renderDistort(
     _ surface: Surface,
     wrap: Bool = false,
@@ -2071,7 +2078,10 @@ public enum PhotoshopCalibratedEngine {
     var out = surface
     let dw = Double(w), dh = Double(h)
     let maxX = Double(w - 1), maxY = Double(h - 1)
-    let bias = -2.0 / 1024.0
+    @inline(__always)
+    func lerp255(_ a: Int, _ b: Int, _ k: Int) -> Int {
+      (a * (255 - k) + b * k + 127) / 255
+    }
     for y in 0..<h {
       for x in 0..<w {
         var (sx, sy) = map(x, y)
@@ -2079,27 +2089,29 @@ public enum PhotoshopCalibratedEngine {
           out.setPixel(x: x, y: y, .clear)
           continue
         }
-        if sx - floor(sx) > 1e-6 { sx += bias }
-        if sy - floor(sy) > 1e-6 { sy += bias }
         if wrap {
           sx = sx.truncatingRemainder(dividingBy: dw)
           if sx < 0 { sx += dw }
           sy = sy.truncatingRemainder(dividingBy: dh)
           if sy < 0 { sy += dh }
-        } else {
-          sx = min(maxX, max(0.0, sx))
-          sy = min(maxY, max(0.0, sy))
         }
-        let x0 = min(w - 1, max(0, Int(floor(sx))))
-        let y0 = min(h - 1, max(0, Int(floor(sy))))
-        let fx = sx - Double(x0), fy = sy - Double(y0)
+        sx = min(maxX, max(0.0, sx))
+        sy = min(maxY, max(0.0, sy))
+        let vx = Int(floor(sx * 256.0 + 0.5))
+        let vy = Int(floor(sy * 256.0 + 0.5))
+        let x0 = min(w - 1, max(0, vx >> 8))
+        let y0 = min(h - 1, max(0, vy >> 8))
+        let rx = vx & 255
+        let ry = vy & 255
+        let kx = (x0 >= w - 1 || rx == 0) ? 0 : (rx - 1)
+        let ky = (y0 >= h - 1 || ry == 0) ? 0 : (ry - 1)
         let x1 = min(w - 1, x0 + 1), y1 = min(h - 1, y0 + 1)
         let i00 = (y0 * w + x0) * 4, i10 = (y0 * w + x1) * 4
         let i01 = (y1 * w + x0) * 4, i11 = (y1 * w + x1) * 4
         func ch(_ c: Int) -> Float {
-          let t0 = floor(Double(src[i00 + c]) * (1.0 - fx) + Double(src[i10 + c]) * fx + 0.5)
-          let t1 = floor(Double(src[i01 + c]) * (1.0 - fx) + Double(src[i11 + c]) * fx + 0.5)
-          let v = Int(floor(t0 * (1.0 - fy) + t1 * fy + 0.5))
+          let t0 = lerp255(src[i00 + c], src[i10 + c], kx)
+          let t1 = lerp255(src[i01 + c], src[i11 + c], kx)
+          let v = lerp255(t0, t1, ky)
           return Float(min(255, max(0, v))) / 255
         }
         out.setPixel(x: x, y: y, Pixel(ch(0), ch(1), ch(2), ch(3)))
@@ -2125,18 +2137,17 @@ public enum PhotoshopCalibratedEngine {
     }
   }
 
-  /// Photoshop 27.2.0 Twirl: 128-entry radial LUT with quadratic falloff `-angle * ((128 - idx) / 127.65)^2`.
+  /// Photoshop 27.2.0 Twirl: 128-entry radial LUT with quadratic falloff `-angle * ((128 - idx) / 128)^2 / 57`.
   public static func twirl(_ surface: Surface, angle: Double) -> Surface {
     let cx = Double(surface.width) * 0.5, cy = Double(surface.height) * 0.5
     let radius = max(1.0, min(cx, cy))
-    let degToRad = Double.pi / 180.0
     return renderDistort(surface) { x, y in
       let dx = Double(x) - cx, dy = Double(y) - cy
       let r = psDistortRadiusQ(dx, dy) / radius
       let idx = Int(floor(r * 128.0))
       if idx >= 128 || idx == 0 { return (Double(x), Double(y)) }
-      let t = (128.0 - Double(idx)) / 127.65
-      let th = -(angle * t * t) * degToRad
+      let t = (128.0 - Double(idx)) / 128.0
+      let th = -(angle * t * t) / 57.0
       let c = cos(th), s = sin(th)
       return (cx + dx * c - dy * s, cy + dx * s + dy * c)
     }
@@ -2227,7 +2238,8 @@ public enum PhotoshopCalibratedEngine {
     }
   }
 
-  /// Photoshop 27.2.0 ZigZag: 256-entry radial LUT with `val = amount * (1 - rq) * (1 - cos(2*pi*ridges*rq))`.
+  /// Photoshop 27.2.0 ZigZag: 256-entry radial LUT with `val = amount * (1 - rq) * (1 - cos(2*pi*ridges*rq))`,
+  /// `2.14` fixed-point `psDistortRadiusQ`, and `16.16` quantized `/ 57` rotation for Around Center.
   public static func zigzag(
     _ surface: Surface,
     amount: Double,
@@ -2237,7 +2249,7 @@ public enum PhotoshopCalibratedEngine {
     let cx = Double(surface.width) * 0.5, cy = Double(surface.height) * 0.5
     let radius = max(1.0, min(cx, cy))
     let twoPiRidges = 2.0 * Double.pi * ridges
-    let degToRad = Double.pi / 180.0
+    let aroundStep = Double(max(1, Int(floor((abs(amount) * 57.0 + 60.0) / 100.0 + 1e-9)))) / 65536.0
     return renderDistort(surface) { x, y in
       let dx = Double(x) - cx, dy = Double(y) - cy
       let r = psDistortRadiusQ(dx, dy) / radius
@@ -2249,7 +2261,8 @@ public enum PhotoshopCalibratedEngine {
       case .pondRipples:
         return (Double(x) + val, Double(y) + val)
       case .aroundCenter:
-        let th = -(val * 1.003) * degToRad
+        let mag = floor((abs(val) / 57.0) / aroundStep) * aroundStep
+        let th = val >= 0 ? -mag : mag
         let c = cos(th), s = sin(th)
         return (cx + dx * c - dy * s, cy + dx * s + dy * c)
       case .outFromCenter:

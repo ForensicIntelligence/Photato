@@ -1,15 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)
 
-## 2026-11-21 — Step 691 — Fit quarter-turn Pattern Overlays on large canvases
-
-Fit on Screen and the local PNG overview now handle eligible quarter-turn Pattern Overlays on canvases up to 300,000 × 300,000.
-
-Actual-size crops from four parts of the canvas matched the ordinary compositor in RGB8, RGB16 and RGB32. Six angle, scale and phase combinations also matched an independent whole-period area control. The native test exercised Fit, pan, Brush, Undo and the authenticated overview. An owned 90° probe with a sparse edit produced identical fit and actual-size bytes across all three test configurations.
-
-455 of 458 selected tests passed in Apple Silicon Debug, optimized Apple Silicon and optimized Intel under Rosetta. The same three failures reproduced build 690’s assertions. Both signed macOS 14+ preview slices launched offscreen. The optimization requires a dyadic scale and Float32-safe phase on both pattern axes. Integral-phase 100% placements that fail this proof and oblique angles retain the existing path. Large nonperiodic Fit on Screen and live Photoshop zoom comparison remain open. The installed Photoshop 2026 document-count query timed out.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-691) · [Details](../PhotoCraftSwift/docs/QUARTER_TURN_PATTERN_691.md).
-
 ## 2026-11-21 — Step 690 — Bound rotated Pattern Overlay viewports
 
 Rotated and nonperiodic Pattern Overlay renders in bounded document viewports on canvases up to 300,000 × 300,000.
@@ -1519,11 +1509,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1064 -->
+<!-- current-status-step:1065 -->
 
-Build 1064 is published on `main` and `development` with **6,646 passed, 0 failed, and 16 skipped** across all 6,662 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `98.83 MiB`) preview archive. Expands live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **24 new Wave 5 deterministic filter cases** across Distort, Blur/Detail, Pixelate, Stylize, and Video (**13 / 24 = `54.2%` >= `99.0%` exact**, **9 / 24 at literal `100.000%`**, **18 / 24 at `100.000% <= 1` byte**, **20 / 24 at `>= 99.90% <= 1` byte**), bringing combined live Photoshop `27.2.0` parity to **155 / 167 (`92.8%`) >= `99.0%` exact** (**142 / 167 = `85.0%` bit-exact**, **161 / 167 = `96.4%` at `100.000% <= 1` byte**, zero regressions across Waves 1–4).
+Build 1065 is published on `main` and `development` with **6,647 passed, 0 failed, and 16 skipped** across all 6,663 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `98.83 MiB`) preview archive. Closes **all 7 near-exact Wave 5 Distort cases** against live Adobe Photoshop 2026 (`27.2.0`) via exact `16.8` fixed-point `255`-denominator 2-stage bilinear resampling, `2.14` fixed-point `sqrt(1 + q^2)` radial LUT, and `/ 57` radian scaling — lifting Wave 5 to **20 / 24 (`83.3%`) >= `99.0%` exact** (**12 / 24 literal `100.000%`**, **10 / 10 Distort filters passing**) and combined live Photoshop `27.2.0` parity to **162 / 167 (`97.0%`) >= `99.0%` exact** (**145 / 167 = `86.8%` bit-exact**, **163 / 167 = `97.6%` at `100.000% <= 1` byte**, zero regressions across Waves 1–4).
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1064) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1064.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1065) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1065.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project

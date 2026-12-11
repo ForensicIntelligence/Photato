@@ -1422,7 +1422,19 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1062 | 2026-12-10 | [119 / 119 (100.0%) Live Photoshop 27.2.0 Pixel-Oracle Parity — Final 5 Deltas Closed](#dev-step-1062) |
 | 1063 | 2026-12-11 | [Wave 4 Live Photoshop 27.2.0 Core Adjustments & Filters Oracle (142 / 143 = 99.3%, 133 / 143 Bit-Exact)](#dev-step-1063) |
 | 1064 | 2026-12-11 | [Wave 5 Live Photoshop 27.2.0 Distort, Blur/Detail, Pixelate, Stylize & Video Oracle (155 / 167 = 92.8%, 142 / 167 Bit-Exact)](#dev-step-1064) |
+| 1065 | 2026-12-11 | [Wave 5b Live Photoshop 27.2.0 Distort Precision Closure — All 7 Cases Closed (162 / 167 = 97.0%, 145 / 167 Bit-Exact)](#dev-step-1065) |
 <!-- history-index:end -->
+
+<a id="dev-step-1065"></a>
+
+## 2026-12-11 — Step 1065 — Wave 5b Live Photoshop 27.2.0 Distort Precision Closure — All 7 Cases Closed (162 / 167 = 97.0%, 145 / 167 Bit-Exact)
+
+- **Root-Cause Decoding via 16-bit Coordinate Ramps:** Captured 16-bit RGB `(x * 1024, y * 1024)` coordinate ramps through live Adobe Photoshop `27.2.0` for all 10 Distort filters (`Pinch ±50`, `Twirl`, `Spherize Normal/Horiz`, `Polar P2R/R2P`, `Shear Wrap`, `ZigZag Pond/Around`, plus `ZigZag` amounts `10, 20, 30, 50, 75, 100`). Every single pixel across all 10 16-bit ramps landed with **0 / 40,960** exceptions on `(512 * k) // 255`, proving Photoshop's classic Distort 8-bit bilinear sampler quantizes coordinates to 16.8 (`v = floor(s * 256 + 0.5)`), maps fractional remainder `r = v & 255` via `k = (r == 0) ? 0 : (r - 1)`, and blends horizontally then vertically with `(a * (255 - k) + b * k + 127) / 255` (**`40,960 / 40,960 = 100.000%` bit-exact** when fed PS's own 16-bit coordinates).
+- **Exact Distort LUT & Angle Calibration in `PhotoCraftSwift/Sources/PhotoCraftCore/PhotoshopCalibratedEngine.swift`:**
+  - Upgraded `psDistortRadiusQ` to Photoshop's `2.14` fixed-point (`int16_t` scaled by `16384`) 256-entry `sqrt(1 + (q/256)^2)` table (`psDistortSqrt14Table`), resolving the exact `(±16, ±2)` radial bin transition (`idx = 128 -> 129`) and eliminating all `> 1`-byte outliers on `ZigZag` (`MAXERR 23 -> 1` on Pond, `5 -> 1` on Around).
+  - Updated `twirl` and `zigzag(.aroundCenter)` to Photoshop's classic `/ 57.0` degree-to-radian divisor plus `16.16` quantized angle steps (`aroundStep = max(1, floor((|amount| * 57 + 60) / 100)) / 65536`).
+- **Wave 5b Live Photoshop `27.2.0` Scoreboard:** Wave 5 jumped from `13 / 24` to **20 / 24 (`83.3%`) `>= 99.0%` exact** (**12 / 24 literal `100.000%`**, **10 / 10 Distort filters passing at `99.15%–100.000%` exact & `100.000% <= 1` byte**): `polar_polar2rect_rgb8` (`100.000%`), `polar_rect2polar_rgb8` (`100.000%`), `shear_wrap_rgb8` (`100.000%`), `pinch_m50_rgb8` (`99.951%`), `twirl_90_rgb8` (`99.927%`), `pinch_p50_rgb8` (`99.854%`), `spherize_normal_50_rgb8` (`99.805%`), `spherize_horiz_50_rgb8` (`99.707%`), `zigzag_around_a20_r5_rgb8` (`99.634%`), `zigzag_pond_a20_r5_rgb8` (`99.146%`). Combined Waves 1–5 live Photoshop `27.2.0` parity climbs to **162 / 167 (`97.0%`) >= `99.0%` exact** (**145 / 167 = `86.8%` bit-exact**, **163 / 167 = `97.6%` at `100.000% <= 1` byte**).
+- **Verification & Universal Build `1065`:** Added `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1065Wave5bDistortParity` (`14 / 14` oracle tests pass in `0.019s`). Full `arm64` release regression: **6,663 total (`6,647 passed, 0 failed, 16 skipped, 0 missing, 0 crashes`)**. Universal Build `1065` (`downloads/Photato-universal.zip`, `103,628,565` bytes / `98.83 MiB`, SHA-256 `c2bcfe32dea12f789308cf51750cc835987e688119100586871cf413a84d147a`) verified on both `arm64` and Rosetta `x86_64`. See [SOURCE_PUBLICATION_1065.md](SOURCE_PUBLICATION_1065.md).
 
 <a id="dev-step-1064"></a>
 

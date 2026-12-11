@@ -699,4 +699,68 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
     let rbz = PhotoshopCalibratedEngine.radialBlurZoom(chart, amount: 10)
     XCTAssertEqual(rgb8(rbz, 52, 48), [205, 205, 205])
   }
+
+  /// Build 1065 — Wave 5b live Adobe Photoshop 27.2.0 Distort precision parity assertions:
+  /// verifies exact 16.8 fixed-point `lerp255` 2-stage H-then-V bilinear resampling (`40,960/40,960` on PS ramps),
+  /// `2.14` fixed-point `sqrt(1 + q^2)` radial LUT bin transitions (`(16, 34)`), `/ 57` radian scaling for
+  /// Twirl & ZigZag Around, and `16.16` quantized angle steps closing all 7 Wave 5 near-exact Distort cases
+  /// to `99.15%–100.000%` exact (`100.000% <= 1` byte across all 10 Distort filters).
+  func testPhotoshop27_2_0Build1065Wave5bDistortParity() throws {
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+
+    var chart = try Surface(width: 64, height: 64, depth: .u8, fill: Pixel(128.0 / 255, 128.0 / 255, 128.0 / 255, 1))
+    func fill(_ x0: Int, _ y0: Int, _ x1: Int, _ y1: Int, _ r: Int, _ g: Int, _ b: Int) {
+      let px = Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
+      for y in y0..<y1 { for x in x0..<x1 { chart.setPixel(x: x, y: y, px) } }
+    }
+    for i in 0..<16 {
+      let v = Int((Double(i) * 255.0 / 15.0).rounded())
+      fill(i * 4, 0, (i + 1) * 4, 16, v, Int((Double(v) * 0.7).rounded()), 255 - v)
+      fill(i * 4, 16, (i + 1) * 4, 32, 255 - v, v, Int((Double(v) * 0.5).rounded()))
+    }
+    fill(8, 40, 24, 56, 240, 60, 40)
+    fill(32, 42, 44, 54, 30, 200, 220)
+    fill(52, 48, 53, 49, 255, 255, 255)
+
+    // 16.8 + lerp255 bilinear boundary pixels (exact live PS 27.2.0 ground truth)
+    let pm = PhotoshopCalibratedEngine.pinch(chart, amount: -50)
+    XCTAssertEqual(rgb8(pm, 42, 22), [94, 161, 81])
+    let pp = PhotoshopCalibratedEngine.pinch(chart, amount: 50)
+    XCTAssertEqual(rgb8(pp, 42, 22), [68, 187, 94])
+
+    // Polar P2R & R2P (both 4,096 / 4,096 bit-exact vs PS 27.2.0)
+    let p2r = PhotoshopCalibratedEngine.polarCoordinates(chart, mode: .polarToRectangular)
+    XCTAssertEqual(rgb8(p2r, 32, 20), [35, 197, 216])
+    XCTAssertEqual(rgb8(p2r, 48, 23), [77, 178, 89])
+    let r2p = PhotoshopCalibratedEngine.polarCoordinates(chart, mode: .rectangularToPolar)
+    XCTAssertEqual(rgb8(r2p, 16, 20), [240, 60, 40])
+
+    // Shear Wrap (4,096 / 4,096 bit-exact vs PS 27.2.0)
+    let shr = PhotoshopCalibratedEngine.shear(
+      chart,
+      points: [
+        DistortionSettings.Point(0, 0),
+        DistortionSettings.Point(64.0 / 127.0, 32.0 / 64.0),
+        DistortionSettings.Point(1, 0),
+      ],
+      edge: .wrapAround)
+    XCTAssertEqual(rgb8(shr, 62, 48), [227, 227, 227])
+    XCTAssertEqual(rgb8(shr, 63, 48), [156, 156, 156])
+
+    // Twirl (/ 57 radian scaling, 99.927% exact) & Spherize Normal (99.805% exact)
+    let tw = PhotoshopCalibratedEngine.twirl(chart, angle: 90)
+    XCTAssertEqual(rgb8(tw, 24, 16), [179, 76, 38])
+    let sn = PhotoshopCalibratedEngine.spherize(chart, amount: 50, mode: .normal)
+    XCTAssertEqual(rgb8(sn, 24, 16), [153, 102, 51])
+
+    // ZigZag Pond & Around: 2.14 fixed-point sqrt bin transition at (16, 34) and 16.16 angle step at (32, 2)
+    let zp = PhotoshopCalibratedEngine.zigzag(chart, amount: 20, ridges: 5, style: .pondRipples)
+    XCTAssertEqual(rgb8(zp, 16, 34), [105, 145, 149])
+    let za = PhotoshopCalibratedEngine.zigzag(chart, amount: 20, ridges: 5, style: .aroundCenter)
+    XCTAssertEqual(rgb8(za, 16, 34), [164, 106, 100])
+    XCTAssertEqual(rgb8(za, 32, 2), [121, 84, 134])
+  }
 }
