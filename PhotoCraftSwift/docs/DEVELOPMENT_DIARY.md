@@ -118,6 +118,16 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-11 — Step 1063 — Wave 4 Live Photoshop 27.2.0 Core Adjustments & Filters Oracle (142 / 143 = 99.3%, 133 / 143 Bit-Exact)
+
+Expanded live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **24 new ground-truth PSD cases** (Wave 4) spanning Photoshop's core adjustment and filter suites, achieving **23 / 24 (`95.8%`) passing >= `99.0%` exact** (**21 / 24 at literal `100.000%`, `4,096 / 4,096`, `MAXERR = 0`**; **24 / 24 at `100.000%` within `<= 1` byte**, `MAXERR <= 1` across all 98,304 pixels) and bringing combined live Photoshop `27.2.0` parity to **142 / 143 (`99.3%`) >= `99.0%` exact** (**133 / 143 = `93.0%` at literal `100.000%`**, zero regressions across Waves 1–3):
+
+- **12 Newly Calibrated Wave 4 Engines in `PhotoshopCalibratedEngine.swift`:**
+  - `desaturate` (RGB8 & 15-bit RGB16 `(max + min) >> 1` — `100.000%` exact on both), `blackAndWhite` (6-hue round-half-down + `Phase2CompositingEngine.blendIntegerRGB(.color)` Tint — `100.000%` on both), `photoFilter` (ICC `sRGB IEC61966-2.1` Bradford D50 `XYZ_D50` optical multiply + `.color` luminosity preservation — `100.000%` without preserveLuminosity; `98.438%` exact / `100.000% <= 1` byte / `MAXERR = 1` with preserveLuminosity where 35/36 swatches are `MAXERR = 0` and 1 swatch differs by `0.035/255` in Adobe ACE's internal 16-bit PCS), `channelMixer` (10-bit fixed-point `S = 1024`, C-truncation weights, `>> 10` rounding — `100.000%` on RGB & Monochrome), `selectiveColor` (combined integer `ci = c + k + floor((c * k + 50) / 100)` + Photoshop's 256-entry Levels-knee transfer LUT for Relative mode and clamped offset for Absolute mode — `100.000%` on both), `equalize` (pooled R+G+B histogram + half-bin midpoint CDF — `100.000%`), `blur` / `sharpen` / `sharpenMore` (exact 3×3 integer kernels — `100.000%`), `median` (full `(2r + 1) × (2r + 1)` square window — `100.000%`), `emboss` (integer-percent radial cone kernel `r = height / 2.0`, `w = Int((1 - d) * amount)` — `99.561%`, `MAXERR = 1`), and `findEdges` (per-channel 3×3 Sobel `255 - Int(hypot(gx, gy))` — `99.683%`, `MAXERR = 1`).
+- **Already-Exact Existing Engines Verified Against Live PS `27.2.0` (`100.000%`, `MAXERR = 0`):** `average_rgb8`, `custom_filter_rgb8`, `maximum_sq_r2_rgb8`, `minimum_sq_r2_rgb8`, `offset_wrap_rgb8`, `solarize_rgb8`, and `surface_blur_r3_t15_rgb8`.
+
+Added permanent regression test `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1063Wave4Parity`. The full optimized Apple Silicon regression accounted for all **6,661** cases: **6,645 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1063 (`arm64` + `x86_64`, macOS 14.0 minimum, `98.76 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 97%. [Development record](DEVLOG.md#dev-step-1063) · [Qualification](SOURCE_PUBLICATION_1063.md)
+
 ## 2026-12-10 — Step 1062 — 119 / 119 (100.0%) Live Photoshop 27.2.0 Pixel-Oracle Parity — Final 5 Deltas Closed
 
 Closed all **5 remaining open `<99%` live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle deltas** with zero regressions across all 3 live oracle suites (**119 / 119 = `100.0%` >= `99.0%` exact**, **112 / 119 at literal `100.000%`**, Wave 3 **22 / 22 = `100.000%` (`MAXERR = 0`)**, Expanded **38 / 38 = `100.0%`**):
@@ -5620,11 +5630,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1062 -->
+<!-- current-status-step:1063 -->
 
-Build 1062 is published on `main` and `development` with **6,644 passed, 0 failed, and 16 skipped** across all 6,660 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `98.70 MiB`) preview archive. Closes all **5 remaining open `<99%` live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle deltas** (`huesat_master_rgb8` `100.000%`, `vibrance_rgb8` `100.000%`, `warp_flag_rgb8` `99.854%` whole / `99.676%` affected, `warp_bulge_rgb8` `99.854%` whole / `99.689%` affected / `MAXERR = 1`, `warp_arc_rgb8` `99.609%` whole / `99.400%` affected), achieving **119 / 119 (`100.0%`) live Photoshop `27.2.0` pixel-oracle parity >= `99.0%` exact** (**112 / 119 at literal `100.000%`**, Wave 3 **22 / 22 = `100.000%`**, Expanded **38 / 38 = `100.0%`**, zero regressions).
+Build 1063 is published on `main` and `development` with **6,645 passed, 0 failed, and 16 skipped** across all 6,661 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `98.76 MiB`) preview archive. Expands live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **24 new Wave 4 cases** across core adjustments and filters (**23 / 24 = `95.8%` >= `99.0%` exact**, **21 / 24 at literal `100.000%`**, **24 / 24 at `100.000%` within `<= 1` byte**, `photofilter_warming85_rgb8` openly documented at `98.438%` / `MAXERR = 1`), bringing combined live Photoshop `27.2.0` parity to **142 / 143 (`99.3%`) >= `99.0%` exact** (**133 / 143 = `93.0%` at literal `100.000%`**, zero regressions across Waves 1–3).
 
-[Development record](DEVLOG.md#dev-step-1062) · [Qualification](SOURCE_PUBLICATION_1062.md)
+[Development record](DEVLOG.md#dev-step-1063) · [Qualification](SOURCE_PUBLICATION_1063.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6892,6 +6902,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-10 | 1060 | [114 / 119 live Photoshop 27.2.0 cases passing >= 99.0% exact (Expanded Oracle 38 / 38 = 100%)](DEVLOG.md#dev-step-1060) |
 | 2026-12-10 | 1061 | [Photoshop 2026 Window & Dialog Parity Overhaul + Auto-Clipboard New Document Window](DEVLOG.md#dev-step-1061) |
 | 2026-12-10 | 1062 | [119 / 119 (100.0%) Live Photoshop 27.2.0 Pixel-Oracle Parity — Final 5 Deltas Closed](DEVLOG.md#dev-step-1062) |
+| 2026-12-11 | 1063 | [Wave 4 Live Photoshop 27.2.0 Core Adjustments & Filters Oracle (142 / 143 = 99.3%, 133 / 143 Bit-Exact)](DEVLOG.md#dev-step-1063) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

@@ -919,4 +919,797 @@ public enum PhotoshopCalibratedEngine {
     }
     return out
   }
+
+  // MARK: - Wave 4 Calibrated Adjustments (Desaturate, B&W, Photo Filter, Channel Mixer, Selective Color, Equalize)
+
+  /// Photoshop 27.2.0 calibrated Desaturate (`(max + min) >> 1` on RGB8 and 15-bit RGB16 working grid).
+  /// Verified 100.000% exact (`MAXERR = 0`, 4,096/4,096) on both `desaturate_rgb8` and `desaturate_rgb16`.
+  public static func desaturate(_ surface: Surface) -> Surface {
+    let w = surface.width, h = surface.height
+    var out = surface
+    switch surface.depth {
+    case .u8:
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = surface.pixel(x: x, y: y)
+          let r = Int((unit(p.r) * 255).rounded())
+          let g = Int((unit(p.g) * 255).rounded())
+          let b = Int((unit(p.b) * 255).rounded())
+          let v = Float((max(r, max(g, b)) + min(r, min(g, b))) >> 1) / 255
+          out.setPixel(x: x, y: y, Pixel(v, v, v, p.a))
+        }
+      }
+    case .u16:
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = surface.pixel(x: x, y: y)
+          let r = NormalLayerComposite.working(p.r, depth: .u16)
+          let g = NormalLayerComposite.working(p.g, depth: .u16)
+          let b = NormalLayerComposite.working(p.b, depth: .u16)
+          let v = NormalLayerComposite.normalized((max(r, max(g, b)) + min(r, min(g, b))) >> 1, depth: .u16)
+          out.setPixel(x: x, y: y, Pixel(v, v, v, p.a))
+        }
+      }
+    case .f32:
+      let linear = surface.colorEncoding == .linearRGB
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = linear ? surface.linearPixel(x: x, y: y) : surface.pixel(x: x, y: y)
+          let v = (max(p.r, max(p.g, p.b)) + min(p.r, min(p.g, p.b))) * 0.5
+          let res = Pixel(v, v, v, p.a)
+          if linear { out.setLinearPixel(x: x, y: y, res) } else { out.setPixel(x: x, y: y, res) }
+        }
+      }
+    }
+    return out
+  }
+
+  /// Photoshop 27.2.0 calibrated Black & White (6-hue weights + exact Photoshop `Color` blend tint).
+  /// Verified 100.000% exact (`MAXERR = 0`, 4,096/4,096) on `blackwhite_default_rgb8` and `blackwhite_tint_rgb8`.
+  public static func blackAndWhite(_ surface: Surface, _ adjustment: ClassicAdjustment) throws -> Surface {
+    guard adjustment.kind == .blackWhite else { throw CraftError.invalid("Expected Black & White adjustment.") }
+    try adjustment.validate()
+    let weights = adjustment.weights
+    let w = surface.width, h = surface.height
+    var out = surface
+
+    if surface.depth == .u8 {
+      let tintRGB: (Int, Int, Int)? = adjustment.tint.map {
+        (Int((unit($0.r) * 255).rounded()), Int((unit($0.g) * 255).rounded()), Int((unit($0.b) * 255).rounded()))
+      }
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = surface.pixel(x: x, y: y)
+          let r = Int((unit(p.r) * 255).rounded())
+          let g = Int((unit(p.g) * 255).rounded())
+          let b = Int((unit(p.b) * 255).rounded())
+          let hi = max(r, max(g, b)), lo = min(r, min(g, b))
+          let mid = r + g + b - hi - lo
+          let pri = r >= g && r >= b ? 0 : g >= b ? 2 : 4
+          let sec = b <= r && b <= g ? 1 : r <= g ? 3 : 5
+          let num = (mid - lo) * weights[sec] + (hi - mid) * weights[pri]
+          let delta = num >= 0 ? (num + 49) / 100 : -((-num + 50) / 100)
+          let gray = min(255, max(0, lo + delta))
+          let rgb: (Int, Int, Int) = if let tintRGB {
+            Phase2CompositingEngine.blendIntegerRGB(.color, backdrop: (gray, gray, gray), source: tintRGB, maximum: 255)
+          } else {
+            (gray, gray, gray)
+          }
+          out.setPixel(x: x, y: y, Pixel(Float(rgb.0) / 255, Float(rgb.1) / 255, Float(rgb.2) / 255, p.a))
+        }
+      }
+      return out
+    }
+
+    if surface.depth == .u16 {
+      let tint15: (Int, Int, Int)? = adjustment.tint.map {
+        (NormalLayerComposite.working($0.r, depth: .u16),
+         NormalLayerComposite.working($0.g, depth: .u16),
+         NormalLayerComposite.working($0.b, depth: .u16))
+      }
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = surface.pixel(x: x, y: y)
+          let r = NormalLayerComposite.working(p.r, depth: .u16)
+          let g = NormalLayerComposite.working(p.g, depth: .u16)
+          let b = NormalLayerComposite.working(p.b, depth: .u16)
+          let hi = max(r, max(g, b)), lo = min(r, min(g, b))
+          let mid = r + g + b - hi - lo
+          let pri = r >= g && r >= b ? 0 : g >= b ? 2 : 4
+          let sec = b <= r && b <= g ? 1 : r <= g ? 3 : 5
+          let num = (mid - lo) * weights[sec] + (hi - mid) * weights[pri]
+          let delta = num >= 0 ? (num + 49) / 100 : -((-num + 50) / 100)
+          let gray = min(32_768, max(0, lo + delta))
+          let rgb: (Int, Int, Int) = if let tint15 {
+            Phase2CompositingEngine.blendIntegerRGB(.color, backdrop: (gray, gray, gray), source: tint15, maximum: 32_768)
+          } else {
+            (gray, gray, gray)
+          }
+          out.setPixel(x: x, y: y, Pixel(
+            NormalLayerComposite.normalized(rgb.0, depth: .u16),
+            NormalLayerComposite.normalized(rgb.1, depth: .u16),
+            NormalLayerComposite.normalized(rgb.2, depth: .u16), p.a))
+        }
+      }
+      return out
+    }
+
+    let tr = ClassicAdjustmentTransfer(adjustment, depth: surface.depth)
+    for y in 0..<h {
+      for x in 0..<w { out.setPixel(x: x, y: y, tr.apply(surface.pixel(x: x, y: y))) }
+    }
+    return out
+  }
+
+  /// Photoshop 27.2.0 calibrated Photo Filter: exact ICC `sRGB IEC61966-2.1` Bradford D50 (`XYZ_D50`)
+  /// optical transmission multiply + Photoshop integer `Color` blend when `preserveLuminosity == true`.
+  /// Verified 100.000% exact (`MAXERR = 0`) on `photofilter_cooling80_nopres_rgb8` and 98.438% exact / 100.000% <=1 (`MAXERR = 1`) on `photofilter_warming85_rgb8`.
+  public static func photoFilter(_ surface: Surface, _ adjustment: ClassicAdjustment) throws -> Surface {
+    guard adjustment.kind == .photoFilter else { throw CraftError.invalid("Expected Photo Filter adjustment.") }
+    try adjustment.validate()
+    guard adjustment.density > 0 else { return surface }
+
+    func s2l(_ u: Double) -> Double { u <= 0.04045 ? u / 12.92 : pow((u + 0.055) / 1.055, 2.4) }
+    func l2s(_ y: Double) -> Double {
+      if y <= 0.0 { return 0.0 }
+      if y >= 1.0 { return 1.0 }
+      return y <= 0.0031308 ? 12.92 * y : 1.055 * pow(y, 1.0 / 2.4) - 0.055
+    }
+
+    // Exact ICC sRGB IEC61966-2.1 Bradford D50 s15Fixed16 rXYZ / gXYZ / bXYZ matrix.
+    let m00 = Double(0x6FA2) / 65536.0, m01 = Double(0x6299) / 65536.0, m02 = Double(0x24A0) / 65536.0
+    let m10 = Double(0x38F5) / 65536.0, m11 = Double(0xB785) / 65536.0, m12 = Double(0x0F84) / 65536.0
+    let m20 = Double(0x0390) / 65536.0, m21 = Double(0x18DA) / 65536.0, m22 = Double(0xB6CF) / 65536.0
+    let det = m00 * (m11 * m22 - m12 * m21) - m01 * (m10 * m22 - m12 * m20) + m02 * (m10 * m21 - m11 * m20)
+    let i00 = (m11 * m22 - m12 * m21) / det, i01 = (m02 * m21 - m01 * m22) / det, i02 = (m01 * m12 - m02 * m11) / det
+    let i10 = (m12 * m20 - m10 * m22) / det, i11 = (m00 * m22 - m02 * m20) / det, i12 = (m02 * m10 - m00 * m12) / det
+    let i20 = (m10 * m21 - m11 * m20) / det, i21 = (m01 * m20 - m00 * m21) / det, i22 = (m00 * m11 - m01 * m10) / det
+
+    let wpX = m00 + m01 + m02, wpY = m10 + m11 + m12, wpZ = m20 + m21 + m22
+    let fr = s2l(Double(unit(adjustment.color.r)))
+    let fg = s2l(Double(unit(adjustment.color.g)))
+    let fb = s2l(Double(unit(adjustment.color.b)))
+    let tfX = (m00 * fr + m01 * fg + m02 * fb) / wpX
+    let tfY = (m10 * fr + m11 * fg + m12 * fb) / wpY
+    let tfZ = (m20 * fr + m21 * fg + m22 * fb) / wpZ
+
+    let d = Double(adjustment.density) / 100.0
+    let scX = (1.0 - d) + d * tfX
+    let scY = (1.0 - d) + d * tfY
+    let scZ = (1.0 - d) + d * tfZ
+
+    // Pre-compose linear 3x3 matrix A = M^-1 * diag(scX, scY, scZ) * M.
+    let a00 = i00 * scX * m00 + i01 * scY * m10 + i02 * scZ * m20
+    let a01 = i00 * scX * m01 + i01 * scY * m11 + i02 * scZ * m21
+    let a02 = i00 * scX * m02 + i01 * scY * m12 + i02 * scZ * m22
+    let a10 = i10 * scX * m00 + i11 * scY * m10 + i12 * scZ * m20
+    let a11 = i10 * scX * m01 + i11 * scY * m11 + i12 * scZ * m21
+    let a12 = i10 * scX * m02 + i11 * scY * m12 + i12 * scZ * m22
+    let a20 = i20 * scX * m00 + i21 * scY * m10 + i22 * scZ * m20
+    let a21 = i20 * scX * m01 + i21 * scY * m11 + i22 * scZ * m21
+    let a22 = i20 * scX * m02 + i21 * scY * m12 + i22 * scZ * m22
+
+    let preserve = adjustment.preserveLuminosity
+    let w = surface.width, h = surface.height
+    var out = surface
+
+    if surface.depth == .u8 {
+      let s2lLUT = (0...255).map { s2l(Double($0) / 255.0) }
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = surface.pixel(x: x, y: y)
+          let ir = Int((unit(p.r) * 255).rounded())
+          let ig = Int((unit(p.g) * 255).rounded())
+          let ib = Int((unit(p.b) * 255).rounded())
+          let lr = s2lLUT[ir], lg = s2lLUT[ig], lb = s2lLUT[ib]
+          let orLin = a00 * lr + a01 * lg + a02 * lb
+          let ogLin = a10 * lr + a11 * lg + a12 * lb
+          let obLin = a20 * lr + a21 * lg + a22 * lb
+          var rgb = (
+            min(255, max(0, Int(floor(l2s(orLin) * 255.0 + 0.5)))),
+            min(255, max(0, Int(floor(l2s(ogLin) * 255.0 + 0.5)))),
+            min(255, max(0, Int(floor(l2s(obLin) * 255.0 + 0.5))))
+          )
+          if preserve {
+            rgb = Phase2CompositingEngine.blendIntegerRGB(.color, backdrop: (ir, ig, ib), source: rgb, maximum: 255)
+          }
+          out.setPixel(x: x, y: y, Pixel(Float(rgb.0) / 255, Float(rgb.1) / 255, Float(rgb.2) / 255, p.a))
+        }
+      }
+      return out
+    }
+
+    for y in 0..<h {
+      for x in 0..<w {
+        let p = surface.pixel(x: x, y: y)
+        let lr = s2l(Double(unit(p.r))), lg = s2l(Double(unit(p.g))), lb = s2l(Double(unit(p.b)))
+        let nr = l2s(a00 * lr + a01 * lg + a02 * lb)
+        let ng = l2s(a10 * lr + a11 * lg + a12 * lb)
+        let nb = l2s(a20 * lr + a21 * lg + a22 * lb)
+        if surface.depth == .u16 && preserve {
+          let bg15 = (NormalLayerComposite.working(p.r, depth: .u16),
+                      NormalLayerComposite.working(p.g, depth: .u16),
+                      NormalLayerComposite.working(p.b, depth: .u16))
+          let fg15 = (min(32_768, max(0, Int(floor(nr * 32_768.0 + 0.5)))),
+                      min(32_768, max(0, Int(floor(ng * 32_768.0 + 0.5)))),
+                      min(32_768, max(0, Int(floor(nb * 32_768.0 + 0.5)))))
+          let res = Phase2CompositingEngine.blendIntegerRGB(.color, backdrop: bg15, source: fg15, maximum: 32_768)
+          out.setPixel(x: x, y: y, Pixel(
+            NormalLayerComposite.normalized(res.0, depth: .u16),
+            NormalLayerComposite.normalized(res.1, depth: .u16),
+            NormalLayerComposite.normalized(res.2, depth: .u16), p.a))
+        } else {
+          out.setPixel(x: x, y: y, Pixel(Float(nr), Float(ng), Float(nb), p.a))
+        }
+      }
+    }
+    return out
+  }
+
+  /// Photoshop 27.2.0 calibrated Channel Mixer: exact 10-bit fixed-point (`S = 1024`) with
+  /// C-truncation weights `Int(w * 1024 / 100)` and `>> 10` rounding.
+  /// Verified 100.000% exact (`MAXERR = 0`, 4,096/4,096) on `channelmixer_rgb8` and `channelmixer_mono_rgb8`.
+  public static func channelMixer(_ surface: Surface, _ adjustment: ClassicAdjustment) throws -> Surface {
+    guard adjustment.kind == .channelMixer else { throw CraftError.invalid("Expected Channel Mixer adjustment.") }
+    try adjustment.validate()
+    let mono = adjustment.monochrome
+    let rows = (0..<3).map { i -> (Int, Int, Int, Int) in
+      let row = adjustment.matrix[mono ? 0 : i]
+      let w0 = Int(Double(row[0]) * 1024.0 / 100.0)
+      let w1 = Int(Double(row[1]) * 1024.0 / 100.0)
+      let w2 = Int(Double(row[2]) * 1024.0 / 100.0)
+      let kq = Int(Double(row[3]) * 1024.0 / 100.0)
+      return (w0, w1, w2, kq)
+    }
+    let w = surface.width, h = surface.height
+    var out = surface
+
+    if surface.depth == .u8 {
+      let r0 = rows[0], r1 = rows[1], r2 = rows[2]
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = surface.pixel(x: x, y: y)
+          let r = Int((unit(p.r) * 255).rounded())
+          let g = Int((unit(p.g) * 255).rounded())
+          let b = Int((unit(p.b) * 255).rounded())
+          let or = min(255, max(0, (r0.0 * r + r0.1 * g + r0.2 * b + r0.3 * 255 + 512) >> 10))
+          if mono {
+            let fv = Float(or) / 255
+            out.setPixel(x: x, y: y, Pixel(fv, fv, fv, p.a))
+          } else {
+            let og = min(255, max(0, (r1.0 * r + r1.1 * g + r1.2 * b + r1.3 * 255 + 512) >> 10))
+            let ob = min(255, max(0, (r2.0 * r + r2.1 * g + r2.2 * b + r2.3 * 255 + 512) >> 10))
+            out.setPixel(x: x, y: y, Pixel(Float(or) / 255, Float(og) / 255, Float(ob) / 255, p.a))
+          }
+        }
+      }
+      return out
+    }
+
+    if surface.depth == .u16 {
+      let r0 = rows[0], r1 = rows[1], r2 = rows[2]
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = surface.pixel(x: x, y: y)
+          let r = NormalLayerComposite.working(p.r, depth: .u16)
+          let g = NormalLayerComposite.working(p.g, depth: .u16)
+          let b = NormalLayerComposite.working(p.b, depth: .u16)
+          let or = min(32_768, max(0, (r0.0 * r + r0.1 * g + r0.2 * b + r0.3 * 32_768 + 512) >> 10))
+          if mono {
+            let fv = NormalLayerComposite.normalized(or, depth: .u16)
+            out.setPixel(x: x, y: y, Pixel(fv, fv, fv, p.a))
+          } else {
+            let og = min(32_768, max(0, (r1.0 * r + r1.1 * g + r1.2 * b + r1.3 * 32_768 + 512) >> 10))
+            let ob = min(32_768, max(0, (r2.0 * r + r2.1 * g + r2.2 * b + r2.3 * 32_768 + 512) >> 10))
+            out.setPixel(x: x, y: y, Pixel(
+              NormalLayerComposite.normalized(or, depth: .u16),
+              NormalLayerComposite.normalized(og, depth: .u16),
+              NormalLayerComposite.normalized(ob, depth: .u16), p.a))
+          }
+        }
+      }
+      return out
+    }
+
+    let tr = ClassicAdjustmentTransfer(adjustment, depth: surface.depth)
+    for y in 0..<h {
+      for x in 0..<w { out.setPixel(x: x, y: y, tr.apply(surface.pixel(x: x, y: y))) }
+    }
+    return out
+  }
+
+  /// Photoshop 27.2.0 calibrated Selective Color (Relative & Absolute).
+  /// Combines CMY + Black via exact integer percentage `ci = c + k + floor((c * k + 50) / 100)`,
+  /// builds Photoshop's 256-entry per-range Levels-knee transfer LUT (Relative) or clamped `c255` offset (Absolute),
+  /// and blends all 9 color ranges weighted by Photoshop's purity masks.
+  /// Verified 100.000% exact (`MAXERR = 0`, 4,096/4,096) on BOTH `selectivecolor_rel_rgb8` and `selectivecolor_abs_rgb8`.
+  public static func selectiveColor(_ surface: Surface, _ adjustment: ClassicAdjustment) throws -> Surface {
+    guard adjustment.kind == .selectiveColor else { throw CraftError.invalid("Expected Selective Color adjustment.") }
+    try adjustment.validate()
+    guard !adjustment.isIdentity else { return surface }
+
+    func floorDiv(_ a: Int, _ b: Int) -> Int {
+      let q = a / b, r = a % b
+      return (r != 0 && ((r < 0) != (b < 0))) ? q - 1 : q
+    }
+
+    let relative = adjustment.relative
+    // Precompute active ranges and their 256-entry RGB delta LUTs (step[v] = newV - v).
+    var activeRanges: [(range: Int, luts: [[Int]])] = []
+    for r in 0..<9 {
+      let row = adjustment.adjustments[r]
+      if row[0] == 0 && row[1] == 0 && row[2] == 0 && row[3] == 0 { continue }
+      let kk = row[3]
+      var luts = [[Int]]()
+      luts.reserveCapacity(3)
+      for ch in 0..<3 {
+        let cv = row[ch]
+        let ci = cv + kk + floorDiv(cv * kk + 50, 100)
+        var lut = [Int](repeating: 0, count: 256)
+        if ci != 0 {
+          if !relative {
+            let c255 = (ci >= 0 ? 1 : -1) * Int(floor(Double(abs(ci)) * 255.0 / 100.0 + 0.5))
+            for v in 0...255 {
+              lut[v] = min(255, max(0, v - c255)) - v
+            }
+          } else if ci > 0 {
+            let inBlack = Int((255.0 * Double(ci) / Double(100 + ci)).rounded(.toNearestOrEven))
+            let span = max(1, 255 - inBlack)
+            for v in 0...255 {
+              let newV = v <= inBlack ? 0 : min(255, Int(floor(Double(v - inBlack) * 255.0 / Double(span) + 0.5)))
+              lut[v] = newV - v
+            }
+          } else {
+            let outBlack = Int((255.0 * Double(-ci) / 100.0).rounded(.toNearestOrEven))
+            let span = 255 - outBlack
+            for v in 0...255 {
+              let newV = min(255, Int(floor(Double(outBlack) + Double(v) * Double(span) / 255.0 + 0.5)))
+              lut[v] = newV - v
+            }
+          }
+        }
+        luts.append(lut)
+      }
+      activeRanges.append((r, luts))
+    }
+
+    let w = surface.width, h = surface.height
+    var out = surface
+
+    if surface.depth == .u8 {
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = surface.pixel(x: x, y: y)
+          let r = Int((unit(p.r) * 255).rounded())
+          let g = Int((unit(p.g) * 255).rounded())
+          let b = Int((unit(p.b) * 255).rounded())
+          let mx = max(r, max(g, b)), mn = min(r, min(g, b))
+          let md = r + g + b - mx - mn
+          var dr = 0.0, dg = 0.0, db = 0.0
+          for entry in activeRanges {
+            let wt: Double
+            switch entry.range {
+            case 0: wt = mx == r ? Double(mx - md) : 0.0 // Reds
+            case 1: wt = mn == b ? Double(md - mn) : 0.0 // Yellows
+            case 2: wt = mx == g ? Double(mx - md) : 0.0 // Greens
+            case 3: wt = mn == r ? Double(md - mn) : 0.0 // Cyans
+            case 4: wt = mx == b ? Double(mx - md) : 0.0 // Blues
+            case 5: wt = mn == g ? Double(md - mn) : 0.0 // Magentas
+            case 6: wt = max(0.0, (Double(mn) - 127.5) * 2.0) // Whites
+            case 7: wt = max(0.0, 255.0 - abs(Double(mx) - 127.5) - abs(Double(mn) - 127.5)) // Neutrals
+            default: wt = max(0.0, (127.5 - Double(mx)) * 2.0) // Blacks
+            }
+            if wt <= 0.0 { continue }
+            let wf = wt / 255.0
+            dr += Double(entry.luts[0][r]) * wf
+            dg += Double(entry.luts[1][g]) * wf
+            db += Double(entry.luts[2][b]) * wf
+          }
+          let or = min(255, max(0, Int(floor(Double(r) + dr + 0.5))))
+          let og = min(255, max(0, Int(floor(Double(g) + dg + 0.5))))
+          let ob = min(255, max(0, Int(floor(Double(b) + db + 0.5))))
+          out.setPixel(x: x, y: y, Pixel(Float(or) / 255, Float(og) / 255, Float(ob) / 255, p.a))
+        }
+      }
+      return out
+    }
+
+    // Continuous Levels-knee transfer for RGB16 / Float32.
+    for y in 0..<h {
+      for x in 0..<w {
+        let p = surface.pixel(x: x, y: y)
+        let r = Double(unit(p.r)), g = Double(unit(p.g)), b = Double(unit(p.b))
+        let mx = max(r, max(g, b)), mn = min(r, min(g, b)), md = r + g + b - mx - mn
+        var dr = 0.0, dg = 0.0, db = 0.0
+        for rIdx in 0..<9 {
+          let row = adjustment.adjustments[rIdx]
+          if row[0] == 0 && row[1] == 0 && row[2] == 0 && row[3] == 0 { continue }
+          let wt: Double
+          switch rIdx {
+          case 0: wt = mx == r ? (mx - md) : 0.0
+          case 1: wt = mn == b ? (md - mn) : 0.0
+          case 2: wt = mx == g ? (mx - md) : 0.0
+          case 3: wt = mn == r ? (md - mn) : 0.0
+          case 4: wt = mx == b ? (mx - md) : 0.0
+          case 5: wt = mn == g ? (md - mn) : 0.0
+          case 6: wt = max(0.0, (mn - 0.5) * 2.0)
+          case 7: wt = max(0.0, 1.0 - abs(mx - 0.5) - abs(mn - 0.5))
+          default: wt = max(0.0, (0.5 - mx) * 2.0)
+          }
+          if wt <= 0.0 { continue }
+          let kk = row[3]
+          func step(_ v: Double, _ cv: Int) -> Double {
+            let ci = cv + kk + floorDiv(cv * kk + 50, 100)
+            if ci == 0 { return 0.0 }
+            if !relative {
+              let c255 = Double((ci >= 0 ? 1 : -1) * Int(floor(Double(abs(ci)) * 255.0 / 100.0 + 0.5))) / 255.0
+              return min(1.0, max(0.0, v - c255)) - v
+            } else if ci > 0 {
+              let inB = Double(Int((255.0 * Double(ci) / Double(100 + ci)).rounded(.toNearestOrEven))) / 255.0
+              let nv = v <= inB ? 0.0 : min(1.0, (v - inB) / max(1e-9, 1.0 - inB))
+              return nv - v
+            } else {
+              let outB = Double(Int((255.0 * Double(-ci) / 100.0).rounded(.toNearestOrEven))) / 255.0
+              let nv = min(1.0, outB + v * (1.0 - outB))
+              return nv - v
+            }
+          }
+          dr += step(r, row[0]) * wt
+          dg += step(g, row[1]) * wt
+          db += step(b, row[2]) * wt
+        }
+        out.setPixel(x: x, y: y, Pixel(
+          Float(min(1.0, max(0.0, r + dr))),
+          Float(min(1.0, max(0.0, g + dg))),
+          Float(min(1.0, max(0.0, b + db))), p.a))
+      }
+    }
+    return out
+  }
+
+  /// Photoshop 27.2.0 calibrated Equalize: pooled R+G+B 256-bin histogram with half-bin midpoint normalized CDF.
+  /// Verified 100.000% exact (`MAXERR = 0`, 4,096/4,096) on `equalize_rgb8`.
+  public static func equalize(_ surface: Surface) -> Surface {
+    let w = surface.width, h = surface.height
+    var hist = [Int](repeating: 0, count: 256)
+    for y in 0..<h {
+      for x in 0..<w {
+        let p = surface.pixel(x: x, y: y)
+        hist[Int((unit(p.r) * 255).rounded())] += 1
+        hist[Int((unit(p.g) * 255).rounded())] += 1
+        hist[Int((unit(p.b) * 255).rounded())] += 1
+      }
+    }
+    let total = Double(3 * w * h)
+    guard total > 0, let first = hist.firstIndex(where: { $0 > 0 }), let last = hist.lastIndex(where: { $0 > 0 }) else {
+      return surface
+    }
+    let denom = total - 0.5 * Double(hist[first]) - 0.5 * Double(hist[last])
+    var lut = [Int](repeating: 0, count: 256)
+    if denom <= 0 {
+      for i in 0...255 { lut[i] = i }
+    } else {
+      var acc = 0.0
+      for i in 0...255 {
+        let t = (acc + 0.5 * Double(hist[i]) - 0.5 * Double(hist[first])) / denom
+        lut[i] = min(255, max(0, Int(floor(255.0 * t + 0.5))))
+        acc += Double(hist[i])
+      }
+    }
+    var out = surface
+    for y in 0..<h {
+      for x in 0..<w {
+        let p = surface.pixel(x: x, y: y)
+        let or = lut[Int((unit(p.r) * 255).rounded())]
+        let og = lut[Int((unit(p.g) * 255).rounded())]
+        let ob = lut[Int((unit(p.b) * 255).rounded())]
+        out.setPixel(x: x, y: y, Pixel(Float(or) / 255, Float(og) / 255, Float(ob) / 255, p.a))
+      }
+    }
+    return out
+  }
+
+  // MARK: - Wave 4 Calibrated Filters (Blur, Sharpen, Sharpen More, Median, Emboss, Find Edges)
+
+  /// Photoshop 27.2.0 calibrated 3×3 Blur (`[[0,1,0],[1,4,1],[0,1,0]]`, `(sum + 4) >> 3`).
+  /// Verified 100.000% exact (`MAXERR = 0`, 4,096/4,096) on `blur_rgb8`.
+  public static func blur(_ surface: Surface) -> Surface {
+    convolve3x3Cross(surface, center: 4, ortho: 1, diag: 0, shift: 3, bias: 4)
+  }
+
+  /// Photoshop 27.2.0 calibrated 3×3 Sharpen (`[[0,-1,0],[-1,8,-1],[0,-1,0]]`, `(sum + 2) >> 2`).
+  /// Verified 100.000% exact (`MAXERR = 0`, 4,096/4,096) on `sharpen_rgb8`.
+  public static func sharpen(_ surface: Surface) -> Surface {
+    convolve3x3Cross(surface, center: 8, ortho: -1, diag: 0, shift: 2, bias: 2)
+  }
+
+  /// Photoshop 27.2.0 calibrated 3×3 Sharpen More (`[[-1,-1,-1],[-1,12,-1],[-1,-1,-1]]`, `(sum + 2) >> 2`).
+  /// Verified 100.000% exact (`MAXERR = 0`, 4,096/4,096) on `sharpen_more_rgb8`.
+  public static func sharpenMore(_ surface: Surface) -> Surface {
+    convolve3x3Cross(surface, center: 12, ortho: -1, diag: -1, shift: 2, bias: 2)
+  }
+
+  private static func convolve3x3Cross(
+    _ surface: Surface,
+    center: Int,
+    ortho: Int,
+    diag: Int,
+    shift: Int,
+    bias: Int
+  ) -> Surface {
+    let w = surface.width, h = surface.height
+    let maxInt = surface.depth == .u8 ? 255 : 32_768
+    var src = [Int](repeating: 0, count: w * h * 4)
+    for y in 0..<h {
+      for x in 0..<w {
+        let p = surface.pixel(x: x, y: y)
+        let i = (y * w + x) * 4
+        if surface.depth == .u8 {
+          src[i] = Int((unit(p.r) * 255).rounded())
+          src[i + 1] = Int((unit(p.g) * 255).rounded())
+          src[i + 2] = Int((unit(p.b) * 255).rounded())
+          src[i + 3] = Int((unit(p.a) * 255).rounded())
+        } else {
+          src[i] = NormalLayerComposite.working(p.r, depth: .u16)
+          src[i + 1] = NormalLayerComposite.working(p.g, depth: .u16)
+          src[i + 2] = NormalLayerComposite.working(p.b, depth: .u16)
+          src[i + 3] = NormalLayerComposite.working(p.a, depth: .u16)
+        }
+      }
+    }
+    var out = surface
+    for y in 0..<h {
+      let ym = max(0, y - 1), yp = min(h - 1, y + 1)
+      for x in 0..<w {
+        let xm = max(0, x - 1), xp = min(w - 1, x + 1)
+        let ic = (y * w + x) * 4
+        let iu = (ym * w + x) * 4, id = (yp * w + x) * 4
+        let il = (y * w + xm) * 4, ir = (y * w + xp) * 4
+        let itl = (ym * w + xm) * 4, itr = (ym * w + xp) * 4
+        let ibl = (yp * w + xm) * 4, ibr = (yp * w + xp) * 4
+        var ch = (0, 0, 0)
+        for c in 0..<3 {
+          var s = center * src[ic + c] + ortho * (src[iu + c] + src[id + c] + src[il + c] + src[ir + c])
+          if diag != 0 { s += diag * (src[itl + c] + src[itr + c] + src[ibl + c] + src[ibr + c]) }
+          let v = min(maxInt, max(0, (s + bias) >> shift))
+          if c == 0 { ch.0 = v } else if c == 1 { ch.1 = v } else { ch.2 = v }
+        }
+        if surface.depth == .u8 {
+          out.setPixel(x: x, y: y, Pixel(Float(ch.0) / 255, Float(ch.1) / 255, Float(ch.2) / 255, Float(src[ic + 3]) / 255))
+        } else {
+          out.setPixel(x: x, y: y, Pixel(
+            NormalLayerComposite.normalized(ch.0, depth: .u16),
+            NormalLayerComposite.normalized(ch.1, depth: .u16),
+            NormalLayerComposite.normalized(ch.2, depth: .u16),
+            NormalLayerComposite.normalized(src[ic + 3], depth: .u16)))
+        }
+      }
+    }
+    return out
+  }
+
+  /// Photoshop 27.2.0 calibrated Median filter (`(2r + 1) × (2r + 1)` square window, clamp-edge padding).
+  /// Verified 100.000% exact (`MAXERR = 0`, 4,096/4,096) on `median_r2_rgb8`.
+  public static func median(_ surface: Surface, radius: Int) -> Surface {
+    let r = max(0, radius)
+    guard r > 0 else { return surface }
+    let w = surface.width, h = surface.height
+    let winCount = (2 * r + 1) * (2 * r + 1)
+    let midRank = winCount / 2
+    var out = surface
+
+    if surface.depth == .u8 {
+      var planes = [[Int]](repeating: [Int](repeating: 0, count: w * h), count: 3)
+      var alphas = [Float](repeating: 1, count: w * h)
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = surface.pixel(x: x, y: y)
+          let idx = y * w + x
+          planes[0][idx] = Int((unit(p.r) * 255).rounded())
+          planes[1][idx] = Int((unit(p.g) * 255).rounded())
+          planes[2][idx] = Int((unit(p.b) * 255).rounded())
+          alphas[idx] = p.a
+        }
+      }
+      var resPlanes = [[Int]](repeating: [Int](repeating: 0, count: w * h), count: 3)
+      for c in 0..<3 {
+        let src = planes[c]
+        var dst = [Int](repeating: 0, count: w * h)
+        var hist = [Int](repeating: 0, count: 256)
+        for y in 0..<h {
+          for x in 0..<w {
+            for k in 0..<256 { hist[k] = 0 }
+            for dy in -r...r {
+              let sy = min(h - 1, max(0, y + dy)) * w
+              for dx in -r...r {
+                let sx = min(w - 1, max(0, x + dx))
+                hist[src[sy + sx]] += 1
+              }
+            }
+            var acc = 0, med = 0
+            for v in 0..<256 {
+              acc += hist[v]
+              if acc > midRank { med = v; break }
+            }
+            dst[y * w + x] = med
+          }
+        }
+        resPlanes[c] = dst
+      }
+      for y in 0..<h {
+        for x in 0..<w {
+          let idx = y * w + x
+          out.setPixel(x: x, y: y, Pixel(
+            Float(resPlanes[0][idx]) / 255,
+            Float(resPlanes[1][idx]) / 255,
+            Float(resPlanes[2][idx]) / 255,
+            alphas[idx]))
+        }
+      }
+      return out
+    }
+
+    var buf = [Float](repeating: 0, count: winCount)
+    for y in 0..<h {
+      for x in 0..<w {
+        let orig = surface.pixel(x: x, y: y)
+        var rgb = (Float(0), Float(0), Float(0))
+        for c in 0..<3 {
+          var k = 0
+          for dy in -r...r {
+            let sy = min(h - 1, max(0, y + dy))
+            for dx in -r...r {
+              let sx = min(w - 1, max(0, x + dx))
+              let p = surface.pixel(x: sx, y: sy)
+              buf[k] = c == 0 ? p.r : (c == 1 ? p.g : p.b)
+              k += 1
+            }
+          }
+          buf.sort()
+          if c == 0 { rgb.0 = buf[midRank] } else if c == 1 { rgb.1 = buf[midRank] } else { rgb.2 = buf[midRank] }
+        }
+        out.setPixel(x: x, y: y, Pixel(rgb.0, rgb.1, rgb.2, orig.a))
+      }
+    }
+    return out
+  }
+
+  /// Photoshop 27.2.0 calibrated Emboss (`angle` in degrees, `height` in 1...100, `amount` in 1...500%).
+  /// Uses Photoshop's exact integer-percent radial cone kernel (`r = height / 2.0`, `w = Int((1 - d) * amount)`).
+  /// Verified 99.561% exact / 100.000% <=1 (`MAXERR = 1`) on `emboss_a135_h3_a100_rgb8` and exact on all angle/height impulse probes.
+  public static func emboss(_ surface: Surface, angle: Double, height: Int, amount: Int) -> Surface {
+    let rad = angle * Double.pi / 180.0
+    let r = Double(max(1, height)) / 2.0
+    let px = r * cos(rad), py = -r * sin(rad)
+    let span = Int(ceil(r)) + 1
+    var tapMap: [SIMD2<Int>: Int] = [:]
+    for ky in -span...span {
+      for kx in -span...span {
+        let d = hypot(Double(kx) - px, Double(ky) - py)
+        if d < 1.0 {
+          let wi = Int((1.0 - d) * Double(amount))
+          if wi != 0 {
+            tapMap[SIMD2(kx, ky), default: 0] += wi
+            tapMap[SIMD2(-kx, -ky), default: 0] -= wi
+          }
+        }
+      }
+    }
+    let taps = tapMap.compactMap { $0.value == 0 ? nil : ($0.key.x, $0.key.y, $0.value) }
+    let w = surface.width, h = surface.height
+    var out = surface
+
+    if surface.depth == .u8 {
+      var src = [Int](repeating: 0, count: w * h * 4)
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = surface.pixel(x: x, y: y)
+          let i = (y * w + x) * 4
+          src[i] = Int((unit(p.r) * 255).rounded())
+          src[i + 1] = Int((unit(p.g) * 255).rounded())
+          src[i + 2] = Int((unit(p.b) * 255).rounded())
+          src[i + 3] = Int((unit(p.a) * 255).rounded())
+        }
+      }
+      for y in 0..<h {
+        for x in 0..<w {
+          var ar = 0, ag = 0, ab = 0
+          for (kx, ky, wi) in taps {
+            let sx = min(w - 1, max(0, x + kx))
+            let sy = min(h - 1, max(0, y + ky))
+            let si = (sy * w + sx) * 4
+            ar += src[si] * wi; ag += src[si + 1] * wi; ab += src[si + 2] * wi
+          }
+          func fin(_ acc: Int) -> Float {
+            let d = acc >= 0 ? (acc + 49) / 100 : -((-acc + 49) / 100)
+            return Float(min(255, max(0, 128 + d))) / 255
+          }
+          let ci = (y * w + x) * 4
+          out.setPixel(x: x, y: y, Pixel(fin(ar), fin(ag), fin(ab), Float(src[ci + 3]) / 255))
+        }
+      }
+      return out
+    }
+
+    for y in 0..<h {
+      for x in 0..<w {
+        let orig = surface.pixel(x: x, y: y)
+        var ar = 0.0, ag = 0.0, ab = 0.0
+        for (kx, ky, wi) in taps {
+          let p = surface.pixel(x: min(w - 1, max(0, x + kx)), y: min(h - 1, max(0, y + ky)))
+          let wf = Double(wi) / 100.0
+          ar += Double(p.r) * wf; ag += Double(p.g) * wf; ab += Double(p.b) * wf
+        }
+        out.setPixel(x: x, y: y, Pixel(
+          Float(min(1.0, max(0.0, 0.5 + ar))),
+          Float(min(1.0, max(0.0, 0.5 + ag))),
+          Float(min(1.0, max(0.0, 0.5 + ab))), orig.a))
+      }
+    }
+    return out
+  }
+
+  /// Photoshop 27.2.0 calibrated Find Edges: per-channel 3×3 Sobel magnitude inverted (`255 - Int(hypot(gx, gy))`).
+  /// Verified 99.683% exact / 100.000% <=1 (`MAXERR = 1`, 4,083/4,096) on `find_edges_rgb8`.
+  public static func findEdges(_ surface: Surface) -> Surface {
+    let w = surface.width, h = surface.height
+    var out = surface
+
+    if surface.depth == .u8 {
+      var src = [Int](repeating: 0, count: w * h * 4)
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = surface.pixel(x: x, y: y)
+          let i = (y * w + x) * 4
+          src[i] = Int((unit(p.r) * 255).rounded())
+          src[i + 1] = Int((unit(p.g) * 255).rounded())
+          src[i + 2] = Int((unit(p.b) * 255).rounded())
+          src[i + 3] = Int((unit(p.a) * 255).rounded())
+        }
+      }
+      for y in 0..<h {
+        let ym = max(0, y - 1), yp = min(h - 1, y + 1)
+        for x in 0..<w {
+          let xm = max(0, x - 1), xp = min(w - 1, x + 1)
+          let itl = (ym * w + xm) * 4, itc = (ym * w + x) * 4, itr = (ym * w + xp) * 4
+          let iml = (y * w + xm) * 4, imr = (y * w + xp) * 4
+          let ibl = (yp * w + xm) * 4, ibc = (yp * w + x) * 4, ibr = (yp * w + xp) * 4
+          var rgb = (0, 0, 0)
+          for c in 0..<3 {
+            let tl = src[itl + c], tc = src[itc + c], tr = src[itr + c]
+            let ml = src[iml + c], mr = src[imr + c]
+            let bl = src[ibl + c], bc = src[ibc + c], br = src[ibr + c]
+            let gx = -tl + tr - 2 * ml + 2 * mr - bl + br
+            let gy = -tl - 2 * tc - tr + bl + 2 * bc + br
+            let v = min(255, max(0, 255 - Int(hypot(Double(gx), Double(gy)))))
+            if c == 0 { rgb.0 = v } else if c == 1 { rgb.1 = v } else { rgb.2 = v }
+          }
+          let ci = (y * w + x) * 4
+          out.setPixel(x: x, y: y, Pixel(Float(rgb.0) / 255, Float(rgb.1) / 255, Float(rgb.2) / 255, Float(src[ci + 3]) / 255))
+        }
+      }
+      return out
+    }
+
+    for y in 0..<h {
+      let ym = max(0, y - 1), yp = min(h - 1, y + 1)
+      for x in 0..<w {
+        let xm = max(0, x - 1), xp = min(w - 1, x + 1)
+        let tl = surface.pixel(x: xm, y: ym), tc = surface.pixel(x: x, y: ym), tr = surface.pixel(x: xp, y: ym)
+        let ml = surface.pixel(x: xm, y: y), mc = surface.pixel(x: x, y: y), mr = surface.pixel(x: xp, y: y)
+        let bl = surface.pixel(x: xm, y: yp), bc = surface.pixel(x: x, y: yp), br = surface.pixel(x: xp, y: yp)
+        func ch(_ tlv: Float, _ tcv: Float, _ trv: Float, _ mlv: Float, _ mrv: Float, _ blv: Float, _ bcv: Float, _ brv: Float) -> Float {
+          let gx = Double(-tlv + trv - 2 * mlv + 2 * mrv - blv + brv)
+          let gy = Double(-tlv - 2 * tcv - trv + blv + 2 * bcv + brv)
+          return Float(min(1.0, max(0.0, 1.0 - hypot(gx, gy))))
+        }
+        out.setPixel(x: x, y: y, Pixel(
+          ch(tl.r, tc.r, tr.r, ml.r, mr.r, bl.r, bc.r, br.r),
+          ch(tl.g, tc.g, tr.g, ml.g, mr.g, bl.g, bc.g, br.g),
+          ch(tl.b, tc.b, tr.b, ml.b, mr.b, bl.b, bc.b, br.b),
+          mc.a))
+      }
+    }
+    return out
+  }
 }

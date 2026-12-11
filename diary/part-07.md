@@ -1248,5 +1248,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-10 | 1060 | [114 / 119 live Photoshop 27.2.0 cases passing >= 99.0% exact (Expanded Oracle 38 / 38 = 100%)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1060) |
 | 2026-12-10 | 1061 | [Photoshop 2026 Window & Dialog Parity Overhaul + Auto-Clipboard New Document Window](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1061) |
 | 2026-12-10 | 1062 | [119 / 119 (100.0%) Live Photoshop 27.2.0 Pixel-Oracle Parity — Final 5 Deltas Closed](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1062) |
+| 2026-12-11 | 1063 | [Wave 4 Live Photoshop 27.2.0 Core Adjustments & Filters Oracle (142 / 143 = 99.3%, 133 / 143 Bit-Exact)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1063) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

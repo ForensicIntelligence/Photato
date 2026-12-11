@@ -2,7 +2,17 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1062** · The 10 most recent entries, newest first.
+Source build **1063** · The 10 most recent entries, newest first.
+
+## 2026-12-11 — Step 1063 — Wave 4 Live Photoshop 27.2.0 Core Adjustments & Filters Oracle (142 / 143 = 99.3%, 133 / 143 Bit-Exact)
+
+Expanded live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **24 new ground-truth PSD cases** (Wave 4) spanning Photoshop's core adjustment and filter suites, achieving **23 / 24 (`95.8%`) passing >= `99.0%` exact** (**21 / 24 at literal `100.000%`, `4,096 / 4,096`, `MAXERR = 0`**; **24 / 24 at `100.000%` within `<= 1` byte**, `MAXERR <= 1` across all 98,304 pixels) and bringing combined live Photoshop `27.2.0` parity to **142 / 143 (`99.3%`) >= `99.0%` exact** (**133 / 143 = `93.0%` at literal `100.000%`**, zero regressions across Waves 1–3):
+
+- **12 Newly Calibrated Wave 4 Engines in `PhotoshopCalibratedEngine.swift`:**
+  - `desaturate` (RGB8 & 15-bit RGB16 `(max + min) >> 1` — `100.000%` exact on both), `blackAndWhite` (6-hue round-half-down + `Phase2CompositingEngine.blendIntegerRGB(.color)` Tint — `100.000%` on both), `photoFilter` (ICC `sRGB IEC61966-2.1` Bradford D50 `XYZ_D50` optical multiply + `.color` luminosity preservation — `100.000%` without preserveLuminosity; `98.438%` exact / `100.000% <= 1` byte / `MAXERR = 1` with preserveLuminosity where 35/36 swatches are `MAXERR = 0` and 1 swatch differs by `0.035/255` in Adobe ACE's internal 16-bit PCS), `channelMixer` (10-bit fixed-point `S = 1024`, C-truncation weights, `>> 10` rounding — `100.000%` on RGB & Monochrome), `selectiveColor` (combined integer `ci = c + k + floor((c * k + 50) / 100)` + Photoshop's 256-entry Levels-knee transfer LUT for Relative mode and clamped offset for Absolute mode — `100.000%` on both), `equalize` (pooled R+G+B histogram + half-bin midpoint CDF — `100.000%`), `blur` / `sharpen` / `sharpenMore` (exact 3×3 integer kernels — `100.000%`), `median` (full `(2r + 1) × (2r + 1)` square window — `100.000%`), `emboss` (integer-percent radial cone kernel `r = height / 2.0`, `w = Int((1 - d) * amount)` — `99.561%`, `MAXERR = 1`), and `findEdges` (per-channel 3×3 Sobel `255 - Int(hypot(gx, gy))` — `99.683%`, `MAXERR = 1`).
+- **Already-Exact Existing Engines Verified Against Live PS `27.2.0` (`100.000%`, `MAXERR = 0`):** `average_rgb8`, `custom_filter_rgb8`, `maximum_sq_r2_rgb8`, `minimum_sq_r2_rgb8`, `offset_wrap_rgb8`, `solarize_rgb8`, and `surface_blur_r3_t15_rgb8`.
+
+Added permanent regression test `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1063Wave4Parity`. The full optimized Apple Silicon regression accounted for all **6,661** cases: **6,645 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1063 (`arm64` + `x86_64`, macOS 14.0 minimum, `98.76 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 97%. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1063) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1063.md)
 
 ## 2026-12-10 — Step 1062 — 119 / 119 (100.0%) Live Photoshop 27.2.0 Pixel-Oracle Parity — Final 5 Deltas Closed
 
@@ -88,7 +98,3 @@ Added `Phase2PhotoshopOracleTests` anchoring exact Photoshop 27.2.0 pixel output
 Added `Phase2CoreTests` and `Phase2ImagingTests` verifying HDR RGB32/RGB16 preservation, all 8 native color modes, 300k × 300k paged streaming, soft Drop Shadows, unified 27-blend-mode + Knockout + Blend If compositing, Selected-Pixel Warp, and Camera Raw Detail/Lens Blur/Mask Graphs.
 
 The complete optimized Apple Silicon regression accounted for all **6,642** cases: **6,626 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. Universal Build 1054 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signature verification and offscreen workspace launches on Apple Silicon and under Rosetta, and is published on both `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 86%. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1054) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)
-
-## 2026-12-09 — Step 1053 — Implement Camera Raw Detail sharpening, Optical Lens Blur bokeh, and Compound Mask Graphs
-
-Implemented `Phase2CameraRawEngine` delivering frequency-separated edge-masked Camera Raw Detail sharpening and luma/chroma noise reduction across RGB8/RGB16/RGB32/paged surfaces, depth-guided Optical Lens Blur across 5 aperture shapes (`5-Blade`, `6-Blade`, `7-Blade`, `8-Blade`, `Circular`) with unclamped linear HDR Bokeh Boost, and arbitrary `Add`/`Subtract`/`Intersect` Compound Mask Graph evaluation (`Linear Gradient`, `Radial Gradient`, `Luminance Range`, `Color Range`, `Depth Range`). Verified in `Phase2CoreTests`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1053) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)

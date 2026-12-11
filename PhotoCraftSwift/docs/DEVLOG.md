@@ -1420,7 +1420,20 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1060 | 2026-12-10 | [114 / 119 live Photoshop 27.2.0 cases passing >= 99.0% exact (Expanded Oracle 38 / 38 = 100%)](#dev-step-1060) |
 | 1061 | 2026-12-10 | [Photoshop 2026 Window & Dialog Parity Overhaul + Auto-Clipboard New Document Window](#dev-step-1061) |
 | 1062 | 2026-12-10 | [119 / 119 (100.0%) Live Photoshop 27.2.0 Pixel-Oracle Parity — Final 5 Deltas Closed](#dev-step-1062) |
+| 1063 | 2026-12-11 | [Wave 4 Live Photoshop 27.2.0 Core Adjustments & Filters Oracle (142 / 143 = 99.3%, 133 / 143 Bit-Exact)](#dev-step-1063) |
 <!-- history-index:end -->
+
+<a id="dev-step-1063"></a>
+
+## 2026-12-11 — Step 1063 — Wave 4 Live Photoshop 27.2.0 Core Adjustments & Filters Oracle (142 / 143 = 99.3%, 133 / 143 Bit-Exact)
+
+Expanded live **Adobe Photoshop 2026 (`27.2.0`)** pixel-oracle coverage by **+24 newly captured ground-truth PSDs (Wave 4)** across Photoshop's core adjustment and filter suites (`Desaturate`, `Black & White`, `Photo Filter`, `Channel Mixer`, `Selective Color`, `Equalize`, `Blur`, `Sharpen`, `Sharpen More`, `Average`, `Median`, `Maximum`, `Minimum`, `Surface Blur`, `Offset`, `Solarize`, `Emboss`, `Find Edges`, `Custom Filter`). Implemented 12 newly calibrated engines in `PhotoshopCalibratedEngine.swift` with zero regressions across Waves 1–3 (`119 / 119`), lifting combined live Photoshop `27.2.0` parity to **142 / 143 (`99.3%`) passing `>= 99.0%` exact** (**133 / 143 = `93.0%` at literal `100.000%` exact**):
+
+- **21 / 24 Wave 4 cases at literal `100.000%` (`4,096 / 4,096`, `MAXERR = 0`):** 8 natively `100.000%` (`average_rgb8`, `blackwhite_default_rgb8`, `custom_filter_rgb8`, `maximum_sq_r2_rgb8`, `minimum_sq_r2_rgb8`, `offset_wrap_rgb8`, `solarize_rgb8`, `surface_blur_r3_t15_rgb8`) plus 13 newly calibrated (`desaturate_rgb8/16` via `(max + min) >> 1` on RGB8 and 15-bit RGB16; `blackwhite_tint_rgb8` via 6-hue gray + Photoshop integer `Color` blend; `photofilter_cooling80_nopres_rgb8` via ICC `sRGB IEC61966-2.1` Bradford D50 `XYZ_D50` optical multiply; `channelmixer_rgb8/mono` via 10-bit fixed-point `S = 1024` C-truncation weights; `selectivecolor_rel/abs_rgb8` via exact combined integer percent `ci = c + k + floor((c * k + 50) / 100)` and Photoshop's 256-entry Levels-knee transfer LUT `inBlack = round(255 * ci / (100 + ci))`; `equalize_rgb8` via pooled R+G+B midpoint CDF; `blur_rgb8`, `sharpen_rgb8`, `sharpen_more_rgb8` integer 3×3 kernels; `median_r2_rgb8` `(2r + 1) × (2r + 1)` square window).
+- **2 / 24 passing `>= 99.5%` (`MAXERR = 1`, `100.000%` within `<= 1` byte):** `find_edges_rgb8` **`99.683%`** (`4,083 / 4,096`, per-channel 3×3 Sobel `255 - Int(hypot(gx, gy))`) and `emboss_a135_h3_a100_rgb8` **`99.561%`** (`4,078 / 4,096`, integer-percent radial cone kernel `r = height / 2.0`, `w = Int((1 - d) * amount)`).
+- **1 / 24 open at `98.438%` (`4,032 / 4,096`, `100.000% <= 1` byte, `MAXERR = 1`):** `photofilter_warming85_rgb8` matches 35 / 36 chart swatches at `MAXERR = 0`; the 1 remaining swatch `(102, 71, 153)` sits at `G = 62.4936` in both ICC `XYZ_D50` and ColorSync vs `62.5292` in Adobe ACE's internal PCS (`0.035 / 255` difference crossing `.5`).
+
+Added permanent regression test `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1063Wave4Parity`. The full optimized Apple Silicon regression ran all **6,661** cases: **6,645 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1063 (`arm64` + `x86_64`, macOS 14.0 minimum, `98.76 MiB`) passed strict ad-hoc signing, `check-universal-download.py`, and offscreen `--snapshot` launches on both architectures and is published to `development` and `main`. [Qualification](SOURCE_PUBLICATION_1063.md)
 
 <a id="dev-step-1062"></a>
 

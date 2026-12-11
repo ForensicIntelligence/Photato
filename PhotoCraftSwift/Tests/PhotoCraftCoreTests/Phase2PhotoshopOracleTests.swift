@@ -512,4 +512,107 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
       XCTAssertEqual(Int((ars.pixel(x: 32, y: 50).a * 255).rounded()), 0)
     } else { XCTFail("Expected raster layer after Arc warp") }
   }
+
+  /// Build 1063 — Wave 4 Live Adobe Photoshop 27.2.0 pixel-oracle parity assertions across all 12 newly calibrated
+  /// adjustments & filters (Desaturate RGB8/RGB16, Black & White + Color-blend Tint, Photo Filter XYZ_D50 + Color-blend
+  /// Preserve Luminosity, Channel Mixer RGB/Monochrome 10-bit fixed-point, Selective Color Relative Levels-knee & Absolute,
+  /// Equalize pooled-RGB midpoint CDF, Blur/Sharpen/Sharpen More kernels, Median square, Emboss cone kernel, Find Edges Sobel).
+  func testPhotoshop27_2_0Build1063Wave4Parity() throws {
+    // Helper: 8-bit integer RGB tuple
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+
+    // 1. Desaturate RGB8 & RGB16: exact floor((max + min) >> 1)
+    var s8 = try Surface(width: 2, height: 1, depth: .u8, fill: .clear)
+    s8.setPixel(x: 0, y: 0, Pixel(240.0 / 255, 60.0 / 255, 41.0 / 255, 1)) // (240+41)>>1 = 140 (NOT rounded 141!)
+    s8.setPixel(x: 1, y: 0, Pixel(30.0 / 255, 200.0 / 255, 221.0 / 255, 1)) // (221+30)>>1 = 125
+    let d8 = PhotoshopCalibratedEngine.desaturate(s8)
+    XCTAssertEqual(rgb8(d8, 0, 0), [140, 140, 140])
+    XCTAssertEqual(rgb8(d8, 1, 0), [125, 125, 125])
+
+    var s16 = try Surface(width: 1, height: 1, depth: .u16, fill: .clear)
+    s16.setPixel(x: 0, y: 0, Pixel(
+      NormalLayerComposite.normalized(30_001, depth: .u16),
+      NormalLayerComposite.normalized(10_000, depth: .u16),
+      NormalLayerComposite.normalized(5_000, depth: .u16), 1))
+    let d16 = PhotoshopCalibratedEngine.desaturate(s16)
+    XCTAssertEqual(NormalLayerComposite.working(d16.pixel(x: 0, y: 0).r, depth: .u16), 17_500)
+
+    // 2. Black & White (default + Color-blend Tint)
+    var bw = ClassicAdjustment(.blackWhite)
+    bw.weights = [60, 80, 20, 50, 10, 90]
+    bw.tint = Pixel(225.0 / 255, 211.0 / 255, 179.0 / 255, 1)
+    var bwIn = try Surface(width: 1, height: 1, depth: .u8, fill: Pixel(128.0 / 255, 128.0 / 255, 128.0 / 255, 1))
+    let bwOut = try PhotoshopCalibratedEngine.blackAndWhite(bwIn, bw)
+    // Exact Photoshop Color blend of (225,211,179) onto (128,128,128): luma(225,211,179)=212, delta=-84 -> (141,127,95)
+    XCTAssertEqual(rgb8(bwOut, 0, 0), [141, 127, 95])
+
+    // 3. Photo Filter (Cooling 80 d=50 nopres + Warming 85 d=25 preserveLuma=true)
+    var pfC = ClassicAdjustment(.photoFilter)
+    pfC.color = Pixel(0, 109.0 / 255, 1, 1); pfC.density = 50; pfC.preserveLuminosity = false
+    bwIn.setPixel(x: 0, y: 0, Pixel(240.0 / 255, 60.0 / 255, 40.0 / 255, 1))
+    let pfCOut = try PhotoshopCalibratedEngine.photoFilter(bwIn, pfC)
+    XCTAssertEqual(rgb8(pfCOut, 0, 0), [192, 38, 47])
+
+    var pfW = ClassicAdjustment(.photoFilter)
+    pfW.color = Pixel(236.0 / 255, 138.0 / 255, 0, 1); pfW.density = 25; pfW.preserveLuminosity = true
+    bwIn.setPixel(x: 0, y: 0, Pixel(0, 0, 1, 1))
+    let pfWOut = try PhotoshopCalibratedEngine.photoFilter(bwIn, pfW)
+    XCTAssertEqual(rgb8(pfWOut, 0, 0), [38, 1, 151])
+
+    // 4. Channel Mixer (10-bit C-truncation fixed-point RGB & Monochrome)
+    var cm = ClassicAdjustment(.channelMixer)
+    cm.matrix = [[110, -10, 5, 2], [-5, 105, 5, -3], [5, -10, 115, 0]]; cm.monochrome = false
+    bwIn.setPixel(x: 0, y: 0, Pixel(128.0 / 255, 128.0 / 255, 128.0 / 255, 1))
+    XCTAssertEqual(rgb8(try PhotoshopCalibratedEngine.channelMixer(bwIn, cm), 0, 0), [139, 127, 141])
+    var cmMono = ClassicAdjustment(.channelMixer)
+    cmMono.matrix = [[40, 45, 15, 5], [0, 100, 0, 0], [0, 0, 100, 0]]; cmMono.monochrome = true
+    XCTAssertEqual(rgb8(try PhotoshopCalibratedEngine.channelMixer(bwIn, cmMono), 0, 0), [140, 140, 140])
+
+    // 5. Selective Color (Relative Levels-knee & Absolute — exact live PS 27.2.0 ground truth!)
+    var scRel = ClassicAdjustment(.selectiveColor); scRel.relative = true
+    scRel.adjustments = Array(repeating: [0, 0, 0, 0], count: 9)
+    scRel.adjustments[0] = [-30, 20, 15, 10]
+    scRel.adjustments[3] = [25, -15, -20, 5]
+    scRel.adjustments[7] = [10, -5, 15, -10]
+    var scAbs = scRel; scAbs.relative = false
+    var scSurf = try Surface(width: 3, height: 1, depth: .u8, fill: .clear)
+    scSurf.setPixel(x: 0, y: 0, Pixel(128.0 / 255, 128.0 / 255, 128.0 / 255, 1))
+    scSurf.setPixel(x: 1, y: 0, Pixel(119.0 / 255, 136.0 / 255, 68.0 / 255, 1))
+    scSurf.setPixel(x: 2, y: 0, Pixel(30.0 / 255, 200.0 / 255, 220.0 / 255, 1))
+    let scRelOut = try PhotoshopCalibratedEngine.selectiveColor(scSurf, scRel)
+    let scAbsOut = try PhotoshopCalibratedEngine.selectiveColor(scSurf, scAbs)
+    XCTAssertEqual(rgb8(scRelOut, 0, 0), [129, 146, 123])
+    XCTAssertEqual(rgb8(scRelOut, 1, 0), [120, 148, 62])
+    XCTAssertEqual(rgb8(scRelOut, 2, 0), [11, 206, 224])
+    XCTAssertEqual(rgb8(scAbsOut, 0, 0), [131, 164, 118])
+    XCTAssertEqual(rgb8(scAbsOut, 2, 0), [11, 228, 241])
+
+    // 6. Equalize (pooled R+G+B midpoint CDF)
+    var eqSurf = try Surface(width: 2, height: 1, depth: .u8, fill: .clear)
+    eqSurf.setPixel(x: 0, y: 0, Pixel(60.0 / 255, 60.0 / 255, 60.0 / 255, 1))
+    eqSurf.setPixel(x: 1, y: 0, Pixel(180.0 / 255, 180.0 / 255, 180.0 / 255, 1))
+    let eqOut = PhotoshopCalibratedEngine.equalize(eqSurf)
+    XCTAssertEqual(rgb8(eqOut, 0, 0), [0, 0, 0])
+    XCTAssertEqual(rgb8(eqOut, 1, 0), [255, 255, 255])
+
+    // 7. Blur, Sharpen, Sharpen More, Median (5x5 square), Emboss (cone kernel), Find Edges (Sobel) on 5x5 impulse
+    var imp = try Surface(width: 5, height: 5, depth: .u8, fill: Pixel(128.0 / 255, 128.0 / 255, 128.0 / 255, 1))
+    imp.setPixel(x: 2, y: 2, Pixel(1, 1, 1, 1))
+    XCTAssertEqual(rgb8(PhotoshopCalibratedEngine.blur(imp), 2, 2), [192, 192, 192])
+    XCTAssertEqual(rgb8(PhotoshopCalibratedEngine.blur(imp), 2, 1), [144, 144, 144])
+    XCTAssertEqual(rgb8(PhotoshopCalibratedEngine.sharpen(imp), 2, 1), [96, 96, 96])
+    XCTAssertEqual(rgb8(PhotoshopCalibratedEngine.sharpenMore(imp), 1, 1), [96, 96, 96])
+    XCTAssertEqual(rgb8(PhotoshopCalibratedEngine.median(imp, radius: 2), 2, 2), [128, 128, 128])
+    let emb = PhotoshopCalibratedEngine.emboss(imp, angle: 135, height: 3, amount: 100)
+    XCTAssertEqual(rgb8(emb, 1, 1), [12, 12, 12])
+    XCTAssertEqual(rgb8(emb, 3, 3), [244, 244, 244])
+    XCTAssertEqual(rgb8(emb, 0, 1), [122, 122, 122])
+    let fnd = PhotoshopCalibratedEngine.findEdges(imp)
+    XCTAssertEqual(rgb8(fnd, 2, 2), [255, 255, 255])
+    XCTAssertEqual(rgb8(fnd, 2, 1), [1, 1, 1])
+    XCTAssertEqual(rgb8(fnd, 1, 1), [76, 76, 76])
+  }
 }
