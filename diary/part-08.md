@@ -1,35 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)
 
-## 2026-11-21 — Step 690 — Bound rotated Pattern Overlay viewports
-
-Rotated and nonperiodic Pattern Overlay renders in bounded document viewports on canvases up to 300,000 × 300,000.
-
-At actual size, overlapping panned views matched at 8-, 16-, and 32-bit depth. A 31° pattern at 56% matched the ordinary renderer at actual size, at fractional zoom and above the direct in-memory patch limit. The native canvas and all three local PNG viewport routes produced identical PNGs in the tested RGB8 composite, channel and proof views. Eighteen samples from the saved Adobe Photoshop PSD also matched.
-
-453 of 456 selected tests passed in Apple Silicon Debug, optimized Apple Silicon, and optimized Intel under Rosetta. The same three failures reproduced the build 689 assertions. Both signed macOS 14+ preview slices launched offscreen. Fit-to-window on very large nonperiodic canvases still uses full rendering. The bounded route has a source budget of 16,777,216 pixels and an output budget of 4,194,304 pixels. Photoshop’s document-count query timed out, so direct comparison of live zoom presentation remains open.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-690) · [Details](../PhotoCraftSwift/docs/PATTERN_VIEWPORT_690.md).
-
-## 2026-11-21 — Step 689 — Preview opaque Pattern Overlay on large canvases
-
-The native editor and local API preview supported opaque Pattern Overlay on canvases up to 300,000 × 300,000.
-
-Fit uses the area covered by each screen pixel. At 100% the preview reads the same samples as a full render. Painted pixels, aligned pixel masks and translated raster layers remain visible. Tests also checked isolated RGB channels, soft proofing, native Brush and Undo, and a 2,048 × 2,048 PNG from the local API.
-
-451 of 454 selected tests passed in each of Apple Silicon Debug, optimized Apple Silicon, and optimized Intel under Rosetta. Three inherited failures reproduced build 688’s assertions. Both signed macOS 14+ preview slices launched offscreen. The preview requires supported axis-aligned pattern periods and bounded local changes. Other angles and nonperiodic scales still use ordinary rendering. Full-resolution export has its own capacity limits. Photoshop’s document-count query timed out, so live zoom and preview equivalence remain unverified.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-689) · [Details](../PhotoCraftSwift/docs/OPAQUE_PATTERN_PREVIEW_689.md).
-
-## 2026-11-21 — Step 688 — Render Pattern Overlay on large canvases
-
-Basic RGB Pattern Overlay can be edited and previewed on sparse canvases up to 300,000 × 300,000.
-
-Across RGB8, RGB16 and RGB32, a 30 × 30 crop that crossed tile boundaries matched the small-canvas control byte for byte. The test covered linked and document-relative placement, partial layer coverage, a pixel mask, and a translucent backdrop. The largest PSB reopened through the native file-backed reader and preserved the style and all 3,600 crop bytes. A 6,000 × 2,000 PSB was byte-identical across the three builds. The loopback API applied and patched the overlay on a maximum-size document and transferred an editable 4,096 × 4,096 PSB.
-
-448 of 451 selected tests passed in Apple Silicon Debug, optimized Apple Silicon, and optimized Intel under Rosetta. Three failures repeated with the same assertions as build 687. Both signed macOS 14+ preview slices launched offscreen. Dense full-canvas output, mixed spatial effects and maximum-size HTTP PSB transfers remain open. Photoshop 2026 reported version 27.2.0. Its document and JavaScript commands timed out, so live pixel and reopen comparisons remain open.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-688) · [Details](../PhotoCraftSwift/docs/LARGE_PATTERN_OVERLAY_688.md).
-
 ## 2026-11-20 — Step 687 — Keep Pattern Overlay editable in PSD and PSB
 
 Photato now opens and saves supported Photoshop Pattern Overlays as editable layer effects with embedded tiles.
@@ -1509,11 +1479,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1066 -->
+<!-- current-status-step:1067 -->
 
-Build 1066 is published on `main` and `development` with **6,648 passed, 0 failed, and 16 skipped** across all 6,664 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.62 MiB`) preview archive. Expands live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **24 new deterministic Layer Styles & Blending Options PSDs (Wave 6)** — jumping from `1 / 24` (`4.2%`) baseline to **22 / 24 (`91.7%`) >= `99.0%` exact on BOTH whole output AND affected region** (**21 / 24 literal `100.000%`**, **24 / 24 at `100.000% <= 1` byte**) and lifting combined Waves 1–6 live Photoshop `27.2.0` parity to **184 / 191 (`96.3%`) >= `99.0%` exact** (**166 / 191 = `86.9%` bit-exact**, **187 / 191 = `97.9%` at `100.000% <= 1` byte**, zero regressions across Waves 1–5).
+Build 1067 is published on `main` and `development` with **6,649 passed, 0 failed, and 16 skipped** across all 6,665 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `98.93 MiB`) preview archive. Expands live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **18 new deterministic Extended Layer Styles & RGB16 PSDs (Wave 6b)** — achieving **8 / 18 >= `99.0%` exact on BOTH whole AND affected** (**7 / 18 literal `100.000%`**, **16 / 18 at `100.000% <= 1` step** including ALL 6/6 RGB16 styles & ALL 4 Smooth Bevel variants) and lifting combined Waves 1–6b live Photoshop `27.2.0` coverage to **192 / 209 (`91.9%`) >= `99.0%` exact** (**173 / 209 = `82.8%` bit-exact**, **203 / 209 = `97.1%` at `100.000% <= 1` step**, zero Wave 6 regressions).
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1066) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1066.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1067) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1067.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1532,5 +1502,31 @@ The maintainer then made several decisions that continue to govern development:
 - Follow the current seven-pass order: **major quick wins, major still needed, minor quick wins, minor still needed, major cleanup, minor cleanup, final settings/checks**. UI, menus, shortcuts, APIs and focused tests stay with each delivered function. Full original acceptance still governs package closure.
 
 These decisions were made at different points. The dated account below preserves those changes instead of rewriting the past as though the final requirements existed from day one.
+
+## 7 October 2026
+
+### Establishing the native application
+
+The first audit inventoried 24 Rust crates and 626 unique source menu identifiers. The Swift project separated the editing model, imaging and PSD support, optional AI, and native application. Early implementation covered sparse raster storage, blending, documents, commands and history, basic tools, native storage, and a deliberately limited PSD reader and writer. The initial milestone recorded 40 passing tests and a universal build targeting macOS 14. It also recorded repairs to canvas redraw, preview tone mapping, imported-file protection, gesture history, and signing affected by Desktop synchronization. The initial sequence was later expanded retrospectively; it is not a recovered edit-by-edit transcript. [Initial source audit and port](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-001)
+
+A professional-workflow plan distinguished source parity from Photoshop parity. Inspection of the source corrected several earlier descriptions of supposedly missing Rust functionality, so those implementations remained part of the porting obligation. Inspection of the running Photoshop interface then guided a native workspace with grouped tools, document tabs, options, layers, adjustments, rulers and scrollers. Unsupported tools stayed visibly unavailable. [Workflow plan](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-002), [first workspace](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-003)
+
+### Correcting the AI policy
+
+An early platform policy excluded Image Playground where it would use cloud computation. At the maintainer's request, that exclusion was removed and Private Cloud Compute was re-enabled subject to Apple's actual availability checks. The UI was changed so cloud-generated results would not be described as on-device. Local prompt refinement remained a separate capability. At that checkpoint the services were unavailable or still preparing on the test machine; live generation was not claimed. [Private Cloud Compute change](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-004)
+
+### Geometry, selections, masks and editable documents
+
+The port gained Free Transform, image and canvas sizing, resolution handling, resampling and undoable whole-canvas geometry. Selections expanded to coverage masks, ellipses, freehand and polygon tools, combinations, inversion and feathering. Direct pixel-mask editing, independent mask transforms, density, feather, enable/link state and PSD mask interchange followed. Independent Photoshop files exposed ordering and mask details that native round trips could not reveal. [Geometry](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-005), [selection coverage](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-006), [independent masks](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-007)
+
+PSD support expanded to compressed channels and higher bit depths. Photoshop comparisons revealed that float PSD samples require linear-light handling, leading to corrections in storage and composition. Layer groups, clipping, editable paths and vector masks followed. Further work covered editable solid fills, edge feathering, mask commands, the clipboard and more compact native raster archives. The entries preserve measured residual errors rather than calling the whole format equivalent. [High-depth PSD](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-009), [groups](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-010), [paths and vectors](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-011), [solid fills](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-012), [mask and clipboard sequence](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-015), [archive changes](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-018)
+
+### Attribution, support and the Photato name
+
+Open-source attribution, bundled licenses and optional project/support links were introduced first. The App Store requirement then changed the support design: external donation destinations were replaced with StoreKit consumable tips, the external funding template was removed, and legacy donation metadata was ignored. Simulated StoreKit tests covered purchase and transaction recovery paths, while production registration, prices and release qualification remained open. The application was renamed Photato without removing upstream PhotoCraft credit or silently renaming every internal module. [Fork and attribution](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-008), [tips and removals](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-013), [Photato branding](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-014)
+
+### Adjustments and independent references
+
+The adjustment sequence added manual Levels, histograms and automatic correction, Curves, Hue/Saturation, Desaturate and Color Balance. The work included editable adjustment layers, destructive preview/apply paths, masks, history and PSD records. External Photoshop-produced fixtures exposed Hue/Saturation and Colorize differences that required corrections. The diary keeps source-algorithm agreement separate from Photoshop-output agreement. [Levels](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-019), [histograms](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-020), [Curves](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-021), [Hue/Saturation](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-022), [Color Balance](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-023), [reference-driven correction](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-024)
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)

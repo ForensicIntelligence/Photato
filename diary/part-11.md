@@ -1,25 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-12.md) · [Next page](part-10.md)
 
-## 2026-12-09 — Step 1032 — Implement Edit Search palette, Check Spelling, Toolbar customization, and Preset Manager
-
-Added 6 pending Edit and Preset commands: `Edit > Search` (`Cmd+F`) live command/layer search palette, `Edit > Check Spelling…` (`NSSpellChecker` with atomic Undo replacement), `Edit > Toolbar…` customization, and `Edit > Presets > Preset Manager…`, `Migrate Presets`, and JSON `Export/Import Presets`. Verified in `Wave45WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1032) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
-
-## 2026-12-09 — Step 1031 — Implement unified 16-tab Photato Settings window and persistent preference store
-
-Added all 16 pending preference commands across `Photato > Settings…` (`Interface`, `Workspace`, `Tools`, `History`, `Export`, `Performance`, `Scratch Disks`, `Cursors`, `Transparency & Gamut`, `Units & Rulers`, `Guides, Grid & Slices`, `Plugins`, `Type`, `Enhanced Controls`, `AI Integrations`, and `Raw Defaults`) backed by persistent `PhotatoSettingsStore`, multi-tab `PhotatoSettingsView`, and `settings.configure` API. Verified in `Wave45WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1031) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
-
-## 2026-12-09 — Step 1030 — Implement Image Analysis measurement scale, quantitative logging, Ruler/Count tools, and Scale Markers
-
-Added all 6 pending `Image > Analysis` commands: `Set Measurement Scale` (Default/Custom), `Select Data Points`, `Record Measurements` (`Shift+Cmd+M` computing area, perimeter, gray stats, count, and integrated density into Measurement Log with CSV export), `Ruler Tool`, `Count Tool`, and `Place Scale Marker…`, plus `analysis.measure` and `analysis.scaleMarker` APIs. Verified in `Wave45ImagingTests` and `Wave45WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1030) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
-
-## 2026-12-09 — Step 1029 — Implement all 11 Video Layer frame, footage, restore, reload, and rasterize commands
-
-Added all 11 pending Video Layer commands across sparse and sampled `VideoFrames`: `Insert Blank Frame`, `Duplicate Frame`, `Delete Frame`, `Replace Footage…`, `Interpret Footage…` (1–240 fps), `Show Altered Video`, `Restore Frame`, `Restore All Frames`, `Reload Frame`, and Video Layer `Rasterize` (`Layer > Video Layers > Rasterize` and `Layer > Rasterize > Video`), plus `video.frameOp` API. Verified with Undo/Redo in `Wave45CoreTests` and `Wave45WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1029) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
-
-## 2026-12-09 — Step 1028 — Implement Type Work Path, Convert to Shape, Missing Font resolution, Lorem Ipsum, and Default Type Styles
-
-Added 8 pending Typography commands: `Type > Create Work Path` and `Type > Convert to Shape` (CoreText `CTFontCreatePathForGlyph` outline extraction), `Update All Text Layers`, `Manage/Replace All Missing Fonts`, `Paste Lorem Ipsum`, and `Load/Save Default Type Styles`, plus 5 Photato `/v1` APIs. Verified with Undo/Redo in `Wave45ImagingTests` and `Wave45WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1028) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
-
 ## 2026-12-09 — Step 1027 — Implement Type Anti-Alias modes, Font Preview Size, and Language Options
 
 Added 15 pending Typography commands: all 7 `Type > Anti-Alias` modes wired onto `TextTypography.antialiasMode` (`type.antiAlias`), `Type > Font Preview Size` (`None` through `Huge`), and `Type > Language Options` (`Default Features`, `East Asian Features`, `Middle Eastern Features`, `Middle Eastern & South Asian Composer`). Verified in `Wave45ImagingTests` and `Wave45WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1027) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
@@ -1417,5 +1397,41 @@ The Xcode Debug build and 13 focused tests passed. Of 745 selected optimized tes
 **Development progress.** 24d 9h 25m 58s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
 
 [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-900) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_900.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-29 — Step 899 — Customize application menu visibility and colors
+
+Edit › Menus can hide or color application commands. Save named menu sets and switch back to Defaults to restore their initial visibility. Hidden commands still accept their assigned shortcuts. Show All Menu Items brings back hidden commands for one opening.
+
+An isolated run used a hidden Zoom In shortcut, then selected Zoom In from Show All Menu Items. The ordinary View menu hid it again after the popup closed. Panel menu appearance and capture of menu sets in saved workspaces remain open.
+
+The Xcode Debug build and 36 focused tests passed. All 721 optimized tests passed on Apple Silicon and translated Intel, including 125 selected recent checks on each architecture. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `c20f02e3a21059475a75135ebda5c6965041fb99ef60e8ac51323ed6530fa072`.
+
+**Development progress.** 24d 8h 30m 57s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-899) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_899.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-29 — Step 898 — Customize Layers and Channels panel shortcuts
+
+The Panel Menus category in Edit › Keyboard Shortcuts covers 28 implemented commands in Layers and Channels. New Layer and other commands shared with the application menu use one assignment. The Channels shortcuts act on the active document, including when the Channels panel is hidden.
+
+The native test exercised a custom New Channel shortcut and observed one alpha channel. The API lists the shared assignment IDs and rejects conflicting entries in one update. Other panel menus, Neural Filters shortcuts, and menu visibility settings remain open.
+
+The Xcode Debug build and 32 focused tests passed. All 714 selected optimized tests passed on Apple Silicon and translated Intel, including 118 recent tests on each architecture. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `4ac9d6e6668a88be46a09bd392ccb85e1523cbcceed13e6228e358ce8c3d4135`.
+
+**Development progress.** 24d 7h 18m 43s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-898) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_898.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
+
+## 2026-11-29 — Step 897 — Customize shortcuts inside Select and Mask and Content-Aware Fill
+
+The Taskspaces category in Edit › Keyboard Shortcuts covers available commands in Select and Mask and Content-Aware Fill. Each workspace has its own bindings. The focused canvas uses the active shortcut set and restores the original preview when the hold key is released.
+
+The live test assigned K to Refine Edge in Select and Mask and to Lasso in Content-Aware Fill. Both commands worked from their own canvas. The authenticated Photato API uses the same validated sets and leaves document history intact. Panel Menus and Neural Filters shortcuts remain open.
+
+The Xcode Debug build and nine focused tests passed. All 708 selected optimized tests passed on each architecture, including 112 recent tests. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `14b199fa21b2a7d4e1b6bd26c6ba2ccdd680e7347fb074a5076ff9c421156dea`.
+
+**Development progress.** 24d 6h 15m 33s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-897) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_897.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-12.md) · [Next page](part-10.md)

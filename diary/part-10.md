@@ -1,41 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-11.md) · [Next page](part-09.md)
 
-## 2026-11-29 — Step 899 — Customize application menu visibility and colors
-
-Edit › Menus can hide or color application commands. Save named menu sets and switch back to Defaults to restore their initial visibility. Hidden commands still accept their assigned shortcuts. Show All Menu Items brings back hidden commands for one opening.
-
-An isolated run used a hidden Zoom In shortcut, then selected Zoom In from Show All Menu Items. The ordinary View menu hid it again after the popup closed. Panel menu appearance and capture of menu sets in saved workspaces remain open.
-
-The Xcode Debug build and 36 focused tests passed. All 721 optimized tests passed on Apple Silicon and translated Intel, including 125 selected recent checks on each architecture. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `c20f02e3a21059475a75135ebda5c6965041fb99ef60e8ac51323ed6530fa072`.
-
-**Development progress.** 24d 8h 30m 57s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-899) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_899.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-29 — Step 898 — Customize Layers and Channels panel shortcuts
-
-The Panel Menus category in Edit › Keyboard Shortcuts covers 28 implemented commands in Layers and Channels. New Layer and other commands shared with the application menu use one assignment. The Channels shortcuts act on the active document, including when the Channels panel is hidden.
-
-The native test exercised a custom New Channel shortcut and observed one alpha channel. The API lists the shared assignment IDs and rejects conflicting entries in one update. Other panel menus, Neural Filters shortcuts, and menu visibility settings remain open.
-
-The Xcode Debug build and 32 focused tests passed. All 714 selected optimized tests passed on Apple Silicon and translated Intel, including 118 recent tests on each architecture. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `4ac9d6e6668a88be46a09bd392ccb85e1523cbcceed13e6228e358ce8c3d4135`.
-
-**Development progress.** 24d 7h 18m 43s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-898) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_898.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
-## 2026-11-29 — Step 897 — Customize shortcuts inside Select and Mask and Content-Aware Fill
-
-The Taskspaces category in Edit › Keyboard Shortcuts covers available commands in Select and Mask and Content-Aware Fill. Each workspace has its own bindings. The focused canvas uses the active shortcut set and restores the original preview when the hold key is released.
-
-The live test assigned K to Refine Edge in Select and Mask and to Lasso in Content-Aware Fill. Both commands worked from their own canvas. The authenticated Photato API uses the same validated sets and leaves document history intact. Panel Menus and Neural Filters shortcuts remain open.
-
-The Xcode Debug build and nine focused tests passed. All 708 selected optimized tests passed on each architecture, including 112 recent tests. The signed Universal macOS 14+ ZIP passed extraction and both launch checks. SHA-256 `14b199fa21b2a7d4e1b6bd26c6ba2ccdd680e7347fb074a5076ff9c421156dea`.
-
-**Development progress.** 24d 6h 15m 33s of recorded work · 55% estimated Photoshop 2026 desktop workflow parity.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-897) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_897.md) · [Output audit](../PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md).
-
 ## 2026-11-29 — Step 896 — Add the native Keyboard Shortcuts editor
 
 Open Edit › Keyboard Shortcuts to change shortcuts for available application menu commands and tools. Search for a command, record its shortcut, and choose whether to reassign a conflict. Save named sets, restore factory shortcuts, or export an HTML reference.
@@ -1305,5 +1269,41 @@ Xcode built the app and all three focused app tests passed, including color-mana
 The benchmark covers command preparation in Debug. The first sensor decode and edits to sensor controls still require Core Image processing. Rendered Adobe equivalence and the 60 fps editing target remain open.
 
 [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-793) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_793.md).
+
+## 2026-11-28 — Step 792 — Faster Camera Raw exposure and color temperature
+
+The Camera Raw engine applies exposure, relative color temperature and tint together in one tile pass for eligible RGB8 and RGB16 images. It reuses exact gain calculations for integer sample codes and evaluates other retained samples with the original arithmetic.
+
+The same Nikon exposure test took 6.38 seconds for RAW develop command preparation, compared with 13.93 seconds in build 791’s arm64 Debug probe. The full preview buffers matched byte for byte. The signed app opened the adjusted Nikon as a 3,008 × 2,000 RGB16 document with its embedded RAW intact. Closing without saving preserved the source.
+
+Xcode built the app and both focused core tests passed. They cover every RGB8 and RGB16 sample code, archived raster tiles, alpha, and legacy off-grid values. Both optimized architectures passed all 353 selected tests. Intel ran under Rosetta. Both Universal preview slices rendered offscreen.
+
+The timings cover command preparation in Debug. Rendered Adobe equivalence and broad real-time editing remain open. RGB32 and multi-stage settings retain the existing development path.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-792) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_792.md).
+
+## 2026-11-28 — Step 791 — Faster Camera Raw preview compositing
+
+Camera Raw reuses the decoded pixel tiles when an opaque, full-canvas RAW layer has an identity transform and Normal blending. The native compositor preserves the same Float32 sRGB values.
+
+The adjusted 3,008 × 2,000 Nikon preview’s composite stage took 0.54 seconds versus 11.35 seconds with the prior full compositor in one arm64 Debug probe. The comparison covered every Float32 sample and the complete RGBA8 display buffer. Native testing opened the Nikon, changed Exposure, generated a preview and cancelled without altering the original file.
+
+Xcode built the app and both focused imaging tests passed. Both optimized architectures passed all 351 selected tests. Intel ran under Rosetta. Both Universal preview slices rendered offscreen.
+
+The measurement isolates compositing. Native decoding, exposure processing, display conversion and end-to-end interactive latency still need improvement. Exact Adobe output and physical Intel qualification remain open.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-791) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_791.md).
+
+## 2026-11-28 — Step 790 — Camera Raw DNG storage preferences
+
+Camera Raw settings now control whether a local DNG writes XMP inside the source, writes a sibling, or opens and saves embedded settings while leaving the sibling alone. The default honors an existing companion before saving settings in the DNG.
+
+The installed Adobe Camera Raw 18.1.1 File Handling panel exposed the three DNG Sidecars choices and selected embedded XMP by default. The signed Photato replay wrote +1.75 to a new sibling and kept the DNG byte-identical. The embedded-only mode read +0.75 from the DNG despite a sidecar at +2.50. After saving +0.50 in the DNG, the companion and source sensor payload stayed byte-identical. Adobe read Photato’s DNG sidecar at +1.75 and the embedded-only copy at +0.50.
+
+Xcode built the app. Nine focused imaging cases and two app and HTTP cases passed. Both optimized architectures passed all 349 selected tests. Intel ran under Rosetta. Both Universal preview slices rendered offscreen.
+
+Embedded preview regeneration, camera-specific defaults, Camera Raw database routing, physical Intel testing and exact Adobe render equivalence remain open.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-790) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_790.md).
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-11.md) · [Next page](part-09.md)

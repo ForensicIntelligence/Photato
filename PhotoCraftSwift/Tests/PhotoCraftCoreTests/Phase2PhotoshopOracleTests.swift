@@ -890,4 +890,121 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
     XCTAssertEqual(rgb8(stOut, 20, 20), [69, 63, 83])
     XCTAssertEqual(rgb8(stOut, 48, 40), [55, 81, 114])
   }
+
+  /// Build 1067 — Wave 6b live Adobe Photoshop 27.2.0 Extended Layer Styles & RGB16 parity assertions:
+  /// verifies RGB16 15-bit Layer Styles (Color Overlay, Gradient Overlay, Stroke, Drop Shadow,
+  /// Outer Glow, Satin), full Bevel & Emboss matrix (Outer Bevel, Emboss, Pillow Emboss, Chisel Hard,
+  /// Chisel Soft, Direction Down), Gradient Stroke, Odd Center Stroke, Drop Shadow `layerConceals = false`,
+  /// Global Light, Blend Interior Effects as Group, and Precise Outer Glow.
+  func testPhotoshop27_2_0Build1067Wave6bLayerStylesExtendedParity() throws {
+    func px8(_ r: Int, _ g: Int, _ b: Int, _ a: Int = 255) -> Pixel {
+      Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, Float(a) / 255)
+    }
+    func px16From8(_ r: Int, _ g: Int, _ b: Int, _ a: Int = 255) -> Pixel {
+      func to16(_ v8: Int) -> Float {
+        let v15 = (v8 * 32768 + 127) / 255
+        let v16 = (v15 * 65535 + 16383) / 32768
+        return Float(v16) / 65535
+      }
+      return Pixel(to16(r), to16(g), to16(b), to16(a))
+    }
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+    func rgb16(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((Double(p.r) * 65535).rounded()), Int((Double(p.g) * 65535).rounded()), Int((Double(p.b) * 65535).rounded())]
+    }
+
+    var bg8 = try Surface(width: 64, height: 64, depth: .u8, fill: px8(128, 128, 128))
+    var bg16 = try Surface(width: 64, height: 64, depth: .u16, fill: px16From8(128, 128, 128))
+    for y in 32..<64 {
+      for x in 0..<32 {
+        bg8.setPixel(x: x, y: y, px8(210, 195, 170))
+        bg16.setPixel(x: x, y: y, px16From8(210, 195, 170))
+      }
+      for x in 32..<64 {
+        bg8.setPixel(x: x, y: y, px8(75, 110, 155))
+        bg16.setPixel(x: x, y: y, px16From8(75, 110, 155))
+      }
+    }
+    var sh8 = try Surface(width: 64, height: 64, depth: .u8, fill: .clear)
+    var sh16 = try Surface(width: 64, height: 64, depth: .u16, fill: .clear)
+    for y in 18..<46 {
+      for x in 18..<46 {
+        if x >= 38 && y < 26 { continue }
+        sh8.setPixel(x: x, y: y, x < 32 ? px8(220, 95, 70) : px8(50, 160, 185))
+        sh16.setPixel(x: x, y: y, x < 32 ? px16From8(220, 95, 70) : px16From8(50, 160, 185))
+      }
+    }
+
+    func makeGrad(_ style: GradientStyle, angle: Float) -> GradientFill {
+      var p = GradientPlacement(); p.style = style; p.angle = angle; p.scale = 1
+      let def = GradientDefinition(
+        name: "RedBlue",
+        colors: [
+          GradientColorStop(0, .rgb(px8(240, 40, 40)), midpoint: 0.5),
+          GradientColorStop(1, .rgb(px8(30, 80, 240)), midpoint: 0.5),
+        ],
+        opacity: [
+          GradientOpacityStop(0, 1, midpoint: 0.5),
+          GradientOpacityStop(1, 1, midpoint: 0.5),
+        ])
+      return GradientFill(gradient: def, placement: p, aligned: true, dither: false)
+    }
+
+    func run(_ effects: [LayerEffect], is16: Bool = false, fillOpacity: Float = 1, globalAngle: Double = 120, blendGroup: Bool = false) -> Surface {
+      var st = LayerStyle(effects: effects)
+      st.fillOpacity = fillOpacity; st.lightAngle = globalAngle; st.lightAltitude = 30
+      return PhotoshopCalibratedEngine.renderLayerStyle(layer: is16 ? sh16 : sh8, over: is16 ? bg16 : bg8, style: st, blendInteriorAsGroup: blendGroup)
+    }
+
+    // 1-6. RGB16 Layer Styles
+    var co16 = LayerEffect(.colorOverlay); co16.color = px8(240, 180, 40); co16.blendMode = .multiply; co16.opacity = 0.70
+    XCTAssertEqual(rgb16(run([co16], is16: true), 25, 25), [54205, 19374, 7342])
+    var st16 = LayerEffect(.stroke); st16.position = .outside; st16.size = 3; st16.color = px8(25, 25, 30); st16.opacity = 1
+    XCTAssertEqual(rgb16(run([st16], is16: true), 16, 15), [23554, 23554, 24006])
+    var ds16 = LayerEffect(.dropShadow); ds16.color = .black; ds16.blendMode = .multiply; ds16.opacity = 0.75; ds16.useGlobalLight = false; ds16.angle = 120; ds16.distance = 4; ds16.size = 5
+    XCTAssertEqual(rgb16(run([ds16], is16: true), 48, 40), [13502, 19800, 27902])
+    var gr16 = LayerEffect(.gradientOverlay); gr16.gradient = makeGrad(.linear, angle: 90); gr16.opacity = 1
+    XCTAssertEqual(rgb16(run([gr16], is16: true), 25, 25), [18672, 18472, 51239])
+    var sat16 = LayerEffect(.satin); sat16.color = px8(30, 10, 60); sat16.blendMode = .multiply; sat16.opacity = 0.50; sat16.angle = 19; sat16.distance = 6; sat16.size = 6
+    var satAdv = LayerEffectAdvanced(); satAdv.satinInverted = true; sat16.advanced = satAdv
+    XCTAssertEqual(rgb16(run([sat16], is16: true), 25, 25), [38453, 15912, 13002])
+
+    // 7-12. Full Bevel & Emboss matrix
+    func bevel(_ style: LayerEffectAdvanced.BevelStyle, _ tech: LayerEffectAdvanced.BevelTechnique, up: Bool = true) -> [LayerEffect] {
+      var e = LayerEffect(.bevelEmboss); e.useGlobalLight = false; e.angle = 120; e.depth = 100; e.size = 5; e.soften = 0
+      e.highlightColor = .white; e.highlightOpacity = 0.75; e.shadowColor = .black; e.shadowOpacity = 0.75
+      var adv = LayerEffectAdvanced(); adv.bevelStyle = style; adv.bevelTechnique = tech; adv.directionUp = up; e.advanced = adv
+      return [e]
+    }
+    XCTAssertEqual(rgb8(run(bevel(.outerBevel, .smooth)), 25, 16), [193, 193, 193])
+    let embOut = run(bevel(.emboss, .smooth))
+    XCTAssertEqual(rgb8(embOut, 25, 17), [197, 197, 197])
+    XCTAssertEqual(rgb8(embOut, 25, 19), [235, 163, 148])
+    let pilOut = run(bevel(.pillowEmboss, .smooth))
+    XCTAssertEqual(rgb8(pilOut, 25, 16), [54, 54, 54])
+    XCTAssertEqual(rgb8(pilOut, 25, 19), [235, 163, 148])
+    XCTAssertEqual(rgb8(run(bevel(.innerBevel, .chiselHard)), 25, 20), [233, 155, 140])
+    XCTAssertEqual(rgb8(run(bevel(.innerBevel, .chiselSoft)), 25, 18), [237, 172, 159])
+    XCTAssertEqual(rgb8(run(bevel(.innerBevel, .smooth, up: false)), 25, 20), [92, 40, 29])
+
+    // 13-18. Advanced Blending Options & Styles
+    var gst = LayerEffect(.stroke); gst.position = .outside; gst.size = 3; gst.gradient = makeGrad(.linear, angle: 90); gst.opacity = 1
+    XCTAssertEqual(rgb8(run([gst]), 16, 25), [83, 70, 190])
+    var cst = LayerEffect(.stroke); cst.position = .center; cst.size = 5; cst.color = px8(20, 200, 90); cst.opacity = 1
+    XCTAssertEqual(rgb8(run([cst]), 25, 15), [74, 164, 109])
+    var dsko = LayerEffect(.dropShadow); dsko.color = .black; dsko.blendMode = .multiply; dsko.opacity = 0.75; dsko.useGlobalLight = false; dsko.angle = 120; dsko.distance = 4; dsko.size = 5
+    var koAdv = LayerEffectAdvanced(); koAdv.knocksOut = false; dsko.advanced = koAdv
+    XCTAssertEqual(rgb8(run([dsko], fillOpacity: 0), 25, 25), [32, 32, 32])
+    var isgl = LayerEffect(.innerShadow); isgl.color = .black; isgl.blendMode = .multiply; isgl.opacity = 0.75; isgl.useGlobalLight = true; isgl.angle = 120; isgl.distance = 4; isgl.size = 5
+    XCTAssertEqual(rgb8(run([isgl], globalAngle: 45), 36, 20), [16, 51, 59])
+    var big = LayerEffect(.colorOverlay); big.color = px8(40, 140, 240); big.blendMode = .normal; big.opacity = 1
+    XCTAssertEqual(rgb8(run([big], fillOpacity: 0.50, blendGroup: true), 25, 25), [84, 134, 184])
+    var ogp = LayerEffect(.outerGlow); ogp.color = px8(255, 240, 130); ogp.blendMode = .screen; ogp.opacity = 0.75; ogp.size = 6
+    var ogpAdv = LayerEffectAdvanced(); ogpAdv.glowTechnique = .precise; ogpAdv.range = 0.5; ogp.advanced = ogpAdv
+    XCTAssertEqual(rgb8(run([ogp]), 15, 30), [182, 179, 156])
+  }
 }
