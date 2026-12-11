@@ -1712,4 +1712,616 @@ public enum PhotoshopCalibratedEngine {
     }
     return out
   }
+
+  // MARK: - Wave 5 Calibrated Filters (Photoshop 27.2.0)
+
+  /// Photoshop 27.2.0 De-Interlace: 1-based odd rows correspond to 0-based even `y` (`y % 2 == 0`).
+  /// Interpolation uses Photoshop's 4-tap filter `(-a + 6*b + 6*c - d + 5) / 10` on the 4 nearest kept rows.
+  public static func deInterlace(
+    _ surface: Surface,
+    eliminate: OtherVideoSettings.Field = .odd,
+    createBy: OtherVideoSettings.Creation = .interpolation
+  ) -> Surface {
+    let w = surface.width, h = surface.height
+    guard w > 0, h > 1 else { return surface }
+    let elimParity = (eliminate == .odd) ? 0 : 1
+    let firstKept = (elimParity == 0) ? 1 : 0
+    let lastKept = ((h - 1) % 2 == elimParity) ? (h - 2) : (h - 1)
+    guard firstKept <= lastKept else { return surface }
+    func clampKept(_ y: Int) -> Int { min(lastKept, max(firstKept, y)) }
+
+    var out = surface
+    if surface.depth == .u8 {
+      var src = [Int](repeating: 0, count: w * h * 4)
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = surface.pixel(x: x, y: y)
+          let i = (y * w + x) * 4
+          src[i] = Int(floor(Double(p.r) * 255.0 + 0.5))
+          src[i + 1] = Int(floor(Double(p.g) * 255.0 + 0.5))
+          src[i + 2] = Int(floor(Double(p.b) * 255.0 + 0.5))
+          src[i + 3] = Int(floor(Double(p.a) * 255.0 + 0.5))
+        }
+      }
+      for y in 0..<h where y % 2 == elimParity {
+        if createBy == .duplication {
+          let ky = clampKept(y - 1)
+          for x in 0..<w {
+            let i = (ky * w + x) * 4
+            out.setPixel(x: x, y: y, Pixel(Float(src[i]) / 255, Float(src[i + 1]) / 255, Float(src[i + 2]) / 255, Float(src[i + 3]) / 255))
+          }
+        } else {
+          let y0 = clampKept(y - 3), y1 = clampKept(y - 1), y2 = clampKept(y + 1), y3 = clampKept(y + 3)
+          for x in 0..<w {
+            let i0 = (y0 * w + x) * 4, i1 = (y1 * w + x) * 4, i2 = (y2 * w + x) * 4, i3 = (y3 * w + x) * 4
+            func tap(_ c: Int) -> Float {
+              let num = -src[i0 + c] + 6 * src[i1 + c] + 6 * src[i2 + c] - src[i3 + c] + 5
+              let q = num >= 0 ? num / 10 : -((-num + 9) / 10)
+              return Float(min(255, max(0, q))) / 255
+            }
+            let ic = (y * w + x) * 4
+            out.setPixel(x: x, y: y, Pixel(tap(0), tap(1), tap(2), Float(src[ic + 3]) / 255))
+          }
+        }
+      }
+      return out
+    }
+
+    for y in 0..<h where y % 2 == elimParity {
+      if createBy == .duplication {
+        let ky = clampKept(y - 1)
+        for x in 0..<w { out.setPixel(x: x, y: y, surface.pixel(x: x, y: ky)) }
+      } else {
+        let y0 = clampKept(y - 3), y1 = clampKept(y - 1), y2 = clampKept(y + 1), y3 = clampKept(y + 3)
+        for x in 0..<w {
+          let a = surface.pixel(x: x, y: y0), b = surface.pixel(x: x, y: y1)
+          let c = surface.pixel(x: x, y: y2), d = surface.pixel(x: x, y: y3)
+          let orig = surface.pixel(x: x, y: y)
+          func f(_ va: Float, _ vb: Float, _ vc: Float, _ vd: Float) -> Float {
+            min(1, max(0, (-va + 6 * vb + 6 * vc - vd) / 10))
+          }
+          out.setPixel(x: x, y: y, Pixel(f(a.r, b.r, c.r, d.r), f(a.g, b.g, c.g, d.g), f(a.b, b.b, c.b, d.b), orig.a))
+        }
+      }
+    }
+    return out
+  }
+
+  /// Photoshop 27.2.0 Fragment: clamped 4-diagonal `(±4, ±4)` offset average with `(sum + 2) >> 2`.
+  public static func fragment(_ surface: Surface) -> Surface {
+    let w = surface.width, h = surface.height
+    guard w > 0, h > 0 else { return surface }
+    var out = surface
+    if surface.depth == .u8 {
+      var src = [Int](repeating: 0, count: w * h * 4)
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = surface.pixel(x: x, y: y)
+          let i = (y * w + x) * 4
+          src[i] = Int(floor(Double(p.r) * 255.0 + 0.5))
+          src[i + 1] = Int(floor(Double(p.g) * 255.0 + 0.5))
+          src[i + 2] = Int(floor(Double(p.b) * 255.0 + 0.5))
+          src[i + 3] = Int(floor(Double(p.a) * 255.0 + 0.5))
+        }
+      }
+      for y in 0..<h {
+        let ym = max(0, y - 4), yp = min(h - 1, y + 4)
+        for x in 0..<w {
+          let xm = max(0, x - 4), xp = min(w - 1, x + 4)
+          let i0 = (ym * w + xm) * 4, i1 = (ym * w + xp) * 4
+          let i2 = (yp * w + xm) * 4, i3 = (yp * w + xp) * 4
+          let ic = (y * w + x) * 4
+          let r = (src[i0] + src[i1] + src[i2] + src[i3] + 2) >> 2
+          let g = (src[i0 + 1] + src[i1 + 1] + src[i2 + 1] + src[i3 + 1] + 2) >> 2
+          let b = (src[i0 + 2] + src[i1 + 2] + src[i2 + 2] + src[i3 + 2] + 2) >> 2
+          out.setPixel(x: x, y: y, Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, Float(src[ic + 3]) / 255))
+        }
+      }
+      return out
+    }
+    for y in 0..<h {
+      let ym = max(0, y - 4), yp = min(h - 1, y + 4)
+      for x in 0..<w {
+        let xm = max(0, x - 4), xp = min(w - 1, x + 4)
+        let p0 = surface.pixel(x: xm, y: ym), p1 = surface.pixel(x: xp, y: ym)
+        let p2 = surface.pixel(x: xm, y: yp), p3 = surface.pixel(x: xp, y: yp)
+        let pc = surface.pixel(x: x, y: y)
+        out.setPixel(x: x, y: y, Pixel(
+          (p0.r + p1.r + p2.r + p3.r) * 0.25,
+          (p0.g + p1.g + p2.g + p3.g) * 0.25,
+          (p0.b + p1.b + p2.b + p3.b) * 0.25,
+          pc.a))
+      }
+    }
+    return out
+  }
+
+  /// Photoshop 27.2.0 Dust & Scratches: Wave 4 square `median(radius)`, replacing all RGB channels when
+  /// `max(|orig.r - med.r|, |orig.g - med.g|, |orig.b - med.b|) > threshold`.
+  public static func dustAndScratches(_ surface: Surface, radius: Int, threshold: Int) -> Surface {
+    let med = median(surface, radius: radius)
+    let t = max(0, min(255, threshold))
+    if t == 0 { return med }
+    let w = surface.width, h = surface.height
+    var out = surface
+    if surface.depth == .u8 {
+      for y in 0..<h {
+        for x in 0..<w {
+          let o = surface.pixel(x: x, y: y)
+          let m = med.pixel(x: x, y: y)
+          let or8 = Int(floor(Double(o.r) * 255.0 + 0.5)), mr8 = Int(floor(Double(m.r) * 255.0 + 0.5))
+          let og8 = Int(floor(Double(o.g) * 255.0 + 0.5)), mg8 = Int(floor(Double(m.g) * 255.0 + 0.5))
+          let ob8 = Int(floor(Double(o.b) * 255.0 + 0.5)), mb8 = Int(floor(Double(m.b) * 255.0 + 0.5))
+          let diff = max(abs(or8 - mr8), max(abs(og8 - mg8), abs(ob8 - mb8)))
+          out.setPixel(x: x, y: y, diff > t ? Pixel(m.r, m.g, m.b, o.a) : o)
+        }
+      }
+      return out
+    }
+    let tf = Float(t) / 255.0
+    for y in 0..<h {
+      for x in 0..<w {
+        let o = surface.pixel(x: x, y: y), m = med.pixel(x: x, y: y)
+        let diff = max(abs(o.r - m.r), max(abs(o.g - m.g), abs(o.b - m.b)))
+        out.setPixel(x: x, y: y, diff > tf ? Pixel(m.r, m.g, m.b, o.a) : o)
+      }
+    }
+    return out
+  }
+
+  /// Photoshop 27.2.0 Trace Contour: per-channel 4-neighbor contour crossing at `level`.
+  /// `.lower`: `v >= level && any4 < level`; `.upper`: `(v <= level && any4 > level) || (v == 255 && any4 < 255)`.
+  public static func traceContour(_ surface: Surface, level: Int, edge: StylizeSettings.ContourEdge) -> Surface {
+    let w = surface.width, h = surface.height
+    guard w > 0, h > 0 else { return surface }
+    let lv = max(0, min(255, level))
+    var out = surface
+    var src = [Int](repeating: 0, count: w * h * 4)
+    for y in 0..<h {
+      for x in 0..<w {
+        let p = surface.pixel(x: x, y: y)
+        let i = (y * w + x) * 4
+        src[i] = Int(floor(Double(p.r) * 255.0 + 0.5))
+        src[i + 1] = Int(floor(Double(p.g) * 255.0 + 0.5))
+        src[i + 2] = Int(floor(Double(p.b) * 255.0 + 0.5))
+        src[i + 3] = Int(floor(Double(p.a) * 255.0 + 0.5))
+      }
+    }
+    for y in 0..<h {
+      let ym = max(0, y - 1), yp = min(h - 1, y + 1)
+      for x in 0..<w {
+        let xm = max(0, x - 1), xp = min(w - 1, x + 1)
+        let ic = (y * w + x) * 4
+        let il = (y * w + xm) * 4, ir = (y * w + xp) * 4
+        let iu = (ym * w + x) * 4, id = (yp * w + x) * 4
+        func ch(_ c: Int) -> Float {
+          let v = src[ic + c]
+          let n0 = src[il + c], n1 = src[ir + c], n2 = src[iu + c], n3 = src[id + c]
+          let hit: Bool
+          if edge == .lower {
+            hit = v >= lv && (n0 < lv || n1 < lv || n2 < lv || n3 < lv)
+          } else {
+            hit = (v <= lv && (n0 > lv || n1 > lv || n2 > lv || n3 > lv))
+              || (v == 255 && (n0 < 255 || n1 < 255 || n2 < 255 || n3 < 255))
+          }
+          return hit ? 0 : 1
+        }
+        out.setPixel(x: x, y: y, Pixel(ch(0), ch(1), ch(2), Float(src[ic + 3]) / 255))
+      }
+    }
+    return out
+  }
+
+  /// Photoshop 27.2.0 NTSC Colors: encodes RGB with gamma `1 / 2.2`, checks Rec.601 YUV chroma
+  /// `C = hypot(U, V) <= 0.541`, scales encoded RGB by `0.541 / C` when exceeded, and decodes by `^2.2`.
+  public static func ntscColors(_ surface: Surface) -> Surface {
+    let w = surface.width, h = surface.height
+    guard w > 0, h > 0 else { return surface }
+    let gamma = 2.2
+    let invGamma = 1.0 / gamma
+    let cMax = 0.541
+    var out = surface
+    for y in 0..<h {
+      for x in 0..<w {
+        let p = surface.pixel(x: x, y: y)
+        let r = min(1.0, max(0.0, Double(p.r)))
+        let g = min(1.0, max(0.0, Double(p.g)))
+        let b = min(1.0, max(0.0, Double(p.b)))
+        let rg = pow(r, invGamma), gg = pow(g, invGamma), bg = pow(b, invGamma)
+        let yv = 0.299 * rg + 0.587 * gg + 0.114 * bg
+        let uv = 0.492111 * (bg - yv)
+        let vv = 0.877283 * (rg - yv)
+        let c = hypot(uv, vv)
+        if c > cMax {
+          let s = cMax / c
+          let nr = pow(rg * s, gamma), ng = pow(gg * s, gamma), nb = pow(bg * s, gamma)
+          if surface.depth == .u8 {
+            out.setPixel(x: x, y: y, Pixel(
+              Float(Int(floor(nr * 255.0 + 0.5))) / 255,
+              Float(Int(floor(ng * 255.0 + 0.5))) / 255,
+              Float(Int(floor(nb * 255.0 + 0.5))) / 255,
+              p.a))
+          } else {
+            out.setPixel(x: x, y: y, Pixel(Float(nr), Float(ng), Float(nb), p.a))
+          }
+        }
+      }
+    }
+    return out
+  }
+
+  /// Photoshop 27.2.0 Sharpen Edges: blends `orig` toward `sharpen` using a per-channel Sobel
+  /// edge ramp `[64, 255]` (`Int(hypot(gx, gy))`).
+  public static func sharpenEdges(_ surface: Surface) -> Surface {
+    let w = surface.width, h = surface.height
+    guard w > 0, h > 0 else { return surface }
+    let sharp = sharpen(surface)
+    var out = surface
+    var src = [Int](repeating: 0, count: w * h * 4)
+    var shp = [Int](repeating: 0, count: w * h * 4)
+    for y in 0..<h {
+      for x in 0..<w {
+        let o = surface.pixel(x: x, y: y), s = sharp.pixel(x: x, y: y)
+        let i = (y * w + x) * 4
+        src[i] = Int(floor(Double(o.r) * 255.0 + 0.5))
+        src[i + 1] = Int(floor(Double(o.g) * 255.0 + 0.5))
+        src[i + 2] = Int(floor(Double(o.b) * 255.0 + 0.5))
+        src[i + 3] = Int(floor(Double(o.a) * 255.0 + 0.5))
+        shp[i] = Int(floor(Double(s.r) * 255.0 + 0.5))
+        shp[i + 1] = Int(floor(Double(s.g) * 255.0 + 0.5))
+        shp[i + 2] = Int(floor(Double(s.b) * 255.0 + 0.5))
+      }
+    }
+    for y in 0..<h {
+      let ym = max(0, y - 1), yp = min(h - 1, y + 1)
+      for x in 0..<w {
+        let xm = max(0, x - 1), xp = min(w - 1, x + 1)
+        let itl = (ym * w + xm) * 4, itc = (ym * w + x) * 4, itr = (ym * w + xp) * 4
+        let iml = (y * w + xm) * 4, ic = (y * w + x) * 4, imr = (y * w + xp) * 4
+        let ibl = (yp * w + xm) * 4, ibc = (yp * w + x) * 4, ibr = (yp * w + xp) * 4
+        func ch(_ c: Int) -> Float {
+          let gx = -src[itl + c] + src[itr + c] - 2 * src[iml + c] + 2 * src[imr + c] - src[ibl + c] + src[ibr + c]
+          let gy = -src[itl + c] - 2 * src[itc + c] - src[itr + c] + src[ibl + c] + 2 * src[ibc + c] + src[ibr + c]
+          let g = Int(hypot(Double(gx), Double(gy)))
+          let t = g <= 64 ? 0.0 : (g >= 255 ? 1.0 : Double(g - 64) / 191.0)
+          let v = Int(floor(Double(src[ic + c]) + Double(shp[ic + c] - src[ic + c]) * t + 0.5))
+          return Float(min(255, max(0, v))) / 255
+        }
+        out.setPixel(x: x, y: y, Pixel(ch(0), ch(1), ch(2), Float(src[ic + 3]) / 255))
+      }
+    }
+    return out
+  }
+
+  /// Photoshop 27.2.0 Despeckle: blends `orig` toward `BlurMore` using the inverse per-channel Sobel
+  /// edge ramp `[65, 255]`.
+  public static func despeckle(_ surface: Surface) throws -> Surface {
+    let w = surface.width, h = surface.height
+    guard w > 0, h > 0 else { return surface }
+    let blurred = try BlurMoreEngine.render(surface, area: IntRect(x: 0, y: 0, width: w, height: h))
+    var out = surface
+    var src = [Int](repeating: 0, count: w * h * 4)
+    var blr = [Int](repeating: 0, count: w * h * 4)
+    for y in 0..<h {
+      for x in 0..<w {
+        let o = surface.pixel(x: x, y: y), b = blurred.pixel(x: x, y: y)
+        let i = (y * w + x) * 4
+        src[i] = Int(floor(Double(o.r) * 255.0 + 0.5))
+        src[i + 1] = Int(floor(Double(o.g) * 255.0 + 0.5))
+        src[i + 2] = Int(floor(Double(o.b) * 255.0 + 0.5))
+        src[i + 3] = Int(floor(Double(o.a) * 255.0 + 0.5))
+        blr[i] = Int(floor(Double(b.r) * 255.0 + 0.5))
+        blr[i + 1] = Int(floor(Double(b.g) * 255.0 + 0.5))
+        blr[i + 2] = Int(floor(Double(b.b) * 255.0 + 0.5))
+      }
+    }
+    for y in 0..<h {
+      let ym = max(0, y - 1), yp = min(h - 1, y + 1)
+      for x in 0..<w {
+        let xm = max(0, x - 1), xp = min(w - 1, x + 1)
+        let itl = (ym * w + xm) * 4, itc = (ym * w + x) * 4, itr = (ym * w + xp) * 4
+        let iml = (y * w + xm) * 4, ic = (y * w + x) * 4, imr = (y * w + xp) * 4
+        let ibl = (yp * w + xm) * 4, ibc = (yp * w + x) * 4, ibr = (yp * w + xp) * 4
+        func ch(_ c: Int) -> Float {
+          let gx = -src[itl + c] + src[itr + c] - 2 * src[iml + c] + 2 * src[imr + c] - src[ibl + c] + src[ibr + c]
+          let gy = -src[itl + c] - 2 * src[itc + c] - src[itr + c] + src[ibl + c] + 2 * src[ibc + c] + src[ibr + c]
+          let g = hypot(Double(gx), Double(gy))
+          let t = g <= 65.0 ? 0.0 : (g >= 255.0 ? 1.0 : (g - 65.0) / 190.0)
+          let v = Int(floor(Double(src[ic + c]) + Double(blr[ic + c] - src[ic + c]) * (1.0 - t) + 0.5))
+          return Float(min(255, max(0, v))) / 255
+        }
+        out.setPixel(x: x, y: y, Pixel(ch(0), ch(1), ch(2), Float(src[ic + 3]) / 255))
+      }
+    }
+    return out
+  }
+
+  // MARK: - Wave 5 Calibrated Distort Helpers & Filters (Photoshop 27.2.0)
+
+  /// Photoshop's classic 256-entry `sqrt(1 + q^2)` radial distance table (`q = floor(min * 256 / max) / 256`).
+  private static func psDistortRadiusQ(_ dx: Double, _ dy: Double) -> Double {
+    var a = abs(dx), b = abs(dy)
+    if b > a { swap(&a, &b) }
+    if a == 0 { return 0 }
+    let q = Double(Int(floor(b * 256.0 / a))) / 256.0
+    return a * sqrt(1.0 + q * q)
+  }
+
+  /// Photoshop's classic Distort 2-stage horizontal-then-vertical bilinear sampler (with `-1/512` non-integer
+  /// fixed-point coordinate truncation bias and wrap-then-clamp edge behavior).
+  private static func renderDistort(
+    _ surface: Surface,
+    wrap: Bool = false,
+    transparentOutside: Bool = false,
+    map: (Int, Int) -> (Double, Double)
+  ) -> Surface {
+    let w = surface.width, h = surface.height
+    guard w > 0, h > 0 else { return surface }
+    var src = [Int](repeating: 0, count: w * h * 4)
+    for y in 0..<h {
+      for x in 0..<w {
+        let p = surface.pixel(x: x, y: y)
+        let i = (y * w + x) * 4
+        src[i] = Int(floor(Double(p.r) * 255.0 + 0.5))
+        src[i + 1] = Int(floor(Double(p.g) * 255.0 + 0.5))
+        src[i + 2] = Int(floor(Double(p.b) * 255.0 + 0.5))
+        src[i + 3] = Int(floor(Double(p.a) * 255.0 + 0.5))
+      }
+    }
+    var out = surface
+    let dw = Double(w), dh = Double(h)
+    let maxX = Double(w - 1), maxY = Double(h - 1)
+    let bias = -2.0 / 1024.0
+    for y in 0..<h {
+      for x in 0..<w {
+        var (sx, sy) = map(x, y)
+        if transparentOutside && (sx < 0 || sx > maxX || sy < 0 || sy > maxY) {
+          out.setPixel(x: x, y: y, .clear)
+          continue
+        }
+        if sx - floor(sx) > 1e-6 { sx += bias }
+        if sy - floor(sy) > 1e-6 { sy += bias }
+        if wrap {
+          sx = sx.truncatingRemainder(dividingBy: dw)
+          if sx < 0 { sx += dw }
+          sy = sy.truncatingRemainder(dividingBy: dh)
+          if sy < 0 { sy += dh }
+        } else {
+          sx = min(maxX, max(0.0, sx))
+          sy = min(maxY, max(0.0, sy))
+        }
+        let x0 = min(w - 1, max(0, Int(floor(sx))))
+        let y0 = min(h - 1, max(0, Int(floor(sy))))
+        let fx = sx - Double(x0), fy = sy - Double(y0)
+        let x1 = min(w - 1, x0 + 1), y1 = min(h - 1, y0 + 1)
+        let i00 = (y0 * w + x0) * 4, i10 = (y0 * w + x1) * 4
+        let i01 = (y1 * w + x0) * 4, i11 = (y1 * w + x1) * 4
+        func ch(_ c: Int) -> Float {
+          let t0 = floor(Double(src[i00 + c]) * (1.0 - fx) + Double(src[i10 + c]) * fx + 0.5)
+          let t1 = floor(Double(src[i01 + c]) * (1.0 - fx) + Double(src[i11 + c]) * fx + 0.5)
+          let v = Int(floor(t0 * (1.0 - fy) + t1 * fy + 0.5))
+          return Float(min(255, max(0, v))) / 255
+        }
+        out.setPixel(x: x, y: y, Pixel(ch(0), ch(1), ch(2), ch(3)))
+      }
+    }
+    return out
+  }
+
+  /// Photoshop 27.2.0 Pinch: 128-entry radial LUT with `scale = 1 + (amount / 128) * (1 - r^2)^2`.
+  public static func pinch(_ surface: Surface, amount: Double) -> Surface {
+    let cx = Double(surface.width) * 0.5, cy = Double(surface.height) * 0.5
+    let rx = max(1.0, cx), ry = max(1.0, cy)
+    let k = amount / 128.0
+    return renderDistort(surface) { x, y in
+      let dx = Double(x) - cx, dy = Double(y) - cy
+      let r = psDistortRadiusQ(dx / rx, dy / ry)
+      let idx = Int(floor(r * 128.0))
+      if idx >= 128 || idx == 0 { return (Double(x), Double(y)) }
+      let rq = Double(idx) / 128.0
+      let u = 1.0 - rq * rq
+      let s = 1.0 + k * u * u
+      return (cx + dx * s, cy + dy * s)
+    }
+  }
+
+  /// Photoshop 27.2.0 Twirl: 128-entry radial LUT with quadratic falloff `-angle * ((128 - idx) / 127.65)^2`.
+  public static func twirl(_ surface: Surface, angle: Double) -> Surface {
+    let cx = Double(surface.width) * 0.5, cy = Double(surface.height) * 0.5
+    let radius = max(1.0, min(cx, cy))
+    let degToRad = Double.pi / 180.0
+    return renderDistort(surface) { x, y in
+      let dx = Double(x) - cx, dy = Double(y) - cy
+      let r = psDistortRadiusQ(dx, dy) / radius
+      let idx = Int(floor(r * 128.0))
+      if idx >= 128 || idx == 0 { return (Double(x), Double(y)) }
+      let t = (128.0 - Double(idx)) / 127.65
+      let th = -(angle * t * t) * degToRad
+      let c = cos(th), s = sin(th)
+      return (cx + dx * c - dy * s, cy + dx * s + dy * c)
+    }
+  }
+
+  /// Photoshop 27.2.0 Spherize: hemisphere `asin` projection with inner radius `R = half - 1` and
+  /// 128-step radial binning for Normal mode.
+  public static func spherize(_ surface: Surface, amount: Double, mode: DistortionSettings.Sphere) -> Surface {
+    let cx = Double(surface.width) * 0.5, cy = Double(surface.height) * 0.5
+    let rx = max(1.0, cx - 1.0), ry = max(1.0, cy - 1.0)
+    let a = amount / 100.0
+    let twoOverPi = 2.0 / Double.pi
+    return renderDistort(surface) { x, y in
+      let dx = Double(x) - cx, dy = Double(y) - cy
+      switch mode {
+      case .horizontalOnly:
+        let u = abs(dx) / rx
+        if u >= 1.0 || u == 0 { return (Double(x), Double(y)) }
+        let u2 = a >= 0
+          ? u * (1.0 - a) + a * twoOverPi * asin(u)
+          : u * (1.0 + a) - a * sin(u * Double.pi * 0.5)
+        return (cx + (dx >= 0 ? u2 : -u2) * rx, Double(y))
+      case .verticalOnly:
+        let u = abs(dy) / ry
+        if u >= 1.0 || u == 0 { return (Double(x), Double(y)) }
+        let u2 = a >= 0
+          ? u * (1.0 - a) + a * twoOverPi * asin(u)
+          : u * (1.0 + a) - a * sin(u * Double.pi * 0.5)
+        return (Double(x), cy + (dy >= 0 ? u2 : -u2) * ry)
+      case .normal:
+        let rPx = hypot(dx, dy)
+        let maxBins = Int(floor(min(rx, ry) * 4.0))
+        let idx = Int(floor(rPx * 4.0))
+        if maxBins <= 0 || idx >= maxBins || idx == 0 { return (Double(x), Double(y)) }
+        let u = Double(idx) / Double(maxBins)
+        let u2 = a >= 0
+          ? u * (1.0 - a) + a * twoOverPi * asin(u)
+          : u * (1.0 + a) - a * sin(u * Double.pi * 0.5)
+        let s = u2 / u
+        return (cx + dx * s, cy + dy * s)
+      }
+    }
+  }
+
+  /// Photoshop 27.2.0 Polar Coordinates (Rectangular to Polar & Polar to Rectangular).
+  public static func polarCoordinates(_ surface: Surface, mode: DistortionSettings.Polar) -> Surface {
+    let w = Double(surface.width), h = Double(surface.height)
+    let cx = w * 0.5, cy = h * 0.5
+    let maxX = w - 1.0, maxY = h - 1.0
+    let twoPi = 2.0 * Double.pi
+    return renderDistort(surface) { x, y in
+      switch mode {
+      case .rectangularToPolar:
+        let dx = Double(x) - cx, dy = Double(y) - cy
+        if dx == 0 && dy == 0 { return (cx, 0.0) }
+        let r = hypot(dx / cx, dy / cy)
+        let sy = min(maxY, r * h)
+        if dx == 0 && dy < 0 { return (maxX, sy) }
+        var ang = atan2(-dx, -dy)
+        if ang < 0 { ang += twoPi }
+        return (min(maxX, ang / twoPi * w), sy)
+      case .polarToRectangular:
+        let ang = (Double(x) + 1.0) / w * twoPi
+        let r = Double(y) / h
+        return (cx - r * cx * sin(ang), cy - r * cy * cos(ang))
+      }
+    }
+  }
+
+  /// Photoshop 27.2.0 Shear: natural cubic spline over `points` (`position` in `0...1`, `offset` in `-1...1`
+  /// half-widths), evaluated at `min(127, (y + 1) * 128 / h)`.
+  public static func shear(
+    _ surface: Surface,
+    points: [DistortionSettings.Point],
+    edge: DistortionSettings.Edge
+  ) -> Surface {
+    let sorted = points.sorted { $0.position < $1.position }
+    guard sorted.count >= 2 else { return surface }
+    let xs = sorted.map { $0.position * 127.0 }
+    let ys = sorted.map { $0.offset * 64.0 }
+    let spline = buildNaturalSpline(xs: xs, ys: ys)
+    let w = Double(surface.width), h = Double(surface.height)
+    let halfScale = w / 128.0
+    return renderDistort(surface, wrap: edge == .wrapAround, transparentOutside: edge == .transparent) { x, y in
+      let v = min(127.0, Double(y + 1) * (128.0 / h))
+      let off = spline(v) * halfScale
+      return (Double(x) - off, Double(y))
+    }
+  }
+
+  /// Photoshop 27.2.0 ZigZag: 256-entry radial LUT with `val = amount * (1 - rq) * (1 - cos(2*pi*ridges*rq))`.
+  public static func zigzag(
+    _ surface: Surface,
+    amount: Double,
+    ridges: Double,
+    style: DistortionSettings.ZigZag
+  ) -> Surface {
+    let cx = Double(surface.width) * 0.5, cy = Double(surface.height) * 0.5
+    let radius = max(1.0, min(cx, cy))
+    let twoPiRidges = 2.0 * Double.pi * ridges
+    let degToRad = Double.pi / 180.0
+    return renderDistort(surface) { x, y in
+      let dx = Double(x) - cx, dy = Double(y) - cy
+      let r = psDistortRadiusQ(dx, dy) / radius
+      let idx = Int(floor(r * 256.0))
+      if idx >= 256 { return (Double(x), Double(y)) }
+      let rq = Double(idx) / 256.0
+      let val = amount * (1.0 - rq) * (1.0 - cos(twoPiRidges * rq))
+      switch style {
+      case .pondRipples:
+        return (Double(x) + val, Double(y) + val)
+      case .aroundCenter:
+        let th = -(val * 1.003) * degToRad
+        let c = cos(th), s = sin(th)
+        return (cx + dx * c - dy * s, cy + dx * s + dy * c)
+      case .outFromCenter:
+        let rTrue = hypot(dx, dy)
+        if rTrue < 1e-6 { return (Double(x), Double(y)) }
+        let s = (rTrue + val) / rTrue
+        return (cx + dx * s, cy + dy * s)
+      }
+    }
+  }
+
+  /// Photoshop 27.2.0-calibrated Gaussian-weighted Radial Blur (Zoom mode).
+  public static func radialBlurZoom(
+    _ surface: Surface,
+    amount: Double,
+    centerX: Double = 0.5,
+    centerY: Double = 0.5
+  ) -> Surface {
+    let w = surface.width, h = surface.height
+    guard w > 0, h > 0, amount > 0 else { return surface }
+    var src = [Double](repeating: 0, count: w * h * 4)
+    for y in 0..<h {
+      for x in 0..<w {
+        let p = surface.pixel(x: x, y: y)
+        let i = (y * w + x) * 4
+        src[i] = Double(p.r) * 255.0
+        src[i + 1] = Double(p.g) * 255.0
+        src[i + 2] = Double(p.b) * 255.0
+        src[i + 3] = Double(p.a) * 255.0
+      }
+    }
+    let cx = centerX * Double(w - 1), cy = centerY * Double(h - 1)
+    let sm = amount * 0.0035
+    let samples = 21
+    var weights = [Double](repeating: 0, count: samples)
+    var wSum = 0.0
+    for k in 0..<samples {
+      let u = -1.0 + 2.0 * Double(k) / Double(samples - 1)
+      let wt = exp(-2.0 * u * u)
+      weights[k] = wt
+      wSum += wt
+    }
+    var out = surface
+    let maxX = Double(w - 1), maxY = Double(h - 1)
+    for y in 0..<h {
+      for x in 0..<w {
+        let dx = Double(x) - cx, dy = Double(y) - cy
+        var ar = 0.0, ag = 0.0, ab = 0.0
+        for k in 0..<samples {
+          let u = -1.0 + 2.0 * Double(k) / Double(samples - 1)
+          let t = 1.0 + sm * u
+          let sx = min(maxX, max(0.0, cx + dx * t))
+          let sy = min(maxY, max(0.0, cy + dy * t))
+          let x0 = Int(floor(sx)), y0 = Int(floor(sy))
+          let fx = sx - Double(x0), fy = sy - Double(y0)
+          let x1 = min(w - 1, x0 + 1), y1 = min(h - 1, y0 + 1)
+          let i00 = (y0 * w + x0) * 4, i10 = (y0 * w + x1) * 4
+          let i01 = (y1 * w + x0) * 4, i11 = (y1 * w + x1) * 4
+          let wt = weights[k]
+          let w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy
+          ar += wt * (src[i00] * w00 + src[i10] * w10 + src[i01] * w01 + src[i11] * w11)
+          ag += wt * (src[i00 + 1] * w00 + src[i10 + 1] * w10 + src[i01 + 1] * w01 + src[i11 + 1] * w11)
+          ab += wt * (src[i00 + 2] * w00 + src[i10 + 2] * w10 + src[i01 + 2] * w01 + src[i11 + 2] * w11)
+        }
+        let orig = surface.pixel(x: x, y: y)
+        out.setPixel(x: x, y: y, Pixel(
+          Float(min(255, max(0, Int(floor(ar / wSum + 0.5))))) / 255,
+          Float(min(255, max(0, Int(floor(ag / wSum + 0.5))))) / 255,
+          Float(min(255, max(0, Int(floor(ab / wSum + 0.5))))) / 255,
+          orig.a))
+      }
+    }
+    return out
+  }
 }

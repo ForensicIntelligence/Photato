@@ -12755,6 +12755,13 @@
       "link": "DEVLOG.md#dev-step-1063",
       "section_sha256": "09a3c1b4757303141a4d0b9f7b51460403461478aded672df3ba07dfbb51ab91",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1064",
+      "title": "2026-12-11 \u2014 Step 1064 \u2014 Wave 5 Live Photoshop 27.2.0 Distort, Blur/Detail, Pixelate, Stylize & Video Oracle (155 / 167 = 92.8%, 142 / 167 Bit-Exact)",
+      "link": "DEVLOG.md#dev-step-1064",
+      "section_sha256": "d0da2756c4085f8a8a4746fe58ee1c29f7780f45b05d6fc7b4fa57e00e1f038e",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -15673,6 +15680,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/classic-detail-oracle-comparisons/76F61125-B16E-4582-970F-509CDD9A88E5.json",
+      "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
+      "bytes": 4394,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/classic-detail-oracle-comparisons/87CCF903-21D9-4DFE-8193-74E170B16B2C.json",
       "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
       "bytes": 4394,
@@ -15979,6 +15992,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/gallery-oracle-comparisons/C41AB78D-F8C1-4200-BFC0-F236600FA7B5.json",
+      "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
+      "bytes": 5678,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/gallery-oracle-comparisons/C9CB9684-A421-4140-AD58-302FF9181B0B.json",
       "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
       "bytes": 5678,
@@ -16070,7 +16089,7 @@
     },
     {
       "path": "artifacts/layer-layout-512-layers.json",
-      "sha256": "a38936bc9ea7d6282fd0fbf344383a29ea3d43490e952669bfa5b319b3034509",
+      "sha256": "86c43ce0294a537508d82f035d9b1c8a7c48362c7c97ef953874cb9281932f49",
       "bytes": 190,
       "rolling_current_snapshot": false
     },
@@ -16238,6 +16257,12 @@
     },
     {
       "path": "artifacts/other-video-oracle-comparisons/846823DA-AAC4-40AA-9CB6-88887486EEF2.json",
+      "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
+      "bytes": 4528,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/other-video-oracle-comparisons/8ADBB5E5-1D84-4A35-B654-EDDB718806C7.json",
       "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
       "bytes": 4528,
       "rolling_current_snapshot": false
@@ -16525,6 +16550,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/pixelate-oracle-comparisons/D1A6CF5B-1741-432B-A2F5-23AF815FF7A6.json",
+      "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
+      "bytes": 1861,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/pixelate-oracle-comparisons/D4866B56-29F9-489F-AD7E-A0F21B7C7C35.json",
       "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
       "bytes": 1861,
@@ -16574,6 +16605,12 @@
     },
     {
       "path": "artifacts/procedural-oracle-comparisons/3F1ED6DD-9CD2-4C09-BB39-16DD19E6D3CF.json",
+      "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
+      "bytes": 6770,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/procedural-oracle-comparisons/420F1783-D675-4B2B-B823-870FD44AB28E.json",
       "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
       "bytes": 6770,
       "rolling_current_snapshot": false
@@ -16790,6 +16827,12 @@
     },
     {
       "path": "artifacts/render-oracle-comparisons/30606A6C-7D24-45BC-8362-2ABDBE2434A2.json",
+      "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
+      "bytes": 1234,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/render-oracle-comparisons/3154BE48-9464-4BA9-80E0-F4D8968C24A5.json",
       "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
       "bytes": 1234,
       "rolling_current_snapshot": false
@@ -42634,6 +42677,18 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/runs/2026-12-11-ps2026-wave5-oracle/capture.log",
+      "sha256": "6e74d3d52a1769dcc661c18cfe6909f11a7048235da68def769015d516fd2346",
+      "bytes": 636,
+      "rolling_current_snapshot": false,
+      "test_result": {
+        "embedded_start_time": null,
+        "time_zone": "not embedded in XCTest line; do not assume UTC",
+        "outcome": "no_xctest_summary",
+        "scope": "absence of a test summary is not a passing test run"
+      }
+    },
+    {
       "path": "artifacts/solid-corpus-comparison.json",
       "sha256": "5c658ca95203e159378f3ffbf5dcad0acff1a30218a212f867ffe766483ed2df",
       "bytes": 1275,
@@ -42677,6 +42732,12 @@
     },
     {
       "path": "artifacts/stylize-oracle-comparisons/2EBE0EDF-7BC0-45D3-AA7A-9F1986CC7718.json",
+      "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
+      "bytes": 2765,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/stylize-oracle-comparisons/39AB160B-31E6-423F-AE7B-4D3DB6DE5C71.json",
       "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
       "bytes": 2765,
       "rolling_current_snapshot": false
@@ -45623,14 +45684,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "085712f6e71918f754be7e304e28e6b3fc72aeb6d8aa27b53be23b264993cba3",
-      "bytes": 1426560,
+      "sha256": "0d03675c8aa666e9c14799cc023ffe1b50bd594c7f1ef604e40b63f05fa6c132",
+      "bytes": 1429630,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "2abd178349ec2e393299366903537bfc4e1e1352786d3025bd05ce6fad3eb8ee",
-      "bytes": 5732580,
+      "sha256": "0a70147a9ef81d06c4a6f5f7a78053307a48729874b184a6b363f17e1b7a7ea7",
+      "bytes": 5735690,
       "rolling_current_snapshot": false
     },
     {
@@ -48809,8 +48870,8 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "a44cdd153c3eb39264edd95fe94cf11df608dd983c77c3dade172a7b054add23",
-      "bytes": 23417,
+      "sha256": "6422e8b7c43d0d5d964456251838a2a936f39477e8be69f984a2c177978f8cb8",
+      "bytes": 25236,
       "rolling_current_snapshot": false
     },
     {
@@ -51043,6 +51104,18 @@
       "path": "docs/SOURCE_PUBLICATION_1063.md",
       "sha256": "a4b3bf565e0f15c13df3464e0c13af0ae265e1cd704fca9df09af40b5620c0bf",
       "bytes": 5370,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1064.json",
+      "sha256": "5a941b2756fa25bd428c53cb3aeb78b6d9caa3e40d89b13ce6edb14631808b01",
+      "bytes": 2016,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1064.md",
+      "sha256": "952ea84a16f80a9b89b613d9e67e45dac0a07cf00ca03d482e7d5d352ac5b64c",
+      "bytes": 5890,
       "rolling_current_snapshot": false
     },
     {
@@ -56423,8 +56496,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "1f4a73f9d81d960b639761bcfe82055ff861939422493c36efb958af79c23206",
-      "bytes": 581235,
+      "sha256": "18030f234ab5dea1f463c35c1b7c33bcdce4c094c7b584831c6cdac1b1633433",
+      "bytes": 582740,
       "rolling_current_snapshot": false
     },
     {
@@ -58943,9 +59016,9 @@
     }
   ],
   "counts": {
-    "milestones": 1063,
-    "evidence_files": 4893,
-    "logs": 1753,
+    "milestones": 1064,
+    "evidence_files": 4903,
+    "logs": 1754,
     "missing_explicit_references": 695
   }
 }

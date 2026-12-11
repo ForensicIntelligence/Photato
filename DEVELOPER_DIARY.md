@@ -2,7 +2,19 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1063** · The 10 most recent entries, newest first.
+Source build **1064** · The 10 most recent entries, newest first.
+
+## 2026-12-11 — Step 1064 — Wave 5 Live Photoshop 27.2.0 Distort, Blur/Detail, Pixelate, Stylize & Video Oracle (155 / 167 = 92.8%, 142 / 167 Bit-Exact)
+
+Expanded live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **24 new deterministic filter PSDs (Wave 5)** spanning Distort, Blur/Sharpen/Noise, Pixelate, Stylize, and Video, jumping from `2 / 24` baseline to **13 / 24 (`54.2%`) passing `>= 99.0%` exact** (**9 / 24 at literal `100.000%`, `MAXERR = 0`**; **18 / 24 at `100.000%` within `<= 1` byte**; **20 / 24 at `>= 99.90%` within `<= 1` byte**) and lifting combined live Photoshop `27.2.0` coverage to **155 / 167 (`92.8%`) >= `99.0%` exact** (**142 / 167 = `85.0%` bit-exact**, **161 / 167 = `96.4%` at `100.000% <= 1` byte**, zero regressions across Waves 1–4):
+
+- **14 Newly Calibrated Wave 5 Engines in `PhotoshopCalibratedEngine.swift`:**
+  - `100.000%` (`MAXERR = 0`): `deInterlace` (1-based odd rows = `y % 2 == 0`, 4-tap `(-a + 6*b + 6*c - d + 5) / 10`), `fragment` (4-diagonal `(±4, ±4)` clamped `(sum + 2) >> 2`), `dustAndScratches` (Wave 4 square `median` + `max_c |o - m| > threshold`), `traceContour` (Lower & Upper 4-neighbor contour rules), `ntscColors` (gamma `1/2.2` Rec.601 YUV chroma clamp `C <= 0.541`), and `despeckle` (Sobel `65..255` inverse ramp blending `BlurMore` with `orig`), alongside already-exact `blur_more_rgb8` and `facet_rgb8`.
+  - `99.05%–99.98%` (`MAXERR = 1`): `spherize` Horizontal (`99.976%`), `sharpenEdges` (`99.951%`), `shear` Wrap (`99.805%`), and `polarCoordinates` Rect→Polar (`99.048%`).
+  - `96.44%–98.80%` exact / `99.90%–100.000% <= 1` byte (open `< 99.0%` exact): `pinch` (`-50%` `98.804%`, `+50%` `98.633%`, `MAXERR = 1`), `zigzag` (`Pond` `98.413%`, `Around` `96.436%`), `polarCoordinates` Polar→Rect (`98.389%`, `MAXERR = 1`), `spherize` Normal (`98.071%`, `MAXERR = 1`), and `twirl` (`97.974%`, `MAXERR = 1`), all driven by Photoshop's `256`-entry `sqrt(1 + q^2)` distance table, `128/256`-entry radial LUTs, and 2-stage H-then-V bilinear sampler.
+  - Open Adobe-proprietary filters: `radialBlurZoom` (improved `65.87% -> 78.955%`, `93.823% <= 1` byte), `ripple_med_100_rgb8` (`63.062%`), `smart_blur_r3_t25_rgb8` (`55.371%`), and `radial_blur_spin_a10_rgb8` (`51.807%`).
+
+Added permanent regression test `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1064Wave5Parity`. The full optimized Apple Silicon regression accounted for all **6,662** cases: **6,646 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1064 (`arm64` + `x86_64`, macOS 14.0 minimum, `98.83 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 98%. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1064) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1064.md)
 
 ## 2026-12-11 — Step 1063 — Wave 4 Live Photoshop 27.2.0 Core Adjustments & Filters Oracle (142 / 143 = 99.3%, 133 / 143 Bit-Exact)
 
@@ -92,9 +104,3 @@ Expanded `Phase2PhotoshopOracleTests` to 7 tests covering Modern B/C, Legacy `4,
 Ran an independent 59-case live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle verification suite against newly implemented Phase 1 & Phase 2 kernels and rebuilt the core integer arithmetic in `LayerMatting.swift` and `Phase2CompositingEngine.swift` to match Photoshop's exact 8-bit and 15-bit working-grid formulas. Passing `>99%` exact all-channel agreement (both whole image and affected region) rose from **1 / 52** before calibration to **48 / 59 at literal 100.000% (`MAXERR = 0`)**: all 25 non-Normal/Dissolve Blend Modes (RGB8), split-feather Blend If (RGB8), Soft Drop Shadow across sizes 3/5/8/12 and Fill 0%/50%/100% (RGB8), Remove Black/White Matte (RGB8 & RGB16), Defringe (RGB8), Edit > Fade (RGB8 & RGB16), Legacy Brightness/Contrast (RGB8 & RGB16 negative), and Modern Contrast (RGB8). The remaining 11 open cases (6 RGB16 micro-step deltas, 2 Modern Brightness shoulder curves, and 3 Selected-Pixel Warp geometry cases) are documented transparently in `OUTPUT_PARITY_AUDIT.md`.
 
 Added `Phase2PhotoshopOracleTests` anchoring exact Photoshop 27.2.0 pixel outputs in XCTest. The complete optimized Apple Silicon regression accounted for all **6,645** cases: **6,629 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. Universal Build 1055 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signature verification and offscreen workspace launches on Apple Silicon and under Rosetta, and is published on both `development` and `main`. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1055) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1055.md)
-
-## 2026-12-09 — Step 1054 — Complete Phase 2: full 6,642-case regression sweep, Universal build 1054, and parity docs
-
-Added `Phase2CoreTests` and `Phase2ImagingTests` verifying HDR RGB32/RGB16 preservation, all 8 native color modes, 300k × 300k paged streaming, soft Drop Shadows, unified 27-blend-mode + Knockout + Blend If compositing, Selected-Pixel Warp, and Camera Raw Detail/Lens Blur/Mask Graphs.
-
-The complete optimized Apple Silicon regression accounted for all **6,642** cases: **6,626 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. Universal Build 1054 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signature verification and offscreen workspace launches on Apple Silicon and under Rosetta, and is published on both `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 86%. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1054) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1054.md)

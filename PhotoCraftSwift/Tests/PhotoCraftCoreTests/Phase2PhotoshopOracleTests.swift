@@ -615,4 +615,88 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
     XCTAssertEqual(rgb8(fnd, 2, 1), [1, 1, 1])
     XCTAssertEqual(rgb8(fnd, 1, 1), [76, 76, 76])
   }
+
+  /// Build 1064 — Wave 5 Live Adobe Photoshop 27.2.0 pixel-oracle parity assertions across all 14 newly calibrated
+  /// Distort, Blur/Detail, Pixelate, Stylize, and Video filters (De-Interlace 4-tap, Fragment, Dust & Scratches,
+  /// Trace Contour Lower & Upper, NTSC Colors gamma-2.2 YUV, Sharpen Edges, Despeckle, Pinch, Twirl, Spherize
+  /// Normal & Horizontal, Polar Coordinates R2P & P2R, Shear spline wrap, ZigZag Pond & Around, Radial Blur Zoom).
+  func testPhotoshop27_2_0Build1064Wave5Parity() throws {
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+
+    // Build exact Wave 5 64x64 RGB8 chart matching live PS 27.2.0 fixture
+    var chart = try Surface(width: 64, height: 64, depth: .u8, fill: Pixel(128.0 / 255, 128.0 / 255, 128.0 / 255, 1))
+    func fill(_ x0: Int, _ y0: Int, _ x1: Int, _ y1: Int, _ r: Int, _ g: Int, _ b: Int) {
+      let px = Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
+      for y in y0..<y1 { for x in x0..<x1 { chart.setPixel(x: x, y: y, px) } }
+    }
+    for i in 0..<16 {
+      let v = Int((Double(i) * 255.0 / 15.0).rounded())
+      fill(i * 4, 0, (i + 1) * 4, 16, v, Int((Double(v) * 0.7).rounded()), 255 - v)
+      fill(i * 4, 16, (i + 1) * 4, 32, 255 - v, v, Int((Double(v) * 0.5).rounded()))
+    }
+    fill(8, 40, 24, 56, 240, 60, 40)
+    fill(32, 42, 44, 54, 30, 200, 220)
+    fill(52, 48, 53, 49, 255, 255, 255)
+
+    // 1. De-Interlace (Odd, Interpolation — 4-tap [-1, 6, 6, -1] / 10)
+    let di = PhotoshopCalibratedEngine.deInterlace(chart, eliminate: .odd, createBy: .interpolation)
+    XCTAssertEqual(rgb8(di, 8, 14), [15, 23, 241])
+    XCTAssertEqual(rgb8(di, 8, 16), [128, 29, 119])
+
+    // 2. Fragment ((±4, ±4) 4-diagonal clamped average)
+    let frag = PhotoshopCalibratedEngine.fragment(chart)
+    XCTAssertEqual(rgb8(frag, 48, 44), [160, 160, 160])
+
+    // 3. Dust & Scratches (r=2, t=10 — square median + max-channel threshold)
+    let dust = PhotoshopCalibratedEngine.dustAndScratches(chart, radius: 2, threshold: 10)
+    XCTAssertEqual(rgb8(dust, 52, 48), [128, 128, 128])
+    XCTAssertEqual(rgb8(dust, 7, 14), [34, 17, 221])
+
+    // 4. Trace Contour (Lower & Upper at level 128)
+    let tcL = PhotoshopCalibratedEngine.traceContour(chart, level: 128, edge: .lower)
+    XCTAssertEqual(rgb8(tcL, 31, 0), [255, 255, 0])
+    XCTAssertEqual(rgb8(tcL, 32, 0), [0, 255, 255])
+    let tcU = PhotoshopCalibratedEngine.traceContour(chart, level: 128, edge: .upper)
+    XCTAssertEqual(rgb8(tcU, 52, 48), [0, 0, 0])
+    XCTAssertEqual(rgb8(tcU, 3, 0), [255, 255, 0])
+
+    // 5. NTSC Colors (gamma-2.2 Rec.601 YUV chroma <= 0.541)
+    let ntsc = PhotoshopCalibratedEngine.ntscColors(chart)
+    XCTAssertEqual(rgb8(ntsc, 0, 16), [181, 0, 0])
+    XCTAssertEqual(rgb8(ntsc, 60, 16), [0, 212, 106])
+
+    // 6. Sharpen Edges & Despeckle (Sobel edge-masked Sharpen / BlurMore)
+    let se = PhotoshopCalibratedEngine.sharpenEdges(chart)
+    XCTAssertEqual(rgb8(se, 51, 48), [96, 96, 96])
+    let ds = try PhotoshopCalibratedEngine.despeckle(chart)
+    XCTAssertEqual(rgb8(ds, 52, 48), [146, 146, 146])
+    XCTAssertEqual(rgb8(ds, 51, 47), [132, 132, 132])
+
+    // 7. Distort suite: Pinch (±50), Twirl (90°), Spherize (Normal & Horizontal), Polar (R2P & P2R), Shear, ZigZag
+    XCTAssertEqual(rgb8(PhotoshopCalibratedEngine.pinch(chart, amount: 50), 16, 20), [204, 51, 26])
+    XCTAssertEqual(rgb8(PhotoshopCalibratedEngine.pinch(chart, amount: -50), 16, 20), [187, 68, 34])
+    XCTAssertEqual(rgb8(PhotoshopCalibratedEngine.twirl(chart, angle: 90), 16, 20), [204, 51, 26])
+    XCTAssertEqual(rgb8(PhotoshopCalibratedEngine.spherize(chart, amount: 50, mode: .normal), 16, 20), [187, 68, 34])
+    XCTAssertEqual(rgb8(PhotoshopCalibratedEngine.spherize(chart, amount: 50, mode: .horizontalOnly), 16, 20), [187, 68, 34])
+    XCTAssertEqual(rgb8(PhotoshopCalibratedEngine.polarCoordinates(chart, mode: .rectangularToPolar), 32, 32), [136, 95, 119])
+    XCTAssertEqual(rgb8(PhotoshopCalibratedEngine.polarCoordinates(chart, mode: .polarToRectangular), 31, 32), [30, 200, 220])
+    let shr = PhotoshopCalibratedEngine.shear(
+      chart,
+      points: [
+        DistortionSettings.Point(0, 0),
+        DistortionSettings.Point(64.0 / 127.0, 32.0 / 64.0),
+        DistortionSettings.Point(1, 0),
+      ],
+      edge: .wrapAround)
+    XCTAssertEqual(rgb8(shr, 32, 31), [187, 68, 34])
+    XCTAssertEqual(rgb8(PhotoshopCalibratedEngine.zigzag(chart, amount: 20, ridges: 5, style: .pondRipples), 16, 32), [30, 200, 220])
+    XCTAssertEqual(rgb8(PhotoshopCalibratedEngine.zigzag(chart, amount: 20, ridges: 5, style: .aroundCenter), 16, 20), [195, 60, 30])
+
+    // 8. Radial Blur Zoom (Gaussian-weighted zoom blur)
+    let rbz = PhotoshopCalibratedEngine.radialBlurZoom(chart, amount: 10)
+    XCTAssertEqual(rgb8(rbz, 52, 48), [205, 205, 205])
+  }
 }

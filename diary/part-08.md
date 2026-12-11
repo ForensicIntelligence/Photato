@@ -1519,11 +1519,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1063 -->
+<!-- current-status-step:1064 -->
 
-Build 1063 is published on `main` and `development` with **6,645 passed, 0 failed, and 16 skipped** across all 6,661 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `98.76 MiB`) preview archive. Expands live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **24 new Wave 4 cases** across core adjustments and filters (**23 / 24 = `95.8%` >= `99.0%` exact**, **21 / 24 at literal `100.000%`**, **24 / 24 at `100.000%` within `<= 1` byte**, `photofilter_warming85_rgb8` openly documented at `98.438%` / `MAXERR = 1`), bringing combined live Photoshop `27.2.0` parity to **142 / 143 (`99.3%`) >= `99.0%` exact** (**133 / 143 = `93.0%` at literal `100.000%`**, zero regressions across Waves 1–3).
+Build 1064 is published on `main` and `development` with **6,646 passed, 0 failed, and 16 skipped** across all 6,662 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `98.83 MiB`) preview archive. Expands live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **24 new Wave 5 deterministic filter cases** across Distort, Blur/Detail, Pixelate, Stylize, and Video (**13 / 24 = `54.2%` >= `99.0%` exact**, **9 / 24 at literal `100.000%`**, **18 / 24 at `100.000% <= 1` byte**, **20 / 24 at `>= 99.90% <= 1` byte**), bringing combined live Photoshop `27.2.0` parity to **155 / 167 (`92.8%`) >= `99.0%` exact** (**142 / 167 = `85.0%` bit-exact**, **161 / 167 = `96.4%` at `100.000% <= 1` byte**, zero regressions across Waves 1–4).
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1063) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1063.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1064) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1064.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project

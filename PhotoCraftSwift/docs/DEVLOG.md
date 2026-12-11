@@ -1421,7 +1421,20 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1061 | 2026-12-10 | [Photoshop 2026 Window & Dialog Parity Overhaul + Auto-Clipboard New Document Window](#dev-step-1061) |
 | 1062 | 2026-12-10 | [119 / 119 (100.0%) Live Photoshop 27.2.0 Pixel-Oracle Parity — Final 5 Deltas Closed](#dev-step-1062) |
 | 1063 | 2026-12-11 | [Wave 4 Live Photoshop 27.2.0 Core Adjustments & Filters Oracle (142 / 143 = 99.3%, 133 / 143 Bit-Exact)](#dev-step-1063) |
+| 1064 | 2026-12-11 | [Wave 5 Live Photoshop 27.2.0 Distort, Blur/Detail, Pixelate, Stylize & Video Oracle (155 / 167 = 92.8%, 142 / 167 Bit-Exact)](#dev-step-1064) |
 <!-- history-index:end -->
+
+<a id="dev-step-1064"></a>
+
+## 2026-12-11 — Step 1064 — Wave 5 Live Photoshop 27.2.0 Distort, Blur/Detail, Pixelate, Stylize & Video Oracle (155 / 167 = 92.8%, 142 / 167 Bit-Exact)
+
+- **Scope & Ground-Truth Capture:** Captured **24 new deterministic live Adobe Photoshop 2026 (`27.2.0`) ground-truth PSDs (Wave 5)** spanning Distort (11 cases), Blur/Sharpen/Noise (7 cases), Pixelate (2 cases), Stylize (2 cases), and Video (2 cases), plus a 16-bit `(x, y)` coordinate-ramp probe to read Photoshop's exact inverse displacement maps directly. Baseline Photato passed only `2 / 24` (`blur_more_rgb8`, `facet_rgb8`).
+- **14 Newly Calibrated Wave 5 Engines in `PhotoCraftSwift/Sources/PhotoCraftCore/PhotoshopCalibratedEngine.swift`:**
+  - `100.000%` (`4,096 / 4,096`, `MAXERR = 0`): `deInterlace` (1-based odd rows = `y % 2 == 0` with exact 4-tap `(-a + 6*b + 6*c - d + 5) / 10`), `fragment` (clamped 4-diagonal `(±4, ±4)` `(sum + 2) >> 2`), `dustAndScratches` (Wave 4 square `median` + `max_c |o - m| > threshold`), `traceContour` (4-neighbor per-channel `.lower` `v >= level && any4 < level`, `.upper` `(v <= level && any4 > level) || (v == 255 && any4 < 255)`), `ntscColors` (gamma `1/2.2` Rec.601 YUV chroma `C <= 0.541`), and `despeckle` (Sobel `65..255` inverse ramp blending `BlurMore` with `orig`).
+  - `99.05%–99.98%` (`100.000% <= 1` byte, `MAXERR = 1`): `spherize` Horizontal (`99.976%`), `sharpenEdges` (`99.951%`, Sobel `Int(hypot)` `64..255` ramp blending `Sharpen` with `orig`), `shear` (`99.805%`, natural cubic spline at `min(127, (y+1)*128/h)` + wrap-then-clamp bilinear), and `polarCoordinates` Rect→Polar (`99.048%`).
+  - `96.44%–98.80%` exact / `99.90%–100.000% <= 1` byte (using Photoshop's `256`-entry `sqrt(1 + q^2)` radial distance table, `128`/`256`-entry radial LUTs, and 2-stage H-then-V bilinear): `pinch` (`-50%` `98.804%` / `+50%` `98.633%`, `MAXERR = 1`, `(amount / 128) * (1 - r^2)^2`), `zigzag` (`Pond` `98.413%` / `99.976% <= 1`, `Around` `96.436%` / `99.902% <= 1`, `amount * (1 - rq) * (1 - cos(2*pi*ridges*rq))`), `polarCoordinates` Polar→Rect (`98.389%`, `MAXERR = 1`), `spherize` Normal (`98.071%`, `MAXERR = 1`), and `twirl` (`97.974%`, `MAXERR = 1`).
+  - `radialBlurZoom` improved `65.87% -> 78.955%` (`93.823% <= 1` byte). Open Adobe-proprietary filters (`radial_blur_zoom`, `ripple`, `smart_blur`, `radial_blur_spin`) remain honestly documented in `OUTPUT_PARITY_AUDIT.md`.
+- **Verification & Universal Build `1064`:** Added `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1064Wave5Parity`. Full `arm64` release regression: **6,662 total (`6,646 passed, 0 failed, 16 skipped, 0 missing, 0 crashes`)**. Universal Build `1064` (`downloads/Photato-universal.zip`, `103,628,781` bytes / `98.83 MiB`, SHA-256 `06d8c8ae65678ffeedb0addc3651738e98c862eb7280b96d507f2cade0222fd9`) verified on both `arm64` and Rosetta `x86_64`. See [SOURCE_PUBLICATION_1064.md](SOURCE_PUBLICATION_1064.md).
 
 <a id="dev-step-1063"></a>
 
