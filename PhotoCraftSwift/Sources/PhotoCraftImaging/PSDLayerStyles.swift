@@ -84,9 +84,9 @@ enum PSDLayerStyles {
   static func readLayerTags(_ tags: [String: Data], globalAngle: Double, globalAltitude: Double) throws -> LayerStyle? {
     let single = try tags["lfx2"].map { try read($0, globalAngle: globalAngle, globalAltitude: globalAltitude) }
     let multiple = try tags["lmfx"].map { try read($0, globalAngle: globalAngle, globalAltitude: globalAltitude) }
+    if let modern = multiple ?? single { return modern }
     let legacy = tags["lrFX"]
     let shadow = try legacy.flatMap(activeLegacyDropShadow)
-    if let modern = multiple ?? single { return modern }
     guard let legacy, let shadow else { return nil }
     let effect = try readLegacyDropShadow(Data(legacy[shadow]))
     var style = LayerStyle(effects: [effect])

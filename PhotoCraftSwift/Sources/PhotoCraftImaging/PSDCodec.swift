@@ -686,11 +686,11 @@ public enum PSDCodec {
         guard tags[tag] == nil else { throw CraftError.invalid("Duplicate PSD layer block.") }
         tags[tag] = content
         if colorMode != .rgb,
-          ["TySh", "SoLd", "SoLE", "PlLd", "SoCo", "PtFl", "GdFl", "levl", "curv", "hue2", "blnc", "clrL", "vibA", "blwh", "phfl", "mixr", "selc", "expA", "thrs", "post", "grdm"].contains(tag) {
+          ["TySh", "SoLd", "SoLE", "PlLd", "SoCo", "PtFl", "GdFl", "levl", "curv", "hue2", "blnc", "clrL", "vibA", "blwh", "phfl", "mixr", "selc", "expA", "thrs", "post", "nvrt", "grdm"].contains(tag) {
           throw CraftError.unsupported("Editable Photoshop content '\(tag)' in \(colorMode.title) is not ported yet; pixels are not silently flattened.")
         }
         switch tag {
-        case "levl", "curv", "hue2", "blnc", "clrL", "vibA", "blwh", "phfl", "mixr", "selc", "expA", "thrs", "post", "grdm", "PtFl", "GdFl":
+        case "levl", "curv", "hue2", "blnc", "clrL", "vibA", "blwh", "phfl", "mixr", "selc", "expA", "thrs", "post", "nvrt", "grdm", "PtFl", "GdFl":
           if tag == "clrL" {
             _ = try PSDColorLookup.read(content)
           } else if PSDClassicAdjustment.keys.contains(tag) {
@@ -709,6 +709,8 @@ public enum PSDCodec {
             _ = try PSDHueSaturation.read(content)
           } else if tag == "thrs" || tag == "post" {
             _ = try PSDTonalSteps.read(content, kind: tag == "thrs" ? .threshold : .posterize)
+          } else if tag == "nvrt" {
+            guard content.isEmpty else { throw CraftError.invalid("Invalid PSD Invert adjustment block.") }
           } else {
             _ = try PSDColorBalance.read(content)
           }
@@ -838,13 +840,13 @@ public enum PSDCodec {
               || tags["levl"] != nil
               || tags["curv"] != nil
               || tags["hue2"] != nil || tags["blnc"] != nil || tags["thrs"] != nil
-              || tags["post"] != nil || tags["grdm"] != nil
+              || tags["post"] != nil || tags["nvrt"] != nil || tags["grdm"] != nil
               || (flags & 16 == 0 && ids.isSuperset(of: Set(0..<colorChannels)))))
       else {
         throw CraftError.unsupported("Unsupported non-raster PSD layer.")
       }
       let contentBlocks = [
-        "vscg", "clrL", "vibA", "blwh", "phfl", "mixr", "selc", "expA", "SoCo", "PtFl", "GdFl", "levl", "curv", "hue2", "blnc", "thrs", "post", "grdm",
+        "vscg", "clrL", "vibA", "blwh", "phfl", "mixr", "selc", "expA", "SoCo", "PtFl", "GdFl", "levl", "curv", "hue2", "blnc", "thrs", "post", "nvrt", "grdm",
       ]
       .filter {
         tags[$0] != nil
@@ -934,7 +936,7 @@ public enum PSDCodec {
           || record.tags["clrL"] != nil || PSDClassicAdjustment.keys.contains(where: { record.tags[$0] != nil })
           || record.tags["levl"] != nil
           || record.tags["curv"] != nil || record.tags["hue2"] != nil || record.tags["blnc"] != nil
-          || record.tags["thrs"] != nil || record.tags["post"] != nil || record.tags["grdm"] != nil
+          || record.tags["thrs"] != nil || record.tags["post"] != nil || record.tags["nvrt"] != nil || record.tags["grdm"] != nil
           || (0..<colorChannels).allSatisfy({ channelIDs.contains($0) })
       else {
         throw CraftError.invalid("Missing document color plane.")
@@ -952,7 +954,7 @@ public enum PSDCodec {
         && record.tags["clrL"] == nil && !PSDClassicAdjustment.keys.contains(where: { record.tags[$0] != nil })
         && record.tags["levl"] == nil
         && record.tags["curv"] == nil && record.tags["hue2"] == nil && record.tags["blnc"] == nil
-        && record.tags["thrs"] == nil && record.tags["post"] == nil && record.tags["grdm"] == nil
+        && record.tags["thrs"] == nil && record.tags["post"] == nil && record.tags["nvrt"] == nil && record.tags["grdm"] == nil
         ? record.h : 0
       if let paging,let descriptor=doc.modeDescriptor,native != nil,rasterRows>0 {
         native=try PSDModePaging.layer(width:record.w,height:record.h,depth:pixelDepth,
@@ -1030,6 +1032,9 @@ public enum PSDCodec {
         if let settings = record.tags[PSDTonalSteps.key(kind)] {
           layer.content = .adjustment(.tonalSteps(try PSDTonalSteps.read(settings, kind: kind)))
         }
+      }
+      if record.tags["nvrt"] != nil {
+        layer.content = .adjustment(.invert)
       }
       if let settings = record.tags["grdm"] {
         layer.content = .adjustment(.gradientMap(try PSDGradientMap.read(settings)))
@@ -1188,6 +1193,29 @@ public enum PSDCodec {
           outside: outside, paging: paging)
         vector.importedCoverage = ImportedVectorMaskCoverage(samples: samples, x: b.x, y: b.y,
           outside: outside, canvasWidth: doc.width, canvasHeight: doc.height)
+        layer.vectorMask = vector
+      } else if colorMode == .rgb,
+        generatedFill, record.tags["SoCo"] != nil, record.mask == nil,
+        record.w > 0, record.h > 0,
+        let channel = planes[-1], var vector = layer.vectorMask,
+        !vector.path.isEmpty, !vector.path.inverted,
+        vector.path.components.contains(where: { sub in
+          guard sub.knots.count >= 2 else { return false }
+          for i in 0..<sub.knots.count {
+            let a = sub.knots[i], b = sub.knots[(i + 1) % sub.knots.count]
+            if a.outgoing != a.anchor || b.incoming != b.anchor { return true }
+            if abs(a.anchor.x - b.anchor.x) > 1e-4 && abs(a.anchor.y - b.anchor.y) > 1e-4 { return true }
+          }
+          return false
+        })
+      {
+        // Photoshop stores exact antialiased rasterized vector-mask coverage for non-axis-aligned
+        // Solid Color fill layers without a separate mask record in channel -1 (layer transparency).
+        let b = PSDMaskRecord.Bounds(x: record.x, y: record.y, width: record.w, height: record.h)
+        let samples = try readMaskSurface(channel, bounds: b, depth: depth, pixelDepth: pixelDepth,
+          outside: 0, paging: paging)
+        vector.importedCoverage = ImportedVectorMaskCoverage(samples: samples, x: b.x, y: b.y,
+          outside: 0, canvasWidth: doc.width, canvasHeight: doc.height)
         layer.vectorMask = vector
       }
       try planes.values.forEach { try $0.discardRemaining() }
@@ -3454,6 +3482,8 @@ public enum PSDCodec {
         }
         _ = try PSDGradientMap.write(settings)
         surface = nil
+      } else if case .adjustment(.invert) = layer.content {
+        surface = nil
       } else if case .adjustment(.tonalSteps(let settings)) = layer.content {
         _ = try PSDTonalSteps.write(settings)
         surface = nil
@@ -3593,8 +3623,8 @@ public enum PSDCodec {
         }
         let data = try PSDLayerStyles.write(style, sharedLight: exportedLight, original: original,
                                             patterns: doc.patterns ?? [])
-        if let legacy = layer.sourceTags?["lrFX"] {
-          let projection = try PSDLayerStyles.legacyProjection(legacy, for: style, sharedLight: exportedLight)
+        if let legacy = layer.sourceTags?["lrFX"],
+          let projection = try? PSDLayerStyles.legacyProjection(legacy, for: style, sharedLight: exportedLight) {
           extra.text("8BIMlrFX")
           extra.section(projection)
           if projection.count % 2 != 0 { extra.n(0, 1) }
@@ -3652,6 +3682,10 @@ public enum PSDCodec {
         extra.text("8BIMgrdm")
         extra.section(try PSDGradientMap.write(settings, original: layer.sourceTags?["grdm"]))
       }
+      if case .adjustment(.invert) = layer.content {
+        extra.text("8BIMnvrt")
+        extra.section(Data())
+      }
       if case .adjustment(.tonalSteps(let settings)) = layer.content {
         let key = PSDTonalSteps.key(settings.kind)
         extra.text("8BIM")
@@ -3679,7 +3713,7 @@ public enum PSDCodec {
       for (tag, content) in (layer.sourceTags ?? [:]).sorted(by: { $0.key < $1.key })
       where ![
         Layer.emptyRasterRecordTag, Layer.appliedMaskPaintFrameTag, "PhLG", "PhLF", "PhFE", "artb", "artd", "abdd", "luni", "lspf", "lyid", "lsct", "lsdk", "clbl", "vmsk", "vsms", "SoCo", "levl", "curv",
-        "hue2", "blnc", "clrL", "vibA", "blwh", "phfl", "mixr", "selc", "expA", "thrs", "post", "grdm", "PtFl", "GdFl", "lfx2", "lmfx", "lrFX", "iOpa", "knko",
+        "hue2", "blnc", "clrL", "vibA", "blwh", "phfl", "mixr", "selc", "expA", "thrs", "post", "nvrt", "grdm", "PtFl", "GdFl", "lfx2", "lmfx", "lrFX", "iOpa", "knko",
       ]
       .contains(tag) && !shapeTags.contains(where: { $0.0 == tag }) {
         // RGB channel exclusions come from the editable style, even after clearing them.

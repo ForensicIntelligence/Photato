@@ -1,6 +1,6 @@
 # Photato
 
-> ## 🎉 98% to Photoshop 2026 Parity — 192 / 209 (91.9%) Live PS 27.2.0 Pixel-Oracle Parity (173 / 209 Bit-Exact, 203 / 209 at 100% Within ±1)!
+> ## 🎉 98% to Photoshop 2026 Parity — 212 / 229 (92.6%) Live PS 27.2.0 Pixel-Oracle Parity (193 / 229 Bit-Exact, 223 / 229 at 100% Within ±1, Wave 7 20 / 20 Bit-Exact)!
 >
 > All **65 / 65** toolbar tools are natively mapped, **657 / 657** cataloged Photoshop 2026 commands are implemented (`0 pending`), and **718 / 732** desktop menu commands are live (leaving only 14 Adobe-cloud/account-only placeholders). Phase 2 adds unclamped linear RGB32 HDR & RGB16 precision, all 8 native color modes (`RGB`, `CMYK`, `Lab`, `Grayscale`, `Multichannel`, `Duotone`, `Indexed`, `Bitmap`), 300k × 300k paged tile streaming, soft contour Drop Shadows, unified 27-blend-mode + Knockout + Blend If compositing, Selected-Pixel Warp, and Camera Raw Detail, Lens Blur & Compound Mask Graphs. See what works today and what’s still in progress in the [Developer Diary](DEVELOPER_DIARY.md).
 
@@ -24,9 +24,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 1067.** Build 1067 (Wave 6b) expands live **Adobe Photoshop 2026 (`27.2.0`)** pixel-oracle coverage by **18 new deterministic Extended Layer Styles & RGB16 PSDs** (RGB16 15-bit Layer Styles, full Bevel & Emboss matrix, Gradient & Odd Center Stroke, `layerConceals = false`, Global Light, `Blend Interior Effects as Group`, and Precise Outer Glow), achieving **8 / 18 passing `>= 99.0%` exact on BOTH whole AND affected** (**7 / 18 literal `100.000%` bit-exact, `MAXERR = 0`** including 3/3 RGB16 non-blur styles; **16 / 18 at `100.000% <= 1` step** including ALL 6/6 RGB16 styles & ALL 4 Smooth Bevel variants) and lifting combined Waves 1–6b live Photoshop `27.2.0` coverage to **192 / 209 (`91.9%`) passing `>= 99.0%` exact** (**173 / 209 = `82.8%` bit-exact**, **203 / 209 = `97.1%` at `100.000% <= 1` step**, zero Wave 6 regressions). The full Apple Silicon regression ran all **6,665** optimized tests (**6,649 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**) and ships a verified Universal (`arm64` + `x86_64`, `98.93 MiB`) archive. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1067.md)
+**Development alpha — source build 1068.** Build 1068 (Wave 7) expands live **Adobe Photoshop 2026 (`27.2.0`)** pixel-oracle coverage by **20 end-to-end Vector Shapes, Masks, Clipping/Groups & live `lfx2`/`nvrt` PSD import/round-trip cases**, achieving a **perfect 20 / 20 (`100.000%`) literal bit-exact (`4,096 / 4,096`, `MAXERR = 0`)** match on BOTH whole AND affected regions (6 Vector Shapes & Strokes, 6 Raster & Vector Masks, 2 Clipping Stacks, 2 Groups including native `"nvrt"` Pass-Through Invert, and 4 live PS `27.2.0` `lfx2` Layer Style PSD round-trips) and lifting combined Waves 1–7 live Photoshop `27.2.0` coverage to **212 / 229 (`92.6%`) passing `>= 99.0%` exact** (**193 / 229 = `84.3%` bit-exact**, **223 / 229 = `97.4%` at `100.000% <= 1` step**). The full Apple Silicon regression ran all **6,666** optimized tests (**6,650 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**) and ships a verified Universal (`arm64` + `x86_64`, `99.21 MiB`) archive. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1068.md)
 
-**Development progress.** 29d 23h 10m 00s of recorded work · 98% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 30d 00h 05m 00s of recorded work · 98% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 

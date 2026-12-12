@@ -118,6 +118,15 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-11 — Step 1068 — Wave 7 Live Photoshop 27.2.0 Vector Shapes, Masks, Clipping/Groups & Live `lfx2`/`nvrt` PSD Import Oracle (20 / 20 = 100.000% Bit-Exact, Combined 212 / 229 = 92.6%)
+
+Expanded live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **20 end-to-end Vector Shapes, Masks, Clipping/Groups & live `lfx2`/`nvrt` PSD import/round-trip cases (Wave 7)**, achieving a **perfect 20 / 20 (`100.000%`) literal bit-exact (`4,096 / 4,096`, `MAXERR = 0`)** match on BOTH whole AND affected regions and raising combined Waves 1–7 live Photoshop `27.2.0` coverage to **212 / 229 (`92.6%`) >= `99.0%` exact** (**193 / 229 = `84.3%` bit-exact**, **223 / 229 = `97.4%` at `100.000% <= 1` step**):
+
+- **Live PS `27.2.0` `lfx2` & `"nvrt"` PSD Interop (`PSDLayerStyles.swift`, `PSDCodec.swift`):** Prioritized modern `lfx2`/`lmfx` over legacy `lrFX` when both are present, guarded `legacyProjection` on export, added native `"nvrt"` Invert adjustment layer read/write, and preserved channel `-1` antialiased coverage for non-axis-aligned/curved `SoCo + vmsk` fill layers without bumping `minimumArchiveVersion` on axis-aligned fixtures.
+- **Calibrated Document Compositor (`PhotoshopCalibratedRenderer.swift`):** Routed integer RGB8/RGB16 documents with Layer Styles (`lfx2`) and/or Clipping Masks through `Phase2CompositingEngine` and `PhotoshopCalibratedEngine.renderLayerStyle`, achieving literal `100.000%` (`MAXERR = 0`) across all 6 Vector Shapes & Strokes, all 6 Raster & Vector Masks, both Clipping Stacks, both Layer Groups, and all 4 live PS `27.2.0` `lfx2` PSD import + round-trip stacks.
+
+Added permanent regression test `Phase2ImagingTests.testPhotoshop27_2_0Build1068Wave7VectorMaskClippingGroupAndLfx2Parity`. The full optimized Apple Silicon regression accounted for all **6,666** cases: **6,650 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1068 (`arm64` + `x86_64`, macOS 14.0 minimum, `99.21 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 98%. [Development record](DEVLOG.md#dev-step-1068) · [Qualification](SOURCE_PUBLICATION_1068.md)
+
 ## 2026-12-11 — Step 1067 — Wave 6b Live Photoshop 27.2.0 Extended Layer Styles & RGB16 Oracle (8 / 18 Passing, 7 / 18 Bit-Exact, 16 / 18 <= 1 Step, Combined 192 / 209 = 91.9%)
 
 Expanded live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **18 new deterministic Extended Layer Styles & RGB16 PSDs (Wave 6b)**, achieving **8 / 18 passing `>= 99.0%` exact on BOTH whole AND affected** (**7 / 18 literal `100.000%` bit-exact, `MAXERR = 0`**; **16 / 18 = `88.9%` at `100.000% <= 1` step**) and raising combined Waves 1–6b live Photoshop `27.2.0` coverage to **192 / 209 (`91.9%`) >= `99.0%` exact** (**173 / 209 = `82.8%` bit-exact**, **203 / 209 = `97.1%` at `100.000% <= 1` step**, zero Wave 6 regressions):
@@ -5674,11 +5683,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1067 -->
+<!-- current-status-step:1068 -->
 
-Build 1067 is published on `main` and `development` with **6,649 passed, 0 failed, and 16 skipped** across all 6,665 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `98.93 MiB`) preview archive. Expands live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **18 new deterministic Extended Layer Styles & RGB16 PSDs (Wave 6b)** — achieving **8 / 18 >= `99.0%` exact on BOTH whole AND affected** (**7 / 18 literal `100.000%`**, **16 / 18 at `100.000% <= 1` step** including ALL 6/6 RGB16 styles & ALL 4 Smooth Bevel variants) and lifting combined Waves 1–6b live Photoshop `27.2.0` coverage to **192 / 209 (`91.9%`) >= `99.0%` exact** (**173 / 209 = `82.8%` bit-exact**, **203 / 209 = `97.1%` at `100.000% <= 1` step**, zero Wave 6 regressions).
+Build 1068 is published on `main` and `development` with **6,650 passed, 0 failed, and 16 skipped** across all 6,666 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.21 MiB`) preview archive. Expands live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **20 end-to-end Vector Shapes, Masks, Clipping/Groups & live `lfx2`/`nvrt` PSD import/round-trip cases (Wave 7)** — achieving a **perfect 20 / 20 (`100.000%`, `MAXERR = 0`) literal bit-exact** match on BOTH whole AND affected regions and lifting combined Waves 1–7 live Photoshop `27.2.0` coverage to **212 / 229 (`92.6%`) >= `99.0%` exact** (**193 / 229 = `84.3%` bit-exact**, **223 / 229 = `97.4%` at `100.000% <= 1` step**).
 
-[Development record](DEVLOG.md#dev-step-1067) · [Qualification](SOURCE_PUBLICATION_1067.md)
+[Development record](DEVLOG.md#dev-step-1068) · [Qualification](SOURCE_PUBLICATION_1068.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6951,6 +6960,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-11 | 1065 | [Wave 5b Live Photoshop 27.2.0 Distort Precision Closure — All 7 Cases Closed (162 / 167 = 97.0%, 145 / 167 Bit-Exact)](DEVLOG.md#dev-step-1065) |
 | 2026-12-11 | 1066 | [Wave 6 Live Photoshop 27.2.0 Layer Styles & Blending Options Oracle (22 / 24 = 91.7%, 21 / 24 Bit-Exact, Combined 184 / 191 = 96.3%)](DEVLOG.md#dev-step-1066) |
 | 2026-12-11 | 1067 | [Wave 6b Live Photoshop 27.2.0 Extended Layer Styles & RGB16 Oracle (8 / 18 Passing, 7 / 18 Bit-Exact, 16 / 18 <= 1 Step, Combined 192 / 209 = 91.9%)](DEVLOG.md#dev-step-1067) |
+| 2026-12-11 | 1068 | [Wave 7 Live Photoshop 27.2.0 Vector Shapes, Masks, Clipping/Groups & Live `lfx2`/`nvrt` PSD Import Oracle (20 / 20 = 100.000% Bit-Exact, Combined 212 / 229 = 92.6%)](DEVLOG.md#dev-step-1068) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

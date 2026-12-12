@@ -1227,5 +1227,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-11 | 1065 | [Wave 5b Live Photoshop 27.2.0 Distort Precision Closure — All 7 Cases Closed (162 / 167 = 97.0%, 145 / 167 Bit-Exact)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1065) |
 | 2026-12-11 | 1066 | [Wave 6 Live Photoshop 27.2.0 Layer Styles & Blending Options Oracle (22 / 24 = 91.7%, 21 / 24 Bit-Exact, Combined 184 / 191 = 96.3%)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1066) |
 | 2026-12-11 | 1067 | [Wave 6b Live Photoshop 27.2.0 Extended Layer Styles & RGB16 Oracle (8 / 18 Passing, 7 / 18 Bit-Exact, 16 / 18 <= 1 Step, Combined 192 / 209 = 91.9%)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1067) |
+| 2026-12-11 | 1068 | [Wave 7 Live Photoshop 27.2.0 Vector Shapes, Masks, Clipping/Groups & Live `lfx2`/`nvrt` PSD Import Oracle (20 / 20 = 100.000% Bit-Exact, Combined 212 / 229 = 92.6%)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1068) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

@@ -1479,11 +1479,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1067 -->
+<!-- current-status-step:1068 -->
 
-Build 1067 is published on `main` and `development` with **6,649 passed, 0 failed, and 16 skipped** across all 6,665 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `98.93 MiB`) preview archive. Expands live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **18 new deterministic Extended Layer Styles & RGB16 PSDs (Wave 6b)** — achieving **8 / 18 >= `99.0%` exact on BOTH whole AND affected** (**7 / 18 literal `100.000%`**, **16 / 18 at `100.000% <= 1` step** including ALL 6/6 RGB16 styles & ALL 4 Smooth Bevel variants) and lifting combined Waves 1–6b live Photoshop `27.2.0` coverage to **192 / 209 (`91.9%`) >= `99.0%` exact** (**173 / 209 = `82.8%` bit-exact**, **203 / 209 = `97.1%` at `100.000% <= 1` step**, zero Wave 6 regressions).
+Build 1068 is published on `main` and `development` with **6,650 passed, 0 failed, and 16 skipped** across all 6,666 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.21 MiB`) preview archive. Expands live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **20 end-to-end Vector Shapes, Masks, Clipping/Groups & live `lfx2`/`nvrt` PSD import/round-trip cases (Wave 7)** — achieving a **perfect 20 / 20 (`100.000%`, `MAXERR = 0`) literal bit-exact** match on BOTH whole AND affected regions and lifting combined Waves 1–7 live Photoshop `27.2.0` coverage to **212 / 229 (`92.6%`) >= `99.0%` exact** (**193 / 229 = `84.3%` bit-exact**, **223 / 229 = `97.4%` at `100.000% <= 1` step**).
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1067) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1067.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1068) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1068.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project

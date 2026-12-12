@@ -79,4 +79,81 @@ final class Phase2ImagingTests: XCTestCase {
     ])
     XCTAssertFalse(try PSDColorMetadata.isNeutralUnmanaged(try activeDesc.encoded()))
   }
+
+  /// Build 1068 — Wave 7 live Adobe Photoshop 27.2.0 Vector, Mask, Clipping, Group (`nvrt`),
+  /// and `lfx2`+`lrFX` PSD import/round-trip parity regression test.
+  func testPhotoshop27_2_0Build1068Wave7VectorMaskClippingGroupAndLfx2Parity() throws {
+    func px(_ r: Int, _ g: Int, _ b: Int, _ a: Int = 255) -> Pixel {
+      Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, Float(a) / 255)
+    }
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+
+    // 1. Pass Through group containing Invert (`nvrt`) adjustment layer round-trips through PSD cleanly.
+    var grpDoc = try CraftDocument(width: 16, height: 16, depth: .u8, name: "PassThroughInvert")
+    grpDoc.layers[0] = Layer(name: "Backdrop", content: .raster(try Surface(width: 16, height: 16, depth: .u8, fill: px(128, 100, 60))))
+    grpDoc.activeLayerID = grpDoc.layers[0].id
+    let group = Layer(name: "Group 1", content: .group(GroupContent(passThrough: true, expanded: true)))
+    var inv = Layer(name: "Invert 1", content: .adjustment(.invert))
+    inv.parentID = group.id
+    grpDoc.layers.append(contentsOf: [inv, group])
+    let grpPSD = try PSDCodec.writeRasterLayers(grpDoc)
+    let grpRead = try PSDCodec.read(grpPSD)
+    XCTAssertTrue(grpRead.layers.contains(where: { if case .adjustment(.invert) = $0.content { return true }; return false }))
+    XCTAssertEqual(rgb8(try PhotoshopCalibratedRenderer.composite(grpRead), 8, 8), [127, 155, 195])
+
+    // 2. Clipping mask Multiply 70% matches live PS 27.2.0 integer working-grid rounding (75, not float 76).
+    var clipDoc = try CraftDocument(width: 16, height: 16, depth: .u8, name: "ClipMult70")
+    clipDoc.layers[0] = Layer(name: "Backdrop", content: .raster(try Surface(width: 16, height: 16, depth: .u8, fill: px(128, 128, 128))))
+    clipDoc.activeLayerID = clipDoc.layers[0].id
+    var shapeSurf = try Surface(width: 16, height: 16, depth: .u8, fill: .clear)
+    for y in 4..<12 { for x in 4..<12 { shapeSurf.setPixel(x: x, y: y, px(50, 160, 185)) } }
+    let baseLayer = Layer(name: "Shape", content: .raster(shapeSurf))
+    var topLayer = Layer(name: "Clip", content: .raster(try Surface(width: 16, height: 16, depth: .u8, fill: px(240, 180, 40))))
+    topLayer.clipped = true
+    topLayer.blendMode = .multiply
+    topLayer.opacity = 179.0 / 255.0
+    clipDoc.layers.append(contentsOf: [baseLayer, topLayer])
+    let clipOut = try PhotoshopCalibratedRenderer.composite(clipDoc)
+    XCTAssertEqual(rgb8(clipOut, 8, 8), [48, 127, 75])
+    XCTAssertEqual(rgb8(clipOut, 1, 1), [128, 128, 128])
+
+    // 3. Modern `lfx2` takes precedence over active non-Drop-Shadow legacy `lrFX` (sofi/isdw),
+    // while legacy-only `lrFX` without `lfx2` still rejects unrepresented active legacy effects.
+    var style = LayerStyle()
+    var co = LayerEffect(.colorOverlay); co.color = px(240, 180, 40); co.blendMode = .multiply; co.opacity = 0.70
+    style.effects = [co]
+    let modernLfx2 = try PSDLayerStyles.write(style)
+    // Minimal synthetic legacy `lrFX` with active `sofi` (flag = 1 at offset 23 of 34-byte body).
+    var legacyW = PSDWriter()
+    legacyW.n(0, 2); legacyW.n(6, 2)
+    legacyW.text("8BIMcmnS"); legacyW.section(Data([0, 0, 0, 0, 1, 0, 0]))
+    legacyW.text("8BIMdsdw"); legacyW.section(Data(repeating: 0, count: 41))
+    legacyW.text("8BIMisdw"); legacyW.section(Data(repeating: 0, count: 41))
+    legacyW.text("8BIMoglw"); legacyW.section(Data(repeating: 0, count: 32))
+    legacyW.text("8BIMiglw"); legacyW.section(Data(repeating: 0, count: 33))
+    var sofiBody = Data(repeating: 0, count: 34); sofiBody[23] = 1
+    legacyW.text("8BIMsofi"); legacyW.section(sofiBody)
+    let legacyData = legacyW.data
+
+    let parsedModern = try PSDLayerStyles.readLayerTags(["lfx2": modernLfx2, "lrFX": legacyData], globalAngle: 120, globalAltitude: 30)
+    XCTAssertEqual(parsedModern?.effects.count, 1)
+    XCTAssertEqual(parsedModern?.effects.first?.kind, .colorOverlay)
+    XCTAssertThrowsError(try PSDLayerStyles.readLayerTags(["lrFX": legacyData], globalAngle: 120, globalAltitude: 30))
+
+    // Round-trip styled layer + calibrated rendering matches live PS 27.2.0 bit-exact.
+    var stDoc = try CraftDocument(width: 16, height: 16, depth: .u8, name: "Lfx2RoundTrip")
+    stDoc.layers[0] = Layer(name: "Backdrop", content: .raster(try Surface(width: 16, height: 16, depth: .u8, fill: px(128, 128, 128))))
+    stDoc.activeLayerID = stDoc.layers[0].id
+    var styled = Layer(name: "Shape", content: .raster(shapeSurf))
+    styled.style = style
+    styled.sourceTags = ["lfx2": modernLfx2, "lrFX": legacyData]
+    stDoc.layers.append(styled)
+    let rtBytes = try PSDCodec.writeRasterLayers(stDoc)
+    let rtDoc = try PSDCodec.read(rtBytes)
+    XCTAssertEqual(rtDoc.layers.last?.style?.effects.first?.kind, .colorOverlay)
+    XCTAssertEqual(rgb8(try PhotoshopCalibratedRenderer.composite(rtDoc), 8, 8), [48, 127, 75])
+  }
 }

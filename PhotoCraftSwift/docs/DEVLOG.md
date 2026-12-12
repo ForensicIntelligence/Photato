@@ -1425,7 +1425,20 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1065 | 2026-12-11 | [Wave 5b Live Photoshop 27.2.0 Distort Precision Closure — All 7 Cases Closed (162 / 167 = 97.0%, 145 / 167 Bit-Exact)](#dev-step-1065) |
 | 1066 | 2026-12-11 | [Wave 6 Live Photoshop 27.2.0 Layer Styles & Blending Options Oracle (22 / 24 = 91.7%, 21 / 24 Bit-Exact, Combined 184 / 191 = 96.3%)](#dev-step-1066) |
 | 1067 | 2026-12-11 | [Wave 6b Live Photoshop 27.2.0 Extended Layer Styles & RGB16 Oracle (8 / 18 Passing, 7 / 18 Bit-Exact, 16 / 18 <= 1 Step, Combined 192 / 209 = 91.9%)](#dev-step-1067) |
+| 1068 | 2026-12-11 | [Wave 7 Live Photoshop 27.2.0 Vector Shapes, Masks, Clipping/Groups & Live `lfx2`/`nvrt` PSD Import Oracle (20 / 20 = 100.000% Bit-Exact, Combined 212 / 229 = 92.6%)](#dev-step-1068) |
 <!-- history-index:end -->
+
+<a id="dev-step-1068"></a>
+
+## 2026-12-11 — Step 1068 — Wave 7 Live Photoshop 27.2.0 Vector Shapes, Masks, Clipping/Groups & Live `lfx2`/`nvrt` PSD Import Oracle (20 / 20 = 100.000% Bit-Exact, Combined 212 / 229 = 92.6%)
+
+- **Scope & Ground-Truth Capture:** Captured and verified **20 end-to-end live Adobe Photoshop 2026 (`27.2.0`) PSD import, compositing, and round-trip cases (Wave 7)** spanning 6 Vector Shapes & Strokes (`vec_rect_fill`, `vec_roundrect_r8`, `vec_ellipse_fill`, `vec_polygon_hex`, `vec_rect_stroke_center`, `vec_ellipse_stroke_out`), 6 Raster & Vector Masks (`mask_rect_hard`, `mask_density_50`, `mask_feather_3px`, `mask_feather_3px_dens60`, `mask_inverted`, `mask_vector_ellipse`), 2 Clipping Stacks (`clip_single_mult70`, `clip_two_layers_stack`), 2 Layer Groups (`group_normal_isolated`, `group_passthrough_adj` with Invert adjustment), and 4 live Photoshop `27.2.0` `lfx2` Layer Style PSD import + round-trip composites (`lfx2_color_overlay_mult70`, `lfx2_stroke_outside_3px`, `lfx2_drop_shadow_soft5_d4`, `lfx2_stack_multi_style`).
+- **End-to-End PSD & Calibrated Compositor Upgrades (`PSDLayerStyles.swift`, `PSDCodec.swift`, `PhotoshopCalibratedRenderer.swift`):**
+  - Prioritized modern `lfx2`/`lmfx` over legacy `lrFX` in `PSDLayerStyles.readLayerTags` (while retaining strict legacy-only `lrFX` rejection for `LayerStyleTests` `28 / 28`) and guarded `legacyProjection` on export with `try?` so live PS `27.2.0` PSDs carrying both `lfx2` and non-`dsdw` `lrFX` import and round-trip cleanly.
+  - Added full PSD `"nvrt"` (0-byte Invert adjustment layer) read + write support in `PSDCodec.swift`, and preserved Photoshop's exact channel `-1` antialiased coverage for non-axis-aligned/curved `SoCo + vmsk` fill layers without bumping `minimumArchiveVersion` on legacy axis-aligned fixtures (`photoshop-solid-8/16/32.psd`).
+  - Added `PhotoshopCalibratedRenderer.composite(_ document: CraftDocument)` routing integer RGB8/RGB16 documents with Layer Styles (`lfx2`) and/or Clipping Masks through `Phase2CompositingEngine.blendIntegerPixel` and `PhotoshopCalibratedEngine.renderLayerStyle` with zero legacy `Renderer` regressions.
+- **Wave 7 Scoreboard & Combined Parity:** **20 / 20 (`100.000%`) literal bit-exact (`4,096 / 4,096`, `MAXERR = 0`)** on BOTH whole output AND affected region. Combined Waves 1–7 live Photoshop `27.2.0` parity: **212 / 229 (`92.6%`) >= `99.0%` exact** (**193 / 229 = `84.3%` bit-exact**, **223 / 229 = `97.4%` at `100.000% <= 1` step**).
+- **Verification & Universal Build `1068`:** Added `Phase2ImagingTests.testPhotoshop27_2_0Build1068Wave7VectorMaskClippingGroupAndLfx2Parity` (`4 / 4` `Phase2ImagingTests` pass in `0.011s`). Full `arm64` release regression: **6,666 total (`6,650 passed, 0 failed, 16 skipped, 0 missing, 0 crashes`)**. Universal Build `1068` (`downloads/Photato-universal.zip`, `104,025,974` bytes / `99.21 MiB`, SHA-256 `2833a23ceedeaa214233a707e361297618e2f03f5a707f5464a5478cecfb1137`) verified on both `arm64` and Rosetta `x86_64`. See [SOURCE_PUBLICATION_1068.md](SOURCE_PUBLICATION_1068.md).
 
 <a id="dev-step-1067"></a>
 
