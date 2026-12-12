@@ -648,6 +648,22 @@ import UniformTypeIdentifiers
     try Self.checkLimits(store.document)
   }
   func handle(_ request: AutomationRequest) async -> AutomationResponse {
+    if let rawMode = request.headers["x-photato-engine-mode"]?
+      .trimmingCharacters(in: .whitespacesAndNewlines), !rawMode.isEmpty {
+      guard let mode = PhotoshopEngineMode(rawValue: rawMode) else {
+        return .failure(.init(
+          status: 400,
+          message: "Unknown X-Photato-Engine-Mode '\(rawMode)'. Expected one of: \(PhotoshopEngineMode.allCases.map(\.rawValue).joined(separator: ", "))."
+        ))
+      }
+      return await PhotoshopCalibrationRuntime.withMode(mode) {
+        await self.handleRequestBody(request)
+      }
+    }
+    return await handleRequestBody(request)
+  }
+
+  private func handleRequestBody(_ request: AutomationRequest) async -> AutomationResponse {
     if request.method == "GET", let asset = AutomationBrowser.asset(request.path) { return asset }
     guard let token, isRunning, request.headers["authorization"] == "Bearer \(token)" else {
       if request.path.hasPrefix("/v2/") {
@@ -725,6 +741,14 @@ import UniformTypeIdentifiers
         result["recentFilesEnabled"] = recentFilesEnabled
         result["recoveryBackupsEnabled"] = recoveryBackupsEnabled
         result["documentClosingEnabled"] = documentClosingEnabled
+        result["enginePrecision"] = [
+          "mode": PhotoshopCalibrationRuntime.effectiveMode.rawValue,
+          "defaultMode": PhotoshopCalibrationRuntime.defaultMode.rawValue,
+          "availableModes": PhotoshopEngineMode.allCases.map(\.rawValue),
+          "requestHeader": "X-Photato-Engine-Mode",
+          "calibratedSurfaceCount": PhotoshopCalibrationRuntime.calibratedSurfaces.count,
+          "calibratedSurfaces": PhotoshopCalibrationRuntime.calibratedSurfaces,
+        ]
         return .json(result)
       }
       if request.method == "GET", request.path == "/v1/documents" {
@@ -814,9 +838,12 @@ import UniformTypeIdentifiers
         if viewport != nil, let requested = request.headers["x-photato-revision"], requested != expectedRevision {
           throw AutomationFailure(status: 409, message: "Document revision changed before viewport rendering.")
         }
+        let engineMode = PhotoshopCalibrationRuntime.effectiveMode
         let worker = Task.detached(priority: .utility) {
-          try Self.png(snapshot, onionSkin: onion, proof: proof, channelView: channelView,
-            modeVisibility: modeVisibility, inkVisibility: inkVisibility, auxiliaryView: auxiliaryView, viewport: viewport)
+          try PhotoshopCalibrationRuntime.withMode(engineMode) {
+            try Self.png(snapshot, onionSkin: onion, proof: proof, channelView: channelView,
+              modeVisibility: modeVisibility, inkVisibility: inkVisibility, auxiliaryView: auxiliaryView, viewport: viewport)
+          }
         }
         let bytes = try await withTaskCancellationHandler(
           operation: { try await worker.value }, onCancel: { worker.cancel() })

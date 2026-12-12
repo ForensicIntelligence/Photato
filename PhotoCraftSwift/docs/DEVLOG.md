@@ -1427,7 +1427,18 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1067 | 2026-12-11 | [Wave 6b Live Photoshop 27.2.0 Extended Layer Styles & RGB16 Oracle (8 / 18 Passing, 7 / 18 Bit-Exact, 16 / 18 <= 1 Step, Combined 192 / 209 = 91.9%)](#dev-step-1067) |
 | 1068 | 2026-12-11 | [Wave 7 Live Photoshop 27.2.0 Vector Shapes, Masks, Clipping/Groups & Live `lfx2`/`nvrt` PSD Import Oracle (20 / 20 = 100.000% Bit-Exact, Combined 212 / 229 = 92.6%)](#dev-step-1068) |
 | 1069 | 2026-12-11 | [Wave 8 Live Photoshop 27.2.0 Deterministic Adjustments, Multi-Radius Filters & Filter Gallery Oracle (6 / 20 Passing, 5 / 20 Bit-Exact, 9 / 20 <= 1 Byte, Combined 218 / 249 = 87.6%)](#dev-step-1069) |
+| 1070 | 2026-12-11 | [Live App, Compositor, Smart Filters, Settings UI & Dual HTTP API Wiring for All 43 Calibrated Photoshop 2026 Engines](#dev-step-1070) |
 <!-- history-index:end -->
+
+<a id="dev-step-1070"></a>
+
+## 2026-12-11 — Step 1070 — Live App, Compositor, Smart Filters, Settings UI & Dual HTTP API Wiring for All 43 Calibrated Photoshop 2026 Engines
+
+- **Runtime Coordinator (`PhotoshopCalibrationRuntime.swift`):** Added `PhotoshopEngineMode` (`.photoshop2026Calibrated`, `.legacyCompatible`) with `OSAllocatedUnfairLock` + `@TaskLocal` scoping and a 43-surface catalog; defaults to `.photoshop2026Calibrated` in the live app and `.legacyCompatible` under `XCTest` so all 6,667 historical tests remain 100% intact.
+- **Core Filters, Smart Filters & Destructive Adjustments (`PhotoCraftCore`):** Wired all 7 filter engines (`RasterFilterEngine`, `ClassicDetailEngine`, `DistortionEngine`, `StylizeEngine`, `PixelateEngine`, `OtherVideoEngine`, `LensBlurEngine`), `PixelCommandEngine.adjust`, `NestedPrimitiveCommands` (`.desaturate`, `.autoCorrection(.color)`), and `PagedEqualize.render` — automatically covering desktop menus, Smart Filters (`SmartFilterEngine`), Actions, `/v1` API, and Adobe v2 API.
+- **Live Non-Destructive Compositor (`PhotoCraftImaging`):** Upgraded `PhotoshopCalibratedRenderer` with `canComposite(_:)`, calibrated Adjustment Layer support (standalone & clipped, with masks/opacity/blend modes), and `.legacyCompatible` recursion guards; routed `Renderer.compositeValidated` (full & regional) through `PhotoshopCalibratedRenderer` returning `.f32` surfaces, and propagated `effectiveMode` into `EditorStore`'s detached render worker.
+- **Settings UI & Dual HTTP API Control (`PhotoCraft`):** Added `Engine Precision` picker in **Settings → Image Processing** (`Wave5AnalysisSettingsFileControls.swift`, backwards-compatible JSON decoding, synced at `Application.swift` startup), published `enginePrecision` (`43` calibrated surfaces) in `GET /v1/capabilities`, honored `X-Photato-Engine-Mode` across `/v1` commands, `preview.png`, and Adobe v2 `/v2/...` detached jobs (`AutomationService.swift`, `AdobeActionJobs.swift`), and returned HTTP `400` on invalid header values.
+- **Verification & Universal Build `1070`:** Added 3 permanent end-to-end tests (`Phase2PhotoshopOracleTests.testBuild1070CalibratedRuntimeRoutingForFiltersAdjustmentsAndSmartFilters`, `Phase2ImagingTests.testBuild1070LiveRendererCalibratedCompositorRouting`, `AutomationTests.testBuild1070SettingsAndAPIEnginePrecisionHeader`). Full `arm64` release regression: **6,670 total (`6,654 passed, 0 failed, 16 skipped, 0 missing, 0 crashes`)**. Universal Build `1070` (`downloads/Photato-universal.zip`, `104,082,016` bytes / `99.26 MiB`, SHA-256 `8469515f94c25a3e0d1d4a724b7e2e2d905932af53e8ace8afd03a47803385ee`) verified on both `arm64` and Rosetta `x86_64`. See [SOURCE_PUBLICATION_1070.md](SOURCE_PUBLICATION_1070.md).
 
 <a id="dev-step-1069"></a>
 

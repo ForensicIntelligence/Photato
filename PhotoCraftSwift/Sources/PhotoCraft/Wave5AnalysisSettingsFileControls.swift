@@ -114,11 +114,66 @@ struct PhotatoSettingsModel: Codable, Equatable, Sendable {
   // Notifications, Image Processing, Technology Previews, Product Improvement
   var enableDesktopNotifications: Bool = true
   var selectionProcessingMode: String = "Device (Faster Results)"
+  var enginePrecisionMode: String = PhotoshopEngineMode.photoshop2026Calibrated.rawValue
   var enableNativeCanvasPreviews: Bool = true
   var shareAnonymousDiagnostics: Bool = false
   // AI Integrations & Raw Defaults
   var aiIntegrationProvider: String = "On-Device / OpenRouter"
   var rawDefaultProfile: String = "Camera Settings"
+
+  init() {}
+
+  init(from decoder: Decoder) throws {
+    let c = try decoder.container(keyedBy: CodingKeys.self)
+    let d = PhotatoSettingsModel()
+    themeBrightness = try c.decodeIfPresent(String.self, forKey: .themeBrightness) ?? d.themeBrightness
+    highlightColor = try c.decodeIfPresent(String.self, forKey: .highlightColor) ?? d.highlightColor
+    showToolTips = try c.decodeIfPresent(Bool.self, forKey: .showToolTips) ?? d.showToolTips
+    autoCollapseIconicPanels = try c.decodeIfPresent(Bool.self, forKey: .autoCollapseIconicPanels) ?? d.autoCollapseIconicPanels
+    openDocumentsAsTabs = try c.decodeIfPresent(Bool.self, forKey: .openDocumentsAsTabs) ?? d.openDocumentsAsTabs
+    enableFloatingDocumentDocking = try c.decodeIfPresent(Bool.self, forKey: .enableFloatingDocumentDocking) ?? d.enableFloatingDocumentDocking
+    animatedZoom = try c.decodeIfPresent(Bool.self, forKey: .animatedZoom) ?? d.animatedZoom
+    zoomWithScrollWheel = try c.decodeIfPresent(Bool.self, forKey: .zoomWithScrollWheel) ?? d.zoomWithScrollWheel
+    springLoadedToolShortcuts = try c.decodeIfPresent(Bool.self, forKey: .springLoadedToolShortcuts) ?? d.springLoadedToolShortcuts
+    useShiftKeyForToolSwitch = try c.decodeIfPresent(Bool.self, forKey: .useShiftKeyForToolSwitch) ?? d.useShiftKeyForToolSwitch
+    historyStates = try c.decodeIfPresent(Int.self, forKey: .historyStates) ?? d.historyStates
+    historyLogEnabled = try c.decodeIfPresent(Bool.self, forKey: .historyLogEnabled) ?? d.historyLogEnabled
+    historyLogDetail = try c.decodeIfPresent(String.self, forKey: .historyLogDetail) ?? d.historyLogDetail
+    quickExportFormat = try c.decodeIfPresent(String.self, forKey: .quickExportFormat) ?? d.quickExportFormat
+    quickExportQuality = try c.decodeIfPresent(Int.self, forKey: .quickExportQuality) ?? d.quickExportQuality
+    convertToSRGB = try c.decodeIfPresent(Bool.self, forKey: .convertToSRGB) ?? d.convertToSRGB
+    memoryUsagePercent = try c.decodeIfPresent(Int.self, forKey: .memoryUsagePercent) ?? d.memoryUsagePercent
+    cacheLevels = try c.decodeIfPresent(Int.self, forKey: .cacheLevels) ?? d.cacheLevels
+    useGPUProcessor = try c.decodeIfPresent(Bool.self, forKey: .useGPUProcessor) ?? d.useGPUProcessor
+    primaryScratchPath = try c.decodeIfPresent(String.self, forKey: .primaryScratchPath) ?? d.primaryScratchPath
+    paintingCursor = try c.decodeIfPresent(String.self, forKey: .paintingCursor) ?? d.paintingCursor
+    otherCursor = try c.decodeIfPresent(String.self, forKey: .otherCursor) ?? d.otherCursor
+    showCrosshairInBrushTip = try c.decodeIfPresent(Bool.self, forKey: .showCrosshairInBrushTip) ?? d.showCrosshairInBrushTip
+    gridSize = try c.decodeIfPresent(String.self, forKey: .gridSize) ?? d.gridSize
+    gridColors = try c.decodeIfPresent(String.self, forKey: .gridColors) ?? d.gridColors
+    gamutWarningOpacity = try c.decodeIfPresent(Int.self, forKey: .gamutWarningOpacity) ?? d.gamutWarningOpacity
+    rulerUnits = try c.decodeIfPresent(String.self, forKey: .rulerUnits) ?? d.rulerUnits
+    typeUnits = try c.decodeIfPresent(String.self, forKey: .typeUnits) ?? d.typeUnits
+    printResolutionPPI = try c.decodeIfPresent(Double.self, forKey: .printResolutionPPI) ?? d.printResolutionPPI
+    guideColor = try c.decodeIfPresent(String.self, forKey: .guideColor) ?? d.guideColor
+    gridlineEvery = try c.decodeIfPresent(Double.self, forKey: .gridlineEvery) ?? d.gridlineEvery
+    gridSubdivisions = try c.decodeIfPresent(Int.self, forKey: .gridSubdivisions) ?? d.gridSubdivisions
+    showSliceNumbers = try c.decodeIfPresent(Bool.self, forKey: .showSliceNumbers) ?? d.showSliceNumbers
+    allowDeveloperPlugins = try c.decodeIfPresent(Bool.self, forKey: .allowDeveloperPlugins) ?? d.allowDeveloperPlugins
+    enableRemoteConnections = try c.decodeIfPresent(Bool.self, forKey: .enableRemoteConnections) ?? d.enableRemoteConnections
+    useSmartQuotes = try c.decodeIfPresent(Bool.self, forKey: .useSmartQuotes) ?? d.useSmartQuotes
+    enableMissingGlyphProtection = try c.decodeIfPresent(Bool.self, forKey: .enableMissingGlyphProtection) ?? d.enableMissingGlyphProtection
+    textEngine = try c.decodeIfPresent(String.self, forKey: .textEngine) ?? d.textEngine
+    showContextualTaskBar = try c.decodeIfPresent(Bool.self, forKey: .showContextualTaskBar) ?? d.showContextualTaskBar
+    liveBrushTipPreview = try c.decodeIfPresent(Bool.self, forKey: .liveBrushTipPreview) ?? d.liveBrushTipPreview
+    enableDesktopNotifications = try c.decodeIfPresent(Bool.self, forKey: .enableDesktopNotifications) ?? d.enableDesktopNotifications
+    selectionProcessingMode = try c.decodeIfPresent(String.self, forKey: .selectionProcessingMode) ?? d.selectionProcessingMode
+    enginePrecisionMode = try c.decodeIfPresent(String.self, forKey: .enginePrecisionMode) ?? d.enginePrecisionMode
+    enableNativeCanvasPreviews = try c.decodeIfPresent(Bool.self, forKey: .enableNativeCanvasPreviews) ?? d.enableNativeCanvasPreviews
+    shareAnonymousDiagnostics = try c.decodeIfPresent(Bool.self, forKey: .shareAnonymousDiagnostics) ?? d.shareAnonymousDiagnostics
+    aiIntegrationProvider = try c.decodeIfPresent(String.self, forKey: .aiIntegrationProvider) ?? d.aiIntegrationProvider
+    rawDefaultProfile = try c.decodeIfPresent(String.self, forKey: .rawDefaultProfile) ?? d.rawDefaultProfile
+  }
 }
 
 @MainActor @Observable final class PhotatoSettingsStore {
@@ -127,17 +182,28 @@ struct PhotatoSettingsModel: Codable, Equatable, Sendable {
   var selectedTab: PhotatoSettingsTab = .interface
   private let defaultsKey = "photato.unifiedSettings.v1"
 
+  var engineMode: PhotoshopEngineMode {
+    PhotoshopEngineMode(rawValue: model.enginePrecisionMode) ?? .photoshop2026Calibrated
+  }
+
   init(defaults: UserDefaults = .standard) {
     if let data = defaults.data(forKey: defaultsKey),
        let decoded = try? JSONDecoder().decode(PhotatoSettingsModel.self, from: data) {
       model = decoded
     }
+    syncCalibrationRuntime()
+  }
+
+  func syncCalibrationRuntime() {
+    guard !PhotoshopCalibrationRuntime.isRunningUnderXCTest else { return }
+    PhotoshopCalibrationRuntime.setDefaultMode(engineMode)
   }
 
   func save(to defaults: UserDefaults = .standard) {
     if let data = try? JSONEncoder().encode(model) {
       defaults.set(data, forKey: defaultsKey)
     }
+    syncCalibrationRuntime()
   }
 
   func resetDefaults(to defaults: UserDefaults = .standard) {
@@ -244,6 +310,13 @@ struct PhotatoSettingsView: View {
             case .notifications:
               Toggle("Enable Desktop Notifications", isOn: $settings.model.enableDesktopNotifications)
             case .imageProcessing:
+              Picker("Engine Precision", selection: $settings.model.enginePrecisionMode) {
+                ForEach(PhotoshopEngineMode.allCases, id: \.rawValue) { mode in
+                  Text(mode.title).tag(mode.rawValue)
+                }
+              }
+              Text("Uses Photoshop 2026 (27.2.0)-calibrated integer engines for filters, adjustments, Smart Filters, Layer Styles, and compositing.")
+                .font(.caption).foregroundStyle(.secondary)
               Picker("Select Subject / Remove Background", selection: $settings.model.selectionProcessingMode) {
                 Text("Device (Faster Results)").tag("Device (Faster Results)")
                 Text("High Precision Local CoreML").tag("High Precision Local CoreML")

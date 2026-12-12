@@ -415,7 +415,9 @@ public enum Renderer {
         return exact
       }
     }
-    if requiresFullComposition(d),
+    if (requiresFullComposition(d)
+      || (PhotoshopCalibrationRuntime.isCalibrated && !forLayerOutput && inputTarget == nil
+        && videoTime == nil && !preferPaged && PhotoshopCalibratedRenderer.canComposite(d))),
       requested != IntRect(x:0,y:0,width:d.width,height:d.height) {
       let full=try compositeValidated(d,inputTarget:inputTarget,videoTime:videoTime)
       var projection=try emptyCanvas(d)
@@ -452,6 +454,12 @@ public enum Renderer {
       requested == IntRect(x: 0, y: 0, width: d.width, height: d.height),
       let opaque = try opaqueRawComposite(d) {
       return opaque
+    }
+    if PhotoshopCalibrationRuntime.isCalibrated,
+      !forLayerOutput, inputTarget == nil, videoTransitions == nil, !preferPaged,
+      requested == IntRect(x: 0, y: 0, width: d.width, height: d.height),
+      PhotoshopCalibratedRenderer.canComposite(d) {
+      return try PhotoshopCalibratedRenderer.composite(d).converted(to: .f32)
     }
     return try compositePrepared(d, region: requested, inputTarget: inputTarget, video: videoTransitions,
       facts:d.width>Surface.maximumDensePixels/d.height ? CompositionFacts(d, vectorViewport: requested):nil,

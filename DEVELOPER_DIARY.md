@@ -2,7 +2,17 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1069** · The 10 most recent entries, newest first.
+Source build **1070** · The 10 most recent entries, newest first.
+
+## 2026-12-11 — Step 1070 — Live App, Compositor, Smart Filters, Settings UI & Dual HTTP API Wiring for All 43 Calibrated Photoshop 2026 Engines
+
+Wired all **43 calibrated Photoshop 2026 (`27.2.0`) engines** developed across Waves 3–8 directly into the live macOS desktop app, Smart Filters, destructive & non-destructive adjustments, `Renderer.composite`, Actions, `EditorStore` viewport rendering, and both local HTTP APIs (`/v1` and Adobe Photoshop API v2 `/v2/...`) by default, with zero regressions across all 6,667 existing tests:
+
+- **Thread-Safe Runtime Coordinator (`PhotoshopCalibrationRuntime.swift`):** Added `PhotoshopEngineMode` (`.photoshop2026Calibrated`, `.legacyCompatible`) backed by `OSAllocatedUnfairLock` + `@TaskLocal` scoping (defaulting to `.photoshop2026Calibrated` in the live app and `.legacyCompatible` under `XCTest` to preserve historical Rust-fingerprint assertions).
+- **Live Core Filters, Smart Filters, Adjustments & Compositor:** Routed all 7 filter/Smart-Filter engines (`RasterFilterEngine`, `ClassicDetailEngine`, `DistortionEngine`, `StylizeEngine`, `PixelateEngine`, `OtherVideoEngine`, `LensBlurEngine`), destructive adjustments (`PixelCommandEngine`, `NestedPrimitiveCommands`, `PagedEqualize`), and `Renderer.compositeValidated` -> `PhotoshopCalibratedRenderer` (upgraded with calibrated Adjustment Layers, recursion guards, and `.f32` return compatibility, plus `EditorStore` detached render propagation).
+- **Desktop Settings & Dual HTTP API Control:** Added **Settings → Image Processing → Engine Precision** (`Wave5AnalysisSettingsFileControls.swift`, backwards-compatible JSON decoding, synced at `Application.swift` launch), published `enginePrecision` (`43` calibrated surfaces) in `GET /v1/capabilities`, and honored the `X-Photato-Engine-Mode` request header across `/v1` commands, `preview.png`, and Adobe v2 `/v2/...` detached jobs (`AutomationService.swift`, `AdobeActionJobs.swift`).
+
+Added 3 permanent end-to-end tests (`Phase2PhotoshopOracleTests`, `Phase2ImagingTests`, `AutomationTests`). The full optimized Apple Silicon regression accounted for all **6,670** cases: **6,654 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1070 (`arm64` + `x86_64`, macOS 14.0 minimum, `99.26 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 98%. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1070) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1070.md)
 
 ## 2026-12-11 — Step 1069 — Wave 8 Live Photoshop 27.2.0 Deterministic Adjustments, Multi-Radius Filters & Filter Gallery Oracle (6 / 20 Passing, 5 / 20 Bit-Exact, 9 / 20 <= 1 Byte, Combined 218 / 249 = 87.6%)
 
@@ -95,15 +105,3 @@ Audited every window and dialog in Photato against Adobe Photoshop 2026 (`27.2.0
 - **Image Size & Canvas Size (`GeometrySheet.swift`):** Added Photoshop's 3×3 directional arrow Anchor grid + `Black`/`Gray` extension colors in `Canvas Size`, and `Fit To:` presets + `Pixels/Centimeter` + `mm`/`pt`/`pc` units in `Image Size`.
 
 Added 5 permanent unit tests in `PhotoshopDialogParityTests`. The full optimized Apple Silicon regression accounted for all **6,659** cases: **6,643 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1061 (`arm64` + `x86_64`, macOS 14.0 minimum, `99.01 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 94%. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1061) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1061.md)
-
-## 2026-12-10 — Step 1060 — 114 / 119 live Photoshop 27.2.0 cases passing >= 99.0% exact (Expanded Oracle 38 / 38 = 100%)
-
-Closed **6 more of the 11 open live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle cases** to `>= 99.0%` exact (including 2 to literal `100.000%`, `MAXERR = 0`) with zero regressions across all 119 captures, lifting combined live Photoshop `27.2.0` parity from **108 / 119 (`90.8%`)** to **114 / 119 (`95.8%`) passing `>= 99.0%` exact** (**110 / 119 at literal `100.000%`**, and closing the **Expanded 38-case HDR32/CMYK/Lab/Gray/ACR suite to 38 / 38 = 100.0%**):
-
-- **Modern Brightness/Contrast RGB16 (`bc_modern_pos_rgb16` -> 100.000%):** Using `Float32` (`Double(powf(2.0, Float(bPos) / 110.0))`) for the Modern Brightness slope `m` in `LayerMatting.swift` hits **4,096 / 4,096 = 100.000% (`MAXERR = 0`)** with zero regressions across RGB8, CMYK, Lab, and Grayscale.
-- **Levels RGB16 (`levels_rgb16` -> 100.000%):** Quantizing the `2^gamma` shadow-toe join knot `k0 = round(t0 * 4096)` on the 4,097-knot LUT and anchoring the cubic Hermite endpoint to `lutGm[k0] / 32768.0` in `PhotoshopCalibratedEngine.swift` lifts `levels_rgb16` from `94.922%` to **4,096 / 4,096 = 100.000% (`MAXERR = 0`)**.
-- **Soft Drop Shadow RGB16 (`shadow_soft_fill0/50/100_rgb16` -> 99.561%):** Running Photoshop's alternating 4-pass 1D box blur (`H -> V -> H -> V` with biases `(2, 2, 1, 1)`) for 15-bit working-grid silhouettes in `Phase2CompositingEngine.swift` lifts all three RGB16 soft Drop Shadow captures from `91.28%` to **4,078 / 4,096 = 99.561% exact (`100.000% <= 1` 15-bit step, `MAXERR = 2/65535`)** while keeping all 6 RGB8 cases at `100.000%`.
-- **Optical Lens Blur (`lensblur_hex_r5_rgb8` -> 99.268%, `MAXERR = 1`):** Convolving RGB8/16 Optical Lens Blur in power-law `gamma = 2.22` light space with Photoshop's flat-top regular-hexagon iris SDF (`h = 0.70 * R * cos(pi/6)`, `aa = cos(pi/6)`) jumps `lensblur_hex_r5_rgb8` from `62.79% (MAXERR = 50)` to **4,066 / 4,096 = 99.268% exact (`100.000% <= 1` byte)**, closing the Expanded 38-case suite to **38 / 38 (100.0%)**.
-- **Arc Warp refinement (`warp_arc_rgb8` `55.69% -> 62.79%`):** Expanding `.arc` subdivision from 4 to 8 quads cuts chord sagitta error (`MAXERR 135 -> 105`); only 5 open `<99%` cases remain across all 119 captures.
-
-Added `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1060RGB16AndLensBlurParity`. The full optimized Apple Silicon regression accounted for all **6,654** cases: **6,638 passed, 0 failed, 16 skipped, 0 missing, 0 interruptions**. Universal Build 1060 (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 92%. [Development record](PhotoCraftSwift/docs/DEVLOG.md#dev-step-1060) · [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1060.md)

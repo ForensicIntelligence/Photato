@@ -60,6 +60,53 @@ public enum RasterFilterEngine {
     }
     if filter.kind == .lensCorrection, filter.lens!.isIdentity { return }
     if filter.kind == .blurGallery, filter.gallery!.isIdentity { return }
+    if PhotoshopCalibrationRuntime.isCalibrated,
+      document.colorMode == .rgb, document.inkMode == nil, document.restrictedMode == nil,
+      document.depth == .u8 || document.depth == .u16,
+      [.gaussianBlur, .unsharpMask, .highPass, .motionBlur].contains(filter.kind)
+    {
+      let calibrated: Surface
+      switch filter.kind {
+      case .gaussianBlur:
+        calibrated = try PhotoshopCalibratedEngine.gaussianBlur(source, radius: filter.radius)
+      case .unsharpMask:
+        calibrated = try PhotoshopCalibratedEngine.unsharpMask(
+          source, amount: filter.amount, radius: filter.radius, threshold: Int(filter.threshold.rounded()))
+      case .highPass:
+        calibrated = try PhotoshopCalibratedEngine.highPass(source, radius: filter.radius)
+      case .motionBlur:
+        calibrated = try PhotoshopCalibratedEngine.motionBlur(source, angle: filter.angle, distance: filter.distance)
+      default:
+        calibrated = source
+      }
+      let layer = document.layers[index]
+      let matrix = layer.coordinateTransform
+      let protectAlpha = document.isTransparencyLocked(layerID)
+      if document.selection == nil && document.selectionMask == nil && !protectAlpha {
+        document.layers[index].content = .raster(calibrated)
+        return
+      }
+      var result = source
+      let w = source.width, h = source.height
+      for y in 0..<h {
+        try Task.checkCancellation()
+        for x in 0..<w {
+          let before = source.pixel(x: x, y: y)
+          var edited = calibrated.pixel(x: x, y: y)
+          if protectAlpha {
+            if before.a == 0 { continue }
+            edited.a = before.a
+          }
+          let q = matrix.point(Double(x) + 0.5, Double(y) + 0.5)
+          let coverage = document.selectionCoverage(x: Int(floor(q.x)), y: Int(floor(q.y)))
+          if coverage <= 0 { continue }
+          let mixed = coverage >= 1 ? edited : before.mixing(edited, coverage: coverage)
+          result.setPixel(x: x, y: y, mixed)
+        }
+      }
+      document.layers[index].content = .raster(result)
+      return
+    }
     let w = source.width, h = source.height
     let linear = document.depth == .f32
     var input = [Sample](); input.reserveCapacity(w * h)

@@ -1229,5 +1229,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-11 | 1067 | [Wave 6b Live Photoshop 27.2.0 Extended Layer Styles & RGB16 Oracle (8 / 18 Passing, 7 / 18 Bit-Exact, 16 / 18 <= 1 Step, Combined 192 / 209 = 91.9%)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1067) |
 | 2026-12-11 | 1068 | [Wave 7 Live Photoshop 27.2.0 Vector Shapes, Masks, Clipping/Groups & Live `lfx2`/`nvrt` PSD Import Oracle (20 / 20 = 100.000% Bit-Exact, Combined 212 / 229 = 92.6%)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1068) |
 | 2026-12-11 | 1069 | [Wave 8 Live Photoshop 27.2.0 Deterministic Adjustments, Multi-Radius Filters & Filter Gallery Oracle (6 / 20 Passing, 5 / 20 Bit-Exact, 9 / 20 <= 1 Byte, Combined 218 / 249 = 87.6%)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1069) |
+| 2026-12-11 | 1070 | [Live App, Compositor, Smart Filters, Settings UI & Dual HTTP API Wiring for All 43 Calibrated Photoshop 2026 Engines](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1070) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

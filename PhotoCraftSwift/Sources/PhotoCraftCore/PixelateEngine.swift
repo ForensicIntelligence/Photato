@@ -33,6 +33,9 @@ public enum PixelateEngine {
   public static func render(_ source: Surface, kind: RasterFilter.Kind, settings: PixelateSettings) throws -> Surface {
     try settings.validate(kind:kind)
     guard source.width <= RasterFilterEngine.maximumPixels/source.height else { throw CraftError.unsupported("Pixelate filters support up to 8,388,608 pixels.") }
+    if PhotoshopCalibrationRuntime.isCalibrated, source.depth == .u8, kind == .fragment {
+      return PhotoshopCalibratedEngine.fragment(source)
+    }
     let w=source.width,h=source.height,linear=source.depth == .f32
     var input=[Sample]();input.reserveCapacity(w*h)
     for y in 0..<h { try Task.checkCancellation();for x in 0..<w {

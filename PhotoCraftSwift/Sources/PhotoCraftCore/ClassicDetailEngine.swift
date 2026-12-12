@@ -265,6 +265,25 @@ public enum ClassicDetailEngine {
       return try PagedShapeBlur.render(source, settings: s, area: b)
     }
     guard w<=RasterFilterEngine.maximumPixels/h else{throw CraftError.unsupported("This filter supports up to8,388,608 pixels.")};if b.width==0 || b.height==0{return source}
+    if PhotoshopCalibrationRuntime.isCalibrated, source.depth == .u8,
+      b == IntRect(x: 0, y: 0, width: w, height: h)
+    {
+      switch kind {
+      case .blur: return PhotoshopCalibratedEngine.blur(source)
+      case .sharpen: return PhotoshopCalibratedEngine.sharpen(source)
+      case .sharpenMore: return PhotoshopCalibratedEngine.sharpenMore(source)
+      case .sharpenEdges: return PhotoshopCalibratedEngine.sharpenEdges(source)
+      case .median: return PhotoshopCalibratedEngine.median(source, radius: Int(s.radius.rounded()))
+      case .dustAndScratches:
+        return PhotoshopCalibratedEngine.dustAndScratches(
+          source, radius: Int(s.radius.rounded()), threshold: Int(s.threshold.rounded()))
+      case .despeckle: return try PhotoshopCalibratedEngine.despeckle(source)
+      case .radialBlur where s.method == .zoom:
+        return PhotoshopCalibratedEngine.radialBlurZoom(
+          source, amount: s.amount, centerX: s.centerX, centerY: s.centerY)
+      default: break
+      }
+    }
     var pixels=[Sample]();pixels.reserveCapacity(w*h)
     for y in 0..<h{try Task.checkCancellation();for x in 0..<w{let p=linear ? source.linearPixel(x:x,y:y):source.pixel(x:x,y:y);guard p.isFinite,max(abs(p.r),max(abs(p.g),abs(p.b)))<=1e12 else {throw CraftError.invalid("Filter input exceeds the supported numeric range.")};pixels.append(Sample(p.r,p.g,p.b,p.a))}}
     let input=Input(pixels:pixels,width:w,height:h);var output:[Sample]

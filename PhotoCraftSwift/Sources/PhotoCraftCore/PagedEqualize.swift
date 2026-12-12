@@ -15,6 +15,11 @@ enum PagedEqualize {
       changed(q.b, prior.b, before.b), value.a.bitPattern == prior.a.bitPattern ? before.a : q.a)
   }
   static func render(_ source: Surface, mask: Surface?) throws -> Surface {
+    if PhotoshopCalibrationRuntime.isCalibrated,
+      source.depth == .u8, mask == nil, source.colorEncoding != .linearRGB,
+      source.width <= Surface.maximumDensePixels / max(1, source.height) {
+      return PhotoshopCalibratedEngine.equalize(source)
+    }
     let histogram = try source.equalizeHistogram(mask: mask)
     let total = histogram.reduce(0, +), first = histogram.first(where: { $0 > 0 }) ?? 0
     guard total > first else { return source }

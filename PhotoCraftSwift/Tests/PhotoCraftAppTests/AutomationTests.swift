@@ -520,4 +520,76 @@ final class AutomationTests: XCTestCase {
       }
     }
   }
+
+  @MainActor func testBuild1070SettingsAndAPIEnginePrecisionHeader() async throws {
+    // 1. Backwards-compatible decoding of legacy PhotatoSettingsModel JSON defaults to calibrated mode.
+    let legacyJSON = Data(#"{"themeBrightness":"Dark","historyStates":42}"#.utf8)
+    let decoded = try JSONDecoder().decode(PhotatoSettingsModel.self, from: legacyJSON)
+    XCTAssertEqual(decoded.historyStates, 42)
+    XCTAssertEqual(decoded.enginePrecisionMode, PhotoshopEngineMode.photoshop2026Calibrated.rawValue)
+
+    // 2. /v1/capabilities reports enginePrecision and honors X-Photato-Engine-Mode header.
+    try await withService { service, nsDoc in
+      let (defaultResp, defaultBody) = try await request(service, path: "/v1/capabilities")
+      XCTAssertEqual(defaultResp.statusCode, 200)
+      let defaultJSON = try XCTUnwrap(try JSONSerialization.jsonObject(with: defaultBody) as? [String: Any])
+      let defaultEngine = try XCTUnwrap(defaultJSON["enginePrecision"] as? [String: Any])
+      XCTAssertEqual(defaultEngine["mode"] as? String, PhotoshopEngineMode.legacyCompatible.rawValue)
+      XCTAssertEqual(defaultEngine["requestHeader"] as? String, "X-Photato-Engine-Mode")
+      XCTAssertEqual(defaultEngine["calibratedSurfaceCount"] as? Int, 43)
+
+      let (calResp, calBody) = try await request(
+        service, path: "/v1/capabilities",
+        headers: ["X-Photato-Engine-Mode": PhotoshopEngineMode.photoshop2026Calibrated.rawValue])
+      XCTAssertEqual(calResp.statusCode, 200)
+      let calJSON = try XCTUnwrap(try JSONSerialization.jsonObject(with: calBody) as? [String: Any])
+      let calEngine = try XCTUnwrap(calJSON["enginePrecision"] as? [String: Any])
+      XCTAssertEqual(calEngine["mode"] as? String, PhotoshopEngineMode.photoshop2026Calibrated.rawValue)
+
+      let (badResp, _) = try await request(
+        service, path: "/v1/capabilities",
+        headers: ["X-Photato-Engine-Mode": "bogusEngine"])
+      XCTAssertEqual(badResp.statusCode, 400)
+
+      // 3. End-to-end calibrated filter command + preview.png via X-Photato-Engine-Mode header.
+      var chart = try Surface(width: 64, height: 64, depth: .u8, fill: Pixel(128.0 / 255, 128.0 / 255, 128.0 / 255, 1))
+      for y in 40..<56 { for x in 8..<24 { chart.setPixel(x: x, y: y, Pixel(240.0 / 255, 60.0 / 255, 40.0 / 255, 1)) } }
+      var doc = try CraftDocument(width: 64, height: 64, depth: .u8, name: "APICal1070")
+      doc.layers[0] = Layer(name: "Chart", content: .raster(chart))
+      doc.activeLayerID = doc.layers[0].id
+      let layerID = doc.layers[0].id
+      nsDoc.store.session = EditorSession(document: doc)
+      try service.share(nsDoc)
+      let share = try XCTUnwrap(service.shares.first?.id)
+
+      let (cmdResp, _) = try await request(
+        service, path: "/v1/documents/\(share)/commands",
+        body: [
+          "command": "filter.apply",
+          "parameters": [
+            "layerID": layerID.uuidString,
+            "filter": ["kind": "gaussianBlur", "radius": 8.0],
+          ],
+          "revision": service.revision(nsDoc.store),
+        ],
+        headers: ["X-Photato-Engine-Mode": PhotoshopEngineMode.photoshop2026Calibrated.rawValue])
+      XCTAssertEqual(cmdResp.statusCode, 200)
+
+      let ref = try PhotoshopCalibratedEngine.gaussianBlur(chart, radius: 8.0)
+      guard case .raster(let actual) = nsDoc.store.document.layers[0].content else {
+        return XCTFail("Expected raster layer after calibrated API filter")
+      }
+      let pAct = actual.pixel(x: 16, y: 48)
+      let pRef = ref.pixel(x: 16, y: 48)
+      XCTAssertEqual(Int((pAct.r * 255).rounded()), Int((pRef.r * 255).rounded()))
+      XCTAssertEqual(Int((pAct.g * 255).rounded()), Int((pRef.g * 255).rounded()))
+      XCTAssertEqual(Int((pAct.b * 255).rounded()), Int((pRef.b * 255).rounded()))
+
+      let (pngResp, pngBytes) = try await request(
+        service, path: "/v1/documents/\(share)/preview.png",
+        headers: ["X-Photato-Engine-Mode": PhotoshopEngineMode.photoshop2026Calibrated.rawValue])
+      XCTAssertEqual(pngResp.statusCode, 200)
+      XCTAssertFalse(pngBytes.isEmpty)
+    }
+  }
 }

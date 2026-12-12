@@ -10,6 +10,18 @@ public enum StylizeEngine {
   public static func render(_ source: Surface, kind: RasterFilter.Kind, settings: StylizeSettings) throws -> Surface {
     try settings.validate(kind:kind)
     guard source.width <= RasterFilterEngine.maximumPixels/source.height else { throw CraftError.unsupported("Stylize filters support up to 8,388,608 pixels.") }
+    if PhotoshopCalibrationRuntime.isCalibrated, source.depth == .u8 {
+      switch kind {
+      case .emboss:
+        return PhotoshopCalibratedEngine.emboss(
+          source, angle: settings.angle, height: Int(settings.height.rounded()), amount: Int(settings.amount.rounded()))
+      case .findEdges:
+        return PhotoshopCalibratedEngine.findEdges(source)
+      case .traceContour:
+        return PhotoshopCalibratedEngine.traceContour(source, level: Int(settings.level.rounded()), edge: settings.edge)
+      default: break
+      }
+    }
     let w=source.width,h=source.height,linear=source.depth == .f32
     var input=[Sample]();input.reserveCapacity(w*h)
     for y in 0..<h { try Task.checkCancellation();for x in 0..<w {

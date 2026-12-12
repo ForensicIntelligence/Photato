@@ -28,6 +28,33 @@ enum PixelCommandEngine {
       try a.validate()
       let i = try index(id)
       var s = try raster(i)
+      if PhotoshopCalibrationRuntime.isCalibrated,
+        d.colorMode == .rgb, d.inkMode == nil, d.restrictedMode == nil,
+        (d.depth == .u8 || d.depth == .u16),
+        let calibrated = try PhotoshopCalibratedEngine.applyCalibratedAdjustment(a, to: s) {
+        if d.selection == nil && d.selectionMask == nil {
+          d.layers[i].content = .raster(calibrated)
+          return
+        }
+        let matrix = d.layers[i].coordinateTransform
+        let before = d
+        for y in 0..<s.height {
+          try Task.checkCancellation()
+          for x in 0..<s.width {
+            let q = matrix.point(Double(x) + 0.5, Double(y) + 0.5)
+            let coverage = before.selectionCoverage(x: Int(floor(q.x)), y: Int(floor(q.y)))
+            if coverage == 0 { continue }
+            let p = s.pixel(x: x, y: y)
+            let edited = calibrated.pixel(x: x, y: y)
+            let out = coverage >= 1
+              ? Pixel(edited.r, edited.g, edited.b, p.a)
+              : p.mixing(Pixel(edited.r, edited.g, edited.b, p.a), coverage: coverage)
+            s.setPixel(x: x, y: y, out)
+          }
+        }
+        d.layers[i].content = .raster(s)
+        return
+      }
       let evaluate: @Sendable (Pixel,Int,Int)->Pixel
       if case .modern(let value)=a {try value.validate(in:d)}
       if case .modern(let value)=a,value.needsNeighborhood {

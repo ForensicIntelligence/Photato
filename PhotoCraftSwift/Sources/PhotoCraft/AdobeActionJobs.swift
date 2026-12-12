@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCraftCore
 import PhotoCraftImaging
 
 protocol AdobeResourceTransport: Sendable {
@@ -89,6 +90,7 @@ protocol AdobeResourceTransport: Sendable {
     let request: Request
     let baseURL: URL
     let assetPath: String
+    let engineMode: PhotoshopEngineMode
     var snapshot: Snapshot
   }
   private let detector: any ForegroundDetecting
@@ -141,7 +143,9 @@ protocol AdobeResourceTransport: Sendable {
     let id = UUID()
     let timestamp = now()
     let snapshot = Snapshot(id: id, created: timestamp, modified: timestamp, status: .notStarted)
-    jobs[id] = Job(request: request, baseURL: baseURL, assetPath: assetPath, snapshot: snapshot)
+    jobs[id] = Job(
+      request: request, baseURL: baseURL, assetPath: assetPath,
+      engineMode: PhotoshopCalibrationRuntime.effectiveMode, snapshot: snapshot)
     queue.append(id)
     schedule()
     return snapshot
@@ -226,21 +230,40 @@ protocol AdobeResourceTransport: Sendable {
         fetched[artboards.input] = input
       }
       let resources = fetched
+      let engineMode = job.engineMode
       let computation: Task<AdobeActionAssets.JobResult, Error>
       switch request {
       case .actions(let request):
         computation = Task.detached(priority: .utility) {
-          .init(outputs: try AdobeActionAssets.execute(request, input: input, resources: resources))
+          try PhotoshopCalibrationRuntime.withMode(engineMode) {
+            AdobeActionAssets.JobResult(outputs: try AdobeActionAssets.execute(request, input: input, resources: resources))
+          }
         }
       case .manifest(let request):
         let assetBase = job.baseURL.appendingPathComponent(job.assetPath)
-        computation = Task.detached(priority: .utility) { try request.execute(input: input, assetBase: assetBase) }
+        computation = Task.detached(priority: .utility) {
+          try PhotoshopCalibrationRuntime.withMode(engineMode) {
+            try request.execute(input: input, assetBase: assetBase)
+          }
+        }
       case .artboards(let request):
-        computation = Task.detached(priority: .utility) { .init(outputs: try request.execute(resources: resources)) }
+        computation = Task.detached(priority: .utility) {
+          try PhotoshopCalibrationRuntime.withMode(engineMode) {
+            AdobeActionAssets.JobResult(outputs: try request.execute(resources: resources))
+          }
+        }
       case .colorEdit(let request):
-        computation = Task.detached(priority: .utility) { .init(outputs: try request.execute(input: input)) }
+        computation = Task.detached(priority: .utility) {
+          try PhotoshopCalibrationRuntime.withMode(engineMode) {
+            AdobeActionAssets.JobResult(outputs: try request.execute(input: input))
+          }
+        }
       case .background(let request):
-        computation = Task.detached(priority: .utility) { .init(outputs: try await request.execute(input: input, detector: detector)) }
+        computation = Task.detached(priority: .utility) {
+          try await PhotoshopCalibrationRuntime.withMode(engineMode) {
+            AdobeActionAssets.JobResult(outputs: try await request.execute(input: input, detector: detector))
+          }
+        }
       }
       let result = try await withTaskCancellationHandler(
         operation: { try await computation.value }, onCancel: { computation.cancel() })

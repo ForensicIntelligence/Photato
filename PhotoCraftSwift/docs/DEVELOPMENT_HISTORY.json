@@ -12797,6 +12797,13 @@
       "link": "DEVLOG.md#dev-step-1069",
       "section_sha256": "d5048e64d698a967c0cad7003ea1d6460401cfca86be46f67d4d54193de3187e",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1070",
+      "title": "2026-12-11 \u2014 Step 1070 \u2014 Live App, Compositor, Smart Filters, Settings UI & Dual HTTP API Wiring for All 43 Calibrated Photoshop 2026 Engines",
+      "link": "DEVLOG.md#dev-step-1070",
+      "section_sha256": "a04099c020b0912cc5d59b7b8315047eafeb5fa0a57b757fcd2067de463d564a",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -15805,6 +15812,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/classic-detail-oracle-comparisons/B86AF1C3-173A-4152-A42C-C65A6AB8C79E.json",
+      "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
+      "bytes": 4394,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/classic-detail-oracle-comparisons/BB8F0CAB-54B3-4478-8963-DAAF2267CF8C.json",
       "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
       "bytes": 4394,
@@ -15902,6 +15915,12 @@
     },
     {
       "path": "artifacts/gallery-oracle-comparisons/23C754F3-8ED3-4BA3-A444-ACFCEF53E8E0.json",
+      "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
+      "bytes": 5678,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/gallery-oracle-comparisons/25BE0831-46B1-4C85-B43D-192F0C5CE35E.json",
       "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
       "bytes": 5678,
       "rolling_current_snapshot": false
@@ -16184,7 +16203,7 @@
     },
     {
       "path": "artifacts/layer-layout-512-layers.json",
-      "sha256": "109d96b551d566a3d5e79c8c7ce0915a3b0105adb87c46e834c5c9034e5756c1",
+      "sha256": "9f6f72415fc269ffb7207df3fc29b00f3943f72356e14dcebe55ea29f0d928af",
       "bytes": 190,
       "rolling_current_snapshot": false
     },
@@ -16214,6 +16233,12 @@
     },
     {
       "path": "artifacts/other-video-oracle-comparisons/136C4230-0E37-42A7-A8E6-C99BBE43D747.json",
+      "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
+      "bytes": 4528,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/other-video-oracle-comparisons/18CA355C-65F3-424D-A60E-44A3D6D6249F.json",
       "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
       "bytes": 4528,
       "rolling_current_snapshot": false
@@ -16502,6 +16527,12 @@
     },
     {
       "path": "artifacts/pixelate-oracle-comparisons/248B62F9-907F-4DEF-AAF3-2AF7E1F97E2B.json",
+      "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
+      "bytes": 1861,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/pixelate-oracle-comparisons/26617335-6B10-4C63-9346-0F3D9C244DCB.json",
       "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
       "bytes": 1861,
       "rolling_current_snapshot": false
@@ -16939,6 +16970,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/procedural-oracle-comparisons/CD6E1D55-59AE-4A18-91CF-F66A17F1A278.json",
+      "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
+      "bytes": 6770,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/procedural-oracle-comparisons/D609264C-4BD4-42F0-A643-EBDE23FD5C5E.json",
       "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
       "bytes": 6770,
@@ -17156,6 +17193,12 @@
     },
     {
       "path": "artifacts/render-oracle-comparisons/CCF38ABE-B82F-47AB-AAA5-778A7CBE668A.json",
+      "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
+      "bytes": 1234,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/render-oracle-comparisons/CE0B2E41-F72A-45BC-AB46-F5CDCD722EEA.json",
       "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
       "bytes": 1234,
       "rolling_current_snapshot": false
@@ -42994,6 +43037,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/stylize-oracle-comparisons/247493C9-1230-4DA6-ABC0-780DC0B9BF89.json",
+      "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
+      "bytes": 2765,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/stylize-oracle-comparisons/248583C7-E7CB-4525-A1C0-7BDD008BEAA7.json",
       "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
       "bytes": 2765,
@@ -45989,14 +46038,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "06702dfc089991345cae57c8bc9951e467c85f7ead61408eb49d2aa31e4bb2bb",
-      "bytes": 1443162,
+      "sha256": "17759ce881ab449289bb89d396cc73f533e58155f87af92cfc9474effc1a17a3",
+      "bytes": 1445613,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "055f60f84709172775378cb1c42dc02a37e6bcf54058c92d142289c5b3fdcd6e",
-      "bytes": 5753285,
+      "sha256": "f736962cd348faae93b40729c4ea2e5671a3721be9597713c8fef307c5c2f205",
+      "bytes": 5756192,
       "rolling_current_snapshot": false
     },
     {
@@ -49175,8 +49224,8 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "11240fcc80faa0acc785015b7c66f87348b823862102fd42b3ac6e7ef687955d",
-      "bytes": 33108,
+      "sha256": "ddf0bb978894156e4f5591eb95bc477f981f5c0bb1417046e641d831c63c0124",
+      "bytes": 33922,
       "rolling_current_snapshot": false
     },
     {
@@ -51481,6 +51530,18 @@
       "path": "docs/SOURCE_PUBLICATION_1069.md",
       "sha256": "e9d6045a9f66f9f4d555ae0d9d359e1338158751ef083aed0573a914dfb0a664",
       "bytes": 5969,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1070.json",
+      "sha256": "0fb3f83a71a83b3999d033f4cac8b12ec75e637344f639c86012a01dc16c1249",
+      "bytes": 4630,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1070.md",
+      "sha256": "c60ad1c4cee7fa50f10915f556778caec3b6b46f72d185bd72908713713eaaa2",
+      "bytes": 6017,
       "rolling_current_snapshot": false
     },
     {
@@ -56861,8 +56922,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "33e0aac6bf76809c6a475deee60285f5c1eadeec4cfde4bb7b4c764d5b3b4d6b",
-      "bytes": 591077,
+      "sha256": "d61ea4e0275e3cc55c0eab3b25e7ab2cc4194a7f460660229175ab1ee1841770",
+      "bytes": 592654,
       "rolling_current_snapshot": false
     },
     {
@@ -59381,8 +59442,8 @@
     }
   ],
   "counts": {
-    "milestones": 1069,
-    "evidence_files": 4953,
+    "milestones": 1070,
+    "evidence_files": 4962,
     "logs": 1759,
     "missing_explicit_references": 695
   }

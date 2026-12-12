@@ -1092,4 +1092,145 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
     XCTAssertEqual(rgb8(ac, 16, 48), [196, 63, 201])
     XCTAssertEqual(rgb8(ac, 48, 48), [88, 170, 94])
   }
+
+  /// Build 1070 — End-to-end live runtime routing verification:
+  /// verifies that `PhotoshopCalibrationRuntime.withMode(.photoshop2026Calibrated)` routes live
+  /// destructive filters (`Command.applyFilter`), Smart Filters (`SmartFilterEngine.renderedLayer`),
+  /// destructive adjustments (`Command.applyAdjustment`), Desaturate, Auto Color, and Equalize
+  /// through the calibrated Photoshop 27.2.0 engines while keeping XCTest default `.legacyCompatible`.
+  func testBuild1070CalibratedRuntimeRoutingForFiltersAdjustmentsAndSmartFilters() throws {
+    XCTAssertEqual(PhotoshopCalibrationRuntime.defaultMode, .legacyCompatible)
+    XCTAssertEqual(PhotoshopCalibrationRuntime.effectiveMode, .legacyCompatible)
+    XCTAssertEqual(PhotoshopCalibrationRuntime.calibratedSurfaces.count, 43)
+
+    func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
+      Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
+    }
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+    func raster(of doc: CraftDocument) throws -> Surface {
+      guard case .raster(let s) = doc.layers[0].content else {
+        throw CraftError.invalid("Expected raster layer")
+      }
+      return s
+    }
+
+    var chart = try Surface(width: 64, height: 64, depth: .u8, fill: px8(128, 128, 128))
+    for i in 0..<16 {
+      let v = Int((Double(i) * 255.0 / 15.0).rounded())
+      let g1 = Int((Double(v) * 0.7).rounded())
+      let b2 = Int((Double(v) * 0.5).rounded())
+      for y in 0..<16 {
+        for x in (i * 4)..<((i + 1) * 4) { chart.setPixel(x: x, y: y, px8(v, g1, 255 - v)) }
+      }
+      for y in 16..<32 {
+        for x in (i * 4)..<((i + 1) * 4) { chart.setPixel(x: x, y: y, px8(255 - v, v, b2)) }
+      }
+    }
+    for y in 40..<56 { for x in 8..<24 { chart.setPixel(x: x, y: y, px8(240, 60, 40)) } }
+    for y in 42..<54 { for x in 32..<44 { chart.setPixel(x: x, y: y, px8(30, 200, 220)) } }
+    chart.setPixel(x: 52, y: 48, px8(255, 255, 255))
+
+    func makeDoc(_ surface: Surface) throws -> (CraftDocument, UUID) {
+      var d = try CraftDocument(width: surface.width, height: surface.height, depth: .u8, name: "Live1070")
+      d.layers[0] = Layer(name: "Chart", content: .raster(surface))
+      d.activeLayerID = d.layers[0].id
+      return (d, d.layers[0].id)
+    }
+
+    let gdef = GradientDefinition(
+      name: "RedBlue",
+      colors: [
+        GradientColorStop(0, .rgb(px8(240, 40, 40)), midpoint: 0.5),
+        GradientColorStop(1, .rgb(px8(30, 80, 240)), midpoint: 0.5),
+      ],
+      opacity: [
+        GradientOpacityStop(0, 1, midpoint: 0.5),
+        GradientOpacityStop(1, 1, midpoint: 0.5),
+      ])
+
+    try PhotoshopCalibrationRuntime.withMode(.photoshop2026Calibrated) {
+      XCTAssertTrue(PhotoshopCalibrationRuntime.isCalibrated)
+
+      // 1. Live Command.applyFilter -> Gaussian Blur r=8, High Pass r=6, ZigZag OutFromCenter, Emboss
+      var (gbDoc, gbID) = try makeDoc(chart)
+      var gbFilter = RasterFilter(.gaussianBlur); gbFilter.radius = 8.0
+      try Command.applyFilter(gbID, gbFilter).apply(to: &gbDoc)
+      let gbOut = try raster(of: gbDoc)
+      XCTAssertEqual(rgb8(gbOut, 32, 32), [125, 130, 102])
+      XCTAssertEqual(rgb8(gbOut, 16, 48), [178, 97, 88])
+
+      var (hpDoc, hpID) = try makeDoc(chart)
+      var hpFilter = RasterFilter(.highPass); hpFilter.radius = 6.0
+      try Command.applyFilter(hpID, hpFilter).apply(to: &hpDoc)
+      let hpOut = try raster(of: hpDoc)
+      XCTAssertEqual(rgb8(hpOut, 0, 0), [120, 123, 136])
+      XCTAssertEqual(rgb8(hpOut, 32, 32), [131, 126, 155])
+
+      var (zzDoc, zzID) = try makeDoc(chart)
+      var zzFilter = RasterFilter(.zigzag)
+      var zzDist = DistortionSettings(kind: .zigzag); zzDist.amount = 20; zzDist.ridges = 5; zzDist.zigzagStyle = .outFromCenter
+      zzFilter.distortion = zzDist
+      try Command.applyFilter(zzID, zzFilter).apply(to: &zzDoc)
+      XCTAssertEqual(rgb8(try raster(of: zzDoc), 16, 24), [187, 68, 34])
+
+      var (emDoc, emID) = try makeDoc(chart)
+      var emFilter = RasterFilter(.emboss)
+      var emSty = StylizeSettings(kind: .emboss); emSty.angle = 135; emSty.height = 3; emSty.amount = 100
+      emFilter.stylize = emSty
+      try Command.applyFilter(emID, emFilter).apply(to: &emDoc)
+      let emRef = PhotoshopCalibratedEngine.emboss(chart, angle: 135, height: 3, amount: 100)
+      XCTAssertEqual(rgb8(try raster(of: emDoc), 16, 48), rgb8(emRef, 16, 48))
+
+      // 2. Smart Object + Smart Filter stack routing (Gaussian Blur r=8)
+      var (soDoc, soID) = try makeDoc(chart)
+      soDoc.layers[0].smartObject = try SmartObject(
+        fileName: "chart.png", mediaType: "image/png", data: Data([1]), width: 64, height: 64)
+      try Command.applyFilter(soID, gbFilter).apply(to: &soDoc)
+      let renderedSmart = try SmartFilterEngine.renderedLayer(soDoc.layers[0], in: soDoc)
+      guard case .raster(let smartSurf) = renderedSmart.content else {
+        return XCTFail("Expected rendered Smart Object raster")
+      }
+      XCTAssertEqual(rgb8(smartSurf, 32, 32), [125, 130, 102])
+      XCTAssertEqual(rgb8(smartSurf, 16, 48), [178, 97, 88])
+
+      // 3. Destructive Adjustments: Gradient Map, Desaturate, Auto Color, Equalize
+      var (gmDoc, gmID) = try makeDoc(chart)
+      try Command.applyAdjustment(gmID, .gradientMap(GradientMapAdjustment(gradient: gdef, reverse: false))).apply(to: &gmDoc)
+      let gmOut = try raster(of: gmDoc)
+      XCTAssertEqual(rgb8(gmOut, 0, 0), [225, 43, 54])
+      XCTAssertEqual(rgb8(gmOut, 16, 8), [192, 49, 85])
+
+      var (dsDoc, dsID) = try makeDoc(chart)
+      try Command.desaturate(dsID).apply(to: &dsDoc)
+      let dsRef = PhotoshopCalibratedEngine.desaturate(chart)
+      XCTAssertEqual(rgb8(try raster(of: dsDoc), 16, 48), rgb8(dsRef, 16, 48))
+
+      var lc = try Surface(width: 64, height: 64, depth: .u8, fill: px8(130, 125, 118))
+      for j in 0..<16 {
+        for y in 0..<32 {
+          for x in (j * 4)..<((j + 1) * 4) { lc.setPixel(x: x, y: y, px8(45 + j * 10, 55 + j * 9, 60 + j * 8)) }
+        }
+        for y in 32..<64 {
+          for x in (j * 4)..<((j + 1) * 4) { lc.setPixel(x: x, y: y, px8(210 - j * 9, 60 + j * 8, 195 - j * 7)) }
+        }
+      }
+      var (acDoc, acID) = try makeDoc(lc)
+      try Command.autoCorrection(acID, .color).apply(to: &acDoc)
+      let acOut = try raster(of: acDoc)
+      XCTAssertEqual(rgb8(acOut, 0, 0), [0, 0, 0])
+      XCTAssertEqual(rgb8(acOut, 16, 48), [196, 63, 201])
+      XCTAssertEqual(rgb8(acOut, 48, 48), [88, 170, 94])
+
+      var (eqDoc, eqID) = try makeDoc(lc)
+      try Command.toneAdjustment(ClassicToneRequest(ClassicToneSettings(.equalize), layerID: eqID)).apply(to: &eqDoc)
+      let eqRef = PhotoshopCalibratedEngine.equalize(lc)
+      XCTAssertEqual(rgb8(try raster(of: eqDoc), 16, 48), rgb8(eqRef, 16, 48))
+    }
+
+    // Mode restores cleanly after leaving scoped TaskLocal
+    XCTAssertEqual(PhotoshopCalibrationRuntime.effectiveMode, .legacyCompatible)
+  }
 }

@@ -2,30 +2,63 @@ import Foundation
 import PhotoCraftCore
 
 /// Photoshop 2026 (27.2.0)-calibrated document compositor for integer RGB8 / RGB16 documents
-/// carrying Layer Styles (`lfx2`) and/or Clipping Masks. Delegates masks, shapes, groups,
-/// adjustments, and non-RGB/HDR32 documents cleanly to `Renderer` while applying calibrated
-/// integer blending (`Phase2CompositingEngine.blendIntegerPixel`) and calibrated Layer Styles
+/// carrying calibrated Adjustment Layers, Layer Styles (`lfx2`), Clipping Masks, and/or
+/// non-Normal blend modes. Delegates masks, shapes, groups, unsupported styles, and
+/// non-RGB/HDR32 documents cleanly to `Renderer` while applying calibrated integer blending
+/// (`Phase2CompositingEngine.blendIntegerPixel`), calibrated Adjustment Layers
+/// (`PhotoshopCalibratedEngine.applyCalibratedAdjustment`), and calibrated Layer Styles
 /// (`PhotoshopCalibratedEngine.renderLayerStyle`) without altering legacy `Renderer` fingerprints.
 public enum PhotoshopCalibratedRenderer {
+  /// Returns `true` when `document` benefits from the calibrated Photoshop 2026 (`27.2.0`)
+  /// integer compositor and does not require legacy-only features (nested groups, Knockout,
+  /// Blend-If, channel restrictions, or fillOpacity < 1).
+  public static func canComposite(_ document: CraftDocument) -> Bool {
+    guard document.colorMode == .rgb, document.depth != .f32,
+      document.inkMode == nil, document.restrictedMode == nil,
+      document.width > 0, document.height > 0,
+      document.width <= Surface.maximumDensePixels / document.height
+    else { return false }
+    guard !document.layers.contains(where: { $0.isGroup }) else { return false }
+    let hasUnsupportedStyleOption = document.layers.contains { l in
+      guard l.visible, let s = l.style else { return false }
+      return s.knockout != nil || s.blendIf != nil || s.restrictedChannels != nil || s.fillOpacity < 1
+    }
+    guard !hasUnsupportedStyleOption else { return false }
+
+    var visibleBaseCount = 0
+    for l in document.layers where l.visible {
+      let hasActiveStyle = (l.style?.enabled == true) && !(l.style?.effects.filter(\.enabled).isEmpty ?? true)
+      if hasActiveStyle { return true }
+      if l.isClipped { return true }
+      if case .adjustment(let adj) = l.content,
+        PhotoshopCalibratedEngine.supportsCalibratedAdjustment(adj, depth: document.depth) {
+        return true
+      }
+      if visibleBaseCount > 0 && l.blendMode != .normal && l.blendMode != .dissolve {
+        return true
+      }
+      visibleBaseCount += 1
+    }
+    return false
+  }
+
   public static func composite(_ document: CraftDocument) throws -> Surface {
-    guard document.colorMode == .rgb, document.depth != .f32 else {
-      return try Renderer.composite(document)
-    }
-    let hasStyled = document.layers.contains { l in
-      l.visible && (l.style?.enabled == true) && !(l.style?.effects.filter(\.enabled).isEmpty ?? true)
-    }
-    let hasClipped = document.layers.contains { $0.visible && $0.isClipped }
-    guard hasStyled || hasClipped else {
-      return try Renderer.composite(document)
-    }
-    // Check that all visible clipped/styled layers are top-level (no nested group interactions).
-    guard !document.layers.contains(where: { $0.isGroup }) else {
-      return try Renderer.composite(document)
+    guard canComposite(document) else {
+      return try PhotoshopCalibrationRuntime.withMode(.legacyCompatible) {
+        try Renderer.composite(document)
+      }
     }
 
     let w = document.width, h = document.height
     let depth = document.depth
     var canvas = try Surface(width: w, height: h, depth: depth, fill: .clear)
+
+    func renderLegacy(_ doc: CraftDocument) throws -> Surface {
+      let rendered = try PhotoshopCalibrationRuntime.withMode(.legacyCompatible) {
+        try Renderer.composite(doc)
+      }
+      return try rendered.converted(to: depth)
+    }
 
     func renderSingle(_ layer: Layer, strippedStyle: Bool = false) throws -> Surface {
       var d = document
@@ -36,13 +69,53 @@ public enum PhotoshopCalibratedRenderer {
       if strippedStyle { copy.style = nil }
       d.layers = [copy]
       d.activeLayerID = copy.id
-      let rendered = try Renderer.composite(d)
-      return depth == .u16 ? try rendered.converted(to: .u16) : rendered
+      return try renderLegacy(d)
+    }
+
+    func renderMaskCoverage(_ layer: Layer) throws -> Surface? {
+      guard layer.mask != nil || layer.vectorMask != nil else { return nil }
+      var d = document
+      var probe = Layer(name: "MaskProbe", content: .fill(.white))
+      probe.mask = layer.mask
+      probe.vectorMask = layer.vectorMask
+      d.layers = [probe]
+      d.activeLayerID = probe.id
+      return try renderLegacy(d)
     }
 
     func opacityWorking(_ opacity: Float) -> Int {
       let op8 = min(255, max(0, Int(floor(Double(unit(opacity)) * 255.0 + 0.5 + 1e-5))))
       return depth == .u8 ? op8 : (op8 * 32_768 + 127) / 255
+    }
+
+    func blendAdjusted(
+      _ adjusted: Surface,
+      over target: inout Surface,
+      layer: Layer,
+      preserveBaseAlpha: Bool
+    ) throws {
+      let maskSurf = try renderMaskCoverage(layer)
+      let opWork = opacityWorking(layer.opacity)
+      if !preserveBaseAlpha && maskSurf == nil && layer.blendMode == .normal && layer.opacity >= 1 {
+        target = adjusted
+        return
+      }
+      for y in 0..<h {
+        for x in 0..<w {
+          let dp = target.pixel(x: x, y: y)
+          if preserveBaseAlpha && dp.a <= 0 { continue }
+          let maskAlpha = maskSurf?.pixel(x: x, y: y).a ?? 1
+          if maskAlpha <= 0 { continue }
+          let ap = adjusted.pixel(x: x, y: y)
+          let out = Phase2CompositingEngine.blendIntegerPixel(
+            backdrop: Pixel(dp.r, dp.g, dp.b, 1),
+            source: Pixel(ap.r, ap.g, ap.b, maskAlpha),
+            mode: layer.blendMode,
+            opacityWork: opWork,
+            depth: depth)
+          target.setPixel(x: x, y: y, Pixel(out.r, out.g, out.b, dp.a))
+        }
+      }
     }
 
     let layers = document.layers
@@ -61,13 +134,16 @@ public enum PhotoshopCalibratedRenderer {
       }
       i = j
 
-      if case .adjustment = base.content {
-        var d = document
-        let baseLayer = Layer(name: "Canvas", content: .raster(canvas))
-        d.layers = [baseLayer, base]
-        d.activeLayerID = base.id
-        let next = try Renderer.composite(d)
-        canvas = depth == .u16 ? try next.converted(to: .u16) : next
+      if case .adjustment(let adj) = base.content {
+        if let calibrated = try PhotoshopCalibratedEngine.applyCalibratedAdjustment(adj, to: canvas) {
+          try blendAdjusted(calibrated, over: &canvas, layer: base, preserveBaseAlpha: false)
+        } else {
+          var d = document
+          let baseLayer = Layer(name: "Canvas", content: .raster(canvas))
+          d.layers = [baseLayer, base]
+          d.activeLayerID = base.id
+          canvas = try renderLegacy(d)
+        }
         continue
       }
 
@@ -78,15 +154,18 @@ public enum PhotoshopCalibratedRenderer {
         // Composite each clipped layer onto `layerSurf` using exact Photoshop integer blending,
         // preserving `layerSurf`'s base alpha mask.
         for child in clipped {
-          if case .adjustment = child.content {
-            var d = document
-            let tmp = Layer(name: "Base", content: .raster(layerSurf))
-            var adjCopy = child
-            adjCopy.clipped = true
-            d.layers = [tmp, adjCopy]
-            d.activeLayerID = adjCopy.id
-            let next = try Renderer.composite(d)
-            layerSurf = depth == .u16 ? try next.converted(to: .u16) : next
+          if case .adjustment(let adj) = child.content {
+            if let calibrated = try PhotoshopCalibratedEngine.applyCalibratedAdjustment(adj, to: layerSurf) {
+              try blendAdjusted(calibrated, over: &layerSurf, layer: child, preserveBaseAlpha: true)
+            } else {
+              var d = document
+              let tmp = Layer(name: "Base", content: .raster(layerSurf))
+              var adjCopy = child
+              adjCopy.clipped = true
+              d.layers = [tmp, adjCopy]
+              d.activeLayerID = adjCopy.id
+              layerSurf = try renderLegacy(d)
+            }
             continue
           }
           let childSurf = try renderSingle(child)

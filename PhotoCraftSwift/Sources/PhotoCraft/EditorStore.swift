@@ -1027,9 +1027,11 @@ struct CanvasRenderRequest: Sendable {
     rendering = true
     let renderStarted = ProcessInfo.processInfo.systemUptime
     let frameTraceToken = canvasFrameTrace?.beginFrame(samples: max(brushPoints.count, retouchPointCount), revision: request)
+    let engineMode = PhotoshopCalibrationRuntime.effectiveMode
     let submitWorker = {
       let enqueued = frameTraceToken.map { _ in ProcessInfo.processInfo.systemUptime }
       return Task.detached(priority: .userInitiated) {
+        try await PhotoshopCalibrationRuntime.withMode(engineMode) {
         let workerStart = enqueued.map { _ in ProcessInfo.processInfo.systemUptime }
         try Task.checkCancellation()
         var doc = doc
@@ -1196,6 +1198,7 @@ struct CanvasRenderRequest: Sendable {
         }
         return (snapshot, image, path, maskImage, overlay, proofFailure, canvasPreview, outlineRequest, timing,
           patternPreview, regionalPreview)
+        }
       }
     }
     let earlyWorker = startWorkerImmediately ? submitWorker() : nil

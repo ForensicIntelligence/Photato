@@ -56,6 +56,17 @@ public enum OtherVideoEngine {
     guard w<=RasterFilterEngine.maximumPixels/h else {throw CraftError.unsupported("Other/Video filters support up to8,388,608 pixels.")}
     if b.width==0 || b.height==0 || (kind == .offset && s.horizontal==0 && s.vertical==0) || (kind == .hsbHsl && s.inputMode==s.outputMode) {return source}
     if kind == .customFilter && (s.kernel.allSatisfy{$0==0} || (s.kernel.enumerated().allSatisfy{$0.element == ($0.offset==12 ? 1:0)} && s.scale==1 && s.offset==0)) {return source}
+    if PhotoshopCalibrationRuntime.isCalibrated, source.depth == .u8,
+      b == IntRect(x: 0, y: 0, width: w, height: h)
+    {
+      switch kind {
+      case .deInterlace:
+        return PhotoshopCalibratedEngine.deInterlace(source, eliminate: s.eliminate, createBy: s.createBy)
+      case .ntscColors:
+        return PhotoshopCalibratedEngine.ntscColors(source)
+      default: break
+      }
+    }
     var input=[Sample]();input.reserveCapacity(w*h)
     for y in 0..<h {try Task.checkCancellation();for x in 0..<w {
       let p=linear ? source.linearPixel(x:x,y:y):source.pixel(x:x,y:y)

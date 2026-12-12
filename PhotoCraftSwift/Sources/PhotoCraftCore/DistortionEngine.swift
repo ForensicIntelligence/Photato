@@ -139,6 +139,17 @@ public enum DistortionEngine {
     try settings.validate(kind:kind)
     guard source.width<=RasterFilterEngine.maximumPixels/source.height else {throw CraftError.unsupported("Distortion filters support up to 8,388,608 pixels.")}
     if settings.isIdentity(kind){return source}
+    if PhotoshopCalibrationRuntime.isCalibrated, source.depth == .u8, settings.source == nil {
+      switch kind {
+      case .pinch: return PhotoshopCalibratedEngine.pinch(source, amount: settings.amount)
+      case .twirl: return PhotoshopCalibratedEngine.twirl(source, angle: settings.angle)
+      case .spherize: return PhotoshopCalibratedEngine.spherize(source, amount: settings.amount, mode: settings.sphereMode)
+      case .polarCoordinates: return PhotoshopCalibratedEngine.polarCoordinates(source, mode: settings.polarMode)
+      case .shear: return PhotoshopCalibratedEngine.shear(source, points: settings.points, edge: settings.edge)
+      case .zigzag: return PhotoshopCalibratedEngine.zigzag(source, amount: settings.amount, ridges: settings.ridges, style: settings.zigzagStyle)
+      default: break
+      }
+    }
     let reference=referenceBounds ?? IntRect(x:0,y:0,width:source.width,height:source.height)
     guard reference.width>0,reference.height>0,reference.width<=Surface.maxDimension,reference.height<=Surface.maxDimension,reference.x>=Int(Int32.min),reference.y>=Int(Int32.min),reference.x<=Int(Int32.max)-reference.width,reference.y<=Int(Int32.max)-reference.height else{throw CraftError.invalid("Invalid displacement reference bounds.")}
     let map=try Mapping(kind,settings,source.width,source.height,reference:reference,transform:pixelToDocument),w=source.width,h=source.height,linear=source.depth == .f32

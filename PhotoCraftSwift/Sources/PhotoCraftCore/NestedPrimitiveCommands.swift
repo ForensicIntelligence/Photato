@@ -45,12 +45,70 @@ extension Command {
       if let i = d.activeIndex { d.layers[i].smartObject?.sourceID = UUID() }
     case .autoCorrection(let id, let kind):
       let i = try index(id)
-      _ = try raster(i)
+      var s = try raster(i)
+      if kind == .color, PhotoshopCalibrationRuntime.isCalibrated,
+        d.colorMode == .rgb, d.inkMode == nil, d.restrictedMode == nil,
+        d.depth == .u8, s.width <= Surface.maximumDensePixels / max(1, s.height) {
+        let calibrated = PhotoshopCalibratedEngine.autoColor(s)
+        if d.selection == nil && d.selectionMask == nil {
+          d.layers[i].content = .raster(calibrated)
+          break
+        }
+        let matrix = d.layers[i].coordinateTransform
+        let before = d
+        for y in 0..<s.height {
+          try Task.checkCancellation()
+          for x in 0..<s.width {
+            let q = matrix.point(Double(x) + 0.5, Double(y) + 0.5)
+            let coverage = before.selectionCoverage(x: Int(floor(q.x)), y: Int(floor(q.y)))
+            if coverage == 0 { continue }
+            let p = s.pixel(x: x, y: y)
+            let edited = calibrated.pixel(x: x, y: y)
+            let out = coverage >= 1
+              ? Pixel(edited.r, edited.g, edited.b, p.a)
+              : p.mixing(Pixel(edited.r, edited.g, edited.b, p.a), coverage: coverage)
+            s.setPixel(x: x, y: y, out)
+          }
+        }
+        d.layers[i].content = .raster(s)
+        break
+      }
       let histogram = try RGBHistogram.pixelLayer(id, in: d)
       guard histogram.samples > 0 else { break }
       let levels = try kind.levels(from: histogram)
       try Command.applyAdjustment(id, .levels(levels)).apply(to: &d)
     case .desaturate(let id):
+      if PhotoshopCalibrationRuntime.isCalibrated,
+        d.colorMode == .rgb, d.inkMode == nil, d.restrictedMode == nil,
+        (d.depth == .u8 || d.depth == .u16) {
+        let i = try index(id)
+        var s = try raster(i)
+        if s.width <= Surface.maximumDensePixels / max(1, s.height) {
+          let calibrated = PhotoshopCalibratedEngine.desaturate(s)
+          if d.selection == nil && d.selectionMask == nil {
+            d.layers[i].content = .raster(calibrated)
+            break
+          }
+          let matrix = d.layers[i].coordinateTransform
+          let before = d
+          for y in 0..<s.height {
+            try Task.checkCancellation()
+            for x in 0..<s.width {
+              let q = matrix.point(Double(x) + 0.5, Double(y) + 0.5)
+              let coverage = before.selectionCoverage(x: Int(floor(q.x)), y: Int(floor(q.y)))
+              if coverage == 0 { continue }
+              let p = s.pixel(x: x, y: y)
+              let edited = calibrated.pixel(x: x, y: y)
+              let out = coverage >= 1
+                ? Pixel(edited.r, edited.g, edited.b, p.a)
+                : p.mixing(Pixel(edited.r, edited.g, edited.b, p.a), coverage: coverage)
+              s.setPixel(x: x, y: y, out)
+            }
+          }
+          d.layers[i].content = .raster(s)
+          break
+        }
+      }
       try Command.applyAdjustment(id, .hueSaturation(.init(master: .init(saturation: -100))))
         .apply(to: &d)
     default:throw CraftError.invalid("Unexpected nested command routing.")

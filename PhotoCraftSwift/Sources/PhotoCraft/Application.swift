@@ -85,6 +85,7 @@ import SwiftUI
   var recentDocumentsMenu: NSMenu?
   var store: EditorStore? { (controller.currentDocument as? CraftNSDocument)?.store }
   func applicationDidFinishLaunching(_ notification: Notification) {
+    PhotatoSettingsStore.shared.syncCalibrationRuntime()
     PhotoshopDialogChrome.applyAppAppearance()
     buildMenus()
     if CommandLine.arguments.contains("--snapshot-layer-panel-options") {

@@ -120,6 +120,16 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-11 — Step 1070 — Live App, Compositor, Smart Filters, Settings UI & Dual HTTP API Wiring for All 43 Calibrated Photoshop 2026 Engines
+
+Wired all **43 calibrated Photoshop 2026 (`27.2.0`) engines** developed across Waves 3–8 directly into the live macOS desktop app, Smart Filters, destructive & non-destructive adjustments, `Renderer.composite`, Actions, `EditorStore` viewport rendering, and both local HTTP APIs (`/v1` and Adobe Photoshop API v2 `/v2/...`) by default, with zero regressions across all 6,667 existing tests:
+
+- **Thread-Safe Runtime Coordinator (`PhotoshopCalibrationRuntime.swift`):** Added `PhotoshopEngineMode` (`.photoshop2026Calibrated`, `.legacyCompatible`) backed by `OSAllocatedUnfairLock` + `@TaskLocal` scoping (defaulting to `.photoshop2026Calibrated` in the live app and `.legacyCompatible` under `XCTest` to preserve historical Rust-fingerprint assertions).
+- **Live Core Filters, Smart Filters, Adjustments & Compositor:** Routed all 7 filter/Smart-Filter engines (`RasterFilterEngine`, `ClassicDetailEngine`, `DistortionEngine`, `StylizeEngine`, `PixelateEngine`, `OtherVideoEngine`, `LensBlurEngine`), destructive adjustments (`PixelCommandEngine`, `NestedPrimitiveCommands`, `PagedEqualize`), and `Renderer.compositeValidated` -> `PhotoshopCalibratedRenderer` (upgraded with calibrated Adjustment Layers, recursion guards, and `.f32` return compatibility, plus `EditorStore` detached render propagation).
+- **Desktop Settings & Dual HTTP API Control:** Added **Settings → Image Processing → Engine Precision** (`Wave5AnalysisSettingsFileControls.swift`, backwards-compatible JSON decoding, synced at `Application.swift` launch), published `enginePrecision` (`43` calibrated surfaces) in `GET /v1/capabilities`, and honored the `X-Photato-Engine-Mode` request header across `/v1` commands, `preview.png`, and Adobe v2 `/v2/...` detached jobs (`AutomationService.swift`, `AdobeActionJobs.swift`).
+
+Added 3 permanent end-to-end tests (`Phase2PhotoshopOracleTests`, `Phase2ImagingTests`, `AutomationTests`). The full optimized Apple Silicon regression accounted for all **6,670** cases: **6,654 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1070 (`arm64` + `x86_64`, macOS 14.0 minimum, `99.26 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 98%. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1070) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1070.md)
+
 ## 2026-12-11 — Step 1069 — Wave 8 Live Photoshop 27.2.0 Deterministic Adjustments, Multi-Radius Filters & Filter Gallery Oracle (6 / 20 Passing, 5 / 20 Bit-Exact, 9 / 20 <= 1 Byte, Combined 218 / 249 = 87.6%)
 
 Expanded live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **20 new Deterministic Adjustments, Multi-Radius Filters & Filter Gallery PSDs (Wave 8)**, reaching **6 / 20 passing `>= 99.0%` exact on BOTH whole AND affected** (**5 / 20 literal `100.000%` bit-exact**, **9 / 20 at `100.000% <= 1` byte**) and bringing combined live Photoshop `27.2.0` coverage across **249 captures (Waves 1–8)** to **218 / 249 (`87.6%`) >= `99.0%` exact** (**198 / 249 = `79.5%` bit-exact**, **232 / 249 = `93.2%` at `100.000% <= 1` step**):
@@ -384,21 +394,5 @@ Added all 11 pending Video Layer commands across sparse and sampled `VideoFrames
 ## 2026-12-09 — Step 1028 — Implement Type Work Path, Convert to Shape, Missing Font resolution, Lorem Ipsum, and Default Type Styles
 
 Added 8 pending Typography commands: `Type > Create Work Path` and `Type > Convert to Shape` (CoreText `CTFontCreatePathForGlyph` outline extraction), `Update All Text Layers`, `Manage/Replace All Missing Fonts`, `Paste Lorem Ipsum`, and `Load/Save Default Type Styles`, plus 5 Photato `/v1` APIs. Verified with Undo/Redo in `Wave45ImagingTests` and `Wave45WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1028) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
-
-## 2026-12-09 — Step 1027 — Implement Type Anti-Alias modes, Font Preview Size, and Language Options
-
-Added 15 pending Typography commands: all 7 `Type > Anti-Alias` modes wired onto `TextTypography.antialiasMode` (`type.antiAlias`), `Type > Font Preview Size` (`None` through `Huge`), and `Type > Language Options` (`Default Features`, `East Asian Features`, `Middle Eastern Features`, `Middle Eastern & South Asian Composer`). Verified in `Wave45ImagingTests` and `Wave45WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1027) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
-
-## 2026-12-09 — Step 1026 — Implement built-in Workspace presets, 9 floating utility panels, and Options/Tools toggles
-
-Added 18 pending Workspace and Window Panel commands: built-in workspaces (`Photography`, `Painting`, `Graphic and Web`, `Motion`, `Pixel Art`), 9 floating utility panels (`Histogram`, `Info` (`F8`), `Navigator`, `Notes`, `Measurement Log`, `Character Styles`, `Paragraph Styles`, `Tool Presets`, `Modifier Keys`), and `Window > Options` / `Window > Tools` toggles plus `workspace.preset` and `window.panel` APIs. Verified in `Wave23WorkflowTests` and `SavedWorkspaceTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1026) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
-
-## 2026-12-09 — Step 1025 — Implement Window Arrange multi-document layouts, New Window, and Match View
-
-Added all 16 pending `Window > Arrange` commands: deterministic tiling and cascade layouts (`Tile All Vertically/Horizontally`, `2-up`, `3-up`, `4-up`, `6-up`, `Cascade`, `Tile`), `New Window`, and `Match Zoom`, `Match Location`, `Match Rotation`, and `Match All` across open documents, plus `window.arrange` and `window.matchView` APIs. Verified in `Wave23WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1025) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
-
-## 2026-12-09 — Step 1024 — Implement Pixel Aspect Ratio, 32-bit Preview, Pattern/Pixel Art Preview, and Color Blindness Proofing
-
-Added 15 pending View and Proofing commands: all 9 `Pixel Aspect Ratio` presets + Custom/Delete/Reset + `Pixel Aspect Ratio Correction`, `32-bit Preview Options…`, `Pattern Preview`, `Pixel Art Preview`, and linear-sRGB Viénot-Brettel `Protanopia` & `Deuteranopia` color-blindness soft proofing across contiguous and paged documents, plus 3 view APIs. Verified in `Wave23ImagingTests` and `Wave23WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1024) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-11.md)

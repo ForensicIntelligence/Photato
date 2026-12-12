@@ -156,4 +156,76 @@ final class Phase2ImagingTests: XCTestCase {
     XCTAssertEqual(rtDoc.layers.last?.style?.effects.first?.kind, .colorOverlay)
     XCTAssertEqual(rgb8(try PhotoshopCalibratedRenderer.composite(rtDoc), 8, 8), [48, 127, 75])
   }
+
+  /// Build 1070 — Live `Renderer.composite` routing in `.photoshop2026Calibrated` mode:
+  /// verifies Layer Styles (`lfx2`), Clipping Masks, non-destructive calibrated Adjustment Layers
+  /// (Gradient Map), and regional composition all execute through `PhotoshopCalibratedRenderer`
+  /// without recursion while preserving `Renderer.composite`'s `.f32` return contract.
+  func testBuild1070LiveRendererCalibratedCompositorRouting() throws {
+    func px(_ r: Int, _ g: Int, _ b: Int, _ a: Int = 255) -> Pixel {
+      Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, Float(a) / 255)
+    }
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+
+    var shapeSurf = try Surface(width: 16, height: 16, depth: .u8, fill: .clear)
+    for y in 4..<12 { for x in 4..<12 { shapeSurf.setPixel(x: x, y: y, px(50, 160, 185)) } }
+
+    // 1. Styled layer document
+    var style = LayerStyle()
+    var co = LayerEffect(.colorOverlay); co.color = px(240, 180, 40); co.blendMode = .multiply; co.opacity = 0.70
+    style.effects = [co]
+    var stDoc = try CraftDocument(width: 16, height: 16, depth: .u8, name: "LiveStyle1070")
+    stDoc.layers[0] = Layer(name: "Backdrop", content: .raster(try Surface(width: 16, height: 16, depth: .u8, fill: px(128, 128, 128))))
+    stDoc.activeLayerID = stDoc.layers[0].id
+    var styled = Layer(name: "Shape", content: .raster(shapeSurf))
+    styled.style = style
+    stDoc.layers.append(styled)
+
+    // 2. Clipping mask document
+    var clipDoc = try CraftDocument(width: 16, height: 16, depth: .u8, name: "LiveClip1070")
+    clipDoc.layers[0] = Layer(name: "Backdrop", content: .raster(try Surface(width: 16, height: 16, depth: .u8, fill: px(128, 128, 128))))
+    clipDoc.activeLayerID = clipDoc.layers[0].id
+    let baseLayer = Layer(name: "Shape", content: .raster(shapeSurf))
+    var topLayer = Layer(name: "Clip", content: .raster(try Surface(width: 16, height: 16, depth: .u8, fill: px(240, 180, 40))))
+    topLayer.clipped = true; topLayer.blendMode = .multiply; topLayer.opacity = 179.0 / 255.0
+    clipDoc.layers.append(contentsOf: [baseLayer, topLayer])
+
+    // 3. Non-destructive calibrated Adjustment Layer (Gradient Map)
+    let gdef = GradientDefinition(
+      name: "RedBlue",
+      colors: [
+        GradientColorStop(0, .rgb(px(240, 40, 40)), midpoint: 0.5),
+        GradientColorStop(1, .rgb(px(30, 80, 240)), midpoint: 0.5),
+      ],
+      opacity: [
+        GradientOpacityStop(0, 1, midpoint: 0.5),
+        GradientOpacityStop(1, 1, midpoint: 0.5),
+      ])
+    var adjDoc = try CraftDocument(width: 16, height: 16, depth: .u8, name: "LiveAdj1070")
+    adjDoc.layers[0] = Layer(name: "Blue", content: .raster(try Surface(width: 16, height: 16, depth: .u8, fill: px(0, 0, 255))))
+    adjDoc.activeLayerID = adjDoc.layers[0].id
+    adjDoc.layers.append(Layer(name: "Gradient Map", content: .adjustment(.gradientMap(GradientMapAdjustment(gradient: gdef, reverse: false)))))
+
+    try PhotoshopCalibrationRuntime.withMode(.photoshop2026Calibrated) {
+      let stOut = try Renderer.composite(stDoc)
+      XCTAssertEqual(stOut.depth, .f32)
+      XCTAssertEqual(rgb8(stOut, 8, 8), [48, 127, 75])
+      XCTAssertEqual(rgb8(stOut, 1, 1), [128, 128, 128])
+
+      let stPatch = try Renderer.composite(stDoc, region: IntRect(x: 4, y: 4, width: 8, height: 8))
+      XCTAssertEqual(rgb8(stPatch, 8, 8), [48, 127, 75])
+
+      let clipOut = try Renderer.composite(clipDoc)
+      XCTAssertEqual(clipOut.depth, .f32)
+      XCTAssertEqual(rgb8(clipOut, 8, 8), [48, 127, 75])
+      XCTAssertEqual(rgb8(clipOut, 1, 1), [128, 128, 128])
+
+      let adjOut = try Renderer.composite(adjDoc)
+      XCTAssertEqual(adjOut.depth, .f32)
+      XCTAssertEqual(rgb8(adjOut, 8, 8), [225, 43, 54])
+    }
+  }
 }

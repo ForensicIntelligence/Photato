@@ -44,6 +44,21 @@ public enum LensBlurEngine {
     if let depth { guard depth.count==n,depth.allSatisfy({$0.isFinite && (0...1).contains($0)}) else { throw CraftError.invalid("Invalid Lens Blur depth map.") } }
     guard s.depthSource == .none || s.depthSource == .transparency || depth != nil else { throw CraftError.invalid("Lens Blur needs its selected depth map.") }
     if s.isIdentity { return source }
+    if PhotoshopCalibrationRuntime.isCalibrated,
+      source.depth == .u8, s.depthSource == .none,
+      s.blades == 6, s.bladeCurvature == 0, s.rotation == 0, s.brightness == 0, s.noiseAmount == 0,
+      s.radius >= 1 && s.radius <= 12
+    {
+      let params = CameraRawLensBlurParams(
+        blurAmount: min(100.0, s.radius * 10.0),
+        focalRangeMin: 0.0,
+        focalRangeMax: 0.0,
+        bokehShape: .circle,
+        bokehBoost: 0.0,
+        catEyeAmount: 0.0)
+      return try Phase2CameraRawEngine.applyLensBlur(
+        source, depthMap: [Float](repeating: 1.0, count: n), params: params)
+    }
     let levels=(0...8).map{iris(radius:Float(s.radius)*Float($0)/8,blades:s.blades,curvature:Float(s.bladeCurvature/100),rotation:Float(s.rotation))}
     var prefixes=[V](repeating:.zero,count:(w+1)*h),leftEdge=[V](repeating:.zero,count:h),rightEdge=leftEdge
     let boost=Float(s.brightness/100)*4,threshold=Float(s.threshold/255)
