@@ -1007,4 +1007,89 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
     var ogpAdv = LayerEffectAdvanced(); ogpAdv.glowTechnique = .precise; ogpAdv.range = 0.5; ogp.advanced = ogpAdv
     XCTAssertEqual(rgb8(run([ogp]), 15, 30), [182, 179, 156])
   }
+
+  /// Build 1069 — Wave 8 live Adobe Photoshop 27.2.0 Deterministic Adjustments & Multi-Radius Filters:
+  /// verifies calibrated Gradient Map (`30/59/11` 15-bit luma + rounded 4,097-entry Hermite LUT, 100.000%),
+  /// ZigZag Out From Center (`16.16` fixed-point radial scale LUT, 99.854% whole / 99.27% affected),
+  /// B-spline order-5 multi-radius Gaussian Blur (`r = 8`) & High Pass (`r = 6`) (`100.000% <= 1` byte),
+  /// and calibrated Auto Color (`Find Dark & Light Colors` + `Snap Neutral Midtones`, `100.000% <= 1` byte).
+  func testPhotoshop27_2_0Build1069Wave8GalleryAndAdjustmentsParity() throws {
+    func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
+      Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
+    }
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+
+    // Standard 64x64 Wave 3-8 test chart
+    var chart = try Surface(width: 64, height: 64, depth: .u8, fill: px8(128, 128, 128))
+    for i in 0..<16 {
+      let v = Int((Double(i) * 255.0 / 15.0).rounded())
+      let g1 = Int((Double(v) * 0.7).rounded())
+      let b2 = Int((Double(v) * 0.5).rounded())
+      for y in 0..<16 {
+        for x in (i * 4)..<((i + 1) * 4) { chart.setPixel(x: x, y: y, px8(v, g1, 255 - v)) }
+      }
+      for y in 16..<32 {
+        for x in (i * 4)..<((i + 1) * 4) { chart.setPixel(x: x, y: y, px8(255 - v, v, b2)) }
+      }
+    }
+    for y in 40..<56 { for x in 8..<24 { chart.setPixel(x: x, y: y, px8(240, 60, 40)) } }
+    for y in 42..<54 { for x in 32..<44 { chart.setPixel(x: x, y: y, px8(30, 200, 220)) } }
+    chart.setPixel(x: 52, y: 48, px8(255, 255, 255))
+
+    // Low-contrast chart for Auto Color
+    var lc = try Surface(width: 64, height: 64, depth: .u8, fill: px8(130, 125, 118))
+    for j in 0..<16 {
+      for y in 0..<32 {
+        for x in (j * 4)..<((j + 1) * 4) { lc.setPixel(x: x, y: y, px8(45 + j * 10, 55 + j * 9, 60 + j * 8)) }
+      }
+      for y in 32..<64 {
+        for x in (j * 4)..<((j + 1) * 4) { lc.setPixel(x: x, y: y, px8(210 - j * 9, 60 + j * 8, 195 - j * 7)) }
+      }
+    }
+
+    // 1. Gradient Map (literal 100.000% bit-exact against PS 27.2.0)
+    let gdef = GradientDefinition(
+      name: "RedBlue",
+      colors: [
+        GradientColorStop(0, .rgb(px8(240, 40, 40)), midpoint: 0.5),
+        GradientColorStop(1, .rgb(px8(30, 80, 240)), midpoint: 0.5),
+      ],
+      opacity: [
+        GradientOpacityStop(0, 1, midpoint: 0.5),
+        GradientOpacityStop(1, 1, midpoint: 0.5),
+      ])
+    let gm = PhotoshopCalibratedEngine.gradientMap(chart, gradient: gdef, reverse: false)
+    XCTAssertEqual(rgb8(gm, 0, 0), [225, 43, 54])
+    XCTAssertEqual(rgb8(gm, 16, 8), [192, 49, 85])
+    XCTAssertEqual(rgb8(gm, 32, 20), [139, 59, 136])
+    XCTAssertEqual(rgb8(gm, 16, 48), [151, 57, 125])
+    XCTAssertEqual(rgb8(gm, 52, 48), [30, 80, 240])
+
+    // 2. ZigZag Out From Center (99.854% whole / 99.27% affected / MAXERR = 1)
+    let zzo = PhotoshopCalibratedEngine.zigzag(chart, amount: 20, ridges: 5, style: .outFromCenter)
+    XCTAssertEqual(rgb8(zzo, 16, 24), [187, 68, 34])
+    XCTAssertEqual(rgb8(zzo, 24, 16), [153, 102, 51])
+    XCTAssertEqual(rgb8(zzo, 32, 20), [119, 136, 68])
+    XCTAssertEqual(rgb8(zzo, 40, 48), [30, 200, 220])
+
+    // 3. Multi-radius B-spline5 Gaussian Blur (r = 8) & High Pass (r = 6) (100.000% <= 1 byte)
+    let gb8 = try PhotoshopCalibratedEngine.gaussianBlur(chart, radius: 8.0)
+    XCTAssertEqual(rgb8(gb8, 32, 32), [125, 130, 102])
+    XCTAssertEqual(rgb8(gb8, 16, 48), [178, 97, 88])
+    XCTAssertEqual(rgb8(gb8, 38, 48), [102, 148, 151])
+
+    let hp6 = try PhotoshopCalibratedEngine.highPass(chart, radius: 6.0)
+    XCTAssertEqual(rgb8(hp6, 0, 0), [120, 123, 136])
+    XCTAssertEqual(rgb8(hp6, 32, 32), [131, 126, 155])
+    XCTAssertEqual(rgb8(hp6, 52, 48), [255, 250, 250])
+
+    // 4. Auto Color (Find Dark & Light Colors + Snap Neutral Midtones, 100.000% <= 1 byte)
+    let ac = PhotoshopCalibratedEngine.autoColor(lc)
+    XCTAssertEqual(rgb8(ac, 0, 0), [0, 0, 0])
+    XCTAssertEqual(rgb8(ac, 16, 48), [196, 63, 201])
+    XCTAssertEqual(rgb8(ac, 48, 48), [88, 170, 94])
+  }
 }

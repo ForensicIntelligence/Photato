@@ -1426,7 +1426,22 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1066 | 2026-12-11 | [Wave 6 Live Photoshop 27.2.0 Layer Styles & Blending Options Oracle (22 / 24 = 91.7%, 21 / 24 Bit-Exact, Combined 184 / 191 = 96.3%)](#dev-step-1066) |
 | 1067 | 2026-12-11 | [Wave 6b Live Photoshop 27.2.0 Extended Layer Styles & RGB16 Oracle (8 / 18 Passing, 7 / 18 Bit-Exact, 16 / 18 <= 1 Step, Combined 192 / 209 = 91.9%)](#dev-step-1067) |
 | 1068 | 2026-12-11 | [Wave 7 Live Photoshop 27.2.0 Vector Shapes, Masks, Clipping/Groups & Live `lfx2`/`nvrt` PSD Import Oracle (20 / 20 = 100.000% Bit-Exact, Combined 212 / 229 = 92.6%)](#dev-step-1068) |
+| 1069 | 2026-12-11 | [Wave 8 Live Photoshop 27.2.0 Deterministic Adjustments, Multi-Radius Filters & Filter Gallery Oracle (6 / 20 Passing, 5 / 20 Bit-Exact, 9 / 20 <= 1 Byte, Combined 218 / 249 = 87.6%)](#dev-step-1069) |
 <!-- history-index:end -->
+
+<a id="dev-step-1069"></a>
+
+## 2026-12-11 — Step 1069 — Wave 8 Live Photoshop 27.2.0 Deterministic Adjustments, Multi-Radius Filters & Filter Gallery Oracle (6 / 20 Passing, 5 / 20 Bit-Exact, 9 / 20 <= 1 Byte, Combined 218 / 249 = 87.6%)
+
+- **Scope & Ground-Truth Capture:** Captured **20 new live Adobe Photoshop 2026 (`27.2.0`) PSDs (Wave 8)** covering Auto Tone, Auto Contrast, Auto Color, Gradient Map, Exposure, ZigZag Out From Center, Multi-Radius Gaussian Blur (`r = 8`), Box Blur (`r = 5`), Motion Blur (`30°, d = 10`), High Pass (`r = 6`), Color Halftone (`r = 4`), Oil Paint, and 8 deterministic Filter Gallery filters (`Poster Edges`, `Glowing Edges`, `Accented Edges`, `Plastic Wrap`, `Bas Relief`, `Photocopy`, `Stamp`, `Halftone Pattern Dot`).
+- **Calibrated Wave 8 Engines (`PhotoshopCalibratedWave8.swift`, `PhotoshopCalibratedEngine.swift`):**
+  - `gradientMap` (`30/59/11` 15-bit luminance + rounded 4,097-entry Hermite LUT): `0.02% -> 100.000%` bit-exact (`4,096 / 4,096`, `MAXERR = 0`).
+  - `zigzag(.outFromCenter)` (`16.16` fixed-point radial scale LUT): `62.82% / 2.31% -> 99.854%` whole / `99.27%` affected / `100.000% <= 1` byte (`MAXERR = 1`, zero regressions to `.pondRipples` / `.aroundCenter`).
+  - `gaussianBlurBSpline5` (continuous 5-order B-spline `w = sqrt(12 / 5) * r` for `radius > 4.0`): `gblur_r8_rgb8` `46.24% -> 85.82%` exact / `100.000% <= 1` byte (`MAXERR = 1`), `highpass_r6_rgb8` `48.85% -> 75.15%` exact / `100.000% <= 1` byte (`MAXERR = 1`), preserving Wave 3's `100.000%` bit-exact `r <= 4.0` paths.
+  - `autoColor` (Find Dark & Light Colors `0.1%` luma clip + Snap Neutral Midtones gamma): `3.12%` (`MAXERR = 30`) `-> 46.88%` exact / `100.000% <= 1` byte (`MAXERR = 1`), alongside already `100.000%` bit-exact `auto_tone`, `auto_contrast`, `boxblur_r5`, and `exposure`.
+  - Openly documented oblique `mblur_a30_d10`, `color_halftone_r4`, Metal `oil_paint`, and the 8 legacy 1994 Aldus Filter Gallery filters (`fg_*`) in `OUTPUT_PARITY_AUDIT.md`.
+- **Wave 8 & Combined Waves 1–8 Scoreboard:** Wave 8 reaches **6 / 20 passing `>= 99.0%` exact on BOTH whole AND affected** (**5 / 20 literal `100.000%` bit-exact**, **9 / 20 at `100.000% <= 1` byte**). Combined across **249 live Photoshop `27.2.0` captures (Waves 1–8)**: **218 / 249 (`87.6%`) >= `99.0%` exact**, **198 / 249 (`79.5%`) literal bit-exact**, **232 / 249 (`93.2%`) at `100.000% <= 1` step**.
+- **Verification & Universal Build `1069`:** Added `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1069Wave8GalleryAndAdjustmentsParity` (`17 / 17` oracle tests pass in `0.034s`). Full `arm64` release regression: **6,667 total (`6,651 passed, 0 failed, 16 skipped, 0 missing, 0 crashes`)**. Universal Build `1069` (`downloads/Photato-universal.zip`, `104,050,184` bytes / `99.23 MiB`, SHA-256 `7be1d3cff9a29e5c7caf29c8eda18a4b21b94933000abb20b474b28829fb8dff`) verified on both `arm64` and Rosetta `x86_64`. See [SOURCE_PUBLICATION_1069.md](SOURCE_PUBLICATION_1069.md).
 
 <a id="dev-step-1068"></a>
 

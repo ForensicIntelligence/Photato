@@ -1,15 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)
 
-## 2026-11-20 — Step 687 — Keep Pattern Overlay editable in PSD and PSB
-
-Photato now opens and saves supported Photoshop Pattern Overlays as editable layer effects with embedded tiles.
-
-The Photoshop-authored document retained all 13 layers, six editable overlays, and all 196,608 merged RGB bytes in unchanged PSD and PSB exports. Changes to all six overlays reopened with their revised settings. The four exports were byte-identical across build configurations.
-
-446 of 449 selected tests passed in each configuration, including Apple Silicon Debug, optimized Apple Silicon, and optimized Intel under Rosetta. Three failures repeated on build 686 with the same assertions. Both signed macOS 14+ preview slices launched offscreen. The Photoshop color comparison covers the authored linked Normal overlays at 200% and 50% opacity. The existing style renderer still limits canvas area to 8,388,608 pixels. Other blend modes, rotated and fractional placement, and live Photoshop 2026 reopening require further comparison.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-687) · [Details](../PhotoCraftSwift/docs/EDITABLE_PATTERN_OVERLAY_687.md).
-
 ## 2026-11-20 — Step 686 — Match sampled Photoshop legacy pattern scales
 
 Legacy RGB8 shape patterns now use rounded half-size tiles and quantized corner interpolation in supported cases.
@@ -1479,11 +1469,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1068 -->
+<!-- current-status-step:1069 -->
 
-Build 1068 is published on `main` and `development` with **6,650 passed, 0 failed, and 16 skipped** across all 6,666 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.21 MiB`) preview archive. Expands live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **20 end-to-end Vector Shapes, Masks, Clipping/Groups & live `lfx2`/`nvrt` PSD import/round-trip cases (Wave 7)** — achieving a **perfect 20 / 20 (`100.000%`, `MAXERR = 0`) literal bit-exact** match on BOTH whole AND affected regions and lifting combined Waves 1–7 live Photoshop `27.2.0` coverage to **212 / 229 (`92.6%`) >= `99.0%` exact** (**193 / 229 = `84.3%` bit-exact**, **223 / 229 = `97.4%` at `100.000% <= 1` step**).
+Build 1069 is published on `main` and `development` with **6,651 passed, 0 failed, and 16 skipped** across all 6,667 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.23 MiB`) preview archive. Expands live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **20 new Deterministic Adjustments, Multi-Radius Filters & Filter Gallery PSDs (Wave 8)** — calibrating `gradientMap` (`100.000%` bit-exact), `zigzag(.outFromCenter)` (`99.85%` / `99.27%`), B-spline order-5 `gblur_r8` & `highpass_r6` (`100.000% <= 1` byte), and `autoColor` (`100.000% <= 1` byte) (`6 / 20` passing `>= 99.0%` both, `5 / 20` bit-exact, `9 / 20` `<= 1` byte) and bringing combined live Photoshop `27.2.0` coverage across **249 captures (Waves 1–8)** to **218 / 249 (`87.6%`) >= `99.0%` exact** (**198 / 249 = `79.5%` bit-exact**, **232 / 249 = `93.2%` at `100.000% <= 1` step**).
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1068) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1068.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1069) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1069.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project

@@ -1,0 +1,68 @@
+{
+  "build": 1069,
+  "baseSourceBuild": 1068,
+  "base": "6c512b309651b43d944b70b4c400f3e060942f33",
+  "status": "published",
+  "revision": "verified",
+  "branch": "main",
+  "stepsCompleted": [
+    1069
+  ],
+  "workingSourceAndTestSHA256": {
+    "PhotoCraftSwift/Sources/PhotoCraftCore/PhotoshopCalibratedEngine.swift": "7c157f101677ca977744ff79272a28f93523118d318b786d3c9df368f2c7d207",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/PhotoshopCalibratedWave8.swift": "989ba3f096e18aaddc82fdcce0ce513efc89f1acbe69dde266e3882f7b9b99fa",
+    "PhotoCraftSwift/Tests/PhotoCraftCoreTests/Phase2PhotoshopOracleTests.swift": "89e83a530ca032ba87806449836f0f690370f7c2c291c69f49e451a631dc1ee3",
+    "PhotoCraftSwift/scripts/Info.plist": "a7081f43ebb909117410b9ec9f79cb04c6bbca148ef1698504e5e6e817e7d628"
+  },
+  "qualification": {
+    "appleSiliconFull": {
+      "expected": 6667,
+      "counts": {
+        "passed": 6651,
+        "failed": 0,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [],
+      "interrupted": {},
+      "comparisonTo1068": {
+        "priorCounts": {
+          "passed": 6650,
+          "failed": 0,
+          "skipped": 16
+        },
+        "currentCounts": {
+          "passed": 6651,
+          "failed": 0,
+          "skipped": 16
+        },
+        "newTestsAdded": 1,
+        "newFailures": [],
+        "missingCases": []
+      }
+    }
+  },
+  "developmentProgress": {
+    "elapsed": "30d 00h 45m 00s",
+    "estimatedPhotoshop2026DesktopParityPercent": 98
+  },
+  "preview": {
+    "build": 1069,
+    "binaryBytes": 142476224,
+    "binarySHA256": "33a2b8ff8fd44aa0df95ea57abdf4293d8780710a1e3457c8ecb513af3cc0247",
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 104050184,
+    "archiveSHA256": "7be1d3cff9a29e5c7caf29c8eda18a4b21b94933000abb20b474b28829fb8dff",
+    "verifiedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "macOSMinimum": "14.0",
+    "signing": "ad hoc",
+    "offscreenLaunch": {
+      "arm64": "005e67fc6d5da1277e64f2f1082ae72617330486a6f9280da5befc2e2e7cece6",
+      "x86_64": "300796716fede2d4f525571ad7f5bc761d87b8a789ffb6c4ebb7109aa8ae4549"
+    }
+  }
+}

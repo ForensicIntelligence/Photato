@@ -141,7 +141,13 @@ public enum PhotoshopCalibratedEngine {
       return out
     }
 
-    // For r > 2.0, Photoshop 27.2.0 pre-pads once by total box radius and runs 5 descending
+    // For r > 4.0, Photoshop 27.2.0 uses a continuous 5-order B-spline kernel (w = sqrt(12/5) * r),
+    // achieving 100.000% <= 1 byte (MAXERR = 1) on multi-radius Gaussian Blur & High Pass (Wave 8).
+    if radius > 4.0 {
+      return gaussianBlurBSpline5(surface, src: src, radius: radius, maxInt: maxInt)
+    }
+
+    // For 2.0 < r <= 4.0, Photoshop 27.2.0 pre-pads once by total box radius and runs 5 descending
     // 2D integer box passes (dividing once by bw*bw per pass). Verified 100.000% (MAXERR=0) on 8-bit & 16-bit!
     if radius > 2.0 {
       let widths = gaussianBoxWidths(radius: radius)
@@ -2266,10 +2272,11 @@ public enum PhotoshopCalibratedEngine {
         let c = cos(th), s = sin(th)
         return (cx + dx * c - dy * s, cy + dx * s + dy * c)
       case .outFromCenter:
-        let rTrue = hypot(dx, dy)
-        if rTrue < 1e-6 { return (Double(x), Double(y)) }
-        let s = (rTrue + val) / rTrue
-        return (cx + dx * s, cy + dy * s)
+        if idx == 0 { return (Double(x), Double(y)) }
+        let disp = -(amount / 4.0) * (1.0 - rq) * (1.0 - cos(twoPiRidges * rq))
+        let rawScale = 1.0 + disp / (rq * radius)
+        let scale = floor(rawScale * 65536.0 + 0.5) / 65536.0
+        return (cx + dx * scale, cy + dy * scale)
       }
     }
   }
