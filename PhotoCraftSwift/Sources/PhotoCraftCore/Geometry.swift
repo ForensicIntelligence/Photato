@@ -207,6 +207,15 @@ public enum RasterGeometry {
     clampEdges:Bool,channel:Bool) throws -> Surface {
     try Task.checkCancellation()
     try surface.validated()
+    if PhotoshopCalibrationRuntime.isCalibrated, !channel, method == .bicubic,
+      surface.colorEncoding == .sRGB, (surface.depth == .u8 || surface.depth == .u16),
+      bounds.width > 0, bounds.height > 0,
+      bounds.width * bounds.height <= Surface.maximumDensePixels,
+      surface.width * surface.height <= Surface.maximumDensePixels,
+      surface.mappedBytes == 0 {
+      return try PhotoshopCalibratedEngine.transformAffine(
+        surface, transform: transform, bounds: bounds, clampEdges: clampEdges)
+    }
     let inverse = try transform.inverted()
     let encoding:SurfaceColorEncoding=channel ? .sRGB:surface.colorEncoding
     var output=try Surface(width:bounds.width,height:bounds.height,depth:surface.depth,

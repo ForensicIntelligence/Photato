@@ -536,7 +536,7 @@ final class AutomationTests: XCTestCase {
       let defaultEngine = try XCTUnwrap(defaultJSON["enginePrecision"] as? [String: Any])
       XCTAssertEqual(defaultEngine["mode"] as? String, PhotoshopEngineMode.legacyCompatible.rawValue)
       XCTAssertEqual(defaultEngine["requestHeader"] as? String, "X-Photato-Engine-Mode")
-      XCTAssertEqual(defaultEngine["calibratedSurfaceCount"] as? Int, 43)
+      XCTAssertEqual(defaultEngine["calibratedSurfaceCount"] as? Int, 49)
 
       let (calResp, calBody) = try await request(
         service, path: "/v1/capabilities",

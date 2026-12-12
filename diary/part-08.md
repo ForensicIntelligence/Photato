@@ -1479,11 +1479,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1070 -->
+<!-- current-status-step:1071 -->
 
-Build 1070 is published on `main` and `development` with **6,654 passed, 0 failed, and 16 skipped** across all 6,670 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.26 MiB`) preview archive. Wires all **43 calibrated Photoshop 2026 (`27.2.0`) engines** (Waves 3–8) directly into the live macOS desktop app, Smart Filters, destructive & non-destructive adjustments, `Renderer.composite`, `EditorStore`, **Settings → Image Processing → Engine Precision**, and both local HTTP APIs (`/v1` and Adobe Photoshop API v2 `/v2/...` via `X-Photato-Engine-Mode` and `GET /v1/capabilities`).
+Build 1071 is published on `main` and `development` with **6,655 passed, 0 failed, and 16 skipped** across all 6,671 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.29 MiB`) preview archive. Completes **Wave 9+** across 24 new live Adobe Photoshop `27.2.0` captures (Image Size resampling RGB8/RGB16, Canvas geometry, Free Transform, Gradient Fill geometry, Type rendering & `"Txt2"` PSD import, Flatten/Merge): **19 / 24 (`79.2%`) >= `99.0%` both**, **17 / 24 literal bit-exact**, expanding `PhotoshopCalibrationRuntime` to **49 live calibrated surfaces** and combined Waves 1–9+ parity to **237 / 273 (`86.8%`) >= `99.0%` exact** (**215 / 273 bit-exact**, **252 / 273 `<= 1` step**).
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1070) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1070.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1071) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1071.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project

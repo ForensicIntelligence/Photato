@@ -111,6 +111,12 @@ public enum PhotoshopCalibrationRuntime {
     "compositing.layerStylesRGB8",
     "compositing.layerStylesRGB16",
     "compositing.smartFilters",
+    "geometry.imageSizeBicubic",
+    "geometry.imageSizeBicubicSharper",
+    "geometry.imageSizeBicubicSmoother",
+    "geometry.transformAffineBicubic",
+    "fills.gradientFillGeometry",
+    "psd.typeGlobalTxt2",
   ]
 }
 

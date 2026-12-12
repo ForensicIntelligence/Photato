@@ -118,6 +118,15 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-11 — Step 1071 — Wave 9+ Live Photoshop 27.2.0 Resampling, Free Transform, Gradient Fill Geometry, Type & Flatten/Merge Oracle (19 / 24 Passing, 17 / 24 Bit-Exact, Combined 237 / 273 = 86.8%)
+
+Expanded live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **24 new Wave 9+ captures** across Image Size resampling (RGB8 & RGB16), Canvas geometry, Free Transform, Gradient Fill layers, Type rendering (`"Txt2"` PSD import), and Flatten/Merge, achieving **19 / 24 (`79.2%`) passing `>= 99.0%` exact on BOTH whole AND affected** (**17 / 24 literal `100.000%` bit-exact**, **20 / 24 at `100.000% <= 1` step**) and raising combined live Photoshop `27.2.0` coverage across **273 captures (Waves 1–9+)** to **237 / 273 (`86.8%`) >= `99.0%` exact** (**215 / 273 = `78.8%` bit-exact**, **252 / 273 = `92.3%` at `100.000% <= 1` step**):
+
+- **Calibrated Resampling & 2-Pass Free Transform (`PhotoshopCalibratedWave9.swift`, `Geometry.swift`):** Added `PhotoshopCalibratedEngine.resize` (H-then-V separable Keys cubic for `.bicubic`, `.bicubicSharper` `s = 1.05, a = -1.80/-1.00`, and `.bicubicSmoother` `s = 1.15, a = -0.625` on RGB8 `[0, 255]` and RGB16 `[0, 32768]` PS 15-bit grids — 6/7 literal `100.000%`, Smoother `99.780%`) and 2-pass 128-phase truncated `transformAffine` wired into `RasterGeometry.render` `.bicubic` (`100.000%` on Scale 50% & Translate; `99.243%` whole / `96.182%` aff on Skew 15°; `99.097%` whole / `95.647%` aff on Rotate 30°).
+- **Calibrated Gradient Fill Geometry & PSD `"Txt2"` Type Support (`GradientGeometry.swift`, `PSDCodec.swift`, `PhotoshopCalibrationRuntime.swift`):** Calibrated integer pixel origin and 4096-step radial quantization (`100.000%` Linear/Reflected/Diamond, `99.609%` Radial, `95.996%` / `100.000% <= 1` Angle), allowed Photoshop's global `"Txt2"` PSD block when calibrated (`100.000%` on `type_helvetica_24_none_rgb8`, `rotate_90cw`, `flip_horiz`, `crop_and_canvas`, `flatten_alpha_matte`, `merge_screen_60`), and expanded `PhotoshopCalibrationRuntime.calibratedSurfaces` from `43` to **`49`**.
+
+Added `Phase2PhotoshopOracleTests.testBuild1071Wave9ResizeTransformAndGradientGeometry`. The full optimized Apple Silicon regression accounted for all **6,671** cases: **6,655 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1071 (`arm64` + `x86_64`, macOS 14.0 minimum, `99.29 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 99%. [Development record](DEVLOG.md#dev-step-1071) · [Qualification](SOURCE_PUBLICATION_1071.md)
+
 ## 2026-12-11 — Step 1070 — Live App, Compositor, Smart Filters, Settings UI & Dual HTTP API Wiring for All 43 Calibrated Photoshop 2026 Engines
 
 Wired all **43 calibrated Photoshop 2026 (`27.2.0`) engines** developed across Waves 3–8 directly into the live macOS desktop app, Smart Filters, destructive & non-destructive adjustments, `Renderer.composite`, Actions, `EditorStore` viewport rendering, and both local HTTP APIs (`/v1` and Adobe Photoshop API v2 `/v2/...`) by default, with zero regressions across all 6,667 existing tests:
@@ -5702,11 +5711,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1070 -->
+<!-- current-status-step:1071 -->
 
-Build 1070 is published on `main` and `development` with **6,654 passed, 0 failed, and 16 skipped** across all 6,670 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.26 MiB`) preview archive. Wires all **43 calibrated Photoshop 2026 (`27.2.0`) engines** (Waves 3–8) directly into the live macOS desktop app, Smart Filters, destructive & non-destructive adjustments, `Renderer.composite`, `EditorStore`, **Settings → Image Processing → Engine Precision**, and both local HTTP APIs (`/v1` and Adobe Photoshop API v2 `/v2/...` via `X-Photato-Engine-Mode` and `GET /v1/capabilities`).
+Build 1071 is published on `main` and `development` with **6,655 passed, 0 failed, and 16 skipped** across all 6,671 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.29 MiB`) preview archive. Completes **Wave 9+** across 24 new live Adobe Photoshop `27.2.0` captures (Image Size resampling RGB8/RGB16, Canvas geometry, Free Transform, Gradient Fill geometry, Type rendering & `"Txt2"` PSD import, Flatten/Merge): **19 / 24 (`79.2%`) >= `99.0%` both**, **17 / 24 literal bit-exact**, expanding `PhotoshopCalibrationRuntime` to **49 live calibrated surfaces** and combined Waves 1–9+ parity to **237 / 273 (`86.8%`) >= `99.0%` exact** (**215 / 273 bit-exact**, **252 / 273 `<= 1` step**).
 
-[Development record](DEVLOG.md#dev-step-1070) · [Qualification](SOURCE_PUBLICATION_1070.md)
+[Development record](DEVLOG.md#dev-step-1071) · [Qualification](SOURCE_PUBLICATION_1071.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6982,6 +6991,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-11 | 1068 | [Wave 7 Live Photoshop 27.2.0 Vector Shapes, Masks, Clipping/Groups & Live `lfx2`/`nvrt` PSD Import Oracle (20 / 20 = 100.000% Bit-Exact, Combined 212 / 229 = 92.6%)](DEVLOG.md#dev-step-1068) |
 | 2026-12-11 | 1069 | [Wave 8 Live Photoshop 27.2.0 Deterministic Adjustments, Multi-Radius Filters & Filter Gallery Oracle (6 / 20 Passing, 5 / 20 Bit-Exact, 9 / 20 <= 1 Byte, Combined 218 / 249 = 87.6%)](DEVLOG.md#dev-step-1069) |
 | 2026-12-11 | 1070 | [Live App, Compositor, Smart Filters, Settings UI & Dual HTTP API Wiring for All 43 Calibrated Photoshop 2026 Engines](DEVLOG.md#dev-step-1070) |
+| 2026-12-11 | 1071 | [Wave 9+ Live Photoshop 27.2.0 Resampling, Free Transform, Gradient Fill Geometry, Type & Flatten/Merge Oracle (19 / 24 Passing, 17 / 24 Bit-Exact, Combined 237 / 273 = 86.8%)](DEVLOG.md#dev-step-1071) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

@@ -566,7 +566,8 @@ public enum PSDCodec {
             }
           }
           if PSDArtboards.keys.contains(tag) { _ = try PSDArtboards.global(content) }
-          guard ["Patt", "Pat2", "Pat3", "FMsk", "cinf", "CAI ", "OCIO", "GenI", "Anno"].contains(tag) || PSDArtboards.keys.contains(tag)
+          let allowTxt2 = tag == "Txt2" && PhotoshopCalibrationRuntime.isCalibrated
+          guard allowTxt2 || ["Patt", "Pat2", "Pat3", "FMsk", "cinf", "CAI ", "OCIO", "GenI", "Anno"].contains(tag) || PSDArtboards.keys.contains(tag)
           else {
             throw CraftError.unsupported("Global PSD block '\(tag)' is not ported yet.")
           }

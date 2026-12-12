@@ -161,14 +161,22 @@ public struct GradientField: Sendable {
     let along = dx * cosine - dy * sine
     let across = dx * sine + dy * cosine
     let corner = 0.5 * (cosine - sine)
+    let calibrated = PhotoshopCalibrationRuntime.isCalibrated
+    let ox = calibrated ? (x - 0.5) - centerX : dx
+    let oy = calibrated ? (y - 0.5) - centerY : dy
     let t: Float
     switch style {
     case .linear: t = (along - corner) / chord + 0.5
     case .reflected: t = abs((along - corner) / (chord / 2))
-    case .radial: t = sqrt(dx * dx + dy * dy) / (length / 2)
-    case .diamond: t = (abs(along) + abs(across)) / (length / 2)
+    case .radial:
+      let r = sqrt(ox * ox + oy * oy) / (length / 2)
+      t = calibrated ? floor(unit(r) * 4096) / 4096 : r
+    case .diamond:
+      let dAlong = calibrated ? (ox * cosine - oy * sine) : along
+      let dAcross = calibrated ? (ox * sine + oy * cosine) : across
+      t = (abs(dAlong) + abs(dAcross)) / (length / 2)
     case .angle:
-      let raw = (angle - atan2(-dy, dx)) / (Float(2 * Double.pi))
+      let raw = (angle - atan2(-oy, ox)) / (Float(2 * Double.pi))
       let remainder = raw.truncatingRemainder(dividingBy: 1)
       t = remainder < 0 ? remainder + 1 : remainder
     }

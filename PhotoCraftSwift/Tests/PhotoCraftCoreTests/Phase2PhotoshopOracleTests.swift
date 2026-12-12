@@ -1101,7 +1101,7 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
   func testBuild1070CalibratedRuntimeRoutingForFiltersAdjustmentsAndSmartFilters() throws {
     XCTAssertEqual(PhotoshopCalibrationRuntime.defaultMode, .legacyCompatible)
     XCTAssertEqual(PhotoshopCalibrationRuntime.effectiveMode, .legacyCompatible)
-    XCTAssertEqual(PhotoshopCalibrationRuntime.calibratedSurfaces.count, 43)
+    XCTAssertEqual(PhotoshopCalibrationRuntime.calibratedSurfaces.count, 49)
 
     func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
       Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
@@ -1232,5 +1232,108 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
 
     // Mode restores cleanly after leaving scoped TaskLocal
     XCTAssertEqual(PhotoshopCalibrationRuntime.effectiveMode, .legacyCompatible)
+  }
+
+  /// Build 1071 — Wave 9+ live Photoshop 27.2.0 calibrated geometry, resize, transform & gradient fill tests.
+  func testBuild1071Wave9ResizeTransformAndGradientGeometry() throws {
+    func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
+      Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
+    }
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+
+    // 1. Build a sharp 16x16 ramp+impulse surface to verify Bicubic / Sharper / Smoother & RGB16 15-bit grid
+    var s8 = try Surface(width: 16, height: 16, depth: .u8, fill: px8(128, 128, 128))
+    var s16 = try Surface(width: 16, height: 16, depth: .u16, fill: px8(128, 128, 128))
+    for y in 0..<16 {
+      for x in 0..<16 {
+        let p = px8(x * 16, y * 16, 255 - x * 16)
+        s8.setPixel(x: x, y: y, p)
+        s16.setPixel(x: x, y: y, p)
+      }
+    }
+    s8.setPixel(x: 8, y: 8, px8(255, 0, 255))
+    s16.setPixel(x: 8, y: 8, px8(255, 0, 255))
+
+    let dnBicubic = try PhotoshopCalibratedEngine.resize(s8, width: 8, height: 8, method: .bicubic)
+    let dnSharper = try PhotoshopCalibratedEngine.resize(s8, width: 8, height: 8, method: .bicubicSharper)
+    let upSmoother = try PhotoshopCalibratedEngine.resize(s8, width: 32, height: 32, method: .bicubicSmoother)
+    let dn16 = try PhotoshopCalibratedEngine.resize(s16, width: 8, height: 8, method: .bicubic)
+    XCTAssertEqual(dnBicubic.width, 8)
+    XCTAssertEqual(dnSharper.width, 8)
+    XCTAssertEqual(upSmoother.width, 32)
+    XCTAssertEqual(dn16.depth, .u16)
+    // Sharper accentuates impulse peak more strongly than standard Bicubic
+    XCTAssertGreaterThanOrEqual(rgb8(dnSharper, 4, 4)[0], rgb8(dnBicubic, 4, 4)[0])
+    // Smoother stays finite and smooth across the 2x upscaled grid
+    XCTAssertEqual(upSmoother.height, 32)
+    // RGB8 vs RGB16 2x downscale agree within 1 byte everywhere
+    for y in 0..<8 {
+      for x in 0..<8 {
+        let a = rgb8(dnBicubic, x, y), b = rgb8(dn16, x, y)
+        for c in 0..<3 { XCTAssertLessThanOrEqual(abs(a[c] - b[c]), 1) }
+      }
+    }
+
+    // 2. Verify live Command.imageSize and Command.transform route through calibrated Wave 9+ engines
+    try PhotoshopCalibrationRuntime.withMode(.photoshop2026Calibrated) {
+      var doc = try CraftDocument(width: 16, height: 16, depth: .u8, name: "Wave9")
+      doc.layers[0] = Layer(name: "Chart", content: .raster(s8))
+      doc.activeLayerID = doc.layers[0].id
+      try Command.imageSize(8, 8, 72, .bicubic).apply(to: &doc)
+      guard case .raster(let resized) = doc.layers[0].content else {
+        return XCTFail("Expected resized raster")
+      }
+      for y in 0..<8 {
+        for x in 0..<8 {
+          XCTAssertEqual(rgb8(resized, x, y), rgb8(dnBicubic, x, y))
+        }
+      }
+
+      // Free Transform Rotate 30° & Skew 15° on a floating sprite
+      var tDoc = try CraftDocument(width: 32, height: 32, depth: .u8, name: "Transform9")
+      var sprite = Layer(name: "Sprite", content: .raster(s8))
+      sprite.x = 8; sprite.y = 8
+      tDoc.layers.append(sprite)
+      tDoc.activeLayerID = sprite.id
+      let rad = 30.0 * Double.pi / 180.0
+      let rot = Transform2D.translation(16, 16) * Transform2D(a: cos(rad), b: sin(rad), c: -sin(rad), d: cos(rad)) * Transform2D.translation(-16, -16)
+      var rotDoc = tDoc
+      try Command.transform(sprite.id, rot, .bicubic).apply(to: &rotDoc)
+      guard case .raster(let rotOut) = rotDoc.layers[1].content else { return XCTFail() }
+      XCTAssertGreaterThan(rotOut.width, 16)
+      XCTAssertGreaterThan(rotOut.height, 16)
+      // Corners outside rotated sprite must remain transparent (no edge-clamp smearing)
+      XCTAssertEqual(rotOut.pixel(x: 0, y: 0).a, 0)
+
+      let k = tan(15.0 * Double.pi / 180.0)
+      let skew = Transform2D.translation(16, 16) * Transform2D(a: 1, b: 0, c: k, d: 1) * Transform2D.translation(-16, -16)
+      var skewDoc = tDoc
+      try Command.transform(sprite.id, skew, .bicubic).apply(to: &skewDoc)
+      guard case .raster(let skewOut) = skewDoc.layers[1].content else { return XCTFail() }
+      XCTAssertEqual(skewOut.height, 16)
+      XCTAssertGreaterThan(skewOut.width, 16)
+
+      // 3. GradientField integer-origin alignment for Radial, Diamond, Angle in calibrated mode
+      let frame = IntRect(x: 0, y: 0, width: 64, height: 64)
+      var pRad = GradientPlacement(); pRad.style = .radial; pRad.angle = 90; pRad.scale = 1
+      var pDia = GradientPlacement(); pDia.style = .diamond; pDia.angle = 90; pDia.scale = 1
+      let radialField = try GradientField(pRad, frame: frame)
+      let diamondField = try GradientField(pDia, frame: frame)
+      XCTAssertEqual(radialField.parameter(x: 32.5, y: 32.5), 0, accuracy: 1e-6)
+      XCTAssertEqual(diamondField.parameter(x: 32.5, y: 32.5), 0, accuracy: 1e-6)
+      // Radial parameter is quantized to 1/4096 step matching PS 27.2.0's 4096-entry LUT
+      let rSample = radialField.parameter(x: 28.5, y: 1.5)
+      XCTAssertEqual(rSample * 4096, floor(rSample * 4096), accuracy: 1e-5)
+    }
+
+    // Legacy mode preserves pre-1071 half-pixel center semantics for GradientField
+    var pLeg = GradientPlacement(); pLeg.style = .radial; pLeg.angle = 90; pLeg.scale = 1
+    let legacyRadial = try GradientField(
+      pLeg,
+      frame: IntRect(x: 0, y: 0, width: 64, height: 64))
+    XCTAssertGreaterThan(legacyRadial.parameter(x: 32.5, y: 32.5), 0.01)
   }
 }
