@@ -220,6 +220,22 @@ extension PhotoshopCalibratedEngine {
     return (cur, d2 * d2)
   }
 
+  /// Photoshop RGB16 Soft Outer Glow 4-pass mixed box (`H1(div size, round) -> H2(sum) -> V1(div size, floor) -> V2(sum)`),
+  /// returning `(raw, denom = size * size)`. Verified `99.389%` affected (`99.902%` whole, `100% <= 1`) on `outer_glow_soft6_scr75_rgb16`.
+  private static func lsBox2MixedRaw15(_ src: [Int], w: Int, h: Int, size: Int) -> (raw: [Int], denom: Int) {
+    if size <= 1 { return (src, 1) }
+    let r0 = (size - 1) / 2
+    let r1 = size / 2
+    let bH = size / 2
+    var h1 = lsBoxPassH(src, w: w, h: h, rl: r0, rr: r1)
+    for i in 0..<h1.count { h1[i] = (h1[i] + bH) / size }
+    let h2 = lsBoxPassH(h1, w: w, h: h, rl: r1, rr: r0)
+    var v1 = lsBoxPassV(h2, w: w, h: h, rt: r0, rb: r1)
+    for i in 0..<v1.count { v1[i] = v1[i] / size }
+    let v2 = lsBoxPassV(v1, w: w, h: h, rt: r1, rb: r0)
+    return (v2, size * size)
+  }
+
   /// Photoshop RGB16 alternating 4-pass `H -> V -> H -> V` 15-bit box blur with `(bHi, bHi, bLo, bLo)` biases.
   private static func lsBox2Alt15(_ src: [Int], w: Int, h: Int, size: Int) -> [Int] {
     if size <= 1 { return src }
@@ -566,6 +582,12 @@ extension PhotoshopCalibratedEngine {
     let lx = cos(ang) * cos(alt)
     let ly = -sin(ang) * cos(alt)
     let lz = sin(alt)
+    // Photoshop 27.2.0 quantizes the bevel light vector to 8-bit integers `(round(lx*255), round(ly*255), min(255, round(lz*256)))`
+    // and truncates the dot product to 1/64-step fixed point before normalizing highlight/shadow lobes.
+    // Verified 99.69%–99.85% affected (100% <= 1) across 6/7 Bevel & Emboss styles and 0/460 bit-exact on alt=0° & alt=85°.
+    let lxQ = (lx * 255.0).rounded()
+    let lyQ = (ly * 255.0).rounded()
+    let lzQ = min(255.0, max(0.0, (lz * 256.0).rounded()))
     let depthMag = baseSlopeScale * (effect.depth / 100.0)
     let dirSign = adv.directionUp ? 1.0 : -1.0
     let hiCol = (lsU8(effect.highlightColor.r), lsU8(effect.highlightColor.g), lsU8(effect.highlightColor.b))
@@ -599,11 +621,12 @@ extension PhotoshopCalibratedEngine {
         let nx = -gx * depthScale
         let ny = -gy * depthScale
         let invN = 1.0 / sqrt(nx * nx + ny * ny + 1.0)
-        let dot = max(0.0, (nx * lx + ny * ly + lz) * invN)
+        let dotRaw = max(0.0, (nx * lxQ + ny * lyQ + lzQ) * invN)
+        let dot = floor(dotRaw * 64.0) / 64.0
         let base = i * 3
         let br = canvas[base], bg = canvas[base + 1], bb = canvas[base + 2]
-        if dot > lz && adv.highlightEnabled {
-          let t = (dot - lz) / max(1e-6, 1.0 - lz)
+        if dot > lzQ && adv.highlightEnabled {
+          let t = (dot - lzQ) / max(1e-6, 255.0 - lzQ)
           let cov = min(255, max(0, Int(floor(t * 255.0 + 0.5))))
           let a = lsDiv255(cov * hiOpByte)
           if a > 0 {
@@ -611,9 +634,9 @@ extension PhotoshopCalibratedEngine {
             canvas[base + 1] = lsDiv255(bg * (255 - a) + lsBlendChannel(bg, hiCol.1, hiMode) * a)
             canvas[base + 2] = lsDiv255(bb * (255 - a) + lsBlendChannel(bb, hiCol.2, hiMode) * a)
           }
-        } else if dot < lz && adv.shadowEnabled {
-          let t = (lz - dot) / max(1e-6, lz)
-          let cov = min(255, max(0, Int(floor(t * 255.0))))
+        } else if dot < lzQ && adv.shadowEnabled {
+          let t = (lzQ - dot) / max(1e-6, lzQ)
+          let cov = min(255, max(0, Int(floor(t * 255.0 + 0.5))))
           let a = lsDiv255(cov * shOpByte)
           if a > 0 {
             canvas[base] = lsDiv255(br * (255 - a) + lsBlendChannel(br, shCol.0, shMode) * a)
@@ -752,7 +775,7 @@ extension PhotoshopCalibratedEngine {
         } else {
           srcMask = mask15
         }
-        let (raw, denom) = lsBox2Raw(srcMask, w: w, h: h, size: blurSize)
+        let (raw, denom) = lsBox2MixedRaw15(srcMask, w: w, h: h, size: blurSize)
         let rDen = denom * rangeByte
         for i in 0..<count where mask15[i] < 32768 {
           let rVal = raw[i]
@@ -828,7 +851,7 @@ extension PhotoshopCalibratedEngine {
       let dy = lsRoundShift(sin(rad) * dist)
       let blurSize = max(0, Int(floor(effect.size * styleScale + 0.5)))
       let inverted = effect.advanced?.satinInverted ?? true
-      let (raw, denom) = lsBox2Raw(mask15, w: w, h: h, size: blurSize)
+      let (raw, denom) = lsBox2MixedRaw15(mask15, w: w, h: h, size: blurSize)
       let op15 = lsU8To15(lsU8(effect.opacity))
       let col = (lsU8To15(lsU8(effect.color.r)), lsU8To15(lsU8(effect.color.g)), lsU8To15(lsU8(effect.color.b)))
       let fullNum = 32768 * denom

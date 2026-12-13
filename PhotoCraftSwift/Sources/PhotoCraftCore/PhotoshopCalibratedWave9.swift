@@ -308,8 +308,11 @@ extension PhotoshopCalibratedEngine {
     let maxVal = is16 ? 32768 : 255
     let maxValD = Double(maxVal)
 
-    // Pre-extract source pixels as premultiplied doubles in [0, maxVal]
-    var srcPM = [Double](repeating: 0, count: srcW * srcH * 4)
+    // Pre-extract source pixels: if fully opaque, Photoshop resamples RGB with clamped edges
+    // and alpha separately with zero padding (preventing cross-seam outer-corner bleed).
+    // If the source has internal semi-transparency, use premultiplied RGB.
+    var srcBuf = [Double](repeating: 0, count: srcW * srcH * 4)
+    var hasInternalTransparency = false
     for y in 0..<srcH {
       let rowBase = y * srcW * 4
       for x in 0..<srcW {
@@ -320,16 +323,24 @@ extension PhotoshopCalibratedEngine {
           let g = Double(toPS15(clampInt(Int((Double(p.g) * 65535.0).rounded()), 0, 65535)))
           let b = Double(toPS15(clampInt(Int((Double(p.b) * 65535.0).rounded()), 0, 65535)))
           let a = Double(toPS15(clampInt(Int((Double(p.a) * 65535.0).rounded()), 0, 65535)))
-          let af = a / 32768.0
-          srcPM[i] = r * af; srcPM[i + 1] = g * af; srcPM[i + 2] = b * af; srcPM[i + 3] = a
+          if a < 32768.0 { hasInternalTransparency = true }
+          srcBuf[i] = r; srcBuf[i + 1] = g; srcBuf[i + 2] = b; srcBuf[i + 3] = a
         } else {
           let r = Double(clampInt(Int((Double(p.r) * 255.0).rounded()), 0, 255))
           let g = Double(clampInt(Int((Double(p.g) * 255.0).rounded()), 0, 255))
           let b = Double(clampInt(Int((Double(p.b) * 255.0).rounded()), 0, 255))
           let a = Double(clampInt(Int((Double(p.a) * 255.0).rounded()), 0, 255))
-          let af = a / 255.0
-          srcPM[i] = r * af; srcPM[i + 1] = g * af; srcPM[i + 2] = b * af; srcPM[i + 3] = a
+          if a < 255.0 { hasInternalTransparency = true }
+          srcBuf[i] = r; srcBuf[i + 1] = g; srcBuf[i + 2] = b; srcBuf[i + 3] = a
         }
+      }
+    }
+    if hasInternalTransparency {
+      for idx in stride(from: 0, to: srcBuf.count, by: 4) {
+        let af = srcBuf[idx + 3] / maxValD
+        srcBuf[idx] *= af
+        srcBuf[idx + 1] *= af
+        srcBuf[idx + 2] *= af
       }
     }
 
@@ -344,11 +355,11 @@ extension PhotoshopCalibratedEngine {
     }
 
     // 1D sampling helper with 128-phase truncated Keys cubic (or widened support when kscale > 1.0).
-    // Outside source bounds is always transparent (0,0,0,0) so rotated/skewed floating layers
-    // never smear edge pixels across the transformed bounding box.
+    // When `separateAlpha` is true (opaque source), RGB clamps at [0, len-1] while alpha zero-pads outside.
     @inline(__always)
     func sample1D(
-      buf: [Double], stride: Int, offset: Int, len: Int, coord: Double, kscale: Double
+      buf: [Double], stride: Int, offset: Int, len: Int, coord: Double, kscale: Double,
+      separateAlpha: Bool
     ) -> (Int, Int, Int, Int) {
       var r = 0.0, g = 0.0, b = 0.0, a = 0.0
       if kscale <= 1.0001 {
@@ -359,13 +370,24 @@ extension PhotoshopCalibratedEngine {
         let baseW = ph * 4
         for k in 0..<4 {
           let idx = i0 + k - 1
-          if idx < 0 || idx >= len { continue }
-          let pIdx = offset + idx * stride
           let w = lut[baseW + k]
-          r += buf[pIdx] * w
-          g += buf[pIdx + 1] * w
-          b += buf[pIdx + 2] * w
-          a += buf[pIdx + 3] * w
+          if separateAlpha {
+            let cidx = clampInt(idx, 0, len - 1)
+            let pIdx = offset + cidx * stride
+            r += buf[pIdx] * w
+            g += buf[pIdx + 1] * w
+            b += buf[pIdx + 2] * w
+            if idx >= 0 && idx < len {
+              a += buf[pIdx + 3] * w
+            }
+          } else {
+            if idx < 0 || idx >= len { continue }
+            let pIdx = offset + idx * stride
+            r += buf[pIdx] * w
+            g += buf[pIdx + 1] * w
+            b += buf[pIdx + 2] * w
+            a += buf[pIdx + 3] * w
+          }
         }
       } else {
         let radius = 2.0 * kscale
@@ -376,12 +398,23 @@ extension PhotoshopCalibratedEngine {
           let w = keysCubic(abs(Double(idx) - coord) / kscale, a: -0.75)
           if w == 0.0 { continue }
           wsum += w
-          if idx < 0 || idx >= len { continue }
-          let pIdx = offset + idx * stride
-          r += buf[pIdx] * w
-          g += buf[pIdx + 1] * w
-          b += buf[pIdx + 2] * w
-          a += buf[pIdx + 3] * w
+          if separateAlpha {
+            let cidx = clampInt(idx, 0, len - 1)
+            let pIdx = offset + cidx * stride
+            r += buf[pIdx] * w
+            g += buf[pIdx + 1] * w
+            b += buf[pIdx + 2] * w
+            if idx >= 0 && idx < len {
+              a += buf[pIdx + 3] * w
+            }
+          } else {
+            if idx < 0 || idx >= len { continue }
+            let pIdx = offset + idx * stride
+            r += buf[pIdx] * w
+            g += buf[pIdx + 1] * w
+            b += buf[pIdx + 2] * w
+            a += buf[pIdx + 3] * w
+          }
         }
         if wsum != 0.0 {
           let inv = 1.0 / wsum
@@ -389,12 +422,23 @@ extension PhotoshopCalibratedEngine {
         }
       }
       let ai = clampInt(Int(floor(a + 0.5)), 0, maxVal)
+      if separateAlpha {
+        let ri = clampInt(Int(floor(r + 0.5)), 0, maxVal)
+        let gi = clampInt(Int(floor(g + 0.5)), 0, maxVal)
+        let bi = clampInt(Int(floor(b + 0.5)), 0, maxVal)
+        return (ri, gi, bi, ai)
+      }
       if ai == 0 || a <= 1e-6 { return (0, 0, 0, 0) }
       let invA = maxValD / a
       let ri = clampInt(Int(floor(r * invA + 0.5)), 0, maxVal)
       let gi = clampInt(Int(floor(g * invA + 0.5)), 0, maxVal)
       let bi = clampInt(Int(floor(b * invA + 0.5)), 0, maxVal)
       return (ri, gi, bi, ai)
+    }
+
+    @inline(__always)
+    func quant256(_ v: Double) -> Double {
+      (v * 256.0).rounded() / 256.0
     }
 
     // Factor inverse mapping (x_dst_doc, y_dst_doc) -> (x_src, y_src) into 2 separable 1D passes.
@@ -404,6 +448,7 @@ extension PhotoshopCalibratedEngine {
     let ia = inverse.a, ib = inverse.b, ic = inverse.c, id = inverse.d
     let itx = inverse.tx, ity = inverse.ty
     let detInv = ia * id - ib * ic
+    let sepAlpha = !hasInternalTransparency
 
     var output = try Surface(
       width: dstW, height: dstH, depth: surface.depth, fill: .clear,
@@ -435,19 +480,23 @@ extension PhotoshopCalibratedEngine {
     if abs(ib) < 1e-12 && abs(id - 1.0) < 1e-12 && abs(ity - ity.rounded()) < 1e-9 {
       let yShift = Int(ity.rounded())
       let kscaleX = max(1.0, abs(ia))
+      let spanX = quant256(Double(srcW) / ia)
+      let useSpanQ = abs(spanX) > 1e-6
       for dy in 0..<dstH {
         let yd = Double(bounds.y + dy)
         let syInt = (bounds.y + dy) + yShift
         if syInt < 0 || syInt >= srcH { continue }
         let rowOff = syInt * srcW * 4
-        // Pixel-corner x, pixel-center (yd + 0.5) matches PS 27.2.0 Skew exact alignment!
-        // sx_index = ia * xd + ic * (yd + 0.5) + itx + 0.5*(ia - 1.0)
+        // PS 27.2.0 quantizes each 1D resample span start and length to 24.8 (1/256 px).
         let baseX = ic * (yd + 0.5) + itx + 0.5 * (ia - 1.0)
+        let x0q = quant256(-baseX / ia)
         for dx in 0..<dstW {
           let xd = Double(bounds.x + dx)
-          let sx = ia * xd + baseX
+          let sx = useSpanQ ? (Double(srcW) * (xd - x0q) / spanX) : (ia * xd + baseX)
           if !clampEdges && (sx < -2.0 * kscaleX || sx > Double(srcW - 1) + 2.0 * kscaleX) { continue }
-          let rgba = sample1D(buf: srcPM, stride: 4, offset: rowOff, len: srcW, coord: sx, kscale: kscaleX)
+          let rgba = sample1D(
+            buf: srcBuf, stride: 4, offset: rowOff, len: srcW, coord: sx, kscale: kscaleX,
+            separateAlpha: sepAlpha)
           writePixel(dx: dx, dy: dy, rgba)
         }
       }
@@ -457,61 +506,59 @@ extension PhotoshopCalibratedEngine {
     // General 2-Pass decomposition:
     // Choose H-then-V when |id| >= |ib|, else V-then-H to avoid singular division.
     if abs(id) >= abs(ib) {
-      // Pass 1 (H): produces intermediate mid(dx, sy) of size (dstW x srcH)
-      // Substitute yd = (sy - ity - ib * (xd + 0.5)) / id into sx:
-      //   sx_index = (detInv / id) * xd + (ic / id) * (sy + 0.5) + const_h
-      // Checking exact alignment for rotation around (cx, cy):
-      //   sx_idx = (xd - cx)/cos + (sy + 0.5 - cy)*tan + cx  -> exact match to PS 27.2.0!
       let a1 = detInv / id
       let c1 = ic / id
-      // Derive exact constant term so center maps identically:
-      //   At pixel centers: sx_c = a1*(xd + 0.5) + c1*(sy + 0.5) + (itx - ic * ity / id)
-      //   With pixel-corner xd on scaled axis: sx_idx = a1 * xd + c1 * (sy + 0.5) + (itx - ic * ity / id) + 0.5 * (a1 - 1.0)
-      //   Wait: check rotation: itx = cx*(1-cos) - cy*sin, ity = cy*(1-cos) + cx*sin,
-      //     itx - ic*ity/id = cx*(1 - 1/cos) - cy*tan.
-      //     With +0.5*(a1 - 1)? Wait: in rotation, sx = (xd - cx)/cos + (sy + 0.5 - cy)*tan + cx
-      //       = xd/cos + (sy + 0.5)*tan + cx*(1 - 1/cos) - cy*tan  --> NO +0.5*(a1 - 1)!!
-      //   YES! That's literally `t1 = itx - ic * ity / id`!
       let t1 = itx - (ic * ity) / id
-      // Notice: for rotation, |a1| = 1/cos(30°) = 1.1547 — PS uses unscaled 4-tap Keys when |a1| <= 1.25 (confirmed by trnf_rot30_16 probe)!
+      // Notice: for rotation, |a1| = 1/cos(30°) = 1.1547 — PS uses unscaled 4-tap Keys when |a1| <= 1.35.
       let kscale1 = abs(a1) > 1.35 ? abs(a1) : 1.0
       let kscale2 = abs(id) > 1.35 ? abs(id) : 1.0
+      let spanH = quant256(Double(srcW) / a1)
+      let useSpanH = abs(spanH) > 1e-6
+      let spanV = quant256(Double(srcH) / id)
+      let useSpanV = abs(spanV) > 1e-6
 
-      var midPM = [Double](repeating: 0, count: dstW * srcH * 4)
+      var midBuf = [Double](repeating: 0, count: dstW * srcH * 4)
       for sy in 0..<srcH {
         let srcRowOff = sy * srcW * 4
         let midRowOff = sy * dstW * 4
         let baseH = c1 * (Double(sy) + 0.5) + t1
+        let x0q = quant256(-baseH / a1)
         for dx in 0..<dstW {
           let xd = Double(bounds.x + dx)
-          let sx = a1 * xd + baseH
-          if !clampEdges && (sx < -2.0 * kscale1 || sx > Double(srcW - 1) + 2.0 * kscale1) { continue }
-          let rgba = sample1D(buf: srcPM, stride: 4, offset: srcRowOff, len: srcW, coord: sx, kscale: kscale1)
-          if rgba.3 > 0 {
+          let sx = useSpanH ? (Double(srcW) * (xd - x0q) / spanH) : (a1 * xd + baseH)
+          let rgba = sample1D(
+            buf: srcBuf, stride: 4, offset: srcRowOff, len: srcW, coord: sx, kscale: kscale1,
+            separateAlpha: sepAlpha)
+          let mIdx = midRowOff + dx * 4
+          if sepAlpha {
+            midBuf[mIdx] = Double(rgba.0)
+            midBuf[mIdx + 1] = Double(rgba.1)
+            midBuf[mIdx + 2] = Double(rgba.2)
+            midBuf[mIdx + 3] = Double(rgba.3)
+          } else if rgba.3 > 0 {
             let af = Double(rgba.3) / maxValD
-            let mIdx = midRowOff + dx * 4
-            midPM[mIdx] = Double(rgba.0) * af
-            midPM[mIdx + 1] = Double(rgba.1) * af
-            midPM[mIdx + 2] = Double(rgba.2) * af
-            midPM[mIdx + 3] = Double(rgba.3)
+            midBuf[mIdx] = Double(rgba.0) * af
+            midBuf[mIdx + 1] = Double(rgba.1) * af
+            midBuf[mIdx + 2] = Double(rgba.2) * af
+            midBuf[mIdx + 3] = Double(rgba.3)
           }
         }
       }
 
-      // Pass 2 (V): produces dst(dx, dy) from column dx of midPM
-      // sy_idx = id * yd + ib * (xd + 0.5) + ity
-      // Check rotation: id=cos, ib=-sin, ity=cy*(1-cos)+cx*sin
-      //   -> (yd - cy)*cos - (xd + 0.5 - cx)*sin + cy = id*yd + ib*(xd + 0.5) + ity! EXACT!
+      // Pass 2 (V): produces dst(dx, dy) from column dx of midBuf
       let colStride = dstW * 4
       for dx in 0..<dstW {
         let xd = Double(bounds.x + dx)
         let baseV = ib * (xd + 0.5) + ity
+        let y0q = quant256(-baseV / id)
         let colOff = dx * 4
         for dy in 0..<dstH {
           let yd = Double(bounds.y + dy)
-          let sy = id * yd + baseV
+          let sy = useSpanV ? (Double(srcH) * (yd - y0q) / spanV) : (id * yd + baseV)
           if !clampEdges && (sy < -2.0 * kscale2 || sy > Double(srcH - 1) + 2.0 * kscale2) { continue }
-          let rgba = sample1D(buf: midPM, stride: colStride, offset: colOff, len: srcH, coord: sy, kscale: kscale2)
+          let rgba = sample1D(
+            buf: midBuf, stride: colStride, offset: colOff, len: srcH, coord: sy, kscale: kscale2,
+            separateAlpha: sepAlpha)
           writePixel(dx: dx, dy: dy, rgba)
         }
       }

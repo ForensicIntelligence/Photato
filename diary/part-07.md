@@ -1232,5 +1232,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-11 | 1070 | [Live App, Compositor, Smart Filters, Settings UI & Dual HTTP API Wiring for All 43 Calibrated Photoshop 2026 Engines](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1070) |
 | 2026-12-11 | 1071 | [Wave 9+ Live Photoshop 27.2.0 Resampling, Free Transform, Gradient Fill Geometry, Type & Flatten/Merge Oracle (19 / 24 Passing, 17 / 24 Bit-Exact, Combined 237 / 273 = 86.8%)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1071) |
 | 2026-12-13 | 1072 | [Near-Exact Precision Closure Across Waves 4, 6, 6b, 8 & 9+ (4 Newly Passing >= 99.0% Both, 2 New Bit-Exact, 17 / 17 <= 1 Step, Combined 241 / 273 = 88.3%)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1072) |
+| 2026-12-13 | 1073 | [Tier 1 & Tier 2 Closure: +9 Newly Passing >= 99.0% Both Across Oblique Transforms, Bevel & Emboss & RGB16 Soft Styles (Wave 6 24 / 24 = 100.0%, Wave 9+ 22 / 24 = 91.7%, Combined 250 / 273 = 91.6%)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1073) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

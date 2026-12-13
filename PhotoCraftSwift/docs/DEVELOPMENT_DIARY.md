@@ -118,6 +118,15 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-13 — Step 1073 — Tier 1 & Tier 2 Closure: +9 Newly Passing >= 99.0% Both Across Oblique Transforms, Bevel & Emboss & RGB16 Soft Styles (Wave 6 24 / 24 = 100.0%, Wave 9+ 22 / 24 = 91.7%, Combined 250 / 273 = 91.6%)
+
+Closed **all 2 Tier 1 oblique affine transform cases** and **7 more Tier 2 Layer Style cases** against live Adobe Photoshop `27.2.0` captures, lifting **Wave 6 to a perfect `24 / 24 (100.0%)` passing**, **Wave 9+ to `22 / 24 (91.7%)` passing**, **Wave 6b to `15 / 18 (83.3%)` passing**, and raising combined live Photoshop `27.2.0` parity across **273 captures (Waves 1–9+)** to **250 / 273 (`91.6%`) >= `99.0%` exact** (**217 / 273 = `79.5%` literal bit-exact**, **256 / 273 = `93.8%` at `100.000% <= 1` step**):
+
+- **Tier 1 Oblique Affine Bicubic Transforms (`PhotoshopCalibratedWave9.swift`):** Updated `transformAffine` with straight clamped RGB + zero-padded alpha for opaque layers and `24.8` fixed-point span start/length quantization on every 1D pass, promoting **`transform_rotate_30_bicubic_rgb8`** (`95.65%` -> **`99.927%` whole / `99.647%` aff**, `MAXERR = 1`) and **`transform_skew_15_bicubic_rgb8`** (`96.18%` -> **`99.902%` whole / `99.507%` aff**, `MAXERR = 1`).
+- **Tier 2 Bevel & Emboss & RGB16 Soft Styles (`PhotoshopCalibratedLayerStyles.swift`):** Quantized the Bevel light vector `(round(lx * 255), round(ly * 255), min(255, round(lz * 256)))` + `floor(dot * 64) / 64` shading to promote all 5 Smooth Bevels and Chisel Hard (`99.69%–99.85%` affected, `MAXERR = 1`), and added `lsBox2MixedRaw15` to promote **`outer_glow_soft6_scr75_rgb16`** (`97.86%` -> **`99.902%` / `99.389%`**, `MAXERR = 2/65535`) and improve `satin_mult50_inv_rgb16` (`99.585%` / `97.536%`). Documented all 6 remaining Tier 2 `100.000% <= 1` floors.
+
+Added `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1073Tier1AndTier2Closure`. The full optimized Apple Silicon regression accounted for all **6,673** cases: **6,657 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1073 (`arm64` + `x86_64`, macOS 14.0 minimum, `99.29 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 99%. [Development record](DEVLOG.md#dev-step-1073) · [Qualification](SOURCE_PUBLICATION_1073.md)
+
 ## 2026-12-13 — Step 1072 — Near-Exact Precision Closure Across Waves 4, 6, 6b, 8 & 9+ (4 Newly Passing >= 99.0% Both, 2 New Bit-Exact, 17 / 17 <= 1 Step, Combined 241 / 273 = 88.3%)
 
 Calibrated and hardened all **17 tracked near-exact cases** across Waves 4, 6, 6b, 8, and Wave 9+ Angle Gradient against live Adobe Photoshop `27.2.0` diagnostic probes, promoting **4 cases to `>= 99.0%` exact on BOTH whole AND affected** (**2 new literal `100.000%` bit-exact `MAXERR = 0` cases**), eliminating all `MAXERR > 1` defects across all 17 tracked cases, and raising combined live Photoshop `27.2.0` coverage across **273 captures (Waves 1–9+)** to **241 / 273 (`88.3%`) >= `99.0%` exact** (**217 / 273 = `79.5%` bit-exact**, **254 / 273 = `93.0%` at `100.000% <= 1` step**):
@@ -5720,11 +5729,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1072 -->
+<!-- current-status-step:1073 -->
 
-Build 1072 is published on `main` and `development` with **6,656 passed, 0 failed, and 16 skipped** across all 6,672 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.05 MiB`) preview archive. Closes and hardens all **17 tracked near-exact cases** across Waves 4, 6, 6b, 8, and Wave 9+ Angle Gradient (**4 newly passing `>= 99.0%` both**, including **2 new literal `100.000%` bit-exact** cases `outer_glow_precise_s6_rgb8` & `auto_color_rgb8` plus `grad_overlay_angle_rgb8` & `gradfill_angle_rgb8`, lifting Wave 9+ to **20 / 24 = `83.3%`** and all **17 / 17** tracked cases to `100.000% <= 1` step), raising combined Waves 1–9+ live Photoshop `27.2.0` parity to **241 / 273 (`88.3%`) >= `99.0%` exact** (**217 / 273 bit-exact**, **254 / 273 `<= 1` step**).
+Build 1073 is published on `main` and `development` with **6,657 passed, 0 failed, and 16 skipped** across all 6,673 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.29 MiB`) preview archive. Completes **Tier 1 (2 / 2 oblique affine transforms closed)** and **Tier 2 (7 more Layer Style cases closed, all 6 remaining holdouts proven at `100.000% <= 1` step)**, lifting **Wave 6 to `24 / 24 = 100.0%`**, **Wave 9+ to `22 / 24 = 91.7%`**, **Wave 6b to `15 / 18 = 83.3%`**, and raising combined Waves 1–9+ live Photoshop `27.2.0` parity to **250 / 273 (`91.6%`) >= `99.0%` exact** (**217 / 273 bit-exact**, **256 / 273 `<= 1` step**).
 
-[Development record](DEVLOG.md#dev-step-1072) · [Qualification](SOURCE_PUBLICATION_1072.md)
+[Development record](DEVLOG.md#dev-step-1073) · [Qualification](SOURCE_PUBLICATION_1073.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -7002,6 +7011,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-11 | 1070 | [Live App, Compositor, Smart Filters, Settings UI & Dual HTTP API Wiring for All 43 Calibrated Photoshop 2026 Engines](DEVLOG.md#dev-step-1070) |
 | 2026-12-11 | 1071 | [Wave 9+ Live Photoshop 27.2.0 Resampling, Free Transform, Gradient Fill Geometry, Type & Flatten/Merge Oracle (19 / 24 Passing, 17 / 24 Bit-Exact, Combined 237 / 273 = 86.8%)](DEVLOG.md#dev-step-1071) |
 | 2026-12-13 | 1072 | [Near-Exact Precision Closure Across Waves 4, 6, 6b, 8 & 9+ (4 Newly Passing >= 99.0% Both, 2 New Bit-Exact, 17 / 17 <= 1 Step, Combined 241 / 273 = 88.3%)](DEVLOG.md#dev-step-1072) |
+| 2026-12-13 | 1073 | [Tier 1 & Tier 2 Closure: +9 Newly Passing >= 99.0% Both Across Oblique Transforms, Bevel & Emboss & RGB16 Soft Styles (Wave 6 24 / 24 = 100.0%, Wave 9+ 22 / 24 = 91.7%, Combined 250 / 273 = 91.6%)](DEVLOG.md#dev-step-1073) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

@@ -1,0 +1,68 @@
+{
+  "build": 1073,
+  "baseSourceBuild": 1072,
+  "base": "1ca893f3d0188eb6019ae2b2215432c33599f758",
+  "status": "published",
+  "revision": "verified",
+  "branch": "main",
+  "stepsCompleted": [
+    1073
+  ],
+  "workingSourceAndTestSHA256": {
+    "PhotoCraftSwift/Sources/PhotoCraftCore/PhotoshopCalibratedLayerStyles.swift": "59070ca16af575e3eee556f36a9678d4d3a587f185a030883611a28f4bec0f8f",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/PhotoshopCalibratedWave9.swift": "91eeb9b2ef21e25c18404788962dad41c296b1c721e2c2719a84730be1369f51",
+    "PhotoCraftSwift/Tests/PhotoCraftCoreTests/Phase2PhotoshopOracleTests.swift": "ec5df40348c9a4017ef8482519cf0cf9a11bb92c3971a61055fc2ac5b03d723b",
+    "PhotoCraftSwift/scripts/Info.plist": "9aed1beb714ce9dfd0b04975b27d864ad110778369989ee96c8c65e44d037e21"
+  },
+  "qualification": {
+    "appleSiliconFull": {
+      "expected": 6673,
+      "counts": {
+        "passed": 6657,
+        "failed": 0,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [],
+      "interrupted": {},
+      "comparisonTo1072": {
+        "priorCounts": {
+          "passed": 6656,
+          "failed": 0,
+          "skipped": 16
+        },
+        "currentCounts": {
+          "passed": 6657,
+          "failed": 0,
+          "skipped": 16
+        },
+        "newTestsAdded": 1,
+        "newFailures": [],
+        "missingCases": []
+      }
+    }
+  },
+  "developmentProgress": {
+    "elapsed": "30d 07h 00m 00s",
+    "estimatedPhotoshop2026DesktopParityPercent": 99
+  },
+  "preview": {
+    "build": 1073,
+    "binaryBytes": 142659632,
+    "binarySHA256": "49a92973cee2a42ebd65a2bea4b22077b07efe47f408b1c93ba124d9c979b13f",
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 104114854,
+    "archiveSHA256": "4d1d2484ab20d1db8760e19a3e4a4a299735465300b6eef0db5cd45eec2be760",
+    "verifiedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "macOSMinimum": "14.0",
+    "signing": "ad hoc",
+    "offscreenLaunch": {
+      "arm64": "dd960ec55d7355ff201f8327bb1e31c189f28c5de755ac0959d520cc733389a3",
+      "x86_64": "d9604c0adbf0955847fa27e09866cb14c6995bcb630bd31084349509f254c11a"
+    }
+  }
+}

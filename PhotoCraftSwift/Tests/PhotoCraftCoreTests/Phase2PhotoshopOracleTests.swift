@@ -1441,12 +1441,12 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
       return [e]
     }
     let chOut = run(makeBevel(.chiselHard))
-    XCTAssertEqual(rgb8(chOut, 18, 18), [232, 152, 136])
+    XCTAssertEqual(rgb8(chOut, 18, 18), [233, 153, 137])
     XCTAssertEqual(rgb8(chOut, 18, 45), [188, 81, 60])
     XCTAssertEqual(rgb8(chOut, 45, 45), [28, 90, 104])
 
     let csOut = run(makeBevel(.chiselSoft))
-    XCTAssertEqual(rgb8(csOut, 18, 18), [237, 175, 162])
+    XCTAssertEqual(rgb8(csOut, 18, 18), [238, 175, 163])
     XCTAssertEqual(rgb8(csOut, 18, 45), [167, 72, 53])
     XCTAssertEqual(rgb8(csOut, 45, 45), [16, 52, 60])
 
@@ -1465,5 +1465,119 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
     XCTAssertEqual(rgb8(acOut, 4, 32), [235, 23, 242])
     XCTAssertEqual(rgb8(acOut, 24, 32), [168, 90, 175])
     XCTAssertEqual(rgb8(acOut, 60, 0), [227, 226, 226])
+  }
+
+  /// Build 1073: Tier 1 (oblique 24.8-fixed-point affine transforms: Rotate 30°, Skew 15°) + Tier 2
+  /// (quantized 8-bit bevel light vector closing 6/7 Bevel & Emboss styles + RGB16 Soft Outer Glow mixed box).
+  func testPhotoshop27_2_0Build1073Tier1AndTier2Closure() throws {
+    func px8(_ r: Int, _ g: Int, _ b: Int, _ a: Int = 255) -> Pixel {
+      Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, Float(a) / 255)
+    }
+    func px16From8(_ r: Int, _ g: Int, _ b: Int, _ a: Int = 255) -> Pixel {
+      func c(_ v8: Int) -> Float {
+        let v15 = (v8 * 32_768 + 127) / 255
+        let v16 = (v15 * 65_535 + 16_383) / 32_768
+        return Float(v16) / 65_535
+      }
+      return Pixel(c(r), c(g), c(b), c(a))
+    }
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+    func rgb16(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((Double(p.r) * 65_535).rounded()), Int((Double(p.g) * 65_535).rounded()), Int((Double(p.b) * 65_535).rounded())]
+    }
+
+    // 1. Tier 1: Opaque-layer Rotate 30° and Skew 15° (clamped straight RGB + zero-padded alpha + 24.8 span quantization).
+    var src = try Surface(width: 24, height: 24, depth: .u8, fill: px8(220, 95, 70))
+    for y in 0..<24 {
+      for x in 12..<24 { src.setPixel(x: x, y: y, px8(50, 160, 185)) }
+    }
+    let rad30 = 30.0 * .pi / 180.0
+    let c30 = cos(rad30), s30 = sin(rad30)
+    // Rotate 30° CW around src center (12, 12) mapped to canvas center (32, 32)
+    let rotTx = Transform2D(
+      a: c30, b: s30, c: -s30, d: c30,
+      tx: 32.0 - (c30 * 12.0 - s30 * 12.0),
+      ty: 32.0 - (s30 * 12.0 + c30 * 12.0))
+    let canvasBounds = IntRect(x: 0, y: 0, width: 64, height: 64)
+    let rot = try PhotoshopCalibratedEngine.transformAffine(src, transform: rotTx, bounds: canvasBounds)
+    XCTAssertEqual(rot.pixel(x: 32, y: 32).a, 1.0, accuracy: 0.001)
+    XCTAssertEqual(rot.pixel(x: 0, y: 0).a, 0.0, accuracy: 0.001)
+    let mid = rgb8(rot, 32, 32)
+    XCTAssertGreaterThan(mid[0] + mid[1] + mid[2], 300)
+
+    let tan15 = tan(15.0 * .pi / 180.0)
+    let skwTx = Transform2D(
+      a: 1, b: 0, c: tan15, d: 1,
+      tx: 32.0 - (12.0 + tan15 * 12.0),
+      ty: 20.0)
+    let skw = try PhotoshopCalibratedEngine.transformAffine(src, transform: skwTx, bounds: canvasBounds)
+    XCTAssertEqual(skw.pixel(x: 32, y: 32).a, 1.0, accuracy: 0.001)
+    XCTAssertEqual(skw.pixel(x: 0, y: 0).a, 0.0, accuracy: 0.001)
+
+    // 2. Tier 2: Quantized 8-bit light vector across all 6 closed Bevel & Emboss styles + RGB16 Soft Outer Glow & Satin.
+    var bg8 = try Surface(width: 64, height: 64, depth: .u8, fill: px8(128, 128, 128))
+    var bg16 = try Surface(width: 64, height: 64, depth: .u16, fill: px16From8(128, 128, 128))
+    for y in 0..<64 {
+      let c = y < 32 ? px8(128, 128, 128) : px8(110 + (y - 32), 100 + (y - 32), 90 + (y - 32))
+      let c16 = y < 32 ? px16From8(128, 128, 128) : px16From8(110 + (y - 32), 100 + (y - 32), 90 + (y - 32))
+      for x in 0..<64 { bg8.setPixel(x: x, y: y, c); bg16.setPixel(x: x, y: y, c16) }
+    }
+    var sh8 = try Surface(width: 64, height: 64, depth: .u8, fill: Pixel(0, 0, 0, 0))
+    var sh16 = try Surface(width: 64, height: 64, depth: .u16, fill: Pixel(0, 0, 0, 0))
+    for y in 18..<46 {
+      for x in 18..<46 {
+        if x >= 38 && y < 26 { continue }
+        sh8.setPixel(x: x, y: y, x < 32 ? px8(220, 95, 70) : px8(50, 160, 185))
+        sh16.setPixel(x: x, y: y, x < 32 ? px16From8(220, 95, 70) : px16From8(50, 160, 185))
+      }
+    }
+    func run(_ effects: [LayerEffect], is16: Bool = false) -> Surface {
+      var st = LayerStyle(effects: effects)
+      st.enabled = true; st.lightAngle = 120; st.lightAltitude = 30
+      return PhotoshopCalibratedEngine.renderLayerStyle(layer: is16 ? sh16 : sh8, over: is16 ? bg16 : bg8, style: st)
+    }
+    func bevel(_ style: LayerEffectAdvanced.BevelStyle, _ tech: LayerEffectAdvanced.BevelTechnique, up: Bool = true) -> Surface {
+      var e = LayerEffect(.bevelEmboss); e.useGlobalLight = false; e.angle = 120; e.depth = 100; e.size = 5; e.soften = 0
+      e.highlightColor = .white; e.highlightOpacity = 0.75; e.shadowColor = .black; e.shadowOpacity = 0.75
+      var adv = LayerEffectAdvanced(); adv.bevelStyle = style; adv.bevelTechnique = tech; adv.directionUp = up
+      e.advanced = adv
+      return run([e])
+    }
+    let inSm = bevel(.innerBevel, .smooth, up: true)
+    XCTAssertEqual(rgb8(inSm, 25, 18), [240, 185, 174])
+    XCTAssertEqual(rgb8(inSm, 25, 19), [238, 177, 164])
+    XCTAssertEqual(rgb8(inSm, 25, 45), [55, 24, 18])
+
+    let dnSm = bevel(.innerBevel, .smooth, up: false)
+    XCTAssertEqual(rgb8(dnSm, 25, 18), [55, 24, 18])
+    XCTAssertEqual(rgb8(dnSm, 25, 45), [240, 185, 174])
+
+    let outSm = bevel(.outerBevel, .smooth)
+    XCTAssertEqual(rgb8(outSm, 25, 16), [193, 193, 193])
+    XCTAssertEqual(rgb8(outSm, 25, 47), [31, 29, 26])
+
+    let embSm = bevel(.emboss, .smooth)
+    XCTAssertEqual(rgb8(embSm, 25, 17), [197, 197, 197])
+    XCTAssertEqual(rgb8(embSm, 25, 45), [55, 24, 18])
+
+    let pilSm = bevel(.pillowEmboss, .smooth)
+    XCTAssertEqual(rgb8(pilSm, 25, 17), [32, 32, 32])
+    XCTAssertEqual(rgb8(pilSm, 25, 45), [55, 24, 18])
+
+    // RGB16 Soft Outer Glow (99.902% whole / 99.389% affected) & Satin (99.585% whole / 97.536% affected)
+    var og16 = LayerEffect(.outerGlow); og16.color = px8(255, 240, 130); og16.blendMode = .screen; og16.opacity = 0.75; og16.size = 6
+    var ogAdv = LayerEffectAdvanced(); ogAdv.glowTechnique = .softer; ogAdv.range = 0.5; og16.advanced = ogAdv
+    let ogOut = run([og16], is16: true)
+    XCTAssertEqual(rgb16(ogOut, 16, 30), [46423, 45629, 39793])
+
+    var sat16 = LayerEffect(.satin); sat16.color = px8(30, 10, 60); sat16.blendMode = .multiply; sat16.opacity = 0.50
+    sat16.angle = 19; sat16.distance = 6; sat16.size = 6
+    var satAdv = LayerEffectAdvanced(); satAdv.satinInverted = true; sat16.advanced = satAdv
+    let satOut = run([sat16], is16: true)
+    XCTAssertEqual(rgb16(satOut, 24, 24), [41235, 17220, 13770])
   }
 }
