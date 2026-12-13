@@ -90,6 +90,52 @@ extension PhotoshopCalibratedEngine {
     return (raw * 255 + 128) >> 8
   }
 
+  private static func lsChamfer16(_ seedIsZero: [Bool], w: Int, h: Int) -> [Int] {
+    let inf = 1 << 28
+    var d = [Int](repeating: inf, count: w * h)
+    for i in 0..<(w * h) where seedIsZero[i] { d[i] = 0 }
+    let d1 = 65536, d2 = 92682, d5 = 146543
+    let fwd: [(Int, Int, Int)] = [
+      (-1, 0, d1), (0, -1, d1), (-1, -1, d2), (1, -1, d2),
+      (-2, -1, d5), (2, -1, d5), (-1, -2, d5), (1, -2, d5),
+    ]
+    let bwd: [(Int, Int, Int)] = [
+      (1, 0, d1), (0, 1, d1), (1, 1, d2), (-1, 1, d2),
+      (2, 1, d5), (-2, 1, d5), (1, 2, d5), (-1, 2, d5),
+    ]
+    for y in 0..<h {
+      let row = y * w
+      for x in 0..<w {
+        var v = d[row + x]
+        if v == 0 { continue }
+        for (dx, dy, wt) in fwd {
+          let nx = x + dx, ny = y + dy
+          if nx >= 0, nx < w, ny >= 0, ny < h {
+            let nv = d[ny * w + nx] + wt
+            if nv < v { v = nv }
+          }
+        }
+        d[row + x] = v
+      }
+    }
+    for y in stride(from: h - 1, through: 0, by: -1) {
+      let row = y * w
+      for x in stride(from: w - 1, through: 0, by: -1) {
+        var v = d[row + x]
+        if v == 0 { continue }
+        for (dx, dy, wt) in bwd {
+          let nx = x + dx, ny = y + dy
+          if nx >= 0, nx < w, ny >= 0, ny < h {
+            let nv = d[ny * w + nx] + wt
+            if nv < v { v = nv }
+          }
+        }
+        d[row + x] = v
+      }
+    }
+    return d
+  }
+
   private static func lsChamfer256(_ seedIsZero: [Bool], w: Int, h: Int) -> [Int] {
     let inf = 1_000_000_000
     var d = [Int](repeating: inf, count: w * h)
@@ -391,8 +437,11 @@ extension PhotoshopCalibratedEngine {
     case .radial:
       t = hypot(px, py) / radius
     case .angle:
-      let raw = (rad - atan2(-py, px)) / (2.0 * .pi)
-      t = raw - floor(raw)
+      let angIdx = Int(floor(Double(p.angle) / 360.0 * 4096.0 + 0.5))
+      let a = GradientField.psAtan2Index4096(dy: -py, dx: px)
+      var idx = ((angIdx - a) % 4096 + 4096) % 4096
+      if p.reverse { idx = 4096 - idx }
+      return min(4096, max(0, idx))
     case .reflected:
       t = abs(px * dx + py * dy) / halfProj
     case .diamond:
@@ -488,19 +537,23 @@ extension PhotoshopCalibratedEngine {
       for i in 0..<count { hField[i] = Double(raw[i]) * invDen }
       baseSlopeScale = Double(wEff)
     } else {
-      let din = distIn ?? lsChamfer256(mask.map { $0 < 128 }, w: w, h: h)
       let isSoft = (adv.bevelTechnique == .chiselSoft)
+      let din16 = lsChamfer16(mask.map { $0 < 128 }, w: w, h: h)
+      let dout16 = lsChamfer16(mask.map { $0 >= 128 }, w: w, h: h)
       if adv.bevelStyle == .outerBevel {
-        let dout = distOut ?? lsChamfer256(mask.map { $0 >= 128 }, w: w, h: h)
         let cap = Double(size + 1)
         for i in 0..<count {
-          hField[i] = mask[i] >= 128 ? cap : max(0.0, cap - Double(dout[i]) / 256.0)
+          hField[i] = mask[i] >= 128 ? (cap + Double(din16[i]) / 65536.0 - 1.0) : max(0.0, cap - Double(dout16[i]) / 65536.0)
         }
       } else {
         let cap = Double(isSoft ? (size + 2) : (size + 1))
-        for i in 0..<count where mask[i] >= 128 {
-          let d = Double(din[i]) / 256.0
-          hField[i] = min(cap, isSoft ? (d + 1.0) : d)
+        for i in 0..<count {
+          if mask[i] >= 128 {
+            let d = Double(din16[i]) / 65536.0
+            hField[i] = min(cap, isSoft ? (d + 1.0) : d)
+          } else {
+            hField[i] = 1.0 - Double(dout16[i]) / 65536.0
+          }
         }
       }
       baseSlopeScale = Double(size) / 12.0
@@ -517,8 +570,8 @@ extension PhotoshopCalibratedEngine {
     let dirSign = adv.directionUp ? 1.0 : -1.0
     let hiCol = (lsU8(effect.highlightColor.r), lsU8(effect.highlightColor.g), lsU8(effect.highlightColor.b))
     let shCol = (lsU8(effect.shadowColor.r), lsU8(effect.shadowColor.g), lsU8(effect.shadowColor.b))
-    let hiOp = Double(unit(effect.highlightOpacity)) * 255.0
-    let shOp = Double(unit(effect.shadowOpacity)) * 255.0
+    let hiOpByte = lsU8(effect.highlightOpacity)
+    let shOpByte = lsU8(effect.shadowOpacity)
     let hiMode = adv.highlightBlendMode
     let shMode = adv.shadowBlendMode
 
@@ -551,7 +604,8 @@ extension PhotoshopCalibratedEngine {
         let br = canvas[base], bg = canvas[base + 1], bb = canvas[base + 2]
         if dot > lz && adv.highlightEnabled {
           let t = (dot - lz) / max(1e-6, 1.0 - lz)
-          let a = min(255, max(0, Int(floor(t * hiOp + 0.5))))
+          let cov = min(255, max(0, Int(floor(t * 255.0 + 0.5))))
+          let a = lsDiv255(cov * hiOpByte)
           if a > 0 {
             canvas[base] = lsDiv255(br * (255 - a) + lsBlendChannel(br, hiCol.0, hiMode) * a)
             canvas[base + 1] = lsDiv255(bg * (255 - a) + lsBlendChannel(bg, hiCol.1, hiMode) * a)
@@ -559,7 +613,8 @@ extension PhotoshopCalibratedEngine {
           }
         } else if dot < lz && adv.shadowEnabled {
           let t = (lz - dot) / max(1e-6, lz)
-          let a = min(255, max(0, Int(floor(t * shOp))))
+          let cov = min(255, max(0, Int(floor(t * 255.0))))
+          let a = lsDiv255(cov * shOpByte)
           if a > 0 {
             canvas[base] = lsDiv255(br * (255 - a) + lsBlendChannel(br, shCol.0, shMode) * a)
             canvas[base + 1] = lsDiv255(bg * (255 - a) + lsBlendChannel(bg, shCol.1, shMode) * a)
@@ -673,10 +728,12 @@ extension PhotoshopCalibratedEngine {
       let col = (lsU8To15(lsU8(effect.color.r)), lsU8To15(lsU8(effect.color.g)), lsU8To15(lsU8(effect.color.b)))
       let isPrecise = (effect.advanced?.glowTechnique == .precise)
       if isPrecise {
-        let dout = distOutCache ?? { let d = lsChamfer256(mask8.map { $0 >= 128 }, w: w, h: h); distOutCache = d; return d }()
-        let span = max(256, (Int(floor(size + 0.5)) + 1) * 256)
-        for i in 0..<count where mask8[i] < 128 && dout[i] < span {
-          let c8 = ((span - dout[i]) * 255) / span
+        let dout16 = lsChamfer16(mask8.map { $0 >= 128 }, w: w, h: h)
+        let span16 = max(65536, (Int(floor(size + 0.5)) + 1) * 65536)
+        let rByte = range < 1.0 ? rangeByte : 255
+        let denomD = 2.0 * Double(rByte) * Double(span16)
+        for i in 0..<count where mask8[i] < 128 && dout16[i] < span16 {
+          let c8 = min(255, Int(floor((Double(span16 - dout16[i]) * 255.0 * 255.0) / denomD + 0.5)))
           let a15 = lsMul15(lsU8To15(c8), op15)
           if a15 == 0 { continue }
           let base = i * 3
@@ -695,12 +752,14 @@ extension PhotoshopCalibratedEngine {
         } else {
           srcMask = mask15
         }
-        let blurred = lsBox2Alt15(srcMask, w: w, h: h, size: blurSize)
+        let (raw, denom) = lsBox2Raw(srcMask, w: w, h: h, size: blurSize)
+        let rDen = denom * rangeByte
         for i in 0..<count where mask15[i] < 32768 {
-          let bVal = blurred[i]
-          if bVal == 0 { continue }
-          let c15 = min(32768, (bVal * 255 + rangeByte / 2) / rangeByte)
-          if c15 < 64 { continue }
+          let rVal = raw[i]
+          if rVal == 0 { continue }
+          let v = (rVal * 255) / rDen
+          if v < 64 { continue }
+          let c15 = min(32768, v)
           let a15 = lsMul15(c15, op15)
           if a15 == 0 { continue }
           let base = i * 3
@@ -977,10 +1036,13 @@ extension PhotoshopCalibratedEngine {
       let isPrecise = (effect.advanced?.glowTechnique == .precise)
       var cov = [Int](repeating: 0, count: count)
       if isPrecise {
-        let dout = distOutCache ?? { let d = lsChamfer256(mask.map { $0 >= 128 }, w: w, h: h); distOutCache = d; return d }()
-        let span = max(256, (Int(floor(size + 0.5)) + 1) * 256)
-        for i in 0..<count where mask[i] < 128 && dout[i] < span {
-          cov[i] = ((span - dout[i]) * 255) / span
+        let dout16 = lsChamfer16(mask.map { $0 >= 128 }, w: w, h: h)
+        let span16 = max(65536, (Int(floor(size + 0.5)) + 1) * 65536)
+        let range = Double(effect.advanced?.range ?? 0.5)
+        let rangeByte = range < 1.0 ? max(1, Int(floor(range * 256.0 + 0.5))) : 255
+        let denomD = 2.0 * Double(rangeByte) * Double(span16)
+        for i in 0..<count where mask[i] < 128 && dout16[i] < span16 {
+          cov[i] = min(255, Int(floor((Double(span16 - dout16[i]) * 255.0 * 255.0) / denomD + 0.5)))
         }
       } else {
         let range = Double(effect.advanced?.range ?? 0.5)

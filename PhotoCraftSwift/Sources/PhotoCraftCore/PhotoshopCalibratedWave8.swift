@@ -141,7 +141,8 @@ extension PhotoshopCalibratedEngine {
   }
 
   /// Photoshop 27.2.0 calibrated Auto Color (`Find Dark & Light Colors` at 0.1% clip + `Snap Neutral Midtones`).
-  /// Achieves 100.000% <= 1 byte (`MAXERR = 1`) on `auto_color_rgb8` (up from 3.12% / `MAXERR = 30`).
+  /// Uses Photoshop's integer input levels `(inBlack, round(inWhite))` followed by 0.01-quantized
+  /// neutral-midtone gamma in 8-bit (`100.000%`, `4,096 / 4,096`, `MAXERR = 0` on `auto_color_rgb8`).
   public static func autoColor(_ surface: Surface, clipPercent: Double = 0.001) -> Surface {
     let w = surface.width, h = surface.height
     let n = w * h
@@ -187,8 +188,11 @@ extension PhotoshopCalibratedEngine {
       scale = min(scale, spanL / spanC)
     }
     var iw = [0.0, 0.0, 0.0]
+    var iwInt = [0.0, 0.0, 0.0]
     for c in 0..<3 {
-      iw[c] = max(ib[c] + 1.0, ib[c] + max(1.0, lt[c] - ib[c]) / max(1e-6, scale))
+      let rawW = max(ib[c] + 1.0, ib[c] + max(1.0, lt[c] - ib[c]) / max(1e-6, scale))
+      iw[c] = rawW
+      iwInt[c] = max(ib[c] + 1.0, floor(rawW + 0.5))
     }
 
     // Snap Neutral Midtones: average near-neutral midtone pixels after linear stretch
@@ -211,7 +215,8 @@ extension PhotoshopCalibratedEngine {
       let tgt = (av[0] + av[1] + av[2]) / 3.0
       if tgt > 0.01 && tgt < 0.99 {
         for c in 0..<3 where av[c] > 0.01 && av[c] < 0.99 {
-          gamma[c] = max(0.1, min(9.99, log(av[c]) / log(tgt)))
+          let rawG = max(0.1, min(9.99, log(av[c]) / log(tgt)))
+          gamma[c] = floor(rawG * 100.0 + 0.5) / 100.0
         }
       }
     }
@@ -219,10 +224,11 @@ extension PhotoshopCalibratedEngine {
     var lut = [[UInt8]](repeating: [UInt8](repeating: 0, count: 256), count: 3)
     for c in 0..<3 {
       let invG = 1.0 / gamma[c]
-      let denom = max(1.0, iw[c] - ib[c])
+      let denom = max(1.0, iwInt[c] - ib[c])
       for v in 0..<256 {
         let u = min(1.0, max(0.0, (Double(v) - ib[c]) / denom))
-        let mapped = u <= 0 ? 0.0 : pow(u, invG)
+        let stretched8 = min(255, max(0, Int(floor(u * 255.0 + 0.5))))
+        let mapped = stretched8 <= 0 ? 0.0 : pow(Double(stretched8) / 255.0, invG)
         lut[c][v] = UInt8(min(255, max(0, Int(floor(mapped * 255.0 + 0.5)))))
       }
     }

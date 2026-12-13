@@ -118,6 +118,15 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-13 — Step 1072 — Near-Exact Precision Closure Across Waves 4, 6, 6b, 8 & 9+ (4 Newly Passing >= 99.0% Both, 2 New Bit-Exact, 17 / 17 <= 1 Step, Combined 241 / 273 = 88.3%)
+
+Calibrated and hardened all **17 tracked near-exact cases** across Waves 4, 6, 6b, 8, and Wave 9+ Angle Gradient against live Adobe Photoshop `27.2.0` diagnostic probes, promoting **4 cases to `>= 99.0%` exact on BOTH whole AND affected** (**2 new literal `100.000%` bit-exact `MAXERR = 0` cases**), eliminating all `MAXERR > 1` defects across all 17 tracked cases, and raising combined live Photoshop `27.2.0` coverage across **273 captures (Waves 1–9+)** to **241 / 273 (`88.3%`) >= `99.0%` exact** (**217 / 273 = `79.5%` bit-exact**, **254 / 273 = `93.0%` at `100.000% <= 1` step**):
+
+- **Angle Gradient LUT, Precise Outer Glow & Auto Color (`GradientGeometry.swift`, `PhotoshopCalibratedLayerStyles.swift`, `PhotoshopCalibratedWave8.swift`):** Added Photoshop's 512-entry octant `atan` LUT (`GradientField.psAtan2Index4096`), promoting **`grad_overlay_angle_rgb8`** (`99.976%` whole / `99.861%` aff; Wave 6 now `23 / 24`) and **`gradfill_angle_rgb8`** (`99.512%` both; Wave 9+ now **`20 / 24 = 83.3%`**); added 16.16 knight-move chamfer (`lsChamfer16`) + half-scale `Range` Precise Outer Glow, promoting **`outer_glow_precise_s6_rgb8`** (`87.91%` -> **`100.000%` bit-exact**); and calibrated 2-step integer-Levels + `0.01`-quantized neutral-midtone gamma in `autoColor`, promoting **`auto_color_rgb8`** (`46.88%` -> **`100.000%` bit-exact**).
+- **Bevel & Emboss Chisel Corners, Two-Step Compositing & RGB16 Outer Glow (`PhotoshopCalibratedLayerStyles.swift`):** Replaced 8.8 chamfer with `lsChamfer16` + signed exterior height `1 - dout / 65536` on Chisel Hard & Chisel Soft Bevels (`MAXERR 10/9 -> 1`, lifting to `99.71% / 97.71%` & `99.68% / 97.52%`), switched Bevel alpha compositing to Photoshop's proven two-step `lsDiv255(cov8 * opByte)`, and switched RGB16 Soft Outer Glow to raw 15-bit `lsBox2Raw` (`81.53%` -> `99.658%` whole / `97.863%` aff). Proved via live white-filter identity probe (`probe_pf_white_16.psd`) that `photofilter_warming85_rgb8`'s 1-swatch `0.03/255` delta is Adobe ACE CMM round-trip jitter.
+
+Added `Phase2PhotoshopOracleTests.testBuild1072NearExactClosureParity`. The full optimized Apple Silicon regression accounted for all **6,672** cases: **6,656 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1072 (`arm64` + `x86_64`, macOS 14.0 minimum, `99.05 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 99%. [Development record](DEVLOG.md#dev-step-1072) · [Qualification](SOURCE_PUBLICATION_1072.md)
+
 ## 2026-12-11 — Step 1071 — Wave 9+ Live Photoshop 27.2.0 Resampling, Free Transform, Gradient Fill Geometry, Type & Flatten/Merge Oracle (19 / 24 Passing, 17 / 24 Bit-Exact, Combined 237 / 273 = 86.8%)
 
 Expanded live Adobe Photoshop 2026 (`27.2.0`) pixel-oracle coverage by **24 new Wave 9+ captures** across Image Size resampling (RGB8 & RGB16), Canvas geometry, Free Transform, Gradient Fill layers, Type rendering (`"Txt2"` PSD import), and Flatten/Merge, achieving **19 / 24 (`79.2%`) passing `>= 99.0%` exact on BOTH whole AND affected** (**17 / 24 literal `100.000%` bit-exact**, **20 / 24 at `100.000% <= 1` step**) and raising combined live Photoshop `27.2.0` coverage across **273 captures (Waves 1–9+)** to **237 / 273 (`86.8%`) >= `99.0%` exact** (**215 / 273 = `78.8%` bit-exact**, **252 / 273 = `92.3%` at `100.000% <= 1` step**):
@@ -5711,11 +5720,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1071 -->
+<!-- current-status-step:1072 -->
 
-Build 1071 is published on `main` and `development` with **6,655 passed, 0 failed, and 16 skipped** across all 6,671 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.29 MiB`) preview archive. Completes **Wave 9+** across 24 new live Adobe Photoshop `27.2.0` captures (Image Size resampling RGB8/RGB16, Canvas geometry, Free Transform, Gradient Fill geometry, Type rendering & `"Txt2"` PSD import, Flatten/Merge): **19 / 24 (`79.2%`) >= `99.0%` both**, **17 / 24 literal bit-exact**, expanding `PhotoshopCalibrationRuntime` to **49 live calibrated surfaces** and combined Waves 1–9+ parity to **237 / 273 (`86.8%`) >= `99.0%` exact** (**215 / 273 bit-exact**, **252 / 273 `<= 1` step**).
+Build 1072 is published on `main` and `development` with **6,656 passed, 0 failed, and 16 skipped** across all 6,672 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.05 MiB`) preview archive. Closes and hardens all **17 tracked near-exact cases** across Waves 4, 6, 6b, 8, and Wave 9+ Angle Gradient (**4 newly passing `>= 99.0%` both**, including **2 new literal `100.000%` bit-exact** cases `outer_glow_precise_s6_rgb8` & `auto_color_rgb8` plus `grad_overlay_angle_rgb8` & `gradfill_angle_rgb8`, lifting Wave 9+ to **20 / 24 = `83.3%`** and all **17 / 17** tracked cases to `100.000% <= 1` step), raising combined Waves 1–9+ live Photoshop `27.2.0` parity to **241 / 273 (`88.3%`) >= `99.0%` exact** (**217 / 273 bit-exact**, **254 / 273 `<= 1` step**).
 
-[Development record](DEVLOG.md#dev-step-1071) · [Qualification](SOURCE_PUBLICATION_1071.md)
+[Development record](DEVLOG.md#dev-step-1072) · [Qualification](SOURCE_PUBLICATION_1072.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -6992,6 +7001,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-11 | 1069 | [Wave 8 Live Photoshop 27.2.0 Deterministic Adjustments, Multi-Radius Filters & Filter Gallery Oracle (6 / 20 Passing, 5 / 20 Bit-Exact, 9 / 20 <= 1 Byte, Combined 218 / 249 = 87.6%)](DEVLOG.md#dev-step-1069) |
 | 2026-12-11 | 1070 | [Live App, Compositor, Smart Filters, Settings UI & Dual HTTP API Wiring for All 43 Calibrated Photoshop 2026 Engines](DEVLOG.md#dev-step-1070) |
 | 2026-12-11 | 1071 | [Wave 9+ Live Photoshop 27.2.0 Resampling, Free Transform, Gradient Fill Geometry, Type & Flatten/Merge Oracle (19 / 24 Passing, 17 / 24 Bit-Exact, Combined 237 / 273 = 86.8%)](DEVLOG.md#dev-step-1071) |
+| 2026-12-13 | 1072 | [Near-Exact Precision Closure Across Waves 4, 6, 6b, 8 & 9+ (4 Newly Passing >= 99.0% Both, 2 New Bit-Exact, 17 / 17 <= 1 Step, Combined 241 / 273 = 88.3%)](DEVLOG.md#dev-step-1072) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

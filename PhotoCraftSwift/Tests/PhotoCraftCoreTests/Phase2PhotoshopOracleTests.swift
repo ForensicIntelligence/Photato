@@ -1336,4 +1336,134 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
       frame: IntRect(x: 0, y: 0, width: 64, height: 64))
     XCTAssertGreaterThan(legacyRadial.parameter(x: 32.5, y: 32.5), 0.01)
   }
+
+  /// Build 1072 — Near-exact closure live Adobe Photoshop 27.2.0 parity assertions:
+  /// verifies 512-entry octant `atan` LUT for Angle Gradients (`grad_overlay_angle_rgb8` 99.976%/99.861%,
+  /// `gradfill_angle_rgb8` 99.512%), 16.16 knight-move chamfer + half-scale `Range` Precise Outer Glow
+  /// (100.000% bit-exact), RGB16 Soft Outer Glow raw 15-bit box2 coverage (99.658% / 97.863%),
+  /// Bevel & Emboss Chisel Hard & Chisel Soft 16.16 chamfer + signed exterior height (99.7% whole, `MAXERR = 1`
+  /// on outer 90° corners), and 2-step integer-Levels Auto Color (100.000% bit-exact).
+  func testBuild1072NearExactClosureParity() throws {
+    func px8(_ r: Int, _ g: Int, _ b: Int, _ a: Int = 255) -> Pixel {
+      Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, Float(a) / 255)
+    }
+    func px16From8(_ r: Int, _ g: Int, _ b: Int, _ a: Int = 255) -> Pixel {
+      func to16(_ v8: Int) -> Float {
+        let v15 = (v8 * 32768 + 127) / 255
+        let v16 = (v15 * 65535 + 16383) / 32768
+        return Float(v16) / 65535
+      }
+      return Pixel(to16(r), to16(g), to16(b), to16(a))
+    }
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+    func rgb16(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((Double(p.r) * 65535).rounded()), Int((Double(p.g) * 65535).rounded()), Int((Double(p.b) * 65535).rounded())]
+    }
+
+    // 1. Angle Gradient 512-entry octant atan LUT exactness (signed [-2048, +2048])
+    XCTAssertEqual(GradientField.psAtan2Index4096(dy: 0, dx: 1), 0)
+    XCTAssertEqual(GradientField.psAtan2Index4096(dy: 1, dx: 1), 511)
+    XCTAssertEqual(GradientField.psAtan2Index4096(dy: 1, dx: 0), 1024)
+    XCTAssertEqual(GradientField.psAtan2Index4096(dy: 0, dx: -1), 2048)
+    XCTAssertEqual(GradientField.psAtan2Index4096(dy: -1, dx: 0), -1024)
+
+    // Standard 64x64 Layer Styles backdrop & notched L-shape
+    var bg8 = try Surface(width: 64, height: 64, depth: .u8, fill: px8(128, 128, 128))
+    var bg16 = try Surface(width: 64, height: 64, depth: .u16, fill: px16From8(128, 128, 128))
+    for y in 32..<64 {
+      for x in 0..<32 {
+        bg8.setPixel(x: x, y: y, px8(210, 195, 170))
+        bg16.setPixel(x: x, y: y, px16From8(210, 195, 170))
+      }
+      for x in 32..<64 {
+        bg8.setPixel(x: x, y: y, px8(75, 110, 155))
+        bg16.setPixel(x: x, y: y, px16From8(75, 110, 155))
+      }
+    }
+    var sh8 = try Surface(width: 64, height: 64, depth: .u8, fill: .clear)
+    var sh16 = try Surface(width: 64, height: 64, depth: .u16, fill: .clear)
+    for y in 18..<46 {
+      for x in 18..<46 {
+        if x >= 38 && y < 26 { continue }
+        sh8.setPixel(x: x, y: y, x < 32 ? px8(220, 95, 70) : px8(50, 160, 185))
+        sh16.setPixel(x: x, y: y, x < 32 ? px16From8(220, 95, 70) : px16From8(50, 160, 185))
+      }
+    }
+    func run(_ effects: [LayerEffect], is16: Bool = false) -> Surface {
+      var st = LayerStyle(effects: effects)
+      st.enabled = true; st.lightAngle = 120; st.lightAltitude = 30
+      return PhotoshopCalibratedEngine.renderLayerStyle(layer: is16 ? sh16 : sh8, over: is16 ? bg16 : bg8, style: st)
+    }
+
+    // 2. Angle Gradient Overlay (99.976% whole / 99.861% aff against PS 27.2.0)
+    var plAng = GradientPlacement(); plAng.style = .angle; plAng.angle = 90; plAng.scale = 1
+    let gradDef = GradientDefinition(
+      name: "RedBlue",
+      colors: [
+        GradientColorStop(0, .rgb(px8(240, 40, 40)), midpoint: 0.5),
+        GradientColorStop(1, .rgb(px8(30, 80, 240)), midpoint: 0.5),
+      ],
+      opacity: [
+        GradientOpacityStop(0, 1, midpoint: 0.5),
+        GradientOpacityStop(1, 1, midpoint: 0.5),
+      ])
+    var ga = LayerEffect(.gradientOverlay); ga.opacity = 1
+    ga.gradient = GradientFill(gradient: gradDef, placement: plAng, aligned: true, dither: false)
+    let gaOut = run([ga])
+    XCTAssertEqual(rgb8(gaOut, 20, 25), [55, 75, 216])
+    XCTAssertEqual(rgb8(gaOut, 35, 40), [150, 57, 126])
+
+    // 3. Precise Outer Glow (100.000% bit-exact 4,096/4,096 including diagonal knight-move corners)
+    var ogp = LayerEffect(.outerGlow); ogp.color = px8(255, 240, 130); ogp.blendMode = .screen; ogp.opacity = 0.75; ogp.size = 6
+    var ogpAdv = LayerEffectAdvanced(); ogpAdv.glowTechnique = .precise; ogpAdv.range = 0.5; ogp.advanced = ogpAdv
+    let ogpOut = run([ogp])
+    XCTAssertEqual(rgb8(ogpOut, 14, 14), [146, 145, 137])
+    XCTAssertEqual(rgb8(ogpOut, 16, 15), [173, 171, 151])
+    XCTAssertEqual(rgb8(ogpOut, 15, 30), [182, 179, 156])
+
+    // 4. RGB16 Soft Outer Glow (raw 15-bit box2 coverage: 99.658% whole / 97.863% affected)
+    var og16 = LayerEffect(.outerGlow); og16.color = px8(255, 240, 130); og16.blendMode = .screen; og16.opacity = 0.75; og16.size = 6
+    var og16Adv = LayerEffectAdvanced(); og16Adv.glowTechnique = .softer; og16Adv.range = 0.5; og16.advanced = og16Adv
+    let og16Out = run([og16], is16: true)
+    XCTAssertEqual(rgb16(og16Out, 16, 30), [46423, 45629, 39793])
+    XCTAssertEqual(rgb16(og16Out, 15, 25), [41013, 40535, 37033])
+
+    // 5. Bevel & Emboss Chisel Hard & Chisel Soft outer 90° corners (16.16 chamfer + signed exterior height)
+    func makeBevel(_ tech: LayerEffectAdvanced.BevelTechnique) -> [LayerEffect] {
+      var e = LayerEffect(.bevelEmboss); e.useGlobalLight = false; e.angle = 120; e.depth = 100; e.size = 5; e.soften = 0
+      e.highlightColor = .white; e.highlightOpacity = 0.75; e.shadowColor = .black; e.shadowOpacity = 0.75
+      var adv = LayerEffectAdvanced(); adv.bevelStyle = .innerBevel; adv.bevelTechnique = tech; adv.directionUp = true
+      e.advanced = adv
+      return [e]
+    }
+    let chOut = run(makeBevel(.chiselHard))
+    XCTAssertEqual(rgb8(chOut, 18, 18), [232, 152, 136])
+    XCTAssertEqual(rgb8(chOut, 18, 45), [188, 81, 60])
+    XCTAssertEqual(rgb8(chOut, 45, 45), [28, 90, 104])
+
+    let csOut = run(makeBevel(.chiselSoft))
+    XCTAssertEqual(rgb8(csOut, 18, 18), [237, 175, 162])
+    XCTAssertEqual(rgb8(csOut, 18, 45), [167, 72, 53])
+    XCTAssertEqual(rgb8(csOut, 45, 45), [16, 52, 60])
+
+    // 6. Auto Color 2-step integer Levels + 0.01-quantized neutral-midtone gamma (100.000% bit-exact 4,096/4,096)
+    var lc = try Surface(width: 64, height: 64, depth: .u8, fill: px8(130, 125, 118))
+    for j in 0..<16 {
+      for y in 0..<32 {
+        for x in (j * 4)..<((j + 1) * 4) { lc.setPixel(x: x, y: y, px8(45 + j * 10, 55 + j * 9, 60 + j * 8)) }
+      }
+      for y in 32..<64 {
+        for x in (j * 4)..<((j + 1) * 4) { lc.setPixel(x: x, y: y, px8(210 - j * 9, 60 + j * 8, 195 - j * 7)) }
+      }
+    }
+    let acOut = PhotoshopCalibratedEngine.autoColor(lc)
+    XCTAssertEqual(rgb8(acOut, 0, 32), [249, 8, 255])
+    XCTAssertEqual(rgb8(acOut, 4, 32), [235, 23, 242])
+    XCTAssertEqual(rgb8(acOut, 24, 32), [168, 90, 175])
+    XCTAssertEqual(rgb8(acOut, 60, 0), [227, 226, 226])
+  }
 }
