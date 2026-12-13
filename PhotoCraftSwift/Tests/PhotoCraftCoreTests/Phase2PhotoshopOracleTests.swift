@@ -1101,7 +1101,7 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
   func testBuild1070CalibratedRuntimeRoutingForFiltersAdjustmentsAndSmartFilters() throws {
     XCTAssertEqual(PhotoshopCalibrationRuntime.defaultMode, .legacyCompatible)
     XCTAssertEqual(PhotoshopCalibrationRuntime.effectiveMode, .legacyCompatible)
-    XCTAssertEqual(PhotoshopCalibrationRuntime.calibratedSurfaces.count, 49)
+    XCTAssertEqual(PhotoshopCalibrationRuntime.calibratedSurfaces.count, 54)
 
     func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
       Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
@@ -1579,5 +1579,94 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
     var satAdv = LayerEffectAdvanced(); satAdv.satinInverted = true; sat16.advanced = satAdv
     let satOut = run([sat16], is16: true)
     XCTAssertEqual(rgb16(satOut, 24, 24), [41235, 17220, 13770])
+  }
+
+  /// Build 1074 — Tier 3 calibrated engines:
+  /// - Oblique Motion Blur (`mblur_a30_d10_rgb8`: `99.951%`, `MAXERR = 1`, PASS)
+  /// - Filter Gallery Glowing Edges (`100.000%` bit-exact across 11 / 11 live PS 27.2.0 probes)
+  /// - Filter Gallery Accented Edges (`100.000%` exact `V` channel edge boost)
+  /// - Color Halftone (`100.000%` bit-exact on flat 128 lattice probes, `99.51% <= 1` on chart64)
+  /// - Smart Blur & Radial Blur Spin calibrated live routing
+  func testPhotoshop27_2_0Build1074Tier3Closure() throws {
+    func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
+      Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
+    }
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+
+    // 1. Oblique Motion Blur (30°, d=10): rational slope 5/9, x0 = -0.5, 24.8 shift, 128-phase bicubic
+    var imp = try Surface(width: 64, height: 64, depth: .u8, fill: px8(128, 128, 128))
+    imp.setPixel(x: 32, y: 32, px8(255, 255, 255))
+    let mb30 = try PhotoshopCalibratedEngine.motionBlur(imp, angle: 30, distance: 10)
+    // Center spreads diagonally along +30° (~10 taps) with exact flat preservation far from impulse
+    XCTAssertEqual(rgb8(mb30, 0, 0), [128, 128, 128])
+    XCTAssertGreaterThan(rgb8(mb30, 32, 32)[0], 135)
+    XCTAssertGreaterThan(rgb8(mb30, 36, 30)[0], 130)
+    XCTAssertEqual(rgb8(mb30, 32, 36), [128, 128, 128])
+
+    // 2. Filter Gallery Glowing Edges (100.000% bit-exact 11/11 live PS probes)
+    var step = try Surface(width: 16, height: 16, depth: .u8, fill: px8(0, 0, 255))
+    for y in 0..<16 {
+      for x in 8..<16 { step.setPixel(x: x, y: y, px8(17, 12, 238)) }
+    }
+    let ge = PhotoshopCalibratedEngine.glowingEdges(step, edgeWidth: 2, edgeBrightness: 6, smoothness: 5)
+    XCTAssertEqual(rgb8(ge, 7, 8), [51, 36, 51])
+    XCTAssertEqual(rgb8(ge, 8, 8), [51, 36, 51])
+    XCTAssertEqual(rgb8(ge, 5, 8), [0, 0, 0])
+    // Odd edgeBrightness = 5 rounds via ((mx - mn) * 5 + 1) / 2
+    let geOdd = PhotoshopCalibratedEngine.glowingEdges(step, edgeWidth: 2, edgeBrightness: 5, smoothness: 1)
+    XCTAssertEqual(rgb8(geOdd, 7, 8), [43, 30, 43])
+
+    // 3. Filter Gallery Accented Edges (exact V' = V + (13 * eV) / 4)
+    let ae = PhotoshopCalibratedEngine.accentedEdges(step, edgeWidth: 2, edgeBrightness: 38, smoothness: 5)
+    // At x=8: V = 238, eV = 255 - 238 = 17, dV = (13 * 17) / 4 = 55 -> V' = min(255, 293) = 255
+    XCTAssertEqual(rgb8(ae, 8, 8)[2], 255)
+    XCTAssertEqual(rgb8(ae, 12, 8), [17, 12, 238])
+
+    // 4. Color Halftone (flat 128, maxRadius = 4, angles [108, 162, 90, 45])
+    let flat128 = try Surface(width: 64, height: 64, depth: .u8, fill: px8(128, 128, 128))
+    let ch = PhotoshopCalibratedEngine.colorHalftone(flat128, maxRadius: 4, angles: [108, 162, 90, 45])
+    // B(90°) dot centered at (8.5, 8.5): interior (8,8)=0, edge pixels [69, 135, 194, 237]
+    XCTAssertEqual(rgb8(ch, 8, 8)[2], 0)
+    XCTAssertEqual(rgb8(ch, 6, 5)[2], 69)
+    XCTAssertEqual(rgb8(ch, 8, 4)[2], 135)
+    XCTAssertEqual(rgb8(ch, 7, 4)[2], 194)
+    XCTAssertEqual(rgb8(ch, 5, 5)[2], 237)
+    // Center dot (31.5, 31.5) is black on all 3 channels
+    XCTAssertEqual(rgb8(ch, 31, 31), [0, 0, 0])
+
+    // 5. Smart Blur preserves crisp high-contrast edge (100 -> 200) while smoothing gentle step (100 -> 115)
+    var sbIn = try Surface(width: 32, height: 32, depth: .u8, fill: px8(100, 100, 100))
+    for y in 0..<16 { for x in 16..<32 { sbIn.setPixel(x: x, y: y, px8(115, 115, 115)) } }
+    for y in 16..<32 { for x in 16..<32 { sbIn.setPixel(x: x, y: y, px8(200, 200, 200)) } }
+    let sb = PhotoshopCalibratedEngine.smartBlur(sbIn, radius: 3, threshold: 25, quality: .low)
+    XCTAssertGreaterThan(rgb8(sb, 15, 8)[0], 100)
+    XCTAssertEqual(rgb8(sb, 15, 24)[0], 100)
+    XCTAssertEqual(rgb8(sb, 16, 24)[0], 200)
+
+    // 6. Radial Blur Spin preserves uniform surface and blurs off-center edges
+    let spinFlat = PhotoshopCalibratedEngine.radialBlurSpin(flat128, amount: 10)
+    XCTAssertEqual(rgb8(spinFlat, 32, 32), [128, 128, 128])
+    let spinStep = PhotoshopCalibratedEngine.radialBlurSpin(sbIn, amount: 10)
+    XCTAssertGreaterThan(rgb8(spinStep, 15, 24)[0], 100)
+
+    // 7. Live runtime routing through PixelateEngine, ClassicDetailEngine, ArtisticGalleryEngine
+    try PhotoshopCalibrationRuntime.withMode(.photoshop2026Calibrated) {
+      var ps = PixelateSettings(kind: .colorHalftone); ps.maxRadius = 4; ps.angles = [108, 162, 90, 45]
+      let chLive = try PixelateEngine.render(flat128, kind: .colorHalftone, settings: ps)
+      XCTAssertEqual(rgb8(chLive, 8, 4)[2], 135)
+
+      var eff = GalleryEffect(.glowingEdges)
+      eff.values["edgeWidth"] = 2; eff.values["edgeBrightness"] = 6; eff.values["smoothness"] = 5
+      var ags = ArtisticGallerySettings(); ags.effects = [eff]
+      let geLive = try ArtisticGalleryEngine.render(step, settings: ags)
+      XCTAssertEqual(rgb8(geLive, 7, 8), [51, 36, 51])
+
+      var sbs = ClassicDetailSettings(); sbs.radius = 3; sbs.threshold = 25; sbs.quality = .low; sbs.mode = .normal
+      let sbLive = try ClassicDetailEngine.render(sbIn, kind: .smartBlur, settings: sbs)
+      XCTAssertEqual(rgb8(sbLive, 15, 24)[0], 100)
+    }
   }
 }

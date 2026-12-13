@@ -281,6 +281,12 @@ public enum ClassicDetailEngine {
       case .radialBlur where s.method == .zoom:
         return PhotoshopCalibratedEngine.radialBlurZoom(
           source, amount: s.amount, centerX: s.centerX, centerY: s.centerY)
+      case .radialBlur where s.method == .spin:
+        return PhotoshopCalibratedEngine.radialBlurSpin(
+          source, amount: s.amount, centerX: s.centerX, centerY: s.centerY)
+      case .smartBlur where s.mode == .normal:
+        return PhotoshopCalibratedEngine.smartBlur(
+          source, radius: s.radius, threshold: s.threshold, quality: s.quality)
       default: break
       }
     }

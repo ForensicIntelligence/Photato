@@ -87,7 +87,29 @@ enum PSDText {
     let styles = try chars.map { try style($0.1["StyleSheet"]?["StyleSheetData"] ?? .dictionary([:])) }
     let paragraphs = try paras.map { try paragraph($0.1["ParagraphSheet"]?["Properties"] ?? .dictionary([:])) }
     var type = TextTypography();if case .enumerated(_,let value)=desc["Ornt"],value.text=="Vrtc"{type.orientation = .vertical};type.defaultStyle = styles[0]; type.defaultParagraph = paragraphs[0]
-    type.antialias = dict?["AntiAlias"]?.number != 0
+    let aaNum = dict?["AntiAlias"]?.number
+    type.antialias = aaNum != 0
+    if PhotoshopCalibrationRuntime.isCalibrated {
+      if case .enumerated(_, let antA) = desc["AntA"] {
+        switch antA.text {
+        case "Anno": type.antialiasMode = .none; type.antialias = false
+        case "AnCr": type.antialiasMode = .crisp
+        case "AnSt": type.antialiasMode = .strong
+        case "AnSm": type.antialiasMode = .smooth
+        case "antiAliasSharp", "AnSh": type.antialiasMode = .sharp
+        default: break
+        }
+      } else if let n = aaNum {
+        switch Int(n.rounded()) {
+        case 0: type.antialiasMode = .none
+        case 1: type.antialiasMode = .crisp
+        case 2: type.antialiasMode = .strong
+        case 3: type.antialiasMode = .smooth
+        case 4: type.antialiasMode = .sharp
+        default: break
+        }
+      }
+    }
     var at = 0, ci = 0, pi = 0
     while at < text.utf16.count {
       let end = min(chars[ci].0, paras[pi].0)

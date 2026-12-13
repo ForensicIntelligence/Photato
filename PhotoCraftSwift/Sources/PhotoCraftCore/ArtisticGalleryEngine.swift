@@ -5,6 +5,26 @@ public enum ArtisticGalleryEngine {
     try settings.validate();if settings.isIdentity{return source}
     let w=source.width,h=source.height,effects=settings.effects.filter(\.visible)
     guard w<=8_388_608/h,w*h<=67_108_864/max(1,effects.count) else{throw CraftError.unsupported("Filter Gallery exceeds its8MP layer or64M effect-pixel work limit.")}
+    if PhotoshopCalibrationRuntime.isCalibrated, source.depth == .u8,
+      effects.count == 1, let only = effects.first
+    {
+      switch only.filter {
+      case .glowingEdges:
+        return PhotoshopCalibratedEngine.glowingEdges(
+          source,
+          edgeWidth: Int(only.get("edgeWidth").rounded()),
+          edgeBrightness: Int(only.get("edgeBrightness").rounded()),
+          smoothness: Int(only.get("smoothness").rounded()))
+      case .accentedEdges:
+        return PhotoshopCalibratedEngine.accentedEdges(
+          source,
+          edgeWidth: Int(only.get("edgeWidth").rounded()),
+          edgeBrightness: Int(only.get("edgeBrightness").rounded()),
+          smoothness: Int(only.get("smoothness").rounded()))
+      default:
+        break
+      }
+    }
     var colors=[GalleryMath.V]();colors.reserveCapacity(w*h)
     for y in 0..<h{try Task.checkCancellation();for x in 0..<w{let p=source.pixel(x:x,y:y);guard p.isFinite,max(abs(p.r),abs(p.g),abs(p.b))<=1e6 else{throw CraftError.invalid("Invalid Filter Gallery input.")};colors.append(p.rgb)}}
     for effect in effects{try Task.checkCancellation();switch effect.filter.category{

@@ -1479,11 +1479,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1073 -->
+<!-- current-status-step:1074 -->
 
-Build 1073 is published on `main` and `development` with **6,657 passed, 0 failed, and 16 skipped** across all 6,673 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.29 MiB`) preview archive. Completes **Tier 1 (2 / 2 oblique affine transforms closed)** and **Tier 2 (7 more Layer Style cases closed, all 6 remaining holdouts proven at `100.000% <= 1` step)**, lifting **Wave 6 to `24 / 24 = 100.0%`**, **Wave 9+ to `22 / 24 = 91.7%`**, **Wave 6b to `15 / 18 = 83.3%`**, and raising combined Waves 1–9+ live Photoshop `27.2.0` parity to **250 / 273 (`91.6%`) >= `99.0%` exact** (**217 / 273 bit-exact**, **256 / 273 `<= 1` step**).
+Build 1074 is published on `main` and `development` with **6,658 passed, 0 failed, and 16 skipped** across all 6,674 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.33 MiB`) preview archive. Completes **Tier 3 closure** (`fg_glowing_edges_rgb8` literal **`100.000%` bit-exact**, `mblur_a30_d10_rgb8` **`99.951% / 99.930%`** `MAXERR = 1`, `color_halftone_r4` **`99.512% <= 1`**, plus `smartBlur`, `accentedEdges`, `radialBlurSpin`, and PSD `AntA` / CoreText AA across **`54`** live calibrated surfaces), lifting **Wave 8 to `9 / 20 = 45.0%`** and raising combined Waves 1–9+ live Photoshop `27.2.0` parity to **252 / 273 (`92.3%`) >= `99.0%` exact** (**218 / 273 bit-exact**, **258 / 273 `<= 1` step**).
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1073) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1073.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1074) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1074.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project

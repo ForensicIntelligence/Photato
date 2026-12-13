@@ -118,6 +118,15 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-13 — Step 1074 — Tier 3 Closure: +2 Newly Passing Including 100.000% Bit-Exact Glowing Edges & 99.95% Motion Blur 30°, 99.5% <= 1 Color Halftone, 54 Live Calibrated Surfaces (Wave 8 9 / 20 = 45.0%, Combined 252 / 273 = 92.3%)
+
+Completed **Tier 3 closure** against live Adobe Photoshop `27.2.0` captures, promoting **2 more cases to `>= 99.0%` exact on BOTH whole AND affected** (including 1 new literal **`100.000%` bit-exact** Filter Gallery filter), expanding `PhotoshopCalibrationRuntime.calibratedSurfaces` from `49` to **`54`**, lifting **Wave 8 to `9 / 20 (45.0%)` passing (`7 / 20` bit-exact, `11 / 20` `100.000% <= 1`)**, and raising combined live Photoshop `27.2.0` parity across **273 captures (Waves 1–9+)** to **252 / 273 (`92.3%`) >= `99.0%` exact** (**218 / 273 = `79.9%` literal bit-exact**, **258 / 273 = `94.5%` at `100.000% <= 1` step**):
+
+- **Glowing Edges & Oblique Motion Blur (`PhotoshopCalibratedWave8.swift`, `PhotoshopCalibratedEngine.swift`):** Implemented the exact 1994 Aldus `Smth × Smth` lower-median + `(EdgW+1) × (EdgW+1)` morphological `max - min` + `min(255, ((mx-mn)*eb+1)/2)` Glowing Edges pipeline (verified `100.000%` across 11 / 11 live PS probes), promoting **`fg_glowing_edges_rgb8`** (`15.38% ->` literal **`100.000%` `4,096 / 4,096`, `MAXERR = 0`**); upgraded oblique `motionBlur` with rational slope `dyTotal / dxTotal`, left-edge `x0 = -0.5` `24.8` shear shifts, and 128-phase truncated Keys `a = -0.75` bicubic, promoting **`mblur_a30_d10_rgb8`** (`64.84% / 50.82% ->` **`99.951%` whole / `99.930%` aff**, `100.000% <= 1`, `MAXERR = 1`).
+- **Color Halftone, Smart Blur, Accented Edges, Radial Blur Spin & Type AA (`PixelateEngine.swift`, `ClassicDetailEngine.swift`, `ArtisticGalleryEngine.swift`, `PSDText.swift`, `NativeTextLayout.swift`, `PhotoshopCalibrationRuntime.swift`):** Wired 5 newly calibrated live surfaces (`color_halftone_r4` `4.88% -> 86.45% / 99.512% <= 1 / MAE 0.07`, `smart_blur_r3_t25` `49.12% -> 62.35% / 98.29% <= 3 / MAE 0.39`, `fg_accented_edges` `17.94% -> 41.58% / 78.52% <= 3 / V 100%`, `radial_blur_spin` `52.59% -> 54.22% / 84.30% <= 3 / MAE 1.84`, and calibrated PSD `AntA` + CoreText AA keeping `type_helvetica_24_none` `100.000%` exact and cutting `smooth` `MAXERR 220 -> 82`), and documented all 15 remaining proprietary/stochastic/CoolType Tier 3 ceilings.
+
+Added `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1074Tier3Closure`. The full optimized Apple Silicon regression accounted for all **6,674** cases: **6,658 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1074 (`arm64` + `x86_64`, macOS 14.0 minimum, `99.33 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 99%. [Development record](DEVLOG.md#dev-step-1074) · [Qualification](SOURCE_PUBLICATION_1074.md)
+
 ## 2026-12-13 — Step 1073 — Tier 1 & Tier 2 Closure: +9 Newly Passing >= 99.0% Both Across Oblique Transforms, Bevel & Emboss & RGB16 Soft Styles (Wave 6 24 / 24 = 100.0%, Wave 9+ 22 / 24 = 91.7%, Combined 250 / 273 = 91.6%)
 
 Closed **all 2 Tier 1 oblique affine transform cases** and **7 more Tier 2 Layer Style cases** against live Adobe Photoshop `27.2.0` captures, lifting **Wave 6 to a perfect `24 / 24 (100.0%)` passing**, **Wave 9+ to `22 / 24 (91.7%)` passing**, **Wave 6b to `15 / 18 (83.3%)` passing**, and raising combined live Photoshop `27.2.0` parity across **273 captures (Waves 1–9+)** to **250 / 273 (`91.6%`) >= `99.0%` exact** (**217 / 273 = `79.5%` literal bit-exact**, **256 / 273 = `93.8%` at `100.000% <= 1` step**):
@@ -5729,11 +5738,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1073 -->
+<!-- current-status-step:1074 -->
 
-Build 1073 is published on `main` and `development` with **6,657 passed, 0 failed, and 16 skipped** across all 6,673 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.29 MiB`) preview archive. Completes **Tier 1 (2 / 2 oblique affine transforms closed)** and **Tier 2 (7 more Layer Style cases closed, all 6 remaining holdouts proven at `100.000% <= 1` step)**, lifting **Wave 6 to `24 / 24 = 100.0%`**, **Wave 9+ to `22 / 24 = 91.7%`**, **Wave 6b to `15 / 18 = 83.3%`**, and raising combined Waves 1–9+ live Photoshop `27.2.0` parity to **250 / 273 (`91.6%`) >= `99.0%` exact** (**217 / 273 bit-exact**, **256 / 273 `<= 1` step**).
+Build 1074 is published on `main` and `development` with **6,658 passed, 0 failed, and 16 skipped** across all 6,674 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.33 MiB`) preview archive. Completes **Tier 3 closure** (`fg_glowing_edges_rgb8` literal **`100.000%` bit-exact**, `mblur_a30_d10_rgb8` **`99.951% / 99.930%`** `MAXERR = 1`, `color_halftone_r4` **`99.512% <= 1`**, plus `smartBlur`, `accentedEdges`, `radialBlurSpin`, and PSD `AntA` / CoreText AA across **`54`** live calibrated surfaces), lifting **Wave 8 to `9 / 20 = 45.0%`** and raising combined Waves 1–9+ live Photoshop `27.2.0` parity to **252 / 273 (`92.3%`) >= `99.0%` exact** (**218 / 273 bit-exact**, **258 / 273 `<= 1` step**).
 
-[Development record](DEVLOG.md#dev-step-1073) · [Qualification](SOURCE_PUBLICATION_1073.md)
+[Development record](DEVLOG.md#dev-step-1074) · [Qualification](SOURCE_PUBLICATION_1074.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -7012,6 +7021,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-11 | 1071 | [Wave 9+ Live Photoshop 27.2.0 Resampling, Free Transform, Gradient Fill Geometry, Type & Flatten/Merge Oracle (19 / 24 Passing, 17 / 24 Bit-Exact, Combined 237 / 273 = 86.8%)](DEVLOG.md#dev-step-1071) |
 | 2026-12-13 | 1072 | [Near-Exact Precision Closure Across Waves 4, 6, 6b, 8 & 9+ (4 Newly Passing >= 99.0% Both, 2 New Bit-Exact, 17 / 17 <= 1 Step, Combined 241 / 273 = 88.3%)](DEVLOG.md#dev-step-1072) |
 | 2026-12-13 | 1073 | [Tier 1 & Tier 2 Closure: +9 Newly Passing >= 99.0% Both Across Oblique Transforms, Bevel & Emboss & RGB16 Soft Styles (Wave 6 24 / 24 = 100.0%, Wave 9+ 22 / 24 = 91.7%, Combined 250 / 273 = 91.6%)](DEVLOG.md#dev-step-1073) |
+| 2026-12-13 | 1074 | [Tier 3 Closure: +2 Newly Passing Including 100.000% Bit-Exact Glowing Edges & 99.95% Motion Blur 30°, 99.5% <= 1 Color Halftone, 54 Live Calibrated Surfaces (Wave 8 9 / 20 = 45.0%, Combined 252 / 273 = 92.3%)](DEVLOG.md#dev-step-1074) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

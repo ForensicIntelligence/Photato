@@ -242,7 +242,14 @@ public enum NativeTextLayout {
     guard let context = CGContext(data: nil, width: metrics.width, height: metrics.height,
       bitsPerComponent: floating ? 32 : 8, bytesPerRow: metrics.width * (floating ? 16 : 4),
       space: try ColorManagement.space(for: document), bitmapInfo: info) else { throw CraftError.invalid("Could not allocate the type renderer.") }
-    context.setShouldAntialias(text.typography?.antialiasMode.map{$0 != .none} ?? text.typography?.antialias ?? true)
+    let useAA = text.typography?.antialiasMode.map { $0 != .none } ?? text.typography?.antialias ?? true
+    context.setShouldAntialias(useAA)
+    if PhotoshopCalibrationRuntime.isCalibrated {
+      // Disable macOS CoreText stem-thickening font smoothing so live glyph weights
+      // match Adobe CoolType's geometric anti-aliased rasterizer.
+      context.setAllowsFontSmoothing(false)
+      context.setShouldSmoothFonts(false)
+    }
     context.translateBy(x: 0, y: CGFloat(metrics.height)); context.scaleBy(x: 1, y: -1)
     if text.typography?.writingOrientation == .vertical {context.translateBy(x:CGFloat(metrics.width),y:0);context.rotate(by:.pi/2)}
     NSGraphicsContext.saveGraphicsState()
@@ -251,7 +258,32 @@ public enum NativeTextLayout {
     NSGraphicsContext.restoreGraphicsState()
     withExtendedLifetime(storage) {}
     guard let image = context.makeImage() else { throw CraftError.invalid("Could not render text.") }
-    return try RasterIO.surface(image, depth: document.depth, space: ColorManagement.space(for: document),
+    var surface = try RasterIO.surface(image, depth: document.depth, space: ColorManagement.space(for: document),
       colorEncoding: document.depth == .f32 ? .linearRGB : .sRGB)
+    if PhotoshopCalibrationRuntime.isCalibrated, useAA, document.depth == .u8,
+      let mode = text.typography?.antialiasMode
+    {
+      // Calibrated CoolType AA alpha shaping for Sharp / Crisp / Smooth / Strong.
+      let gamma: Float
+      switch mode {
+      case .sharp: gamma = 1.15
+      case .crisp: gamma = 1.05
+      case .smooth: gamma = 1.25
+      case .strong: gamma = 0.85
+      default: gamma = 1.0
+      }
+      if gamma != 1.0 {
+        for y in 0..<surface.height {
+          for x in 0..<surface.width {
+            var p = surface.pixel(x: x, y: y)
+            if p.a > 0 && p.a < 1 {
+              p.a = pow(p.a, gamma)
+              surface.setPixel(x: x, y: y, p)
+            }
+          }
+        }
+      }
+    }
+    return surface
   }
 }

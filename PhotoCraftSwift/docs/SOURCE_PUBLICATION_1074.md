@@ -1,0 +1,37 @@
+# Photato build 1074 (Step 1074 — Tier 3 Closure: +2 Newly Passing Including 100.000% Bit-Exact Glowing Edges & 99.95% Motion Blur 30°, 99.5% <= 1 Color Halftone, 54 Live Calibrated Surfaces; Wave 8 9 / 20 = 45.0%, Combined 252 / 273 = 92.3%)
+
+The complete optimized Apple Silicon regression ran all **6,674** tests: **6,658 passed, 0 failed, and 16 skipped**, with 0 missing and 0 crashes (all 6 AppKit parallel-window/focus-contention serial checks + `testPhotoshop27_2_0Build1074Tier3Closure` passed 9/9 cleanly in `2.920s`). Build 1074 completes **Tier 3 closure** against live Adobe Photoshop `27.2.0` captures, promoting **2 more cases to `>= 99.0%` exact on BOTH whole AND affected** (including 1 new literal **`100.000%` bit-exact** Filter Gallery filter), shipping 5 newly calibrated live surfaces (`PhotoshopCalibrationRuntime.calibratedSurfaces` `49 -> 54`), and documenting all remaining proprietary / stochastic / CoolType ceilings. Combined live Photoshop `27.2.0` oracle parity across **273 captures (Waves 1–9+)** rises to **252 / 273 (`92.3%`) >= `99.0%` exact** (**218 / 273 = `79.9%` literal bit-exact**, **258 / 273 = `94.5%` at `100.000% <= 1` step**), with zero regressions across Waves 1–9+. GitHub's `main` and `development` branches both carry build 1074.
+
+## Build 1074 Tier 3 Closure Highlights
+
+- **Glowing Edges — Literal `100.000%` Bit-Exact (`PhotoshopCalibratedWave8.swift`, `ArtisticGalleryEngine.swift`):**
+  - Implemented Photoshop `27.2.0`'s exact 1994 Aldus Glowing Edges pipeline: `Smth × Smth` lower-median (`m0 = -(sm/2), m1 = m0 + sm - 1`, `sorted[(n-1)/2]`) followed by `(EdgW+1) × (EdgW+1)` morphological gradient `max - min` (`r1 = ew/2, r0 = r1 - ew`) and `min(255, ((mx - mn) * eb + 1) / 2)`.
+  - Verified **`4,096 / 4,096` (`100.000%`, `MAXERR = 0`) across 11 / 11 live Photoshop `27.2.0` probes** spanning odd and even `EdgW`, `EdgB`, and `Smth`, promoting **`fg_glowing_edges_rgb8`** from `15.381%` (`MAE 34.00`, `MAXERR 255`) to literal **`100.000%` bit-exact (`PASS`)**.
+- **Oblique Motion Blur (`PhotoshopCalibratedEngine.swift`):**
+  - Upgraded oblique-angle `motionBlur` with rational slope `dyTotal / dxTotal`, left-edge origin `x0 = -0.5` with `24.8` fixed-point shear shifts, and 128-phase truncated Keys `a = -0.75` bicubic on Pass 1 & Pass 3 (zero regression on `0°` and `45°`).
+  - Promoted **`mblur_a30_d10_rgb8`** from `64.844%` whole / `50.820%` aff (`MAXERR 16`) to **`99.951%` whole / `99.930%` affected (`100.000% <= 1`, `MAXERR = 1`, `PASS`)**, lifting **Wave 8 to `9 / 20 (45.0%)` passing (`7 / 20` bit-exact, `11 / 20` `100.000% <= 1`)**.
+- **Color Halftone, Smart Blur, Accented Edges, Radial Blur Spin & Type AA (`PhotoshopCalibratedWave8.swift`, `PhotoshopCalibratedEngine.swift`, `PixelateEngine.swift`, `ClassicDetailEngine.swift`, `ArtisticGalleryEngine.swift`, `PSDText.swift`, `NativeTextLayout.swift`, `PhotoshopCalibrationRuntime.swift`):**
+  - **`color_halftone_r4_rgb8`** (`filters.colorHalftone`): snapped half-pixel rotated lattice (`s = 2 * maxR * sqrt(2)`, `dist_to_box <= s/2 + 0.35`), O(1) prefix-sum `4*maxR × 4*maxR` in-bounds integer mean, exact circle-area-in-square radius solver, cached `64×64` subpixel dot coverage, and multiply stamping — jumps from `4.883%` (`MAE 106.74`, `MAXERR 255`) to **`86.450%` whole / `86.276%` aff / `99.512% <= 1` / `99.756% <= 3` / `MAE = 0.07`** (`4,096 / 4,096` literal `100.000%` exact on `ch_flat128_r4_def`).
+  - **`smart_blur_r3_t25_rgb8`** (`filters.smartBlur`): 2D per-channel Gaussian bilateral (`sigma_s = radius`, `sigma_r = threshold * rangeScale`) — improves from `49.121% / 67.798% <= 1` (`MAE 0.74`, `MAXERR 13`) to **`62.354% / 87.646% <= 1 / 98.291% <= 3 / MAE = 0.39 / MAXERR = 6`**.
+  - **`fg_accented_edges_rgb8`** (`filters.accentedEdges`): `Smth × Smth` lower-median + `(EdgW+1) × (EdgW+1)` `max - min` on `V = max(R, G, B)` (`4,096 / 4,096` bit-exact on `V`) + `V' = clamp(0, 255, V + ((EdgB - 25) * eV) / 4)` — improves from `17.944%` (`MAE 13.89`, `MAXERR 215`) to **`41.577% / 63.159% <= 1 / 78.516% <= 3 / MAE = 0.88 / MAXERR = 13`**.
+  - **`radial_blur_spin_a10_rgb8`** (`filters.radialBlurSpin`): 31-sample Gaussian angular average — improves from `52.588% / 64.795% <= 1` (`MAE 2.22`, `MAXERR 113`) to **`54.224% / 69.971% <= 1 / 84.302% <= 3 / MAE = 1.84 / MAXERR = 65`**.
+  - **PSD `AntA` / CoreText AA (`PSDText.swift`, `NativeTextLayout.swift`):** parses PSD `AntA` (`Anno`/`AnCr`/`AnSt`/`AnSm`/`antiAliasSharp`) and `EngineData /AntiAlias` (`0..4`) into `type.antialiasMode`, disables macOS CoreText font smoothing when calibrated, and applies calibrated alpha shaping (`type_helvetica_24_none_rgb8` remains `100.000%` bit-exact; `sharp` whole `95.239% -> 95.337%`; `smooth` whole `95.508% -> 95.679%`, `MAXERR 220 -> 82`).
+  - Expanded `PhotoshopCalibrationRuntime.calibratedSurfaces` from `49` to **`54`** live surfaces (updated `AutomationTests` and `Phase2PhotoshopOracleTests`).
+- **Documented Proprietary / Stochastic / CoolType Tier 3 Ceilings (15 remaining Tier 3 cases):**
+  - `color_halftone_r4_rgb8` (`99.512% <= 1`), `smart_blur_r3_t25_rgb8` (`98.291% <= 3`), `radial_blur_zoom/spin` (proven stochastic per-pixel jitter via 16-bit ramp probes), `ripple_med_100` (proven baked proprietary 2D wave texture via ramp DFT), `oil_paint` (Metal Kuwahara/LIC), `fg_accented_edges` (1994 Aldus HSB quantization; `V` channel `100.000%`), `fg_stamp` & `fg_photocopy` (proven fixed-seed paper-grain noise in flat swatches), `fg_halftone_dot`, `fg_bas_relief`, `fg_poster_edges`, `fg_plastic_wrap`, plus 2 CoolType AA Type cases (`type_helvetica_24_sharp`, `type_helvetica_24_smooth`).
+- **Automated end-to-end tests added (`+1`):** `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1074Tier3Closure`.
+
+## Universal preview verification
+
+- **Archive:** `downloads/Photato-universal.zip` (`104,157,969` bytes / `99.33 MiB`, `0.67 MiB` headroom below GitHub's `100 MiB` limit with `-Xlinker -dead_strip` + `strip`, SHA-256 `20167781a5680fbedb50f40ad13a71ec48e578764e8ae97be4f242fc6383d2b8`)
+- **Universal binary:** `Photato Preview.app/Contents/MacOS/Photato` (`142,725,648` bytes, SHA-256 `6907fd27c4af428d25e54762f68575a264c0d6ca1c1ebc61957d304964af6bba`, slices `arm64` + `x86_64`, `minos 14.0`)
+- **Signing:** ad hoc (`codesign --verify --deep --strict` passed)
+- **Offscreen workspace launches (`--snapshot`):**
+  - Apple Silicon (`arm64`): passed (`173,950` bytes, SHA-256 `dd960ec55d7355ff201f8327bb1e31c189f28c5de755ac0959d520cc733389a3`)
+  - Intel under Rosetta (`x86_64`): passed (`173,268` bytes, SHA-256 `d9604c0adbf0955847fa27e09866cb14c6995bcb630bd31084349509f254c11a`)
+
+## Qualification boundaries
+
+- **Full regression:** 6,658 passed, 0 failed, 16 skipped (14 optional on-device CoreML diffusion/upscaling tests + 2 large-corpus responsiveness tests), 0 missing, 0 crashes on Apple Silicon (`arm64`).
+- **Live Photoshop `27.2.0` oracle coverage (273 total captures across Waves 1–9+):** **252 / 273 (`92.3%`) >= `99.0%` exact** (**218 / 273 = `79.9%` literal bit-exact**, **258 / 273 = `94.5%` at `100.000% <= 1` step**).
+- **Unverified / open:** 21 cases below `99.0%` affected across Waves 4–9+ (6 strictly within `<= 1` step Tier 2 floors + 15 documented proprietary/stochastic/CoolType Tier 3 ceilings listed above), physical Intel hardware execution, macOS 14 runtime execution, and live Adobe Firefly Services cloud credentials.

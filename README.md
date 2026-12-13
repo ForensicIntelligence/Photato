@@ -1,6 +1,6 @@
 # Photato
 
-> ## 🎉 99% to Photoshop 2026 Parity — 250 / 273 (91.6%) Live PS 27.2.0 Pixel-Oracle Parity Across Waves 1–9+ (217 / 273 Bit-Exact, 256 / 273 at 100% Within ±1)!
+> ## 🎉 99% to Photoshop 2026 Parity — 252 / 273 (92.3%) Live PS 27.2.0 Pixel-Oracle Parity Across Waves 1–9+ (218 / 273 Bit-Exact, 258 / 273 at 100% Within ±1)!
 >
 > All **65 / 65** toolbar tools are natively mapped, **657 / 657** cataloged Photoshop 2026 commands are implemented (`0 pending`), and **718 / 732** desktop menu commands are live (leaving only 14 Adobe-cloud/account-only placeholders). Phase 2 adds unclamped linear RGB32 HDR & RGB16 precision, all 8 native color modes (`RGB`, `CMYK`, `Lab`, `Grayscale`, `Multichannel`, `Duotone`, `Indexed`, `Bitmap`), 300k × 300k paged tile streaming, soft contour Drop Shadows, unified 27-blend-mode + Knockout + Blend If compositing, Selected-Pixel Warp, and Camera Raw Detail, Lens Blur & Compound Mask Graphs. See what works today and what’s still in progress in the [Developer Diary](DEVELOPER_DIARY.md).
 
@@ -24,9 +24,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 1073.** Build 1073 closes **all 2 Tier 1 oblique affine transform cases** (`transform_rotate_30_bicubic_rgb8` `99.927% / 99.647%`, `transform_skew_15_bicubic_rgb8` `99.902% / 99.507%`, lifting Wave 9+ to **`22 / 24 = 91.7%`**) and **7 more Tier 2 Layer Style cases** (all 5 Smooth Bevels + Chisel Hard promoted to `99.69%–99.85%` affected via 8-bit light vector + `1/64` dot quantization, closing **Wave 6 to `24 / 24 = 100.0%`**, plus `outer_glow_soft6_scr75_rgb16` promoted to `99.902% / 99.389%` via `lsBox2MixedRaw15`, lifting Wave 6b to **`15 / 18 = 83.3%`**). Combined Waves 1–9+ oracle parity across **273 live Photoshop `27.2.0` captures** reaches **250 / 273 (`91.6%`) >= `99.0%` exact** (**217 / 273 = `79.5%` bit-exact**, **256 / 273 = `93.8%` at `100.000% <= 1` step**). The full Apple Silicon regression ran all **6,673** optimized tests (**6,657 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**) and ships a verified Universal (`arm64` + `x86_64`, `99.29 MiB`) archive. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1073.md)
+**Development alpha — source build 1074.** Build 1074 completes **Tier 3 closure** (`fg_glowing_edges_rgb8` promoted from `15.38%` to literal **`100.000%` bit-exact `MAXERR = 0`** across 11/11 live PS probes; `mblur_a30_d10_rgb8` promoted from `50.82%` to **`99.951% / 99.930%`** `MAXERR = 1`, lifting Wave 8 to **`9 / 20 = 45.0%`**; plus 5 newly calibrated live surfaces lifting `PhotoshopCalibrationRuntime.calibratedSurfaces` to **`54`**, including `color_halftone_r4` `4.88% -> 86.45% / 99.512% <= 1 / MAE 0.07`, `smart_blur_r3_t25` `98.29% <= 3`, `fg_accented_edges` `V 100%`, `radial_blur_spin`, and PSD `AntA` / CoreText AA). Combined Waves 1–9+ oracle parity across **273 live Photoshop `27.2.0` captures** reaches **252 / 273 (`92.3%`) >= `99.0%` exact** (**218 / 273 = `79.9%` bit-exact**, **258 / 273 = `94.5%` at `100.000% <= 1` step**). The full Apple Silicon regression ran all **6,674** optimized tests (**6,658 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**) and ships a verified Universal (`arm64` + `x86_64`, `99.33 MiB`) archive. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1074.md)
 
-**Development progress.** 30d 07h 00m 00s of recorded work · 99% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 30d 08h 30m 00s of recorded work · 99% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 
