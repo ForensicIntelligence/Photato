@@ -138,7 +138,9 @@ struct SelectionAntsEnvironment {
 }
 extension CraftCanvas {
   var committedSelectionAnts: SelectionAntsShape? {
-    guard store.tool != .selectionBrush else { return nil }
+    guard store.tool != .selectionBrush,
+      store.viewOverlays.extrasVisible && store.viewOverlays.selectionEdges
+    else { return nil }
     if let drag = store.selectionBorderDrag, drag.matches(store) {
       if let contour = drag.contour {
         return .contour(contour.path, .init(a: scale, b: 0, c: 0, d: scale,

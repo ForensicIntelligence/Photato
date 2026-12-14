@@ -33,6 +33,22 @@ extension PixelPaintSettings {
     if kind == .stroke{lastPixelStroke=settings}else{lastPixelFill=settings;if let pattern{lastPixelFillContents="Pattern";lastPixelFillPatternID=pattern.id}}
     performPreparedGeometry(label:kind.title,allowAuxiliary:isChannel,prepare:{source in try PreparedEdit(command:prepare(source,request),document:source)},validateCommit:{[weak self] in guard self?.nativePixelPaintTarget==target else{throw CraftError.invalid("The Fill/Stroke target changed. Try again.")}})
   }
+  /// Photoshop Option+Delete (Foreground) / Command+Delete (Background) fill shortcuts,
+  /// with Shift adding Preserve Transparency on non-scalar targets.
+  @discardableResult func fillWithColorShortcut(background: Bool, preserveTransparency: Bool) -> Bool {
+    guard canUsePixelPaint, !hasHiddenQuickMaskEditingTarget, let target = nativePixelPaintTarget else { return false }
+    let scalar: Bool
+    switch target {
+    case .mask, .channel: scalar = true
+    default: scalar = false
+    }
+    var settings = PixelPaintSettings(color: background ? backgroundColor : brush.color)
+    settings.opacity = 1
+    settings.mode = .normal
+    settings.preserveTransparency = preserveTransparency && !scalar
+    applyPixelPaint(.fill, settings: settings)
+    return true
+  }
 }
 @MainActor final class PixelPaintAccessory:NSObject{
   let view:NSView

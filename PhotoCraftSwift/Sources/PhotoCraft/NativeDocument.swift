@@ -429,6 +429,7 @@ import SwiftUI
         if let recoverySnapshotContext { recoveryGroupID = recoverySnapshotContext.recoveryID }
         recoveryContentGeneration &+= 1
         store.layerOpacityDraft = nil
+        store.layerFillOpacityDraft = nil
         store.finishNumericField(cancel: true)
         store.finishLayerName(cancel: true)
         store.layerVisibilityDraft = nil
@@ -487,6 +488,7 @@ import SwiftUI
         if let recoverySnapshotContext { recoveryGroupID = recoverySnapshotContext.recoveryID }
         recoveryContentGeneration &+= 1
         store.layerOpacityDraft = nil
+        store.layerFillOpacityDraft = nil
         store.finishNumericField(cancel: true)
         store.finishLayerName(cancel: true)
         store.layerVisibilityDraft = nil
@@ -582,6 +584,7 @@ import SwiftUI
     store.cancelChannelDialog()
         store.channelPanelOptionsDraft = nil
     store.layerOpacityDraft = nil
+    store.layerFillOpacityDraft = nil
         store.finishNumericField(cancel: true)
     store.finishLayerName(cancel: true)
     store.colorLookupDraft = nil

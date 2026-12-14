@@ -1438,7 +1438,16 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1078 | 2026-12-14 | [Canvas Resize Viewport Stability + Wave 10b Closure (30 / 36) + Wave 11 Expansion (36 New Captures, 35 / 36 Bit-Exact & 36 / 36 <= 1 Step, 69 Surfaces; Combined 329 / 345 = 95.4%)](#dev-step-1078) |
 | 1079 | 2026-12-14 | [Wave 11 36 / 36 = 100.000% Bit-Exact + Wave 10 32 / 36 + Wave 12 Expansion (36 New Captures, 33 / 36 Passing / 32 / 36 Bit-Exact, 73 Surfaces; Combined 365 / 381 = 95.8%)](#dev-step-1079) |
 | 1080 | 2026-12-14 | [Wave 13 Expansion: 36 Brand-New Live PS 27.2.0 Captures at a Perfect 36 / 36 = 100.000% Bit-Exact, 78 Surfaces; Combined 401 / 417 = 96.2%](#dev-step-1080) |
+| 1081 | 2026-12-14 | [Interactive Desktop UX & Behavior Parity Sweep vs Live PS 27.2.0: 9 High-Impact Everyday Editing Flows Closed (+8 Permanent App Tests)](#dev-step-1081) |
 <!-- history-index:end -->
+
+<a id="dev-step-1081"></a>
+
+## 2026-12-14 — Step 1081 — Interactive Desktop UX & Behavior Parity Sweep vs Live PS 27.2.0: 9 High-Impact Everyday Editing Flows Closed (+8 Permanent App Tests)
+
+- **Canvas Shortcuts, Tool Modifiers & Free Transform (`SelectionAnts.swift`, `Eyedropper.swift`, `CanvasView.swift`, `PixelFillStrokeControls.swift`, `BrushEditing.swift`, `TransformEditing.swift`):** Gated `committedSelectionAnts` on `viewOverlays.extrasVisible && viewOverlays.selectionEdges` (`Cmd+H` / `Selection Edges`), added pure-`Option` temporary Eyedropper with live sampling ring on `.brush`/`.pencil`/`.gradient` (guarding `!editingComponent`), added `Option+Delete` Foreground / `Cmd+Delete` Background (+ `Shift` Preserve Transparency) Fill shortcuts, extended `0–9` / `Shift+0–9` (1- and 2-digit) to Active Layer Opacity & Fill Opacity on Move/Selection/non-painting tools, and enabled 45°/90° `Shift`-drag Free Transform axis constraining for all layer types.
+- **Layers Panel Parity & Scrubby Sliders (`MaskPresentation.swift`, `MaskInteractions.swift`, `LayerOpacityControl.swift`, `WorkspaceLayers.swift`, `EditorStore.swift`, `CurvesControls.swift`, `NativeDocument.swift`):** Added `Renderer.layerTransparencySelection` + `LayerContentThumbnailControl` (`Cmd`-click transparency selection + double-click editors for Gradient/Pattern/Type/Solid Color/Adjustment), added `ClippingBoundaryControl` (`Option`-click seam between adjacent sibling layers to toggle clipping mask), replaced modal `Fill:` button with inline `LayerFillOpacityControl` + `ScrubbyOpacityLabel` horizontal scrubbing on both `"Opacity:"` and `"Fill:"`, and expanded the `+ Fill / Adjustment Layer` (`◐`) footer menu to all 19 Photoshop 2026 entries.
+- **Verification & Publication (`DesktopUXParityTests.swift`):** Added 8 permanent tests covering all 9 behaviors. Full Apple Silicon regression: **6,674 passed, 0 failed, 16 skipped, 0 missing, 0 crashes** across all 6,690 cases; Universal Build 1081 (`99.62 MiB`, `arm64` + `x86_64`) passed strict signing and both offscreen launches. [Qualification](SOURCE_PUBLICATION_1081.md)
 
 <a id="dev-step-1080"></a>
 

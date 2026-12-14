@@ -1,0 +1,79 @@
+{
+  "build": 1081,
+  "baseSourceBuild": 1080,
+  "base": "0db7e6feaa136ee7c19fb5fc993529baec6094d0",
+  "status": "published",
+  "revision": "verified",
+  "branch": "main",
+  "stepsCompleted": [
+    1081
+  ],
+  "workingSourceAndTestSHA256": {
+    "PhotoCraftSwift/Sources/PhotoCraft/BrushEditing.swift": "ba6da48170b160cfaa06bfd9a39554b93f5fa8dad4c379f3c0535d9219d833b7",
+    "PhotoCraftSwift/Sources/PhotoCraft/CanvasView.swift": "c4470d17f112dfb68eee5be525831a4836f51f150dd47659a79c20a7d78d0988",
+    "PhotoCraftSwift/Sources/PhotoCraft/CurvesControls.swift": "a44db76c365539acc526a5c7912bec16fd5137f45c3c7a1937a11387e84ca6b3",
+    "PhotoCraftSwift/Sources/PhotoCraft/EditorStore.swift": "acd33cd2240181dd1514665eaee860a0e57f525afcb72d36e3fc6bf9cf3f9718",
+    "PhotoCraftSwift/Sources/PhotoCraft/Eyedropper.swift": "9862545a99a655b5c2765058b2bf85b9ec99bd3730bef3005c80929e35a6b4d5",
+    "PhotoCraftSwift/Sources/PhotoCraft/LayerOpacityControl.swift": "19699a5532d03fcf79f834125afb7b878618854a37a9a7212fa515b70e9e3fbc",
+    "PhotoCraftSwift/Sources/PhotoCraft/MaskInteractions.swift": "67027d487ee47f898203a3fba886805762938c4ce9f9e03e7fc8e7bb7bf9443e",
+    "PhotoCraftSwift/Sources/PhotoCraft/NativeDocument.swift": "b9ac0071b279fc6f6fb0367284aefd078c711de728293dfe50fec08626aa0322",
+    "PhotoCraftSwift/Sources/PhotoCraft/PixelFillStrokeControls.swift": "0c11482968db67886372004009df0f8abefbd6bde2ae8ca557bec064ce1c6761",
+    "PhotoCraftSwift/Sources/PhotoCraft/SelectionAnts.swift": "61779f1adba14cceefda8464a0d132f063128140690411ebe18fda1f9f6b79ce",
+    "PhotoCraftSwift/Sources/PhotoCraft/TransformEditing.swift": "0dab3868cb39d0cb00c2e2b5d921a695e2a5a475a7afb45505584ece8133f854",
+    "PhotoCraftSwift/Sources/PhotoCraft/WorkspaceLayers.swift": "584f50fea20928a3d849eb371f80976428411a2e82bc4977c83f79c61b989fa8",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/MaskPresentation.swift": "ff20ab25deaf9f78f99d92227debf1b36d34a32928bb0a68c242c453c7f66540",
+    "PhotoCraftSwift/Tests/PhotoCraftAppTests/DesktopUXParityTests.swift": "8187f19fe064d388aadf4c57f919232a8f91e6966a810f0b31e58e2697117dd8",
+    "PhotoCraftSwift/scripts/Info.plist": "322829418292ad361c2f852115cacbc668cc4c7ce56ab7fbccca845b76354222"
+  },
+  "qualification": {
+    "appleSiliconFull": {
+      "expected": 6690,
+      "counts": {
+        "passed": 6674,
+        "failed": 0,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [],
+      "interrupted": {},
+      "comparisonTo1080": {
+        "priorCounts": {
+          "passed": 6666,
+          "failed": 0,
+          "skipped": 16
+        },
+        "currentCounts": {
+          "passed": 6674,
+          "failed": 0,
+          "skipped": 16
+        },
+        "newTestsAdded": 8,
+        "newFailures": [],
+        "missingCases": []
+      }
+    }
+  },
+  "developmentProgress": {
+    "elapsed": "31d 02h 00m 00s",
+    "estimatedPhotoshop2026DesktopParityPercent": 99
+  },
+  "preview": {
+    "build": 1081,
+    "binaryBytes": 144329360,
+    "binarySHA256": "78ee5e6023c6597751e5c582c63d5d867d2fd4693a87be63e3071f34391d35fd",
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 104459930,
+    "archiveSHA256": "d8d23d4b57a320eeaf084b5e4526a6a03175db2415d4883c459188d0ba531cd7",
+    "verifiedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "macOSMinimum": "14.0",
+    "signing": "ad hoc",
+    "offscreenLaunch": {
+      "arm64": "69be1a4352f49d23260808d764d9527d98543f772ba169a0f9ff41515147ffc9",
+      "x86_64": "693bd4ac2edc0865bdd2cefad1d0c6807522a374ba9012c31e8429baf9004a88"
+    }
+  }
+}

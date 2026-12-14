@@ -123,7 +123,7 @@ struct TransformDraft: Equatable {
     var result = self
     if handle == -1 {
       let dx = end.x - start.x, dy = end.y - start.y
-      if artworkFrame != nil, shift {
+      if shift {
         let length = hypot(dx, dy)
         let angle = (atan2(dy, dx) / (.pi / 4)).rounded() * (.pi / 4)
         result.centerX += cos(angle) * length
@@ -321,6 +321,12 @@ extension EditorStore {
     var doc = embeddedPlacement?.preview ?? document
     if let draft = layerOpacityDraft, draft.matches(self) {
       try? Command.opacity(draft.layerID, draft.value).apply(to: &doc)
+    }
+    if let draft = layerFillOpacityDraft, draft.matches(self),
+      let layer = doc.layers.first(where: { $0.id == draft.layerID }) {
+      var style = layer.style ?? LayerStyle()
+      style.fillOpacity = draft.value
+      try? Command.layerStyle([draft.layerID], style).apply(to: &doc)
     }
     if let draft = typeEditingDraft, !draft.isNew, let i = doc.layers.firstIndex(where: { $0.id == draft.layer.id }) { doc.layers[i].visible = false }
     if let draft = layerVisibilityDraft, draft.baseline == document {

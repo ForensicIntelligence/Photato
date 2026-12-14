@@ -713,6 +713,7 @@ struct CanvasRenderRequest: Sendable {
   var showImagePlayground = false
   var coalescingChanges = false
   var layerOpacityDraft: LayerOpacityDraft?
+  var layerFillOpacityDraft: LayerFillOpacityDraft?
   var coalescedDirty = false
   var onChange: ((NSDocument.ChangeType) -> Void)?
   var timelinePreviewVideoFrame: Int?
@@ -918,6 +919,7 @@ struct CanvasRenderRequest: Sendable {
     validatePathIsolation()
     layerContentFilter.refreshIfNeeded(in: self)
     if let draft = layerOpacityDraft, !draft.matches(self) { layerOpacityDraft = nil }
+    if let draft = layerFillOpacityDraft, !draft.matches(self) { layerFillOpacityDraft = nil }
 
     if let id = selectedAudioTrackID, document.videoTimeline?.audioTracks?.contains(where: { $0.id == id }) != true { selectedAudioTrackID = nil }
     if let id = selectedAudioClipID, document.videoTimeline?.audioTracks?.flatMap(\.clips).contains(where: { $0.id == id }) != true { selectedAudioClipID = nil }

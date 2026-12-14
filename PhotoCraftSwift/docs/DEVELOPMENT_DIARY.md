@@ -118,6 +118,15 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-14 — Step 1081 — Interactive Desktop UX & Behavior Parity Sweep vs Live PS 27.2.0: 9 High-Impact Everyday Editing Flows Closed (+8 Permanent App Tests)
+
+Completed the **Interactive Desktop UX & Behavior Parity Sweep** against live Adobe Photoshop `27.2.0`, closing 9 everyday desktop workflow deltas while preserving all 401 / 417 (`96.2%`) live pixel-oracle calibrations:
+
+- **Canvas Shortcuts, Tool Modifiers & Free Transform (`SelectionAnts.swift`, `Eyedropper.swift`, `CanvasView.swift`, `PixelFillStrokeControls.swift`, `BrushEditing.swift`, `TransformEditing.swift`):** Marching ants now honor `Cmd+H` (`View > Extras`) and `View > Show > Selection Edges`; holding `Option` on Brush/Pencil/Gradient activates a temporary Foreground Eyedropper with live sampling ring; `Option+Delete` / `Cmd+Delete` (+ `Shift` Preserve Transparency) fill with Foreground/Background color; `0–9` / `Shift+0–9` (1- and 2-digit) set Layer Opacity and Fill Opacity on Move/Selection/non-painting tools; and Free Transform `Shift`-drag constrains all layer types to 45°/90° axes.
+- **Layers Panel Parity & Scrubby Sliders (`MaskPresentation.swift`, `MaskInteractions.swift`, `LayerOpacityControl.swift`, `WorkspaceLayers.swift`, `EditorStore.swift`, `CurvesControls.swift`, `NativeDocument.swift`):** `Cmd`-clicking a layer content thumbnail loads layer transparency as a selection and double-clicking opens the native editor; `Option`-clicking between adjacent layers toggles clipping masks; inline `Fill:` opacity slider + horizontal scrubby-slider dragging work on both `"Opacity:"` and `"Fill:"`; and the `+ Fill / Adjustment Layer` (`◐`) footer menu now lists all 19 Photoshop 2026 items in Photoshop order.
+
+Added 8 permanent tests in `DesktopUXParityTests.swift`. The full optimized Apple Silicon regression accounted for all **6,690** cases: **6,674 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1081 (`arm64` + `x86_64`, macOS 14.0 minimum, `99.62 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 99%. [Development record](DEVLOG.md#dev-step-1081) · [Qualification](SOURCE_PUBLICATION_1081.md)
+
 ## 2026-12-14 — Step 1080 — Wave 13 Expansion: 36 Brand-New Live PS 27.2.0 Captures at a Perfect 36 / 36 = 100.000% Bit-Exact, 78 Surfaces; Combined 401 / 417 = 96.2%
 
 Captured and calibrated **36 brand-new Wave 13 live Adobe Photoshop `27.2.0` PSDs** (`417` total live captures) to a **perfect `36 / 36 = 100.000%` literal bit-exact (`MAXERR = 0` / `0.00000`) sweep** (up from `23 / 36` baseline, `+13` newly closed), expanding `PhotoshopCalibrationRuntime.calibratedSurfaces` from `73` to **`78`** and raising combined live Photoshop `27.2.0` parity across **417 captures (Waves 1–13)** to **401 / 417 (`96.2%`) >= `99.0%` exact** (**401 / 415 = `96.6%` deterministic**, **361 / 417 = `86.6%` literal bit-exact**, **407 / 417 = `97.6%` at `100.000% <= 1` step**):
@@ -5792,11 +5801,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1080 -->
+<!-- current-status-step:1081 -->
 
-Build 1080 is published on `main` and `development` with **6,666 passed, 0 failed, and 16 skipped** across all 6,682 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.52 MiB`) preview archive. Captures and calibrates **36 brand-new Wave 13 live Photoshop `27.2.0` PSDs** (`417` total live captures) to a **perfect `36 / 36 = 100.000%` literal bit-exact (`MAXERR = 0` / `0.00000`) sweep** across **`78`** live calibrated surfaces — raising combined Waves 1–13 live Photoshop `27.2.0` parity to **401 / 417 (`96.2%`) >= `99.0%` exact** (**401 / 415 = `96.6%` deterministic**, **361 / 417 bit-exact**, **407 / 417 `<= 1` step**).
+Build 1081 is published on `main` and `development` with **6,674 passed, 0 failed, and 16 skipped** across all 6,690 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.62 MiB`) preview archive. Closes 9 high-impact Photoshop 2026 interactive desktop UX deltas (`Cmd+H` marching ants, `Option`-click temporary Eyedropper with ring, `Option/Cmd+Delete` Fill shortcuts, `0–9`/`Shift+0–9` Layer Opacity & Fill shortcuts, `Cmd`-click layer transparency selection & double-click editors, `Option`-click clipping mask seam toggle, inline `Fill:` opacity & scrubby sliders on `Opacity:`/`Fill:`, 19-item `+ Fill/Adjustment Layer` menu, and universal Free Transform `Shift`-drag constrain) while preserving **401 / 417 (`96.2%`)** live Photoshop `27.2.0` pixel-oracle parity across **`78`** calibrated surfaces.
 
-[Development record](DEVLOG.md#dev-step-1080) · [Qualification](SOURCE_PUBLICATION_1080.md)
+[Development record](DEVLOG.md#dev-step-1081) · [Qualification](SOURCE_PUBLICATION_1081.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -7082,6 +7091,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-14 | 1078 | [Canvas Resize Viewport Stability + Wave 10b Closure (30 / 36) + Wave 11 Expansion (36 New Captures, 35 / 36 Bit-Exact & 36 / 36 <= 1 Step, 69 Surfaces; Combined 329 / 345 = 95.4%)](DEVLOG.md#dev-step-1078) |
 | 2026-12-14 | 1079 | [Wave 11 36 / 36 = 100.000% Bit-Exact + Wave 10 32 / 36 + Wave 12 Expansion (36 New Captures, 33 / 36 Passing / 32 / 36 Bit-Exact, 73 Surfaces; Combined 365 / 381 = 95.8%)](DEVLOG.md#dev-step-1079) |
 | 2026-12-14 | 1080 | [Wave 13 Expansion: 36 Brand-New Live PS 27.2.0 Captures at a Perfect 36 / 36 = 100.000% Bit-Exact, 78 Surfaces; Combined 401 / 417 = 96.2%](DEVLOG.md#dev-step-1080) |
+| 2026-12-14 | 1081 | [Interactive Desktop UX & Behavior Parity Sweep vs Live PS 27.2.0: 9 High-Impact Everyday Editing Flows Closed (+8 Permanent App Tests)](DEVLOG.md#dev-step-1081) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

@@ -235,6 +235,14 @@ struct CanvasHost: NSViewRepresentable {
       if cursorPointerDown,let g=store.eyedropperGesture{return .colorSample(target:g.target,available:true)}
       return .colorSample(target:cursorModifiers.contains(.option) ? .background:.foreground,available:store.canUseEyedropper && !cursorModifiers.contains(.shift))
     }
+    if cursorPointerDown, let g = store.eyedropperGesture, g.temporary {
+      return .colorSample(target: g.target, available: true)
+    }
+    if !spaceHeld, !cursorPointerDown, !store.editingComponent,
+      flags.intersection([.option, .shift, .command, .control]) == .option,
+      store.tool == .brush || store.tool == .pencil || store.tool == .gradient {
+      return .colorSample(target: .foreground, available: store.canUseEyedropper)
+    }
     return store.tool.cursor(modifiers:flags,selection:selection,
       adjustmentSubtract:store.adjustmentBrushSubtract,fingerPainting:store.retouchSettings.focus.fingerPainting,eraserMode:store.brushGesture?.eraserMode ?? store.eraserMode,removeSubtract:store.removeSettings.subtract)
   }
@@ -946,6 +954,11 @@ struct CanvasHost: NSViewRepresentable {
       brushStartTime=event.timestamp;samples=[];store.beginBrush(brushSample(event),zoom:viewport.resolvedZoom);store.finishBrush();return
     }
     if store.tool == .gradient && !spaceHeld {
+      if !store.editingComponent && event.modifierFlags.intersection([.option, .shift, .command, .control]) == .option {
+        store.beginTemporaryEyedropper(at: p)
+        needsDisplay = true
+        return
+      }
       store.beginGradient(at: PathPoint(p.x, p.y), zoom: scale, clickCount: event.clickCount)
       needsDisplay = true
       return
@@ -1016,6 +1029,13 @@ struct CanvasHost: NSViewRepresentable {
     beginMarqueeCreation(at: p)
     if store.tool.singlePixelMarquee != nil { singlePixelMarqueeFeather = store.selectionFeather }
     if store.tool.usesPaintingStroke {
+      if (store.tool == .brush || store.tool == .pencil) && !store.editingComponent
+        && event.modifierFlags.intersection([.option, .shift, .command, .control]) == .option
+      {
+        store.beginTemporaryEyedropper(at: p)
+        needsDisplay = true
+        return
+      }
       brushStartTime=event.timestamp
       let point = brushSample(event)
       store.beginBrush(point,zoom:viewport.resolvedZoom,alternate:event.modifierFlags.contains(.option),
@@ -1172,6 +1192,7 @@ struct CanvasHost: NSViewRepresentable {
     needsDisplay = true
   }
   override func mouseUp(with event: NSEvent) {
+    let wasTemporaryEyedropper = store.eyedropperGesture?.temporary == true
     if store.eyedropperGesture != nil {store.requestEyedropper(at:docPoint(event),finishing:true)}
     defer { endCursorGesture(event) }
     defer { synchronizeFrameProbe() }
@@ -1190,6 +1211,7 @@ struct CanvasHost: NSViewRepresentable {
       gradientDragStart = nil
       needsDisplay = true
     }
+    if wasTemporaryEyedropper { return }
     if store.pathWarp != nil {
       if let gesture = pathWarpGesture {
         let point = docPoint(event)
@@ -1526,6 +1548,22 @@ struct CanvasHost: NSViewRepresentable {
     if store.nudgeSelectionBorder(keyCode:event.keyCode,modifiers:event.modifierFlags){return}
     if store.nudgeSelectedPixels(keyCode:event.keyCode,modifiers:event.modifierFlags){return}
     if store.nudgeWholeLayers(keyCode:event.keyCode,modifiers:event.modifierFlags){return}
+    // Photoshop Fill Foreground (Option+Delete) / Fill Background (Command+Delete),
+    // plus Shift to Preserve Transparency.
+    if [51, 117].contains(event.keyCode),
+      event.modifierFlags.intersection([.control, .function]).isEmpty {
+      let hasOption = event.modifierFlags.contains(.option)
+      let hasCommand = event.modifierFlags.contains(.command)
+      if hasOption != hasCommand {
+        if store.fillWithColorShortcut(
+          background: hasCommand,
+          preserveTransparency: event.modifierFlags.contains(.shift))
+        {
+          needsDisplay = true
+          return
+        }
+      }
+    }
     // A mode chord passed through by a focused field or an unavailable mode
     // command must never act as an unmodified tool-selection or color key.
     guard !event.modifierFlags.contains(.command), BrushModeChoice.directChoice(event) == nil,

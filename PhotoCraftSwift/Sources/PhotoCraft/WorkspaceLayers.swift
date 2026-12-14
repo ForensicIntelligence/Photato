@@ -18,9 +18,21 @@ extension WorkspaceView {
             ScrollView {
               VStack(spacing: 0) {
                 LazyVStack(spacing: 1) {
-                  ForEach(filteredLayers) { layer in
+                  let visibleLayers = filteredLayers
+                  ForEach(Array(visibleLayers.enumerated()), id: \.element.id) { index, layer in
                     VStack(spacing: 0) {
                       layerRow(layer)
+                        .overlay(alignment: .bottom) {
+                          if index + 1 < visibleLayers.count {
+                            ClippingBoundaryControl(
+                              store: store,
+                              upperLayerID: layer.id,
+                              lowerLayerID: visibleLayers[index + 1].id
+                            )
+                            .frame(height: 6)
+                            .offset(y: 3)
+                          }
+                        }
                       if let style = layer.style, !collapsedLayerEffects.contains(layer.id) {
                         layerEffectRows(layer, style: style)
                       }
@@ -110,9 +122,7 @@ extension WorkspaceView {
           selected: store.activeLayer?.protection.fullyLocks == true
         ) { store.toggleFullLayerProtection() }
         Spacer(minLength: 0)
-        Button { store.beginLayerStyle() } label: {
-          labeledValue("Fill:", value: "\(Int(((store.activeLayer?.style?.fillOpacity ?? 1) * 100).rounded()))%", width: 37)
-        }.buttonStyle(.plain).disabled(!store.canBeginLayerStyle).help("Edit Fill opacity in Layer Style")
+        LayerFillOpacityControl(store: store)
       }
     }.padding(.horizontal, 8).padding(.vertical, 7)
   }
@@ -145,26 +155,12 @@ extension WorkspaceView {
           Image(systemName: "arrow.turn.down.right").font(.system(size: 10)).help(
             "Clipped to the base layer below")
         }
-        Button {
-          store.select(layer.id, modifiers: NSEvent.modifierFlags)
-        } label: {
-          layerPreview(layer, component: .content, metrics: metrics).padding(2).border(
-            layer.id == store.document.activeLayerID && !store.editingMask
-              && store.pathTarget != .vectorMask(layer.id) ? .white : .clear,
-            width: 1)
-        }.buttonStyle(.plain).accessibilityLabel("Edit content of \(layer.name)")
-          .highPriorityGesture(
-            TapGesture(count: 2).onEnded {
-              if case .gradientFill = layer.content {
-                store.select(layer.id)
-                store.beginGradientFill(editing: layer.id)
-              } else if case .patternFill = layer.content {
-                store.select(layer.id)
-                store.beginPatternFill(editing: layer.id)
-              } else {
-                store.select(layer.id)
-              }
-            })
+        layerPreview(layer, component: .content, metrics: metrics).padding(2).border(
+          layer.id == store.document.activeLayerID && !store.editingMask
+            && store.pathTarget != .vectorMask(layer.id) ? .white : .clear,
+          width: 1
+        )
+        .overlay { LayerContentThumbnailControl(store: store, layer: layer) }
         if layer.frame != nil {
           Button { store.tool = .frame; store.selectFrameTarget(layer, target: .frame) } label: { Image(systemName: "rectangle.badge.xmark").frame(width: 22, height: 24) }.buttonStyle(.plain).help("Select Frame")
           if let child = store.document.children(of: layer.id).last {
@@ -302,17 +298,28 @@ extension WorkspaceView {
         Button("Gradient…") { store.beginGradientFill() }
         Button("Pattern…") { store.beginPatternFill() }
         Divider()
-        Button("Brightness / Contrast") {
-          store.adjustment(.brightnessContrast(0, 1), name: "Brightness / Contrast")
-        }
-        Button("Exposure") { store.adjustment(.classic(.init(.exposure)), name: "Exposure") }
-        Button("Saturation") { store.adjustment(.saturation(1), name: "Saturation") }
-        Button("Black & White") { store.adjustment(.grayscale, name: "Black & White") }
+        Button("Brightness/Contrast…") { store.addBrightnessContrastAdjustmentLayer() }
+        Button("Levels…") { store.addLevelsLayer() }
+        Button("Curves…") { store.addCurvesLayer() }
+        Button("Exposure…") { store.addClassicAdjustment(.exposure) }
+        Divider()
+        Button("Vibrance…") { store.addModernAdjustment(.colorVibrance) }
+        Button("Hue/Saturation…") { store.addHueSaturationLayer() }
+        Button("Color Balance…") { store.addColorBalanceLayer() }
+        Button("Black & White…") { store.addClassicAdjustment(.blackWhite) }
+        Button("Photo Filter…") { store.addClassicAdjustment(.photoFilter) }
+        Button("Channel Mixer…") { store.addClassicAdjustment(.channelMixer) }
+        Button("Color Lookup…") { store.addColorLookup() }
+        Divider()
         Button("Invert") { store.adjustment(.invert, name: "Invert") }
+        Button("Posterize…") { store.addTonalStepsLayer(.posterize) }
+        Button("Threshold…") { store.addTonalStepsLayer(.threshold) }
+        Button("Gradient Map…") { store.addGradientMapLayer() }
+        Button("Selective Color…") { store.addClassicAdjustment(.selectiveColor) }
       } label: {
         Image(systemName: "circle.lefthalf.filled")
       }.menuStyle(.borderlessButton).menuIndicator(.hidden).frame(width: 18).help(
-        "New adjustment layer")
+        "Create new fill or adjustment layer")
       iconButton(
         "folder",
         "Create a new group (Option-click for options; Shift-click groups layers; Command-click below)",

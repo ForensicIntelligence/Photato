@@ -24,6 +24,7 @@ struct EyedropperGesture {
   let target:ColorSampleTarget
   let original:PaintColorPair
   let context:PaintColorContext
+  var temporary=false
   var finishing=false
   var lastPaletteRevision:Int
 }
@@ -61,6 +62,12 @@ extension EditorStore {
     eyedropperGesture=EyedropperGesture(settings:eyedropperSettings,target:modifiers.contains(.option) ? .background:.foreground,original:activePaintColorPair,context:paintColorContext,lastPaletteRevision:paintPalette.revision)
     requestEyedropper(at:point)
   }
+  func beginTemporaryEyedropper(at point:CGPoint) {
+    guard canUseEyedropper,point.x>=0,point.y>=0,point.x<Double(document.width),point.y<Double(document.height)else{return}
+    cancelEyedropper()
+    eyedropperGesture=EyedropperGesture(settings:eyedropperSettings,target:.foreground,original:activePaintColorPair,context:paintColorContext,temporary:true,lastPaletteRevision:paintPalette.revision)
+    requestEyedropper(at:point)
+  }
   func requestEyedropper(at point:CGPoint,finishing:Bool = false) {
     guard var gesture=eyedropperGesture else{return}
     gesture.finishing=finishing;eyedropperGesture=gesture
@@ -76,7 +83,7 @@ extension EditorStore {
         let result=try await withTaskCancellationHandler{try await worker.value}onCancel:{worker.cancel()}
         try Task.checkCancellation()
         guard let self else{return}
-        guard self.eyedropperGeneration==generation,self.eyedropperGesture?.id==gesture.id,self.sessionGeneration==sessionID,self.document==input.document,self.tool == .eyedropper,self.paintColorContext==gesture.context,self.paintPalette.revision==paletteRevision,self.eyedropperPreferences.revision==settingsRevision,input.displayed==nil || self.channelCompositeRevision==displayRevision else{if self.eyedropperGeneration==generation,self.eyedropperGesture?.id==gesture.id{self.cancelEyedropper()};return}
+        guard self.eyedropperGeneration==generation,self.eyedropperGesture?.id==gesture.id,self.sessionGeneration==sessionID,self.document==input.document,(self.tool == .eyedropper || gesture.temporary),self.paintColorContext==gesture.context,self.paintPalette.revision==paletteRevision,self.eyedropperPreferences.revision==settingsRevision,input.displayed==nil || self.channelCompositeRevision==displayRevision else{if self.eyedropperGeneration==generation,self.eyedropperGesture?.id==gesture.id{self.cancelEyedropper()};return}
         self.setSampledColor(result.color,target:gesture.target);self.eyedropperResult=result
         self.eyedropperGesture?.lastPaletteRevision=self.paintPalette.revision
         if finishing{self.eyedropperGesture=nil}
@@ -103,7 +110,7 @@ struct EyedropperOptions:View {
 }
 extension CraftCanvas {
   func drawEyedropperRing(in context:CGContext) {
-    guard store.tool == .eyedropper,let gesture=store.eyedropperGesture,!gesture.finishing,gesture.settings.showRing,let point=cursorLocationInView else{return}
+    guard let gesture=store.eyedropperGesture,(store.tool == .eyedropper || gesture.temporary),!gesture.finishing,gesture.settings.showRing,let point=cursorLocationInView else{return}
     let old=gesture.target == .background ? gesture.original.background:gesture.original.foreground
     let picked=store.eyedropperResult?.color ?? old
     let ring=CGMutablePath();ring.addEllipse(in:CGRect(x:point.x-40,y:point.y-40,width:80,height:80));ring.addEllipse(in:CGRect(x:point.x-23,y:point.y-23,width:46,height:46))
