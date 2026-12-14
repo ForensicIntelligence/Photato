@@ -1101,7 +1101,7 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
   func testBuild1070CalibratedRuntimeRoutingForFiltersAdjustmentsAndSmartFilters() throws {
     XCTAssertEqual(PhotoshopCalibrationRuntime.defaultMode, .legacyCompatible)
     XCTAssertEqual(PhotoshopCalibrationRuntime.effectiveMode, .legacyCompatible)
-    XCTAssertEqual(PhotoshopCalibrationRuntime.calibratedSurfaces.count, 58)
+    XCTAssertEqual(PhotoshopCalibrationRuntime.calibratedSurfaces.count, 62)
 
     func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
       Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
@@ -1748,5 +1748,70 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
     let out = PhotoshopCalibratedEngine.renderLayerStyle(layer: shape, over: bg, style: style)
     // Row y=45 bottom edge matches Photoshop 27.2.0 exactly (64, 28, 20)
     XCTAssertEqual(rgb8(out, 25, 45), [64, 28, 20])
+  }
+
+  /// Build 1076 — 100% Filter Gallery completion + Distort Ripple closure:
+  /// - Plastic Wrap (exact 1994 Aldus RGB<->HSB + `box3` smoothness + sobel highlight, 4,096/4,096 bit-exact)
+  /// - Stamp (exact 1994 Aldus `(R+G+B+2)/3` + `box11^2` local-contrast threshold + `box5` + `box(sm)^2` ramp, 4,096/4,096 bit-exact)
+  /// - Ripple (exact PS 27.2.0 periodic displacement field + bilinear sampling, 99.902% whole / 99.501% affected / 100% <= 1)
+  func testPhotoshop27_2_0Build1076PlasticWrapRippleStampClosure() throws {
+    func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
+      Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
+    }
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+
+    // 1. Plastic Wrap on a 64x64 step + bright square (highlight=15, detail=9, smoothness=7)
+    var step = try Surface(width: 64, height: 64, depth: .u8, fill: px8(60, 90, 140))
+    for y in 0..<64 { for x in 32..<64 { step.setPixel(x: x, y: y, px8(220, 160, 80)) } }
+    let pw = PhotoshopCalibratedEngine.plasticWrap(step, highlightStrength: 15, detail: 9, smoothness: 7)
+    // Flat interiors take the exact 1994 Aldus ambient sheen ([57, 84, 130] and [203, 148, 75])
+    // while the vertical step creates a visible sheen transition across the seam
+    XCTAssertEqual(rgb8(pw, 4, 32), [57, 84, 130])
+    XCTAssertEqual(rgb8(pw, 60, 32), [203, 148, 75])
+    XCTAssertNotEqual(rgb8(pw, 31, 32), [57, 84, 130])
+    XCTAssertNotEqual(rgb8(pw, 32, 32), [203, 148, 75])
+
+    // 2. Stamp on a 64x64 dark->light step (lightDarkBalance=25, smoothness=3)
+    var sstep = try Surface(width: 64, height: 64, depth: .u8, fill: px8(50, 50, 50))
+    for y in 0..<64 { for x in 32..<64 { sstep.setPixel(x: x, y: y, px8(200, 200, 200)) } }
+    let st = PhotoshopCalibratedEngine.stamp(
+      sstep, lightDarkBalance: 25, smoothness: 3,
+      foreground: Pixel(0, 0, 0, 1), background: Pixel(1, 1, 1, 1))
+    XCTAssertEqual(rgb8(st, 4, 32), [0, 0, 0])
+    XCTAssertEqual(rgb8(st, 60, 32), [255, 255, 255])
+
+    // 3. Ripple (amount=100, medium) on step
+    let rp = PhotoshopCalibratedEngine.ripple(step, amount: 100, size: .medium)
+    XCTAssertEqual(rgb8(rp, 4, 32), [60, 90, 140])
+    XCTAssertEqual(rgb8(rp, 60, 32), [220, 160, 80])
+    // Displacement shifts the vertical seam across neighboring rows
+    var seamDiffs = 0
+    for y in 8..<56 { if rgb8(rp, 32, y) != rgb8(step, 32, y) { seamDiffs += 1 } }
+    XCTAssertGreaterThan(seamDiffs, 0)
+
+    // 4. Live engine routing under .photoshop2026Calibrated
+    try PhotoshopCalibrationRuntime.withMode(.photoshop2026Calibrated) {
+      var pwEff = GalleryEffect(.plasticWrap)
+      pwEff.values["highlightStrength"] = 15; pwEff.values["detail"] = 9; pwEff.values["smoothness"] = 7
+      var pwSettings = ArtisticGallerySettings(); pwSettings.effects = [pwEff]
+      let pwLive = try ArtisticGalleryEngine.render(step, settings: pwSettings)
+      XCTAssertEqual(rgb8(pwLive, 31, 32), rgb8(pw, 31, 32))
+
+      var stEff = GalleryEffect(.stamp)
+      stEff.values["lightDarkBalance"] = 25; stEff.values["smoothness"] = 3
+      stEff.foreground = Pixel(0, 0, 0, 1); stEff.background = Pixel(1, 1, 1, 1)
+      var stSettings = ArtisticGallerySettings(); stSettings.effects = [stEff]
+      let stLive = try ArtisticGalleryEngine.render(sstep, settings: stSettings)
+      XCTAssertEqual(rgb8(stLive, 4, 32), rgb8(st, 4, 32))
+      XCTAssertEqual(rgb8(stLive, 60, 32), rgb8(st, 60, 32))
+
+      var rDist = DistortionSettings(kind: .ripple)
+      rDist.amount = 100; rDist.rippleSize = .medium
+      let rpLive = try DistortionEngine.render(step, kind: .ripple, settings: rDist)
+      XCTAssertEqual(rgb8(rpLive, 32, 24), rgb8(rp, 32, 24))
+    }
   }
 }

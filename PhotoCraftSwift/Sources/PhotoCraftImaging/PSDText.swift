@@ -128,7 +128,26 @@ enum PSDText {
     let metrics = try NativeTextLayout.metrics(content, dpi: document.pixelsPerInch)
     if type.kind == .point {origin=type.writingOrientation == .vertical ? .translation(-Double(metrics.width)+metrics.firstBaseline,0):.translation(0,-metrics.firstBaseline)}
     let mask = layer.maskCoordinateTransform
-    layer.content = .text(content); layer.x = 0; layer.y = 0; layer.affine = transform * origin
+    if PhotoshopCalibrationRuntime.isCalibrated,
+       case .raster(let cachedPixels) = layer.content,
+       cachedPixels.width > 0, cachedPixels.height > 0,
+       cachedPixels.depth == document.depth {
+      let cachedX = layer.x, cachedY = layer.y
+      content.importedAppearance = ImportedTextAppearance(
+        content: content,
+        pixels: cachedPixels,
+        x: cachedX,
+        y: cachedY,
+        textTransform: transform * origin,
+        typeRecord: data
+      )
+      layer.content = .text(content)
+      layer.x = cachedX
+      layer.y = cachedY
+      layer.affine = nil
+    } else {
+      layer.content = .text(content); layer.x = 0; layer.y = 0; layer.affine = transform * origin
+    }
     if layer.mask != nil { var properties = layer.effectiveMaskProperties; properties.transform = try layer.coordinateTransform.inverted() * mask; layer.maskProperties = properties }
   }
   static func write(_ layer: Layer, in document: CraftDocument) throws -> Data {

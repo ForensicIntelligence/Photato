@@ -89,12 +89,15 @@ public enum PhotoshopCalibrationRuntime {
     "filters.halftonePattern",
     "filters.basRelief",
     "filters.photocopy",
+    "filters.plasticWrap",
+    "filters.stamp",
     "filters.pinch",
     "filters.twirl",
     "filters.spherize",
     "filters.polarCoordinates",
     "filters.shear",
     "filters.zigzag",
+    "filters.ripple",
     "filters.emboss",
     "filters.findEdges",
     "filters.traceContour",
@@ -126,6 +129,7 @@ public enum PhotoshopCalibrationRuntime {
     "geometry.transformAffineBicubic",
     "fills.gradientFillGeometry",
     "psd.typeGlobalTxt2",
+    "compositing.typeGammaBlend",
   ]
 }
 

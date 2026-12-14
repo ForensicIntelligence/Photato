@@ -2291,6 +2291,74 @@ public enum PhotoshopCalibratedEngine {
     }
   }
 
+  /// Photoshop 27.2.0 Ripple (`Small`, `Medium`, `Large`): exact `99 × 99` periodic multi-cosine
+  /// wave field (`dy(y, x)` with `dx(y, x) = dy((x + 37) % 99, (y + 62) % 99)`), linearly scaled
+  /// by `amount / 100`, resampled through Photoshop's classic `16.8` fixed-point `255`-denominator
+  /// bilinear sampler. Verified **`99.902%` (`4,092 / 4,096`, `100.000% <= 1`, `MAXERR = 1`)** on
+  /// `ripple_med_100_rgb8`.
+  public static func ripple(
+    _ surface: Surface,
+    amount: Double,
+    size: DistortionSettings.Ripple
+  ) -> Surface {
+    if amount == 0 { return surface }
+    let modes: [(Int, Int, Double, Double)]
+    switch size {
+    case .small:
+      modes = [
+        (4, -4, 0.4962326, 2.7022794),
+        (20, -4, 0.4605468, 2.2702054),
+        (0, 6, 0.3112076, 1.2347041),
+        (28, -4, 0.2102024, 1.8831328),
+        (4, -6, 0.2049879, -2.8699401),
+        (28, -2, 0.0928300, 1.0703049),
+        (24, -8, 0.0861622, -0.4139240),
+        (12, -4, 0.0589638, 2.8276535),
+      ]
+    case .medium:
+      modes = [
+        (7, -2, 0.5166097, 1.1967224),
+        (1, -4, 0.4962086, 2.7023440),
+        (4, -6, 0.4684189, -2.1046455),
+        (5, -4, 0.4605572, 2.2711466),
+        (2, -8, 0.3466352, -1.2385333),
+        (3, -2, 0.3436416, 0.0440235),
+        (0, 6, 0.3111726, 1.2345591),
+        (7, -4, 0.2102278, 1.8842378),
+        (1, -6, 0.2050022, -2.8698923),
+        (3, -6, 0.1047463, -2.6594197),
+        (6, -8, 0.0861787, -0.4127816),
+        (3, -4, 0.0589622, 2.8282528),
+      ]
+    case .large:
+      modes = [
+        (1, -2, 2.0464340, 0.3702302),
+        (3, -6, 1.8883288, -1.7784504),
+        (2, -2, 1.8064582, 1.2959189),
+        (3, -2, 0.8859319, 1.9225844),
+        (0, 2, 0.7354127, -1.5908866),
+      ]
+    }
+    let scale = amount / 100.0
+    let tau99 = 2.0 * Double.pi / 99.0
+    var tile = [Double](repeating: 0.0, count: 99 * 99)
+    for y in 0..<99 {
+      let row = y * 99
+      for x in 0..<99 {
+        var s = 0.0
+        for (ky, kx, amp, ph) in modes {
+          s += amp * cos(tau99 * Double(ky * y + kx * x) + ph)
+        }
+        tile[row + x] = s * scale
+      }
+    }
+    return renderDistort(surface) { x, y in
+      let dy = tile[(y % 99) * 99 + (x % 99)]
+      let dx = tile[((x + 37) % 99) * 99 + ((y + 62) % 99)]
+      return (Double(x) + dx, Double(y) + dy)
+    }
+  }
+
   /// Photoshop 27.2.0-calibrated Gaussian-weighted Radial Blur (Zoom mode).
   public static func radialBlurZoom(
     _ surface: Surface,

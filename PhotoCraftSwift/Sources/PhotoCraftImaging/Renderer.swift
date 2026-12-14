@@ -1029,6 +1029,11 @@ public enum Renderer {
         layer.shape != nil, mask == nil, layer.clipped != true, layer.style == nil, layer.blendMode == .normal {
         Int((layer.opacity * 255).rounded())
       } else { nil }
+      let usePhotoshopTextGamma: Bool = {
+        guard PhotoshopCalibrationRuntime.isCalibrated, d.depth == .u8, d.colorMode == .rgb,
+          layer.blendMode == .normal, case .text = layer.content else { return false }
+        return true
+      }()
       output = try (consume output).compositingPixels(in: area) { x, y, backdrop in
         var p = surface.pixel(x: x - ox, y: y - oy)
         if let mask {
@@ -1051,6 +1056,9 @@ public enum Renderer {
         }
         if let shapeOpacity {
           return compositeRGB8NormalShape(backdrop: backdrop, source: p, opacity: shapeOpacity)
+        }
+        if usePhotoshopTextGamma {
+          return compositePhotoshopTextGamma145(backdrop: backdrop, source: p, opacity: layer.opacity)
         }
         return compositePixel(layer.blendMode, backdrop: backdrop, source: p,
           opacity: layer.opacity, depth: d.depth, x: x, y: y, historicalSource13: historicalSource13)
@@ -1141,5 +1149,42 @@ public enum Renderer {
       }
     }
     return output
+  }
+
+  /// Photoshop 2026 (`27.2.0`) default Color Settings: "Blend Text Colors Using Gamma: 1.45".
+  /// Converts sRGB channel values to linear light, applies the 1/1.45 TRC blend space,
+  /// alpha-composites in that space, and converts back to linear light and sRGB.
+  static func compositePhotoshopTextGamma145(
+    backdrop: Pixel,
+    source: Pixel,
+    opacity: Float
+  ) -> Pixel {
+    let sa = Double(max(0, min(1, source.a * opacity)))
+    guard sa > 0 else { return backdrop }
+    let ba = Double(max(0, min(1, backdrop.a)))
+    let outA = sa + ba * (1.0 - sa)
+    guard outA > 0 else { return .clear }
+    if sa >= 1.0 {
+      return Pixel(source.r, source.g, source.b, 1.0)
+    }
+    @inline(__always) func s2l(_ u: Double) -> Double {
+      u <= 0.04045 ? u / 12.92 : pow((u + 0.055) / 1.055, 2.4)
+    }
+    @inline(__always) func l2s(_ u: Double) -> Double {
+      u <= 0.0031308 ? u * 12.92 : 1.055 * pow(max(0.0, u), 1.0 / 2.4) - 0.055
+    }
+    @inline(__always) func blendChannel(_ bg: Float, _ fg: Float) -> Float {
+      let cb = pow(s2l(Double(max(0, min(1, bg)))), 1.0 / 1.45)
+      let cf = pow(s2l(Double(max(0, min(1, fg)))), 1.0 / 1.45)
+      let mix = (cf * sa + cb * ba * (1.0 - sa)) / outA
+      let out = l2s(pow(max(0.0, mix), 1.45))
+      return Float(max(0.0, min(1.0, out)))
+    }
+    return Pixel(
+      blendChannel(backdrop.r, source.r),
+      blendChannel(backdrop.g, source.g),
+      blendChannel(backdrop.b, source.b),
+      Float(max(0.0, min(1.0, outA)))
+    )
   }
 }

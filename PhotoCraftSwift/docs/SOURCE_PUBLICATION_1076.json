@@ -1,0 +1,75 @@
+{
+  "build": 1076,
+  "baseSourceBuild": 1075,
+  "base": "4c9ca70edbdb6e029ae753ef2ab3bf10d7d8f03b",
+  "status": "published",
+  "revision": "verified",
+  "branch": "main",
+  "stepsCompleted": [
+    1076
+  ],
+  "workingSourceAndTestSHA256": {
+    "PhotoCraftSwift/Sources/PhotoCraftCore/ArtisticGalleryEngine.swift": "8946093ffb84c838a950b3390bfaa8766ba66b9592c675f8c2a219b6ebd615bb",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/DistortionEngine.swift": "e2ad86033853627f42b9244b0e058f6c268d87820dd7d77679efc48919e857e4",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/PhotoshopCalibratedEngine.swift": "8002ae46f0f80fb6edff1541c289c0f858e3b6238581449444cd16c269b710ae",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/PhotoshopCalibratedWave8.swift": "5eaff3f498db12bd2570dbfd75108aeda194f98ef85227f4f6c1df076dbc3941",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/PhotoshopCalibrationRuntime.swift": "ad32e93134e60e02e5e70dc0808a6dafc5342cbddfadc3f0aaea7e7d4b53b6a4",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/PSDText.swift": "fd1c44081adc8a83921de56e213158570bc4856c0818665dbb75106abf49a6d8",
+    "PhotoCraftSwift/Sources/PhotoCraftImaging/Renderer.swift": "996edbfd15a68f4648229342d17ddde613faf036c0e47a78d0293291b0612e0c",
+    "PhotoCraftSwift/Tests/PhotoCraftAppTests/AutomationTests.swift": "2fbe2d73ccf5c40145c45b41ad593834f690ef915f93aff8d7b9031997fab249",
+    "PhotoCraftSwift/Tests/PhotoCraftCoreTests/Phase2PhotoshopOracleTests.swift": "3da0bdb3496df712a97b068854bfc3a7f466f9c4473d55b97e66ffbe540f413d",
+    "PhotoCraftSwift/Tests/PhotoCraftImagingTests/NativeTextTests.swift": "1c31b70b558e9b86d4686cffe26340bd762ffff144c7646789207e6d75b6a1fd",
+    "PhotoCraftSwift/scripts/Info.plist": "8515ac020e2ca81c90d42fefbc06a7e7c724f1e94d4eff5e9f04e262a33853f9"
+  },
+  "qualification": {
+    "appleSiliconFull": {
+      "expected": 6677,
+      "counts": {
+        "passed": 6661,
+        "failed": 0,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [],
+      "interrupted": {},
+      "comparisonTo1075": {
+        "priorCounts": {
+          "passed": 6659,
+          "failed": 0,
+          "skipped": 16
+        },
+        "currentCounts": {
+          "passed": 6661,
+          "failed": 0,
+          "skipped": 16
+        },
+        "newTestsAdded": 2,
+        "newFailures": [],
+        "missingCases": []
+      }
+    }
+  },
+  "developmentProgress": {
+    "elapsed": "30d 13h 15m 00s",
+    "estimatedPhotoshop2026DesktopParityPercent": 99
+  },
+  "preview": {
+    "build": 1076,
+    "binaryBytes": 142824736,
+    "binarySHA256": "806e1e4cb41e41d39f89eceedb30b8c19dc42b11a8d3bbb635ff34158d778918",
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 104202887,
+    "archiveSHA256": "39a2bd4f24537e784a82ae78e0b6279aa30d18a35212ba93b16b1984b807ea3a",
+    "verifiedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "macOSMinimum": "14.0",
+    "signing": "ad hoc",
+    "offscreenLaunch": {
+      "arm64": "9e213b4eb68bd31059da00471de0863753bc375424ce1bda0748612439469111",
+      "x86_64": "fd480ec3bd95199cfb19063a7dc2850ac95e8bb08c9037d1e24966f94666c178"
+    }
+  }
+}

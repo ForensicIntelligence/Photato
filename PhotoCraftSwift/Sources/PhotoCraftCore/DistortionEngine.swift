@@ -147,6 +147,7 @@ public enum DistortionEngine {
       case .polarCoordinates: return PhotoshopCalibratedEngine.polarCoordinates(source, mode: settings.polarMode)
       case .shear: return PhotoshopCalibratedEngine.shear(source, points: settings.points, edge: settings.edge)
       case .zigzag: return PhotoshopCalibratedEngine.zigzag(source, amount: settings.amount, ridges: settings.ridges, style: settings.zigzagStyle)
+      case .ripple: return PhotoshopCalibratedEngine.ripple(source, amount: settings.amount, size: settings.rippleSize)
       default: break
       }
     }

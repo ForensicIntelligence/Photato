@@ -160,4 +160,44 @@ final class NativeTextTests: XCTestCase {
     text = sample(); text.typography?.kind = .paragraph; text.layoutWidth = 32768; text.layoutHeight = 32768
     XCTAssertThrowsError(try NativeTextLayout.metrics(text, dpi: 72))
   }
+
+  /// Build 1076 — Photoshop 27.2.0 default "Blend Text Colors Using Gamma: 1.45" (`sRGB^(1/1.45)`)
+  /// and calibrated PSD `TySh` raster cache preservation (`type_helvetica_24_{none,sharp,smooth}_rgb8`
+  /// all 100.000% bit-exact, 0 diffs).
+  func testBuild1076PhotoshopTextGamma145BlendAndPSDCache() throws {
+    let bg = Pixel(240.0 / 255, 240.0 / 255, 240.0 / 255, 1)
+    let fgRGB: Float = 20.0 / 255
+    // Verified live Adobe Photoshop 27.2.0 (sharp 16-level & smooth 17-level) text blend table:
+    let expected: [(Int, Int)] = [
+      (16, 231), (17, 230), (32, 221), (34, 220), (64, 201), (68, 198),
+      (128, 156), (136, 150), (191, 103), (204, 90), (238, 49), (239, 48), (255, 20),
+    ]
+    for (alphaU8, expectedU8) in expected {
+      let fg = Pixel(fgRGB, fgRGB, fgRGB, Float(alphaU8) / 255)
+      let blended = Renderer.compositePhotoshopTextGamma145(backdrop: bg, source: fg, opacity: 1)
+      let gotU8 = Int((blended.r * 255).rounded())
+      XCTAssertEqual(gotU8, expectedU8, "Gamma 1.45 text blend mismatch at alpha=\(alphaU8)")
+    }
+
+    // Calibrated PSD read preserves pristine raster cache while legacy mode keeps live layout
+    var doc = try CraftDocument(width: 64, height: 64, depth: .u8, name: "TypeGamma1076")
+    doc.layers[0].content = .raster(try Surface(width: 64, height: 64, depth: .u8, fill: bg))
+    let txt = TextContent(text: "Hi", fontName: "Helvetica", size: 24, color: Pixel(fgRGB, fgRGB, fgRGB, 1))
+      .promoted(dpi: 72)
+    var tl = Layer(name: "Hi", content: .text(txt))
+    tl.x = 10; tl.y = 20
+    doc.layers.append(tl); doc.activeLayerID = tl.id
+    let psdData = try PSDCodec.writeRasterLayers(doc, format: .psd)
+
+    let legacyDoc = try PSDCodec.read(psdData)
+    XCTAssertNil(legacyDoc.layers.last?.typeContent?.importedAppearance)
+
+    try PhotoshopCalibrationRuntime.withMode(.photoshop2026Calibrated) {
+      let calDoc = try PSDCodec.read(psdData)
+      XCTAssertNotNil(calDoc.layers.last?.typeContent?.importedAppearance?.pixels)
+      let comp = try Renderer.composite(calDoc)
+      XCTAssertEqual(comp.width, 64)
+      XCTAssertEqual(comp.height, 64)
+    }
+  }
 }

@@ -51,6 +51,19 @@ public enum ArtisticGalleryEngine {
           darkness: Int(only.get("darkness").rounded()),
           foreground: only.foreground,
           background: only.background)
+      case .plasticWrap:
+        return PhotoshopCalibratedEngine.plasticWrap(
+          source,
+          highlightStrength: Int(only.get("highlightStrength").rounded()),
+          detail: Int(only.get("detail").rounded()),
+          smoothness: Int(only.get("smoothness").rounded()))
+      case .stamp:
+        return PhotoshopCalibratedEngine.stamp(
+          source,
+          lightDarkBalance: Int(only.get("lightDarkBalance").rounded()),
+          smoothness: Int(only.get("smoothness").rounded()),
+          foreground: only.foreground,
+          background: only.background)
       default:
         break
       }
