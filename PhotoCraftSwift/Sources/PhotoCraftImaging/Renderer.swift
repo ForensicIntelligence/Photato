@@ -115,6 +115,13 @@ public enum Renderer {
       return blend.legacySource13Composite(backdrop: backdrop, source: source, opacity: opacity, x: x, y: y)
     }
     if depth == .f32 {
+      if PhotoshopCalibrationRuntime.isCalibrated && blend != .normal && blend != .dissolve {
+        return SRGBTransfer.encoded(
+          Phase2CompositingEngine.blendPixel(
+            backdrop: SRGBTransfer.linear(backdrop),
+            source: SRGBTransfer.linear(source),
+            opacity: opacity, mode: blend, linearHDR: true))
+      }
       return SRGBTransfer.encoded(
         blend.composite(
           backdrop: SRGBTransfer.linear(backdrop),
@@ -363,6 +370,10 @@ public enum Renderer {
     }
     if historicalSource13 {
       return blend.legacySource13Composite(backdrop: backdrop, source: source, opacity: opacity, x: x, y: y)
+    }
+    if PhotoshopCalibrationRuntime.isCalibrated && blend != .normal && blend != .dissolve {
+      return Phase2CompositingEngine.blendPixel(
+        backdrop: backdrop, source: source, opacity: opacity, mode: blend, linearHDR: true)
     }
     return blend.composite(backdrop: backdrop, source: source, opacity: opacity, x: x, y: y)
   }

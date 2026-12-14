@@ -23,6 +23,7 @@ extension EditorStore {
   }
   func applyCanvasEdges(_ operation:CanvasEdgeOperation){
     guard canUseCanvasEdges(operation) else{return}
+    preserveCurrentZoom()
     let prepare=canvasEdgePreparation,background=backgroundColor
     performGeometry(label:operation.label,prepare:{try prepare($0,operation,background)})
   }

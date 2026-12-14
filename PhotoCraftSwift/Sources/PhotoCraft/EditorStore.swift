@@ -1458,6 +1458,7 @@ struct CanvasRenderRequest: Sendable {
   func cropToSelection() {
     if cropDraft != nil { commitCrop(); return }
     if let r = document.selection {
+      preserveCurrentZoom()
       let request = CropRequest(x:r.x,y:r.y,width:r.width,height:r.height)
       performGeometry(label:"Crop",prepare:{ document in .cropDocument(try CropPreparation.prepare(request,document:document)) })
     } else {

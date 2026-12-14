@@ -592,8 +592,8 @@ import SwiftUI
   }
   @objc func rotateCanvas(_ sender: NSMenuItem) {
     guard CanvasTurn.allCases.indices.contains(sender.tag) else { return }
+    store?.preserveCurrentZoom()
     store?.performGeometry(.rotateCanvas(CanvasTurn.allCases[sender.tag]))
-    store?.fit()
   }
   @objc func newFile() {
     let fallbackName = controller.nextUntitledName

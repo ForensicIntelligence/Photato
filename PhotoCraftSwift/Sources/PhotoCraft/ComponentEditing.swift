@@ -99,9 +99,15 @@ extension EditorStore {
   }
 
   func executeCompositePreparedEdit(_ prepared: PreparedEdit, allowAuxiliary: Bool = false, allowModeComponents: Bool = false, allowChannelArithmetic: Bool = false, allowLinkedSmartObject: Bool = false) throws {
+    let priorWidth = document.width, priorHeight = document.height
+    let priorZoom = zoom == 0 ? effectiveZoom : zoom
     try publishCompositePreparedEdit(prepared, allowAuxiliary: allowAuxiliary,
       allowModeComponents: allowModeComponents, allowChannelArithmetic: allowChannelArithmetic,
       allowLinkedSmartObject: allowLinkedSmartObject)
+    if zoom == 0 && (document.width != priorWidth || document.height != priorHeight) {
+      zoom = priorZoom
+      measuredZoom = priorZoom
+    }
     if let filter = prepared.filterRecallValue { filterRecall.remember(filter) }
   }
 

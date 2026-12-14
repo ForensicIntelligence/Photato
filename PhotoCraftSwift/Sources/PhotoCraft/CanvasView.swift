@@ -636,10 +636,17 @@ struct CanvasHost: NSViewRepresentable {
       preview.draw(in: c); c.restoreGState()
     } else if let image = store.image {
       c.saveGState()
-      c.translateBy(x: r.minX, y: r.maxY)
+      let drawSize: CGSize
+      if store.document.width <= Surface.maximumDensePixels / max(1, store.document.height),
+        image.width != store.document.width || image.height != store.document.height {
+        drawSize = CGSize(width: CGFloat(image.width) * scale, height: CGFloat(image.height) * scale)
+      } else {
+        drawSize = r.size
+      }
+      c.translateBy(x: r.minX, y: r.minY + drawSize.height)
       c.scaleBy(x: 1, y: -1)
       c.interpolationQuality = (store.pixelArtPreview || viewport.resolvedZoom >= 1) ? .none : .high
-      c.draw(image, in: CGRect(origin: .zero, size: r.size))
+      c.draw(image, in: CGRect(origin: .zero, size: drawSize))
       c.restoreGState()
     }
     if let maskImage = store.transformDraft?.pixelMask == true ? store.selectionTransform?.pixelPreview?.maskImage:(store.tool == .selectionBrush ? store.selectionOverlayImage:store.displayedMaskImage) {

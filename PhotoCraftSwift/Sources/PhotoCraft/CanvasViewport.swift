@@ -125,6 +125,13 @@ extension EditorStore {
     if priorScale != min(1, effectiveZoom) || (priorSize != size && document.width * document.height > Surface.maximumDensePixels) { render() }
     selectionTransform?.setTransformViewport(transformViewportRequest)
   }
+  func preserveCurrentZoom() {
+    if zoom == 0 {
+      let resolved = effectiveZoom
+      zoom = resolved
+      measuredZoom = resolved
+    }
+  }
   func setZoom(_ value: Double, anchoredAt point: CGPoint? = nil, center: Bool = false,
     resizeFloatingWindow: Bool = true
   ) {

@@ -221,4 +221,46 @@ final class SelectionInteractionTests: XCTestCase {
     _=await s.requestHistory(redo:false).value; XCTAssertEqual(s.effectiveZoom,oldZoom)
   }
 
+  @MainActor func testCanvasAndGeometryDimensionChangesNeverUnilaterallyZoom() async throws {
+    let (s,c,w) = try await fixture(); defer { close(s,c,w) }
+    s.setZoom(1.25, center: true); s.pan = .init(width: 19, height: -13)
+    let zoom = s.effectiveZoom, pan = s.pan
+
+    // Image Size
+    s.applyGeometrySheetCommand(.imageSize(160, 120, 72, .bicubic)); await settle(s)
+    XCTAssertEqual(s.document.width, 160); XCTAssertEqual(s.document.height, 120)
+    XCTAssertEqual(s.effectiveZoom, zoom); XCTAssertEqual(s.pan, pan)
+
+    // Crop Tool (expand/shrink canvas)
+    try s.session.execute(.selection(nil))
+    s.beginCrop()
+    var crop = try XCTUnwrap(s.cropDraft)
+    crop.frame.scaleX = 75; crop.frame.scaleY = 75
+    s.updateCrop(crop)
+    await s.cropTask?.value
+    XCTAssertTrue(s.commitCrop()); await settle(s)
+    XCTAssertEqual(s.document.width, 120); XCTAssertEqual(s.document.height, 90)
+    XCTAssertEqual(s.effectiveZoom, zoom); XCTAssertEqual(s.pan, pan)
+
+    // Fit Image
+    s.beginFitImage()
+    let fitDraft = try XCTUnwrap(s.fitImageDraft)
+    fitDraft.width = "80"; fitDraft.height = "80"
+    s.commitFitImage(fitDraft); await settle(s)
+    XCTAssertEqual(s.document.width, 80); XCTAssertEqual(s.document.height, 60)
+    XCTAssertEqual(s.effectiveZoom, zoom); XCTAssertEqual(s.pan, pan)
+
+    // Rotate Canvas 90 CW
+    s.preserveCurrentZoom()
+    s.performGeometry(.rotateCanvas(.clockwise)); await settle(s)
+    XCTAssertEqual(s.document.width, 60); XCTAssertEqual(s.document.height, 80)
+    XCTAssertEqual(s.effectiveZoom, zoom); XCTAssertEqual(s.pan, pan)
+
+    // Trim / Reveal All with unresolved zoom == 0 resolves once to pre-edit zoom
+    s.zoom = 0
+    let unresolvedZoom = s.effectiveZoom
+    s.applyCanvasEdges(.revealAll); await settle(s)
+    XCTAssertEqual(s.effectiveZoom, unresolvedZoom)
+  }
+
 }

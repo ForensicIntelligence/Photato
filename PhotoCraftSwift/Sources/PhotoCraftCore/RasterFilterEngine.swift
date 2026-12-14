@@ -63,12 +63,14 @@ public enum RasterFilterEngine {
     if PhotoshopCalibrationRuntime.isCalibrated,
       document.colorMode == .rgb, document.inkMode == nil, document.restrictedMode == nil,
       document.depth == .u8 || document.depth == .u16,
-      [.gaussianBlur, .unsharpMask, .highPass, .motionBlur].contains(filter.kind)
+      [.gaussianBlur, .boxBlur, .unsharpMask, .highPass, .motionBlur].contains(filter.kind)
     {
       let calibrated: Surface
       switch filter.kind {
       case .gaussianBlur:
         calibrated = try PhotoshopCalibratedEngine.gaussianBlur(source, radius: filter.radius)
+      case .boxBlur:
+        calibrated = PhotoshopCalibratedEngine.boxBlur(source, radius: Int(filter.radius.rounded()))
       case .unsharpMask:
         calibrated = try PhotoshopCalibratedEngine.unsharpMask(
           source, amount: filter.amount, radius: filter.radius, threshold: Int(filter.threshold.rounded()))

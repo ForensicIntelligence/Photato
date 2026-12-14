@@ -69,6 +69,6 @@ extension EditorStore {
   }
   @discardableResult func commitCrop() -> Bool {
     guard let draft = cropDraft,cropReadyDraft == draft,let edit = cropPrepared else { return false }
-    cancelCrop();performGeometry(.cropDocument(edit),onSuccess:{ [weak self] in self?.fit() });return true
+    preserveCurrentZoom();cancelCrop();performGeometry(.cropDocument(edit));return true
   }
 }

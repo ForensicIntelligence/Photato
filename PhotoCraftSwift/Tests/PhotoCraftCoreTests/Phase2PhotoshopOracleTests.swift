@@ -1101,7 +1101,7 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
   func testBuild1070CalibratedRuntimeRoutingForFiltersAdjustmentsAndSmartFilters() throws {
     XCTAssertEqual(PhotoshopCalibrationRuntime.defaultMode, .legacyCompatible)
     XCTAssertEqual(PhotoshopCalibrationRuntime.effectiveMode, .legacyCompatible)
-    XCTAssertEqual(PhotoshopCalibrationRuntime.calibratedSurfaces.count, 65)
+    XCTAssertEqual(PhotoshopCalibrationRuntime.calibratedSurfaces.count, 69)
 
     func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
       Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
@@ -1923,5 +1923,98 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
       }
       XCTAssertEqual(rgb8(sfOut, 8, 8), [96, 96, 96])
     }
+  }
+
+  /// Build 1078 — Wave 10b & Wave 11 live Photoshop 27.2.0 calibrations:
+  /// Soft Light RGB16 (+16383 bias), Selection Feather (`featherBoxWidths` r=1...5 bit-exact),
+  /// Targeted RGB8 Hue/Saturation (Reds bit-exact), RGB16 Hue/Saturation (4096-sector H + 8.8 S),
+  /// RGB16 Black & White (12-bit fixed-point), RGB16 Selective Color (4096-quantized inB15),
+  /// RGB16 Box Blur (2D integer), RGB8 Levels Hermite toe, and HDR32 unclamped Linear Dodge.
+  func testBuild1078Wave10bAndWave11Calibrations() throws {
+    func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
+      Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
+    }
+    func px15(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
+      Pixel(
+        NormalLayerComposite.normalized(r, depth: .u16),
+        NormalLayerComposite.normalized(g, depth: .u16),
+        NormalLayerComposite.normalized(b, depth: .u16), 1)
+    }
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+    func rgb15(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [
+        NormalLayerComposite.working(p.r, depth: .u16),
+        NormalLayerComposite.working(p.g, depth: .u16),
+        NormalLayerComposite.working(p.b, depth: .u16),
+      ]
+    }
+
+    // 1. Feather box widths match live PS 27.2.0 bit-exact schedules for r=3, 4, 5
+    XCTAssertEqual(PhotoshopCalibratedEngine.featherBoxWidths(radius: 3.0), [7, 5, 5, 3])
+    XCTAssertEqual(PhotoshopCalibratedEngine.featherBoxWidths(radius: 4.0), [9, 7, 7, 3, 3])
+    XCTAssertEqual(PhotoshopCalibratedEngine.featherBoxWidths(radius: 5.0), [11, 9, 9, 3, 3])
+
+    try PhotoshopCalibrationRuntime.withMode(.photoshop2026Calibrated) {
+      var d = try CraftDocument(width: 64, height: 64, depth: .u8)
+      d.selection = IntRect(x: 16, y: 16, width: 32, height: 32)
+      let feathered = try d.coverageSelection()!.feathered(radius: 3.0)
+      XCTAssertEqual(feathered.byte(at: 16 * 64 + 16), 81)
+      XCTAssertEqual(feathered.byte(at: 15 * 64 + 15), 48)
+      XCTAssertEqual(feathered.byte(at: 32 * 64 + 32), 255)
+    }
+
+    // 2. Targeted RGB8 Hue/Saturation (Reds +30, +25, -10) -> bit-exact vs PS 27.2.0
+    var redsIn = try Surface(width: 2, height: 1, depth: .u8, fill: px8(240, 60, 40))
+    redsIn.setPixel(x: 1, y: 0, px8(216, 144, 51))
+    var hsReds = HueSaturationAdjustment()
+    hsReds.ranges[0].values = HueSaturationValues(hue: 30, saturation: 25, lightness: -10)
+    let redsOut = try PhotoshopCalibratedEngine.hueSaturation(redsIn, hsReds)
+    XCTAssertEqual(rgb8(redsOut, 0, 0), [249, 154, 10])
+    XCTAssertEqual(rgb8(redsOut, 1, 0), [219, 174, 41])
+
+    // 3. RGB16 Hue/Saturation (H=+25 only and S=+20 only -> bit-exact vs PS 27.2.0)
+    let hs16In = try Surface(width: 1, height: 1, depth: .u16, fill: px15(30_880, 7_750, 5_180))
+    var hs16H = HueSaturationAdjustment(); hs16H.master = HueSaturationValues(hue: 25, saturation: 0, lightness: 0)
+    XCTAssertEqual(rgb15(try PhotoshopCalibratedEngine.hueSaturation(hs16In, hs16H), 0, 0), [30_880, 18_457, 5_180])
+    var hs16S = HueSaturationAdjustment(); hs16S.master = HueSaturationValues(hue: 0, saturation: 20, lightness: 0)
+    XCTAssertEqual(rgb15(try PhotoshopCalibratedEngine.hueSaturation(hs16In, hs16S), 0, 0), [32_768, 6_242, 3_292])
+
+    // 4. RGB16 Black & White (12-bit fixed-point weights -> bit-exact vs PS 27.2.0)
+    var bw16 = ClassicAdjustment(.blackWhite)
+    bw16.weights = [40, 60, 40, 60, 20, 80]
+    let bw16Out = try PhotoshopCalibratedEngine.blackAndWhite(hs16In, bw16)
+    XCTAssertEqual(rgb15(bw16Out, 0, 0), [15_971, 15_971, 15_971])
+
+    // 5. RGB16 Selective Color (Reds C-30, M+20, Y+40, K-10 relative -> bit-exact vs PS 27.2.0)
+    var sc16 = ClassicAdjustment(.selectiveColor)
+    sc16.relative = true
+    sc16.adjustments[0] = [-30, 20, 40, -10]
+    let sc16Out = try PhotoshopCalibratedEngine.selectiveColor(hs16In, sc16)
+    XCTAssertEqual(rgb15(sc16Out, 0, 0), [31_371, 6_329, 1_524])
+
+    // 6. RGB16 Box Blur r=3 (2D integer average -> bit-exact vs PS 27.2.0)
+    var bbIn = try Surface(width: 9, height: 9, depth: .u16, fill: px15(0, 0, 0))
+    bbIn.setPixel(x: 4, y: 4, px15(32_768, 32_768, 32_768))
+    let bbOut = PhotoshopCalibratedEngine.boxBlur(bbIn, radius: 3)
+    XCTAssertEqual(rgb15(bbOut, 4, 4), [669, 669, 669]) // (32768 + 24) / 49 = 669
+
+    // 7. RGB8 Levels Hermite toe at gamma=1.25 (inB=20, inW=230, outB=10, outW=245 -> v=22 maps to 15)
+    let lvIn = try Surface(width: 1, height: 1, depth: .u8, fill: px8(22, 22, 22))
+    var lvAdj = LevelsAdjustment()
+    lvAdj.rgb = LevelsChannel(inputBlack: 20, inputWhite: 230, gamma: 1.25, outputBlack: 10, outputWhite: 245)
+    XCTAssertEqual(rgb8(try PhotoshopCalibratedEngine.levels(lvIn, lvAdj), 0, 0), [15, 15, 15])
+
+    // 8. HDR32 unclamped Linear Dodge (Add)
+    let hdrAdd = Phase2CompositingEngine.blendPixel(
+      backdrop: Pixel(0.8, 0.4, 0.2, 1),
+      source: Pixel(0.6, 0.7, 0.1, 1),
+      opacity: 1, mode: .linearDodge, linearHDR: true)
+    XCTAssertEqual(hdrAdd.r, 1.4, accuracy: 1e-6)
+    XCTAssertEqual(hdrAdd.g, 1.1, accuracy: 1e-6)
+    XCTAssertEqual(hdrAdd.b, 0.3, accuracy: 1e-6)
   }
 }

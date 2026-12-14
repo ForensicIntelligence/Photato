@@ -646,15 +646,16 @@ public enum Phase2CompositingEngine {
         }
       } else {
         let df = Double(d) / Double(m)
-        let dark = (d * d + half) / m
+        let roundBias = half - 1
+        let dark = (d * d + roundBias) / m
         let dd = df <= 0.25 ? ((16.0 * df - 12.0) * df + 4.0) * df : sqrt(df)
         let light = Int(floor(dd * Double(m) + 0.5))
         if s < mid {
           let w = 2 * s
-          return (dark * (m - w) + d * w + half) / m
+          return (dark * (m - w) + d * w + roundBias) / m
         } else {
           let w = 2 * (s - mid)
-          return (d * (m - w) + light * w + half) / m
+          return (d * (m - w) + light * w + roundBias) / m
         }
       }
     default: return s

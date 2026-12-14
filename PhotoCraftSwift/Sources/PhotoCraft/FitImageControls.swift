@@ -44,9 +44,10 @@ extension EditorStore {
         throw CraftError.invalid("The document changed. Cancel and reopen Fit Image.")
       }
       let options = try draft.options()
+      preserveCurrentZoom()
       geometrySheet = nil
       performGeometry(label: "Fit Image", allowAuxiliary: true,
-        prepare: { _ in .fitImage(options) }, onSuccess: { self.fit() })
+        prepare: { _ in .fitImage(options) })
     } catch { draft.error = error.localizedDescription }
   }
 }

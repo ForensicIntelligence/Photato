@@ -292,7 +292,7 @@ public struct SelectionMask: Equatable, Sendable, Codable {
     }
     if PhotoshopCalibrationRuntime.isCalibrated, radius > 0, bounds != nil, paged == nil {
       let cov = try coverageSurface()
-      let blurred = try PhotoshopCalibratedEngine.gaussianBlur(cov, radius: radius)
+      let blurred = try PhotoshopCalibratedEngine.featherMask(cov, radius: radius)
       return try Self(coverage: blurred)
     }
     if let paged {return try Self(paged:paged.feathered(radius:radius))}

@@ -380,11 +380,9 @@ struct GeometrySheet: View {
 
 @MainActor extension EditorStore {
   func applyGeometrySheetCommand(_ command: Command) {
-    // Canvas dimensions change the workspace extent, not the user's magnification.
-    if case .canvasSize = command, zoom == 0 { zoom = effectiveZoom }
+    // Canvas and image geometry changes update document dimensions, not the user's magnification.
+    preserveCurrentZoom()
     geometrySheet = nil
     performGeometry(command)
-    if case .canvasSize = command { return }
-    fit()
   }
 }

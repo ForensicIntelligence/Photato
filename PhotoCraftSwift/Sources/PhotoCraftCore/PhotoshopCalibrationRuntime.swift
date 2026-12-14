@@ -133,6 +133,10 @@ public enum PhotoshopCalibrationRuntime {
     "selections.feather",
     "selections.expandContract",
     "selections.border",
+    "filters.boxBlur",
+    "compositing.hdr32LinearDodge",
+    "compositing.rgb16MasksAndGroups",
+    "compositing.adjustmentLayerBlending",
   ]
 }
 
@@ -145,9 +149,8 @@ extension PhotoshopCalibratedEngine {
     case .levels, .curves, .gradientMap, .colorBalance:
       return true
     case .hueSaturation:
-      return depth == .u8
+      return true
     case .classic(let settings):
-      guard depth == .u8 else { return false }
       switch settings.kind {
       case .vibrance, .blackWhite, .photoFilter, .channelMixer, .selectiveColor:
         return true

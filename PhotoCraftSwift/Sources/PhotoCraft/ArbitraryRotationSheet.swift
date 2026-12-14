@@ -53,9 +53,10 @@ struct ArbitraryRotationSheet: View {
       }
       guard let request else { throw CraftError.invalid("Enter an angle in degrees.") }
       _ = try request.plan(width: source.width, height: source.height)
+      store.preserveCurrentZoom()
       store.geometrySheet = nil
       store.performGeometry(label: "Image Rotation", allowAuxiliary: true,
-        prepare: { _ in .rotateCanvasAngle(request) }, onSuccess: { store.fit() })
+        prepare: { _ in .rotateCanvasAngle(request) })
     } catch {
       self.error = error.localizedDescription
       angleFocused = true

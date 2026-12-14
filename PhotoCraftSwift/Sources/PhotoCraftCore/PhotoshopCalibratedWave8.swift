@@ -10,7 +10,7 @@ extension PhotoshopCalibratedEngine {
   private static func w8U8To15(_ v8: Int) -> Int { (v8 * 32_768 + 127) / 255 }
   private static func w815ToU8(_ v15: Int) -> Int { min(255, max(0, (v15 * 255 + 16_384) >> 15)) }
 
-  private static func w8BuildGradientLUT15(_ def: GradientDefinition) -> [(Int, Int, Int)] {
+  private static func w8BuildGradientLUT15(_ def: GradientDefinition, floorQuant: Bool = false) -> [(Int, Int, Int)] {
     struct Stop {
       let position: Int
       let midpoint: Int
@@ -61,9 +61,10 @@ extension PhotoshopCalibratedEngine {
             return max(min(x, y), min(max(x, y), value))
           }
         }
+        let qBias = floorQuant ? 0.0 : 128.0
         func quant15(_ value: Double) -> Int {
           let bucket = max(0, min(256, Int(floor((value + 16_384.0) / 32_768.0))))
-          return max(0, min(32_768, Int(floor((value + Double(128 * bucket) + 128.0) / 256.0))))
+          return max(0, min(32_768, Int(floor((value + Double(128 * bucket) + qBias) / 256.0))))
         }
         r = quant15(values[0]); g = quant15(values[1]); b = quant15(values[2])
       }
@@ -81,7 +82,7 @@ extension PhotoshopCalibratedEngine {
   ) -> Surface {
     let w = surface.width, h = surface.height
     guard w > 0, h > 0 else { return surface }
-    let lut = w8BuildGradientLUT15(gradient)
+    let lut = w8BuildGradientLUT15(gradient, floorQuant: surface.depth == .u16)
     var out = surface
     if surface.depth == .u8 {
       for y in 0..<h {
@@ -90,7 +91,7 @@ extension PhotoshopCalibratedEngine {
           let r8 = Int((w8Unit(p.r) * 255).rounded())
           let g8 = Int((w8Unit(p.g) * 255).rounded())
           let b8 = Int((w8Unit(p.b) * 255).rounded())
-          let l15 = (w8U8To15(r8) * 30 + w8U8To15(g8) * 59 + w8U8To15(b8) * 11 + 50) / 100
+          let l15 = ((r8 * 30 + g8 * 59 + b8 * 11) * 32_768 + 12_750) / 25_500
           var idx = min(4096, max(0, (l15 * 4096 + 16_384) >> 15))
           if reverse { idx = 4096 - idx }
           let c = lut[idx]
@@ -110,8 +111,7 @@ extension PhotoshopCalibratedEngine {
           let r15 = NormalLayerComposite.working(p.r, depth: .u16)
           let g15 = NormalLayerComposite.working(p.g, depth: .u16)
           let b15 = NormalLayerComposite.working(p.b, depth: .u16)
-          let l15 = (r15 * 30 + g15 * 59 + b15 * 11 + 50) / 100
-          var idx = min(4096, max(0, (l15 * 4096 + 16_384) >> 15))
+          var idx = min(4096, max(0, (r15 * 9_830 + g15 * 19_334 + b15 * 3_604 + 131_072) >> 18))
           if reverse { idx = 4096 - idx }
           let c = lut[idx]
           out.setPixel(

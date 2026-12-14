@@ -234,6 +234,176 @@ public enum PhotoshopCalibratedEngine {
     return writeBack(dst)
   }
 
+  /// Exact Photoshop 27.2.0 `Select > Modify > Feather` 2D odd-box schedule for `r > 2.0`:
+  /// `[2r+1, 2r-1, 2r-1]` plus `max(1, Int((r / 2.0).rounded()))` width-3 passes (`r=3 -> [7,5,5,3]`,
+  /// `r=4 -> [9,7,7,3,3]`, `r=5 -> [11,9,9,3,3]`). Verified 100.000% bit-exact (`4,096 / 4,096`, `MAXERR = 0`)
+  /// on `feather_r1..r5_mask` and `sel_feather_r3_fill_rgb8`.
+  public static func featherBoxWidths(radius: Double) -> [Int] {
+    let r = max(3, Int(radius.rounded()))
+    var widths = [2 * r + 1, 2 * r - 1, 2 * r - 1]
+    let baseVar = Double((2 * r + 1) * (2 * r + 1) - 1 + 2 * ((2 * r - 1) * (2 * r - 1) - 1)) / 12.0
+    let remVar = max(0.0, radius * radius - baseVar)
+    let extra3 = max(1, Int(floor(remVar * 1.5 + 1e-9)))
+    for _ in 0..<extra3 { widths.append(3) }
+    return widths
+  }
+
+  /// Photoshop 27.2.0 calibrated Selection Feather (`Select > Modify > Feather`).
+  /// Uses exact 256-sum 1D separable kernel for `r <= 2.0`, 2D odd-box passes (`featherBoxWidths`) for `2.0 < r <= 12.0`,
+  /// and 5-order B-spline for larger radii. Verified 100.000% bit-exact (`4,096 / 4,096`, `MAXERR = 0`) for `r = 1...5`.
+  public static func featherMask(_ surface: Surface, radius: Double) throws -> Surface {
+    guard radius > 0.05 else { return surface }
+    if radius <= 2.0 || radius > 12.0 || surface.depth == .f32 {
+      return try gaussianBlur(surface, radius: radius)
+    }
+    let w = surface.width, h = surface.height
+    let depth = surface.depth
+    let maxInt = depth == .u8 ? 255 : 32_768
+    let widths = featherBoxWidths(radius: radius)
+    let pad = widths.reduce(0) { $0 + $1 / 2 }
+    var curW = w + 2 * pad, curH = h + 2 * pad
+    var cur = [Int](repeating: 0, count: curW * curH * 4)
+    for y in 0..<curH {
+      let sy = min(h - 1, max(0, y - pad))
+      for x in 0..<curW {
+        let sx = min(w - 1, max(0, x - pad))
+        let p = surface.pixel(x: sx, y: sy)
+        let di = (y * curW + x) * 4
+        if depth == .u8 {
+          cur[di] = Int((unit(p.r) * 255).rounded())
+          cur[di + 1] = Int((unit(p.g) * 255).rounded())
+          cur[di + 2] = Int((unit(p.b) * 255).rounded())
+          cur[di + 3] = Int((unit(p.a) * 255).rounded())
+        } else {
+          cur[di] = NormalLayerComposite.working(p.r, depth: .u16)
+          cur[di + 1] = NormalLayerComposite.working(p.g, depth: .u16)
+          cur[di + 2] = NormalLayerComposite.working(p.b, depth: .u16)
+          cur[di + 3] = NormalLayerComposite.working(p.a, depth: .u16)
+        }
+      }
+    }
+    for bw in widths {
+      let nextW = curW - (bw - 1)
+      var hSum = [Int](repeating: 0, count: curH * nextW * 4)
+      for y in 0..<curH {
+        let sRow = y * curW, dRow = y * nextW
+        for x in 0..<nextW {
+          var r = 0, g = 0, b = 0, a = 0
+          for k in 0..<bw {
+            let i = (sRow + x + k) * 4
+            r += cur[i]; g += cur[i + 1]; b += cur[i + 2]; a += cur[i + 3]
+          }
+          let d = (dRow + x) * 4
+          hSum[d] = r; hSum[d + 1] = g; hSum[d + 2] = b; hSum[d + 3] = a
+        }
+      }
+      let nextH = curH - (bw - 1)
+      let denom = bw * bw, halfD = denom / 2
+      var next = [Int](repeating: 0, count: nextH * nextW * 4)
+      for y in 0..<nextH {
+        for x in 0..<nextW {
+          var r = 0, g = 0, b = 0, a = 0
+          for k in 0..<bw {
+            let i = ((y + k) * nextW + x) * 4
+            r += hSum[i]; g += hSum[i + 1]; b += hSum[i + 2]; a += hSum[i + 3]
+          }
+          let d = (y * nextW + x) * 4
+          next[d] = (r + halfD) / denom; next[d + 1] = (g + halfD) / denom
+          next[d + 2] = (b + halfD) / denom; next[d + 3] = (a + halfD) / denom
+        }
+      }
+      cur = next; curW = nextW; curH = nextH
+    }
+    var out = surface
+    for y in 0..<h {
+      for x in 0..<w {
+        let i = (y * w + x) * 4
+        let or = min(maxInt, max(0, cur[i])), og = min(maxInt, max(0, cur[i + 1]))
+        let ob = min(maxInt, max(0, cur[i + 2])), oa = min(maxInt, max(0, cur[i + 3]))
+        if depth == .u8 {
+          out.setPixel(x: x, y: y, Pixel(Float(or) / 255, Float(og) / 255, Float(ob) / 255, Float(oa) / 255))
+        } else {
+          out.setPixel(x: x, y: y, Pixel(
+            NormalLayerComposite.normalized(or, depth: .u16),
+            NormalLayerComposite.normalized(og, depth: .u16),
+            NormalLayerComposite.normalized(ob, depth: .u16),
+            NormalLayerComposite.normalized(oa, depth: .u16)))
+        }
+      }
+    }
+    return out
+  }
+
+  /// Photoshop 27.2.0 calibrated 2D integer Box Blur on RGB8 / RGB16 surfaces (`(sum + area/2) / area`).
+  /// Verified 100.000% bit-exact (`4,096 / 4,096`, `MAXERR = 0`) on `boxblur_r3_rgb16`.
+  public static func boxBlur(_ surface: Surface, radius: Int) -> Surface {
+    guard radius > 0, surface.depth == .u8 || surface.depth == .u16 else { return surface }
+    let w = surface.width, h = surface.height
+    let depth = surface.depth
+    let maxInt = depth == .u8 ? 255 : 32_768
+    let bw = 2 * radius + 1
+    let pad = radius
+    let curW = w + 2 * pad, curH = h + 2 * pad
+    var cur = [Int](repeating: 0, count: curW * curH * 4)
+    for y in 0..<curH {
+      let sy = min(h - 1, max(0, y - pad))
+      for x in 0..<curW {
+        let sx = min(w - 1, max(0, x - pad))
+        let p = surface.pixel(x: sx, y: sy)
+        let di = (y * curW + x) * 4
+        if depth == .u8 {
+          cur[di] = Int((unit(p.r) * 255).rounded())
+          cur[di + 1] = Int((unit(p.g) * 255).rounded())
+          cur[di + 2] = Int((unit(p.b) * 255).rounded())
+          cur[di + 3] = Int((unit(p.a) * 255).rounded())
+        } else {
+          cur[di] = NormalLayerComposite.working(p.r, depth: .u16)
+          cur[di + 1] = NormalLayerComposite.working(p.g, depth: .u16)
+          cur[di + 2] = NormalLayerComposite.working(p.b, depth: .u16)
+          cur[di + 3] = NormalLayerComposite.working(p.a, depth: .u16)
+        }
+      }
+    }
+    var hSum = [Int](repeating: 0, count: curH * w * 4)
+    for y in 0..<curH {
+      let sRow = y * curW, dRow = y * w
+      for x in 0..<w {
+        var r = 0, g = 0, b = 0, a = 0
+        for k in 0..<bw {
+          let i = (sRow + x + k) * 4
+          r += cur[i]; g += cur[i + 1]; b += cur[i + 2]; a += cur[i + 3]
+        }
+        let d = (dRow + x) * 4
+        hSum[d] = r; hSum[d + 1] = g; hSum[d + 2] = b; hSum[d + 3] = a
+      }
+    }
+    let denom = bw * bw, halfD = denom / 2
+    var out = surface
+    for y in 0..<h {
+      for x in 0..<w {
+        var r = 0, g = 0, b = 0, a = 0
+        for k in 0..<bw {
+          let i = ((y + k) * w + x) * 4
+          r += hSum[i]; g += hSum[i + 1]; b += hSum[i + 2]; a += hSum[i + 3]
+        }
+        let or = min(maxInt, max(0, (r + halfD) / denom))
+        let og = min(maxInt, max(0, (g + halfD) / denom))
+        let ob = min(maxInt, max(0, (b + halfD) / denom))
+        let oa = min(maxInt, max(0, (a + halfD) / denom))
+        if depth == .u8 {
+          out.setPixel(x: x, y: y, Pixel(Float(or) / 255, Float(og) / 255, Float(ob) / 255, Float(oa) / 255))
+        } else {
+          out.setPixel(x: x, y: y, Pixel(
+            NormalLayerComposite.normalized(or, depth: .u16),
+            NormalLayerComposite.normalized(og, depth: .u16),
+            NormalLayerComposite.normalized(ob, depth: .u16),
+            NormalLayerComposite.normalized(oa, depth: .u16)))
+        }
+      }
+    }
+    return out
+  }
+
   /// Photoshop 27.2.0 calibrated Unsharp Mask (`amount` in 0...500%, `radius`, `threshold` in 0...255).
   /// Verified 100.000% exact (`MAXERR = 0`) against Photoshop 27.2.0 on `usm_120_r1_5_rgb8` & `detail_usm_rgb8`.
   public static func unsharpMask(
@@ -522,15 +692,20 @@ public enum PhotoshopCalibratedEngine {
     let outB = Double(ch.outputBlack), outW = Double(ch.outputWhite)
     let gamma = Double(max(0.01, ch.gamma))
     let p = 1.0 / gamma
-    let t0 = 8.5 / 255.0
+    let hasToe = gamma > 1.0
+    let s0 = hasToe ? pow(2.0, gamma) : 0.0
+    let t0 = hasToe ? min(0.5, 2.0 * pow(2.0, gamma * gamma / (1.0 - gamma))) : 0.0
+    let s1 = hasToe ? p * pow(t0, p - 1.0) : 0.0
+    let y1 = hasToe ? pow(t0, p) : 0.0
     var gLut = [Int](repeating: 0, count: 256)
     for u in 0..<256 {
       let t = Double(u) / 255.0
       let val: Double
-      if gamma > 1.0 && t < t0 {
-        val = (t / t0) * pow(t0, p)
+      if hasToe && t < t0 && t0 > 0 {
+        let z = t / t0, z2 = z * z, z3 = z2 * z
+        val = s0 * t0 * (z3 - 2 * z2 + z) + y1 * (-2 * z3 + 3 * z2) + s1 * t0 * (z3 - z2)
       } else {
-        val = pow(t, p)
+        val = t <= 0 ? 0.0 : pow(t, p)
       }
       gLut[u] = min(255, max(0, Int(floor(val * 255.0 + 0.5))))
     }
@@ -930,6 +1105,25 @@ public enum PhotoshopCalibratedEngine {
       let lScaleM = mLight < 0 ? Int((255.0 * (1.0 + Double(mLight) / 100.0)).rounded()) : Int((255.0 * Double(mLight) / 100.0).rounded())
       let mSatPos = (abs(mSat) * 255) / 100
       let mSatNeg = Int((Double(abs(mSat)) * 255.0 / 100.0).rounded())
+      func mapBound1530(_ deg: Int) -> Int {
+        let dNorm = ((deg % 360) + 360) % 360
+        return (Int(ceil(Double(dNorm) * 1530.0 / 360.0)) + (dNorm >= 180 ? 1 : 0)) % 1530
+      }
+      func rangeWeight128(_ rng: HueRange, h0: Int) -> Int {
+        let a = mapBound1530(rng.bounds[0])
+        func rel(_ v: Int) -> Int { ((v - a) % 1530 + 1530) % 1530 }
+        let b = rel(mapBound1530(rng.bounds[1]))
+        let c = max(b, rel(mapBound1530(rng.bounds[2])))
+        let d = max(c, rel(mapBound1530(rng.bounds[3])))
+        let h = rel(h0)
+        if h <= b { return b <= 0 ? 128 : min(128, (h * 128 + (b >> 1)) / b) }
+        if h <= c { return 128 }
+        if h <= d {
+          let span = d - c
+          return span <= 0 ? 128 : min(128, ((d - h) * 128 + (span >> 1)) / span)
+        }
+        return 0
+      }
       for y in 0..<h {
         for x in 0..<w {
           let p = surface.pixel(x: x, y: y)
@@ -952,15 +1146,6 @@ public enum PhotoshopCalibratedEngine {
             out.setPixel(x: x, y: y, Pixel(fv, fv, fv, p.a))
             continue
           }
-          let hDeg: Double
-          if mx == r {
-            let raw = Double(g - b) / Double(d0)
-            hDeg = (raw < 0 ? raw + 6.0 : raw) * 60.0
-          } else if mx == g {
-            hDeg = (Double(b - r) / Double(d0) + 2.0) * 60.0
-          } else {
-            hDeg = (Double(r - g) / Double(d0) + 4.0) * 60.0
-          }
           let halfD = d0 >> 1
           let sec: Int, f: Int
           if mx == r {
@@ -973,25 +1158,28 @@ public enum PhotoshopCalibratedEngine {
             if r >= g { sec = 4; f = ((r - g) * 255 + halfD) / d0 }
             else { sec = 3; f = 255 - (((g - r) * 255 + halfD) / d0) }
           }
-          var rangeHue = 0.0
+          let h0 = sec * 255 + f
+          var rangeHueShift = 0.0
           var rangeLight = 0.0
           for rng in activeRanges {
-            let wgt = Double(rng.weight(Float(hDeg)))
-            if wgt > 0 {
-              rangeHue += Double(rng.values.hue) * wgt
-              rangeLight += Double(rng.values.lightness) * wgt
+            let w128 = rangeWeight128(rng, h0: h0)
+            if w128 > 0 {
+              let wf = Double(w128) / 128.0
+              rangeHueShift += Double(rng.values.hue) * (1536.0 / 360.0) * wf
+              rangeLight += Double(rng.values.lightness) * wf
             }
           }
           if abs(rangeLight) > 1e-6 {
-            let ep = rangeLight > 0 ? Double(mx) : Double(mn)
             let amt = min(1.0, abs(rangeLight) / 100.0)
-            r = Int(floor(Double(r) * (1.0 - amt) + ep * amt + 0.5))
-            g = Int(floor(Double(g) * (1.0 - amt) + ep * amt + 0.5))
-            b = Int(floor(Double(b) * (1.0 - amt) + ep * amt + 0.5))
-            mx = max(r, max(g, b)); mn = min(r, min(g, b)); d0 = mx - mn
+            if rangeLight < 0 {
+              mx = Int(floor(Double(mx) * (1.0 - amt) + Double(mn) * amt + 0.5))
+            } else {
+              mn = Int(floor(Double(mn) * (1.0 - amt) + Double(mx) * amt + 0.5))
+            }
+            d0 = mx - mn
           }
-          let hShift = Int(floor((mHue + rangeHue) * 1530.0 / 360.0 + 0.5))
-          let hIdx = (((sec * 255 + f + hShift) % 1530) + 1530) % 1530
+          let hShift = Int(floor(mHue * 1530.0 / 360.0 + rangeHueShift + 0.5))
+          let hIdx = (((h0 + hShift) % 1530) + 1530) % 1530
           let s = mx + mn
           var d = d0
           let maxD = min(s, 510 - s)
@@ -1002,17 +1190,16 @@ public enum PhotoshopCalibratedEngine {
             d = (d * (255 - mSatNeg) + 127) / 255
           }
           for rng in activeRanges {
-            let wgt = Double(rng.weight(Float(hDeg)))
-            guard wgt > 0, maxD > 0, rng.values.saturation != 0 else { continue }
+            let w128 = rangeWeight128(rng, h0: h0)
+            guard w128 > 0, maxD > 0, rng.values.saturation != 0 else { continue }
             if rng.values.saturation > 0 {
-              let sByte = (rng.values.saturation * 255) / 100
-              let den = max(1, 255 - sByte)
-              let dFull = (d * 255 + (den - 1) / 2) / den
-              d = min(maxD, Int(floor(Double(d) + Double(dFull - d) * wgt + 0.5)))
+              let multFull = rng.values.saturation >= 100 ? 65_536 : Int(255.0 / (1.0 - Double(rng.values.saturation) / 100.0))
+              let mult = 256 + (((multFull - 256) * w128 + 63) >> 7)
+              d = min(maxD, (d * mult + 128) >> 8)
             } else {
-              let sByte = Int((Double(-rng.values.saturation) * 255.0 / 100.0).rounded())
-              let dFull = (d * (255 - sByte) + 127) / 255
-              d = max(0, Int(floor(Double(d) + Double(dFull - d) * wgt + 0.5)))
+              let multFull = 256 - ((-rng.values.saturation) * 255) / 100
+              let mult = 256 - (((256 - multFull) * w128 + 63) >> 7)
+              d = max(0, (d * mult + 128) >> 8)
             }
           }
           mx = (s + d) >> 1; mn = (s - d) >> 1; d = mx - mn
@@ -1032,6 +1219,81 @@ public enum PhotoshopCalibratedEngine {
       }
       return out
     }
+    if surface.depth == .u16 && !adjustment.colorize && adjustment.ranges.allSatisfy({ $0.values.isNeutral }) {
+      let mVal = adjustment.master
+      let hShift = (mVal.hue * 24_576) / 360
+      let sat = mVal.saturation
+      let light = mVal.lightness
+      let mult256: Int
+      if sat > 0 {
+        mult256 = sat >= 100 ? 65_536 : Int(255.0 / (1.0 - Double(sat) / 100.0))
+      } else if sat < 0 {
+        mult256 = 256 - ((-sat) * 255) / 100
+      } else {
+        mult256 = 256
+      }
+      let lScale15 = light < 0
+        ? 32_768 - ((-light) * 32_768) / 100
+        : (light * 32_768) / 100
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = surface.pixel(x: x, y: y)
+          var r = NormalLayerComposite.working(p.r, depth: .u16)
+          var g = NormalLayerComposite.working(p.g, depth: .u16)
+          var b = NormalLayerComposite.working(p.b, depth: .u16)
+          if light < 0 {
+            r = (r * lScale15 + 16_384) >> 15
+            g = (g * lScale15 + 16_384) >> 15
+            b = (b * lScale15 + 16_384) >> 15
+          } else if light > 0 {
+            r += ((32_768 - r) * lScale15 + 16_384) >> 15
+            g += ((32_768 - g) * lScale15 + 16_384) >> 15
+            b += ((32_768 - b) * lScale15 + 16_384) >> 15
+          }
+          var mx = max(r, max(g, b)), mn = min(r, min(g, b))
+          let d0 = mx - mn
+          if d0 == 0 {
+            let fv = NormalLayerComposite.normalized(mx, depth: .u16)
+            out.setPixel(x: x, y: y, Pixel(fv, fv, fv, p.a))
+            continue
+          }
+          let halfD = d0 >> 1
+          let h0: Int
+          if mx == r {
+            if g >= b { h0 = ((g - b) * 4096 + halfD) / d0 }
+            else { h0 = 24_576 - (((b - g) * 4096 + halfD) / d0) }
+          } else if mx == g {
+            if b >= r { h0 = 8192 + (((b - r) * 4096 + halfD) / d0) }
+            else { h0 = 8192 - (((r - b) * 4096 + halfD) / d0) }
+          } else {
+            if r >= g { h0 = 16_384 + (((r - g) * 4096 + halfD) / d0) }
+            else { h0 = 16_384 - (((g - r) * 4096 + halfD) / d0) }
+          }
+          let hIdx = (((h0 + hShift) % 24_576) + 24_576) % 24_576
+          let s = mx + mn
+          let maxD = min(s, 65_536 - s)
+          let d = sat == 0 ? d0 : min(maxD, max(0, (d0 * mult256 + 128) >> 8))
+          mx = (s + d) >> 1; mn = (s - d) >> 1
+          let d2 = mx - mn
+          let sec2 = hIdx >> 12, rem = hIdx & 4095
+          let up = mn + ((d2 * rem + 2048) >> 12)
+          let dn = mn + ((d2 * (4096 - rem) + 2048) >> 12)
+          let (or, og, ob): (Int, Int, Int) = switch sec2 {
+          case 0: (mx, up, mn)
+          case 1: (dn, mx, mn)
+          case 2: (mn, mx, up)
+          case 3: (mn, dn, mx)
+          case 4: (up, mn, mx)
+          default: (mx, mn, dn)
+          }
+          out.setPixel(x: x, y: y, Pixel(
+            NormalLayerComposite.normalized(or, depth: .u16),
+            NormalLayerComposite.normalized(og, depth: .u16),
+            NormalLayerComposite.normalized(ob, depth: .u16), p.a))
+        }
+      }
+      return out
+    }
     let transfer = HueSaturationTransfer(adjustment, depth: surface.depth)
     for y in 0..<h {
       for x in 0..<w { out.setPixel(x: x, y: y, transfer.apply(surface.pixel(x: x, y: y))) }
@@ -1046,10 +1308,38 @@ public enum PhotoshopCalibratedEngine {
   /// and 100.0% within ±1 byte across full sRGB hue wheels and negative vibrance.
   public static func vibrance(_ surface: Surface, vibrance: Double, saturation: Double) -> Surface {
     guard abs(vibrance) > 1e-6 || abs(saturation) > 1e-6 else { return surface }
-    func s2l(_ x: Double) -> Double { x <= 0.04045 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4) }
-    func l2s(_ x: Double) -> Double {
+    func s2lAnalytic(_ x: Double) -> Double { x <= 0.04045 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4) }
+    func l2sAnalytic(_ x: Double) -> Double {
       let c = min(1.0, max(0.0, x))
       return c <= 0.0031308 ? c * 12.92 : 1.055 * pow(c, 1.0 / 2.4) - 0.055
+    }
+    let useICC = surface.depth == .u16
+    let trcCount = 1024
+    let trc: [Double] = useICC ? (0..<trcCount).map { i in
+      floor(s2lAnalytic(Double(i) / Double(trcCount - 1)) * 65535.0 + 0.5) / 65535.0
+    } : []
+    func s2l(_ x: Double) -> Double {
+      guard useICC else { return s2lAnalytic(x) }
+      if x <= 0.0 { return 0.0 }
+      if x >= 1.0 { return 1.0 }
+      let pos = x * Double(trcCount - 1)
+      let idx = Int(floor(pos))
+      if idx >= trcCount - 1 { return trc[trcCount - 1] }
+      let frac = pos - Double(idx)
+      return trc[idx] * (1.0 - frac) + trc[idx + 1] * frac
+    }
+    func l2s(_ x: Double) -> Double {
+      guard useICC else { return l2sAnalytic(x) }
+      if x <= 0.0 { return 0.0 }
+      if x >= 1.0 { return 1.0 }
+      var lo = 0, hi = trcCount - 1
+      while lo + 1 < hi {
+        let mid = (lo + hi) >> 1
+        if trc[mid] <= x { lo = mid } else { hi = mid }
+      }
+      let y0 = trc[lo], y1 = trc[lo + 1]
+      let frac = y1 == y0 ? 0.0 : (x - y0) / (y1 - y0)
+      return (Double(lo) + frac) / Double(trcCount - 1)
     }
     let v = vibrance / 100.0, satScale = 1.0 + saturation / 100.0
     let w = surface.width, h = surface.height
@@ -1197,6 +1487,7 @@ public enum PhotoshopCalibratedEngine {
     }
 
     if surface.depth == .u16 {
+      let ws12 = weights.map { ($0 * 4096) / 100 }
       let tint15: (Int, Int, Int)? = adjustment.tint.map {
         (NormalLayerComposite.working($0.r, depth: .u16),
          NormalLayerComposite.working($0.g, depth: .u16),
@@ -1212,8 +1503,8 @@ public enum PhotoshopCalibratedEngine {
           let mid = r + g + b - hi - lo
           let pri = r >= g && r >= b ? 0 : g >= b ? 2 : 4
           let sec = b <= r && b <= g ? 1 : r <= g ? 3 : 5
-          let num = (mid - lo) * weights[sec] + (hi - mid) * weights[pri]
-          let delta = num >= 0 ? (num + 49) / 100 : -((-num + 50) / 100)
+          let num = (mid - lo) * ws12[sec] + (hi - mid) * ws12[pri]
+          let delta = num >= 0 ? (num + 2048) >> 12 : -((-num + 2048) >> 12)
           let gray = min(32_768, max(0, lo + delta))
           let rgb: (Int, Int, Int) = if let tint15 {
             Phase2CompositingEngine.blendIntegerRGB(.color, backdrop: (gray, gray, gray), source: tint15, maximum: 32_768)
@@ -1564,7 +1855,69 @@ public enum PhotoshopCalibratedEngine {
       return out
     }
 
-    // Continuous Levels-knee transfer for RGB16 / Float32.
+    if surface.depth == .u16 {
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = surface.pixel(x: x, y: y)
+          let r = NormalLayerComposite.working(p.r, depth: .u16)
+          let g = NormalLayerComposite.working(p.g, depth: .u16)
+          let b = NormalLayerComposite.working(p.b, depth: .u16)
+          let mx = max(r, max(g, b)), mn = min(r, min(g, b)), md = r + g + b - mx - mn
+          var accR = 0, accG = 0, accB = 0
+          for rIdx in 0..<9 {
+            let row = adjustment.adjustments[rIdx]
+            if row[0] == 0 && row[1] == 0 && row[2] == 0 && row[3] == 0 { continue }
+            let wt: Int
+            switch rIdx {
+            case 0: wt = mx == r ? (mx - md) : 0
+            case 1: wt = mn == b ? (md - mn) : 0
+            case 2: wt = mx == g ? (mx - md) : 0
+            case 3: wt = mn == r ? (md - mn) : 0
+            case 4: wt = mx == b ? (mx - md) : 0
+            case 5: wt = mn == g ? (md - mn) : 0
+            case 6: wt = max(0, (mn - 16_384) * 2)
+            case 7: wt = max(0, 32_768 - abs(mx - 16_384) - abs(mn - 16_384))
+            default: wt = max(0, (16_384 - mx) * 2)
+            }
+            if wt <= 0 { continue }
+            let kk = row[3]
+            func step15(_ v: Int, _ cv: Int) -> Int {
+              let ci = cv + kk + floorDiv(cv * kk + 50, 100)
+              if ci == 0 { return 0 }
+              let nv: Int
+              if !relative {
+                let c8 = (ci >= 0 ? 1 : -1) * Int(floor(Double(abs(ci)) * 255.0 / 100.0 + 0.5))
+                let c15 = (c8 * 32_768 + (c8 >= 0 ? 127 : -127)) / 255
+                nv = min(32_768, max(0, v - c15))
+              } else if ci > 0 {
+                let inB8 = Int((255.0 * Double(ci) / Double(100 + ci)).rounded(.toNearestOrEven))
+                let inB15 = ((inB8 * 4096) / 255) << 3
+                let span = max(1, 32_768 - inB15)
+                nv = v <= inB15 ? 0 : min(32_768, ((v - inB15) * 32_768 + (span >> 1)) / span)
+              } else {
+                let outB8 = Int((255.0 * Double(-ci) / 100.0).rounded(.toNearestOrEven))
+                let outB15 = (outB8 * 32_768 + 127) / 255
+                nv = min(32_768, outB15 + ((v * (32_768 - outB15) + 16_384) >> 15))
+              }
+              return (nv - v) * wt
+            }
+            accR += step15(r, row[0])
+            accG += step15(g, row[1])
+            accB += step15(b, row[2])
+          }
+          let or = min(32_768, max(0, (r * 32_768 + accR + 16_384) >> 15))
+          let og = min(32_768, max(0, (g * 32_768 + accG + 16_384) >> 15))
+          let ob = min(32_768, max(0, (b * 32_768 + accB + 16_384) >> 15))
+          out.setPixel(x: x, y: y, Pixel(
+            NormalLayerComposite.normalized(or, depth: .u16),
+            NormalLayerComposite.normalized(og, depth: .u16),
+            NormalLayerComposite.normalized(ob, depth: .u16), p.a))
+        }
+      }
+      return out
+    }
+
+    // Continuous Levels-knee transfer for Float32.
     for y in 0..<h {
       for x in 0..<w {
         let p = surface.pixel(x: x, y: y)

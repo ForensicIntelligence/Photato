@@ -18,7 +18,14 @@ public enum PhotoshopCalibratedRenderer {
       document.width > 0, document.height > 0,
       document.width <= Surface.maximumDensePixels / document.height
     else { return false }
-    guard !document.layers.contains(where: { $0.isGroup }) else { return false }
+    // Allow top-level isolated Normal/non-PassThrough groups (no nested groups or PassThrough groups)
+    for l in document.layers {
+      if case .group(let g) = l.content {
+        if g.passThrough || l.parentID != nil || l.mask != nil || l.vectorMask != nil || l.style != nil {
+          return false
+        }
+      }
+    }
     let hasUnsupportedStyleOption = document.layers.contains { l in
       guard l.visible, let s = l.style else { return false }
       return s.knockout != nil || s.blendIf != nil || s.restrictedChannels != nil || s.fillOpacity < 1
@@ -30,9 +37,16 @@ public enum PhotoshopCalibratedRenderer {
       let hasActiveStyle = (l.style?.enabled == true) && !(l.style?.effects.filter(\.enabled).isEmpty ?? true)
       if hasActiveStyle { return true }
       if l.isClipped { return true }
-      if case .adjustment(let adj) = l.content,
-        PhotoshopCalibratedEngine.supportsCalibratedAdjustment(adj, depth: document.depth) {
+      if case .group = l.content { return true }
+      if l.mask != nil, let mp = l.maskProperties, (mp.density < 1 || mp.feather > 0) {
         return true
+      }
+      if case .adjustment(let adj) = l.content {
+        if PhotoshopCalibratedEngine.supportsCalibratedAdjustment(adj, depth: document.depth)
+          || l.opacity < 1 || l.blendMode != .normal
+        {
+          return true
+        }
       }
       if visibleBaseCount > 0 && l.blendMode != .normal && l.blendMode != .dissolve {
         return true
@@ -60,10 +74,79 @@ public enum PhotoshopCalibratedRenderer {
       return try rendered.converted(to: depth)
     }
 
+    func renderCalibratedPixelMask(_ layer: Layer) throws -> Surface? {
+      guard let mask = layer.mask, layer.vectorMask == nil else { return nil }
+      let mp = layer.effectiveMaskProperties
+      guard mp.enabled, mp.transform == .identity,
+        layer.coordinateTransform == .identity,
+        mask.width == w, mask.height == h,
+        mp.density < 1 || mp.feather > 0
+      else { return nil }
+      var workMask = try mask.converted(to: depth)
+      if mp.inverted {
+        for y in 0..<h {
+          for x in 0..<w {
+            let p = workMask.pixel(x: x, y: y)
+            let inv = 1 - p.r
+            workMask.setPixel(x: x, y: y, Pixel(inv, inv, inv, 1))
+          }
+        }
+      }
+      if mp.feather > 0 {
+        workMask = try PhotoshopCalibratedEngine.featherMask(workMask, radius: mp.feather)
+      }
+      if mp.density < 1 {
+        let maxInt = depth == .u8 ? 255 : 32_768
+        let d8 = min(255, max(0, Int(floor(Double(unit(mp.density)) * 255.0 + 0.5 + 1e-5))))
+        let dWork = depth == .u8 ? d8 : (d8 * 32_768 + 127) / 255
+        let half = maxInt / 2
+        for y in 0..<h {
+          for x in 0..<w {
+            let p = workMask.pixel(x: x, y: y)
+            let m = depth == .u8 ? Int((unit(p.r) * 255).rounded()) : NormalLayerComposite.working(p.r, depth: .u16)
+            // Photoshop mask density: effective = maxInt - ((maxInt - m) * dWork + half) / maxInt
+            let eff = maxInt - ((maxInt - m) * dWork + half) / maxInt
+            let f = depth == .u8 ? Float(eff) / 255 : NormalLayerComposite.normalized(eff, depth: .u16)
+            workMask.setPixel(x: x, y: y, Pixel(f, f, f, f))
+          }
+        }
+      }
+      return workMask
+    }
+
     func renderSingle(_ layer: Layer, strippedStyle: Bool = false) throws -> Surface {
+      if let calMask = try renderCalibratedPixelMask(layer) {
+        var d = document
+        var copy = layer
+        copy.clipped = false
+        copy.parentID = nil
+        copy.blendMode = .normal
+        copy.opacity = 1
+        copy.mask = nil
+        copy.maskProperties = nil
+        if strippedStyle { copy.style = nil }
+        d.layers = [copy]
+        d.activeLayerID = copy.id
+        var rendered = try renderLegacy(d)
+        let maxInt = depth == .u8 ? 255 : 32_768
+        let half = maxInt / 2
+        for y in 0..<h {
+          for x in 0..<w {
+            let sp = rendered.pixel(x: x, y: y)
+            let mp = calMask.pixel(x: x, y: y)
+            let sa = depth == .u8 ? Int((unit(sp.a) * 255).rounded()) : NormalLayerComposite.working(sp.a, depth: .u16)
+            let ma = depth == .u8 ? Int((unit(mp.r) * 255).rounded()) : NormalLayerComposite.working(mp.r, depth: .u16)
+            let outA = (sa * ma + half) / maxInt
+            let fa = depth == .u8 ? Float(outA) / 255 : NormalLayerComposite.normalized(outA, depth: .u16)
+            rendered.setPixel(x: x, y: y, Pixel(sp.r, sp.g, sp.b, fa))
+          }
+        }
+        return rendered
+      }
       var d = document
       var copy = layer
       copy.clipped = false
+      copy.parentID = nil
       copy.blendMode = .normal
       copy.opacity = 1
       if strippedStyle { copy.style = nil }
@@ -73,10 +156,12 @@ public enum PhotoshopCalibratedRenderer {
     }
 
     func renderMaskCoverage(_ layer: Layer) throws -> Surface? {
+      if let calMask = try renderCalibratedPixelMask(layer) { return calMask }
       guard layer.mask != nil || layer.vectorMask != nil else { return nil }
       var d = document
       var probe = Layer(name: "MaskProbe", content: .fill(.white))
       probe.mask = layer.mask
+      probe.maskProperties = layer.maskProperties
       probe.vectorMask = layer.vectorMask
       d.layers = [probe]
       d.activeLayerID = probe.id
@@ -118,96 +203,109 @@ public enum PhotoshopCalibratedRenderer {
       }
     }
 
-    let layers = document.layers
-    var i = 0
-    while i < layers.count {
-      let base = layers[i]
-      if !base.visible || base.isClipped {
-        i += 1
-        continue
+    func renderAdjustmentFull(_ adj: Adjustment, baseLayer: Layer, over source: Surface) throws -> Surface {
+      if let calibrated = try PhotoshopCalibratedEngine.applyCalibratedAdjustment(adj, to: source) {
+        return calibrated
       }
-      var clipped: [Layer] = []
-      var j = i + 1
-      while j < layers.count && layers[j].isClipped {
-        if layers[j].visible { clipped.append(layers[j]) }
-        j += 1
-      }
-      i = j
+      var d = document
+      let base = Layer(name: "Canvas", content: .raster(source))
+      var adjCopy = baseLayer
+      adjCopy.parentID = nil
+      adjCopy.clipped = false
+      adjCopy.blendMode = .normal
+      adjCopy.opacity = 1
+      adjCopy.mask = nil
+      adjCopy.maskProperties = nil
+      adjCopy.vectorMask = nil
+      d.layers = [base, adjCopy]
+      d.activeLayerID = adjCopy.id
+      return try renderLegacy(d)
+    }
 
-      if case .adjustment(let adj) = base.content {
-        if let calibrated = try PhotoshopCalibratedEngine.applyCalibratedAdjustment(adj, to: canvas) {
-          try blendAdjusted(calibrated, over: &canvas, layer: base, preserveBaseAlpha: false)
-        } else {
-          var d = document
-          let baseLayer = Layer(name: "Canvas", content: .raster(canvas))
-          d.layers = [baseLayer, base]
-          d.activeLayerID = base.id
-          canvas = try renderLegacy(d)
+    func compositeLayerList(_ list: [Layer], into target: inout Surface) throws {
+      var i = 0
+      while i < list.count {
+        let base = list[i]
+        if !base.visible || base.isClipped {
+          i += 1
+          continue
         }
-        continue
-      }
+        var clipped: [Layer] = []
+        var j = i + 1
+        while j < list.count && list[j].isClipped {
+          if list[j].visible { clipped.append(list[j]) }
+          j += 1
+        }
+        i = j
 
-      let hasActiveStyle = (base.style?.enabled == true) && !(base.style?.effects.filter(\.enabled).isEmpty ?? true)
-      var layerSurf = try renderSingle(base, strippedStyle: hasActiveStyle)
+        if case .adjustment(let adj) = base.content {
+          let adjusted = try renderAdjustmentFull(adj, baseLayer: base, over: target)
+          try blendAdjusted(adjusted, over: &target, layer: base, preserveBaseAlpha: false)
+          continue
+        }
 
-      if !clipped.isEmpty {
-        // Composite each clipped layer onto `layerSurf` using exact Photoshop integer blending,
-        // preserving `layerSurf`'s base alpha mask.
-        for child in clipped {
-          if case .adjustment(let adj) = child.content {
-            if let calibrated = try PhotoshopCalibratedEngine.applyCalibratedAdjustment(adj, to: layerSurf) {
-              try blendAdjusted(calibrated, over: &layerSurf, layer: child, preserveBaseAlpha: true)
-            } else {
-              var d = document
-              let tmp = Layer(name: "Base", content: .raster(layerSurf))
-              var adjCopy = child
-              adjCopy.clipped = true
-              d.layers = [tmp, adjCopy]
-              d.activeLayerID = adjCopy.id
-              layerSurf = try renderLegacy(d)
+        let hasActiveStyle = (base.style?.enabled == true) && !(base.style?.effects.filter(\.enabled).isEmpty ?? true)
+        var layerSurf: Surface
+        if case .group = base.content {
+          var subCanvas = try Surface(width: w, height: h, depth: depth, fill: .clear)
+          let children = document.layers.filter { $0.parentID == base.id }
+          try compositeLayerList(children, into: &subCanvas)
+          layerSurf = subCanvas
+        } else {
+          layerSurf = try renderSingle(base, strippedStyle: hasActiveStyle)
+        }
+
+        if !clipped.isEmpty {
+          for child in clipped {
+            if case .adjustment(let adj) = child.content {
+              let adjusted = try renderAdjustmentFull(adj, baseLayer: child, over: layerSurf)
+              try blendAdjusted(adjusted, over: &layerSurf, layer: child, preserveBaseAlpha: true)
+              continue
             }
-            continue
+            let childSurf = try renderSingle(child)
+            let opWork = opacityWorking(child.opacity)
+            for y in 0..<h {
+              for x in 0..<w {
+                let bp = layerSurf.pixel(x: x, y: y)
+                if bp.a <= 0 { continue }
+                let cp = childSurf.pixel(x: x, y: y)
+                if cp.a <= 0 { continue }
+                let blended = Phase2CompositingEngine.blendIntegerPixel(
+                  backdrop: Pixel(bp.r, bp.g, bp.b, 1),
+                  source: cp,
+                  mode: child.blendMode,
+                  opacityWork: opWork,
+                  depth: depth)
+                layerSurf.setPixel(x: x, y: y, Pixel(blended.r, blended.g, blended.b, bp.a))
+              }
+            }
           }
-          let childSurf = try renderSingle(child)
-          let opWork = opacityWorking(child.opacity)
+        }
+
+        if hasActiveStyle, let style = base.style {
+          target = PhotoshopCalibratedEngine.renderLayerStyle(layer: layerSurf, over: target, style: style)
+        } else {
+          let opWork = opacityWorking(base.opacity)
           for y in 0..<h {
             for x in 0..<w {
-              let bp = layerSurf.pixel(x: x, y: y)
-              if bp.a <= 0 { continue }
-              let cp = childSurf.pixel(x: x, y: y)
-              if cp.a <= 0 { continue }
-              let blended = Phase2CompositingEngine.blendIntegerPixel(
-                backdrop: Pixel(bp.r, bp.g, bp.b, 1),
-                source: cp,
-                mode: child.blendMode,
+              let sp = layerSurf.pixel(x: x, y: y)
+              if sp.a <= 0 { continue }
+              let dp = target.pixel(x: x, y: y)
+              let out = Phase2CompositingEngine.blendIntegerPixel(
+                backdrop: dp,
+                source: sp,
+                mode: base.blendMode,
                 opacityWork: opWork,
                 depth: depth)
-              layerSurf.setPixel(x: x, y: y, Pixel(blended.r, blended.g, blended.b, bp.a))
+              target.setPixel(x: x, y: y, out)
             }
-          }
-        }
-      }
-
-      if hasActiveStyle, let style = base.style {
-        canvas = PhotoshopCalibratedEngine.renderLayerStyle(layer: layerSurf, over: canvas, style: style)
-      } else {
-        let opWork = opacityWorking(base.opacity)
-        for y in 0..<h {
-          for x in 0..<w {
-            let sp = layerSurf.pixel(x: x, y: y)
-            if sp.a <= 0 { continue }
-            let dp = canvas.pixel(x: x, y: y)
-            let out = Phase2CompositingEngine.blendIntegerPixel(
-              backdrop: dp,
-              source: sp,
-              mode: base.blendMode,
-              opacityWork: opWork,
-              depth: depth)
-            canvas.setPixel(x: x, y: y, out)
           }
         }
       }
     }
+
+    let topLevel = document.layers.filter { $0.parentID == nil }
+    try compositeLayerList(topLevel, into: &canvas)
     return canvas
   }
 }

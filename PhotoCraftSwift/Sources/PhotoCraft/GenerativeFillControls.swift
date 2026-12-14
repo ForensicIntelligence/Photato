@@ -281,12 +281,13 @@ extension EditorStore {
           self.layerPanelGeneration == generation, self.sessionGeneration == sessionID,
           self.document == original, !self.editingMask, !self.editingComponent,
           expand == nil || self.cropDraft == capturedCrop else { return }
+        if expand != nil { self.preserveCurrentZoom() }
         try self.executeCompositePreparedEdit(edit, allowLinkedSmartObject: target != nil)
         self.selectedLayerIDs = Set(self.document.activeLayerID.map { [$0] } ?? [])
         self.onChange?(.changeDone)
         self.status = edit.label
         self.generativeFillDraft = nil
-        if expand != nil { self.cancelCrop(); self.fit() }
+        if expand != nil { self.cancelCrop() }
         if prompted { self.reveal(PropertiesTab.properties) }
       } catch is CancellationError {
         return

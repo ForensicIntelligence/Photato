@@ -1469,11 +1469,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1077 -->
+<!-- current-status-step:1078 -->
 
-Build 1077 is published on `main` and `development` with **6,662 passed, 0 failed, and 16 skipped** across all 6,678 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.74 MiB`) preview archive. Closes **`photofilter_warming85_rgb8`** to literal **`100.000%` bit-exact** (completing **Wave 4 to `24 / 24 = 100.0%`** and lifting **Waves 1–9+ to `264 / 273 = 96.7%` [`97.4%` deterministic]**), and captures & calibrates **36 brand-new Wave 10 live Photoshop `27.2.0` PSDs** (`309` total live captures) reaching **`27 / 36 = 75.0%` passing (`25 / 36` literal bit-exact)** across **`65`** live calibrated surfaces — raising combined Waves 1–10 live Photoshop `27.2.0` parity to **291 / 309 (`94.2%`) >= `99.0%` exact** (**291 / 307 = `94.8%` deterministic**, **253 / 309 bit-exact**, **298 / 309 `<= 1` step**).
+Build 1078 is published on `main` and `development` with **6,664 passed, 0 failed, and 16 skipped** across all 6,680 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.76 MiB`) preview archive. Eliminates unilateral canvas zoom on `Canvas Size` and geometry changes (`CanvasViewport.preserveCurrentZoom()`), documents why `271 / 273` (`343 / 345` across Waves 1–11) is the proven deterministic ceiling, completes **Wave 10b** (`30 / 36 = 83.3%` passing, `27 / 36` literal bit-exact), and captures & calibrates **36 brand-new Wave 11 live Photoshop `27.2.0` PSDs** (`345` total live captures) reaching **`35 / 36 = 97.2%` literal `100.000%` bit-exact AND `36 / 36 = 100.0%` `<= 1` step** across **`69`** live calibrated surfaces — raising combined Waves 1–11 live Photoshop `27.2.0` parity to **329 / 345 (`95.4%`) >= `99.0%` exact** (**329 / 343 = `95.9%` deterministic**, **290 / 345 bit-exact**, **336 / 345 `<= 1` step**).
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1077) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1077.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1078) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1078.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
