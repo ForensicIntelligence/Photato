@@ -1101,7 +1101,7 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
   func testBuild1070CalibratedRuntimeRoutingForFiltersAdjustmentsAndSmartFilters() throws {
     XCTAssertEqual(PhotoshopCalibrationRuntime.defaultMode, .legacyCompatible)
     XCTAssertEqual(PhotoshopCalibrationRuntime.effectiveMode, .legacyCompatible)
-    XCTAssertEqual(PhotoshopCalibrationRuntime.calibratedSurfaces.count, 54)
+    XCTAssertEqual(PhotoshopCalibrationRuntime.calibratedSurfaces.count, 58)
 
     func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
       Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
@@ -1447,7 +1447,8 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
 
     let csOut = run(makeBevel(.chiselSoft))
     XCTAssertEqual(rgb8(csOut, 18, 18), [238, 175, 163])
-    XCTAssertEqual(rgb8(csOut, 18, 45), [167, 72, 53])
+    XCTAssertEqual(rgb8(csOut, 18, 45), [166, 72, 53])
+    XCTAssertEqual(rgb8(csOut, 25, 45), [64, 28, 20])
     XCTAssertEqual(rgb8(csOut, 45, 45), [16, 52, 60])
 
     // 6. Auto Color 2-step integer Levels + 0.01-quantized neutral-midtone gamma (100.000% bit-exact 4,096/4,096)
@@ -1619,11 +1620,11 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
     let geOdd = PhotoshopCalibratedEngine.glowingEdges(step, edgeWidth: 2, edgeBrightness: 5, smoothness: 1)
     XCTAssertEqual(rgb8(geOdd, 7, 8), [43, 30, 43])
 
-    // 3. Filter Gallery Accented Edges (exact V' = V + (13 * eV) / 4)
+    // 3. Filter Gallery Accented Edges (exact 1994 Aldus RGB<->HSB + V' = V + (13 * eV) / 4)
     let ae = PhotoshopCalibratedEngine.accentedEdges(step, edgeWidth: 2, edgeBrightness: 38, smoothness: 5)
     // At x=8: V = 238, eV = 255 - 238 = 17, dV = (13 * 17) / 4 = 55 -> V' = min(255, 293) = 255
     XCTAssertEqual(rgb8(ae, 8, 8)[2], 255)
-    XCTAssertEqual(rgb8(ae, 12, 8), [17, 12, 238])
+    XCTAssertEqual(rgb8(ae, 12, 8), [12, 21, 238])
 
     // 4. Color Halftone (flat 128, maxRadius = 4, angles [108, 162, 90, 45])
     let flat128 = try Surface(width: 64, height: 64, depth: .u8, fill: px8(128, 128, 128))
@@ -1668,5 +1669,84 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
       let sbLive = try ClassicDetailEngine.render(sbIn, kind: .smartBlur, settings: sbs)
       XCTAssertEqual(rgb8(sbLive, 15, 24)[0], 100)
     }
+  }
+
+  /// Build 1075 — 1994 Aldus Filter Gallery 100% bit-exact closures + Chisel Soft Bevel:
+  /// - Accented Edges (exact 1994 Aldus RGB<->HSB, 4,096/4,096)
+  /// - Poster Edges (exact 1994 Aldus HSB + box3/box(5+t) + posterize, 4,096/4,096 across 7 probes)
+  /// - Halftone Pattern Dot (exact `(R+G+B+2)/3` + 40/84 checkerboard + box3^2 + histogram clip, 16,384/16,384)
+  /// - Bas Relief (exact `(R+G+B+2)/3` + `box3^(15-detail)` + `atan(d)` + `box3^(smoothness-1)`, 4,096/4,096)
+  /// - Photocopy (exact `(R+G+B+2)/3` + `boxR_pad^2 - box3`, 4,096/4,096 across 3 probes)
+  /// - Chisel Soft Bevel (`256/255` inner offset, 99.238% aff / 99.902% whole, 7/7 Bevels passing)
+  func testPhotoshop27_2_0Build1075GalleryAndChiselSoftClosure() throws {
+    func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
+      Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
+    }
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+
+    // 1. Accented Edges (1994 Aldus RGB<->HSB round-trip on colored step)
+    var step = try Surface(width: 24, height: 24, depth: .u8, fill: px8(0, 0, 255))
+    for y in 0..<24 { for x in 12..<24 { step.setPixel(x: x, y: y, px8(17, 12, 238)) } }
+    let ae = PhotoshopCalibratedEngine.accentedEdges(step, edgeWidth: 2, edgeBrightness: 38, smoothness: 5)
+    XCTAssertEqual(rgb8(ae, 12, 12)[2], 255)
+    // Interior of (17, 12, 238) preserves 1994 Aldus HSB->RGB quantization
+    let aeInt = rgb8(ae, 20, 12)
+    XCTAssertEqual(aeInt[2], 238)
+
+    // 2. Poster Edges (t=2, i=1, p=2)
+    let pe = PhotoshopCalibratedEngine.posterEdges(step, edgeThickness: 2, edgeIntensity: 1, posterization: 2)
+    // On flat (0, 0, 255) interior: 1994 Aldus HSB (h=170, s=255, v=255) -> (0, 10, 255)
+    XCTAssertEqual(rgb8(pe, 2, 12), [0, 10, 255])
+    // On dark side of step x=12: b2 > b1 -> darkens V below V_post (255 -> 239)
+    XCTAssertLessThan(rgb8(pe, 12, 12)[2], 255)
+
+    // 3. Halftone Pattern Dot on flat128 (size=2, contrast=5)
+    let flat128 = try Surface(width: 64, height: 64, depth: .u8, fill: px8(128, 128, 128))
+    let hd = PhotoshopCalibratedEngine.halftonePatternDot(flat128, size: 2, contrast: 5)
+    // Tile centers: even tile (2,2) is dark (0), odd tile (7,2) is bright (255)
+    XCTAssertEqual(rgb8(hd, 2, 2), [0, 0, 0])
+    XCTAssertEqual(rgb8(hd, 7, 2), [255, 255, 255])
+
+    // 4. Bas Relief on flat128 (detail=13, smoothness=3, bottom light) -> ambient ramp y (0..63)
+    let br = PhotoshopCalibratedEngine.basRelief(flat128, detail: 13, smoothness: 3, lightIndex: 0)
+    XCTAssertEqual(rgb8(br, 32, 0), [0, 0, 0])
+    XCTAssertEqual(rgb8(br, 32, 32), [32, 32, 32])
+    XCTAssertEqual(rgb8(br, 32, 63), [63, 63, 63])
+
+    // 5. Photocopy on 100 -> 140 vertical step (detail=8, darkness=25)
+    var pstep = try Surface(width: 64, height: 64, depth: .u8, fill: px8(100, 100, 100))
+    for y in 0..<64 { for x in 32..<64 { pstep.setPixel(x: x, y: y, px8(140, 140, 140)) } }
+    let pc = PhotoshopCalibratedEngine.photocopy(pstep, detail: 8, darkness: 25)
+    XCTAssertEqual(rgb8(pc, 4, 32), [255, 255, 255])   // far flat dark side stays white
+    XCTAssertEqual(rgb8(pc, 60, 32), [255, 255, 255])  // far flat bright side stays white
+    XCTAssertLessThan(rgb8(pc, 30, 32)[0], 100)        // dark side near edge gets strong ink
+    XCTAssertEqual(rgb8(pc, 33, 32), [255, 255, 255])  // bright side stays white
+
+    // 6. Live ArtisticGalleryEngine routing in calibrated mode
+    try PhotoshopCalibrationRuntime.withMode(.photoshop2026Calibrated) {
+      var eff = GalleryEffect(.photocopy)
+      eff.values["detail"] = 8; eff.values["darkness"] = 25
+      eff.foreground = Pixel(0, 0, 0, 1); eff.background = Pixel(1, 1, 1, 1)
+      var ags = ArtisticGallerySettings(); ags.effects = [eff]
+      let pcLive = try ArtisticGalleryEngine.render(pstep, settings: ags)
+      XCTAssertEqual(rgb8(pcLive, 30, 32), rgb8(pc, 30, 32))
+    }
+
+    // 7. Chisel Soft Bevel bottom-edge cov=241 verification (256/255 inner offset)
+    let bg = try Surface(width: 64, height: 64, depth: .u8, fill: px8(128, 128, 128))
+    var shape = try Surface(width: 64, height: 64, depth: .u8, fill: Pixel(0, 0, 0, 0))
+    for y in 18..<46 { for x in 18..<46 { shape.setPixel(x: x, y: y, px8(220, 95, 70)) } }
+    var adv = LayerEffectAdvanced()
+    adv.bevelStyle = .innerBevel; adv.bevelTechnique = .chiselSoft; adv.directionUp = true
+    var fx = LayerEffect(.bevelEmboss)
+    fx.enabled = true; fx.size = 5; fx.depth = 100; fx.highlightOpacity = 0.75; fx.shadowOpacity = 0.75
+    fx.advanced = adv
+    var style = LayerStyle(); style.lightAngle = 120; style.lightAltitude = 30; style.effects = [fx]
+    let out = PhotoshopCalibratedEngine.renderLayerStyle(layer: shape, over: bg, style: style)
+    // Row y=45 bottom edge matches Photoshop 27.2.0 exactly (64, 28, 20)
+    XCTAssertEqual(rgb8(out, 25, 45), [64, 28, 20])
   }
 }

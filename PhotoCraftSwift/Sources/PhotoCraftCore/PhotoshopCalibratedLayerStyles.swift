@@ -562,11 +562,12 @@ extension PhotoshopCalibratedEngine {
           hField[i] = mask[i] >= 128 ? (cap + Double(din16[i]) / 65536.0 - 1.0) : max(0.0, cap - Double(dout16[i]) / 65536.0)
         }
       } else {
-        let cap = Double(isSoft ? (size + 2) : (size + 1))
+        let cap = Double(size + 1)
+        let softOffset = isSoft ? (256.0 / 255.0) : 0.0
         for i in 0..<count {
           if mask[i] >= 128 {
             let d = Double(din16[i]) / 65536.0
-            hField[i] = min(cap, isSoft ? (d + 1.0) : d)
+            hField[i] = min(cap, d) + softOffset
           } else {
             hField[i] = 1.0 - Double(dout16[i]) / 65536.0
           }

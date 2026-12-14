@@ -21,6 +21,36 @@ public enum ArtisticGalleryEngine {
           edgeWidth: Int(only.get("edgeWidth").rounded()),
           edgeBrightness: Int(only.get("edgeBrightness").rounded()),
           smoothness: Int(only.get("smoothness").rounded()))
+      case .posterEdges:
+        return PhotoshopCalibratedEngine.posterEdges(
+          source,
+          edgeThickness: Int(only.get("edgeThickness").rounded()),
+          edgeIntensity: Int(only.get("edgeIntensity").rounded()),
+          posterization: Int(only.get("posterization").rounded()))
+      case .halftonePattern:
+        if Int(only.get("patternType").rounded()) == 0 {
+          return PhotoshopCalibratedEngine.halftonePatternDot(
+            source,
+            size: Int(only.get("size").rounded()),
+            contrast: Int(only.get("contrast").rounded()),
+            foreground: only.foreground,
+            background: only.background)
+        }
+      case .basRelief:
+        return PhotoshopCalibratedEngine.basRelief(
+          source,
+          detail: Int(only.get("detail").rounded()),
+          smoothness: Int(only.get("smoothness").rounded()),
+          lightIndex: Int(only.get("light").rounded()),
+          foreground: only.foreground,
+          background: only.background)
+      case .photocopy:
+        return PhotoshopCalibratedEngine.photocopy(
+          source,
+          detail: Int(only.get("detail").rounded()),
+          darkness: Int(only.get("darkness").rounded()),
+          foreground: only.foreground,
+          background: only.background)
       default:
         break
       }

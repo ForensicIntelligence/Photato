@@ -1,15 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)
 
-## 2026-11-20 — Step 687 — Keep Pattern Overlay editable in PSD and PSB
-
-Photato now opens and saves supported Photoshop Pattern Overlays as editable layer effects with embedded tiles.
-
-The Photoshop-authored document retained all 13 layers, six editable overlays, and all 196,608 merged RGB bytes in unchanged PSD and PSB exports. Changes to all six overlays reopened with their revised settings. The four exports were byte-identical across build configurations.
-
-446 of 449 selected tests passed in each configuration, including Apple Silicon Debug, optimized Apple Silicon, and optimized Intel under Rosetta. Three failures repeated on build 686 with the same assertions. Both signed macOS 14+ preview slices launched offscreen. The Photoshop color comparison covers the authored linked Normal overlays at 200% and 50% opacity. The existing style renderer still limits canvas area to 8,388,608 pixels. Other blend modes, rotated and fractional placement, and live Photoshop 2026 reopening require further comparison.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-687) · [Details](../PhotoCraftSwift/docs/EDITABLE_PATTERN_OVERLAY_687.md).
-
 ## 2026-11-20 — Step 686 — Match sampled Photoshop legacy pattern scales
 
 Legacy RGB8 shape patterns now use rounded half-size tiles and quantized corner interpolation in supported cases.
@@ -1479,11 +1469,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1074 -->
+<!-- current-status-step:1075 -->
 
-Build 1074 is published on `main` and `development` with **6,658 passed, 0 failed, and 16 skipped** across all 6,674 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.33 MiB`) preview archive. Completes **Tier 3 closure** (`fg_glowing_edges_rgb8` literal **`100.000%` bit-exact**, `mblur_a30_d10_rgb8` **`99.951% / 99.930%`** `MAXERR = 1`, `color_halftone_r4` **`99.512% <= 1`**, plus `smartBlur`, `accentedEdges`, `radialBlurSpin`, and PSD `AntA` / CoreText AA across **`54`** live calibrated surfaces), lifting **Wave 8 to `9 / 20 = 45.0%`** and raising combined Waves 1–9+ live Photoshop `27.2.0` parity to **252 / 273 (`92.3%`) >= `99.0%` exact** (**218 / 273 bit-exact**, **258 / 273 `<= 1` step**).
+Build 1075 is published on `main` and `development` with **6,659 passed, 0 failed, and 16 skipped** across all 6,675 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.36 MiB`) preview archive. Promotes **6 more live Photoshop `27.2.0` cases** including **5 more literal `100.000%` bit-exact Filter Gallery filters** (`fg_accented_edges`, `fg_poster_edges`, `fg_halftone_dot`, `fg_bas_relief`, `fg_photocopy` — `6 / 8` Filter Gallery bit-exact) plus **`bevel_inner_chiselsoft_s5`** (`99.902% / 99.238%`, closing **all 7 / 7 Bevel & Emboss styles**) across **`58`** live calibrated surfaces, lifting **Wave 8 to `14 / 20 = 70.0%`** and raising combined Waves 1–9+ live Photoshop `27.2.0` parity to **258 / 273 (`94.5%`) >= `99.0%` exact** (**223 / 273 bit-exact**, **263 / 273 `<= 1` step**).
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1074) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1074.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1075) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1075.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project

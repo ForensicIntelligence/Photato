@@ -118,6 +118,15 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-13 — Step 1075 — Milestone A: +6 Newly Passing Including 5 More Literal 100.000% Bit-Exact Filter Gallery Filters & All 7 / 7 Bevel & Emboss Styles, 58 Live Calibrated Surfaces (Wave 8 14 / 20 = 70.0%, Combined 258 / 273 = 94.5%)
+
+Promoted **6 more live Adobe Photoshop `27.2.0` cases to `>= 99.0%` exact on BOTH whole AND affected** — including **5 new literal `100.000%` (`4,096 / 4,096`, `MAXERR = 0`) Filter Gallery filters** and **Chisel Soft Bevel** (closing **all 7 / 7 Bevel & Emboss styles**) — expanding `PhotoshopCalibrationRuntime.calibratedSurfaces` from `54` to **`58`**, lifting **Wave 8 to `14 / 20 (70.0%)` passing (`12 / 20` bit-exact)** and **Wave 6b to `16 / 18 (88.9%)` passing**, and raising combined live Photoshop `27.2.0` parity across **273 captures (Waves 1–9+)** to **258 / 273 (`94.5%`) >= `99.0%` exact** (**223 / 273 = `81.7%` literal bit-exact**, **263 / 273 = `96.3%` at `100.000% <= 1` step**):
+
+- **5 New Literal `100.000%` Bit-Exact Filter Gallery Engines (`PhotoshopCalibratedWave8.swift`, `ArtisticGalleryEngine.swift`, `PhotoshopCalibrationRuntime.swift`):** Upgraded `accentedEdges` to exact 1994 Aldus 16-bit integer RGB↔HSB (`fg_accented_edges_rgb8` `41.58% -> 100.000%`), and implemented & wired `posterEdges` (`0.00% -> 100.000%`, 7 live probes), `halftonePatternDot` (`6.10% -> 100.000%`, 4 live probes `16,384 / 16,384`), `basRelief` (`0.34% -> 100.000%`), and `photocopy` (`34.20% -> 100.000%`), bringing Filter Gallery to **6 / 8 literal bit-exact**.
+- **Chisel Soft Bevel & Deterministic Ceiling (`PhotoshopCalibratedLayerStyles.swift`):** Fixed Chisel Soft inner chamfer offset to `min(Double(size + 1), d) + (256.0 / 255.0)`, promoting **`bevel_inner_chiselsoft_s5_rgb8`** (`95.05% ->` **`99.902%` whole / `99.238%` aff**, `MAXERR = 1`) with zero regression on the other 6 Bevel styles; live PS `27.2.0` repeat-run checks confirmed `271 / 273` as the deterministic ceiling (both `Good`-quality Radial Blurs are unseeded-random inside PS itself).
+
+Added `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1075GalleryAndChiselSoftClosure`. The full optimized Apple Silicon regression accounted for all **6,675** cases: **6,659 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1075 (`arm64` + `x86_64`, macOS 14.0 minimum, `99.36 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 99%. [Development record](DEVLOG.md#dev-step-1075) · [Qualification](SOURCE_PUBLICATION_1075.md)
+
 ## 2026-12-13 — Step 1074 — Tier 3 Closure: +2 Newly Passing Including 100.000% Bit-Exact Glowing Edges & 99.95% Motion Blur 30°, 99.5% <= 1 Color Halftone, 54 Live Calibrated Surfaces (Wave 8 9 / 20 = 45.0%, Combined 252 / 273 = 92.3%)
 
 Completed **Tier 3 closure** against live Adobe Photoshop `27.2.0` captures, promoting **2 more cases to `>= 99.0%` exact on BOTH whole AND affected** (including 1 new literal **`100.000%` bit-exact** Filter Gallery filter), expanding `PhotoshopCalibrationRuntime.calibratedSurfaces` from `49` to **`54`**, lifting **Wave 8 to `9 / 20 (45.0%)` passing (`7 / 20` bit-exact, `11 / 20` `100.000% <= 1`)**, and raising combined live Photoshop `27.2.0` parity across **273 captures (Waves 1–9+)** to **252 / 273 (`92.3%`) >= `99.0%` exact** (**218 / 273 = `79.9%` literal bit-exact**, **258 / 273 = `94.5%` at `100.000% <= 1` step**):
@@ -5738,11 +5747,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1074 -->
+<!-- current-status-step:1075 -->
 
-Build 1074 is published on `main` and `development` with **6,658 passed, 0 failed, and 16 skipped** across all 6,674 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.33 MiB`) preview archive. Completes **Tier 3 closure** (`fg_glowing_edges_rgb8` literal **`100.000%` bit-exact**, `mblur_a30_d10_rgb8` **`99.951% / 99.930%`** `MAXERR = 1`, `color_halftone_r4` **`99.512% <= 1`**, plus `smartBlur`, `accentedEdges`, `radialBlurSpin`, and PSD `AntA` / CoreText AA across **`54`** live calibrated surfaces), lifting **Wave 8 to `9 / 20 = 45.0%`** and raising combined Waves 1–9+ live Photoshop `27.2.0` parity to **252 / 273 (`92.3%`) >= `99.0%` exact** (**218 / 273 bit-exact**, **258 / 273 `<= 1` step**).
+Build 1075 is published on `main` and `development` with **6,659 passed, 0 failed, and 16 skipped** across all 6,675 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.36 MiB`) preview archive. Promotes **6 more live Photoshop `27.2.0` cases** including **5 more literal `100.000%` bit-exact Filter Gallery filters** (`fg_accented_edges`, `fg_poster_edges`, `fg_halftone_dot`, `fg_bas_relief`, `fg_photocopy` — `6 / 8` Filter Gallery bit-exact) plus **`bevel_inner_chiselsoft_s5`** (`99.902% / 99.238%`, closing **all 7 / 7 Bevel & Emboss styles**) across **`58`** live calibrated surfaces, lifting **Wave 8 to `14 / 20 = 70.0%`** and raising combined Waves 1–9+ live Photoshop `27.2.0` parity to **258 / 273 (`94.5%`) >= `99.0%` exact** (**223 / 273 bit-exact**, **263 / 273 `<= 1` step**).
 
-[Development record](DEVLOG.md#dev-step-1074) · [Qualification](SOURCE_PUBLICATION_1074.md)
+[Development record](DEVLOG.md#dev-step-1075) · [Qualification](SOURCE_PUBLICATION_1075.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -7022,6 +7031,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-13 | 1072 | [Near-Exact Precision Closure Across Waves 4, 6, 6b, 8 & 9+ (4 Newly Passing >= 99.0% Both, 2 New Bit-Exact, 17 / 17 <= 1 Step, Combined 241 / 273 = 88.3%)](DEVLOG.md#dev-step-1072) |
 | 2026-12-13 | 1073 | [Tier 1 & Tier 2 Closure: +9 Newly Passing >= 99.0% Both Across Oblique Transforms, Bevel & Emboss & RGB16 Soft Styles (Wave 6 24 / 24 = 100.0%, Wave 9+ 22 / 24 = 91.7%, Combined 250 / 273 = 91.6%)](DEVLOG.md#dev-step-1073) |
 | 2026-12-13 | 1074 | [Tier 3 Closure: +2 Newly Passing Including 100.000% Bit-Exact Glowing Edges & 99.95% Motion Blur 30°, 99.5% <= 1 Color Halftone, 54 Live Calibrated Surfaces (Wave 8 9 / 20 = 45.0%, Combined 252 / 273 = 92.3%)](DEVLOG.md#dev-step-1074) |
+| 2026-12-13 | 1075 | [Milestone A: +6 Newly Passing Including 5 More Literal 100.000% Bit-Exact Filter Gallery Filters & All 7 / 7 Bevel & Emboss Styles, 58 Live Calibrated Surfaces (Wave 8 14 / 20 = 70.0%, Combined 258 / 273 = 94.5%)](DEVLOG.md#dev-step-1075) |
 
 
 ## 2026-10-26 — Step158: editable layer effects
