@@ -1,5 +1,15 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)
 
+## 2026-11-20 — Step 687 — Keep Pattern Overlay editable in PSD and PSB
+
+Photato now opens and saves supported Photoshop Pattern Overlays as editable layer effects with embedded tiles.
+
+The Photoshop-authored document retained all 13 layers, six editable overlays, and all 196,608 merged RGB bytes in unchanged PSD and PSB exports. Changes to all six overlays reopened with their revised settings. The four exports were byte-identical across build configurations.
+
+446 of 449 selected tests passed in each configuration, including Apple Silicon Debug, optimized Apple Silicon, and optimized Intel under Rosetta. Three failures repeated on build 686 with the same assertions. Both signed macOS 14+ preview slices launched offscreen. The Photoshop color comparison covers the authored linked Normal overlays at 200% and 50% opacity. The existing style renderer still limits canvas area to 8,388,608 pixels. Other blend modes, rotated and fractional placement, and live Photoshop 2026 reopening require further comparison.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-687) · [Details](../PhotoCraftSwift/docs/EDITABLE_PATTERN_OVERLAY_687.md).
+
 ## 2026-11-20 — Step 686 — Match sampled Photoshop legacy pattern scales
 
 Legacy RGB8 shape patterns now use rounded half-size tiles and quantized corner interpolation in supported cases.
@@ -1469,11 +1479,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1079 -->
+<!-- current-status-step:1080 -->
 
-Build 1079 is published on `main` and `development` with **6,665 passed, 0 failed, and 16 skipped** across all 6,681 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.52 MiB`) preview archive. Closes **Wave 11 to a perfect `36 / 36 = 100.000%` literal bit-exact sweep**, lifts **Wave 10 to `32 / 36 = 88.9%` passing (`29 / 36` literal bit-exact)**, and captures & calibrates **36 brand-new Wave 12 live Photoshop `27.2.0` PSDs** (`381` total live captures) reaching **`33 / 36 = 91.7%` passing (`32 / 36 = 88.9%` literal bit-exact, `34 / 36` `<= 1` step)** across **`73`** live calibrated surfaces — raising combined Waves 1–12 live Photoshop `27.2.0` parity to **365 / 381 (`95.8%`) >= `99.0%` exact** (**365 / 379 = `96.3%` deterministic**, **325 / 381 bit-exact**, **371 / 381 `<= 1` step**).
+Build 1080 is published on `main` and `development` with **6,666 passed, 0 failed, and 16 skipped** across all 6,682 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.52 MiB`) preview archive. Captures and calibrates **36 brand-new Wave 13 live Photoshop `27.2.0` PSDs** (`417` total live captures) to a **perfect `36 / 36 = 100.000%` literal bit-exact (`MAXERR = 0` / `0.00000`) sweep** across **`78`** live calibrated surfaces — raising combined Waves 1–13 live Photoshop `27.2.0` parity to **401 / 417 (`96.2%`) >= `99.0%` exact** (**401 / 415 = `96.6%` deterministic**, **361 / 417 bit-exact**, **407 / 417 `<= 1` step**).
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1079) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1079.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1080) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1080.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project

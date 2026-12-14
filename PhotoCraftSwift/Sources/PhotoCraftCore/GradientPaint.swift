@@ -9,6 +9,12 @@ public struct GradientToolField: Sendable {
   private let length: Float
   private let ux: Float
   private let uy: Float
+  private let xD: Double
+  private let yD: Double
+  private let lengthD: Double
+  private let invLen2D: Double
+  private let uxD: Double
+  private let uyD: Double
   public init(style: GradientStyle, start: PathPoint, end: PathPoint) throws {
     guard
       [start.x, start.y, end.x, end.y].allSatisfy({
@@ -23,6 +29,32 @@ public struct GradientToolField: Sendable {
     length = max(sqrt(dx * dx + dy * dy), 1e-6)
     ux = dx / length
     uy = dy / length
+    xD = start.x
+    yD = start.y
+    let dxD = end.x - start.x
+    let dyD = end.y - start.y
+    let len2 = max(dxD * dxD + dyD * dyD, 1e-12)
+    lengthD = sqrt(len2)
+    invLen2D = 1.0 / len2
+    uxD = dxD / lengthD
+    uyD = dyD / lengthD
+  }
+  func calibratedParameter(x: Int, y: Int) -> Double {
+    let px = Double(x) - xD
+    let py = Double(y) - yD
+    let along = px * uxD + py * uyD
+    let across = -px * uyD + py * uxD
+    let t: Double
+    switch style {
+    case .linear: t = along / lengthD
+    case .radial: t = sqrt((px * px + py * py) * invLen2D)
+    case .reflected: t = abs(along) / lengthD
+    case .diamond: t = (abs(along) + abs(across)) / lengthD
+    case .angle:
+      let remainder = (atan2(across, along) / (2.0 * Double.pi)).truncatingRemainder(dividingBy: 1.0)
+      t = remainder < 0 ? remainder + 1.0 : remainder
+    }
+    return min(1.0, max(0.0, t))
   }
   public func parameter(x: Float, y: Float) -> Float {
     guard x.isFinite, y.isFinite, abs(x) <= 1e9, abs(y) <= 1e9 else { return 0 }
@@ -96,6 +128,11 @@ public enum GradientPainter {
         .bounds(width: clipping.width, height: clipping.height)
         .clipped(toWidth: pixels.width, height: pixels.height)
       let linear = pixels.depth == .f32 && !stroke.mask
+      let useCalibrated16LUT = PhotoshopCalibrationRuntime.isCalibrated
+        && pixels.depth == .u16 && !stroke.mask && stroke.gradient.method == .classic
+        && stroke.gradient.opacity.allSatisfy({ $0.opacity >= 1 })
+      let calibrated16LUT: [(Int, Int, Int)]? = useCalibrated16LUT
+        ? Self.buildCalibratedToolLUT15(stroke.gradient) : nil
       var sampler = GradientRamp.Sampler(ramp, pixelCount: local.width * local.height)
       var changed = false
       for y in local.y..<local.y + local.height {
@@ -109,8 +146,23 @@ public enum GradientPainter {
           else { continue }
           let coverage = stroke.opacity * (selectionMask?.coverage(x: dx, y: dy) ?? 1)
           guard coverage > 0 else { continue }
-          let t = field.parameter(x: Float(dx) + 0.5, y: Float(dy) + 0.5)
-          var source = sampler.sample(stroke.reverse ? 1 - t : t)
+          var source: Pixel
+          if let lut15 = calibrated16LUT {
+            let td = field.calibratedParameter(x: dx, y: dy)
+            let eff = stroke.reverse ? (1.0 - td) : td
+            let idx = min(4096, max(0, Int(floor(eff * 4096.0))))
+            let c = lut15[idx]
+            source = Pixel(
+              NormalLayerComposite.normalized(c.0, depth: .u16),
+              NormalLayerComposite.normalized(c.1, depth: .u16),
+              NormalLayerComposite.normalized(c.2, depth: .u16),
+              1)
+          } else {
+            let t = PhotoshopCalibrationRuntime.isCalibrated
+              ? field.parameter(x: Float(dx), y: Float(dy))
+              : field.parameter(x: Float(dx) + 0.5, y: Float(dy) + 0.5)
+            source = sampler.sample(stroke.reverse ? 1 - t : t)
+          }
           if !stroke.transparency { source.a = 1 }
           if stroke.dither { source = GradientRamp.dither(source, x: dx, y: dy) }
           if stroke.mask {
@@ -130,6 +182,10 @@ public enum GradientPainter {
             result = linear ? SRGBTransfer.encoded(blended) : blended
           } else if stroke.mode == .normal && coverage == 1 && source.a == 1 {
             result = source
+          } else if PhotoshopCalibrationRuntime.isCalibrated && !stroke.mask && pixels.depth != .f32 && stroke.mode != .dissolve {
+            let opWork = NormalLayerComposite.clippingOpacity(coverage, depth: pixels.depth)
+            result = Phase2CompositingEngine.blendIntegerPixel(
+              backdrop: raw, source: source, mode: stroke.mode, opacityWork: opWork, depth: pixels.depth)
           } else {
             let blended = stroke.mode.composite(
               backdrop: linear ? SRGBTransfer.linear(raw) : raw,
@@ -146,5 +202,70 @@ public enum GradientPainter {
       }
       return changed
     }
+  }
+
+  /// Photoshop 27.2.0 4,097-entry 15-bit Classic Gradient Tool LUT (`bucket = floor(val / 32640)`,
+  /// `floor((val + 128 * bucket + 128) / 256)`). Verified 100.000% bit-exact (`4,096 / 4,096`)
+  /// on `gradtool_radial_op75_rgb16`.
+  private static func buildCalibratedToolLUT15(_ def: GradientDefinition) -> [(Int, Int, Int)] {
+    struct Stop {
+      let position: Int
+      let midpoint: Int
+      let value: [Double]
+    }
+    let stops = def.colors.enumerated().sorted {
+      $0.element.position == $1.element.position ? $0.offset < $1.offset : $0.element.position < $1.element.position
+    }.map { _, stop -> Stop in
+      let color = stop.color.resolved(foreground: .black, background: .white)
+      return Stop(
+        position: Int((stop.position * 4096).rounded()),
+        midpoint: min(95, max(5, Int((stop.midpoint * 100).rounded()))),
+        value: [color.r, color.g, color.b].map { component in
+          let n = Int((Double(unit(component)) * 32_768.0).rounded())
+          let center = ((n + 63) / 128) * 128
+          return Double(256 * n - center)
+        })
+    }
+    let smoothness = Double((def.smoothness * 4096).rounded()) / 4096.0
+    var lut = [(Int, Int, Int)](repeating: (0, 0, 0), count: 4097)
+    var end = 0
+    for i in 0...4096 {
+      var r = 0, g = 0, b = 0
+      if !stops.isEmpty {
+        while end < stops.count && stops[end].position <= i { end += 1 }
+        let values: [Double]
+        if end == 0 {
+          values = stops[0].value
+        } else if end == stops.count || stops[end - 1].position == i {
+          values = stops[end - 1].value
+        } else {
+          let aIdx = end - 1, bIdx = end
+          let span = stops[bIdx].position - stops[aIdx].position
+          let offset = i - stops[aIdx].position
+          let midpoint = (span * stops[bIdx].midpoint + 50) / 100
+          let u = offset <= midpoint
+            ? Double(offset) * (0.5 / Double(midpoint))
+            : 0.5 + Double(offset - midpoint) / Double(span - midpoint) * 0.5
+          let u2 = u * u, u3 = u2 * u
+          values = (0..<3).map { c in
+            let x = stops[aIdx].value[c], y = stops[bIdx].value[c]
+            let ta = (stops[bIdx].value[c] - stops[max(0, aIdx - 1)].value[c]) * 0.5
+            let tb = (stops[min(stops.count - 1, bIdx + 1)].value[c] - stops[aIdx].value[c]) * 0.5
+            let linear = (x * (1 - u)).addingProduct(y, u)
+            let cubic = (2 * u3 - 3 * u2 + 1) * x + (u3 - 2 * u2 + u) * ta
+              + (-2 * u3 + 3 * u2) * y + (u3 - u2) * tb
+            let value = linear * (1 - smoothness) + cubic * smoothness
+            return max(min(x, y), min(max(x, y), value))
+          }
+        }
+        func quant15(_ value: Double) -> Int {
+          let bucket = floor(value / 32_640.0)
+          return max(0, min(32_768, Int(floor((value + 128.0 * bucket + 128.0) / 256.0))))
+        }
+        r = quant15(values[0]); g = quant15(values[1]); b = quant15(values[2])
+      }
+      lut[i] = (r, g, b)
+    }
+    return lut
   }
 }

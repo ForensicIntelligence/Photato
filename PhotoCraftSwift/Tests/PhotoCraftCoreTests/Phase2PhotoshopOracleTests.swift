@@ -1101,7 +1101,7 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
   func testBuild1070CalibratedRuntimeRoutingForFiltersAdjustmentsAndSmartFilters() throws {
     XCTAssertEqual(PhotoshopCalibrationRuntime.defaultMode, .legacyCompatible)
     XCTAssertEqual(PhotoshopCalibrationRuntime.effectiveMode, .legacyCompatible)
-    XCTAssertEqual(PhotoshopCalibrationRuntime.calibratedSurfaces.count, 73)
+    XCTAssertEqual(PhotoshopCalibrationRuntime.calibratedSurfaces.count, 78)
 
     func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
       Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
@@ -2114,5 +2114,133 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
       layer: fgStyle, over: bgStyle, style: style,
       blendInteriorAsGroup: true, layerBlendMode: .multiply, layerOpacity: 0.80)
     XCTAssertEqual(rgb8(styled, 2, 2), [121, 133, 118])
+  }
+
+  /// Build 1080 — Wave 13 live Adobe Photoshop 27.2.0 pixel-oracle parity assertions (36 / 36 bit-exact):
+  /// verifies HDR32 linear Gaussian Blur (`[48,44,31,17,8,3,1]/256`), HDR32 linear High Pass,
+  /// HDR32 unclamped Channel Mixer (`Int(pct*1024/100)/1024`), HDR32 unclamped Smart Filter Linear Dodge (`128/255`),
+  /// RGB16 3D LUT tetrahedral 15-bit quantization, Paint Bucket & Selection Fill/Stroke calibrated integer compositing,
+  /// Selection Stroke Outside 3px boundary-distance corner geometry, and Classic Gradient Tool (RGB8 & RGB16 4,097-LUT).
+  func testPhotoshop27_2_0Build1080Wave13Parity() throws {
+    func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
+      Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
+    }
+    func px15(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
+      Pixel(
+        NormalLayerComposite.normalized(r, depth: .u16),
+        NormalLayerComposite.normalized(g, depth: .u16),
+        NormalLayerComposite.normalized(b, depth: .u16), 1)
+    }
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+    func rgb15(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [
+        NormalLayerComposite.working(p.r, depth: .u16),
+        NormalLayerComposite.working(p.g, depth: .u16),
+        NormalLayerComposite.working(p.b, depth: .u16),
+      ]
+    }
+
+    try PhotoshopCalibrationRuntime.withMode(.photoshop2026Calibrated) {
+      // 1. HDR32 Gaussian Blur r=2.0 on impulse -> exact [48,44,31,17,8,3,1]/256 separable kernel
+      var imp = try Surface(width: 32, height: 32, depth: .f32, fill: Pixel(0, 0, 0, 1), colorEncoding: .linearRGB)
+      imp.setLinearPixel(x: 16, y: 16, Pixel(1, 1, 1, 1))
+      var docGB = try CraftDocument(width: 32, height: 32, depth: .f32, name: "hdr_gb")
+      docGB.layers[0].content = .raster(imp)
+      var rfGB = RasterFilter(.gaussianBlur); rfGB.radius = 2.0
+      try Command.applyFilter(docGB.layers[0].id, rfGB).apply(to: &docGB)
+      guard case .raster(let gbSurf) = docGB.layers[0].content else { return XCTFail() }
+      XCTAssertEqual(gbSurf.linearPixel(x: 16, y: 16).r, Float(48.0 / 256.0 * 48.0 / 256.0), accuracy: 1e-6)
+      XCTAssertEqual(gbSurf.linearPixel(x: 17, y: 16).r, Float(44.0 / 256.0 * 48.0 / 256.0), accuracy: 1e-6)
+
+      // 2. HDR32 High Pass r=3.0 operates directly on linearRGB (0.5 + src - blur)
+      var docHP = try CraftDocument(width: 32, height: 32, depth: .f32, name: "hdr_hp")
+      docHP.layers[0].content = .raster(imp)
+      var rfHP = RasterFilter(.highPass); rfHP.radius = 3.0
+      try Command.applyFilter(docHP.layers[0].id, rfHP).apply(to: &docHP)
+      guard case .raster(let hpSurf) = docHP.layers[0].content else { return XCTFail() }
+      let centerBlur3 = Float(245.0 / 1875.0 * 245.0 / 1875.0)
+      XCTAssertEqual(hpSurf.linearPixel(x: 16, y: 16).r, 0.5 + 1.0 - centerBlur3, accuracy: 1e-6)
+
+      // 3. HDR32 Channel Mixer uses unclamped fixed-point Int(pct*1024/100)/1024 weights
+      var hdrSwatch = try Surface(width: 2, height: 2, depth: .f32, fill: Pixel(0, 0, 0, 1), colorEncoding: .linearRGB)
+      hdrSwatch.setLinearPixel(x: 0, y: 0, Pixel(0.0, 1.0, 0.0, 1.0))
+      var docCM = try CraftDocument(width: 2, height: 2, depth: .f32, name: "hdr_cm")
+      docCM.layers[0].content = .raster(hdrSwatch)
+      var cm = ClassicAdjustment(.channelMixer)
+      cm.matrix = [[110, -10, 0, 0], [0, 95, 5, 0], [-5, 10, 95, 0]]
+      try Command.applyAdjustment(docCM.layers[0].id, .classic(cm)).apply(to: &docCM)
+      guard case .raster(let cmSurf) = docCM.layers[0].content else { return XCTFail() }
+      XCTAssertEqual(cmSurf.linearPixel(x: 0, y: 0).r, Float(-102.0 / 1024.0), accuracy: 1e-6)
+      XCTAssertEqual(cmSurf.linearPixel(x: 0, y: 0).g, Float(972.0 / 1024.0), accuracy: 1e-6)
+
+      // 4. HDR32 Smart Filter Linear Dodge (50% = 128/255) preserves unclamped HDR > 1.0 values
+      var hdrWhite = try Surface(width: 8, height: 8, depth: .f32, fill: Pixel(1, 1, 1, 1), colorEncoding: .linearRGB)
+      hdrWhite.setLinearPixel(x: 0, y: 0, Pixel(1, 1, 1, 1))
+      var docSF = try CraftDocument(width: 8, height: 8, depth: .f32, name: "hdr_sf")
+      docSF.layers[0].content = .raster(hdrWhite)
+      docSF.layers[0].smartObject = try SmartObject(fileName: "a.png", mediaType: "image/png", data: Data([1]), width: 8, height: 8)
+      var stack = SmartFilterStack()
+      stack.filters = [SmartFilter(filter: rfGB, enabled: true, opacity: 0.50, blendMode: .linearDodge)]
+      try SmartFilterEngine.set(stack, on: docSF.layers[0].id, in: &docSF)
+      let renderedSF = try SmartFilterEngine.renderedLayer(docSF.layers[0], in: docSF)
+      guard case .raster(let sfSurf) = renderedSF.content else { return XCTFail() }
+      XCTAssertEqual(sfSurf.linearPixel(x: 4, y: 4).r, 1.0 + Float(128.0 / 255.0), accuracy: 1e-5)
+
+      // 5. RGB16 Selection Fill Multiply 75% (op15 = 24_544) matches PS 27.2.0 bit-exactly
+      var docFill = try CraftDocument(width: 8, height: 8, depth: .u16, name: "fill16")
+      docFill.layers[0].content = .raster(try Surface(width: 8, height: 8, depth: .u16, fill: px15(8_955, 21_805, 10_240)))
+      docFill.selection = IntRect(x: 2, y: 2, width: 4, height: 4)
+      var psFill = PixelPaintSettings(color: px8(220, 90, 60))
+      psFill.mode = .multiply; psFill.opacity = 0.75
+      try Command.pixelPaint(PixelPaintRequest(.fill, target: .layer(docFill.layers[0].id), settings: psFill)).apply(to: &docFill)
+      guard case .raster(let fillSurf) = docFill.layers[0].content else { return XCTFail() }
+      XCTAssertEqual(rgb15(fillSurf, 3, 3), [8_034, 11_237, 4_374])
+
+      // 6. Selection Stroke Outside 3px includes corner-adjacent (dx=2, dy=3) matching PS 27.2.0
+      var docStk = try CraftDocument(width: 32, height: 32, depth: .u16, name: "stk16")
+      docStk.layers[0].content = .raster(try Surface(width: 32, height: 32, depth: .u16, fill: px15(0, 0, 0)))
+      docStk.selection = IntRect(x: 10, y: 10, width: 12, height: 12)
+      var psStk = PixelPaintSettings(color: px8(20, 200, 90))
+      psStk.width = 3; psStk.location = .outside; psStk.mode = .normal; psStk.opacity = 1.0
+      try Command.pixelPaint(PixelPaintRequest(.stroke, target: .layer(docStk.layers[0].id), settings: psStk)).apply(to: &docStk)
+      guard case .raster(let stkSurf) = docStk.layers[0].content else { return XCTFail() }
+      XCTAssertEqual(rgb15(stkSurf, 8, 7), [2_570, 25_700, 11_565])  // (dx=2, dy=3) painted
+      XCTAssertEqual(rgb15(stkSurf, 7, 7), [0, 0, 0])                // (dx=3, dy=3) outside
+
+      // 7. Classic Gradient Tool RGB8 integer pixel-origin sampling & RGB16 4,097-entry radial LUT
+      var docG8 = try CraftDocument(width: 64, height: 8, depth: .u8, name: "g8")
+      docG8.layers[0].content = .raster(try Surface(width: 64, height: 8, depth: .u8, fill: .black))
+      let defG8 = GradientDefinition(
+        name: "W13", colors: [.init(0, .rgb(px8(10, 40, 200))), .init(1, .rgb(px8(250, 180, 30)))],
+        opacity: [.init(0, 1), .init(1, 1)], smoothness: 1.0, method: .classic)
+      var stG8 = GradientStroke(gradient: defG8, start: PathPoint(4, 4), end: PathPoint(60, 4))
+      stG8.style = .linear; stG8.dither = false
+      try Command.paintGradient(docG8.layers[0].id, stG8).apply(to: &docG8)
+      guard case .raster(let g8Surf) = docG8.layers[0].content else { return XCTFail() }
+      XCTAssertEqual(rgb8(g8Surf, 4, 4), [10, 40, 200])
+      XCTAssertEqual(rgb8(g8Surf, 5, 4), [12, 41, 198])
+      XCTAssertEqual(rgb8(g8Surf, 60, 4), [250, 180, 30])
+
+      // 8. RGB16 Radial Gradient Tool 75% opacity matches PS 27.2.0 bit-exactly at dx=14 (idx=2047) & dx=28 (idx=4095)
+      var docG16 = try CraftDocument(width: 64, height: 64, depth: .u16, name: "g16")
+      docG16.layers[0].content = .raster(try Surface(width: 64, height: 64, depth: .u16, fill: px15(18_432, 18_432, 18_432)))
+      let defG16 = GradientDefinition(
+        name: "W13R", colors: [.init(0, .rgb(px8(20, 60, 220))), .init(1, .rgb(px8(245, 190, 40)))],
+        opacity: [.init(0, 1), .init(1, 1)], smoothness: 1.0, method: .classic)
+      var stG16 = GradientStroke(gradient: defG16, start: PathPoint(32, 32), end: PathPoint(60, 32))
+      stG16.style = .radial; stG16.dither = false; stG16.opacity = 0.75
+      try Command.paintGradient(docG16.layers[0].id, stG16).apply(to: &docG16)
+      guard case .raster(let g16Surf) = docG16.layers[0].content else { return XCTFail() }
+      // At (32, 32) u=0: mix(18432, [2570,7710,28270], 24544/32768) = [6551, 10401, 25801]
+      XCTAssertEqual(rgb15(g16Surf, 32, 32), [6_551, 10_401, 25_801])
+      // At (60, 32) dx=28 -> idx=4095 (just below 4096 due to 1/(28*28) IEEE-754 mantissa)
+      XCTAssertEqual(rgb15(g16Surf, 60, 32), [28_205, 22_911, 8_478])
+      // At (61, 32) dx=29 -> idx=4096 (exact endpoint)
+      XCTAssertEqual(rgb15(g16Surf, 61, 32), [28_208, 22_913, 8_476])
+    }
   }
 }

@@ -509,10 +509,13 @@ public enum PhotoshopCalibratedEngine {
         }
       }
     } else {
+      let linear = surface.colorEncoding == .linearRGB
       for y in 0..<h {
         for x in 0..<w {
-          let s = surface.pixel(x: x, y: y), b = blurred.pixel(x: x, y: y)
-          out.setPixel(x: x, y: y, Pixel(0.5 + s.r - b.r, 0.5 + s.g - b.g, 0.5 + s.b - b.b, s.a))
+          let s = linear ? surface.linearPixel(x: x, y: y) : surface.pixel(x: x, y: y)
+          let b = linear ? blurred.linearPixel(x: x, y: y) : blurred.pixel(x: x, y: y)
+          let res = Pixel(0.5 + s.r - b.r, 0.5 + s.g - b.g, 0.5 + s.b - b.b, s.a)
+          if linear { out.setLinearPixel(x: x, y: y, res) } else { out.setPixel(x: x, y: y, res) }
         }
       }
     }
@@ -1765,6 +1768,31 @@ public enum PhotoshopCalibratedEngine {
               NormalLayerComposite.normalized(og, depth: .u16),
               NormalLayerComposite.normalized(ob, depth: .u16), p.a))
           }
+        }
+      }
+      return out
+    }
+
+    if surface.depth == .f32 {
+      let linear = surface.colorEncoding == .linearRGB
+      let r0 = rows[0], r1 = rows[1], r2 = rows[2]
+      let scale: Float = 1.0 / 1024.0
+      let r00 = Float(r0.0) * scale, r01 = Float(r0.1) * scale, r02 = Float(r0.2) * scale, r03 = Float(r0.3) * scale
+      let r10 = Float(r1.0) * scale, r11 = Float(r1.1) * scale, r12 = Float(r1.2) * scale, r13 = Float(r1.3) * scale
+      let r20 = Float(r2.0) * scale, r21 = Float(r2.1) * scale, r22 = Float(r2.2) * scale, r23 = Float(r2.3) * scale
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = linear ? surface.linearPixel(x: x, y: y) : surface.pixel(x: x, y: y)
+          let or = r00 * p.r + r01 * p.g + r02 * p.b + r03
+          let res: Pixel
+          if mono {
+            res = Pixel(or, or, or, p.a)
+          } else {
+            let og = r10 * p.r + r11 * p.g + r12 * p.b + r13
+            let ob = r20 * p.r + r21 * p.g + r22 * p.b + r23
+            res = Pixel(or, og, ob, p.a)
+          }
+          if linear { out.setLinearPixel(x: x, y: y, res) } else { out.setPixel(x: x, y: y, res) }
         }
       }
       return out

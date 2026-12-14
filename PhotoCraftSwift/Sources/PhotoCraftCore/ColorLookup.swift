@@ -133,6 +133,7 @@ public struct ColorLookupTransfer: Sendable {
   private func sample(_ input:Pixel,lut:ColorLUT,x:Int,y:Int)->Pixel {
     guard input.isFinite else { return Pixel(.nan,.nan,.nan,input.a) }
     let working8 = depth == .u8 && value.interpolation == .tetrahedral
+    let working16 = PhotoshopCalibrationRuntime.isCalibrated && depth == .u16 && value.interpolation == .tetrahedral
     var coordinates=input.rgb
     if working8 {
       // Photoshop's 8-bit lookup path enters/leaves the same 0...32768 working grid.
@@ -141,9 +142,19 @@ public struct ColorLookupTransfer: Sendable {
         let code=Int((unit(coordinates[c])*255).rounded())
         coordinates[c]=Float((code*32768+127)/255)/32768
       }
+    } else if working16 {
+      for c in 0..<3 {
+        coordinates[c] = Float(NormalLayerComposite.working(coordinates[c], depth: .u16)) / 32768
+      }
     }
     var rgb = lut.sample(coordinates,interpolation:value.interpolation)
     if working8 {for c in 0..<3 {rgb[c]=(rgb[c]*32768).rounded()/32768}}
+    else if working16 {
+      for c in 0..<3 {
+        let q15 = min(32_768, max(0, Int((Double(unit(rgb[c])) * 32768.0).rounded())))
+        rgb[c] = NormalLayerComposite.normalized(q15, depth: .u16)
+      }
+    }
     if value.dither {
       let bayer: [Float] = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5]
       // Source ordered dither; Photoshop stochastic noise is independently unqualified.

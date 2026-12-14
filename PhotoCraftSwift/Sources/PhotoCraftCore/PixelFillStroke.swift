@@ -120,6 +120,11 @@ public enum PixelFillStroke{
       guard color.a>0 else{return p}
       if clear{if preserve{return p};return Pixel(p.r,p.g,p.b,p.a*(1-amount*settings.opacity*color.a))}
       if settings.mode == .normal,amount*settings.opacity==1,color.a==1{if scalar{let gray=unit(invert ? 1-color.r:color.r);return Pixel(gray,gray,gray)};return Pixel(color.r,color.g,color.b,preserve ? p.a:1)}
+      if PhotoshopCalibrationRuntime.isCalibrated && !scalar && !preserve && pixels.depth != .f32 && settings.mode != .dissolve {
+        let opWork = NormalLayerComposite.clippingOpacity(amount * settings.opacity, depth: pixels.depth)
+        return Phase2CompositingEngine.blendIntegerPixel(
+          backdrop: p, source: color, mode: settings.mode, opacityWork: opWork, depth: pixels.depth)
+      }
       let gray=unit(invert ? 1-p.r:p.r),base=scalar ? Pixel(gray,gray,gray):p,back=linear ? SRGBTransfer.linear(base):base,ink=linear ? SRGBTransfer.linear(color):color
       let value=preserve ? ProtectedPixels.composite(settings.mode,backdrop:back,source:ink,opacity:amount*settings.opacity,x:x,y:y):settings.mode.composite(backdrop:back,source:ink,opacity:amount*settings.opacity,x:x,y:y)
       let result=linear ? SRGBTransfer.encoded(value):value

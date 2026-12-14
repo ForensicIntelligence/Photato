@@ -141,6 +141,11 @@ public enum PhotoshopCalibrationRuntime {
     "compositing.knockoutShallowDeep",
     "compositing.blendInteriorAndFillOpacity",
     "colorModes.native16BitOperations",
+    "compositing.channelRestrictionsRGB16",
+    "painting.bucketAndSelectionFillStroke",
+    "painting.gradientToolCalibrated",
+    "hdr32.filtersAndSmartFilters",
+    "adjustments.colorLookupRGB16",
   ]
 }
 
@@ -148,6 +153,10 @@ extension PhotoshopCalibratedEngine {
   /// Returns `true` when this adjustment has a calibrated Photoshop 2026 (`27.2.0`) evaluator
   /// at the given integer RGB depth (`.u8` or `.u16`).
   public static func supportsCalibratedAdjustment(_ adjustment: Adjustment, depth: PixelDepth) -> Bool {
+    if depth == .f32 {
+      if case .classic(let settings) = adjustment, settings.kind == .channelMixer { return true }
+      return false
+    }
     guard depth == .u8 || depth == .u16 else { return false }
     switch adjustment {
     case .levels, .curves, .gradientMap, .colorBalance:

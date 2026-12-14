@@ -30,7 +30,6 @@ enum PixelCommandEngine {
       var s = try raster(i)
       if PhotoshopCalibrationRuntime.isCalibrated,
         d.colorMode == .rgb, d.inkMode == nil, d.restrictedMode == nil,
-        (d.depth == .u8 || d.depth == .u16),
         let calibrated = try PhotoshopCalibratedEngine.applyCalibratedAdjustment(a, to: s) {
         if d.selection == nil && d.selectionMask == nil {
           d.layers[i].content = .raster(calibrated)

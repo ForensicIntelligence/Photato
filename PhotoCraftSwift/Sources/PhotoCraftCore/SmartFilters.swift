@@ -318,11 +318,26 @@ public enum SmartFilterEngine {
         if item.blendMode == .normal && item.opacity == 1 { current = filtered; continue }
         let useCalibratedBlend = PhotoshopCalibrationRuntime.isCalibrated
           && document.depth != .f32 && item.blendMode != .dissolve
+        let useHDR32LinearDodge = PhotoshopCalibrationRuntime.isCalibrated
+          && document.depth == .f32 && item.blendMode == .linearDodge
         let opacityWork = useCalibratedBlend ? NormalLayerComposite.clippingOpacity(item.opacity, depth: document.depth) : 0
+        let hdrOpacity = Float(Int((unit(item.opacity) * 255.0).rounded())) / 255.0
         current = try combine(current, filtered,paged:paged,pointwise:item.blendMode != .dissolve) { a, b, px, py in
           if useCalibratedBlend {
             return Phase2CompositingEngine.blendIntegerPixel(
               backdrop: a, source: b, mode: item.blendMode, opacityWork: opacityWork, depth: document.depth)
+          }
+          if useHDR32LinearDodge {
+            let sa = b.a * hdrOpacity
+            let outA = sa + a.a * (1 - sa)
+            guard outA > 0 else { return .clear }
+            if a.a >= 1 && b.a >= 1 {
+              return Pixel(a.r + hdrOpacity * b.r, a.g + hdrOpacity * b.g, a.b + hdrOpacity * b.b, 1)
+            }
+            let r = (a.r * a.a + b.r * sa) / outA
+            let g = (a.g * a.a + b.g * sa) / outA
+            let bl = (a.b * a.a + b.b * sa) / outA
+            return Pixel(r, g, bl, outA)
           }
           return item.blendMode.composite(backdrop: a, source: b, opacity: item.opacity, x: px + x, y: py + y)
         }

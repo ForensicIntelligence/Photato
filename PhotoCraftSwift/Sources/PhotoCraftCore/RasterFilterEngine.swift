@@ -62,8 +62,9 @@ public enum RasterFilterEngine {
     if filter.kind == .blurGallery, filter.gallery!.isIdentity { return }
     if PhotoshopCalibrationRuntime.isCalibrated,
       document.colorMode == .rgb, document.inkMode == nil, document.restrictedMode == nil,
-      document.depth == .u8 || document.depth == .u16,
-      [.gaussianBlur, .boxBlur, .unsharpMask, .highPass, .motionBlur].contains(filter.kind)
+      ((document.depth == .u8 || document.depth == .u16)
+        && [.gaussianBlur, .boxBlur, .unsharpMask, .highPass, .motionBlur].contains(filter.kind))
+      || (document.depth == .f32 && [.gaussianBlur, .highPass].contains(filter.kind))
     {
       let calibrated: Surface
       switch filter.kind {

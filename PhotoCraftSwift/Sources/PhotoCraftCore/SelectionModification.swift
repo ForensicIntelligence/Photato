@@ -41,11 +41,11 @@ public struct SelectionModification:Codable,Equatable,Sendable {
     let rank:Rank=operation == .expand ? .maximum:operation == .contract ? .minimum:.median
     return try SelectionMask(coverage:Self.filter(source,radius:amount,rank:rank,edge:atCanvasBounds))
   }
-  static func strokeExtremum(_ source:Surface,radius:Int,maximum:Bool)throws->Surface{guard (0...250).contains(radius) else{throw CraftError.invalid("Stroke radius exceeds the current250-pixel working limit.")};return try filter(source,radius:radius,rank:maximum ? .maximum:.minimum,edge:true)}
+  static func strokeExtremum(_ source:Surface,radius:Int,maximum:Bool)throws->Surface{guard (0...250).contains(radius) else{throw CraftError.invalid("Stroke radius exceeds the current250-pixel working limit.")};return try filter(source,radius:radius,rank:maximum ? .maximum:.minimum,edge:true,strokeDisc:true)}
   private enum Rank {case minimum,maximum,median}
   /// A disc histogram slides horizontally inside a bounded tile halo. GRAY8 ranks
   /// retain soft coverage; median is majority voting for binary selections.
-  private static func filter(_ source:Surface,radius:Int,rank:Rank,edge:Bool)throws->Surface {
+  private static func filter(_ source:Surface,radius:Int,rank:Rank,edge:Bool,strokeDisc:Bool=false)throws->Surface {
     try Task.checkCancellation();if radius==0{return source}
     let w=source.width,h=source.height,canvas=IntRect(x:0,y:0,width:w,height:h)
     let implicit=UInt8((unit(source.defaultPixel.r)*255).rounded()),v=Float(implicit)/255
@@ -57,7 +57,17 @@ public struct SelectionModification:Codable,Equatable,Sendable {
     let builder=try Surface.PagedBuilder(width:w,height:h,depth:.u8,fill:Pixel(v,v,v))
     let calibratedDisc = PhotoshopCalibrationRuntime.isCalibrated && rank != .median
     let discR2 = calibratedDisc ? (Double(radius) + 0.5) * (Double(radius) + 0.5) : Double(radius * radius)
-    let spans=(-radius...radius).map{($0,min(radius, Int(floor(sqrt(max(0.0, discR2 - Double($0 * $0)))))))}
+    let spans: [(Int, Int)] = (-radius...radius).map { dy in
+      if strokeDisc && calibratedDisc {
+        // Photoshop Selection Stroke measures Euclidean distance from selection boundary
+        // (max(0, |dx|-0.5))^2 + (max(0, |dy|-0.5))^2 <= radius^2.
+        let ey = max(0.0, Double(abs(dy)) - 0.5)
+        let rem = Double(radius * radius) - ey * ey
+        let half = rem >= 0 ? min(radius, Int(floor(sqrt(rem) + 0.5))) : 0
+        return (dy, half)
+      }
+      return (dy, min(radius, Int(floor(sqrt(max(0.0, discR2 - Double(dy * dy)))))))
+    }
     let population=spans.reduce(0){$0+2*$1.1+1},target=rank == .minimum ? 0:rank == .maximum ? population-1:population/2
     for region in GeometryPatchRegions(width:w,height:h,rectangles:regions) {
       let pw=region.width+2*radius,ph=region.height+2*radius

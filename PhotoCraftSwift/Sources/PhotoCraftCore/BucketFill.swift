@@ -165,7 +165,7 @@ public enum BucketPainter {
           let old = encoding == .linearRGB ? SRGBTransfer.encoded(stored) : stored
           guard let next = try composite(old, rawInk: fill.color, ink: source, cover: fill.options.opacity,
             mode: fill.options.mode, clearWeight: clear ? 1 : nil,
-            mask: false, preserve: preserve, linear: linear, x: 0, y: 0)
+            mask: false, preserve: preserve, linear: linear, depth: original.depth, x: 0, y: 0)
           else { return stored }
           return encoding == .linearRGB ? SRGBTransfer.linear(next) : next
         }.quantizedStoredDepth(original.depth)
@@ -236,7 +236,7 @@ public enum BucketPainter {
             let old = pixels.pixel(x: x, y: y)
             guard let result = try composite(old, rawInk: rawSource, ink: source,
               cover: coverage, mode: fill.options.mode, clearWeight: clear ? (pattern == nil ? 1 : rawSource.a) : nil,
-              mask: fill.mask, preserve: preserve, linear: linear, x: dx, y: dy) else { continue }
+              mask: fill.mask, preserve: preserve, linear: linear, depth: pixels.depth, x: dx, y: dy) else { continue }
             pixels.setPixel(x: x, y: y, result)
             if !pixels.pixel(x: x, y: y).hasSameBits(as: old) { changed = true }
           }
@@ -247,7 +247,7 @@ public enum BucketPainter {
   }
 
   private static func composite(_ old: Pixel, rawInk: Pixel, ink: Pixel, cover: Float,
-    mode: BlendMode, clearWeight: Float?, mask: Bool, preserve: Bool, linear: Bool, x: Int, y: Int
+    mode: BlendMode, clearWeight: Float?, mask: Bool, preserve: Bool, linear: Bool, depth: PixelDepth, x: Int, y: Int
   ) throws -> Pixel? {
     if let clearWeight {
       return BrushPaintMode.clear.composite(backdrop: old, ink: .clear,
@@ -263,6 +263,10 @@ public enum BucketPainter {
       result = linear ? SRGBTransfer.encoded(blended) : blended
     } else if mode == .normal && cover == 1 && rawInk.a == 1 {
       result = rawInk
+    } else if PhotoshopCalibrationRuntime.isCalibrated && !mask && depth != .f32 && mode != .dissolve {
+      let opWork = NormalLayerComposite.clippingOpacity(cover, depth: depth)
+      result = Phase2CompositingEngine.blendIntegerPixel(
+        backdrop: raw, source: rawInk, mode: mode, opacityWork: opWork, depth: depth)
     } else {
       let blended = mode.composite(backdrop: backdrop, source: ink, opacity: cover, x: x, y: y)
       result = linear ? SRGBTransfer.encoded(blended) : blended

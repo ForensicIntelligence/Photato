@@ -32,7 +32,7 @@ public enum PhotoshopCalibratedRenderer {
     let hasUnsupportedStyleOption = document.layers.contains { l in
       guard l.visible, let s = l.style else { return false }
       let hasActiveEffects = s.enabled && !s.effects.filter(\.enabled).isEmpty
-      if s.knockout != nil || s.blendIf != nil || s.restrictedChannels != nil { return true }
+      if s.knockout != nil || s.blendIf != nil { return true }
       // Calibrated Layer Styles handles `fillOpacity < 1` directly when active effects exist.
       return s.fillOpacity < 1 && !hasActiveEffects
     }
@@ -42,6 +42,7 @@ public enum PhotoshopCalibratedRenderer {
     for l in document.layers where l.visible {
       let hasActiveStyle = (l.style?.enabled == true) && !(l.style?.effects.filter(\.enabled).isEmpty ?? true)
       if hasActiveStyle { return true }
+      if l.style?.restrictedChannels != nil { return true }
       if l.isClipped { return true }
       if case .group = l.content { return true }
       if l.mask != nil, let mp = l.maskProperties, (mp.density < 1 || mp.feather > 0) {
@@ -310,12 +311,14 @@ public enum PhotoshopCalibratedRenderer {
             isGroupTwoStep = false
           }
           let fullWork = depth == .u8 ? 255 : 32_768
+          let restricted = base.style?.restrictedChannels ?? []
+          let keepR = restricted.contains(0), keepG = restricted.contains(1), keepB = restricted.contains(2)
           for y in 0..<h {
             for x in 0..<w {
               let sp = layerSurf.pixel(x: x, y: y)
               if sp.a <= 0 { continue }
               let dp = target.pixel(x: x, y: y)
-              let out: Pixel
+              var out: Pixel
               if isGroupTwoStep && dp.a >= 1 {
                 // Photoshop Normal groups composite the isolated group over backdrop at 100% alpha,
                 // then apply group opacity as a second integer lerp against the backdrop.
@@ -338,6 +341,9 @@ public enum PhotoshopCalibratedRenderer {
                   mode: base.blendMode,
                   opacityWork: opWork,
                   depth: depth)
+              }
+              if keepR || keepG || keepB {
+                out = Pixel(keepR ? dp.r : out.r, keepG ? dp.g : out.g, keepB ? dp.b : out.b, out.a)
               }
               target.setPixel(x: x, y: y, out)
             }
