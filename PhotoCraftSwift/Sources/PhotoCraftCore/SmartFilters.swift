@@ -316,8 +316,15 @@ public enum SmartFilterEngine {
           guard case .raster(let pixels) = working.layers[0].content else { throw CraftError.invalid("Missing filter result.") };filtered=pixels
         }
         if item.blendMode == .normal && item.opacity == 1 { current = filtered; continue }
+        let useCalibratedBlend = PhotoshopCalibrationRuntime.isCalibrated
+          && document.depth != .f32 && item.blendMode != .dissolve
+        let opacityWork = useCalibratedBlend ? NormalLayerComposite.working(item.opacity, depth: document.depth) : 0
         current = try combine(current, filtered,paged:paged,pointwise:item.blendMode != .dissolve) { a, b, px, py in
-          item.blendMode.composite(backdrop: a, source: b, opacity: item.opacity, x: px + x, y: py + y)
+          if useCalibratedBlend {
+            return Phase2CompositingEngine.blendIntegerPixel(
+              backdrop: a, source: b, mode: item.blendMode, opacityWork: opacityWork, depth: document.depth)
+          }
+          return item.blendMode.composite(backdrop: a, source: b, opacity: item.opacity, x: px + x, y: py + y)
         }
       }
       if let mask = stack.mask {

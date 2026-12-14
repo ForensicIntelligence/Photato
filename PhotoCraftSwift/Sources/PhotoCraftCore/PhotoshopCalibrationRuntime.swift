@@ -130,6 +130,9 @@ public enum PhotoshopCalibrationRuntime {
     "fills.gradientFillGeometry",
     "psd.typeGlobalTxt2",
     "compositing.typeGammaBlend",
+    "selections.feather",
+    "selections.expandContract",
+    "selections.border",
   ]
 }
 
@@ -139,9 +142,9 @@ extension PhotoshopCalibratedEngine {
   public static func supportsCalibratedAdjustment(_ adjustment: Adjustment, depth: PixelDepth) -> Bool {
     guard depth == .u8 || depth == .u16 else { return false }
     switch adjustment {
-    case .levels, .curves, .gradientMap:
+    case .levels, .curves, .gradientMap, .colorBalance:
       return true
-    case .hueSaturation, .colorBalance:
+    case .hueSaturation:
       return depth == .u8
     case .classic(let settings):
       guard depth == .u8 else { return false }

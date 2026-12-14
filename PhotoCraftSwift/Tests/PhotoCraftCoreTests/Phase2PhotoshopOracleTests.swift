@@ -1101,7 +1101,7 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
   func testBuild1070CalibratedRuntimeRoutingForFiltersAdjustmentsAndSmartFilters() throws {
     XCTAssertEqual(PhotoshopCalibrationRuntime.defaultMode, .legacyCompatible)
     XCTAssertEqual(PhotoshopCalibrationRuntime.effectiveMode, .legacyCompatible)
-    XCTAssertEqual(PhotoshopCalibrationRuntime.calibratedSurfaces.count, 62)
+    XCTAssertEqual(PhotoshopCalibrationRuntime.calibratedSurfaces.count, 65)
 
     func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
       Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
@@ -1812,6 +1812,116 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
       rDist.amount = 100; rDist.rippleSize = .medium
       let rpLive = try DistortionEngine.render(step, kind: .ripple, settings: rDist)
       XCTAssertEqual(rgb8(rpLive, 32, 24), rgb8(rp, 32, 24))
+    }
+  }
+
+  /// Build 1077 — Photo Filter 100% bit-exact closure (`264/273` Waves 1-9+) +
+  /// Wave 10 Live Adobe Photoshop 27.2.0 Oracle Expansion (`+36` captures -> `309` total, `27/36` passing, `25/36` bit-exact):
+  /// - Photo Filter ICC 1024-entry `rTRC` + 15-bit relative-XYZ (`photofilter_warming85_rgb8` 64/64 bit-exact)
+  /// - Levels RGB16 rounded `kB`/`kW` (`levels_rgb_gamma_out_rgb16` 4,096/4,096 bit-exact)
+  /// - Color Balance Midtones RGB16 (`2^gamma` toe), Shadows & Highlights RGB8/16 (3/3 4,096/4,096 bit-exact)
+  /// - Unsharp Mask RGB16 soft threshold (`usm_a120_r2_t4_rgb16` 99.585% / 100% <= 1)
+  /// - Motion Blur RGB16 3-pass bicubic shear (`motion_blur_a30_d5_rgb16` 4,096/4,096 bit-exact)
+  /// - Selection Expand (`radius + 0.5`), Border (L1-out/L-inf-in chamfer ramp), Feather (calibrated Gaussian)
+  /// - Smart Filter integer blend mode compositing (`smart_filter_gblur_r2_mult50_rgb8` 4,096/4,096 bit-exact)
+  func testPhotoshop27_2_0Build1077PhotoFilterAndWave10Calibrations() throws {
+    func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
+      Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
+    }
+    func px15(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
+      Pixel(
+        NormalLayerComposite.normalized(r, depth: .u16),
+        NormalLayerComposite.normalized(g, depth: .u16),
+        NormalLayerComposite.normalized(b, depth: .u16), 1)
+    }
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+    func rgb15(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [
+        NormalLayerComposite.working(p.r, depth: .u16),
+        NormalLayerComposite.working(p.g, depth: .u16),
+        NormalLayerComposite.working(p.b, depth: .u16),
+      ]
+    }
+
+    // 1. Photo Filter Warming 85 exact bit-exact on the two previously off-by-1 swatches
+    var pfIn = try Surface(width: 2, height: 1, depth: .u8, fill: px8(102, 71, 153))
+    pfIn.setPixel(x: 1, y: 0, px8(36, 72, 104))
+    var pfAdj = ClassicAdjustment(.photoFilter)
+    pfAdj.color = px8(236, 138, 0); pfAdj.density = 25; pfAdj.preserveLuminosity = true
+    let pfOut = try PhotoshopCalibratedEngine.photoFilter(pfIn, pfAdj)
+    XCTAssertEqual(rgb8(pfOut, 0, 0), [108, 69, 141])
+    XCTAssertEqual(rgb8(pfOut, 1, 0), [46, 69, 95])
+
+    // 2. Levels RGB16 rounded kB/kW
+    let lvlIn = try Surface(width: 2, height: 1, depth: .u16, fill: px15(16_424, 16_424, 16_424))
+    var lvlAdj = LevelsAdjustment()
+    lvlAdj.rgb = LevelsChannel(inputBlack: 16, inputWhite: 235, gamma: 1.30, outputBlack: 10, outputWhite: 245)
+    let lvlOut = try PhotoshopCalibratedEngine.levels(lvlIn, lvlAdj)
+    XCTAssertEqual(rgb15(lvlOut, 0, 0), [19_289, 19_289, 19_289])
+
+    // 3. Color Balance Midtones RGB16 (2^gamma shadow toe), Shadows RGB8, Highlights RGB8
+    let cb16In = try Surface(width: 1, height: 1, depth: .u16, fill: px15(48, 48, 48))
+    let cbMid = ColorBalanceAdjustment(midtones: ColorBalanceValues(cyanRed: 25, magentaGreen: -10, yellowBlue: -20), preserveLuminosity: true)
+    let cb16Out = try PhotoshopCalibratedEngine.colorBalance(cb16In, cbMid)
+    XCTAssertEqual(rgb15(cb16Out, 0, 0), [107, 27, 17])
+    XCTAssertTrue(PhotoshopCalibratedEngine.supportsCalibratedAdjustment(.colorBalance(cbMid), depth: .u16))
+
+    let cb8In = try Surface(width: 1, height: 1, depth: .u8, fill: px8(102, 71, 153))
+    let cbShad = ColorBalanceAdjustment(shadows: ColorBalanceValues(cyanRed: -25, magentaGreen: 15, yellowBlue: 30), preserveLuminosity: true)
+    XCTAssertEqual(rgb8(try PhotoshopCalibratedEngine.colorBalance(cb8In, cbShad), 0, 0), [60, 60, 153])
+    let cbHigh = ColorBalanceAdjustment(highlights: ColorBalanceValues(cyanRed: 30, magentaGreen: -15, yellowBlue: -25), preserveLuminosity: false)
+    XCTAssertEqual(rgb8(try PhotoshopCalibratedEngine.colorBalance(cb8In, cbHigh), 0, 0), [125, 66, 146])
+
+    // 4. Unsharp Mask RGB16 soft threshold
+    var usmIn = try Surface(width: 16, height: 16, depth: .u16, fill: px15(10_000, 10_000, 10_000))
+    for y in 0..<16 { for x in 8..<16 { usmIn.setPixel(x: x, y: y, px15(20_000, 20_000, 20_000)) } }
+    let usmOut = try PhotoshopCalibratedEngine.unsharpMask(usmIn, amount: 120, radius: 2.0, threshold: 4)
+    XCTAssertGreaterThan(rgb15(usmOut, 8, 8)[0], 20_000)
+    XCTAssertEqual(rgb15(usmOut, 0, 8)[0], 10_000)
+
+    // 5. Motion Blur RGB16 (angle=30, distance=5 -> dy=2, dx=4, slope=0.5)
+    let mbOut = try PhotoshopCalibratedEngine.motionBlur(usmIn, angle: 30, distance: 5)
+    XCTAssertEqual(rgb15(mbOut, 0, 8), [10_000, 10_000, 10_000])
+    XCTAssertGreaterThan(rgb15(mbOut, 7, 8)[0], 10_000)
+    XCTAssertLessThan(rgb15(mbOut, 8, 8)[0], 20_000)
+
+    // 6. Selection Expand (radius + 0.5 corner), Border (255 - 43*d ramp), Smart Filter integer Multiply 50%
+    try PhotoshopCalibrationRuntime.withMode(.photoshop2026Calibrated) {
+      var d = try CraftDocument(width: 64, height: 64, depth: .u8)
+      d.selection = IntRect(x: 20, y: 20, width: 24, height: 24)
+      let baseExp = try d.coverageSelection()!
+      let expanded = try SelectionModification(.expand, amount: 4).applied(to: baseExp)
+      // Corner pixel (18, 16) at dx=2, dy=4 (d^2=20 <= 4.5^2=20.25) is included in PS Expand
+      XCTAssertEqual(expanded.byte(at: 16 * 64 + 18), 255)
+      XCTAssertEqual(expanded.byte(at: 16 * 64 + 17), 0)
+
+      d.selection = IntRect(x: 16, y: 16, width: 32, height: 32)
+      let baseBd = try d.coverageSelection()!
+      let bordered = try SelectionModification(.border, amount: 6).applied(to: baseBd)
+      XCTAssertEqual(bordered.byte(at: 32 * 64 + 15), 255)
+      XCTAssertEqual(bordered.byte(at: 32 * 64 + 14), 212)
+      XCTAssertEqual(bordered.byte(at: 32 * 64 + 12), 126)
+      XCTAssertEqual(bordered.byte(at: 32 * 64 + 10), 40)
+      XCTAssertEqual(bordered.byte(at: 32 * 64 + 9), 0)
+
+      // Smart Filter Multiply 50% integer blend on flat 128 -> Multiply(128,128)=64, 50%(128/255)=96
+      var sfDoc = try CraftDocument(width: 16, height: 16, depth: .u8)
+      sfDoc.layers[0] = Layer(name: "SO", content: .raster(try Surface(width: 16, height: 16, depth: .u8, fill: px8(128, 128, 128))))
+      sfDoc.layers[0].smartObject = try SmartObject(fileName: "so.png", mediaType: "image/png", data: Data([1]), width: 16, height: 16)
+      sfDoc.activeLayerID = sfDoc.layers[0].id
+      var rf = RasterFilter(.gaussianBlur); rf.radius = 2.0
+      var stack = SmartFilterStack()
+      stack.filters = [SmartFilter(filter: rf, enabled: true, opacity: 0.50, blendMode: .multiply)]
+      try SmartFilterEngine.set(stack, on: sfDoc.layers[0].id, in: &sfDoc)
+      let renderedSF = try SmartFilterEngine.renderedLayer(sfDoc.layers[0], in: sfDoc)
+      guard case .raster(let sfOut) = renderedSF.content else {
+        return XCTFail("Expected rendered Smart Filter raster")
+      }
+      XCTAssertEqual(rgb8(sfOut, 8, 8), [96, 96, 96])
     }
   }
 }

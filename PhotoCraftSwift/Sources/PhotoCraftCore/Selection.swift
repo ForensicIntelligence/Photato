@@ -290,6 +290,11 @@ public struct SelectionMask: Equatable, Sendable, Codable {
     guard radius.isFinite, (0...100).contains(radius) else {
       throw CraftError.invalid("Feather must be 0–100 pixels.")
     }
+    if PhotoshopCalibrationRuntime.isCalibrated, radius > 0, bounds != nil, paged == nil {
+      let cov = try coverageSurface()
+      let blurred = try PhotoshopCalibratedEngine.gaussianBlur(cov, radius: radius)
+      return try Self(coverage: blurred)
+    }
     if let paged {return try Self(paged:paged.feathered(radius:radius))}
     guard radius > 0, let box = bounds else { return self }
     let sigma = max(0.05, radius / 2)

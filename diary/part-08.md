@@ -1469,11 +1469,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1076 -->
+<!-- current-status-step:1077 -->
 
-Build 1076 is published on `main` and `development` with **6,661 passed, 0 failed, and 16 skipped** across all 6,677 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.38 MiB`) preview archive. Promotes **5 more live Photoshop `27.2.0` cases** — closing **all 8 / 8 Filter Gallery filters to literal `100.000%` bit-exact** (`fg_plastic_wrap_rgb8`, `fg_stamp_rgb8`), **all 24 / 24 Wave 9+ cases to passing** (`type_helvetica_24_sharp_rgb8` & `type_helvetica_24_smooth_rgb8` literal `100.000%` via Photoshop's exact `Blend Text Colors Using Gamma: 1.45` `sRGB^(1/1.45)` transfer + PSD cache preservation), and **all 8 / 8 Distort filters to passing** (`ripple_med_100_rgb8` `99.902% / 99.501%`, `MAXERR = 1`) — across **`62`** live calibrated surfaces, raising combined Waves 1–9+ live Photoshop `27.2.0` parity to **263 / 273 (`96.3%`) >= `99.0%` exact** (**263 / 271 = `97.0%` deterministic**, **227 / 273 bit-exact**, **268 / 273 `<= 1` step**).
+Build 1077 is published on `main` and `development` with **6,662 passed, 0 failed, and 16 skipped** across all 6,678 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.74 MiB`) preview archive. Closes **`photofilter_warming85_rgb8`** to literal **`100.000%` bit-exact** (completing **Wave 4 to `24 / 24 = 100.0%`** and lifting **Waves 1–9+ to `264 / 273 = 96.7%` [`97.4%` deterministic]**), and captures & calibrates **36 brand-new Wave 10 live Photoshop `27.2.0` PSDs** (`309` total live captures) reaching **`27 / 36 = 75.0%` passing (`25 / 36` literal bit-exact)** across **`65`** live calibrated surfaces — raising combined Waves 1–10 live Photoshop `27.2.0` parity to **291 / 309 (`94.2%`) >= `99.0%` exact** (**291 / 307 = `94.8%` deterministic**, **253 / 309 bit-exact**, **298 / 309 `<= 1` step**).
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1076) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1076.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1077) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1077.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project

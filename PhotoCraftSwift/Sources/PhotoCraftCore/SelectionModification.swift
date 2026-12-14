@@ -18,6 +18,9 @@ public struct SelectionModification:Codable,Equatable,Sendable {
   public func applied(to mask:SelectionMask)throws->SelectionMask {
     try validate();let source=try mask.coverageSurface()
     if operation == .border {
+      if PhotoshopCalibrationRuntime.isCalibrated {
+        return try Self.calibratedPhotoshopBorder(source, amount: amount, edge: atCanvasBounds)
+      }
       let lower=amount/2,upper=(amount+1)/2
       func band(_ radius:Int)throws->Surface {
         let outside=try Self.filter(source,radius:radius,rank:.maximum,edge:atCanvasBounds)
@@ -52,7 +55,9 @@ public struct SelectionModification:Codable,Equatable,Sendable {
       regions += [IntRect(x:0,y:0,width:w,height:min(h,radius)),IntRect(x:0,y:max(0,h-radius),width:w,height:min(h,radius)),IntRect(x:0,y:0,width:min(w,radius),height:h),IntRect(x:max(0,w-radius),y:0,width:min(w,radius),height:h)]
     }
     let builder=try Surface.PagedBuilder(width:w,height:h,depth:.u8,fill:Pixel(v,v,v))
-    let spans=(-radius...radius).map{($0,Int(floor(sqrt(Double(radius*radius-$0*$0)))))}
+    let calibratedDisc = PhotoshopCalibrationRuntime.isCalibrated && rank != .median
+    let discR2 = calibratedDisc ? (Double(radius) + 0.5) * (Double(radius) + 0.5) : Double(radius * radius)
+    let spans=(-radius...radius).map{($0,min(radius, Int(floor(sqrt(max(0.0, discR2 - Double($0 * $0)))))))}
     let population=spans.reduce(0){$0+2*$1.1+1},target=rank == .minimum ? 0:rank == .maximum ? population-1:population/2
     for region in GeometryPatchRegions(width:w,height:h,rectangles:regions) {
       let pw=region.width+2*radius,ph=region.height+2*radius
@@ -85,5 +90,73 @@ public struct SelectionModification:Codable,Equatable,Sendable {
       try builder.append(patch,atX:region.x,atY:region.y)
     }
     return try builder.finish()
+  }
+
+  /// Photoshop 27.2.0 calibrated Select > Modify > Border:
+  /// 4-connected L1 distance outside and 8-connected L-infinity distance inside,
+  /// with linear falloff `max(0, 255 - d * ceil(255 / amount))`.
+  private static func calibratedPhotoshopBorder(_ source: Surface, amount: Int, edge: Bool) throws -> SelectionMask {
+    let w = source.width, h = source.height
+    var mask = [UInt8](repeating: 0, count: w * h)
+    for y in 0..<h {
+      for x in 0..<w {
+        mask[y * w + x] = UInt8((unit(source.pixel(x: x, y: y).r) * 255).rounded())
+      }
+    }
+    let inf = amount + 2
+    var distOut = [Int](repeating: inf, count: w * h)
+    var distIn = [Int](repeating: inf, count: w * h)
+    var qOut = [Int](); qOut.reserveCapacity(w * h)
+    var qIn = [Int](); qIn.reserveCapacity(w * h)
+    for i in 0..<(w * h) {
+      if mask[i] >= 128 {
+        distOut[i] = 0; qOut.append(i)
+        if edge {
+          let x = i % w, y = i / w
+          if x == 0 || y == 0 || x == w - 1 || y == h - 1 {
+            distIn[i] = 1; qIn.append(i)
+          }
+        }
+      } else {
+        distIn[i] = 0; qIn.append(i)
+      }
+    }
+    var head = 0
+    while head < qOut.count {
+      let cur = qOut[head]; head += 1
+      let nd = distOut[cur] + 1
+      if nd > amount { continue }
+      let cx = cur % w, cy = cur / w
+      if cx > 0, distOut[cur - 1] > nd { distOut[cur - 1] = nd; qOut.append(cur - 1) }
+      if cx + 1 < w, distOut[cur + 1] > nd { distOut[cur + 1] = nd; qOut.append(cur + 1) }
+      if cy > 0, distOut[cur - w] > nd { distOut[cur - w] = nd; qOut.append(cur - w) }
+      if cy + 1 < h, distOut[cur + w] > nd { distOut[cur + w] = nd; qOut.append(cur + w) }
+    }
+    head = 0
+    while head < qIn.count {
+      let cur = qIn[head]; head += 1
+      let nd = distIn[cur] + 1
+      if nd > amount { continue }
+      let cx = cur % w, cy = cur / w
+      for dy in -1...1 {
+        let ny = cy + dy
+        guard ny >= 0, ny < h else { continue }
+        for dx in -1...1 where dx != 0 || dy != 0 {
+          let nx = cx + dx
+          guard nx >= 0, nx < w else { continue }
+          let ni = ny * w + nx
+          if distIn[ni] > nd { distIn[ni] = nd; qIn.append(ni) }
+        }
+      }
+    }
+    let step = (255 + amount - 1) / amount
+    var outBytes = [UInt8](repeating: 0, count: w * h)
+    for i in 0..<(w * h) {
+      let d = (mask[i] >= 128 ? distIn[i] : distOut[i]) - 1
+      if d >= 0 && d < amount {
+        outBytes[i] = UInt8(max(0, 255 - d * step))
+      }
+    }
+    return try SelectionMask(width: w, height: h, bytes: outBytes)
   }
 }
