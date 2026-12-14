@@ -1469,11 +1469,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1081 -->
+<!-- current-status-step:1082 -->
 
-Build 1081 is published on `main` and `development` with **6,674 passed, 0 failed, and 16 skipped** across all 6,690 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.62 MiB`) preview archive. Closes 9 high-impact Photoshop 2026 interactive desktop UX deltas (`Cmd+H` marching ants, `Option`-click temporary Eyedropper with ring, `Option/Cmd+Delete` Fill shortcuts, `0–9`/`Shift+0–9` Layer Opacity & Fill shortcuts, `Cmd`-click layer transparency selection & double-click editors, `Option`-click clipping mask seam toggle, inline `Fill:` opacity & scrubby sliders on `Opacity:`/`Fill:`, 19-item `+ Fill/Adjustment Layer` menu, and universal Free Transform `Shift`-drag constrain) while preserving **401 / 417 (`96.2%`)** live Photoshop `27.2.0` pixel-oracle parity across **`78`** calibrated surfaces.
+Build 1082 is published on `main` and `development` with **6,675 passed, 0 failed, and 16 skipped** across all 6,691 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.62 MiB`) preview archive. Completes Track #3 deterministic micro-delta closure (exact `s1 * t0 = p * y1` Levels16 shadow toe, two-step straight-alpha integer Porter-Duff, and 14-bit fixed-point 128-phase Keys `a = -0.75` bicubic affine LUT), closing **Wave 12 to `36 / 36 = 100.0%` (`35 / 36` bit-exact)** so **Waves 11–13 (`108 / 108`) are ALL `100.0%` passing (`107 / 108` bit-exact)** and lifting combined live Photoshop `27.2.0` parity across 417 captures to **404 / 417 (`96.9%`, `404 / 415 = 97.3%` deterministic, `367 / 417 = 88.0%` bit-exact, `408 / 417 = 97.8%` `<= 1` step)** across **`78`** calibrated surfaces.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1081) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1081.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1082) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1082.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project

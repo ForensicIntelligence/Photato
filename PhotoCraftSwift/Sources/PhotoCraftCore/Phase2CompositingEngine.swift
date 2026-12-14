@@ -790,12 +790,15 @@ public enum Phase2CompositingEngine {
 
     let outA = sa + ba - (ba * sa + half) / m
     guard outA > 0 else { return .clear }
+    // Photoshop composites blended layers over a semi-transparent backdrop in two
+    // integer working-grid lerps: first blend source into backdrop at `sa`, then
+    // interpolate straight `sc` and `c1` by the backdrop coverage fraction `ba / outA`.
     let invSa = m - sa
-    let invBa = m - ba
+    let ratio = (ba * m + outA / 2) / outA
+    let invRatio = m - ratio
     func mix(_ dc: Int, _ sc: Int, _ bc: Int) -> Float {
-      let num = invSa * ba * dc + invBa * sa * sc + sa * ba * bc
-      let den = outA * m
-      let val = (num + den / 2) / den
+      let c1 = (dc * invSa + bc * sa + half) / m
+      let val = (sc * invRatio + c1 * ratio + half) / m
       return NormalLayerComposite.normalized(clipInt(val, m), depth: depth)
     }
     return Pixel(mix(dr, sr, bl.0), mix(dg, sg, bl.1), mix(db, sb, bl.2),

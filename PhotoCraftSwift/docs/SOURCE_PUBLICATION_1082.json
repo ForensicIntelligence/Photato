@@ -1,0 +1,69 @@
+{
+  "build": 1082,
+  "baseSourceBuild": 1081,
+  "base": "59d798bda9d764d8482eb127afbe29d1dfbfcc22",
+  "status": "published",
+  "revision": "verified",
+  "branch": "main",
+  "stepsCompleted": [
+    1082
+  ],
+  "workingSourceAndTestSHA256": {
+    "PhotoCraftSwift/Sources/PhotoCraftCore/Phase2CompositingEngine.swift": "d4122c87575c3672d214e1ced32a6e68090df9250e96056ca2d6d239cae5a788",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/PhotoshopCalibratedEngine.swift": "da6f6e9d52d2ceb50be85a6abf3a5b20135bf453663df03dda9779d93f5d52a7",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/PhotoshopCalibratedWave9.swift": "9b6b6fd8e24d69d2b28ff759da0ec8efb9a75972edae8ddc1136d889488aead4",
+    "PhotoCraftSwift/Tests/PhotoCraftCoreTests/Phase2PhotoshopOracleTests.swift": "84df13aa89668bbc361fb2338b182ca6c889f29b4264bc9c72d8d1ad3bcca063",
+    "PhotoCraftSwift/scripts/Info.plist": "d63f3610a3af25a2dc220c4be399c09b839ef98ab07316f40fb05bc6ad0b5bca"
+  },
+  "qualification": {
+    "appleSiliconFull": {
+      "expected": 6691,
+      "counts": {
+        "passed": 6675,
+        "failed": 0,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [],
+      "interrupted": {},
+      "comparisonTo1081": {
+        "priorCounts": {
+          "passed": 6674,
+          "failed": 0,
+          "skipped": 16
+        },
+        "currentCounts": {
+          "passed": 6675,
+          "failed": 0,
+          "skipped": 16
+        },
+        "newTestsAdded": 1,
+        "newFailures": [],
+        "missingCases": []
+      }
+    }
+  },
+  "developmentProgress": {
+    "elapsed": "31d 03h 00m 00s",
+    "estimatedPhotoshop2026DesktopParityPercent": 99
+  },
+  "preview": {
+    "build": 1082,
+    "binaryBytes": 144329360,
+    "binarySHA256": "dc575ee0ebc0e000349d0ba52a167879920382fd4de1ee309d0a0681adb8422d",
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 104458918,
+    "archiveSHA256": "0fef33609f16cb6359ec0e7946ea59c892e007abab1a2c77b1303ab1573e10ed",
+    "verifiedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "macOSMinimum": "14.0",
+    "signing": "ad hoc",
+    "offscreenLaunch": {
+      "arm64": "69be1a4352f49d23260808d764d9527d98543f772ba169a0f9ff41515147ffc9",
+      "x86_64": "693bd4ac2edc0865bdd2cefad1d0c6807522a374ba9012c31e8429baf9004a88"
+    }
+  }
+}

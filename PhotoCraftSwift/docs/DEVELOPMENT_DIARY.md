@@ -118,6 +118,15 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-14 — Step 1082 — Track #3 Deterministic Micro-Delta Closure: Wave 12 36 / 36 = 100.0% Passing (35 / 36 Bit-Exact), Waves 11–13 108 / 108 Passing, +6 Newly Bit-Exact; Combined 404 / 417 = 96.9%
+
+Completed **Track #3 (High-ROI Deterministic Micro-Delta Closure)**, closing all 3 remaining Wave 12 cases to literal **`100.000%` (`MAXERR = 0`)** and promoting **6 total live Adobe Photoshop `27.2.0` captures to literal bit-exact** across Waves 9+, 10, and 12 (zero regressions across all 417 captures). **Waves 11, 12, and 13 (`108 / 108` consecutive captures) are now ALL `100.0%` passing (`107 / 108 = 99.1%` literal bit-exact)**, lifting combined live PS `27.2.0` parity across **417 captures (Waves 1–13)** to **404 / 417 (`96.9%`) >= `99.0%` exact** (**404 / 415 = `97.3%` deterministic**, **367 / 417 = `88.0%` literal bit-exact**, **408 / 417 = `97.8%` at `100.000% <= 1` step**):
+
+- **Levels16 Shadow-Toe & Semi-Transparent Porter-Duff (`PhotoshopCalibratedEngine.swift`, `Phase2CompositingEngine.swift`):** Live 4,096-knot PS `27.2.0` probing proved Photoshop computes the 16-bit Levels Hermite join tangent from quantized `y1` as `s1 * t0 = p * y1` (`0 / 4,096` diffs on both `g=1.25` and `g=1.35`, closing **`group16_passthrough_adj_rgb16`** `97.974% -> 100.000%` while preserving Build `1060` `levels_rgb16` bit-exact); switching semi-transparent integer Porter-Duff in `blendIntegerPixel` to Photoshop's two-step working-grid `c1`/`ratio` lerps closed **`group16_nested_op70_rgb16`** (`75.024% -> 100.000%`).
+- **14-Bit Fixed-Point 128-Phase Keys `a = -0.75` Bicubic Affine LUT (`PhotoshopCalibratedWave9.swift`):** Matching Photoshop `27.2.0`'s 14-bit (`16,384`) signed fixed-point truncated-toward-zero 128-phase LUT with `(acc + 8192) >> 14` integer accumulation promoted **`rotate_15_bicubic_rgb16`** (`85.669% -> 100.000%`), **`rotate_15_bicubic_rgb8`** (`99.878% -> 100.000%`), **`transform_rotate_30_bicubic_rgb8`** (`99.927% -> 100.000%`), and **`transform_skew_15_bicubic_rgb8`** (`99.902% -> 100.000%`).
+
+Added `Phase2PhotoshopOracleTests.testPhotoshop27_2_0Build1082Wave12FullClosureAnd14BitBicubicParity`. The full optimized Apple Silicon regression accounted for all **6,691** cases: **6,675 passed, 0 failed, 16 skipped, 0 missing, 0 crashes**. Universal Build 1082 (`arm64` + `x86_64`, macOS 14.0 minimum, `99.62 MiB`) passed strict ad-hoc signing and offscreen workspace launches on both architectures and is published on `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 99%. [Development record](DEVLOG.md#dev-step-1082) · [Qualification](SOURCE_PUBLICATION_1082.md)
+
 ## 2026-12-14 — Step 1081 — Interactive Desktop UX & Behavior Parity Sweep vs Live PS 27.2.0: 9 High-Impact Everyday Editing Flows Closed (+8 Permanent App Tests)
 
 Completed the **Interactive Desktop UX & Behavior Parity Sweep** against live Adobe Photoshop `27.2.0`, closing 9 everyday desktop workflow deltas while preserving all 401 / 417 (`96.2%`) live pixel-oracle calibrations:
@@ -5801,11 +5810,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1081 -->
+<!-- current-status-step:1082 -->
 
-Build 1081 is published on `main` and `development` with **6,674 passed, 0 failed, and 16 skipped** across all 6,690 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.62 MiB`) preview archive. Closes 9 high-impact Photoshop 2026 interactive desktop UX deltas (`Cmd+H` marching ants, `Option`-click temporary Eyedropper with ring, `Option/Cmd+Delete` Fill shortcuts, `0–9`/`Shift+0–9` Layer Opacity & Fill shortcuts, `Cmd`-click layer transparency selection & double-click editors, `Option`-click clipping mask seam toggle, inline `Fill:` opacity & scrubby sliders on `Opacity:`/`Fill:`, 19-item `+ Fill/Adjustment Layer` menu, and universal Free Transform `Shift`-drag constrain) while preserving **401 / 417 (`96.2%`)** live Photoshop `27.2.0` pixel-oracle parity across **`78`** calibrated surfaces.
+Build 1082 is published on `main` and `development` with **6,675 passed, 0 failed, and 16 skipped** across all 6,691 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.62 MiB`) preview archive. Completes Track #3 deterministic micro-delta closure (exact `s1 * t0 = p * y1` Levels16 shadow toe, two-step straight-alpha integer Porter-Duff, and 14-bit fixed-point 128-phase Keys `a = -0.75` bicubic affine LUT), closing **Wave 12 to `36 / 36 = 100.0%` (`35 / 36` bit-exact)** so **Waves 11–13 (`108 / 108`) are ALL `100.0%` passing (`107 / 108` bit-exact)** and lifting combined live Photoshop `27.2.0` parity across 417 captures to **404 / 417 (`96.9%`, `404 / 415 = 97.3%` deterministic, `367 / 417 = 88.0%` bit-exact, `408 / 417 = 97.8%` `<= 1` step)** across **`78`** calibrated surfaces.
 
-[Development record](DEVLOG.md#dev-step-1081) · [Qualification](SOURCE_PUBLICATION_1081.md)
+[Development record](DEVLOG.md#dev-step-1082) · [Qualification](SOURCE_PUBLICATION_1082.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -7092,6 +7101,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-14 | 1079 | [Wave 11 36 / 36 = 100.000% Bit-Exact + Wave 10 32 / 36 + Wave 12 Expansion (36 New Captures, 33 / 36 Passing / 32 / 36 Bit-Exact, 73 Surfaces; Combined 365 / 381 = 95.8%)](DEVLOG.md#dev-step-1079) |
 | 2026-12-14 | 1080 | [Wave 13 Expansion: 36 Brand-New Live PS 27.2.0 Captures at a Perfect 36 / 36 = 100.000% Bit-Exact, 78 Surfaces; Combined 401 / 417 = 96.2%](DEVLOG.md#dev-step-1080) |
 | 2026-12-14 | 1081 | [Interactive Desktop UX & Behavior Parity Sweep vs Live PS 27.2.0: 9 High-Impact Everyday Editing Flows Closed (+8 Permanent App Tests)](DEVLOG.md#dev-step-1081) |
+| 2026-12-14 | 1082 | [Track #3 Deterministic Micro-Delta Closure: Wave 12 36 / 36 = 100.0% Passing (35 / 36 Bit-Exact), Waves 11–13 108 / 108 Passing, +6 Newly Bit-Exact; Combined 404 / 417 = 96.9%](DEVLOG.md#dev-step-1082) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

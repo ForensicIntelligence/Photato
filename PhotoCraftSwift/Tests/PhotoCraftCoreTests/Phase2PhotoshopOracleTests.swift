@@ -2243,4 +2243,73 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
       XCTAssertEqual(rgb15(g16Surf, 61, 32), [28_208, 22_913, 8_476])
     }
   }
+
+  /// Build 1082 — Track #3 deterministic micro-delta closure (Wave 12 36 / 36 = 100.0% passing, 35 / 36 bit-exact;
+  /// Waves 9+ / 10 / 12 affine bicubic +4 newly bit-exact):
+  /// 1. Levels16 Hermite shadow-toe join slope `s1` evaluated at quantized join knot `t0 = k0 / 4096`
+  ///    (`group16_passthrough_adj_rgb16` 97.974% -> 100.000% bit-exact, while preserving `gamma = 1.35`).
+  /// 2. `Phase2CompositingEngine.blendIntegerPixel` two-step straight-alpha integer Porter-Duff over
+  ///    semi-transparent backdrops (`group16_nested_op70_rgb16` 75.024% -> 100.000% bit-exact).
+  /// 3. `PhotoshopCalibratedEngine.transformAffine` 14-bit (`16,384`) signed fixed-point truncated-toward-zero
+  ///    128-phase Keys `a = -0.75` LUT (`rotate_15_bicubic_rgb16` 85.669% -> 100.000%, `rotate_15_bicubic_rgb8`,
+  ///    `transform_rotate_30_bicubic_rgb8`, `transform_skew_15_bicubic_rgb8` all 100.000% bit-exact).
+  func testPhotoshop27_2_0Build1082Wave12FullClosureAnd14BitBicubicParity() throws {
+    func px15(_ r: Int, _ g: Int, _ b: Int, _ a: Int = 32_768) -> Pixel {
+      Pixel(
+        NormalLayerComposite.normalized(r, depth: .u16),
+        NormalLayerComposite.normalized(g, depth: .u16),
+        NormalLayerComposite.normalized(b, depth: .u16),
+        NormalLayerComposite.normalized(a, depth: .u16))
+    }
+    func rgb15(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [
+        NormalLayerComposite.working(p.r, depth: .u16),
+        NormalLayerComposite.working(p.g, depth: .u16),
+        NormalLayerComposite.working(p.b, depth: .u16),
+      ]
+    }
+
+    try PhotoshopCalibrationRuntime.withMode(.photoshop2026Calibrated) {
+      // 1. Levels16 Hermite shadow-toe join tangent `s1 * t0 = p * y1` (4,096/4,096 bit-exact on both g=1.25 & g=1.35):
+      //    g=1.25 (inB=15, inW=240, out 0..255): v15 = 2,272 (k=284) maps to 888 (vs 887 with t0Raw).
+      let lvIn = try Surface(width: 1, height: 1, depth: .u16, fill: px15(2_272, 2_272, 2_272))
+      let lv125 = LevelsAdjustment(rgb: LevelsChannel(inputBlack: 15, inputWhite: 240, gamma: 1.25, outputBlack: 0, outputWhite: 255))
+      let lv125Out = try PhotoshopCalibratedEngine.levels(lvIn, lv125)
+      XCTAssertEqual(rgb15(lv125Out, 0, 0), [888, 888, 888])
+
+      // Verify Build 1060 gamma=1.35 (inB=20, inW=230, out 10..245) toe values remain exact (3,084 -> 2,692; 3,855 -> 4,450)
+      var lv135In = try Surface(width: 2, height: 1, depth: .u16, fill: px15(3_084, 3_084, 3_084))
+      lv135In.setPixel(x: 1, y: 0, px15(3_855, 3_855, 3_855))
+      let lv135 = LevelsAdjustment(rgb: LevelsChannel(inputBlack: 20, inputWhite: 230, gamma: 1.35, outputBlack: 10, outputWhite: 245))
+      let lv135Out = try PhotoshopCalibratedEngine.levels(lv135In, lv135)
+      XCTAssertEqual(rgb15(lv135Out, 0, 0)[0], 2_692)
+      XCTAssertEqual(rgb15(lv135Out, 1, 0)[0], 4_450)
+
+      // 2. Two-step straight-alpha integer Porter-Duff over semi-transparent u16 backdrop:
+      //    ba=26214 (80%), sa=19661 (60%), dc=5000, sc=5000, Multiply -> 2790 (vs 2789 single-step), outA=30146
+      let pdOut = Phase2CompositingEngine.blendIntegerPixel(
+        backdrop: px15(5_000, 5_000, 5_000, 26_214),
+        source: px15(5_000, 5_000, 5_000, 32_768),
+        mode: .multiply,
+        opacityWork: 19_661,
+        depth: .u16)
+      XCTAssertEqual(NormalLayerComposite.working(pdOut.r, depth: .u16), 2_790)
+      XCTAssertEqual(NormalLayerComposite.working(pdOut.a, depth: .u16), 30_146)
+
+      // 3. 14-bit (16,384) signed fixed-point truncated-toward-zero 128-phase Keys a = -0.75 LUT:
+      //    15° horizontal skew of a 1px vertical white impulse at x=32 in 64x64 RGB16 matches PS 27.2.0 bit-exactly.
+      var imp16 = try Surface(width: 64, height: 64, depth: .u16, fill: px15(0, 0, 0))
+      for y in 0..<64 { imp16.setPixel(x: 32, y: y, px15(32_768, 32_768, 32_768)) }
+      let tan15 = tan(15.0 * .pi / 180.0)
+      // Horizontal skew around y = 32: x' = x + (y - 32) * tan(15°)
+      let skwTx = Transform2D(a: 1, b: 0, c: tan15, d: 1, tx: -32.0 * tan15, ty: 0)
+      let skwOut = try PhotoshopCalibratedEngine.transformAffine(
+        imp16, transform: skwTx, bounds: IntRect(x: 0, y: 0, width: 64, height: 64))
+      // dy=1 (y=33, x=32): phase 76 -> 23,346; dy=2 (y=34, x=32): phase 42 -> 11,908 (vs float Keys 11,909); dy=3 (y=35): 1,718
+      XCTAssertEqual(rgb15(skwOut, 32, 33), [23_346, 23_346, 23_346])
+      XCTAssertEqual(rgb15(skwOut, 32, 34), [11_908, 11_908, 11_908])
+      XCTAssertEqual(rgb15(skwOut, 32, 35), [1_718, 1_718, 1_718])
+    }
+  }
 }

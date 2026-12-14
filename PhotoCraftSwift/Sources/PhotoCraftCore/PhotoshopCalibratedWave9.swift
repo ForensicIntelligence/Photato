@@ -344,23 +344,59 @@ extension PhotoshopCalibratedEngine {
       }
     }
 
-    // Precompute 128-phase Keys a = -0.75 4-tap LUT (truncated phase index matches PS 27.2.0)
+    // Precompute Photoshop 27.2.0's exact 14-bit (16,384) signed fixed-point 128-phase
+    // truncated-toward-zero Keys a = -0.75 4-tap LUT (normalizing residual onto dominant center tap).
+    var lutInt = [Int](repeating: 0, count: 128 * 4)
     var lut = [Double](repeating: 0, count: 128 * 4)
     for ph in 0..<128 {
       let f = Double(ph) / 128.0
-      lut[ph * 4 + 0] = keysCubic(f + 1.0, a: -0.75)
-      lut[ph * 4 + 1] = keysCubic(f, a: -0.75)
-      lut[ph * 4 + 2] = keysCubic(1.0 - f, a: -0.75)
-      lut[ph * 4 + 3] = keysCubic(2.0 - f, a: -0.75)
+      var w0 = Int(keysCubic(f + 1.0, a: -0.75) * 16384.0)
+      var w1 = Int(keysCubic(f, a: -0.75) * 16384.0)
+      var w2 = Int(keysCubic(1.0 - f, a: -0.75) * 16384.0)
+      var w3 = Int(keysCubic(2.0 - f, a: -0.75) * 16384.0)
+      let rem = 16384 - (w0 + w1 + w2 + w3)
+      if ph < 64 { w1 += rem } else { w2 += rem }
+      let base = ph * 4
+      lutInt[base + 0] = w0; lutInt[base + 1] = w1; lutInt[base + 2] = w2; lutInt[base + 3] = w3
+      lut[base + 0] = Double(w0) / 16384.0
+      lut[base + 1] = Double(w1) / 16384.0
+      lut[base + 2] = Double(w2) / 16384.0
+      lut[base + 3] = Double(w3) / 16384.0
     }
 
-    // 1D sampling helper with 128-phase truncated Keys cubic (or widened support when kscale > 1.0).
+    // 1D sampling helper with 128-phase 14-bit fixed-point Keys cubic (or widened support when kscale > 1.0).
     // When `separateAlpha` is true (opaque source), RGB clamps at [0, len-1] while alpha zero-pads outside.
     @inline(__always)
     func sample1D(
       buf: [Double], stride: Int, offset: Int, len: Int, coord: Double, kscale: Double,
       separateAlpha: Bool
     ) -> (Int, Int, Int, Int) {
+      if kscale <= 1.0001 && separateAlpha {
+        let i0 = Int(floor(coord))
+        let frac = coord - Double(i0)
+        var ph = Int(floor(frac * 128.0))
+        if ph < 0 { ph = 0 } else if ph > 127 { ph = 127 }
+        let baseW = ph * 4
+        var ri = 0, gi = 0, bi = 0, ai = 0
+        for k in 0..<4 {
+          let idx = i0 + k - 1
+          let w = lutInt[baseW + k]
+          let cidx = clampInt(idx, 0, len - 1)
+          let pIdx = offset + cidx * stride
+          ri += Int(buf[pIdx]) * w
+          gi += Int(buf[pIdx + 1]) * w
+          bi += Int(buf[pIdx + 2]) * w
+          if idx >= 0 && idx < len {
+            ai += Int(buf[pIdx + 3]) * w
+          }
+        }
+        return (
+          clampInt((ri + 8192) >> 14, 0, maxVal),
+          clampInt((gi + 8192) >> 14, 0, maxVal),
+          clampInt((bi + 8192) >> 14, 0, maxVal),
+          clampInt((ai + 8192) >> 14, 0, maxVal)
+        )
+      }
       var r = 0.0, g = 0.0, b = 0.0, a = 0.0
       if kscale <= 1.0001 {
         let i0 = Int(floor(coord))
@@ -371,23 +407,12 @@ extension PhotoshopCalibratedEngine {
         for k in 0..<4 {
           let idx = i0 + k - 1
           let w = lut[baseW + k]
-          if separateAlpha {
-            let cidx = clampInt(idx, 0, len - 1)
-            let pIdx = offset + cidx * stride
-            r += buf[pIdx] * w
-            g += buf[pIdx + 1] * w
-            b += buf[pIdx + 2] * w
-            if idx >= 0 && idx < len {
-              a += buf[pIdx + 3] * w
-            }
-          } else {
-            if idx < 0 || idx >= len { continue }
-            let pIdx = offset + idx * stride
-            r += buf[pIdx] * w
-            g += buf[pIdx + 1] * w
-            b += buf[pIdx + 2] * w
-            a += buf[pIdx + 3] * w
-          }
+          if idx < 0 || idx >= len { continue }
+          let pIdx = offset + idx * stride
+          r += buf[pIdx] * w
+          g += buf[pIdx + 1] * w
+          b += buf[pIdx + 2] * w
+          a += buf[pIdx + 3] * w
         }
       } else {
         let radius = 2.0 * kscale

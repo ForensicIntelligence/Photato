@@ -1439,7 +1439,16 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1079 | 2026-12-14 | [Wave 11 36 / 36 = 100.000% Bit-Exact + Wave 10 32 / 36 + Wave 12 Expansion (36 New Captures, 33 / 36 Passing / 32 / 36 Bit-Exact, 73 Surfaces; Combined 365 / 381 = 95.8%)](#dev-step-1079) |
 | 1080 | 2026-12-14 | [Wave 13 Expansion: 36 Brand-New Live PS 27.2.0 Captures at a Perfect 36 / 36 = 100.000% Bit-Exact, 78 Surfaces; Combined 401 / 417 = 96.2%](#dev-step-1080) |
 | 1081 | 2026-12-14 | [Interactive Desktop UX & Behavior Parity Sweep vs Live PS 27.2.0: 9 High-Impact Everyday Editing Flows Closed (+8 Permanent App Tests)](#dev-step-1081) |
+| 1082 | 2026-12-14 | [Track #3 Deterministic Micro-Delta Closure: Wave 12 36 / 36 = 100.0% Passing (35 / 36 Bit-Exact), Waves 11–13 108 / 108 Passing, +6 Newly Bit-Exact; Combined 404 / 417 = 96.9%](#dev-step-1082) |
 <!-- history-index:end -->
+
+<a id="dev-step-1082"></a>
+
+## 2026-12-14 — Step 1082 — Track #3 Deterministic Micro-Delta Closure: Wave 12 36 / 36 = 100.0% Passing (35 / 36 Bit-Exact), Waves 11–13 108 / 108 Passing, +6 Newly Bit-Exact; Combined 404 / 417 = 96.9%
+
+- **Levels16 Exact Hermite Join Tangent & Two-Step Straight-Alpha Porter-Duff (`PhotoshopCalibratedEngine.swift`, `Phase2CompositingEngine.swift`):** Probed all 4,096 knots of Photoshop `27.2.0` 16-bit Levels on `gamma = 1.25` and `gamma = 1.35`, proving Photoshop computes the shadow-toe join tangent from quantized `y1` as `s1 * t0 = p * y1` (`0 / 4,096` diffs on both gammas, closing **`group16_passthrough_adj_rgb16`** `97.974% -> 100.000%` while preserving Build `1060` `levels_rgb16` bit-exact); replaced single-step semi-transparent Porter-Duff division in `blendIntegerPixel` with Photoshop's exact two-step working-grid lerps (`c1`/`ratio`), closing **`group16_nested_op70_rgb16`** `75.024% -> 100.000%`.
+- **14-Bit Fixed-Point 128-Phase Keys `a = -0.75` Bicubic Affine LUT (`PhotoshopCalibratedWave9.swift`):** Upgraded `transformAffine` to Photoshop's exact 14-bit (`16,384`) signed fixed-point truncated-toward-zero 128-phase LUT with dominant-tap normalization and `(acc + 8192) >> 14` integer accumulation on opaque `separateAlpha` sources (`9 / 9` rows bit-exact against live PS `27.2.0` 16-bit skew impulse probe), promoting **`rotate_15_bicubic_rgb16`** (`85.669% -> 100.000%`), **`rotate_15_bicubic_rgb8`** (`99.878% -> 100.000%`), **`transform_rotate_30_bicubic_rgb8`** (`99.927% -> 100.000%`), and **`transform_skew_15_bicubic_rgb8`** (`99.902% -> 100.000%`). Wave 12 hits **`36 / 36 = 100.0%`** passing (`35 / 36` literal bit-exact), Waves 11–13 hit **`108 / 108` consecutive passing (`107 / 108` bit-exact)**, and combined Waves 1–13 parity rises to **404 / 417 (`96.9%`) >= `99.0%` exact** (**404 / 415 = `97.3%` deterministic**, **367 / 417 = `88.0%` literal bit-exact**, **408 / 417 = `97.8%` `<= 1` step**).
+- **Verification & Publication (`Phase2PhotoshopOracleTests.swift`):** Added `testPhotoshop27_2_0Build1082Wave12FullClosureAnd14BitBicubicParity`. Full Apple Silicon regression: **6,675 passed, 0 failed, 16 skipped, 0 missing, 0 crashes** across all 6,691 cases; Universal Build 1082 (`99.62 MiB`, `arm64` + `x86_64`) passed strict signing and both offscreen launches. [Qualification](SOURCE_PUBLICATION_1082.md)
 
 <a id="dev-step-1081"></a>
 
