@@ -58,7 +58,15 @@ enum PSDCurves {
         channels[index] = value
       }
     }
-    guard r.remaining == 0 else { throw CraftError.invalid("Trailing Curves data.") }
+    // PSD tagged layer blocks pad non-4-byte-aligned payloads to a 4-byte boundary with trailing zero bytes.
+    if r.remaining > 0 {
+      let consumed = r.offset
+      let padNeeded = (4 - (consumed % 4)) % 4
+      guard padNeeded > 0, r.remaining == padNeeded else { throw CraftError.invalid("Trailing Curves data.") }
+      while r.remaining > 0 {
+        guard try r.u8() == 0 else { throw CraftError.invalid("Trailing Curves data.") }
+      }
+    }
     guard channels.allSatisfy({ $0.key < 4 || $0.value.isIdentity }) else {
       throw CraftError.unsupported("Curves on additional channels is not supported yet.")
     }

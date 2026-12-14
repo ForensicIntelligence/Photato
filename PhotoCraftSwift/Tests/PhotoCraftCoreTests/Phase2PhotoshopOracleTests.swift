@@ -1101,7 +1101,7 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
   func testBuild1070CalibratedRuntimeRoutingForFiltersAdjustmentsAndSmartFilters() throws {
     XCTAssertEqual(PhotoshopCalibrationRuntime.defaultMode, .legacyCompatible)
     XCTAssertEqual(PhotoshopCalibrationRuntime.effectiveMode, .legacyCompatible)
-    XCTAssertEqual(PhotoshopCalibrationRuntime.calibratedSurfaces.count, 69)
+    XCTAssertEqual(PhotoshopCalibrationRuntime.calibratedSurfaces.count, 73)
 
     func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
       Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
@@ -2016,5 +2016,103 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
     XCTAssertEqual(hdrAdd.r, 1.4, accuracy: 1e-6)
     XCTAssertEqual(hdrAdd.g, 1.1, accuracy: 1e-6)
     XCTAssertEqual(hdrAdd.b, 0.3, accuracy: 1e-6)
+  }
+
+  /// Build 1079 — Wave 10/11 bit-exact closures & Wave 12 Photoshop 27.2.0 calibrations:
+  /// verifies 3-stop reversed RGB8 & 2-stop RGB16 Gradient Map, two-stage RGB16 Hue/Saturation
+  /// (`eval4097` Lightness LUT + Foley-van-Dam Hue), 15-bit Emboss/Find Edges/Despeckle,
+  /// `Phase2ColorModeEngine.invertNativeMode` Lab16 neutral midpoint preservation,
+  /// `blendInteriorAsGroup` + `layerBlendMode`/`layerOpacity` Layer Styles, and Levels16 continuous Hermite toe.
+  func testBuild1079Wave10Wave11ClosuresAndWave12Photoshop2720Parity() throws {
+    func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
+      Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
+    }
+    func px15(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
+      Pixel(
+        NormalLayerComposite.normalized(r, depth: .u16),
+        NormalLayerComposite.normalized(g, depth: .u16),
+        NormalLayerComposite.normalized(b, depth: .u16), 1)
+    }
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+    func rgb15(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [
+        NormalLayerComposite.working(p.r, depth: .u16),
+        NormalLayerComposite.working(p.g, depth: .u16),
+        NormalLayerComposite.working(p.b, depth: .u16),
+      ]
+    }
+
+    // 1. Wave 10 closure: gradmap_3stop_rev_rgb8 (`[0,0]` swatch (102, 71, 153) -> (243, 160, 83) bit-exact)
+    let gm8In = try Surface(width: 1, height: 1, depth: .u8, fill: px8(102, 71, 153))
+    let gm8Grad = GradientDefinition(colors: [
+      GradientColorStop(0.0, .rgb(px8(10, 20, 80))),
+      GradientColorStop(0.5, .rgb(px8(220, 120, 40))),
+      GradientColorStop(1.0, .rgb(px8(250, 245, 220))),
+    ], method: .classic)
+    let gm8Out = PhotoshopCalibratedEngine.gradientMap(gm8In, gradient: gm8Grad, reverse: true)
+    XCTAssertEqual(rgb8(gm8Out, 0, 0), [243, 160, 83])
+
+    // 2. Wave 11 closure (36/36 bit-exact): gradmap_2stop_rgb16 ((13043, 9060, 19597) -> (11647, 9980, 15314))
+    let gm16In = try Surface(width: 1, height: 1, depth: .u16, fill: px15(13_043, 9_060, 19_597))
+    let gm16Grad = GradientDefinition(colors: [
+      GradientColorStop(0.0, .rgb(px8(20, 40, 160))),
+      GradientColorStop(1.0, .rgb(px8(245, 160, 30))),
+    ], method: .classic)
+    let gm16Out = PhotoshopCalibratedEngine.gradientMap(gm16In, gradient: gm16Grad, reverse: false)
+    XCTAssertEqual(rgb15(gm16Out, 0, 0), [11_647, 9_980, 15_314])
+
+    // 3. Wave 10 closure: huesat_master_rgb16 combined H=+25, S=+20, L=-10 -> (16364, 7007, 18785) bit-exact
+    var hs16 = HueSaturationAdjustment()
+    hs16.master = HueSaturationValues(hue: 25, saturation: 20, lightness: -10)
+    let hs16Out = try PhotoshopCalibratedEngine.hueSaturation(gm16In, hs16)
+    XCTAssertEqual(rgb15(hs16Out, 0, 0), [16_364, 7_007, 18_785])
+
+    // 4. Wave 12: RGB16 Emboss (135°, height 2, amount 100) uses C-truncation `(acc + 50) / 100`
+    var embIn = try Surface(width: 3, height: 3, depth: .u16, fill: px15(0, 0, 0))
+    for y in 0..<3 { embIn.setPixel(x: 2, y: y, px15(2_185, 2_185, 2_185)) }
+    let embOut = PhotoshopCalibratedEngine.emboss(embIn, angle: 135, height: 2, amount: 100)
+    XCTAssertEqual(rgb15(embOut, 1, 1), [14_615, 14_615, 14_615])
+
+    // 5. Wave 12: RGB16 Find Edges reproduces Photoshop's u32 overflow on full-scale step (32_768) & 32_760 clamp (8)
+    var feIn = try Surface(width: 3, height: 3, depth: .u16, fill: px15(0, 0, 0))
+    for x in 0..<3 { feIn.setPixel(x: x, y: 2, px15(32_768, 16_384, 32_768)) }
+    let feOut = PhotoshopCalibratedEngine.findEdges(feIn)
+    // gy = 4 * 32_768 = 131_072 -> u32(gy^2) = 0 -> 32_768; gy = 4 * 16_384 = 65_536 -> u32(gy^2) = 0 -> 32_768
+    XCTAssertEqual(rgb15(feOut, 1, 1), [32_768, 32_768, 32_768])
+
+    // 6. Wave 12: RGB16 Despeckle uses 15-bit BlurMore (/14) + Sobel ramp [8255, 32768]
+    let dsOut = try PhotoshopCalibratedEngine.despeckle(feIn)
+    // At (1, 1) with gy=131_072 -> mag=0 -> 100% BlurMore: (1+2+1)*32768 / 14 = 9362
+    XCTAssertEqual(rgb15(dsOut, 1, 1)[0], 9_362)
+
+    // 7. Wave 12: Lab16 Invert preserves neutral a*/b* midpoint (16_384 -> 16_384) bit-exactly
+    var labNR = try NativeModeRaster(width: 1, height: 1, mode: .lab, depth: .u16)
+    try labNR.set(NormalLayerComposite.normalized(17_534, depth: .u16), component: 0, index: 0)
+    try labNR.set(NormalLayerComposite.normalized(16_384, depth: .u16), component: 1, index: 0)
+    try labNR.set(NormalLayerComposite.normalized(16_384, depth: .u16), component: 2, index: 0)
+    let labInv = try Phase2ColorModeEngine.invertNativeMode(labNR)
+    XCTAssertEqual(NormalLayerComposite.working(labInv.value(component: 0, index: 0), depth: .u16), 15_234)
+    XCTAssertEqual(NormalLayerComposite.working(labInv.value(component: 1, index: 0), depth: .u16), 16_384)
+    XCTAssertEqual(NormalLayerComposite.working(labInv.value(component: 2, index: 0), depth: .u16), 16_384)
+
+    // 8. Wave 12: blend_interior_effects_rgb8 (Multiply 80%, Color Overlay 50% Normal -> (121, 133, 118) bit-exact)
+    let bgStyle = try Surface(width: 4, height: 4, depth: .u8, fill: px8(180, 190, 200))
+    let fgStyle = try Surface(width: 4, height: 4, depth: .u8, fill: px8(60, 140, 210))
+    var style = LayerStyle()
+    style.enabled = true
+    var co = LayerEffect(.colorOverlay)
+    co.enabled = true
+    co.color = px8(240, 180, 40)
+    co.opacity = 0.50
+    co.blendMode = .normal
+    style.effects = [co]
+    let styled = PhotoshopCalibratedEngine.renderLayerStyle(
+      layer: fgStyle, over: bgStyle, style: style,
+      blendInteriorAsGroup: true, layerBlendMode: .multiply, layerOpacity: 0.80)
+    XCTAssertEqual(rgb8(styled, 2, 2), [121, 133, 118])
   }
 }

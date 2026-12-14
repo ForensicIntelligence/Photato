@@ -1232,23 +1232,41 @@ public enum PhotoshopCalibratedEngine {
       } else {
         mult256 = 256
       }
-      let lScale15 = light < 0
-        ? 32_768 - ((-light) * 32_768) / 100
-        : (light * 32_768) / 100
+      var lightLut: [Int]? = nil
+      if light != 0 {
+        let lScale15 = light < 0
+          ? 32_768 - ((-light) * 32_768) / 100
+          : (light * 32_768) / 100
+        var lut = [Int](repeating: 0, count: 4097)
+        if light < 0 {
+          for q in 0...4096 {
+            lut[q] = ((q << 3) * lScale15 + 16_384) >> 15
+          }
+        } else {
+          for q in 0...4096 {
+            let v = q << 3
+            lut[q] = v + (((32_768 - v) * lScale15 + 16_384) >> 15)
+          }
+        }
+        lightLut = lut
+      }
+      @inline(__always)
+      func evalLight4097(_ v: Int, _ lut: [Int]) -> Int {
+        let q = v >> 3
+        if q >= 4096 { return lut[4096] }
+        let rem = v & 7
+        return (lut[q] * (8 - rem) + lut[q + 1] * rem + 4) >> 3
+      }
       for y in 0..<h {
         for x in 0..<w {
           let p = surface.pixel(x: x, y: y)
           var r = NormalLayerComposite.working(p.r, depth: .u16)
           var g = NormalLayerComposite.working(p.g, depth: .u16)
           var b = NormalLayerComposite.working(p.b, depth: .u16)
-          if light < 0 {
-            r = (r * lScale15 + 16_384) >> 15
-            g = (g * lScale15 + 16_384) >> 15
-            b = (b * lScale15 + 16_384) >> 15
-          } else if light > 0 {
-            r += ((32_768 - r) * lScale15 + 16_384) >> 15
-            g += ((32_768 - g) * lScale15 + 16_384) >> 15
-            b += ((32_768 - b) * lScale15 + 16_384) >> 15
+          if let lut = lightLut {
+            r = evalLight4097(r, lut)
+            g = evalLight4097(g, lut)
+            b = evalLight4097(b, lut)
           }
           var mx = max(r, max(g, b)), mn = min(r, min(g, b))
           let d0 = mx - mn
@@ -1258,16 +1276,16 @@ public enum PhotoshopCalibratedEngine {
             continue
           }
           let halfD = d0 >> 1
+          let rc = ((mx - r) * 4096 + halfD) / d0
+          let gc = ((mx - g) * 4096 + halfD) / d0
+          let bc = ((mx - b) * 4096 + halfD) / d0
           let h0: Int
           if mx == r {
-            if g >= b { h0 = ((g - b) * 4096 + halfD) / d0 }
-            else { h0 = 24_576 - (((b - g) * 4096 + halfD) / d0) }
+            h0 = (bc - gc + 24_576) % 24_576
           } else if mx == g {
-            if b >= r { h0 = 8192 + (((b - r) * 4096 + halfD) / d0) }
-            else { h0 = 8192 - (((r - b) * 4096 + halfD) / d0) }
+            h0 = 8192 + rc - bc
           } else {
-            if r >= g { h0 = 16_384 + (((r - g) * 4096 + halfD) / d0) }
-            else { h0 = 16_384 - (((g - r) * 4096 + halfD) / d0) }
+            h0 = 16_384 + gc - rc
           }
           let hIdx = (((h0 + hShift) % 24_576) + 24_576) % 24_576
           let s = mx + mn
@@ -2234,6 +2252,41 @@ public enum PhotoshopCalibratedEngine {
       return out
     }
 
+    if surface.depth == .u16 {
+      var src = [Int](repeating: 0, count: w * h * 4)
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = surface.pixel(x: x, y: y)
+          let i = (y * w + x) * 4
+          src[i] = NormalLayerComposite.working(p.r, depth: .u16)
+          src[i + 1] = NormalLayerComposite.working(p.g, depth: .u16)
+          src[i + 2] = NormalLayerComposite.working(p.b, depth: .u16)
+          src[i + 3] = NormalLayerComposite.working(p.a, depth: .u16)
+        }
+      }
+      for y in 0..<h {
+        for x in 0..<w {
+          var ar = 0, ag = 0, ab = 0
+          for (kx, ky, wi) in taps {
+            let sx = min(w - 1, max(0, x + kx))
+            let sy = min(h - 1, max(0, y + ky))
+            let si = (sy * w + sx) * 4
+            ar += src[si] * wi; ag += src[si + 1] * wi; ab += src[si + 2] * wi
+          }
+          func fin15(_ acc: Int) -> Float {
+            // Photoshop 27.2.0 16-bit Emboss uses C-truncation `(acc + 50) / 100` around 16_384.
+            let v = min(32_768, max(0, 16_384 + (acc + 50) / 100))
+            return NormalLayerComposite.normalized(v, depth: .u16)
+          }
+          let ci = (y * w + x) * 4
+          out.setPixel(x: x, y: y, Pixel(
+            fin15(ar), fin15(ag), fin15(ab),
+            NormalLayerComposite.normalized(src[ci + 3], depth: .u16)))
+        }
+      }
+      return out
+    }
+
     for y in 0..<h {
       for x in 0..<w {
         let orig = surface.pixel(x: x, y: y)
@@ -2289,6 +2342,50 @@ public enum PhotoshopCalibratedEngine {
           }
           let ci = (y * w + x) * 4
           out.setPixel(x: x, y: y, Pixel(Float(rgb.0) / 255, Float(rgb.1) / 255, Float(rgb.2) / 255, Float(src[ci + 3]) / 255))
+        }
+      }
+      return out
+    }
+
+    if surface.depth == .u16 {
+      var src = [Int](repeating: 0, count: w * h * 4)
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = surface.pixel(x: x, y: y)
+          let i = (y * w + x) * 4
+          src[i] = NormalLayerComposite.working(p.r, depth: .u16)
+          src[i + 1] = NormalLayerComposite.working(p.g, depth: .u16)
+          src[i + 2] = NormalLayerComposite.working(p.b, depth: .u16)
+          src[i + 3] = NormalLayerComposite.working(p.a, depth: .u16)
+        }
+      }
+      for y in 0..<h {
+        let ym = max(0, y - 1), yp = min(h - 1, y + 1)
+        for x in 0..<w {
+          let xm = max(0, x - 1), xp = min(w - 1, x + 1)
+          let itl = (ym * w + xm) * 4, itc = (ym * w + x) * 4, itr = (ym * w + xp) * 4
+          let iml = (y * w + xm) * 4, imr = (y * w + xp) * 4
+          let ibl = (yp * w + xm) * 4, ibc = (yp * w + x) * 4, ibr = (yp * w + xp) * 4
+          var rgb = (0, 0, 0)
+          for c in 0..<3 {
+            let tl = src[itl + c], tc = src[itc + c], tr = src[itr + c]
+            let ml = src[iml + c], mr = src[imr + c]
+            let bl = src[ibl + c], bc = src[ibc + c], br = src[ibr + c]
+            let gx = -tl + tr - 2 * ml + 2 * mr - bl + br
+            let gy = -tl - 2 * tc - tr + bl + 2 * bc + br
+            // Photoshop 27.2.0 16-bit Find Edges computes gx^2+gy^2 in 32-bit unsigned arithmetic
+            // and clamps sqrt to 32_760 (4095 * 8) before subtracting from 32_768.
+            let s2 = UInt32(truncatingIfNeeded: gx &* gx &+ gy &* gy)
+            let mag = min(32_760, Int(sqrt(Double(s2))))
+            let v = 32_768 - mag
+            if c == 0 { rgb.0 = v } else if c == 1 { rgb.1 = v } else { rgb.2 = v }
+          }
+          let ci = (y * w + x) * 4
+          out.setPixel(x: x, y: y, Pixel(
+            NormalLayerComposite.normalized(rgb.0, depth: .u16),
+            NormalLayerComposite.normalized(rgb.1, depth: .u16),
+            NormalLayerComposite.normalized(rgb.2, depth: .u16),
+            NormalLayerComposite.normalized(src[ci + 3], depth: .u16)))
         }
       }
       return out
@@ -2601,8 +2698,57 @@ public enum PhotoshopCalibratedEngine {
   public static func despeckle(_ surface: Surface) throws -> Surface {
     let w = surface.width, h = surface.height
     guard w > 0, h > 0 else { return surface }
-    let blurred = try BlurMoreEngine.render(surface, area: IntRect(x: 0, y: 0, width: w, height: h))
     var out = surface
+    if surface.depth == .u16 {
+      var src = [Int](repeating: 0, count: w * h * 4)
+      for y in 0..<h {
+        for x in 0..<w {
+          let o = surface.pixel(x: x, y: y)
+          let i = (y * w + x) * 4
+          src[i] = NormalLayerComposite.working(o.r, depth: .u16)
+          src[i + 1] = NormalLayerComposite.working(o.g, depth: .u16)
+          src[i + 2] = NormalLayerComposite.working(o.b, depth: .u16)
+          src[i + 3] = NormalLayerComposite.working(o.a, depth: .u16)
+        }
+      }
+      let lo = 8255
+      let hi = 32_768
+      let span = hi - lo
+      for y in 0..<h {
+        let ym = max(0, y - 1), yp = min(h - 1, y + 1)
+        for x in 0..<w {
+          let xm = max(0, x - 1), xp = min(w - 1, x + 1)
+          let itl = (ym * w + xm) * 4, itc = (ym * w + x) * 4, itr = (ym * w + xp) * 4
+          let iml = (y * w + xm) * 4, ic = (y * w + x) * 4, imr = (y * w + xp) * 4
+          let ibl = (yp * w + xm) * 4, ibc = (yp * w + x) * 4, ibr = (yp * w + xp) * 4
+          func ch15(_ c: Int) -> Float {
+            let tl = src[itl + c], tc = src[itc + c], tr = src[itr + c]
+            let ml = src[iml + c], mc = src[ic + c], mr = src[imr + c]
+            let bl = src[ibl + c], bc = src[ibc + c], br = src[ibr + c]
+            let blr = (tl + 2 * tc + tr + 2 * ml + 2 * mc + 2 * mr + bl + 2 * bc + br + 7) / 14
+            let gx = -tl + tr - 2 * ml + 2 * mr - bl + br
+            let gy = -tl - 2 * tc - tr + bl + 2 * bc + br
+            let s2 = UInt32(truncatingIfNeeded: gx &* gx &+ gy &* gy)
+            let mag = min(32_760, Int(sqrt(Double(s2))))
+            let v: Int
+            if mag <= lo {
+              v = blr
+            } else if mag >= hi {
+              v = mc
+            } else {
+              let t15 = ((mag - lo) * 32_768 + span / 2) / span
+              v = (blr * (32_768 - t15) + mc * t15 + 16_384) >> 15
+            }
+            return NormalLayerComposite.normalized(v, depth: .u16)
+          }
+          out.setPixel(x: x, y: y, Pixel(
+            ch15(0), ch15(1), ch15(2),
+            NormalLayerComposite.normalized(src[ic + 3], depth: .u16)))
+        }
+      }
+      return out
+    }
+    let blurred = try BlurMoreEngine.render(surface, area: IntRect(x: 0, y: 0, width: w, height: h))
     var src = [Int](repeating: 0, count: w * h * 4)
     var blr = [Int](repeating: 0, count: w * h * 4)
     for y in 0..<h {

@@ -654,7 +654,9 @@ extension PhotoshopCalibratedEngine {
     layer: Surface,
     over backdrop: Surface,
     style: LayerStyle,
-    blendInteriorAsGroup: Bool
+    blendInteriorAsGroup: Bool,
+    layerBlendMode: BlendMode,
+    layerOpacity: Float
   ) -> Surface {
     let w = backdrop.width, h = backdrop.height
     let count = w * h
@@ -797,15 +799,24 @@ extension PhotoshopCalibratedEngine {
 
     // 2. Layer fill & interior effects (supporting Blend Interior Effects as Group).
     let fillOp15 = lsU8To15(lsU8(style.fillOpacity))
+    let layerOp15 = lsU8To15(lsU8(layerOpacity))
     var target = blendInteriorAsGroup ? fg : canvas
-    if !blendInteriorAsGroup && fillOp15 > 0 {
+    if !blendInteriorAsGroup && fillOp15 > 0 && layerOp15 > 0 {
+      let effFill15 = lsMul15(fillOp15, layerOp15)
       for i in 0..<count {
-        let a15 = lsMul15(mask15[i], fillOp15)
+        let a15 = lsMul15(mask15[i], effFill15)
         if a15 == 0 { continue }
         let base = i * 3
-        target[base] = lsLerp15(target[base], fg[base], a15)
-        target[base + 1] = lsLerp15(target[base + 1], fg[base + 1], a15)
-        target[base + 2] = lsLerp15(target[base + 2], fg[base + 2], a15)
+        let blended = layerBlendMode == .normal
+          ? (fg[base], fg[base + 1], fg[base + 2])
+          : Phase2CompositingEngine.blendIntegerRGB(
+              layerBlendMode,
+              backdrop: (target[base], target[base + 1], target[base + 2]),
+              source: (fg[base], fg[base + 1], fg[base + 2]),
+              maximum: 32_768)
+        target[base] = lsLerp15(target[base], blended.0, a15)
+        target[base + 1] = lsLerp15(target[base + 1], blended.1, a15)
+        target[base + 2] = lsLerp15(target[base + 2], blended.2, a15)
       }
     }
 
@@ -882,13 +893,21 @@ extension PhotoshopCalibratedEngine {
     }
 
     if blendInteriorAsGroup {
+      let effOp15 = lsMul15(fillOp15, layerOp15)
       for i in 0..<count {
-        let a15 = lsMul15(mask15[i], fillOp15)
+        let a15 = lsMul15(mask15[i], effOp15)
         if a15 == 0 { continue }
         let base = i * 3
-        canvas[base] = lsLerp15(canvas[base], target[base], a15)
-        canvas[base + 1] = lsLerp15(canvas[base + 1], target[base + 1], a15)
-        canvas[base + 2] = lsLerp15(canvas[base + 2], target[base + 2], a15)
+        let blended = layerBlendMode == .normal
+          ? (target[base], target[base + 1], target[base + 2])
+          : Phase2CompositingEngine.blendIntegerRGB(
+              layerBlendMode,
+              backdrop: (canvas[base], canvas[base + 1], canvas[base + 2]),
+              source: (target[base], target[base + 1], target[base + 2]),
+              maximum: 32_768)
+        canvas[base] = lsLerp15(canvas[base], blended.0, a15)
+        canvas[base + 1] = lsLerp15(canvas[base + 1], blended.1, a15)
+        canvas[base + 2] = lsLerp15(canvas[base + 2], blended.2, a15)
       }
     } else {
       canvas = target
@@ -967,12 +986,17 @@ extension PhotoshopCalibratedEngine {
     layer: Surface,
     over backdrop: Surface,
     style: LayerStyle,
-    blendInteriorAsGroup: Bool = false
+    blendInteriorAsGroup: Bool = false,
+    layerBlendMode: BlendMode = .normal,
+    layerOpacity: Float = 1.0
   ) -> Surface {
     let w = backdrop.width, h = backdrop.height
     guard w > 0, h > 0, layer.width == w, layer.height == h else { return backdrop }
     if backdrop.depth == .u16 || layer.depth == .u16 {
-      return renderLayerStyleRGB16(layer: layer, over: backdrop, style: style, blendInteriorAsGroup: blendInteriorAsGroup)
+      return renderLayerStyleRGB16(
+        layer: layer, over: backdrop, style: style,
+        blendInteriorAsGroup: blendInteriorAsGroup,
+        layerBlendMode: layerBlendMode, layerOpacity: layerOpacity)
     }
     let count = w * h
 
@@ -1091,20 +1115,29 @@ extension PhotoshopCalibratedEngine {
 
     // 2. Layer fill with `style.fillOpacity` (supporting Blend Interior Effects as Group).
     let fillOp = lsU8(style.fillOpacity)
+    let layerOp = lsU8(layerOpacity)
     var target = blendInteriorAsGroup ? fg : canvas
-    if !blendInteriorAsGroup && fillOp > 0 {
+    if !blendInteriorAsGroup && fillOp > 0 && layerOp > 0 {
+      let effFill = lsDiv255(fillOp * layerOp)
       for i in 0..<count {
-        let a = lsDiv255(mask[i] * fillOp)
+        let a = lsDiv255(mask[i] * effFill)
         if a == 0 { continue }
         let base = i * 3
+        let blended = layerBlendMode == .normal
+          ? (fg[base], fg[base + 1], fg[base + 2])
+          : Phase2CompositingEngine.blendIntegerRGB(
+              layerBlendMode,
+              backdrop: (target[base], target[base + 1], target[base + 2]),
+              source: (fg[base], fg[base + 1], fg[base + 2]),
+              maximum: 255)
         if a == 255 {
-          target[base] = fg[base]
-          target[base + 1] = fg[base + 1]
-          target[base + 2] = fg[base + 2]
+          target[base] = blended.0
+          target[base + 1] = blended.1
+          target[base + 2] = blended.2
         } else {
-          target[base] = lsDiv255(target[base] * (255 - a) + fg[base] * a)
-          target[base + 1] = lsDiv255(target[base + 1] * (255 - a) + fg[base + 1] * a)
-          target[base + 2] = lsDiv255(target[base + 2] * (255 - a) + fg[base + 2] * a)
+          target[base] = lsDiv255(target[base] * (255 - a) + blended.0 * a)
+          target[base + 1] = lsDiv255(target[base + 1] * (255 - a) + blended.1 * a)
+          target[base + 2] = lsDiv255(target[base + 2] * (255 - a) + blended.2 * a)
         }
       }
     }
@@ -1221,13 +1254,21 @@ extension PhotoshopCalibratedEngine {
     }
 
     if blendInteriorAsGroup {
+      let effOp = lsDiv255(fillOp * layerOp)
       for i in 0..<count {
-        let a = lsDiv255(mask[i] * fillOp)
+        let a = lsDiv255(mask[i] * effOp)
         if a == 0 { continue }
         let base = i * 3
-        canvas[base] = lsDiv255(canvas[base] * (255 - a) + target[base] * a)
-        canvas[base + 1] = lsDiv255(canvas[base + 1] * (255 - a) + target[base + 1] * a)
-        canvas[base + 2] = lsDiv255(canvas[base + 2] * (255 - a) + target[base + 2] * a)
+        let blended = layerBlendMode == .normal
+          ? (target[base], target[base + 1], target[base + 2])
+          : Phase2CompositingEngine.blendIntegerRGB(
+              layerBlendMode,
+              backdrop: (canvas[base], canvas[base + 1], canvas[base + 2]),
+              source: (target[base], target[base + 1], target[base + 2]),
+              maximum: 255)
+        canvas[base] = lsDiv255(canvas[base] * (255 - a) + blended.0 * a)
+        canvas[base + 1] = lsDiv255(canvas[base + 1] * (255 - a) + blended.1 * a)
+        canvas[base + 2] = lsDiv255(canvas[base + 2] * (255 - a) + blended.2 * a)
       }
     } else {
       canvas = target

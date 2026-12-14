@@ -137,6 +137,10 @@ public enum PhotoshopCalibrationRuntime {
     "compositing.hdr32LinearDodge",
     "compositing.rgb16MasksAndGroups",
     "compositing.adjustmentLayerBlending",
+    "compositing.blendIfRGB16AndHDR32",
+    "compositing.knockoutShallowDeep",
+    "compositing.blendInteriorAndFillOpacity",
+    "colorModes.native16BitOperations",
   ]
 }
 

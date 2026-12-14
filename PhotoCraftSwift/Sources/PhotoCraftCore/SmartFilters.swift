@@ -318,7 +318,7 @@ public enum SmartFilterEngine {
         if item.blendMode == .normal && item.opacity == 1 { current = filtered; continue }
         let useCalibratedBlend = PhotoshopCalibrationRuntime.isCalibrated
           && document.depth != .f32 && item.blendMode != .dissolve
-        let opacityWork = useCalibratedBlend ? NormalLayerComposite.working(item.opacity, depth: document.depth) : 0
+        let opacityWork = useCalibratedBlend ? NormalLayerComposite.clippingOpacity(item.opacity, depth: document.depth) : 0
         current = try combine(current, filtered,paged:paged,pointwise:item.blendMode != .dissolve) { a, b, px, py in
           if useCalibratedBlend {
             return Phase2CompositingEngine.blendIntegerPixel(

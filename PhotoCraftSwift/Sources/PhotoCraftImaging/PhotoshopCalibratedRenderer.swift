@@ -18,17 +18,23 @@ public enum PhotoshopCalibratedRenderer {
       document.width > 0, document.height > 0,
       document.width <= Surface.maximumDensePixels / document.height
     else { return false }
-    // Allow top-level isolated Normal/non-PassThrough groups (no nested groups or PassThrough groups)
-    for l in document.layers {
+    // Allow isolated Normal groups (including nested) and unmasked/unstyled Pass-Through groups at 100% opacity.
+    for l in document.layers where l.visible {
       if case .group(let g) = l.content {
-        if g.passThrough || l.parentID != nil || l.mask != nil || l.vectorMask != nil || l.style != nil {
+        if l.mask != nil || l.vectorMask != nil || l.style != nil {
+          return false
+        }
+        if g.passThrough && (l.opacity < 1 || l.blendMode != .normal) {
           return false
         }
       }
     }
     let hasUnsupportedStyleOption = document.layers.contains { l in
       guard l.visible, let s = l.style else { return false }
-      return s.knockout != nil || s.blendIf != nil || s.restrictedChannels != nil || s.fillOpacity < 1
+      let hasActiveEffects = s.enabled && !s.effects.filter(\.enabled).isEmpty
+      if s.knockout != nil || s.blendIf != nil || s.restrictedChannels != nil { return true }
+      // Calibrated Layer Styles handles `fillOpacity < 1` directly when active effects exist.
+      return s.fillOpacity < 1 && !hasActiveEffects
     }
     guard !hasUnsupportedStyleOption else { return false }
 
@@ -244,6 +250,12 @@ public enum PhotoshopCalibratedRenderer {
           continue
         }
 
+        if case .group(let g) = base.content, g.passThrough {
+          let children = document.layers.filter { $0.parentID == base.id }
+          try compositeLayerList(children, into: &target)
+          continue
+        }
+
         let hasActiveStyle = (base.style?.enabled == true) && !(base.style?.effects.filter(\.enabled).isEmpty ?? true)
         var layerSurf: Surface
         if case .group = base.content {
@@ -283,20 +295,50 @@ public enum PhotoshopCalibratedRenderer {
         }
 
         if hasActiveStyle, let style = base.style {
-          target = PhotoshopCalibratedEngine.renderLayerStyle(layer: layerSurf, over: target, style: style)
+          let blendInterior = base.sourceTags?["infx"]?.first == 1
+          target = PhotoshopCalibratedEngine.renderLayerStyle(
+            layer: layerSurf, over: target, style: style,
+            blendInteriorAsGroup: blendInterior,
+            layerBlendMode: base.blendMode,
+            layerOpacity: base.opacity)
         } else {
           let opWork = opacityWorking(base.opacity)
+          let isGroupTwoStep: Bool
+          if case .group = base.content, base.blendMode == .normal, base.opacity < 1 {
+            isGroupTwoStep = true
+          } else {
+            isGroupTwoStep = false
+          }
+          let fullWork = depth == .u8 ? 255 : 32_768
           for y in 0..<h {
             for x in 0..<w {
               let sp = layerSurf.pixel(x: x, y: y)
               if sp.a <= 0 { continue }
               let dp = target.pixel(x: x, y: y)
-              let out = Phase2CompositingEngine.blendIntegerPixel(
-                backdrop: dp,
-                source: sp,
-                mode: base.blendMode,
-                opacityWork: opWork,
-                depth: depth)
+              let out: Pixel
+              if isGroupTwoStep && dp.a >= 1 {
+                // Photoshop Normal groups composite the isolated group over backdrop at 100% alpha,
+                // then apply group opacity as a second integer lerp against the backdrop.
+                let overFull = Phase2CompositingEngine.blendIntegerPixel(
+                  backdrop: dp,
+                  source: sp,
+                  mode: .normal,
+                  opacityWork: fullWork,
+                  depth: depth)
+                out = Phase2CompositingEngine.blendIntegerPixel(
+                  backdrop: dp,
+                  source: Pixel(overFull.r, overFull.g, overFull.b, 1),
+                  mode: .normal,
+                  opacityWork: opWork,
+                  depth: depth)
+              } else {
+                out = Phase2CompositingEngine.blendIntegerPixel(
+                  backdrop: dp,
+                  source: sp,
+                  mode: base.blendMode,
+                  opacityWork: opWork,
+                  depth: depth)
+              }
               target.setPixel(x: x, y: y, out)
             }
           }

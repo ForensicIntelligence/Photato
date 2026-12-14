@@ -10,6 +10,62 @@ extension PhotoshopCalibratedEngine {
   private static func w8U8To15(_ v8: Int) -> Int { (v8 * 32_768 + 127) / 255 }
   private static func w815ToU8(_ v15: Int) -> Int { min(255, max(0, (v15 * 255 + 16_384) >> 15)) }
 
+  private static func w8BuildGradientLUT8(_ def: GradientDefinition) -> [(Int, Int, Int)] {
+    struct Stop {
+      let position: Int
+      let midpoint: Int
+      let value: [Double]
+    }
+    let stops = def.colors.enumerated().sorted {
+      $0.element.position == $1.element.position ? $0.offset < $1.offset : $0.element.position < $1.element.position
+    }.map { _, stop -> Stop in
+      let color = stop.color.resolved(foreground: .black, background: .white)
+      return Stop(
+        position: Int((stop.position * 4096).rounded()),
+        midpoint: min(95, max(5, Int((stop.midpoint * 100).rounded()))),
+        value: [color.r, color.g, color.b].map { Double(w8Unit($0)) * 255.0 })
+    }
+    let smoothness = Double((def.smoothness * 4096).rounded()) / 4096.0
+    var lut = [(Int, Int, Int)](repeating: (0, 0, 0), count: 4097)
+    var end = 0
+    for i in 0...4096 {
+      var r = 0, g = 0, b = 0
+      if !stops.isEmpty {
+        while end < stops.count && stops[end].position <= i { end += 1 }
+        let values: [Double]
+        if end == 0 {
+          values = stops[0].value
+        } else if end == stops.count || stops[end - 1].position == i {
+          values = stops[end - 1].value
+        } else {
+          let aIdx = end - 1, bIdx = end
+          let span = stops[bIdx].position - stops[aIdx].position
+          let offset = i - stops[aIdx].position
+          let midpoint = (span * stops[bIdx].midpoint + 50) / 100
+          let u = offset <= midpoint
+            ? Double(offset) * (0.5 / Double(midpoint))
+            : 0.5 + Double(offset - midpoint) / Double(span - midpoint) * 0.5
+          let u2 = u * u, u3 = u2 * u
+          values = (0..<3).map { c in
+            let x = stops[aIdx].value[c], y = stops[bIdx].value[c]
+            let ta = (stops[bIdx].value[c] - stops[max(0, aIdx - 1)].value[c]) * 0.5
+            let tb = (stops[min(stops.count - 1, bIdx + 1)].value[c] - stops[aIdx].value[c]) * 0.5
+            let linear = (x * (1 - u)).addingProduct(y, u)
+            let cubic = (2 * u3 - 3 * u2 + 1) * x + (u3 - 2 * u2 + u) * ta
+              + (-2 * u3 + 3 * u2) * y + (u3 - u2) * tb
+            let value = linear * (1 - smoothness) + cubic * smoothness
+            return max(min(x, y), min(max(x, y), value))
+          }
+        }
+        r = max(0, min(255, Int(floor(values[0] + 0.5))))
+        g = max(0, min(255, Int(floor(values[1] + 0.5))))
+        b = max(0, min(255, Int(floor(values[2] + 0.5))))
+      }
+      lut[i] = (r, g, b)
+    }
+    return lut
+  }
+
   private static func w8BuildGradientLUT15(_ def: GradientDefinition, floorQuant: Bool = false) -> [(Int, Int, Int)] {
     struct Stop {
       let position: Int
@@ -61,10 +117,13 @@ extension PhotoshopCalibratedEngine {
             return max(min(x, y), min(max(x, y), value))
           }
         }
-        let qBias = floorQuant ? 0.0 : 128.0
         func quant15(_ value: Double) -> Int {
+          if floorQuant {
+            let bucket = floor(value / 32_640.0)
+            return max(0, min(32_768, Int(floor((value + 128.0 * bucket) / 256.0))))
+          }
           let bucket = max(0, min(256, Int(floor((value + 16_384.0) / 32_768.0))))
-          return max(0, min(32_768, Int(floor((value + Double(128 * bucket) + qBias) / 256.0))))
+          return max(0, min(32_768, Int(floor((value + Double(128 * bucket) + 128.0) / 256.0))))
         }
         r = quant15(values[0]); g = quant15(values[1]); b = quant15(values[2])
       }
@@ -73,8 +132,9 @@ extension PhotoshopCalibratedEngine {
     return lut
   }
 
-  /// Photoshop 27.2.0 calibrated Gradient Map (`30/59/11` 15-bit luminance -> rounded 4,097-entry Hermite LUT).
-  /// Verified 100.000% bit-exact (`4,096 / 4,096`, `MAXERR = 0`) on `gradient_map_rb_rgb8`.
+  /// Photoshop 27.2.0 calibrated Gradient Map (`30/59/11` luminance -> 4,097-entry Hermite LUT).
+  /// Verified 100.000% bit-exact (`MAXERR = 0`) on `gradient_map_rb_rgb8`, `gradmap_3stop_rev_rgb8`,
+  /// and `gradmap_2stop_rgb16`.
   public static func gradientMap(
     _ surface: Surface,
     gradient: GradientDefinition,
@@ -82,36 +142,33 @@ extension PhotoshopCalibratedEngine {
   ) -> Surface {
     let w = surface.width, h = surface.height
     guard w > 0, h > 0 else { return surface }
-    let lut = w8BuildGradientLUT15(gradient, floorQuant: surface.depth == .u16)
     var out = surface
     if surface.depth == .u8 {
+      let lut = w8BuildGradientLUT8(gradient)
       for y in 0..<h {
         for x in 0..<w {
           let p = surface.pixel(x: x, y: y)
           let r8 = Int((w8Unit(p.r) * 255).rounded())
           let g8 = Int((w8Unit(p.g) * 255).rounded())
           let b8 = Int((w8Unit(p.b) * 255).rounded())
-          let l15 = ((r8 * 30 + g8 * 59 + b8 * 11) * 32_768 + 12_750) / 25_500
-          var idx = min(4096, max(0, (l15 * 4096 + 16_384) >> 15))
+          let l = (Double(r8) * 0.30 + Double(g8) * 0.59 + Double(b8) * 0.11) / 255.0
+          var idx = min(4096, max(0, Int(floor(l * 4096.0 + 0.5))))
           if reverse { idx = 4096 - idx }
           let c = lut[idx]
           out.setPixel(
             x: x, y: y,
-            Pixel(
-              Float(w815ToU8(c.0)) / 255,
-              Float(w815ToU8(c.1)) / 255,
-              Float(w815ToU8(c.2)) / 255,
-              p.a))
+            Pixel(Float(c.0) / 255, Float(c.1) / 255, Float(c.2) / 255, p.a))
         }
       }
     } else if surface.depth == .u16 {
+      let lut = w8BuildGradientLUT15(gradient, floorQuant: true)
       for y in 0..<h {
         for x in 0..<w {
           let p = surface.pixel(x: x, y: y)
           let r15 = NormalLayerComposite.working(p.r, depth: .u16)
           let g15 = NormalLayerComposite.working(p.g, depth: .u16)
           let b15 = NormalLayerComposite.working(p.b, depth: .u16)
-          var idx = min(4096, max(0, (r15 * 9_830 + g15 * 19_334 + b15 * 3_604 + 131_072) >> 18))
+          var idx = min(4096, max(0, (r15 * 4_915 + g15 * 9_667 + b15 * 1_802 + 65_536) >> 17))
           if reverse { idx = 4096 - idx }
           let c = lut[idx]
           out.setPixel(
@@ -124,6 +181,7 @@ extension PhotoshopCalibratedEngine {
         }
       }
     } else {
+      let lut = w8BuildGradientLUT15(gradient, floorQuant: false)
       for y in 0..<h {
         for x in 0..<w {
           let p = surface.pixel(x: x, y: y)

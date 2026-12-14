@@ -26,12 +26,22 @@ enum PSDLevels {
         throw CraftError.invalid("Invalid PSD Levels extension.")
       }
       let count = try r.u16()
-      // Photoshop 2026's shipped ALV presets use 62 records. The PSD header's
-      // 56-channel limit is not a bound on this legacy/extension record array.
-      guard (29...256).contains(count), r.remaining == (count - 29) * 10 else {
+      // Photoshop 2026's shipped ALV presets use 62 records, and PSD tagged layer blocks
+      // pad non-4-byte-aligned payloads to a 4-byte boundary with trailing zero bytes.
+      let expectedBytes = (count - 29) * 10
+      let payloadLength = (data.count - r.remaining) + expectedBytes
+      let padNeeded = (4 - (payloadLength % 4)) % 4
+      guard (29...256).contains(count),
+        r.remaining == expectedBytes || (padNeeded > 0 && r.remaining == expectedBytes + padNeeded)
+      else {
         throw CraftError.invalid("Invalid PSD Levels record count.")
       }
       for _ in 29..<count { records.append(try record(&r)) }
+      while r.remaining > 0 {
+        guard try r.u8() == 0 else {
+          throw CraftError.invalid("Invalid PSD Levels extension.")
+        }
+      }
     }
     guard records.dropFirst(4).allSatisfy({ $0 == LevelsChannel() }) else {
       throw CraftError.unsupported("PSD Levels on additional channels is not supported yet.")

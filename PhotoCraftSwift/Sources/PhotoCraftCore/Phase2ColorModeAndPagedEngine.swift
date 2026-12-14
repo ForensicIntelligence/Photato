@@ -382,6 +382,31 @@ public enum Phase2ColorModeEngine {
 
   /// Photoshop 2026 exact native-mode layer compositing directly on CMYK, Lab, Grayscale, or RGB `NativeModeRaster`
   /// without lossy RGB round-trip conversion.
+  /// Photoshop 27.2.0 calibrated Native-Mode Invert (Grayscale8/16, CMYK8/16, Lab8/16).
+  /// Operates directly on the 15-bit working grid (`32_768 - w15`) for 16-bit modes so
+  /// neutral midpoints (`16_384` for Lab `a*`/`b*`) invert bit-exactly to `16_384`.
+  public static func invertNativeMode(_ raster: NativeModeRaster) throws -> NativeModeRaster {
+    let count = raster.width * raster.height
+    let compCount = raster.mode.componentCount
+    var out = raster
+    if raster.depth == .f32 {
+      for i in 0..<count {
+        for c in 0..<compCount {
+          try out.set(1.0 - raster.value(component: c, index: i), component: c, index: i)
+        }
+      }
+      return out
+    }
+    let m = raster.depth == .u8 ? 255 : 32_768
+    for i in 0..<count {
+      for c in 0..<compCount {
+        let w = NormalLayerComposite.working(raster.value(component: c, index: i), depth: raster.depth)
+        try out.set(NormalLayerComposite.normalized(m - w, depth: raster.depth), component: c, index: i)
+      }
+    }
+    return out
+  }
+
   /// Verified 100.000% exact against live Adobe Photoshop 27.2.0 across CMYK8/16, Lab8/16 (using `.overlay` on `a*`/`b*`
   /// chroma planes for `.multiply` and `.screen` while blending `L*` with `mode`), and Grayscale8/16.
   public static func compositeNativeMode(
