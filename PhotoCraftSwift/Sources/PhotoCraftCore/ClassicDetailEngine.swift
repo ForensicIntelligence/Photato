@@ -287,6 +287,11 @@ public enum ClassicDetailEngine {
       case .smartBlur where s.mode == .normal:
         return PhotoshopCalibratedEngine.smartBlur(
           source, radius: s.radius, threshold: s.threshold, quality: s.quality)
+      case .surfaceBlur where MetalComputeEngine.shouldUseGPU(pixelCount: w * h):
+        if let gpu = MetalComputeEngine.shared.surfaceBlurRGB8(
+          source, radius: Int(s.radius.rounded()), threshold: Int(s.threshold.rounded())) {
+          return gpu
+        }
       default: break
       }
     }

@@ -692,6 +692,42 @@ public enum LayerMatting {
           brightness: brightness, contrast: contrast, useLegacy: useLegacy, legacyPivot8: legacyPivot8)
       : []
 
+    if document.selection == nil && document.selectionMask == nil && (depth == .u8 || depth == .u16) {
+      let n = source.width * source.height
+      if depth == .u8 {
+        let lut8 = (0..<256).map { w -> UInt8 in
+          let mapped = Int(floor(mapUnit(Double(w) / 255.0) * 255.0 + 0.5))
+          return UInt8(min(255, max(0, mapped)))
+        }
+        let updated: Surface
+        if MetalComputeEngine.shouldUseGPU(pixelCount: n),
+           let gpu = MetalComputeEngine.shared.applyLUTRGB8(source, rLUT: lut8, gLUT: lut8, bLUT: lut8, skipZeroAlpha: true) {
+          updated = gpu
+        } else {
+          let fLut = (0..<256).map { Float($0) / 255.0 }
+          updated = source.parallelMapPixels { p in
+            guard p.a > 0 else { return p }
+            return Pixel(
+              fLut[Int(lut8[Int((unit(p.r) * 255).rounded())])],
+              fLut[Int(lut8[Int((unit(p.g) * 255).rounded())])],
+              fLut[Int(lut8[Int((unit(p.b) * 255).rounded())])],
+              p.a)
+          }
+        }
+        var result = document
+        result.layers[index].content = .raster(updated)
+        return .preparedAction(.init(source: document, result: result, title: "Brightness/Contrast"))
+      } else if depth == .u16 {
+        let lut16 = lut4097.map { UInt16(min(32_768, max(0, $0))) }
+        if MetalComputeEngine.shouldUseGPU(pixelCount: n),
+           let gpu = MetalComputeEngine.shared.applyLUTRGB16(source, rLUT: lut16, gLUT: lut16, bLUT: lut16, skipZeroAlpha: true) {
+          var result = document
+          result.layers[index].content = .raster(gpu)
+          return .preparedAction(.init(source: document, result: result, title: "Brightness/Contrast"))
+        }
+      }
+    }
+
     let layer = document.layers[index]
     let matrix = layer.coordinateTransform
     var updated = source

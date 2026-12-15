@@ -64,6 +64,9 @@ public enum RasterFilterEngine {
       document.colorMode == .rgb, document.inkMode == nil, document.restrictedMode == nil,
       ((document.depth == .u8 || document.depth == .u16)
         && [.gaussianBlur, .boxBlur, .unsharpMask, .highPass, .motionBlur].contains(filter.kind))
+      || (document.depth == .u8 && filter.kind == .mosaic
+        && MetalComputeEngine.shared.isAvailable
+        && MetalComputeEngine.shouldUseGPU(pixelCount: source.width * source.height))
       || (document.depth == .f32 && [.gaussianBlur, .highPass].contains(filter.kind))
     {
       let calibrated: Surface
@@ -79,6 +82,8 @@ public enum RasterFilterEngine {
         calibrated = try PhotoshopCalibratedEngine.highPass(source, radius: filter.radius)
       case .motionBlur:
         calibrated = try PhotoshopCalibratedEngine.motionBlur(source, angle: filter.angle, distance: filter.distance)
+      case .mosaic:
+        calibrated = MetalComputeEngine.shared.mosaicRGB8(source, cellSize: Int(filter.cellSize)) ?? source
       default:
         calibrated = source
       }

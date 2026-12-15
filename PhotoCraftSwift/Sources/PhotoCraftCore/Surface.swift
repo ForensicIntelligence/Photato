@@ -158,7 +158,15 @@ public struct Surface: Codable, Equatable, Sendable {
     let side = Self.tileSide
     let columns = self.columns
     let capacity = columns * ((height + side - 1) / side)
-    if tiles.count < capacity, !isOpaqueSample(storedDefaultPixel) { return nil }
+    let isFullyDense = tiles.count == capacity
+    if depth == .u8, opaqueProof.proven, isFullyDense || isOpaqueSample(storedDefaultPixel) {
+      var output = try Surface(width: width, height: height, depth: .f32, fill: isFullyDense ? .clear : storedDefaultPixel)
+      output.tiles = tiles
+      output.tilesAreKnownFinite = true
+      output.opaqueProof.establish()
+      return output
+    }
+    if !isFullyDense, !isOpaqueSample(storedDefaultPixel) { return nil }
     for (key, tile) in tiles {
       try Task.checkCancellation()
       guard key >= 0, key < capacity else { throw CraftError.invalid("Invalid composite tile index.") }
@@ -1133,6 +1141,43 @@ public struct Surface: Codable, Equatable, Sendable {
           bytes.storeBytes(
             of: value.a.bitPattern.littleEndian, toByteOffset: offset + 12, as: UInt32.self)
         }
+      }
+      if outputDepth == .u8 && !canonicalOpaqueInput && colorEncoding == outputEncoding && width * height >= 262_144 {
+        let basePtr = bytes.baseAddress!
+        nonisolated(unsafe) let dstBase = basePtr
+        let side = Self.tileSide
+        let cols = self.columns
+        let tileRows = (height + side - 1) / side
+        let w = width, h = height
+        let defWord = Self.rgba8Word(storedDefaultPixel)
+        let tileMap = self.tiles
+        DispatchQueue.concurrentPerform(iterations: tileRows) { tr in
+          let y0 = tr * side
+          let maxY = min(side, h - y0)
+          for tc in 0..<cols {
+            let x0 = tc * side
+            let maxX = min(side, w - x0)
+            let key = tr * cols + tc
+            if let tile = tileMap[key] {
+              tile.withUnsafeBufferPointer { tp in
+                let src = tp.baseAddress!
+                for ly in 0..<maxY {
+                  let dstRow = dstBase.advanced(by: ((y0 + ly) * w + x0) * 4).assumingMemoryBound(to: UInt32.self)
+                  let srcRow = src.advanced(by: ly * side)
+                  for lx in 0..<maxX {
+                    dstRow[lx] = Self.rgba8Word(srcRow[lx])
+                  }
+                }
+              }
+            } else if defWord != 0 {
+              for ly in 0..<maxY {
+                let dstRow = dstBase.advanced(by: ((y0 + ly) * w + x0) * 4).assumingMemoryBound(to: UInt32.self)
+                for lx in 0..<maxX { dstRow[lx] = defWord }
+              }
+            }
+          }
+        }
+        return
       }
       write(storedDefaultPixel, at: 0)
       // Copy the already encoded default sample with integer stores, then overlay allocated tiles.
@@ -2333,5 +2378,266 @@ public extension Surface {
       try builder.append(patch,atX:region.x,atY:region.y)
     }
     return try builder.finish()
+  }
+
+  // MARK: - Parallel Tile-Direct Bulk Access & Metal GPU Bridge
+
+  /// Precomputed `Float(i) / 255.0` lookup table for zero-division RGBA8 unpack.
+  private static let u8ToFloatLUT: [Float] = (0..<256).map { Float($0) / 255.0 }
+
+  /// Packs this `.u8` surface into a contiguous interleaved RGBA8 buffer in parallel across tile rows,
+  /// visiting each `64 × 64` tile once with zero per-pixel dictionary lookups.
+  package func packRGBA8Parallel(into dst: UnsafeMutablePointer<UInt8>) {
+    let w = width, h = height
+    let side = Self.tileSide
+    let cols = self.columns
+    let tileRows = (h + side - 1) / side
+    let defWord = Self.rgba8Word(storedDefaultPixel)
+    let tileMap = self.tiles
+    nonisolated(unsafe) let dst32 = UnsafeMutableRawPointer(dst).assumingMemoryBound(to: UInt32.self)
+    DispatchQueue.concurrentPerform(iterations: tileRows) { tr in
+      let y0 = tr * side
+      let maxY = min(side, h - y0)
+      for tc in 0..<cols {
+        let x0 = tc * side
+        let maxX = min(side, w - x0)
+        let key = tr * cols + tc
+        if let tile = tileMap[key] {
+          tile.withUnsafeBufferPointer { tp in
+            let src = tp.baseAddress!
+            for ly in 0..<maxY {
+              let dstRow = dst32.advanced(by: (y0 + ly) * w + x0)
+              let srcRow = src.advanced(by: ly * side)
+              for lx in 0..<maxX {
+                dstRow[lx] = Self.rgba8Word(srcRow[lx])
+              }
+            }
+          }
+        } else {
+          for ly in 0..<maxY {
+            let dstRow = dst32.advanced(by: (y0 + ly) * w + x0)
+            for lx in 0..<maxX { dstRow[lx] = defWord }
+          }
+        }
+      }
+    }
+  }
+
+  /// Constructs a `.u8` `Surface` from a contiguous interleaved RGBA8 buffer in parallel across tile rows.
+  package static func fromPackedRGBA8Parallel(
+    _ src: UnsafePointer<UInt8>,
+    width w: Int,
+    height h: Int,
+    colorEncoding: SurfaceColorEncoding = .sRGB
+  ) -> Surface {
+    let side = Self.tileSide
+    let cols = (w + side - 1) / side
+    let tileRows = (h + side - 1) / side
+    let totalTiles = cols * tileRows
+    let lut = Self.u8ToFloatLUT
+    nonisolated(unsafe) let srcPtr = src
+    var built = [RasterTile?](repeating: nil, count: totalTiles)
+    var rowOpaque = [UInt8](repeating: 1, count: tileRows)
+    built.withUnsafeMutableBufferPointer { outBuf in
+      rowOpaque.withUnsafeMutableBufferPointer { opBuf in
+        nonisolated(unsafe) let outBase = outBuf.baseAddress!
+        nonisolated(unsafe) let opBase = opBuf.baseAddress!
+        DispatchQueue.concurrentPerform(iterations: tileRows) { tr in
+          let y0 = tr * side
+          let maxY = min(side, h - y0)
+          var localOpaque: UInt8 = 1
+          for tc in 0..<cols {
+            let x0 = tc * side
+            let maxX = min(side, w - x0)
+            var samples = [Pixel](repeating: .clear, count: side * side)
+            samples.withUnsafeMutableBufferPointer { sp in
+              let dst = sp.baseAddress!
+              for ly in 0..<maxY {
+                let sRow = srcPtr.advanced(by: ((y0 + ly) * w + x0) * 4)
+                let dRow = dst.advanced(by: ly * side)
+                for lx in 0..<maxX {
+                  let o = lx * 4
+                  let a = sRow[o + 3]
+                  if a != 255 { localOpaque = 0 }
+                  dRow[lx] = Pixel(lut[Int(sRow[o])], lut[Int(sRow[o + 1])], lut[Int(sRow[o + 2])], lut[Int(a)])
+                }
+              }
+            }
+            outBase[tr * cols + tc] = RasterTile(samples)
+          }
+          opBase[tr] = localOpaque
+        }
+      }
+    }
+    var surface = try! Surface(width: w, height: h, depth: .u8, fill: .clear, colorEncoding: colorEncoding)
+    for key in 0..<totalTiles {
+      if let tile = built[key] {
+        surface.tiles[key] = tile
+      }
+    }
+    surface.tilesAreKnownFinite = true
+    if rowOpaque.allSatisfy({ $0 == 1 }) {
+      surface.opaqueProof.establish()
+    }
+    return surface
+  }
+
+  /// Zero-copy O(1) depth promotion from `.u8` / `.u16` dense sRGB tiles to `.f32`.
+  package func convertedToFloatZeroCopy() throws -> Surface {
+    var output = try Surface(width: width, height: height, depth: .f32, fill: storedDefaultPixel)
+    output.tiles = tiles
+    output.tilesAreKnownFinite = true
+    if opaqueProof.proven {
+      output.opaqueProof.establish()
+    }
+    return output
+  }
+
+  /// Packs this `.u16` surface into a contiguous interleaved 15-bit Photoshop working-grid RGBA16 buffer (`0...32768`).
+  package func packRGBA16WorkingParallel(into dst: UnsafeMutablePointer<UInt16>) {
+    let w = width, h = height
+    let side = Self.tileSide
+    let cols = self.columns
+    let tileRows = (h + side - 1) / side
+    let tileMap = self.tiles
+    let dr = UInt16(NormalLayerComposite.working(storedDefaultPixel.r, depth: .u16))
+    let dg = UInt16(NormalLayerComposite.working(storedDefaultPixel.g, depth: .u16))
+    let db = UInt16(NormalLayerComposite.working(storedDefaultPixel.b, depth: .u16))
+    let da = UInt16(NormalLayerComposite.working(storedDefaultPixel.a, depth: .u16))
+    nonisolated(unsafe) let dstPtr = dst
+    DispatchQueue.concurrentPerform(iterations: tileRows) { tr in
+      let y0 = tr * side
+      let maxY = min(side, h - y0)
+      for tc in 0..<cols {
+        let x0 = tc * side
+        let maxX = min(side, w - x0)
+        let key = tr * cols + tc
+        if let tile = tileMap[key] {
+          tile.withUnsafeBufferPointer { tp in
+            let src = tp.baseAddress!
+            for ly in 0..<maxY {
+              let dstRow = dstPtr.advanced(by: ((y0 + ly) * w + x0) * 4)
+              let srcRow = src.advanced(by: ly * side)
+              for lx in 0..<maxX {
+                let p = srcRow[lx]
+                let o = lx * 4
+                dstRow[o] = UInt16(NormalLayerComposite.working(p.r, depth: .u16))
+                dstRow[o + 1] = UInt16(NormalLayerComposite.working(p.g, depth: .u16))
+                dstRow[o + 2] = UInt16(NormalLayerComposite.working(p.b, depth: .u16))
+                dstRow[o + 3] = UInt16(NormalLayerComposite.working(p.a, depth: .u16))
+              }
+            }
+          }
+        } else {
+          for ly in 0..<maxY {
+            let dstRow = dstPtr.advanced(by: ((y0 + ly) * w + x0) * 4)
+            for lx in 0..<maxX {
+              let o = lx * 4
+              dstRow[o] = dr; dstRow[o + 1] = dg; dstRow[o + 2] = db; dstRow[o + 3] = da
+            }
+          }
+        }
+      }
+    }
+  }
+
+  /// Constructs a `.u16` `Surface` from a contiguous interleaved 15-bit Photoshop working-grid RGBA16 buffer (`0...32768`).
+  package static func fromPackedRGBA16WorkingParallel(
+    _ src: UnsafePointer<UInt16>,
+    width w: Int,
+    height h: Int,
+    colorEncoding: SurfaceColorEncoding = .sRGB
+  ) -> Surface {
+    let side = Self.tileSide
+    let cols = (w + side - 1) / side
+    let tileRows = (h + side - 1) / side
+    let totalTiles = cols * tileRows
+    nonisolated(unsafe) let srcPtr = src
+    var built = [RasterTile?](repeating: nil, count: totalTiles)
+    built.withUnsafeMutableBufferPointer { outBuf in
+      nonisolated(unsafe) let outBase = outBuf.baseAddress!
+      DispatchQueue.concurrentPerform(iterations: tileRows) { tr in
+        let y0 = tr * side
+        let maxY = min(side, h - y0)
+        for tc in 0..<cols {
+          let x0 = tc * side
+          let maxX = min(side, w - x0)
+          var samples = [Pixel](repeating: .clear, count: side * side)
+          samples.withUnsafeMutableBufferPointer { sp in
+            let dst = sp.baseAddress!
+            for ly in 0..<maxY {
+              let sRow = srcPtr.advanced(by: ((y0 + ly) * w + x0) * 4)
+              let dRow = dst.advanced(by: ly * side)
+              for lx in 0..<maxX {
+                let o = lx * 4
+                dRow[lx] = Pixel(
+                  NormalLayerComposite.normalized(Int(sRow[o]), depth: .u16),
+                  NormalLayerComposite.normalized(Int(sRow[o + 1]), depth: .u16),
+                  NormalLayerComposite.normalized(Int(sRow[o + 2]), depth: .u16),
+                  NormalLayerComposite.normalized(Int(sRow[o + 3]), depth: .u16))
+              }
+            }
+          }
+          outBase[tr * cols + tc] = RasterTile(samples)
+        }
+      }
+    }
+    var surface = try! Surface(width: w, height: h, depth: .u16, fill: .clear, colorEncoding: colorEncoding)
+    for key in 0..<totalTiles {
+      if let tile = built[key] {
+        surface.tiles[key] = tile
+      }
+    }
+    surface.tilesAreKnownFinite = true
+    return surface
+  }
+
+  /// Transforms every pixel in parallel across tile rows with zero per-pixel dictionary lookups.
+  package func parallelMapPixels(_ transform: @Sendable (Pixel) -> Pixel) -> Surface {
+    let w = width, h = height
+    let side = Self.tileSide
+    let cols = self.columns
+    let tileRows = (h + side - 1) / side
+    let totalTiles = cols * tileRows
+    let tileMap = self.tiles
+    let newDefault = transform(storedDefaultPixel).quantized(depth)
+    var built = [RasterTile?](repeating: nil, count: totalTiles)
+    built.withUnsafeMutableBufferPointer { outBuf in
+      nonisolated(unsafe) let outBase = outBuf.baseAddress!
+      DispatchQueue.concurrentPerform(iterations: tileRows) { tr in
+        let y0 = tr * side
+        let maxY = min(side, h - y0)
+        for tc in 0..<cols {
+          let x0 = tc * side
+          let maxX = min(side, w - x0)
+          let key = tr * cols + tc
+          guard let tile = tileMap[key] else { continue }
+          var samples = [Pixel](repeating: newDefault, count: side * side)
+          tile.withUnsafeBufferPointer { tp in
+            let src = tp.baseAddress!
+            samples.withUnsafeMutableBufferPointer { sp in
+              let dst = sp.baseAddress!
+              for ly in 0..<maxY {
+                let sRow = src.advanced(by: ly * side)
+                let dRow = dst.advanced(by: ly * side)
+                for lx in 0..<maxX {
+                  dRow[lx] = transform(sRow[lx])
+                }
+              }
+            }
+          }
+          outBase[key] = RasterTile(samples)
+        }
+      }
+    }
+    var out = try! Surface(width: w, height: h, depth: depth, fill: newDefault, colorEncoding: colorEncoding)
+    out.storedDefaultPixel = newDefault
+    for key in 0..<totalTiles {
+      if let tile = built[key] {
+        out.tiles[key] = tile
+      }
+    }
+    out.tilesAreKnownFinite = true
+    return out
   }
 }

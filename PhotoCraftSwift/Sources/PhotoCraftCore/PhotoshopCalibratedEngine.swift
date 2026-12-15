@@ -71,6 +71,11 @@ public enum PhotoshopCalibratedEngine {
     let w = surface.width, h = surface.height
     let depth = surface.depth
 
+    if depth == .u8, radius <= 40.0, MetalComputeEngine.shouldUseGPU(pixelCount: w * h),
+       let gpu = MetalComputeEngine.shared.gaussianBlurRGB8(surface, radius: radius) {
+      return gpu
+    }
+
     if depth == .f32 {
       let (half, sum, _) = gaussianHalfKernel(radius: radius)
       let rad = half.count - 1
@@ -438,9 +443,14 @@ public enum PhotoshopCalibratedEngine {
     threshold: Int = 0
   ) throws -> Surface {
     guard amount > 0, radius > 0.05 else { return surface }
-    let blurred = try gaussianBlur(surface, radius: radius)
     let w = surface.width, h = surface.height
     let scale = amount / 100.0
+    if surface.depth == .u8, radius <= 40.0, MetalComputeEngine.shouldUseGPU(pixelCount: w * h),
+       let gpu = MetalComputeEngine.shared.gaussianBlurRGB8(
+         surface, radius: radius, post: .unsharpMask(scale: scale, threshold: threshold)) {
+      return gpu
+    }
+    let blurred = try gaussianBlur(surface, radius: radius)
     var out = surface
 
     if surface.depth == .u8 {
@@ -506,8 +516,13 @@ public enum PhotoshopCalibratedEngine {
 
   /// Photoshop 27.2.0 calibrated High Pass (`clamp(mid + orig - gaussianBlur(orig, radius))`).
   public static func highPass(_ surface: Surface, radius: Double) throws -> Surface {
-    let blurred = try gaussianBlur(surface, radius: radius)
     let w = surface.width, h = surface.height
+    if surface.depth == .u8, radius > 0.05, radius <= 40.0,
+       MetalComputeEngine.shouldUseGPU(pixelCount: w * h),
+       let gpu = MetalComputeEngine.shared.gaussianBlurRGB8(surface, radius: radius, post: .highPass) {
+      return gpu
+    }
+    let blurred = try gaussianBlur(surface, radius: radius)
     var out = surface
     if surface.depth == .u8 {
       for y in 0..<h {
@@ -555,6 +570,10 @@ public enum PhotoshopCalibratedEngine {
   public static func motionBlur(_ surface: Surface, angle: Double, distance: Double) throws -> Surface {
     let dist = max(0, Int(distance.rounded()))
     guard dist > 0 else { return surface }
+    if surface.depth == .u8, MetalComputeEngine.shouldUseGPU(pixelCount: surface.width * surface.height),
+       let gpu = MetalComputeEngine.shared.motionBlurRGB8(surface, angle: angle, distance: distance) {
+      return gpu
+    }
     var normAngle = angle.truncatingRemainder(dividingBy: 180.0)
     if normAngle > 90.0 { normAngle -= 180.0 }
     if normAngle <= -90.0 { normAngle += 180.0 }
@@ -795,40 +814,49 @@ public enum PhotoshopCalibratedEngine {
       let gL = buildLevelsLUT8(adjustment.green)
       let bL = buildLevelsLUT8(adjustment.blue)
       let mL = buildLevelsLUT8(adjustment.rgb)
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          let r = mL[rL[Int((unit(p.r) * 255).rounded())]]
-          let g = mL[gL[Int((unit(p.g) * 255).rounded())]]
-          let b = mL[bL[Int((unit(p.b) * 255).rounded())]]
-          out.setPixel(x: x, y: y, Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, p.a))
-        }
+      let rC = (0..<256).map { UInt8(mL[rL[$0]]) }
+      let gC = (0..<256).map { UInt8(mL[gL[$0]]) }
+      let bC = (0..<256).map { UInt8(mL[bL[$0]]) }
+      if MetalComputeEngine.shouldUseGPU(pixelCount: w * h),
+         let gpu = MetalComputeEngine.shared.applyLUTRGB8(surface, rLUT: rC, gLUT: gC, bLUT: bC) {
+        return gpu
       }
-      return out
+      let fLut = (0..<256).map { Float($0) / 255.0 }
+      return surface.parallelMapPixels { p in
+        let r = Int(rC[Int((unit(p.r) * 255).rounded())])
+        let g = Int(gC[Int((unit(p.g) * 255).rounded())])
+        let b = Int(bC[Int((unit(p.b) * 255).rounded())])
+        return Pixel(fLut[r], fLut[g], fLut[b], p.a)
+      }
     }
     if surface.depth == .u16 {
       let rL = buildLevelsLUT4097(adjustment.red)
       let gL = buildLevelsLUT4097(adjustment.green)
       let bL = buildLevelsLUT4097(adjustment.blue)
       let mL = buildLevelsLUT4097(adjustment.rgb)
-      func eval4097(_ lut: [Int], _ v: Int) -> Int {
+      @Sendable func eval4097(_ lut: [Int], _ v: Int) -> Int {
         let q = v >> 3, r = v & 7
         return q >= 4096 ? lut[4096] : (lut[q] * (8 - r) + lut[q + 1] * r + 4) >> 3
       }
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          let r = eval4097(mL, eval4097(rL, NormalLayerComposite.working(p.r, depth: .u16)))
-          let g = eval4097(mL, eval4097(gL, NormalLayerComposite.working(p.g, depth: .u16)))
-          let b = eval4097(mL, eval4097(bL, NormalLayerComposite.working(p.b, depth: .u16)))
-          out.setPixel(x: x, y: y, Pixel(
-            NormalLayerComposite.normalized(r, depth: .u16),
-            NormalLayerComposite.normalized(g, depth: .u16),
-            NormalLayerComposite.normalized(b, depth: .u16),
-            p.a))
+      if MetalComputeEngine.shouldUseGPU(pixelCount: w * h) {
+        let rU = rL.map { UInt16(min(32_768, max(0, $0))) }
+        let gU = gL.map { UInt16(min(32_768, max(0, $0))) }
+        let bU = bL.map { UInt16(min(32_768, max(0, $0))) }
+        let mU = mL.map { UInt16(min(32_768, max(0, $0))) }
+        if let gpu = MetalComputeEngine.shared.applyLUTRGB16(surface, rLUT: rU, gLUT: gU, bLUT: bU, mLUT: mU) {
+          return gpu
         }
       }
-      return out
+      return surface.parallelMapPixels { p in
+        let r = eval4097(mL, eval4097(rL, NormalLayerComposite.working(p.r, depth: .u16)))
+        let g = eval4097(mL, eval4097(gL, NormalLayerComposite.working(p.g, depth: .u16)))
+        let b = eval4097(mL, eval4097(bL, NormalLayerComposite.working(p.b, depth: .u16)))
+        return Pixel(
+          NormalLayerComposite.normalized(r, depth: .u16),
+          NormalLayerComposite.normalized(g, depth: .u16),
+          NormalLayerComposite.normalized(b, depth: .u16),
+          p.a)
+      }
     }
     let transfer = LevelsTransfer(adjustment, depth: surface.depth)
     for y in 0..<h {
@@ -886,29 +914,60 @@ public enum PhotoshopCalibratedEngine {
     try adjustment.validate()
     let w = surface.width, h = surface.height
     var out = surface
+    if surface.depth == .u8 {
+      let transfer = CurvesTransfer(adjustment, depth: .u8)
+      var rC = [UInt8](repeating: 0, count: 256)
+      var gC = [UInt8](repeating: 0, count: 256)
+      var bC = [UInt8](repeating: 0, count: 256)
+      for i in 0..<256 {
+        let f = Float(i) / 255.0
+        let mapped = transfer.apply(Pixel(f, f, f, 1))
+        rC[i] = UInt8(min(255, max(0, Int((unit(mapped.r) * 255).rounded()))))
+        gC[i] = UInt8(min(255, max(0, Int((unit(mapped.g) * 255).rounded()))))
+        bC[i] = UInt8(min(255, max(0, Int((unit(mapped.b) * 255).rounded()))))
+      }
+      if MetalComputeEngine.shouldUseGPU(pixelCount: w * h),
+         let gpu = MetalComputeEngine.shared.applyLUTRGB8(surface, rLUT: rC, gLUT: gC, bLUT: bC) {
+        return gpu
+      }
+      let fLut = (0..<256).map { Float($0) / 255.0 }
+      let rLUT = rC, gLUT = gC, bLUT = bC
+      return surface.parallelMapPixels { p in
+        Pixel(
+          fLut[Int(rLUT[Int((unit(p.r) * 255).rounded())])],
+          fLut[Int(gLUT[Int((unit(p.g) * 255).rounded())])],
+          fLut[Int(bLUT[Int((unit(p.b) * 255).rounded())])],
+          p.a)
+      }
+    }
     if surface.depth == .u16 {
       let rL = buildCurveLUT4097(adjustment.red)
       let gL = buildCurveLUT4097(adjustment.green)
       let bL = buildCurveLUT4097(adjustment.blue)
       let mL = buildCurveLUT4097(adjustment.rgb)
-      func eval4097(_ lut: [Int], _ v: Int) -> Int {
+      @Sendable func eval4097(_ lut: [Int], _ v: Int) -> Int {
         let q = v >> 3, r = v & 7
         return q >= 4096 ? lut[4096] : (lut[q] * (8 - r) + lut[q + 1] * r + 4) >> 3
       }
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          let r = eval4097(mL, eval4097(rL, NormalLayerComposite.working(p.r, depth: .u16)))
-          let g = eval4097(mL, eval4097(gL, NormalLayerComposite.working(p.g, depth: .u16)))
-          let b = eval4097(mL, eval4097(bL, NormalLayerComposite.working(p.b, depth: .u16)))
-          out.setPixel(x: x, y: y, Pixel(
-            NormalLayerComposite.normalized(r, depth: .u16),
-            NormalLayerComposite.normalized(g, depth: .u16),
-            NormalLayerComposite.normalized(b, depth: .u16),
-            p.a))
+      if MetalComputeEngine.shouldUseGPU(pixelCount: w * h) {
+        let rU = rL.map { UInt16(min(32_768, max(0, $0))) }
+        let gU = gL.map { UInt16(min(32_768, max(0, $0))) }
+        let bU = bL.map { UInt16(min(32_768, max(0, $0))) }
+        let mU = mL.map { UInt16(min(32_768, max(0, $0))) }
+        if let gpu = MetalComputeEngine.shared.applyLUTRGB16(surface, rLUT: rU, gLUT: gU, bLUT: bU, mLUT: mU) {
+          return gpu
         }
       }
-      return out
+      return surface.parallelMapPixels { p in
+        let r = eval4097(mL, eval4097(rL, NormalLayerComposite.working(p.r, depth: .u16)))
+        let g = eval4097(mL, eval4097(gL, NormalLayerComposite.working(p.g, depth: .u16)))
+        let b = eval4097(mL, eval4097(bL, NormalLayerComposite.working(p.b, depth: .u16)))
+        return Pixel(
+          NormalLayerComposite.normalized(r, depth: .u16),
+          NormalLayerComposite.normalized(g, depth: .u16),
+          NormalLayerComposite.normalized(b, depth: .u16),
+          p.a)
+      }
     }
     let transfer = CurvesTransfer(adjustment, depth: surface.depth)
     for y in 0..<h {
@@ -971,19 +1030,24 @@ public enum PhotoshopCalibratedEngine {
             for i in 0..<256 { luts[c][i] = stLut[luts[c][i]] }
           }
         }
-        for y in 0..<h {
-          for x in 0..<w {
-            let p = surface.pixel(x: x, y: y)
-            let r = luts[0][Int((unit(p.r) * 255).rounded())]
-            let g = luts[1][Int((unit(p.g) * 255).rounded())]
-            let b = luts[2][Int((unit(p.b) * 255).rounded())]
-            out.setPixel(x: x, y: y, Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, p.a))
-          }
+        let rC = luts[0].map { UInt8(min(255, max(0, $0))) }
+        let gC = luts[1].map { UInt8(min(255, max(0, $0))) }
+        let bC = luts[2].map { UInt8(min(255, max(0, $0))) }
+        if MetalComputeEngine.shouldUseGPU(pixelCount: w * h),
+           let gpu = MetalComputeEngine.shared.applyLUTRGB8(surface, rLUT: rC, gLUT: gC, bLUT: bC) {
+          return gpu
         }
-        return out
+        let fLut = (0..<256).map { Float($0) / 255.0 }
+        return surface.parallelMapPixels { p in
+          Pixel(
+            fLut[Int(rC[Int((unit(p.r) * 255).rounded())])],
+            fLut[Int(gC[Int((unit(p.g) * 255).rounded())])],
+            fLut[Int(bC[Int((unit(p.b) * 255).rounded())])],
+            p.a)
+        }
       }
 
-      func eval4097(_ lut: [Int], _ v: Int) -> Int {
+      @Sendable func eval4097(_ lut: [Int], _ v: Int) -> Int {
         let q = v >> 3, r = v & 7
         return q >= 4096 ? lut[4096] : (lut[q] * (8 - r) + lut[q + 1] * r + 4) >> 3
       }
@@ -994,19 +1058,24 @@ public enum PhotoshopCalibratedEngine {
           for k in 0...4096 { luts[c][k] = eval4097(stLut, luts[c][k]) }
         }
       }
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          let r = eval4097(luts[0], NormalLayerComposite.working(p.r, depth: .u16))
-          let g = eval4097(luts[1], NormalLayerComposite.working(p.g, depth: .u16))
-          let b = eval4097(luts[2], NormalLayerComposite.working(p.b, depth: .u16))
-          out.setPixel(x: x, y: y, Pixel(
-            NormalLayerComposite.normalized(r, depth: .u16),
-            NormalLayerComposite.normalized(g, depth: .u16),
-            NormalLayerComposite.normalized(b, depth: .u16), p.a))
+      if MetalComputeEngine.shouldUseGPU(pixelCount: w * h) {
+        let rC = luts[0].map { UInt16(min(32_768, max(0, $0))) }
+        let gC = luts[1].map { UInt16(min(32_768, max(0, $0))) }
+        let bC = luts[2].map { UInt16(min(32_768, max(0, $0))) }
+        if let gpu = MetalComputeEngine.shared.applyLUTRGB16(surface, rLUT: rC, gLUT: gC, bLUT: bC) {
+          return gpu
         }
       }
-      return out
+      let l0 = luts[0], l1 = luts[1], l2 = luts[2]
+      return surface.parallelMapPixels { p in
+        let r = eval4097(l0, NormalLayerComposite.working(p.r, depth: .u16))
+        let g = eval4097(l1, NormalLayerComposite.working(p.g, depth: .u16))
+        let b = eval4097(l2, NormalLayerComposite.working(p.b, depth: .u16))
+        return Pixel(
+          NormalLayerComposite.normalized(r, depth: .u16),
+          NormalLayerComposite.normalized(g, depth: .u16),
+          NormalLayerComposite.normalized(b, depth: .u16), p.a)
+      }
     }
     let transfer = ColorBalanceTransfer(adjustment, depth: surface.depth)
     for y in 0..<h {
@@ -1063,68 +1132,62 @@ public enum PhotoshopCalibratedEngine {
       let sBytePos = (abs(sat) * 255) / 100
       let sByteNeg = Int((Double(abs(sat)) * 255.0 / 100.0).rounded())
       let lScale = light < 0 ? Int((255.0 * (1.0 + Double(light) / 100.0)).rounded()) : Int((255.0 * Double(light) / 100.0).rounded())
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          var r = Int((unit(p.r) * 255).rounded())
-          var g = Int((unit(p.g) * 255).rounded())
-          var b = Int((unit(p.b) * 255).rounded())
-          // Photoshop 27.2.0 applies Master Lightness directly to RGB first,
-          // then computes 255-scaled hue (1530 total steps), adjusts saturation, and reconstructs via >> 8.
-          if light < 0 {
-            r = (r * lScale + 127) / 255
-            g = (g * lScale + 127) / 255
-            b = (b * lScale + 127) / 255
-          } else if light > 0 {
-            r += ((255 - r) * lScale + 127) / 255
-            g += ((255 - g) * lScale + 127) / 255
-            b += ((255 - b) * lScale + 127) / 255
-          }
-          var mx = max(r, max(g, b)), mn = min(r, min(g, b))
-          let d0 = mx - mn
-          if d0 == 0 {
-            let fv = Float(mx) / 255
-            out.setPixel(x: x, y: y, Pixel(fv, fv, fv, p.a))
-            continue
-          }
-          let halfD = d0 >> 1
-          let sec: Int, f: Int
-          if mx == r {
-            if g >= b { sec = 0; f = ((g - b) * 255 + halfD) / d0 }
-            else { sec = 5; f = 255 - (((b - g) * 255 + halfD) / d0) }
-          } else if mx == g {
-            if b >= r { sec = 2; f = ((b - r) * 255 + halfD) / d0 }
-            else { sec = 1; f = 255 - (((r - b) * 255 + halfD) / d0) }
-          } else {
-            if r >= g { sec = 4; f = ((r - g) * 255 + halfD) / d0 }
-            else { sec = 3; f = 255 - (((g - r) * 255 + halfD) / d0) }
-          }
-          let hIdx = (((sec * 255 + f + hShift) % 1530) + 1530) % 1530
-          let s = mx + mn
-          var d = d0
-          let maxD = min(s, 510 - s)
-          if sat > 0 && maxD > 0 {
-            let den = max(1, 255 - sBytePos)
-            d = min(maxD, (d * 255 + (den - 1) / 2) / den)
-          } else if sat < 0 {
-            d = (d * (255 - sByteNeg) + 127) / 255
-          }
-          mx = (s + d) >> 1; mn = (s - d) >> 1; d = mx - mn
-          let sec2 = hIdx / 255, rem = hIdx % 255
-          let up = mn + ((d * rem + 127) >> 8)
-          let dn = mn + ((d * (255 - rem) + 127) >> 8)
-          let (or, og, ob): (Int, Int, Int) = switch sec2 {
-          case 0: (mx, up, mn)
-          case 1: (dn, mx, mn)
-          case 2: (mn, mx, up)
-          case 3: (mn, dn, mx)
-          case 4: (up, mn, mx)
-          default: (mx, mn, dn)
-          }
-          out.setPixel(x: x, y: y, Pixel(Float(or) / 255, Float(og) / 255, Float(ob) / 255, p.a))
+      let fLut = (0..<256).map { Float($0) / 255.0 }
+      return surface.parallelMapPixels { p in
+        var r = Int((unit(p.r) * 255).rounded())
+        var g = Int((unit(p.g) * 255).rounded())
+        var b = Int((unit(p.b) * 255).rounded())
+        if light < 0 {
+          r = (r * lScale + 127) / 255
+          g = (g * lScale + 127) / 255
+          b = (b * lScale + 127) / 255
+        } else if light > 0 {
+          r += ((255 - r) * lScale + 127) / 255
+          g += ((255 - g) * lScale + 127) / 255
+          b += ((255 - b) * lScale + 127) / 255
         }
+        var mx = max(r, max(g, b)), mn = min(r, min(g, b))
+        let d0 = mx - mn
+        if d0 == 0 {
+          let fv = fLut[mx]
+          return Pixel(fv, fv, fv, p.a)
+        }
+        let halfD = d0 >> 1
+        let sec: Int, f: Int
+        if mx == r {
+          if g >= b { sec = 0; f = ((g - b) * 255 + halfD) / d0 }
+          else { sec = 5; f = 255 - (((b - g) * 255 + halfD) / d0) }
+        } else if mx == g {
+          if b >= r { sec = 2; f = ((b - r) * 255 + halfD) / d0 }
+          else { sec = 1; f = 255 - (((r - b) * 255 + halfD) / d0) }
+        } else {
+          if r >= g { sec = 4; f = ((r - g) * 255 + halfD) / d0 }
+          else { sec = 3; f = 255 - (((g - r) * 255 + halfD) / d0) }
+        }
+        let hIdx = (((sec * 255 + f + hShift) % 1530) + 1530) % 1530
+        let s = mx + mn
+        var d = d0
+        let maxD = min(s, 510 - s)
+        if sat > 0 && maxD > 0 {
+          let den = max(1, 255 - sBytePos)
+          d = min(maxD, (d * 255 + (den - 1) / 2) / den)
+        } else if sat < 0 {
+          d = (d * (255 - sByteNeg) + 127) / 255
+        }
+        mx = (s + d) >> 1; mn = (s - d) >> 1; d = mx - mn
+        let sec2 = hIdx / 255, rem = hIdx % 255
+        let up = mn + ((d * rem + 127) >> 8)
+        let dn = mn + ((d * (255 - rem) + 127) >> 8)
+        let (or, og, ob): (Int, Int, Int) = switch sec2 {
+        case 0: (mx, up, mn)
+        case 1: (dn, mx, mn)
+        case 2: (mn, mx, up)
+        case 3: (mn, dn, mx)
+        case 4: (up, mn, mx)
+        default: (mx, mn, dn)
+        }
+        return Pixel(fLut[or], fLut[og], fLut[ob], p.a)
       }
-      return out
     }
     if surface.depth == .u8 && !adjustment.colorize {
       let activeRanges = adjustment.ranges.filter { !$0.values.isNeutral }
@@ -1401,6 +1464,16 @@ public enum PhotoshopCalibratedEngine {
     }
     let v = vibrance / 100.0, satScale = 1.0 + saturation / 100.0
     let w = surface.width, h = surface.height
+    if surface.depth == .u8, MetalComputeEngine.shouldUseGPU(pixelCount: w * h) {
+      let s2lF: [Float] = (0..<256).map { ir in
+        Float(s2l(Double((ir * 32_768 + 127) / 255) / 32_768.0))
+      }
+      let l2sF: [Float] = l2sLUT.map { Float($0) }
+      if let gpu = MetalComputeEngine.shared.applyVibranceRGB8(
+        surface, vibrance: vibrance, saturation: saturation, s2lTable: s2lF, l2sTable: l2sF) {
+        return gpu
+      }
+    }
     var out = surface
     for y in 0..<h {
       for x in 0..<w {
@@ -1538,28 +1611,29 @@ public enum PhotoshopCalibratedEngine {
       let tintRGB: (Int, Int, Int)? = adjustment.tint.map {
         (Int((unit($0.r) * 255).rounded()), Int((unit($0.g) * 255).rounded()), Int((unit($0.b) * 255).rounded()))
       }
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          let r = Int((unit(p.r) * 255).rounded())
-          let g = Int((unit(p.g) * 255).rounded())
-          let b = Int((unit(p.b) * 255).rounded())
-          let hi = max(r, max(g, b)), lo = min(r, min(g, b))
-          let mid = r + g + b - hi - lo
-          let pri = r >= g && r >= b ? 0 : g >= b ? 2 : 4
-          let sec = b <= r && b <= g ? 1 : r <= g ? 3 : 5
-          let num = (mid - lo) * weights[sec] + (hi - mid) * weights[pri]
-          let delta = num >= 0 ? (num + 49) / 100 : -((-num + 50) / 100)
-          let gray = min(255, max(0, lo + delta))
-          let rgb: (Int, Int, Int) = if let tintRGB {
-            Phase2CompositingEngine.blendIntegerRGB(.color, backdrop: (gray, gray, gray), source: tintRGB, maximum: 255)
-          } else {
-            (gray, gray, gray)
-          }
-          out.setPixel(x: x, y: y, Pixel(Float(rgb.0) / 255, Float(rgb.1) / 255, Float(rgb.2) / 255, p.a))
-        }
+      if MetalComputeEngine.shouldUseGPU(pixelCount: w * h),
+         let gpu = MetalComputeEngine.shared.applyBlackAndWhiteRGB8(surface, weights: weights, tintRGB: tintRGB) {
+        return gpu
       }
-      return out
+      let fLut = (0..<256).map { Float($0) / 255.0 }
+      return surface.parallelMapPixels { p in
+        let r = Int((unit(p.r) * 255).rounded())
+        let g = Int((unit(p.g) * 255).rounded())
+        let b = Int((unit(p.b) * 255).rounded())
+        let hi = max(r, max(g, b)), lo = min(r, min(g, b))
+        let mid = r + g + b - hi - lo
+        let pri = r >= g && r >= b ? 0 : g >= b ? 2 : 4
+        let sec = b <= r && b <= g ? 1 : r <= g ? 3 : 5
+        let num = (mid - lo) * weights[sec] + (hi - mid) * weights[pri]
+        let delta = num >= 0 ? (num + 49) / 100 : -((-num + 50) / 100)
+        let gray = min(255, max(0, lo + delta))
+        if let tintRGB {
+          let rgb = Phase2CompositingEngine.blendIntegerRGB(.color, backdrop: (gray, gray, gray), source: tintRGB, maximum: 255)
+          return Pixel(fLut[rgb.0], fLut[rgb.1], fLut[rgb.2], p.a)
+        }
+        let fg = fLut[gray]
+        return Pixel(fg, fg, fg, p.a)
+      }
     }
 
     if surface.depth == .u16 {
@@ -2987,12 +3061,16 @@ public enum PhotoshopCalibratedEngine {
 
   /// Photoshop 27.2.0 Pinch: 128-entry radial LUT with `scale = 1 + (amount / 128) * (1 - r^2)^2`.
   public static func pinch(_ surface: Surface, amount: Double) -> Surface {
+    if surface.depth == .u8, MetalComputeEngine.shouldUseGPU(pixelCount: surface.width * surface.height),
+       let gpu = MetalComputeEngine.shared.pinchRGB8(surface, amount: amount) {
+      return gpu
+    }
     let cx = Double(surface.width) * 0.5, cy = Double(surface.height) * 0.5
     let rx = max(1.0, cx), ry = max(1.0, cy)
     let k = amount / 128.0
     return renderDistort(surface) { x, y in
       let dx = Double(x) - cx, dy = Double(y) - cy
-      let r = psDistortRadiusQ(dx / rx, dy / ry)
+      let r = psDistortRadiusQ(dx * ry, dy * rx) / (rx * ry)
       let idx = Int(floor(r * 128.0))
       if idx >= 128 || idx == 0 { return (Double(x), Double(y)) }
       let rq = Double(idx) / 128.0
@@ -3004,6 +3082,10 @@ public enum PhotoshopCalibratedEngine {
 
   /// Photoshop 27.2.0 Twirl: 128-entry radial LUT with quadratic falloff `-angle * ((128 - idx) / 128)^2 / 57`.
   public static func twirl(_ surface: Surface, angle: Double) -> Surface {
+    if surface.depth == .u8, MetalComputeEngine.shouldUseGPU(pixelCount: surface.width * surface.height),
+       let gpu = MetalComputeEngine.shared.twirlRGB8(surface, angle: angle) {
+      return gpu
+    }
     let cx = Double(surface.width) * 0.5, cy = Double(surface.height) * 0.5
     let radius = max(1.0, min(cx, cy))
     return renderDistort(surface) { x, y in
@@ -3021,6 +3103,10 @@ public enum PhotoshopCalibratedEngine {
   /// Photoshop 27.2.0 Spherize: hemisphere `asin` projection with inner radius `R = half - 1` and
   /// 128-step radial binning for Normal mode.
   public static func spherize(_ surface: Surface, amount: Double, mode: DistortionSettings.Sphere) -> Surface {
+    if surface.depth == .u8, MetalComputeEngine.shouldUseGPU(pixelCount: surface.width * surface.height),
+       let gpu = MetalComputeEngine.shared.spherizeRGB8(surface, amount: amount, mode: mode) {
+      return gpu
+    }
     let cx = Double(surface.width) * 0.5, cy = Double(surface.height) * 0.5
     let rx = max(1.0, cx - 1.0), ry = max(1.0, cy - 1.0)
     let a = amount / 100.0

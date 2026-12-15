@@ -1469,11 +1469,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1085 -->
+<!-- current-status-step:1086 -->
 
-Build 1085 is published on `main` and `development` with **3,514 Release tests verified (`3,513 passed, 1 skipped, 0 failures, 0 crashes`; 6,696 total tests)** and a verified Universal (`arm64` + `x86_64`, `99.32 MiB`) preview archive. Completes **Track #4 (Live End-to-End `/v1` & Adobe Photoshop API v2 Validation)** over real loopback TCP sockets (`NWListener` + `NativeAdobeResourceTransport`, zero mocks), fixing `X-Photato-Engine-Mode` detached-worker propagation across `/v1`, fixing RGB PSD live-layer export (`PSDModeStorage.validateExport`), expanding `/v1` to `353` commands (`layer.blendMode`, `layer.clipping`, `layer.duplicate`, `layer.delete`) + live `blendMode`/`clipped` JSON, and upgrading both Web Studios to strict `script-src 'self'; style-src 'self'` CSP with exact live `/v1`/`/v2` schemas while retaining **410 / 417 (`98.3%` raw / `410 / 415 = 98.8%` deterministic, `373 / 417` bit-exact; 5 deterministic holdouts tracked)** live Photoshop `27.2.0` parity.
+Build 1086 is published on `main` and `development` with **3,223 verbatim Core + Imaging + AI Release tests verified (`3,222 passed, 1 skipped, 0 failures`) plus `CanvasFeedbackTests`, `LiveAPIEndToEndValidationTests`, `Automation*`, and `Adobe*` all passing (`0 failures, 0 crashes`; 6,701 total tests)** and a verified Universal (`arm64` + `x86_64`, `99.41 MiB`) preview archive. Introduces Photato's native **Apple Metal GPU Compute Engine** (`MetalComputeEngine.swift`, 19 embedded MSL compute shaders), parallel tile-direct `Surface` pack/unpack + zero-copy `.u8`/`.u16` -> `.f32` promotion, parallel $O(1)$ sliding-window Layer Style box blurs, and 45 ms interactive draft preview coalescing, delivering **39.6× to 114.2× speedups on 6.0 MP (`3000 × 2000`) RGB8 operations** while retaining **410 / 417 (`98.3%` raw / `410 / 415 = 98.8%` deterministic, `373 / 417` bit-exact; 5 deterministic holdouts tracked)** live Photoshop `27.2.0` parity.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1085) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1085.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1086) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1086.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project

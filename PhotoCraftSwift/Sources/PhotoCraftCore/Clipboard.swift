@@ -270,6 +270,9 @@ extension Surface {
       }
       return try builder.finish()
     }
+    if self.depth != .f32, depth == .f32, colorEncoding == .sRGB {
+      return try convertedToFloatZeroCopy()
+    }
     var output = try Surface(width: width, height: height, depth: depth, fill: defaultPixel)
     if colorEncoding == .sRGB, depth != .f32 {
       try Task.checkCancellation()

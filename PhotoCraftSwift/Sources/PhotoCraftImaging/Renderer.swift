@@ -498,8 +498,10 @@ public enum Renderer {
       layer.parentID == nil, !layer.isClipped, layer.coordinateTransform == .identity,
       layer.style == nil, layer.mask == nil, layer.vectorMask == nil, layer.smartFilters == nil,
       layer.warp == nil, layer.sourceProjection == nil, layer.importedSmartAppearance == nil,
-      let object = layer.smartObject, object.rawDevelopment != nil, object.linkedSource == nil,
+      (layer.smartObject == nil && document.depth == .u8)
+        || (layer.smartObject?.rawDevelopment != nil && layer.smartObject?.linkedSource == nil),
       case .raster(let pixels) = layer.content, pixels.depth == document.depth,
+      layer.smartObject != nil || pixels.defaultPixel == .clear,
       pixels.width == document.width, pixels.height == document.height else { return nil }
     return try pixels.opaqueFloatComposite()
   }

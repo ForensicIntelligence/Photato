@@ -782,6 +782,7 @@ struct CanvasRenderRequest: Sendable {
         self.gradientOptions.gradient = library.selectedPreset?.gradient ?? initial
       }
     }
+    Task.detached(priority: .utility) { _ = MetalComputeEngine.shared }
     render()
   }
   var videoKeyframeSelection=Set<VideoKeyframeReference>()
@@ -1204,7 +1205,14 @@ struct CanvasRenderRequest: Sendable {
       }
     }
     let earlyWorker = startWorkerImmediately ? submitWorker() : nil
+    let shouldCoalesceInteractiveDraft = !startWorkerImmediately
+      && !isAnimationPlayback
+      && (hasToneDraft || filter != nil || layerStyle != nil)
+      && doc.width * doc.height >= 262_144
     let publication = Task { [weak self] in
+      if shouldCoalesceInteractiveDraft {
+        try? await Task.sleep(nanoseconds: 45_000_000)
+      }
       if Task.isCancelled {
         earlyWorker?.cancel()
         _ = await earlyWorker?.result

@@ -12909,6 +12909,13 @@
       "link": "DEVLOG.md#dev-step-1085",
       "section_sha256": "aad63804eea439edbd250d88f71920e097098dfe16c7415cfe039f4fb7a820e9",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1086",
+      "title": "2026-12-15 \u2014 Step 1086 \u2014 Metal GPU Compute Engine (19 MSL Shaders), Parallel Tile-Direct `Surface`, Zero-Copy Compositing, Parallel Layer Styles & Preview Coalescing \u2014 40\u00d7 to 114\u00d7 6 MP Speedups at Zero Parity Regression",
+      "link": "DEVLOG.md#dev-step-1086",
+      "section_sha256": "fff3c1012e49d3ae0ac45bf4294016ffbaa0c68efd0bbbc818a3bf57b7ce9d64",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -15983,6 +15990,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/classic-detail-oracle-comparisons/A850163E-CD06-4F93-9B07-950CC3FC1DDD.json",
+      "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
+      "bytes": 4394,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/classic-detail-oracle-comparisons/A871FC8D-C8D0-489D-B6D2-E6576B1F8EF9.json",
       "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
       "bytes": 4394,
@@ -16164,6 +16177,12 @@
     },
     {
       "path": "artifacts/gallery-oracle-comparisons/358E479C-D043-481A-8F31-7C0F911EEFC1.json",
+      "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
+      "bytes": 5678,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/gallery-oracle-comparisons/392BD23C-467B-4935-88E0-9FE995999C2D.json",
       "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
       "bytes": 5678,
       "rolling_current_snapshot": false
@@ -16703,6 +16722,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/other-video-oracle-comparisons/712BE191-BC79-4873-9410-5FD0F7049251.json",
+      "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
+      "bytes": 4528,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/other-video-oracle-comparisons/72853118-4F6F-47FD-8ECF-38D29C373103.json",
       "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
       "bytes": 4528,
@@ -17004,6 +17029,12 @@
     },
     {
       "path": "artifacts/pixelate-oracle-comparisons/5064A6F6-3B11-41C5-922D-966403596151.json",
+      "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
+      "bytes": 1861,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/pixelate-oracle-comparisons/561A5658-88AC-4ACD-B3C7-B0ED04567AF4.json",
       "sha256": "c5badbf57d62f97f66c64a79340c0b9958aa14f5e4f416a395346dd08fb1a1c7",
       "bytes": 1861,
       "rolling_current_snapshot": false
@@ -17339,6 +17370,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/procedural-oracle-comparisons/517091EF-E62E-4D13-9946-5417649C773F.json",
+      "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
+      "bytes": 6770,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/procedural-oracle-comparisons/61AD1ABC-3263-4819-9520-118DE686E83A.json",
       "sha256": "9b3007a8f1a1c8fa4657ddaa14fcab9ce5c9f503715771e0a1fecd003870b96d",
       "bytes": 6770,
@@ -17604,6 +17641,12 @@
     },
     {
       "path": "artifacts/render-oracle-comparisons/167AA0F1-EEC4-4DA6-B8D4-EAD7CADB8C33.json",
+      "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
+      "bytes": 1234,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/render-oracle-comparisons/27533245-CDA4-4072-B257-ED4CE0DEFDF0.json",
       "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
       "bytes": 1234,
       "rolling_current_snapshot": false
@@ -43874,6 +43917,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/stylize-oracle-comparisons/8D63C75F-2B0D-44D2-A1E2-A97C9CAEE2D8.json",
+      "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
+      "bytes": 2765,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/stylize-oracle-comparisons/8F2974D8-41C6-4D80-B0DC-F08127B3A0B7.json",
       "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
       "bytes": 2765,
@@ -46791,14 +46840,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "38351c3366af213455ffc75d112256256a3642c84300930abe9155a9a3148098",
-      "bytes": 1491401,
+      "sha256": "b84e598fbdb109d3fd9b7fff5283cf098bc30a117e688501ca88501e195c7f75",
+      "bytes": 1494807,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "484d59a9c1ce2fdb09cb89eccef732fd27ff641c1be58d97ff0f5f64c9da07b6",
-      "bytes": 5804888,
+      "sha256": "e3b586375574c1d0be321afff3bc9fb6db509b7cec6620944d53b71357c11ccb",
+      "bytes": 5808443,
       "rolling_current_snapshot": false
     },
     {
@@ -49977,8 +50026,8 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "70c11b16069b7b5f3dd5eda67af72e0e03e31eb04f209e7895e4f6764e49a120",
-      "bytes": 63528,
+      "sha256": "8acb67fd444a0cfb685d40c31db69f944b3a2d44e3538778d73cf003a1b3711f",
+      "bytes": 64705,
       "rolling_current_snapshot": false
     },
     {
@@ -52475,6 +52524,18 @@
       "path": "docs/SOURCE_PUBLICATION_1085.md",
       "sha256": "57de9d7ea3a6b927bafe31aaa9ab03a448c4f3fa8b059179b43848e29edecd9d",
       "bytes": 6978,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1086.json",
+      "sha256": "8971dc17ff73573f1ce69d1f4ec5dae22ad9eec69b8b70c6b059dfcd342407e6",
+      "bytes": 4614,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1086.md",
+      "sha256": "6b12aa218f151dce0238e5c2b2ef871ff68e08d9aaed913da83451527a48e574",
+      "bytes": 6921,
       "rolling_current_snapshot": false
     },
     {
@@ -57855,8 +57916,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "3028015b6569f07c72c1c544a06f6f8cf61748b2a973d7a1c768105a97328298",
-      "bytes": 625157,
+      "sha256": "f66bb3ae8804eb51ef635c7df988e14e36907e558146d0399028a0f8164ef9d7",
+      "bytes": 627292,
       "rolling_current_snapshot": false
     },
     {
@@ -60375,8 +60436,8 @@
     }
   ],
   "counts": {
-    "milestones": 1085,
-    "evidence_files": 5100,
+    "milestones": 1086,
+    "evidence_files": 5109,
     "logs": 1759,
     "missing_explicit_references": 695
   }

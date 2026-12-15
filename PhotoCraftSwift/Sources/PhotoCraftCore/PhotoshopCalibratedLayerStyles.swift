@@ -182,27 +182,60 @@ extension PhotoshopCalibratedEngine {
   }
 
   private static func lsBoxPassH(_ input: [Int], w: Int, h: Int, rl: Int, rr: Int) -> [Int] {
+    guard w > 0, h > 0 else { return [] }
     var dst = [Int](repeating: 0, count: w * h)
-    for y in 0..<h {
-      let row = y * w
-      for x in 0..<w {
-        var s = 0
-        let lo = max(0, x - rl), hi = min(w - 1, x + rr)
-        for nx in lo...hi { s += input[row + nx] }
-        dst[row + x] = s
+    input.withUnsafeBufferPointer { srcBuf in
+      dst.withUnsafeMutableBufferPointer { dstBuf in
+        nonisolated(unsafe) let srcPtr = srcBuf.baseAddress!
+        nonisolated(unsafe) let dstPtr = dstBuf.baseAddress!
+        DispatchQueue.concurrentPerform(iterations: h) { y in
+          let row = y * w
+          let sRow = srcPtr.advanced(by: row)
+          let dRow = dstPtr.advanced(by: row)
+          var s = 0
+          let initHi = min(w - 1, rr)
+          for nx in 0...initHi { s += sRow[nx] }
+          dRow[0] = s
+          for x in 1..<w {
+            let outIdx = x - 1 - rl
+            if outIdx >= 0 { s -= sRow[outIdx] }
+            let inIdx = x + rr
+            if inIdx < w { s += sRow[inIdx] }
+            dRow[x] = s
+          }
+        }
       }
     }
     return dst
   }
 
   private static func lsBoxPassV(_ input: [Int], w: Int, h: Int, rt: Int, rb: Int) -> [Int] {
+    guard w > 0, h > 0 else { return [] }
     var dst = [Int](repeating: 0, count: w * h)
-    for x in 0..<w {
-      for y in 0..<h {
-        var s = 0
-        let lo = max(0, y - rt), hi = min(h - 1, y + rb)
-        for ny in lo...hi { s += input[ny * w + x] }
-        dst[y * w + x] = s
+    input.withUnsafeBufferPointer { srcBuf in
+      dst.withUnsafeMutableBufferPointer { dstBuf in
+        nonisolated(unsafe) let srcPtr = srcBuf.baseAddress!
+        nonisolated(unsafe) let dstPtr = dstBuf.baseAddress!
+        let strips = min(w, max(1, ProcessInfo.processInfo.activeProcessorCount * 4))
+        let colsPerStrip = (w + strips - 1) / strips
+        DispatchQueue.concurrentPerform(iterations: strips) { strip in
+          let x0 = strip * colsPerStrip
+          let x1 = min(w, x0 + colsPerStrip)
+          guard x0 < x1 else { return }
+          for x in x0..<x1 {
+            var s = 0
+            let initHi = min(h - 1, rb)
+            for ny in 0...initHi { s += srcPtr[ny * w + x] }
+            dstPtr[x] = s
+            for y in 1..<h {
+              let outIdx = y - 1 - rt
+              if outIdx >= 0 { s -= srcPtr[outIdx * w + x] }
+              let inIdx = y + rb
+              if inIdx < h { s += srcPtr[inIdx * w + x] }
+              dstPtr[y * w + x] = s
+            }
+          }
+        }
       }
     }
     return dst
@@ -244,28 +277,13 @@ extension PhotoshopCalibratedEngine {
     let bHi = size / 2
     let bLo = max(0, (size / 2) - 1)
     func passHDiv(_ input: [Int], _ rl: Int, _ rr: Int, _ bias: Int) -> [Int] {
-      var dst = [Int](repeating: 0, count: w * h)
-      for y in 0..<h {
-        let row = y * w
-        for x in 0..<w {
-          var s = 0
-          let lo = max(0, x - rl), hi = min(w - 1, x + rr)
-          for nx in lo...hi { s += input[row + nx] }
-          dst[row + x] = (s + bias) / size
-        }
-      }
+      var dst = lsBoxPassH(input, w: w, h: h, rl: rl, rr: rr)
+      for i in 0..<dst.count { dst[i] = (dst[i] + bias) / size }
       return dst
     }
     func passVDiv(_ input: [Int], _ rt: Int, _ rb: Int, _ bias: Int) -> [Int] {
-      var dst = [Int](repeating: 0, count: w * h)
-      for x in 0..<w {
-        for y in 0..<h {
-          var s = 0
-          let lo = max(0, y - rt), hi = min(h - 1, y + rb)
-          for ny in lo...hi { s += input[ny * w + x] }
-          dst[y * w + x] = (s + bias) / size
-        }
-      }
+      var dst = lsBoxPassV(input, w: w, h: h, rt: rt, rb: rb)
+      for i in 0..<dst.count { dst[i] = (dst[i] + bias) / size }
       return dst
     }
     var cur = passHDiv(src, r0, r1, bHi)
@@ -1005,19 +1023,24 @@ extension PhotoshopCalibratedEngine {
     var fg = [Int](repeating: 0, count: count * 3)
     var mask = [Int](repeating: 0, count: count)
     var minX = w, minY = h, maxX = 0, maxY = 0
+    var bpBytes = [UInt8](repeating: 0, count: count * 4)
+    var lpBytes = [UInt8](repeating: 0, count: count * 4)
+    bpBytes.withUnsafeMutableBufferPointer { backdrop.packRGBA8Parallel(into: $0.baseAddress!) }
+    lpBytes.withUnsafeMutableBufferPointer { layer.packRGBA8Parallel(into: $0.baseAddress!) }
     for y in 0..<h {
+      let row = y * w
       for x in 0..<w {
-        let i = y * w + x
-        let bp = backdrop.pixel(x: x, y: y)
-        canvas[i * 3] = lsU8(bp.r)
-        canvas[i * 3 + 1] = lsU8(bp.g)
-        canvas[i * 3 + 2] = lsU8(bp.b)
-        canvasA[i] = lsU8(bp.a)
-        let lp = layer.pixel(x: x, y: y)
-        fg[i * 3] = lsU8(lp.r)
-        fg[i * 3 + 1] = lsU8(lp.g)
-        fg[i * 3 + 2] = lsU8(lp.b)
-        let ma = lsU8(lp.a)
+        let i = row + x
+        let p4 = i * 4
+        let p3 = i * 3
+        canvas[p3] = Int(bpBytes[p4])
+        canvas[p3 + 1] = Int(bpBytes[p4 + 1])
+        canvas[p3 + 2] = Int(bpBytes[p4 + 2])
+        canvasA[i] = Int(bpBytes[p4 + 3])
+        fg[p3] = Int(lpBytes[p4])
+        fg[p3 + 1] = Int(lpBytes[p4 + 1])
+        fg[p3 + 2] = Int(lpBytes[p4 + 2])
+        let ma = Int(lpBytes[p4 + 3])
         mask[i] = ma
         if ma > 0 {
           if x < minX { minX = x }
@@ -1336,18 +1359,30 @@ extension PhotoshopCalibratedEngine {
       }
     }
 
-    var out = backdrop
-    for y in 0..<h {
-      for x in 0..<w {
-        let i = y * w + x
-        let base = i * 3
-        out.setPixel(x: x, y: y, Pixel(
-          Float(canvas[base]) / 255,
-          Float(canvas[base + 1]) / 255,
-          Float(canvas[base + 2]) / 255,
-          Float(canvasA[i]) / 255))
+    var outBytes = [UInt8](repeating: 0, count: count * 4)
+    outBytes.withUnsafeMutableBufferPointer { dstBuf in
+      canvas.withUnsafeBufferPointer { cBuf in
+        canvasA.withUnsafeBufferPointer { aBuf in
+          nonisolated(unsafe) let dstPtr = dstBuf.baseAddress!
+          nonisolated(unsafe) let cPtr = cBuf.baseAddress!
+          nonisolated(unsafe) let aPtr = aBuf.baseAddress!
+          DispatchQueue.concurrentPerform(iterations: h) { y in
+            let row = y * w
+            for x in 0..<w {
+              let i = row + x
+              let p3 = i * 3
+              let p4 = i * 4
+              dstPtr[p4] = UInt8(clamping: cPtr[p3])
+              dstPtr[p4 + 1] = UInt8(clamping: cPtr[p3 + 1])
+              dstPtr[p4 + 2] = UInt8(clamping: cPtr[p3 + 2])
+              dstPtr[p4 + 3] = UInt8(clamping: aPtr[i])
+            }
+          }
+        }
       }
     }
-    return out
+    return outBytes.withUnsafeBufferPointer {
+      Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: backdrop.colorEncoding)
+    }
   }
 }
