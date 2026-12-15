@@ -12888,6 +12888,13 @@
       "link": "DEVLOG.md#dev-step-1082",
       "section_sha256": "65ff3b8caf648aa0d7051f0941c8afafd8bbd12b7e033fed4db8006db6ffbf42",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1083",
+      "title": "2026-12-14 \u2014 Step 1083 \u2014 Final 11 `< 99%` Live PS 27.2.0 Closure & GPU Oil Paint Shader Calibration: +5 New 100.000% Bit-Exact Closures, Wave 10 35 / 36, Oil Paint 99.17% Whole / 99.83% <= 1; Combined 409 / 417 = 98.1%",
+      "link": "DEVLOG.md#dev-step-1083",
+      "section_sha256": "1e3d9e883b7d2c0c54ae84847b7f42eb4551df7c7e582a0a34c03f12749de1f3",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -15710,6 +15717,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/classic-detail-oracle-comparisons/0906C644-3DAB-488F-BDE5-EB38DB69453D.json",
+      "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
+      "bytes": 4394,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/classic-detail-oracle-comparisons/1144A9C6-45D8-473C-A763-37F424854F7E.json",
       "sha256": "a97629c72e2f42c3fc88fc7774a9269b6963b2b440f5d925a49475ee5c5e8a39",
       "bytes": 4394,
@@ -16220,6 +16233,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/gallery-oracle-comparisons/7F1E3B51-C508-4296-A639-4EC695EF9875.json",
+      "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
+      "bytes": 5678,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/gallery-oracle-comparisons/822B356E-0C3D-4CF8-BE35-6356FF742942.json",
       "sha256": "4b43df7281f7d30447e9462ae1358a804e045849719e667184d3d3afaeb9f91c",
       "bytes": 5678,
@@ -16443,7 +16462,7 @@
     },
     {
       "path": "artifacts/layer-layout-512-layers.json",
-      "sha256": "ea93bbacef253d5ea8bc42d9a45274818320d126761a311a5c202a8cc0a10be6",
+      "sha256": "d13ea768dbf0960fdf153552ecf46f0d6f3e9b1113dd4e1ee2c72118c7ff344e",
       "bytes": 190,
       "rolling_current_snapshot": false
     },
@@ -16473,6 +16492,12 @@
     },
     {
       "path": "artifacts/other-video-oracle-comparisons/136C4230-0E37-42A7-A8E6-C99BBE43D747.json",
+      "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
+      "bytes": 4528,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/other-video-oracle-comparisons/138C9CA7-04CA-425D-A452-319564A8073D.json",
       "sha256": "14448f6b23a784b91ed2dec65ff589d07a4c7c8f22900b28e5bd50b1cfc163e1",
       "bytes": 4528,
       "rolling_current_snapshot": false
@@ -17793,6 +17818,12 @@
     },
     {
       "path": "artifacts/render-oracle-comparisons/F69BDBE6-AA26-4406-BC20-83EA6CBF56C6.json",
+      "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
+      "bytes": 1234,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/render-oracle-comparisons/F7CDFF4D-DDFF-47F2-BAB9-0BB028F464FE.json",
       "sha256": "171b5ad979ab8bd2e4131a855ea4d87fc3f9e279f3993d60b15d300c814fae06",
       "bytes": 1234,
       "rolling_current_snapshot": false
@@ -43781,6 +43812,12 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/stylize-oracle-comparisons/A8B688BD-ACAA-4053-84E6-AC6B51132EA3.json",
+      "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
+      "bytes": 2765,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/stylize-oracle-comparisons/AA4DBBDE-BD7F-42A6-8CBB-9EF986769510.json",
       "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
       "bytes": 2765,
@@ -43841,7 +43878,19 @@
       "rolling_current_snapshot": false
     },
     {
+      "path": "artifacts/stylize-oracle-comparisons/CF2D5AA2-E19B-498D-8E6E-8A301D2FC48E.json",
+      "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
+      "bytes": 2765,
+      "rolling_current_snapshot": false
+    },
+    {
       "path": "artifacts/stylize-oracle-comparisons/D21239B6-F957-4C9A-BF1D-F51C1766F33D.json",
+      "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
+      "bytes": 2765,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "artifacts/stylize-oracle-comparisons/D2E7E5E8-C1C2-4EC1-9804-7AEF901D68BF.json",
       "sha256": "11a18eba95b2d9f42307b95dd84adb46016ea2e002293710dea8fce69f3ce783",
       "bytes": 2765,
       "rolling_current_snapshot": false
@@ -46644,14 +46693,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "65d45e7708554350c4a199f5bdb32f520b4107f784c1e78891f070b1f642f91a",
-      "bytes": 1481553,
+      "sha256": "1575e7847a1695b59d070054703d5d7aa25a271c813ac3e0dfda56261f892c89",
+      "bytes": 1485103,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "8dfe1b595f95307de0ba7a3342430f35fe8b75b5f2a9790d896f6b6c2c78ab7d",
-      "bytes": 5794575,
+      "sha256": "845d5150ae2ef52df6fffd1063217c070ee361b06e9c3361f2b6d3074844d647",
+      "bytes": 5797749,
       "rolling_current_snapshot": false
     },
     {
@@ -49830,8 +49879,8 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "d6a39e0ba4af062e47c761ad4653db3f5819312a12315b2ce790a73da0652921",
-      "bytes": 58536,
+      "sha256": "f577a2379014268ef646abe19543ab6d48029406dc45d142e7f876aa1875d12a",
+      "bytes": 60479,
       "rolling_current_snapshot": false
     },
     {
@@ -52292,6 +52341,18 @@
       "path": "docs/SOURCE_PUBLICATION_1082.md",
       "sha256": "ac4b4c06a91eebaf3e5c386a4923bab8b2f2a41a99c771def491fda1da7f6618",
       "bytes": 6898,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1083.json",
+      "sha256": "b2b2f9266578264f07c06dbc1971b647c93702af3127b0219c86355ca603e796",
+      "bytes": 2531,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1083.md",
+      "sha256": "f22542c4b2cb034b05dfc2ad9fa87aea37ce7d05e906ef3448d87c1e542050b6",
+      "bytes": 8320,
       "rolling_current_snapshot": false
     },
     {
@@ -57672,8 +57733,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "328966644a9c5278fb7742bafbd9ee871ddc0290ac69a772de6d186b24f46953",
-      "bytes": 617616,
+      "sha256": "75df7b30563c7bd37d59f9551d0a5a1ac267afdb3e4fff07ceba41857924914c",
+      "bytes": 620323,
       "rolling_current_snapshot": false
     },
     {
@@ -60192,8 +60253,8 @@
     }
   ],
   "counts": {
-    "milestones": 1082,
-    "evidence_files": 5073,
+    "milestones": 1083,
+    "evidence_files": 5082,
     "logs": 1759,
     "missing_explicit_references": 695
   }

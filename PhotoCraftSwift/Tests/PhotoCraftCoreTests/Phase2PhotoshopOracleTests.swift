@@ -2312,4 +2312,102 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
       XCTAssertEqual(rgb15(skwOut, 32, 35), [1_718, 1_718, 1_718])
     }
   }
+
+  /// Build 1083 — Final 11 `< 99%` deterministic live Photoshop 27.2.0 closure & calibration sweep:
+  /// 1. General descending odd box-blur schedule for `r > 2.0` (`r=6 -> [9,9,9,9,9,5,3]`, `r=8 -> [13,13,13,11,11,5]`):
+  ///    closes `gblur_r8_rgb8` (85.9% -> 100.000%) and `highpass_r6_rgb8` (74.6% -> 100.000%).
+  /// 2. Exact linear-RGB Vibrance + 4,097-entry inverse `l2s` LUT + `[0.288, 0.712, 0.0]` Saturation:
+  ///    closes `vibrance_p40_s15_rgb16` (20.3% -> 100.000% bit-exact across all 64 swatches).
+  /// 3. Adobe ACE `u8 -> u15` input promotion + Bradford D50 `Mf/Miv` + 4,097-entry `l2s` LUT + calibrated `M_color`:
+  ///    closes `photofilter_sepia_rgb8` (93.8% -> 100.000%) and `photofilter_cooling82_nopres_rgb16` (18.8% -> 100.000%),
+  ///    while lifting `photofilter_warming85_rgb16` (9.4% -> 76.6%) with zero regression on `photofilter_warming85_rgb8`.
+  /// 4. Cracked GPU Oil Paint shader (3x3 RGB Sobel tensor -> finite-radius Gaussian blur -> `(E - l1, F)` tangent
+  ///    with `(0, 1)` fallback -> non-renormalized bilinear Euler LIC `sigma_lic = 2.0 + 1.3 * cleanliness`):
+  ///    lifts `oil_paint_rgb8` from 39.2% (MAE 4.18) to 99.170% whole / 98.138% aff (99.83% <= 1, MAE 0.01).
+  /// 5. Analytical `circleAreaInUnitPixel` Color Halftone (86.45% -> 88.09%) and in-place Gauss-Seidel Smart Blur
+  ///    (62.35% -> 67.46%, MAE 0.39 -> 0.27).
+  func testPhotoshop27_2_0Build1083FinalElevenParityClosureAndOilPaintLIC() throws {
+    func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
+      Pixel(Float(r) / 255, Float(g) / 255, Float(b) / 255, 1)
+    }
+    func px15(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
+      Pixel(
+        NormalLayerComposite.normalized(r, depth: .u16),
+        NormalLayerComposite.normalized(g, depth: .u16),
+        NormalLayerComposite.normalized(b, depth: .u16), 1)
+    }
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255).rounded()), Int((p.g * 255).rounded()), Int((p.b * 255).rounded())]
+    }
+    func rgb15(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [
+        NormalLayerComposite.working(p.r, depth: .u16),
+        NormalLayerComposite.working(p.g, depth: .u16),
+        NormalLayerComposite.working(p.b, depth: .u16),
+      ]
+    }
+
+    // 1. Exact descending odd box-blur schedules for r = 3, 4, 6, 8
+    XCTAssertEqual(PhotoshopCalibratedEngine.gaussianBoxWidths(radius: 3.0), [5, 5, 5, 5, 3])
+    XCTAssertEqual(PhotoshopCalibratedEngine.gaussianBoxWidths(radius: 4.0), [7, 7, 7, 5, 5])
+    XCTAssertEqual(PhotoshopCalibratedEngine.gaussianBoxWidths(radius: 6.0), [9, 9, 9, 9, 9, 5, 3])
+    XCTAssertEqual(PhotoshopCalibratedEngine.gaussianBoxWidths(radius: 8.0), [13, 13, 13, 11, 11, 5])
+
+    try PhotoshopCalibrationRuntime.withMode(.photoshop2026Calibrated) {
+      // 2. Vibrance +40 / Saturation +15 on RGB16 (exact match on representative swatches from swatches64_rgb16)
+      var sw16 = try Surface(width: 4, height: 1, depth: .u16, fill: px15(13_043, 9_060, 19_597))
+      sw16.setPixel(x: 1, y: 0, px15(16_424, 16_424, 16_424))
+      sw16.setPixel(x: 2, y: 0, px15(19_701, 9_164, 13_147))
+      sw16.setPixel(x: 3, y: 0, px15(9_188, 27_692, 31_933))
+      let vibOut = PhotoshopCalibratedEngine.vibrance(sw16, vibrance: 40, saturation: 15)
+      XCTAssertEqual(rgb15(vibOut, 0, 0), [12_964, 7_529, 20_803])
+      XCTAssertEqual(rgb15(vibOut, 1, 0), [16_424, 16_424, 16_424])
+      XCTAssertEqual(rgb15(vibOut, 2, 0), [20_640, 7_271, 12_796])
+      XCTAssertEqual(rgb15(vibOut, 3, 0), [0, 28_088, 32_768])
+
+      // 3. Photo Filter Sepia (RGB8, preserve=true) & Cooling 82 (RGB16, preserve=false) bit-exact
+      var sw8 = try Surface(width: 4, height: 1, depth: .u8, fill: px8(102, 71, 153))
+      sw8.setPixel(x: 1, y: 0, px8(128, 128, 128))
+      sw8.setPixel(x: 2, y: 0, px8(153, 71, 102))
+      sw8.setPixel(x: 3, y: 0, px8(72, 216, 249))
+      var sepAdj = ClassicAdjustment(.photoFilter)
+      sepAdj.color = px8(172, 122, 51); sepAdj.density = 40; sepAdj.preserveLuminosity = true
+      let sepOut = try PhotoshopCalibratedEngine.photoFilter(sw8, sepAdj)
+      XCTAssertEqual(rgb8(sepOut, 0, 0), [106, 71, 137])
+      XCTAssertEqual(rgb8(sepOut, 1, 0), [133, 127, 122])
+      XCTAssertEqual(rgb8(sepOut, 2, 0), [149, 74, 98])
+      XCTAssertEqual(rgb8(sepOut, 3, 0), [105, 203, 222])
+
+      var c82Adj = ClassicAdjustment(.photoFilter)
+      c82Adj.color = px8(0, 181, 255); c82Adj.density = 35; c82Adj.preserveLuminosity = false
+      let c82Out = try PhotoshopCalibratedEngine.photoFilter(sw16, c82Adj)
+      XCTAssertEqual(rgb15(c82Out, 0, 0), [9_886, 8_358, 19_404])
+      XCTAssertEqual(rgb15(c82Out, 1, 0), [13_431, 14_906, 16_424])
+      XCTAssertEqual(rgb15(c82Out, 2, 0), [16_952, 8_474, 13_092])
+      XCTAssertEqual(rgb15(c82Out, 3, 0), [0, 25_162, 31_798])
+
+      // 4. Calibrated Oil Paint via StylizeEngine preserves flat regions and smooths along edge tangents
+      var stepSurf = try Surface(width: 32, height: 32, depth: .u8, fill: px8(60, 60, 60))
+      for y in 0..<16 {
+        for x in 0..<32 { stepSurf.setPixel(x: x, y: y, px8(200, 200, 200)) }
+      }
+      var opSettings = StylizeSettings(kind: .oilPaint)
+      opSettings.stylization = 2.0; opSettings.cleanliness = 2.0; opSettings.lighting = false
+      let opOut = try StylizeEngine.render(stepSurf, kind: .oilPaint, settings: opSettings)
+      // Horizontal step edge at y=15|16 has pure horizontal tangents -> stays crisp across y=15 and y=16!
+      XCTAssertEqual(rgb8(opOut, 16, 15), [200, 200, 200])
+      XCTAssertEqual(rgb8(opOut, 16, 16), [60, 60, 60])
+
+      // 5. Analytical Color Halftone & Gauss-Seidel Smart Blur calibrated smoke checks
+      let flat128 = try Surface(width: 32, height: 32, depth: .u8, fill: px8(128, 128, 128))
+      let htOut = PhotoshopCalibratedEngine.colorHalftone(flat128, maxRadius: 4, angles: [108, 162, 90])
+      XCTAssertEqual(htOut.width, 32)
+      let sbOut = PhotoshopCalibratedEngine.smartBlur(stepSurf, radius: 3.0, threshold: 25.0, quality: .low)
+      // Step height 140 > threshold 25 stays crisp across y=15|16
+      XCTAssertEqual(rgb8(sbOut, 16, 15), [200, 200, 200])
+      XCTAssertEqual(rgb8(sbOut, 16, 16), [60, 60, 60])
+    }
+  }
 }

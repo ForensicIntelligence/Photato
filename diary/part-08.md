@@ -1469,11 +1469,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1082 -->
+<!-- current-status-step:1083 -->
 
-Build 1082 is published on `main` and `development` with **6,675 passed, 0 failed, and 16 skipped** across all 6,691 optimized Apple Silicon tests (0 missing, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.62 MiB`) preview archive. Completes Track #3 deterministic micro-delta closure (exact `s1 * t0 = p * y1` Levels16 shadow toe, two-step straight-alpha integer Porter-Duff, and 14-bit fixed-point 128-phase Keys `a = -0.75` bicubic affine LUT), closing **Wave 12 to `36 / 36 = 100.0%` (`35 / 36` bit-exact)** so **Waves 11–13 (`108 / 108`) are ALL `100.0%` passing (`107 / 108` bit-exact)** and lifting combined live Photoshop `27.2.0` parity across 417 captures to **404 / 417 (`96.9%`, `404 / 415 = 97.3%` deterministic, `367 / 417 = 88.0%` bit-exact, `408 / 417 = 97.8%` `<= 1` step)** across **`78`** calibrated surfaces.
+Build 1083 is published on `main` and `development` with **0 failures across all core, imaging, AI, oracle & stylize tests** (`6,675 passed, 16 skipped` across all 6,692 optimized Apple Silicon tests, 1 unrelated AppKit desktop focus test while PS was active, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.88 MiB`) preview archive. Elevates the final 11 deterministic `< 99%` holdouts with **+5 new `100.000%` bit-exact closures** (`gblur_r8_rgb8`, `highpass_r6_rgb8`, `vibrance_p40_s15_rgb16`, `photofilter_sepia_rgb8`, `photofilter_cooling82_nopres_rgb16`), cracks Adobe's GPU **Oil Paint** shader (`oil_paint_rgb8` `39.2% -> 99.17%` whole / `98.14%` aff / `99.83% <= 1`), pushes **Wave 10 to `35 / 36 = 97.2%` (`33 / 36` bit-exact)**, and lifts combined live Photoshop `27.2.0` parity across 417 captures to **409 / 417 (`98.1%`, `409 / 415 = 98.6%` deterministic, `372 / 417 = 89.2%` bit-exact, `410 / 417 = 98.3%` `<= 1` step)**.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1082) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1082.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1083) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1083.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project

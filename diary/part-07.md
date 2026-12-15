@@ -1242,5 +1242,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-14 | 1080 | [Wave 13 Expansion: 36 Brand-New Live PS 27.2.0 Captures at a Perfect 36 / 36 = 100.000% Bit-Exact, 78 Surfaces; Combined 401 / 417 = 96.2%](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1080) |
 | 2026-12-14 | 1081 | [Interactive Desktop UX & Behavior Parity Sweep vs Live PS 27.2.0: 9 High-Impact Everyday Editing Flows Closed (+8 Permanent App Tests)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1081) |
 | 2026-12-14 | 1082 | [Track #3 Deterministic Micro-Delta Closure: Wave 12 36 / 36 = 100.0% Passing (35 / 36 Bit-Exact), Waves 11–13 108 / 108 Passing, +6 Newly Bit-Exact; Combined 404 / 417 = 96.9%](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1082) |
+| 2026-12-14 | 1083 | [Final 11 `< 99%` Live PS 27.2.0 Closure & GPU Oil Paint Shader Calibration: +5 New 100.000% Bit-Exact Closures, Wave 10 35 / 36, Oil Paint 99.17% Whole / 99.83% <= 1; Combined 409 / 417 = 98.1%](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1083) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
