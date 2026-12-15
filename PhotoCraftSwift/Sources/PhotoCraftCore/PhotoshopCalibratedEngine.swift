@@ -1679,13 +1679,18 @@ public enum PhotoshopCalibratedEngine {
     let i10 = (n12 * n20 - n10 * n22) / det, i11 = (n00 * n22 - n02 * n20) / det, i12 = (n02 * n10 - n00 * n12) / det
     let i20 = (n10 * n21 - n11 * n20) / det, i21 = (n01 * n20 - n00 * n21) / det, i22 = (n00 * n11 - n01 * n10) / det
 
-    // Calibrated ACE RGBC -> white-normalized filter transmittance matrix.
-    let fc00 = 0.4521895, fc01 = 0.3994650, fc02 = 0.1483561
-    let fc10 = 0.2224731, fc11 = 0.7169165, fc12 = 0.0605985
-    let fc20 = 0.0168733, fc21 = 0.1176834, fc22 = 0.8653792
-    let fr = s2lICC(Double(unit(adjustment.color.r)))
-    let fg = s2lICC(Double(unit(adjustment.color.g)))
-    let fb = s2lICC(Double(unit(adjustment.color.b)))
+    // Calibrated ACE RGBC -> white-normalized filter transmittance matrix (verified across 13 live
+    // PS 27.2.0 16-bit probes + 8-bit/16-bit Warming 85, Cooling 82, and Sepia ground truths).
+    let fc00 = 0.4521445, fc01 = 0.3994850, fc02 = 0.1483361
+    let fc10 = 0.2224331, fc11 = 0.7169050, fc12 = 0.0605985
+    let fc20 = 0.0168733, fc21 = 0.1176834, fc22 = 0.8653892
+    // Adobe ACE promotes 8-bit filter RGBC color to 15-bit (`(u8 * 32768 + 127) / 255`) before s2l.
+    let fr8 = Int((Double(unit(adjustment.color.r)) * 255.0).rounded())
+    let fg8 = Int((Double(unit(adjustment.color.g)) * 255.0).rounded())
+    let fb8 = Int((Double(unit(adjustment.color.b)) * 255.0).rounded())
+    let fr = s2lICC(Double((fr8 * 32_768 + 127) / 255) / 32_768.0)
+    let fg = s2lICC(Double((fg8 * 32_768 + 127) / 255) / 32_768.0)
+    let fb = s2lICC(Double((fb8 * 32_768 + 127) / 255) / 32_768.0)
     let tfX = fc00 * fr + fc01 * fg + fc02 * fb
     let tfY = fc10 * fr + fc11 * fg + fc12 * fb
     let tfZ = fc20 * fr + fc21 * fg + fc22 * fb

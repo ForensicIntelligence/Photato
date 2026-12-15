@@ -2410,4 +2410,69 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
       XCTAssertEqual(rgb8(sbOut, 16, 16), [60, 60, 60])
     }
   }
+
+  /// Build 1084 live Photoshop 27.2.0 parity refinements:
+  /// - 16-bit Photo Filter Warming 85 (`d=25%`, preserveLuminosity=true) & Cooling 82 (`d=35%`, preserveLuminosity=false)
+  ///   both literal 100.000% bit-exact (`MAXERR = 0`) via ACE `u8 -> u15` filter-color promotion and refined ACE transmittance matrix.
+  /// - Oil Paint 8-bit fixed-point GPU subpixel quantization (`round(x * 256) / 256`) matching Apple Silicon Metal linear sampling.
+  /// - Color Halftone sliver cutoff (`area <= 0.004 -> 255`), L1 border cell test (`dxBox + dyBox <= 2 * maxR`), and floor multiply (`(dst * val) / 255`).
+  func testPhotoshop27_2_0Build1084FinalParityRefinements() throws {
+    func px8(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
+      Pixel(Float(r) / 255.0, Float(g) / 255.0, Float(b) / 255.0, 1.0)
+    }
+    func px15(_ r: Int, _ g: Int, _ b: Int) -> Pixel {
+      func s(_ v15: Int) -> Float { Float((v15 * 65535 + 16384) / 32768) / 65535.0 }
+      return Pixel(s(r), s(g), s(b), 1.0)
+    }
+    func rgb8(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [Int((p.r * 255.0).rounded()), Int((p.g * 255.0).rounded()), Int((p.b * 255.0).rounded())]
+    }
+    func rgb15(_ s: Surface, _ x: Int, _ y: Int) -> [Int] {
+      let p = s.pixel(x: x, y: y)
+      return [
+        NormalLayerComposite.working(p.r, depth: .u16),
+        NormalLayerComposite.working(p.g, depth: .u16),
+        NormalLayerComposite.working(p.b, depth: .u16),
+      ]
+    }
+
+    try PhotoshopCalibrationRuntime.withMode(.photoshop2026Calibrated) {
+      // 1. Photo Filter Warming 85 (RGB16, d=25%, preserveLuminosity=true) literal bit-exact against PS 27.2.0
+      var sw16 = try Surface(width: 4, height: 1, depth: .u16, fill: px15(13_043, 9_060, 19_597))
+      sw16.setPixel(x: 1, y: 0, px15(16_424, 16_424, 16_424))
+      sw16.setPixel(x: 2, y: 0, px15(19_701, 9_164, 13_147))
+      sw16.setPixel(x: 3, y: 0, px15(9_188, 27_692, 31_933))
+      var w85Adj = ClassicAdjustment(.photoFilter)
+      w85Adj.color = px8(236, 138, 0); w85Adj.density = 25; w85Adj.preserveLuminosity = true
+      let w85Out = try PhotoshopCalibratedEngine.photoFilter(sw16, w85Adj)
+      XCTAssertEqual(rgb15(w85Out, 0, 0), [13_931, 8_873, 18_176])
+      XCTAssertEqual(rgb15(w85Out, 1, 0), [17_322, 16_127, 15_572])
+      XCTAssertEqual(rgb15(w85Out, 2, 0), [19_978, 9_118, 12_638])
+      XCTAssertEqual(rgb15(w85Out, 3, 0), [13_295, 26_158, 28_956])
+
+      // 2. Oil Paint 8-bit GPU subpixel sampling: isolated 16x16 box stays bit-exact on PS 27.2.0 corner profile
+      var box = try Surface(width: 64, height: 64, depth: .u8, fill: px8(128, 128, 128))
+      for y in 24..<40 {
+        for x in 24..<40 { box.setPixel(x: x, y: y, px8(240, 60, 40)) }
+      }
+      var op = StylizeSettings(kind: .oilPaint)
+      op.stylization = 2.0; op.cleanliness = 2.0; op.lighting = false
+      let opBox = try StylizeEngine.render(box, kind: .oilPaint, settings: op)
+      XCTAssertEqual(rgb8(opBox, 24, 24), [144, 118, 116])
+      XCTAssertEqual(rgb8(opBox, 25, 24), [189, 91, 80])
+      XCTAssertEqual(rgb8(opBox, 26, 24), [211, 77, 63])
+      XCTAssertEqual(rgb8(opBox, 23, 24), [128, 128, 128])
+
+      // 3. Color Halftone flat 128 dot profile (angle 90) matches live PS 27.2.0 [135, 194, 69, 255, 237]
+      let flat128 = try Surface(width: 32, height: 32, depth: .u8, fill: px8(128, 128, 128))
+      let htOut = PhotoshopCalibratedEngine.colorHalftone(flat128, maxRadius: 4, angles: [90, 90, 90])
+      // Center dot at (15.5, 15.5) -> quadrant offsets (4,0)=135, (4,1)=194, (3,2)=69, (4,2)=255, (3,3)=237
+      XCTAssertEqual(rgb8(htOut, 20, 16)[0], 135)
+      XCTAssertEqual(rgb8(htOut, 20, 17)[0], 194)
+      XCTAssertEqual(rgb8(htOut, 19, 18)[0], 69)
+      XCTAssertEqual(rgb8(htOut, 20, 18)[0], 255)
+      XCTAssertEqual(rgb8(htOut, 19, 19)[0], 237)
+    }
+  }
 }

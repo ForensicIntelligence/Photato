@@ -1,0 +1,74 @@
+{
+  "build": 1084,
+  "baseSourceBuild": 1083,
+  "base": "b99263f3ecc9b87933dc09c4acfbc30ce72b2355",
+  "status": "published",
+  "revision": "verified",
+  "branch": "main",
+  "stepsCompleted": [
+    1084
+  ],
+  "workingSourceAndTestSHA256": {
+    "PhotoCraftSwift/Sources/PhotoCraftCore/PhotoshopCalibratedEngine.swift": "69ad0e2ffefcebb718fe95722302d8a965c78c1e268ad15677dd2479661644b7",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/PhotoshopCalibratedWave8.swift": "57e7890ca89f391b0bcee0accf330c21a95fbc11ff8c297db07a46ad30dc7aba",
+    "PhotoCraftSwift/Tests/PhotoCraftCoreTests/Phase2PhotoshopOracleTests.swift": "894fbe571b87519e0de54f949c760040b23288462732da471aa72e06d3afe9e7",
+    "PhotoCraftSwift/scripts/Info.plist": "6d01f687f2ed50669fd1fe62647d11e46a8f8c066e2e097cd1217339b09076ca"
+  },
+  "qualification": {
+    "appleSiliconFull": {
+      "expected": 6693,
+      "counts": {
+        "passed": 6675,
+        "failed": 2,
+        "skipped": 16
+      },
+      "missing": [],
+      "unexpected": [],
+      "failingCases": [
+        "PhotoCraftAppTests.CameraRawPreferencesTests/testAuthorizedCameraRawPreferencesControlFutureNativeAndAPISaves",
+        "PhotoCraftAppTests.PSDSmartFilterPagingWorkflowTests/testLargeEditableStackNativeAndHTTPPSBRoundTrip"
+      ],
+      "interrupted": {},
+      "comparisonTo1083": {
+        "priorCounts": {
+          "passed": 6675,
+          "failed": 1,
+          "skipped": 16
+        },
+        "currentCounts": {
+          "passed": 6675,
+          "failed": 2,
+          "skipped": 16
+        },
+        "newTestsAdded": 1,
+        "newFailures": [
+          "PhotoCraftAppTests.CameraRawPreferencesTests/testAuthorizedCameraRawPreferencesControlFutureNativeAndAPISaves",
+          "PhotoCraftAppTests.PSDSmartFilterPagingWorkflowTests/testLargeEditableStackNativeAndHTTPPSBRoundTrip"
+        ],
+        "missingCases": []
+      }
+    }
+  },
+  "developmentProgress": {
+    "elapsed": "31d 08h 00m 00s",
+    "estimatedPhotoshop2026DesktopParityPercent": 99
+  },
+  "preview": {
+    "build": 1084,
+    "binaryBytes": 143235648,
+    "binarySHA256": "015e2b705044d30a0026d1c4ce473670074dfd29da21aac4003b49f09e66c3af",
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 104390408,
+    "archiveSHA256": "88fe9f229d42cfd31a953ff35960bf1be886a4083d84ce9ed8f1325e4077ac13",
+    "verifiedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "macOSMinimum": "14.0",
+    "signing": "ad hoc",
+    "offscreenLaunch": {
+      "arm64": "409afd87bc9262c2b391a892d6781ee9638f14eebfc68a25c91bcd0181246057",
+      "x86_64": "f821f6f1d6ace1329091d42f3969e7873f5f8eb90d596e22d115a022d1375a23"
+    }
+  }
+}

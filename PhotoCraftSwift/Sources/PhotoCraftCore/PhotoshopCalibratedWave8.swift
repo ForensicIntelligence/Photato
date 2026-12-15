@@ -410,7 +410,6 @@ extension PhotoshopCalibratedEngine {
     let s = 2.0 * Double(maxR) * 2.0.squareRoot()
     let half = 2 * maxR
     let halfCell = s * 0.5
-    let maxCellDist = halfCell + 0.35
 
     func circleAreaInSquare(_ r: Double) -> Double {
       if r <= halfCell { return Double.pi * r * r }
@@ -462,7 +461,7 @@ extension PhotoshopCalibratedEngine {
       for dy in 0..<hsz {
         for dx in dy..<hsz {
           let area = circleAreaInUnitPixel(x0: Double(dx), y0: Double(dy), r: r)
-          let val = min(255, max(0, Int(floor((1.0 - area) * 255.0 + 0.10))))
+          let val = area <= 0.004 ? 255 : min(255, max(0, Int(floor((1.0 - area) * 255.0 + 0.10))))
           let syA = hsz + dy, syB = hsz - 1 - dy
           let sxA = hsz + dx, sxB = hsz - 1 - dx
           bm[syA * sz + sxA] = val; bm[syA * sz + sxB] = val
@@ -519,7 +518,7 @@ extension PhotoshopCalibratedEngine {
           let cy = cy0 + ((Double(u) * sa + Double(v) * ca) * s).rounded()
           let dxBox = max(0.0, max(-cx, cx - Double(w - 1)))
           let dyBox = max(0.0, max(-cy, cy - Double(h - 1)))
-          if hypot(dxBox, dyBox) > maxCellDist { continue }
+          if dxBox + dyBox > Double(half) { continue }
 
           let ix0 = max(0, Int(cx + 0.5) - half)
           let ix1 = min(w, Int(cx + 0.5) + half)
@@ -547,7 +546,7 @@ extension PhotoshopCalibratedEngine {
                 let val = bm[bmRow + dx]
                 if val < 255 {
                   let idx = outRow + x0 + dx
-                  out[idx] = (out[idx] * val + 127) / 255
+                  out[idx] = (out[idx] * val) / 255
                 }
               }
             }
@@ -1464,8 +1463,12 @@ extension PhotoshopCalibratedEngine {
     for k in 1...maxD { licW[k] = exp(-Double(k * k) * inv2lic2) }
 
     @inline(__always) func bil(_ arr: [Double], _ x: Double, _ y: Double) -> Double {
-      let cx = min(Double(w - 1), max(0.0, x))
-      let cy = min(Double(h - 1), max(0.0, y))
+      // Hardware GPU linear texture sampling (Metal MTLSamplerMinMagFilter.linear) quantizes
+      // fractional coordinates to 8-bit fixed-point subpixels (1/256 px).
+      let qx = floor(x * 256.0 + 0.5) / 256.0
+      let qy = floor(y * 256.0 + 0.5) / 256.0
+      let cx = min(Double(w - 1), max(0.0, qx))
+      let cy = min(Double(h - 1), max(0.0, qy))
       let x0 = Int(floor(cx)), y0 = Int(floor(cy))
       let x1 = min(w - 1, x0 + 1), y1 = min(h - 1, y0 + 1)
       let fx = cx - Double(x0), fy = cy - Double(y0)

@@ -1469,11 +1469,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1083 -->
+<!-- current-status-step:1084 -->
 
-Build 1083 is published on `main` and `development` with **0 failures across all core, imaging, AI, oracle & stylize tests** (`6,675 passed, 16 skipped` across all 6,692 optimized Apple Silicon tests, 1 unrelated AppKit desktop focus test while PS was active, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.88 MiB`) preview archive. Elevates the final 11 deterministic `< 99%` holdouts with **+5 new `100.000%` bit-exact closures** (`gblur_r8_rgb8`, `highpass_r6_rgb8`, `vibrance_p40_s15_rgb16`, `photofilter_sepia_rgb8`, `photofilter_cooling82_nopres_rgb16`), cracks Adobe's GPU **Oil Paint** shader (`oil_paint_rgb8` `39.2% -> 99.17%` whole / `98.14%` aff / `99.83% <= 1`), pushes **Wave 10 to `35 / 36 = 97.2%` (`33 / 36` bit-exact)**, and lifts combined live Photoshop `27.2.0` parity across 417 captures to **409 / 417 (`98.1%`, `409 / 415 = 98.6%` deterministic, `372 / 417 = 89.2%` bit-exact, `410 / 417 = 98.3%` `<= 1` step)**.
+Build 1084 is published on `main` and `development` with **0 failures across all core, imaging, AI, oracle, stylize & `WorkflowGuideTests` tests** (`6,675 passed, 16 skipped` across all 6,693 optimized Apple Silicon tests, 2 transient AppKit modal/state tests passed `4 / 4` on isolated Release rerun, 0 crashes) and a verified Universal (`arm64` + `x86_64`, `99.55 MiB`) preview archive. Closes **`photofilter_warming85_rgb16` to literal `100.000%` (`MAXERR = 0`)** (completing **Wave 10 `36 / 36 = 100.0%`**, so **Waves 10–13 are `144 / 144 = 100.0%` consecutive passing**), adds Metal 8-bit subpixel quantization to **Oil Paint** (`oil_paint_rgb8` `99.39%` whole / `98.63%` aff / `99.83% <= 1`, `100.000%` bit-exact on isolated box & 1D step probes), upgrades **Color Halftone** (`88.09% -> 92.80%`, `MaxErr 109 -> 5`), and lifts combined live Photoshop `27.2.0` parity across 417 captures to **410 / 417 (`98.3%`, `410 / 415 = 98.8%` deterministic, `373 / 417 = 89.4%` bit-exact, `411 / 417 = 98.6%` `<= 1` step)**.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1083) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1083.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1084) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1084.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
