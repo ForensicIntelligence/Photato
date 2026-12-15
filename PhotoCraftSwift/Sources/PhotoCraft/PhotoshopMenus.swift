@@ -564,7 +564,7 @@ import PhotoCraftCore
     guideSettings.target = self
     guideSettings.identifier = NSUserInterfaceItemIdentifier("Photato > Settings… > Workflow Guide…")
     main.item(withTitle: "Photato")?.submenu?.item(withTitle: "Settings…")?.submenu?.addItem(guideSettings)
-    let routerSettings = NSMenuItem(title: "OpenRouter…", action: #selector(showOpenRouterSettings), keyEquivalent: "")
+    let routerSettings = NSMenuItem(title: "OpenRouter / OpenUncensored…", action: #selector(showOpenRouterSettings), keyEquivalent: "")
     routerSettings.target = self
     routerSettings.identifier = NSUserInterfaceItemIdentifier("Photato > Settings… > OpenRouter…")
     main.item(withTitle: "Photato")?.submenu?.item(withTitle: "Settings…")?.submenu?.addItem(routerSettings)

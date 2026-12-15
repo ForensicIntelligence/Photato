@@ -172,6 +172,10 @@ extension EditorStore {
   }
 
   func beginGenerativeFill() {
+    if OpenRouterPreferences.shared.preferred, canUseOpenRouter(.fill) {
+      openOpenRouter(.fill)
+      return
+    }
     finishLayerName()
     guard canBeginGenerativeFill else { return }
     generativeFillDraft = GenerativeFillDraft()

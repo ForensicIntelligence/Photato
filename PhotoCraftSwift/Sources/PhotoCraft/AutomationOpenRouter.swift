@@ -11,9 +11,10 @@ enum OpenRouterAutomation {
 
   static var capabilities: [String: Any] { [
     "command": name, "parameters": schema,
-    "authorization": "Requires explicit permission in Photato’s OpenRouter Settings and the current shared document revision. The saved Keychain credential is used only for the OpenRouter request.",
-    "output": "An editable RGB pixel layer and one destination Undo step. Edit sends a reduced visible composite. Generate sends only the prompt.",
-    "adobe": "No corresponding published Firefly v2 OpenRouter operation.",
+    "providers": CloudImageProvider.allCases.map(\.rawValue),
+    "authorization": "Requires explicit permission in Photato’s AI Provider Settings (OpenRouter / OpenUncensored / Custom) and the current shared document revision. The saved Keychain credential is used only for the configured provider request.",
+    "output": "An editable RGB pixel layer (masked to the active selection for fill) and one destination Undo step. Edit sends a reduced visible composite. Fill sends the composite plus selection mask. Generate sends only the prompt.",
+    "adobe": "No corresponding published Firefly v2 OpenRouter/OpenUncensored operation.",
   ] }
 
   static func request(_ command: AutomationCommand) throws -> (OpenRouterImageAction, String) {
@@ -29,10 +30,14 @@ enum OpenRouterAutomation {
   @MainActor static func state(_ store: EditorStore) -> [String: Any] {
     let settings = OpenRouterPreferences.shared
     return [
+      "provider": settings.provider.rawValue,
+      "providerName": settings.provider.displayName,
+      "baseURL": settings.resolvedBaseURLString,
       "configured": settings.configured, "enabled": settings.allowAutomation,
       "model": settings.modelID.isEmpty ? NSNull() as Any : settings.modelID,
       "canGenerate": settings.configured && settings.allowAutomation && store.canUseOpenRouter(.generate),
       "canEdit": settings.configured && settings.allowAutomation && settings.acceptsReference && store.canUseOpenRouter(.edit),
+      "canFill": settings.configured && settings.allowAutomation && settings.acceptsReference && store.canUseOpenRouter(.fill),
     ]
   }
 }

@@ -1469,11 +1469,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1086 -->
+<!-- current-status-step:1087 -->
 
-Build 1086 is published on `main` and `development` with **3,223 verbatim Core + Imaging + AI Release tests verified (`3,222 passed, 1 skipped, 0 failures`) plus `CanvasFeedbackTests`, `LiveAPIEndToEndValidationTests`, `Automation*`, and `Adobe*` all passing (`0 failures, 0 crashes`; 6,701 total tests)** and a verified Universal (`arm64` + `x86_64`, `99.41 MiB`) preview archive. Introduces Photato's native **Apple Metal GPU Compute Engine** (`MetalComputeEngine.swift`, 19 embedded MSL compute shaders), parallel tile-direct `Surface` pack/unpack + zero-copy `.u8`/`.u16` -> `.f32` promotion, parallel $O(1)$ sliding-window Layer Style box blurs, and 45 ms interactive draft preview coalescing, delivering **39.6× to 114.2× speedups on 6.0 MP (`3000 × 2000`) RGB8 operations** while retaining **410 / 417 (`98.3%` raw / `410 / 415 = 98.8%` deterministic, `373 / 417` bit-exact; 5 deterministic holdouts tracked)** live Photoshop `27.2.0` parity.
+Build 1087 is published on `main` and `development` with **56 / 56 targeted Release tests verified (`OpenRouterTests` 8/8, `PhotoshopMenuTests` 9/9, `LiveAPIEndToEndValidationTests` 3/3, `MetalComputeEngineTests` 5/5, `Phase2PhotoshopOracleTests` 31/31; 0 failures, 0 crashes; 6,704 total tests)** and a verified Universal (`arm64` + `x86_64`, `99.46 MiB`) preview archive. Adds **OpenUncensored** (`https://api.openuncensored.com/v1`) and **Custom OpenAI-Compatible** endpoints alongside **OpenRouter**, per-provider macOS Keychain credentials, OpenAI `multipart/form-data` `/v1/images/edits` with mask PNGs, and selection-masked **Cloud Generative Fill** (`Edit > Generative Fill…` & `/v1` `openRouter.image`) on top of Build `1086`'s 19-shader Apple Metal GPU Compute Engine (`39.6×–114.2×` 6 MP speedups) while retaining **410 / 417 (`98.3%` raw / `410 / 415 = 98.8%` deterministic, `373 / 417` bit-exact; 5 deterministic holdouts tracked)** live Photoshop `27.2.0` parity.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1086) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1086.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1087) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1087.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project

@@ -12916,6 +12916,13 @@
       "link": "DEVLOG.md#dev-step-1086",
       "section_sha256": "fff3c1012e49d3ae0ac45bf4294016ffbaa0c68efd0bbbc818a3bf57b7ce9d64",
       "references_explicitly_named_in_entry": []
+    },
+    {
+      "id": "dev-step-1087",
+      "title": "2026-12-15 \u2014 Step 1087 \u2014 OpenUncensored & Custom OpenAI-Compatible AI Provider Integration + Selection-Masked Cloud Generative Fill Alongside OpenRouter",
+      "link": "DEVLOG.md#dev-step-1087",
+      "section_sha256": "17f42d70292835242d4d3fe52ca752e559a198bd14a49dc39574d0e1a7ce6f1c",
+      "references_explicitly_named_in_entry": []
     }
   ],
   "missing_explicit_references": [
@@ -16537,8 +16544,8 @@
     },
     {
       "path": "artifacts/menu-parity-report.json",
-      "sha256": "c09ea9eaae3112fa0da9a286012ea0155c9097025563fe2781da2468d5cc70e2",
-      "bytes": 161941,
+      "sha256": "919c277c96120fa2d650b67d5ae197e76e854a0e321e526ceb99ab67e1af953f",
+      "bytes": 161959,
       "rolling_current_snapshot": false
     },
     {
@@ -46840,14 +46847,14 @@
     },
     {
       "path": "docs/DEVELOPMENT_DIARY.md",
-      "sha256": "b84e598fbdb109d3fd9b7fff5283cf098bc30a117e688501ca88501e195c7f75",
-      "bytes": 1494807,
+      "sha256": "4dbd01b82454920c2021249de95bb3624101741b711dfa05b28ea5f010cade4d",
+      "bytes": 1497446,
       "rolling_current_snapshot": false
     },
     {
       "path": "docs/DEVLOG.md",
-      "sha256": "e3b586375574c1d0be321afff3bc9fb6db509b7cec6620944d53b71357c11ccb",
-      "bytes": 5808443,
+      "sha256": "5800ce1b6f1b49dc9f43dd7110ea09a2f7e39e3607db9dc1230fecf502518bbf",
+      "bytes": 5811224,
       "rolling_current_snapshot": false
     },
     {
@@ -50026,8 +50033,8 @@
     },
     {
       "path": "docs/OUTPUT_PARITY_AUDIT.md",
-      "sha256": "8acb67fd444a0cfb685d40c31db69f944b3a2d44e3538778d73cf003a1b3711f",
-      "bytes": 64705,
+      "sha256": "454a0d029e9a6546b7c7df785148325fbfb25b3154a14ed3ef50ae247339f507",
+      "bytes": 65618,
       "rolling_current_snapshot": false
     },
     {
@@ -52536,6 +52543,18 @@
       "path": "docs/SOURCE_PUBLICATION_1086.md",
       "sha256": "6b12aa218f151dce0238e5c2b2ef871ff68e08d9aaed913da83451527a48e574",
       "bytes": 6921,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1087.json",
+      "sha256": "1fb4af21a040d768c2db9324d8616472d0d65f256d6aaa0c07f35c623ca40063",
+      "bytes": 2948,
+      "rolling_current_snapshot": false
+    },
+    {
+      "path": "docs/SOURCE_PUBLICATION_1087.md",
+      "sha256": "cc420610d8c12b5cf2d17c80177d44cc9dcf68ef961b7c0b68412dbd2282e6d0",
+      "bytes": 5372,
       "rolling_current_snapshot": false
     },
     {
@@ -57916,8 +57935,8 @@
     },
     {
       "path": "docs/STATUS.md",
-      "sha256": "f66bb3ae8804eb51ef635c7df988e14e36907e558146d0399028a0f8164ef9d7",
-      "bytes": 627292,
+      "sha256": "65279ecd72283432dbc60deee4d0432744c23c4d14a0e11617b4debd610c2744",
+      "bytes": 628631,
       "rolling_current_snapshot": false
     },
     {
@@ -60436,8 +60455,8 @@
     }
   ],
   "counts": {
-    "milestones": 1086,
-    "evidence_files": 5109,
+    "milestones": 1087,
+    "evidence_files": 5111,
     "logs": 1759,
     "missing_explicit_references": 695
   }

@@ -327,7 +327,7 @@ struct PhotatoSettingsView: View {
               Toggle("Share Anonymous Local Diagnostics", isOn: $settings.model.shareAnonymousDiagnostics)
             case .integrations:
               TextField("Provider", text: $settings.model.aiIntegrationProvider)
-              Text("Configure OpenRouter API keys in Photato → Settings… → OpenRouter…").font(.caption).foregroundStyle(.secondary)
+              Text("Configure OpenRouter / OpenUncensored API keys in Photato → Settings… → OpenRouter / OpenUncensored…").font(.caption).foregroundStyle(.secondary)
             case .rawDefaults:
               Picker("Global RAW Default", selection: $settings.model.rawDefaultProfile) {
                 Text("Adobe/Photato Default").tag("Photato Default")

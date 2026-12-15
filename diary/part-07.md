@@ -1246,5 +1246,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-14 | 1084 | [Final 6 Holdouts Deep Calibration: Wave 10 36 / 36 = 100.0% Passing (144 / 144 Across Waves 10–13), Warming 85 RGB16 100.000% Bit-Exact, Oil Paint Metal 8-Bit Subpixel 99.39% Whole, Color Halftone 92.80% (MaxErr 109 -> 5); Combined 410 / 417 = 98.3%](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1084) |
 | 2026-12-15 | 1085 | [Track #4 Live End-to-End `/v1` & Adobe Photoshop API v2 Validation: Detached-Worker `X-Photato-Engine-Mode` Propagation, RGB PSD Live-Layer Export Fix, 353 `/v1` Commands, Strict-CSP Web Studios, and Zero-Mock Loopback HTTP Qualification](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1085) |
 | 2026-12-15 | 1086 | [Metal GPU Compute Engine (19 MSL Shaders), Parallel Tile-Direct `Surface`, Zero-Copy Compositing, Parallel Layer Styles & Preview Coalescing — 40× to 114× 6 MP Speedups at Zero Parity Regression](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1086) |
+| 2026-12-15 | 1087 | [OpenUncensored & Custom OpenAI-Compatible AI Provider Integration + Selection-Masked Cloud Generative Fill Alongside OpenRouter](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1087) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
