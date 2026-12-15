@@ -1244,5 +1244,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-14 | 1082 | [Track #3 Deterministic Micro-Delta Closure: Wave 12 36 / 36 = 100.0% Passing (35 / 36 Bit-Exact), Waves 11–13 108 / 108 Passing, +6 Newly Bit-Exact; Combined 404 / 417 = 96.9%](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1082) |
 | 2026-12-14 | 1083 | [Final 11 `< 99%` Live PS 27.2.0 Closure & GPU Oil Paint Shader Calibration: +5 New 100.000% Bit-Exact Closures, Wave 10 35 / 36, Oil Paint 99.17% Whole / 99.83% <= 1; Combined 409 / 417 = 98.1%](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1083) |
 | 2026-12-14 | 1084 | [Final 6 Holdouts Deep Calibration: Wave 10 36 / 36 = 100.0% Passing (144 / 144 Across Waves 10–13), Warming 85 RGB16 100.000% Bit-Exact, Oil Paint Metal 8-Bit Subpixel 99.39% Whole, Color Halftone 92.80% (MaxErr 109 -> 5); Combined 410 / 417 = 98.3%](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1084) |
+| 2026-12-15 | 1085 | [Track #4 Live End-to-End `/v1` & Adobe Photoshop API v2 Validation: Detached-Worker `X-Photato-Engine-Mode` Propagation, RGB PSD Live-Layer Export Fix, 353 `/v1` Commands, Strict-CSP Web Studios, and Zero-Mock Loopback HTTP Qualification](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1085) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

@@ -247,6 +247,8 @@ struct AutomationCommand: Sendable {
         case "layerID", "filterID", "operationID", "sourceDocumentID": properties[key] = ["type": "string", "format": "uuid"]
         case "sourceRevision": properties[key] = ["type": "string", "minLength": 1, "maxLength": 256]
         case "name": properties[key] = ["type": "string", "minLength": 1, "maxLength": 256]
+        case "blendMode": properties[key] = ["type": "string", "enum": BlendMode.allCases.map(\.rawValue)]
+        case "clipped": properties[key] = ["type": "boolean"]
         case "visible", "replace", "includeDescendants", "sampleAllLayers", "fit", "preserveSize", "allInstances": properties[key] = ["type": "boolean"]
         case "format":
           properties[key] = ["type": "string", "enum": DocumentIO.Format.allCases.map(\.rawValue)]
@@ -712,6 +714,19 @@ struct AutomationCommand: Sendable {
       name: "layer.opacity", parameters: ["layerID": "uuid", "opacity": "number, 0–1"],
       description: "Set one layer's opacity using the same command as the Layers numeric field and pop-up slider. The desktop slider previews without changing history; acceptance commits one edit, Escape cancels, and API mutations return busy while the slider is open."),
     .init(
+      name: "layer.blendMode", parameters: ["layerID": "uuid", "blendMode": "BlendMode rawValue"],
+      description: "Set one layer's blend mode using the native compositing engine and one Undo transaction."),
+    .init(
+      name: "layer.clipping", parameters: ["layerID": "uuid", "clipped": "boolean"],
+      description: "Create or release a clipping mask for one layer in one Undo transaction."),
+    .init(
+      name: "layer.duplicate", parameters: ["layerID": "uuid", "name": "optional duplicate name, 1–256 characters"],
+      description: "Duplicate one layer or group subtree in the same document with one Undo transaction.",
+      optionalParameters: ["name"]),
+    .init(
+      name: "layer.delete", parameters: ["layerID": "uuid"],
+      description: "Delete one layer or group subtree through native layer deletion validation and one Undo transaction."),
+    .init(
       name: "layer.visibility", parameters: ["layerID": "uuid", "visible": "boolean"],
       description: "Set one layer's visibility."),
     .init(name: LayerSelectionAPI.command, parameters: ["operation": "select, all, none or linked", "layerID": "Existing layer UUID for select or linked", "mode": "replace, toggle or range for select"], description: "Select/deselect native layer targets without pixel history; Deselect Layers records a portable Actions49 view step.", optionalParameters: ["layerID", "mode"]),
@@ -937,6 +952,29 @@ struct AutomationCommand: Sendable {
     case "layer.protection": return try protectionCommand(document: document)
     case "layer.rename": return .renameLayer(try id(), try string("name"))
     case "layer.opacity": return .opacity(try id(), Float(try number("opacity", range: 0...1)))
+    case "layer.blendMode":
+      guard let mode = BlendMode(rawValue: try string("blendMode")) else {
+        throw AutomationFailure(status: 400, message: "Invalid blendMode.")
+      }
+      return .blend(try id(), mode)
+    case "layer.clipping":
+      guard case .bool(let clipped) = parameters["clipped"] else {
+        throw AutomationFailure(status: 400, message: "clipped must be boolean.")
+      }
+      return .clipping(try id(), clipped)
+    case "layer.duplicate":
+      let target = try id()
+      guard document.layers.contains(where: { $0.id == target }) else {
+        throw AutomationFailure(status: 404, message: "Layer not found.")
+      }
+      let customName = parameters["name"] == nil ? nil : try string("name")
+      return .duplicateLayers([target], name: customName)
+    case "layer.delete":
+      let target = try id()
+      guard document.layers.contains(where: { $0.id == target }) else {
+        throw AutomationFailure(status: 404, message: "Layer not found.")
+      }
+      return .deleteLayers([target])
     case "layer.visibility":
       guard case .bool(let value) = parameters["visible"] else {
         throw AutomationFailure(status: 400, message: "visible must be boolean.")

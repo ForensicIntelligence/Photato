@@ -12,7 +12,7 @@
       <div class="badge-icon">P</div>
       <div class="brand-title">
         Photoshop-on-the-Web API Showcase
-        <span class="pill">Build 1056</span>
+        <span class="pill">Build 1085</span>
       </div>
     </div>
     <nav class="nav-switch">
@@ -27,7 +27,7 @@
       <h1>Can you re-create Photoshop on the web using either API?</h1>
       <p>
         <strong>Short answer:</strong> With <strong>Photato’s native <code>/v1</code> API</strong>, <em>yes</em> — it is a
-        <strong>stateful, live, revision-tracked document editor API</strong> with 300+ commands (interactive brush strokes,
+        <strong>stateful, live, revision-tracked document editor API</strong> with 353 commands (interactive brush strokes,
         selections, layers, styles, adjustments, filters, matting, undo/redo, and real-time PNG compositing synced with the desktop app).
         With <strong>Adobe’s published Photoshop API v2</strong>, <em>not for live interactive brushing</em> — it is a
         <strong>stateless, asynchronous batch-job REST API</strong> (<code>202 Accepted</code> &rarr; poll <code>/v2/status/{jobId}</code> &rarr; download output asset)
@@ -49,8 +49,8 @@
         </p>
         <ul>
           <li><strong>Interactive Canvas Tools:</strong> Brush (<code>paint.stroke</code>), Eraser, Rect/Ellipse Marquee (<code>selection.rectangle</code> / <code>selection.shape</code>), Fill (<code>pixels.fill</code>), Move (<code>layer.move</code>), Type (<code>text.create</code>), Eyedropper</li>
-          <li><strong>Live Layer Stack:</strong> Visibility, opacity, blend modes, new/duplicate/rename/flatten, Remove Background (<code>layer.removeBackground</code>), Drop Shadow (<code>layer.style</code>)</li>
-          <li><strong>Calibrated Tone &amp; Filters:</strong> Brightness/Contrast, Exposure, Vibrance, Gaussian Blur, Unsharp Mask, Add Noise, Matting (<code>layer.matting</code>), Edit &gt; Fade (<code>edit.fade</code>)</li>
+          <li><strong>Live Layer Stack:</strong> Visibility, opacity, blend modes (<code>layer.blendMode</code>), new/duplicate/delete/rename/flatten, Remove Background (<code>layer.removeBackground</code>), Drop Shadow (<code>layer.style</code>)</li>
+          <li><strong>Calibrated Tone &amp; Filters:</strong> 78 Photoshop 27.2.0 calibrated surfaces (410/415 = 98.8% deterministic oracle parity), <code>X-Photato-Engine-Mode</code> switching, Brightness/Contrast, Exposure, Vibrance, Gaussian Blur, Unsharp Mask, Add Noise, Matting (<code>layer.matting</code>), Edit &gt; Fade (<code>edit.fade</code>)</li>
           <li><strong>Shared Desktop Sync:</strong> Every edit shares one native Undo/Redo history with Photato on macOS</li>
         </ul>
         <div class="card-cta">
@@ -60,7 +60,7 @@
 
       <article class="studio-card adobe">
         <h2>
-          <span class="badge-icon" style="background:#2680eb;color:#fff">Ps</span>
+          <span class="badge-icon badge-icon-adobe">Ps</span>
           Adobe Photoshop API v2 Web Studio
         </h2>
         <p>
@@ -80,13 +80,13 @@
       </article>
     </section>
 
-    <h2 style="margin:0 0 12px;font-size:16px">Architectural Parity Matrix: Re-creating Photoshop in a Browser</h2>
+    <h2 class="matrix-heading">Architectural Parity Matrix: Re-creating Photoshop in a Browser</h2>
     <table class="matrix-table">
       <thead>
         <tr>
-          <th style="width:22%">Capability</th>
-          <th style="width:39%">Photato Native <code>/v1</code> API</th>
-          <th style="width:39%">Adobe Photoshop API v2 (<code>/v2/*</code>)</th>
+          <th class="col-w-22">Capability</th>
+          <th class="col-w-39">Photato Native <code>/v1</code> API</th>
+          <th class="col-w-39">Adobe Photoshop API v2 (<code>/v2/*</code>)</th>
         </tr>
       </thead>
       <tbody>
@@ -112,7 +112,7 @@
         </tr>
         <tr>
           <td><strong>Adjustments &amp; Filters</strong></td>
-          <td><span class="tag-yes">300+ live commands</span> — Tone, Curves, Levels, B/C, Camera Raw, Liquify, Blur Gallery, Matting, Edit &gt; Fade</td>
+          <td><span class="tag-yes">353 live commands</span> — Tone, Curves, Levels, B/C, Camera Raw, Liquify, Blur Gallery, Matting, Edit &gt; Fade, <code>X-Photato-Engine-Mode</code></td>
           <td><span class="tag-partial">Two job paths</span> — <code>/v2/edit</code> (Lightroom tone/color/detail) + <code>/v2/execute-actions</code> (<code>actionJSON</code> filters &amp; adjustments)</td>
         </tr>
         <tr>

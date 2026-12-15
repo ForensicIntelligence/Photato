@@ -496,7 +496,9 @@ extension AutomationService {
       let decoder = documentDecoder
       let colorSettings = controller.colorSettings.value
       let colorChoice = try ColorPolicyAPI.choice(request.headers["x-photato-color-decision"], opening: true)
+      let engineMode = PhotoshopCalibrationRuntime.effectiveMode
       let worker = Task.detached(priority: .utility) { [rawXMP] in
+        try PhotoshopCalibrationRuntime.withMode(engineMode) {
         let usesNative: Bool
         let opensHEIFInCameraRaw: Bool
         if let selection {
@@ -539,6 +541,7 @@ extension AutomationService {
         if let rawWorkflow { return try (rawOpenMode ?? .object).output(from: adjusted, workflow: rawWorkflow) }
         if let rawOpenMode { return try rawOpenMode.output(from: adjusted) }
         return adjusted
+        }
       }
       let frameOperation = frameOptions == nil ? nil:UUID()
       if let frameOperation {movieFramesImportOperationID = frameOperation;movieFramesImportTask = worker}
@@ -730,13 +733,16 @@ extension AutomationService {
       try DocumentEncodingOptions.header(request.headers["x-photato-export-options"], format: format),
       format: format)
     let snapshot = try document.store.documentWithPrintSettings(document.store.document, format: format)
+    let engineMode = PhotoshopCalibrationRuntime.effectiveMode
     let worker = Task.detached(priority: .utility) {
-      if format == .native, let version = explicitArchiveVersion, version >= 12 {
-        return try NativeArchive.encodeChunked(snapshot, minimumVersion: version)
+      try PhotoshopCalibrationRuntime.withMode(engineMode) {
+        if format == .native, let version = explicitArchiveVersion, version >= 12 {
+          return try NativeArchive.encodeChunked(snapshot, minimumVersion: version)
+        }
+        if legacyNative { return try NativeArchive.encode(snapshot) }
+        let output = format == .psd || format == .psb ? try DocumentIO.generatedPhotoshopCopy(snapshot) : snapshot
+        return try DocumentIO.encode(output, format: format, options: options)
       }
-      if legacyNative { return try NativeArchive.encode(snapshot) }
-      let output = format == .psd || format == .psb ? try DocumentIO.generatedPhotoshopCopy(snapshot) : snapshot
-      return try DocumentIO.encode(output, format: format, options: options)
     }
     let data = try await withTaskCancellationHandler(
       operation: { try await worker.value }, onCancel: { worker.cancel() })

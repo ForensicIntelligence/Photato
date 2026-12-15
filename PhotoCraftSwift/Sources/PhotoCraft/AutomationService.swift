@@ -590,6 +590,7 @@ import UniformTypeIdentifiers
         let protection = hierarchy.effectiveProtection(layer.id)
         return [
           "id": layer.id.uuidString, "name": layer.name, "opacity": layer.opacity, "isBackground":layer.isBackground,
+          "blendMode": layer.blendMode.rawValue, "clipped": layer.isClipped,
           "visible": layer.visible, "x": layer.x, "y": layer.y,
           "transform": ["a": layer.coordinateTransform.a, "b": layer.coordinateTransform.b,
             "c": layer.coordinateTransform.c, "d": layer.coordinateTransform.d,
@@ -1110,8 +1111,10 @@ import UniformTypeIdentifiers
       if command.name == HistogramAPI.name {
         let snapshot = try command.histogramRequest(in: store.document)
         guard !previewBusy else { throw AutomationFailure(status: 429, message: "A preview or statistics operation is already running.") }
-        previewBusy = true; defer { previewBusy = false }; let expectedGeneration = generation
-        let worker = Task.detached(priority: .userInitiated) { try snapshot.analyze() }
+        previewBusy = true; defer { previewBusy = false }; let expectedGeneration = generation, engineMode = PhotoshopCalibrationRuntime.effectiveMode
+        let worker = Task.detached(priority: .userInitiated) {
+          try PhotoshopCalibrationRuntime.withMode(engineMode) { try snapshot.analyze() }
+        }
         let histogram = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
         prune()
         guard !Task.isCancelled, generation == expectedGeneration, shares.contains(where: { $0.id == id }), command.revision == revision(store) else {
@@ -1123,8 +1126,10 @@ import UniformTypeIdentifiers
         let snapshot=store.document,layer=try command.parameters["layerID"].map{_ in try command.actionUUID("layerID")},selected=try command.pathFlag("useSelection",false)
         if let layer,!snapshot.layers.contains(where:{$0.id==layer}) {throw AutomationFailure(status:404,message:"Statistics layer not found.")}
         guard !previewBusy else{throw AutomationFailure(status:429,message:"A preview or statistics operation is already running.")}
-        previewBusy=true;defer{previewBusy=false};let expectedGeneration=generation
-        let worker=Task.detached(priority:.userInitiated){try ClassicToneInput.statistics(in:snapshot,layerID:layer,useSelection:selected)}
+        previewBusy=true;defer{previewBusy=false};let expectedGeneration=generation, engineMode = PhotoshopCalibrationRuntime.effectiveMode
+        let worker=Task.detached(priority:.userInitiated){
+          try PhotoshopCalibrationRuntime.withMode(engineMode) { try ClassicToneInput.statistics(in:snapshot,layerID:layer,useSelection:selected) }
+        }
         let stats=try await withTaskCancellationHandler{try await worker.value}onCancel:{worker.cancel()}
         prune()
         guard !Task.isCancelled,generation==expectedGeneration,shares.contains(where:{$0.id==id}),command.revision == revision(store) else{throw AutomationFailure(status:409,message:"The statistics source changed or sharing ended. Refresh and retry.")}
@@ -1642,7 +1647,7 @@ import UniformTypeIdentifiers
       if command.name == "adjustment.create", store.document.layers.count >= LayerLimits.maximumLayers {
         throw AutomationFailure(status:413,message:"Adding an adjustment would exceed API layer capacity.")
       }
-      if command.name == "layer.new" {
+      if command.name == "layer.new" || command.name == "layer.duplicate" {
         guard store.document.layers.count < LayerLimits.maximumLayers else {
           throw AutomationFailure(status: 413, message: "Adding a layer would exceed API layer capacity.")
         }

@@ -25,7 +25,12 @@ extension AutomationService {
     guard !controller.documentClosing.isActive, !controller.documentOpening.isActive, !controller.documentOpening.hasPendingRequests, !controller.recoveryIndex.isBusy else { throw AutomationFailure(status: 409, message: "Finish the document lifecycle operation first.") }
     documentTransferBusy = true; store.geometryBusy = true
     defer { documentTransferBusy = false; if store.layerPanelGeneration == panelGeneration { store.geometryBusy = false; store.geometryTask = nil } }
-    let worker = Task.detached(priority: .userInitiated) { try prepare(original,name,merged) }
+    let engineMode = PhotoshopCalibrationRuntime.effectiveMode
+    let worker = Task.detached(priority: .userInitiated) {
+      try PhotoshopCalibrationRuntime.withMode(engineMode) {
+        try prepare(original,name,merged)
+      }
+    }
     store.geometryTask = Task { await withTaskCancellationHandler { _ = try? await worker.value } onCancel: { worker.cancel() } }
     let model = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
     try Task.checkCancellation(); prune()

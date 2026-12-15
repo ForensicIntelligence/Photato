@@ -53,7 +53,12 @@ extension AutomationService {
     }
     let token = token,generation = generation,transfer = documentTransferGeneration,id = UUID()
     imageProcessorOperationID = id;imageProcessorSourceIDs = ids;documentTransferBusy = true
-    let worker = Task.detached(priority:.userInitiated) {try ImageProcessor.render(snapshots,settings:settings,action:action).zip()}
+    let engineMode = PhotoshopCalibrationRuntime.effectiveMode
+    let worker = Task.detached(priority:.userInitiated) {
+      try PhotoshopCalibrationRuntime.withMode(engineMode) {
+        try ImageProcessor.render(snapshots,settings:settings,action:action).zip()
+      }
+    }
     imageProcessorTask = worker
     defer {if imageProcessorOperationID == id {imageProcessorTask = nil;imageProcessorOperationID = nil;imageProcessorSourceIDs = []};documentTransferBusy = false}
     let bytes = try await withTaskCancellationHandler {try await worker.value} onCancel:{worker.cancel()};try Task.checkCancellation()

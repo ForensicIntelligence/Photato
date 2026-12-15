@@ -97,8 +97,12 @@ extension AutomationService {
   func exportArtboard(_ command: AutomationCommand, document: CraftNSDocument, shareID: UUID) async throws -> AutomationResponse {
     guard documentTransfersEnabled else { throw AutomationFailure(status: 403, message: "Enable document transfers before exporting artboards.") }
     let ids = try command.artboardIDs(), format = try command.string("format")
-    let snapshot = document.store.document, expectedToken = token
-    let worker = Task.detached(priority: .utility) { try ArtboardExport.encode(snapshot, ids: ids, format: format) }
+    let snapshot = document.store.document, expectedToken = token, engineMode = PhotoshopCalibrationRuntime.effectiveMode
+    let worker = Task.detached(priority: .utility) {
+      try PhotoshopCalibrationRuntime.withMode(engineMode) {
+        try ArtboardExport.encode(snapshot, ids: ids, format: format)
+      }
+    }
     let bytes = try await withTaskCancellationHandler(operation: { try await worker.value }, onCancel: { worker.cancel() })
     prune()
     guard isRunning, token == expectedToken, shares.contains(where: { $0.id == shareID }), revision(document.store) == command.revision else { throw AutomationFailure(status: 409, message: "Document sharing changed during artboard export.") }

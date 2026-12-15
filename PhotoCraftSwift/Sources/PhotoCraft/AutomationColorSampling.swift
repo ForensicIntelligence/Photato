@@ -64,8 +64,12 @@ enum ColorSamplingAPI {
     guard !previewBusy else{throw AutomationFailure(status:429,message:"A preview or color sample is already running.")}
     let input=try store.colorSamplingInput(),epoch=generation,expectedToken=token,session=store.sessionGeneration,palette=store.paintPalette.revision,preferences=store.eyedropperPreferences.revision,display=store.channelCompositeRevision
     previewBusy=true;defer{previewBusy=false}
-    let prepare=prepareColorSample
-    let worker=Task.detached(priority:.userInitiated){try prepare(input,x,y,settings,layerID ?? input.document.activeLayerID)}
+    let prepare=prepareColorSample, engineMode = PhotoshopCalibrationRuntime.effectiveMode
+    let worker=Task.detached(priority:.userInitiated){
+      try PhotoshopCalibrationRuntime.withMode(engineMode) {
+        try prepare(input,x,y,settings,layerID ?? input.document.activeLayerID)
+      }
+    }
     let result:ColorSampleResult
     do{result=try await withTaskCancellationHandler{try await worker.value}onCancel:{worker.cancel()}}catch is CancellationError{throw CancellationError()}catch{throw AutomationFailure(status:400,message:error.localizedDescription)}
     prune();try Task.checkCancellation()

@@ -33,7 +33,7 @@ class StudioHandler(http.server.SimpleHTTPRequestHandler):
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, x-api-key, X-Proxy-Target, X-Photato-Open-Format")
+        self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, x-api-key, X-Proxy-Target, X-Photato-Open-Format, X-Photato-Revision, X-Photato-Engine-Mode, X-Photato-Viewport")
         self.end_headers()
 
     def _proxy(self, method: str):
@@ -51,7 +51,7 @@ class StudioHandler(http.server.SimpleHTTPRequestHandler):
         body = self.rfile.read(length) if length > 0 else None
 
         fwd_headers = {}
-        for h in ("Authorization", "Content-Type", "Accept", "x-api-key", "X-Photato-Open-Format", "X-Photato-Revision"):
+        for h in ("Authorization", "Content-Type", "Accept", "x-api-key", "X-Photato-Open-Format", "X-Photato-Revision", "X-Photato-Engine-Mode", "X-Photato-Viewport"):
             val = self.headers.get(h)
             if val:
                 fwd_headers[h] = val

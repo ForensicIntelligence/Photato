@@ -81,8 +81,12 @@ extension AutomationService {
     guard !previewBusy else { throw AutomationFailure(status: 429, message: "A preview or PDF is already rendering.") }
     previewBusy = true; defer { previewBusy = false }
     let store = document.store, source = store.document, settings = store.printSettings, proof = store.proofSettings
-    let expected = revision(store), expectedGeneration = generation
-    let worker = Task.detached(priority: .utility) { try PrintOutput.prepare(source, settings: settings, proof: proof).pdf() }
+    let expected = revision(store), expectedGeneration = generation, engineMode = PhotoshopCalibrationRuntime.effectiveMode
+    let worker = Task.detached(priority: .utility) {
+      try PhotoshopCalibrationRuntime.withMode(engineMode) {
+        try PrintOutput.prepare(source, settings: settings, proof: proof).pdf()
+      }
+    }
     let bytes = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
     prune()
     guard !Task.isCancelled, generation == expectedGeneration, revision(store) == expected, shares.contains(where: { $0.id == share.id }) else {

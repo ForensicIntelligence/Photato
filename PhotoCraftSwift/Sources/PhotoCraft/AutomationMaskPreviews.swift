@@ -14,16 +14,18 @@ extension AutomationService {
       throw AutomationFailure(status: 404, message: "Pixel mask not found.")
     }
     previewBusy = true; defer { previewBusy = false }
-    let expectedRevision = revision(document.store), expectedGeneration = generation
+    let expectedRevision = revision(document.store), expectedGeneration = generation, engineMode = PhotoshopCalibrationRuntime.effectiveMode
     let worker = Task.detached(priority: .utility) {
-      let pixels: Surface
-      if snapshot.width * snapshot.height > Surface.maximumDensePixels {
-        pixels = try Renderer.maskPresentation(layer, mode: mode,
-          request: .overview(width: snapshot.width, height: snapshot.height))
-      } else {
-        pixels = try Renderer.maskPresentation(layer, mode: mode, width: snapshot.width, height: snapshot.height)
+      try PhotoshopCalibrationRuntime.withMode(engineMode) {
+        let pixels: Surface
+        if snapshot.width * snapshot.height > Surface.maximumDensePixels {
+          pixels = try Renderer.maskPresentation(layer, mode: mode,
+            request: .overview(width: snapshot.width, height: snapshot.height))
+        } else {
+          pixels = try Renderer.maskPresentation(layer, mode: mode, width: snapshot.width, height: snapshot.height)
+        }
+        return try Self.png(RasterIO.displayImage(pixels))
       }
-      return try Self.png(RasterIO.displayImage(pixels))
     }
     let bytes = try await withTaskCancellationHandler(operation: { try await worker.value },
       onCancel: { worker.cancel() })

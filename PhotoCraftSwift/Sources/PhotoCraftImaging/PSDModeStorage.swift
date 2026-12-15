@@ -34,7 +34,7 @@ enum PSDModeStorage {
     try NativeModeProfile.validate(source, mode: mode, depth: depth); return source
   }
   static func validateExport(_ document: CraftDocument) throws {
-    guard document.hasNativeModeStorage else { return }
+    guard document.hasNativeModeStorage, document.colorMode != .rgb else { return }
     for layer in document.layers {
       guard layer.smartObject == nil, layer.smartFilters == nil else {
         throw CraftError.unsupported("Rasterize or merge Smart Objects/Filters before exporting native color-mode PSD/PSB.")

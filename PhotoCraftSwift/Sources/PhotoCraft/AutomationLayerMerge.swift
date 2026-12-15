@@ -69,16 +69,19 @@ extension AutomationService {
         store.render()
       }
     }
+    let engineMode = PhotoshopCalibrationRuntime.effectiveMode
     let worker = Task.detached(priority: .userInitiated) {
-      let (command, output) = try await prepare(original)
-      if allowColorProfile { guard case .preparedColorProfile = command else { throw CraftError.invalid("Expected a prepared profile assignment or conversion.") } }
-      if allowPixelMaskTransform{guard case .transformPixelMask(let request)=command,request.layerID==maskTarget else{throw CraftError.invalid("Expected a pixel-mask transform command.")}}
-      if allowPixelPaint{guard case .pixelPaint(let request)=command,request.target==paintTarget else{throw CraftError.invalid("Expected the captured pixel-paint target.")}}
-      let prepared=try PreparedEdit(command: command, document: original)
-      guard !allowFitImage || prepared.isFitImageEdit else {throw CraftError.invalid("This transaction requires a whole-document Fit Image command.")}
-      guard !allowSelection || prepared.isSelectionOnly else {throw CraftError.invalid("This transaction requires a selection-only edit.")}
-      try validatePreparedOutput(output)
-      return (prepared, command, output)
+      try await PhotoshopCalibrationRuntime.withMode(engineMode) {
+        let (command, output) = try await prepare(original)
+        if allowColorProfile { guard case .preparedColorProfile = command else { throw CraftError.invalid("Expected a prepared profile assignment or conversion.") } }
+        if allowPixelMaskTransform{guard case .transformPixelMask(let request)=command,request.layerID==maskTarget else{throw CraftError.invalid("Expected a pixel-mask transform command.")}}
+        if allowPixelPaint{guard case .pixelPaint(let request)=command,request.target==paintTarget else{throw CraftError.invalid("Expected the captured pixel-paint target.")}}
+        let prepared=try PreparedEdit(command: command, document: original)
+        guard !allowFitImage || prepared.isFitImageEdit else {throw CraftError.invalid("This transaction requires a whole-document Fit Image command.")}
+        guard !allowSelection || prepared.isSelectionOnly else {throw CraftError.invalid("This transaction requires a selection-only edit.")}
+        try validatePreparedOutput(output)
+        return (prepared, command, output)
+      }
     }
     store.geometryTask = Task {
       await withTaskCancellationHandler(operation: { _ = try? await worker.value }, onCancel: { worker.cancel() })
