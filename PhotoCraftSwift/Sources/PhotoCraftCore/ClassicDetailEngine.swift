@@ -323,6 +323,15 @@ public enum ClassicDetailEngine {
     else {mapped=try RasterGeometry.render(source,transform:layer.coordinateTransform,bounds:extent,method:.bicubic,clampEdges:false)}
     let output=try render(mapped,kind:kind,settings:s,area:IntRect(x:area.x-extent.x,y:area.y-extent.y,width:area.width,height:area.height))
     if output==mapped {return};let protect=document.isTransparencyLocked(layerID)
+    let trimsClearEdges = (kind == .blurMore && linear)
+      || (kind == .shapeBlur && document.depth == .u16 && s.kernel != nil)
+    if document.selection == nil, document.selectionMask == nil, !protect, !trimsClearEdges,
+      layer.affine == nil, layer.x == 0, layer.y == 0,
+      source.width == document.width, source.height == document.height,
+      extent == area, output.width == source.width, output.height == source.height {
+      document.layers[index].content = .raster(output)
+      return
+    }
     let changed = try ClonePainter.paintTarget(mask:false,bounds:area,on:&layer,clipping:area,preserveTransparency:protect) {pixels,transform,_ in
       guard pixels.width<=RasterFilterEngine.maximumPixels/pixels.height else {throw CraftError.unsupported("Expanded filter target exceeds8,388,608 pixels.")}
       var changed=false
@@ -340,8 +349,6 @@ public enum ClassicDetailEngine {
         if linear {pixels.setLinearPixel(x:x,y:y,value)} else {pixels.setPixel(x:x,y:y,value)}
       }};return changed
     }
-    let trimsClearEdges = (kind == .blurMore && linear)
-      || (kind == .shapeBlur && document.depth == .u16 && s.kernel != nil)
     if changed, trimsClearEdges, document.colorMode == .rgb, !protect,
       document.selection == nil, document.selectionMask == nil, layer.affine == nil,
       layer.sourceProjection == nil, layer.nativeMode == nil {

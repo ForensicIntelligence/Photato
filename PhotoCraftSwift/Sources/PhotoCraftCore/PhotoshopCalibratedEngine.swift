@@ -1781,6 +1781,18 @@ public enum PhotoshopCalibratedEngine {
     if surface.depth == .u8 {
       // Adobe ACE promotes 8-bit inputs to 15-bit (`(u8 * 32768 + 127) / 255`) before s2l.
       let s2lLUT = (0...255).map { s2lICC(Double(($0 * 32_768 + 127) / 255) / 32_768.0) }
+      if MetalComputeEngine.shouldUseGPU(pixelCount: w * h),
+         let gpu = MetalComputeEngine.shared.applyPhotoFilterRGB8(
+           surface,
+           s2lLUT: s2lLUT.map(Float.init),
+           l2sLUT: l2sLUT.map(Float.init),
+           mf: (Float(mf00), Float(mf01), Float(mf02), Float(mf10), Float(mf11), Float(mf12), Float(mf20), Float(mf21), Float(mf22)),
+           sc: (Float(scX), Float(scY), Float(scZ)),
+           inv: (Float(i00), Float(i01), Float(i02), Float(i10), Float(i11), Float(i12), Float(i20), Float(i21), Float(i22)),
+           preserveLuminosity: preserve
+         ) {
+        return gpu
+      }
       for y in 0..<h {
         for x in 0..<w {
           let p = surface.pixel(x: x, y: y)

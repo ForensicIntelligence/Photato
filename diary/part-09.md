@@ -1,53 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-10.md) · [Next page](part-08.md)
 
-## 2026-11-27 — Step 788 — Save Camera Raw settings in the original DNG
-
-Camera Raw’s Done button now saves changes into a locally opened DNG and closes the editor. If the image opened with an XMP sidecar, Photato embeds its metadata and backs up the sidecar before removing it when required by the sandbox. The source sensor bytes stay intact.
-
-Photato and Adobe Camera Raw 18.1.1 saved Exposure +1.75 in the DNG sidecar test and preserved all 393,216 sensor bytes. Adobe reopened the updated Photato DNG. Photato also retained the separate sensor exposure through its own embedded settings.
-
-Xcode built the app. Three focused imaging tests and one authenticated HTTP test passed. Both optimized architectures passed all 340 selected tests. Intel ran under Rosetta. Both Universal preview slices rendered offscreen.
-
-This covers the tested classic DNG settings. Other RAW sidecar writing, camera-specific defaults and settings databases, DNG preview regeneration, physical Intel testing, and pixel-level Adobe Camera Raw equivalence remain open.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-788) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_788.md).
-
-## 2026-11-27 — Step 787 — Save editable Camera Raw settings in DNG copies
-
-Camera Raw can export a DNG copy with supported adjustments embedded as XMP. The copy retains original sensor bytes, and the source stays unchanged.
-
-Camera Raw 18.1.1 opened the Photato copy with Exposure +1.50, Contrast +21, Highlights −17 and Vibrance +9. All 393,216 sensor bytes matched the original and the Adobe-saved file. The sandboxed Photato export matched the tested copy byte for byte.
-
-Xcode built the app. Three focused imaging tests and one real authenticated HTTP test passed. Both optimized architectures passed all 336 selected tests. Intel ran under Rosetta. Both Universal preview slices rendered offscreen.
-
-In-place Done, importing sidecar-only metadata into edited DNGs, general RAW-to-DNG conversion, preview regeneration, Apple-only sensor controls in XMP and exact Photoshop pixel rendering remain open.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-787) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_787.md).
-
-## 2026-11-27 — Step 786 — Open Camera Raw sidecar and embedded XMP settings
-
-File Open and Place Embedded now read a same-name RAW XMP sidecar. If there is no usable sibling, Photato uses supported settings embedded in the source. The resulting RAW Smart Object retains the original sensor bytes and the chosen settings.
-
-Photoshop Camera Raw 18.1.1 loaded the embedded DNG at Exposure +0.75 and Contrast +21. With a partial sibling it loaded Exposure +1.25 and left Contrast at the default 0. The sandboxed Photato app opened the same RAW file, selected by itself in the file picker, and reproduced that settings precedence.
-
-Xcode built the native app. All 3 focused workflow and authenticated HTTP tests passed. Both optimized architectures passed all 332 selected tests. Intel ran under Rosetta. Both Universal preview slices rendered offscreen.
-
-This compares opening settings and retained RAW source bytes. Pixel-level Camera Raw equivalence, writing settings back to DNG, automatic sidecar writes, and broader sensor models remain open.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-786) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_786.md).
-
-## 2026-11-27 — Step 785 — Read and write Camera Raw XMP settings
-
-Camera Raw Load Settings accepts XMP presets for sensor RAW and rendered RGB. Save Settings includes Camera Raw XMP and Photato JSON. XMP applies supported fields to the current draft, with preview and Undo. The sensor source remains editable and its original bytes are preserved.
-
-Adobe Camera Raw 18.1.1 loaded both Photato presets. On the DNG the sensor white balance was 6800 K with tint −4 and Exposure +1.25. The rendered example retained Exposure −0.35 and relative temperature +31 and tint −24. Adobe re-exported 75 matching fields, including a custom curve point and vignette style. It omitted eight inactive subcontrols.
-
-Xcode built the native app. All 5 focused workspace and authenticated HTTP tests passed. Both optimized architectures passed all 329 selected tests. Intel ran under Rosetta. Both Universal preview slices rendered offscreen.
-
-The comparison covers settings values. Adobe and Photato rendering, automatic same-name sidecars, DNG-embedded settings, color profiles and local masks need separate testing and support.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-785) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_785.md).
-
 ## 2026-11-27 — Step 784 — Keep active Quick Mask in layered TIFF
 
 Lossless layered TIFF and BigTIFF now reopen in Quick Mask mode when the mask was active at Save. The temporary mask stays editable. Composite opacity, saved alpha and spots retain their independent controls.
@@ -1087,5 +1039,39 @@ The Photoshop-authored document retained all 13 layers, six editable overlays, a
 446 of 449 selected tests passed in each configuration, including Apple Silicon Debug, optimized Apple Silicon, and optimized Intel under Rosetta. Three failures repeated on build 686 with the same assertions. Both signed macOS 14+ preview slices launched offscreen. The Photoshop color comparison covers the authored linked Normal overlays at 200% and 50% opacity. The existing style renderer still limits canvas area to 8,388,608 pixels. Other blend modes, rotated and fractional placement, and live Photoshop 2026 reopening require further comparison.
 
 [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-687) · [Details](../PhotoCraftSwift/docs/EDITABLE_PATTERN_OVERLAY_687.md).
+
+## 2026-11-20 — Step 686 — Match sampled Photoshop legacy pattern scales
+
+Legacy RGB8 shape patterns now use rounded half-size tiles and quantized corner interpolation in supported cases.
+
+At 25%, 50%, 56%, and 200% the regenerated layer colors matched all 9,309 sampled opaque interior pixels per case. Four other pattern-placement cases matched the same number of pixels each. The edited and untouched exports were byte-identical across build configurations. The native saves and both Photoshop formats reopened with editable patterns.
+
+All 351 selected tests passed in Apple Silicon Debug, optimized Apple Silicon, and optimized Intel under Rosetta. Both signed macOS 14+ preview slices launched offscreen. The comparisons cover the authored tiles and placements. Rotated and transparent tiles, odd-size reductions, other depths, and full shape-edge output still require comparison. Preparing a synthetic 4,000 × 4,000 sparse tile at 25% took 0.75 seconds on this test Mac. Live Photoshop 2026 reopen remains unverified.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-686) · [Details](../PhotoCraftSwift/docs/LEGACY_PATTERN_SCALING_686.md).
+
+## 2026-11-20 — Step 685 — Improve RGB8 shape opacity and legacy pattern placement
+
+Plain Normal RGB8 shape layers round effective and accumulated alpha at each layer. Supported legacy pattern shapes retain editable phase and the original reference point in PSD and PSB.
+
+All 310 selected tests passed in Apple Silicon Debug, optimized Apple Silicon, and optimized Intel under Rosetta. Both slices of the signed macOS 14+ preview launched offscreen. Scaled pattern repaint at 200%, 56%, and 25% still differs. Independent sampling matched the 200% fixture with a half-pixel coordinate shift and the 25% fixture with two rounded 2 × 2 reductions. Masked, styled, transformed and other depth or blend cases have separate acceptance requirements. Reopening in a live Photoshop 2026 session remains unverified.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-685) · [Details](../PhotoCraftSwift/docs/SHAPE_EDGE_COMPOSITING_685.md).
+
+## 2026-11-20 — Step 684 — Keep patterns and straight lines editable in PSD and PSB
+
+Supported RGB8 and RGB16 PSD and PSB shape layers keep their embedded pattern fills and strokes editable. Arrowless straight lines retain their endpoints and weight.
+
+All 302 selected tests passed in Apple Silicon Debug, optimized Apple Silicon, and optimized Intel under Rosetta. Both slices of the signed macOS 14+ preview launched offscreen. The regenerated merged preview differs in 331 color-channel bytes across 224 antialiased pixels, with a maximum difference of 1 in RGB and exact alpha. The 56% polygon pattern sample supports a document-origin phase. Its scaled sampling still differs. The 60° gradient diagnostic did not establish a universal half-pixel placement correction. Arrowheads and live Photoshop 2026 reopen and repaint checks remain open.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-684) · [Details](../PhotoCraftSwift/docs/EDITABLE_SHAPE_PATTERNS_684.md).
+
+## 2026-11-20 — Step 683 — Keep shape gradients editable in PSD and PSB
+
+Supported RGB8 and RGB16 shape layers retain their editable gradient fills and strokes in PSD and PSB. An unchanged import keeps its source descriptors and pixel cache.
+
+All 300 selected tests passed in Apple Silicon Debug, optimized Apple Silicon, and optimized Intel under Rosetta. Both slices of the signed macOS 14+ preview launched offscreen. The original file containing patterned shape paint and the original file containing unsupported pattern layer effects still reject. The derivative fixtures isolate shape metadata and leave pattern paint, line controls, seeded dither and whole-file compatibility open. An equivalent-angle native repaint differed in alpha by up to three 8-bit levels throughout a 32 × 32 interior sample. Its RGB values matched. A separate diagnostic shifted the gradient center by half a pixel and matched all 1,024 alpha samples in that window. Reopening the new files in a live Photoshop 2026 session remains unverified.
+
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-683) · [Details](../PhotoCraftSwift/docs/EDITABLE_SHAPE_PAINT_683.md).
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-10.md) · [Next page](part-08.md)

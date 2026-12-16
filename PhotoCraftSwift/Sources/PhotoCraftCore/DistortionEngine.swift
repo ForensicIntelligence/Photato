@@ -183,6 +183,10 @@ public enum DistortionEngine {
   static func apply(_ settings:DistortionSettings,kind:RasterFilter.Kind,source:Surface,layerID:UUID,index:Int,document:inout CraftDocument)throws {
     let matrix=document.layers[index].coordinateTransform,reference=document.selection.flatMap{$0.width>0 && $0.height>0 ? $0:nil} ?? IntRect(x:0,y:0,width:document.width,height:document.height)
     let edited=try render(source,kind:kind,settings:settings,referenceBounds:settings.source == nil ? nil:reference,pixelToDocument:settings.source == nil ? .identity:matrix),protect=document.isTransparencyLocked(layerID),linear=document.depth == .f32
+    if document.selection == nil && document.selectionMask == nil && !protect {
+      document.layers[index].content = .raster(edited)
+      return
+    }
     var result=source
     for y in 0..<source.height {try Task.checkCancellation();for x in 0..<source.width {
       let q=matrix.point(Double(x)+0.5,Double(y)+0.5),coverage=document.selectionCoverage(x:Int(floor(q.x)),y:Int(floor(q.y)))

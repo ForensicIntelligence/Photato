@@ -2385,6 +2385,15 @@ public extension Surface {
   /// Precomputed `Float(i) / 255.0` lookup table for zero-division RGBA8 unpack.
   private static let u8ToFloatLUT: [Float] = (0..<256).map { Float($0) / 255.0 }
 
+  @inline(__always)
+  private static func rgba8WordFast(_ p: Pixel) -> UInt32 {
+    let r = UInt32(Int32(min(max(p.r, 0), 1) * 255.0 + 0.5))
+    let g = UInt32(Int32(min(max(p.g, 0), 1) * 255.0 + 0.5))
+    let b = UInt32(Int32(min(max(p.b, 0), 1) * 255.0 + 0.5))
+    let a = UInt32(Int32(min(max(p.a, 0), 1) * 255.0 + 0.5))
+    return (r | (g << 8) | (b << 16) | (a << 24)).littleEndian
+  }
+
   /// Packs this `.u8` surface into a contiguous interleaved RGBA8 buffer in parallel across tile rows,
   /// visiting each `64 × 64` tile once with zero per-pixel dictionary lookups.
   package func packRGBA8Parallel(into dst: UnsafeMutablePointer<UInt8>) {
@@ -2409,7 +2418,7 @@ public extension Surface {
               let dstRow = dst32.advanced(by: (y0 + ly) * w + x0)
               let srcRow = src.advanced(by: ly * side)
               for lx in 0..<maxX {
-                dstRow[lx] = Self.rgba8Word(srcRow[lx])
+                dstRow[lx] = Self.rgba8WordFast(srcRow[lx])
               }
             }
           }
@@ -2434,6 +2443,7 @@ public extension Surface {
     let cols = (w + side - 1) / side
     let tileRows = (h + side - 1) / side
     let totalTiles = cols * tileRows
+    let tilePixels = side * side
     let lut = Self.u8ToFloatLUT
     nonisolated(unsafe) let srcPtr = src
     var built = [RasterTile?](repeating: nil, count: totalTiles)
@@ -2442,30 +2452,59 @@ public extension Surface {
       rowOpaque.withUnsafeMutableBufferPointer { opBuf in
         nonisolated(unsafe) let outBase = outBuf.baseAddress!
         nonisolated(unsafe) let opBase = opBuf.baseAddress!
-        DispatchQueue.concurrentPerform(iterations: tileRows) { tr in
-          let y0 = tr * side
-          let maxY = min(side, h - y0)
-          var localOpaque: UInt8 = 1
-          for tc in 0..<cols {
-            let x0 = tc * side
-            let maxX = min(side, w - x0)
-            var samples = [Pixel](repeating: .clear, count: side * side)
-            samples.withUnsafeMutableBufferPointer { sp in
-              let dst = sp.baseAddress!
-              for ly in 0..<maxY {
-                let sRow = srcPtr.advanced(by: ((y0 + ly) * w + x0) * 4)
-                let dRow = dst.advanced(by: ly * side)
-                for lx in 0..<maxX {
-                  let o = lx * 4
-                  let a = sRow[o + 3]
-                  if a != 255 { localOpaque = 0 }
-                  dRow[lx] = Pixel(lut[Int(sRow[o])], lut[Int(sRow[o + 1])], lut[Int(sRow[o + 2])], lut[Int(a)])
+        lut.withUnsafeBufferPointer { lutBuf in
+          nonisolated(unsafe) let lutBase = lutBuf.baseAddress!
+          DispatchQueue.concurrentPerform(iterations: tileRows) { tr in
+            let y0 = tr * side
+            let maxY = min(side, h - y0)
+            var localOpaque: UInt8 = 1
+            for tc in 0..<cols {
+              let x0 = tc * side
+              let maxX = min(side, w - x0)
+              let samples = [Pixel](unsafeUninitializedCapacity: tilePixels) { sp, initializedCount in
+                let dst = sp.baseAddress!
+                if maxX == side && maxY == side {
+                  for ly in 0..<side {
+                    let sRow = srcPtr.advanced(by: ((y0 + ly) * w + x0) * 4)
+                    let dRow = dst.advanced(by: ly * side)
+                    for lx in 0..<side {
+                      let o = lx * 4
+                      let a = sRow[o + 3]
+                      if a != 255 { localOpaque = 0 }
+                      dRow[lx] = Pixel(
+                        lutBase[Int(sRow[o])],
+                        lutBase[Int(sRow[o + 1])],
+                        lutBase[Int(sRow[o + 2])],
+                        lutBase[Int(a)])
+                    }
+                  }
+                } else {
+                  for ly in 0..<maxY {
+                    let sRow = srcPtr.advanced(by: ((y0 + ly) * w + x0) * 4)
+                    let dRow = dst.advanced(by: ly * side)
+                    for lx in 0..<maxX {
+                      let o = lx * 4
+                      let a = sRow[o + 3]
+                      if a != 255 { localOpaque = 0 }
+                      dRow[lx] = Pixel(
+                        lutBase[Int(sRow[o])],
+                        lutBase[Int(sRow[o + 1])],
+                        lutBase[Int(sRow[o + 2])],
+                        lutBase[Int(a)])
+                    }
+                    for lx in maxX..<side { dRow[lx] = .clear }
+                  }
+                  for ly in maxY..<side {
+                    let dRow = dst.advanced(by: ly * side)
+                    for lx in 0..<side { dRow[lx] = .clear }
+                  }
                 }
+                initializedCount = tilePixels
               }
+              outBase[tr * cols + tc] = RasterTile(samples)
             }
-            outBase[tr * cols + tc] = RasterTile(samples)
+            opBase[tr] = localOpaque
           }
-          opBase[tr] = localOpaque
         }
       }
     }

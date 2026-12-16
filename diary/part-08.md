@@ -1,39 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)
 
-## 2026-11-20 — Step 686 — Match sampled Photoshop legacy pattern scales
-
-Legacy RGB8 shape patterns now use rounded half-size tiles and quantized corner interpolation in supported cases.
-
-At 25%, 50%, 56%, and 200% the regenerated layer colors matched all 9,309 sampled opaque interior pixels per case. Four other pattern-placement cases matched the same number of pixels each. The edited and untouched exports were byte-identical across build configurations. The native saves and both Photoshop formats reopened with editable patterns.
-
-All 351 selected tests passed in Apple Silicon Debug, optimized Apple Silicon, and optimized Intel under Rosetta. Both signed macOS 14+ preview slices launched offscreen. The comparisons cover the authored tiles and placements. Rotated and transparent tiles, odd-size reductions, other depths, and full shape-edge output still require comparison. Preparing a synthetic 4,000 × 4,000 sparse tile at 25% took 0.75 seconds on this test Mac. Live Photoshop 2026 reopen remains unverified.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-686) · [Details](../PhotoCraftSwift/docs/LEGACY_PATTERN_SCALING_686.md).
-
-## 2026-11-20 — Step 685 — Improve RGB8 shape opacity and legacy pattern placement
-
-Plain Normal RGB8 shape layers round effective and accumulated alpha at each layer. Supported legacy pattern shapes retain editable phase and the original reference point in PSD and PSB.
-
-All 310 selected tests passed in Apple Silicon Debug, optimized Apple Silicon, and optimized Intel under Rosetta. Both slices of the signed macOS 14+ preview launched offscreen. Scaled pattern repaint at 200%, 56%, and 25% still differs. Independent sampling matched the 200% fixture with a half-pixel coordinate shift and the 25% fixture with two rounded 2 × 2 reductions. Masked, styled, transformed and other depth or blend cases have separate acceptance requirements. Reopening in a live Photoshop 2026 session remains unverified.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-685) · [Details](../PhotoCraftSwift/docs/SHAPE_EDGE_COMPOSITING_685.md).
-
-## 2026-11-20 — Step 684 — Keep patterns and straight lines editable in PSD and PSB
-
-Supported RGB8 and RGB16 PSD and PSB shape layers keep their embedded pattern fills and strokes editable. Arrowless straight lines retain their endpoints and weight.
-
-All 302 selected tests passed in Apple Silicon Debug, optimized Apple Silicon, and optimized Intel under Rosetta. Both slices of the signed macOS 14+ preview launched offscreen. The regenerated merged preview differs in 331 color-channel bytes across 224 antialiased pixels, with a maximum difference of 1 in RGB and exact alpha. The 56% polygon pattern sample supports a document-origin phase. Its scaled sampling still differs. The 60° gradient diagnostic did not establish a universal half-pixel placement correction. Arrowheads and live Photoshop 2026 reopen and repaint checks remain open.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-684) · [Details](../PhotoCraftSwift/docs/EDITABLE_SHAPE_PATTERNS_684.md).
-
-## 2026-11-20 — Step 683 — Keep shape gradients editable in PSD and PSB
-
-Supported RGB8 and RGB16 shape layers retain their editable gradient fills and strokes in PSD and PSB. An unchanged import keeps its source descriptors and pixel cache.
-
-All 300 selected tests passed in Apple Silicon Debug, optimized Apple Silicon, and optimized Intel under Rosetta. Both slices of the signed macOS 14+ preview launched offscreen. The original file containing patterned shape paint and the original file containing unsupported pattern layer effects still reject. The derivative fixtures isolate shape metadata and leave pattern paint, line controls, seeded dither and whole-file compatibility open. An equivalent-angle native repaint differed in alpha by up to three 8-bit levels throughout a 32 × 32 interior sample. Its RGB values matched. A separate diagnostic shifted the gradient center by half a pixel and matched all 1,024 alpha samples in that window. Reopening the new files in a live Photoshop 2026 session remains unverified.
-
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-683) · [Details](../PhotoCraftSwift/docs/EDITABLE_SHAPE_PAINT_683.md).
-
 ## 2026-11-20 — Step 682 — Render gradients and strokes on large editable cutouts
 
 Gradient, pattern, and stroke paint on a large shape cutout now renders over the visible area. Panning retains the full shape’s paint coordinates and antialiasing.
@@ -1469,11 +1435,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1087 -->
+<!-- current-status-step:1088 -->
 
-Build 1087 is published on `main` and `development` with **56 / 56 targeted Release tests verified (`OpenRouterTests` 8/8, `PhotoshopMenuTests` 9/9, `LiveAPIEndToEndValidationTests` 3/3, `MetalComputeEngineTests` 5/5, `Phase2PhotoshopOracleTests` 31/31; 0 failures, 0 crashes; 6,704 total tests)** and a verified Universal (`arm64` + `x86_64`, `99.46 MiB`) preview archive. Adds **OpenUncensored** (`https://api.openuncensored.com/v1`) and **Custom OpenAI-Compatible** endpoints alongside **OpenRouter**, per-provider macOS Keychain credentials, OpenAI `multipart/form-data` `/v1/images/edits` with mask PNGs, and selection-masked **Cloud Generative Fill** (`Edit > Generative Fill…` & `/v1` `openRouter.image`) on top of Build `1086`'s 19-shader Apple Metal GPU Compute Engine (`39.6×–114.2×` 6 MP speedups) while retaining **410 / 417 (`98.3%` raw / `410 / 415 = 98.8%` deterministic, `373 / 417` bit-exact; 5 deterministic holdouts tracked)** live Photoshop `27.2.0` parity.
+Build 1088 is published on `main` and `development` with **56 / 56 targeted Release tests verified** plus the full History, Automation, RasterFilter, Distortion & ClassicDetail Release suites (**0 failures, 0 crashes; 6,704 total tests**) and a verified Universal (`arm64` + `x86_64`, `99.63 MiB`) preview archive. Eliminates double history disk spills, scales resident history dynamically to host RAM (`1–4 GiB`), adds O(1) zero-copy post-GPU fast paths to `DistortionEngine` & `ClassicDetailEngine`, expands Metal GPU to **20 shaders** (`photo_filter_rgb8`, 2-pass `Mosaic`, Metal `Invert`), optimizes `Surface` tile pack/unpack, and enables `TCP_NODELAY`—sweeping Adobe Photoshop 2026 (`27.2.0`) **12 – 0** (`0.97 s` vs `3.18 s`, **`3.29×` faster overall**, `0` ops slower) while retaining **410 / 417 (`98.3%` raw / `410 / 415 = 98.8%` deterministic)** live PS `27.2.0` parity.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1087) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1087.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1088) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1088.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -1518,5 +1484,27 @@ Open-source attribution, bundled licenses and optional project/support links wer
 ### Adjustments and independent references
 
 The adjustment sequence added manual Levels, histograms and automatic correction, Curves, Hue/Saturation, Desaturate and Color Balance. The work included editable adjustment layers, destructive preview/apply paths, masks, history and PSD records. External Photoshop-produced fixtures exposed Hue/Saturation and Colorize differences that required corrections. The diary keeps source-algorithm agreement separate from Photoshop-output agreement. [Levels](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-019), [histograms](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-020), [Curves](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-021), [Hue/Saturation](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-022), [Color Balance](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-023), [reference-driven correction](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-024)
+
+## 8 October 2026
+
+### Retouching, painting and rendering
+
+Work continued on Hue/Saturation behavior, Threshold and Posterize. Clone Stamp gained source slots, cross-document and mask sampling, alignment and transform controls. Regional rendering and immutable preview caching supported these interactions. Expanding cropped paint targets required careful preservation of existing pixels and mask coordinates. Healing Brush, Spot Healing, patch completion, Dodge, Burn, Sponge, Blur, Sharpen, Smudge, Magic Wand and Paint Bucket were then implemented or expanded through the shared native engine. These are recorded modules with their own limits, not a declaration that every Photoshop variant of those tools is complete. [Adjustment corrections](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-025), [Clone Stamp](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-027), [regional rendering](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-028), [healing](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-030), [toning and focus tools](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-032), [wand and bucket](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-034)
+
+### Patterns and gradients
+
+A persistent pattern library and PAT interchange led to editable Pattern Fill layers and embedded PSD patterns. Profiling then guided CPU rendering improvements. Gradient work introduced retained stops, multiple shapes and interpolation modes, editable Gradient Fill, live and Classic Gradient tools, preset libraries, Gradient Map, and Stripes. Storage, clipboard, previews, history and PSD interchange were extended alongside the features. [Patterns](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-035), [Pattern Fill](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-036), [rendering optimization](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-037), [gradient foundation](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-038), [Gradient Fill](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-039), [tools and presets](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-040), [Gradient Map](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-042), [Stripes](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-043)
+
+Several subsequent milestones were research and correction rather than new tools. Photoshop-saved references were used to investigate RGB16 transparency, Smooth interpolation, neighboring stops, color conversion, stop limits, tone coordinates and Classic arithmetic. Some candidates matched bounded reference sets; remaining mismatches and unsupported Smooth behavior stayed open. This sequence is particularly important to the record: a failed hypothesis or an unresolved numerical difference must remain visible. [RGB16 transparency correction](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-045), [Smooth investigation](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-046), [stop preservation](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-048), [tone coordinates](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-050), [Classic candidate](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-052)
+
+### Recording the work and matching menus
+
+A dedicated documentation audit introduced stable milestone identifiers, the oldest-first index, explicit retrospective corrections, preservation rules and a hashed evidence inventory. It identified overwritten early logs and refused to manufacture missing timestamps or commits. [First development-history audit](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-044)
+
+Layer alignment and distribution were investigated against Photoshop and then connected to native controls. Menu alignment and factory shortcut evidence were treated separately: the default bindings were corrected from the installed factory preset, including primary and alternate shortcuts. Layer via Copy/Cut and merging/flattening followed. The requested pause was taken at version 0.2.0, with the version change distinguished from fresh application test evidence. [Layer layout](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-053), [menu alignment](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-055), [factory shortcuts](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-056), [Copy/Cut](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-057), [merging](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-058), [version and pause](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-059)
+
+### Native workspace organization
+
+After resumption under the then-current UI-first priorities, work addressed workspace visibility, native document windows, tab dragging, the shared application frame, floating canvases, zoom entry, compact layouts, saved workspaces and editable panel groups. These were prerequisites for a usable native editor rather than evidence of complete Photoshop tool coverage. [Resumed priorities](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-060), [document windows](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-061), [shared frame](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-063), [saved workspaces](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-066), [dock groups](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-067)
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-09.md) · [Next page](part-07.md)

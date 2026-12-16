@@ -7,7 +7,7 @@ import Foundation
 /// once published. Scratch is not a recovery archive and deliberately does not fsync.
 final class HistoryScratchStore: @unchecked Sendable {
   static let maximumBlobBytes = 512 * 1024 * 1024
-  static let chunkBytes = 64 * 1024
+  static let chunkBytes = 4 * 1024 * 1024
   private struct WeakBlob {
     let token: UUID
     weak var value: HistoryScratchBlob?

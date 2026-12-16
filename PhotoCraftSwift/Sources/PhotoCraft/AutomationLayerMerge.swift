@@ -66,7 +66,7 @@ extension AutomationService {
       if store.layerPanelGeneration == generation {
         store.geometryBusy = false
         store.geometryTask = nil
-        store.render()
+        store.render(startWorkerImmediately: true)
       }
     }
     let engineMode = PhotoshopCalibrationRuntime.effectiveMode
@@ -100,9 +100,7 @@ extension AutomationService {
     if allowPixelMaskTransform{guard store.editingMask,!store.smartFilterMaskEditing,store.maskEditingLayerID==maskTarget else{throw AutomationFailure(status:409,message:"The mask editing target changed.")}}
     if allowPixelPaint{guard store.nativePixelPaintTarget==paintTarget else{throw AutomationFailure(status:409,message:"The paint target changed.")}}
     try validateCommit()
-    var candidate = store.session
-    try candidate.executePrepared(prepared)
-    try Self.checkLimits(candidate.document)
+    try Self.checkLimits(prepared.result)
     if let colorChannelActionTarget {
       guard store.colorChannelActionTarget == colorChannelActionTarget else {
         throw AutomationFailure(status: 409, message: "The color-channel target changed during Actions playback.")

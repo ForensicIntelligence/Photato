@@ -71,6 +71,7 @@ public final class MetalComputeEngine: @unchecked Sendable {
       "lut_rgb16_4097",
       "bw_rgb8",
       "vibrance_rgb8",
+      "photo_filter_rgb8",
       "pad_u8_to_i32",
       "box_h_i32",
       "box_v_i32_div",
@@ -82,7 +83,8 @@ public final class MetalComputeEngine: @unchecked Sendable {
       "motion_blur_box_h_i32",
       "motion_blur_v_shear_i32",
       "surface_blur_u8",
-      "mosaic_u8",
+      "mosaic_avg_u8",
+      "mosaic_fill_u8",
       "twirl_u8",
       "spherize_u8",
       "pinch_u8",
@@ -729,28 +731,103 @@ public final class MetalComputeEngine: @unchecked Sendable {
       width: w, height: h, colorEncoding: surface.colorEncoding)
   }
 
-  // MARK: - 7. Mosaic (RGB8)
+  // MARK: - 3b. Photo Filter (RGB8, ACE XYZ_D50 + Optional Color Blend)
 
-  public func mosaicRGB8(_ surface: Surface, cellSize: Int) -> Surface? {
-    guard isAvailable, surface.depth == .u8, cellSize >= 2,
-          let queue, let pso = pipelines["mosaic_u8"] else { return nil }
+  public func applyPhotoFilterRGB8(
+    _ surface: Surface,
+    s2lLUT: [Float],
+    l2sLUT: [Float],
+    mf: (Float, Float, Float, Float, Float, Float, Float, Float, Float),
+    sc: (Float, Float, Float),
+    inv: (Float, Float, Float, Float, Float, Float, Float, Float, Float),
+    preserveLuminosity: Bool
+  ) -> Surface? {
+    guard isAvailable, surface.depth == .u8,
+          s2lLUT.count == 256, l2sLUT.count == 4097,
+          let queue, let pso = pipelines["photo_filter_rgb8"] else { return nil }
     let w = surface.width, h = surface.height, n = w * h
     guard n > 0,
-          let srcBuf = acquireBuffer(length: n * 4),
-          let dstBuf = acquireBuffer(length: n * 4) else { return nil }
-    defer { releaseBuffer(srcBuf); releaseBuffer(dstBuf) }
+          let buf = acquireBuffer(length: n * 4),
+          let lutBuf = acquireBuffer(length: (256 + 4097) * 4) else { return nil }
+    defer { releaseBuffer(buf); releaseBuffer(lutBuf) }
 
-    surface.packRGBA8Parallel(into: srcBuf.contents().assumingMemoryBound(to: UInt8.self))
+    surface.packRGBA8Parallel(into: buf.contents().assumingMemoryBound(to: UInt8.self))
+    let lp = lutBuf.contents().assumingMemoryBound(to: Float.self)
+    s2lLUT.withUnsafeBufferPointer { lp.update(from: $0.baseAddress!, count: 256) }
+    l2sLUT.withUnsafeBufferPointer { (lp + 256).update(from: $0.baseAddress!, count: 4097) }
 
-    struct MosParams { var w: Int32; var h: Int32; var cell: Int32 }
-    var mp = MosParams(w: Int32(w), h: Int32(h), cell: Int32(cellSize))
+    struct PFParams {
+      var count: UInt32
+      var preserve: UInt32
+      var mf00: Float; var mf01: Float; var mf02: Float
+      var mf10: Float; var mf11: Float; var mf12: Float
+      var mf20: Float; var mf21: Float; var mf22: Float
+      var scX: Float; var scY: Float; var scZ: Float
+      var i00: Float; var i01: Float; var i02: Float
+      var i10: Float; var i11: Float; var i12: Float
+      var i20: Float; var i21: Float; var i22: Float
+    }
+    var params = PFParams(
+      count: UInt32(n), preserve: preserveLuminosity ? 1 : 0,
+      mf00: mf.0, mf01: mf.1, mf02: mf.2,
+      mf10: mf.3, mf11: mf.4, mf12: mf.5,
+      mf20: mf.6, mf21: mf.7, mf22: mf.8,
+      scX: sc.0, scY: sc.1, scZ: sc.2,
+      i00: inv.0, i01: inv.1, i02: inv.2,
+      i10: inv.3, i11: inv.4, i12: inv.5,
+      i20: inv.6, i21: inv.7, i22: inv.8)
+
     guard let cb = queue.makeCommandBuffer(),
           let enc = cb.makeComputeCommandEncoder() else { return nil }
     enc.setComputePipelineState(pso)
+    enc.setBuffer(buf, offset: 0, index: 0)
+    enc.setBuffer(lutBuf, offset: 0, index: 1)
+    enc.setBytes(&params, length: MemoryLayout<PFParams>.size, index: 2)
+    dispatch1D(encoder: enc, pipeline: pso, count: n)
+    enc.endEncoding()
+    cb.commit()
+    cb.waitUntilCompleted()
+    guard cb.status == .completed else { return nil }
+
+    return Surface.fromPackedRGBA8Parallel(
+      buf.contents().assumingMemoryBound(to: UInt8.self),
+      width: w, height: h, colorEncoding: surface.colorEncoding)
+  }
+
+  // MARK: - 7. Mosaic (RGB8 — 2-pass cell average + fill)
+
+  public func mosaicRGB8(_ surface: Surface, cellSize: Int) -> Surface? {
+    guard isAvailable, surface.depth == .u8, cellSize >= 2,
+          let queue,
+          let psoAvg = pipelines["mosaic_avg_u8"],
+          let psoFill = pipelines["mosaic_fill_u8"] else { return nil }
+    let w = surface.width, h = surface.height, n = w * h
+    let cols = (w + cellSize - 1) / cellSize
+    let rows = (h + cellSize - 1) / cellSize
+    guard n > 0, cols > 0, rows > 0,
+          let srcBuf = acquireBuffer(length: n * 4),
+          let cellBuf = acquireBuffer(length: cols * rows * 4),
+          let dstBuf = acquireBuffer(length: n * 4) else { return nil }
+    defer { releaseBuffer(srcBuf); releaseBuffer(cellBuf); releaseBuffer(dstBuf) }
+
+    surface.packRGBA8Parallel(into: srcBuf.contents().assumingMemoryBound(to: UInt8.self))
+
+    struct MosParams { var w: Int32; var h: Int32; var cell: Int32; var cols: Int32; var rows: Int32 }
+    var mp = MosParams(w: Int32(w), h: Int32(h), cell: Int32(cellSize), cols: Int32(cols), rows: Int32(rows))
+    guard let cb = queue.makeCommandBuffer(),
+          let enc = cb.makeComputeCommandEncoder() else { return nil }
+    enc.setComputePipelineState(psoAvg)
     enc.setBuffer(srcBuf, offset: 0, index: 0)
+    enc.setBuffer(cellBuf, offset: 0, index: 1)
+    enc.setBytes(&mp, length: MemoryLayout<MosParams>.size, index: 2)
+    dispatch2D(encoder: enc, pipeline: psoAvg, width: cols, height: rows)
+
+    enc.setComputePipelineState(psoFill)
+    enc.setBuffer(cellBuf, offset: 0, index: 0)
     enc.setBuffer(dstBuf, offset: 0, index: 1)
     enc.setBytes(&mp, length: MemoryLayout<MosParams>.size, index: 2)
-    dispatch2D(encoder: enc, pipeline: pso, width: w, height: h)
+    dispatch2D(encoder: enc, pipeline: psoFill, width: w, height: h)
+
     enc.endEncoding()
     cb.commit()
     cb.waitUntilCompleted()
@@ -1278,31 +1355,128 @@ kernel void surface_blur_u8(
   dst[y * p.w + x] = uchar4(or_, og_, ob_, center.w);
 }
 
-// 8. Pixelate: Mosaic (RGB8)
-struct MosParams { int w, h, cell; };
-kernel void mosaic_u8(
+// 8. Pixelate: Mosaic (RGB8 — 2-pass cell average + fill)
+struct MosParams { int w, h, cell, cols, rows; };
+kernel void mosaic_avg_u8(
   device const uchar4* src [[buffer(0)]],
+  device uchar4* cells [[buffer(1)]],
+  constant MosParams& p [[buffer(2)]],
+  uint2 gid [[thread_position_in_grid]]
+) {
+  int cx = int(gid.x), cy = int(gid.y);
+  if (cx >= p.cols || cy >= p.rows) return;
+  int bx = cx * p.cell;
+  int by = cy * p.cell;
+  int ex = min(p.w, bx + p.cell);
+  int ey = min(p.h, by + p.cell);
+  int4 acc = int4(0);
+  int cnt = 0;
+  for (int y = by; y < ey; y++) {
+    int row = y * p.w;
+    for (int x = bx; x < ex; x++) {
+      acc += int4(src[row + x]);
+      cnt++;
+    }
+  }
+  int4 avg = (acc + cnt / 2) / max(1, cnt);
+  cells[cy * p.cols + cx] = uchar4(clamp(avg, int4(0), int4(255)));
+}
+
+kernel void mosaic_fill_u8(
+  device const uchar4* cells [[buffer(0)]],
   device uchar4* dst [[buffer(1)]],
   constant MosParams& p [[buffer(2)]],
   uint2 gid [[thread_position_in_grid]]
 ) {
   int x = int(gid.x), y = int(gid.y);
   if (x >= p.w || y >= p.h) return;
-  int bx = (x / p.cell) * p.cell;
-  int by = (y / p.cell) * p.cell;
-  int ex = min(p.w, bx + p.cell);
-  int ey = min(p.h, by + p.cell);
-  int4 acc = int4(0);
-  int cnt = 0;
-  for (int cy = by; cy < ey; cy++) {
-    int row = cy * p.w;
-    for (int cx = bx; cx < ex; cx++) {
-      acc += int4(src[row + cx]);
-      cnt++;
+  dst[y * p.w + x] = cells[(y / p.cell) * p.cols + (x / p.cell)];
+}
+
+// 8b. Photo Filter (RGB8 — ACE XYZ_D50 + Optional Integer Color Blend)
+struct PFParams {
+  uint count;
+  uint preserve;
+  float mf00, mf01, mf02;
+  float mf10, mf11, mf12;
+  float mf20, mf21, mf22;
+  float scX, scY, scZ;
+  float i00, i01, i02;
+  float i10, i11, i12;
+  float i20, i21, i22;
+};
+
+inline float l2sLookup(device const float* l2s, float y) {
+  if (y <= 0.0f) return 0.0f;
+  if (y >= 1.0f) return 1.0f;
+  float pos = y * 4096.0f;
+  int idx = int(floor(pos));
+  if (idx >= 4096) return l2s[4096];
+  float frac = pos - float(idx);
+  return l2s[idx] * (1.0f - frac) + l2s[idx + 1] * frac;
+}
+
+inline int workingLuma255(int r, int g, int b) {
+  return (r * 9830 + g * 19334 + b * 3604 + 16384) >> 15;
+}
+
+kernel void photo_filter_rgb8(
+  device uchar4* pixels [[buffer(0)]],
+  device const float* luts [[buffer(1)]],
+  constant PFParams& p [[buffer(2)]],
+  uint gid [[thread_position_in_grid]]
+) {
+  if (gid >= p.count) return;
+  uchar4 px = pixels[gid];
+  int ir = int(px.x), ig = int(px.y), ib = int(px.z);
+  device const float* s2l = luts;
+  device const float* l2s = luts + 256;
+  float lr = s2l[ir], lg = s2l[ig], lb = s2l[ib];
+  float rx = floor((p.mf00 * lr + p.mf01 * lg + p.mf02 * lb) * 32768.0f + 0.5f);
+  float ry = floor((p.mf10 * lr + p.mf11 * lg + p.mf12 * lb) * 32768.0f + 0.5f);
+  float rz = floor((p.mf20 * lr + p.mf21 * lg + p.mf22 * lb) * 32768.0f + 0.5f);
+  float mx = floor(rx * p.scX + 0.5f) / 32768.0f;
+  float my = floor(ry * p.scY + 0.5f) / 32768.0f;
+  float mz = floor(rz * p.scZ + 0.5f) / 32768.0f;
+  float orLin = p.i00 * mx + p.i01 * my + p.i02 * mz;
+  float ogLin = p.i10 * mx + p.i11 * my + p.i12 * mz;
+  float obLin = p.i20 * mx + p.i21 * my + p.i22 * mz;
+  int r = clamp(int(floor(l2sLookup(l2s, orLin) * 255.0f + 0.5f)), 0, 255);
+  int g = clamp(int(floor(l2sLookup(l2s, ogLin) * 255.0f + 0.5f)), 0, 255);
+  int b = clamp(int(floor(l2sLookup(l2s, obLin) * 255.0f + 0.5f)), 0, 255);
+  if (p.preserve != 0) {
+    int l = workingLuma255(ir, ig, ib);
+    int delta = l - workingLuma255(r, g, b);
+    r += delta; g += delta; b += delta;
+    int mn = min(r, min(g, b));
+    int mxv = max(r, max(g, b));
+    if (mn < 0) {
+      int den = l - mn;
+      if (den > 0) {
+        int h = den / 2;
+        r = l + ((r - l) * l + h) / den;
+        g = l + ((g - l) * l + h) / den;
+        b = l + ((b - l) * l + h) / den;
+      } else {
+        r = l; g = l; b = l;
+      }
     }
+    if (mxv > 255) {
+      int den = mxv - l;
+      if (den > 0) {
+        int h = den / 2;
+        r = l + ((r - l) * (255 - l) + h) / den;
+        g = l + ((g - l) * (255 - l) + h) / den;
+        b = l + ((b - l) * (255 - l) + h) / den;
+      } else {
+        r = l; g = l; b = l;
+      }
+    }
+    r = clamp(r, 0, 255);
+    g = clamp(g, 0, 255);
+    b = clamp(b, 0, 255);
   }
-  int4 avg = (acc + cnt / 2) / max(1, cnt);
-  dst[y * p.w + x] = uchar4(clamp(avg, int4(0), int4(255)));
+  pixels[gid] = uchar4(uchar(r), uchar(g), uchar(b), px.w);
 }
 
 // 9. Geometric Distorts (Exact 255-Fixed-Point Bilinear Sampler)

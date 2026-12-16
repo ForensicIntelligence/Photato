@@ -28,6 +28,17 @@ enum PixelCommandEngine {
       try a.validate()
       let i = try index(id)
       var s = try raster(i)
+      if case .invert = a,
+        d.colorMode == .rgb, d.inkMode == nil, d.restrictedMode == nil,
+        d.selection == nil, d.selectionMask == nil,
+        s.depth == .u8,
+        MetalComputeEngine.shouldUseGPU(pixelCount: s.width * s.height) {
+        let invLUT: [UInt8] = (0..<256).map { UInt8(255 - $0) }
+        if let gpu = MetalComputeEngine.shared.applyLUTRGB8(s, rLUT: invLUT, gLUT: invLUT, bLUT: invLUT) {
+          d.layers[i].content = .raster(gpu)
+          return
+        }
+      }
       if PhotoshopCalibrationRuntime.isCalibrated,
         d.colorMode == .rgb, d.inkMode == nil, d.restrictedMode == nil,
         let calibrated = try PhotoshopCalibratedEngine.applyCalibratedAdjustment(a, to: s) {

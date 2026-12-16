@@ -545,7 +545,7 @@ public struct PreparedEdit: Sendable {
     if case .painting(let edit) = recordingCommand { return edit.session };return nil
   }
   let original: CraftDocument
-  let result: CraftDocument
+  public let result: CraftDocument
   public let label: String
   let recordingCommand: Command?
   // Only the core's validated retained-stroke owner can produce this result.
@@ -603,7 +603,11 @@ public struct EditorSession: Sendable {
   public private(set) var redoStack: [HistoryEntry] = []
   private var coalescing = false
   private var coalescingHasChanges = false
-  public static let defaultHistoryByteLimit = 256 * 1024 * 1024
+  public static let defaultHistoryByteLimit: Int = {
+    let mem = Int(clamping: ProcessInfo.processInfo.physicalMemory)
+    let budget = mem / 8
+    return min(4 * 1024 * 1024 * 1024, max(1024 * 1024 * 1024, budget))
+  }()
   public static let defaultHistoryDiskByteLimit = 4 * 1024 * 1024 * 1024
   public let historyByteLimit: Int
   public let historyDiskByteLimit: Int

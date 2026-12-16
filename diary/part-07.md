@@ -1,27 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
 
-## 8 October 2026
-
-### Retouching, painting and rendering
-
-Work continued on Hue/Saturation behavior, Threshold and Posterize. Clone Stamp gained source slots, cross-document and mask sampling, alignment and transform controls. Regional rendering and immutable preview caching supported these interactions. Expanding cropped paint targets required careful preservation of existing pixels and mask coordinates. Healing Brush, Spot Healing, patch completion, Dodge, Burn, Sponge, Blur, Sharpen, Smudge, Magic Wand and Paint Bucket were then implemented or expanded through the shared native engine. These are recorded modules with their own limits, not a declaration that every Photoshop variant of those tools is complete. [Adjustment corrections](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-025), [Clone Stamp](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-027), [regional rendering](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-028), [healing](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-030), [toning and focus tools](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-032), [wand and bucket](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-034)
-
-### Patterns and gradients
-
-A persistent pattern library and PAT interchange led to editable Pattern Fill layers and embedded PSD patterns. Profiling then guided CPU rendering improvements. Gradient work introduced retained stops, multiple shapes and interpolation modes, editable Gradient Fill, live and Classic Gradient tools, preset libraries, Gradient Map, and Stripes. Storage, clipboard, previews, history and PSD interchange were extended alongside the features. [Patterns](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-035), [Pattern Fill](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-036), [rendering optimization](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-037), [gradient foundation](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-038), [Gradient Fill](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-039), [tools and presets](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-040), [Gradient Map](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-042), [Stripes](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-043)
-
-Several subsequent milestones were research and correction rather than new tools. Photoshop-saved references were used to investigate RGB16 transparency, Smooth interpolation, neighboring stops, color conversion, stop limits, tone coordinates and Classic arithmetic. Some candidates matched bounded reference sets; remaining mismatches and unsupported Smooth behavior stayed open. This sequence is particularly important to the record: a failed hypothesis or an unresolved numerical difference must remain visible. [RGB16 transparency correction](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-045), [Smooth investigation](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-046), [stop preservation](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-048), [tone coordinates](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-050), [Classic candidate](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-052)
-
-### Recording the work and matching menus
-
-A dedicated documentation audit introduced stable milestone identifiers, the oldest-first index, explicit retrospective corrections, preservation rules and a hashed evidence inventory. It identified overwritten early logs and refused to manufacture missing timestamps or commits. [First development-history audit](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-044)
-
-Layer alignment and distribution were investigated against Photoshop and then connected to native controls. Menu alignment and factory shortcut evidence were treated separately: the default bindings were corrected from the installed factory preset, including primary and alternate shortcuts. Layer via Copy/Cut and merging/flattening followed. The requested pause was taken at version 0.2.0, with the version change distinguished from fresh application test evidence. [Layer layout](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-053), [menu alignment](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-055), [factory shortcuts](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-056), [Copy/Cut](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-057), [merging](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-058), [version and pause](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-059)
-
-### Native workspace organization
-
-After resumption under the then-current UI-first priorities, work addressed workspace visibility, native document windows, tab dragging, the shared application frame, floating canvases, zoom entry, compact layouts, saved workspaces and editable panel groups. These were prerequisites for a usable native editor rather than evidence of complete Photoshop tool coverage. [Resumed priorities](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-060), [document windows](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-061), [shared frame](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-063), [saved workspaces](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-066), [dock groups](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-067)
-
 ## 9 October 2026
 
 ### Panels and layer interactions
@@ -1247,5 +1225,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-15 | 1085 | [Track #4 Live End-to-End `/v1` & Adobe Photoshop API v2 Validation: Detached-Worker `X-Photato-Engine-Mode` Propagation, RGB PSD Live-Layer Export Fix, 353 `/v1` Commands, Strict-CSP Web Studios, and Zero-Mock Loopback HTTP Qualification](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1085) |
 | 2026-12-15 | 1086 | [Metal GPU Compute Engine (19 MSL Shaders), Parallel Tile-Direct `Surface`, Zero-Copy Compositing, Parallel Layer Styles & Preview Coalescing — 40× to 114× 6 MP Speedups at Zero Parity Regression](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1086) |
 | 2026-12-15 | 1087 | [OpenUncensored & Custom OpenAI-Compatible AI Provider Integration + Selection-Masked Cloud Generative Fill Alongside OpenRouter](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1087) |
+| 2026-12-15 | 1088 | [Live End-to-End Performance Optimization: Eliminating Double History Disk Spills, Zero-Copy Post-GPU Fast Paths, 20-Shader Metal GPU (Photo Filter, Invert & 2-Pass Mosaic) — 12–0 Sweep Over Photoshop 2026 (`3.29×` Faster Overall)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1088) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

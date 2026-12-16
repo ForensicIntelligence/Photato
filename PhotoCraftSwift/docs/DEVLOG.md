@@ -1445,7 +1445,14 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1085 | 2026-12-15 | [Track #4 Live End-to-End `/v1` & Adobe Photoshop API v2 Validation: Detached-Worker `X-Photato-Engine-Mode` Propagation, RGB PSD Live-Layer Export Fix, 353 `/v1` Commands, Strict-CSP Web Studios, and Zero-Mock Loopback HTTP Qualification](#dev-step-1085) |
 | 1086 | 2026-12-15 | [Metal GPU Compute Engine (19 MSL Shaders), Parallel Tile-Direct `Surface`, Zero-Copy Compositing, Parallel Layer Styles & Preview Coalescing — 40× to 114× 6 MP Speedups at Zero Parity Regression](#dev-step-1086) |
 | 1087 | 2026-12-15 | [OpenUncensored & Custom OpenAI-Compatible AI Provider Integration + Selection-Masked Cloud Generative Fill Alongside OpenRouter](#dev-step-1087) |
+| 1088 | 2026-12-15 | [Live End-to-End Performance Optimization: Eliminating Double History Disk Spills, Zero-Copy Post-GPU Fast Paths, 20-Shader Metal GPU (Photo Filter, Invert & 2-Pass Mosaic) — 12–0 Sweep Over Photoshop 2026 (`3.29×` Faster Overall)](#dev-step-1088) |
 <!-- history-index:end -->
+
+<a id="dev-step-1088"></a>
+
+## 2026-12-15 — Step 1088 — Live End-to-End Performance Optimization: Eliminating Double History Disk Spills, Zero-Copy Post-GPU Fast Paths, 20-Shader Metal GPU (Photo Filter, Invert & 2-Pass Mosaic) — 12–0 Sweep Over Photoshop 2026 (`3.29×` Faster Overall)
+
+Eliminated live end-to-end desktop and `/v1` automation bottlenecks in `AutomationLayerMerge.swift` (removed redundant `candidate.executePrepared(prepared)` double-commit before `checkLimits(prepared.result)`; immediate `store.render(startWorkerImmediately: true)`), `Engine.swift` (dynamic RAM-scaled `defaultHistoryByteLimit = min(4 GiB, max(1 GiB, physicalMemory / 8))`, exposed `PreparedEdit.result`), `HistoryScratch.swift` (`chunkBytes = 4 MiB`), `AutomationHTTP.swift` (`tcpOptions.noDelay = true`), `DistortionEngine.swift` & `ClassicDetailEngine.swift` (O(1) zero-copy fast paths when unselected/unlocked), `PixelCommandEngine.swift` (Metal GPU LUT `Invert`), `MetalComputeEngine.swift` & `PhotoshopCalibratedEngine.swift` (20th embedded MSL shader `photo_filter_rgb8` + 2-pass `mosaic_avg_u8`/`mosaic_fill_u8`), and `Surface.swift` (`unsafeUninitializedCapacity` tile build + `rgba8WordFast`). Live 12-operation simultaneous race (`2400 × 1600`, 3.84 MP) swept Adobe Photoshop 2026 (`27.2.0`) **12 – 0** (`0.97 s` vs `3.18 s`, `3.29×` faster overall, `0` slower ops, `99.82%–100.00% <= 1`). Verified 56/56 targeted Release tests + full History/Automation/RasterFilter/Distortion/ClassicDetail suites (`0` failures). Universal Build 1088 (`99.63 MiB`) signed and verified on `arm64` and `x86_64`. [Qualification](SOURCE_PUBLICATION_1088.md)
 
 <a id="dev-step-1087"></a>
 

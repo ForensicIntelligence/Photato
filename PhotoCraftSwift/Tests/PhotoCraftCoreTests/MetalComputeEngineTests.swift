@@ -165,6 +165,17 @@ final class MetalComputeEngineTests: XCTestCase {
     // Vibrance
     let (vibCpu, vibGpu) = runGPUAndCPU { PhotoshopCalibratedEngine.vibrance(u8, vibrance: 65, saturation: 18) }
     XCTAssertLessThanOrEqual(maxChannelErrorU8(vibCpu, vibGpu), 1, "Vibrance RGB8 GPU vs CPU within 1/255")
+
+    // Photo Filter (Warming 85, Preserve Luminosity ON & OFF)
+    var pf = ClassicAdjustment(.photoFilter)
+    pf.color = Pixel(236.0 / 255.0, 138.0 / 255.0, 0.0, 1.0)
+    pf.density = 50
+    pf.preserveLuminosity = true
+    let (pfCpu, pfGpu) = try runGPUAndCPU { try PhotoshopCalibratedEngine.photoFilter(u8, pf) }
+    XCTAssertLessThanOrEqual(maxChannelErrorU8(pfCpu, pfGpu), 1, "Photo Filter (preserve) RGB8 GPU vs CPU within 1/255")
+    pf.preserveLuminosity = false
+    let (pfNoCpu, pfNoGpu) = try runGPUAndCPU { try PhotoshopCalibratedEngine.photoFilter(u8, pf) }
+    XCTAssertLessThanOrEqual(maxChannelErrorU8(pfNoCpu, pfNoGpu), 1, "Photo Filter (no preserve) RGB8 GPU vs CPU within 1/255")
   }
 
   func testGaussianUnsharpHighPassKernelsBitExact() throws {

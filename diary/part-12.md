@@ -1,16 +1,4 @@
-[Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-11.md)
-
-## December 7, 2026 · Faster RGB Exposure previews
-
-On the 1,200 × 1,200 Apple Silicon test, RGB16 Exposure composition dropped from 236 ms to 16 ms. Apple Silicon and Rosetta produced the same samples as the sequential renderer and matched 18 saved Photoshop controls. All 39 selected Apple Silicon tests passed. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-7-2026--speed-up-editable-exposure-previews)
-
-## December 7, 2026 · Regression triage and Shape Blur
-
-Of 75 previously failing Apple Silicon cases, 53 passed in a focused rerun, 21 failed and one model-dependent test skipped. The full working-copy run recorded 6,549 passes, 22 failures and 16 skips. The one newly failing case passed three isolated reruns. The working copy includes source and test changes after build 1016. Shape Blur’s two triangle failures trace to one edge cell. Its extra weight changes all 73 affected RGB32 samples. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-7-2026--reproduce-build-1016-regressions-and-isolate-shape-blur-coverage)
-
-## December 6, 2026 · Masked Exposure and transparency
-
-Normal Exposure now combines the layer mask and opacity before adjusting the image. It also preserves the alpha of transparent layers beneath it. Destructive Exposure rounds after applying the selection’s byte ratio. All tested RGB8 pixels matched Photoshop, and at least 99.95% of RGB16 pixels matched in each of the three comparison groups. Every alpha sample matched in the transparent PSD and PSB tests. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-6-2026--combine-exposure-masks-and-layer-opacity-on-the-rgb-working-grid)
+[Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-13.md) · [Next page](part-11.md)
 
 ## December 6, 2026 · Exposure in RGB8 and RGB16
 
@@ -119,6 +107,10 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 ## December 3, 2026 beta follow-up
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md)
+
+## 2026-12-15 — Step 1088 — Live End-to-End Performance Optimization: Eliminating Double History Disk Spills, Zero-Copy Post-GPU Fast Paths, 20-Shader Metal GPU (Photo Filter, Invert & 2-Pass Mosaic) — 12–0 Sweep Over Photoshop 2026 (`3.29×` Faster Overall)
+
+Eliminated Photato's live desktop and `/v1` automation bottlenecks—removing redundant double `executePrepared` history disk spills, scaling `EditorSession.defaultHistoryByteLimit` dynamically to host RAM (`1–4 GiB`), upgrading `HistoryScratchStore` I/O chunks to `4 MiB`, adding zero-copy O(1) fast paths to `DistortionEngine` & `ClassicDetailEngine`, expanding `MetalComputeEngine` to **20 embedded MSL shaders** (adding `photo_filter_rgb8` + 2-pass `mosaic_avg_u8`/`mosaic_fill_u8`), accelerating `Invert` via Metal GPU LUT, optimizing `Surface` RGBA8 parallel pack/unpack (`unsafeUninitializedCapacity`), and enabling `TCP_NODELAY` on localhost HTTP—while retaining **410 / 417 (`98.3%` raw / `410 / 415 = 98.8%` deterministic; `373 / 417` bit-exact)** live PS `27.2.0` parity. Live 12-operation simultaneous race (`2400 × 1600`, 3.84 MP) swept Adobe Photoshop 2026 (`27.2.0`) **12 – 0** (`0.97 s` vs `3.18 s`, `3.29×` faster overall, `0` ops slower, `99.82%–100.00% <= 1`). Verified **56 / 56** targeted Release tests plus full History, Automation, RasterFilter, Distortion & ClassicDetail suites (`0` failures; 6,704 total tests). Universal Build 1088 (`arm64` + `x86_64`, `99.63 MiB`) passed strict signing and offscreen launches on both architectures. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1088) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1088.md)
 
 ## 2026-12-15 — Step 1087 — OpenUncensored & Custom OpenAI-Compatible AI Provider Integration + Selection-Masked Cloud Generative Fill Alongside OpenRouter
 
@@ -564,4 +556,28 @@ Added all 16 pending `Window > Arrange` commands: deterministic tiling and casca
 
 Added 15 pending View and Proofing commands: all 9 `Pixel Aspect Ratio` presets + Custom/Delete/Reset + `Pixel Aspect Ratio Correction`, `32-bit Preview Options…`, `Pattern Preview`, `Pixel Art Preview`, and linear-sRGB Viénot-Brettel `Protanopia` & `Deuteranopia` color-blindness soft proofing across contiguous and paged documents, plus 3 view APIs. Verified in `Wave23ImagingTests` and `Wave23WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1024) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
 
-[Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-11.md)
+## 2026-12-09 — Step 1023 — Implement View Extras, Show overlays, Snap To targets, and document Slices
+
+Added 23 pending View overlay, snapping, and slicing commands: `View > Extras` (`Cmd+H`), all `View > Show` overlays & `Show Extras Options…`, all `View > Snap To` targets, `Layer > New Layer Based Slice`, `View > Lock Slices`, and `View > Clear Slices`, plus `view.overlays`, `view.snapTo`, and `slices.manage` APIs. Verified in `Wave23WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1023) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
+
+## 2026-12-09 — Step 1022 — Implement Transform Again, Warp Splits, Combine Shapes, and Convert Selection to Shape
+
+Added 11 pending Transform and Shape commands: `Edit > Transform > Again` (`Shift+Cmd+T`), Warp split commands (`Split Warp Horizontally / Vertically / Crosswise`, `Remove Warp Split`), all 5 `Layer > Combine Shapes` boolean/merge operations, and `Select > Convert to Shape`, plus `shapes.combine` and `selection.convertToShape` APIs. Verified with Undo/Redo in `Wave1CoreTests` and `Wave1WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1022) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
+
+## 2026-12-09 — Step 1021 — Implement Layer Matting, Image Trap, Edit Fade, Brightness/Contrast, and Layer Effect flattening
+
+Added 10 pending Layer, Image, Edit, and Script commands: `Layer > Matting` (`Remove Black Matte`, `Remove White Matte`, `Defringe…`, `Color Decontaminate…`), `Image > Trap…`, `Edit > Fade…` (`Shift+Cmd+F`), destructive & non-destructive `Brightness/Contrast…`, `File > Scripts > Flatten All Layer Effects`, and `Layer > Layer Style > Create Layer`, plus 6 Photato `/v1` APIs. Verified with Undo/Redo in `Wave1CoreTests`, `Wave1ImagingTests`, and `Wave1WorkflowTests`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1021) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1033.md)
+
+## 2026-12-08 — Step 1020 — Implement 17 Layer, Style, Edit, Selection, and View commands
+
+Added 17 pending Photoshop 2026 commands across the shared Swift engine, native menus, and Photato `/v1` Automation API: Delete Hidden Layers, Rasterize All Layers, Flatten All Masks, Hide/Show All Effects, Scale Effects, Toggle Last State (`Alt+Cmd+Z` / `F1`), Edit > Purge (`Undo`, `Clipboard`, `Histories`, `Video Cache`, `All`), Select > Grow and Select > Similar (across RGB8/RGB16/RGB32), and View commands (`200%`, `Fit Layer(s) on Screen`, `Print Size`, and non-destructive `Flip Horizontal` with mirrored pointer mapping). Reconciled 6 already-bound menu commands in the command ledger, moving 23 commands out of pending (494 partial, 163 pending of 657).
+
+The complete optimized Apple Silicon regression accounted for all 6,601 cases: **6,585 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions. The Universal build 1020 archive (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict signature verification and offscreen workspace launches on Apple Silicon and under Rosetta. Build 1020 is published on both `development` and `main`. Estimated Photoshop 2026 desktop workflow parity is 57%. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1020) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1020.md)
+
+## 2026-12-07 — Step 1019 — Repair Shape Blur, Lighting Effects, and PhotoCraft imports
+
+Shape Blur now matches the saved Photoshop triangle samples in RGB8 and RGB32. Lighting Effects preserves the two-pixel edge around a translated PhotoCraft Smart Object. Imported Angle gradients, adjustments, uncached Smart Objects, uncached PhotoCraft text (all 324,000 sample words across RGB8, RGB16, and RGB32), and all 357 uncached PhotoCraft Smart Filter programs (274,176 words) match their frozen source expectations bit for bit without modifying any fixture bytes or changing native Photoshop 2026 rendering. Historical Source13 paged composition parity also matches all 24 frozen stacks alongside current dense-versus-paged equality, and Clone Stamp and Focus match the historical Apple Silicon stroke references for encoded RGB32 surfaces.
+
+The final complete optimized Apple Silicon regression accounted for all 6,590 cases: **6,574 passed, 0 failed, and 16 skipped**, with 0 missing and 0 interruptions — resolving all 14 failures from build 1018 as well as the Workflow Guide menu-coordinate test. The Universal build 1019 archive (`arm64` + `x86_64`, macOS 14.0 minimum) passed strict signature verification and offscreen workspace launches on Apple Silicon and under Rosetta. Build 1019 is published on both `development` and `main`. Estimated Photoshop 2026 desktop workflow parity remains 55%. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1019) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1019.md)
+
+[Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-13.md) · [Next page](part-11.md)

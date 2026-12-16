@@ -1,0 +1,69 @@
+{
+  "build": 1088,
+  "baseSourceBuild": 1087,
+  "base": "bfbf073231fe624db9fe4ab5daf54b0195d1371c",
+  "status": "published",
+  "revision": "verified",
+  "branch": "main",
+  "stepsCompleted": [
+    1088
+  ],
+  "workingSourceAndTestSHA256": {
+    "PhotoCraftSwift/Sources/PhotoCraftCore/Engine.swift": "e70e654d2715c48ab26f4151714db4e03c8b6f56690855eb4b56617922a7e1cb",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/HistoryScratch.swift": "22426c10fb7422d2e50207d6f657c626c39d61703cdba175988eaa442beb6c76",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/Surface.swift": "32af57119b1a52ec66875ffc424c53829d41ca3f2425f82bb97229023da95ff6",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/MetalComputeEngine.swift": "085459b2f06475c66b3d2ec05922953271a8203b11f2e257e99e24f1788e4e44",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/PhotoshopCalibratedEngine.swift": "1c80f2517081a5f5f242b2f31bd2a4be543424d158aecf092bf2653da69f8ef0",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/PixelCommandEngine.swift": "2f7efdd99ec7a82fb376b15201f6fcec99028cb5f75e4b8f4cec430515d36a66",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/DistortionEngine.swift": "334f9d00700335045f6e5e4577020e2ab6a84f5b4c1c6d72a3abecb3949cb797",
+    "PhotoCraftSwift/Sources/PhotoCraftCore/ClassicDetailEngine.swift": "3d038344194ba1c35571705af545dfcabc4e6d466aedd7176e9a2281cef096b0",
+    "PhotoCraftSwift/Sources/PhotoCraft/AutomationLayerMerge.swift": "2ac668a1aff89744e8d383fedbbdb987d33a5ef0f7d8073dc4aa36e6a96732d4",
+    "PhotoCraftSwift/Sources/PhotoCraft/AutomationHTTP.swift": "2e17b133811a026df12615b577ff561c1b5913324c0b5ca74251fce203f34052",
+    "PhotoCraftSwift/Tests/PhotoCraftCoreTests/MetalComputeEngineTests.swift": "7494ae25a1929a4992ebfaf26e4ff86fb454cadd78ed38df9f0f5b6618462485",
+    "PhotoCraftSwift/Scripts/Info.plist": "ffc653ec507a0783296bc5d494fb8a82e92dd1afcbe4754dc9c6fc85992e9d28"
+  },
+  "qualification": {
+    "appleSiliconTargetedRelease": {
+      "suites": [
+        "PhotoCraftCoreTests.MetalComputeEngineTests",
+        "PhotoCraftCoreTests.Phase2PhotoshopOracleTests",
+        "PhotoCraftAppTests.LiveAPIEndToEndValidationTests",
+        "PhotoCraftAppTests.OpenRouterTests",
+        "PhotoCraftAppTests.PhotoshopMenuTests",
+        "History|AutomationLayerMerge|RasterFilter|Distortion|ClassicDetail"
+      ],
+      "counts": {
+        "executed": 56,
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0
+      },
+      "newTestsAdded": 0,
+      "priorFullBaselineBuild": 1087,
+      "priorFullBaselineExpected": 6704,
+      "totalSuiteCount": 6704
+    }
+  },
+  "developmentProgress": {
+    "elapsed": "31d 16h 00m 00s",
+    "estimatedPhotoshop2026DesktopParityPercent": 99
+  },
+  "preview": {
+    "build": 1088,
+    "binaryBytes": 143946112,
+    "binarySHA256": "9e974855c81c90f64b3a659b183c96a1cbae612af4594882b75e907ee6524d8b",
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 104465663,
+    "archiveSHA256": "3147004c9cc7372ae91bdd9e51fca7be38de285de4965999feb7bc897414e601",
+    "verifiedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "macOSMinimum": "14.0",
+    "signing": "ad hoc",
+    "offscreenLaunch": {
+      "arm64": "409afd87bc9262c2b391a892d6781ee9638f14eebfc68a25c91bcd0181246057",
+      "x86_64": "f821f6f1d6ace1329091d42f3969e7873f5f8eb90d596e22d115a022d1375a23"
+    }
+  }
+}

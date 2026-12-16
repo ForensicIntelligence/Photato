@@ -158,7 +158,9 @@ struct AutomationResponse: Sendable {
     throws
   {
     stop()
-    let parameters = NWParameters.tcp
+    let tcpOptions = NWProtocolTCP.Options()
+    tcpOptions.noDelay = true
+    let parameters = NWParameters(tls: nil, tcp: tcpOptions)
     parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
     let listener = try NWListener(using: parameters)
     self.listener = listener
