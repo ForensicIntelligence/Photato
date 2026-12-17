@@ -1,17 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-13.md) · [Next page](part-11.md)
 
-## December 6, 2026 · Exposure in RGB8 and RGB16
-
-The original RGB16 Exposure files now match Photoshop’s merged samples in PSD and PSB on Apple Silicon and under Rosetta. Across the broader tests, all 6,656 RGB8 pixels matched. More than 99.87% of the tested RGB16 pixels matched at full adjustment opacity on each architecture. Photato now reopens editable Exposure with the tested RGB profiles and blends normal opacity over opaque pixels on the same working grid. The reduced-opacity files matched every RGB8 pixel and 99.95% of RGB16 pixels. Partial masks still differed in that run. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-6-2026--measure-and-implement-integer-exposure)
-
-## December 6, 2026 · HDR Exposure and native test startup
-
-Exposure now preserves negative RGB32 samples. The merged PSD and PSB samples all matched the saved Photoshop reference on Apple Silicon. Rosetta differed by one ULP in 94 of 27,648 samples against the same reference. The RGB16 comparison still failed in that run. The three workflows that crashed in the previous regression passed after Photato's document controller was installed at XCTest startup. The full Apple Silicon run passed 6,492 cases, failed 76 and skipped 15, with no crashes or new failures. The public build is still 1015. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-6-2026--start-native-tests-before-appkit-takes-the-controller-and-preserve-signed-exposure)
-
-## December 4–6, 2026 · Zoom stops and the Grayscale working profile
-
-Photato uses the zoom stops measured on a 3000 × 2000 Photoshop document, through 12,800%. Dot Gain 20% is now a named profile in both job interfaces for new Grayscale documents and supported exports. The optimized checks passed on Apple Silicon and under Rosetta. The full Apple Silicon regression recorded 77 failures, down from 102. The release remains at build 1015. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--match-the-observed-zoom-stops-and-expose-dot-gain-20)
-
 ## December 4, 2026 · Flatten CMYK and Lab layers
 
 Eligible 8- and 16-bit CMYK and Lab stacks now flatten their numerical channels over paper. Native tests matched 16 independently saved Photoshop references, including partly transparent layers. The merged PSD and PSB images retained the same values. The native editor, authenticated API and both Actions job routes passed, with 106 focused tests passing on each architecture. The candidate is local while release testing continues. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--flatten-native-cmyk-and-lab-layers)
@@ -107,6 +95,10 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 ## December 3, 2026 beta follow-up
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md)
+
+## 2026-12-17 — Step 1089 — Final 5 Holdouts Deep Calibration (Color Halftone 2× Scale Fix, Oil Paint 99.46% Whole / 98.80% Aff, Smart Blur High Diffusion), Zero-Copy Calibrated Compositor, Stylized Splash & About UI, and Russet v0.2.0 Parity Mirror
+
+Audited all **5 remaining `< 99.0%` affected deterministic live Photoshop `27.2.0` holdouts** (mirroring every calibration identically into the pure-Rust port **Russet `v0.2.0`**), added a zero-copy fast path for full-canvas raster layers in `PhotoshopCalibratedRenderer.swift`, and shipped Photato's stylized Photato Man launch splash screen and Photoshop-style About card (`Application.swift`, `ProjectInfo.swift`, `Assets/PhotatoSplashArtwork.jpg`): fixed a `2×` lattice scale bug in `Color Halftone` (`s = maxR * sqrt(2)`, `half = maxR`, Chebyshev border cell rule, non-cardinal `+0.001°` angle tie-break, lifting `color_halftone_r4_rgb8` to `94.23%` channel-exact / `99.32%` channel `<= 1`, `MaxErr = 7`, verified at both `Rds = 4` and `Rds = 8`), refined `Oil Paint` to direct float division (`99.463%` whole / `98.796%` aff / `99.829% <= 1`, `22` bad px out of `4,096`), implemented 2D edge-gated anisotropic heat diffusion with `1..W-2` Neumann border copy for `Smart Blur` Medium/High (`smart_blur_r3_t25_rgb8` `50.05% -> 56.49%` exact, `78.08% -> 90.97% <= 1`, `MAE 0.998 -> 0.688`), and exhaustively confirmed existing `lsBox2Alt15` / `lsBox2MixedRaw15` remain global optima (`100.000% <= 1` 15-bit step) on RGB16 Drop Shadow and Satin. Combined live PS `27.2.0` parity across **417 captures (Waves 1–13)** remains **410 / 417 (`98.3%` raw / `410 / 415 = 98.8%` deterministic; `373 / 417` bit-exact; `411 / 417` `<= 1` step)**. Verified **61 / 61** targeted Release tests (`0` failures, `0` crashes; 6,704 total tests). Universal Build 1089 (`arm64` + `x86_64`, `99.97 MiB`) passed strict signing and offscreen launches on both architectures. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1089) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1089.md)
 
 ## 2026-12-15 — Step 1088 — Live End-to-End Performance Optimization: Eliminating Double History Disk Spills, Zero-Copy Post-GPU Fast Paths, 20-Shader Metal GPU (Photo Filter, Invert & 2-Pass Mosaic) — 12–0 Sweep Over Photoshop 2026 (`3.29×` Faster Overall)
 

@@ -407,8 +407,8 @@ extension PhotoshopCalibratedEngine {
     let w = surface.width, h = surface.height
     guard w > 0, h > 0 else { return surface }
     let maxR = max(4, min(127, Int(maxRadius.rounded())))
-    let s = 2.0 * Double(maxR) * 2.0.squareRoot()
-    let half = 2 * maxR
+    let s = Double(maxR) * 2.0.squareRoot()
+    let half = maxR
     let halfCell = s * 0.5
 
     func circleAreaInSquare(_ r: Double) -> Double {
@@ -497,7 +497,9 @@ extension PhotoshopCalibratedEngine {
     for ch in 0..<3 {
       let src = planes[ch]
       let ang = ch < angles.count ? angles[ch] : defaultAngles[ch]
-      let rad = ang * Double.pi / 180.0
+      // Non-cardinal angle epsilon (+0.001 deg) matches PS 27.2.0 trig rounding at half-integer lattice snaps (e.g. 162 deg u=2,v=5).
+      let isCardinal = abs(ang.truncatingRemainder(dividingBy: 45.0)) < 1e-9
+      let rad = (isCardinal ? ang : ang + 0.001) * Double.pi / 180.0
       let ca = cos(rad), sa = sin(rad)
       var out = [Int](repeating: 255, count: w * h)
 
@@ -518,7 +520,7 @@ extension PhotoshopCalibratedEngine {
           let cy = cy0 + ((Double(u) * sa + Double(v) * ca) * s).rounded()
           let dxBox = max(0.0, max(-cx, cx - Double(w - 1)))
           let dyBox = max(0.0, max(-cy, cy - Double(h - 1)))
-          if dxBox + dyBox > Double(half) { continue }
+          if max(dxBox, dyBox) > Double(half) { continue }
 
           let ix0 = max(0, Int(cx + 0.5) - half)
           let ix1 = min(w, Int(cx + 0.5) + half)
@@ -1517,11 +1519,10 @@ extension PhotoshopCalibratedEngine {
           }
         }
 
-        let invW = 1.0 / wsum
-        outR[i0] = ar * invW
-        outG[i0] = ag * invW
-        outB[i0] = ab * invW
-        if s.lighting { bristle[i0] = bAcc * invW - 0.5 }
+        outR[i0] = ar / wsum
+        outG[i0] = ag / wsum
+        outB[i0] = ab / wsum
+        if s.lighting { bristle[i0] = bAcc / wsum - 0.5 }
       }
     }
 

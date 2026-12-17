@@ -1435,11 +1435,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1088 -->
+<!-- current-status-step:1089 -->
 
-Build 1088 is published on `main` and `development` with **56 / 56 targeted Release tests verified** plus the full History, Automation, RasterFilter, Distortion & ClassicDetail Release suites (**0 failures, 0 crashes; 6,704 total tests**) and a verified Universal (`arm64` + `x86_64`, `99.63 MiB`) preview archive. Eliminates double history disk spills, scales resident history dynamically to host RAM (`1–4 GiB`), adds O(1) zero-copy post-GPU fast paths to `DistortionEngine` & `ClassicDetailEngine`, expands Metal GPU to **20 shaders** (`photo_filter_rgb8`, 2-pass `Mosaic`, Metal `Invert`), optimizes `Surface` tile pack/unpack, and enables `TCP_NODELAY`—sweeping Adobe Photoshop 2026 (`27.2.0`) **12 – 0** (`0.97 s` vs `3.18 s`, **`3.29×` faster overall**, `0` ops slower) while retaining **410 / 417 (`98.3%` raw / `410 / 415 = 98.8%` deterministic)** live PS `27.2.0` parity.
+Build 1089 is published on `main` and `development` with **61 / 61 targeted Release tests verified** (**0 failures, 0 crashes; 6,704 total tests**) and a verified Universal (`arm64` + `x86_64`, `99.97 MiB`) preview archive. Closes the `2×` lattice scale bug in `Color Halftone` (`94.23%` channel-exact / `99.32%` channel `<= 1`, verified at `Rds = 4` and `Rds = 8`), refines `Oil Paint` to direct float division (`99.463%` whole / `98.796%` affected), upgrades `Smart Blur` Medium/High to 2D edge-gated anisotropic heat diffusion (`90.97% <= 1`, `MAE 0.688`), confirms global optima (`100.000% <= 1` 15-bit step) on RGB16 Drop Shadow & Satin, mirrors every calibration identically into pure-Rust **Russet `v0.2.0`**, adds a zero-copy calibrated compositor fast path, and ships the stylized Photato Man splash screen and About card while retaining **410 / 417 (`98.3%` raw / `410 / 415 = 98.8%` deterministic)** live PS `27.2.0` parity.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1088) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1088.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1089) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1089.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project

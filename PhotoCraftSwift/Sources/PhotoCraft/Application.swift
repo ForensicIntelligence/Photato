@@ -40,6 +40,8 @@ import SwiftUI
   let projectLinks = ProjectLinks.bundled()
   let updates: PhotatoUpdates
   private var projectInfoWindow: NSWindowController?
+  private var splashWindow: PhotatoSplashCardWindow?
+  private var splashDismissTask: Task<Void, Never>?
   private var automationWindow: NSWindowController?
   var generatedResultsWindow:GeneratedResultsWindowController?
   var imageProcessorWindow: ImageProcessorWindow?
@@ -139,10 +141,19 @@ import SwiftUI
       snapshot()
       return
     }
+    let splashModel = showLaunchSplashIfAppropriate()
+    splashModel?.advance(to: 0.45, message: "Loading Photoshop 27.2.0 calibration tables…")
     controller.startIndexedRecovery()
+    splashModel?.advance(to: 0.72, message: "Preparing brushes, gradients & workspace…")
     if updates.automaticallyChecks { updates.check(manual: false) }
     NSApp.activate(ignoringOtherApps: true)
     if controller.workflowGuidePreferences.opensAtLaunch { setWorkflowGuideVisible(true, takesFocus: false) }
+    splashModel?.advance(to: 0.92, message: "Starting workspace & local API services…")
+    scheduleSplashAutoDismiss(model: splashModel)
+    if CommandLine.arguments.contains("--show-about") {
+      dismissLaunchSplash(animated: false)
+      about()
+    }
     Task { [weak self] in self?.showWelcomeTourIfNeeded() }
   }
   func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
@@ -796,17 +807,82 @@ import SwiftUI
       }
     }
   }
+  private var shouldSuppressSplash: Bool {
+    let env = ProcessInfo.processInfo.environment
+    if env["XCTestConfigurationFilePath"] != nil || env["PHOTATO_NO_SPLASH"] == "1" {
+      return true
+    }
+    let args = CommandLine.arguments
+    return args.contains("--no-splash") || args.contains("-NoSplash")
+  }
+
+  private func showLaunchSplashIfAppropriate() -> PhotatoSplashModel? {
+    guard !shouldSuppressSplash else { return nil }
+    let model = PhotatoSplashModel(installed: updates.installed)
+    let host = NSHostingController(
+      rootView: PhotatoSplashView(model: model) { [weak self] in
+        self?.dismissLaunchSplash(animated: true)
+      }
+    )
+    let window = PhotatoSplashCardWindow(contentViewController: host, level: .floating)
+    window.title = "Photato"
+    window.onDismiss = { [weak self] in self?.dismissLaunchSplash(animated: true) }
+    window.layoutIfNeeded()
+    window.center()
+    window.alphaValue = 1
+    window.orderFrontRegardless()
+    splashWindow = window
+    return model
+  }
+
+  private func scheduleSplashAutoDismiss(model: PhotatoSplashModel?) {
+    guard let model else { return }
+    splashDismissTask?.cancel()
+    splashDismissTask = Task { @MainActor [weak self] in
+      try? await Task.sleep(for: .milliseconds(450))
+      guard !Task.isCancelled else { return }
+      model.advance(to: 1.0, message: "Ready.")
+      try? await Task.sleep(for: .milliseconds(1050))
+      guard !Task.isCancelled else { return }
+      self?.dismissLaunchSplash(animated: true)
+    }
+  }
+
+  func dismissLaunchSplash(animated: Bool) {
+    splashDismissTask?.cancel()
+    splashDismissTask = nil
+    guard let window = splashWindow else { return }
+    splashWindow = nil
+    if animated {
+      NSAnimationContext.runAnimationGroup({ context in
+        context.duration = 0.22
+        window.animator().alphaValue = 0
+      }, completionHandler: {
+        Task { @MainActor in
+          window.orderOut(nil)
+        }
+      })
+    } else {
+      window.orderOut(nil)
+    }
+  }
+
   @objc func about() {
+    dismissLaunchSplash(animated: false)
     if projectInfoWindow == nil {
       let host = NSHostingController(
-        rootView: ProjectInfoView(links: projectLinks, updates: updates))
-      let window = PhotatoWindow(contentViewController: host)
+        rootView: ProjectInfoView(links: projectLinks, updates: updates) { [weak self] in
+          self?.projectInfoWindow?.close()
+        }
+      )
+      let window = PhotatoSplashCardWindow(contentViewController: host, level: .floating)
       window.title = "About Photato"
-      window.styleMask = [.titled, .closable]
-      window.isReleasedWhenClosed = false
+      window.onDismiss = { [weak self] in self?.projectInfoWindow?.close() }
+      window.layoutIfNeeded()
       window.center()
       projectInfoWindow = NSWindowController(window: window)
     }
+    projectInfoWindow?.window?.center()
     projectInfoWindow?.showWindow(nil)
     projectInfoWindow?.window?.makeKeyAndOrderFront(nil)
   }

@@ -1626,17 +1626,21 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
     XCTAssertEqual(rgb8(ae, 8, 8)[2], 255)
     XCTAssertEqual(rgb8(ae, 12, 8), [12, 21, 238])
 
-    // 4. Color Halftone (flat 128, maxRadius = 4, angles [108, 162, 90, 45])
+    // 4. Color Halftone (flat 128, calibrated 1× radius scale vs live PS 27.2.0 Rds=4 and Rds=8)
     let flat128 = try Surface(width: 64, height: 64, depth: .u8, fill: px8(128, 128, 128))
-    let ch = PhotoshopCalibratedEngine.colorHalftone(flat128, maxRadius: 4, angles: [108, 162, 90, 45])
-    // B(90°) dot centered at (8.5, 8.5): interior (8,8)=0, edge pixels [69, 135, 194, 237]
-    XCTAssertEqual(rgb8(ch, 8, 8)[2], 0)
-    XCTAssertEqual(rgb8(ch, 6, 5)[2], 69)
-    XCTAssertEqual(rgb8(ch, 8, 4)[2], 135)
-    XCTAssertEqual(rgb8(ch, 7, 4)[2], 194)
-    XCTAssertEqual(rgb8(ch, 5, 5)[2], 237)
-    // Center dot (31.5, 31.5) is black on all 3 channels
-    XCTAssertEqual(rgb8(ch, 31, 31), [0, 0, 0])
+    let ch8 = PhotoshopCalibratedEngine.colorHalftone(flat128, maxRadius: 8, angles: [108, 162, 90, 45])
+    // B(90°) dot at maxRadius = 8 centered at (8.5, 8.5): interior (8,8)=0, edge pixels [69, 135, 194, 237]
+    XCTAssertEqual(rgb8(ch8, 8, 8)[2], 0)
+    XCTAssertEqual(rgb8(ch8, 6, 5)[2], 69)
+    XCTAssertEqual(rgb8(ch8, 8, 4)[2], 135)
+    XCTAssertEqual(rgb8(ch8, 7, 4)[2], 194)
+    XCTAssertEqual(rgb8(ch8, 5, 5)[2], 237)
+    // Center dot (31.5, 31.5) is black on all 3 channels; maxRadius = 4 matches PS Rds=4 [210, 94]
+    XCTAssertEqual(rgb8(ch8, 31, 31), [0, 0, 0])
+    let ch4 = PhotoshopCalibratedEngine.colorHalftone(flat128, maxRadius: 4, angles: [108, 162, 90, 45])
+    XCTAssertEqual(rgb8(ch4, 31, 31), [0, 0, 0])
+    XCTAssertEqual(rgb8(ch4, 34, 32)[2], 210)
+    XCTAssertEqual(rgb8(ch4, 33, 33)[2], 94)
 
     // 5. Smart Blur preserves crisp high-contrast edge (100 -> 200) while smoothing gentle step (100 -> 115)
     var sbIn = try Surface(width: 32, height: 32, depth: .u8, fill: px8(100, 100, 100))
@@ -1655,7 +1659,7 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
 
     // 7. Live runtime routing through PixelateEngine, ClassicDetailEngine, ArtisticGalleryEngine
     try PhotoshopCalibrationRuntime.withMode(.photoshop2026Calibrated) {
-      var ps = PixelateSettings(kind: .colorHalftone); ps.maxRadius = 4; ps.angles = [108, 162, 90, 45]
+      var ps = PixelateSettings(kind: .colorHalftone); ps.maxRadius = 8; ps.angles = [108, 162, 90, 45]
       let chLive = try PixelateEngine.render(flat128, kind: .colorHalftone, settings: ps)
       XCTAssertEqual(rgb8(chLive, 8, 4)[2], 135)
 
@@ -2464,15 +2468,19 @@ final class Phase2PhotoshopOracleTests: XCTestCase {
       XCTAssertEqual(rgb8(opBox, 26, 24), [211, 77, 63])
       XCTAssertEqual(rgb8(opBox, 23, 24), [128, 128, 128])
 
-      // 3. Color Halftone flat 128 dot profile (angle 90) matches live PS 27.2.0 [135, 194, 69, 255, 237]
+      // 3. Color Halftone flat 128 dot profiles (angle 90) match live PS 27.2.0 at BOTH r=4 ([210, 94]) and r=8 ([135, 194, 69, 255, 237])
       let flat128 = try Surface(width: 32, height: 32, depth: .u8, fill: px8(128, 128, 128))
-      let htOut = PhotoshopCalibratedEngine.colorHalftone(flat128, maxRadius: 4, angles: [90, 90, 90])
-      // Center dot at (15.5, 15.5) -> quadrant offsets (4,0)=135, (4,1)=194, (3,2)=69, (4,2)=255, (3,3)=237
-      XCTAssertEqual(rgb8(htOut, 20, 16)[0], 135)
-      XCTAssertEqual(rgb8(htOut, 20, 17)[0], 194)
-      XCTAssertEqual(rgb8(htOut, 19, 18)[0], 69)
-      XCTAssertEqual(rgb8(htOut, 20, 18)[0], 255)
-      XCTAssertEqual(rgb8(htOut, 19, 19)[0], 237)
+      let htOut4 = PhotoshopCalibratedEngine.colorHalftone(flat128, maxRadius: 4, angles: [90, 90, 90])
+      // Center dot at (15.5, 15.5), r=4 -> quadrant offsets (2,0)=210, (1,1)=94
+      XCTAssertEqual(rgb8(htOut4, 18, 16)[0], 210)
+      XCTAssertEqual(rgb8(htOut4, 17, 17)[0], 94)
+      let htOut8 = PhotoshopCalibratedEngine.colorHalftone(flat128, maxRadius: 8, angles: [90, 90, 90])
+      // Center dot at (15.5, 15.5), r=8 -> quadrant offsets (4,0)=135, (4,1)=194, (3,2)=69, (4,2)=255, (3,3)=237
+      XCTAssertEqual(rgb8(htOut8, 20, 16)[0], 135)
+      XCTAssertEqual(rgb8(htOut8, 20, 17)[0], 194)
+      XCTAssertEqual(rgb8(htOut8, 19, 18)[0], 69)
+      XCTAssertEqual(rgb8(htOut8, 20, 18)[0], 255)
+      XCTAssertEqual(rgb8(htOut8, 19, 19)[0], 237)
     }
   }
 }

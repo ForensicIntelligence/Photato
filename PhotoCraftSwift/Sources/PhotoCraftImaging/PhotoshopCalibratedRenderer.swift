@@ -122,6 +122,20 @@ public enum PhotoshopCalibratedRenderer {
     }
 
     func renderSingle(_ layer: Layer, strippedStyle: Bool = false) throws -> Surface {
+      // Fast zero-copy path for ordinary full-canvas raster layers with no masks, transforms, or styles.
+      if case .raster(let s) = layer.content,
+        s.width == w, s.height == h, s.depth == depth,
+        layer.x == 0, layer.y == 0,
+        layer.mask == nil, layer.vectorMask == nil,
+        layer.coordinateTransform == .identity,
+        layer.sourceProjection == nil,
+        layer.smartObject == nil,
+        layer.smartFilters == nil,
+        layer.nativeMode == nil,
+        strippedStyle || layer.style == nil || layer.style?.enabled == false
+      {
+        return s
+      }
       if let calMask = try renderCalibratedPixelMask(layer) {
         var d = document
         var copy = layer
@@ -229,7 +243,8 @@ public enum PhotoshopCalibratedRenderer {
       return try renderLegacy(d)
     }
 
-    func compositeLayerList(_ list: [Layer], into target: inout Surface) throws {
+    func compositeLayerList(_ list: [Layer], into target: inout Surface, targetIsClear initialClear: Bool = false) throws {
+      var targetIsClear = initialClear
       var i = 0
       while i < list.count {
         let base = list[i]
@@ -248,12 +263,14 @@ public enum PhotoshopCalibratedRenderer {
         if case .adjustment(let adj) = base.content {
           let adjusted = try renderAdjustmentFull(adj, baseLayer: base, over: target)
           try blendAdjusted(adjusted, over: &target, layer: base, preserveBaseAlpha: false)
+          targetIsClear = false
           continue
         }
 
         if case .group(let g) = base.content, g.passThrough {
           let children = document.layers.filter { $0.parentID == base.id }
-          try compositeLayerList(children, into: &target)
+          try compositeLayerList(children, into: &target, targetIsClear: targetIsClear)
+          targetIsClear = false
           continue
         }
 
@@ -262,7 +279,7 @@ public enum PhotoshopCalibratedRenderer {
         if case .group = base.content {
           var subCanvas = try Surface(width: w, height: h, depth: depth, fill: .clear)
           let children = document.layers.filter { $0.parentID == base.id }
-          try compositeLayerList(children, into: &subCanvas)
+          try compositeLayerList(children, into: &subCanvas, targetIsClear: true)
           layerSurf = subCanvas
         } else {
           layerSurf = try renderSingle(base, strippedStyle: hasActiveStyle)
@@ -302,6 +319,7 @@ public enum PhotoshopCalibratedRenderer {
             blendInteriorAsGroup: blendInterior,
             layerBlendMode: base.blendMode,
             layerOpacity: base.opacity)
+          targetIsClear = false
         } else {
           let opWork = opacityWorking(base.opacity)
           let isGroupTwoStep: Bool
@@ -313,47 +331,138 @@ public enum PhotoshopCalibratedRenderer {
           let fullWork = depth == .u8 ? 255 : 32_768
           let restricted = base.style?.restrictedChannels ?? []
           let keepR = restricted.contains(0), keepG = restricted.contains(1), keepB = restricted.contains(2)
-          for y in 0..<h {
-            for x in 0..<w {
-              let sp = layerSurf.pixel(x: x, y: y)
-              if sp.a <= 0 { continue }
-              let dp = target.pixel(x: x, y: y)
-              var out: Pixel
-              if isGroupTwoStep && dp.a >= 1 {
-                // Photoshop Normal groups composite the isolated group over backdrop at 100% alpha,
-                // then apply group opacity as a second integer lerp against the backdrop.
-                let overFull = Phase2CompositingEngine.blendIntegerPixel(
-                  backdrop: dp,
-                  source: sp,
-                  mode: .normal,
-                  opacityWork: fullWork,
-                  depth: depth)
-                out = Phase2CompositingEngine.blendIntegerPixel(
-                  backdrop: dp,
-                  source: Pixel(overFull.r, overFull.g, overFull.b, 1),
-                  mode: .normal,
-                  opacityWork: opWork,
-                  depth: depth)
-              } else {
-                out = Phase2CompositingEngine.blendIntegerPixel(
-                  backdrop: dp,
-                  source: sp,
-                  mode: base.blendMode,
-                  opacityWork: opWork,
-                  depth: depth)
-              }
-              if keepR || keepG || keepB {
-                out = Pixel(keepR ? dp.r : out.r, keepG ? dp.g : out.g, keepB ? dp.b : out.b, out.a)
-              }
-              target.setPixel(x: x, y: y, out)
+          // Fast zero-copy path when compositing the bottom opaque/full-opacity layer over a clear canvas.
+          if targetIsClear && !isGroupTwoStep && opWork == fullWork && !(keepR || keepG || keepB) {
+            target = layerSurf
+            targetIsClear = false
+          } else if depth == .u8 && !isGroupTwoStep && w * h >= 4_096 {
+            // Parallel packed-RGBA8 integer composite (bit-exact to `Phase2CompositingEngine.blendIntegerPixel`).
+            let count = w * h
+            var dstBytes = [UInt8](unsafeUninitializedCapacity: count * 4) { buf, initCount in
+              target.packRGBA8Parallel(into: buf.baseAddress!)
+              initCount = count * 4
             }
+            let srcBytes = [UInt8](unsafeUninitializedCapacity: count * 4) { buf, initCount in
+              layerSurf.packRGBA8Parallel(into: buf.baseAddress!)
+              initCount = count * 4
+            }
+            let blendMode = base.blendMode
+            let rowsPerChunk = max(16, (h + 31) / 32)
+            let chunks = (h + rowsPerChunk - 1) / rowsPerChunk
+            dstBytes.withUnsafeMutableBufferPointer { dstBuf in
+              srcBytes.withUnsafeBufferPointer { srcBuf in
+                nonisolated(unsafe) let dstP = dstBuf.baseAddress!
+                nonisolated(unsafe) let srcP = srcBuf.baseAddress!
+                DispatchQueue.concurrentPerform(iterations: chunks) { chunk in
+                  let yStart = chunk * rowsPerChunk
+                  let yEnd = min(h, yStart + rowsPerChunk)
+                  let startIdx = yStart * w * 4
+                  let endIdx = yEnd * w * 4
+                  var off = startIdx
+                  while off < endIdx {
+                    let saRaw = Int(srcP[off + 3])
+                    if saRaw > 0 {
+                      let sa = (saRaw * opWork + 127) / 255
+                      if sa > 0 {
+                        let ba = Int(dstP[off + 3])
+                        let sr = Int(srcP[off])
+                        let sg = Int(srcP[off + 1])
+                        let sb = Int(srcP[off + 2])
+                        let outR: Int
+                        let outG: Int
+                        let outB: Int
+                        let outA: Int
+                        if ba == 0 {
+                          outR = sr; outG = sg; outB = sb; outA = sa
+                        } else {
+                          let dr = Int(dstP[off])
+                          let dg = Int(dstP[off + 1])
+                          let db = Int(dstP[off + 2])
+                          let bl = Phase2CompositingEngine.blendIntegerRGB(
+                            blendMode, backdrop: (dr, dg, db), source: (sr, sg, sb), maximum: 255)
+                          if ba == 255 {
+                            let invSa = 255 - sa
+                            outR = (bl.0 * sa + dr * invSa + 127) / 255
+                            outG = (bl.1 * sa + dg * invSa + 127) / 255
+                            outB = (bl.2 * sa + db * invSa + 127) / 255
+                            outA = 255
+                          } else {
+                            let oa = sa + ba - (ba * sa + 127) / 255
+                            if oa <= 0 {
+                              outR = 0; outG = 0; outB = 0; outA = 0
+                            } else {
+                              let invSa = 255 - sa
+                              let ratio = (ba * 255 + oa / 2) / oa
+                              let invRatio = 255 - ratio
+                              let c1r = (dr * invSa + bl.0 * sa + 127) / 255
+                              let c1g = (dg * invSa + bl.1 * sa + 127) / 255
+                              let c1b = (db * invSa + bl.2 * sa + 127) / 255
+                              outR = min(255, max(0, (sr * invRatio + c1r * ratio + 127) / 255))
+                              outG = min(255, max(0, (sg * invRatio + c1g * ratio + 127) / 255))
+                              outB = min(255, max(0, (sb * invRatio + c1b * ratio + 127) / 255))
+                              outA = oa
+                            }
+                          }
+                        }
+                        if !keepR { dstP[off] = UInt8(outR) }
+                        if !keepG { dstP[off + 1] = UInt8(outG) }
+                        if !keepB { dstP[off + 2] = UInt8(outB) }
+                        dstP[off + 3] = UInt8(outA)
+                      }
+                    }
+                    off += 4
+                  }
+                }
+              }
+            }
+            target = dstBytes.withUnsafeBufferPointer {
+              Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: target.colorEncoding)
+            }
+            targetIsClear = false
+          } else {
+            for y in 0..<h {
+              for x in 0..<w {
+                let sp = layerSurf.pixel(x: x, y: y)
+                if sp.a <= 0 { continue }
+                let dp = target.pixel(x: x, y: y)
+                var out: Pixel
+                if isGroupTwoStep && dp.a >= 1 {
+                  // Photoshop Normal groups composite the isolated group over backdrop at 100% alpha,
+                  // then apply group opacity as a second integer lerp against the backdrop.
+                  let overFull = Phase2CompositingEngine.blendIntegerPixel(
+                    backdrop: dp,
+                    source: sp,
+                    mode: .normal,
+                    opacityWork: fullWork,
+                    depth: depth)
+                  out = Phase2CompositingEngine.blendIntegerPixel(
+                    backdrop: dp,
+                    source: Pixel(overFull.r, overFull.g, overFull.b, 1),
+                    mode: .normal,
+                    opacityWork: opWork,
+                    depth: depth)
+                } else {
+                  out = Phase2CompositingEngine.blendIntegerPixel(
+                    backdrop: dp,
+                    source: sp,
+                    mode: base.blendMode,
+                    opacityWork: opWork,
+                    depth: depth)
+                }
+                if keepR || keepG || keepB {
+                  out = Pixel(keepR ? dp.r : out.r, keepG ? dp.g : out.g, keepB ? dp.b : out.b, out.a)
+                }
+                target.setPixel(x: x, y: y, out)
+              }
+            }
+            targetIsClear = false
           }
         }
       }
     }
 
     let topLevel = document.layers.filter { $0.parentID == nil }
-    try compositeLayerList(topLevel, into: &canvas)
+    try compositeLayerList(topLevel, into: &canvas, targetIsClear: true)
     return canvas
   }
 }

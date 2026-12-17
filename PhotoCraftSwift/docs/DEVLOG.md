@@ -1446,7 +1446,14 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1086 | 2026-12-15 | [Metal GPU Compute Engine (19 MSL Shaders), Parallel Tile-Direct `Surface`, Zero-Copy Compositing, Parallel Layer Styles & Preview Coalescing — 40× to 114× 6 MP Speedups at Zero Parity Regression](#dev-step-1086) |
 | 1087 | 2026-12-15 | [OpenUncensored & Custom OpenAI-Compatible AI Provider Integration + Selection-Masked Cloud Generative Fill Alongside OpenRouter](#dev-step-1087) |
 | 1088 | 2026-12-15 | [Live End-to-End Performance Optimization: Eliminating Double History Disk Spills, Zero-Copy Post-GPU Fast Paths, 20-Shader Metal GPU (Photo Filter, Invert & 2-Pass Mosaic) — 12–0 Sweep Over Photoshop 2026 (`3.29×` Faster Overall)](#dev-step-1088) |
+| 1089 | 2026-12-17 | [Final 5 Holdouts Deep Calibration (Color Halftone 2× Scale Fix, Oil Paint 99.46% Whole / 98.80% Aff, Smart Blur High Diffusion), Zero-Copy Calibrated Compositor, Stylized Splash & About UI, and Russet v0.2.0 Parity Mirror](#dev-step-1089) |
 <!-- history-index:end -->
+
+<a id="dev-step-1089"></a>
+
+## 2026-12-17 — Step 1089 — Final 5 Holdouts Deep Calibration (Color Halftone 2× Scale Fix, Oil Paint 99.46% Whole / 98.80% Aff, Smart Blur High Diffusion), Zero-Copy Calibrated Compositor, Stylized Splash & About UI, and Russet v0.2.0 Parity Mirror
+
+Audited all 5 remaining `< 99.0%` affected deterministic live Photoshop `27.2.0` holdouts and mirrored every calibration identically into pure-Rust **Russet `v0.2.0`**: fixed the `2×` lattice scale bug in `PhotoshopCalibratedWave8.colorHalftone` (`s = maxR * sqrt(2)`, `half = maxR`, Chebyshev border cell rule, non-cardinal `+0.001°` angle tie-break, verified at live PS `Rds = 4` `[210, 94]` and `Rds = 8` `[135, 194, 69, 255, 237]`, lifting `color_halftone_r4_rgb8` to `94.23%` channel-exact / `99.32%` channel `<= 1`, `MaxErr = 7`), switched `PhotoshopCalibratedWave8.oilPaint` to direct float division (`ar / wsum`, lifting `oil_paint_rgb8` to `99.463%` whole / `98.796%` aff / `99.829% <= 1`, `22` bad px out of `4,096`), added 2D edge-gated anisotropic heat diffusion (`dt = 0.25`, Neumann `1..W-2` border copy) to `PhotoshopCalibratedEngine.smartBlur` for Medium/High quality (`smart_blur_r3_t25_rgb8` `50.05% -> 56.49%` exact, `78.08% -> 90.97% <= 1`, `MAE 0.998 -> 0.688`), and confirmed `lsBox2Alt15`/`lsBox2MixedRaw15` remain global optima (`100.000% <= 1` 15-bit step) on RGB16 Drop Shadow & Satin. Also added a zero-copy full-canvas raster fast path in `PhotoshopCalibratedRenderer.swift` and shipped the stylized Photato Man launch splash screen and About window (`Application.swift`, `ProjectInfo.swift`, `Assets/PhotatoSplashArtwork.jpg`). Verified 61/61 targeted Release tests (`0` failures). Universal Build 1089 (`99.97 MiB`) signed and verified on `arm64` and `x86_64`. [Qualification](SOURCE_PUBLICATION_1089.md)
 
 <a id="dev-step-1088"></a>
 
