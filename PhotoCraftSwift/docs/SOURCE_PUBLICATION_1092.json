@@ -1,0 +1,59 @@
+{
+  "build": 1092,
+  "baseSourceBuild": 1091,
+  "base": "864530488c13d3f9c62f8c74a2232c144a0c35df",
+  "status": "published",
+  "revision": "verified",
+  "branch": "main",
+  "stepsCompleted": [
+    1092
+  ],
+  "workingSourceAndTestSHA256": {
+    "PhotoCraftSwift/Sources/PhotoCraft/LayerDeletionControls.swift": "6e5cfe92967a8e339c0539a93b913cccb33d326461edc32f0ee2a327bf780252",
+    "PhotoCraftSwift/Sources/PhotoCraft/WorkspaceLayers.swift": "6e599329931e2a085c95770b546af9e84e262cf18ae6bb38494f521421cbe6ee",
+    "PhotoCraftSwift/Tests/PhotoCraftAppTests/DesktopUXParityTests.swift": "c6235f6ab4d078305656041f0921a6559d248686d30c6cec9825478277d07cd6",
+    "PhotoCraftSwift/scripts/Info.plist": "a42ba90cbb0e831ad2c393cf4a3bb8345371f0981d12ee4ed438ae82bc6f3c06"
+  },
+  "qualification": {
+    "appleSiliconTargetedRelease": {
+      "suites": [
+        "DesktopUXParityTests",
+        "LayerName",
+        "WorkspaceTests",
+        "DocumentClosingTests"
+      ],
+      "counts": {
+        "executed": 74,
+        "passed": 74,
+        "failed": 0,
+        "skipped": 0
+      },
+      "newTestsAdded": 1,
+      "priorFullBaselineBuild": 1087,
+      "priorFullBaselineExpected": 6705,
+      "totalSuiteCount": 6706
+    }
+  },
+  "developmentProgress": {
+    "elapsed": "32d 15h 00m 00s",
+    "estimatedPhotoshop2026DesktopParityPercent": 99
+  },
+  "preview": {
+    "build": 1092,
+    "binaryBytes": 144327136,
+    "binarySHA256": "ceb34fa3414360ab2aaef636d4805bab4a05615345a9d1f75ded2d0001753a4e",
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 104771095,
+    "archiveSHA256": "a6de3de23de23e7f9dad2f52f6c8fbd99fc5dac5a9ae7a732347bb0a1e60fff4",
+    "verifiedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "macOSMinimum": "14.0",
+    "signing": "ad hoc",
+    "offscreenLaunch": {
+      "arm64": "cb96a4bcb8c36f99666c7c5d42e0a53ca759dc86c593b5a5518474a8f9380b9a",
+      "x86_64": "40b8736c43bdac31ec6ca44f3349f6082851f8518e30f9e6e0aba3a9a9ae4f4b"
+    }
+  }
+}

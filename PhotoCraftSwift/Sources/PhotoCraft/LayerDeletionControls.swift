@@ -89,6 +89,32 @@ extension EditorStore {
       requestLayerDeletion(bypassingConfirmation: modifiers.contains(.option))
     }
   }
+  /// Photoshop drag-to-trash behavior: dropping any layer onto the Layers footer trash icon
+  /// deletes that layer (or the active multi-layer selection if it includes the dragged layer)
+  /// immediately without confirmation, with single-step Undo.
+  @discardableResult func deleteDraggedLayer(_ sourceID: UUID) -> Bool {
+    finishLayerName()
+    guard canBeginLayerCreation, document.layers.contains(where: { $0.id == sourceID }) else {
+      return false
+    }
+    let targets: Set<UUID> =
+      groupSelectionIDs.contains(sourceID) && groupSelectionIDs.count > 1
+      ? groupSelectionIDs : [sourceID]
+    let request = LayerDeletionRequest(original: document, selected: targets)
+    guard request.canDeleteContents else { return false }
+    perform(.deleteLayers(request.selected))
+    return true
+  }
+  /// Photoshop drag-to-new-layer behavior: dropping a layer onto the Layers footer `+` button
+  /// duplicates that layer directly with single-step Undo.
+  @discardableResult func duplicateDraggedLayer(_ sourceID: UUID) -> Bool {
+    finishLayerName()
+    guard canBeginLayerCreation, document.layers.contains(where: { $0.id == sourceID }) else {
+      return false
+    }
+    perform(.duplicateLayer(sourceID))
+    return true
+  }
 }
 
 extension AppDelegate {

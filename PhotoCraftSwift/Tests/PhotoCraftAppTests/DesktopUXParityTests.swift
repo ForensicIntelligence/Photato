@@ -244,4 +244,23 @@ final class DesktopUXParityTests: XCTestCase {
       handle: -1, from: CGPoint(x: 40, y: 40), to: CGPoint(x: 70, y: 66), shift: true, option: false)
     XCTAssertEqual(diagonal.centerX - draft.centerX, diagonal.centerY - draft.centerY, accuracy: 1e-6)
   }
+
+  @MainActor func testDragLayerToTrashAndPlusFooterTargets() throws {
+    var doc = try CraftDocument(width: 16, height: 16)
+    let top = Layer(name: "Top", content: .raster(try Surface(width: 16, height: 16, depth: .u8, fill: .white)))
+    doc.layers.append(top)
+    doc.activeLayerID = top.id
+    let store = EditorStore(document: doc)
+    defer { store.renderTask?.cancel() }
+
+    XCTAssertEqual(store.document.layers.count, 2)
+    XCTAssertTrue(store.duplicateDraggedLayer(top.id))
+    XCTAssertEqual(store.document.layers.count, 3)
+    let dupID = try XCTUnwrap(store.activeLayer?.id)
+    XCTAssertNotEqual(dupID, top.id)
+
+    XCTAssertTrue(store.deleteDraggedLayer(dupID))
+    XCTAssertEqual(store.document.layers.count, 2)
+    XCTAssertFalse(store.document.layers.contains(where: { $0.id == dupID }))
+  }
 }

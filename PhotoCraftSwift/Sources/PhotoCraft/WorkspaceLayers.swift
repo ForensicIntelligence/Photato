@@ -197,8 +197,19 @@ extension WorkspaceView {
           Text(layer.name).font(layer.isBackground ? .system(size:10).italic():.system(size:10)).underline(
             store.document.isClippingBase(layer.id)
           )
-          .lineLimit(1).highPriorityGesture(
+          .lineLimit(1)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .contentShape(Rectangle())
+          .highPriorityGesture(
             TapGesture(count: 2).onEnded { store.beginLayerName(layer.id) })
+          .simultaneousGesture(
+            TapGesture(count: 1).onEnded {
+              if NSApp.currentEvent?.clickCount ?? 0 >= 2 {
+                store.beginLayerName(layer.id)
+              } else {
+                store.select(layer.id, modifiers: NSEvent.modifierFlags)
+              }
+            })
         }
         Spacer(minLength: 2)
         if layer.style?.effects.isEmpty == false {
@@ -329,15 +340,23 @@ extension WorkspaceView {
         store.createGroupFromFooter(modifiers: NSEvent.modifierFlags)
       }
       iconButton(
-        "plus.square", "Create a new layer (Option-click for options; Command-click below)",
+        "plus.square", "Create a new layer (Option-click for options; Command-click below; drag layer here to duplicate)",
         enabled: store.canCreatePixelLayer() || store.canCreatePixelLayer(below: true)
       ) {
         store.createPixelLayerFromFooter(modifiers: NSEvent.modifierFlags)
       }
+      .dropDestination(for: String.self) { items, _ in
+        guard let raw = items.first, let source = UUID(uuidString: raw) else { return false }
+        return store.duplicateDraggedLayer(source)
+      }
       iconButton(
-        "trash", store.layerFooterDeletionHelp,
+        "trash", store.layerFooterDeletionHelp + " (or drag layer here)",
         enabled: store.canDeleteFromLayerFooter
       ) { store.deleteLayersFromFooter(modifiers: NSEvent.modifierFlags) }
+      .dropDestination(for: String.self) { items, _ in
+        guard let raw = items.first, let source = UUID(uuidString: raw) else { return false }
+        return store.deleteDraggedLayer(source)
+      }
     }.padding(.horizontal, 9).frame(height: 28).background(StudioTheme.panel).overlay(
       alignment: .top
     ) { Rectangle().fill(StudioTheme.line).frame(height: 1) }

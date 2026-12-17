@@ -1449,7 +1449,14 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1089 | 2026-12-17 | [Final 5 Holdouts Deep Calibration (Color Halftone 2× Scale Fix, Oil Paint 99.46% Whole / 98.80% Aff, Smart Blur High Diffusion), Zero-Copy Calibrated Compositor, Stylized Splash & About UI, and Russet v0.2.0 Parity Mirror](#dev-step-1089) |
 | 1090 | 2026-12-17 | [Document Tab Context Menu, Beta UX Audit & Full Gradient Parity Verification (Mirrored with Russet v0.2.1)](#dev-step-1090) |
 | 1091 | 2026-12-17 | [Halftone Pattern Dot Live PS 27.2.0 Bit-Exact Fix (411/415 = 99.0% Deterministic) & Native Noise-Type Gradients (Mirrored with Russet v0.3.0)](#dev-step-1091) |
+| 1092 | 2026-12-17 | [Drag-Layer-to-Trash & Duplicate Footer Drop Targets + Full-Row Double-Click Inline Layer Rename (Mirrored with Russet v0.3.1)](#dev-step-1092) |
 <!-- history-index:end -->
+
+<a id="dev-step-1092"></a>
+
+## 2026-12-17 — Step 1092 — Drag-Layer-to-Trash & Duplicate Footer Drop Targets + Full-Row Double-Click Inline Layer Rename (Mirrored with Russet v0.3.1)
+
+Added drag-layer-to-trash (`EditorStore.deleteDraggedLayer(_:)`) and drag-layer-to-`+` duplicate (`EditorStore.duplicateDraggedLayer(_:)`) drop targets on the Layers panel footer in `LayerDeletionControls.swift` & `WorkspaceLayers.swift`, expanded the layer name hit region with reliable `clickCount >= 2` inline rename activation, and mirrored all 6 beta-tester follow-up UX fixes into pure-Rust **Russet `v0.3.1`**. Verified **74 / 74** targeted Release tests (`DesktopUXParityTests` [`+1` new], `LayerName*`, `WorkspaceTests`, `DocumentClosingTests`; `0` failures; **6,706** total tests). Universal Build 1092 (`99.92 MiB`) signed and verified on `arm64` and `x86_64`. [Qualification](SOURCE_PUBLICATION_1092.md)
 
 <a id="dev-step-1091"></a>
 

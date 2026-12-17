@@ -1,17 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-13.md) · [Next page](part-11.md)
 
-## December 4, 2026 · Apply Layer Mask bounds and painting
-
-Apply Layer Mask now trims the tested RGB layers to their surviving pixels. A layer hidden completely by its mask remains paintable and saves with the empty bounds Photoshop uses. The 42 reference files matched the stored layer and merged image samples in PSD and PSB. A sparse maximum-size canvas retained one pixel, then accepted a new brush mark at the opposite end. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--apply-layer-mask-bounds-and-painting)
-
-## December 4, 2026 · Flatten at the default canvas size
-
-The default 1200 × 1200 canvas now qualifies for the faster Flatten command. A two-layer RGB32 file with Drop Shadow took 130 ms on Apple Silicon, down from 2.44 seconds. The comparison found no changed samples and Undo restored both layers. The public diary links back to Photato and records build 1015. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--flatten-at-the-default-canvas-size)
-
-## December 4, 2026 · Apply Layer Mask
-
-Applying a mask that extends past the canvas now keeps the tested composite unchanged through the edit and PSD reopen. All 15 Photoshop references matched the baked alpha and visible layer color at 8, 16 and 32 bits. Their merged PSD and PSB samples also matched on Apple Silicon and under Rosetta. Photato retains the original empty layer padding where Photoshop trims it. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--apply-an-off-canvas-pixel-mask)
-
 ## December 4, 2026 · Faster HDR Flatten and the build 1015 website
 
 Flatten can reuse the finished image for small 32-bit raster documents. The 1100 × 825 Drop Shadow fixture dropped from 1.17 seconds to 89 ms on Apple Silicon. The stored and displayed samples matched, including values outside the normal display range. The website diary links back to Photato, and the Forensic Intelligence homepage now shows the actual build 1015 workspace. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--build-1015-website-and-faster-hdr-flatten)
@@ -67,6 +55,10 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 ## December 3, 2026 beta follow-up
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md)
+
+## 2026-12-17 — Step 1092 — Drag-Layer-to-Trash & Duplicate Footer Drop Targets + Full-Row Double-Click Inline Layer Rename (Mirrored with Russet v0.3.1)
+
+Added Photoshop-authentic drag-layer-to-trash (`EditorStore.deleteDraggedLayer(_:)`) and drag-layer-to-`+` duplicate (`EditorStore.duplicateDraggedLayer(_:)`) `.dropDestination(for: String.self)` targets on the Layers panel footer in `LayerDeletionControls.swift` & `WorkspaceLayers.swift`, expanded the layer name hit region with reliable `clickCount >= 2` inline rename activation, and mirrored all 6 follow-up beta-tester UX fixes into pure-Rust **Russet `v0.3.1`** (floating windows staying above workspace while active, full keyboard shortcut routing & trackpad zoom inside floating windows, double-click inline rename without click-stealing, drag-to-trash/duplicate/reorder layers, and multi-file open). Executed **74 / 74** targeted Release tests (`DesktopUXParityTests` [`+1` new], `LayerName*`, `WorkspaceTests`, `DocumentClosingTests`; `0` failures, `0` crashes; **6,706** total tests). Retains **411 / 417 (`98.6%` raw / `411 / 415 = 99.0%` deterministic)** live PS `27.2.0` parity. Universal Build 1092 (`arm64` + `x86_64`, `99.92 MiB`) passed strict signing and offscreen launches on both architectures. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1092) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1092.md)
 
 ## 2026-12-17 — Step 1091 — Halftone Pattern Dot Live PS 27.2.0 Bit-Exact Fix (411/415 = 99.0% Deterministic) & Native Noise-Type Gradients (Mirrored with Russet v0.3.0)
 

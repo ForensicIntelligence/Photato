@@ -52,4 +52,16 @@ Flatten Image now adds white and writes the final bit depth in the same tile pas
 
 Photato opens and edits the Drop Shadow in files that keep both Photoshop effects records, and in the tested files that only have the older record. The affected Apply Layer Mask files now match Photoshop’s baked layer bounds and pixels. The shadow pixels in the merged previews still need work. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--open-psds-with-legacy-drop-shadow)
 
+## December 4, 2026 · Apply Layer Mask bounds and painting
+
+Apply Layer Mask now trims the tested RGB layers to their surviving pixels. A layer hidden completely by its mask remains paintable and saves with the empty bounds Photoshop uses. The 42 reference files matched the stored layer and merged image samples in PSD and PSB. A sparse maximum-size canvas retained one pixel, then accepted a new brush mark at the opposite end. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--apply-layer-mask-bounds-and-painting)
+
+## December 4, 2026 · Flatten at the default canvas size
+
+The default 1200 × 1200 canvas now qualifies for the faster Flatten command. A two-layer RGB32 file with Drop Shadow took 130 ms on Apple Silicon, down from 2.44 seconds. The comparison found no changed samples and Undo restored both layers. The public diary links back to Photato and records build 1015. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--flatten-at-the-default-canvas-size)
+
+## December 4, 2026 · Apply Layer Mask
+
+Applying a mask that extends past the canvas now keeps the tested composite unchanged through the edit and PSD reopen. All 15 Photoshop references matched the baked alpha and visible layer color at 8, 16 and 32 bits. Their merged PSD and PSB samples also matched on Apple Silicon and under Rosetta. Photato retains the original empty layer padding where Photoshop trims it. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--apply-an-off-canvas-pixel-mask)
+
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-12.md)

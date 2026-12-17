@@ -26,9 +26,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 1091.** Build 1091 fixes `halftonePatternDot` pre-blur kernel sizing (`PhotoshopCalibratedWave8.swift`) to Photoshop's exact `box(sz + 1)` (`fg_halftone_dot_rgb8` `11.94% -> 100.000%` bit-exact, advancing live PS `27.2.0` parity to **411 / 417 = `98.6%` raw / `411 / 415 = 99.0%` deterministic**) and adds native Photoshop **Noise-type Gradient** evaluation (`Gradient.swift`: RGB/HSB/Lab + `restrictColors` + `addTransparency`) algorithm-for-algorithm identical to pure-Rust [Russet `v0.3.0`](https://github.com/ForensicIntelligence/Russet). Verified **41 / 41** targeted Release tests (`31 / 31` `Phase2PhotoshopOracleTests` + `7 / 7` `GradientTests` [`+1` new] + `3 / 3` `RecordedGradientTests`; `0` failures, `0` crashes; **6,705** total tests) and ships a verified Universal (`arm64` + `x86_64`, `99.91 MiB`) archive. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1091.md)
+**Development alpha — source build 1092.** Build 1092 adds Photoshop-style drag-layer-to-trash (`EditorStore.deleteDraggedLayer(_:)`) and drag-layer-to-`+` duplicate (`EditorStore.duplicateDraggedLayer(_:)`) drop targets on the Layers panel footer plus full-row double-click inline layer rename (`LayerDeletionControls.swift`, `WorkspaceLayers.swift`), mirrored alongside all 6 follow-up beta-tester UX fixes in pure-Rust [Russet `v0.3.1`](https://github.com/ForensicIntelligence/Russet). Verified **74 / 74** targeted Release tests (`DesktopUXParityTests` [`+1` new], `LayerName*`, `WorkspaceTests`, `DocumentClosingTests`; `0` failures, `0` crashes; **6,706** total tests), retains **411 / 417 (`98.6%` raw / `411 / 415 = 99.0%` deterministic)** live PS `27.2.0` parity, and ships a verified Universal (`arm64` + `x86_64`, `99.92 MiB`) archive. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1092.md)
 
-**Development progress.** 32d 14h 00m 00s of recorded work · 99% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 32d 15h 00m 00s of recorded work · 99% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 
