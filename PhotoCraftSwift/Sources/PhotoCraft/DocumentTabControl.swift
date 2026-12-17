@@ -27,6 +27,25 @@ struct DocumentTabControl: NSViewRepresentable {
     button.moveTab = { id, after in
       workspace.owner?.moveTab(id, relativeTo: document, after: after) == true
     }
+    button.canFloatTab = { !workspace.floating && workspace.owner?.canChangeDocument == true }
+    button.floatTab = { workspace.owner?.float(document) }
+    button.floatAllTabs = { workspace.owner?.floatAll() }
+    button.consolidateTabs = { workspace.owner?.consolidate() }
+    button.canConsolidate = { workspace.owner?.canChangeDocument == true }
+    button.closeTab = { workspace.owner?.requestClose(document) }
+    button.closeOtherTabs = {
+      guard let controller = document.ownerController else { return }
+      controller.requestDocumentClose(
+        controller.closeTargets(excluding: document), scope: .others, retained: document)
+    }
+    button.closeAllTabs = {
+      guard let controller = document.ownerController else { return }
+      controller.requestDocumentClose(controller.closeTargets(), scope: .all)
+    }
+    button.hasOtherTabs = {
+      guard let controller = document.ownerController else { return false }
+      return !controller.closeTargets(excluding: document).isEmpty
+    }
     button.invalidateIntrinsicContentSize()
   }
   func sizeThatFits(_ proposal: ProposedViewSize, nsView: DocumentTabButton, context: Context)
@@ -44,6 +63,15 @@ struct DocumentTabControl: NSViewRepresentable {
   var moveTab: (String, Bool) -> Bool = { _, _ in false }
   var acceptsArtwork: (CanvasArtworkDrag) -> Bool = { _ in false }
   var copyArtwork: (CanvasArtworkDrag) -> Bool = { _ in false }
+  var canFloatTab: () -> Bool = { false }
+  var floatTab: () -> Void = {}
+  var floatAllTabs: () -> Void = {}
+  var canConsolidate: () -> Bool = { false }
+  var consolidateTabs: () -> Void = {}
+  var closeTab: () -> Void = {}
+  var closeOtherTabs: () -> Void = {}
+  var closeAllTabs: () -> Void = {}
+  var hasOtherTabs: () -> Bool = { false }
   private var artworkTarget = false
   private var pressOrigin: NSPoint?
   private var insertionAfter: Bool?
@@ -60,6 +88,55 @@ struct DocumentTabControl: NSViewRepresentable {
   }
   required init?(coder: NSCoder) { nil }
   @objc private func selectDocument() { selectTab() }
+  @objc private func menuFloatInWindow() { floatTab() }
+  @objc private func menuFloatAllWindows() { floatAllTabs() }
+  @objc private func menuConsolidateAll() { consolidateTabs() }
+  @objc private func menuCloseTab() { closeTab() }
+  @objc private func menuCloseOtherTabs() { closeOtherTabs() }
+  @objc private func menuCloseAllTabs() { closeAllTabs() }
+
+  override func menu(for event: NSEvent) -> NSMenu? {
+    let menu = NSMenu(title: "Document Tab")
+    menu.autoenablesItems = false
+    let floatItem = NSMenuItem(
+      title: "Move to New Window (Float in Window)",
+      action: #selector(menuFloatInWindow), keyEquivalent: "")
+    floatItem.target = self
+    floatItem.isEnabled = canFloatTab()
+    menu.addItem(floatItem)
+
+    let floatAllItem = NSMenuItem(
+      title: "Float All in Windows",
+      action: #selector(menuFloatAllWindows), keyEquivalent: "")
+    floatAllItem.target = self
+    floatAllItem.isEnabled = canFloatTab()
+    menu.addItem(floatAllItem)
+
+    let consolidateItem = NSMenuItem(
+      title: "Consolidate All to Tabs",
+      action: #selector(menuConsolidateAll), keyEquivalent: "")
+    consolidateItem.target = self
+    consolidateItem.isEnabled = canConsolidate()
+    menu.addItem(consolidateItem)
+
+    menu.addItem(.separator())
+
+    let closeItem = NSMenuItem(title: "Close", action: #selector(menuCloseTab), keyEquivalent: "")
+    closeItem.target = self
+    menu.addItem(closeItem)
+
+    let closeOthersItem = NSMenuItem(
+      title: "Close Others", action: #selector(menuCloseOtherTabs), keyEquivalent: "")
+    closeOthersItem.target = self
+    closeOthersItem.isEnabled = hasOtherTabs()
+    menu.addItem(closeOthersItem)
+
+    let closeAllItem = NSMenuItem(
+      title: "Close All", action: #selector(menuCloseAllTabs), keyEquivalent: "")
+    closeAllItem.target = self
+    menu.addItem(closeAllItem)
+    return menu
+  }
   override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
   override func mouseDown(with event: NSEvent) { pressOrigin = event.locationInWindow }

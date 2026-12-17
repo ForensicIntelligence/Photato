@@ -1447,7 +1447,14 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1087 | 2026-12-15 | [OpenUncensored & Custom OpenAI-Compatible AI Provider Integration + Selection-Masked Cloud Generative Fill Alongside OpenRouter](#dev-step-1087) |
 | 1088 | 2026-12-15 | [Live End-to-End Performance Optimization: Eliminating Double History Disk Spills, Zero-Copy Post-GPU Fast Paths, 20-Shader Metal GPU (Photo Filter, Invert & 2-Pass Mosaic) — 12–0 Sweep Over Photoshop 2026 (`3.29×` Faster Overall)](#dev-step-1088) |
 | 1089 | 2026-12-17 | [Final 5 Holdouts Deep Calibration (Color Halftone 2× Scale Fix, Oil Paint 99.46% Whole / 98.80% Aff, Smart Blur High Diffusion), Zero-Copy Calibrated Compositor, Stylized Splash & About UI, and Russet v0.2.0 Parity Mirror](#dev-step-1089) |
+| 1090 | 2026-12-17 | [Document Tab Context Menu, Beta UX Audit & Full Gradient Parity Verification (Mirrored with Russet v0.2.1)](#dev-step-1090) |
 <!-- history-index:end -->
+
+<a id="dev-step-1090"></a>
+
+## 2026-12-17 — Step 1090 — Document Tab Context Menu, Beta UX Audit & Full Gradient Parity Verification (Mirrored with Russet v0.2.1)
+
+Added a native right-click context menu (`override func menu(for event: NSEvent) -> NSMenu?`) to `DocumentTabButton` in `DocumentTabControl.swift` (`Move to New Window`, `Float All in Windows`, `Consolidate All to Tabs`, `Close`, `Close Others`, `Close All`). Audited all 8 beta-tester desktop UX items across Photato and mirrored all 8 fixes plus the full Photoshop `27.2.0`-calibrated gradient engine into pure-Rust **Russet `v0.2.1`**. Verified **227 / 227** targeted Release tests (**82 / 82** Workspace/DocumentClosing/DesktopUXParity/PhotoshopMenu/LayerName + **145 / 145** Gradient tests; `0` failures). Universal Build 1090 (`99.97 MiB`) signed and verified on `arm64` and `x86_64`. [Qualification](SOURCE_PUBLICATION_1090.md)
 
 <a id="dev-step-1089"></a>
 

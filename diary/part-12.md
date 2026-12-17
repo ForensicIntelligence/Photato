@@ -1,21 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-13.md) · [Next page](part-11.md)
 
-## December 4, 2026 · Flatten CMYK and Lab layers
-
-Eligible 8- and 16-bit CMYK and Lab stacks now flatten their numerical channels over paper. Native tests matched 16 independently saved Photoshop references, including partly transparent layers. The merged PSD and PSB images retained the same values. The native editor, authenticated API and both Actions job routes passed, with 106 focused tests passing on each architecture. The candidate is local while release testing continues. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--flatten-native-cmyk-and-lab-layers)
-
-## December 4, 2026 · Unchanged edits keep their revision
-
-The idle Layers filter no longer advances the API revision when a request leaves the document unchanged. The opacity and File Info checks cover this behavior. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--keep-the-revision-on-an-unchanged-edit)
-
-## December 4, 2026 · Layer Comps reference restored
-
-Layer Comps and Global Light tests now find their pinned PSD reference in the relocated checkout. All 16 selected tests passed on both architectures. The reference remains local under its upstream terms. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--restore-the-local-psd-reference)
-
-## December 4, 2026 · Faster HDR redraw after Flatten
-
-The editor can display a flattened 32-bit Background directly from its stored pixel tiles. Native tests matched 24 saved Photoshop composites and restored the two original layers with Undo. The live diary and product page link to one another, and the Universal download is build 1015. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--verify-build-1015-and-reuse-the-flattened-background)
-
 ## December 4, 2026 · Sharp Drop Shadow pixels
 
 Regional Drop Shadow now uses the same mask rounding as the full render. The tested sharp Multiply shadows over an opaque Background match Photoshop at 8 and 16 bits, including partial transparency, overlap and artwork outside the canvas. The native controls, Undo and authenticated API passed. Reduced Fill, combined masks, soft shadows and the 32-bit blend still need work. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--match-sharp-drop-shadows-in-rgb8-and-rgb16)
@@ -95,6 +79,10 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 ## December 3, 2026 beta follow-up
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md)
+
+## 2026-12-17 — Step 1090 — Document Tab Context Menu, Beta UX Audit & Full Gradient Parity Verification (Mirrored with Russet v0.2.1)
+
+Added a native right-click context menu (`override func menu(for event: NSEvent) -> NSMenu?`) to `DocumentTabButton` in `DocumentTabControl.swift` (`Move to New Window`, `Float All in Windows`, `Consolidate All to Tabs`, `Close`, `Close Others`, `Close All`), audited all 8 beta-tester desktop UX reports across Photato and shipped all 8 fixes plus the full Photoshop `27.2.0`-calibrated gradient engine in pure-Rust **Russet `v0.2.1`**. Executed **227 / 227** targeted Release tests (**82 / 82** Workspace, Document Closing, Desktop UX Parity, Photoshop Menu, and Layer Name tests + **145 / 145** Gradient tests covering Gradient Tool, Gradient Fill Layers, Gradient Overlay Layer Styles, Gradient Map Classic/Linear/Perceptual, and Vector Shape Gradient Fills; `0` failures, `0` crashes; 6,704 total tests). Retains **410 / 417 (`98.3%` raw / `410 / 415 = 98.8%` deterministic)** live PS `27.2.0` parity. Universal Build 1090 (`arm64` + `x86_64`, `99.97 MiB`) passed strict signing and offscreen launches on both architectures. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1090) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1090.md)
 
 ## 2026-12-17 — Step 1089 — Final 5 Holdouts Deep Calibration (Color Halftone 2× Scale Fix, Oil Paint 99.46% Whole / 98.80% Aff, Smart Blur High Diffusion), Zero-Copy Calibrated Compositor, Stylized Splash & About UI, and Russet v0.2.0 Parity Mirror
 

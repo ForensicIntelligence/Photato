@@ -24,4 +24,20 @@ Exposure now preserves negative RGB32 samples. The merged PSD and PSB samples al
 
 Photato uses the zoom stops measured on a 3000 × 2000 Photoshop document, through 12,800%. Dot Gain 20% is now a named profile in both job interfaces for new Grayscale documents and supported exports. The optimized checks passed on Apple Silicon and under Rosetta. The full Apple Silicon regression recorded 77 failures, down from 102. The release remains at build 1015. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--match-the-observed-zoom-stops-and-expose-dot-gain-20)
 
+## December 4, 2026 · Flatten CMYK and Lab layers
+
+Eligible 8- and 16-bit CMYK and Lab stacks now flatten their numerical channels over paper. Native tests matched 16 independently saved Photoshop references, including partly transparent layers. The merged PSD and PSB images retained the same values. The native editor, authenticated API and both Actions job routes passed, with 106 focused tests passing on each architecture. The candidate is local while release testing continues. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--flatten-native-cmyk-and-lab-layers)
+
+## December 4, 2026 · Unchanged edits keep their revision
+
+The idle Layers filter no longer advances the API revision when a request leaves the document unchanged. The opacity and File Info checks cover this behavior. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--keep-the-revision-on-an-unchanged-edit)
+
+## December 4, 2026 · Layer Comps reference restored
+
+Layer Comps and Global Light tests now find their pinned PSD reference in the relocated checkout. All 16 selected tests passed on both architectures. The reference remains local under its upstream terms. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--restore-the-local-psd-reference)
+
+## December 4, 2026 · Faster HDR redraw after Flatten
+
+The editor can display a flattened 32-bit Background directly from its stored pixel tiles. Native tests matched 24 saved Photoshop composites and restored the two original layers with Undo. The live diary and product page link to one another, and the Universal download is build 1015. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--verify-build-1015-and-reuse-the-flattened-background)
+
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-12.md)

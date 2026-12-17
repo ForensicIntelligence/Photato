@@ -1,0 +1,59 @@
+{
+  "build": 1090,
+  "baseSourceBuild": 1089,
+  "base": "148afb3dfefa1bc76d23d3d61349f80f5b97b862",
+  "status": "published",
+  "revision": "verified",
+  "branch": "main",
+  "stepsCompleted": [
+    1090
+  ],
+  "workingSourceAndTestSHA256": {
+    "PhotoCraftSwift/Sources/PhotoCraft/DocumentTabControl.swift": "df4e8db7b4dfef38c6395e74eef8c27de082ec0cad9b37202eebc11d9c1d3ccf",
+    "PhotoCraftSwift/scripts/Info.plist": "9a1d03a864b5eced9f502132a82a459ba89f02e5f9471e199ac821caa074f295"
+  },
+  "qualification": {
+    "appleSiliconTargetedRelease": {
+      "suites": [
+        "WorkspaceTests",
+        "DocumentClosingTests",
+        "DesktopUXParityTests",
+        "PhotoshopMenuTests",
+        "LayerName",
+        "Gradient (all 145 Gradient tests across Core, Imaging, and App)"
+      ],
+      "counts": {
+        "executed": 227,
+        "passed": 227,
+        "failed": 0,
+        "skipped": 0
+      },
+      "newTestsAdded": 0,
+      "priorFullBaselineBuild": 1087,
+      "priorFullBaselineExpected": 6704,
+      "totalSuiteCount": 6704
+    }
+  },
+  "developmentProgress": {
+    "elapsed": "32d 10h 00m 00s",
+    "estimatedPhotoshop2026DesktopParityPercent": 99
+  },
+  "preview": {
+    "build": 1090,
+    "binaryBytes": 144161600,
+    "binarySHA256": "948f98024edca40c048f36ba73dadafe3575ffd522327fd289462919dc3c4a69",
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 104829890,
+    "archiveSHA256": "5002c45a14c5b61d6936c0834f17c588faf15c3a557e19e4d070f81cfbead839",
+    "verifiedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "macOSMinimum": "14.0",
+    "signing": "ad hoc",
+    "offscreenLaunch": {
+      "arm64": "cb96a4bcb8c36f99666c7c5d42e0a53ca759dc86c593b5a5518474a8f9380b9a",
+      "x86_64": "40b8736c43bdac31ec6ca44f3349f6082851f8518e30f9e6e0aba3a9a9ae4f4b"
+    }
+  }
+}

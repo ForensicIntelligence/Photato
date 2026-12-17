@@ -1227,5 +1227,6 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-15 | 1087 | [OpenUncensored & Custom OpenAI-Compatible AI Provider Integration + Selection-Masked Cloud Generative Fill Alongside OpenRouter](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1087) |
 | 2026-12-15 | 1088 | [Live End-to-End Performance Optimization: Eliminating Double History Disk Spills, Zero-Copy Post-GPU Fast Paths, 20-Shader Metal GPU (Photo Filter, Invert & 2-Pass Mosaic) — 12–0 Sweep Over Photoshop 2026 (`3.29×` Faster Overall)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1088) |
 | 2026-12-17 | 1089 | [Final 5 Holdouts Deep Calibration (Color Halftone 2× Scale Fix, Oil Paint 99.46% Whole / 98.80% Aff, Smart Blur High Diffusion), Zero-Copy Calibrated Compositor, Stylized Splash & About UI, and Russet v0.2.0 Parity Mirror](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1089) |
+| 2026-12-17 | 1090 | [Document Tab Context Menu, Beta UX Audit & Full Gradient Parity Verification (Mirrored with Russet v0.2.1)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1090) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)
