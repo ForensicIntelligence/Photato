@@ -132,4 +132,31 @@ final class GradientTests: XCTestCase {
     placement.scale = .infinity
     XCTAssertThrowsError(try placement.validate())
   }
+
+  func testNoiseGradientRGBHSBLabRestrictAndTransparency() throws {
+    for model in NoiseGradientColorModel.allCases {
+      let def = GradientDefinition.noiseGradient(
+        name: "Noise \(model.rawValue)",
+        spec: NoiseGradientSpec(
+          roughness: 65,
+          colorModel: model,
+          minChannels: [0.1, 0.2, 0.1],
+          maxChannels: [0.9, 0.9, 0.9],
+          restrictColors: true,
+          addTransparency: true,
+          seed: 1337
+        )
+      )
+      let ramp = try GradientRamp(def)
+      var uniqueR = Set<Int>()
+      var uniqueA = Set<Int>()
+      for i in 0...256 {
+        let px = ramp.sample(Float(i) / 256.0)
+        uniqueR.insert(Int((px.r * 255).rounded()))
+        uniqueA.insert(Int((px.a * 255).rounded()))
+      }
+      XCTAssertGreaterThan(uniqueR.count, 20, "Noise gradient model \(model) should vary in color")
+      XCTAssertGreaterThan(uniqueA.count, 20, "Noise gradient model \(model) should vary in alpha")
+    }
+  }
 }

@@ -67,6 +67,42 @@ public struct GradientOpacityStop: Codable, Equatable, Sendable {
   }
 }
 
+/// Color model for Photoshop Noise-type Gradients (`RGB`, `HSB`, `Lab`).
+public enum NoiseGradientColorModel: String, CaseIterable, Codable, Equatable, Sendable {
+  case rgb
+  case hsb
+  case lab
+}
+
+/// Photoshop Noise-type Gradient specification (`Roughness`, `Color Model`, channel bounds,
+/// `Restrict Colors`, `Add Transparency`, deterministic `seed`).
+public struct NoiseGradientSpec: Codable, Equatable, Sendable {
+  public var roughness: Float
+  public var colorModel: NoiseGradientColorModel
+  public var minChannels: [Float]
+  public var maxChannels: [Float]
+  public var restrictColors: Bool
+  public var addTransparency: Bool
+  public var seed: UInt32
+  public init(
+    roughness: Float = 50,
+    colorModel: NoiseGradientColorModel = .rgb,
+    minChannels: [Float] = [0, 0, 0],
+    maxChannels: [Float] = [1, 1, 1],
+    restrictColors: Bool = false,
+    addTransparency: Bool = false,
+    seed: UInt32 = 42
+  ) {
+    self.roughness = roughness
+    self.colorModel = colorModel
+    self.minChannels = minChannels
+    self.maxChannels = maxChannels
+    self.restrictColors = restrictColors
+    self.addTransparency = addTransparency
+    self.seed = seed
+  }
+}
+
 /// Retains editable controls, rather than replacing a gradient with densely baked stops.
 public struct GradientDefinition: Codable, Equatable, Sendable {
   public static let maxStops = 1000
@@ -78,16 +114,23 @@ public struct GradientDefinition: Codable, Equatable, Sendable {
   /// Imported PhotoCraft fills retain their final segment's Float32 arithmetic.
   /// Older native gradients decode with the authored endpoint behavior.
   public var interpolateFinalStop: Bool?
+  /// Optional Photoshop Noise-type Gradient specification (nil for standard Solid stop ramps).
+  public var noise: NoiseGradientSpec?
   public init(
     name: String = "Custom", colors: [GradientColorStop],
     opacity: [GradientOpacityStop] = [], smoothness: Float = 1,
-    method: GradientMethod = .perceptual
+    method: GradientMethod = .perceptual,
+    noise: NoiseGradientSpec? = nil
   ) {
     self.name = name
     self.colors = colors
     self.opacity = opacity
     self.smoothness = smoothness
     self.method = method
+    self.noise = noise
+  }
+  public static func noiseGradient(name: String = "Noise", spec: NoiseGradientSpec = .init()) -> Self {
+    .init(name: name, colors: [.init(0, .rgb(.black)), .init(1, .rgb(.white))], noise: spec)
   }
   public static var foregroundToBackground: Self {
     .init(name: "Foreground to Background", colors: [.init(0, .foreground), .init(1, .background)])
@@ -169,12 +212,14 @@ public struct GradientRamp: Sendable {
   private let smoothness: Float
   private let method: GradientMethod
   private let interpolateFinalStop: Bool
+  private let noise: NoiseGradientSpec?
   public init(
     _ gradient: GradientDefinition, foreground: Pixel = .black, background: Pixel = .white
   ) throws {
     let gradient = try gradient.resolved(foreground: foreground, background: background)
     method = gradient.method
     smoothness = gradient.smoothness
+    noise = gradient.noise
     interpolateFinalStop = gradient.interpolateFinalStop == true
       && gradient.method == .classic && gradient.smoothness == 0
     opacity = Self.prepare(
@@ -224,6 +269,9 @@ public struct GradientRamp: Sendable {
   package func sample(_ t: Float, legacyPower: Bool) -> Pixel {
     guard t.isFinite else { return .clear }
     let t = unit(t)
+    if let ns = noise {
+      return Self.sampleNoise(ns, t: Double(t))
+    }
     if method == .stripes {
       let rgb = Self.held(colors, t: t)
       let alpha = opacity.isEmpty ? 1 : Self.held(opacity, t: t).x
@@ -346,6 +394,83 @@ public struct GradientRamp: Sendable {
       encoded(-1.268438 * l + 2.6097574 * m - 0.34131938 * s, legacyPower: legacyPower),
       encoded(-0.0041960863 * l - 0.7034186 * m + 1.7076147 * s, legacyPower: legacyPower))
   }
+  private static func noiseHashUnit(_ seed: UInt32, _ channel: UInt32, _ idx: Int32) -> Double {
+    var x = seed &* 0x9E37_79B1 &+ channel &* 0x85EB_CA77 &+ UInt32(bitPattern: idx) &* 0xC2B2_AE3D
+    x ^= x >> 15
+    x = x &* 0x2C1B_3C6D
+    x ^= x >> 12
+    x = x &* 0x297A_2D39
+    x ^= x >> 15
+    return Double(x) / Double(UInt32.max)
+  }
+  private static func evalNoiseChannel1D(_ t: Double, roughness: Double, seed: UInt32, channel: UInt32) -> Double {
+    let r = min(100.0, max(0.0, roughness)) / 100.0
+    let baseFreq = 2.0 + r * 38.0
+    let octaves: UInt32 = r < 0.15 ? 2 : (r < 0.55 ? 3 : 4)
+    let persistence = 0.25 + 0.55 * r
+    var total = 0.0, amp = 1.0, ampSum = 0.0
+    for oct in 0..<octaves {
+      let freq = baseFreq * Double(UInt32(1) << oct)
+      let x = t * freq
+      let i0 = Int32(floor(x))
+      let f = x - Double(i0)
+      let u = 0.5 - 0.5 * cos(f * Double.pi)
+      let v0 = noiseHashUnit(seed &+ oct &* 131, channel, i0)
+      let v1 = noiseHashUnit(seed &+ oct &* 131, channel, i0 &+ 1)
+      total += (v0 * (1.0 - u) + v1 * u) * amp
+      ampSum += amp
+      amp *= persistence
+    }
+    return min(1.0, max(0.0, total / max(1e-9, ampSum)))
+  }
+  private static func sampleNoise(_ spec: NoiseGradientSpec, t: Double) -> Pixel {
+    let r = Double(spec.roughness)
+    func mapCh(_ v: Double, _ idx: Int) -> Double {
+      let lo = idx < spec.minChannels.count ? Double(min(1, max(0, spec.minChannels[idx]))) : 0.0
+      let hi = idx < spec.maxChannels.count ? Double(min(1, max(0, spec.maxChannels[idx]))) : 1.0
+      let mn = min(lo, hi), mx = max(lo, hi)
+      return mn + v * (mx - mn)
+    }
+    let v0 = mapCh(evalNoiseChannel1D(t, roughness: r, seed: spec.seed, channel: 0), 0)
+    let v1 = mapCh(evalNoiseChannel1D(t, roughness: r, seed: spec.seed, channel: 1), 1)
+    let v2 = mapCh(evalNoiseChannel1D(t, roughness: r, seed: spec.seed, channel: 2), 2)
+    var rgb: (Double, Double, Double)
+    switch spec.colorModel {
+    case .rgb:
+      rgb = (v0, v1, v2)
+    case .hsb:
+      let h6 = (v0.truncatingRemainder(dividingBy: 1.0) + 1.0).truncatingRemainder(dividingBy: 1.0) * 6.0
+      let c = v2 * v1
+      let x = c * (1.0 - abs(h6.truncatingRemainder(dividingBy: 2.0) - 1.0))
+      let m = v2 - c
+      switch Int(floor(h6)) {
+      case 0: rgb = (c + m, x + m, m)
+      case 1: rgb = (x + m, c + m, m)
+      case 2: rgb = (m, c + m, x + m)
+      case 3: rgb = (m, x + m, c + m)
+      case 4: rgb = (x + m, m, c + m)
+      default: rgb = (c + m, m, x + m)
+      }
+    case .lab:
+      let l = v0 * 100.0, a = (v1 * 2.0 - 1.0) * 127.0, b = (v2 * 2.0 - 1.0) * 127.0
+      let fy = (l + 16.0) / 116.0, fx = fy + a / 500.0, fz = fy - b / 200.0
+      func finv(_ u: Double) -> Double { u > 6.0 / 29.0 ? u * u * u : 3.0 * (6.0 / 29.0) * (6.0 / 29.0) * (u - 4.0 / 29.0) }
+      let X = 0.95047 * finv(fx), Y = finv(fy), Z = 1.08883 * finv(fz)
+      let rl = 3.2406 * X - 1.5372 * Y - 0.4986 * Z
+      let gl = -0.9689 * X + 1.8758 * Y + 0.0415 * Z
+      let bl = 0.0557 * X - 0.2040 * Y + 1.0570 * Z
+      rgb = (Double(encoded(Float(rl))), Double(encoded(Float(gl))), Double(encoded(Float(bl))))
+    }
+    if spec.restrictColors {
+      let lum = 0.299 * rgb.0 + 0.587 * rgb.1 + 0.114 * rgb.2
+      rgb.0 = min(0.95, max(0.05, lum + (rgb.0 - lum) * 0.72))
+      rgb.1 = min(0.95, max(0.05, lum + (rgb.1 - lum) * 0.72))
+      rgb.2 = min(0.95, max(0.05, lum + (rgb.2 - lum) * 0.72))
+    }
+    let alpha = spec.addTransparency ? evalNoiseChannel1D(t, roughness: r, seed: spec.seed, channel: 3) : 1.0
+    return Pixel(unit(Float(rgb.0)), unit(Float(rgb.1)), unit(Float(rgb.2)), unit(Float(alpha)))
+  }
+
   public static func dither(_ pixel: Pixel, x: Int, y: Int) -> Pixel {
     var hash =
       (UInt32(truncatingIfNeeded: x) &* 0x9E37_79B1)

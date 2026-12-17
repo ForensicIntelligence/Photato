@@ -1448,7 +1448,14 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1088 | 2026-12-15 | [Live End-to-End Performance Optimization: Eliminating Double History Disk Spills, Zero-Copy Post-GPU Fast Paths, 20-Shader Metal GPU (Photo Filter, Invert & 2-Pass Mosaic) — 12–0 Sweep Over Photoshop 2026 (`3.29×` Faster Overall)](#dev-step-1088) |
 | 1089 | 2026-12-17 | [Final 5 Holdouts Deep Calibration (Color Halftone 2× Scale Fix, Oil Paint 99.46% Whole / 98.80% Aff, Smart Blur High Diffusion), Zero-Copy Calibrated Compositor, Stylized Splash & About UI, and Russet v0.2.0 Parity Mirror](#dev-step-1089) |
 | 1090 | 2026-12-17 | [Document Tab Context Menu, Beta UX Audit & Full Gradient Parity Verification (Mirrored with Russet v0.2.1)](#dev-step-1090) |
+| 1091 | 2026-12-17 | [Halftone Pattern Dot Live PS 27.2.0 Bit-Exact Fix (411/415 = 99.0% Deterministic) & Native Noise-Type Gradients (Mirrored with Russet v0.3.0)](#dev-step-1091) |
 <!-- history-index:end -->
+
+<a id="dev-step-1091"></a>
+
+## 2026-12-17 — Step 1091 — Halftone Pattern Dot Live PS 27.2.0 Bit-Exact Fix (411/415 = 99.0% Deterministic) & Native Noise-Type Gradients (Mirrored with Russet v0.3.0)
+
+Fixed `halftonePatternDot` pre-blur kernel sizing in `PhotoshopCalibratedWave8.swift` to Photoshop's exact `box(sz + 1)` (`pad = sz`, `lo = -(sz / 2)`), lifting `fg_halftone_dot_rgb8` (`size = 4`) from `11.94%` to literal **`100.000%` bit-exact (`MAXERR = 0`)** and advancing combined live Photoshop `27.2.0` parity to **411 / 417 (`98.6%` raw / `411 / 415 = 99.0%` deterministic; `374 / 417` bit-exact; `412 / 417` `<= 1` step)**. Added native Photoshop **Noise-type Gradient** support (`NoiseGradientColorModel` RGB/HSB/Lab, `NoiseGradientSpec`, `restrictColors`, `addTransparency`, `GradientDefinition.noise`, `GradientRamp.sampleNoise`) in `Gradient.swift` + unit test in `GradientTests.swift`, algorithm-for-algorithm identical to pure-Rust **Russet `v0.3.0`**. Verified **41 / 41** targeted Release tests (`31 / 31` `Phase2PhotoshopOracleTests` + `7 / 7` `GradientTests` + `3 / 3` `RecordedGradientTests`; `0` failures; **6,705** total tests). Universal Build 1091 (`99.91 MiB`) signed and verified on `arm64` and `x86_64`. [Qualification](SOURCE_PUBLICATION_1091.md)
 
 <a id="dev-step-1090"></a>
 

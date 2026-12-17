@@ -1435,11 +1435,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1090 -->
+<!-- current-status-step:1091 -->
 
-Build 1090 is published on `main` and `development` with **227 / 227 targeted Release tests verified** (**82 / 82** desktop UX, tab/window, layer-name, and document-closing tests + **145 / 145** Gradient tests; **0 failures, 0 crashes; 6,704 total tests**) and a verified Universal (`arm64` + `x86_64`, `99.97 MiB`) preview archive. Adds the native right-click context menu on every document tab (`DocumentTabControl.swift`: `Move to New Window`, `Float All in Windows`, `Consolidate All to Tabs`, `Close`, `Close Others`, `Close All`), verifies all 8 beta-tester UX reports and full gradient parity across all forms (and ships the matching unified gradient engine + all 8 UX fixes in pure-Rust **Russet `v0.2.1`**), while retaining **410 / 417 (`98.3%` raw / `410 / 415 = 98.8%` deterministic)** live PS `27.2.0` parity.
+Build 1091 is published on `main` and `development` with **41 / 41 targeted Release tests verified** (`31 / 31` `Phase2PhotoshopOracleTests` + `7 / 7` `GradientTests` [`+1` new] + `3 / 3` `RecordedGradientTests`; **0 failures, 0 crashes; 6,705 total tests**) and a verified Universal (`arm64` + `x86_64`, `99.91 MiB`) preview archive. Fixes `halftonePatternDot` pre-blur kernel sizing to Photoshop's exact `box(sz + 1)` (`fg_halftone_dot_rgb8` `11.94% -> 100.000%` bit-exact, advancing live PS `27.2.0` parity to **411 / 417 = `98.6%` raw / `411 / 415 = 99.0%` deterministic**) and adds native **Noise-type Gradient** evaluation (RGB/HSB/Lab + `restrictColors` + `addTransparency`) algorithm-for-algorithm identical to pure-Rust **Russet `v0.3.0`**.
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1090) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1090.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1091) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1091.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project

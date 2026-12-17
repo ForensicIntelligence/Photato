@@ -40,4 +40,16 @@ Layer Comps and Global Light tests now find their pinned PSD reference in the re
 
 The editor can display a flattened 32-bit Background directly from its stored pixel tiles. Native tests matched 24 saved Photoshop composites and restored the two original layers with Undo. The live diary and product page link to one another, and the Universal download is build 1015. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--verify-build-1015-and-reuse-the-flattened-background)
 
+## December 4, 2026 · Sharp Drop Shadow pixels
+
+Regional Drop Shadow now uses the same mask rounding as the full render. The tested sharp Multiply shadows over an opaque Background match Photoshop at 8 and 16 bits, including partial transparency, overlap and artwork outside the canvas. The native controls, Undo and authenticated API passed. Reduced Fill, combined masks, soft shadows and the 32-bit blend still need work. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--match-sharp-drop-shadows-in-rgb8-and-rgb16)
+
+## December 4, 2026 · Faster Flatten over transparency
+
+Flatten Image now adds white and writes the final bit depth in the same tile pass. The native command preserved the original composite and Undo on the tested 8-, 16- and 32-bit Drop Shadow images. The public diary and product page link to one another and identify build 1015. The new Flatten work remains local while the full regression has failures. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--verify-diary-links-and-speed-up-the-flatten-matte)
+
+## December 4, 2026 · Open PSDs with legacy Drop Shadow
+
+Photato opens and edits the Drop Shadow in files that keep both Photoshop effects records, and in the tested files that only have the older record. The affected Apply Layer Mask files now match Photoshop’s baked layer bounds and pixels. The shadow pixels in the merged previews still need work. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--open-psds-with-legacy-drop-shadow)
+
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-12.md)

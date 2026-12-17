@@ -1,17 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-13.md) · [Next page](part-11.md)
 
-## December 4, 2026 · Sharp Drop Shadow pixels
-
-Regional Drop Shadow now uses the same mask rounding as the full render. The tested sharp Multiply shadows over an opaque Background match Photoshop at 8 and 16 bits, including partial transparency, overlap and artwork outside the canvas. The native controls, Undo and authenticated API passed. Reduced Fill, combined masks, soft shadows and the 32-bit blend still need work. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--match-sharp-drop-shadows-in-rgb8-and-rgb16)
-
-## December 4, 2026 · Faster Flatten over transparency
-
-Flatten Image now adds white and writes the final bit depth in the same tile pass. The native command preserved the original composite and Undo on the tested 8-, 16- and 32-bit Drop Shadow images. The public diary and product page link to one another and identify build 1015. The new Flatten work remains local while the full regression has failures. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--verify-diary-links-and-speed-up-the-flatten-matte)
-
-## December 4, 2026 · Open PSDs with legacy Drop Shadow
-
-Photato opens and edits the Drop Shadow in files that keep both Photoshop effects records, and in the tested files that only have the older record. The affected Apply Layer Mask files now match Photoshop’s baked layer bounds and pixels. The shadow pixels in the merged previews still need work. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--open-psds-with-legacy-drop-shadow)
-
 ## December 4, 2026 · Apply Layer Mask bounds and painting
 
 Apply Layer Mask now trims the tested RGB layers to their surviving pixels. A layer hidden completely by its mask remains paintable and saves with the empty bounds Photoshop uses. The 42 reference files matched the stored layer and merged image samples in PSD and PSB. A sparse maximum-size canvas retained one pixel, then accepted a new brush mark at the opposite end. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--apply-layer-mask-bounds-and-painting)
@@ -79,6 +67,10 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 ## December 3, 2026 beta follow-up
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md)
+
+## 2026-12-17 — Step 1091 — Halftone Pattern Dot Live PS 27.2.0 Bit-Exact Fix (411/415 = 99.0% Deterministic) & Native Noise-Type Gradients (Mirrored with Russet v0.3.0)
+
+Fixed `halftonePatternDot` pre-blur kernel sizing in `PhotoshopCalibratedWave8.swift` to Photoshop's exact `box(sz + 1)` (`pad = sz`, `lo = -(sz / 2)`) uncovered during the Wave O1 live PS `27.2.0` PSD pixel-oracle audit, lifting `fg_halftone_dot_rgb8` (`size = 4`) from `11.94%` to literal **`100.000%` bit-exact (`MAXERR = 0`)** and advancing combined live Photoshop `27.2.0` parity across **417 captures (Waves 1-13)** to **411 / 417 (`98.6%` raw / `411 / 415 = 99.0%` deterministic; `374 / 417` literal bit-exact; `412 / 417` `<= 1` step)**. Added native Photoshop **Noise-type Gradient** evaluation (`NoiseGradientColorModel` RGB/HSB/Lab, `NoiseGradientSpec`, `restrictColors`, `addTransparency`, `GradientDefinition.noise`, `GradientRamp.sampleNoise`) in `Gradient.swift` with unit tests in `GradientTests.swift`, algorithm-for-algorithm identical to pure-Rust **Russet `v0.3.0`** (which simultaneously closes Waves O1, R1a, R1b, R2, and P1: 130/130 live PS `27.2.0` PSD oracle passes, unified 718/718 menu catalog, exhaustive 65/65 toolbar handlers, full dialog/overlay parity, and 369 `/v1` API commands). Executed **41 / 41** targeted Release tests (`31 / 31` `Phase2PhotoshopOracleTests` + `7 / 7` `GradientTests` [`+1` new] + `3 / 3` `RecordedGradientTests`; `0` failures, `0` crashes; **6,705** total tests). Universal Build 1091 (`arm64` + `x86_64`, `99.91 MiB`) passed strict signing and offscreen launches on both architectures. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1091) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1091.md)
 
 ## 2026-12-17 — Step 1090 — Document Tab Context Menu, Beta UX Audit & Full Gradient Parity Verification (Mirrored with Russet v0.2.1)
 

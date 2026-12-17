@@ -1,6 +1,6 @@
 # Photato
 
-> ## 🎉 99% to Photoshop 2026 Parity — 410 / 417 (98.3%) Live PS 27.2.0 Pixel-Oracle Parity Across Waves 1–13 (410 / 415 = 98.8% Deterministic, 373 / 417 Bit-Exact, 411 / 417 at 100% Within ±1; Waves 10–13 144 / 144 = 100.0% Passing, Oil Paint 99.39% Whole)!
+> ## 🎉 99% to Photoshop 2026 Parity — 411 / 417 (98.6%) Live PS 27.2.0 Pixel-Oracle Parity Across Waves 1–13 (411 / 415 = 99.0% Deterministic, 374 / 417 Bit-Exact, 412 / 417 at 100% Within ±1; Waves 10–13 144 / 144 = 100.0% Passing, Oil Paint 99.46% Whole)!
 >
 > All **65 / 65** toolbar tools are natively mapped, **657 / 657** cataloged Photoshop 2026 commands are implemented (`0 pending`), and **718 / 732** desktop menu commands are live (leaving only 14 Adobe-cloud/account-only placeholders). Phase 2 adds unclamped linear RGB32 HDR & RGB16 precision, all 8 native color modes (`RGB`, `CMYK`, `Lab`, `Grayscale`, `Multichannel`, `Duotone`, `Indexed`, `Bitmap`), 300k × 300k paged tile streaming, soft contour Drop Shadows, unified 27-blend-mode + Knockout + Blend If compositing, Selected-Pixel Warp, and Camera Raw Detail, Lens Blur & Compound Mask Graphs. See what works today and what’s still in progress in the [Developer Diary](DEVELOPER_DIARY.md).
 
@@ -26,9 +26,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Development alpha — source build 1090.** Build 1090 adds the native right-click context menu on every document tab (`DocumentTabControl.swift`: `Move to New Window`, `Float All in Windows`, `Consolidate All to Tabs`, `Close`, `Close Others`, `Close All`), audits and verifies all 8 beta-tester desktop UX items alongside the full gradient engine parity audit across Gradient Tool, Gradient Fill Layers (`GdFl`), Gradient Overlay Layer Styles (`GrFl`), Gradient Map Adjustments (`GdMp`), and Vector Shape Gradient Fills (mirrored with full fixes into pure-Rust [Russet `v0.2.1`](https://github.com/ForensicIntelligence/Russet)). Verified **227 / 227** targeted Release tests (**82 / 82** Workspace, Document Closing, Desktop UX Parity, Photoshop Menu, and Layer Name tests + **145 / 145** Gradient tests; `0` failures, `0` crashes; 6,704 total tests), retains **410 / 417 (`98.3%` raw / `410 / 415 = 98.8%` deterministic)** live PS `27.2.0` parity, and ships a verified Universal (`arm64` + `x86_64`, `99.97 MiB`) archive. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1090.md)
+**Development alpha — source build 1091.** Build 1091 fixes `halftonePatternDot` pre-blur kernel sizing (`PhotoshopCalibratedWave8.swift`) to Photoshop's exact `box(sz + 1)` (`fg_halftone_dot_rgb8` `11.94% -> 100.000%` bit-exact, advancing live PS `27.2.0` parity to **411 / 417 = `98.6%` raw / `411 / 415 = 99.0%` deterministic**) and adds native Photoshop **Noise-type Gradient** evaluation (`Gradient.swift`: RGB/HSB/Lab + `restrictColors` + `addTransparency`) algorithm-for-algorithm identical to pure-Rust [Russet `v0.3.0`](https://github.com/ForensicIntelligence/Russet). Verified **41 / 41** targeted Release tests (`31 / 31` `Phase2PhotoshopOracleTests` + `7 / 7` `GradientTests` [`+1` new] + `3 / 3` `RecordedGradientTests`; `0` failures, `0` crashes; **6,705** total tests) and ships a verified Universal (`arm64` + `x86_64`, `99.91 MiB`) archive. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1091.md)
 
-**Development progress.** 32d 10h 00m 00s of recorded work · 99% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 32d 14h 00m 00s of recorded work · 99% estimated Photoshop 2026 desktop workflow parity.
 
 ## Project layout
 

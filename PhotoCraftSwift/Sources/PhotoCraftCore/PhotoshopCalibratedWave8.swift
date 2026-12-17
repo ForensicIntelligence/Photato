@@ -947,7 +947,10 @@ extension PhotoshopCalibratedEngine {
     let sz = max(1, min(12, size))
     let cntr = max(0, min(50, contrast))
     let period = 2 * sz + 1
-    let pw = w + 4, ph = h + 4
+    let pad = sz
+    let bsz = sz + 1
+    let bLo = -(sz / 2)
+    let pw = w + 2 * pad, ph = h + 2 * pad
     var gray = [Int](repeating: 0, count: w * h)
     for y in 0..<h {
       for x in 0..<w {
@@ -960,22 +963,22 @@ extension PhotoshopCalibratedEngine {
     }
     var buf = [Int](repeating: 0, count: pw * ph)
     for py in 0..<ph {
-      let sy = min(h - 1, max(0, py - 2)) * w
-      let ky = max(0, py - 2) / period
+      let sy = min(h - 1, max(0, py - pad)) * w
+      let ky = max(0, py - pad) / period
       for px in 0..<pw {
-        let sx = min(w - 1, max(0, px - 2))
-        let kx = max(0, px - 2) / period
+        let sx = min(w - 1, max(0, px - pad))
+        let kx = max(0, px - pad) / period
         let wt = ((kx + ky) & 1) == 1 ? 84 : 40
         buf[py * pw + px] = (gray[sy + sx] * wt + 127) / 255
       }
     }
-    buf = galleryBoxClamp(buf, width: pw, height: ph, size: 3, lo: -1)
-    buf = galleryBoxClamp(buf, width: pw, height: ph, size: 3, lo: -1)
+    buf = galleryBoxClamp(buf, width: pw, height: ph, size: bsz, lo: bLo)
+    buf = galleryBoxClamp(buf, width: pw, height: ph, size: bsz, lo: bLo)
     let n = w * h
     var vals = [Int](repeating: 0, count: n)
     var hist = [Int](repeating: 0, count: 256)
     for y in 0..<h {
-      let srcRow = (y + 2) * pw + 2
+      let srcRow = (y + pad) * pw + pad
       let dstRow = y * w
       for x in 0..<w {
         let v = min(255, max(0, buf[srcRow + x]))
