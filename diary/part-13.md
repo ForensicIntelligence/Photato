@@ -64,4 +64,16 @@ The default 1200 × 1200 canvas now qualifies for the faster Flatten command. A 
 
 Applying a mask that extends past the canvas now keeps the tested composite unchanged through the edit and PSD reopen. All 15 Photoshop references matched the baked alpha and visible layer color at 8, 16 and 32 bits. Their merged PSD and PSB samples also matched on Apple Silicon and under Rosetta. Photato retains the original empty layer padding where Photoshop trims it. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--apply-an-off-canvas-pixel-mask)
 
+## December 4, 2026 · Faster HDR Flatten and the build 1015 website
+
+Flatten can reuse the finished image for small 32-bit raster documents. The 1100 × 825 Drop Shadow fixture dropped from 1.17 seconds to 89 ms on Apple Silicon. The stored and displayed samples matched, including values outside the normal display range. The website diary links back to Photato, and the Forensic Intelligence homepage now shows the actual build 1015 workspace. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--build-1015-website-and-faster-hdr-flatten)
+
+## December 4, 2026 · Masked Knockout
+
+RGB16 Knockout now applies pixel masks on the working grid before evaluating Blend If. The Photoshop comparisons cover masks on the clipping base, upper layer and an unclipped layer, including Density, offset and 2.5 px Feather. All 40 tested references matched. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--pixel-masks-with-knockout-and-blend-if)
+
+## December 4, 2026 · Knockout over a Background
+
+Fixed a Float32 opacity difference when Gray Blend If and Knockout are applied to the base of a clipping stack in a Pass Through group over an opaque Background. All 48 saved Photoshop references matched, including the Normal group and Green and Blue controls. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--rgb32-knockout-over-a-background)
+
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-12.md)

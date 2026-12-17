@@ -369,69 +369,170 @@ public enum PhotoshopCalibratedEngine {
   public static func boxBlur(_ surface: Surface, radius: Int) -> Surface {
     guard radius > 0, surface.depth == .u8 || surface.depth == .u16 else { return surface }
     let w = surface.width, h = surface.height
+    guard w > 0, h > 0 else { return surface }
     let depth = surface.depth
     let maxInt = depth == .u8 ? 255 : 32_768
     let bw = 2 * radius + 1
-    let pad = radius
-    let curW = w + 2 * pad, curH = h + 2 * pad
-    var cur = [Int](repeating: 0, count: curW * curH * 4)
-    for y in 0..<curH {
-      let sy = min(h - 1, max(0, y - pad))
-      for x in 0..<curW {
-        let sx = min(w - 1, max(0, x - pad))
-        let p = surface.pixel(x: sx, y: sy)
-        let di = (y * curW + x) * 4
-        if depth == .u8 {
-          cur[di] = Int((unit(p.r) * 255).rounded())
-          cur[di + 1] = Int((unit(p.g) * 255).rounded())
-          cur[di + 2] = Int((unit(p.b) * 255).rounded())
-          cur[di + 3] = Int((unit(p.a) * 255).rounded())
-        } else {
-          cur[di] = NormalLayerComposite.working(p.r, depth: .u16)
-          cur[di + 1] = NormalLayerComposite.working(p.g, depth: .u16)
-          cur[di + 2] = NormalLayerComposite.working(p.b, depth: .u16)
-          cur[di + 3] = NormalLayerComposite.working(p.a, depth: .u16)
-        }
-      }
-    }
-    var hSum = [Int](repeating: 0, count: curH * w * 4)
-    for y in 0..<curH {
-      let sRow = y * curW, dRow = y * w
-      for x in 0..<w {
-        var r = 0, g = 0, b = 0, a = 0
-        for k in 0..<bw {
-          let i = (sRow + x + k) * 4
-          r += cur[i]; g += cur[i + 1]; b += cur[i + 2]; a += cur[i + 3]
-        }
-        let d = (dRow + x) * 4
-        hSum[d] = r; hSum[d + 1] = g; hSum[d + 2] = b; hSum[d + 3] = a
-      }
-    }
     let denom = bw * bw, halfD = denom / 2
-    var out = surface
-    for y in 0..<h {
-      for x in 0..<w {
-        var r = 0, g = 0, b = 0, a = 0
-        for k in 0..<bw {
-          let i = ((y + k) * w + x) * 4
-          r += hSum[i]; g += hSum[i + 1]; b += hSum[i + 2]; a += hSum[i + 3]
+    let n = w * h
+
+    // Exact O(W*H) parallel separable integer sliding-window box blur (0-bit identical to naive sum).
+    var hSum = [Int](repeating: 0, count: n * 4)
+
+    if depth == .u8 {
+      var packed = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
+      packed.withUnsafeBufferPointer { srcBuf in
+        hSum.withUnsafeMutableBufferPointer { hsBuf in
+          nonisolated(unsafe) let src = srcBuf.baseAddress!
+          nonisolated(unsafe) let hs = hsBuf.baseAddress!
+          DispatchQueue.concurrentPerform(iterations: h) { y in
+            let row = y * w * 4
+            var sr = 0, sg = 0, sb = 0, sa = 0
+            for dx in -radius...radius {
+              let sx = min(w - 1, max(0, dx))
+              let o = row + sx * 4
+              sr += Int(src[o]); sg += Int(src[o + 1]); sb += Int(src[o + 2]); sa += Int(src[o + 3])
+            }
+            hs[row] = sr; hs[row + 1] = sg; hs[row + 2] = sb; hs[row + 3] = sa
+            for x in 1..<w {
+              let addX = min(w - 1, x + radius)
+              let remX = max(0, x - radius - 1)
+              let ao = row + addX * 4
+              let ro = row + remX * 4
+              sr += Int(src[ao]) - Int(src[ro])
+              sg += Int(src[ao + 1]) - Int(src[ro + 1])
+              sb += Int(src[ao + 2]) - Int(src[ro + 2])
+              sa += Int(src[ao + 3]) - Int(src[ro + 3])
+              let d = row + x * 4
+              hs[d] = sr; hs[d + 1] = sg; hs[d + 2] = sb; hs[d + 3] = sa
+            }
+          }
         }
-        let or = min(maxInt, max(0, (r + halfD) / denom))
-        let og = min(maxInt, max(0, (g + halfD) / denom))
-        let ob = min(maxInt, max(0, (b + halfD) / denom))
-        let oa = min(maxInt, max(0, (a + halfD) / denom))
-        if depth == .u8 {
-          out.setPixel(x: x, y: y, Pixel(Float(or) / 255, Float(og) / 255, Float(ob) / 255, Float(oa) / 255))
-        } else {
-          out.setPixel(x: x, y: y, Pixel(
-            NormalLayerComposite.normalized(or, depth: .u16),
-            NormalLayerComposite.normalized(og, depth: .u16),
-            NormalLayerComposite.normalized(ob, depth: .u16),
-            NormalLayerComposite.normalized(oa, depth: .u16)))
+      }
+      var outPacked = [UInt8](repeating: 0, count: n * 4)
+      let stripWidth = 32
+      let strips = (w + stripWidth - 1) / stripWidth
+      hSum.withUnsafeBufferPointer { hsBuf in
+        outPacked.withUnsafeMutableBufferPointer { outBuf in
+          nonisolated(unsafe) let hs = hsBuf.baseAddress!
+          nonisolated(unsafe) let dst = outBuf.baseAddress!
+          let rowStride = w * 4
+          DispatchQueue.concurrentPerform(iterations: strips) { s in
+            let x0 = s * stripWidth
+            let x1 = min(w, x0 + stripWidth)
+            for x in x0..<x1 {
+              let xOff = x * 4
+              var sr = 0, sg = 0, sb = 0, sa = 0
+              for dy in -radius...radius {
+                let sy = min(h - 1, max(0, dy))
+                let o = sy * rowStride + xOff
+                sr += hs[o]; sg += hs[o + 1]; sb += hs[o + 2]; sa += hs[o + 3]
+              }
+              dst[xOff] = UInt8(min(maxInt, max(0, (sr + halfD) / denom)))
+              dst[xOff + 1] = UInt8(min(maxInt, max(0, (sg + halfD) / denom)))
+              dst[xOff + 2] = UInt8(min(maxInt, max(0, (sb + halfD) / denom)))
+              dst[xOff + 3] = UInt8(min(maxInt, max(0, (sa + halfD) / denom)))
+              for y in 1..<h {
+                let addY = min(h - 1, y + radius)
+                let remY = max(0, y - radius - 1)
+                let ao = addY * rowStride + xOff
+                let ro = remY * rowStride + xOff
+                sr += hs[ao] - hs[ro]
+                sg += hs[ao + 1] - hs[ro + 1]
+                sb += hs[ao + 2] - hs[ro + 2]
+                sa += hs[ao + 3] - hs[ro + 3]
+                let d = y * rowStride + xOff
+                dst[d] = UInt8(min(maxInt, max(0, (sr + halfD) / denom)))
+                dst[d + 1] = UInt8(min(maxInt, max(0, (sg + halfD) / denom)))
+                dst[d + 2] = UInt8(min(maxInt, max(0, (sb + halfD) / denom)))
+                dst[d + 3] = UInt8(min(maxInt, max(0, (sa + halfD) / denom)))
+              }
+            }
+          }
+        }
+      }
+      return outPacked.withUnsafeBufferPointer {
+        Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
+      }
+    }
+
+    // RGB16 working grid (0...32768)
+    var packed16 = [UInt16](repeating: 0, count: n * 4)
+    packed16.withUnsafeMutableBufferPointer { surface.packRGBA16WorkingParallel(into: $0.baseAddress!) }
+    packed16.withUnsafeBufferPointer { srcBuf in
+      hSum.withUnsafeMutableBufferPointer { hsBuf in
+        nonisolated(unsafe) let src = srcBuf.baseAddress!
+        nonisolated(unsafe) let hs = hsBuf.baseAddress!
+        DispatchQueue.concurrentPerform(iterations: h) { y in
+          let row = y * w * 4
+          var sr = 0, sg = 0, sb = 0, sa = 0
+          for dx in -radius...radius {
+            let sx = min(w - 1, max(0, dx))
+            let o = row + sx * 4
+            sr += Int(src[o]); sg += Int(src[o + 1]); sb += Int(src[o + 2]); sa += Int(src[o + 3])
+          }
+          hs[row] = sr; hs[row + 1] = sg; hs[row + 2] = sb; hs[row + 3] = sa
+          for x in 1..<w {
+            let addX = min(w - 1, x + radius)
+            let remX = max(0, x - radius - 1)
+            let ao = row + addX * 4
+            let ro = row + remX * 4
+            sr += Int(src[ao]) - Int(src[ro])
+            sg += Int(src[ao + 1]) - Int(src[ro + 1])
+            sb += Int(src[ao + 2]) - Int(src[ro + 2])
+            sa += Int(src[ao + 3]) - Int(src[ro + 3])
+            let d = row + x * 4
+            hs[d] = sr; hs[d + 1] = sg; hs[d + 2] = sb; hs[d + 3] = sa
+          }
         }
       }
     }
-    return out
+    var outPacked16 = [UInt16](repeating: 0, count: n * 4)
+    let stripWidth = 32
+    let strips = (w + stripWidth - 1) / stripWidth
+    hSum.withUnsafeBufferPointer { hsBuf in
+      outPacked16.withUnsafeMutableBufferPointer { outBuf in
+        nonisolated(unsafe) let hs = hsBuf.baseAddress!
+        nonisolated(unsafe) let dst = outBuf.baseAddress!
+        let rowStride = w * 4
+        DispatchQueue.concurrentPerform(iterations: strips) { s in
+          let x0 = s * stripWidth
+          let x1 = min(w, x0 + stripWidth)
+          for x in x0..<x1 {
+            let xOff = x * 4
+            var sr = 0, sg = 0, sb = 0, sa = 0
+            for dy in -radius...radius {
+              let sy = min(h - 1, max(0, dy))
+              let o = sy * rowStride + xOff
+              sr += hs[o]; sg += hs[o + 1]; sb += hs[o + 2]; sa += hs[o + 3]
+            }
+            dst[xOff] = UInt16(min(maxInt, max(0, (sr + halfD) / denom)))
+            dst[xOff + 1] = UInt16(min(maxInt, max(0, (sg + halfD) / denom)))
+            dst[xOff + 2] = UInt16(min(maxInt, max(0, (sb + halfD) / denom)))
+            dst[xOff + 3] = UInt16(min(maxInt, max(0, (sa + halfD) / denom)))
+            for y in 1..<h {
+              let addY = min(h - 1, y + radius)
+              let remY = max(0, y - radius - 1)
+              let ao = addY * rowStride + xOff
+              let ro = remY * rowStride + xOff
+              sr += hs[ao] - hs[ro]
+              sg += hs[ao + 1] - hs[ro + 1]
+              sb += hs[ao + 2] - hs[ro + 2]
+              sa += hs[ao + 3] - hs[ro + 3]
+              let d = y * rowStride + xOff
+              dst[d] = UInt16(min(maxInt, max(0, (sr + halfD) / denom)))
+              dst[d + 1] = UInt16(min(maxInt, max(0, (sg + halfD) / denom)))
+              dst[d + 2] = UInt16(min(maxInt, max(0, (sb + halfD) / denom)))
+              dst[d + 3] = UInt16(min(maxInt, max(0, (sa + halfD) / denom)))
+            }
+          }
+        }
+      }
+    }
+    return outPacked16.withUnsafeBufferPointer {
+      Surface.fromPackedRGBA16WorkingParallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
+    }
   }
 
   /// Photoshop 27.2.0 calibrated Unsharp Mask (`amount` in 0...500%, `radius`, `threshold` in 0...255).
@@ -1100,30 +1201,34 @@ public enum PhotoshopCalibratedEngine {
       let sByte = (max(0, min(100, cVal.saturation)) * 255) / 100
       let light = cVal.lightness
       let lScale = light < 0 ? Int((255.0 * (1.0 + Double(light) / 100.0)).rounded()) : Int((255.0 * Double(light) / 100.0).rounded())
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          let r = Int((unit(p.r) * 255).rounded()), g = Int((unit(p.g) * 255).rounded()), b = Int((unit(p.b) * 255).rounded())
-          var l = (max(r, max(g, b)) + min(r, min(g, b))) >> 1
-          if light < 0 { l = (l * lScale + 127) / 255 }
-          else if light > 0 { l = l + ((255 - l) * lScale + 127) / 255 }
-          let m = min(l, 255 - l)
-          let c = min(2 * m, (m * sByte) / 127)
-          let mx = min(255, l + (c + 1) / 2), mn = max(0, l - c / 2)
-          let up = mn + (c * rem + 127) / 255
-          let dn = mn + (c * (255 - rem) + 127) / 255
-          let (or, og, ob): (Int, Int, Int) = switch sec {
-          case 0: (mx, up, mn)
-          case 1: (dn, mx, mn)
-          case 2: (mn, mx, up)
-          case 3: (mn, dn, mx)
-          case 4: (up, mn, mx)
-          default: (mx, mn, dn)
-          }
-          out.setPixel(x: x, y: y, Pixel(Float(or) / 255, Float(og) / 255, Float(ob) / 255, p.a))
+      // Colorize depends only on luminance l in 0...255 -> exact 256-entry RGB lookup table!
+      var colorizeLUT = [(Float, Float, Float)](repeating: (0, 0, 0), count: 256)
+      for l0 in 0...255 {
+        var l = l0
+        if light < 0 { l = (l * lScale + 127) / 255 }
+        else if light > 0 { l = l + ((255 - l) * lScale + 127) / 255 }
+        let m = min(l, 255 - l)
+        let c = min(2 * m, (m * sByte) / 127)
+        let mx = min(255, l + (c + 1) / 2), mn = max(0, l - c / 2)
+        let up = mn + (c * rem + 127) / 255
+        let dn = mn + (c * (255 - rem) + 127) / 255
+        let (or, og, ob): (Int, Int, Int) = switch sec {
+        case 0: (mx, up, mn)
+        case 1: (dn, mx, mn)
+        case 2: (mn, mx, up)
+        case 3: (mn, dn, mx)
+        case 4: (up, mn, mx)
+        default: (mx, mn, dn)
         }
+        colorizeLUT[l0] = (Float(or) / 255, Float(og) / 255, Float(ob) / 255)
       }
-      return out
+      let lut = colorizeLUT
+      return surface.parallelMapPixels { p in
+        let r = Int((unit(p.r) * 255).rounded()), g = Int((unit(p.g) * 255).rounded()), b = Int((unit(p.b) * 255).rounded())
+        let l = (max(r, max(g, b)) + min(r, min(g, b))) >> 1
+        let c = lut[l]
+        return Pixel(c.0, c.1, c.2, p.a)
+      }
     }
     if surface.depth == .u8 && !adjustment.colorize && adjustment.ranges.allSatisfy({ $0.values.isNeutral }) {
       let mVal = adjustment.master
@@ -1202,115 +1307,143 @@ public enum PhotoshopCalibratedEngine {
         let dNorm = ((deg % 360) + 360) % 360
         return (Int(ceil(Double(dNorm) * 1530.0 / 360.0)) + (dNorm >= 180 ? 1 : 0)) % 1530
       }
-      func rangeWeight128(_ rng: HueRange, h0: Int) -> Int {
+      // Precompute exact 1530-entry hue/lightness/saturation tables once (eliminates all per-pixel range math).
+      var hIdxLUT = [Int](repeating: 0, count: 1530)
+      var rLightLUT = [Double](repeating: 0, count: 1530)
+      var satOps: [(isPos: Bool, mults: [Int])] = []
+      var perRangeW = [[Int]]()
+      perRangeW.reserveCapacity(activeRanges.count)
+      for rng in activeRanges {
         let a = mapBound1530(rng.bounds[0])
-        func rel(_ v: Int) -> Int { ((v - a) % 1530 + 1530) % 1530 }
+        @inline(__always) func rel(_ v: Int) -> Int { ((v - a) % 1530 + 1530) % 1530 }
         let b = rel(mapBound1530(rng.bounds[1]))
         let c = max(b, rel(mapBound1530(rng.bounds[2])))
         let d = max(c, rel(mapBound1530(rng.bounds[3])))
-        let h = rel(h0)
-        if h <= b { return b <= 0 ? 128 : min(128, (h * 128 + (b >> 1)) / b) }
-        if h <= c { return 128 }
-        if h <= d {
-          let span = d - c
-          return span <= 0 ? 128 : min(128, ((d - h) * 128 + (span >> 1)) / span)
+        var wArr = [Int](repeating: 0, count: 1530)
+        for h0 in 0..<1530 {
+          let hh = rel(h0)
+          if hh <= b { wArr[h0] = b <= 0 ? 128 : min(128, (hh * 128 + (b >> 1)) / b) }
+          else if hh <= c { wArr[h0] = 128 }
+          else if hh <= d {
+            let span = d - c
+            wArr[h0] = span <= 0 ? 128 : min(128, ((d - hh) * 128 + (span >> 1)) / span)
+          }
         }
-        return 0
-      }
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          var r = Int((unit(p.r) * 255).rounded())
-          var g = Int((unit(p.g) * 255).rounded())
-          var b = Int((unit(p.b) * 255).rounded())
-          if mLight < 0 {
-            r = (r * lScaleM + 127) / 255
-            g = (g * lScaleM + 127) / 255
-            b = (b * lScaleM + 127) / 255
-          } else if mLight > 0 {
-            r += ((255 - r) * lScaleM + 127) / 255
-            g += ((255 - g) * lScaleM + 127) / 255
-            b += ((255 - b) * lScaleM + 127) / 255
-          }
-          var mx = max(r, max(g, b)), mn = min(r, min(g, b))
-          var d0 = mx - mn
-          if d0 == 0 {
-            let fv = Float(mx) / 255
-            out.setPixel(x: x, y: y, Pixel(fv, fv, fv, p.a))
-            continue
-          }
-          let halfD = d0 >> 1
-          let sec: Int, f: Int
-          if mx == r {
-            if g >= b { sec = 0; f = ((g - b) * 255 + halfD) / d0 }
-            else { sec = 5; f = 255 - (((b - g) * 255 + halfD) / d0) }
-          } else if mx == g {
-            if b >= r { sec = 2; f = ((b - r) * 255 + halfD) / d0 }
-            else { sec = 1; f = 255 - (((r - b) * 255 + halfD) / d0) }
-          } else {
-            if r >= g { sec = 4; f = ((r - g) * 255 + halfD) / d0 }
-            else { sec = 3; f = 255 - (((g - r) * 255 + halfD) / d0) }
-          }
-          let h0 = sec * 255 + f
-          var rangeHueShift = 0.0
-          var rangeLight = 0.0
-          for rng in activeRanges {
-            let w128 = rangeWeight128(rng, h0: h0)
+        perRangeW.append(wArr)
+        if rng.values.saturation != 0 {
+          let isPos = rng.values.saturation > 0
+          let multFull = isPos
+            ? (rng.values.saturation >= 100 ? 65_536 : Int(255.0 / (1.0 - Double(rng.values.saturation) / 100.0)))
+            : (256 - ((-rng.values.saturation) * 255) / 100)
+          var mArr = [Int](repeating: 256, count: 1530)
+          for h0 in 0..<1530 {
+            let w128 = wArr[h0]
             if w128 > 0 {
-              let wf = Double(w128) / 128.0
-              rangeHueShift += Double(rng.values.hue) * (1536.0 / 360.0) * wf
-              rangeLight += Double(rng.values.lightness) * wf
+              mArr[h0] = isPos
+                ? (256 + (((multFull - 256) * w128 + 63) >> 7))
+                : (256 - (((256 - multFull) * w128 + 63) >> 7))
             }
           }
-          if abs(rangeLight) > 1e-6 {
-            let amt = min(1.0, abs(rangeLight) / 100.0)
-            if rangeLight < 0 {
-              mx = Int(floor(Double(mx) * (1.0 - amt) + Double(mn) * amt + 0.5))
-            } else {
-              mn = Int(floor(Double(mn) * (1.0 - amt) + Double(mx) * amt + 0.5))
-            }
-            d0 = mx - mn
-          }
-          let hShift = Int(floor(mHue * 1530.0 / 360.0 + rangeHueShift + 0.5))
-          let hIdx = (((h0 + hShift) % 1530) + 1530) % 1530
-          let s = mx + mn
-          var d = d0
-          let maxD = min(s, 510 - s)
-          if mSat > 0 && maxD > 0 {
-            let den = max(1, 255 - mSatPos)
-            d = min(maxD, (d * 255 + (den - 1) / 2) / den)
-          } else if mSat < 0 {
-            d = (d * (255 - mSatNeg) + 127) / 255
-          }
-          for rng in activeRanges {
-            let w128 = rangeWeight128(rng, h0: h0)
-            guard w128 > 0, maxD > 0, rng.values.saturation != 0 else { continue }
-            if rng.values.saturation > 0 {
-              let multFull = rng.values.saturation >= 100 ? 65_536 : Int(255.0 / (1.0 - Double(rng.values.saturation) / 100.0))
-              let mult = 256 + (((multFull - 256) * w128 + 63) >> 7)
-              d = min(maxD, (d * mult + 128) >> 8)
-            } else {
-              let multFull = 256 - ((-rng.values.saturation) * 255) / 100
-              let mult = 256 - (((256 - multFull) * w128 + 63) >> 7)
-              d = max(0, (d * mult + 128) >> 8)
-            }
-          }
-          mx = (s + d) >> 1; mn = (s - d) >> 1; d = mx - mn
-          let sec2 = hIdx / 255, rem = hIdx % 255
-          let up = mn + ((d * rem + 127) >> 8)
-          let dn = mn + ((d * (255 - rem) + 127) >> 8)
-          let (or, og, ob): (Int, Int, Int) = switch sec2 {
-          case 0: (mx, up, mn)
-          case 1: (dn, mx, mn)
-          case 2: (mn, mx, up)
-          case 3: (mn, dn, mx)
-          case 4: (up, mn, mx)
-          default: (mx, mn, dn)
-          }
-          out.setPixel(x: x, y: y, Pixel(Float(or) / 255, Float(og) / 255, Float(ob) / 255, p.a))
+          satOps.append((isPos, mArr))
         }
       }
-      return out
+      for h0 in 0..<1530 {
+        var rangeHueShift = 0.0
+        var rangeLight = 0.0
+        for (ri, rng) in activeRanges.enumerated() {
+          let w128 = perRangeW[ri][h0]
+          if w128 > 0 {
+            let wf = Double(w128) / 128.0
+            rangeHueShift += Double(rng.values.hue) * (1536.0 / 360.0) * wf
+            rangeLight += Double(rng.values.lightness) * wf
+          }
+        }
+        rLightLUT[h0] = rangeLight
+        let hShift = Int(floor(mHue * 1530.0 / 360.0 + rangeHueShift + 0.5))
+        hIdxLUT[h0] = (((h0 + hShift) % 1530) + 1530) % 1530
+      }
+      let hIdxT = hIdxLUT
+      let rLightT = rLightLUT
+      let satOpsT = satOps
+      let fLut = (0..<256).map { Float($0) / 255.0 }
+      return surface.parallelMapPixels { p in
+        var r = Int((unit(p.r) * 255).rounded())
+        var g = Int((unit(p.g) * 255).rounded())
+        var b = Int((unit(p.b) * 255).rounded())
+        if mLight < 0 {
+          r = (r * lScaleM + 127) / 255
+          g = (g * lScaleM + 127) / 255
+          b = (b * lScaleM + 127) / 255
+        } else if mLight > 0 {
+          r += ((255 - r) * lScaleM + 127) / 255
+          g += ((255 - g) * lScaleM + 127) / 255
+          b += ((255 - b) * lScaleM + 127) / 255
+        }
+        var mx = max(r, max(g, b)), mn = min(r, min(g, b))
+        var d0 = mx - mn
+        if d0 == 0 {
+          let fv = fLut[mx]
+          return Pixel(fv, fv, fv, p.a)
+        }
+        let halfD = d0 >> 1
+        let sec: Int, f: Int
+        if mx == r {
+          if g >= b { sec = 0; f = ((g - b) * 255 + halfD) / d0 }
+          else { sec = 5; f = 255 - (((b - g) * 255 + halfD) / d0) }
+        } else if mx == g {
+          if b >= r { sec = 2; f = ((b - r) * 255 + halfD) / d0 }
+          else { sec = 1; f = 255 - (((r - b) * 255 + halfD) / d0) }
+        } else {
+          if r >= g { sec = 4; f = ((r - g) * 255 + halfD) / d0 }
+          else { sec = 3; f = 255 - (((g - r) * 255 + halfD) / d0) }
+        }
+        let h0 = sec * 255 + f
+        let rangeLight = rLightT[h0]
+        if abs(rangeLight) > 1e-6 {
+          let amt = min(1.0, abs(rangeLight) / 100.0)
+          if rangeLight < 0 {
+            mx = Int(floor(Double(mx) * (1.0 - amt) + Double(mn) * amt + 0.5))
+          } else {
+            mn = Int(floor(Double(mn) * (1.0 - amt) + Double(mx) * amt + 0.5))
+          }
+          d0 = mx - mn
+        }
+        let hIdx = hIdxT[h0]
+        let s = mx + mn
+        var d = d0
+        let maxD = min(s, 510 - s)
+        if mSat > 0 && maxD > 0 {
+          let den = max(1, 255 - mSatPos)
+          d = min(maxD, (d * 255 + (den - 1) / 2) / den)
+        } else if mSat < 0 {
+          d = (d * (255 - mSatNeg) + 127) / 255
+        }
+        if maxD > 0 {
+          for op in satOpsT {
+            let mult = op.mults[h0]
+            if mult != 256 {
+              if op.isPos {
+                d = min(maxD, (d * mult + 128) >> 8)
+              } else {
+                d = max(0, (d * mult + 128) >> 8)
+              }
+            }
+          }
+        }
+        mx = (s + d) >> 1; mn = (s - d) >> 1; d = mx - mn
+        let sec2 = hIdx / 255, rem = hIdx % 255
+        let up = mn + ((d * rem + 127) >> 8)
+        let dn = mn + ((d * (255 - rem) + 127) >> 8)
+        let (or, og, ob): (Int, Int, Int) = switch sec2 {
+        case 0: (mx, up, mn)
+        case 1: (dn, mx, mn)
+        case 2: (mn, mx, up)
+        case 3: (mn, dn, mx)
+        case 4: (up, mn, mx)
+        default: (mx, mn, dn)
+        }
+        return Pixel(fLut[or], fLut[og], fLut[ob], p.a)
+      }
     }
     if surface.depth == .u16 && !adjustment.colorize && adjustment.ranges.allSatisfy({ $0.values.isNeutral }) {
       let mVal = adjustment.master
@@ -1559,43 +1692,43 @@ public enum PhotoshopCalibratedEngine {
   /// Photoshop 27.2.0 calibrated Desaturate (`(max + min) >> 1` on RGB8 and 15-bit RGB16 working grid).
   /// Verified 100.000% exact (`MAXERR = 0`, 4,096/4,096) on both `desaturate_rgb8` and `desaturate_rgb16`.
   public static func desaturate(_ surface: Surface) -> Surface {
-    let w = surface.width, h = surface.height
-    var out = surface
     switch surface.depth {
     case .u8:
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          let r = Int((unit(p.r) * 255).rounded())
-          let g = Int((unit(p.g) * 255).rounded())
-          let b = Int((unit(p.b) * 255).rounded())
-          let v = Float((max(r, max(g, b)) + min(r, min(g, b))) >> 1) / 255
-          out.setPixel(x: x, y: y, Pixel(v, v, v, p.a))
-        }
+      let fLut = (0..<256).map { Float($0) / 255.0 }
+      return surface.parallelMapPixels { p in
+        let r = Int((unit(p.r) * 255).rounded())
+        let g = Int((unit(p.g) * 255).rounded())
+        let b = Int((unit(p.b) * 255).rounded())
+        let v = fLut[(max(r, max(g, b)) + min(r, min(g, b))) >> 1]
+        return Pixel(v, v, v, p.a)
       }
     case .u16:
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          let r = NormalLayerComposite.working(p.r, depth: .u16)
-          let g = NormalLayerComposite.working(p.g, depth: .u16)
-          let b = NormalLayerComposite.working(p.b, depth: .u16)
-          let v = NormalLayerComposite.normalized((max(r, max(g, b)) + min(r, min(g, b))) >> 1, depth: .u16)
-          out.setPixel(x: x, y: y, Pixel(v, v, v, p.a))
-        }
+      return surface.parallelMapPixels { p in
+        let r = NormalLayerComposite.working(p.r, depth: .u16)
+        let g = NormalLayerComposite.working(p.g, depth: .u16)
+        let b = NormalLayerComposite.working(p.b, depth: .u16)
+        let v = NormalLayerComposite.normalized((max(r, max(g, b)) + min(r, min(g, b))) >> 1, depth: .u16)
+        return Pixel(v, v, v, p.a)
       }
     case .f32:
       let linear = surface.colorEncoding == .linearRGB
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = linear ? surface.linearPixel(x: x, y: y) : surface.pixel(x: x, y: y)
+      if !linear {
+        return surface.parallelMapPixels { p in
           let v = (max(p.r, max(p.g, p.b)) + min(p.r, min(p.g, p.b))) * 0.5
-          let res = Pixel(v, v, v, p.a)
-          if linear { out.setLinearPixel(x: x, y: y, res) } else { out.setPixel(x: x, y: y, res) }
+          return Pixel(v, v, v, p.a)
         }
       }
+      let w = surface.width, h = surface.height
+      var out = surface
+      for y in 0..<h {
+        for x in 0..<w {
+          let p = surface.linearPixel(x: x, y: y)
+          let v = (max(p.r, max(p.g, p.b)) + min(p.r, min(p.g, p.b))) * 0.5
+          out.setLinearPixel(x: x, y: y, Pixel(v, v, v, p.a))
+        }
+      }
+      return out
     }
-    return out
   }
 
   /// Photoshop 27.2.0 calibrated Black & White (6-hue weights + exact Photoshop `Color` blend tint).
@@ -1902,49 +2035,48 @@ public enum PhotoshopCalibratedEngine {
 
     if surface.depth == .u8 {
       let r0 = rows[0], r1 = rows[1], r2 = rows[2]
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          let r = Int((unit(p.r) * 255).rounded())
-          let g = Int((unit(p.g) * 255).rounded())
-          let b = Int((unit(p.b) * 255).rounded())
-          let or = min(255, max(0, (r0.0 * r + r0.1 * g + r0.2 * b + r0.3 * 255 + 512) >> 10))
-          if mono {
-            let fv = Float(or) / 255
-            out.setPixel(x: x, y: y, Pixel(fv, fv, fv, p.a))
-          } else {
-            let og = min(255, max(0, (r1.0 * r + r1.1 * g + r1.2 * b + r1.3 * 255 + 512) >> 10))
-            let ob = min(255, max(0, (r2.0 * r + r2.1 * g + r2.2 * b + r2.3 * 255 + 512) >> 10))
-            out.setPixel(x: x, y: y, Pixel(Float(or) / 255, Float(og) / 255, Float(ob) / 255, p.a))
-          }
+      let r0Bias = r0.3 * 255 + 512
+      let r1Bias = r1.3 * 255 + 512
+      let r2Bias = r2.3 * 255 + 512
+      let fLut = (0..<256).map { Float($0) / 255.0 }
+      return surface.parallelMapPixels { p in
+        let r = Int((unit(p.r) * 255).rounded())
+        let g = Int((unit(p.g) * 255).rounded())
+        let b = Int((unit(p.b) * 255).rounded())
+        let or = min(255, max(0, (r0.0 * r + r0.1 * g + r0.2 * b + r0Bias) >> 10))
+        if mono {
+          let fv = fLut[or]
+          return Pixel(fv, fv, fv, p.a)
+        } else {
+          let og = min(255, max(0, (r1.0 * r + r1.1 * g + r1.2 * b + r1Bias) >> 10))
+          let ob = min(255, max(0, (r2.0 * r + r2.1 * g + r2.2 * b + r2Bias) >> 10))
+          return Pixel(fLut[or], fLut[og], fLut[ob], p.a)
         }
       }
-      return out
     }
 
     if surface.depth == .u16 {
       let r0 = rows[0], r1 = rows[1], r2 = rows[2]
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          let r = NormalLayerComposite.working(p.r, depth: .u16)
-          let g = NormalLayerComposite.working(p.g, depth: .u16)
-          let b = NormalLayerComposite.working(p.b, depth: .u16)
-          let or = min(32_768, max(0, (r0.0 * r + r0.1 * g + r0.2 * b + r0.3 * 32_768 + 512) >> 10))
-          if mono {
-            let fv = NormalLayerComposite.normalized(or, depth: .u16)
-            out.setPixel(x: x, y: y, Pixel(fv, fv, fv, p.a))
-          } else {
-            let og = min(32_768, max(0, (r1.0 * r + r1.1 * g + r1.2 * b + r1.3 * 32_768 + 512) >> 10))
-            let ob = min(32_768, max(0, (r2.0 * r + r2.1 * g + r2.2 * b + r2.3 * 32_768 + 512) >> 10))
-            out.setPixel(x: x, y: y, Pixel(
-              NormalLayerComposite.normalized(or, depth: .u16),
-              NormalLayerComposite.normalized(og, depth: .u16),
-              NormalLayerComposite.normalized(ob, depth: .u16), p.a))
-          }
+      let r0Bias = r0.3 * 32_768 + 512
+      let r1Bias = r1.3 * 32_768 + 512
+      let r2Bias = r2.3 * 32_768 + 512
+      return surface.parallelMapPixels { p in
+        let r = NormalLayerComposite.working(p.r, depth: .u16)
+        let g = NormalLayerComposite.working(p.g, depth: .u16)
+        let b = NormalLayerComposite.working(p.b, depth: .u16)
+        let or = min(32_768, max(0, (r0.0 * r + r0.1 * g + r0.2 * b + r0Bias) >> 10))
+        if mono {
+          let fv = NormalLayerComposite.normalized(or, depth: .u16)
+          return Pixel(fv, fv, fv, p.a)
+        } else {
+          let og = min(32_768, max(0, (r1.0 * r + r1.1 * g + r1.2 * b + r1Bias) >> 10))
+          let ob = min(32_768, max(0, (r2.0 * r + r2.1 * g + r2.2 * b + r2Bias) >> 10))
+          return Pixel(
+            NormalLayerComposite.normalized(or, depth: .u16),
+            NormalLayerComposite.normalized(og, depth: .u16),
+            NormalLayerComposite.normalized(ob, depth: .u16), p.a)
         }
       }
-      return out
     }
 
     if surface.depth == .f32 {
@@ -2038,41 +2170,39 @@ public enum PhotoshopCalibratedEngine {
     var out = surface
 
     if surface.depth == .u8 {
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          let r = Int((unit(p.r) * 255).rounded())
-          let g = Int((unit(p.g) * 255).rounded())
-          let b = Int((unit(p.b) * 255).rounded())
-          let mx = max(r, max(g, b)), mn = min(r, min(g, b))
-          let md = r + g + b - mx - mn
-          var dr = 0.0, dg = 0.0, db = 0.0
-          for entry in activeRanges {
-            let wt: Double
-            switch entry.range {
-            case 0: wt = mx == r ? Double(mx - md) : 0.0 // Reds
-            case 1: wt = mn == b ? Double(md - mn) : 0.0 // Yellows
-            case 2: wt = mx == g ? Double(mx - md) : 0.0 // Greens
-            case 3: wt = mn == r ? Double(md - mn) : 0.0 // Cyans
-            case 4: wt = mx == b ? Double(mx - md) : 0.0 // Blues
-            case 5: wt = mn == g ? Double(md - mn) : 0.0 // Magentas
-            case 6: wt = max(0.0, (Double(mn) - 127.5) * 2.0) // Whites
-            case 7: wt = max(0.0, 255.0 - abs(Double(mx) - 127.5) - abs(Double(mn) - 127.5)) // Neutrals
-            default: wt = max(0.0, (127.5 - Double(mx)) * 2.0) // Blacks
-            }
-            if wt <= 0.0 { continue }
-            let wf = wt / 255.0
-            dr += Double(entry.luts[0][r]) * wf
-            dg += Double(entry.luts[1][g]) * wf
-            db += Double(entry.luts[2][b]) * wf
+      let ranges = activeRanges.map { (range: $0.range, l0: $0.luts[0], l1: $0.luts[1], l2: $0.luts[2]) }
+      let fLut = (0..<256).map { Float($0) / 255.0 }
+      return surface.parallelMapPixels { p in
+        let r = Int((unit(p.r) * 255).rounded())
+        let g = Int((unit(p.g) * 255).rounded())
+        let b = Int((unit(p.b) * 255).rounded())
+        let mx = max(r, max(g, b)), mn = min(r, min(g, b))
+        let md = r + g + b - mx - mn
+        var dr = 0.0, dg = 0.0, db = 0.0
+        for entry in ranges {
+          let wt: Double
+          switch entry.range {
+          case 0: wt = mx == r ? Double(mx - md) : 0.0 // Reds
+          case 1: wt = mn == b ? Double(md - mn) : 0.0 // Yellows
+          case 2: wt = mx == g ? Double(mx - md) : 0.0 // Greens
+          case 3: wt = mn == r ? Double(md - mn) : 0.0 // Cyans
+          case 4: wt = mx == b ? Double(mx - md) : 0.0 // Blues
+          case 5: wt = mn == g ? Double(md - mn) : 0.0 // Magentas
+          case 6: wt = max(0.0, (Double(mn) - 127.5) * 2.0) // Whites
+          case 7: wt = max(0.0, 255.0 - abs(Double(mx) - 127.5) - abs(Double(mn) - 127.5)) // Neutrals
+          default: wt = max(0.0, (127.5 - Double(mx)) * 2.0) // Blacks
           }
-          let or = min(255, max(0, Int(floor(Double(r) + dr + 0.5))))
-          let og = min(255, max(0, Int(floor(Double(g) + dg + 0.5))))
-          let ob = min(255, max(0, Int(floor(Double(b) + db + 0.5))))
-          out.setPixel(x: x, y: y, Pixel(Float(or) / 255, Float(og) / 255, Float(ob) / 255, p.a))
+          if wt <= 0.0 { continue }
+          let wf = wt / 255.0
+          dr += Double(entry.l0[r]) * wf
+          dg += Double(entry.l1[g]) * wf
+          db += Double(entry.l2[b]) * wf
         }
+        let or = min(255, max(0, Int(floor(Double(r) + dr + 0.5))))
+        let og = min(255, max(0, Int(floor(Double(g) + dg + 0.5))))
+        let ob = min(255, max(0, Int(floor(Double(b) + db + 0.5))))
+        return Pixel(fLut[or], fLut[og], fLut[ob], p.a)
       }
-      return out
     }
 
     if surface.depth == .u16 {
@@ -2194,6 +2324,73 @@ public enum PhotoshopCalibratedEngine {
   /// Verified 100.000% exact (`MAXERR = 0`, 4,096/4,096) on `equalize_rgb8`.
   public static func equalize(_ surface: Surface) -> Surface {
     let w = surface.width, h = surface.height
+    let n = w * h
+    guard n > 0 else { return surface }
+    if surface.depth == .u8 {
+      var packed = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
+      let chunks = min(max(1, ProcessInfo.processInfo.activeProcessorCount), max(1, h / 32))
+      var partialHists = [Int](repeating: 0, count: chunks * 256)
+      packed.withUnsafeBufferPointer { srcBuf in
+        partialHists.withUnsafeMutableBufferPointer { phBuf in
+          nonisolated(unsafe) let src = srcBuf.baseAddress!
+          nonisolated(unsafe) let ph = phBuf.baseAddress!
+          DispatchQueue.concurrentPerform(iterations: chunks) { c in
+            let y0 = (c * h) / chunks
+            let y1 = ((c + 1) * h) / chunks
+            let base = ph.advanced(by: c * 256)
+            var p = y0 * w * 4
+            let end = y1 * w * 4
+            while p < end {
+              base[Int(src[p])] += 1
+              base[Int(src[p + 1])] += 1
+              base[Int(src[p + 2])] += 1
+              p += 4
+            }
+          }
+        }
+      }
+      var hist = [Int](repeating: 0, count: 256)
+      for c in 0..<chunks {
+        let base = c * 256
+        for i in 0..<256 { hist[i] += partialHists[base + i] }
+      }
+      let total = Double(3 * n)
+      guard let first = hist.firstIndex(where: { $0 > 0 }), let last = hist.lastIndex(where: { $0 > 0 }) else {
+        return surface
+      }
+      let denom = total - 0.5 * Double(hist[first]) - 0.5 * Double(hist[last])
+      var lut = [UInt8](repeating: 0, count: 256)
+      if denom <= 0 {
+        for i in 0...255 { lut[i] = UInt8(i) }
+      } else {
+        var acc = 0.0
+        for i in 0...255 {
+          let t = (acc + 0.5 * Double(hist[i]) - 0.5 * Double(hist[first])) / denom
+          lut[i] = UInt8(min(255, max(0, Int(floor(255.0 * t + 0.5)))))
+          acc += Double(hist[i])
+        }
+      }
+      let lutC = lut
+      packed.withUnsafeMutableBufferPointer { buf in
+        nonisolated(unsafe) let ptr = buf.baseAddress!
+        DispatchQueue.concurrentPerform(iterations: chunks) { c in
+          let y0 = (c * h) / chunks
+          let y1 = ((c + 1) * h) / chunks
+          var p = y0 * w * 4
+          let end = y1 * w * 4
+          while p < end {
+            ptr[p] = lutC[Int(ptr[p])]
+            ptr[p + 1] = lutC[Int(ptr[p + 1])]
+            ptr[p + 2] = lutC[Int(ptr[p + 2])]
+            p += 4
+          }
+        }
+      }
+      return packed.withUnsafeBufferPointer {
+        Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
+      }
+    }
     var hist = [Int](repeating: 0, count: 256)
     for y in 0..<h {
       for x in 0..<w {
@@ -2261,54 +2458,89 @@ public enum PhotoshopCalibratedEngine {
     bias: Int
   ) -> Surface {
     let w = surface.width, h = surface.height
+    let n = w * h
+    guard n > 0 else { return surface }
     let maxInt = surface.depth == .u8 ? 255 : 32_768
-    var src = [Int](repeating: 0, count: w * h * 4)
-    for y in 0..<h {
-      for x in 0..<w {
-        let p = surface.pixel(x: x, y: y)
-        let i = (y * w + x) * 4
-        if surface.depth == .u8 {
-          src[i] = Int((unit(p.r) * 255).rounded())
-          src[i + 1] = Int((unit(p.g) * 255).rounded())
-          src[i + 2] = Int((unit(p.b) * 255).rounded())
-          src[i + 3] = Int((unit(p.a) * 255).rounded())
-        } else {
-          src[i] = NormalLayerComposite.working(p.r, depth: .u16)
-          src[i + 1] = NormalLayerComposite.working(p.g, depth: .u16)
-          src[i + 2] = NormalLayerComposite.working(p.b, depth: .u16)
-          src[i + 3] = NormalLayerComposite.working(p.a, depth: .u16)
+    if surface.depth == .u8 {
+      var packed = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
+      var outPacked = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeBufferPointer { srcBuf in
+        outPacked.withUnsafeMutableBufferPointer { dstBuf in
+          nonisolated(unsafe) let src = srcBuf.baseAddress!
+          nonisolated(unsafe) let dst = dstBuf.baseAddress!
+          let hasDiag = diag != 0
+          DispatchQueue.concurrentPerform(iterations: h) { y in
+            let ym = max(0, y - 1), yp = min(h - 1, y + 1)
+            let rU = ym * w * 4, rC = y * w * 4, rD = yp * w * 4
+            for x in 0..<w {
+              let xm = max(0, x - 1) * 4, xc = x * 4, xp = min(w - 1, x + 1) * 4
+              let ic = rC + xc
+              let iu = rU + xc, id = rD + xc
+              let il = rC + xm, ir = rC + xp
+              if hasDiag {
+                let itl = rU + xm, itr = rU + xp, ibl = rD + xm, ibr = rD + xp
+                for c in 0..<3 {
+                  let s = center * Int(src[ic + c])
+                    + ortho * (Int(src[iu + c]) + Int(src[id + c]) + Int(src[il + c]) + Int(src[ir + c]))
+                    + diag * (Int(src[itl + c]) + Int(src[itr + c]) + Int(src[ibl + c]) + Int(src[ibr + c]))
+                  dst[ic + c] = UInt8(min(255, max(0, (s + bias) >> shift)))
+                }
+              } else {
+                for c in 0..<3 {
+                  let s = center * Int(src[ic + c])
+                    + ortho * (Int(src[iu + c]) + Int(src[id + c]) + Int(src[il + c]) + Int(src[ir + c]))
+                  dst[ic + c] = UInt8(min(255, max(0, (s + bias) >> shift)))
+                }
+              }
+              dst[ic + 3] = src[ic + 3]
+            }
+          }
+        }
+      }
+      return outPacked.withUnsafeBufferPointer {
+        Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
+      }
+    }
+    var packed16 = [UInt16](repeating: 0, count: n * 4)
+    packed16.withUnsafeMutableBufferPointer { surface.packRGBA16WorkingParallel(into: $0.baseAddress!) }
+    var outPacked16 = [UInt16](repeating: 0, count: n * 4)
+    packed16.withUnsafeBufferPointer { srcBuf in
+      outPacked16.withUnsafeMutableBufferPointer { dstBuf in
+        nonisolated(unsafe) let src = srcBuf.baseAddress!
+        nonisolated(unsafe) let dst = dstBuf.baseAddress!
+        let hasDiag = diag != 0
+        DispatchQueue.concurrentPerform(iterations: h) { y in
+          let ym = max(0, y - 1), yp = min(h - 1, y + 1)
+          let rU = ym * w * 4, rC = y * w * 4, rD = yp * w * 4
+          for x in 0..<w {
+            let xm = max(0, x - 1) * 4, xc = x * 4, xp = min(w - 1, x + 1) * 4
+            let ic = rC + xc
+            let iu = rU + xc, id = rD + xc
+            let il = rC + xm, ir = rC + xp
+            if hasDiag {
+              let itl = rU + xm, itr = rU + xp, ibl = rD + xm, ibr = rD + xp
+              for c in 0..<3 {
+                let s = center * Int(src[ic + c])
+                  + ortho * (Int(src[iu + c]) + Int(src[id + c]) + Int(src[il + c]) + Int(src[ir + c]))
+                  + diag * (Int(src[itl + c]) + Int(src[itr + c]) + Int(src[ibl + c]) + Int(src[ibr + c]))
+                dst[ic + c] = UInt16(min(maxInt, max(0, (s + bias) >> shift)))
+              }
+            } else {
+              for c in 0..<3 {
+                let s = center * Int(src[ic + c])
+                  + ortho * (Int(src[iu + c]) + Int(src[id + c]) + Int(src[il + c]) + Int(src[ir + c]))
+                dst[ic + c] = UInt16(min(maxInt, max(0, (s + bias) >> shift)))
+              }
+            }
+            dst[ic + 3] = src[ic + 3]
+          }
         }
       }
     }
-    var out = surface
-    for y in 0..<h {
-      let ym = max(0, y - 1), yp = min(h - 1, y + 1)
-      for x in 0..<w {
-        let xm = max(0, x - 1), xp = min(w - 1, x + 1)
-        let ic = (y * w + x) * 4
-        let iu = (ym * w + x) * 4, id = (yp * w + x) * 4
-        let il = (y * w + xm) * 4, ir = (y * w + xp) * 4
-        let itl = (ym * w + xm) * 4, itr = (ym * w + xp) * 4
-        let ibl = (yp * w + xm) * 4, ibr = (yp * w + xp) * 4
-        var ch = (0, 0, 0)
-        for c in 0..<3 {
-          var s = center * src[ic + c] + ortho * (src[iu + c] + src[id + c] + src[il + c] + src[ir + c])
-          if diag != 0 { s += diag * (src[itl + c] + src[itr + c] + src[ibl + c] + src[ibr + c]) }
-          let v = min(maxInt, max(0, (s + bias) >> shift))
-          if c == 0 { ch.0 = v } else if c == 1 { ch.1 = v } else { ch.2 = v }
-        }
-        if surface.depth == .u8 {
-          out.setPixel(x: x, y: y, Pixel(Float(ch.0) / 255, Float(ch.1) / 255, Float(ch.2) / 255, Float(src[ic + 3]) / 255))
-        } else {
-          out.setPixel(x: x, y: y, Pixel(
-            NormalLayerComposite.normalized(ch.0, depth: .u16),
-            NormalLayerComposite.normalized(ch.1, depth: .u16),
-            NormalLayerComposite.normalized(ch.2, depth: .u16),
-            NormalLayerComposite.normalized(src[ic + 3], depth: .u16)))
-        }
-      }
+    return outPacked16.withUnsafeBufferPointer {
+      Surface.fromPackedRGBA16WorkingParallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
     }
-    return out
   }
 
   /// Photoshop 27.2.0 calibrated Median filter (`(2r + 1) × (2r + 1)` square window, clamp-edge padding).
@@ -2317,61 +2549,100 @@ public enum PhotoshopCalibratedEngine {
     let r = max(0, radius)
     guard r > 0 else { return surface }
     let w = surface.width, h = surface.height
+    let n = w * h
+    guard n > 0 else { return surface }
     let winCount = (2 * r + 1) * (2 * r + 1)
     let midRank = winCount / 2
-    var out = surface
 
     if surface.depth == .u8 {
-      var planes = [[Int]](repeating: [Int](repeating: 0, count: w * h), count: 3)
-      var alphas = [Float](repeating: 1, count: w * h)
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          let idx = y * w + x
-          planes[0][idx] = Int((unit(p.r) * 255).rounded())
-          planes[1][idx] = Int((unit(p.g) * 255).rounded())
-          planes[2][idx] = Int((unit(p.b) * 255).rounded())
-          alphas[idx] = p.a
-        }
-      }
-      var resPlanes = [[Int]](repeating: [Int](repeating: 0, count: w * h), count: 3)
-      for c in 0..<3 {
-        let src = planes[c]
-        var dst = [Int](repeating: 0, count: w * h)
-        var hist = [Int](repeating: 0, count: 256)
-        for y in 0..<h {
-          for x in 0..<w {
-            for k in 0..<256 { hist[k] = 0 }
+      // Exact parallel Huang's sliding-column histogram + 16-bin coarse bucket accelerator (0-bit identical).
+      var packed = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
+      var outPacked = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeBufferPointer { srcBuf in
+        outPacked.withUnsafeMutableBufferPointer { dstBuf in
+          nonisolated(unsafe) let src = srcBuf.baseAddress!
+          nonisolated(unsafe) let dst = dstBuf.baseAddress!
+          let rowStride = w * 4
+          DispatchQueue.concurrentPerform(iterations: h) { y in
+            var histR = [Int](repeating: 0, count: 256)
+            var histG = [Int](repeating: 0, count: 256)
+            var histB = [Int](repeating: 0, count: 256)
+            var coarseR = [Int](repeating: 0, count: 16)
+            var coarseG = [Int](repeating: 0, count: 16)
+            var coarseB = [Int](repeating: 0, count: 16)
+            // Precompute clamped row byte offsets for this y window
+            var rowOffsets = [Int]()
+            rowOffsets.reserveCapacity(2 * r + 1)
             for dy in -r...r {
-              let sy = min(h - 1, max(0, y + dy)) * w
-              for dx in -r...r {
-                let sx = min(w - 1, max(0, x + dx))
-                hist[src[sy + sx]] += 1
+              rowOffsets.append(min(h - 1, max(0, y + dy)) * rowStride)
+            }
+            // Initial window centered at x = 0
+            for dx in -r...r {
+              let sx = min(w - 1, max(0, dx)) * 4
+              for ro in rowOffsets {
+                let o = ro + sx
+                let vr = Int(src[o]); histR[vr] += 1; coarseR[vr >> 4] += 1
+                let vg = Int(src[o + 1]); histG[vg] += 1; coarseG[vg >> 4] += 1
+                let vb = Int(src[o + 2]); histB[vb] += 1; coarseB[vb >> 4] += 1
               }
             }
-            var acc = 0, med = 0
-            for v in 0..<256 {
-              acc += hist[v]
-              if acc > midRank { med = v; break }
+            @inline(__always)
+            func findMed(_ hist: [Int], _ coarse: [Int]) -> UInt8 {
+              var acc = 0
+              var b = 0
+              while b < 16 {
+                let next = acc + coarse[b]
+                if next > midRank { break }
+                acc = next
+                b += 1
+              }
+              var v = b << 4
+              let endV = min(256, v + 16)
+              while v < endV {
+                acc += hist[v]
+                if acc > midRank { return UInt8(v) }
+                v += 1
+              }
+              return 255
             }
-            dst[y * w + x] = med
+            let outRow = y * rowStride
+            dst[outRow] = findMed(histR, coarseR)
+            dst[outRow + 1] = findMed(histG, coarseG)
+            dst[outRow + 2] = findMed(histB, coarseB)
+            dst[outRow + 3] = src[outRow + 3]
+
+            // Slide window horizontally across row: O(R) update per pixel
+            for x in 1..<w {
+              let remX = max(0, x - r - 1) * 4
+              let addX = min(w - 1, x + r) * 4
+              if remX != addX {
+                for ro in rowOffsets {
+                  let oRem = ro + remX
+                  let rr = Int(src[oRem]); histR[rr] -= 1; coarseR[rr >> 4] -= 1
+                  let rg = Int(src[oRem + 1]); histG[rg] -= 1; coarseG[rg >> 4] -= 1
+                  let rb = Int(src[oRem + 2]); histB[rb] -= 1; coarseB[rb >> 4] -= 1
+                  let oAdd = ro + addX
+                  let ar = Int(src[oAdd]); histR[ar] += 1; coarseR[ar >> 4] += 1
+                  let ag = Int(src[oAdd + 1]); histG[ag] += 1; coarseG[ag >> 4] += 1
+                  let ab = Int(src[oAdd + 2]); histB[ab] += 1; coarseB[ab >> 4] += 1
+                }
+              }
+              let d = outRow + x * 4
+              dst[d] = findMed(histR, coarseR)
+              dst[d + 1] = findMed(histG, coarseG)
+              dst[d + 2] = findMed(histB, coarseB)
+              dst[d + 3] = src[d + 3]
+            }
           }
         }
-        resPlanes[c] = dst
       }
-      for y in 0..<h {
-        for x in 0..<w {
-          let idx = y * w + x
-          out.setPixel(x: x, y: y, Pixel(
-            Float(resPlanes[0][idx]) / 255,
-            Float(resPlanes[1][idx]) / 255,
-            Float(resPlanes[2][idx]) / 255,
-            alphas[idx]))
-        }
+      return outPacked.withUnsafeBufferPointer {
+        Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
       }
-      return out
     }
 
+    var out = surface
     var buf = [Float](repeating: 0, count: winCount)
     for y in 0..<h {
       for x in 0..<w {
@@ -2420,74 +2691,75 @@ public enum PhotoshopCalibratedEngine {
     }
     let taps = tapMap.compactMap { $0.value == 0 ? nil : ($0.key.x, $0.key.y, $0.value) }
     let w = surface.width, h = surface.height
-    var out = surface
+    let n = w * h
+    guard n > 0 else { return surface }
 
     if surface.depth == .u8 {
-      var src = [Int](repeating: 0, count: w * h * 4)
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          let i = (y * w + x) * 4
-          src[i] = Int((unit(p.r) * 255).rounded())
-          src[i + 1] = Int((unit(p.g) * 255).rounded())
-          src[i + 2] = Int((unit(p.b) * 255).rounded())
-          src[i + 3] = Int((unit(p.a) * 255).rounded())
+      var packed = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
+      var outPacked = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeBufferPointer { srcBuf in
+        outPacked.withUnsafeMutableBufferPointer { dstBuf in
+          nonisolated(unsafe) let src = srcBuf.baseAddress!
+          nonisolated(unsafe) let dst = dstBuf.baseAddress!
+          DispatchQueue.concurrentPerform(iterations: h) { y in
+            let row = y * w * 4
+            for x in 0..<w {
+              var ar = 0, ag = 0, ab = 0
+              for (kx, ky, wi) in taps {
+                let sx = min(w - 1, max(0, x + kx))
+                let sy = min(h - 1, max(0, y + ky))
+                let si = (sy * w + sx) * 4
+                ar += Int(src[si]) * wi; ag += Int(src[si + 1]) * wi; ab += Int(src[si + 2]) * wi
+              }
+              @inline(__always) func fin(_ acc: Int) -> UInt8 {
+                let d = acc >= 0 ? (acc + 49) / 100 : -((-acc + 49) / 100)
+                return UInt8(min(255, max(0, 128 + d)))
+              }
+              let ci = row + x * 4
+              dst[ci] = fin(ar); dst[ci + 1] = fin(ag); dst[ci + 2] = fin(ab); dst[ci + 3] = src[ci + 3]
+            }
+          }
         }
       }
-      for y in 0..<h {
-        for x in 0..<w {
-          var ar = 0, ag = 0, ab = 0
-          for (kx, ky, wi) in taps {
-            let sx = min(w - 1, max(0, x + kx))
-            let sy = min(h - 1, max(0, y + ky))
-            let si = (sy * w + sx) * 4
-            ar += src[si] * wi; ag += src[si + 1] * wi; ab += src[si + 2] * wi
-          }
-          func fin(_ acc: Int) -> Float {
-            let d = acc >= 0 ? (acc + 49) / 100 : -((-acc + 49) / 100)
-            return Float(min(255, max(0, 128 + d))) / 255
-          }
-          let ci = (y * w + x) * 4
-          out.setPixel(x: x, y: y, Pixel(fin(ar), fin(ag), fin(ab), Float(src[ci + 3]) / 255))
-        }
+      return outPacked.withUnsafeBufferPointer {
+        Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
       }
-      return out
     }
 
     if surface.depth == .u16 {
-      var src = [Int](repeating: 0, count: w * h * 4)
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          let i = (y * w + x) * 4
-          src[i] = NormalLayerComposite.working(p.r, depth: .u16)
-          src[i + 1] = NormalLayerComposite.working(p.g, depth: .u16)
-          src[i + 2] = NormalLayerComposite.working(p.b, depth: .u16)
-          src[i + 3] = NormalLayerComposite.working(p.a, depth: .u16)
+      var packed16 = [UInt16](repeating: 0, count: n * 4)
+      packed16.withUnsafeMutableBufferPointer { surface.packRGBA16WorkingParallel(into: $0.baseAddress!) }
+      var outPacked16 = [UInt16](repeating: 0, count: n * 4)
+      packed16.withUnsafeBufferPointer { srcBuf in
+        outPacked16.withUnsafeMutableBufferPointer { dstBuf in
+          nonisolated(unsafe) let src = srcBuf.baseAddress!
+          nonisolated(unsafe) let dst = dstBuf.baseAddress!
+          DispatchQueue.concurrentPerform(iterations: h) { y in
+            let row = y * w * 4
+            for x in 0..<w {
+              var ar = 0, ag = 0, ab = 0
+              for (kx, ky, wi) in taps {
+                let sx = min(w - 1, max(0, x + kx))
+                let sy = min(h - 1, max(0, y + ky))
+                let si = (sy * w + sx) * 4
+                ar += Int(src[si]) * wi; ag += Int(src[si + 1]) * wi; ab += Int(src[si + 2]) * wi
+              }
+              let ci = row + x * 4
+              dst[ci] = UInt16(min(32_768, max(0, 16_384 + (ar + 50) / 100)))
+              dst[ci + 1] = UInt16(min(32_768, max(0, 16_384 + (ag + 50) / 100)))
+              dst[ci + 2] = UInt16(min(32_768, max(0, 16_384 + (ab + 50) / 100)))
+              dst[ci + 3] = src[ci + 3]
+            }
+          }
         }
       }
-      for y in 0..<h {
-        for x in 0..<w {
-          var ar = 0, ag = 0, ab = 0
-          for (kx, ky, wi) in taps {
-            let sx = min(w - 1, max(0, x + kx))
-            let sy = min(h - 1, max(0, y + ky))
-            let si = (sy * w + sx) * 4
-            ar += src[si] * wi; ag += src[si + 1] * wi; ab += src[si + 2] * wi
-          }
-          func fin15(_ acc: Int) -> Float {
-            // Photoshop 27.2.0 16-bit Emboss uses C-truncation `(acc + 50) / 100` around 16_384.
-            let v = min(32_768, max(0, 16_384 + (acc + 50) / 100))
-            return NormalLayerComposite.normalized(v, depth: .u16)
-          }
-          let ci = (y * w + x) * 4
-          out.setPixel(x: x, y: y, Pixel(
-            fin15(ar), fin15(ag), fin15(ab),
-            NormalLayerComposite.normalized(src[ci + 3], depth: .u16)))
-        }
+      return outPacked16.withUnsafeBufferPointer {
+        Surface.fromPackedRGBA16WorkingParallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
       }
-      return out
     }
+
+    var out = surface
 
     for y in 0..<h {
       for x in 0..<w {
@@ -2511,87 +2783,80 @@ public enum PhotoshopCalibratedEngine {
   /// Verified 99.683% exact / 100.000% <=1 (`MAXERR = 1`, 4,083/4,096) on `find_edges_rgb8`.
   public static func findEdges(_ surface: Surface) -> Surface {
     let w = surface.width, h = surface.height
-    var out = surface
+    let n = w * h
+    guard n > 0 else { return surface }
 
     if surface.depth == .u8 {
-      var src = [Int](repeating: 0, count: w * h * 4)
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          let i = (y * w + x) * 4
-          src[i] = Int((unit(p.r) * 255).rounded())
-          src[i + 1] = Int((unit(p.g) * 255).rounded())
-          src[i + 2] = Int((unit(p.b) * 255).rounded())
-          src[i + 3] = Int((unit(p.a) * 255).rounded())
-        }
-      }
-      for y in 0..<h {
-        let ym = max(0, y - 1), yp = min(h - 1, y + 1)
-        for x in 0..<w {
-          let xm = max(0, x - 1), xp = min(w - 1, x + 1)
-          let itl = (ym * w + xm) * 4, itc = (ym * w + x) * 4, itr = (ym * w + xp) * 4
-          let iml = (y * w + xm) * 4, imr = (y * w + xp) * 4
-          let ibl = (yp * w + xm) * 4, ibc = (yp * w + x) * 4, ibr = (yp * w + xp) * 4
-          var rgb = (0, 0, 0)
-          for c in 0..<3 {
-            let tl = src[itl + c], tc = src[itc + c], tr = src[itr + c]
-            let ml = src[iml + c], mr = src[imr + c]
-            let bl = src[ibl + c], bc = src[ibc + c], br = src[ibr + c]
-            let gx = -tl + tr - 2 * ml + 2 * mr - bl + br
-            let gy = -tl - 2 * tc - tr + bl + 2 * bc + br
-            let v = min(255, max(0, 255 - Int(hypot(Double(gx), Double(gy)))))
-            if c == 0 { rgb.0 = v } else if c == 1 { rgb.1 = v } else { rgb.2 = v }
+      var packed = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
+      var outPacked = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeBufferPointer { srcBuf in
+        outPacked.withUnsafeMutableBufferPointer { dstBuf in
+          nonisolated(unsafe) let src = srcBuf.baseAddress!
+          nonisolated(unsafe) let dst = dstBuf.baseAddress!
+          DispatchQueue.concurrentPerform(iterations: h) { y in
+            let ym = max(0, y - 1), yp = min(h - 1, y + 1)
+            let rU = ym * w * 4, rC = y * w * 4, rD = yp * w * 4
+            for x in 0..<w {
+              let xm = max(0, x - 1) * 4, xc = x * 4, xp = min(w - 1, x + 1) * 4
+              let itl = rU + xm, itc = rU + xc, itr = rU + xp
+              let iml = rC + xm, ic = rC + xc, imr = rC + xp
+              let ibl = rD + xm, ibc = rD + xc, ibr = rD + xp
+              for c in 0..<3 {
+                let tl = Int(src[itl + c]), tc = Int(src[itc + c]), tr = Int(src[itr + c])
+                let ml = Int(src[iml + c]), mr = Int(src[imr + c])
+                let bl = Int(src[ibl + c]), bc = Int(src[ibc + c]), br = Int(src[ibr + c])
+                let gx = -tl + tr - 2 * ml + 2 * mr - bl + br
+                let gy = -tl - 2 * tc - tr + bl + 2 * bc + br
+                dst[ic + c] = UInt8(min(255, max(0, 255 - Int(hypot(Double(gx), Double(gy))))))
+              }
+              dst[ic + 3] = src[ic + 3]
+            }
           }
-          let ci = (y * w + x) * 4
-          out.setPixel(x: x, y: y, Pixel(Float(rgb.0) / 255, Float(rgb.1) / 255, Float(rgb.2) / 255, Float(src[ci + 3]) / 255))
         }
       }
-      return out
+      return outPacked.withUnsafeBufferPointer {
+        Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
+      }
     }
 
     if surface.depth == .u16 {
-      var src = [Int](repeating: 0, count: w * h * 4)
-      for y in 0..<h {
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          let i = (y * w + x) * 4
-          src[i] = NormalLayerComposite.working(p.r, depth: .u16)
-          src[i + 1] = NormalLayerComposite.working(p.g, depth: .u16)
-          src[i + 2] = NormalLayerComposite.working(p.b, depth: .u16)
-          src[i + 3] = NormalLayerComposite.working(p.a, depth: .u16)
-        }
-      }
-      for y in 0..<h {
-        let ym = max(0, y - 1), yp = min(h - 1, y + 1)
-        for x in 0..<w {
-          let xm = max(0, x - 1), xp = min(w - 1, x + 1)
-          let itl = (ym * w + xm) * 4, itc = (ym * w + x) * 4, itr = (ym * w + xp) * 4
-          let iml = (y * w + xm) * 4, imr = (y * w + xp) * 4
-          let ibl = (yp * w + xm) * 4, ibc = (yp * w + x) * 4, ibr = (yp * w + xp) * 4
-          var rgb = (0, 0, 0)
-          for c in 0..<3 {
-            let tl = src[itl + c], tc = src[itc + c], tr = src[itr + c]
-            let ml = src[iml + c], mr = src[imr + c]
-            let bl = src[ibl + c], bc = src[ibc + c], br = src[ibr + c]
-            let gx = -tl + tr - 2 * ml + 2 * mr - bl + br
-            let gy = -tl - 2 * tc - tr + bl + 2 * bc + br
-            // Photoshop 27.2.0 16-bit Find Edges computes gx^2+gy^2 in 32-bit unsigned arithmetic
-            // and clamps sqrt to 32_760 (4095 * 8) before subtracting from 32_768.
-            let s2 = UInt32(truncatingIfNeeded: gx &* gx &+ gy &* gy)
-            let mag = min(32_760, Int(sqrt(Double(s2))))
-            let v = 32_768 - mag
-            if c == 0 { rgb.0 = v } else if c == 1 { rgb.1 = v } else { rgb.2 = v }
+      var packed16 = [UInt16](repeating: 0, count: n * 4)
+      packed16.withUnsafeMutableBufferPointer { surface.packRGBA16WorkingParallel(into: $0.baseAddress!) }
+      var outPacked16 = [UInt16](repeating: 0, count: n * 4)
+      packed16.withUnsafeBufferPointer { srcBuf in
+        outPacked16.withUnsafeMutableBufferPointer { dstBuf in
+          nonisolated(unsafe) let src = srcBuf.baseAddress!
+          nonisolated(unsafe) let dst = dstBuf.baseAddress!
+          DispatchQueue.concurrentPerform(iterations: h) { y in
+            let ym = max(0, y - 1), yp = min(h - 1, y + 1)
+            let rU = ym * w * 4, rC = y * w * 4, rD = yp * w * 4
+            for x in 0..<w {
+              let xm = max(0, x - 1) * 4, xc = x * 4, xp = min(w - 1, x + 1) * 4
+              let itl = rU + xm, itc = rU + xc, itr = rU + xp
+              let iml = rC + xm, ic = rC + xc, imr = rC + xp
+              let ibl = rD + xm, ibc = rD + xc, ibr = rD + xp
+              for c in 0..<3 {
+                let tl = Int(src[itl + c]), tc = Int(src[itc + c]), tr = Int(src[itr + c])
+                let ml = Int(src[iml + c]), mr = Int(src[imr + c])
+                let bl = Int(src[ibl + c]), bc = Int(src[ibc + c]), br = Int(src[ibr + c])
+                let gx = -tl + tr - 2 * ml + 2 * mr - bl + br
+                let gy = -tl - 2 * tc - tr + bl + 2 * bc + br
+                let s2 = UInt32(truncatingIfNeeded: gx &* gx &+ gy &* gy)
+                let mag = min(32_760, Int(sqrt(Double(s2))))
+                dst[ic + c] = UInt16(32_768 - mag)
+              }
+              dst[ic + 3] = src[ic + 3]
+            }
           }
-          let ci = (y * w + x) * 4
-          out.setPixel(x: x, y: y, Pixel(
-            NormalLayerComposite.normalized(rgb.0, depth: .u16),
-            NormalLayerComposite.normalized(rgb.1, depth: .u16),
-            NormalLayerComposite.normalized(rgb.2, depth: .u16),
-            NormalLayerComposite.normalized(src[ci + 3], depth: .u16)))
         }
       }
-      return out
+      return outPacked16.withUnsafeBufferPointer {
+        Surface.fromPackedRGBA16WorkingParallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
+      }
     }
+
+    var out = surface
 
     for y in 0..<h {
       let ym = max(0, y - 1), yp = min(h - 1, y + 1)
@@ -2745,21 +3010,37 @@ public enum PhotoshopCalibratedEngine {
     let t = max(0, min(255, threshold))
     if t == 0 { return med }
     let w = surface.width, h = surface.height
-    var out = surface
+    let n = w * h
+    guard n > 0 else { return surface }
     if surface.depth == .u8 {
-      for y in 0..<h {
-        for x in 0..<w {
-          let o = surface.pixel(x: x, y: y)
-          let m = med.pixel(x: x, y: y)
-          let or8 = Int(floor(Double(o.r) * 255.0 + 0.5)), mr8 = Int(floor(Double(m.r) * 255.0 + 0.5))
-          let og8 = Int(floor(Double(o.g) * 255.0 + 0.5)), mg8 = Int(floor(Double(m.g) * 255.0 + 0.5))
-          let ob8 = Int(floor(Double(o.b) * 255.0 + 0.5)), mb8 = Int(floor(Double(m.b) * 255.0 + 0.5))
-          let diff = max(abs(or8 - mr8), max(abs(og8 - mg8), abs(ob8 - mb8)))
-          out.setPixel(x: x, y: y, diff > t ? Pixel(m.r, m.g, m.b, o.a) : o)
+      var origBuf = [UInt8](repeating: 0, count: n * 4)
+      var medBuf = [UInt8](repeating: 0, count: n * 4)
+      origBuf.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
+      medBuf.withUnsafeMutableBufferPointer { med.packRGBA8Parallel(into: $0.baseAddress!) }
+      origBuf.withUnsafeMutableBufferPointer { oPtr in
+        medBuf.withUnsafeBufferPointer { mPtr in
+          nonisolated(unsafe) let op = oPtr.baseAddress!
+          nonisolated(unsafe) let mp = mPtr.baseAddress!
+          DispatchQueue.concurrentPerform(iterations: h) { y in
+            var i = y * w * 4
+            let end = i + w * 4
+            while i < end {
+              let dr = abs(Int(op[i]) - Int(mp[i]))
+              let dg = abs(Int(op[i + 1]) - Int(mp[i + 1]))
+              let db = abs(Int(op[i + 2]) - Int(mp[i + 2]))
+              if max(dr, max(dg, db)) > t {
+                op[i] = mp[i]; op[i + 1] = mp[i + 1]; op[i + 2] = mp[i + 2]
+              }
+              i += 4
+            }
+          }
         }
       }
-      return out
+      return origBuf.withUnsafeBufferPointer {
+        Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
+      }
     }
+    var out = surface
     let tf = Float(t) / 255.0
     for y in 0..<h {
       for x in 0..<w {
@@ -2856,7 +3137,54 @@ public enum PhotoshopCalibratedEngine {
   /// edge ramp `[64, 255]` (`Int(hypot(gx, gy))`).
   public static func sharpenEdges(_ surface: Surface) -> Surface {
     let w = surface.width, h = surface.height
-    guard w > 0, h > 0 else { return surface }
+    let n = w * h
+    guard n > 0 else { return surface }
+    if surface.depth == .u8 {
+      // Single-pass fused inline 3x3 sharpen + Sobel edge ramp on parallel packed buffers (0 intermediate Surface!).
+      var packed = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
+      var outPacked = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeBufferPointer { srcBuf in
+        outPacked.withUnsafeMutableBufferPointer { dstBuf in
+          nonisolated(unsafe) let src = srcBuf.baseAddress!
+          nonisolated(unsafe) let dst = dstBuf.baseAddress!
+          DispatchQueue.concurrentPerform(iterations: h) { y in
+            let ym = max(0, y - 1), yp = min(h - 1, y + 1)
+            let rU = ym * w * 4, rC = y * w * 4, rD = yp * w * 4
+            for x in 0..<w {
+              let xm = max(0, x - 1) * 4, xc = x * 4, xp = min(w - 1, x + 1) * 4
+              let itl = rU + xm, itc = rU + xc, itr = rU + xp
+              let iml = rC + xm, ic = rC + xc, imr = rC + xp
+              let ibl = rD + xm, ibc = rD + xc, ibr = rD + xp
+              for c in 0..<3 {
+                let tl = Int(src[itl + c]), tc = Int(src[itc + c]), tr = Int(src[itr + c])
+                let ml = Int(src[iml + c]), mc = Int(src[ic + c]), mr = Int(src[imr + c])
+                let bl = Int(src[ibl + c]), bc = Int(src[ibc + c]), br = Int(src[ibr + c])
+                let gx = -tl + tr - 2 * ml + 2 * mr - bl + br
+                let gy = -tl - 2 * tc - tr + bl + 2 * bc + br
+                let g = Int(hypot(Double(gx), Double(gy)))
+                if g <= 64 {
+                  dst[ic + c] = UInt8(mc)
+                } else {
+                  let shpV = min(255, max(0, (8 * mc - (tc + bc + ml + mr) + 2) >> 2))
+                  if g >= 255 {
+                    dst[ic + c] = UInt8(shpV)
+                  } else {
+                    let t = Double(g - 64) / 191.0
+                    let v = Int(floor(Double(mc) + Double(shpV - mc) * t + 0.5))
+                    dst[ic + c] = UInt8(min(255, max(0, v)))
+                  }
+                }
+              }
+              dst[ic + 3] = src[ic + 3]
+            }
+          }
+        }
+      }
+      return outPacked.withUnsafeBufferPointer {
+        Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
+      }
+    }
     let sharp = sharpen(surface)
     var out = surface
     var src = [Int](repeating: 0, count: w * h * 4)
@@ -2899,57 +3227,145 @@ public enum PhotoshopCalibratedEngine {
   /// edge ramp `[65, 255]`.
   public static func despeckle(_ surface: Surface) throws -> Surface {
     let w = surface.width, h = surface.height
-    guard w > 0, h > 0 else { return surface }
-    var out = surface
+    let n = w * h
+    guard n > 0 else { return surface }
     if surface.depth == .u16 {
-      var src = [Int](repeating: 0, count: w * h * 4)
-      for y in 0..<h {
-        for x in 0..<w {
-          let o = surface.pixel(x: x, y: y)
-          let i = (y * w + x) * 4
-          src[i] = NormalLayerComposite.working(o.r, depth: .u16)
-          src[i + 1] = NormalLayerComposite.working(o.g, depth: .u16)
-          src[i + 2] = NormalLayerComposite.working(o.b, depth: .u16)
-          src[i + 3] = NormalLayerComposite.working(o.a, depth: .u16)
-        }
-      }
+      var packed16 = [UInt16](repeating: 0, count: n * 4)
+      packed16.withUnsafeMutableBufferPointer { surface.packRGBA16WorkingParallel(into: $0.baseAddress!) }
+      var outPacked16 = [UInt16](repeating: 0, count: n * 4)
       let lo = 8255
       let hi = 32_768
       let span = hi - lo
-      for y in 0..<h {
-        let ym = max(0, y - 1), yp = min(h - 1, y + 1)
-        for x in 0..<w {
-          let xm = max(0, x - 1), xp = min(w - 1, x + 1)
-          let itl = (ym * w + xm) * 4, itc = (ym * w + x) * 4, itr = (ym * w + xp) * 4
-          let iml = (y * w + xm) * 4, ic = (y * w + x) * 4, imr = (y * w + xp) * 4
-          let ibl = (yp * w + xm) * 4, ibc = (yp * w + x) * 4, ibr = (yp * w + xp) * 4
-          func ch15(_ c: Int) -> Float {
-            let tl = src[itl + c], tc = src[itc + c], tr = src[itr + c]
-            let ml = src[iml + c], mc = src[ic + c], mr = src[imr + c]
-            let bl = src[ibl + c], bc = src[ibc + c], br = src[ibr + c]
-            let blr = (tl + 2 * tc + tr + 2 * ml + 2 * mc + 2 * mr + bl + 2 * bc + br + 7) / 14
-            let gx = -tl + tr - 2 * ml + 2 * mr - bl + br
-            let gy = -tl - 2 * tc - tr + bl + 2 * bc + br
-            let s2 = UInt32(truncatingIfNeeded: gx &* gx &+ gy &* gy)
-            let mag = min(32_760, Int(sqrt(Double(s2))))
-            let v: Int
-            if mag <= lo {
-              v = blr
-            } else if mag >= hi {
-              v = mc
-            } else {
-              let t15 = ((mag - lo) * 32_768 + span / 2) / span
-              v = (blr * (32_768 - t15) + mc * t15 + 16_384) >> 15
+      packed16.withUnsafeBufferPointer { srcBuf in
+        outPacked16.withUnsafeMutableBufferPointer { dstBuf in
+          nonisolated(unsafe) let src = srcBuf.baseAddress!
+          nonisolated(unsafe) let dst = dstBuf.baseAddress!
+          DispatchQueue.concurrentPerform(iterations: h) { y in
+            let ym = max(0, y - 1), yp = min(h - 1, y + 1)
+            let rU = ym * w * 4, rC = y * w * 4, rD = yp * w * 4
+            for x in 0..<w {
+              let xm = max(0, x - 1) * 4, xc = x * 4, xp = min(w - 1, x + 1) * 4
+              let itl = rU + xm, itc = rU + xc, itr = rU + xp
+              let iml = rC + xm, ic = rC + xc, imr = rC + xp
+              let ibl = rD + xm, ibc = rD + xc, ibr = rD + xp
+              for c in 0..<3 {
+                let tl = Int(src[itl + c]), tc = Int(src[itc + c]), tr = Int(src[itr + c])
+                let ml = Int(src[iml + c]), mc = Int(src[ic + c]), mr = Int(src[imr + c])
+                let bl = Int(src[ibl + c]), bc = Int(src[ibc + c]), br = Int(src[ibr + c])
+                let blr = (tl + 2 * tc + tr + 2 * ml + 2 * mc + 2 * mr + bl + 2 * bc + br + 7) / 14
+                let gx = -tl + tr - 2 * ml + 2 * mr - bl + br
+                let gy = -tl - 2 * tc - tr + bl + 2 * bc + br
+                let s2 = UInt32(truncatingIfNeeded: gx &* gx &+ gy &* gy)
+                let mag = min(32_760, Int(sqrt(Double(s2))))
+                let v: Int
+                if mag <= lo {
+                  v = blr
+                } else if mag >= hi {
+                  v = mc
+                } else {
+                  let t15 = ((mag - lo) * 32_768 + span / 2) / span
+                  v = (blr * (32_768 - t15) + mc * t15 + 16_384) >> 15
+                }
+                dst[ic + c] = UInt16(v)
+              }
+              dst[ic + 3] = src[ic + 3]
             }
-            return NormalLayerComposite.normalized(v, depth: .u16)
           }
-          out.setPixel(x: x, y: y, Pixel(
-            ch15(0), ch15(1), ch15(2),
-            NormalLayerComposite.normalized(src[ic + 3], depth: .u16)))
         }
       }
-      return out
+      return outPacked16.withUnsafeBufferPointer {
+        Surface.fromPackedRGBA16WorkingParallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
+      }
     }
+    if surface.depth == .u8 {
+      // Exact fused BlurMore + Sobel inverse edge ramp on parallel packed RGBA8 (0-bit identical, zero temp Surface!).
+      var packed = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
+      // Pre-build premultiplied RGBA8 buffer in parallel (identical to BlurMoreEngine.visitInteger)
+      var premul = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeBufferPointer { srcBuf in
+        premul.withUnsafeMutableBufferPointer { pmBuf in
+          nonisolated(unsafe) let src = srcBuf.baseAddress!
+          nonisolated(unsafe) let pm = pmBuf.baseAddress!
+          DispatchQueue.concurrentPerform(iterations: h) { y in
+            var i = y * w * 4
+            let end = i + w * 4
+            while i < end {
+              let a = Int(src[i + 3])
+              if a == 255 {
+                pm[i] = src[i]; pm[i + 1] = src[i + 1]; pm[i + 2] = src[i + 2]; pm[i + 3] = 255
+              } else if a == 0 {
+                pm[i] = 0; pm[i + 1] = 0; pm[i + 2] = 0; pm[i + 3] = 0
+              } else {
+                pm[i] = UInt8((Int(src[i]) * a + 127) / 255)
+                pm[i + 1] = UInt8((Int(src[i + 1]) * a + 127) / 255)
+                pm[i + 2] = UInt8((Int(src[i + 2]) * a + 127) / 255)
+                pm[i + 3] = UInt8(a)
+              }
+              i += 4
+            }
+          }
+        }
+      }
+      var outPacked = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeBufferPointer { srcBuf in
+        premul.withUnsafeBufferPointer { pmBuf in
+          outPacked.withUnsafeMutableBufferPointer { dstBuf in
+            nonisolated(unsafe) let src = srcBuf.baseAddress!
+            nonisolated(unsafe) let pm = pmBuf.baseAddress!
+            nonisolated(unsafe) let dst = dstBuf.baseAddress!
+            DispatchQueue.concurrentPerform(iterations: h) { y in
+              let ym = max(0, y - 1), yp = min(h - 1, y + 1)
+              let rU = ym * w * 4, rC = y * w * 4, rD = yp * w * 4
+              for x in 0..<w {
+                let xm = max(0, x - 1) * 4, xc = x * 4, xp = min(w - 1, x + 1) * 4
+                let itl = rU + xm, itc = rU + xc, itr = rU + xp
+                let iml = rC + xm, ic = rC + xc, imr = rC + xp
+                let ibl = rD + xm, ibc = rD + xc, ibr = rD + xp
+                let aSum = Int(pm[itl + 3]) + 2 * Int(pm[itc + 3]) + Int(pm[itr + 3])
+                  + 2 * (Int(pm[iml + 3]) + Int(pm[ic + 3]) + Int(pm[imr + 3]))
+                  + Int(pm[ibl + 3]) + 2 * Int(pm[ibc + 3]) + Int(pm[ibr + 3])
+                let alpha = (aSum + 7) / 14
+                for c in 0..<3 {
+                  let tl = Int(src[itl + c]), tc = Int(src[itc + c]), tr = Int(src[itr + c])
+                  let ml = Int(src[iml + c]), mc = Int(src[ic + c]), mr = Int(src[imr + c])
+                  let bl = Int(src[ibl + c]), bc = Int(src[ibc + c]), br = Int(src[ibr + c])
+                  let gx = -tl + tr - 2 * ml + 2 * mr - bl + br
+                  let gy = -tl - 2 * tc - tr + bl + 2 * bc + br
+                  let g = hypot(Double(gx), Double(gy))
+                  if g >= 255.0 {
+                    dst[ic + c] = UInt8(mc)
+                  } else {
+                    let blrV: Int
+                    if alpha > 0 {
+                      let cSum = Int(pm[itl + c]) + 2 * Int(pm[itc + c]) + Int(pm[itr + c])
+                        + 2 * (Int(pm[iml + c]) + Int(pm[ic + c]) + Int(pm[imr + c]))
+                        + Int(pm[ibl + c]) + 2 * Int(pm[ibc + c]) + Int(pm[ibr + c])
+                      let avg14 = (cSum + 7) / 14
+                      blrV = min(255, (avg14 * 255 + alpha / 2) / alpha)
+                    } else {
+                      blrV = 0
+                    }
+                    if g <= 65.0 {
+                      dst[ic + c] = UInt8(blrV)
+                    } else {
+                      let t = (g - 65.0) / 190.0
+                      let v = Int(floor(Double(mc) + Double(blrV - mc) * (1.0 - t) + 0.5))
+                      dst[ic + c] = UInt8(min(255, max(0, v)))
+                    }
+                  }
+                }
+                dst[ic + 3] = src[ic + 3]
+              }
+            }
+          }
+        }
+      }
+      return outPacked.withUnsafeBufferPointer {
+        Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
+      }
+    }
+    var out = surface
     let blurred = try BlurMoreEngine.render(surface, area: IntRect(x: 0, y: 0, width: w, height: h))
     var src = [Int](repeating: 0, count: w * h * 4)
     var blr = [Int](repeating: 0, count: w * h * 4)
@@ -3011,10 +3427,65 @@ public enum PhotoshopCalibratedEngine {
     _ surface: Surface,
     wrap: Bool = false,
     transparentOutside: Bool = false,
-    map: (Int, Int) -> (Double, Double)
+    map: @Sendable (Int, Int) -> (Double, Double)
   ) -> Surface {
     let w = surface.width, h = surface.height
-    guard w > 0, h > 0 else { return surface }
+    let n = w * h
+    guard n > 0 else { return surface }
+    let dw = Double(w), dh = Double(h)
+    let maxX = Double(w - 1), maxY = Double(h - 1)
+    let lerp255: @Sendable (Int, Int, Int) -> Int = { a, b, k in
+      (a * (255 - k) + b * k + 127) / 255
+    }
+    if surface.depth == .u8 {
+      var packed = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
+      var outPacked = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeBufferPointer { srcBuf in
+        outPacked.withUnsafeMutableBufferPointer { dstBuf in
+          nonisolated(unsafe) let src = srcBuf.baseAddress!
+          nonisolated(unsafe) let dst = dstBuf.baseAddress!
+          DispatchQueue.concurrentPerform(iterations: h) { y in
+            let outRow = y * w * 4
+            for x in 0..<w {
+              let o = outRow + x * 4
+              var (sx, sy) = map(x, y)
+              if transparentOutside && (sx < 0 || sx > maxX || sy < 0 || sy > maxY) {
+                dst[o] = 0; dst[o + 1] = 0; dst[o + 2] = 0; dst[o + 3] = 0
+                continue
+              }
+              if wrap {
+                sx = sx.truncatingRemainder(dividingBy: dw)
+                if sx < 0 { sx += dw }
+                sy = sy.truncatingRemainder(dividingBy: dh)
+                if sy < 0 { sy += dh }
+              }
+              sx = min(maxX, max(0.0, sx))
+              sy = min(maxY, max(0.0, sy))
+              let vx = Int(floor(sx * 256.0 + 0.5))
+              let vy = Int(floor(sy * 256.0 + 0.5))
+              let x0 = min(w - 1, max(0, vx >> 8))
+              let y0 = min(h - 1, max(0, vy >> 8))
+              let rx = vx & 255
+              let ry = vy & 255
+              let kx = (x0 >= w - 1 || rx == 0) ? 0 : (rx - 1)
+              let ky = (y0 >= h - 1 || ry == 0) ? 0 : (ry - 1)
+              let x1 = min(w - 1, x0 + 1), y1 = min(h - 1, y0 + 1)
+              let i00 = (y0 * w + x0) * 4, i10 = (y0 * w + x1) * 4
+              let i01 = (y1 * w + x0) * 4, i11 = (y1 * w + x1) * 4
+              for c in 0..<4 {
+                let t0 = lerp255(Int(src[i00 + c]), Int(src[i10 + c]), kx)
+                let t1 = lerp255(Int(src[i01 + c]), Int(src[i11 + c]), kx)
+                dst[o + c] = UInt8(min(255, max(0, lerp255(t0, t1, ky))))
+              }
+            }
+          }
+        }
+      }
+      return outPacked.withUnsafeBufferPointer {
+        Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
+      }
+    }
     var src = [Int](repeating: 0, count: w * h * 4)
     for y in 0..<h {
       for x in 0..<w {
@@ -3027,12 +3498,6 @@ public enum PhotoshopCalibratedEngine {
       }
     }
     var out = surface
-    let dw = Double(w), dh = Double(h)
-    let maxX = Double(w - 1), maxY = Double(h - 1)
-    @inline(__always)
-    func lerp255(_ a: Int, _ b: Int, _ k: Int) -> Int {
-      (a * (255 - k) + b * k + 127) / 255
-    }
     for y in 0..<h {
       for x in 0..<w {
         var (sx, sy) = map(x, y)
@@ -3194,10 +3659,12 @@ public enum PhotoshopCalibratedEngine {
     let spline = buildNaturalSpline(xs: xs, ys: ys)
     let w = Double(surface.width), h = Double(surface.height)
     let halfScale = w / 128.0
-    return renderDistort(surface, wrap: edge == .wrapAround, transparentOutside: edge == .transparent) { x, y in
+    let rowOffsets = (0..<surface.height).map { y in
       let v = min(127.0, Double(y + 1) * (128.0 / h))
-      let off = spline(v) * halfScale
-      return (Double(x) - off, Double(y))
+      return spline(v) * halfScale
+    }
+    return renderDistort(surface, wrap: edge == .wrapAround, transparentOutside: edge == .transparent) { x, y in
+      return (Double(x) - rowOffsets[y], Double(y))
     }
   }
 
@@ -3299,9 +3766,10 @@ public enum PhotoshopCalibratedEngine {
         tile[row + x] = s * scale
       }
     }
+    let tileConst = tile
     return renderDistort(surface) { x, y in
-      let dy = tile[(y % 99) * 99 + (x % 99)]
-      let dx = tile[((x + 37) % 99) * 99 + ((y + 62) % 99)]
+      let dy = tileConst[(y % 99) * 99 + (x % 99)]
+      let dx = tileConst[((x + 37) % 99) * 99 + ((y + 62) % 99)]
       return (Double(x) + dx, Double(y) + dy)
     }
   }
@@ -3314,7 +3782,68 @@ public enum PhotoshopCalibratedEngine {
     centerY: Double = 0.5
   ) -> Surface {
     let w = surface.width, h = surface.height
-    guard w > 0, h > 0, amount > 0 else { return surface }
+    let n = w * h
+    guard n > 0, amount > 0 else { return surface }
+    let cx = centerX * Double(w - 1), cy = centerY * Double(h - 1)
+    let sm = amount * 0.0035
+    let samples = 21
+    var weights = [Double](repeating: 0, count: samples)
+    var tTable = [Double](repeating: 0, count: samples)
+    var wSum = 0.0
+    for k in 0..<samples {
+      let u = -1.0 + 2.0 * Double(k) / Double(samples - 1)
+      let wt = exp(-2.0 * u * u)
+      weights[k] = wt
+      tTable[k] = 1.0 + sm * u
+      wSum += wt
+    }
+    let maxX = Double(w - 1), maxY = Double(h - 1)
+    if surface.depth == .u8 {
+      var packed = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
+      // Use exact Float(u8)/255 * 255.0 LUT to stay 0-bit identical to Double(p.r) * 255.0!
+      var u8ToD = [Double](repeating: 0, count: 256)
+      for v in 0..<256 { u8ToD[v] = Double(Float(v) / 255.0) * 255.0 }
+      var outPacked = [UInt8](repeating: 0, count: n * 4)
+      let wtC = weights, tC = tTable, lutD = u8ToD, wSumC = wSum
+      packed.withUnsafeBufferPointer { srcBuf in
+        outPacked.withUnsafeMutableBufferPointer { dstBuf in
+          nonisolated(unsafe) let src = srcBuf.baseAddress!
+          nonisolated(unsafe) let dst = dstBuf.baseAddress!
+          DispatchQueue.concurrentPerform(iterations: h) { y in
+            let dy = Double(y) - cy
+            let outRow = y * w * 4
+            for x in 0..<w {
+              let dx = Double(x) - cx
+              var ar = 0.0, ag = 0.0, ab = 0.0
+              for k in 0..<samples {
+                let t = tC[k]
+                let sx = min(maxX, max(0.0, cx + dx * t))
+                let sy = min(maxY, max(0.0, cy + dy * t))
+                let x0 = Int(floor(sx)), y0 = Int(floor(sy))
+                let fx = sx - Double(x0), fy = sy - Double(y0)
+                let x1 = min(w - 1, x0 + 1), y1 = min(h - 1, y0 + 1)
+                let i00 = (y0 * w + x0) * 4, i10 = (y0 * w + x1) * 4
+                let i01 = (y1 * w + x0) * 4, i11 = (y1 * w + x1) * 4
+                let wt = wtC[k]
+                let w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy
+                ar += wt * (lutD[Int(src[i00])] * w00 + lutD[Int(src[i10])] * w10 + lutD[Int(src[i01])] * w01 + lutD[Int(src[i11])] * w11)
+                ag += wt * (lutD[Int(src[i00 + 1])] * w00 + lutD[Int(src[i10 + 1])] * w10 + lutD[Int(src[i01 + 1])] * w01 + lutD[Int(src[i11 + 1])] * w11)
+                ab += wt * (lutD[Int(src[i00 + 2])] * w00 + lutD[Int(src[i10 + 2])] * w10 + lutD[Int(src[i01 + 2])] * w01 + lutD[Int(src[i11 + 2])] * w11)
+              }
+              let o = outRow + x * 4
+              dst[o] = UInt8(min(255, max(0, Int(floor(ar / wSumC + 0.5)))))
+              dst[o + 1] = UInt8(min(255, max(0, Int(floor(ag / wSumC + 0.5)))))
+              dst[o + 2] = UInt8(min(255, max(0, Int(floor(ab / wSumC + 0.5)))))
+              dst[o + 3] = src[o + 3]
+            }
+          }
+        }
+      }
+      return outPacked.withUnsafeBufferPointer {
+        Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
+      }
+    }
     var src = [Double](repeating: 0, count: w * h * 4)
     for y in 0..<h {
       for x in 0..<w {
@@ -3326,26 +3855,13 @@ public enum PhotoshopCalibratedEngine {
         src[i + 3] = Double(p.a) * 255.0
       }
     }
-    let cx = centerX * Double(w - 1), cy = centerY * Double(h - 1)
-    let sm = amount * 0.0035
-    let samples = 21
-    var weights = [Double](repeating: 0, count: samples)
-    var wSum = 0.0
-    for k in 0..<samples {
-      let u = -1.0 + 2.0 * Double(k) / Double(samples - 1)
-      let wt = exp(-2.0 * u * u)
-      weights[k] = wt
-      wSum += wt
-    }
     var out = surface
-    let maxX = Double(w - 1), maxY = Double(h - 1)
     for y in 0..<h {
       for x in 0..<w {
         let dx = Double(x) - cx, dy = Double(y) - cy
         var ar = 0.0, ag = 0.0, ab = 0.0
         for k in 0..<samples {
-          let u = -1.0 + 2.0 * Double(k) / Double(samples - 1)
-          let t = 1.0 + sm * u
+          let t = tTable[k]
           let sx = min(maxX, max(0.0, cx + dx * t))
           let sy = min(maxY, max(0.0, cy + dy * t))
           let x0 = Int(floor(sx)), y0 = Int(floor(sy))
@@ -3380,18 +3896,8 @@ public enum PhotoshopCalibratedEngine {
     centerY: Double = 0.5
   ) -> Surface {
     let w = surface.width, h = surface.height
-    guard w > 0, h > 0, amount > 0 else { return surface }
-    var src = [Double](repeating: 0, count: w * h * 4)
-    for y in 0..<h {
-      for x in 0..<w {
-        let p = surface.pixel(x: x, y: y)
-        let i = (y * w + x) * 4
-        src[i] = Double(p.r) * 255.0
-        src[i + 1] = Double(p.g) * 255.0
-        src[i + 2] = Double(p.b) * 255.0
-        src[i + 3] = Double(p.a) * 255.0
-      }
-    }
+    let n = w * h
+    guard n > 0, amount > 0 else { return surface }
     let cx = centerX * Double(w - 1), cy = centerY * Double(h - 1)
     let maxRad = amount * 0.5 * Double.pi / 180.0
     let samples = 31
@@ -3408,8 +3914,63 @@ public enum PhotoshopCalibratedEngine {
       cosT[k] = cos(ang)
       sinT[k] = sin(ang)
     }
-    var out = surface
     let maxX = Double(w - 1), maxY = Double(h - 1)
+    if surface.depth == .u8 {
+      var packed = [UInt8](repeating: 0, count: n * 4)
+      packed.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
+      var u8ToD = [Double](repeating: 0, count: 256)
+      for v in 0..<256 { u8ToD[v] = Double(Float(v) / 255.0) * 255.0 }
+      var outPacked = [UInt8](repeating: 0, count: n * 4)
+      let wtC = weights, cosC = cosT, sinC = sinT, lutD = u8ToD, wSumC = wSum
+      packed.withUnsafeBufferPointer { srcBuf in
+        outPacked.withUnsafeMutableBufferPointer { dstBuf in
+          nonisolated(unsafe) let src = srcBuf.baseAddress!
+          nonisolated(unsafe) let dst = dstBuf.baseAddress!
+          DispatchQueue.concurrentPerform(iterations: h) { y in
+            let dy = Double(y) - cy
+            let outRow = y * w * 4
+            for x in 0..<w {
+              let dx = Double(x) - cx
+              var ar = 0.0, ag = 0.0, ab = 0.0
+              for k in 0..<samples {
+                let sx = min(maxX, max(0.0, cx + dx * cosC[k] - dy * sinC[k]))
+                let sy = min(maxY, max(0.0, cy + dx * sinC[k] + dy * cosC[k]))
+                let x0 = Int(floor(sx)), y0 = Int(floor(sy))
+                let fx = sx - Double(x0), fy = sy - Double(y0)
+                let x1 = min(w - 1, x0 + 1), y1 = min(h - 1, y0 + 1)
+                let i00 = (y0 * w + x0) * 4, i10 = (y0 * w + x1) * 4
+                let i01 = (y1 * w + x0) * 4, i11 = (y1 * w + x1) * 4
+                let wt = wtC[k]
+                let w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy
+                ar += wt * (lutD[Int(src[i00])] * w00 + lutD[Int(src[i10])] * w10 + lutD[Int(src[i01])] * w01 + lutD[Int(src[i11])] * w11)
+                ag += wt * (lutD[Int(src[i00 + 1])] * w00 + lutD[Int(src[i10 + 1])] * w10 + lutD[Int(src[i01 + 1])] * w01 + lutD[Int(src[i11 + 1])] * w11)
+                ab += wt * (lutD[Int(src[i00 + 2])] * w00 + lutD[Int(src[i10 + 2])] * w10 + lutD[Int(src[i01 + 2])] * w01 + lutD[Int(src[i11 + 2])] * w11)
+              }
+              let o = outRow + x * 4
+              dst[o] = UInt8(min(255, max(0, Int(floor(ar / wSumC + 0.5)))))
+              dst[o + 1] = UInt8(min(255, max(0, Int(floor(ag / wSumC + 0.5)))))
+              dst[o + 2] = UInt8(min(255, max(0, Int(floor(ab / wSumC + 0.5)))))
+              dst[o + 3] = src[o + 3]
+            }
+          }
+        }
+      }
+      return outPacked.withUnsafeBufferPointer {
+        Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
+      }
+    }
+    var src = [Double](repeating: 0, count: w * h * 4)
+    for y in 0..<h {
+      for x in 0..<w {
+        let p = surface.pixel(x: x, y: y)
+        let i = (y * w + x) * 4
+        src[i] = Double(p.r) * 255.0
+        src[i + 1] = Double(p.g) * 255.0
+        src[i + 2] = Double(p.b) * 255.0
+        src[i + 3] = Double(p.a) * 255.0
+      }
+    }
+    var out = surface
     for y in 0..<h {
       let dy = Double(y) - cy
       for x in 0..<w {
@@ -3458,13 +4019,38 @@ public enum PhotoshopCalibratedEngine {
       var uR = [Double](repeating: 0, count: n)
       var uG = [Double](repeating: 0, count: n)
       var uB = [Double](repeating: 0, count: n)
-      for y in 0..<h {
-        let row = y * w
-        for x in 0..<w {
-          let p = surface.pixel(x: x, y: y)
-          uR[row + x] = Double(Int((unit(p.r) * 255.0).rounded()))
-          uG[row + x] = Double(Int((unit(p.g) * 255.0).rounded()))
-          uB[row + x] = Double(Int((unit(p.b) * 255.0).rounded()))
+      var packed = [UInt8](repeating: 0, count: n * 4)
+      if surface.depth == .u8 {
+        packed.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
+        packed.withUnsafeBufferPointer { srcBuf in
+          uR.withUnsafeMutableBufferPointer { rBuf in
+            uG.withUnsafeMutableBufferPointer { gBuf in
+              uB.withUnsafeMutableBufferPointer { bBuf in
+                nonisolated(unsafe) let src = srcBuf.baseAddress!
+                nonisolated(unsafe) let pr = rBuf.baseAddress!
+                nonisolated(unsafe) let pg = gBuf.baseAddress!
+                nonisolated(unsafe) let pb = bBuf.baseAddress!
+                DispatchQueue.concurrentPerform(iterations: h) { y in
+                  let row = y * w
+                  for x in 0..<w {
+                    let i = row + x
+                    let o = i * 4
+                    pr[i] = Double(src[o]); pg[i] = Double(src[o + 1]); pb[i] = Double(src[o + 2])
+                  }
+                }
+              }
+            }
+          }
+        }
+      } else {
+        for y in 0..<h {
+          let row = y * w
+          for x in 0..<w {
+            let p = surface.pixel(x: x, y: y)
+            uR[row + x] = Double(Int((unit(p.r) * 255.0).rounded()))
+            uG[row + x] = Double(Int((unit(p.g) * 255.0).rounded()))
+            uB[row + x] = Double(Int((unit(p.b) * 255.0).rounded()))
+          }
         }
       }
       let scale = quality == .high ? 1.78 : 1.25
@@ -3472,23 +4058,53 @@ public enum PhotoshopCalibratedEngine {
       let dt = 0.25
       let tLim = threshold
       var nR = uR, nG = uG, nB = uB
+      let innerRows = h - 2
+      let chunks = min(max(1, ProcessInfo.processInfo.activeProcessorCount), max(1, innerRows / 16))
       for _ in 0..<steps {
-        for y in 1..<(h - 1) {
-          let row = y * w
-          for x in 1..<(w - 1) {
-            let i = row + x
-            let cr = uR[i], cg = uG[i], cb = uB[i]
-            var ar = 0.0, ag = 0.0, ab = 0.0
-            let nbs = [i - w, i + w, i - 1, i + 1]
-            for j in nbs {
-              let dr = uR[j] - cr, dg = uG[j] - cg, db = uB[j] - cb
-              if max(abs(dr), max(abs(dg), abs(db))) <= tLim {
-                ar += dr; ag += dg; ab += db
+        uR.withUnsafeBufferPointer { urBuf in
+          uG.withUnsafeBufferPointer { ugBuf in
+            uB.withUnsafeBufferPointer { ubBuf in
+              nR.withUnsafeMutableBufferPointer { nrBuf in
+                nG.withUnsafeMutableBufferPointer { ngBuf in
+                  nB.withUnsafeMutableBufferPointer { nbBuf in
+                    nonisolated(unsafe) let ur = urBuf.baseAddress!
+                    nonisolated(unsafe) let ug = ugBuf.baseAddress!
+                    nonisolated(unsafe) let ub = ubBuf.baseAddress!
+                    nonisolated(unsafe) let nr = nrBuf.baseAddress!
+                    nonisolated(unsafe) let ng = ngBuf.baseAddress!
+                    nonisolated(unsafe) let nb = nbBuf.baseAddress!
+                    DispatchQueue.concurrentPerform(iterations: chunks) { c in
+                      let yStart = 1 + (c * innerRows) / chunks
+                      let yEnd = 1 + ((c + 1) * innerRows) / chunks
+                      for y in yStart..<yEnd {
+                        let row = y * w
+                        for x in 1..<(w - 1) {
+                          let i = row + x
+                          let cr = ur[i], cg = ug[i], cb = ub[i]
+                          var ar = 0.0, ag = 0.0, ab = 0.0
+                          // Unrolled 4-neighbor check (exact same addition order: up, down, left, right; 0 heap allocs!)
+                          let j0 = i - w
+                          let dr0 = ur[j0] - cr, dg0 = ug[j0] - cg, db0 = ub[j0] - cb
+                          if max(abs(dr0), max(abs(dg0), abs(db0))) <= tLim { ar += dr0; ag += dg0; ab += db0 }
+                          let j1 = i + w
+                          let dr1 = ur[j1] - cr, dg1 = ug[j1] - cg, db1 = ub[j1] - cb
+                          if max(abs(dr1), max(abs(dg1), abs(db1))) <= tLim { ar += dr1; ag += dg1; ab += db1 }
+                          let j2 = i - 1
+                          let dr2 = ur[j2] - cr, dg2 = ug[j2] - cg, db2 = ub[j2] - cb
+                          if max(abs(dr2), max(abs(dg2), abs(db2))) <= tLim { ar += dr2; ag += dg2; ab += db2 }
+                          let j3 = i + 1
+                          let dr3 = ur[j3] - cr, dg3 = ug[j3] - cg, db3 = ub[j3] - cb
+                          if max(abs(dr3), max(abs(dg3), abs(db3))) <= tLim { ar += dr3; ag += dg3; ab += db3 }
+                          nr[i] = cr + dt * ar
+                          ng[i] = cg + dt * ag
+                          nb[i] = cb + dt * ab
+                        }
+                      }
+                    }
+                  }
+                }
               }
             }
-            nR[i] = cr + dt * ar
-            nG[i] = cg + dt * ag
-            nB[i] = cb + dt * ab
           }
         }
         for x in 1..<(w - 1) {
@@ -3502,6 +4118,33 @@ public enum PhotoshopCalibratedEngine {
           nR[row + w - 1] = nR[row + w - 2]; nG[row + w - 1] = nG[row + w - 2]; nB[row + w - 1] = nB[row + w - 2]
         }
         swap(&uR, &nR); swap(&uG, &nG); swap(&uB, &nB)
+      }
+      if surface.depth == .u8 {
+        uR.withUnsafeBufferPointer { rBuf in
+          uG.withUnsafeBufferPointer { gBuf in
+            uB.withUnsafeBufferPointer { bBuf in
+              packed.withUnsafeMutableBufferPointer { dstBuf in
+                nonisolated(unsafe) let pr = rBuf.baseAddress!
+                nonisolated(unsafe) let pg = gBuf.baseAddress!
+                nonisolated(unsafe) let pb = bBuf.baseAddress!
+                nonisolated(unsafe) let dst = dstBuf.baseAddress!
+                DispatchQueue.concurrentPerform(iterations: h) { y in
+                  let row = y * w
+                  for x in 0..<w {
+                    let i = row + x
+                    let o = i * 4
+                    dst[o] = UInt8(min(255, max(0, Int(floor(pr[i] + 0.5)))))
+                    dst[o + 1] = UInt8(min(255, max(0, Int(floor(pg[i] + 0.5)))))
+                    dst[o + 2] = UInt8(min(255, max(0, Int(floor(pb[i] + 0.5)))))
+                  }
+                }
+              }
+            }
+          }
+        }
+        return packed.withUnsafeBufferPointer {
+          Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: surface.colorEncoding)
+        }
       }
       var out = surface
       for y in 0..<h {

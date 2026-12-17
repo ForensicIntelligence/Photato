@@ -1450,7 +1450,14 @@ The Flatten follow-up traced the RGB16 discrepancy to the Normal compositor roun
 | 1090 | 2026-12-17 | [Document Tab Context Menu, Beta UX Audit & Full Gradient Parity Verification (Mirrored with Russet v0.2.1)](#dev-step-1090) |
 | 1091 | 2026-12-17 | [Halftone Pattern Dot Live PS 27.2.0 Bit-Exact Fix (411/415 = 99.0% Deterministic) & Native Noise-Type Gradients (Mirrored with Russet v0.3.0)](#dev-step-1091) |
 | 1092 | 2026-12-17 | [Drag-Layer-to-Trash & Duplicate Footer Drop Targets + Full-Row Double-Click Inline Layer Rename (Mirrored with Russet v0.3.1)](#dev-step-1092) |
+| 1093 | 2026-12-17 | [0-Bit-Exact Core Algorithm Optimization Pass (20.73x Faster Across 30 Calibrated Algorithms, Mirrored with Russet v0.3.2)](#dev-step-1093) |
 <!-- history-index:end -->
+
+<a id="dev-step-1093"></a>
+
+## 2026-12-17 — Step 1093 — 0-Bit-Exact Core Algorithm Optimization Pass (20.73x Faster Across 30 Calibrated Algorithms, Mirrored with Russet v0.3.2)
+
+Audited and optimized 30 core calibrated algorithms across `PhotoshopCalibratedEngine.swift`, `PhotoshopCalibratedWave8.swift`, `PhotoshopCalibratedWave9.swift`, and `Phase2CompositingEngine.swift` under a strict `>= 5%` speedup and zero-accuracy-regression (`0`-bit SHA-256 exact match) gate, cutting combined Release `-O` runtime from **2,245.03 ms to 108.28 ms (`20.73x` faster, individual speedups `4.17x` to `96.99x`)** with **`30 / 30` literal 0-bit SHA-256 pixel matches** via `AlgoOptimizationBenchTests.swift`. Mirrored all verified optimizations and the same 30-algorithm SHA-256 benchmark into pure-Rust **Russet `v0.3.2`** (`201.84 ms -> 80.35 ms`, `2.51x` faster, `30 / 30` `EXACT(0-bit)`, `130 / 130` live Photoshop `27.2.0` oracles). Verified **1,610 / 1,610** full `PhotoCraftCoreTests` Release tests (`0` failures; **6,707** total tests). Universal Build 1093 (`99.94 MiB`) signed and verified on `arm64` and `x86_64`. [Qualification](SOURCE_PUBLICATION_1093.md)
 
 <a id="dev-step-1092"></a>
 

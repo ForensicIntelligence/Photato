@@ -84,37 +84,66 @@ extension PhotoshopCalibratedEngine {
     let maxVal = is16 ? 32768 : 255
     let maxValD = Double(maxVal)
 
-    // Extract integer working grid (RGBA in 0...255 or 0...32768)
-    var srcBuf = [Int](repeating: 0, count: srcW * srcH * 4)
+    // Extract integer working grid (RGBA in 0...255 or 0...32768) in parallel
+    let srcN = srcW * srcH
+    var srcBuf = [Int](repeating: 0, count: srcN * 4)
     var hasTransparency = false
-    for y in 0..<srcH {
-      let rowBase = y * srcW * 4
-      for x in 0..<srcW {
-        let p = surface.pixel(x: x, y: y)
-        let idx = rowBase + x * 4
-        if is16 {
-          let r16 = clampInt(Int((Double(p.r) * 65535.0).rounded()), 0, 65535)
-          let g16 = clampInt(Int((Double(p.g) * 65535.0).rounded()), 0, 65535)
-          let b16 = clampInt(Int((Double(p.b) * 65535.0).rounded()), 0, 65535)
-          let a16 = clampInt(Int((Double(p.a) * 65535.0).rounded()), 0, 65535)
-          let a15 = toPS15(a16)
-          if a15 < 32768 { hasTransparency = true }
-          srcBuf[idx] = toPS15(r16)
-          srcBuf[idx + 1] = toPS15(g16)
-          srcBuf[idx + 2] = toPS15(b16)
-          srcBuf[idx + 3] = a15
-        } else {
-          let r8 = clampInt(Int((Double(p.r) * 255.0).rounded()), 0, 255)
-          let g8 = clampInt(Int((Double(p.g) * 255.0).rounded()), 0, 255)
-          let b8 = clampInt(Int((Double(p.b) * 255.0).rounded()), 0, 255)
-          let a8 = clampInt(Int((Double(p.a) * 255.0).rounded()), 0, 255)
-          if a8 < 255 { hasTransparency = true }
-          srcBuf[idx] = r8
-          srcBuf[idx + 1] = g8
-          srcBuf[idx + 2] = b8
-          srcBuf[idx + 3] = a8
+    if !is16 {
+      var packed = [UInt8](repeating: 0, count: srcN * 4)
+      packed.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
+      var rowHasTrans = [UInt8](repeating: 0, count: srcH)
+      packed.withUnsafeBufferPointer { pBuf in
+        srcBuf.withUnsafeMutableBufferPointer { sBuf in
+          rowHasTrans.withUnsafeMutableBufferPointer { tBuf in
+            nonisolated(unsafe) let src = pBuf.baseAddress!
+            nonisolated(unsafe) let dst = sBuf.baseAddress!
+            nonisolated(unsafe) let trans = tBuf.baseAddress!
+            DispatchQueue.concurrentPerform(iterations: srcH) { y in
+              var localT: UInt8 = 0
+              let base = y * srcW * 4
+              let end = base + srcW * 4
+              var i = base
+              while i < end {
+                let a = src[i + 3]
+                if a < 255 { localT = 1 }
+                dst[i] = Int(src[i]); dst[i + 1] = Int(src[i + 1])
+                dst[i + 2] = Int(src[i + 2]); dst[i + 3] = Int(a)
+                i += 4
+              }
+              trans[y] = localT
+            }
+          }
         }
       }
+      hasTransparency = rowHasTrans.contains(1)
+    } else {
+      var packed16 = [UInt16](repeating: 0, count: srcN * 4)
+      packed16.withUnsafeMutableBufferPointer { surface.packRGBA16WorkingParallel(into: $0.baseAddress!) }
+      var rowHasTrans = [UInt8](repeating: 0, count: srcH)
+      packed16.withUnsafeBufferPointer { pBuf in
+        srcBuf.withUnsafeMutableBufferPointer { sBuf in
+          rowHasTrans.withUnsafeMutableBufferPointer { tBuf in
+            nonisolated(unsafe) let src = pBuf.baseAddress!
+            nonisolated(unsafe) let dst = sBuf.baseAddress!
+            nonisolated(unsafe) let trans = tBuf.baseAddress!
+            DispatchQueue.concurrentPerform(iterations: srcH) { y in
+              var localT: UInt8 = 0
+              let base = y * srcW * 4
+              let end = base + srcW * 4
+              var i = base
+              while i < end {
+                let a = src[i + 3]
+                if a < 32768 { localT = 1 }
+                dst[i] = Int(src[i]); dst[i + 1] = Int(src[i + 1])
+                dst[i + 2] = Int(src[i + 2]); dst[i + 3] = Int(a)
+                i += 4
+              }
+              trans[y] = localT
+            }
+          }
+        }
+      }
+      hasTransparency = rowHasTrans.contains(1)
     }
 
     func kernelParams(srcLen: Int, dstLen: Int) -> (kscale: Double, a: Double) {
@@ -161,113 +190,165 @@ extension PhotoshopCalibratedEngine {
       return taps
     }
 
-    // Pass 1: Horizontal (srcW x srcH -> dstW x srcH), clamp & round intermediate
+    // Pass 1 (Parallel): Horizontal (srcW x srcH -> dstW x srcH), clamp & round intermediate
     let hTaps = buildTaps(srcLen: srcW, dstLen: dstW)
     var midBuf = [Int](repeating: 0, count: dstW * srcH * 4)
-    for y in 0..<srcH {
-      let sRow = y * srcW * 4
-      let mRow = y * dstW * 4
-      for dx in 0..<dstW {
-        let tap = hTaps[dx]
-        let oIdx = mRow + dx * 4
-        if !hasTransparency {
-          var r = 0.0, g = 0.0, b = 0.0
-          for (sx, w) in tap {
-            let i = sRow + sx * 4
-            r += Double(srcBuf[i]) * w
-            g += Double(srcBuf[i + 1]) * w
-            b += Double(srcBuf[i + 2]) * w
-          }
-          midBuf[oIdx] = clampInt(Int(floor(r + 0.5)), 0, maxVal)
-          midBuf[oIdx + 1] = clampInt(Int(floor(g + 0.5)), 0, maxVal)
-          midBuf[oIdx + 2] = clampInt(Int(floor(b + 0.5)), 0, maxVal)
-          midBuf[oIdx + 3] = maxVal
-        } else {
-          var r = 0.0, g = 0.0, b = 0.0, a = 0.0
-          for (sx, w) in tap {
-            let i = sRow + sx * 4
-            let sa = Double(srcBuf[i + 3])
-            let af = sa / maxValD
-            r += Double(srcBuf[i]) * af * w
-            g += Double(srcBuf[i + 1]) * af * w
-            b += Double(srcBuf[i + 2]) * af * w
-            a += sa * w
-          }
-          let ai = clampInt(Int(floor(a + 0.5)), 0, maxVal)
-          if ai == 0 || a <= 1e-6 {
-            midBuf[oIdx] = 0; midBuf[oIdx + 1] = 0; midBuf[oIdx + 2] = 0; midBuf[oIdx + 3] = 0
-          } else {
-            let invA = maxValD / a
-            midBuf[oIdx] = clampInt(Int(floor(r * invA + 0.5)), 0, maxVal)
-            midBuf[oIdx + 1] = clampInt(Int(floor(g * invA + 0.5)), 0, maxVal)
-            midBuf[oIdx + 2] = clampInt(Int(floor(b * invA + 0.5)), 0, maxVal)
-            midBuf[oIdx + 3] = ai
+    let hasTrans = hasTransparency
+    srcBuf.withUnsafeBufferPointer { sPtr in
+      midBuf.withUnsafeMutableBufferPointer { mPtr in
+        nonisolated(unsafe) let sp = sPtr.baseAddress!
+        nonisolated(unsafe) let mp = mPtr.baseAddress!
+        DispatchQueue.concurrentPerform(iterations: srcH) { y in
+          let sRow = y * srcW * 4
+          let mRow = y * dstW * 4
+          for dx in 0..<dstW {
+            let tap = hTaps[dx]
+            let oIdx = mRow + dx * 4
+            if !hasTrans {
+              var r = 0.0, g = 0.0, b = 0.0
+              for (sx, w) in tap {
+                let i = sRow + sx * 4
+                r += Double(sp[i]) * w
+                g += Double(sp[i + 1]) * w
+                b += Double(sp[i + 2]) * w
+              }
+              mp[oIdx] = clampInt(Int(floor(r + 0.5)), 0, maxVal)
+              mp[oIdx + 1] = clampInt(Int(floor(g + 0.5)), 0, maxVal)
+              mp[oIdx + 2] = clampInt(Int(floor(b + 0.5)), 0, maxVal)
+              mp[oIdx + 3] = maxVal
+            } else {
+              var r = 0.0, g = 0.0, b = 0.0, a = 0.0
+              for (sx, w) in tap {
+                let i = sRow + sx * 4
+                let sa = Double(sp[i + 3])
+                let af = sa / maxValD
+                r += Double(sp[i]) * af * w
+                g += Double(sp[i + 1]) * af * w
+                b += Double(sp[i + 2]) * af * w
+                a += sa * w
+              }
+              let ai = clampInt(Int(floor(a + 0.5)), 0, maxVal)
+              if ai == 0 || a <= 1e-6 {
+                mp[oIdx] = 0; mp[oIdx + 1] = 0; mp[oIdx + 2] = 0; mp[oIdx + 3] = 0
+              } else {
+                let invA = maxValD / a
+                mp[oIdx] = clampInt(Int(floor(r * invA + 0.5)), 0, maxVal)
+                mp[oIdx + 1] = clampInt(Int(floor(g * invA + 0.5)), 0, maxVal)
+                mp[oIdx + 2] = clampInt(Int(floor(b * invA + 0.5)), 0, maxVal)
+                mp[oIdx + 3] = ai
+              }
+            }
           }
         }
       }
     }
 
-    // Pass 2: Vertical (dstW x srcH -> dstW x dstH)
+    // Pass 2 (Parallel): Vertical (dstW x srcH -> dstW x dstH)
     let vTaps = buildTaps(srcLen: srcH, dstLen: dstH)
-    var output = try Surface(
-      width: dstW, height: dstH, depth: surface.depth, fill: .clear,
-      colorEncoding: surface.colorEncoding)
-    for dy in 0..<dstH {
-      let tap = vTaps[dy]
-      for dx in 0..<dstW {
-        var rOut = 0, gOut = 0, bOut = 0, aOut = maxVal
-        if !hasTransparency {
-          var r = 0.0, g = 0.0, b = 0.0
-          for (sy, w) in tap {
-            let i = (sy * dstW + dx) * 4
-            r += Double(midBuf[i]) * w
-            g += Double(midBuf[i + 1]) * w
-            b += Double(midBuf[i + 2]) * w
-          }
-          rOut = clampInt(Int(floor(r + 0.5)), 0, maxVal)
-          gOut = clampInt(Int(floor(g + 0.5)), 0, maxVal)
-          bOut = clampInt(Int(floor(b + 0.5)), 0, maxVal)
-        } else {
-          var r = 0.0, g = 0.0, b = 0.0, a = 0.0
-          for (sy, w) in tap {
-            let i = (sy * dstW + dx) * 4
-            let sa = Double(midBuf[i + 3])
-            let af = sa / maxValD
-            r += Double(midBuf[i]) * af * w
-            g += Double(midBuf[i + 1]) * af * w
-            b += Double(midBuf[i + 2]) * af * w
-            a += sa * w
-          }
-          aOut = clampInt(Int(floor(a + 0.5)), 0, maxVal)
-          if aOut == 0 || a <= 1e-6 {
-            rOut = 0; gOut = 0; bOut = 0; aOut = 0
-          } else {
-            let invA = maxValD / a
-            rOut = clampInt(Int(floor(r * invA + 0.5)), 0, maxVal)
-            gOut = clampInt(Int(floor(g * invA + 0.5)), 0, maxVal)
-            bOut = clampInt(Int(floor(b * invA + 0.5)), 0, maxVal)
+    if !is16 {
+      var outPacked = [UInt8](repeating: 0, count: dstW * dstH * 4)
+      midBuf.withUnsafeBufferPointer { mPtr in
+        outPacked.withUnsafeMutableBufferPointer { oPtr in
+          nonisolated(unsafe) let mp = mPtr.baseAddress!
+          nonisolated(unsafe) let op = oPtr.baseAddress!
+          DispatchQueue.concurrentPerform(iterations: dstH) { dy in
+            let tap = vTaps[dy]
+            let outRow = dy * dstW * 4
+            for dx in 0..<dstW {
+              let o = outRow + dx * 4
+              if !hasTrans {
+                var r = 0.0, g = 0.0, b = 0.0
+                for (sy, w) in tap {
+                  let i = (sy * dstW + dx) * 4
+                  r += Double(mp[i]) * w
+                  g += Double(mp[i + 1]) * w
+                  b += Double(mp[i + 2]) * w
+                }
+                op[o] = UInt8(clampInt(Int(floor(r + 0.5)), 0, maxVal))
+                op[o + 1] = UInt8(clampInt(Int(floor(g + 0.5)), 0, maxVal))
+                op[o + 2] = UInt8(clampInt(Int(floor(b + 0.5)), 0, maxVal))
+                op[o + 3] = 255
+              } else {
+                var r = 0.0, g = 0.0, b = 0.0, a = 0.0
+                for (sy, w) in tap {
+                  let i = (sy * dstW + dx) * 4
+                  let sa = Double(mp[i + 3])
+                  let af = sa / maxValD
+                  r += Double(mp[i]) * af * w
+                  g += Double(mp[i + 1]) * af * w
+                  b += Double(mp[i + 2]) * af * w
+                  a += sa * w
+                }
+                let aOut = clampInt(Int(floor(a + 0.5)), 0, maxVal)
+                if aOut == 0 || a <= 1e-6 {
+                  op[o] = 0; op[o + 1] = 0; op[o + 2] = 0; op[o + 3] = 0
+                } else {
+                  let invA = maxValD / a
+                  op[o] = UInt8(clampInt(Int(floor(r * invA + 0.5)), 0, maxVal))
+                  op[o + 1] = UInt8(clampInt(Int(floor(g * invA + 0.5)), 0, maxVal))
+                  op[o + 2] = UInt8(clampInt(Int(floor(b * invA + 0.5)), 0, maxVal))
+                  op[o + 3] = UInt8(aOut)
+                }
+              }
+            }
           }
         }
-        let px: Pixel
-        if is16 {
-          px = Pixel(
-            Float(fromPS15(rOut)) / 65535.0,
-            Float(fromPS15(gOut)) / 65535.0,
-            Float(fromPS15(bOut)) / 65535.0,
-            Float(fromPS15(aOut)) / 65535.0)
-        } else {
-          px = Pixel(
-            Float(rOut) / 255.0,
-            Float(gOut) / 255.0,
-            Float(bOut) / 255.0,
-            Float(aOut) / 255.0)
-        }
-        if !px.hasSameBits(as: .clear) {
-          output.setPixel(x: dx, y: dy, px)
+      }
+      return outPacked.withUnsafeBufferPointer {
+        Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: dstW, height: dstH, colorEncoding: surface.colorEncoding)
+      }
+    }
+    var outPacked16 = [UInt16](repeating: 0, count: dstW * dstH * 4)
+    midBuf.withUnsafeBufferPointer { mPtr in
+      outPacked16.withUnsafeMutableBufferPointer { oPtr in
+        nonisolated(unsafe) let mp = mPtr.baseAddress!
+        nonisolated(unsafe) let op = oPtr.baseAddress!
+        DispatchQueue.concurrentPerform(iterations: dstH) { dy in
+          let tap = vTaps[dy]
+          let outRow = dy * dstW * 4
+          for dx in 0..<dstW {
+            let o = outRow + dx * 4
+            if !hasTrans {
+              var r = 0.0, g = 0.0, b = 0.0
+              for (sy, w) in tap {
+                let i = (sy * dstW + dx) * 4
+                r += Double(mp[i]) * w
+                g += Double(mp[i + 1]) * w
+                b += Double(mp[i + 2]) * w
+              }
+              op[o] = UInt16(clampInt(Int(floor(r + 0.5)), 0, maxVal))
+              op[o + 1] = UInt16(clampInt(Int(floor(g + 0.5)), 0, maxVal))
+              op[o + 2] = UInt16(clampInt(Int(floor(b + 0.5)), 0, maxVal))
+              op[o + 3] = 32768
+            } else {
+              var r = 0.0, g = 0.0, b = 0.0, a = 0.0
+              for (sy, w) in tap {
+                let i = (sy * dstW + dx) * 4
+                let sa = Double(mp[i + 3])
+                let af = sa / maxValD
+                r += Double(mp[i]) * af * w
+                g += Double(mp[i + 1]) * af * w
+                b += Double(mp[i + 2]) * af * w
+                a += sa * w
+              }
+              let aOut = clampInt(Int(floor(a + 0.5)), 0, maxVal)
+              if aOut == 0 || a <= 1e-6 {
+                op[o] = 0; op[o + 1] = 0; op[o + 2] = 0; op[o + 3] = 0
+              } else {
+                let invA = maxValD / a
+                op[o] = UInt16(clampInt(Int(floor(r * invA + 0.5)), 0, maxVal))
+                op[o + 1] = UInt16(clampInt(Int(floor(g * invA + 0.5)), 0, maxVal))
+                op[o + 2] = UInt16(clampInt(Int(floor(b * invA + 0.5)), 0, maxVal))
+                op[o + 3] = UInt16(aOut)
+              }
+            }
+          }
         }
       }
     }
-    return output
+    return outPacked16.withUnsafeBufferPointer {
+      Surface.fromPackedRGBA16WorkingParallel($0.baseAddress!, width: dstW, height: dstH, colorEncoding: surface.colorEncoding)
+    }
   }
 
   /// Photoshop 2026 (`27.2.0`)-calibrated 2-Pass separable Bicubic (`a = -0.75`, 128-phase truncated)
@@ -311,36 +392,76 @@ extension PhotoshopCalibratedEngine {
     // Pre-extract source pixels: if fully opaque, Photoshop resamples RGB with clamped edges
     // and alpha separately with zero padding (preventing cross-seam outer-corner bleed).
     // If the source has internal semi-transparency, use premultiplied RGB.
-    var srcBuf = [Double](repeating: 0, count: srcW * srcH * 4)
+    let srcN = srcW * srcH
+    var srcBuf = [Double](repeating: 0, count: srcN * 4)
     var hasInternalTransparency = false
-    for y in 0..<srcH {
-      let rowBase = y * srcW * 4
-      for x in 0..<srcW {
-        let p = surface.pixel(x: x, y: y)
-        let i = rowBase + x * 4
-        if is16 {
-          let r = Double(toPS15(clampInt(Int((Double(p.r) * 65535.0).rounded()), 0, 65535)))
-          let g = Double(toPS15(clampInt(Int((Double(p.g) * 65535.0).rounded()), 0, 65535)))
-          let b = Double(toPS15(clampInt(Int((Double(p.b) * 65535.0).rounded()), 0, 65535)))
-          let a = Double(toPS15(clampInt(Int((Double(p.a) * 65535.0).rounded()), 0, 65535)))
-          if a < 32768.0 { hasInternalTransparency = true }
-          srcBuf[i] = r; srcBuf[i + 1] = g; srcBuf[i + 2] = b; srcBuf[i + 3] = a
-        } else {
-          let r = Double(clampInt(Int((Double(p.r) * 255.0).rounded()), 0, 255))
-          let g = Double(clampInt(Int((Double(p.g) * 255.0).rounded()), 0, 255))
-          let b = Double(clampInt(Int((Double(p.b) * 255.0).rounded()), 0, 255))
-          let a = Double(clampInt(Int((Double(p.a) * 255.0).rounded()), 0, 255))
-          if a < 255.0 { hasInternalTransparency = true }
-          srcBuf[i] = r; srcBuf[i + 1] = g; srcBuf[i + 2] = b; srcBuf[i + 3] = a
+    if !is16 {
+      var packed = [UInt8](repeating: 0, count: srcN * 4)
+      packed.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
+      var rowTrans = [UInt8](repeating: 0, count: srcH)
+      packed.withUnsafeBufferPointer { pBuf in
+        srcBuf.withUnsafeMutableBufferPointer { sBuf in
+          rowTrans.withUnsafeMutableBufferPointer { tBuf in
+            nonisolated(unsafe) let src = pBuf.baseAddress!
+            nonisolated(unsafe) let dst = sBuf.baseAddress!
+            nonisolated(unsafe) let trans = tBuf.baseAddress!
+            DispatchQueue.concurrentPerform(iterations: srcH) { y in
+              var localT: UInt8 = 0
+              var i = y * srcW * 4
+              let end = i + srcW * 4
+              while i < end {
+                let a = src[i + 3]
+                if a < 255 { localT = 1 }
+                dst[i] = Double(src[i]); dst[i + 1] = Double(src[i + 1])
+                dst[i + 2] = Double(src[i + 2]); dst[i + 3] = Double(a)
+                i += 4
+              }
+              trans[y] = localT
+            }
+          }
         }
       }
+      hasInternalTransparency = rowTrans.contains(1)
+    } else {
+      var packed16 = [UInt16](repeating: 0, count: srcN * 4)
+      packed16.withUnsafeMutableBufferPointer { surface.packRGBA16WorkingParallel(into: $0.baseAddress!) }
+      var rowTrans = [UInt8](repeating: 0, count: srcH)
+      packed16.withUnsafeBufferPointer { pBuf in
+        srcBuf.withUnsafeMutableBufferPointer { sBuf in
+          rowTrans.withUnsafeMutableBufferPointer { tBuf in
+            nonisolated(unsafe) let src = pBuf.baseAddress!
+            nonisolated(unsafe) let dst = sBuf.baseAddress!
+            nonisolated(unsafe) let trans = tBuf.baseAddress!
+            DispatchQueue.concurrentPerform(iterations: srcH) { y in
+              var localT: UInt8 = 0
+              var i = y * srcW * 4
+              let end = i + srcW * 4
+              while i < end {
+                let a = src[i + 3]
+                if a < 32768 { localT = 1 }
+                dst[i] = Double(src[i]); dst[i + 1] = Double(src[i + 1])
+                dst[i + 2] = Double(src[i + 2]); dst[i + 3] = Double(a)
+                i += 4
+              }
+              trans[y] = localT
+            }
+          }
+        }
+      }
+      hasInternalTransparency = rowTrans.contains(1)
     }
     if hasInternalTransparency {
-      for idx in stride(from: 0, to: srcBuf.count, by: 4) {
-        let af = srcBuf[idx + 3] / maxValD
-        srcBuf[idx] *= af
-        srcBuf[idx + 1] *= af
-        srcBuf[idx + 2] *= af
+      srcBuf.withUnsafeMutableBufferPointer { sBuf in
+        nonisolated(unsafe) let dst = sBuf.baseAddress!
+        DispatchQueue.concurrentPerform(iterations: srcH) { y in
+          var idx = y * srcW * 4
+          let end = idx + srcW * 4
+          while idx < end {
+            let af = dst[idx + 3] / maxValD
+            dst[idx] *= af; dst[idx + 1] *= af; dst[idx + 2] *= af
+            idx += 4
+          }
+        }
       }
     }
 
@@ -350,10 +471,10 @@ extension PhotoshopCalibratedEngine {
     var lut = [Double](repeating: 0, count: 128 * 4)
     for ph in 0..<128 {
       let f = Double(ph) / 128.0
-      var w0 = Int(keysCubic(f + 1.0, a: -0.75) * 16384.0)
+      let w0 = Int(keysCubic(f + 1.0, a: -0.75) * 16384.0)
       var w1 = Int(keysCubic(f, a: -0.75) * 16384.0)
       var w2 = Int(keysCubic(1.0 - f, a: -0.75) * 16384.0)
-      var w3 = Int(keysCubic(2.0 - f, a: -0.75) * 16384.0)
+      let w3 = Int(keysCubic(2.0 - f, a: -0.75) * 16384.0)
       let rem = 16384 - (w0 + w1 + w2 + w3)
       if ph < 64 { w1 += rem } else { w2 += rem }
       let base = ph * 4
@@ -364,11 +485,12 @@ extension PhotoshopCalibratedEngine {
       lut[base + 3] = Double(w3) / 16384.0
     }
 
-    // 1D sampling helper with 128-phase 14-bit fixed-point Keys cubic (or widened support when kscale > 1.0).
-    // When `separateAlpha` is true (opaque source), RGB clamps at [0, len-1] while alpha zero-pads outside.
-    @inline(__always)
-    func sample1D(
-      buf: [Double], stride: Int, offset: Int, len: Int, coord: Double, kscale: Double,
+    // 1D sampling helper using raw pointer so it is lock-free & zero-copy inside concurrentPerform.
+    let lutIntC = lutInt
+    let lutC = lut
+    @Sendable
+    func sample1DPtr(
+      buf: UnsafePointer<Double>, stride: Int, offset: Int, len: Int, coord: Double, kscale: Double,
       separateAlpha: Bool
     ) -> (Int, Int, Int, Int) {
       if kscale <= 1.0001 && separateAlpha {
@@ -380,7 +502,7 @@ extension PhotoshopCalibratedEngine {
         var ri = 0, gi = 0, bi = 0, ai = 0
         for k in 0..<4 {
           let idx = i0 + k - 1
-          let w = lutInt[baseW + k]
+          let w = lutIntC[baseW + k]
           let cidx = clampInt(idx, 0, len - 1)
           let pIdx = offset + cidx * stride
           ri += Int(buf[pIdx]) * w
@@ -406,7 +528,7 @@ extension PhotoshopCalibratedEngine {
         let baseW = ph * 4
         for k in 0..<4 {
           let idx = i0 + k - 1
-          let w = lut[baseW + k]
+          let w = lutC[baseW + k]
           if idx < 0 || idx >= len { continue }
           let pIdx = offset + idx * stride
           r += buf[pIdx] * w
@@ -461,45 +583,19 @@ extension PhotoshopCalibratedEngine {
       return (ri, gi, bi, ai)
     }
 
-    @inline(__always)
+    @Sendable
     func quant256(_ v: Double) -> Double {
       (v * 256.0).rounded() / 256.0
     }
 
-    // Factor inverse mapping (x_dst_doc, y_dst_doc) -> (x_src, y_src) into 2 separable 1D passes.
-    // Inverse matrix:
-    //   sx = ia * xd + ic * yd + itx
-    //   sy = ib * xd + id * yd + ity
     let ia = inverse.a, ib = inverse.b, ic = inverse.c, id = inverse.d
     let itx = inverse.tx, ity = inverse.ty
     let detInv = ia * id - ib * ic
     let sepAlpha = !hasInternalTransparency
+    let bx = bounds.x, by = bounds.y
 
-    var output = try Surface(
-      width: dstW, height: dstH, depth: surface.depth, fill: .clear,
-      colorEncoding: surface.colorEncoding)
-
-    @inline(__always)
-    func writePixel(dx: Int, dy: Int, _ rgba: (Int, Int, Int, Int)) {
-      if rgba.3 == 0 { return }
-      let px: Pixel
-      if is16 {
-        px = Pixel(
-          Float(fromPS15(rgba.0)) / 65535.0,
-          Float(fromPS15(rgba.1)) / 65535.0,
-          Float(fromPS15(rgba.2)) / 65535.0,
-          Float(fromPS15(rgba.3)) / 65535.0)
-      } else {
-        px = Pixel(
-          Float(rgba.0) / 255.0,
-          Float(rgba.1) / 255.0,
-          Float(rgba.2) / 255.0,
-          Float(rgba.3) / 255.0)
-      }
-      if !px.hasSameBits(as: .clear) {
-        output.setPixel(x: dx, y: dy, px)
-      }
-    }
+    var outPacked8 = is16 ? [] : [UInt8](repeating: 0, count: dstW * dstH * 4)
+    var outPacked16 = is16 ? [UInt16](repeating: 0, count: dstW * dstH * 4) : []
 
     // Special case: Pure 1D horizontal skew / scale+H-skew (ib == 0, id == 1, integer ity)
     if abs(ib) < 1e-12 && abs(id - 1.0) < 1e-12 && abs(ity - ity.rounded()) < 1e-9 {
@@ -507,34 +603,72 @@ extension PhotoshopCalibratedEngine {
       let kscaleX = max(1.0, abs(ia))
       let spanX = quant256(Double(srcW) / ia)
       let useSpanQ = abs(spanX) > 1e-6
-      for dy in 0..<dstH {
-        let yd = Double(bounds.y + dy)
-        let syInt = (bounds.y + dy) + yShift
-        if syInt < 0 || syInt >= srcH { continue }
-        let rowOff = syInt * srcW * 4
-        // PS 27.2.0 quantizes each 1D resample span start and length to 24.8 (1/256 px).
-        let baseX = ic * (yd + 0.5) + itx + 0.5 * (ia - 1.0)
-        let x0q = quant256(-baseX / ia)
-        for dx in 0..<dstW {
-          let xd = Double(bounds.x + dx)
-          let sx = useSpanQ ? (Double(srcW) * (xd - x0q) / spanX) : (ia * xd + baseX)
-          if !clampEdges && (sx < -2.0 * kscaleX || sx > Double(srcW - 1) + 2.0 * kscaleX) { continue }
-          let rgba = sample1D(
-            buf: srcBuf, stride: 4, offset: rowOff, len: srcW, coord: sx, kscale: kscaleX,
-            separateAlpha: sepAlpha)
-          writePixel(dx: dx, dy: dy, rgba)
+      srcBuf.withUnsafeBufferPointer { sBuf in
+        nonisolated(unsafe) let sp = sBuf.baseAddress!
+        if !is16 {
+          outPacked8.withUnsafeMutableBufferPointer { oBuf in
+            nonisolated(unsafe) let op = oBuf.baseAddress!
+            DispatchQueue.concurrentPerform(iterations: dstH) { dy in
+              let yd = Double(by + dy)
+              let syInt = (by + dy) + yShift
+              if syInt < 0 || syInt >= srcH { return }
+              let rowOff = syInt * srcW * 4
+              let baseX = ic * (yd + 0.5) + itx + 0.5 * (ia - 1.0)
+              let x0q = quant256(-baseX / ia)
+              let outRow = dy * dstW * 4
+              for dx in 0..<dstW {
+                let xd = Double(bx + dx)
+                let sx = useSpanQ ? (Double(srcW) * (xd - x0q) / spanX) : (ia * xd + baseX)
+                if !clampEdges && (sx < -2.0 * kscaleX || sx > Double(srcW - 1) + 2.0 * kscaleX) { continue }
+                let rgba = sample1DPtr(buf: sp, stride: 4, offset: rowOff, len: srcW, coord: sx, kscale: kscaleX, separateAlpha: sepAlpha)
+                if rgba.3 > 0 {
+                  let o = outRow + dx * 4
+                  op[o] = UInt8(rgba.0); op[o + 1] = UInt8(rgba.1); op[o + 2] = UInt8(rgba.2); op[o + 3] = UInt8(rgba.3)
+                }
+              }
+            }
+          }
+        } else {
+          outPacked16.withUnsafeMutableBufferPointer { oBuf in
+            nonisolated(unsafe) let op = oBuf.baseAddress!
+            DispatchQueue.concurrentPerform(iterations: dstH) { dy in
+              let yd = Double(by + dy)
+              let syInt = (by + dy) + yShift
+              if syInt < 0 || syInt >= srcH { return }
+              let rowOff = syInt * srcW * 4
+              let baseX = ic * (yd + 0.5) + itx + 0.5 * (ia - 1.0)
+              let x0q = quant256(-baseX / ia)
+              let outRow = dy * dstW * 4
+              for dx in 0..<dstW {
+                let xd = Double(bx + dx)
+                let sx = useSpanQ ? (Double(srcW) * (xd - x0q) / spanX) : (ia * xd + baseX)
+                if !clampEdges && (sx < -2.0 * kscaleX || sx > Double(srcW - 1) + 2.0 * kscaleX) { continue }
+                let rgba = sample1DPtr(buf: sp, stride: 4, offset: rowOff, len: srcW, coord: sx, kscale: kscaleX, separateAlpha: sepAlpha)
+                if rgba.3 > 0 {
+                  let o = outRow + dx * 4
+                  op[o] = UInt16(rgba.0); op[o + 1] = UInt16(rgba.1); op[o + 2] = UInt16(rgba.2); op[o + 3] = UInt16(rgba.3)
+                }
+              }
+            }
+          }
         }
       }
-      return output
+      if !is16 {
+        return outPacked8.withUnsafeBufferPointer {
+          Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: dstW, height: dstH, colorEncoding: surface.colorEncoding)
+        }
+      } else {
+        return outPacked16.withUnsafeBufferPointer {
+          Surface.fromPackedRGBA16WorkingParallel($0.baseAddress!, width: dstW, height: dstH, colorEncoding: surface.colorEncoding)
+        }
+      }
     }
 
-    // General 2-Pass decomposition:
-    // Choose H-then-V when |id| >= |ib|, else V-then-H to avoid singular division.
+    // General 2-Pass decomposition (Parallel Pass 1 H + Parallel Pass 2 V)
     if abs(id) >= abs(ib) {
       let a1 = detInv / id
       let c1 = ic / id
       let t1 = itx - (ic * ity) / id
-      // Notice: for rotation, |a1| = 1/cos(30°) = 1.1547 — PS uses unscaled 4-tap Keys when |a1| <= 1.35.
       let kscale1 = abs(a1) > 1.35 ? abs(a1) : 1.0
       let kscale2 = abs(id) > 1.35 ? abs(id) : 1.0
       let spanH = quant256(Double(srcW) / a1)
@@ -543,61 +677,99 @@ extension PhotoshopCalibratedEngine {
       let useSpanV = abs(spanV) > 1e-6
 
       var midBuf = [Double](repeating: 0, count: dstW * srcH * 4)
-      for sy in 0..<srcH {
-        let srcRowOff = sy * srcW * 4
-        let midRowOff = sy * dstW * 4
-        let baseH = c1 * (Double(sy) + 0.5) + t1
-        let x0q = quant256(-baseH / a1)
-        for dx in 0..<dstW {
-          let xd = Double(bounds.x + dx)
-          let sx = useSpanH ? (Double(srcW) * (xd - x0q) / spanH) : (a1 * xd + baseH)
-          let rgba = sample1D(
-            buf: srcBuf, stride: 4, offset: srcRowOff, len: srcW, coord: sx, kscale: kscale1,
-            separateAlpha: sepAlpha)
-          let mIdx = midRowOff + dx * 4
-          if sepAlpha {
-            midBuf[mIdx] = Double(rgba.0)
-            midBuf[mIdx + 1] = Double(rgba.1)
-            midBuf[mIdx + 2] = Double(rgba.2)
-            midBuf[mIdx + 3] = Double(rgba.3)
-          } else if rgba.3 > 0 {
-            let af = Double(rgba.3) / maxValD
-            midBuf[mIdx] = Double(rgba.0) * af
-            midBuf[mIdx + 1] = Double(rgba.1) * af
-            midBuf[mIdx + 2] = Double(rgba.2) * af
-            midBuf[mIdx + 3] = Double(rgba.3)
+      srcBuf.withUnsafeBufferPointer { sBuf in
+        midBuf.withUnsafeMutableBufferPointer { mBuf in
+          nonisolated(unsafe) let sp = sBuf.baseAddress!
+          nonisolated(unsafe) let mp = mBuf.baseAddress!
+          DispatchQueue.concurrentPerform(iterations: srcH) { sy in
+            let srcRowOff = sy * srcW * 4
+            let midRowOff = sy * dstW * 4
+            let baseH = c1 * (Double(sy) + 0.5) + t1
+            let x0q = quant256(-baseH / a1)
+            for dx in 0..<dstW {
+              let xd = Double(bx + dx)
+              let sx = useSpanH ? (Double(srcW) * (xd - x0q) / spanH) : (a1 * xd + baseH)
+              let rgba = sample1DPtr(buf: sp, stride: 4, offset: srcRowOff, len: srcW, coord: sx, kscale: kscale1, separateAlpha: sepAlpha)
+              let mIdx = midRowOff + dx * 4
+              if sepAlpha {
+                mp[mIdx] = Double(rgba.0); mp[mIdx + 1] = Double(rgba.1)
+                mp[mIdx + 2] = Double(rgba.2); mp[mIdx + 3] = Double(rgba.3)
+              } else if rgba.3 > 0 {
+                let af = Double(rgba.3) / maxValD
+                mp[mIdx] = Double(rgba.0) * af; mp[mIdx + 1] = Double(rgba.1) * af
+                mp[mIdx + 2] = Double(rgba.2) * af; mp[mIdx + 3] = Double(rgba.3)
+              }
+            }
           }
         }
       }
 
-      // Pass 2 (V): produces dst(dx, dy) from column dx of midBuf
+      // Pass 2 (V, parallel across column strips): produces dst(dx, dy) from column dx of midBuf
       let colStride = dstW * 4
-      for dx in 0..<dstW {
-        let xd = Double(bounds.x + dx)
-        let baseV = ib * (xd + 0.5) + ity
-        let y0q = quant256(-baseV / id)
-        let colOff = dx * 4
-        for dy in 0..<dstH {
-          let yd = Double(bounds.y + dy)
-          let sy = useSpanV ? (Double(srcH) * (yd - y0q) / spanV) : (id * yd + baseV)
-          if !clampEdges && (sy < -2.0 * kscale2 || sy > Double(srcH - 1) + 2.0 * kscale2) { continue }
-          let rgba = sample1D(
-            buf: midBuf, stride: colStride, offset: colOff, len: srcH, coord: sy, kscale: kscale2,
-            separateAlpha: sepAlpha)
-          writePixel(dx: dx, dy: dy, rgba)
+      let stripWidth = 32
+      let strips = (dstW + stripWidth - 1) / stripWidth
+      midBuf.withUnsafeBufferPointer { mBuf in
+        nonisolated(unsafe) let mp = mBuf.baseAddress!
+        if !is16 {
+          outPacked8.withUnsafeMutableBufferPointer { oBuf in
+            nonisolated(unsafe) let op = oBuf.baseAddress!
+            DispatchQueue.concurrentPerform(iterations: strips) { s in
+              let x0 = s * stripWidth
+              let x1 = min(dstW, x0 + stripWidth)
+              for dx in x0..<x1 {
+                let xd = Double(bx + dx)
+                let baseV = ib * (xd + 0.5) + ity
+                let y0q = quant256(-baseV / id)
+                let colOff = dx * 4
+                for dy in 0..<dstH {
+                  let yd = Double(by + dy)
+                  let sy = useSpanV ? (Double(srcH) * (yd - y0q) / spanV) : (id * yd + baseV)
+                  if !clampEdges && (sy < -2.0 * kscale2 || sy > Double(srcH - 1) + 2.0 * kscale2) { continue }
+                  let rgba = sample1DPtr(buf: mp, stride: colStride, offset: colOff, len: srcH, coord: sy, kscale: kscale2, separateAlpha: sepAlpha)
+                  if rgba.3 > 0 {
+                    let o = (dy * dstW + dx) * 4
+                    op[o] = UInt8(rgba.0); op[o + 1] = UInt8(rgba.1); op[o + 2] = UInt8(rgba.2); op[o + 3] = UInt8(rgba.3)
+                  }
+                }
+              }
+            }
+          }
+        } else {
+          outPacked16.withUnsafeMutableBufferPointer { oBuf in
+            nonisolated(unsafe) let op = oBuf.baseAddress!
+            DispatchQueue.concurrentPerform(iterations: strips) { s in
+              let x0 = s * stripWidth
+              let x1 = min(dstW, x0 + stripWidth)
+              for dx in x0..<x1 {
+                let xd = Double(bx + dx)
+                let baseV = ib * (xd + 0.5) + ity
+                let y0q = quant256(-baseV / id)
+                let colOff = dx * 4
+                for dy in 0..<dstH {
+                  let yd = Double(by + dy)
+                  let sy = useSpanV ? (Double(srcH) * (yd - y0q) / spanV) : (id * yd + baseV)
+                  if !clampEdges && (sy < -2.0 * kscale2 || sy > Double(srcH - 1) + 2.0 * kscale2) { continue }
+                  let rgba = sample1DPtr(buf: mp, stride: colStride, offset: colOff, len: srcH, coord: sy, kscale: kscale2, separateAlpha: sepAlpha)
+                  if rgba.3 > 0 {
+                    let o = (dy * dstW + dx) * 4
+                    op[o] = UInt16(rgba.0); op[o + 1] = UInt16(rgba.1); op[o + 2] = UInt16(rgba.2); op[o + 3] = UInt16(rgba.3)
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      if !is16 {
+        return outPacked8.withUnsafeBufferPointer {
+          Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: dstW, height: dstH, colorEncoding: surface.colorEncoding)
+        }
+      } else {
+        return outPacked16.withUnsafeBufferPointer {
+          Surface.fromPackedRGBA16WorkingParallel($0.baseAddress!, width: dstW, height: dstH, colorEncoding: surface.colorEncoding)
         }
       }
     } else {
-      // V-then-H when |ib| > |id| (e.g. rotations near ±90°)
-      // Pass 1 (V): produces mid(sx, dy) of size (srcW x dstH)
-      // Substitute xd = (sx - itx - ic * (yd + 0.5)) / ia -> wait: use ib (which is guaranteed nonzero since |ib| > |id| >= 0):
-      //   From sy = ib * xd + id * yd + ity -> xd = (sy - ity - id * yd) / ib
-      //   Actually for V-then-H, intermediate is (sx, yd):
-      //   Pass 2 (H) maps (xd, yd) -> sx = ia * xd + ic * (yd + 0.5) + itx
-      //   Substitute xd = (sx - itx - ic * yd) / ia into sy? Only if |ia| >= |ic|!
-      //   Better: for |ib| > |id|, |ic| is large (since det != 0), so:
-      //   If |ia| >= |ic|: Pass 1 (V) mid(sx, dy): sy = (ib/ia)*(sx + 0.5) + (detInv/ia)*yd + (ity - ib*itx/ia), Pass 2 (H): sx = ia*xd + ic*(yd + 0.5) + itx.
-      //   Else (near 90° rotation, |ib| > |id| AND |ic| > |ia|): swap axes (90° transpose first, then H-then-V)!
       let t90 = Transform2D(a: 0, b: 1, c: -1, d: 0, tx: Double(srcH))
       let transposed = try RasterGeometry.render(
         surface, transform: t90, bounds: IntRect(x: 0, y: 0, width: srcH, height: srcW),
@@ -605,7 +777,5 @@ extension PhotoshopCalibratedEngine {
       let adjusted = transform * (try t90.inverted())
       return try transformAffine(transposed, transform: adjusted, bounds: bounds, clampEdges: clampEdges)
     }
-
-    return output
   }
 }

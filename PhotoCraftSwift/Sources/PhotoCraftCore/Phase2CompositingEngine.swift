@@ -882,6 +882,76 @@ public enum Phase2CompositingEngine {
       let fillWork = NormalLayerComposite.clippingOpacity(fill, depth: depth)
       let hasBif = !blendIf.isDefault
 
+      if depth == .u8 {
+        let n = w * h
+        var srcBuf = [UInt8](repeating: 0, count: n * 4)
+        var bgBuf = [UInt8](repeating: 0, count: n * 4)
+        srcBuf.withUnsafeMutableBufferPointer { source.packRGBA8Parallel(into: $0.baseAddress!) }
+        bgBuf.withUnsafeMutableBufferPointer { backdrop.packRGBA8Parallel(into: $0.baseAddress!) }
+        let fLut = (0..<256).map { Float($0) / 255.0 }
+        let pmArr = pixelMask, vmArr = vectorMask, clArr = clippingBaseAlpha
+        let bifSet = blendIf
+        srcBuf.withUnsafeBufferPointer { sPtr in
+          bgBuf.withUnsafeMutableBufferPointer { bPtr in
+            nonisolated(unsafe) let sp = sPtr.baseAddress!
+            nonisolated(unsafe) let bp = bPtr.baseAddress!
+            DispatchQueue.concurrentPerform(iterations: h) { y in
+              let row = y * w
+              for x in 0..<w {
+                let i = row + x
+                let o = i * 4
+                var sAlpha = Int(sp[o + 3])
+                if let pm = pmArr { sAlpha = (sAlpha * NormalLayerComposite.working(pm[i], depth: .u8) + 127) / 255 }
+                if let vm = vmArr { sAlpha = (sAlpha * NormalLayerComposite.working(vm[i], depth: .u8) + 127) / 255 }
+                if let cl = clArr { sAlpha = (sAlpha * NormalLayerComposite.working(cl[i], depth: .u8) + 127) / 255 }
+                guard sAlpha > 0 else { continue }
+                let filled = (sAlpha * fillWork + 127) / 255
+                let sPx = Pixel(fLut[Int(sp[o])], fLut[Int(sp[o + 1])], fLut[Int(sp[o + 2])], fLut[Int(sp[o + 3])])
+                let bgPx = Pixel(fLut[Int(bp[o])], fLut[Int(bp[o + 1])], fLut[Int(bp[o + 2])], fLut[Int(bp[o + 3])])
+                let resPx: Pixel
+                if !hasBif {
+                  let effOp = (filled * opWork + 127) / 255
+                  guard effOp > 0 else { continue }
+                  resPx = blendIntegerPixel(
+                    backdrop: bgPx, source: Pixel(sPx.r, sPx.g, sPx.b, 1), mode: mode,
+                    opacityWork: effOp, depth: .u8)
+                } else {
+                  let (srcWeight, hasFg) = integerBlendIfCoverage(sPx, settings: bifSet, useUnderlying: false, depth: .u8)
+                  let bgAlpha = Int(bp[o + 3])
+                  let (dstWeight, hasBg) = bgAlpha == 0 ? (255, false) : integerBlendIfCoverage(bgPx, settings: bifSet, useUnderlying: true, depth: .u8)
+                  let srcGated = (filled * srcWeight + 127) / 255
+                  guard srcGated > 0 else { continue }
+                  if mode == .normal && hasFg && hasBg {
+                    let weight = opWork - (((opWork * (255 - dstWeight) + 127) / 255) * bgAlpha + 127) / 255
+                    guard weight > 0 else { continue }
+                    let inter = NormalLayerComposite.integerComposite(backdrop: bgPx, source: sPx, sourceAlpha: srcGated, depth: .u8)
+                    resPx = NormalLayerComposite.attenuatePassThrough(before: bgPx, after: inter, opacity: weight, depth: .u8)
+                  } else {
+                    let alpha = (srcGated * opWork + 127) / 255
+                    if bgAlpha == 255 && hasBg && dstWeight != 255 {
+                      guard alpha > 0 && dstWeight > 0 else { continue }
+                      let inter = blendIntegerPixel(backdrop: bgPx, source: Pixel(sPx.r, sPx.g, sPx.b, 1), mode: mode, opacityWork: alpha, depth: .u8)
+                      resPx = NormalLayerComposite.integerComposite(backdrop: bgPx, source: inter, sourceAlpha: dstWeight, depth: .u8)
+                    } else {
+                      let vis = alpha - (((alpha * (255 - dstWeight) + 127) / 255) * bgAlpha + 127) / 255
+                      guard vis > 0 else { continue }
+                      resPx = blendIntegerPixel(backdrop: bgPx, source: Pixel(sPx.r, sPx.g, sPx.b, 1), mode: mode, opacityWork: vis, depth: .u8)
+                    }
+                  }
+                }
+                bp[o] = UInt8(min(255, max(0, Int((resPx.r * 255.0).rounded()))))
+                bp[o + 1] = UInt8(min(255, max(0, Int((resPx.g * 255.0).rounded()))))
+                bp[o + 2] = UInt8(min(255, max(0, Int((resPx.b * 255.0).rounded()))))
+                bp[o + 3] = UInt8(min(255, max(0, Int((resPx.a * 255.0).rounded()))))
+              }
+            }
+          }
+        }
+        return bgBuf.withUnsafeBufferPointer {
+          Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: backdrop.colorEncoding)
+        }
+      }
+
       for y in 0..<h {
         try Task.checkCancellation()
         for x in 0..<w {

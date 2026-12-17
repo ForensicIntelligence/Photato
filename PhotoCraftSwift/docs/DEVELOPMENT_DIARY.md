@@ -118,6 +118,10 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](BETA_FEEDBACK_2026-12-03.md)
 
+## 2026-12-17 — Step 1093 — 0-Bit-Exact Core Algorithm Optimization Pass (20.73x Faster Across 30 Calibrated Algorithms, Mirrored with Russet v0.3.2)
+
+Audited and optimized 30 core calibrated imaging algorithms across `PhotoshopCalibratedEngine.swift`, `PhotoshopCalibratedWave8.swift`, `PhotoshopCalibratedWave9.swift`, and `Phase2CompositingEngine.swift` under a strict `>= 5%` speedup and zero-accuracy-regression (`0`-bit SHA-256 exact match) gate, cutting combined Release `-O` runtime from **2,245.03 ms to 108.28 ms (`20.73x` faster, `-95.2%`)** with **`30 / 30` literal 0-bit SHA-256 pixel matches** via `AlgoOptimizationBenchTests.swift`. Mirrored all verified optimizations and the same 30-algorithm SHA-256 benchmark into pure-Rust **Russet `v0.3.2`** (`201.84 ms -> 80.35 ms`, `2.51x` faster, `30 / 30` `EXACT(0-bit)`, `130 / 130` live Photoshop `27.2.0` oracles). Executed **1,610 / 1,610** full `PhotoCraftCoreTests` Release tests (`0` failures, `0` skips; **6,707** total tests). Retains **411 / 417 (`98.6%` raw / `411 / 415 = 99.0%` deterministic)** live PS `27.2.0` parity. Universal Build 1093 (`arm64` + `x86_64`, `99.94 MiB`) passed strict signing and offscreen launches on both architectures. [Development record](DEVLOG.md#dev-step-1093) · [Qualification](SOURCE_PUBLICATION_1093.md)
+
 ## 2026-12-17 — Step 1092 — Drag-Layer-to-Trash & Duplicate Footer Drop Targets + Full-Row Double-Click Inline Layer Rename (Mirrored with Russet v0.3.1)
 
 Added Photoshop-authentic drag-layer-to-trash (`EditorStore.deleteDraggedLayer(_:)`) and drag-layer-to-`+` duplicate (`EditorStore.duplicateDraggedLayer(_:)`) `.dropDestination(for: String.self)` targets on the Layers panel footer in `LayerDeletionControls.swift` & `WorkspaceLayers.swift`, expanded the layer name hit region with reliable `clickCount >= 2` inline rename activation, and mirrored all 6 follow-up beta-tester UX fixes into pure-Rust **Russet `v0.3.1`** (floating windows staying above workspace while active, full keyboard shortcut routing & trackpad zoom inside floating windows, double-click inline rename without click-stealing, drag-to-trash/duplicate/reorder layers, and multi-file open). Executed **74 / 74** targeted Release tests (`DesktopUXParityTests` [`+1` new], `LayerName*`, `WorkspaceTests`, `DocumentClosingTests`; `0` failures, `0` crashes; **6,706** total tests). Retains **411 / 417 (`98.6%` raw / `411 / 415 = 99.0%` deterministic)** live PS `27.2.0` parity. Universal Build 1092 (`arm64` + `x86_64`, `99.92 MiB`) passed strict signing and offscreen launches on both architectures. [Development record](DEVLOG.md#dev-step-1092) · [Qualification](SOURCE_PUBLICATION_1092.md)
@@ -5875,11 +5879,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1092 -->
+<!-- current-status-step:1093 -->
 
-Build 1092 is published on `main` and `development` with **74 / 74 targeted Release tests verified** (`DesktopUXParityTests` [`+1` new], `LayerName*`, `WorkspaceTests`, `DocumentClosingTests`; **0 failures, 0 crashes; 6,706 total tests**) and a verified Universal (`arm64` + `x86_64`, `99.92 MiB`) preview archive. Adds Photoshop-style drag-layer-to-trash and drag-layer-to-`+` duplicate drop targets plus full-width double-click inline layer rename in `LayerDeletionControls.swift` & `WorkspaceLayers.swift` (alongside all 6 follow-up beta-tester UX fixes in pure-Rust **Russet `v0.3.1`**), while retaining **411 / 417 (`98.6%` raw / `411 / 415 = 99.0%` deterministic)** live PS `27.2.0` parity.
+Build 1093 is published on `main` and `development` with **1,610 / 1,610 full `PhotoCraftCoreTests` Release tests verified** (`AlgoOptimizationBenchTests` [`+1` new], `Phase2PhotoshopOracleTests` [`31 / 31`], `GradientTests`, `RecordedGradientTests`; **0 failures, 0 skips; 6,707 total tests**) and a verified Universal (`arm64` + `x86_64`, `99.94 MiB`) preview archive. Cuts combined Release runtime across 30 calibrated algorithms from **2,245.03 ms to 108.28 ms (`20.73x` faster)** with **`30 / 30` literal 0-bit SHA-256 pixel matches**, mirrored into pure-Rust **Russet `v0.3.2`** (`201.84 ms -> 80.35 ms`, `2.51x` faster, `130 / 130` live PS `27.2.0` oracles), while retaining **411 / 417 (`98.6%` raw / `411 / 415 = 99.0%` deterministic)** live PS `27.2.0` parity.
 
-[Development record](DEVLOG.md#dev-step-1092) · [Qualification](SOURCE_PUBLICATION_1092.md)
+[Development record](DEVLOG.md#dev-step-1093) · [Qualification](SOURCE_PUBLICATION_1093.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
@@ -7177,6 +7181,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-17 | 1090 | [Document Tab Context Menu, Beta UX Audit & Full Gradient Parity Verification (Mirrored with Russet v0.2.1)](DEVLOG.md#dev-step-1090) |
 | 2026-12-17 | 1091 | [Halftone Pattern Dot Live PS 27.2.0 Bit-Exact Fix (411/415 = 99.0% Deterministic) & Native Noise-Type Gradients (Mirrored with Russet v0.3.0)](DEVLOG.md#dev-step-1091) |
 | 2026-12-17 | 1092 | [Drag-Layer-to-Trash & Duplicate Footer Drop Targets + Full-Row Double-Click Inline Layer Rename (Mirrored with Russet v0.3.1)](DEVLOG.md#dev-step-1092) |
+| 2026-12-17 | 1093 | [0-Bit-Exact Core Algorithm Optimization Pass (20.73x Faster Across 30 Calibrated Algorithms, Mirrored with Russet v0.3.2)](DEVLOG.md#dev-step-1093) |
 
 
 ## 2026-10-26 — Step158: editable layer effects

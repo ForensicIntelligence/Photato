@@ -1,17 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-13.md) · [Next page](part-11.md)
 
-## December 4, 2026 · Faster HDR Flatten and the build 1015 website
-
-Flatten can reuse the finished image for small 32-bit raster documents. The 1100 × 825 Drop Shadow fixture dropped from 1.17 seconds to 89 ms on Apple Silicon. The stored and displayed samples matched, including values outside the normal display range. The website diary links back to Photato, and the Forensic Intelligence homepage now shows the actual build 1015 workspace. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--build-1015-website-and-faster-hdr-flatten)
-
-## December 4, 2026 · Masked Knockout
-
-RGB16 Knockout now applies pixel masks on the working grid before evaluating Blend If. The Photoshop comparisons cover masks on the clipping base, upper layer and an unclipped layer, including Density, offset and 2.5 px Feather. All 40 tested references matched. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--pixel-masks-with-knockout-and-blend-if)
-
-## December 4, 2026 · Knockout over a Background
-
-Fixed a Float32 opacity difference when Gray Blend If and Knockout are applied to the base of a clipping stack in a Pass Through group over an opaque Background. All 48 saved Photoshop references matched, including the Normal group and Green and Blue controls. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--rgb32-knockout-over-a-background)
-
 ## December 4, 2026 · Import curved strokes without a preview
 
 Photato reconstructs the original appearance of eligible solid strokes in PhotoCraft projects with no saved preview. The shape stays editable, and Undo restores its initial appearance. The original curve and six additional shapes matched all measured words at 8, 16 and 32 bits on both architectures. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--reconstruct-missing-photocraft-stroke-previews)
@@ -55,6 +43,10 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 ## December 3, 2026 beta follow-up
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md)
+
+## 2026-12-17 — Step 1093 — 0-Bit-Exact Core Algorithm Optimization Pass (20.73x Faster Across 30 Calibrated Algorithms, Mirrored with Russet v0.3.2)
+
+Audited and optimized 30 core calibrated imaging algorithms across `PhotoshopCalibratedEngine.swift`, `PhotoshopCalibratedWave8.swift`, `PhotoshopCalibratedWave9.swift`, and `Phase2CompositingEngine.swift` under a strict `>= 5%` speedup and zero-accuracy-regression (`0`-bit SHA-256 exact match) gate, cutting combined Release `-O` runtime from **2,245.03 ms to 108.28 ms (`20.73x` faster, `-95.2%`)** with **`30 / 30` literal 0-bit SHA-256 pixel matches** via `AlgoOptimizationBenchTests.swift`. Mirrored all verified optimizations and the same 30-algorithm SHA-256 benchmark into pure-Rust **Russet `v0.3.2`** (`201.84 ms -> 80.35 ms`, `2.51x` faster, `30 / 30` `EXACT(0-bit)`, `130 / 130` live Photoshop `27.2.0` oracles). Executed **1,610 / 1,610** full `PhotoCraftCoreTests` Release tests (`0` failures, `0` skips; **6,707** total tests). Retains **411 / 417 (`98.6%` raw / `411 / 415 = 99.0%` deterministic)** live PS `27.2.0` parity. Universal Build 1093 (`arm64` + `x86_64`, `99.94 MiB`) passed strict signing and offscreen launches on both architectures. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1093) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1093.md)
 
 ## 2026-12-17 — Step 1092 — Drag-Layer-to-Trash & Duplicate Footer Drop Targets + Full-Row Double-Click Inline Layer Rename (Mirrored with Russet v0.3.1)
 
