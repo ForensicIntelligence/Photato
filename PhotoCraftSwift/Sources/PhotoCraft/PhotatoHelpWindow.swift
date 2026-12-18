@@ -162,14 +162,14 @@ enum PhotatoTourRoute: String, CaseIterable {
         "Tools are on the left. The options above the canvas follow the tool you select. Layers, Channels, Paths and Properties dock on the right.",
         "Use Window to open a panel or switch workspaces, and right-click a tool to see its group."
       ], topic: "workspace"),
-      .init(title: "Try familiar shortcuts", instructions: [
-        "Use V for Move, M for Marquee, B for Brush, T for Type, and C for Crop.",
-        "Press ⌘T for Free Transform, ⌘0 to fit, and ⌘Z to undo. Help lists more bindings and indicates which commands this build supports."
-      ], topic: "help-reference"),
-      .init(title: "Bring over a test document", instructions: [
-        "Open a copy of a PSD or PSB with ⌘O. Check the layer stack, masks, color profile and effects before bringing over a production file.",
-        "Save a .photato copy for native editing. Compare a PSD export in your other editor when the file needs to round-trip."
-      ], topic: "switching"),
+      .init(title: "Try familiar shortcuts & Adobe modifiers", instructions: [
+        "Use V for Move, M for Marquee, B for Brush, G for Gradient, T for Type, and C for Crop. Every tool cursor updates immediately on hover and fires on the first click.",
+        "Hold Space to pan, Space+⌘ to Scrubby Zoom, Option while brushing for Eyedropper, [ / ] for brush size, ⇧[ / ⇧] for hardness, ⌥Delete / ⌘Delete to fill, ⌘T for Free Transform, ⌘0 to fit, and ⌘Z to undo."
+      ], topic: "photoshop-feel"),
+      .init(title: "Bring over PSDs, PSBs & Adobe .atn Actions", instructions: [
+        "Open a copy of a PSD, PSB, or Camera RAW file with ⌘O, or run Photoshop .atn actions directly from Window › Actions › Play .atn….",
+        "Save a .photato copy for native editing across both Photato (macOS) and Russet (macOS, Windows & Linux), or export PSD/PNG/TIFF/EXR."
+      ], topic: "adobe-atn"),
     ]
     case .beginner: [
       .init(title: "Open your first image", instructions: [

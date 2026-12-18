@@ -336,8 +336,13 @@ extension EditorTool {
     cursorPointerDown = false; cursorGestureModifiers = nil; updateCursorModifiers(event.modifierFlags)
   }
   func observeCursorModifiers(_ event: NSEvent) {
-    guard let window,window.isKeyWindow else {updateCursorModifiers([]);return}
-    guard event.window == nil || event.window === window else{return}
+    guard let window, NSApp?.isActive == true, window.isVisible,
+      window.attachedSheet == nil, NSApp?.modalWindow == nil
+    else { updateCursorModifiers([]); return }
+    guard event.window == nil || event.window === window || window.isKeyWindow else {
+      updateCursorModifiers(event.modifierFlags)
+      return
+    }
     if event.type == .keyUp {
       if event.keyCode == 49 { spaceHeld = false }
       return
@@ -355,8 +360,8 @@ extension EditorTool {
   func refreshToolCursor() {
     let descriptor = toolCursor
     if registeredCursor != descriptor { window?.invalidateCursorRects(for: self); registeredCursor = descriptor }
-    guard let window, window.isKeyWindow, window.attachedSheet == nil,
-          !isHiddenOrHasHiddenAncestor else { return }
+    guard let window, NSApp?.isActive == true, window.isVisible, window.attachedSheet == nil,
+          NSApp?.modalWindow == nil, !isHiddenOrHasHiddenAncestor else { return }
     guard ownsToolCursor(atWindowPoint:window.mouseLocationOutsideOfEventStream) else { return }
     let cursor = descriptor.native
     if NSCursor.current !== cursor { cursor.set() }
@@ -369,7 +374,7 @@ extension EditorTool {
   override func mouseExited(with event: NSEvent) { window?.invalidateCursorRects(for: self) }
   override func updateTrackingAreas() {
     super.updateTrackingAreas(); if let cursorTracking { removeTrackingArea(cursorTracking) }
-    let area = NSTrackingArea(rect: .zero, options: [.cursorUpdate,.mouseEnteredAndExited,.activeInKeyWindow,.inVisibleRect], owner: self)
+    let area = NSTrackingArea(rect: .zero, options: [.cursorUpdate,.mouseEnteredAndExited,.activeInActiveApp,.inVisibleRect], owner: self)
     addTrackingArea(area); cursorTracking = area
   }
 }

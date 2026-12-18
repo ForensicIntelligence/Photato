@@ -24,10 +24,11 @@ extension CraftCanvas {
     marqueeCreation = .init(session: store.sessionGeneration, panel: store.layerPanelGeneration,
       tool: store.tool, mode: selectionDragMode, antiAlias: store.selectionAntiAlias,
       feather: store.selectionFeather, pointer: point)
+    synchronizeSelectionAnts()
   }
   func cancelMarqueeCreation() {
     guard marqueeCreation != nil else { return }
-    marqueeCreation = nil; start = nil; end = nil; needsDisplay = true
+    marqueeCreation = nil; start = nil; end = nil; synchronizeSelectionAnts(); needsDisplay = true
   }
   @discardableResult func advanceMarqueeCreation(to point: CGPoint, modifiers: NSEvent.ModifierFlags) -> Bool {
     guard var draft = marqueeCreation else { return false }
@@ -39,7 +40,7 @@ extension CraftCanvas {
       start = .init(x: a.x + dx, y: a.y + dy); end = .init(x: b.x + dx, y: b.y + dy)
     } else { end = point }
     draft.pointer = point; marqueeCreation = draft; dragModifiers = modifiers
-    needsDisplay = true; refreshToolCursor(); return true
+    synchronizeSelectionAnts(); needsDisplay = true; refreshToolCursor(); return true
   }
   @discardableResult func finishMarqueeCreation(at point: CGPoint, modifiers: NSEvent.ModifierFlags) -> Bool {
     guard marqueeCreation != nil else { return false }
@@ -51,6 +52,7 @@ extension CraftCanvas {
       let shape: SelectionShape = draft.tool == .ellipticalMarquee ? .ellipse(rect) : .rectangle(rect)
       store.performGeometry(.selectShape(shape, draft.mode, draft.antiAlias, draft.feather))
     } else if draft.mode == .replace { store.perform(.selection(nil)) }
+    synchronizeSelectionAnts()
     return true
   }
 }

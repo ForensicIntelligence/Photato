@@ -72,6 +72,7 @@ struct ActionsPanel: View {
       }.disabled(recording != nil || stepID == nil)
       HStack {
         Button("Load…") { importActions() }
+        Button("Play .atn…") { playAdobeATN() }
         Button("Save…") { exportAction() }.disabled(action == nil)
         Spacer()
         Button("Delete Action", role: .destructive) { attempt { if let selected { try store.actions.remove(selected); self.selected = nil } } }.disabled(selected == nil)
@@ -92,8 +93,47 @@ struct ActionsPanel: View {
   func editStep(_ id: UUID, _ edit: (inout RecordedActionStep) -> Void) { attempt { if var action, let index = action.steps.firstIndex(where: { $0.id == id }) { edit(&action.steps[index]); try store.actions.save(action) } } }
   func moveStep(_ delta: Int) { attempt { if var action, let index = action.steps.firstIndex(where: { $0.id == stepID }), action.steps.indices.contains(index + delta) { action.steps.swapAt(index, index + delta); try store.actions.save(action) } } }
   func importActions() {
-    let panel = NSOpenPanel(); panel.allowedContentTypes = [UTType(filenameExtension: "photatoactions") ?? .json]; panel.allowsMultipleSelection = false
-    panel.begin { result in if result == .OK, let url = panel.url { attempt { try store.actions.importFile(ActionLibrary.read(url)) } } }
+    let panel = NSOpenPanel()
+    panel.allowedContentTypes = [
+      UTType(filenameExtension: "photatoactions") ?? .json,
+      UTType(filenameExtension: "atn") ?? .data
+    ]
+    panel.allowsMultipleSelection = false
+    panel.begin { result in
+      guard result == .OK, let url = panel.url else { return }
+      if url.pathExtension.lowercased() == "atn" {
+        runAdobeATN(url: url)
+      } else {
+        attempt { try store.actions.importFile(ActionLibrary.read(url)) }
+      }
+    }
+  }
+  func playAdobeATN() {
+    let panel = NSOpenPanel()
+    panel.allowedContentTypes = [UTType(filenameExtension: "atn") ?? .data]
+    panel.allowsMultipleSelection = false
+    panel.begin { result in
+      if result == .OK, let url = panel.url { runAdobeATN(url: url) }
+    }
+  }
+  func runAdobeATN(url: URL) {
+    attempt {
+      let data = try Data(contentsOf: url)
+      let atnSet = try AdobeATNSet.parse(data)
+      guard let firstAction = atnSet.actions.first else {
+        throw CraftError.invalid("The .atn file contains no actions.")
+      }
+      let original = store.document
+      var updated = original
+      let report = AdobeATNPlayer.play(firstAction, on: &updated)
+      let prepared = try PreparedEdit(restoring: updated, over: original)
+      try store.executeCompositePreparedEdit(prepared, allowAuxiliary: false)
+      store.selectedLayerIDs = Set(store.document.activeLayerID.map { [$0] } ?? [])
+      store.status = "Played Adobe .atn '\(report.actionName)' (\(report.executedSteps)/\(report.totalSteps) steps)"
+      if !report.warnings.isEmpty {
+        message = "\(report.warnings.count) step warning(s): \(report.warnings[0])"
+      }
+    }
   }
   func exportAction() {
     guard let action else { return }

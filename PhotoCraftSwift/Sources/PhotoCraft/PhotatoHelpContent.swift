@@ -323,6 +323,33 @@ enum PhotatoHelpContent {
         "Menu and tool entries show the current build’s bindings and whether an action is implemented. Actions may also depend on the active document and layer.",
         "Open Help › Hands-on Tutorials to replay onboarding. The Workflow Guide can display highlights for supported steps while you edit."
       ], related: ["workspace", "switching"]),
+    .init(id: "photoshop-feel", category: "Getting Started", title: "Photoshop modifier keys, marching ants & floating windows",
+      keywords: "modifiers space scrubby zoom marching ants cursor accepts first mouse floating child windows about card shortcuts",
+      steps: [
+        "Every tool updates its cursor immediately on hover and executes on the very first click, whether the document is docked or floating.",
+        "Selection tools display live 60fps 4px black-and-white marching ants from the first pixel dragged. Hold Shift to constrain 1:1 or Add, Option to center or Subtract, and Shift+Option to Intersect.",
+        "Hold Space to pan temporarily, Space+⌘ to Scrubby Zoom in, Space+⌘+⌥ to Scrubby Zoom out, ⌘ for temporary Move, Option while painting for temporary Eyedropper, [ and ] for logarithmic brush size, Shift+[ and Shift+] for hardness, and ⌥Delete / ⌘Delete to fill with Foreground / Background.",
+        "Float any document via Window › Arrange › Float in Window. Floating documents stay attached strictly above the workspace so they never disappear behind panels. The About card can be dragged anywhere and closed by clicking inside, clicking outside, or pressing Esc."
+      ], related: ["workspace", "selection", "switching"]),
+    .init(id: "adobe-atn", category: "Working with Files", title: "Play Adobe Photoshop .atn action files",
+      keywords: "actions atn photoshop binary action playback automation batch",
+      steps: [
+        "Open Window › Actions and click Play .atn… (or Load… and choose any .atn file).",
+        "Photato parses Adobe binary v16 Action Descriptors natively and executes the action as a single undoable step (⌘Z reverts the entire action).",
+        "Photato also supports recording, editing, and exporting native .photatoactions libraries alongside full HTTP /v1 and Adobe /v2 automation."
+      ], related: ["automation", "switching", "save"], target: "Window > Actions"),
+    .init(id: "reduce-noise-gradients", category: "Color & Effects", title: "Calibrated Reduce Noise & Noise Gradients",
+      keywords: "reduce noise denoise bilateral chroma jpeg artifacts noise gradient rgb hsb lab smoothness",
+      steps: [
+        "Choose Filter › Noise › Reduce Noise… for Photoshop-calibrated luminance denoising (Strength 0–10), Preserve Details, Reduce Color Noise (chroma bilateral), Sharpen Details, and Remove JPEG Artifact.",
+        "Choose the Gradient tool (G) or Layer › New Fill Layer › Gradient… to author both Solid (Classic, Perceptual Oklab, Linear) and Noise (RGB, HSB, Lab with Roughness, Restrict Colors, and Add Transparency) gradients."
+      ], related: ["filters", "adjust", "switching"], target: "Filter > Noise > Reduce Noise…"),
+    .init(id: "russet-interchange", category: "Photato", title: "Cross-platform interchange with Russet",
+      keywords: "russet rust cross-platform windows linux macos photato psd psb interchange",
+      steps: [
+        "Photato (.photato) and Photoshop (.psd / .psb) documents round-trip seamlessly with Russet, the pure-Rust cross-platform edition running natively on macOS (AppKit), Windows (Win32/Direct2D), and Linux (GTK4/libadwaita).",
+        "Layers, masks, Smart Objects, live Vector Shapes, Editable Text, Layer Styles, Noise Gradients, and calibrated adjustments preserve full fidelity across both apps."
+      ], related: ["save", "switching", "adobe-atn"]),
   ]
 
   @MainActor static func reference(in menu: NSMenu?) -> [PhotatoHelpTopic] {

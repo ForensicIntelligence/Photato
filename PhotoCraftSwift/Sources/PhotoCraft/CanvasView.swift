@@ -123,7 +123,16 @@ struct CanvasHost: NSViewRepresentable {
     if !spaceHeld, let point=cursorLocationInView,let axis=guideAxis(at:point) {return ToolCursor.guide(axis,modifiers:cursorModifiers,selection:guideCursorSelection(at:point))}
     guard store.unavailableToolID == nil else { return .unavailable }
     if (panningGesture && cursorPointerDown) || (spaceHeld && !cursorPointerDown) || store.tool == .hand {
+      if spaceHeld && cursorModifiers.contains(.command) {
+        return .symbol(cursorModifiers.contains(.option) ? "minus.magnifyingglass" : "plus.magnifyingglass")
+      }
       return cursorPointerDown ? .closedHand : .openHand
+    }
+    if tempZoomGesture {
+      return .symbol(cursorModifiers.contains(.option) ? "minus.magnifyingglass" : "plus.magnifyingglass")
+    }
+    if tempMoveGesture || (!spaceHeld && !cursorPointerDown && store.tool != .move && !store.usesPathTool && store.transformDraft == nil && !store.editingComponent && cursorModifiers.intersection([.command, .control, .option, .shift]) == .command) {
+      return .symbol("arrow.up.and.down.and.arrow.left.and.right")
     }
     if pathTypePress != nil{return ToolCursor.pathType(available:true)}
     if !spaceHeld,pathTypeHit != nil{return ToolCursor.pathType(available:pathTypeAvailable)}
@@ -278,6 +287,11 @@ struct CanvasHost: NSViewRepresentable {
   var cursorLocationInView: CGPoint?
   var cursorDocumentPoint: CGPoint? { cursorLocationInView.map { viewport.documentPoint(at:$0) } }
   var panningGesture = false
+  var tempZoomGesture = false
+  var tempZoomStartView = CGPoint.zero
+  var tempZoomStartZoom = 1.0
+  var tempZoomDragged = false
+  var tempMoveGesture = false
   var dragModifiers: NSEvent.ModifierFlags = []
   var cropStart: CropDraft?
   var cropHandle = -1
@@ -378,7 +392,7 @@ struct CanvasHost: NSViewRepresentable {
   }
   override var isFlipped: Bool { true }
   override var acceptsFirstResponder: Bool { true }
-  override func acceptsFirstMouse(for event: NSEvent?) -> Bool { store.tool == .move }
+  override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
   override func resignFirstResponder() -> Bool {
     let resigned = super.resignFirstResponder()
     if resigned { brushNumberPrefix = nil; temporaryClearKey = nil; store.cancelPathMarquee(); refreshToolCursor() }
@@ -453,7 +467,7 @@ struct CanvasHost: NSViewRepresentable {
     if let cloneTracking { removeTrackingArea(cloneTracking) }
     let area = NSTrackingArea(
       rect: .zero,
-      options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
+      options: [.mouseMoved, .mouseEnteredAndExited, .activeInActiveApp, .inVisibleRect],
       owner: self)
     addTrackingArea(area)
     cloneTracking = area
@@ -466,6 +480,7 @@ struct CanvasHost: NSViewRepresentable {
     super.mouseMoved(with: event)
     if magneticMotion(event,dragging:false) {return}
     if store.tool == .objectSelection {let p=docPoint(event);store.hoverObject(at:.init(p.x,p.y));needsDisplay=true;return}
+    if store.tool.usesPaintingStroke { needsDisplay = true }
     guard store.tool.usesRetouchStroke else { return }
     let previous = cloneHover
     cloneHover = docPoint(event)
@@ -737,7 +752,33 @@ struct CanvasHost: NSViewRepresentable {
     drawDocumentGuides(in:c)
     drawWave2Overlays(in: c, imageRect: r)
     drawPhase1ToolOverlays(in: c, imageRect: r)
+    drawBrushHoverOutline(in: c)
     if screenMode == .standard && store.showRulers { drawRulers(in: c, imageRect: r) }
+  }
+  func drawBrushHoverOutline(in c: CGContext) {
+    guard store.tool.usesPaintingStroke, !spaceHeld, !panningGesture, !tempZoomGesture, !tempMoveGesture,
+      store.eyedropperGesture == nil,
+      cursorModifiers.intersection([.option, .command, .control]).isEmpty,
+      let center = cursorLocationInView
+    else { return }
+    let radius = max(2.0, min(600.0, CGFloat(store.brush.size) * scale * 0.5))
+    let rect = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
+    c.saveGState()
+    c.setLineDash(phase: 0, lengths: [])
+    c.setLineWidth(1.2)
+    c.setStrokeColor(NSColor.black.withAlphaComponent(0.75).cgColor)
+    c.strokeEllipse(in: rect.insetBy(dx: -0.6, dy: -0.6))
+    c.setLineWidth(1.0)
+    c.setStrokeColor(NSColor.white.withAlphaComponent(0.92).cgColor)
+    c.strokeEllipse(in: rect)
+    if radius >= 7 {
+      c.move(to: CGPoint(x: center.x - 3, y: center.y))
+      c.addLine(to: CGPoint(x: center.x + 3, y: center.y))
+      c.move(to: CGPoint(x: center.x, y: center.y - 3))
+      c.addLine(to: CGPoint(x: center.x, y: center.y + 3))
+      c.strokePath()
+    }
+    c.restoreGState()
   }
   func viewPoint(_ p: CGPoint) -> CGPoint {
     viewport.viewPoint(for: p)
@@ -889,12 +930,38 @@ struct CanvasHost: NSViewRepresentable {
     cursorLocationInView = convert(event.locationInWindow,from:nil)
     beginCursorGesture(event); defer { refreshToolCursor() }
     guard activateDocument() else { return }
+    if window?.isKeyWindow != true {
+      window?.makeKeyAndOrderFront(nil)
+    }
     synchronizeTool()
     if store.typeEditingDraft != nil, !store.finishType() { return }
     synchronizeTypeEditor()
     window?.makeFirstResponder(self)
     if store.selectionBorderNudgeTask != nil { store.cancelSelectionBorderInteraction() }
     guard !store.geometryBusy else { return }
+    // Adobe Photoshop Space+Command (temp Zoom In) / Space+Command+Option (temp Zoom Out) + Scrubby Zoom
+    if spaceHeld && event.modifierFlags.contains(.command) {
+      synchronizeViewport()
+      tempZoomGesture = true
+      tempZoomStartView = convert(event.locationInWindow, from: nil)
+      tempZoomStartZoom = store.effectiveZoom
+      tempZoomDragged = false
+      needsDisplay = true
+      return
+    }
+    // Adobe Photoshop Command-hold = temporary Move Tool from non-Move / non-Path tools
+    if !spaceHeld && store.tool != .move && !store.usesPathTool && store.transformDraft == nil
+      && !store.editingComponent && store.pathWarp == nil
+      && event.modifierFlags.intersection([.command, .control, .option, .shift]) == .command
+    {
+      let p = docPoint(event)
+      tempMoveGesture = true
+      dragModifiers = event.modifierFlags
+      start = p
+      end = p
+      needsDisplay = true
+      return
+    }
     if store.pathWarp != nil {
       if spaceHeld { panningGesture = true }
       else { startPathWarpGesture(event) }
@@ -1006,7 +1073,8 @@ struct CanvasHost: NSViewRepresentable {
       needsDisplay = true
       return
     }
-    selectionStartModifiers = event.modifierFlags.intersection([.shift, .option])
+    selectionStartModifiers =
+      store.document.selection != nil ? event.modifierFlags.intersection([.shift, .option]) : []
     selectionDragMode = store.selectionMode(modifiers: selectionStartModifiers)
     lassoPoints = []
     if (store.tool == .lasso || (store.tool == .objectSelection && store.objectSelectionMode == .lasso)) && !spaceHeld { lassoPoints.append(SelectionPoint(p.x, p.y)) }
@@ -1083,6 +1151,30 @@ struct CanvasHost: NSViewRepresentable {
   }
   override func mouseDragged(with event: NSEvent) {
     cursorLocationInView = convert(event.locationInWindow,from:nil); updateCursorModifiers(event.modifierFlags)
+    if tempZoomGesture {
+      let loc = convert(event.locationInWindow, from: nil)
+      let dx = loc.x - tempZoomStartView.x
+      if abs(dx) >= 3 { tempZoomDragged = true }
+      if tempZoomDragged {
+        let factor = exp(dx * 0.008)
+        store.setZoom(tempZoomStartZoom * factor, anchoredAt: tempZoomStartView)
+        needsDisplay = true
+      }
+      return
+    }
+    if tempMoveGesture, let start {
+      if transformStart == nil, hypot(docPoint(event).x - start.x, docPoint(event).y - start.y) * scale >= 2 {
+        if store.beginWholeLayerMove(modifiers: event.modifierFlags) {
+          transformStart = store.transformDraft
+          transformHandle = -1
+        }
+      }
+      if let original = transformStart {
+        store.updateWholeLayerMove(original, from: start, to: docPoint(event), modifiers: event.modifierFlags, zoom: Double(scale))
+        needsDisplay = true
+      }
+      return
+    }
     if store.pathWarp != nil {
       if panningGesture { store.pan.width += event.deltaX; store.pan.height += event.deltaY }
       else { updatePathWarpGesture(event) }
@@ -1205,6 +1297,9 @@ struct CanvasHost: NSViewRepresentable {
       samples = []
       lassoPoints = []
       panningGesture = false
+      tempZoomGesture = false
+      tempZoomDragged = false
+      tempMoveGesture = false
       transformStart = nil;selectionTransformGestureMode=nil
       cropStart = nil; cropLineGesture = false
       patternDragStart = nil
@@ -1212,6 +1307,17 @@ struct CanvasHost: NSViewRepresentable {
       needsDisplay = true
     }
     if wasTemporaryEyedropper { return }
+    if tempZoomGesture {
+      if !tempZoomDragged {
+        let factor = event.modifierFlags.contains(.option) ? (1.0 / 1.25) : 1.25
+        store.setZoom(store.effectiveZoom * factor, anchoredAt: tempZoomStartView)
+      }
+      return
+    }
+    if tempMoveGesture {
+      if transformStart != nil { store.commitTransform() }
+      return
+    }
     if store.pathWarp != nil {
       if let gesture = pathWarpGesture {
         let point = docPoint(event)
@@ -1583,21 +1689,51 @@ struct CanvasHost: NSViewRepresentable {
       window?.invalidateCursorRects(for: self)
     case "\r": if store.tool == .crop && store.unavailableToolID == nil { store.cropToSelection() }
     case "[":
-      guard event.modifierFlags.intersection([.command, .control, .option, .shift, .function]).isEmpty
-      else { super.keyDown(with: event); return }
-      if store.tool.usesRetouchStroke {
-        store.retouchSettings.brush.size = max(1, store.retouchSettings.brush.size - 5)
-      } else {
-        store.brush.size = max(1, store.brush.size - 5)
-      }
+      let mods = event.modifierFlags.intersection([.command, .control, .option, .shift, .function])
+      if mods == [.shift] {
+        if store.tool.usesRetouchStroke {
+          store.retouchSettings.brush.hardness = max(0, store.retouchSettings.brush.hardness - 0.25)
+        } else {
+          store.brush.hardness = max(0, store.brush.hardness - 0.25)
+        }
+      } else if mods.isEmpty {
+        if store.tool.usesRetouchStroke {
+          store.retouchSettings.brush.size = max(1, store.retouchSettings.brush.size - max(1, store.retouchSettings.brush.size * 0.15))
+        } else {
+          store.setBrushDiameter(max(1, store.brush.size - max(1, store.brush.size * 0.15)))
+        }
+      } else { super.keyDown(with: event); return }
+      needsDisplay = true
     case "]":
-      guard event.modifierFlags.intersection([.command, .control, .option, .shift, .function]).isEmpty
-      else { super.keyDown(with: event); return }
+      let mods = event.modifierFlags.intersection([.command, .control, .option, .shift, .function])
+      if mods == [.shift] {
+        if store.tool.usesRetouchStroke {
+          store.retouchSettings.brush.hardness = min(1, store.retouchSettings.brush.hardness + 0.25)
+        } else {
+          store.brush.hardness = min(1, store.brush.hardness + 0.25)
+        }
+      } else if mods.isEmpty {
+        if store.tool.usesRetouchStroke {
+          store.retouchSettings.brush.size = min(2048, store.retouchSettings.brush.size + max(1, store.retouchSettings.brush.size * 0.15))
+        } else {
+          store.setBrushDiameter(min(2048, store.brush.size + max(1, store.brush.size * 0.15)))
+        }
+      } else { super.keyDown(with: event); return }
+      needsDisplay = true
+    case "{":
       if store.tool.usesRetouchStroke {
-        store.retouchSettings.brush.size = min(2048, store.retouchSettings.brush.size + 5)
+        store.retouchSettings.brush.hardness = max(0, store.retouchSettings.brush.hardness - 0.25)
       } else {
-        store.setBrushDiameter(store.brush.size + 5)
+        store.brush.hardness = max(0, store.brush.hardness - 0.25)
       }
+      needsDisplay = true
+    case "}":
+      if store.tool.usesRetouchStroke {
+        store.retouchSettings.brush.hardness = min(1, store.retouchSettings.brush.hardness + 0.25)
+      } else {
+        store.brush.hardness = min(1, store.brush.hardness + 0.25)
+      }
+      needsDisplay = true
     case "\u{1b}": store.perform(.selection(nil))
     case "\u{7f}": store.clear()
     default: super.keyDown(with: event)

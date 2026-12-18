@@ -86,13 +86,13 @@ enum DocumentScreenMode: Int, CaseIterable {
     }
     // A click in the common panels must keep keyboard canvas actions on the active document.
     // Text fields and other native controls retain their ordinary responder-chain behavior.
-    if event.type == .keyDown || event.type == .keyUp,
+    if event.type == .keyDown || event.type == .keyUp || event.type == .flagsChanged,
       let host = windowController as? DocumentWorkspaceController, !host.workspace.floating,
-      firstResponder === self || firstResponder is CraftCanvas,
+      firstResponder === self || firstResponder is CraftCanvas || event.type == .flagsChanged,
       let active = host.workspace.owner?.current?.window, active !== self
     {
       active.sendEvent(event)
-      return
+      if event.type != .flagsChanged { return }
     }
     super.sendEvent(event)
     if [.leftMouseDown, .leftMouseUp, .rightMouseDown, .rightMouseUp,
@@ -191,6 +191,7 @@ enum DocumentScreenMode: Int, CaseIterable {
           appOptions: NSApp.presentationOptions, zoom: store.effectiveZoom, pan: store.pan)
       }
       workspace.screenMode = mode
+      window.parent?.removeChildWindow(window)
       window.styleMask = [.borderless]
       let target = mode == .canvasOnly ? screen.frame : screen.visibleFrame
       NSApp.presentationOptions = mode == .canvasOnly ? [.autoHideDock, .autoHideMenuBar] : [.autoHideDock]
@@ -286,22 +287,28 @@ private struct DocumentWorkspaceRoot: View {
 
   func usePresentationDefaults(_ defaults: UserDefaults) {
     presentationDefaults = defaults
-    opensAsTabs = defaults.bool(forKey: Self.openAsTabsKey)
+    opensAsTabs = (defaults.object(forKey: Self.openAsTabsKey) as? Bool) ?? true
     dimensionUnit = defaults.string(forKey: "Photato.DimensionUnit")
       .flatMap(DimensionUnit.init(rawValue:)).flatMap { $0 == .percent ? nil : $0 } ?? .pixels
   }
 
   /// The frame hosts the editing controls even when its canvas is floating.
-  /// Preserve the frame's keyboard focus while keeping the image visible.
+  /// Attach floating document windows as child windows of the application frame so
+  /// clicking right-side panels or tools can never bury an image behind the workspace.
   func keepFloatingDocumentAboveFrame() {
-    guard let frame = applicationFrame?.window, frame.attachedSheet == nil,
-      let current, current.workspace.floating,
-      let floating = current.window, floating.isVisible, !floating.isMiniaturized else { return }
-    let ordering = NSApp.orderedWindows
-    if let imageOrder = ordering.firstIndex(where: { $0 === floating }),
-      let frameOrder = ordering.firstIndex(where: { $0 === frame }),
-      imageOrder < frameOrder { return }
-    floating.order(.above, relativeTo: frame.windowNumber)
+    guard let frame = applicationFrame?.window, frame.attachedSheet == nil else { return }
+    for group in groups where group.workspace.floating && group.workspace.screenMode == .standard {
+      guard let floating = group.window, floating.isVisible, !floating.isMiniaturized else {
+        continue
+      }
+      if floating.parent !== frame {
+        frame.addChildWindow(floating, ordered: .above)
+      }
+    }
+    guard let current, current.workspace.floating, current.workspace.screenMode == .standard,
+      let activeFloat = current.window, activeFloat.isVisible, !activeFloat.isMiniaturized
+    else { return }
+    activeFloat.order(.above, relativeTo: frame.windowNumber)
   }
 
   func setScreenMode(_ mode: DocumentScreenMode) {
@@ -507,7 +514,10 @@ private struct DocumentWorkspaceRoot: View {
     groups.removeAll { $0 === group }
     if lastActive === group { lastActive = groups.last }
     if !groups.contains(where: { $0.workspace.floating }) { nextFloatingTopLeft = nil }
-    group.window?.delegate = nil
+    if let w = group.window {
+      w.parent?.removeChildWindow(w)
+      w.delegate = nil
+    }
     group.close()
     group.workspace.activeDocument = nil
   }
@@ -550,6 +560,7 @@ private struct DocumentWorkspaceRoot: View {
     let destination = makeFloatingGroup(for: document, near: source)
     destination.workspace.documents = [document]
     destination.workspace.select(document)
+    keepFloatingDocumentAboveFrame()
   }
 
   private func makeFloatingGroup(for document: CraftNSDocument,

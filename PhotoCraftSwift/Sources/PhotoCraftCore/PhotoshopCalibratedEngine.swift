@@ -1096,41 +1096,43 @@ public enum PhotoshopCalibratedEngine {
       let mdShift = pres ? (((md.max() ?? 0.0) + (md.min() ?? 0.0)) * 0.5) : 0.0
       let hiShift = pres ? (hi.min() ?? 0.0) : 0.0
 
-      func stageChannels(for c: Int) -> [LevelsChannel] {
-        var stages: [LevelsChannel] = []
+      func combinedChannel(for c: Int) -> LevelsChannel {
+        var inB = 0, inW = 255, outB = 0, outW = 255
+        var gamma: Float = 1.0
         if !adjustment.shadows.isNeutral {
           let v = Int((sh[c] - shShift).rounded())
           if v < 0 {
-            stages.append(LevelsChannel(inputBlack: min(253, -v), inputWhite: 255, gamma: 1.0, outputBlack: 0, outputWhite: 255))
+            inB = min(253, -v)
           } else if v > 0 {
-            stages.append(LevelsChannel(inputBlack: 0, inputWhite: 255, gamma: 1.0, outputBlack: min(255, v), outputWhite: 255))
+            outB = min(255, v)
           }
         }
         if !adjustment.midtones.isNeutral {
           let g = max(0.01, (pow(2.0, (md[c] - mdShift) / 100.0) * 100.0).rounded() / 100.0)
-          if abs(g - 1.0) > 1e-6 {
-            stages.append(LevelsChannel(inputBlack: 0, inputWhite: 255, gamma: Float(g), outputBlack: 0, outputWhite: 255))
-          }
+          gamma = Float(g)
         }
         if !adjustment.highlights.isNeutral {
           let v = hi[c] - hiShift
-          let g = max(0.01, (pow(2.0, v / 200.0) * 100.0).rounded() / 100.0)
-          let inW = v > 0 ? max(2, 255 - Int(v.rounded())) : 255
-          if inW < 255 || abs(g - 1.0) > 1e-6 {
-            stages.append(LevelsChannel(inputBlack: 0, inputWhite: inW, gamma: Float(g), outputBlack: 0, outputWhite: 255))
+          if pres {
+            let vi = Int(v.rounded())
+            if vi > 0 {
+              inW = min(255, max(inB + 2, 255 - vi))
+            }
+          } else {
+            let g = max(0.01, (pow(2.0, v / 200.0) * 100.0).rounded() / 100.0)
+            gamma = Float(max(0.01, (Double(gamma) * g * 100.0).rounded() / 100.0))
+            if v > 0 {
+              inW = min(255, max(inB + 2, 255 - Int(v.rounded())))
+            }
           }
         }
-        return stages
+        return LevelsChannel(
+          inputBlack: inB, inputWhite: inW, gamma: gamma,
+          outputBlack: outB, outputWhite: outW)
       }
 
       if surface.depth == .u8 {
-        var luts = [[Int]](repeating: Array(0..<256), count: 3)
-        for c in 0..<3 {
-          for st in stageChannels(for: c) {
-            let stLut = buildLevelsLUT8(st)
-            for i in 0..<256 { luts[c][i] = stLut[luts[c][i]] }
-          }
-        }
+        let luts = (0..<3).map { buildLevelsLUT8(combinedChannel(for: $0)) }
         let rC = luts[0].map { UInt8(min(255, max(0, $0))) }
         let gC = luts[1].map { UInt8(min(255, max(0, $0))) }
         let bC = luts[2].map { UInt8(min(255, max(0, $0))) }
@@ -1152,13 +1154,7 @@ public enum PhotoshopCalibratedEngine {
         let q = v >> 3, r = v & 7
         return q >= 4096 ? lut[4096] : (lut[q] * (8 - r) + lut[q + 1] * r + 4) >> 3
       }
-      var luts = [[Int]](repeating: (0...4096).map { $0 * 8 }, count: 3)
-      for c in 0..<3 {
-        for st in stageChannels(for: c) {
-          let stLut = buildLevelsLUT4097(st)
-          for k in 0...4096 { luts[c][k] = eval4097(stLut, luts[c][k]) }
-        }
-      }
+      let luts = (0..<3).map { buildLevelsLUT4097(combinedChannel(for: $0)) }
       if MetalComputeEngine.shouldUseGPU(pixelCount: w * h) {
         let rC = luts[0].map { UInt16(min(32_768, max(0, $0))) }
         let gC = luts[1].map { UInt16(min(32_768, max(0, $0))) }

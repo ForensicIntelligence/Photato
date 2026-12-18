@@ -136,6 +136,30 @@ public enum PhotoshopCalibratedRenderer {
       {
         return s
       }
+      if case .fill(let color) = layer.content,
+        layer.mask == nil, layer.vectorMask == nil,
+        strippedStyle || layer.style == nil || layer.style?.enabled == false
+      {
+        return try Surface(width: w, height: h, depth: depth, fill: color)
+      }
+      if case .gradientFill = layer.content,
+        layer.mask == nil, layer.vectorMask == nil,
+        strippedStyle || layer.style == nil || layer.style?.enabled == false
+      {
+        var d = document
+        var copy = layer
+        copy.clipped = false
+        copy.parentID = nil
+        copy.blendMode = .normal
+        copy.opacity = 1
+        if strippedStyle { copy.style = nil }
+        d.layers = [copy]
+        d.activeLayerID = copy.id
+        let rendered = try PhotoshopCalibrationRuntime.withMode(.photoshop2026Calibrated) {
+          try Renderer.composite(d)
+        }
+        return try rendered.converted(to: depth)
+      }
       if let calMask = try renderCalibratedPixelMask(layer) {
         var d = document
         var copy = layer

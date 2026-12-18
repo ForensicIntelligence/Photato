@@ -48,4 +48,77 @@ final class PhotoDetailTests:XCTestCase {
     for kind in [RasterFilter.Kind.smartSharpen,.reduceNoise] { let f=RasterFilter(kind);XCTAssertEqual(try RasterFilter.decodeJSON(Data("{\"kind\":\"\(kind.rawValue)\"}".utf8)),f);XCTAssertEqual(try JSONDecoder().decode(RasterFilter.self,from:JSONEncoder().encode(f)),f) }
     XCTAssertNoThrow(try JSONSerialization.data(withJSONObject:SmartSharpenSettings.apiCapabilities));XCTAssertNoThrow(try JSONSerialization.data(withJSONObject:ReduceNoiseSettings.apiCapabilities))
   }
+
+  private func readRGB16Tiff(_ path: String) throws -> Surface? {
+    guard let data = try? Data(contentsOf: URL(fileURLWithPath: path)), data.count > 16 else { return nil }
+    let b = [UInt8](data)
+    guard b[0] == 0x49 && b[1] == 0x49 else { return nil }
+    func u16(_ o: Int) -> Int { Int(b[o]) | (Int(b[o+1]) << 8) }
+    func u32(_ o: Int) -> Int { Int(b[o]) | (Int(b[o+1]) << 8) | (Int(b[o+2]) << 16) | (Int(b[o+3]) << 24) }
+    let ifd = u32(4), count = u16(ifd)
+    var w = 0, h = 0, spp = 3, offCnt = 0, offVal = 0, bcCnt = 0, bcVal = 0
+    for i in 0..<count {
+      let e = ifd + 2 + i * 12
+      let tag = u16(e), typ = u16(e + 2), cnt = u32(e + 4)
+      let val = (typ == 3 && cnt == 1) ? u16(e + 8) : u32(e + 8)
+      switch tag {
+      case 256: w = val
+      case 257: h = val
+      case 277: spp = val
+      case 273: offCnt = cnt; offVal = val
+      case 279: bcCnt = cnt; bcVal = val
+      default: break
+      }
+    }
+    var raw = [UInt8]()
+    if offCnt == 1 {
+      raw.append(contentsOf: b[offVal..<(offVal + bcVal)])
+    } else {
+      for i in 0..<min(offCnt, bcCnt) {
+        let o = u32(offVal + i * 4), c = u32(bcVal + i * 4)
+        raw.append(contentsOf: b[o..<(o + c)])
+      }
+    }
+    var surf = try Surface(width: w, height: h, depth: .u16)
+    for y in 0..<h {
+      for x in 0..<w {
+        let i = y * w + x
+        let r = Float(Int(raw[(i * spp) * 2]) | (Int(raw[(i * spp) * 2 + 1]) << 8)) / 65535.0
+        let g = Float(Int(raw[(i * spp + 1) * 2]) | (Int(raw[(i * spp + 1) * 2 + 1]) << 8)) / 65535.0
+        let bl = Float(Int(raw[(i * spp + 2) * 2]) | (Int(raw[(i * spp + 2) * 2 + 1]) << 8)) / 65535.0
+        surf.setPixel(x: x, y: y, Pixel(r, g, bl, 1.0))
+      }
+    }
+    return surf
+  }
+
+  func testReduceNoiseMatchesLivePhotoshop27Oracle() throws {
+    guard let src = try readRGB16Tiff("/tmp/reduce_noise_probe/exp8/photo_noisy_16bit.tif") else { return }
+    let cases: [(String, Double, Double, Double, Double, Double, Double)] = [
+      ("photo_s10_p0_c0_sh0_j0",   10, 0,  0,  0,  0.08, 99.5),
+      ("photo_s3_p15_c25_sh10_j0", 3,  15, 25, 10, 0.15, 99.5),
+      ("photo_s6_p25_c40_sh20_j0", 6,  25, 40, 20, 0.20, 99.5),
+    ]
+    for (name, s, p, c, sh, maxMae, minW1) in cases {
+      guard let ps = try readRGB16Tiff("/tmp/reduce_noise_probe/exp8/\(name).tif") else { continue }
+      var f = RasterFilter(.reduceNoise)
+      f.denoise?.strength = s; f.denoise?.preserveDetails = p; f.denoise?.reduceColorNoise = c; f.denoise?.sharpenDetails = sh
+      let out = try PhotoDetailEngine.render(src, filter: f)
+      var sumErr = 0.0, within1 = 0, cnt = 0
+      for y in 8..<(src.height - 8) {
+        for x in 8..<(src.width - 8) {
+          let o = out.pixel(x: x, y: y), q = ps.pixel(x: x, y: y)
+          for (ov, pv) in [(Double(o.r)*255, Double(q.r)*255), (Double(o.g)*255, Double(q.g)*255), (Double(o.b)*255, Double(q.b)*255)] {
+            sumErr += abs(ov - pv)
+            if abs(Int(ov.rounded()) - Int(pv.rounded())) <= 1 { within1 += 1 }
+            cnt += 1
+          }
+        }
+      }
+      let mae = sumErr / Double(cnt), pct1 = 100.0 * Double(within1) / Double(cnt)
+      print("Photato ReduceNoise \(name): MAE=\(String(format: "%.4f", mae)) LSB, <=1 LSB=\(String(format: "%.2f", pct1))%")
+      XCTAssertLessThanOrEqual(mae, maxMae)
+      XCTAssertGreaterThanOrEqual(pct1, minW1)
+    }
+  }
 }

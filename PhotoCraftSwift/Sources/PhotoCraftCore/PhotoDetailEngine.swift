@@ -59,24 +59,287 @@ public enum PhotoDetailEngine {
     ab=try box(ab,w,h,2,radius);return (0..<n).map{ab[$0*2]*guide[$0]+ab[$0*2+1]}
   }
   static func smooth(_ plane:[Float],_ w:Int,_ h:Int,_ strength:Double,_ preserve:Double)throws->[Float] {
-    guard strength>0 else{return plane};let s=Float(strength/10),eps=pow(0.004+0.05*s,2)*(1.05-Float(preserve/100)),r=min(5,Int((1+strength*0.4).rounded())),d=try guided(plane,plane,w,h,r,eps),k=sqrt(s)
-    return zip(plane,d).map{$0+($1-$0)*k}
+    guard strength>0 else{return plane}
+    let scaled = plane.map { Double($0) * 100.0 }
+    let out = try rnPyramidDenoise(scaled, w, h, strength, preserve)
+    return out.map { Float($0 / 100.0) }
   }
+
+  // MARK: - Calibrated Photoshop 27.2.0 Reduce Noise (D50 CIE L*a*b*)
+  @inline(__always) private static func rnSrgbToLin(_ c: Double) -> Double {
+    c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+  }
+  @inline(__always) private static func rnLinToSrgb(_ c: Double) -> Double {
+    let v = min(max(c, 0.0), 1.0)
+    return v <= 0.0031308 ? v * 12.92 : 1.055 * pow(v, 1.0 / 2.4) - 0.055
+  }
+  @inline(__always) private static func rnLabF(_ t: Double) -> Double {
+    t > (216.0 / 24389.0) ? cbrt(t) : (841.0 / 108.0) * t + (4.0 / 29.0)
+  }
+  @inline(__always) private static func rnLabFInv(_ f: Double) -> Double {
+    f > (6.0 / 29.0) ? f * f * f : (108.0 / 841.0) * (f - 4.0 / 29.0)
+  }
+  @inline(__always) private static func rnSrgbToLabD50(_ r: Double, _ g: Double, _ b: Double) -> (Double, Double, Double) {
+    let rl = rnSrgbToLin(r), gl = rnSrgbToLin(g), bl = rnSrgbToLin(b)
+    let x = 0.4360747 * rl + 0.3850649 * gl + 0.1430804 * bl
+    let y = 0.2225045 * rl + 0.7168786 * gl + 0.0606169 * bl
+    let z = 0.0139322 * rl + 0.0971045 * gl + 0.7141733 * bl
+    let fx = rnLabF(x / 0.96422), fy = rnLabF(y), fz = rnLabF(z / 0.82521)
+    return (116.0 * fy - 16.0, 500.0 * (fx - fy), 200.0 * (fy - fz))
+  }
+  @inline(__always) private static func rnLabD50ToSrgb(_ l: Double, _ a: Double, _ b: Double) -> (Double, Double, Double) {
+    let fy = (l + 16.0) / 116.0, fx = a / 500.0 + fy, fz = fy - b / 200.0
+    let x = rnLabFInv(fx) * 0.96422, y = rnLabFInv(fy), z = rnLabFInv(fz) * 0.82521
+    let rl =  3.1338561 * x - 1.6168667 * y - 0.4906146 * z
+    let gl = -0.9787684 * x + 1.9161415 * y + 0.0334540 * z
+    let bl =  0.0719453 * x - 0.2289914 * y + 1.4052427 * z
+    return (rnLinToSrgb(rl), rnLinToSrgb(gl), rnLinToSrgb(bl))
+  }
+  private static func rnBox3(_ src: [Double], _ w: Int, _ h: Int) -> [Double] {
+    var tmp = [Double](repeating: 0, count: w * h)
+    for y in 0..<h {
+      let base = y * w
+      for x in 0..<w {
+        let xm = max(0, x - 1), xp = min(w - 1, x + 1)
+        tmp[base + x] = (src[base + xm] + src[base + x] + src[base + xp]) / 3.0
+      }
+    }
+    var out = [Double](repeating: 0, count: w * h)
+    for y in 0..<h {
+      let ym = max(0, y - 1) * w, yc = y * w, yp = min(h - 1, y + 1) * w
+      for x in 0..<w {
+        out[yc + x] = (tmp[ym + x] + tmp[yc + x] + tmp[yp + x]) / 3.0
+      }
+    }
+    return out
+  }
+  private static func rnDiffuseLevel(_ u0: [Double], _ w: Int, _ h: Int, _ kScale: Double, _ nIter: Int, _ alpha: Double) throws -> [Double] {
+    guard nIter > 0, w > 0, h > 0 else { return u0 }
+    let dt = 0.0545, n = w * h
+    var gxx = [Double](repeating: 0, count: n), gxy = [Double](repeating: 0, count: n), gyy = [Double](repeating: 0, count: n)
+    for y in 0..<h {
+      let ym = max(0, y - 1) * w, yc = y * w, yp = min(h - 1, y + 1) * w
+      for x in 0..<w {
+        let xm = max(0, x - 1), xp = min(w - 1, x + 1)
+        let gx = 0.5 * (u0[yc + xp] - u0[yc + xm]), gy = 0.5 * (u0[yp + x] - u0[ym + x])
+        let i = yc + x; gxx[i] = gx * gx; gxy[i] = gx * gy; gyy[i] = gy * gy
+      }
+    }
+    let jxx = rnBox3(gxx, w, h), jxy = rnBox3(gxy, w, h), jyy = rnBox3(gyy, w, h)
+    let k2 = kScale * kScale
+    var ac = [Double](repeating: 0, count: n), bc = [Double](repeating: 0, count: n), cc = [Double](repeating: 0, count: n)
+    for i in 0..<n {
+      let tr = jxx[i] + jyy[i]
+      let sc = alpha > 0 ? 1.0 / (1.0 + alpha * tr) : 1.0
+      let f = sc / (tr + k2)
+      ac[i] = (jyy[i] + k2) * f; bc[i] = -jxy[i] * f; cc[i] = (jxx[i] + k2) * f
+    }
+    var u = u0, next = [Double](repeating: 0, count: n)
+    for _ in 0..<nIter {
+      try Task.checkCancellation()
+      for y in 0..<h {
+        let ym = max(0, y - 1) * w, yc = y * w, yp = min(h - 1, y + 1) * w
+        for x in 0..<w {
+          let xm = max(0, x - 1), xp = min(w - 1, x + 1)
+          let uc = u[yc + x]
+          let uxx = u[yc + xp] - 2.0 * uc + u[yc + xm]
+          let uyy = u[yp + x] - 2.0 * uc + u[ym + x]
+          let uxy = 0.25 * (u[yp + xp] - u[yp + xm] - u[ym + xp] + u[ym + xm])
+          let i = yc + x
+          next[i] = uc + dt * (ac[i] * uxx + 2.0 * bc[i] * uxy + cc[i] * uyy)
+        }
+      }
+      swap(&u, &next)
+    }
+    return u
+  }
+  private static func rnDown2(_ u: [Double], _ w: Int, _ h: Int) -> ([Double], Int, Int) {
+    let cw = max(1, w / 2), ch = max(1, h / 2)
+    var out = [Double](repeating: 0, count: cw * ch)
+    for y in 0..<ch {
+      let y0 = min(h - 1, y * 2), y1 = min(h - 1, y * 2 + 1)
+      for x in 0..<cw {
+        let x0 = min(w - 1, x * 2), x1 = min(w - 1, x * 2 + 1)
+        out[y * cw + x] = 0.25 * (u[y0 * w + x0] + u[y0 * w + x1] + u[y1 * w + x0] + u[y1 * w + x1])
+      }
+    }
+    return (out, cw, ch)
+  }
+  private static func rnUp2(_ c: [Double], _ cw: Int, _ ch: Int, _ outW: Int, _ outH: Int) -> [Double] {
+    var hx = [Double](repeating: 0, count: ch * outW)
+    for y in 0..<ch {
+      let base = y * cw
+      for x in 0..<outW {
+        let i = min(cw - 1, x / 2)
+        let nbr = (x % 2 == 0) ? max(0, i - 1) : min(cw - 1, i + 1)
+        hx[y * outW + x] = 0.75 * c[base + i] + 0.25 * c[base + nbr]
+      }
+    }
+    var out = [Double](repeating: 0, count: outH * outW)
+    for y in 0..<outH {
+      let j = min(ch - 1, y / 2)
+      let nbr = (y % 2 == 0) ? max(0, j - 1) : min(ch - 1, j + 1)
+      let r0 = j * outW, r1 = nbr * outW, ro = y * outW
+      for x in 0..<outW { out[ro + x] = 0.75 * hx[r0 + x] + 0.25 * hx[r1 + x] }
+    }
+    return out
+  }
+  private static func rnPreserveAlpha(_ strength: Double, _ preserve: Double) -> Double {
+    let p = min(max(preserve, 0.0), 100.0)
+    guard p > 0 else { return 0 }
+    let pk  = [0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 100.0]
+    let a1  = [0.0, 0.055, 0.16, 0.29, 0.43, 0.57, 0.73, 0.90, 1.08, 1.28, 1.48]
+    let a5  = [0.0, 0.065, 0.20, 0.37, 0.55, 0.75, 1.00, 1.30, 1.68, 2.22, 2.91]
+    let a10 = [0.0, 0.085, 0.26, 0.50, 0.80, 1.13, 1.72, 2.48, 3.30, 4.15, 5.00]
+    func interp(_ t: [Double]) -> Double {
+      for i in 0..<10 where p <= pk[i + 1] {
+        let u = (p - pk[i]) / (pk[i + 1] - pk[i])
+        return t[i] + u * (t[i + 1] - t[i])
+      }
+      return t[10]
+    }
+    let s = min(max(strength, 1.0), 10.0)
+    if s <= 5.0 { let u = (s - 1.0) / 4.0; return interp(a1) * (1 - u) + interp(a5) * u }
+    let u = (s - 5.0) / 5.0; return interp(a5) * (1 - u) + interp(a10) * u
+  }
+  private static func rnPyramidDenoise(_ l: [Double], _ w: Int, _ h: Int, _ strength: Double, _ preserve: Double) throws -> [Double] {
+    let sInt = min(max(Int(strength.rounded()), 0), 10)
+    guard sInt > 0 else { return l }
+    let schedule: [(Int, Int, Int)] = [
+      (0,0,0),(0,0,4),(0,4,4),(0,4,8),(0,6,8),(0,8,8),
+      (4,8,12),(8,8,12),(8,10,12),(10,10,12),(12,12,16)
+    ]
+    let (n2, n1, n0) = schedule[sInt]
+    let alpha = rnPreserveAlpha(strength, preserve)
+    if n2 > 0, w >= 4, h >= 4 {
+      let (c1, w1, h1) = rnDown2(l, w, h)
+      let (c2, w2, h2) = rnDown2(c1, w1, h1)
+      let d2 = try rnDiffuseLevel(c2, w2, h2, 0.175, n2, alpha)
+      let up1 = rnUp2(zip(d2, c2).map(-), w2, h2, w1, h1)
+      let d1 = try rnDiffuseLevel(zip(c1, up1).map(+), w1, h1, 0.35, n1, alpha)
+      let up0 = rnUp2(zip(d1, c1).map(-), w1, h1, w, h)
+      return try rnDiffuseLevel(zip(l, up0).map(+), w, h, 0.70, n0, alpha)
+    } else if n1 > 0, w >= 2, h >= 2 {
+      let (c1, w1, h1) = rnDown2(l, w, h)
+      let d1 = try rnDiffuseLevel(c1, w1, h1, 0.35, n1, alpha)
+      let up0 = rnUp2(zip(d1, c1).map(-), w1, h1, w, h)
+      return try rnDiffuseLevel(zip(l, up0).map(+), w, h, 0.70, n0, alpha)
+    }
+    return try rnDiffuseLevel(l, w, h, 0.70, n0, alpha)
+  }
+  private static func rnKCross(_ x: [Double], _ w: Int, _ h: Int) -> [Double] {
+    var out = [Double](repeating: 0, count: w * h)
+    for y in 0..<h {
+      let ym = max(0, y - 1) * w, yc = y * w, yp = min(h - 1, y + 1) * w
+      for x0 in 0..<w {
+        let xm = max(0, x0 - 1), xp = min(w - 1, x0 + 1)
+        out[yc + x0] = 0.25 * (x[ym + x0] + x[yp + x0] + x[yc + xm] + x[yc + xp])
+      }
+    }
+    return out
+  }
+  private static func rnRemoveJpeg(_ l: [Double], _ w: Int, _ h: Int, _ matrix: Transform2D) -> [Double] {
+    var r = [Double](repeating: 0, count: w * h)
+    let p0 = matrix.point(0.5, 0.5)
+    let ox = Int(floor(p0.x)), oy = Int(floor(p0.y))
+    for x in 2..<(w - 1) {
+      if ((x + ox) % 8 + 8) % 8 == 0 {
+        for y in 0..<h {
+          let row = y * w
+          r[row + x - 1] += l[row + x - 2] - 2.0 * l[row + x - 1] + l[row + x]
+          r[row + x]     += l[row + x - 1] - 2.0 * l[row + x]     + l[row + x + 1]
+        }
+      }
+    }
+    for y in 2..<(h - 1) {
+      if ((y + oy) % 8 + 8) % 8 == 0 {
+        for x in 0..<w {
+          r[(y - 1) * w + x] += l[(y - 2) * w + x] - 2.0 * l[(y - 1) * w + x] + l[y * w + x]
+          r[y * w + x]       += l[(y - 1) * w + x] - 2.0 * l[y * w + x]       + l[(y + 1) * w + x]
+        }
+      }
+    }
+    let kr = rnKCross(r, w, h), k2r = rnKCross(kr, w, h)
+    return (0..<(w * h)).map { l[$0] + 0.25 * (r[$0] + kr[$0] + k2r[$0]) }
+  }
+  private static func rnLap4(_ x: [Double], _ w: Int, _ h: Int) -> [Double] {
+    var out = [Double](repeating: 0, count: w * h)
+    for y in 0..<h {
+      let ym = max(0, y - 1) * w, yc = y * w, yp = min(h - 1, y + 1) * w
+      for x0 in 0..<w {
+        let xm = max(0, x0 - 1), xp = min(w - 1, x0 + 1)
+        out[yc + x0] = 4.0 * x[yc + x0] - x[ym + x0] - x[yp + x0] - x[yc + xm] - x[yc + xp]
+      }
+    }
+    return out
+  }
+  private static func rnSharpenDetails(_ l: [Double], _ w: Int, _ h: Int, _ shrp: Double) -> [Double] {
+    guard shrp > 0 else { return l }
+    let u = min(max(shrp / 100.0, 0.0), 1.0), beta = 0.512 * u * u
+    let d1 = rnLap4(l, w, h), d2 = rnLap4(d1, w, h), d3 = rnLap4(d2, w, h)
+    let c2 = 0.5 * beta * beta, c3 = (1.0 / 6.0) * beta * beta * beta
+    return (0..<(w * h)).map { l[$0] + beta * d1[$0] + c2 * d2[$0] + c3 * d3[$0] }
+  }
+  private static func rnSurfaceBlur(_ plane: [Double], _ w: Int, _ h: Int, _ rad: Int, _ tRange: Double) throws -> [Double] {
+    let invT = 1.0 / max(tRange, 1e-9)
+    var out = [Double](repeating: 0, count: w * h)
+    for y in 0..<h {
+      try Task.checkCancellation()
+      for x in 0..<w {
+        let ctr = plane[y * w + x]
+        var sumW = 0.0, sumV = 0.0
+        for dy in -rad...rad {
+          let base = min(max(y + dy, 0), h - 1) * w
+          for dx in -rad...rad {
+            let v = plane[base + min(max(x + dx, 0), w - 1)]
+            let wt = 1.0 - abs(v - ctr) * invT
+            if wt > 0 { sumW += wt; sumV += wt * v }
+          }
+        }
+        out[y * w + x] = sumW > 0 ? sumV / sumW : ctr
+      }
+    }
+    return out
+  }
+
   static func denoise(_ input:[[Float]],_ w:Int,_ h:Int,_ s:ReduceNoiseSettings,_ matrix:Transform2D)throws->[[Float]] {
-    let n=w*h;var luma=(0..<n).map{0.299*input[0][$0]+0.587*input[1][$0]+0.114*input[2][$0]},cb=zip(input[2],luma).map(-),cr=zip(input[0],luma).map(-)
-    if s.removeJpegArtifact,w>2,h>2 { let original=luma
-      for y in 1..<(h-1) { try Task.checkCancellation();for x in 1..<(w-1) { let p=matrix.point(Double(x)+0.5,Double(y)+0.5),dx=((Int(floor(p.x))%8)+8)%8,dy=((Int(floor(p.y))%8)+8)%8
-        if dx==0 || dx==7 || dy==0 || dy==7 { var total:Float=0;for j in -1...1 { for k in -1...1 { total += original[(y+j)*w+x+k] } };luma[y*w+x]=0.5*original[y*w+x]+0.5*total/9 }
-      } }
+    let n = w * h
+    var output = input
+    let needsLab = s.strength > 0 || s.removeJpegArtifact || s.sharpenDetails > 0 || s.reduceColorNoise > 0
+    if needsLab {
+      var lCh = [Double](repeating: 0, count: n)
+      var aCh = [Double](repeating: 0, count: n)
+      var bCh = [Double](repeating: 0, count: n)
+      for i in 0..<n {
+        let (l, a, b) = rnSrgbToLabD50(Double(input[0][i]), Double(input[1][i]), Double(input[2][i]))
+        lCh[i] = l; aCh[i] = a; bCh[i] = b
+      }
+      if s.strength > 0 {
+        lCh = try rnPyramidDenoise(lCh, w, h, s.strength, s.preserveDetails)
+      }
+      if s.removeJpegArtifact, w > 2, h > 2 {
+        lCh = rnRemoveJpeg(lCh, w, h, matrix)
+      }
+      if s.sharpenDetails > 0 {
+        lCh = rnSharpenDetails(lCh, w, h, s.sharpenDetails)
+      }
+      if s.reduceColorNoise > 0 {
+        let clns = min(max(s.reduceColorNoise, 0.0), 100.0)
+        let rad = max(1, Int(floor(1.0 + 0.12 * clns)))
+        let tRange = 7.5 * Double(rad)
+        aCh = try rnSurfaceBlur(aCh, w, h, rad, tRange)
+        bCh = try rnSurfaceBlur(bCh, w, h, rad, tRange)
+      }
+      for i in 0..<n {
+        let (r, g, b) = rnLabD50ToSrgb(min(max(lCh[i], 0.0), 100.0), aCh[i], bCh[i])
+        output[0][i] = Float(r); output[1][i] = Float(g); output[2][i] = Float(b)
+      }
     }
-    luma=try smooth(luma,w,h,s.strength,s.preserveDetails)
-    if s.reduceColorNoise>0 { let col=Float(s.reduceColorNoise/100),r=min(9,Int((1+col*8).rounded())),eps=pow(0.01+0.05*col,2)
-      let b=try guided(luma,cb,w,h,r,eps),rplane=try guided(luma,cr,w,h,r,eps);for i in 0..<n { cb[i]+=(b[i]-cb[i])*col;cr[i]+=(rplane[i]-cr[i])*col }
+    for (c,key) in ReduceNoiseSettings.channels.enumerated() {
+      if let settings = s.perChannel[key] {
+        output[c] = try smooth(output[c], w, h, settings.strength, settings.preserveDetails)
+      }
     }
-    if s.sharpenDetails>0 { let blurred=try GalleryMath.blur(luma,w,h,1,1),k=Float(s.sharpenDetails/100)*1.2;for i in 0..<n { luma[i]+=(luma[i]-blurred[i])*k } }
-    var output=input
-    for i in 0..<n { output[0][i]=cr[i]+luma[i];output[2][i]=cb[i]+luma[i];output[1][i]=(luma[i]-0.299*output[0][i]-0.114*output[2][i])/0.587 }
-    for (c,key) in ReduceNoiseSettings.channels.enumerated() { if let settings=s.perChannel[key] { output[c]=try smooth(output[c],w,h,settings.strength,settings.preserveDetails) } }
     return output
   }
 }

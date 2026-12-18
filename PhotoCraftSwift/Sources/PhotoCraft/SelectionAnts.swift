@@ -123,9 +123,20 @@ struct SelectionAntsEnvironment {
   }
   func synchronize(environment supplied: SelectionAntsEnvironment? = nil) {
     guard let canvas else { committed.setAnimating(false); preview.setAnimating(false); return }
+    if let root = canvas.layer {
+      if committed.layer.superlayer !== root {
+        committed.layer.zPosition = 900
+        root.addSublayer(committed.layer)
+      }
+      if preview.layer.superlayer !== root {
+        preview.layer.zPosition = 901
+        root.addSublayer(preview.layer)
+      }
+    }
     let window = canvas.window
     let environment = supplied ?? SelectionAntsEnvironment(attached: window != nil,
-      applicationActive: NSApp?.isActive == true, keyWindow: window?.isKeyWindow == true,
+      applicationActive: NSApp?.isActive == true,
+      keyWindow: window?.isVisible == true && NSApp?.isActive == true,
       windowVisible: window?.isVisible == true, unoccluded: window?.occlusionState.contains(.visible) == true,
       minimized: window?.isMiniaturized == true, hidden: canvas.isHiddenOrHasHiddenAncestor,
       reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
@@ -133,7 +144,7 @@ struct SelectionAntsEnvironment {
     committed.update(canvas.committedSelectionAnts, bounds: canvas.bounds, visible: canvas.visibleRect,
       backing: backing, animate: environment.animates)
     preview.update(canvas.previewSelectionAnts, bounds: canvas.bounds,
-      visible: canvas.visibleRect.intersection(canvas.imageRect), backing: backing, animate: environment.animates)
+      visible: canvas.visibleRect, backing: backing, animate: environment.animates)
   }
 }
 extension CraftCanvas {

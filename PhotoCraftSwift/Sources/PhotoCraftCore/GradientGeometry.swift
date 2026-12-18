@@ -45,6 +45,29 @@ public struct GradientPlacement: Codable, Equatable, Sendable {
   public func snapped(in frame: IntRect) throws -> Self {
     try validate()
     try Self.validateFrame(frame)
+    if style == .radial {
+      let w = Double(frame.width)
+      let h = Double(frame.height)
+      let cx = Double(frame.x) + w / 2 + Double(offsetX) * w
+      let cy = Double(frame.y) + h / 2 + Double(offsetY) * h
+      let a = Double(angle) * (.pi / 180)
+      let uChord = max(1, min(w / max(abs(cos(a)), 1e-6), h / max(abs(sin(a)), 1e-6)))
+      let half = uChord * Double(max(scale, 0.001)) / 2
+      let dx = cos(a) * half
+      let dy = -sin(a) * half
+      func snapTrunc(_ v: Double) -> Double {
+        v >= 0 ? trunc(v + 1e-4) : trunc(v - 1e-4)
+      }
+      let startX = snapTrunc(cx)
+      let startY = snapTrunc(cy)
+      let radius = max(0.5, hypot(snapTrunc(dx), snapTrunc(dy)))
+      let units = Self.units(angle: angle, width: Float(frame.width), height: Float(frame.height))
+      var result = self
+      result.offsetX = Float((startX - Double(frame.x) - w / 2) / w)
+      result.offsetY = Float((startY - Double(frame.y) - h / 2) / h)
+      result.scale = Float((radius * 2.0) / Double(units.length))
+      return result
+    }
     guard style == .linear || style == .reflected else { return self }
     let w = Double(frame.width)
     let h = Double(frame.height)

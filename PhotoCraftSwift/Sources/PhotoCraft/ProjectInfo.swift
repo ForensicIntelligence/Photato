@@ -101,9 +101,11 @@ enum PhotatoSplashAssets {
   }
 }
 
-/// Borderless floating Photoshop-style Spectrum card window supporting Esc dismissal and sheets.
+/// Borderless floating Photoshop-style Spectrum card window supporting drag-to-move, Esc dismissal, and sheets.
 @MainActor final class PhotatoSplashCardWindow: PhotatoWindow {
   var onDismiss: (() -> Void)?
+  var dismissOnResignKey: Bool = false
+  private var pendingDragDownEvent: NSEvent?
 
   init(contentViewController: NSViewController, level: NSWindow.Level = .floating) {
     super.init(
@@ -116,6 +118,7 @@ enum PhotatoSplashAssets {
     self.isOpaque = false
     self.backgroundColor = .clear
     self.hasShadow = true
+    self.isMovable = true
     self.isMovableByWindowBackground = true
     self.isReleasedWhenClosed = false
     self.level = level
@@ -124,6 +127,39 @@ enum PhotatoSplashAssets {
 
   override var canBecomeKey: Bool { true }
   override var canBecomeMain: Bool { false }
+
+  override func resignKey() {
+    super.resignKey()
+    if dismissOnResignKey && attachedSheet == nil && isVisible {
+      onDismiss?()
+    }
+  }
+
+  override func sendEvent(_ event: NSEvent) {
+    if attachedSheet == nil {
+      switch event.type {
+      case .leftMouseDown:
+        pendingDragDownEvent = event
+      case .leftMouseDragged:
+        if let down = pendingDragDownEvent {
+          let dx = event.locationInWindow.x - down.locationInWindow.x
+          let dy = event.locationInWindow.y - down.locationInWindow.y
+          if hypot(dx, dy) >= 3.0 {
+            pendingDragDownEvent = nil
+            performDrag(with: down)
+            return
+          }
+        }
+      case .leftMouseUp:
+        pendingDragDownEvent = nil
+      default:
+        break
+      }
+    } else {
+      pendingDragDownEvent = nil
+    }
+    super.sendEvent(event)
+  }
 
   override func cancelOperation(_ sender: Any?) {
     onDismiss?()
@@ -202,7 +238,6 @@ private struct PhotatoSpectrumHeader: View {
         .font(.system(size: 11, weight: .regular))
         .monospacedDigit()
         .foregroundStyle(Color(red: 0.42, green: 0.42, blue: 0.45))
-        .textSelection(.enabled)
       if let onClose {
         Button(action: onClose) {
           Image(systemName: "xmark")
@@ -295,12 +330,15 @@ private struct PhotatoFramedArtwork: View {
         .strokeBorder(Color.black.opacity(0.10), lineWidth: 0.75)
     )
     .contentShape(Rectangle())
-    .onTapGesture {
-      if clickableToDismiss {
-        onArtworkTap?()
-      }
-    }
-    .help(clickableToDismiss ? "Click artwork or press Esc to close" : "")
+    .simultaneousGesture(
+      TapGesture().onEnded {
+        if clickableToDismiss {
+          onArtworkTap?()
+        }
+      },
+      including: clickableToDismiss ? .all : .none
+    )
+    .help(clickableToDismiss ? "Click artwork or press Esc to close" : "Click to close · Drag to move · Esc to close")
   }
 }
 
@@ -451,6 +489,10 @@ struct PhotatoSplashView: View {
       RoundedRectangle(cornerRadius: 12, style: .continuous)
         .strokeBorder(Color.black.opacity(0.10), lineWidth: 0.75)
     )
+    .contentShape(Rectangle())
+    .onTapGesture {
+      onDismiss()
+    }
     .environment(\.colorScheme, .light)
   }
 }
@@ -481,7 +523,7 @@ struct ProjectInfoView: View {
         .padding(.top, 16)
         .padding(.bottom, 12)
 
-      PhotatoFramedArtwork(artwork: artwork, clickableToDismiss: true, onArtworkTap: onDismiss)
+      PhotatoFramedArtwork(artwork: artwork, clickableToDismiss: false, onArtworkTap: nil)
         .padding(.horizontal, 20)
 
       VStack(alignment: .leading, spacing: 10) {
@@ -491,7 +533,6 @@ struct ProjectInfoView: View {
               .font(.system(size: 11, weight: .semibold))
               .foregroundStyle(Color(red: 0.14, green: 0.14, blue: 0.16))
               .lineLimit(1)
-              .textSelection(.enabled)
             Text("Native Swift + Metal · 410/415 PS 27.2.0 oracle parity")
               .font(.system(size: 10, weight: .regular))
               .foregroundStyle(Color(red: 0.44, green: 0.44, blue: 0.48))
@@ -559,6 +600,10 @@ struct ProjectInfoView: View {
       RoundedRectangle(cornerRadius: 12, style: .continuous)
         .strokeBorder(Color.black.opacity(0.10), lineWidth: 0.75)
     )
+    .contentShape(Rectangle())
+    .onTapGesture {
+      onDismiss?()
+    }
     .environment(\.colorScheme, .light)
     .sheet(isPresented: $showLicenses) {
       VStack(alignment: .leading, spacing: 12) {

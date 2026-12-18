@@ -877,12 +877,12 @@ import SwiftUI
       )
       let window = PhotatoSplashCardWindow(contentViewController: host, level: .floating)
       window.title = "About Photato"
+      window.dismissOnResignKey = true
       window.onDismiss = { [weak self] in self?.projectInfoWindow?.close() }
       window.layoutIfNeeded()
       window.center()
       projectInfoWindow = NSWindowController(window: window)
     }
-    projectInfoWindow?.window?.center()
     projectInfoWindow?.showWindow(nil)
     projectInfoWindow?.window?.makeKeyAndOrderFront(nil)
   }

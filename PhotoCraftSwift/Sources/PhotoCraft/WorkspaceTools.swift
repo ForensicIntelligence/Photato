@@ -87,22 +87,35 @@ extension WorkspaceView {
         }
       }
     } label: {
+      let active = group.contains(store.selectedTool)
       ZStack(alignment: .bottomTrailing) {
-        Image(systemName: tool.symbol).font(.system(size: 15, weight: .regular)).frame(
+        Image(systemName: tool.symbol).font(.system(size: 15, weight: active ? .semibold : .regular)).frame(
           width: 29, height: 25)
         if group.count > 1 {
           Image(systemName: "triangle.fill").font(.system(size: 4)).rotationEffect(.degrees(135))
             .padding(2)
         }
       }
-      .foregroundStyle(tool.native == nil ? Color(white: 0.66) : Color(white: 0.91))
-      .background(
-        group.contains(store.selectedTool) ? Color(white: 0.22) : .clear,
-        in: RoundedRectangle(cornerRadius: 2)
+      .foregroundStyle(
+        tool.native == nil
+          ? Color(white: 0.56)
+          : (active ? Color.white : Color(white: 0.78))
       )
+      .background(
+        active ? Color(white: 0.14) : .clear,
+        in: RoundedRectangle(cornerRadius: 3)
+      )
+      .overlay(alignment: .leading) {
+        if active {
+          RoundedRectangle(cornerRadius: 1.5)
+            .fill(StudioTheme.accent)
+            .frame(width: 2.5, height: 18)
+            .padding(.leading, 1)
+        }
+      }
       .overlay(
-        RoundedRectangle(cornerRadius: 2).stroke(
-          group.contains(store.selectedTool) ? Color.white.opacity(0.25) : .clear))
+        RoundedRectangle(cornerRadius: 3).stroke(
+          active ? StudioTheme.accent.opacity(0.85) : .clear, lineWidth: 1))
     } primaryAction: {
       store.chooseTool(tool)
     }
