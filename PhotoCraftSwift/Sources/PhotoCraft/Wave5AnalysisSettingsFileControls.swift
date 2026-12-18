@@ -934,10 +934,25 @@ extension EditorStore {
   @objc func browseScriptsDialog() {
     guard let store else { return }
     let panel = NSOpenPanel()
-    panel.allowedContentTypes = [.json]
+    panel.message = "Select a Photoshop ExtendScript (.jsx / .js) or Action Library (.json) file"
+    panel.allowedContentTypes = []
     panel.allowsMultipleSelection = false
     guard panel.runModal() == .OK, let url = panel.url else { return }
     do {
+      let ext = url.pathExtension.lowercased()
+      if ext == "jsx" || ext == "js" {
+        let scriptSource = try String(contentsOf: url, encoding: .utf8)
+        let title = "Script: \(url.lastPathComponent)"
+        store.performGeometry(label: title) { source in
+          var edited = source
+          let report = PhotoshopScriptingEngine.run(script: scriptSource, on: &edited)
+          guard report.ok else {
+            throw CraftError.invalid(report.error ?? "ExtendScript execution failed.")
+          }
+          return .preparedAction(.init(source: source, result: edited, title: title))
+        }
+        return
+      }
       let data = try Data(contentsOf: url)
       let file = try ActionLibraryFile.decode(data)
       guard let action = file.actions.first else {

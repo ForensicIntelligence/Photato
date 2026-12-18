@@ -117,6 +117,27 @@ extension WorkspaceView {
         RoundedRectangle(cornerRadius: 4).stroke(
           active ? Color(red: 0.22, green: 0.56, blue: 0.98) : .clear, lineWidth: 1.6))
     } primaryAction: {
+      let clickCount = NSApp.currentEvent?.clickCount ?? 1
+      if clickCount >= 2 {
+        switch tool.native {
+        case .hand:
+          store.chooseTool(tool)
+          store.fit()
+          return
+        case .zoom:
+          store.chooseTool(tool)
+          store.setZoom(1.0, center: true)
+          store.status = "Zoom: 100% (Actual Pixels)"
+          return
+        case .rotateView:
+          store.chooseTool(tool)
+          store.canvasRotationDegrees = 0
+          store.status = "View Rotation reset to 0°"
+          return
+        default:
+          break
+        }
+      }
       if NSEvent.modifierFlags.contains(.option), group.count > 1,
         let pos = group.firstIndex(of: tool)
       {

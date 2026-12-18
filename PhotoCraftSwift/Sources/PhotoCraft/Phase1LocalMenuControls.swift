@@ -785,18 +785,75 @@ import UniformTypeIdentifiers
   @objc func zoomActualSizeCommand() { store?.zoomToActualPrintSize() }
 
   @objc func showPluginsPanel() {
+    let discovered = PhotoshopPluginHost.discoverPlugins()
+    let discoveredList = discovered.isEmpty
+      ? "  (No external .8bf / UXP plugins found in ~/Library/Application Support/Photato/Plugins)"
+      : discovered.map { "  • \($0.name) [\($0.kind.rawValue)] v\($0.version)" }.joined(separator: "\n")
     let alert = NSAlert()
-    alert.messageText = "Photato Plugins Panel"
+    alert.messageText = "Photato Plugins Panel (.8bf / UXP / ExtendScript)"
     alert.informativeText = """
-    Installed Native Modules & Automation Interfaces:
-    • Photato Local Automation HTTP Server (/v1 & Adobe Photoshop API v2 bridge)
-    • Camera Raw Native RAW/DNG/HEIC Engine
-    • CoreML On-Device Vision & Segmentation Pipeline
-    • Generator Image Assets & DICOM Importer
+    Built-In Native Modules:
+    • Photoshop ExtendScript (.jsx) Engine (JavaScriptCore + ActionDescriptor/executeAction)
+    • Adobe .8bf / .plugin Filter SDK C-ABI Host & UXP manifest.json / batchPlay Host
+    • Local Automation HTTP Server (/v1 & Adobe Photoshop API v2)
+    • Camera Raw Native RAW/DNG/HEIC & CoreML Vision Pipeline
+
+    Discovered External Plugins (\(discovered.count)):
+    \(discoveredList)
     """
+    alert.addButton(withTitle: "Browse & Run Plugin…")
+    alert.addButton(withTitle: "ExtendScript Console…")
     alert.addButton(withTitle: "Open Automation API…")
     alert.addButton(withTitle: "Close")
-    if alert.runModal() == .alertFirstButtonReturn { showAutomation() }
+    let resp = alert.runModal()
+    if resp == .alertFirstButtonReturn {
+      guard let store else { return }
+      let panel = NSOpenPanel()
+      panel.canChooseFiles = true
+      panel.canChooseDirectories = true
+      panel.allowsMultipleSelection = false
+      panel.message = "Select an Adobe .8bf / .plugin filter, UXP plugin folder, or .jsx script"
+      guard panel.runModal() == .OK, let url = panel.url else { return }
+      let label = "Plugin: \(url.lastPathComponent)"
+      store.performGeometry(label: label) { source in
+        var edited = source
+        let report = try PhotoshopPluginHost.runPlugin(at: url, on: &edited)
+        guard report.ok else {
+          throw CraftError.invalid(report.message)
+        }
+        return .preparedAction(.init(source: source, result: edited, title: label))
+      }
+    } else if resp == .alertSecondButtonReturn {
+      showExtendScriptConsole()
+    } else if resp == .alertThirdButtonReturn {
+      showAutomation()
+    }
+  }
+
+  private func showExtendScriptConsole() {
+    guard let store else { return }
+    let field = NSTextField(string: "var l = app.activeDocument.activeLayer; l.applyGaussianBlur(3.0); $.writeln('Blurred ' + l.name);")
+    field.translatesAutoresizingMaskIntoConstraints = false
+    field.widthAnchor.constraint(equalToConstant: 440).isActive = true
+    let dialog = PhotoshopModalDialog(
+      title: "ExtendScript (.jsx) / UXP Console",
+      subtitle: "Run Photoshop ExtendScript (.jsx) or UXP batchPlay directly against the active document:",
+      content: field,
+      okTitle: "Run Script",
+      cancelTitle: "Cancel",
+      minWidth: 460,
+      initialFirstResponder: field
+    )
+    guard dialog.runModal() == .OK else { return }
+    let src = field.stringValue
+    store.performGeometry(label: "ExtendScript Console") { source in
+      var edited = source
+      let rep = PhotoshopScriptingEngine.run(script: src, on: &edited)
+      guard rep.ok else {
+        throw CraftError.invalid(rep.error ?? "ExtendScript error")
+      }
+      return .preparedAction(.init(source: source, result: edited, title: "ExtendScript"))
+    }
   }
 
   @objc func toggleCanvasHUDCommand() {

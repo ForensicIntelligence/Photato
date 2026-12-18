@@ -292,6 +292,9 @@ struct CanvasHost: NSViewRepresentable {
   var tempZoomStartZoom = 1.0
   var tempZoomDragged = false
   var tempMoveGesture = false
+  var brushHUDAnchor: CGPoint?
+  var brushHUDStartSize: Double = 24
+  var brushHUDStartHardness: Double = 0.8
   var dragModifiers: NSEvent.ModifierFlags = []
   var cropStart: CropDraft?
   var cropHandle = -1
@@ -779,6 +782,48 @@ struct CanvasHost: NSViewRepresentable {
       c.strokePath()
     }
     c.restoreGState()
+    if let anchor = brushHUDAnchor {
+      drawBrushSizeHardnessHUD(at: anchor, in: c)
+    }
+  }
+  private func drawBrushSizeHardnessHUD(at anchor: CGPoint, in c: CGContext) {
+    let diameter = max(1.0, Double(store.brush.size))
+    let hardness = max(0.0, min(1.0, Double(store.brush.hardness)))
+    let r = max(2.0, CGFloat(diameter * 0.5) * scale)
+    let circleRect = CGRect(x: anchor.x - r, y: anchor.y - r, width: r * 2, height: r * 2)
+    c.saveGState()
+    // Ruby translucent Photoshop brush preview (soft falloff scaled by hardness)
+    let fillAlpha = CGFloat(0.28 + 0.36 * hardness)
+    c.setFillColor(NSColor(calibratedRed: 0.90, green: 0.14, blue: 0.18, alpha: fillAlpha).cgColor)
+    c.fillEllipse(in: circleRect)
+    let innerR = r * CGFloat(0.15 + 0.85 * hardness)
+    let innerRect = CGRect(x: anchor.x - innerR, y: anchor.y - innerR, width: innerR * 2, height: innerR * 2)
+    c.setFillColor(NSColor(calibratedRed: 0.96, green: 0.16, blue: 0.20, alpha: 0.45).cgColor)
+    c.fillEllipse(in: innerRect)
+    c.setStrokeColor(NSColor.white.withAlphaComponent(0.92).cgColor)
+    c.setLineWidth(1.2)
+    c.strokeEllipse(in: circleRect)
+    // Floating Spectrum Dark readout pill
+    let label = String(format: "Diameter: %.0f px   Hardness: %.0f%%", diameter, hardness * 100.0)
+    let attrs: [NSAttributedString.Key: Any] = [
+      .font: NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .semibold),
+      .foregroundColor: NSColor.white,
+    ]
+    let nsLabel = NSString(string: label)
+    let textSize = nsLabel.size(withAttributes: attrs)
+    let pillW = textSize.width + 16
+    let pillH = textSize.height + 10
+    let pillRect = CGRect(x: anchor.x + r + 12, y: anchor.y - pillH * 0.5, width: pillW, height: pillH)
+    let pillPath = CGPath(roundedRect: pillRect, cornerWidth: 6, cornerHeight: 6, transform: nil)
+    c.setFillColor(NSColor(calibratedWhite: 0.12, alpha: 0.92).cgColor)
+    c.addPath(pillPath)
+    c.fillPath()
+    c.setStrokeColor(NSColor(calibratedWhite: 0.36, alpha: 0.9).cgColor)
+    c.setLineWidth(1)
+    c.addPath(pillPath)
+    c.strokePath()
+    nsLabel.draw(at: CGPoint(x: pillRect.minX + 8, y: pillRect.minY + 5), withAttributes: attrs)
+    c.restoreGState()
   }
   func viewPoint(_ p: CGPoint) -> CGPoint {
     viewport.viewPoint(for: p)
@@ -939,6 +984,15 @@ struct CanvasHost: NSViewRepresentable {
     window?.makeFirstResponder(self)
     if store.selectionBorderNudgeTask != nil { store.cancelSelectionBorderInteraction() }
     guard !store.geometryBusy else { return }
+    // Adobe Photoshop Ctrl+Option+Drag: Live Ruby Brush Diameter (horizontal) & Hardness (vertical) HUD
+    if event.modifierFlags.contains([.control, .option]) && !event.modifierFlags.contains(.command) {
+      let loc = convert(event.locationInWindow, from: nil)
+      brushHUDAnchor = loc
+      brushHUDStartSize = Double(store.brush.size)
+      brushHUDStartHardness = Double(store.brush.hardness)
+      needsDisplay = true
+      return
+    }
     // Adobe Photoshop Space+Command (temp Zoom In) / Space+Command+Option (temp Zoom Out) + Scrubby Zoom
     if spaceHeld && event.modifierFlags.contains(.command) {
       synchronizeViewport()
@@ -1151,6 +1205,20 @@ struct CanvasHost: NSViewRepresentable {
   }
   override func mouseDragged(with event: NSEvent) {
     cursorLocationInView = convert(event.locationInWindow,from:nil); updateCursorModifiers(event.modifierFlags)
+    if let anchor = brushHUDAnchor {
+      let loc = convert(event.locationInWindow, from: nil)
+      let dx = Double(loc.x - anchor.x)
+      let dy = Double(loc.y - anchor.y)
+      let nextSize = max(1.0, min(5000.0, brushHUDStartSize * exp(dx * 0.008)))
+      let nextHard = max(0.0, min(1.0, brushHUDStartHardness + dy * 0.005))
+      store.brush.size = nextSize
+      store.brush.hardness = Float(nextHard)
+      store.retouchSettings.brush.size = nextSize
+      store.retouchSettings.brush.hardness = Float(nextHard)
+      store.status = String(format: "Brush: %.0f px · Hardness: %.0f%%", nextSize, nextHard * 100.0)
+      needsDisplay = true
+      return
+    }
     if tempZoomGesture {
       let loc = convert(event.locationInWindow, from: nil)
       let dx = loc.x - tempZoomStartView.x
@@ -1300,6 +1368,7 @@ struct CanvasHost: NSViewRepresentable {
       tempZoomGesture = false
       tempZoomDragged = false
       tempMoveGesture = false
+      brushHUDAnchor = nil
       transformStart = nil;selectionTransformGestureMode=nil
       cropStart = nil; cropLineGesture = false
       patternDragStart = nil
@@ -1307,6 +1376,7 @@ struct CanvasHost: NSViewRepresentable {
       needsDisplay = true
     }
     if wasTemporaryEyedropper { return }
+    if brushHUDAnchor != nil { return }
     if tempZoomGesture {
       if !tempZoomDragged {
         let factor = event.modifierFlags.contains(.option) ? (1.0 / 1.25) : 1.25
