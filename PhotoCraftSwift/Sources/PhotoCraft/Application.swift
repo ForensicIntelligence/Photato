@@ -839,10 +839,8 @@ import SwiftUI
     guard let model else { return }
     splashDismissTask?.cancel()
     splashDismissTask = Task { @MainActor [weak self] in
-      try? await Task.sleep(for: .milliseconds(450))
-      guard !Task.isCancelled else { return }
       model.advance(to: 1.0, message: "Ready.")
-      try? await Task.sleep(for: .milliseconds(1050))
+      try? await Task.sleep(for: .milliseconds(160))
       guard !Task.isCancelled else { return }
       self?.dismissLaunchSplash(animated: true)
     }
@@ -855,7 +853,7 @@ import SwiftUI
     splashWindow = nil
     if animated {
       NSAnimationContext.runAnimationGroup({ context in
-        context.duration = 0.22
+        context.duration = 0.30
         window.animator().alphaValue = 0
       }, completionHandler: {
         Task { @MainActor in
