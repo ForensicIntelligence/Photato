@@ -1110,8 +1110,9 @@ kernel void vibrance_rgb8(
         float u = s0 * (1.0f - s0);
         mx1 = min(1.0f, mx * (1.0f + 0.5f * vEff * shad * (1.0f - mx) * u * (1.0f - 0.5f * u)));
       } else {
-        s1 = max(0.0f, s0 * (1.0f + v * shad * (1.0f - 0.75f * pow(s0, 2.0f + 0.5f * v))));
-        mx1 = max(0.0f, mx * (1.0f + 1.80f * v * shad * (1.0f - mx) * s0 * (1.0f - s0)));
+        float u = s0 * (1.0f - s0);
+        s1 = max(0.0f, s0 * (1.0f + 0.25f * v) * (1.0f + v * (1.0f - 0.5f * shad * s0 * (1.0f + s0))));
+        mx1 = max(0.0f, mx * (1.0f + 2.0f * v * shad * (1.0f - mx) * u * (1.0f - 0.5f * u)));
       }
       float mn1 = mx1 * (1.0f - s1);
       float sc = (mx1 - mn1) / d;

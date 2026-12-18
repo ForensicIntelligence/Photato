@@ -1652,9 +1652,10 @@ public enum PhotoshopCalibratedEngine {
               let u = s0 * (1.0 - s0)
               mx1 = min(1.0, mx * (1.0 + 0.5 * vEff * shad * (1.0 - mx) * u * (1.0 - 0.5 * u)))
             } else {
-              // Negative vibrance desaturates without skin protection
-              s1 = max(0.0, s0 * (1.0 + v * shad * (1.0 - 0.75 * pow(s0, 2.0 + 0.5 * v))))
-              mx1 = max(0.0, mx * (1.0 + 1.80 * v * shad * (1.0 - mx) * s0 * (1.0 - s0)))
+              // Negative vibrance desaturates without skin protection (calibrated to PS 27.2.0)
+              let u = s0 * (1.0 - s0)
+              s1 = max(0.0, s0 * (1.0 + 0.25 * v) * (1.0 + v * (1.0 - 0.5 * shad * s0 * (1.0 + s0))))
+              mx1 = max(0.0, mx * (1.0 + 2.0 * v * shad * (1.0 - mx) * u * (1.0 - 0.5 * u)))
             }
             let mn1 = mx1 * (1.0 - s1)
             let sc = (mx1 - mn1) / d
