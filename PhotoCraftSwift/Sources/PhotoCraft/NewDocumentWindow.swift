@@ -402,55 +402,84 @@ struct ClipboardDocumentProbe: Equatable, Sendable {
 
   override func draw(_ dirtyRect: NSRect) {
     let bounds = self.bounds.insetBy(dx: 1.5, dy: 1.5)
-    let cardPath = NSBezierPath(roundedRect: bounds, xRadius: 6, yRadius: 6)
-    (isSelected ? NSColor(srgbRed: 0.21, green: 0.24, blue: 0.29, alpha: 1) : PhotoshopDialogChrome.cardBackground).setFill()
+    let cardPath = NSBezierPath(roundedRect: bounds, xRadius: 2, yRadius: 2)
+    (isSelected ? NSColor(srgbRed: 0.145, green: 0.157, blue: 0.176, alpha: 1) : NSColor(srgbRed: 0.118, green: 0.118, blue: 0.118, alpha: 1)).setFill()
     cardPath.fill()
 
-    (isSelected ? PhotoshopDialogChrome.accentBlue : PhotoshopDialogChrome.dividerColor).setStroke()
-    cardPath.lineWidth = isSelected ? 2 : 1
-    cardPath.stroke()
+    if isSelected {
+      PhotoshopDialogChrome.accentBlue.setStroke()
+      cardPath.lineWidth = 2.0
+      cardPath.stroke()
 
-    // Draw proportional document page wireframe thumbnail matching Photoshop's New Document cards.
-    let thumbBox = NSRect(x: 16, y: 50, width: bounds.width - 32, height: 66)
-    let aspect = max(0.32, min(2.6, preset.aspectRatio))
-    let w: CGFloat
-    let h: CGFloat
-    if aspect >= thumbBox.width / thumbBox.height {
-      w = thumbBox.width * 0.82
-      h = max(22, w / aspect)
-    } else {
-      h = thumbBox.height * 0.88
-      w = max(22, h * aspect)
+      let inner = NSBezierPath(rect: bounds.insetBy(dx: 2.5, dy: 2.5))
+      NSColor(srgbRed: 0.45, green: 0.72, blue: 1.0, alpha: 0.55).setStroke()
+      inner.lineWidth = 0.75
+      let dash: [CGFloat] = [2, 2]
+      inner.setLineDash(dash, count: 2, phase: 0)
+      inner.stroke()
     }
-    let pageRect = NSRect(
-      x: thumbBox.midX - w / 2,
-      y: thumbBox.midY - h / 2,
-      width: w,
-      height: h
-    )
-    let pagePath = NSBezierPath(roundedRect: pageRect, xRadius: 2, yRadius: 2)
-    NSColor(srgbRed: 0.14, green: 0.14, blue: 0.14, alpha: 1).setFill()
-    pagePath.fill()
-    (preset.isClipboard ? PhotoshopDialogChrome.accentBlue : NSColor(white: 0.62, alpha: 1)).setStroke()
-    pagePath.lineWidth = preset.isClipboard ? 1.5 : 1.0
-    pagePath.stroke()
+
+    // Draw authentic Photoshop 2026 vector icon: Clipboard OR Folded-Corner + Top-Left Crosshair Crop Marks.
+    let thumbBox = NSRect(x: 14, y: 48, width: bounds.width - 28, height: 70)
+    NSColor(white: 0.68, alpha: 1).setStroke()
 
     if preset.isClipboard {
-      let badgeText: NSString = "CLIPBOARD"
-      let badgeAttrs: [NSAttributedString.Key: Any] = [
-        .font: NSFont.systemFont(ofSize: 8.5, weight: .bold),
-        .foregroundColor: PhotoshopDialogChrome.accentBlue,
-      ]
-      let sz = badgeText.size(withAttributes: badgeAttrs)
-      badgeText.draw(at: NSPoint(x: pageRect.midX - sz.width / 2, y: pageRect.midY - sz.height / 2), withAttributes: badgeAttrs)
-    } else if preset.artboards {
-      let abText: NSString = "ARTBOARD"
-      let abAttrs: [NSAttributedString.Key: Any] = [
-        .font: NSFont.systemFont(ofSize: 7.5, weight: .semibold),
-        .foregroundColor: PhotoshopDialogChrome.mutedText,
-      ]
-      let sz = abText.size(withAttributes: abAttrs)
-      abText.draw(at: NSPoint(x: pageRect.midX - sz.width / 2, y: pageRect.midY - sz.height / 2), withAttributes: abAttrs)
+      let bw: CGFloat = 44
+      let bh: CGFloat = 54
+      let bx = thumbBox.midX - bw / 2
+      let by = thumbBox.midY - bh / 2 - 2
+      let board = NSBezierPath(roundedRect: NSRect(x: bx, y: by, width: bw, height: bh), xRadius: 3, yRadius: 3)
+      board.lineWidth = 1.4
+      board.stroke()
+      let clip = NSBezierPath(roundedRect: NSRect(x: thumbBox.midX - 10, y: by + bh - 4, width: 20, height: 8), xRadius: 2.5, yRadius: 2.5)
+      (isSelected ? NSColor(srgbRed: 0.145, green: 0.157, blue: 0.176, alpha: 1) : NSColor(srgbRed: 0.118, green: 0.118, blue: 0.118, alpha: 1)).setFill()
+      clip.fill()
+      clip.lineWidth = 1.4
+      clip.stroke()
+    } else {
+      let aspect = max(0.32, min(2.6, preset.aspectRatio))
+      let maxW: CGFloat = 54
+      let maxH: CGFloat = 50
+      let w: CGFloat
+      let h: CGFloat
+      if aspect >= maxW / maxH {
+        w = maxW
+        h = max(22, min(maxH, maxW / aspect))
+      } else {
+        h = maxH
+        w = max(24, min(maxW, maxH * aspect))
+      }
+      let px = thumbBox.midX - w / 2
+      let py = thumbBox.midY - h / 2 - 2
+      let fold = min(10, min(w, h) * 0.3)
+
+      // Top-left crosshair crop marks (AppKit non-flipped: top is py + h)
+      let topY = py + h
+      let crop = NSBezierPath()
+      crop.lineWidth = 1.4
+      crop.move(to: NSPoint(x: px - 9, y: topY))
+      crop.line(to: NSPoint(x: px - 3, y: topY))
+      crop.move(to: NSPoint(x: px, y: topY + 9))
+      crop.line(to: NSPoint(x: px, y: topY + 3))
+      crop.stroke()
+
+      // Folded-corner page outline (top-right corner folded)
+      let page = NSBezierPath()
+      page.lineWidth = 1.4
+      page.move(to: NSPoint(x: px, y: py))
+      page.line(to: NSPoint(x: px + w, y: py))
+      page.line(to: NSPoint(x: px + w, y: topY - fold))
+      page.line(to: NSPoint(x: px + w - fold, y: topY))
+      page.line(to: NSPoint(x: px, y: topY))
+      page.close()
+      page.stroke()
+
+      let crease = NSBezierPath()
+      crease.lineWidth = 1.2
+      crease.move(to: NSPoint(x: px + w - fold, y: topY))
+      crease.line(to: NSPoint(x: px + w - fold, y: topY - fold))
+      crease.line(to: NSPoint(x: px + w, y: topY - fold))
+      crease.stroke()
     }
 
     let titleStyle = NSMutableParagraphStyle()
@@ -548,7 +577,8 @@ struct ClipboardDocumentProbe: Equatable, Sendable {
 
     var tabs: [NewDocumentCategory: NSButton] = [:]
     for cat in NewDocumentCategory.allCases {
-      let btn = NSButton(title: cat.rawValue, target: nil, action: nil)
+      let title = cat == .recent ? "◷ \(cat.rawValue)" : cat.rawValue
+      let btn = NSButton(title: title, target: nil, action: nil)
       btn.isBordered = false
       btn.font = .systemFont(ofSize: 12, weight: .medium)
       tabs[cat] = btn
@@ -869,19 +899,31 @@ struct ClipboardDocumentProbe: Equatable, Sendable {
   }
 
   private func rebuildGrid() {
-    tileViews.forEach { $0.removeFromSuperview() }
+    gridDocumentView.subviews.forEach { $0.removeFromSuperview() }
     tileViews.removeAll()
 
     let presets = catalog.presets(for: selectedCategory, clipboard: clipboardProbe)
     emptySavedLabel.isHidden = !(selectedCategory == .saved && presets.isEmpty)
 
-    let cols = 3
-    let tileW: CGFloat = 166
+    let sectionTitle: String = switch selectedCategory {
+    case .recent: "YOUR RECENT ITEMS (\(presets.count))"
+    case .saved: "SAVED PRESETS (\(presets.count))"
+    default: "BLANK DOCUMENT PRESETS (\(presets.count))"
+    }
+    let headerLabel = NSTextField(labelWithString: sectionTitle)
+    headerLabel.font = .systemFont(ofSize: 10.5, weight: .semibold)
+    headerLabel.textColor = PhotoshopDialogChrome.mutedText
+    headerLabel.frame = NSRect(x: 16, y: 12, width: 520, height: 16)
+    gridDocumentView.addSubview(headerLabel)
+
+    let cols = 4
+    let tileW: CGFloat = 128
     let tileH: CGFloat = 132
-    let gap: CGFloat = 14
-    let pad: CGFloat = 18
+    let gap: CGFloat = 10
+    let padX: CGFloat = 16
+    let padTop: CGFloat = 36
     let rows = max(1, (presets.count + cols - 1) / cols)
-    let totalH = max(513, pad * 2 + CGFloat(rows) * tileH + CGFloat(max(0, rows - 1)) * gap)
+    let totalH = max(513, padTop + 18 + CGFloat(rows) * tileH + CGFloat(max(0, rows - 1)) * gap)
     gridDocumentView.frame = NSRect(x: 0, y: 0, width: 556, height: totalH)
 
     for (idx, preset) in presets.enumerated() {
@@ -889,8 +931,8 @@ struct ClipboardDocumentProbe: Equatable, Sendable {
       let c = idx % cols
       let tile = NewDocumentPresetTileView(preset: preset, isSelected: preset.id == selectedPresetID)
       tile.frame = NSRect(
-        x: pad + CGFloat(c) * (tileW + gap),
-        y: pad + CGFloat(r) * (tileH + gap),
+        x: padX + CGFloat(c) * (tileW + gap),
+        y: padTop + CGFloat(r) * (tileH + gap),
         width: tileW,
         height: tileH
       )

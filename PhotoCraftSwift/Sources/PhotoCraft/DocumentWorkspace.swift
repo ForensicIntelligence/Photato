@@ -1,6 +1,7 @@
 import AppKit
 import Observation
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// A native window owns the tab presentation; every tab retains its own NSDocument lifecycle.
 @MainActor @Observable final class DocumentWorkspace {
@@ -247,17 +248,251 @@ private struct DocumentWorkspaceRoot: View {
     } else if let document = workspace.owner?.activeDocument ?? workspace.activeDocument {
       WorkspaceView(store: document.store, workspace: workspace)
     } else {
-      VStack(spacing: 18) {
-        Text("Photato").font(.largeTitle.weight(.semibold))
-        HStack(spacing: 12) {
-          Button("New Document…") { NSApp.sendAction(#selector(AppDelegate.newFile), to: nil, from: nil) }
-            .buttonStyle(.borderedProminent)
-          Button("Open…") { NSApp.sendAction(#selector(AppDelegate.openFile), to: nil, from: nil) }
-        }.controlSize(.large)
-      }
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .background(Color(white: 0.245))
+      PhotatoHomeScreenView()
     }
+  }
+}
+
+/// Photoshop 2026 Home Screen for Photato: top bar (`Ph` badge + Search), left sidebar
+/// (`New file` blue pill, `Open`, `Home`), centered `Welcome to Photato`, dashed file
+/// drop zone with live drag-and-drop, and Recent files strip.
+private struct PhotatoHomeScreenView: View {
+  @State private var isDropTargeted = false
+
+  private var recentURLs: [URL] {
+    Array(NSDocumentController.shared.recentDocumentURLs.prefix(8))
+  }
+
+  var body: some View {
+    VStack(spacing: 0) {
+      // Top header bar (#262626)
+      HStack {
+        Text("Ph")
+          .font(.system(size: 13, weight: .bold))
+          .foregroundStyle(Color(red: 0.192, green: 0.659, blue: 1.0))
+          .frame(width: 28, height: 28)
+          .background(Color(red: 0.0, green: 0.118, blue: 0.212), in: RoundedRectangle(cornerRadius: 5))
+          .overlay(
+            RoundedRectangle(cornerRadius: 5)
+              .stroke(Color(red: 0.192, green: 0.659, blue: 1.0), lineWidth: 1.5)
+          )
+        Spacer()
+        Button {
+          NSApp.sendAction(#selector(AppDelegate.help), to: nil, from: nil)
+        } label: {
+          Image(systemName: "magnifyingglass")
+            .font(.system(size: 14, weight: .medium))
+            .foregroundStyle(Color(white: 0.78))
+        }
+        .buttonStyle(.plain)
+        .help("Search Photato Help & Commands")
+      }
+      .padding(.horizontal, 14)
+      .frame(height: 44)
+      .background(Color(white: 0.149))
+      .overlay(alignment: .bottom) {
+        Rectangle().fill(Color(white: 0.08)).frame(height: 1)
+      }
+
+      HStack(spacing: 0) {
+        // Left Sidebar (#1C1C1C)
+        VStack(alignment: .leading, spacing: 10) {
+          Button {
+            NSApp.sendAction(#selector(AppDelegate.newFile), to: nil, from: nil)
+          } label: {
+            Text("New file")
+              .font(.system(size: 12.5, weight: .semibold))
+              .foregroundStyle(.white)
+              .padding(.horizontal, 18)
+              .frame(height: 30)
+              .background(Color(red: 0.078, green: 0.451, blue: 0.902), in: Capsule())
+          }
+          .buttonStyle(.plain)
+          .padding(.top, 26)
+
+          Button {
+            NSApp.sendAction(#selector(AppDelegate.openFile), to: nil, from: nil)
+          } label: {
+            Text("Open")
+              .font(.system(size: 12.5, weight: .semibold))
+              .foregroundStyle(Color(white: 0.88))
+              .padding(.horizontal, 10)
+              .frame(height: 26, alignment: .leading)
+          }
+          .buttonStyle(.plain)
+
+          Rectangle()
+            .fill(Color(white: 0.20))
+            .frame(height: 1)
+            .padding(.vertical, 6)
+
+          HStack(spacing: 8) {
+            Rectangle()
+              .fill(Color.white)
+              .frame(width: 2.5, height: 16)
+            Image(systemName: "house.fill")
+              .font(.system(size: 12))
+              .foregroundStyle(.white)
+            Text("Home")
+              .font(.system(size: 12.5, weight: .semibold))
+              .foregroundStyle(.white)
+          }
+
+          Spacer()
+        }
+        .padding(.horizontal, 16)
+        .frame(width: 176, alignment: .topLeading)
+        .background(Color(white: 0.110))
+
+        // Main Content Area (#1E1E1E)
+        VStack(spacing: 22) {
+          Text("Welcome to Photato")
+            .font(.system(size: 22, weight: .regular))
+            .foregroundStyle(Color(white: 0.90))
+            .padding(.top, 42)
+
+          // Large dashed drag-and-drop file zone
+          VStack(spacing: 10) {
+            Canvas { ctx, size in
+              let cx = size.width * 0.5
+              let cy = size.height * 0.44
+              let col = isDropTargeted
+                ? Color(red: 0.32, green: 0.66, blue: 1.0)
+                : Color(white: 0.62)
+              // Stacked top card edges
+              var back = Path()
+              back.move(to: CGPoint(x: cx - 22, y: cy - 22))
+              back.addLine(to: CGPoint(x: cx + 22, y: cy - 22))
+              back.move(to: CGPoint(x: cx - 16, y: cy - 28))
+              back.addLine(to: CGPoint(x: cx + 16, y: cy - 28))
+              ctx.stroke(back, with: .color(col), lineWidth: 1.5)
+              // Front photo frame
+              let frame = Path(
+                roundedRect: CGRect(x: cx - 30, y: cy - 16, width: 60, height: 42),
+                cornerRadius: 2
+              )
+              ctx.stroke(frame, with: .color(col), lineWidth: 1.6)
+              // Sun + mountains
+              let sun = Path(ellipseIn: CGRect(x: cx + 9, y: cy - 9, width: 9, height: 9))
+              ctx.stroke(sun, with: .color(col), lineWidth: 1.4)
+              var mtn = Path()
+              mtn.move(to: CGPoint(x: cx - 29, y: cy + 18))
+              mtn.addLine(to: CGPoint(x: cx - 10, y: cy + 1))
+              mtn.addLine(to: CGPoint(x: cx + 2, y: cy + 14))
+              mtn.addLine(to: CGPoint(x: cx + 11, y: cy + 6))
+              mtn.addLine(to: CGPoint(x: cx + 29, y: cy + 20))
+              ctx.stroke(mtn, with: .color(col), lineWidth: 1.4)
+              // Down arrow
+              var arr = Path()
+              arr.move(to: CGPoint(x: cx, y: cy + 16))
+              arr.addLine(to: CGPoint(x: cx, y: cy + 38))
+              arr.move(to: CGPoint(x: cx - 7, y: cy + 31))
+              arr.addLine(to: CGPoint(x: cx, y: cy + 38))
+              arr.addLine(to: CGPoint(x: cx + 7, y: cy + 31))
+              ctx.stroke(arr, with: .color(col), lineWidth: 1.7)
+            }
+            .frame(width: 76, height: 82)
+
+            Text("Drag and drop a file")
+              .font(.system(size: 14, weight: .bold))
+              .foregroundStyle(Color(white: 0.95))
+
+            HStack(spacing: 0) {
+              Text("Or ")
+                .foregroundStyle(Color(white: 0.74))
+              Text("select one")
+                .foregroundStyle(Color(red: 0.22, green: 0.56, blue: 0.98))
+                .fontWeight(.medium)
+              Text(" from your computer to get started.")
+                .foregroundStyle(Color(white: 0.74))
+            }
+            .font(.system(size: 11.5))
+          }
+          .frame(maxWidth: 1020, minHeight: 264, maxHeight: 264)
+          .frame(maxWidth: .infinity)
+          .background(
+            isDropTargeted
+              ? Color(red: 0.11, green: 0.17, blue: 0.25)
+              : Color(white: 0.141),
+            in: RoundedRectangle(cornerRadius: 4)
+          )
+          .overlay(
+            RoundedRectangle(cornerRadius: 4)
+              .strokeBorder(
+                isDropTargeted ? Color(red: 0.149, green: 0.502, blue: 0.922) : Color(white: 0.45),
+                style: StrokeStyle(lineWidth: isDropTargeted ? 1.8 : 1.1, dash: [4, 3])
+              )
+          )
+          .contentShape(Rectangle())
+          .onTapGesture {
+            NSApp.sendAction(#selector(AppDelegate.openFile), to: nil, from: nil)
+          }
+          .onDrop(of: [.fileURL], isTargeted: $isDropTargeted) { providers in
+            var handled = false
+            for provider in providers {
+              if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
+                handled = true
+                provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { item, _ in
+                  let url: URL? = if let data = item as? Data {
+                    URL(dataRepresentation: data, relativeTo: nil)
+                  } else {
+                    item as? URL
+                  }
+                  guard let url else { return }
+                  Task { @MainActor in
+                    NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, _ in }
+                  }
+                }
+              }
+            }
+            return handled
+          }
+          .padding(.horizontal, 52)
+
+          if !recentURLs.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+              Text("RECENT")
+                .font(.system(size: 10.5, weight: .semibold))
+                .foregroundStyle(Color(white: 0.62))
+              LazyVGrid(columns: [GridItem(.adaptive(minimum: 170, maximum: 220), spacing: 12)], spacing: 10) {
+                ForEach(recentURLs, id: \.self) { url in
+                  Button {
+                    NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, _ in }
+                  } label: {
+                    VStack(alignment: .leading, spacing: 3) {
+                      Text(url.lastPathComponent)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                      Text(url.deletingLastPathComponent().lastPathComponent)
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(Color(white: 0.60))
+                        .lineLimit(1)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(white: 0.16), in: RoundedRectangle(cornerRadius: 5))
+                    .overlay(
+                      RoundedRectangle(cornerRadius: 5)
+                        .stroke(Color(white: 0.25), lineWidth: 1)
+                    )
+                  }
+                  .buttonStyle(.plain)
+                }
+              }
+            }
+            .frame(maxWidth: 1020, alignment: .leading)
+            .padding(.horizontal, 52)
+          }
+
+          Spacer()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(white: 0.118))
+      }
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
   }
 }
 
