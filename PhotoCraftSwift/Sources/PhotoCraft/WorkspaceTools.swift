@@ -102,22 +102,28 @@ extension WorkspaceView {
           : (active ? Color.white : Color(white: 0.78))
       )
       .background(
-        active ? Color(white: 0.14) : .clear,
-        in: RoundedRectangle(cornerRadius: 3)
+        active ? Color(red: 0.11, green: 0.24, blue: 0.42) : .clear,
+        in: RoundedRectangle(cornerRadius: 4)
       )
       .overlay(alignment: .leading) {
         if active {
           RoundedRectangle(cornerRadius: 1.5)
-            .fill(StudioTheme.accent)
-            .frame(width: 2.5, height: 18)
+            .fill(Color(red: 0.32, green: 0.68, blue: 1.0))
+            .frame(width: 3, height: 19)
             .padding(.leading, 1)
         }
       }
       .overlay(
-        RoundedRectangle(cornerRadius: 3).stroke(
-          active ? StudioTheme.accent.opacity(0.85) : .clear, lineWidth: 1))
+        RoundedRectangle(cornerRadius: 4).stroke(
+          active ? Color(red: 0.22, green: 0.56, blue: 0.98) : .clear, lineWidth: 1.6))
     } primaryAction: {
-      store.chooseTool(tool)
+      if NSEvent.modifierFlags.contains(.option), group.count > 1,
+        let pos = group.firstIndex(of: tool)
+      {
+        store.chooseTool(group[(pos + 1) % group.count])
+      } else {
+        store.chooseTool(tool)
+      }
     }
     .menuStyle(.borderlessButton).menuIndicator(.hidden).frame(width: 30, height: 26)
     .help(

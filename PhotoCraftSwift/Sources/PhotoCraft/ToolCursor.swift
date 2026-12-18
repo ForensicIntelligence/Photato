@@ -6,6 +6,7 @@ import SwiftUI
 enum ToolCursor: Hashable {
   enum Badge: String { case add, subtract, intersect, constrain, center, constrainCenter, copy, constrainCopy, background }
   case arrow, text, pathText, crosshair, openHand, closedHand, unavailable, blockEraser
+  case gunsight(Badge? = nil)
   case symbol(String, Badge? = nil)
   case selectedPixels(copy:Bool,constrained:Bool,unsnapped:Bool)
 
@@ -13,8 +14,11 @@ enum ToolCursor: Hashable {
   static func selection(_ symbol: String, _ mode: SelectionMode) -> Self {
     .symbol(symbol, mode == .add ? .add : mode == .subtract ? .subtract : mode == .intersect ? .intersect : nil)
   }
+  static func selectionGunsight(_ mode: SelectionMode) -> Self {
+    .gunsight(mode == .add ? .add : mode == .subtract ? .subtract : mode == .intersect ? .intersect : nil)
+  }
   static func marqueeCreation(symbol: String, mode: SelectionMode, repositioning: Bool) -> Self {
-    repositioning ? .closedHand : selection(symbol, mode)
+    repositioning ? .closedHand : selectionGunsight(mode)
   }
   static func geometry(_ flags: NSEvent.ModifierFlags) -> Badge? {
     flags.contains(.shift) ? (flags.contains(.option) ? .constrainCenter : .constrain) : flags.contains(.option) ? .center : nil
@@ -152,7 +156,52 @@ enum ToolCursor: Hashable {
         NSColor.black.setStroke();p.lineWidth=3;p.stroke();NSColor.white.setStroke();p.lineWidth=1;p.stroke();return true
       }
       let value=NSCursor(image:image,hotSpot:NSPoint(x:10,y:10));Self.cache[self]=value;return value
-    case .crosshair: return .crosshair
+    case .crosshair:
+      return ToolCursor.gunsight(nil).native
+    case .gunsight(let badge):
+      if let cached = Self.cache[self] { return cached }
+      let image = NSImage(size: NSSize(width: 32, height: 32), flipped: true) { _ in
+        let c = NSPoint(x: 12.5, y: 12.5)
+        let arms = NSBezierPath()
+        arms.move(to: NSPoint(x: c.x, y: 1.5)); arms.line(to: NSPoint(x: c.x, y: 9.0))
+        arms.move(to: NSPoint(x: c.x, y: 16.0)); arms.line(to: NSPoint(x: c.x, y: 23.5))
+        arms.move(to: NSPoint(x: 1.5, y: c.y)); arms.line(to: NSPoint(x: 9.0, y: c.y))
+        arms.move(to: NSPoint(x: 16.0, y: c.y)); arms.line(to: NSPoint(x: 23.5, y: c.y))
+        NSColor.black.withAlphaComponent(0.92).setStroke(); arms.lineWidth = 3.0; arms.stroke()
+        NSColor.white.setStroke(); arms.lineWidth = 1.1; arms.stroke()
+        NSColor.black.setFill()
+        NSBezierPath(ovalIn: NSRect(x: c.x - 1.2, y: c.y - 1.2, width: 2.4, height: 2.4)).fill()
+        NSColor.white.setFill()
+        NSBezierPath(ovalIn: NSRect(x: c.x - 0.6, y: c.y - 0.6, width: 1.2, height: 1.2)).fill()
+        if let badge {
+          let circle = NSBezierPath(ovalIn: NSRect(x: 17, y: 17, width: 14, height: 14))
+          NSColor.black.withAlphaComponent(0.9).setFill(); circle.fill()
+          NSColor.white.setStroke(); circle.lineWidth = 1.0; circle.stroke()
+          let p = NSBezierPath(); p.lineWidth = 1.4
+          switch badge {
+          case .add, .subtract:
+            p.move(to: .init(x: 20, y: 24)); p.line(to: .init(x: 28, y: 24))
+            if badge == .add { p.move(to: .init(x: 24, y: 20)); p.line(to: .init(x: 24, y: 28)) }
+          case .intersect:
+            p.move(to: .init(x: 21, y: 21)); p.line(to: .init(x: 27, y: 27))
+            p.move(to: .init(x: 27, y: 21)); p.line(to: .init(x: 21, y: 27))
+          case .constrain, .constrainCenter:
+            p.appendRect(.init(x: 20.5, y: 20.5, width: 7, height: 7))
+            if badge == .constrainCenter { p.appendOval(in: .init(x: 23, y: 23, width: 2, height: 2)) }
+          case .center:
+            p.appendOval(in: .init(x: 20.5, y: 20.5, width: 7, height: 7))
+          case .background, .copy, .constrainCopy:
+            p.appendRect(.init(x: 20, y: 20, width: 5, height: 5))
+            p.appendRect(.init(x: 23, y: 23, width: 5, height: 5))
+          }
+          p.stroke()
+        }
+        return true
+      }
+      let value = NSCursor(image: image, hotSpot: NSPoint(x: 12.5, y: 12.5))
+      if Self.cache.count >= 128 { Self.cache.removeAll(keepingCapacity: true) }
+      Self.cache[self] = value
+      return value
     case .openHand: return .openHand
     case .closedHand: return .closedHand
     case .unavailable: return .operationNotAllowed
@@ -229,10 +278,8 @@ extension EditorTool {
     case .directSelection:
       return .symbol(option ? "arrow.triangle.branch" : "cursorarrow", flags.contains(.shift) ? .add : nil)
     case .text, .verticalText: return .text
-    case .marquee: return .selection("rectangle.dashed", selection)
-    case .ellipticalMarquee: return .selection("circle.dashed", selection)
-    case .rowMarquee: return .selection("rectangle", selection)
-    case .columnMarquee: return .selection("rectangle.portrait", selection)
+    case .marquee, .ellipticalMarquee, .rowMarquee, .columnMarquee:
+      return .selectionGunsight(selection)
     case .magneticLasso:return ToolCursor.magnetic(modifiers:flags,mode:selection,active:false)
     case .lasso, .polygonLasso: return .selection("lasso", selection)
     case .objectSelection: return .selection("viewfinder", selection)
@@ -246,7 +293,7 @@ extension EditorTool {
     case .smudge: return .symbol(fingerPainting != option ? "hand.draw.fill" : "hand.draw")
     case .adjustmentBrush: return .symbol("paintbrush.pointed", adjustmentSubtract != option ? .subtract : .add)
     case .rectangle, .ellipse, .triangle, .polygon, .star, .line, .customShape:
-      return .symbol("plus", ToolCursor.geometry(flags))
+      return .gunsight(ToolCursor.geometry(flags))
     case .frame, .artboard: return .symbol("viewfinder", flags.contains(.shift) ? .constrain : nil)
     case .crop: return .symbol("crop", ToolCursor.geometry(flags))
     case .blur: return .symbol("drop")
@@ -265,7 +312,7 @@ extension EditorTool {
     case .backgroundEraser, .magicEraser: return .symbol("eraser")
     case .brush: return .crosshair
     case .paintBucket: return .symbol("drop.fill")
-    case .gradient: return .symbol("rectangle.lefthalf.filled", flags.contains(.shift) ? .constrain : nil)
+    case .gradient: return .gunsight(flags.contains(.shift) ? .constrain : nil)
     case .eyedropper: return .colorSample(target:flags.contains(.option) ? .background:.foreground,available:!flags.contains(.shift))
     case .pen, .freeformPen, .curvaturePen: return .symbol("pencil.tip")
     case .perspectiveCrop: return .symbol("crop.rotate", ToolCursor.geometry(flags))
