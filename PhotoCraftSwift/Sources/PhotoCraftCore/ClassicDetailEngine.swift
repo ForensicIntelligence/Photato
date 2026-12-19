@@ -280,10 +280,10 @@ public enum ClassicDetailEngine {
       case .despeckle: return try PhotoshopCalibratedEngine.despeckle(source)
       case .radialBlur where s.method == .zoom:
         return PhotoshopCalibratedEngine.radialBlurZoom(
-          source, amount: s.amount, centerX: s.centerX, centerY: s.centerY)
+          source, amount: s.amount, centerX: s.centerX, centerY: s.centerY, quality: s.radialQuality)
       case .radialBlur where s.method == .spin:
         return PhotoshopCalibratedEngine.radialBlurSpin(
-          source, amount: s.amount, centerX: s.centerX, centerY: s.centerY)
+          source, amount: s.amount, centerX: s.centerX, centerY: s.centerY, quality: s.radialQuality)
       case .smartBlur where s.mode == .normal:
         return PhotoshopCalibratedEngine.smartBlur(
           source, radius: s.radius, threshold: s.threshold, quality: s.quality)

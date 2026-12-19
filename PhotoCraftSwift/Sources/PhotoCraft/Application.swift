@@ -1387,6 +1387,9 @@ import SwiftUI
     if CommandLine.arguments.count == 3, CommandLine.arguments[1] == GenerativeFillWorker.argument {
       exit(GenerativeFillWorker.runChild(directory: URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)))
     }
+    if CommandLine.arguments.count == 8, CommandLine.arguments[1] == PhotoshopPluginHost.workerArgument {
+      exit(PhotoshopPluginHost.runNative8bfWorkerCLI(arguments: Array(CommandLine.arguments.dropFirst(2))))
+    }
     if let i = CommandLine.arguments.firstIndex(of: "--benchmark-color-balance"),
       CommandLine.arguments.count > i + 1
     {

@@ -293,11 +293,83 @@ public enum PhotoshopPluginHost {
     return chunks.joined(separator: "\n")
   }
 
-  public static func executeNative8bfFile(
-    at url: URL,
+  /// CLI flag used when spawning an out-of-process `.8bf` / `.plugin` worker
+  /// (for example, running an Intel `x86_64` `.8bf` slice under Rosetta 2 on Apple Silicon).
+  public static let workerArgument = "--run-8bf-worker"
+
+  private static func isArchMismatchLoadError(_ reason: String) -> Bool {
+    let lower = reason.lowercased()
+    return lower.contains("incompatible architecture")
+      || lower.contains("have 'x86_64'")
+      || lower.contains("no suitable image")
+      || lower.contains("mach-o file, but is an incompatible architecture")
+  }
+
+  /// Out-of-process worker CLI entrypoint invoked via:
+  /// `<exe> --run-8bf-worker <plugin_binary_path> <in_rgba8.raw> <out_rgba8.raw> <width> <height> <dpi>`
+  public static func runNative8bfWorkerCLI(arguments: [String]) -> Int32 {
+    guard arguments.count == 6 else {
+      fputs("Usage: \(workerArgument) <plugin_path> <in.raw> <out.raw> <width> <height> <dpi>\n", stderr)
+      return 2
+    }
+    let pluginURL = URL(fileURLWithPath: arguments[0])
+    let inURL = URL(fileURLWithPath: arguments[1])
+    let outURL = URL(fileURLWithPath: arguments[2])
+    guard let w = Int(arguments[3]), let h = Int(arguments[4]), w > 0, h > 0 else {
+      fputs("Invalid worker dimensions: \(arguments[3])x\(arguments[4])\n", stderr)
+      return 2
+    }
+    let dpi = Double(arguments[5]) ?? 72.0
+    let expected = w * h * 4
+    do {
+      let rawIn = try Data(contentsOf: inURL)
+      guard rawIn.count == expected else {
+        fputs("Worker input byte length mismatch: expected \(expected), got \(rawIn.count)\n", stderr)
+        return 3
+      }
+      var surf = try Surface(width: w, height: h, depth: .u8)
+      rawIn.withUnsafeBytes { raw in
+        guard let ptr = raw.baseAddress?.assumingMemoryBound(to: UInt8.self) else { return }
+        for y in 0..<h {
+          for x in 0..<w {
+            let i = (y * w + x) * 4
+            surf.setPixel(
+              x: x,
+              y: y,
+              Pixel(
+                Float(ptr[i]) / 255.0,
+                Float(ptr[i + 1]) / 255.0,
+                Float(ptr[i + 2]) / 255.0,
+                Float(ptr[i + 3]) / 255.0
+              )
+            )
+          }
+        }
+      }
+      var doc = try CraftDocument(width: w, height: h, depth: .u8, name: "8bf-worker")
+      doc.resolution = dpi
+      let workerLayer = Layer(name: "Worker", content: .raster(surf))
+      doc.layers = [workerLayer]
+      doc.activeLayerID = workerLayer.id
+      let binaryURL = try resolve8bfBinary(at: pluginURL)
+      try executeNative8bfInProcessOnly(binaryURL: binaryURL, on: &doc)
+      guard case .raster(let outSurf)? = doc.layers.first?.content else {
+        fputs("Worker output layer missing\n", stderr)
+        return 4
+      }
+      let outData = try outSurf.rgbaData(depth: .u8, colorEncoding: .sRGB)
+      try outData.write(to: outURL, options: .atomic)
+      return 0
+    } catch {
+      fputs("Photato .8bf worker failed: \(error)\n", stderr)
+      return 1
+    }
+  }
+
+  private static func executeNative8bfInProcessOnly(
+    binaryURL: URL,
     on document: inout CraftDocument
   ) throws {
-    let binaryURL = try resolve8bfBinary(at: url)
     guard let handle = dlopen(binaryURL.path, RTLD_NOW | RTLD_LOCAL) else {
       let reason = dlerror().map { String(cString: $0) } ?? "incompatible architecture or missing dependency"
       throw CraftError.unsupported(
@@ -320,6 +392,146 @@ public enum PhotoshopPluginHost {
     }
     let entry = unsafeBitCast(rawSym, to: PSFilterEntrypoint.self)
     try executeFilterEntrypointInProcess(entry, on: &document)
+  }
+
+  #if os(macOS) && arch(arm64)
+  private static func candidateRosettaX86_64Workers() -> [String] {
+    var workers: [String] = []
+    if let env = ProcessInfo.processInfo.environment["PHOTATO_8BF_WORKER_X86_64"],
+      !env.isEmpty,
+      FileManager.default.isExecutableFile(atPath: env)
+    {
+      workers.append(env)
+    }
+    if let mainExe = Bundle.main.executablePath,
+      FileManager.default.isExecutableFile(atPath: mainExe),
+      !workers.contains(mainExe)
+    {
+      workers.append(mainExe)
+    }
+    if let arg0 = CommandLine.arguments.first,
+      FileManager.default.isExecutableFile(atPath: arg0),
+      !workers.contains(arg0)
+    {
+      workers.append(arg0)
+    }
+    for appExe in [
+      "/Applications/Photato.app/Contents/MacOS/Photato",
+      "/Applications/Russet.app/Contents/MacOS/russet-app",
+    ] where FileManager.default.isExecutableFile(atPath: appExe) && !workers.contains(appExe) {
+      workers.append(appExe)
+    }
+    return workers
+  }
+
+  private static func executeNative8bfViaRosettaX86_64(
+    binaryURL: URL,
+    on document: inout CraftDocument
+  ) throws {
+    let activeID = document.activeLayerID ?? document.layers.last?.id
+    guard let lid = activeID,
+      let pos = document.layers.firstIndex(where: { $0.id == lid }),
+      case .raster(let surface) = document.layers[pos].content
+    else {
+      throw CraftError.invalid("Active layer is not a raster layer.")
+    }
+
+    let w = surface.width
+    let h = surface.height
+    let expected = w * h * 4
+    let srcData = try surface.rgbaData(depth: .u8, colorEncoding: .sRGB)
+    let tmp = FileManager.default.temporaryDirectory
+    let token = UUID().uuidString
+    let inURL = tmp.appendingPathComponent("photato_8bf_in_\(token).raw")
+    let outURL = tmp.appendingPathComponent("photato_8bf_out_\(token).raw")
+    try srcData.write(to: inURL, options: .atomic)
+    defer {
+      try? FileManager.default.removeItem(at: inURL)
+      try? FileManager.default.removeItem(at: outURL)
+    }
+
+    var attempts: [String] = []
+    var bridged = false
+    for worker in candidateRosettaX86_64Workers() {
+      let proc = Process()
+      proc.executableURL = URL(fileURLWithPath: "/usr/bin/arch")
+      proc.arguments = [
+        "-x86_64",
+        worker,
+        workerArgument,
+        binaryURL.path,
+        inURL.path,
+        outURL.path,
+        String(w),
+        String(h),
+        String(format: "%.3f", document.pixelsPerInch),
+      ]
+      let errPipe = Pipe()
+      proc.standardError = errPipe
+      do {
+        try proc.run()
+        proc.waitUntilExit()
+        if proc.terminationStatus == 0 {
+          bridged = true
+          break
+        }
+        let errText = String(data: errPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8)?
+          .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        attempts.append("\(worker) -> exit \(proc.terminationStatus): \(errText)")
+      } catch {
+        attempts.append("\(worker) -> spawn failed: \(error.localizedDescription)")
+      }
+    }
+
+    guard bridged else {
+      throw CraftError.unsupported(
+        "Failed to bridge x86_64 .8bf plugin '\(binaryURL.lastPathComponent)' via Rosetta 2 (ensure Rosetta 2 is installed and Universal arm64+x86_64 Photato.app or PHOTATO_8BF_WORKER_X86_64 is available). Attempts: \(attempts.joined(separator: " | "))"
+      )
+    }
+
+    let outData = try Data(contentsOf: outURL)
+    guard outData.count == expected else {
+      throw CraftError.invalid("Rosetta .8bf output length mismatch: expected \(expected), got \(outData.count).")
+    }
+    var nextSurface = try Surface(width: w, height: h, depth: surface.depth)
+    outData.withUnsafeBytes { raw in
+      guard let ptr = raw.baseAddress?.assumingMemoryBound(to: UInt8.self) else { return }
+      for y in 0..<h {
+        for x in 0..<w {
+          let i = (y * w + x) * 4
+          nextSurface.setPixel(
+            x: x,
+            y: y,
+            Pixel(
+              Float(ptr[i]) / 255.0,
+              Float(ptr[i + 1]) / 255.0,
+              Float(ptr[i + 2]) / 255.0,
+              Float(ptr[i + 3]) / 255.0
+            )
+          )
+        }
+      }
+    }
+    document.layers[pos].content = .raster(nextSurface)
+  }
+  #endif
+
+  public static func executeNative8bfFile(
+    at url: URL,
+    on document: inout CraftDocument
+  ) throws {
+    let binaryURL = try resolve8bfBinary(at: url)
+    do {
+      try executeNative8bfInProcessOnly(binaryURL: binaryURL, on: &document)
+    } catch {
+      #if os(macOS) && arch(arm64)
+      if isArchMismatchLoadError(error.localizedDescription) {
+        try executeNative8bfViaRosettaX86_64(binaryURL: binaryURL, on: &document)
+        return
+      }
+      #endif
+      throw error
+    }
   }
 
   /// Executes a native C-ABI Adobe Photoshop `FilterRecord` entrypoint directly on `document`'s active raster layer.
