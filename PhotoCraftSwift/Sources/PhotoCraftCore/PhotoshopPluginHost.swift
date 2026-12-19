@@ -84,11 +84,17 @@ public typealias PSFilterEntrypoint = @convention(c) (
 
 // MARK: - Plugin Metadata & UXP Manifest
 
+public struct PSUxpEntrypoint: Codable, Sendable {
+  public var type: String?
+  public var id: String?
+}
+
 public struct PSUxpManifest: Codable, Sendable {
   public var id: String?
   public var name: String?
   public var version: String?
   public var main: String?
+  public var entrypoints: [PSUxpEntrypoint]?
 }
 
 public enum PhotoshopPluginKind: String, Codable, Sendable {
@@ -121,7 +127,9 @@ public enum PhotoshopPluginHost {
     let home = FileManager.default.homeDirectoryForCurrentUser
     return [
       home.appendingPathComponent("Library/Application Support/Photato/Plugins", isDirectory: true),
+      home.appendingPathComponent("Library/Application Support/Russet/Plugins", isDirectory: true),
       home.appendingPathComponent(".photato/plugins", isDirectory: true),
+      home.appendingPathComponent(".russet/plugins", isDirectory: true),
     ]
   }
 
@@ -212,7 +220,9 @@ public enum PhotoshopPluginHost {
       let manifestData = try Data(contentsOf: folder.appendingPathComponent("manifest.json"))
       let mf = try JSONDecoder().decode(PSUxpManifest.self, from: manifestData)
       let entryFile = (mf.main?.isEmpty == false) ? mf.main! : "index.js"
-      let src = try String(contentsOf: folder.appendingPathComponent(entryFile), encoding: .utf8)
+      let entryURL = folder.appendingPathComponent(entryFile)
+      let rawEntry = try String(contentsOf: entryURL, encoding: .utf8)
+      let src = extractUxpScriptSource(rawEntry: rawEntry, entryURL: entryURL, pluginRoot: folder)
       let rep = PhotoshopScriptingEngine.run(script: src, on: &document)
       return PhotoshopPluginRunReport(
         pluginName: meta.name,
@@ -231,6 +241,56 @@ public enum PhotoshopPluginHost {
         scriptReport: nil
       )
     }
+  }
+
+  /// Extracts external `<script src="...">` files and inline `<script>...</script>` blocks when a UXP plugin's `main` is an `.html` file.
+  public static func extractUxpScriptSource(rawEntry: String, entryURL: URL, pluginRoot: URL) -> String {
+    let ext = entryURL.pathExtension.lowercased()
+    guard ext == "html" || ext == "htm" else { return rawEntry }
+    var chunks: [String] = []
+    let lower = rawEntry.lowercased()
+    var cursor = lower.startIndex
+    while let tagRange = lower.range(of: "<script", range: cursor..<lower.endIndex) {
+      guard let gtRange = lower.range(of: ">", range: tagRange.upperBound..<lower.endIndex) else {
+        break
+      }
+      let attrsStart = rawEntry.index(rawEntry.startIndex, offsetBy: lower.distance(from: lower.startIndex, to: tagRange.upperBound))
+      let attrsEnd = rawEntry.index(rawEntry.startIndex, offsetBy: lower.distance(from: lower.startIndex, to: gtRange.lowerBound))
+      let attrs = String(rawEntry[attrsStart..<attrsEnd])
+      guard let closeRange = lower.range(of: "</script>", range: gtRange.upperBound..<lower.endIndex) else {
+        break
+      }
+      let bodyStart = rawEntry.index(rawEntry.startIndex, offsetBy: lower.distance(from: lower.startIndex, to: gtRange.upperBound))
+      let bodyEnd = rawEntry.index(rawEntry.startIndex, offsetBy: lower.distance(from: lower.startIndex, to: closeRange.lowerBound))
+      let body = String(rawEntry[bodyStart..<bodyEnd]).trimmingCharacters(in: .whitespacesAndNewlines)
+
+      let attrsLow = attrs.lowercased()
+      if let srcRange = attrsLow.range(of: "src=") {
+        let afterEqIdx = attrs.index(attrs.startIndex, offsetBy: attrsLow.distance(from: attrsLow.startIndex, to: srcRange.upperBound))
+        let rest = attrs[afterEqIdx...].drop(while: { $0 == " " || $0 == "\t" })
+        if let quote = rest.first, quote == "\"" || quote == "'" {
+          let afterQuote = rest.dropFirst()
+          if let endQuote = afterQuote.firstIndex(of: quote) {
+            let rel = String(afterQuote[..<endQuote])
+            let jsURL = pluginRoot.appendingPathComponent(rel)
+            if let external = try? String(contentsOf: jsURL, encoding: .utf8) {
+              chunks.append(external)
+            }
+          }
+        }
+      }
+      if !body.isEmpty {
+        chunks.append(body)
+      }
+      cursor = closeRange.upperBound
+    }
+    if chunks.isEmpty {
+      let fallback = pluginRoot.appendingPathComponent("index.js")
+      if let js = try? String(contentsOf: fallback, encoding: .utf8) {
+        return js
+      }
+    }
+    return chunks.joined(separator: "\n")
   }
 
   public static func executeNative8bfFile(
