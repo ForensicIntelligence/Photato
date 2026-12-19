@@ -113,7 +113,7 @@ struct PhotatoSettingsModel: Codable, Equatable, Sendable {
   var liveBrushTipPreview: Bool = true
   // Notifications, Image Processing, Technology Previews, Product Improvement
   var enableDesktopNotifications: Bool = true
-  var selectionProcessingMode: String = "Device (Faster Results)"
+  var selectionProcessingMode: String = ForegroundProcessingMode.automatic.rawValue
   var enginePrecisionMode: String = PhotoshopEngineMode.photoshop2026Calibrated.rawValue
   var enableNativeCanvasPreviews: Bool = true
   var shareAnonymousDiagnostics: Bool = false
@@ -197,6 +197,7 @@ struct PhotatoSettingsModel: Codable, Equatable, Sendable {
   func syncCalibrationRuntime() {
     guard !PhotoshopCalibrationRuntime.isRunningUnderXCTest else { return }
     PhotoshopCalibrationRuntime.setDefaultMode(engineMode)
+    ForegroundProcessingMode.setCurrent(model.selectionProcessingMode)
   }
 
   func save(to defaults: UserDefaults = .standard) {
@@ -318,9 +319,11 @@ struct PhotatoSettingsView: View {
               Text("Uses Photoshop 2026 (27.2.0)-calibrated integer engines for filters, adjustments, Smart Filters, Layer Styles, and compositing.")
                 .font(.caption).foregroundStyle(.secondary)
               Picker("Select Subject / Remove Background", selection: $settings.model.selectionProcessingMode) {
-                Text("Device (Faster Results)").tag("Device (Faster Results)")
-                Text("High Precision Local CoreML").tag("High Precision Local CoreML")
+                Text("Automatic (Hybrid + CoreML)").tag(ForegroundProcessingMode.automatic.rawValue)
+                Text("High Precision Local CoreML").tag(ForegroundProcessingMode.highPrecisionCoreML.rawValue)
+                Text("Device (Faster Results)").tag(ForegroundProcessingMode.deviceFast.rawValue)
               }
+              BiRefNetModelStatusRow()
             case .technologyPreviews:
               Toggle("Enable Native Metal Canvas Previews", isOn: $settings.model.enableNativeCanvasPreviews)
             case .productImprovement:
@@ -346,6 +349,56 @@ struct PhotatoSettingsView: View {
         }
       }.padding(16).frame(maxWidth: .infinity, maxHeight: .infinity)
     }.frame(width: 660, height: 440)
+  }
+}
+
+private struct BiRefNetModelStatusRow: View {
+  @State private var installed = CoreMLBackgroundMatting.isModelInstalled
+  @State private var installing = false
+  @State private var statusText: String = ""
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack {
+        Image(systemName: installed ? "checkmark.circle.fill" : "arrow.down.circle")
+          .foregroundStyle(installed ? .green : .secondary)
+        Text(installed
+             ? "BiRefNet-Lite (MIT) CoreML installed (on-device hair & photo matting active)"
+             : "Optional BiRefNet-Lite (MIT) CoreML model not installed (using Apple Vision + Smart Backdrop)")
+          .font(.caption)
+          .foregroundStyle(.secondary)
+        Spacer()
+        if !installed {
+          Button(installing ? "Installing…" : "Install (82 MB)") {
+            guard !installing else { return }
+            installing = true
+            statusText = "Starting download…"
+            Task {
+              do {
+                _ = try await CoreMLBackgroundMatting.downloadAndInstallModel { msg in
+                  Task { @MainActor in statusText = msg }
+                }
+                await MainActor.run {
+                  installed = CoreMLBackgroundMatting.isModelInstalled
+                  installing = false
+                  statusText = "Installed and ready."
+                }
+              } catch {
+                await MainActor.run {
+                  installing = false
+                  statusText = "Install failed: \(error.localizedDescription)"
+                }
+              }
+            }
+          }
+          .disabled(installing)
+          .controlSize(.small)
+        }
+      }
+      if !statusText.isEmpty {
+        Text(statusText).font(.caption2).foregroundStyle(.secondary)
+      }
+    }
   }
 }
 
