@@ -114,16 +114,18 @@ struct DocumentPreviewPanels: NSViewRepresentable {
         let host = NSHostingController(rootView: kind.content(in: store)
           .modifier(DocumentOperationAlert(store: store, active: true)))
         let limit = parent.screen?.visibleFrame.size ?? CGSize(width: 1440, height: 900)
-        let fitting = host.sizeThatFits(in: CGSize(width: min(1150, limit.width), height: 440))
-        host.sizingOptions = []
+        let fitting = host.sizeThatFits(in: CGSize(width: min(1150, limit.width), height: 540))
         let size = CGSize(width: min(limit.width, max(420, fitting.width)),
-          height: min(max(280, limit.height - 38), max(280, fitting.height)))
+          height: min(max(360, limit.height - 60), max(360, fitting.height)))
+        host.preferredContentSize = size
+        host.sizingOptions = []
         let window = PhotatoPanel(contentRect: CGRect(origin: .zero, size: size),
           styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         window.title = kind.title(in: store)
         window.appearance = parent.appearance
         window.contentViewController = host
-        window.contentMinSize = CGSize(width: min(420, size.width), height: 240)
+        window.setContentSize(size)
+        window.contentMinSize = CGSize(width: min(380, size.width), height: 280)
         window.contentMaxSize = CGSize(width: max(size.width, limit.width), height: max(size.height, limit.height))
         window.isReleasedWhenClosed = false
         window.hidesOnDeactivate = false
@@ -139,9 +141,8 @@ struct DocumentPreviewPanels: NSViewRepresentable {
     private func position(_ panel: NSPanel, near parent: NSWindow) {
       guard let screen = parent.screen?.visibleFrame else { panel.center(); return }
       let size = panel.frame.size
-      let right = parent.frame.maxX + 12
-      let left = parent.frame.minX - size.width - 12
-      let preferredX = right + size.width <= screen.maxX ? right : left
+      // Place over the right-canvas margin beside the dock (matching Photoshop 27.2.0 & Russet)
+      let preferredX = parent.frame.maxX - size.width - 330
       let x = max(screen.minX, min(preferredX, screen.maxX - size.width))
       let y = max(screen.minY, min(parent.frame.midY - size.height / 2, screen.maxY - size.height))
       panel.setFrameOrigin(NSPoint(x: x, y: y))
