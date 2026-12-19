@@ -98,6 +98,14 @@ public struct ClipboardContent: Equatable, Sendable {
     }
     return data
   }
+  public static func probeBounds(_ data: Data) -> IntRect? {
+    guard data.count <= 512 * 1024 * 1024,
+      let envelope = try? PropertyListDecoder().decode(Envelope.self, from: data),
+      envelope.magic == "PhotatoClipboard", (1...2).contains(envelope.version),
+      envelope.bounds.width > 0, envelope.bounds.height > 0
+    else { return nil }
+    return envelope.bounds
+  }
   public static func decode(_ data: Data) throws -> Self {
     guard data.count <= 512 * 1024 * 1024 else {
       throw CraftError.invalid("Clipboard exceeds the 512 MiB transfer limit.")

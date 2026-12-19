@@ -154,16 +154,20 @@ struct ClipboardDocumentProbe: Equatable, Sendable {
   static func detect(from input: ClipboardInput) -> ClipboardDocumentProbe? {
     switch input {
     case .native(let data):
-      guard let content = try? ClipboardContent.decode(data),
-            content.bounds.width > 0, content.bounds.height > 0
-      else { return nil }
-      let ppi = content.document.pixelsPerInch
+      if let content = try? ClipboardContent.decode(data),
+         content.bounds.width > 0, content.bounds.height > 0 {
+        let ppi = content.document.pixelsPerInch
+        return ClipboardDocumentProbe(
+          width: content.bounds.width,
+          height: content.bounds.height,
+          resolutionPPI: ppi.isFinite && ppi > 0 ? ppi : 72,
+          colorMode: content.document.colorMode,
+          depth: content.document.depth
+        )
+      }
+      guard let bounds = ClipboardContent.probeBounds(data) else { return nil }
       return ClipboardDocumentProbe(
-        width: content.bounds.width,
-        height: content.bounds.height,
-        resolutionPPI: ppi.isFinite && ppi > 0 ? ppi : 72,
-        colorMode: content.document.colorMode,
-        depth: content.document.depth
+        width: bounds.width, height: bounds.height, resolutionPPI: 72, colorMode: .rgb, depth: .u8
       )
     case .image(let data):
       if let fast = probeImageHeader(data) { return fast }

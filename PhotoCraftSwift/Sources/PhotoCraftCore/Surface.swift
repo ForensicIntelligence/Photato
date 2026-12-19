@@ -2432,6 +2432,18 @@ public extension Surface {
     }
   }
 
+  /// Validates surface dimensions and encoding without allocating any tile storage.
+  public static func validateDimensions(
+    width: Int, height: Int, depth: PixelDepth = .u8, colorEncoding: SurfaceColorEncoding = .sRGB
+  ) throws {
+    guard width > 0, height > 0, width <= Self.maxDimension, height <= Self.maxDimension,
+      width <= Self.maxPixels / height, colorEncoding != .linearRGB || depth == .f32
+    else {
+      throw CraftError.invalid(
+        "Image dimensions must be between 1 and 300,000 pixels per side (maximum 90 gigapixels).")
+    }
+  }
+
   /// Constructs a `.u8` `Surface` from a contiguous interleaved RGBA8 buffer in parallel across tile rows.
   package static func fromPackedRGBA8Parallel(
     _ src: UnsafePointer<UInt8>,
@@ -2509,6 +2521,79 @@ public extension Surface {
       }
     }
     var surface = try! Surface(width: w, height: h, depth: .u8, fill: .clear, colorEncoding: colorEncoding)
+    for key in 0..<totalTiles {
+      if let tile = built[key] {
+        surface.tiles[key] = tile
+      }
+    }
+    surface.tilesAreKnownFinite = true
+    if rowOpaque.allSatisfy({ $0 == 1 }) {
+      surface.opaqueProof.establish()
+    }
+    return surface
+  }
+
+  /// Constructs a `Surface` from a contiguous premultiplied Float32 RGBA buffer in parallel across tile rows.
+  package static func fromPremultipliedRGBA32FParallel(
+    _ src: UnsafePointer<Float>,
+    width w: Int,
+    height h: Int,
+    depth: PixelDepth,
+    colorEncoding: SurfaceColorEncoding = .sRGB
+  ) throws -> Surface {
+    try validateDimensions(width: w, height: h, depth: depth, colorEncoding: colorEncoding)
+    let side = Self.tileSide
+    let cols = (w + side - 1) / side
+    let tileRows = (h + side - 1) / side
+    let totalTiles = cols * tileRows
+    let tilePixels = side * side
+    let isLinear = colorEncoding == .linearRGB
+    nonisolated(unsafe) let srcPtr = src
+    var built = [RasterTile?](repeating: nil, count: totalTiles)
+    var rowOpaque = [UInt8](repeating: 1, count: tileRows)
+    built.withUnsafeMutableBufferPointer { outBuf in
+      rowOpaque.withUnsafeMutableBufferPointer { opBuf in
+        nonisolated(unsafe) let outBase = outBuf.baseAddress!
+        nonisolated(unsafe) let opBase = opBuf.baseAddress!
+        DispatchQueue.concurrentPerform(iterations: tileRows) { tr in
+          let y0 = tr * side
+          let maxY = min(side, h - y0)
+          var localOpaque: UInt8 = 1
+          for tc in 0..<cols {
+            let x0 = tc * side
+            let maxX = min(side, w - x0)
+            let samples = [Pixel](unsafeUninitializedCapacity: tilePixels) { sp, initializedCount in
+              let dst = sp.baseAddress!
+              for ly in 0..<maxY {
+                let sRow = srcPtr.advanced(by: ((y0 + ly) * w + x0) * 4)
+                let dRow = dst.advanced(by: ly * side)
+                for lx in 0..<maxX {
+                  let o = lx * 4
+                  let a = unit(sRow[o + 3])
+                  if a < 1 { localOpaque = 0 }
+                  let f: Float = a > 0 ? 1 / a : 0
+                  let raw = Pixel(sRow[o] * f, sRow[o + 1] * f, sRow[o + 2] * f, a)
+                  dRow[lx] = isLinear ? raw.quantized(depth) : raw.quantized(depth)
+                }
+                if maxX < side {
+                  for lx in maxX..<side { dRow[lx] = .clear }
+                }
+              }
+              if maxY < side {
+                for ly in maxY..<side {
+                  let dRow = dst.advanced(by: ly * side)
+                  for lx in 0..<side { dRow[lx] = .clear }
+                }
+              }
+              initializedCount = tilePixels
+            }
+            outBase[tr * cols + tc] = RasterTile(samples)
+          }
+          opBase[tr] = localOpaque
+        }
+      }
+    }
+    var surface = try Surface(width: w, height: h, depth: depth, fill: .clear, colorEncoding: colorEncoding)
     for key in 0..<totalTiles {
       if let tile = built[key] {
         surface.tiles[key] = tile

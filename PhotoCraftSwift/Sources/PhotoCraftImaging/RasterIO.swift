@@ -1,3 +1,4 @@
+import Accelerate
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -56,7 +57,8 @@ public enum RasterIO {
     _ image: CGImage, depth: PixelDepth = .u8,
     space workingSpace: CGColorSpace? = nil, colorEncoding: SurfaceColorEncoding = .sRGB
   ) throws -> Surface {
-    _ = try Surface(width: image.width, height: image.height, depth: depth, colorEncoding: colorEncoding)
+    try Surface.validateDimensions(
+      width: image.width, height: image.height, depth: depth, colorEncoding: colorEncoding)
     if image.width * image.height > Surface.maximumDensePixels {
       return try pagedSurface(image, depth: depth, space: workingSpace, colorEncoding: colorEncoding)
     }
@@ -66,8 +68,38 @@ public enum RasterIO {
     {
       return direct
     }
-    var result = try Surface(
-      width: image.width, height: image.height, depth: depth, colorEncoding: colorEncoding)
+    // High-speed 8-bit sRGB path: 4x smaller bitmap buffer, hardware/NEON unpremultiply,
+    // and multi-core parallel tile assembly via `Surface.fromPackedRGBA8Parallel`.
+    if depth == .u8, colorEncoding == .sRGB {
+      let w = image.width, h = image.height
+      let isOpaque =
+        image.alphaInfo == .none || image.alphaInfo == .noneSkipLast
+        || image.alphaInfo == .noneSkipFirst
+      var rgba = [UInt8](repeating: 0, count: w * h * 4)
+      try rgba.withUnsafeMutableBytes { bytes in
+        guard
+          let context = CGContext(
+            data: bytes.baseAddress, width: w, height: h, bitsPerComponent: 8,
+            bytesPerRow: w * 4, space: space,
+            bitmapInfo: CGBitmapInfo.byteOrder32Big.rawValue
+              | CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { throw CraftError.invalid("Could not allocate the 8-bit color conversion buffer.") }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+      }
+      if !isOpaque {
+        rgba.withUnsafeMutableBytes { raw in
+          var buf = vImage_Buffer(
+            data: raw.baseAddress,
+            height: vImagePixelCount(h),
+            width: vImagePixelCount(w),
+            rowBytes: w * 4)
+          vImageUnpremultiplyData_RGBA8888(&buf, &buf, vImage_Flags(kvImageNoFlags))
+        }
+      }
+      return rgba.withUnsafeBufferPointer { ptr in
+        Surface.fromPackedRGBA8Parallel(ptr.baseAddress!, width: w, height: h, colorEncoding: .sRGB)
+      }
+    }
     var pixels = [Float](repeating: 0, count: image.width * image.height * 4)
     try pixels.withUnsafeMutableBytes { bytes in
       guard
@@ -79,20 +111,11 @@ public enum RasterIO {
       else { throw CraftError.invalid("Could not allocate the color conversion buffer.") }
       context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
     }
-    for y in 0..<image.height {
-      for x in 0..<image.width {
-        let i = (y * image.width + x) * 4
-        let a = unit(pixels[i + 3])
-        let f = a > 0 ? 1 / a : 0
-        let p = Pixel(pixels[i] * f, pixels[i + 1] * f, pixels[i + 2] * f, a)
-        if colorEncoding == .linearRGB {
-          result.setLinearPixel(x: x, y: y, p)
-        } else {
-          result.setPixel(x: x, y: y, p)
-        }
-      }
+    return try pixels.withUnsafeBufferPointer { ptr in
+      try Surface.fromPremultipliedRGBA32FParallel(
+        ptr.baseAddress!, width: image.width, height: image.height, depth: depth,
+        colorEncoding: colorEncoding)
     }
-    return result
   }
   public static func read(_ url: URL) throws -> CraftDocument {
     let ext = url.pathExtension.lowercased()
@@ -165,7 +188,7 @@ public enum RasterIO {
       let w = properties[kCGImagePropertyPixelWidth] as? Int,
       let h = properties[kCGImagePropertyPixelHeight] as? Int
     else { throw CraftError.invalid("The file is not a supported raster image.") }
-    _ = try Surface(width: w, height: h)
+    try Surface.validateDimensions(width: w, height: h)
     // ImageIO may materialize the complete decoded source before paging.
     if jpegXL, w > JPEGXLInput.maximumDecodedPixels / h {
       throw CraftError.unsupported("This JPEG XL image exceeds the decoder's 1 GiB raster budget.")
@@ -276,6 +299,25 @@ public enum RasterIO {
 
     // Photoshop preserves explicit RGBA16 opacity and ignores a truecolour PNG16 transparency key.
     let useOpacity = hasAlpha && (depth == .u8 || hasExplicitOpacity)
+    // Ultra-fast parallel path for dense 8-bit straight RGBA PNGs (zero per-pixel Swift loops).
+    if depth == .u8, hasAlpha, width <= Surface.maximumDensePixels / height {
+      return data.withUnsafeBytes { raw in
+        let base = raw.bindMemory(to: UInt8.self).baseAddress!
+        if rowBytes == width * 4 {
+          return Surface.fromPackedRGBA8Parallel(base, width: width, height: height, colorEncoding: .sRGB)
+        }
+        var packed = [UInt8](repeating: 0, count: width * height * 4)
+        packed.withUnsafeMutableBufferPointer { dst in
+          let rowLen = width * 4
+          for y in 0..<height {
+            memcpy(dst.baseAddress!.advanced(by: y * rowLen), base.advanced(by: y * rowBytes), rowLen)
+          }
+        }
+        return packed.withUnsafeBufferPointer { ptr in
+          Surface.fromPackedRGBA8Parallel(ptr.baseAddress!, width: width, height: height, colorEncoding: .sRGB)
+        }
+      }
+    }
     return try data.withUnsafeBytes { bytes in
       func sample(_ offset: Int) -> Float {
         if depth == .u8 { return Float(bytes[offset]) / 255 }
@@ -314,8 +356,50 @@ public enum RasterIO {
       return try pagedOrientation(source, orientation: orientation)
     }
     let swapped = orientation >= 5
+    let outW = swapped ? source.height : source.width
+    let outH = swapped ? source.width : source.height
+    if source.depth == .u8, source.colorEncoding == .sRGB {
+      let sw = source.width, sh = source.height
+      var srcBuf = [UInt8](repeating: 0, count: sw * sh * 4)
+      srcBuf.withUnsafeMutableBufferPointer { sb in
+        source.packRGBA8Parallel(into: sb.baseAddress!)
+      }
+      var dstBuf = [UInt8](repeating: 0, count: outW * outH * 4)
+      srcBuf.withUnsafeBufferPointer { sb in
+        dstBuf.withUnsafeMutableBufferPointer { db in
+          nonisolated(unsafe) let sp = sb.baseAddress!
+          nonisolated(unsafe) let dp = db.baseAddress!
+          DispatchQueue.concurrentPerform(iterations: outH) { y in
+            let dstRow = dp.advanced(by: y * outW * 4)
+            for x in 0..<outW {
+              let sx: Int
+              let sy: Int
+              switch orientation {
+              case 2: (sx, sy) = (sw - 1 - x, y)
+              case 3: (sx, sy) = (sw - 1 - x, sh - 1 - y)
+              case 4: (sx, sy) = (x, sh - 1 - y)
+              case 5: (sx, sy) = (y, x)
+              case 6: (sx, sy) = (y, sh - 1 - x)
+              case 7: (sx, sy) = (sw - 1 - y, sh - 1 - x)
+              case 8: (sx, sy) = (sw - 1 - y, x)
+              default: (sx, sy) = (x, y)
+              }
+              let si = (sy * sw + sx) * 4
+              let di = x * 4
+              dstRow[di] = sp[si]
+              dstRow[di + 1] = sp[si + 1]
+              dstRow[di + 2] = sp[si + 2]
+              dstRow[di + 3] = sp[si + 3]
+            }
+          }
+        }
+      }
+      return dstBuf.withUnsafeBufferPointer { db in
+        Surface.fromPackedRGBA8Parallel(db.baseAddress!, width: outW, height: outH, colorEncoding: .sRGB)
+      }
+    }
     var result = try Surface(
-      width: swapped ? source.height : source.width, height: swapped ? source.width : source.height,
+      width: outW, height: outH,
       depth: source.depth, colorEncoding: source.colorEncoding)
     for y in 0..<result.height {
       for x in 0..<result.width {

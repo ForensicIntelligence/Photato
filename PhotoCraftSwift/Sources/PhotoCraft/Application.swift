@@ -488,7 +488,9 @@ import SwiftUI
     if item.action == #selector(copy(_:)) { return store?.canCopy() == true }
     if item.action == #selector(cut(_:)) { return store?.canCopy(cut: true) == true }
     if item.action == #selector(copyMerged) { return store?.canCopy(merged: true) == true }
-    if item.action == #selector(newFromClipboard) { return SystemClipboard.shared.hasImage }
+    if item.action == #selector(newFromClipboard) {
+      return SystemClipboard.shared.hasImage || store?.pendingCopyTask != nil
+    }
     if item.action == #selector(paste(_:)) {
       return store?.canPaste(.centered) ?? SystemClipboard.shared.hasImage
     }
@@ -607,6 +609,16 @@ import SwiftUI
     store?.performGeometry(.rotateCanvas(CanvasTurn.allCases[sender.tag]))
   }
   @objc func newFile() {
+    if let pendingCopy = store?.pendingCopyTask {
+      Task { @MainActor in
+        await pendingCopy.value
+        self.presentNewDocumentDialog()
+      }
+      return
+    }
+    presentNewDocumentDialog()
+  }
+  private func presentNewDocumentDialog() {
     let fallbackName = controller.nextUntitledName
     let dialog = NewDocumentDialog(
       defaultName: fallbackName,

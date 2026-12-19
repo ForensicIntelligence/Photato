@@ -84,6 +84,113 @@ public enum ClipboardRenderer {
     }
     let area =
       document.selection ?? IntRect(x: 0, y: 0, width: document.width, height: document.height)
+    // Fast parallel path for aligned 8-bit sRGB layers / merged selection copies.
+    if document.depth == .u8, pixels.colorEncoding == .sRGB,
+      inverse.a == 1, inverse.b == 0, inverse.c == 0, inverse.d == 1,
+      inverse.tx == inverse.tx.rounded(), inverse.ty == inverse.ty.rounded(),
+      abs(inverse.tx) < 10_000_000, abs(inverse.ty) < 10_000_000,
+      area.width <= Surface.maximumDensePixels / max(1, area.height),
+      pixels.width <= Surface.maximumDensePixels / max(1, pixels.height)
+    {
+      let ox = Int(inverse.tx)
+      let oy = Int(inverse.ty)
+      let pw = pixels.width, ph = pixels.height
+      var srcBuf = [UInt8](repeating: 0, count: pw * ph * 4)
+      srcBuf.withUnsafeMutableBufferPointer { sb in
+        pixels.packRGBA8Parallel(into: sb.baseAddress!)
+      }
+      let aw = area.width, ah = area.height
+      let selMask = document.selectionMask
+      let selRect = document.selection
+      var extBuf = [UInt8](repeating: 0, count: aw * ah * 4)
+      var rowX0 = [Int](repeating: aw, count: ah)
+      var rowX1 = [Int](repeating: -1, count: ah)
+      srcBuf.withUnsafeBufferPointer { sb in
+        extBuf.withUnsafeMutableBufferPointer { eb in
+          rowX0.withUnsafeMutableBufferPointer { r0 in
+            rowX1.withUnsafeMutableBufferPointer { r1 in
+              nonisolated(unsafe) let sp = sb.baseAddress!
+              nonisolated(unsafe) let ep = eb.baseAddress!
+              nonisolated(unsafe) let p0 = r0.baseAddress!
+              nonisolated(unsafe) let p1 = r1.baseAddress!
+              DispatchQueue.concurrentPerform(iterations: ah) { y in
+                let py = y + area.y
+                let sy = py + oy
+                guard sy >= 0, sy < ph else { return }
+                let dstRow = ep.advanced(by: y * aw * 4)
+                let srcRow = sp.advanced(by: sy * pw * 4)
+                var lx0 = aw
+                var lx1 = -1
+                for x in 0..<aw {
+                  let px = x + area.x
+                  let sx = px + ox
+                  guard sx >= 0, sx < pw else { continue }
+                  let cov: Float
+                  if let selMask {
+                    cov = selMask.coverage(x: px, y: py)
+                  } else if let selRect {
+                    cov = (px >= selRect.x && px < selRect.x + selRect.width && py >= selRect.y && py < selRect.y + selRect.height) ? 1 : 0
+                  } else {
+                    cov = 1
+                  }
+                  if cov <= 0 { continue }
+                  let si = sx * 4
+                  let sa = srcRow[si + 3]
+                  let outA: UInt8 = cov >= 1 ? sa : UInt8(min(255, max(0, Int((Float(sa) * cov).rounded()))))
+                  if outA > 0 {
+                    if x < lx0 { lx0 = x }
+                    if x > lx1 { lx1 = x }
+                    let di = x * 4
+                    dstRow[di] = srcRow[si]
+                    dstRow[di + 1] = srcRow[si + 1]
+                    dstRow[di + 2] = srcRow[si + 2]
+                    dstRow[di + 3] = outA
+                  }
+                }
+                p0[y] = lx0
+                p1[y] = lx1
+              }
+            }
+          }
+        }
+      }
+      var x0 = aw, y0 = ah, x1 = -1, y1 = -1
+      for y in 0..<ah {
+        if rowX1[y] >= rowX0[y] {
+          if rowX0[y] < x0 { x0 = rowX0[y] }
+          if rowX1[y] > x1 { x1 = rowX1[y] }
+          if y < y0 { y0 = y }
+          if y > y1 { y1 = y }
+        }
+      }
+      guard x1 >= x0, y1 >= y0 else {
+        throw CraftError.invalid("Could not copy because the selected area is empty.")
+      }
+      let tw = x1 - x0 + 1, th = y1 - y0 + 1
+      let trimmed: Surface
+      if x0 == 0 && y0 == 0 && tw == aw && th == ah {
+        trimmed = extBuf.withUnsafeBufferPointer { eb in
+          Surface.fromPackedRGBA8Parallel(eb.baseAddress!, width: tw, height: th, colorEncoding: .sRGB)
+        }
+      } else {
+        var trimBuf = [UInt8](repeating: 0, count: tw * th * 4)
+        extBuf.withUnsafeBufferPointer { eb in
+          trimBuf.withUnsafeMutableBufferPointer { tb in
+            let rowBytes = tw * 4
+            for y in 0..<th {
+              memcpy(tb.baseAddress!.advanced(by: y * rowBytes),
+                eb.baseAddress!.advanced(by: ((y + y0) * aw + x0) * 4), rowBytes)
+            }
+          }
+        }
+        trimmed = trimBuf.withUnsafeBufferPointer { tb in
+          Surface.fromPackedRGBA8Parallel(tb.baseAddress!, width: tw, height: th, colorEncoding: .sRGB)
+        }
+      }
+      return try .pixels(
+        trimmed, x: area.x + x0, y: area.y + y0,
+        resolution: document.pixelsPerInch, workingICC: document.workingICC, untagged: document.profileIsUntagged == true)
+    }
     var extracted = try Surface(width: area.width, height: area.height, depth: document.depth)
     var x0 = area.width
     var y0 = area.height
@@ -173,7 +280,13 @@ public enum ClipboardRenderer {
     guard
       let destination = CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil)
     else { throw CraftError.invalid("Clipboard image encoder unavailable.") }
-    CGImageDestinationAddImage(destination, image, nil)
+    let dpi = document?.pixelsPerInch ?? 72
+    let resolvedDPI = dpi.isFinite && dpi > 0 ? dpi : 72
+    let props: [CFString: Any] = [
+      kCGImagePropertyDPIWidth: resolvedDPI,
+      kCGImagePropertyDPIHeight: resolvedDPI,
+    ]
+    CGImageDestinationAddImage(destination, image, props as CFDictionary)
     guard CGImageDestinationFinalize(destination) else {
       throw CraftError.invalid("Could not encode the clipboard image.")
     }

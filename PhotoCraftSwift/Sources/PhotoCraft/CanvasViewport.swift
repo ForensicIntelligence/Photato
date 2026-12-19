@@ -51,6 +51,45 @@ struct CanvasViewport {
     let scale = min(1, resolvedZoom, sqrt(4_194_304 / Double(region.width * region.height)))
     return (region, max(1, Int(floor(Double(region.width) * scale))), max(1, Int(floor(Double(region.height) * scale))))
   }
+  struct ScrollAxisMetrics: Equatable {
+    let canScroll: Bool
+    let maxPan: Double
+    let scrollableSpan: Double
+    let knobProportion: Double
+    let fraction: Double
+  }
+
+  /// Authoritative scrollbar & pan bounds calibrated to current document pixel size,
+  /// zoom level, and viewport dimensions so the document can never scroll off-screen.
+  func scrollMetrics(vertical: Bool) -> ScrollAxisMetrics {
+    let vp = vertical ? size.height : size.width
+    let dim = vertical ? documentSize.height : documentSize.width
+    let content = dim * scale
+    let currentPan = vertical ? pan.height : pan.width
+    guard vp > 1, content > vp + 0.5 else {
+      return ScrollAxisMetrics(
+        canScroll: false, maxPan: 0, scrollableSpan: max(1, vp), knobProportion: 1, fraction: 0.5)
+    }
+    let margin = min(48.0, vp * 0.10)
+    let span = content + 2.0 * margin
+    let maxPan = max(0, (span - vp) * 0.5)
+    let knob = min(1.0, max(0.06, vp / span))
+    let clamped = min(maxPan, max(-maxPan, currentPan))
+    let frac = maxPan > 0.001 ? min(1.0, max(0.0, 0.5 - clamped / (2.0 * maxPan))) : 0.5
+    return ScrollAxisMetrics(
+      canScroll: true, maxPan: maxPan, scrollableSpan: span, knobProportion: knob, fraction: frac)
+  }
+
+  func clampedPan(_ value: CGSize) -> CGSize {
+    guard size.width > 1, size.height > 1 else { return value }
+    let hx = scrollMetrics(vertical: false)
+    let vy = scrollMetrics(vertical: true)
+    return CGSize(
+      width: hx.canScroll ? min(hx.maxPan, max(-hx.maxPan, value.width)) : 0,
+      height: vy.canScroll ? min(vy.maxPan, max(-vy.maxPan, value.height)) : 0
+    )
+  }
+
   var imageRect: CGRect {
     let width = documentSize.width * scale
     let height = documentSize.height * scale
@@ -120,6 +159,8 @@ extension EditorStore {
     // Initial fit is resolved once. Panel visibility and window resize do not silently change zoom.
     if zoom == 0 { zoom = viewport.resolvedZoom }
     if measuredZoom != effectiveZoom { measuredZoom = effectiveZoom }
+    let clamped = viewport.clampedPan(pan)
+    if clamped != pan { pan = clamped }
     // The initial render may still be preparing a different fit scale. Replace
     // it now so the first visible preview and first edit use this viewport.
     if priorScale != min(1, effectiveZoom) || (priorSize != size && document.width * document.height > Surface.maximumDensePixels) { render() }
@@ -137,7 +178,7 @@ extension EditorStore {
   ) {
     let priorScale = min(1, effectiveZoom)
     let next = CanvasViewport.bounded(value)
-    pan =
+    let rawPan =
       center
       ? .zero
       : viewport.pan(
@@ -145,6 +186,7 @@ extension EditorStore {
         anchoredAt: point ?? CGPoint(x: viewportSize.width / 2, y: viewportSize.height / 2))
     zoom = next
     measuredZoom = next
+    pan = viewport.clampedPan(rawPan)
     if resizeFloatingWindow { documentController?.documentWindows.resizeFloatingWindow(for: self) }
     if priorScale != min(1, effectiveZoom) { render() }
     selectionTransform?.setTransformViewport(transformViewportRequest)

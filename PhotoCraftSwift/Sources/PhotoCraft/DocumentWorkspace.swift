@@ -9,6 +9,7 @@ import UniformTypeIdentifiers
   var activeDocument: CraftNSDocument?
   let floating: Bool
   var screenMode = DocumentScreenMode.standard
+  var dockDropHighlighted = false
   init(floating: Bool = false) { self.floating = floating }
   var revision = 0
   @ObservationIgnored weak var owner: DocumentWindows?
@@ -116,6 +117,15 @@ enum DocumentScreenMode: Int, CaseIterable {
     let pan: CGSize
   }
   private var windowedPresentation: WindowedPresentation?
+  private var dockMouseUpMonitor: Any?
+
+  func clearDockMonitor() {
+    if let monitor = dockMouseUpMonitor {
+      NSEvent.removeMonitor(monitor)
+      dockMouseUpMonitor = nil
+    }
+    workspace.owner?.applicationFrame?.workspace.dockDropHighlighted = false
+  }
 
   init(workspace: DocumentWorkspace) {
     self.workspace = workspace
@@ -214,6 +224,33 @@ enum DocumentScreenMode: Int, CaseIterable {
 
   func windowDidEndSheet(_ notification: Notification) {
     workspace.owner?.sheetStateDidChange(in: self)
+  }
+
+  func windowDidMove(_ notification: Notification) {
+    guard workspace.floating, workspace.screenMode == .standard,
+      let document = workspace.activeDocument,
+      let owner = workspace.owner, owner.canChangeDocument,
+      let frameWorkspace = owner.applicationFrame?.workspace
+    else { return }
+    let leftDown = (NSEvent.pressedMouseButtons & 1) != 0
+    guard leftDown else {
+      clearDockMonitor()
+      return
+    }
+    let mouse = NSEvent.mouseLocation
+    let inZone = owner.masterDockZoneScreenRect()?.contains(mouse) == true
+    frameWorkspace.dockDropHighlighted = inZone
+    if inZone, dockMouseUpMonitor == nil {
+      dockMouseUpMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseUp) { [weak self] event in
+        guard let self else { return event }
+        let shouldDock = self.workspace.owner?.applicationFrame?.workspace.dockDropHighlighted == true
+        self.clearDockMonitor()
+        if shouldDock, let doc = self.workspace.activeDocument {
+          self.workspace.owner?.dock(doc)
+        }
+        return event
+      }
+    }
   }
 
   func windowShouldClose(_ sender: NSWindow) -> Bool {
@@ -746,6 +783,7 @@ private struct PhotatoHomeScreenView: View {
   }
 
   private func dismiss(_ group: DocumentWorkspaceController) {
+    group.clearDockMonitor()
     groups.removeAll { $0 === group }
     if lastActive === group { lastActive = groups.last }
     if !groups.contains(where: { $0.workspace.floating }) { nextFloatingTopLeft = nil }
@@ -782,7 +820,24 @@ private struct PhotatoHomeScreenView: View {
     group.window?.makeKeyAndOrderFront(nil)
   }
 
-  func float(_ document: CraftNSDocument) {
+  /// Screen-space drop zone across the top tab strip of the master application frame
+  /// for redocking dragged floating document windows (matching Photoshop's blue dock bar).
+  func masterDockZoneScreenRect() -> NSRect? {
+    guard let frameWin = applicationFrame?.window, frameWin.isVisible, !frameWin.isMiniaturized else {
+      return nil
+    }
+    let content = frameWin.contentRect(forFrameRect: frameWin.frame)
+    let zoneHeight: CGFloat = 86
+    let topY = content.maxY - 26
+    return NSRect(
+      x: content.minX + 36,
+      y: topY - zoneHeight,
+      width: max(120, content.width - 72),
+      height: zoneHeight + 26
+    )
+  }
+
+  func float(_ document: CraftNSDocument, atScreenPoint screenPoint: NSPoint? = nil) {
     guard let source = group(for: document), !source.workspace.floating, canChangeDocument
     else { return }
     if source.workspace.screenMode != .standard { source.setScreenMode(.standard, showing: document.store) }
@@ -792,28 +847,59 @@ private struct PhotatoHomeScreenView: View {
       source.workspace.activeDocument = source.workspace.documents.last
     }
     source.updateDocumentPresentation()
-    let destination = makeFloatingGroup(for: document, near: source)
+    let destination = makeFloatingGroup(for: document, near: source, atScreenPoint: screenPoint)
     destination.workspace.documents = [document]
     destination.workspace.select(document)
     keepFloatingDocumentAboveFrame()
   }
 
+  /// Redocks a single floating document back into the master application frame as an active tab.
+  func dock(_ document: CraftNSDocument) {
+    guard let source = group(for: document), source.workspace.floating,
+      let destination = applicationFrame, canChangeDocument
+    else { return }
+    if source.workspace.screenMode != .standard {
+      source.setScreenMode(.standard, showing: document.store)
+    }
+    source.workspace.documents.removeAll { $0 === document }
+    if source.workspace.documents.isEmpty {
+      dismiss(source)
+    } else {
+      source.workspace.activeDocument = source.workspace.documents.last
+      source.updateDocumentPresentation()
+    }
+    destination.workspace.dockDropHighlighted = false
+    if !destination.workspace.documents.contains(where: { $0 === document }) {
+      destination.workspace.documents.append(document)
+    }
+    destination.workspace.select(document)
+    destination.updateDocumentPresentation()
+  }
+
   private func makeFloatingGroup(for document: CraftNSDocument,
-    near frame: DocumentWorkspaceController) -> DocumentWorkspaceController
+    near frame: DocumentWorkspaceController,
+    atScreenPoint screenPoint: NSPoint? = nil) -> DocumentWorkspaceController
   {
     let destination = makeGroup(floating: true)
     let scale = document.store.viewport.scale
-    let visible = frame.window?.screen?.visibleFrame.size ?? NSSize(width: 1440, height: 900)
+    let visible = frame.window?.screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
     destination.window?.setContentSize(
       NSSize(
         width: min(
-          max(100, CGFloat(document.store.document.width) * scale + 70), visible.width * 0.8),
+          max(260, CGFloat(document.store.document.width) * scale + 70), visible.width * 0.8),
         height: min(
-          max(78, CGFloat(document.store.document.height) * scale + 70), visible.height * 0.8)))
+          max(180, CGFloat(document.store.document.height) * scale + 70), visible.height * 0.8)))
     if let window = destination.window {
-      window.center()
-      let topLeft = nextFloatingTopLeft ?? NSPoint(x: window.frame.minX, y: window.frame.maxY)
-      nextFloatingTopLeft = window.cascadeTopLeft(from: topLeft)
+      if let pt = screenPoint {
+        var f = window.frame
+        f.origin.x = min(max(pt.x - f.width * 0.5, visible.minX), visible.maxX - f.width)
+        f.origin.y = min(max(pt.y - f.height + 14, visible.minY), visible.maxY - f.height)
+        window.setFrameOrigin(f.origin)
+      } else {
+        window.center()
+        let topLeft = nextFloatingTopLeft ?? NSPoint(x: window.frame.minX, y: window.frame.maxY)
+        nextFloatingTopLeft = window.cascadeTopLeft(from: topLeft)
+      }
     }
     return destination
   }

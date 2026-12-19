@@ -43,7 +43,7 @@ enum ClipboardInput: Sendable {
   }
   func read() throws -> ClipboardInput {
     if let data = pasteboard.data(forType: Self.nativeType) { return .native(data) }
-    for type in [NSPasteboard.PasteboardType.tiff, .png] {
+    for type in [NSPasteboard.PasteboardType.png, .tiff] {
       if let data = pasteboard.data(forType: type) { return .image(data) }
     }
     throw CraftError.invalid("The clipboard does not contain an image.")
@@ -76,10 +76,11 @@ extension EditorStore {
     let ids = clipboardLayerIDs
     guard !ids.isEmpty else { return false }
     if document.selection != nil {
-      guard ids.count == 1, let active = activeLayer else { return false }
-      if case .adjustment = active.content { return false }
       if cut {
-        guard case .raster = active.content, !document.isImageLocked(active.id) else { return false }
+        guard ids.count == 1, let active = activeLayer, case .raster = active.content,
+          !document.isImageLocked(active.id) else { return false }
+      } else {
+        return !document.layers.isEmpty
       }
     }
     if cut, document.restrictedMode != nil, let id = document.activeLayerID { return !document.isImageLocked(id) }
@@ -102,17 +103,36 @@ extension EditorStore {
     return true
   }
   func copyImage(merged: Bool = false, cut: Bool = false) {
+    // If a selection/geometry task is finishing (e.g. rapid drag-then-Cmd+C), wait for it instead of silently dropping Copy.
+    if geometryBusy, let inflight = geometryTask, !cut {
+      pendingCopyTask = Task { [weak self] in
+        await inflight.value
+        guard let self, !Task.isCancelled else { return }
+        self.copyImage(merged: merged, cut: false)
+      }
+      return
+    }
     guard canCopy(merged: merged, cut: cut) else { return }
     if let target=clipboardPlaneTarget{copyClipboardPlane(target,cut:cut);return}
     let original = document
     let ids = clipboardLayerIDs
+    // When copying a selection with multiple layers, a group, or an adjustment layer selected,
+    // gracefully sample the merged visible pixels inside the selection instead of failing.
+    let effectiveMerged: Bool = {
+      if merged || cut { return merged }
+      guard original.selection != nil else { return false }
+      guard ids.count == 1, let active = activeLayer else { return true }
+      if case .adjustment = active.content { return true }
+      if active.isGroup { return true }
+      return false
+    }()
     let background = Pixel(backgroundColor.r, backgroundColor.g, backgroundColor.b, 1)
     let clipboardRevision = clipboard.changeCount
     geometryBusy = true
-    status = cut ? "Cut" : merged ? "Copy Merged" : "Copy"
-    geometryTask = Task { [weak self] in
+    status = cut ? "Cut" : effectiveMerged ? "Copy Merged" : "Copy"
+    let task = Task { [weak self] in
       let worker = Task.detached(priority: .userInitiated) {
-        let content = try ClipboardRenderer.copy(original, layerIDs: ids, merged: merged)
+        let content = try ClipboardRenderer.copy(original, layerIDs: ids, merged: effectiveMerged)
         let prepared = try cut ? PreparedEdit(command: .cut(Array(ids), background: background), document: original) : nil
         return try (ClipboardRepresentations(content), prepared)
       }
@@ -131,13 +151,16 @@ extension EditorStore {
           self.selectedLayerIDs = Set(self.document.activeLayerID.map { [$0] } ?? [])
           if self.document != original { self.onChange?(.changeDone) }
           else if self.session.actionRecording != nil { self.session.recordActionOperation(ActionOperation(recording: .cut(Array(ids), background: background), in: original), name: "Cut"); self.actionRevision += 1 }
-        } else { self.recordClipboardCopy(ids: ids, merged: merged) }
+        } else { self.recordClipboardCopy(ids: ids, merged: effectiveMerged) }
       } catch is CancellationError { self?.status = "Operation cancelled" } catch {
         self?.error = error.localizedDescription
       }
       self?.geometryBusy = false
+      self?.pendingCopyTask = nil
       if cut { self?.render() }
     }
+    geometryTask = task
+    pendingCopyTask = task
   }
   func pasteImage(_ placement: PastePlacement = .centered) {
     guard canPaste(placement) else { return }
@@ -201,22 +224,22 @@ extension AppDelegate {
   @objc func pasteInto() { store?.pasteImage(.into) }
   @objc func pasteOutside() { store?.pasteImage(.outside) }
   @objc func newFromClipboard() {
-    do {
-      let input = try SystemClipboard.shared.read()
-      let name = controller.nextUntitledName
-      Task {
-        do {
-          var model = try await Task.detached(priority: .userInitiated) {
-            try input.decoded().newDocument(name: name)
-          }.value
-          model.name = controller.nextUntitledName
-          let doc = CraftNSDocument(model: model)
-          controller.addDocument(doc)
-          doc.makeWindowControllers()
-          doc.showWindows()
-          doc.updateChangeCount(.changeDone)
-        } catch { NSApp.presentError(error) }
-      }
-    } catch { NSApp.presentError(error) }
+    let pendingCopy = store?.pendingCopyTask
+    Task { @MainActor in
+      if let pendingCopy { await pendingCopy.value }
+      do {
+        let input = try SystemClipboard.shared.read()
+        let name = controller.nextUntitledName
+        var model = try await Task.detached(priority: .userInitiated) {
+          try input.decoded().newDocument(name: name)
+        }.value
+        model.name = controller.nextUntitledName
+        let doc = CraftNSDocument(model: model)
+        controller.addDocument(doc)
+        doc.makeWindowControllers()
+        doc.showWindows()
+        doc.updateChangeCount(.changeDone)
+      } catch { NSApp.presentError(error) }
+    }
   }
 }

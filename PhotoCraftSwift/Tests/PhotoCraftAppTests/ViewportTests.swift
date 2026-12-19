@@ -261,13 +261,24 @@ final class ViewportTests: XCTestCase {
     let store = try fixture()
     store.updateViewport(size: CGSize(width: 800, height: 600), backingScale: 2)
     store.setZoom(1)
+    // When document fits completely inside the viewport, scrollbars are disabled and pan stays centered.
+    let fitMetrics = store.viewport.scrollMetrics(vertical: false)
+    XCTAssertFalse(fitMetrics.canScroll)
+    XCTAssertEqual(fitMetrics.maxPan, 0)
+    XCTAssertEqual(fitMetrics.knobProportion, 1)
+
+    // Zoom in so content (100 * 32 / 2 = 1600 pt) exceeds viewport (800 pt).
+    store.setZoom(32)
+    let zoomMetrics = store.viewport.scrollMetrics(vertical: false)
+    XCTAssertTrue(zoomMetrics.canScroll)
+    XCTAssertEqual(zoomMetrics.scrollableSpan, 1696, accuracy: 0.01)
+    XCTAssertEqual(zoomMetrics.maxPan, 448, accuracy: 0.01)
     var allowed = false
     var calls = 0
     let parent = CanvasScroller(store: store, vertical: false) {
       calls += 1
       return allowed
     }
-    XCTAssertEqual(parent.range, 850)
     let coordinator = CanvasScroller.Coordinator(parent)
     let scroller = NSScroller()
     scroller.doubleValue = 0
@@ -275,7 +286,7 @@ final class ViewportTests: XCTestCase {
     XCTAssertEqual(store.pan, .zero)
     allowed = true
     coordinator.changed(scroller)
-    XCTAssertEqual(store.pan.width, 425)
+    XCTAssertEqual(store.pan.width, zoomMetrics.maxPan, accuracy: 0.01)
     XCTAssertEqual(calls, 2)
     XCTAssertTrue(store.session.undoStack.isEmpty)
   }
@@ -284,7 +295,9 @@ final class ViewportTests: XCTestCase {
     let store = try fixture()
     let canvas = CraftCanvas(store: store)
     canvas.frame = CGRect(x: 0, y: 0, width: 800, height: 600)
-    store.setZoom(1)
+    store.updateViewport(size: CGSize(width: 800, height: 600), backingScale: 1)
+    // Zoom in so the 100x80 fixture exceeds the 800x600 viewport on both axes.
+    store.setZoom(16)
     var allowed = false
     var calls = 0
     canvas.activateDocument = {

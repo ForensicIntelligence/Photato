@@ -528,6 +528,7 @@ struct CanvasRenderRequest: Sendable {
   var animationExportWorker: Task<Data, Error>?
   var geometryBusy = false
   var geometryTask: Task<Void, Never>?
+  var pendingCopyTask: Task<Void, Never>?
   var paintPalette: PaintPalette
   var backgroundColor: Pixel {
     get { activePaintColorPair.background }
@@ -657,7 +658,16 @@ struct CanvasRenderRequest: Sendable {
   }
   var zoom: Double = 0  // Zero requests the initial fit, resolved by the first canvas layout.
   var pan = CGSize.zero {
-    didSet { if pan != oldValue, document.width * document.height > Surface.maximumDensePixels { render() } }
+    didSet {
+      if viewportSize.width > 1 && viewportSize.height > 1 {
+        let clamped = viewport.clampedPan(pan)
+        if abs(clamped.width - pan.width) > 0.01 || abs(clamped.height - pan.height) > 0.01 {
+          pan = clamped
+          return
+        }
+      }
+      if pan != oldValue, document.width * document.height > Surface.maximumDensePixels { render() }
+    }
   }
   var revision = 0
   // Rendering requests and API staleness advance before pixels are ready. The

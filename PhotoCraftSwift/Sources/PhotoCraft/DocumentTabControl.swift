@@ -29,6 +29,7 @@ struct DocumentTabControl: NSViewRepresentable {
     }
     button.canFloatTab = { !workspace.floating && workspace.owner?.canChangeDocument == true }
     button.floatTab = { workspace.owner?.float(document) }
+    button.floatTabAt = { point in workspace.owner?.float(document, atScreenPoint: point) }
     button.floatAllTabs = { workspace.owner?.floatAll() }
     button.consolidateTabs = { workspace.owner?.consolidate() }
     button.canConsolidate = { workspace.owner?.canChangeDocument == true }
@@ -65,6 +66,7 @@ struct DocumentTabControl: NSViewRepresentable {
   var copyArtwork: (CanvasArtworkDrag) -> Bool = { _ in false }
   var canFloatTab: () -> Bool = { false }
   var floatTab: () -> Void = {}
+  var floatTabAt: (NSPoint) -> Void = { _ in }
   var floatAllTabs: () -> Void = {}
   var canConsolidate: () -> Bool = { false }
   var consolidateTabs: () -> Void = {}
@@ -171,6 +173,31 @@ struct DocumentTabControl: NSViewRepresentable {
     -> NSDragOperation
   { context == .withinApplication ? .move : [] }
   func ignoreModifierKeys(for session: NSDraggingSession) -> Bool { true }
+
+  private func isScreenPointInTabBar(_ screenPoint: NSPoint) -> Bool {
+    guard let win = window else { return false }
+    let selfInWin = convert(bounds, to: nil)
+    let selfOnScreen = win.convertToScreen(selfInWin)
+    let tabBand = NSRect(
+      x: win.frame.minX,
+      y: selfOnScreen.minY - 22,
+      width: win.frame.width,
+      height: selfOnScreen.height + 44
+    )
+    return tabBand.contains(screenPoint)
+  }
+
+  func draggingSession(_ session: NSDraggingSession, movedTo screenPoint: NSPoint) {
+    session.animatesToStartingPositionsOnCancelOrFail = isScreenPointInTabBar(screenPoint)
+  }
+
+  func draggingSession(
+    _ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation
+  ) {
+    if operation.isEmpty, canFloatTab(), !isScreenPointInTabBar(screenPoint) {
+      floatTabAt(screenPoint)
+    }
+  }
 
   func payload(from pasteboard: NSPasteboard) -> String? {
     guard let id = pasteboard.string(forType: Self.pasteboardType), acceptsTab(id) else {

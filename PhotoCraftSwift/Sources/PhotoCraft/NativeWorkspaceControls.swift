@@ -78,36 +78,38 @@ struct CanvasScroller: NSViewRepresentable {
     view.setAccessibilityLabel(vertical ? "Canvas vertical scroll" : "Canvas horizontal scroll")
     return view
   }
-  var range: Double {
-    let size = vertical ? store.viewportSize.height : store.viewportSize.width
-    let dimension = vertical ? store.document.height : store.document.width
-    return max(1, Double(dimension) * store.viewport.scale + size)
-  }
   func updateNSView(_ view: NSScroller, context: Context) {
     context.coordinator.parent = self
-    let position = vertical ? store.pan.height : store.pan.width
-    view.doubleValue = min(1, max(0, 0.5 - position / range))
-    view.knobProportion = min(
-      1, max(0.05, (vertical ? store.viewportSize.height : store.viewportSize.width) / range))
+    let metrics = store.viewport.scrollMetrics(vertical: vertical)
+    view.isEnabled = metrics.canScroll
+    view.knobProportion = metrics.knobProportion
+    view.doubleValue = metrics.fraction
   }
   @MainActor final class Coordinator: NSObject {
     var parent: CanvasScroller
     init(_ parent: CanvasScroller) { self.parent = parent }
     @objc func changed(_ sender: NSScroller) {
       guard parent.activateDocument() else { return }
+      let metrics = parent.store.viewport.scrollMetrics(vertical: parent.vertical)
+      guard metrics.canScroll, metrics.maxPan > 0.001 else {
+        if parent.vertical { parent.store.pan.height = 0 } else { parent.store.pan.width = 0 }
+        return
+      }
+      let vpDim = parent.vertical ? parent.store.viewportSize.height : parent.store.viewportSize.width
       let old = parent.vertical ? parent.store.pan.height : parent.store.pan.width
       let position: Double
       switch sender.hitPart {
-      case .decrementPage: position = old + parent.range * 0.15
-      case .incrementPage: position = old - parent.range * 0.15
-      case .decrementLine: position = old + 20
-      case .incrementLine: position = old - 20
-      default: position = (0.5 - sender.doubleValue) * parent.range
+      case .decrementPage: position = old + vpDim * 0.85
+      case .incrementPage: position = old - vpDim * 0.85
+      case .decrementLine: position = old + 40
+      case .incrementLine: position = old - 40
+      default: position = (0.5 - sender.doubleValue) * (2.0 * metrics.maxPan)
       }
+      let clamped = min(metrics.maxPan, max(-metrics.maxPan, position))
       if parent.vertical {
-        parent.store.pan.height = position
+        parent.store.pan.height = clamped
       } else {
-        parent.store.pan.width = position
+        parent.store.pan.width = clamped
       }
     }
   }

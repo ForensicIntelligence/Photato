@@ -106,8 +106,16 @@ struct WorkspaceView: View {
       if store.brushGesture == nil && store.cloneDraft == nil && store.rendering {
         ProgressView().controlSize(.mini).padding(.trailing, 8)
       }
-    }.frame(height: 29).background(StudioTheme.tab)
-      .overlay(alignment: .bottom) { Rectangle().fill(StudioTheme.line).frame(height: 1) }
+    }.frame(height: 29).background(
+      workspace?.dockDropHighlighted == true ? StudioTheme.accent.opacity(0.22) : StudioTheme.tab
+    )
+    .overlay {
+      if workspace?.dockDropHighlighted == true {
+        RoundedRectangle(cornerRadius: 2)
+          .stroke(StudioTheme.accent, lineWidth: 2.5)
+      }
+    }
+    .overlay(alignment: .bottom) { Rectangle().fill(StudioTheme.line).frame(height: 1) }
   }
   func documentTab(store tab: EditorStore, document: CraftNSDocument?) -> some View {
     // Each ForEach child must observe save-state changes, even when its model is unchanged.
