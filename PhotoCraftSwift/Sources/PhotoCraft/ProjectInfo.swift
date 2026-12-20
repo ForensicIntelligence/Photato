@@ -389,8 +389,13 @@ private struct PhotatoScrollingCredits: View {
     }
     .task {
       while !Task.isCancelled {
-        try? await Task.sleep(for: .milliseconds(33))
-        if !isHovering {
+        do {
+          try await Task.sleep(for: .milliseconds(33))
+        } catch {
+          return
+        }
+        guard !Task.isCancelled else { return }
+        if !isHovering, NSApp.isActive, singlePassHeight > 0 {
           scrollOffset += 0.42
           if scrollOffset >= singlePassHeight {
             scrollOffset -= singlePassHeight

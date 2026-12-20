@@ -180,7 +180,8 @@ final class DirectoryPublicationWorkflowTests: XCTestCase {
   }
   @MainActor func testRecoveryPublicationFailureIsScopedToOneSnapshotAndConsumedOnce() throws {
     let state = RecoveryWriteState(), model = try EditableLifecycleModel.make(width: 4, height: 3)
-    let id = state.begin(model, context: nil, encoder: NativeRecoveryWriting.write)
+    let id = try XCTUnwrap(state.begin(model, context: nil, encoder: NativeRecoveryWriting.write))
+    XCTAssertNil(state.begin(model, context: nil, encoder: NativeRecoveryWriting.write))
     let other = UUID(), failure = AtomicFileWriter.PublicationFailure(posixCode: EIO)
     state.recordPublicationFailure(failure, for: other)
     XCTAssertNil(state.takePublicationFailure(for: id))
@@ -190,14 +191,14 @@ final class DirectoryPublicationWorkflowTests: XCTestCase {
     XCTAssertNil(state.takePublicationFailure(for: other))
     XCTAssertEqual(state.takePublicationFailure(for: id)?.posixCode, EIO)
     XCTAssertNil(state.takePublicationFailure(for: id))
-    let next = state.begin(model, context: nil, encoder: NativeRecoveryWriting.write)
+    let next = try XCTUnwrap(state.begin(model, context: nil, encoder: NativeRecoveryWriting.write))
     state.recordPublicationFailure(failure, for: id)
     state.finish(next)
     XCTAssertNil(state.takePublicationFailure(for: next))
-    let third = state.begin(model, context: nil, encoder: NativeRecoveryWriting.write)
+    let third = try XCTUnwrap(state.begin(model, context: nil, encoder: NativeRecoveryWriting.write))
     state.recordPublicationFailure(failure, for: third)
     state.finish(third)
-    let fourth = state.begin(model, context: nil, encoder: NativeRecoveryWriting.write)
+    let fourth = try XCTUnwrap(state.begin(model, context: nil, encoder: NativeRecoveryWriting.write))
     XCTAssertNil(state.takePublicationFailure(for: third))
     state.finish(fourth)
   }

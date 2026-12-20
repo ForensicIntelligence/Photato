@@ -12,6 +12,7 @@ import SwiftUI
   private var monitor:Any?
   private var observers:[NSObjectProtocol]=[]
   private var timer:Timer?
+  isolated deinit { cancel() }
   func press(_ button:ChannelEyeButton,event:NSEvent) {
     cancel()
     guard button.isEnabled,let store=button.store,let window=button.window,

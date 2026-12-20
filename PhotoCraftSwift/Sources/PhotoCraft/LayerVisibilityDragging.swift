@@ -73,6 +73,8 @@ extension EditorStore {
   private var observers: [NSObjectProtocol] = []
   private var timer: Timer?
 
+  isolated deinit { cancel() }
+
   func press(_ button: LayerEyeButton, event: NSEvent) {
     cancel()
     guard button.isEnabled, let store = button.store, let window = button.window,

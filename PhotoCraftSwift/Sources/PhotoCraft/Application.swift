@@ -870,11 +870,21 @@ import SwiftUI
       }, completionHandler: {
         Task { @MainActor in
           window.orderOut(nil)
+          window.contentViewController = nil
         }
       })
     } else {
       window.orderOut(nil)
+      window.contentViewController = nil
     }
+  }
+
+  private func closeAboutWindow() {
+    guard let controller = projectInfoWindow else { return }
+    projectInfoWindow = nil
+    controller.window?.orderOut(nil)
+    controller.window?.contentViewController = nil
+    controller.close()
   }
 
   @objc func about() {
@@ -882,13 +892,13 @@ import SwiftUI
     if projectInfoWindow == nil {
       let host = NSHostingController(
         rootView: ProjectInfoView(links: projectLinks, updates: updates) { [weak self] in
-          self?.projectInfoWindow?.close()
+          self?.closeAboutWindow()
         }
       )
       let window = PhotatoSplashCardWindow(contentViewController: host, level: .floating)
       window.title = "About Photato"
       window.dismissOnResignKey = true
-      window.onDismiss = { [weak self] in self?.projectInfoWindow?.close() }
+      window.onDismiss = { [weak self] in self?.closeAboutWindow() }
       window.layoutIfNeeded()
       window.center()
       projectInfoWindow = NSWindowController(window: window)

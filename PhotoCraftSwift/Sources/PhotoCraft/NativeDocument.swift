@@ -137,8 +137,13 @@ import SwiftUI
     ownerController?.documentWindows.group(for: self)?.updateDocumentPresentation()
   }
   var photatoWindowTitle: String { "Photato - " + (displayName ?? store.document.name) }
-  override var displayName: String! {
-    didSet { ownerController?.documentWindows.group(for: self)?.updateDocumentPresentation() }
+  override nonisolated var displayName: String! {
+    didSet {
+      Task { @MainActor [weak self] in
+        guard let self else { return }
+        self.ownerController?.documentWindows.group(for: self)?.updateDocumentPresentation()
+      }
+    }
   }
   override var fileURL: URL? {
     didSet {
@@ -190,7 +195,7 @@ import SwiftUI
       try super.write(to: url, ofType: typeName)
     }
   }
-  override func canAsynchronouslyWrite(
+  override nonisolated func canAsynchronouslyWrite(
     to url: URL, ofType typeName: String, for saveOperation: NSDocument.SaveOperationType
   ) -> Bool {
     typeName == Self.nativeType && NativeRecoveryWriting.isRecovery(saveOperation)
@@ -217,9 +222,9 @@ import SwiftUI
       throw failure
     }
   }
-  override class var readableTypes: [String] { DocumentIO.readableTypes }
-  override class var writableTypes: [String] { DocumentIO.Format.allCases.map(\.typeIdentifier) }
-  override class func isNativeType(_ type: String) -> Bool {
+  override nonisolated class var readableTypes: [String] { DocumentIO.readableTypes }
+  override nonisolated class var writableTypes: [String] { DocumentIO.Format.allCases.map(\.typeIdentifier) }
+  override nonisolated class func isNativeType(_ type: String) -> Bool {
     DocumentIO.Format(typeIdentifier: type) != nil
   }
   override nonisolated var autosavingFileType: String? { Self.nativeType }
@@ -295,7 +300,9 @@ import SwiftUI
         completionHandler(CocoaError(.userCancelled))
         return
       }
-      guard ownerController?.recoveryIndex.isBusy != true, closeWorkflowID == nil, !recoveryWriteBusy, !fileOperationBusy || recoverySnapshotRequested else {
+      guard ownerController?.recoveryIndex.isBusy != true, closeWorkflowID == nil,
+        !recoveryWriteBusy, !recoveryWrites.isBusy, !fileOperationBusy || recoverySnapshotRequested
+      else {
         completionHandler(CocoaError(.userCancelled))
         return
       }
@@ -315,8 +322,13 @@ import SwiftUI
         completionHandler(error)
         return
       }
-      let recoveryID = recoveryWrites.begin(printSnapshot, context: context,
+      guard let recoveryID = recoveryWrites.begin(printSnapshot, context: context,
         encoder: recoveryEncoder ?? NativeRecoveryWriting.write)
+      else {
+        try? ownerController?.recoveryIndex.remove([snapshotContext.snapshotID])
+        completionHandler(CocoaError(.userCancelled))
+        return
+      }
       activeRecoveryGeneration = recoveryContentGeneration
       recoveryWriteBusy = true
       super.save(
@@ -837,8 +849,8 @@ import SwiftUI
       panel.begin(completionHandler: finish)
     }
   }
-  override func documentClass(forType typeName: String) -> AnyClass? { CraftNSDocument.self }
-  override var defaultType: String? { CraftNSDocument.nativeType }
+  override nonisolated func documentClass(forType typeName: String) -> AnyClass? { CraftNSDocument.self }
+  override nonisolated var defaultType: String? { CraftNSDocument.nativeType }
   func showDemo() throws {
     let doc = CraftNSDocument(model: try DemoDocument.make())
     doc.fileType = CraftNSDocument.nativeType

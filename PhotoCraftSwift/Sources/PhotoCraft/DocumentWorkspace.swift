@@ -119,6 +119,12 @@ enum DocumentScreenMode: Int, CaseIterable {
   private var windowedPresentation: WindowedPresentation?
   private var dockMouseUpMonitor: Any?
 
+  isolated deinit {
+    if let monitor = dockMouseUpMonitor {
+      NSEvent.removeMonitor(monitor)
+    }
+  }
+
   func clearDockMonitor() {
     if let monitor = dockMouseUpMonitor {
       NSEvent.removeMonitor(monitor)

@@ -334,11 +334,13 @@ struct CanvasHost: NSViewRepresentable {
     canvasFrameObservation = window.map { _ in
       store.canvasFramePublished.sink { [weak self] in
         // Publication takes place on the main actor after the complete frame is installed.
-        MainActor.assumeIsolated {
+        let apply: @MainActor () -> Void = {
           guard let self else { return }
           self.needsDisplay = true
           self.store.canvasFrameTrace?.invalidated()
         }
+        if Thread.isMainThread { MainActor.assumeIsolated(apply) }
+        else { Task { @MainActor in apply() } }
       }
     }
   }
@@ -353,7 +355,7 @@ struct CanvasHost: NSViewRepresentable {
       NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)
         .sink { [weak self, weak target] note in
           guard let target, note.object as? NSWindow === target else { return }
-          MainActor.assumeIsolated {
+          let cancelTransient: @MainActor () -> Void = {
             self?.brushNumberPrefix = nil
             self?.temporaryClearKey = nil
             self?.store.cancelPathMarquee()
@@ -361,6 +363,8 @@ struct CanvasHost: NSViewRepresentable {
             self?.airbrushTimer?.invalidate(); self?.airbrushTimer = nil
             if self?.store.transformDraft?.movingPixels == true || self?.store.transformDraft?.pixelMask == true || self?.store.transformDraft?.channelTarget != nil || self?.store.transformDraft?.collectionLayerIDs != nil{self?.store.cancelTransform()}; self?.store.guideGesture=nil; self?.store.cancelMagneticLasso(); self?.store.cancelBrush(); self?.store.cancelClone()
           }
+          if Thread.isMainThread { MainActor.assumeIsolated(cancelTransient) }
+          else { Task { @MainActor in cancelTransient() } }
         }
     }
     WorkspaceLayoutDiagnostics.log("canvas.attached", ["hasWindow": window != nil])

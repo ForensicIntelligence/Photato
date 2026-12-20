@@ -25,10 +25,14 @@ final class RecoveryWriteState: @unchecked Sendable {
   private var snapshot: Snapshot?
   private var publicationFailure: (UUID, AtomicFileWriter.PublicationFailure)?
 
-  func begin(_ document: CraftDocument, context: Data?, encoder: @escaping RecoveryEncoder) -> UUID {
+  var isBusy: Bool {
+    lock.withLock { snapshot != nil }
+  }
+
+  func begin(_ document: CraftDocument, context: Data?, encoder: @escaping RecoveryEncoder) -> UUID? {
     lock.lock()
     defer { lock.unlock() }
-    precondition(snapshot == nil)
+    guard snapshot == nil else { return nil }
     publicationFailure = nil
     let id = UUID()
     snapshot = Snapshot(id: id, document: document, encode: encoder, context: context)
