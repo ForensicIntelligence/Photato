@@ -47,8 +47,16 @@ enum PhotatoSplashAssets {
   static let cardWidth: CGFloat = 712
 
   static func loadSplashArtwork() -> NSImage? {
+    loadNamedArtwork("PhotatoSplashArtwork")
+  }
+
+  static func loadTourArtwork() -> NSImage? {
+    loadNamedArtwork("PhotatoTourArtwork") ?? loadSplashArtwork()
+  }
+
+  private static func loadNamedArtwork(_ baseName: String) -> NSImage? {
     for ext in ["jpg", "png"] {
-      if let url = Bundle.main.url(forResource: "PhotatoSplashArtwork", withExtension: ext),
+      if let url = Bundle.main.url(forResource: baseName, withExtension: ext),
         let img = NSImage(contentsOf: url)
       {
         return img
@@ -61,7 +69,7 @@ enum PhotatoSplashAssets {
       .deletingLastPathComponent()  // Sources
       .deletingLastPathComponent()  // PhotoCraftSwift
     for ext in ["jpg", "png"] {
-      let devAsset = packageRoot.appendingPathComponent("Assets/PhotatoSplashArtwork.\(ext)")
+      let devAsset = packageRoot.appendingPathComponent("Assets/\(baseName).\(ext)")
       if let img = NSImage(contentsOf: devAsset) {
         return img
       }

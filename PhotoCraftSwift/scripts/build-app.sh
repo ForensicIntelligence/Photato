@@ -16,6 +16,7 @@ cp LICENSE-MIT LICENSE-APACHE LICENSE-psd-tools NOTICE ATTRIBUTION.md Vendor/Loc
 cp scripts/ProjectLinks.json "$app/Contents/Resources/ProjectLinks.json"
 cp scripts/PrivacyInfo.xcprivacy "$app/Contents/Resources/PrivacyInfo.xcprivacy"
 cp Assets/PhotatoSplashArtwork.jpg "$app/Contents/Resources/PhotatoSplashArtwork.jpg"
+cp Assets/PhotatoTourArtwork.jpg "$app/Contents/Resources/PhotatoTourArtwork.jpg"
 ./scripts/copy-people-model.sh "$PWD" "$app/Contents/Resources"
 ./scripts/copy-sky-model.sh "$PWD" "$app/Contents/Resources"
 ./scripts/copy-landscape-model.sh "$PWD" "$app/Contents/Resources"
@@ -33,7 +34,7 @@ for size in 16 32 128 256 512; do
   fi
 done
 iconutil --convert icns --output "$app/Contents/Resources/Photato.icns" "$iconset"
-xattr -cr "$app"
+find "$app" -exec xattr -c {} + 2>/dev/null || true
 codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict "$app"
 ditto -c -k --noextattr --norsrc --keepParent "$app" "$PWD/build/Photato.zip"
@@ -42,7 +43,7 @@ ditto --noextattr --norsrc "$app" "$PWD/build/Photato.app"
 # Keep the clean staged ZIP and bound retries; never report an unverified local app.
 verified=false
 for attempt in 1 2 3; do
-  xattr -cr "$PWD/build/Photato.app"
+  find "$PWD/build/Photato.app" -exec xattr -c {} + 2>/dev/null || true
   if codesign --verify --deep --strict "$PWD/build/Photato.app"; then
     verified=true
     break

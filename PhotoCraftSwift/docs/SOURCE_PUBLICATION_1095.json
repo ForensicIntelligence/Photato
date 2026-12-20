@@ -40,11 +40,11 @@
   "preview": {
     "build": 1095,
     "version": "0.8.1",
-    "binaryBytes": 145330592,
-    "binarySHA256": "c0277539cd5acb6ce3fe329f3ba738098cdcbacde0d91b93a33cfad07aaca328",
+    "binaryBytes": 145545024,
+    "binarySHA256": "967ab9c662fa0cae185a03f9692d8038ab4daaa82b215a9c87027ee4fda955a2",
     "archive": "Photato-universal.zip",
-    "archiveBytes": 88630919,
-    "archiveSHA256": "aae1fe2dd53d3fd3ff1007e9044d4de942d79b81a4d1ed972fce603f26809ad2",
+    "archiveBytes": 88970493,
+    "archiveSHA256": "c1438daeb7151b2b65523d88944fc4c7c6b11c3ac9ed7b3bfc4489b79297ffd8",
     "verifiedArchitectures": [
       "arm64",
       "x86_64"

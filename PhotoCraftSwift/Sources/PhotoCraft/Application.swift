@@ -154,6 +154,10 @@ import SwiftUI
       dismissLaunchSplash(animated: false)
       about()
     }
+    if CommandLine.arguments.contains("--show-tour") {
+      dismissLaunchSplash(animated: false)
+      showWelcomeTour()
+    }
     Task { [weak self] in self?.showWelcomeTourIfNeeded() }
   }
   func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
