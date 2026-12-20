@@ -913,9 +913,10 @@ import UniformTypeIdentifiers
   }
 
   @objc func showWhatsNewDialog() {
-    let version = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1034"
+    let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.8.1"
+    let version = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1095"
     let alert = NSAlert()
-    alert.messageText = "What's New in Photato (Build \(version))"
+    alert.messageText = "What's New in Photato v\(short) (Build \(version))"
     alert.informativeText = """
     • Complete 65 / 65 interactive toolbar tools (Perspective Crop, Slice, Color Sampler, Ruler, Count, History Brush, Art History Brush, Type Mask, Rotate View).
     • Complete 657 / 657 command parity catalog + 719 / 732 live desktop menu items.
