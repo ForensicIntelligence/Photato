@@ -12,14 +12,14 @@ Photato is a native Swift image editor for macOS 14 and later, version-unified a
 
 | Area | Photato `v0.8.1` (Swift + Metal) | Russet `v0.8.1` (Pure Rust + wgpu) |
 |---|---|---|
-| **Live PS `27.2.0` 417-Capture Corpus (Waves 1–13)** | **411 / 417 (`98.6%` raw) · 411 / 415 (`99.0%` deterministic)** | Mirrors all calibrated Photato kernels identically |
-| **Literal Bit-Exact (`MAXERR = 0`) / `<= 1` LSB** | **374 / 417 bit-exact (`89.7%`) · 412 / 417 `<= 1` (`98.8%`)** | **130 / 130 automated live PS PSD oracles (`113 / 130` bit-exact)** |
-| **Waves 10–13 Consecutive Passing** | **144 / 144 (`100.0%`, `141 / 144` bit-exact)** | **83 / 83 cross-engine parity (`100% <= 2 LSB`, `78 / 83` `MAXERR 0`)** |
+| **Live PS `27.2.0` Automated PSD Oracles (Waves 1-13)** | **411 / 417 (`98.6%` raw) · 411 / 415 (`99.0%` deterministic)** | **420 / 420 (`100.0%`) unique live PS PSDs passing** (`1.14 s`) |
+| **Literal Bit-Exact (`MAXERR = 0`) / `<= 1` LSB** | **374 / 417 bit-exact (`89.7%`) · 412 / 417 `<= 1` (`98.8%`)** | **373 / 420 bit-exact (`88.8%`) · 414 / 420 `<= 1` (`98.6%`)** |
+| **Waves 10-13 Consecutive Passing** | **144 / 144 (`100.0%`, `141 / 144` bit-exact)** | **144 / 144 (`100.0%`, `139 / 144` bit-exact)** |
 | **Radial Blur `Zoom` (vs PS `Good` Mean) & Smart Blur** | **`98.76% <= 1`** (`MaxErr 2.24`) · **`94.78% <= 1`** (`MAE 0.337`) | Identical `[0, w-2]` bilinear & Perona-Malik Neumann kernels |
 | **Tools / Desktop Menus / Commands** | **65 / 65** tools · **718 / 718** non-cloud menus · **657 / 657** catalog | **65 / 65** tools · **718 / 718** non-cloud menus · **732 / 732** dispatched |
 | **Actions (`.atn`), Scripting & Plugins** | **11 / 11** PanosFX packs · `.jsx` · UXP · **`.8bf` + Rosetta 2 `x86_64`** | **11 / 11** PanosFX packs · `.jsx` · UXP · **`.8bf` + Rosetta 2 `x86_64`** |
 | **Core 30-Algorithm Optimization Gate** | **`20.73×` faster** (`2,245 ms -> 108.3 ms`, **`30 / 30` 0-bit exact**) | **`2.51×` faster** (`201.8 ms -> 80.4 ms`, **`30 / 30` 0-bit exact**) |
-| **Automation APIs & AI** | `/v1` + Adobe `/v2` + Web Studios + BYOK Cloud AI + BiRefNet-Lite | **369** `/v1` + Adobe `/v2` + Web Studios + BYOK Cloud AI + BiRefNet-Lite |
+| **Automation APIs & AI** | **348** `/v1` + Adobe `/v2` + Web Studios + BYOK Cloud AI + BiRefNet-Lite | **348 / 348** Photato `/v1` wire-compatible (`+ 369` aliases) + Adobe `/v2` + Web Studios + BYOK AI |
 
 **Output acceptance.** Every operation must exceed 99% exact output agreement with the same operation in Photoshop 2026. If it falls short, we rebuild it and run the comparison again. We use identical inputs, settings, colour profiles and bit depths. For raster output, all channels must match for a pixel to count, and we check both the full image and the affected area. We also record byte-for-byte file matches, including metadata and encoding. Every published source commit includes the matching Universal app. [Developer Diary](DEVELOPER_DIARY.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md)
 
