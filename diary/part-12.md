@@ -1,33 +1,5 @@
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-13.md) · [Next page](part-11.md)
 
-## December 4, 2026 · Import curved strokes without a preview
-
-Photato reconstructs the original appearance of eligible solid strokes in PhotoCraft projects with no saved preview. The shape stays editable, and Undo restores its initial appearance. The original curve and six additional shapes matched all measured words at 8, 16 and 32 bits on both architectures. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--reconstruct-missing-photocraft-stroke-previews)
-
-## December 4, 2026 · Nested Smart Object import
-
-Opening a PhotoCraft file with eight embedded Smart Object sources no longer exhausts the import worker's stack. The ninth source returns an error before a document is published. Migrated Arch warps keep their saved curvature. The reread artboard check now verifies the exported PNG itself, and all 1,920 pixels matched independently. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--nested-smart-object-import-on-cooperative-workers)
-
-## December 4, 2026 · Whole-canvas mask Feather
-
-Adding a one-pixel Feather to a grouped 300,000 × 300,000 image had left the renderer working through the whole canvas. The renderer can now keep the uniform pixels implicit and work on the affected tiles. In the test it used five stored tiles and took 8 ms on Apple Silicon and 10 ms under Rosetta. The whole and regional renders agreed. Three Photoshop references matched all 12,675 tested alpha words on both architectures. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--whole-canvas-pixel-mask-feather)
-
-## December 4, 2026 · RGB32 Stamp Down on Intel
-
-Three Photoshop files were carrying Apple Silicon preview rounding into a new Stamp Down edit on Intel. The stamp now uses the current Mac's rounding and leaves the saved preview setting in the document. All 18 stamp references matched on both architectures. The native command, Undo and Redo, authenticated API and both ActionJSON routes passed their checks. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--rgb32-stamp-down-rounding)
-
-## December 4, 2026 · RGB16 Flatten and website verification
-
-Flatten now reuses the full-resolution preview on eligible compact RGB16 raster stacks. The 1100 × 825 drop-shadow fixture took 22 ms, down from 987 ms in build 1015. All 104 selected tests passed on Apple Silicon and under Rosetta. The live site remains on build 1015. Its diary links back to the Photato page, and the site manifest now agrees with the published download and diary. [Issue 8 benchmark](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md#december-4-rgb16-timing-follow-up)
-
-## December 4, 2026 · Knockout and Blend If in clipping masks
-
-Photato now matches all 36 tested Photoshop documents with Normal Knockout and Blend If on the base or upper raster of a clipping mask. The captures cover RGB8, RGB16 and RGB32, both Knockout modes, and the Gray, Green and Blue ranges. Fifteen controls also matched, including the case where the clipped layer is hidden. The existing Blending Options and authenticated API commands share the corrected renderer. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--knockout-and-blend-if-in-clipping-masks)
-
-## December 4, 2026 · Website navigation
-
-The live diary now has a Back to Photato link. The product page opens step 1015 directly, and older entry links still work. The live site, screenshot and Universal download all correspond to the published build 1015. [Developer diary](https://forensicintelligence.ca/photato/diary.html) [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--photato-website-navigation)
-
 ## December 4, 2026 · Faster Flatten Image
 
 Flatten Image now reuses the current preview when it matches a small RGB8 document. In the two-layer shadow tests, the native command took 12 ms at 640 × 480 and 47 ms at 1100 × 825, down from 229 ms and 1.01 s in build 1015. Output pixels matched and Undo restored the layers. The RGB16 fix also preserves baked pixels in saved Photato, PSD and PSB files while restoring the original Camera Raw preview behavior. [Issue 8 and measurements](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md#8-flatten-small-shadowed-images-faster)
@@ -43,6 +15,14 @@ Photato refreshes the whole canvas when toggling a layer changes the compositing
 ## December 3, 2026 beta follow-up
 
 The local preview shows the build number in About, checks for updates, supports F for screen modes, and lets users set inches as their default. The first beta run exposed an RGB16 redraw mismatch after Flatten. The local renderer now preserves the flattened Background samples after reopening. The public diary and product page describe build 1015, and the Photato links in the diary return to the product page. [December 3 beta report](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md)
+
+## 2026-12-20 — Step 1095 — Unified Release v0.8.1 (Aligned with Russet v0.8.1), macOS 27 Adjustment Panel Sizing Fix & 3-Way Live Interactive Parity Verification
+
+Unified marketing version numbers across **Photato `v0.8.1` (Source Build `1095`)** and pure-Rust **Russet `v0.8.1`**, fixed a macOS 27 `NSPanel` sizing regression in `DocumentPreviewPanels.swift` (setting `host.preferredContentSize = size`, calling `window.setContentSize(size)` explicitly after attaching `contentViewController`, and placing floating `Hue/Saturation`, `Levels`, `Curves`, and filter preview panels cleanly over the right canvas margin), and verified simultaneous live interactive UX parity against **Adobe Photoshop 2026 (`27.2.0`)** across Brush drawing (50% stroke opacity ceiling, live circular outline), soft-edge Eraser sculpting, optical Layer Blend Modes (`Screen`, `Color Dodge`, `Overlay`, `Soft Light`), Clone Stamping with live `+` source crosshair tracking, and live-preview `Hue/Saturation` + `Levels` grading. Retains **411 / 417 (`98.6%` raw / `411 / 415 = 99.0%` deterministic; `374 / 417` literal bit-exact; `412 / 417` `<= 1` step; Waves 10–13 `144 / 144 = 100.0%`)** live PS `27.2.0` parity alongside **Radial Blur `Zoom` `98.76% <= 1`** (vs PS `Good` mean), **Smart Blur `94.78% <= 1`** (`MAE 0.337`), **65 / 65** tools, **718 / 718** non-cloud desktop menus, **11 / 11** PanosFX `.atn` packs, and **ExtendScript + UXP + Rosetta 2 `x86_64` `.8bf`** plugin support. Published signed Universal Build `1095` (`arm64` + `x86_64`, `84.25 MiB`) on `main`, `development`, and GitHub Release `v0.8.1`. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1095) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1095.md)
+
+## 2026-12-18 — Step 1094 — Photoshop 27.2 Feel Overhaul, ExtendScript/UXP/.8bf Host + Rosetta 2 x86_64 Bridge, Hybrid BiRefNet-Lite Remove Background, and Radial/Smart Blur Calibration (Mirrored with Russet v0.3.3–v0.8.0)
+
+Completed the full Photoshop `27.2.0` desktop feel, scripting/plugin ecosystem, segmentation, and remaining holdout calibration sweep across Photato (`v0.3.3`–`v0.4.4`) and mirrored every change identically into pure-Rust **Russet (`v0.3.3`–`v0.8.0`)**: shipped precision gunsight cursors, persistent Spectrum-blue active tool highlights, `Option+Click` sub-tool cycling, prompt startup splash fade-out, Photoshop 2026 Home & 4-column New Document preset screens, exact clipboard/New-from-Clipboard sizing, fast parallel file opening (`8-bit CGContext` + NEON `vImage` + parallel tiles), tab tear-off & floating window redocking, and zoom-calibrated scrollbars; added full **Photoshop ExtendScript (`.jsx`)**, **UXP (`batchPlay` + HTML `<script src>` / inline scripts + shared Photato/Russet plugin discovery)**, and native **Adobe `.8bf` FilterRecord C-ABI** plugin hosting plus an out-of-process **Rosetta 2 `x86_64` `.8bf` worker bridge (`--run-8bf-worker`)** verified `64 / 64` bit-exact on a compiled `x86_64`-only `.8bf` plugin; upgraded **Remove Background & Select Subject** to a hybrid pipeline (MIT BiRefNet-Lite CoreML + Apple Vision + Uniform Backdrop Counter Punch-Out); calibrated **negative Vibrance** (CPU & Metal), **Reduce Noise**, **Radial Blur `Draft`/`Good`/`Best`** with PS `27.2.0`'s `[0, w-2] x [0, h-2]` bilinear clamp (`Zoom` max error vs PS `Good` mean `29.28 -> 2.24`, **`98.76% <= 1`**), and **Perona-Malik Smart Blur** with `1..W-2, 1..H-2` Neumann border copy (`w5/smart_blur_r3_t25_rgb8` **`94.78% <= 1`**, MAE halved `0.688 -> 0.337`); and verified all **11 / 11 PanosFX `.atn` action packs** (`132` actions, `7,109` steps, `0` unsupported verbs). [Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1094) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1095.md)
 
 ## 2026-12-17 — Step 1093 — 0-Bit-Exact Core Algorithm Optimization Pass (20.73x Faster Across 30 Calibrated Algorithms, Mirrored with Russet v0.3.2)
 

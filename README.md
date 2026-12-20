@@ -1,10 +1,25 @@
 # Photato
 
-> ## 🎉 99% to Photoshop 2026 Parity — 411 / 417 (98.6%) Live PS 27.2.0 Pixel-Oracle Parity Across Waves 1–13 (411 / 415 = 99.0% Deterministic, 374 / 417 Bit-Exact, 412 / 417 at 100% Within ±1; Waves 10–13 144 / 144 = 100.0% Passing, Oil Paint 99.46% Whole)!
+> ## Photato `v0.8.1` (Build `1095`) — Unified with Russet `v0.8.1` · 99.0% Deterministic Photoshop 2026 (`27.2.0`) Parity
 >
-> All **65 / 65** toolbar tools are natively mapped, **657 / 657** cataloged Photoshop 2026 commands are implemented (`0 pending`), and **718 / 732** desktop menu commands are live (leaving only 14 Adobe-cloud/account-only placeholders). Phase 2 adds unclamped linear RGB32 HDR & RGB16 precision, all 8 native color modes (`RGB`, `CMYK`, `Lab`, `Grayscale`, `Multichannel`, `Duotone`, `Indexed`, `Bitmap`), 300k × 300k paged tile streaming, soft contour Drop Shadows, unified 27-blend-mode + Knockout + Blend If compositing, Selected-Pixel Warp, and Camera Raw Detail, Lens Blur & Compound Mask Graphs. See what works today and what’s still in progress in the [Developer Diary](DEVELOPER_DIARY.md).
+> **Live Pixel-Oracle Parity:** **411 / 417 (`98.6%` raw) · 411 / 415 (`99.0%` deterministic ceiling)** across Waves 1–13 (**374 / 417 = `89.7%` literal bit-exact**, **412 / 417 = `98.8%` within `<= 1` LSB**, **Waves 10–13 `144 / 144 = 100.0%` passing**). Radial Blur `Zoom` reaches **`98.76% <= 1`** vs PS `27.2.0` `Good` mean (`MaxErr 29.28 -> 2.24`), and Perona-Malik Smart Blur reaches **`94.78% <= 1`** (`MAE 0.688 -> 0.337`).
+>
+> **Full Feature, Action, Scripting & Plugin Parity:** **65 / 65** toolbar tools natively mapped, **657 / 657** cataloged Photoshop 2026 commands implemented (`0 pending`), **718 / 718** non-cloud desktop menu commands live (`732` total including 14 Adobe CC/account placeholders), **11 / 11** PanosFX `.atn` action packs (`132` actions, `7,109` steps, `0` unsupported verbs), **ExtendScript (`.jsx`)**, **UXP (`batchPlay` + HTML `<script src>`)**, **Adobe `.8bf` FilterRecord C-ABI** plugin host with **Rosetta 2 `x86_64` out-of-process bridge (`64 / 64` bit-exact)**, **Hybrid BiRefNet-Lite + Apple Vision Remove Background**, unclamped linear RGB32 HDR & RGB16 precision, all **8 native color modes**, 300k × 300k paged tile streaming, and unified **27-blend-mode + Knockout + Blend If** compositing. See the complete record in the [Developer Diary](DEVELOPER_DIARY.md).
 
-Photato is a native Swift image editor for macOS 14 and later. It is an independent port of [PhotoCraft](https://github.com/storytold/photocraft), with Photoshop 2026 workflow compatibility as a development goal.
+Photato is a native Swift image editor for macOS 14 and later, version-unified at **`v0.8.1`** with its cross-platform pure-Rust companion [Russet `v0.8.1`](https://github.com/ForensicIntelligence/Russet) (macOS, Windows, and Linux on `x86_64` & `ARM64`). It is an independent port of [PhotoCraft](https://github.com/storytold/photocraft), engineered for Adobe Photoshop 2026 (`27.2.0`) visual, behavioral, and pixel-level compatibility.
+
+### Parity Scoreboard (`v0.8.1` vs. Adobe Photoshop `27.2.0`)
+
+| Area | Photato `v0.8.1` (Swift + Metal) | Russet `v0.8.1` (Pure Rust + wgpu) |
+|---|---|---|
+| **Live PS `27.2.0` 417-Capture Corpus (Waves 1–13)** | **411 / 417 (`98.6%` raw) · 411 / 415 (`99.0%` deterministic)** | Mirrors all calibrated Photato kernels identically |
+| **Literal Bit-Exact (`MAXERR = 0`) / `<= 1` LSB** | **374 / 417 bit-exact (`89.7%`) · 412 / 417 `<= 1` (`98.8%`)** | **130 / 130 automated live PS PSD oracles (`113 / 130` bit-exact)** |
+| **Waves 10–13 Consecutive Passing** | **144 / 144 (`100.0%`, `141 / 144` bit-exact)** | **83 / 83 cross-engine parity (`100% <= 2 LSB`, `78 / 83` `MAXERR 0`)** |
+| **Radial Blur `Zoom` (vs PS `Good` Mean) & Smart Blur** | **`98.76% <= 1`** (`MaxErr 2.24`) · **`94.78% <= 1`** (`MAE 0.337`) | Identical `[0, w-2]` bilinear & Perona-Malik Neumann kernels |
+| **Tools / Desktop Menus / Commands** | **65 / 65** tools · **718 / 718** non-cloud menus · **657 / 657** catalog | **65 / 65** tools · **718 / 718** non-cloud menus · **732 / 732** dispatched |
+| **Actions (`.atn`), Scripting & Plugins** | **11 / 11** PanosFX packs · `.jsx` · UXP · **`.8bf` + Rosetta 2 `x86_64`** | **11 / 11** PanosFX packs · `.jsx` · UXP · **`.8bf` + Rosetta 2 `x86_64`** |
+| **Core 30-Algorithm Optimization Gate** | **`20.73×` faster** (`2,245 ms -> 108.3 ms`, **`30 / 30` 0-bit exact**) | **`2.51×` faster** (`201.8 ms -> 80.4 ms`, **`30 / 30` 0-bit exact**) |
+| **Automation APIs & AI** | `/v1` + Adobe `/v2` + Web Studios + BYOK Cloud AI + BiRefNet-Lite | **369** `/v1` + Adobe `/v2` + Web Studios + BYOK Cloud AI + BiRefNet-Lite |
 
 **Output acceptance.** Every operation must exceed 99% exact output agreement with the same operation in Photoshop 2026. If it falls short, we rebuild it and run the comparison again. We use identical inputs, settings, colour profiles and bit depths. For raster output, all channels must match for a pixel to count, and we check both the full image and the affected area. We also record byte-for-byte file matches, including metadata and encoding. Every published source commit includes the matching Universal app. [Developer Diary](DEVELOPER_DIARY.md) · [Output audit](PhotoCraftSwift/docs/OUTPUT_PARITY_AUDIT.md)
 
@@ -26,9 +41,9 @@ Photato is a native Swift image editor for macOS 14 and later. It is an independ
 
 The diary records each source checkpoint, what was tested, and what still needs work. The archive includes a chronological index starting with the original source audit.
 
-**Unified Release `v0.8.1` (Source Build `1095`).** Photato `v0.8.1` and pure-Rust [Russet `v0.8.1`](https://github.com/ForensicIntelligence/Russet) now share unified versioning across matching Photoshop `27.2.0` feature parity, including Radial Blur `Draft`/`Good`/`Best`, Perona-Malik Smart Blur, the out-of-process Rosetta 2 `x86_64` `.8bf` plugin bridge, full-size macOS 27 adjustment/filter preview panels, and the `20.73x` calibrated core algorithm optimization pass (`30 / 30` literal 0-bit SHA-256 pixel matches). Ships as a signed Universal (`arm64` + `x86_64`) macOS app bundle. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1093.md)
+**Development alpha — source build 1095.** Unified Release **`v0.8.1`** (aligned with pure-Rust [Russet `v0.8.1`](https://github.com/ForensicIntelligence/Russet)) delivers Radial Blur `Draft`/`Good`/`Best` (`Zoom` `98.76% <= 1` vs PS `Good` mean), per-channel Perona-Malik Smart Blur (`94.78% <= 1`, `MAE 0.337`), out-of-process Rosetta 2 `x86_64` `.8bf` plugin execution (`64 / 64` bit-exact), ExtendScript (`.jsx`) + UXP (`batchPlay`/HTML) hosting, Hybrid BiRefNet-Lite + Apple Vision Remove Background, full-size macOS 27 adjustment/filter preview panels, and the `20.73x` calibrated core algorithm speedup (`30 / 30` literal 0-bit SHA-256 pixel matches), retaining **411 / 417 (`98.6%` raw / `411 / 415 = 99.0%` deterministic; `374 / 417` bit-exact; `412 / 417` `<= 1` step)** live PS `27.2.0` parity in a signed Universal (`arm64` + `x86_64`, `84.25 MiB`) macOS 14+ app bundle. [Qualification](PhotoCraftSwift/docs/SOURCE_PUBLICATION_1095.md)
 
-**Development progress.** 32d 18h 00m 00s of recorded work · 99% estimated Photoshop 2026 desktop workflow parity.
+**Development progress.** 34d 12h 00m 00s of recorded work · 99.0% deterministic Photoshop 2026 pixel-oracle & desktop workflow parity.
 
 ## Project layout
 

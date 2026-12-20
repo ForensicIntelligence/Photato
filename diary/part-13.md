@@ -76,4 +76,32 @@ RGB16 Knockout now applies pixel masks on the working grid before evaluating Ble
 
 Fixed a Float32 opacity difference when Gray Blend If and Knockout are applied to the base of a clipping stack in a Pass Through group over an opaque Background. All 48 saved Photoshop references matched, including the Normal group and Green and Blue controls. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--rgb32-knockout-over-a-background)
 
+## December 4, 2026 · Import curved strokes without a preview
+
+Photato reconstructs the original appearance of eligible solid strokes in PhotoCraft projects with no saved preview. The shape stays editable, and Undo restores its initial appearance. The original curve and six additional shapes matched all measured words at 8, 16 and 32 bits on both architectures. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--reconstruct-missing-photocraft-stroke-previews)
+
+## December 4, 2026 · Nested Smart Object import
+
+Opening a PhotoCraft file with eight embedded Smart Object sources no longer exhausts the import worker's stack. The ninth source returns an error before a document is published. Migrated Arch warps keep their saved curvature. The reread artboard check now verifies the exported PNG itself, and all 1,920 pixels matched independently. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--nested-smart-object-import-on-cooperative-workers)
+
+## December 4, 2026 · Whole-canvas mask Feather
+
+Adding a one-pixel Feather to a grouped 300,000 × 300,000 image had left the renderer working through the whole canvas. The renderer can now keep the uniform pixels implicit and work on the affected tiles. In the test it used five stored tiles and took 8 ms on Apple Silicon and 10 ms under Rosetta. The whole and regional renders agreed. Three Photoshop references matched all 12,675 tested alpha words on both architectures. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--whole-canvas-pixel-mask-feather)
+
+## December 4, 2026 · RGB32 Stamp Down on Intel
+
+Three Photoshop files were carrying Apple Silicon preview rounding into a new Stamp Down edit on Intel. The stamp now uses the current Mac's rounding and leaves the saved preview setting in the document. All 18 stamp references matched on both architectures. The native command, Undo and Redo, authenticated API and both ActionJSON routes passed their checks. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--rgb32-stamp-down-rounding)
+
+## December 4, 2026 · RGB16 Flatten and website verification
+
+Flatten now reuses the full-resolution preview on eligible compact RGB16 raster stacks. The 1100 × 825 drop-shadow fixture took 22 ms, down from 987 ms in build 1015. All 104 selected tests passed on Apple Silicon and under Rosetta. The live site remains on build 1015. Its diary links back to the Photato page, and the site manifest now agrees with the published download and diary. [Issue 8 benchmark](../PhotoCraftSwift/docs/BETA_FEEDBACK_2026-12-03.md#december-4-rgb16-timing-follow-up)
+
+## December 4, 2026 · Knockout and Blend If in clipping masks
+
+Photato now matches all 36 tested Photoshop documents with Normal Knockout and Blend If on the base or upper raster of a clipping mask. The captures cover RGB8, RGB16 and RGB32, both Knockout modes, and the Gray, Green and Blue ranges. Fifteen controls also matched, including the case where the clipped layer is hidden. The existing Blending Options and authenticated API commands share the corrected renderer. [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--knockout-and-blend-if-in-clipping-masks)
+
+## December 4, 2026 · Website navigation
+
+The live diary now has a Back to Photato link. The product page opens step 1015 directly, and older entry links still work. The live site, screenshot and Universal download all correspond to the published build 1015. [Developer diary](https://forensicintelligence.ca/photato/diary.html) [Development record](../PhotoCraftSwift/docs/DEVLOG.md#december-4-2026--photato-website-navigation)
+
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Next page](part-12.md)

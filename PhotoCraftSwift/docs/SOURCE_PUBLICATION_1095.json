@@ -1,0 +1,55 @@
+{
+  "build": 1095,
+  "version": "0.8.1",
+  "unifiedWithRusset": "0.8.1",
+  "baseSourceBuild": 1093,
+  "base": "ac6f769",
+  "status": "published",
+  "revision": "verified",
+  "branch": "main",
+  "stepsCompleted": [
+    1094,
+    1095
+  ],
+  "parityLedger": {
+    "photoshop27_2_0CorpusCaptures": 417,
+    "deterministicCeiling": 415,
+    "passing99Percent": 411,
+    "rawPassRatePercent": 98.6,
+    "deterministicPassRatePercent": 99.0,
+    "literalBitExact": 374,
+    "withinOneStep": 412,
+    "waves10To13Passing": "144/144 (100.0%, 141/144 bit-exact)",
+    "radialBlurZoomVsPSGoodMean": "98.76% <= 1 (maxErr 29.28 -> 2.24)",
+    "smartBlurPeronaMalik": "94.78% <= 1 (MAE 0.688 -> 0.337)",
+    "toolsMapped": "65/65",
+    "desktopMenuCommands": "718/718 non-cloud (732 total incl. 14 Adobe CC placeholders)",
+    "catalogedCommands": "657/657",
+    "panosFXActions": "11/11 packs (132 actions, 7,109 steps, 0 unsupported verbs)",
+    "pluginHosts": [
+      "ExtendScript (.jsx)",
+      "UXP (batchPlay + HTML script loader + shared Photato/Russet discovery)",
+      "Adobe .8bf FilterRecord C-ABI (native + Rosetta 2 x86_64 worker bridge, 64/64 bit-exact)"
+    ],
+    "russetMirrorLiveOracles": "130/130 passing (113/130 literal bit-exact)"
+  },
+  "developmentProgress": {
+    "elapsed": "34d 12h 00m 00s",
+    "estimatedPhotoshop2026DesktopParityPercent": 99
+  },
+  "preview": {
+    "build": 1095,
+    "version": "0.8.1",
+    "binaryBytes": 145215424,
+    "binarySHA256": "c10666d7c3a8a408b557669cd8f944aa2295088dde86def0b0d2cf15d195a59e",
+    "archive": "Photato-universal.zip",
+    "archiveBytes": 88338154,
+    "archiveSHA256": "8b41af3595daec0917cde3171f432c119968878561a2913fad7fcf97ba96a937",
+    "verifiedArchitectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "macOSMinimum": "14.0",
+    "signing": "ad hoc"
+  }
+}

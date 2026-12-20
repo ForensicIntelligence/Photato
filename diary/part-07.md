@@ -1231,5 +1231,7 @@ Every numbered milestone in the source diary at this reconstruction appears belo
 | 2026-12-17 | 1091 | [Halftone Pattern Dot Live PS 27.2.0 Bit-Exact Fix (411/415 = 99.0% Deterministic) & Native Noise-Type Gradients (Mirrored with Russet v0.3.0)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1091) |
 | 2026-12-17 | 1092 | [Drag-Layer-to-Trash & Duplicate Footer Drop Targets + Full-Row Double-Click Inline Layer Rename (Mirrored with Russet v0.3.1)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1092) |
 | 2026-12-17 | 1093 | [0-Bit-Exact Core Algorithm Optimization Pass (20.73x Faster Across 30 Calibrated Algorithms, Mirrored with Russet v0.3.2)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1093) |
+| 2026-12-18 | 1094 | [Photoshop 27.2 Feel Overhaul, ExtendScript/UXP/.8bf Host + Rosetta 2 x86_64 Bridge, Hybrid BiRefNet-Lite Remove Background, and Radial/Smart Blur Calibration (Mirrored with Russet v0.3.3–v0.8.0)](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1094) |
+| 2026-12-20 | 1095 | [Unified Release v0.8.1 (Aligned with Russet v0.8.1), macOS 27 Adjustment Panel Sizing Fix & 3-Way Live Interactive Parity Verification](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1095) |
 
 [Latest entries](../DEVELOPER_DIARY.md) · [Archive index](README.md) · [Previous page](part-08.md) · [Next page](part-06.md)

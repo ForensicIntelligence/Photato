@@ -1435,11 +1435,11 @@ This is independent implementation with black-box compatibility research. Resear
 **Release policy — updated 6 November 2026:** Photato will be a free and open-source release under MIT OR Apache-2.0, without tips, donations, in-app purchases, subscriptions or paid feature unlocks. The repository is now public at the maintainer’s request; application releases remain manually approved. Earlier entries describe the former purchase experiment as history; step237 records its removal.
 
 <!-- current-status:start -->
-<!-- current-status-step:1093 -->
+<!-- current-status-step:1095 -->
 
-Build 1093 is published on `main` and `development` with **1,610 / 1,610 full `PhotoCraftCoreTests` Release tests verified** (`AlgoOptimizationBenchTests` [`+1` new], `Phase2PhotoshopOracleTests` [`31 / 31`], `GradientTests`, `RecordedGradientTests`; **0 failures, 0 skips; 6,707 total tests**) and a verified Universal (`arm64` + `x86_64`, `99.94 MiB`) preview archive. Cuts combined Release runtime across 30 calibrated algorithms from **2,245.03 ms to 108.28 ms (`20.73x` faster)** with **`30 / 30` literal 0-bit SHA-256 pixel matches**, mirrored into pure-Rust **Russet `v0.3.2`** (`201.84 ms -> 80.35 ms`, `2.51x` faster, `130 / 130` live PS `27.2.0` oracles), while retaining **411 / 417 (`98.6%` raw / `411 / 415 = 99.0%` deterministic)** live PS `27.2.0` parity.
+Unified Release **`v0.8.1` (Source Build `1095`)** is published on `main`, `development`, and GitHub Release `v0.8.1`, version-aligned with pure-Rust **Russet `v0.8.1`**, with a signed Universal (`arm64` + `x86_64`, `84.25 MiB`) macOS 14+ preview archive. Delivers **411 / 417 (`98.6%` raw / `411 / 415 = 99.0%` deterministic; `374 / 417` literal bit-exact; `412 / 417` `<= 1` step; Waves 10–13 `144 / 144 = 100.0%`)** live Photoshop `27.2.0` pixel-oracle parity, **Radial Blur `Zoom` `98.76% <= 1`** (vs PS `Good` mean), **Perona-Malik Smart Blur `94.78% <= 1`** (`MAE 0.337`), **65 / 65** tools, **718 / 718** non-cloud desktop menus, **657 / 657** cataloged commands, **11 / 11** PanosFX `.atn` action packs (`132` actions, `0` unsupported verbs), **ExtendScript (`.jsx`) + UXP (`batchPlay`/HTML) + native & Rosetta 2 `x86_64` `.8bf`** plugin hosting, **Hybrid BiRefNet-Lite Remove Background**, full-size macOS 27 adjustment/filter preview panels, and the **`20.73×`** core algorithm speedup (`30 / 30` 0-bit SHA-256 exact).
 
-[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1093) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1093.md)
+[Development record](../PhotoCraftSwift/docs/DEVLOG.md#dev-step-1095) · [Qualification](../PhotoCraftSwift/docs/SOURCE_PUBLICATION_1095.md)
 <!-- current-status:end -->
 
 ## The brief and the decisions that shaped the project
