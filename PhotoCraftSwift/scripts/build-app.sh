@@ -11,6 +11,7 @@ trap 'rm -rf "$stage_root"' EXIT
 app="$stage_root/Photato.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$PWD/build"
 lipo -create /private/tmp/photocraft-swift-build/release/Photato /private/tmp/photocraft-swift-intel/x86_64-apple-macosx/release/Photato -output "$app/Contents/MacOS/Photato"
+strip "$app/Contents/MacOS/Photato"
 cp scripts/Info.plist "$app/Contents/Info.plist"
 cp LICENSE-MIT LICENSE-APACHE LICENSE-psd-tools NOTICE ATTRIBUTION.md Vendor/LocalDiffusion-Licenses.txt "$app/Contents/Resources/"
 cp scripts/ProjectLinks.json "$app/Contents/Resources/ProjectLinks.json"
@@ -38,6 +39,11 @@ find "$app" -exec xattr -c {} + 2>/dev/null || true
 codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict "$app"
 ditto -c -k --noextattr --norsrc --keepParent "$app" "$PWD/build/Photato.zip"
+dmg_stage="$stage_root/dmg"
+mkdir -p "$dmg_stage"
+cp -R "$app" "$dmg_stage/Photato.app"
+ln -s /Applications "$dmg_stage/Applications"
+hdiutil create -volname "Photato" -srcfolder "$dmg_stage" -ov -format UDZO "$PWD/build/Photato.dmg" >/dev/null
 ditto --noextattr --norsrc "$app" "$PWD/build/Photato.app"
 # Desktop's file provider can add FinderInfo immediately after the copy or clear.
 # Keep the clean staged ZIP and bound retries; never report an unverified local app.

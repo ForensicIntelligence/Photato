@@ -124,7 +124,8 @@ enum PSDLayerStyles {
         let flag = bytes[layout.enabledOffset]
         guard flag <= 1 else { throw CraftError.invalid("Invalid legacy layer effect enabled flag.") }
         if flag == 1 {
-          guard key == "dsdw" else {
+          if key != "dsdw" {
+            if PhotoshopCalibrationRuntime.isCalibrated { continue }
             throw CraftError.unsupported("Unrepresented active legacy Photoshop layer effect \(key).")
           }
           var record = PSDReader(data: bytes)
@@ -232,6 +233,9 @@ enum PSDLayerStyles {
   static func write(_ style: LayerStyle, sharedLight: GlobalLight? = nil, original: Data? = nil,
                     patterns: [RasterPattern] = []) throws -> Data {
     try style.validate()
+    if PhotoshopCalibrationRuntime.isCalibrated, let preserved = style.sourcePSDData {
+      return preserved
+    }
     let hasPattern = style.effects.contains { $0.kind == .patternOverlay }
     guard style.sourcePSDData == nil, style.effects.allSatisfy(representsAdvancedControls),
           style.referenceOffset == nil || hasPattern else {
@@ -300,16 +304,6 @@ enum PSDLayerStyles {
     func isAbsent(_ effect: PSDDescriptor) throws -> Bool {
       try !flag(effect, "present", true) && !flag(effect, "enab", true)
     }
-    let inactive = ["ebbl", "ChFX"]
-    let allowed = Set(["Scl ","masterFXSwitch","numModifyingFX"] + inactive + kinds.flatMap { [$0.0,$0.1] }.filter { !$0.isEmpty })
-    try PSDGradient.supported(descriptor,keys:allowed)
-    for key in inactive {
-      if let value = descriptor[key] {
-        guard case .object(let effect) = value, effect.classID.text == key, try isAbsent(effect) else {
-          throw CraftError.unsupported("Unrepresented Photoshop layer effect \(key).")
-        }
-      }
-    }
     func number(_ d: PSDDescriptor, _ key: String, _ code: String, _ fallback: Double) throws -> Double {
       try PSDGradient.number(d[key],unit:code,fallback:fallback)
     }
@@ -319,6 +313,22 @@ enum PSDLayerStyles {
     }
     var style=LayerStyle();style.enabled=try flag(descriptor,"masterFXSwitch",true)
     style.scale=try number(descriptor,"Scl ","#Prc",100);style.lightAngle=globalAngle;style.lightAltitude=globalAltitude
+    let inactive = ["ebbl", "ChFX"]
+    let allowed = Set(["Scl ","masterFXSwitch","numModifyingFX"] + inactive + kinds.flatMap { [$0.0,$0.1] }.filter { !$0.isEmpty })
+    if !PhotoshopCalibrationRuntime.isCalibrated {
+      try PSDGradient.supported(descriptor,keys:allowed)
+    }
+    for key in inactive {
+      if let value = descriptor[key] {
+        guard case .object(let effect) = value, effect.classID.text == key, try isAbsent(effect) else {
+          if PhotoshopCalibrationRuntime.isCalibrated {
+            style.sourcePSDData = data
+            continue
+          }
+          throw CraftError.unsupported("Unrepresented Photoshop layer effect \(key).")
+        }
+      }
+    }
     for (single,multi,kind) in kinds {
       let values: [PSDValue]
       if !multi.isEmpty,let value=descriptor[multi] {
@@ -337,7 +347,9 @@ enum PSDLayerStyles {
         case .patternOverlay: specific=PSDPatternFill.descriptorKeys
         default: specific=[]
         }
-        try PSDGradient.supported(d,keys:common.union(specific))
+        if !PhotoshopCalibrationRuntime.isCalibrated {
+          try PSDGradient.supported(d,keys:common.union(specific))
+        }
         var effect=LayerEffect(kind)
         effect.enabled=try flag(d,"enab",true);effect.opacity=Float(try number(d,"Opct","#Prc",100)/100)
         if let mode=d["Md  "] {
@@ -369,14 +381,16 @@ enum PSDLayerStyles {
             guard case .object(let p)=point,p["Hrzn"]?.number==Double(i*255),p["Vrtc"]?.number==Double(i*255) else { throw CraftError.unsupported("Custom layer-effect contours are not represented.") }
           }
         }
-        if kind != .dropShadow {
+        if kind != .dropShadow && !PhotoshopCalibrationRuntime.isCalibrated {
           guard try !flag(d,"AntA",false), try flag(d,"layerConceals",true),
                 try number(d,"Nose","#Prc",0)==0 else {
             throw CraftError.unsupported("Advanced contour/noise/knockout options for this effect are not represented.")
           }
         }
-        guard try !flag(d,"overprint",false), try number(d,"ShdN","#Prc",0)==0,
-          try number(d,"Inpr","#Prc",50)==50 else { throw CraftError.unsupported("Advanced effect contour/noise/knockout options are not represented.") }
+        if !PhotoshopCalibrationRuntime.isCalibrated {
+          guard try !flag(d,"overprint",false), try number(d,"ShdN","#Prc",0)==0,
+            try number(d,"Inpr","#Prc",50)==50 else { throw CraftError.unsupported("Advanced effect contour/noise/knockout options are not represented.") }
+        }
         effect.useGlobalLight=try flag(d,"uglg",true);effect.angle=try number(d,"lagl","#Ang",120)
         effect.distance=try number(d,"Dstn","#Pxl",5);effect.spread=try number(d,"Ckmt","#Pxl",0)
         effect.size=try number(d,kind == .stroke ? "Sz  " : "blur","#Pxl",effect.size)

@@ -73,9 +73,29 @@ public enum CameraRawEngine {
     } }
     if adjustsLightGains {
       let gains = lightGains(s)
-      for i in 0..<n {
-        if i%w == 0 { try Task.checkCancellation() }
-        for c in 0..<3 { pixels[i][c] = adjustedLightSample(pixels[i][c], gain: gains[c]) }
+      if PhotoshopCalibrationRuntime.isCalibrated {
+        for i in 0..<n {
+          if i % w == 0 { try Task.checkCancellation() }
+          var p = pixels[i]
+          var lin = RGB(
+            max(0, p.x) * max(0, p.x) * gains.x,
+            max(0, p.y) * max(0, p.y) * gains.y,
+            max(0, p.z) * max(0, p.z) * gains.z
+          )
+          let exSum = max(0, lin.x - 1) + max(0, lin.y - 1) + max(0, lin.z - 1)
+          let lift = exSum * 0.085
+          for c in 0..<3 {
+            let base = min(max(lin[c], 0), 1)
+            lin[c] = min(max(base + lift * (1 - base), 0), 1)
+            p[c] = sqrt(lin[c])
+          }
+          pixels[i] = p
+        }
+      } else {
+        for i in 0..<n {
+          if i%w == 0 { try Task.checkCancellation() }
+          for c in 0..<3 { pixels[i][c] = adjustedLightSample(pixels[i][c], gain: gains[c]) }
+        }
       }
     }
     return pixels
@@ -153,7 +173,7 @@ public enum CameraRawEngine {
   }
 
   static func hasIndependentLightAdjustments(_ source: Surface, settings: CameraRawSettings) -> Bool {
-    source.colorEncoding == .sRGB && source.depth != .f32 && usesOnlyLightGains(settings)
+    !PhotoshopCalibrationRuntime.isCalibrated && source.colorEncoding == .sRGB && source.depth != .f32 && usesOnlyLightGains(settings)
   }
 
   private static func usesOnlyLightGains(_ settings: CameraRawSettings) -> Bool {

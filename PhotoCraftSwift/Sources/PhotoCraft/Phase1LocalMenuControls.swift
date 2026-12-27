@@ -913,7 +913,7 @@ import UniformTypeIdentifiers
   }
 
   @objc func showWhatsNewDialog() {
-    let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.8.1"
+    let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0-rc1"
     let version = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1095"
     let alert = NSAlert()
     alert.messageText = "What's New in Photato v\(short) (Build \(version))"

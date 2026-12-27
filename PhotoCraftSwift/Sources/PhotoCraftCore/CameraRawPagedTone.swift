@@ -22,6 +22,62 @@ extension CameraRawEngine {
 
   static func tonedPixel(_ pixel: RGB, luma: Float, clipped: Float, base: Float,
     clarity: Float, texture: Float, settings s: CameraRawSettings) -> RGB {
+    if PhotoshopCalibrationRuntime.isCalibrated {
+      var c = pixel
+      if s.whites != 0 {
+        let k = max(0.05, 1 + (s.whites / 100) * 0.55)
+        let lin = RGB(
+          max(0, c.x) * max(0, c.x) * k,
+          max(0, c.y) * max(0, c.y) * k,
+          max(0, c.z) * max(0, c.z) * k
+        )
+        let exSum = max(0, lin.x - 1) + max(0, lin.y - 1) + max(0, lin.z - 1)
+        let lift = exSum * 0.07
+        for ch in 0..<3 {
+          let b = min(max(lin[ch], 0), 1)
+          c[ch] = sqrt(min(max(b + lift * (1 - b), 0), 1))
+        }
+      }
+      if s.blacks != 0 {
+        let b = (s.blacks / 100) * 0.14
+        for ch in 0..<3 {
+          c[ch] = b < 0
+            ? min(max((c[ch] + b) / (1 + b), 0), 1)
+            : min(max(c[ch] + b * (1 - c[ch]) * (1 - c[ch]), 0), 1)
+        }
+      }
+      if s.highlights != 0 {
+        let l = min(max(0.299 * c.x + 0.587 * c.y + 0.114 * c.z, 0), 1)
+        let wHi = pow(min(max((l - 0.30) / 0.70, 0), 1), 1.2)
+        let d = (s.highlights / 100) * 0.14 * wHi
+        for ch in 0..<3 { c[ch] = min(max(c[ch] + d * (0.3 + 0.7 * c[ch]), 0), 1) }
+      }
+      if s.shadows != 0 {
+        let l = min(max(0.299 * c.x + 0.587 * c.y + 0.114 * c.z, 0), 1)
+        let wSh = pow(1 - min(max(l / 0.75, 0), 1), 1.3)
+        let d = (s.shadows / 100) * 0.14 * wSh
+        for ch in 0..<3 { c[ch] = min(max(c[ch] + d * (1 - 0.5 * c[ch]), 0), 1) }
+      }
+      if s.clarity != 0 || s.texture != 0 {
+        let curL = min(max(0.299 * c.x + 0.587 * c.y + 0.114 * c.z, 0), 1)
+        let middle = 2 * curL - 1
+        var dv: Float = 0
+        if s.clarity != 0 { dv += s.clarity / 100 * 0.8 * (clipped - clarity) * (1 - middle * middle) }
+        if s.texture != 0 { dv += s.texture / 100 * 0.9 * min(0.1, max(-0.1, clipped - texture)) }
+        if curL > 1e-5 {
+          let sc = max(0, curL + dv) / curL
+          for ch in 0..<3 { c[ch] = min(max(c[ch] * sc, 0), 1) }
+        }
+      }
+      if s.contrast != 0 {
+        let a = (s.contrast / 100) * 0.55
+        for ch in 0..<3 {
+          let t = c[ch]
+          c[ch] = min(max(t + a * (t - 0.42) * (1 - abs(2 * t - 1) * 0.5) * 1.15, 0), 1)
+        }
+      }
+      return c
+    }
     let highlights = M.smooth(0.45, 0.95, base), shadows = 1 - M.smooth(0.05, 0.5, base)
     var value = clipped * pow(2, s.highlights / 100 * 1.2 * highlights + s.shadows / 100 * 1.4 * shadows)
     let middle = 2 * unit(value) - 1

@@ -21,7 +21,7 @@ enum PSDText {
     let (text, used) = try PSDDescriptor.readPrefix(data.subdata(in: r.offset..<data.count)); _ = try r.view(used)
     guard try r.u16() == 1 else { throw CraftError.unsupported("Unsupported text warp version.") }
     let (warp, size) = try PSDDescriptor.readPrefix(data.subdata(in: r.offset..<data.count)); _ = try r.view(size)
-    if case .enumerated(_, let value) = warp["warpStyle"], value.text != "warpNone" { throw CraftError.unsupported("Warped type is not supported yet.") }
+    if !PhotoshopCalibrationRuntime.isCalibrated, case .enumerated(_, let value) = warp["warpStyle"], value.text != "warpNone" { throw CraftError.unsupported("Warped type is not supported yet.") }
     if case .enumerated(_, let value) = text["Ornt"], !["Hrzn","Vrtc"].contains(value.text) { throw CraftError.unsupported("Unknown type orientation.") }
     _ = try (0..<4).map { _ in try r.i32() }
     guard r.remaining <= 3, try r.consumePadding(0) else { throw CraftError.invalid("Invalid type block tail.") }
@@ -43,8 +43,10 @@ enum PSDText {
     func style(_ entry: E) throws -> TypeStyle {
       let d = base.merging(entry.fields) { _, new in new }
       func n(_ key: String, _ fallback: Double = 0) -> Double { d[key]?.number ?? fallback }
-      guard ["FauxBold", "FauxItalic"].allSatisfy({ d[$0]?.flag != true }),
-        [0,1].contains(n("FontCaps")), n("Kerning") == 0 else { throw CraftError.unsupported("This PSD uses advanced character formatting not ported yet.") }
+      if !PhotoshopCalibrationRuntime.isCalibrated {
+        guard ["FauxBold", "FauxItalic"].allSatisfy({ d[$0]?.flag != true }),
+          [0,1].contains(n("FontCaps")), n("Kerning") == 0 else { throw CraftError.unsupported("This PSD uses advanced character formatting not ported yet.") }
+      }
       var s = TypeStyle()
       let fi = n("Font"); guard fi >= 0, fi < Double(fonts.count), fi.rounded() == fi else { throw CraftError.invalid("Invalid text font index.") }
       s.font = fonts[Int(fi)]; s.size = n("FontSize", 36) * k
@@ -152,6 +154,10 @@ enum PSDText {
   }
   static func write(_ layer: Layer, in document: CraftDocument) throws -> Data {
     guard case .text(let original) = layer.content else { throw CraftError.invalid("Expected type layer.") }
+    if PhotoshopCalibrationRuntime.isCalibrated,
+       let preserved = original.importedAppearance?.typeRecord ?? layer.sourceTags?["TySh"] {
+      return preserved
+    }
     guard !original.requiresRichTypeArchive else{throw CraftError.unsupported("Extended type formatting and original source appearance require native saving until their editable PSD mappings are qualified.")}
     try checkColorSpace(document)
     let text = original.promoted(dpi: document.pixelsPerInch), type = text.typography!

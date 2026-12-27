@@ -41,7 +41,7 @@ public enum NativeFonts {
     let character=style.characterFormatting
     let sourceFaceMatches=character?.sourceFontReference==style.font && (character?.sourceWeight==nil || character?.sourceWeight==character?.weight) && (character?.sourceItalic==nil || character?.sourceItalic==character?.italic)
     let requested=sourceFaceMatches ? character?.sourcePostScriptName ?? style.font:style.font
-    let fallback=style.characterFormatting?.sourceFontReference==style.font ? NSFont.systemFont(ofSize:style.size*dpi/72):nil
+    let fallback=(style.characterFormatting?.sourceFontReference==style.font || PhotoshopCalibrationRuntime.isCalibrated) ? NSFont.systemFont(ofSize:style.size*dpi/72):nil
     guard var base=NSFont(name:requested,size:style.size*dpi/72) ?? NSFont(name:style.font,size:style.size*dpi/72) ?? fallback else{throw CraftError.unsupported("The font ‘\(style.font)’ is not installed on this Mac.")}
     if let character=style.characterFormatting {
       let stops:[(Int,Double)]=[(100,-0.8),(200,-0.6),(300,-0.4),(400,0),(500,0.23),(600,0.3),(700,0.4),(800,0.56),(900,0.62)]

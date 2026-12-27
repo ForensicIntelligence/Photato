@@ -1,0 +1,55 @@
+name: macOS Universal CI & Release (.app + .dmg)
+
+on:
+  push:
+    branches: [main, development]
+    tags: ["v*"]
+  pull_request:
+    branches: [main, development]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-package-macos:
+    name: Build & Package Photato (macOS Universal)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Universal Photato.app and Photato.dmg
+        working-directory: PhotoCraftSwift
+        run: |
+          set -euo pipefail
+          ./scripts/build-app.sh
+          TAG="${GITHUB_REF_NAME:-dev}"
+          mkdir -p dist
+          cp build/Photato.zip "dist/Photato-${TAG}-macos-universal.app.zip"
+          cp build/Photato.dmg "dist/Photato-${TAG}-macos-universal.dmg"
+          (cd dist && shasum -a 256 "Photato-${TAG}-macos-universal.dmg" "Photato-${TAG}-macos-universal.app.zip" > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: photato-macos-universal
+          path: PhotoCraftSwift/dist/*
+
+  publish-release:
+    name: Publish Photato GitHub Release
+    needs: build-and-package-macos
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: photato-macos-universal
+          path: release-assets
+      - name: Upload macOS Universal .dmg and .app.zip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          cd release-assets
+          if ! gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "${{ github.repository }}" --title "Photato $TAG (Swift + Metal)" --generate-notes
+          fi
+          gh release upload "$TAG" --repo "${{ github.repository }}" --clobber *.dmg *.zip SHA256SUMS.txt

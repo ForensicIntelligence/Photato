@@ -325,6 +325,9 @@ struct CanvasHost: NSViewRepresentable {
     wantsLayer = true
     clipsToBounds = true
     layer?.masksToBounds = true
+    if #available(macOS 14.0, *) {
+      layer?.wantsExtendedDynamicRangeContent = store.document.depth == .f32
+    }
     selectionAnts = SelectionAntsOverlay(self)
     registerForDraggedTypes([.string, ChannelDrag.pasteboardType, CanvasArtworkDrag.pasteboardType])
   }

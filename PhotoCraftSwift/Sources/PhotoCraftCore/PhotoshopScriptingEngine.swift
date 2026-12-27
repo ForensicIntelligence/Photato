@@ -570,12 +570,31 @@ public enum PhotoshopScriptingEngine {
     executeAction: executeAction
   };
 
+  function Window(type, title) {
+    this.type = type || "dialog";
+    this.text = title || "Dialog";
+    this.children = [];
+    this.add = function(kind, bounds, label) {
+      var ctrl = { type: kind || "statictext", text: label || "", value: true };
+      this.children.push(ctrl);
+      return ctrl;
+    };
+    this.show = function() { return 1; };
+    this.close = function() {};
+  }
+
   function require(mod) {
     if (mod === "photoshop") {
       return {
         app: app,
         core: {
           executeAsModal: function(fn) { return fn(); }
+        },
+        imaging: {
+          getPixels: function() {
+            return { imageData: { width: app.activeDocument.width, height: app.activeDocument.height, components: 4 } };
+          },
+          putPixels: function() {}
         },
         action: {
           batchPlay: function(descs) {
@@ -587,6 +606,18 @@ public enum PhotoshopScriptingEngine {
               out.push({ _obj: obj, executed: executed });
             }
             return out;
+          }
+        }
+      };
+    }
+    if (mod === "uxp") {
+      return {
+        storage: {
+          localFileSystem: {
+            getTemporaryFolder: function() {
+              return { nativePath: "/tmp", isFolder: true, createFile: function(n) { return { nativePath: "/tmp/" + n, isFile: true, write: function() {}, read: function() { return ""; } }; } };
+            },
+            getEntryWithUrl: function(u) { return { nativePath: String(u).replace("file://", ""), isFile: true, write: function() {}, read: function() { return ""; } }; }
           }
         }
       };
