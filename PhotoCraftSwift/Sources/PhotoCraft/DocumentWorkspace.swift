@@ -96,13 +96,48 @@ enum DocumentScreenMode: Int, CaseIterable {
       active.sendEvent(event)
       if event.type != .flagsChanged { return }
     }
+    // Detach a floating document window from the application frame right BEFORE AppKit begins a
+    // titlebar drag so WindowServer uses its native 60/120fps GPU window-move path instead of the
+    // ~12fps child-window move loop. Re-attaches automatically on mouse-up.
+    if event.type == .leftMouseDown,
+      let host = windowController as? DocumentWorkspaceController,
+      host.workspace.floating, host.workspace.screenMode == .standard
+    {
+      let contentHeight = contentView?.frame.height ?? 0
+      if event.locationInWindow.y >= contentHeight && event.locationInWindow.x >= 72 {
+        parent?.removeChildWindow(self)
+        host.beginTitlebarDrag()
+      }
+    }
     super.sendEvent(event)
+    if event.type == .leftMouseUp,
+      let host = windowController as? DocumentWorkspaceController,
+      host.workspace.floating, host.isDraggingTitlebar
+    {
+      host.endTitlebarDrag()
+    }
     if [.leftMouseDown, .leftMouseUp, .rightMouseDown, .rightMouseUp,
         .otherMouseDown, .otherMouseUp].contains(event.type),
       let host = windowController as? DocumentWorkspaceController, !host.workspace.floating {
       host.workspace.owner?.keepFloatingDocumentAboveFrame()
       // AppKit and SwiftUI may finish window ordering after the responder returns.
       DispatchQueue.main.async { [weak host] in host?.workspace.owner?.keepFloatingDocumentAboveFrame() }
+    }
+  }
+
+  override func miniaturize(_ sender: Any?) {
+    if let host = windowController as? DocumentWorkspaceController, host.workspace.floating {
+      parent?.removeChildWindow(self)
+    }
+    super.miniaturize(sender)
+  }
+
+  override func deminiaturize(_ sender: Any?) {
+    super.deminiaturize(sender)
+    if let host = windowController as? DocumentWorkspaceController, host.workspace.floating {
+      DispatchQueue.main.async { [weak host] in
+        host?.workspace.owner?.keepFloatingDocumentAboveFrame()
+      }
     }
   }
 }
@@ -118,10 +153,46 @@ enum DocumentScreenMode: Int, CaseIterable {
   }
   private var windowedPresentation: WindowedPresentation?
   private var dockMouseUpMonitor: Any?
+  private var dragEndMonitor: Any?
+  var isDraggingTitlebar = false
+  var suppressDockUntilExit = false
 
   isolated deinit {
     if let monitor = dockMouseUpMonitor {
       NSEvent.removeMonitor(monitor)
+    }
+    if let monitor = dragEndMonitor {
+      NSEvent.removeMonitor(monitor)
+    }
+  }
+
+  func beginTitlebarDrag(suppressDockUntilExit: Bool = false) {
+    isDraggingTitlebar = true
+    self.suppressDockUntilExit = suppressDockUntilExit
+    if dragEndMonitor == nil {
+      dragEndMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseUp) { [weak self] event in
+        Task { @MainActor [weak self] in
+          self?.endTitlebarDrag()
+        }
+        return event
+      }
+    }
+  }
+
+  func endTitlebarDrag() {
+    if let monitor = dragEndMonitor {
+      NSEvent.removeMonitor(monitor)
+      dragEndMonitor = nil
+    }
+    let wasDragging = isDraggingTitlebar
+    isDraggingTitlebar = false
+    suppressDockUntilExit = false
+    let shouldDock = workspace.owner?.applicationFrame?.workspace.dockDropHighlighted == true
+    clearDockMonitor()
+    if shouldDock, let doc = workspace.activeDocument {
+      workspace.owner?.dock(doc)
+    } else if wasDragging {
+      workspace.owner?.keepFloatingDocumentAboveFrame()
     }
   }
 
@@ -234,23 +305,31 @@ enum DocumentScreenMode: Int, CaseIterable {
 
   func windowDidMove(_ notification: Notification) {
     guard workspace.floating, workspace.screenMode == .standard,
-      let document = workspace.activeDocument,
       let owner = workspace.owner, owner.canChangeDocument,
       let frameWorkspace = owner.applicationFrame?.workspace
     else { return }
     let leftDown = (NSEvent.pressedMouseButtons & 1) != 0
     guard leftDown else {
-      clearDockMonitor()
+      endTitlebarDrag()
       return
     }
     let mouse = NSEvent.mouseLocation
     let inZone = owner.masterDockZoneScreenRect()?.contains(mouse) == true
-    frameWorkspace.dockDropHighlighted = inZone
+    if suppressDockUntilExit {
+      if !inZone {
+        suppressDockUntilExit = false
+      } else {
+        return
+      }
+    }
+    if frameWorkspace.dockDropHighlighted != inZone {
+      frameWorkspace.dockDropHighlighted = inZone
+    }
     if inZone, dockMouseUpMonitor == nil {
       dockMouseUpMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseUp) { [weak self] event in
         guard let self else { return event }
         let shouldDock = self.workspace.owner?.applicationFrame?.workspace.dockDropHighlighted == true
-        self.clearDockMonitor()
+        self.endTitlebarDrag()
         if shouldDock, let doc = self.workspace.activeDocument {
           self.workspace.owner?.dock(doc)
         }
@@ -574,9 +653,13 @@ private struct PhotatoHomeScreenView: View {
   /// Attach floating document windows as child windows of the application frame so
   /// clicking right-side panels or tools can never bury an image behind the workspace.
   func keepFloatingDocumentAboveFrame() {
-    guard let frame = applicationFrame?.window, frame.attachedSheet == nil else { return }
+    guard let frame = applicationFrame?.window, frame.attachedSheet == nil,
+      frame.isVisible, !frame.isMiniaturized
+    else { return }
     for group in groups where group.workspace.floating && group.workspace.screenMode == .standard {
-      guard let floating = group.window, floating.isVisible, !floating.isMiniaturized else {
+      guard !group.isDraggingTitlebar,
+        let floating = group.window, floating.isVisible, !floating.isMiniaturized
+      else {
         continue
       }
       if floating.parent !== frame {
@@ -584,6 +667,7 @@ private struct PhotatoHomeScreenView: View {
       }
     }
     guard let current, current.workspace.floating, current.workspace.screenMode == .standard,
+      !current.isDraggingTitlebar,
       let activeFloat = current.window, activeFloat.isVisible, !activeFloat.isMiniaturized
     else { return }
     activeFloat.order(.above, relativeTo: frame.windowNumber)
@@ -843,9 +927,14 @@ private struct PhotatoHomeScreenView: View {
     )
   }
 
-  func float(_ document: CraftNSDocument, atScreenPoint screenPoint: NSPoint? = nil) {
+  @discardableResult
+  func float(
+    _ document: CraftNSDocument,
+    atScreenPoint screenPoint: NSPoint? = nil,
+    beginContinuousDrag: Bool = false
+  ) -> NSWindow? {
     guard let source = group(for: document), !source.workspace.floating, canChangeDocument
-    else { return }
+    else { return nil }
     if source.workspace.screenMode != .standard { source.setScreenMode(.standard, showing: document.store) }
     // Keep the frame and its controls alive even when the last docked tab is detached.
     source.workspace.documents.removeAll { $0 === document }
@@ -854,9 +943,15 @@ private struct PhotatoHomeScreenView: View {
     }
     source.updateDocumentPresentation()
     let destination = makeFloatingGroup(for: document, near: source, atScreenPoint: screenPoint)
+    if beginContinuousDrag {
+      destination.beginTitlebarDrag(suppressDockUntilExit: true)
+    }
     destination.workspace.documents = [document]
     destination.workspace.select(document)
-    keepFloatingDocumentAboveFrame()
+    if !beginContinuousDrag {
+      keepFloatingDocumentAboveFrame()
+    }
+    return destination.window
   }
 
   /// Redocks a single floating document back into the master application frame as an active tab.

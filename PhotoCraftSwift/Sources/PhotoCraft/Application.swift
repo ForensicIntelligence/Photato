@@ -191,6 +191,18 @@ import SwiftUI
   }
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool
   {
+    let minimizedFloats = controller.documentWindows.groups.compactMap { group -> NSWindow? in
+      guard group.workspace.floating, let w = group.window, w.isMiniaturized else { return nil }
+      return w
+    }
+    if let frameWin = controller.documentWindows.applicationFrame?.window, frameWin.isMiniaturized {
+      frameWin.deminiaturize(nil)
+    }
+    if !minimizedFloats.isEmpty {
+      for w in minimizedFloats { w.deminiaturize(nil) }
+      controller.documentWindows.keepFloatingDocumentAboveFrame()
+      return false
+    }
     if controller.documents.isEmpty, !controller.documentOpening.isActive,
       !controller.documentOpening.hasPendingRequests, controller.documentOpenPanel == nil {
       controller.documentWindows.showEmptyFrame()

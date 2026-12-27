@@ -28,8 +28,10 @@ struct DocumentTabControl: NSViewRepresentable {
       workspace.owner?.moveTab(id, relativeTo: document, after: after) == true
     }
     button.canFloatTab = { !workspace.floating && workspace.owner?.canChangeDocument == true }
-    button.floatTab = { workspace.owner?.float(document) }
-    button.floatTabAt = { point in workspace.owner?.float(document, atScreenPoint: point) }
+    button.floatTab = { _ = workspace.owner?.float(document) }
+    button.floatTabAt = { point, continuous in
+      workspace.owner?.float(document, atScreenPoint: point, beginContinuousDrag: continuous)
+    }
     button.floatAllTabs = { workspace.owner?.floatAll() }
     button.consolidateTabs = { workspace.owner?.consolidate() }
     button.canConsolidate = { workspace.owner?.canChangeDocument == true }
@@ -66,7 +68,7 @@ struct DocumentTabControl: NSViewRepresentable {
   var copyArtwork: (CanvasArtworkDrag) -> Bool = { _ in false }
   var canFloatTab: () -> Bool = { false }
   var floatTab: () -> Void = {}
-  var floatTabAt: (NSPoint) -> Void = { _ in }
+  var floatTabAt: (NSPoint, Bool) -> NSWindow? = { _, _ in nil }
   var floatAllTabs: () -> Void = {}
   var canConsolidate: () -> Bool = { false }
   var consolidateTabs: () -> Void = {}
@@ -150,9 +152,21 @@ struct DocumentTabControl: NSViewRepresentable {
     performClick(nil)
   }
   override func mouseDragged(with event: NSEvent) {
-    guard let origin = pressOrigin,
-      hypot(event.locationInWindow.x - origin.x, event.locationInWindow.y - origin.y) >= 4
-    else { return }
+    guard let origin = pressOrigin else { return }
+    let dx = event.locationInWindow.x - origin.x
+    let dy = event.locationInWindow.y - origin.y
+    // Vertical tear-off out of the tab strip immediately pops out the floating window and
+    // transfers the live mouse grab directly onto its titlebar via `performDrag(with:)`.
+    if abs(dy) >= 22, canFloatTab() {
+      pressOrigin = nil
+      if let floated = floatTabAt(NSEvent.mouseLocation, true) {
+        floated.makeKeyAndOrderFront(nil)
+        floated.performDrag(with: event)
+      }
+      return
+    }
+    // Wait until a clear horizontal reorder drag (or keep tracking for vertical tear-off).
+    guard abs(dx) >= 12, abs(dx) > abs(dy) * 1.4 else { return }
     pressOrigin = nil
     let pasteboard = NSPasteboardItem()
     pasteboard.setString(documentID, forType: Self.pasteboardType)
@@ -195,7 +209,7 @@ struct DocumentTabControl: NSViewRepresentable {
     _ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation
   ) {
     if operation.isEmpty, canFloatTab(), !isScreenPointInTabBar(screenPoint) {
-      floatTabAt(screenPoint)
+      _ = floatTabAt(screenPoint, false)
     }
   }
 
