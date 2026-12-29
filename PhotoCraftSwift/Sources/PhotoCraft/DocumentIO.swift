@@ -84,7 +84,7 @@ enum DocumentIO {
   static let readableTypes = [
     "local.photocraft.swift.document", PcraftImport.contentTypeIdentifier, "com.adobe.photoshop-image",
     "com.adobe.photoshop-large-image", OpenEXR.contentType.identifier, "com.adobe.pdf", "public.png",
-    "com.apple.quicktime-movie", "public.mpeg-4", "com.apple.m4v-video", "public.camera-raw-image", "com.adobe.raw-image", "public.jpeg", "public.tiff", "public.heic", "com.microsoft.bmp", "com.compuserve.gif",
+    "com.apple.quicktime-movie", "public.mpeg-4", "com.apple.m4v-video", "public.camera-raw-image", "com.adobe.raw-image", "public.jpeg", "public.tiff", "public.heic", "com.microsoft.bmp", "com.compuserve.gif", "com.adobe.extendscript",
   ] + (JPEGXLInput.isAvailable ? [JPEGXLInput.typeIdentifier] : [])
   static let uploadTypes =
     Format.allCases.map(\.mediaType) + MovieIO.mediaTypes + RawSourceIO.mediaTypes + [PcraftImport.mediaType, "image/heic", "image/bmp", "image/gif"]
@@ -95,9 +95,14 @@ enum DocumentIO {
     UTType(filenameExtension: "pcraft", conformingTo: .data)
       ?? UTType(importedAs: PcraftImport.contentTypeIdentifier, conformingTo: .data)
   }
+  static var extendScriptContentType: UTType {
+    UTType(filenameExtension: "jsx", conformingTo: .sourceCode)
+      ?? UTType(importedAs: "com.adobe.extendscript", conformingTo: .sourceCode)
+  }
   static var readableContentTypes: [UTType] {
     readableTypes.compactMap { identifier in
       if identifier == PcraftImport.contentTypeIdentifier { return pcraftContentType }
+      if identifier == "com.adobe.extendscript" { return extendScriptContentType }
       if identifier == JPEGXLInput.typeIdentifier { return JPEGXLInput.contentType }
       return UTType(identifier)
     }

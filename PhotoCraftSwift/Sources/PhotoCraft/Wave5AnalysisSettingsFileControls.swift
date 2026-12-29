@@ -985,7 +985,6 @@ extension EditorStore {
   }
 
   @objc func browseScriptsDialog() {
-    guard let store else { return }
     let panel = NSOpenPanel()
     panel.message = "Select a Photoshop ExtendScript (.jsx / .js) or Action Library (.json) file"
     panel.allowedContentTypes = []
@@ -994,18 +993,10 @@ extension EditorStore {
     do {
       let ext = url.pathExtension.lowercased()
       if ext == "jsx" || ext == "js" {
-        let scriptSource = try String(contentsOf: url, encoding: .utf8)
-        let title = "Script: \(url.lastPathComponent)"
-        store.performGeometry(label: title) { source in
-          var edited = source
-          let report = PhotoshopScriptingEngine.run(script: scriptSource, on: &edited)
-          guard report.ok else {
-            throw CraftError.invalid(report.error ?? "ExtendScript execution failed.")
-          }
-          return .preparedAction(.init(source: source, result: edited, title: title))
-        }
+        PhotatoScriptHost.runScriptFile(url, controller: controller)
         return
       }
+      guard let store else { return }
       let data = try Data(contentsOf: url)
       let file = try ActionLibraryFile.decode(data)
       guard let action = file.actions.first else {
@@ -1017,7 +1008,7 @@ extension EditorStore {
         return .preparedAction(.init(source: source, result: edited, title: action.name))
       }
     } catch {
-      store.error = error.localizedDescription
+      store?.error = error.localizedDescription
     }
   }
 
@@ -1027,15 +1018,14 @@ extension EditorStore {
       #selector(selectMeasurementDataPointsDialog), #selector(recordMeasurementsCommand),
       #selector(selectAnalysisRulerTool), #selector(selectAnalysisCountTool),
       #selector(placeScaleMarkerDialog), #selector(checkSpellingDialog),
-      #selector(conditionalModeChangeDialog), #selector(importNotesDialog),
-      #selector(browseScriptsDialog):
+      #selector(conditionalModeChangeDialog), #selector(importNotesDialog):
       return store != nil
     case #selector(saveForWebDialog):
       return store?.canExportImages == true
     case #selector(showPhotatoSettingsTab(_:)), #selector(showPhotatoSearch),
       #selector(showToolbarCustomization), #selector(showPresetManager),
       #selector(migratePresetsCommand), #selector(createDropletDialog),
-      #selector(importImagesFromDeviceDialog):
+      #selector(importImagesFromDeviceDialog), #selector(browseScriptsDialog):
       return true
     default:
       return nil

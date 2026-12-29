@@ -1,6 +1,6 @@
 # Photato
 
-> ## Photato `v1.0.0-rc2` (Build `1102`) · Unified with Russet `v1.0.0-rc2` · 99.0% Deterministic Photoshop 2026 (`27.2.0`) Parity
+> ## Photato `v1.0.0-rc2` (Build `1103`) · Unified with Russet `v1.0.0-rc2` · 99.0% Deterministic Photoshop 2026 (`27.2.0`) Parity
 >
 > **Live Pixel-Oracle Parity:** **411 / 417 (`98.6%` raw) · 411 / 415 (`99.0%` deterministic ceiling)** across Waves 1-13 (**374 / 417 = `89.7%` literal bit-exact**, **412 / 417 = `98.8%` within `<= 1` LSB**, **Waves 10-13 `144 / 144 = 100.0%` passing**). Radial Blur `Zoom` reaches **`98.76% <= 1`** vs PS `27.2.0` `Good` mean (`MaxErr 29.28 -> 2.24`), and Perona-Malik Smart Blur reaches **`94.78% <= 1`** (`MAE 0.688 -> 0.337`).
 >
@@ -19,7 +19,7 @@ Photato is a native Swift image editor for macOS 14 and later, version-unified a
 | **Adobe Color Books (`.acb`) & EDR HDR Output** | **12 / 12 live PS 2026 `.acb` (`5,243` colors) + macOS EDR** | **12 / 12 live PS 2026 `.acb` (`5,243` colors) + macOS EDR** |
 | **Radial Blur `Zoom` (vs PS `Good` Mean) & Smart Blur** | **`98.76% <= 1`** (`MaxErr 2.24`) · **`94.78% <= 1`** (`MAE 0.337`) | Identical `[0, w-2]` bilinear & Perona-Malik Neumann kernels |
 | **Tools / Desktop Menus / Commands** | **65 / 65** tools · **718 / 718** non-cloud menus · **657 / 657** catalog | **65 / 65** tools · **718 / 718** non-cloud menus · **732 / 732** dispatched |
-| **Actions (`.atn`), Scripting & Plugins** | **11 / 11** PanosFX + `.atn` v16 export · `.jsx`/`ScriptUI` · UXP `imaging`/`storage` · `.8bf` + Rosetta 2 | **11 / 11** PanosFX + live-PS `.atn` v16 export · `.jsx`/`ScriptUI` · UXP · `.8bf` `ChannelPortProcs`/`PiPL` + Rosetta 2 |
+| **Actions (`.atn`), Scripting & Plugins** | **11 / 11** PanosFX + `.atn` v16 export · Full `.jsx` (`#include`, `$.evalFile`, `File`/`Folder` I/O, native AppKit `ScriptUI`) · UXP `imaging`/`storage` · `.8bf` + Rosetta 2 | **11 / 11** PanosFX + live-PS `.atn` v16 export · Full `.jsx` (`#include`, `$.evalFile`, `File`/`Folder` I/O, native AppKit `ScriptUI`) · UXP · `.8bf` `ChannelPortProcs`/`PiPL` + Rosetta 2 |
 | **Core 30-Algorithm Optimization Gate** | **`20.73x` faster** (`2,245 ms -> 108.3 ms`, **`30 / 30` 0-bit exact**) | **`2.51x` faster** (`201.8 ms -> 80.4 ms`, **`30 / 30` 0-bit exact**) |
 | **Scale, Installers & Automation APIs** | macOS Universal `.dmg`/`.app.zip` · **348** `/v1` + Adobe `/v2` + Web Studios + BYOK AI + BiRefNet-Lite | 50.3 MP 16-bit `238.8 ms` · 100 MP HDR32 `1 MB` · `.dmg`/Inno Setup `.exe`/`.deb`/`.AppImage`/Flatpak · **348/348** `/v1` + `/v2` |
 

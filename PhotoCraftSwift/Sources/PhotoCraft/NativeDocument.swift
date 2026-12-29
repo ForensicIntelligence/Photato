@@ -814,6 +814,11 @@ import SwiftUI
     withContentsOf url: URL, display displayDocument: Bool,
     completionHandler: @escaping (NSDocument?, Bool, (any Error)?) -> Void
   ) {
+    if ["jsx", "jsxbin"].contains(url.pathExtension.lowercased()) {
+      PhotatoScriptHost.runScriptFile(url, controller: self)
+      completionHandler(nil, false, nil)
+      return
+    }
     documentOpening.enqueue(url, display: displayDocument, completion: completionHandler)
   }
   override func openDocument(_ sender: Any?) {
@@ -829,10 +834,16 @@ import SwiftUI
       self.documentOpenPanel = nil; self.documentOpenAccessory = nil
       guard result == .OK else { return }
       Task { @MainActor in
-      if self.presentRawFilmstrip(panel.urls, format: accessory.format) { return }
+      let scriptURLs = panel.urls.filter { ["jsx", "js"].contains($0.pathExtension.lowercased()) }
+      let imageURLs = panel.urls.filter { !["jsx", "js"].contains($0.pathExtension.lowercased()) }
+      for sURL in scriptURLs {
+        PhotatoScriptHost.runScriptFile(sURL, controller: self)
+      }
+      if imageURLs.isEmpty { return }
+      if self.presentRawFilmstrip(imageURLs, format: accessory.format) { return }
       var lastError: Error?
       do {
-        try self.documentOpening.begin(panel.urls, format: accessory.format, display: true,
+        try self.documentOpening.begin(imageURLs, format: accessory.format, display: true,
           showProgress: true, completion: { _, _, error in
             if let error, (error as NSError).code != NSUserCancelledError { lastError = error }
           }, finished: { _ in

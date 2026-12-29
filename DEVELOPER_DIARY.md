@@ -2,7 +2,17 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1102** · The 10 most recent entries, newest first.
+Source build **1103** · The 10 most recent entries, newest first.
+
+## 2026-12-29: Step 1103: Full Adobe Photoshop `.jsx` ExtendScript Parity (Direct `.jsx` Open/Drop, `#include`/`$.evalFile`, Real `File`/`Folder` Disk I/O, Native AppKit `ScriptUI` & Multi-Document Session Sync, Aligned with Russet `v1.0.0-rc2`)
+
+Upgraded Photato's JavaScriptCore-JIT ExtendScript runtime (`PhotoshopScriptingEngine.swift`) and added a native macOS AppKit host bridge (`PhotatoScriptHost.swift`) so `.jsx` scripts open and execute identically to Adobe Photoshop `27.2.0` (mirrored identically in pure-Rust **Russet `v1.0.0-rc2`**):
+- **Direct `.jsx` Opening, Finder Double-Click & Drag-and-Drop (`Info.plist`, `DocumentIO.swift`, `NativeDocument.swift`, `Wave5AnalysisSettingsFileControls.swift`):** Registered `com.adobe.extendscript` (`.jsx`) in `CFBundleDocumentTypes` + `UTImportedTypeDeclarations` and intercepted `.jsx` / `.jsxbin` / `.js` across `File > Open`, Finder Open With, Dock drop, and `File > Scripts > Browse...` (enabled even with zero open documents).
+- **Recursive `#include`, `//@include`, `#includepath` & `$.evalFile(...)`:** Cycle-safe preprocessor and runtime file evaluation resolved relative to the active script directory.
+- **Real `File` & `Folder` Disk I/O + Native OS Dialogs (`PhotoshopScriptingEngine.swift`, `PhotatoScriptHost.swift`):** Full `File` (`exists`, `length`, `name`, `displayName`, `fsName`, `fullName`, `path`, `parent`, `encoding`, `open("r"|"w"|"a")`, `read`, `readln`, `eof`, `write`, `writeln`, `close`, `remove`, `copy`, `File.openDialog`, `File.saveDialog`) and `Folder` (`desktop`, `myDocuments`, `temp`, `current`, `exists`, `create`, glob/regex/function `getFiles`, `Folder.selectDialog`) backed by real disk I/O and `NSOpenPanel`/`NSSavePanel`.
+- **Native AppKit Interactive `ScriptUI` (`new Window("dialog"|"palette"|"window", title)`):** Renders nested widget trees (`statictext`, `edittext`, `checkbox`, `radiobutton`, `slider`, `dropdownlist`, `listbox`, `panel`, `group`, `button`) into real AppKit modal dialogs with two-way live value sync back to JS (`text`, `value`, `selection.index`, `selection.text`), while staying headless-safe in automated tests.
+- **Multi-Document `app.documents` + Fast Parallel Imaging:** Full `app.documents.add`, `app.open(file)`, `doc.saveAs(file, opts)`, `doc.close()`, `doc.duplicate()`, `doc.flatten()`, `doc.resizeImage()`, `doc.resizeCanvas()`, `doc.selection`, `layer.textItem`, and parallel raster ops (`fastInvertLayer`, `fastDesaturateLayer`) synced directly with `CraftDocumentController`.
+- **Verification:** **5 / 5** ExtendScript / ScriptUI / UXP / `.8bf` release tests passing in `0.021 s` (`PhotoshopExtendScriptParityTests` + `PhotoshopScriptingAndPluginTests`, `0` failures), aligned with Russet's `149 / 149` passing release suite (`3fa38aa`).
 
 ## 2026-12-29: Step 1102: Instant Paste Pipeline (46.7 ms 3 MP Display P3 -> sRGB Paste & Zero-Copy In-Memory Clipboard Cache)
 

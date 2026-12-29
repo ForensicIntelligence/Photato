@@ -930,13 +930,12 @@ import UniformTypeIdentifiers
   }
 
   private func showExtendScriptConsole() {
-    guard let store else { return }
     let field = NSTextField(string: "var l = app.activeDocument.activeLayer; l.applyGaussianBlur(3.0); $.writeln('Blurred ' + l.name);")
     field.translatesAutoresizingMaskIntoConstraints = false
     field.widthAnchor.constraint(equalToConstant: 440).isActive = true
     let dialog = PhotoshopModalDialog(
       title: "ExtendScript (.jsx) / UXP Console",
-      subtitle: "Run Photoshop ExtendScript (.jsx) or UXP batchPlay directly against the active document:",
+      subtitle: "Run Photoshop ExtendScript (.jsx) or UXP batchPlay directly against open documents:",
       content: field,
       okTitle: "Run Script",
       cancelTitle: "Cancel",
@@ -944,15 +943,7 @@ import UniformTypeIdentifiers
       initialFirstResponder: field
     )
     guard dialog.runModal() == .OK else { return }
-    let src = field.stringValue
-    store.performGeometry(label: "ExtendScript Console") { source in
-      var edited = source
-      let rep = PhotoshopScriptingEngine.run(script: src, on: &edited)
-      guard rep.ok else {
-        throw CraftError.invalid(rep.error ?? "ExtendScript error")
-      }
-      return .preparedAction(.init(source: source, result: edited, title: "ExtendScript"))
-    }
+    PhotatoScriptHost.runScriptSource(field.stringValue, title: "ExtendScript Console", controller: controller)
   }
 
   @objc func toggleCanvasHUDCommand() {
