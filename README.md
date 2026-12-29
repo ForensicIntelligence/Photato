@@ -1,16 +1,16 @@
 # Photato
 
-> ## Photato `v1.0.0-rc2` (Build `1104`) · Unified with Russet `v1.0.0-rc2` · 99.0% Deterministic Photoshop 2026 (`27.2.0`) Parity
+> ## Photato `v1.0.0-rc3` (Build `1105`) · Unified with Russet `v1.0.0-rc3` · 99.0% Deterministic Photoshop 2026 (`27.2.0`) Parity
 >
 > **Live Pixel-Oracle Parity:** **411 / 417 (`98.6%` raw) · 411 / 415 (`99.0%` deterministic ceiling)** across Waves 1-13 (**374 / 417 = `89.7%` literal bit-exact**, **412 / 417 = `98.8%` within `<= 1` LSB**, **Waves 10-13 `144 / 144 = 100.0%` passing**). Radial Blur `Zoom` reaches **`98.76% <= 1`** vs PS `27.2.0` `Good` mean (`MaxErr 29.28 -> 2.24`), and Perona-Malik Smart Blur reaches **`94.78% <= 1`** (`MAE 0.688 -> 0.337`).
 >
 > **Full Feature, Round-Trip, Action, Scripting & Plugin Parity:** **7 / 7** bidirectional live Adobe Photoshop `27.2.0` PSD/PSB round-trip verified (editable warped `TySh`/`Txt2` type, `SoLd`/`lnk2`/`FEid` Smart Objects, multi-`lfx2` incl. Bevel & Emboss `ebbl`, live `vogk`/`vmsk` vector shapes, Artboards, `SPOTCOLOR` Pantone channels, and PSB v2 with missing-font cached appearance preservation), calibrated PV5 Camera Raw tone curves, **12 / 12** live PS 2026 `.acb` Adobe Color Books (`5,243` colors + open-source RAL/Studio spot libraries), **macOS EDR 10-bit/32-bit float HDR display output**, **60fps floating-window drag + continuous one-motion tab tear-off + Dock reopen**, **65 / 65** toolbar tools, **657 / 657** cataloged Photoshop 2026 commands (`0 pending`), **718 / 718** non-cloud desktop menus (`732` total), **11 / 11** PanosFX `.atn` packs (`132` actions, `7,109` steps, `0` unsupported verbs) + **`.atn` v16 binary export**, **ExtendScript (`.jsx` + `ScriptUI`)**, **UXP (`batchPlay` + HTML `<script src>` + `photoshop.imaging` + `uxp.storage`)**, **Adobe `.8bf` FilterRecord C-ABI + Rosetta 2 `x86_64` bridge (`64 / 64` bit-exact)**, **Hybrid BiRefNet-Lite + Apple Vision Remove Background**, unclamped linear RGB32 HDR & RGB16 precision, all **8 native color modes**, 300k x 300k paged tile streaming, native macOS `.dmg` packaging, and unified **27-blend-mode + Knockout + Blend If** compositing. See the complete record in the [Developer Diary](DEVELOPER_DIARY.md).
 
-Photato is a native Swift image editor for macOS 14 and later, version-unified at **`v1.0.0-rc2`** with its cross-platform pure-Rust companion [Russet `v1.0.0-rc2`](https://github.com/ForensicIntelligence/Russet) (macOS, Windows, and Linux on `x86_64` & `ARM64`). It is an independent port of [PhotoCraft](https://github.com/storytold/photocraft), engineered for Adobe Photoshop 2026 (`27.2.0`) visual, behavioral, and pixel-level compatibility.
+Photato is a native Swift image editor for macOS 14 and later, version-unified at **`v1.0.0-rc3`** with its cross-platform pure-Rust companion [Russet `v1.0.0-rc3`](https://github.com/ForensicIntelligence/Russet) (macOS, Windows, and Linux on `x86_64` & `ARM64`). It is an independent port of [PhotoCraft](https://github.com/storytold/photocraft), engineered for Adobe Photoshop 2026 (`27.2.0`) visual, behavioral, and pixel-level compatibility.
 
-### Parity Scoreboard (`v1.0.0-rc2` vs. Adobe Photoshop `27.2.0`)
+### Parity Scoreboard (`v1.0.0-rc3` vs. Adobe Photoshop `27.2.0`)
 
-| Area | Photato `v1.0.0-rc2` (Swift + Metal) | Russet `v1.0.0-rc2` (Pure Rust + wgpu) |
+| Area | Photato `v1.0.0-rc3` (Swift + Metal) | Russet `v1.0.0-rc3` (Pure Rust + wgpu) |
 |---|---|---|
 | **Live PS `27.2.0` Automated PSD Oracles (Waves 1-13)** | **411 / 417 (`98.6%` raw) · 411 / 415 (`99.0%` deterministic)** | **420 / 420 (`100.0%`) unique live PS PSDs passing** (`1.27 s`) |
 | **Literal Bit-Exact (`MAXERR = 0`) / `<= 1` LSB** | **374 / 417 bit-exact (`89.7%`) · 412 / 417 `<= 1` (`98.8%`)** | **375 / 420 bit-exact (`89.3%`) · 416 / 420 `<= 1` (`99.0%`)** |

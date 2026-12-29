@@ -2,7 +2,14 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1104** · The 10 most recent entries, newest first.
+Source build **1105** · The 10 most recent entries, newest first.
+
+## 2026-12-29: Step 1105: Unified Release v1.0.0-rc3 (Aligned with Russet v1.0.0-rc3), Instant Paste, Full `.jsx` ExtendScript Parity & `Photoshoo_Benchmark_1.2.jsx` Verified
+
+Promoted the unified **Photato `v1.0.0-rc3` (Universal Build `1105`)** and **Russet `v1.0.0-rc3`** release candidate bundling:
+- **Instant Paste Pipeline (Step 1102):** `46.7 ms` 3 MP Display P3 -> sRGB paste via 64-row SIMD `ColorSyncTransformConvert` strips and zero-copy in-memory `(changeCount, ClipboardContent)` clipboard caching (`63 / 63` clipboard & color-policy tests passing).
+- **Full Photoshop `.jsx` ExtendScript Parity (Step 1103):** Direct `.jsx` open via `File > Open`, Finder Open With, and Dock drop; recursive `#include` / `//@include` / `#includepath` / `$.evalFile`; real `File` & `Folder` disk I/O + native `NSOpenPanel`/`NSSavePanel`; interactive AppKit `ScriptUI` (`new Window("dialog", ...)`) with two-way widget value sync; and multi-document `app.documents` session management.
+- **Real-World `Photoshoo_Benchmark_1.2.jsx` Parity & Performance (Step 1104):** Verified end-to-end across both 12.2 MP JPG and 16.4 MP YCbCr TIFF up to `14,000 x 14,000` (196 MP) with `FINAL_DOC=14000x14000 layers=2 top=Content-Aware Fill` in **`11.26 s`** on Photato (**`4.6x`** faster than Photoshop 24.5 M1 Max `51.4 s`) and **`2.83 s`** on Russet (**`18.2x`** faster).
 
 ## 2026-12-29: Step 1104: Real-World `Photoshoo_Benchmark_1.2.jsx` Parity & Performance (196 MP Content-Aware Fill, O(W*H) EDT Selection Expand, `$.hiresTimer`, `activeHistoryState` & Real Apple Vision `autoCutout`, Aligned with Russet `v1.0.0-rc2`)
 
