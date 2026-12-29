@@ -1,6 +1,6 @@
 # Photato
 
-> ## Photato `v1.0.0-rc2` (Build `1103`) · Unified with Russet `v1.0.0-rc2` · 99.0% Deterministic Photoshop 2026 (`27.2.0`) Parity
+> ## Photato `v1.0.0-rc2` (Build `1104`) · Unified with Russet `v1.0.0-rc2` · 99.0% Deterministic Photoshop 2026 (`27.2.0`) Parity
 >
 > **Live Pixel-Oracle Parity:** **411 / 417 (`98.6%` raw) · 411 / 415 (`99.0%` deterministic ceiling)** across Waves 1-13 (**374 / 417 = `89.7%` literal bit-exact**, **412 / 417 = `98.8%` within `<= 1` LSB**, **Waves 10-13 `144 / 144 = 100.0%` passing**). Radial Blur `Zoom` reaches **`98.76% <= 1`** vs PS `27.2.0` `Good` mean (`MaxErr 29.28 -> 2.24`), and Perona-Malik Smart Blur reaches **`94.78% <= 1`** (`MAE 0.688 -> 0.337`).
 >

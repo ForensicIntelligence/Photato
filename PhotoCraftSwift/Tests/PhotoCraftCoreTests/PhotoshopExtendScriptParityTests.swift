@@ -123,4 +123,51 @@ final class PhotoshopExtendScriptParityTests: XCTestCase {
     XCTAssertEqual(box.widgets.count, 1)
     XCTAssertEqual(rep.returnValue, "1|NeonMode|true|42.5|Crisp")
   }
+
+  func testBenchmarkActionManagerPipelineAndHiresTimer() throws {
+    let script = """
+    $.hiresTimer;
+    var d = app.documents.add(64, 48, 72, "BenchUnit");
+    executeAction(stringIDToTypeID("newPlacedLayer"), undefined, DialogModes.NO);
+    var autoD = new ActionDescriptor();
+    autoD.putBoolean(stringIDToTypeID("sampleAllLayers"), false);
+    executeAction(stringIDToTypeID("autoCutout"), autoD, DialogModes.NO);
+    var cropD = new ActionDescriptor();
+    cropD.putBoolean(charIDToTypeID("Dlt "), true);
+    executeAction(charIDToTypeID("Crop"), cropD, DialogModes.NO);
+    var imgD = new ActionDescriptor();
+    imgD.putUnitDouble(charIDToTypeID("Wdth"), charIDToTypeID("#Pxl"), 120);
+    executeAction(charIDToTypeID("ImgS"), imgD, DialogModes.NO);
+    var cnvD = new ActionDescriptor();
+    cnvD.putBoolean(charIDToTypeID("Rltv"), true);
+    cnvD.putUnitDouble(charIDToTypeID("Wdth"), charIDToTypeID("#Pxl"), 40);
+    cnvD.putEnumerated(charIDToTypeID("Hrzn"), charIDToTypeID("HrzL"), charIDToTypeID("Left"));
+    executeAction(charIDToTypeID("CnvS"), cnvD, DialogModes.NO);
+    var ch = charIDToTypeID("Chnl");
+    var r1 = new ActionReference(); r1.putProperty(ch, charIDToTypeID("fsel"));
+    var r2 = new ActionReference(); r2.putEnumerated(ch, ch, charIDToTypeID("Trsp"));
+    var sd = new ActionDescriptor(); sd.putReference(charIDToTypeID("null"), r1); sd.putReference(charIDToTypeID("T   "), r2);
+    executeAction(charIDToTypeID("setd"), sd, DialogModes.NO);
+    activeDocument.selection.invert();
+    var hBefore = activeDocument.activeHistoryState;
+    activeDocument.selection.deselect();
+    var hadSel = (hBefore != activeDocument.activeHistoryState);
+    if (hadSel) activeDocument.activeHistoryState = hBefore;
+    activeDocument.selection.expand(new UnitValue(6, "px"));
+    var dup = activeDocument.activeLayer.duplicate();
+    dup.rasterize(RasterizeType.ENTIRELAYER);
+    var cafD = new ActionDescriptor();
+    cafD.putEnumerated(stringIDToTypeID("cafOutput"), stringIDToTypeID("cafOutput"), stringIDToTypeID("cafOutputToNewLayer"));
+    executeAction(stringIDToTypeID("cafWorkspace"), cafD, DialogModes.NO);
+    var us = $.hiresTimer;
+    hadSel + "|" + activeDocument.width.value + "x" + activeDocument.height.value + "|" + activeDocument.layers.length + "|" + (us >= 0);
+    """
+    var docs: [PhotoshopScriptDocumentEntry] = []
+    var active = 0
+    let rep = PhotoshopScriptingEngine.run(script: script, documents: &docs, activeIndex: &active)
+    XCTAssertTrue(rep.ok, "Benchmark unit test failed: \(rep.error ?? "")")
+    XCTAssertTrue(rep.returnValue.hasPrefix("true|160x"), "Got: \(rep.returnValue)")
+    XCTAssertTrue(rep.returnValue.hasSuffix("|true"))
+    XCTAssertEqual(docs.last?.document.layers.contains(where: { $0.name == "Content-Aware Fill" }), true)
+  }
 }

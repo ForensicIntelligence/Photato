@@ -104,8 +104,88 @@ enum PhotatoScriptHost {
       },
       onFlattenDocument: { doc in
         try Renderer.composite(doc)
+      },
+      onSelectSubject: { doc, layerID, sampleAll in
+        try selectSubjectSynchronously(document: doc, layerID: layerID, sampleAllLayers: sampleAll)
       }
     )
+  }
+
+  /// Runs Photato's real Apple Vision / BiRefNet subject detector synchronously for ExtendScript `autoCutout`,
+  /// smoothly handling large > 8 MP studio images (e.g. 12.2 MP & 16.4 MP) by scaling to Vision's optimal window
+  /// and projecting the resulting mask back to full document dimensions.
+  private static func selectSubjectSynchronously(
+    document: CraftDocument,
+    layerID: UUID,
+    sampleAllLayers: Bool
+  ) throws -> SelectionMask {
+    let w = document.width, h = document.height
+    guard let layer = document.layers.first(where: { $0.id == layerID }),
+      case .raster(let srcSurf) = layer.content
+    else {
+      throw CraftError.invalid("Select Subject requires a raster or Smart Object layer.")
+    }
+    let maxDim = max(w, h)
+    let workSurf: Surface
+    if maxDim > 1280 {
+      let scale = 1280.0 / Double(maxDim)
+      let nw = max(16, Int((Double(srcSurf.width) * scale).rounded()))
+      let nh = max(16, Int((Double(srcSurf.height) * scale).rounded()))
+      workSurf = (try? PhotoshopCalibratedEngine.resize(srcSurf, width: nw, height: nh, method: .bilinear)) ?? srcSurf
+    } else if sampleAllLayers {
+      workSurf = (try? Renderer.composite(document)) ?? srcSurf
+    } else {
+      workSurf = srcSurf
+    }
+    final class MaskBox: @unchecked Sendable {
+      var mask: SelectionMask?
+      var error: Error?
+    }
+    let box = MaskBox()
+    let sema = DispatchSemaphore(value: 0)
+    Task.detached(priority: .userInitiated) {
+      defer { sema.signal() }
+      do {
+        let detector = VisionForegroundDetector()
+        box.mask = try await detector.mask(for: workSurf)
+      } catch {
+        box.error = error
+      }
+    }
+    sema.wait()
+    if let err = box.error { throw err }
+    guard let smallMask = box.mask else {
+      throw CraftError.invalid("Subject detection returned no mask.")
+    }
+    if smallMask.width == w && smallMask.height == h {
+      return smallMask
+    }
+    // Bilinear-upscale subject mask cleanly to full document dimensions
+    let sb = try smallMask.bytes
+    let sw = smallMask.width, sh = smallMask.height
+    var out = [UInt8](repeating: 0, count: w * h)
+    let sx = Float(sw - 1) / Float(max(1, w - 1))
+    let sy = Float(sh - 1) / Float(max(1, h - 1))
+    sb.withUnsafeBufferPointer { sBuf in
+      out.withUnsafeMutableBufferPointer { oBuf in
+        nonisolated(unsafe) let sBase = sBuf.baseAddress!
+        nonisolated(unsafe) let oBase = oBuf.baseAddress!
+        DispatchQueue.concurrentPerform(iterations: h) { y in
+          let fy = Float(y) * sy
+          let y0 = min(sh - 1, Int(fy)), y1 = min(sh - 1, y0 + 1), ty = fy - Float(y0)
+          let oRow = oBase + y * w
+          for x in 0..<w {
+            let fx = Float(x) * sx
+            let x0 = min(sw - 1, Int(fx)), x1 = min(sw - 1, x0 + 1), tx = fx - Float(x0)
+            let v00 = Float(sBase[y0 * sw + x0]), v10 = Float(sBase[y0 * sw + x1])
+            let v01 = Float(sBase[y1 * sw + x0]), v11 = Float(sBase[y1 * sw + x1])
+            let v = (v00 + (v10 - v00) * tx) * (1 - ty) + (v01 + (v11 - v01) * tx) * ty
+            oRow[x] = UInt8(max(0, min(255, Int(v + 0.5))))
+          }
+        }
+      }
+    }
+    return try SelectionMask(width: w, height: h, bytes: out)
   }
 
   /// Dynamically renders an ExtendScript `ScriptUI` widget tree as a native macOS AppKit dialog

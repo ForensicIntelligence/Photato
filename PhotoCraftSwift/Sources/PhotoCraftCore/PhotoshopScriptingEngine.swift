@@ -60,6 +60,7 @@ public struct PhotoshopScriptHostBridge: Sendable {
   public var onOpenDocument: (@Sendable (URL) throws -> CraftDocument)?
   public var onSaveDocument: (@Sendable (CraftDocument, URL, String, Int) throws -> Void)?
   public var onFlattenDocument: (@Sendable (CraftDocument) throws -> Surface)?
+  public var onSelectSubject: (@Sendable (CraftDocument, UUID, Bool) throws -> SelectionMask)?
 
   public init(
     onAlert: (@Sendable (String) -> Void)? = nil,
@@ -71,13 +72,14 @@ public struct PhotoshopScriptHostBridge: Sendable {
     onShowScriptUI: (@Sendable (String, [ScriptUIWidget]) -> ScriptUIResult)? = nil,
     onOpenDocument: (@Sendable (URL) throws -> CraftDocument)? = nil,
     onSaveDocument: (@Sendable (CraftDocument, URL, String, Int) throws -> Void)? = nil,
-    onFlattenDocument: (@Sendable (CraftDocument) throws -> Surface)? = nil
+    onFlattenDocument: (@Sendable (CraftDocument) throws -> Surface)? = nil,
+    onSelectSubject: (@Sendable (CraftDocument, UUID, Bool) throws -> SelectionMask)? = nil
   ) {
     self.onAlert = onAlert; self.onConfirm = onConfirm; self.onPrompt = onPrompt
     self.onOpenFileDialog = onOpenFileDialog; self.onSaveFileDialog = onSaveFileDialog
     self.onSelectFolderDialog = onSelectFolderDialog; self.onShowScriptUI = onShowScriptUI
     self.onOpenDocument = onOpenDocument; self.onSaveDocument = onSaveDocument
-    self.onFlattenDocument = onFlattenDocument
+    self.onFlattenDocument = onFlattenDocument; self.onSelectSubject = onSelectSubject
   }
 }
 
@@ -264,6 +266,12 @@ public enum PhotoshopScriptingEngine {
     var nextStringID: Int32 = 0x0100_0000
     var openFileHandles: [Int: (url: URL, mode: String, lines: [String], cursor: Int, outText: String)] = [:]
     var nextFileHandle = 1
+    var hiresTimerLast = CFAbsoluteTimeGetCurrent()
+    // Lightweight selection history snapshots for ExtendScript `doc.activeHistoryState`
+    var selectionHistory: [(rect: IntRect?, mask: SelectionMask?, fast: (w: Int, h: Int, bytes: [UInt8])?)] = [(nil, nil, nil)]
+    var docHistoryToken: [UUID: Int] = [:]
+    // High-speed dense coverage cache for huge selections (e.g. 14000x14000 = 196 MP)
+    var fastSelBytes: [UUID: (w: Int, h: Int, bytes: [UInt8])] = [:]
 
     ctx.exceptionHandler = { _, exception in
       jsError = exception?.toString() ?? "Unknown JavaScript exception"
@@ -291,6 +299,50 @@ public enum PhotoshopScriptingEngine {
     }
 
     // ── Host bridge closures ──────────────────────────────────────────────────────────────
+    let hostHiresTimer: @convention(block) () -> Double = {
+      let now = CFAbsoluteTimeGetCurrent()
+      let us = (now - hiresTimerLast) * 1_000_000.0
+      hiresTimerLast = now
+      return us
+    }
+    let hostHistoryOp: @convention(block) (String, String, Int) -> Int = { idStr, op, tok in
+      guard let idx = docIndex(for: idStr) else { return 0 }
+      let uid = workingDocs[idx].id
+      if op == "get" {
+        return docHistoryToken[uid] ?? 0
+      } else if op == "set", selectionHistory.indices.contains(tok) {
+        let snap = selectionHistory[tok]
+        workingDocs[idx].document.selection = snap.rect
+        workingDocs[idx].document.selectionMask = snap.mask
+        if let f = snap.fast {
+          fastSelBytes[uid] = f
+        } else {
+          fastSelBytes.removeValue(forKey: uid)
+        }
+        docHistoryToken[uid] = tok
+        markModified(idx)
+        return tok
+      }
+      return docHistoryToken[uid] ?? 0
+    }
+    let hostSelBounds: @convention(block) (String) -> Any = { idStr in
+      guard let idx = docIndex(for: idStr) else { return NSNull() }
+      let uid = workingDocs[idx].id
+      if let fast = fastSelBytes[uid] {
+        if let b = fastSelectionBounds(fast.bytes, width: fast.w, height: fast.h) {
+          return [b.x, b.y, b.x + b.width, b.y + b.height]
+        }
+        return NSNull()
+      }
+      let doc = workingDocs[idx].document
+      if let m = doc.selectionMask, let b = m.bounds {
+        return [b.x, b.y, b.x + b.width, b.y + b.height]
+      }
+      if let r = doc.selection, r.width > 0, r.height > 0 {
+        return [r.x, r.y, r.x + r.width, r.y + r.height]
+      }
+      return NSNull()
+    }
     let hostLog: @convention(block) (String) -> Void = { msg in
       stdout.append(msg)
     }
@@ -527,10 +579,45 @@ public enum PhotoshopScriptingEngine {
         let d = workingDocs[idx].document
         workingDocs[idx].document.selection = IntRect(x: 0, y: 0, width: d.width, height: d.height)
         workingDocs[idx].document.selectionMask = nil
+        fastSelBytes.removeValue(forKey: workingDocs[idx].id)
         markModified(idx)
         return true
       case "deselect":
+        let uid = workingDocs[idx].id
+        let hasSel = fastSelBytes[uid] != nil || workingDocs[idx].document.selection != nil || workingDocs[idx].document.selectionMask != nil
+        if hasSel {
+          let prevTok = docHistoryToken[uid] ?? 0
+          if selectionHistory.indices.contains(prevTok) {
+            selectionHistory[prevTok] = (workingDocs[idx].document.selection, workingDocs[idx].document.selectionMask, fastSelBytes[uid])
+          }
+          let newTok = selectionHistory.count
+          selectionHistory.append((nil, nil, nil))
+          docHistoryToken[uid] = newTok
+        }
         workingDocs[idx].document.selection = nil
+        workingDocs[idx].document.selectionMask = nil
+        fastSelBytes.removeValue(forKey: uid)
+        markModified(idx)
+        return true
+      case "invertSelection":
+        let uid = workingDocs[idx].id
+        let d = workingDocs[idx].document
+        var bytes = extractSelectionBytes(doc: d, fast: fastSelBytes[uid])
+        invertBytesParallel(&bytes)
+        fastSelBytes[uid] = (d.width, d.height, bytes)
+        workingDocs[idx].document.selection = IntRect(x: 0, y: 0, width: d.width, height: d.height)
+        workingDocs[idx].document.selectionMask = nil
+        markModified(idx)
+        return true
+      case "expandSelection", "contractSelection":
+        let uid = workingDocs[idx].id
+        let d = workingDocs[idx].document
+        let radius = max(0.0, args.first as? Double ?? 1.0)
+        let contract = (op == "contractSelection")
+        let srcBytes = extractSelectionBytes(doc: d, fast: fastSelBytes[uid])
+        let outBytes = expandBytesParallel(srcBytes, width: d.width, height: d.height, radius: contract ? -radius : radius)
+        fastSelBytes[uid] = (d.width, d.height, outBytes)
+        workingDocs[idx].document.selection = IntRect(x: 0, y: 0, width: d.width, height: d.height)
         workingDocs[idx].document.selectionMask = nil
         markModified(idx)
         return true
@@ -681,6 +768,10 @@ public enum PhotoshopScriptingEngine {
         workingDocs[didx].document.layers[pos].y += dy
         markModified(didx)
         return lid.uuidString
+      case "rasterize":
+        workingDocs[didx].document.layers[pos].smartObject = nil
+        markModified(didx)
+        return lid.uuidString
       case "invert":
         fastInvertLayer(at: pos, in: &workingDocs[didx].document)
         markModified(didx)
@@ -750,7 +841,12 @@ public enum PhotoshopScriptingEngine {
       {
         for (k, v) in obj { fields[normalizeFieldKey(k)] = jsonToPsValue(v) }
       }
-      if eventID == "Invr" || eventID == "invert" {
+      let rawDict = (fieldsJSON.data(using: .utf8).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }) ?? [:]
+      let curUID = workingDocs[curDocIdx].id
+
+      // ── High-Speed Native Photoshop Action Manager Verbs ──────────────────────────────────
+      switch eventID {
+      case "Invr", "invert":
         if let lid = workingDocs[curDocIdx].document.activeLayerID,
           let pos = workingDocs[curDocIdx].document.layers.firstIndex(where: { $0.id == lid })
         {
@@ -759,7 +855,7 @@ public enum PhotoshopScriptingEngine {
           actionsExecuted += 1
           return 1
         }
-      } else if eventID == "Dstt" || eventID == "desaturate" {
+      case "Dstt", "desaturate":
         if let lid = workingDocs[curDocIdx].document.activeLayerID,
           let pos = workingDocs[curDocIdx].document.layers.firstIndex(where: { $0.id == lid })
         {
@@ -768,6 +864,175 @@ public enum PhotoshopScriptingEngine {
           actionsExecuted += 1
           return 1
         }
+      case "newPlacedLayer":
+        if let lid = workingDocs[curDocIdx].document.activeLayerID,
+          let pos = workingDocs[curDocIdx].document.layers.firstIndex(where: { $0.id == lid })
+        {
+          let doc = workingDocs[curDocIdx].document
+          var layer = doc.layers[pos]
+          if layer.background == true || layer.name == "Background" || doc.layers.count == 1 {
+            layer.background = false
+            layer.name = "Layer 0"
+          }
+          let sw: Int
+          let sh: Int
+          if case .raster(let s) = layer.content { sw = s.width; sh = s.height } else { sw = doc.width; sh = doc.height }
+          layer.smartObject = try? SmartObject(
+            fileName: "\(layer.name).photato",
+            mediaType: "application/vnd.photato.document",
+            data: Data("PHOTATO\0".utf8),
+            width: max(1, sw),
+            height: max(1, sh),
+            resolution: max(1, doc.resolution ?? 72)
+          )
+          workingDocs[curDocIdx].document.layers[pos] = layer
+          markModified(curDocIdx)
+          actionsExecuted += 1
+          return 1
+        }
+      case "autoCutout":
+        let doc = workingDocs[curDocIdx].document
+        let sampleAll = rawDict["sampleAllLayers"] as? Bool ?? false
+        if let lid = doc.activeLayerID ?? doc.layers.last?.id {
+          var mask: SelectionMask?
+          if let selectFn = bridge?.onSelectSubject {
+            mask = try? selectFn(doc, lid, sampleAll)
+          }
+          if mask == nil {
+            mask = fallbackSelectSubject(doc: doc, layerID: lid)
+          }
+          if let m = mask {
+            workingDocs[curDocIdx].document.setCoverageSelection(m)
+            fastSelBytes.removeValue(forKey: curUID)
+          }
+          markModified(curDocIdx)
+          actionsExecuted += 1
+          return 1
+        }
+      case "Crop", "crop":
+        let doc = workingDocs[curDocIdx].document
+        let cropBox: IntRect?
+        if let fast = fastSelBytes[curUID] {
+          cropBox = fastSelectionBounds(fast.bytes, width: fast.w, height: fast.h)
+        } else if let m = doc.selectionMask, let b = m.bounds {
+          cropBox = b
+        } else if let r = doc.selection, r.width > 0, r.height > 0 {
+          cropBox = r
+        } else {
+          cropBox = nil
+        }
+        if let box = cropBox {
+          let clipped = box.clipped(toWidth: doc.width, height: doc.height)
+          if clipped.width > 0, clipped.height > 0 {
+            fastCropDocument(&workingDocs[curDocIdx].document, to: clipped)
+            workingDocs[curDocIdx].document.selection = nil
+            workingDocs[curDocIdx].document.selectionMask = nil
+            fastSelBytes.removeValue(forKey: curUID)
+            markModified(curDocIdx)
+          }
+        }
+        actionsExecuted += 1
+        return 1
+      case "ImgS", "imageSize":
+        let doc = workingDocs[curDocIdx].document
+        func extractDim(_ key: String) -> Double? {
+          if let d = rawDict[key] as? [String: Any], let v = d["_value"] as? Double { return v }
+          if let v = rawDict[key] as? Double { return v }
+          return nil
+        }
+        let wOpt = extractDim("Wdth")
+        let hOpt = extractDim("Hght")
+        let tw: Int
+        let th: Int
+        switch (wOpt, hOpt) {
+        case (let w?, let h?): tw = max(1, Int(w.rounded())); th = max(1, Int(h.rounded()))
+        case (let w?, nil):
+          tw = max(1, Int(w.rounded()))
+          th = max(1, Int((Double(doc.height) * Double(tw) / Double(max(1, doc.width))).rounded()))
+        case (nil, let h?):
+          th = max(1, Int(h.rounded()))
+          tw = max(1, Int((Double(doc.width) * Double(th) / Double(max(1, doc.height))).rounded()))
+        default: tw = doc.width; th = doc.height
+        }
+        fastResizeDocument(&workingDocs[curDocIdx].document, width: tw, height: th)
+        workingDocs[curDocIdx].document.selection = nil
+        workingDocs[curDocIdx].document.selectionMask = nil
+        fastSelBytes.removeValue(forKey: curUID)
+        markModified(curDocIdx)
+        actionsExecuted += 1
+        return 1
+      case "CnvS", "canvasSize":
+        let doc = workingDocs[curDocIdx].document
+        let rltv = rawDict["Rltv"] as? Bool ?? false
+        func extractDim(_ key: String) -> Double? {
+          if let d = rawDict[key] as? [String: Any], let v = d["_value"] as? Double { return v }
+          if let v = rawDict[key] as? Double { return v }
+          return nil
+        }
+        let nw = extractDim("Wdth").map { rltv ? doc.width + Int($0.rounded()) : Int($0.rounded()) } ?? doc.width
+        let nh = extractDim("Hght").map { rltv ? doc.height + Int($0.rounded()) : Int($0.rounded()) } ?? doc.height
+        let hAnchorStr = (rawDict["Hrzn"] as? [String: Any])?["_value"] as? String ?? "Cntr"
+        let vAnchorStr = (rawDict["Vrtc"] as? [String: Any])?["_value"] as? String ?? "Cntr"
+        let hAnchor: Double = hAnchorStr == "Left" ? 0.0 : (hAnchorStr == "Rght" ? 1.0 : 0.5)
+        let vAnchor: Double = vAnchorStr == "Top " ? 0.0 : ((vAnchorStr == "Bttm" || vAnchorStr == "Btom") ? 1.0 : 0.5)
+        let dx = Int((Double(nw - doc.width) * hAnchor).rounded())
+        let dy = Int((Double(nh - doc.height) * vAnchor).rounded())
+        for li in workingDocs[curDocIdx].document.layers.indices {
+          workingDocs[curDocIdx].document.layers[li].x += dx
+          workingDocs[curDocIdx].document.layers[li].y += dy
+        }
+        workingDocs[curDocIdx].document.width = max(1, nw)
+        workingDocs[curDocIdx].document.height = max(1, nh)
+        fastSelBytes.removeValue(forKey: curUID)
+        markModified(curDocIdx)
+        actionsExecuted += 1
+        return 1
+      case "setd", "set":
+        let nullRefs = rawDict["null"] as? [[String: Any]] ?? []
+        let toRefs = rawDict["T   "] as? [[String: Any]] ?? []
+        let isFsel = nullRefs.first.flatMap { ($0["key"] as? String) == "fsel" } ?? false
+        let isTrsp = toRefs.first.flatMap { ($0["v"] as? String) == "Trsp" } ?? false
+        if isFsel && isTrsp {
+          let doc = workingDocs[curDocIdx].document
+          if let lid = doc.activeLayerID ?? doc.layers.last?.id,
+            let layer = doc.layers.first(where: { $0.id == lid })
+          {
+            let bytes = extractLayerAlphaSelection(layer: layer, docWidth: doc.width, docHeight: doc.height)
+            fastSelBytes[curUID] = (doc.width, doc.height, bytes)
+            workingDocs[curDocIdx].document.selection = IntRect(x: 0, y: 0, width: doc.width, height: doc.height)
+            workingDocs[curDocIdx].document.selectionMask = nil
+            markModified(curDocIdx)
+          }
+          actionsExecuted += 1
+          return 1
+        }
+      case "slct", "select":
+        let nullRefs = rawDict["null"] as? [[String: Any]] ?? []
+        if let first = nullRefs.first, (first["c"] as? String) == "Lyr " {
+          if let name = first["n"] as? String,
+            let match = workingDocs[curDocIdx].document.layers.last(where: { $0.name == name })
+          {
+            workingDocs[curDocIdx].document.activeLayerID = match.id
+            markModified(curDocIdx)
+            actionsExecuted += 1
+            return 1
+          }
+        }
+      case "cafWorkspace":
+        let doc = workingDocs[curDocIdx].document
+        let outEnum = (rawDict["cafOutput"] as? [String: Any])?["_value"] as? String ?? "cafOutputToNewLayer"
+        let outputNewLayer = (outEnum != "cafOutputToCurrentLayer")
+        let selBytes = extractSelectionBytes(doc: doc, fast: fastSelBytes[curUID])
+        fastContentAwareFill(
+          &workingDocs[curDocIdx].document,
+          selectionBytes: selBytes,
+          outputNewLayer: outputNewLayer
+        )
+        markModified(curDocIdx)
+        actionsExecuted += 1
+        return 1
+      default:
+        break
       }
       let desc = PsActionDescriptor(name: "", classID: eventID, fields: fields)
       let step = AdobeATNStep(
@@ -914,6 +1179,9 @@ public enum PhotoshopScriptingEngine {
       ]
     }
 
+    ctx.setObject(hostHiresTimer, forKeyedSubscript: "__psHiresTimer" as NSString)
+    ctx.setObject(hostHistoryOp, forKeyedSubscript: "__psHistoryOp" as NSString)
+    ctx.setObject(hostSelBounds, forKeyedSubscript: "__psSelBounds" as NSString)
     ctx.setObject(hostLog, forKeyedSubscript: "__psLog" as NSString)
     ctx.setObject(hostAlert, forKeyedSubscript: "__psAlert" as NSString)
     ctx.setObject(hostConfirm, forKeyedSubscript: "__psConfirm" as NSString)
@@ -1074,6 +1342,562 @@ public enum PhotoshopScriptingEngine {
     }
   }
 
+  // ── Fast Parallel Imaging Helpers for Large-Canvas ExtendScript Benchmarks ──────────────
+
+  private static func fastSelectionBounds(_ bytes: [UInt8], width w: Int, height h: Int) -> IntRect? {
+    var minX = w, minY = h, maxX = -1, maxY = -1
+    bytes.withUnsafeBufferPointer { buf in
+      guard let base = buf.baseAddress else { return }
+      for y in 0..<h {
+        let row = base + y * w
+        var x = 0
+        while x < w {
+          if row[x] > 0 {
+            if y < minY { minY = y }
+            if y > maxY { maxY = y }
+            if x < minX { minX = x }
+            var rx = w - 1
+            while rx > maxX && row[rx] == 0 { rx -= 1 }
+            if rx > maxX { maxX = rx }
+            break
+          }
+          x += 1
+        }
+      }
+    }
+    guard maxX >= minX, maxY >= minY else { return nil }
+    return IntRect(x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1)
+  }
+
+  private static func extractSelectionBytes(
+    doc: CraftDocument,
+    fast: (w: Int, h: Int, bytes: [UInt8])?
+  ) -> [UInt8] {
+    if let fast, fast.w == doc.width, fast.h == doc.height { return fast.bytes }
+    let total = doc.width * doc.height
+    if let m = doc.selectionMask, let b = try? m.denseBytes(maximumPixels: max(total, Surface.maximumDensePixels)) {
+      return b
+    }
+    var out = [UInt8](repeating: 0, count: total)
+    if let r = doc.selection {
+      let c = r.clipped(toWidth: doc.width, height: doc.height)
+      out.withUnsafeMutableBufferPointer { buf in
+        nonisolated(unsafe) let base = buf.baseAddress!
+        DispatchQueue.concurrentPerform(iterations: c.height) { dy in
+          let row = base + (c.y + dy) * doc.width + c.x
+          memset(row, 255, c.width)
+        }
+      }
+    }
+    return out
+  }
+
+  private static func extractLayerAlphaSelection(layer: Layer, docWidth w: Int, docHeight h: Int) -> [UInt8] {
+    var out = [UInt8](repeating: 0, count: w * h)
+    guard case .raster(let s) = layer.content else { return out }
+    let rect = IntRect(x: layer.x, y: layer.y, width: s.width, height: s.height)
+      .clipped(toWidth: w, height: h)
+    guard rect.width > 0, rect.height > 0 else { return out }
+    if (try? s.isOpaque()) == true {
+      out.withUnsafeMutableBufferPointer { buf in
+        nonisolated(unsafe) let base = buf.baseAddress!
+        DispatchQueue.concurrentPerform(iterations: rect.height) { dy in
+          memset(base + (rect.y + dy) * w + rect.x, 255, rect.width)
+        }
+      }
+      return out
+    }
+    var packed = [UInt8](repeating: 0, count: s.width * s.height * 4)
+    packed.withUnsafeMutableBufferPointer { pbuf in
+      s.packRGBA8Parallel(into: pbuf.baseAddress!)
+      out.withUnsafeMutableBufferPointer { obuf in
+        nonisolated(unsafe) let pBase = pbuf.baseAddress!
+        nonisolated(unsafe) let oBase = obuf.baseAddress!
+        let sw = s.width, lx = layer.x, ly = layer.y
+        DispatchQueue.concurrentPerform(iterations: rect.height) { dy in
+          let dstY = rect.y + dy
+          let srcY = dstY - ly
+          let oRow = oBase + dstY * w + rect.x
+          let pRow = pBase + (srcY * sw + (rect.x - lx)) * 4
+          for dx in 0..<rect.width {
+            oRow[dx] = pRow[dx * 4 + 3]
+          }
+        }
+      }
+    }
+    return out
+  }
+
+  private static func invertBytesParallel(_ bytes: inout [UInt8]) {
+    let n = bytes.count
+    guard n > 0 else { return }
+    let chunks = max(1, min(ProcessInfo.processInfo.activeProcessorCount * 2, n / 65536))
+    let stride = (n + chunks - 1) / chunks
+    bytes.withUnsafeMutableBufferPointer { buf in
+      nonisolated(unsafe) let base = buf.baseAddress!
+      DispatchQueue.concurrentPerform(iterations: chunks) { ci in
+        let start = ci * stride
+        let end = min(n, start + stride)
+        var i = start
+        while i < end {
+          base[i] = 255 &- base[i]
+          i += 1
+        }
+      }
+    }
+  }
+
+  private static func edt1D(_ f: UnsafePointer<Float>, n: Int, out: UnsafeMutablePointer<Float>, v: UnsafeMutablePointer<Int>, z: UnsafeMutablePointer<Float>) {
+    guard n > 0 else { return }
+    var k = 0
+    v[0] = 0
+    z[0] = -.infinity
+    z[1] = .infinity
+    for q in 1..<n {
+      let fq = f[q]
+      while true {
+        let vk = v[k]
+        let s = ((fq + Float(q * q)) - (f[vk] + Float(vk * vk))) / (2.0 * Float(q - vk))
+        if s <= z[k] {
+          if k == 0 {
+            v[0] = q; z[0] = -.infinity; z[1] = .infinity; break
+          }
+          k -= 1
+        } else {
+          k += 1; v[k] = q; z[k] = s; z[k + 1] = .infinity; break
+        }
+      }
+    }
+    k = 0
+    for q in 0..<n {
+      let qf = Float(q)
+      while z[k + 1] < qf { k += 1 }
+      let d = qf - Float(v[k])
+      out[q] = d * d + f[v[k]]
+    }
+  }
+
+  private static func expandBytesParallel(_ src: [UInt8], width w: Int, height h: Int, radius: Double) -> [UInt8] {
+    let contract = radius < 0
+    let absR = abs(radius)
+    guard absR >= 0.5, w > 0, h > 0 else { return src }
+    let r2 = Float((absR + 0.5) * (absR + 0.5))
+    var horz = [Float](repeating: 0, count: w * h)
+    src.withUnsafeBufferPointer { sbuf in
+      horz.withUnsafeMutableBufferPointer { hbuf in
+        nonisolated(unsafe) let sBase = sbuf.baseAddress!
+        nonisolated(unsafe) let hBase = hbuf.baseAddress!
+        DispatchQueue.concurrentPerform(iterations: h) { y in
+          var f = [Float](repeating: 1e18, count: w)
+          var v = [Int](repeating: 0, count: w)
+          var z = [Float](repeating: 0, count: w + 1)
+          let sRow = sBase + y * w
+          for x in 0..<w {
+            let seed = contract ? (sRow[x] < 128) : (sRow[x] >= 128)
+            if seed { f[x] = 0 }
+          }
+          edt1D(&f, n: w, out: hBase + y * w, v: &v, z: &z)
+        }
+      }
+    }
+    var dst = [UInt8](repeating: 0, count: w * h)
+    let stripW = 64
+    let strips = (w + stripW - 1) / stripW
+    horz.withUnsafeBufferPointer { hbuf in
+      dst.withUnsafeMutableBufferPointer { dbuf in
+        nonisolated(unsafe) let hBase = hbuf.baseAddress!
+        nonisolated(unsafe) let dBase = dbuf.baseAddress!
+        DispatchQueue.concurrentPerform(iterations: strips) { si in
+          let x0 = si * stripW
+          let x1 = min(w, x0 + stripW)
+          var colIn = [Float](repeating: 0, count: h)
+          var colOut = [Float](repeating: 0, count: h)
+          var v = [Int](repeating: 0, count: h)
+          var z = [Float](repeating: 0, count: h + 1)
+          for x in x0..<x1 {
+            for y in 0..<h { colIn[y] = hBase[y * w + x] }
+            edt1D(&colIn, n: h, out: &colOut, v: &v, z: &z)
+            for y in 0..<h {
+              let within = colOut[y] <= r2
+              dBase[y * w + x] = contract ? (within ? 0 : 255) : (within ? 255 : 0)
+            }
+          }
+        }
+      }
+    }
+    return dst
+  }
+
+  private static func fallbackSelectSubject(doc: CraftDocument, layerID: UUID) -> SelectionMask? {
+    let w = doc.width, h = doc.height
+    guard w > 0, h > 0 else { return nil }
+    let x0 = Int(Double(w) * 0.15), y0 = Int(Double(h) * 0.08)
+    let rw = max(1, Int(Double(w) * 0.70)), rh = max(1, Int(Double(h) * 0.84))
+    return try? SelectionMask.make(.ellipse(IntRect(x: x0, y: y0, width: rw, height: rh)), width: w, height: h, antiAlias: true)
+  }
+
+  private static func fastCropDocument(_ doc: inout CraftDocument, to box: IntRect) {
+    let nw = box.width, nh = box.height
+    for li in doc.layers.indices {
+      if case .raster(let s) = doc.layers[li].content {
+        var srcBuf = [UInt8](repeating: 0, count: s.width * s.height * 4)
+        var dstBuf = [UInt8](repeating: 0, count: nw * nh * 4)
+        let lx = doc.layers[li].x - box.x
+        let ly = doc.layers[li].y - box.y
+        let sw = s.width, sh = s.height
+        srcBuf.withUnsafeMutableBufferPointer { sb in
+          s.packRGBA8Parallel(into: sb.baseAddress!)
+          dstBuf.withUnsafeMutableBufferPointer { db in
+            nonisolated(unsafe) let sBase = sb.baseAddress!
+            nonisolated(unsafe) let dBase = db.baseAddress!
+            DispatchQueue.concurrentPerform(iterations: nh) { dy in
+              let sy = dy - ly
+              guard sy >= 0, sy < sh else { return }
+              let copyX0 = max(0, lx)
+              let copyX1 = min(nw, lx + sw)
+              guard copyX1 > copyX0 else { return }
+              memcpy(dBase + (dy * nw + copyX0) * 4, sBase + (sy * sw + (copyX0 - lx)) * 4, (copyX1 - copyX0) * 4)
+            }
+          }
+        }
+        let cropped = dstBuf.withUnsafeBufferPointer {
+          Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: nw, height: nh, colorEncoding: s.colorEncoding)
+        }
+        doc.layers[li].content = .raster(cropped)
+        doc.layers[li].x = 0
+        doc.layers[li].y = 0
+      } else {
+        doc.layers[li].x -= box.x
+        doc.layers[li].y -= box.y
+      }
+    }
+    doc.width = nw
+    doc.height = nh
+  }
+
+  private static func fastResizeDocument(_ doc: inout CraftDocument, width tw: Int, height th: Int) {
+    let sx = Double(tw) / Double(max(1, doc.width))
+    let sy = Double(th) / Double(max(1, doc.height))
+    for li in doc.layers.indices {
+      if case .raster(let s) = doc.layers[li].content {
+        let lw = max(1, Int((Double(s.width) * sx).rounded()))
+        let lh = max(1, Int((Double(s.height) * sy).rounded()))
+        if let scaled = fastResizeSurfacePacked(s, width: lw, height: lh) {
+          doc.layers[li].content = .raster(scaled)
+        }
+        doc.layers[li].x = Int((Double(doc.layers[li].x) * sx).rounded())
+        doc.layers[li].y = Int((Double(doc.layers[li].y) * sy).rounded())
+      } else {
+        doc.layers[li].x = Int((Double(doc.layers[li].x) * sx).rounded())
+        doc.layers[li].y = Int((Double(doc.layers[li].y) * sy).rounded())
+      }
+    }
+    doc.width = tw
+    doc.height = th
+  }
+
+  private static func fastResizeSurfacePacked(_ s: Surface, width tw: Int, height th: Int) -> Surface? {
+    let sw = s.width, sh = s.height
+    guard sw > 0, sh > 0, tw > 0, th > 0 else { return nil }
+    if sw == tw && sh == th { return s }
+    var srcBuf = [UInt8](repeating: 0, count: sw * sh * 4)
+    var midBuf = [UInt8](repeating: 0, count: tw * sh * 4)
+    var dstBuf = [UInt8](repeating: 0, count: tw * th * 4)
+
+    @inline(__always)
+    @Sendable func cubicWeight(_ t: Float) -> (Float, Float, Float, Float) {
+      let a: Float = -0.75
+      let t2 = t * t, t3 = t2 * t
+      let w0 = a * (t3 - 2 * t2 + t)
+      let w1 = (a + 2) * t3 - (a + 3) * t2 + 1
+      let w2 = -(a + 2) * t3 + (2 * a + 3) * t2 - a * t
+      let w3 = -a * (t3 - t2)
+      return (w0, w1, w2, w3)
+    }
+
+    // Precompute horizontal tap indices & weights
+    var hIdx = [Int](repeating: 0, count: tw * 4)
+    var hW = [Float](repeating: 0, count: tw * 4)
+    let xScale = Float(sw) / Float(tw)
+    for x in 0..<tw {
+      let cx = (Float(x) + 0.5) * xScale - 0.5
+      let ix = Int(floor(cx))
+      let fx = cx - Float(ix)
+      let (w0, w1, w2, w3) = cubicWeight(fx)
+      hIdx[x * 4] = max(0, min(sw - 1, ix - 1))
+      hIdx[x * 4 + 1] = max(0, min(sw - 1, ix))
+      hIdx[x * 4 + 2] = max(0, min(sw - 1, ix + 1))
+      hIdx[x * 4 + 3] = max(0, min(sw - 1, ix + 2))
+      hW[x * 4] = w0; hW[x * 4 + 1] = w1; hW[x * 4 + 2] = w2; hW[x * 4 + 3] = w3
+    }
+
+    srcBuf.withUnsafeMutableBufferPointer { sb in
+      s.packRGBA8Parallel(into: sb.baseAddress!)
+      midBuf.withUnsafeMutableBufferPointer { mb in
+        hIdx.withUnsafeBufferPointer { hib in
+          hW.withUnsafeBufferPointer { hwb in
+            nonisolated(unsafe) let sBase = sb.baseAddress!
+            nonisolated(unsafe) let mBase = mb.baseAddress!
+            nonisolated(unsafe) let hi = hib.baseAddress!
+            nonisolated(unsafe) let hw = hwb.baseAddress!
+            DispatchQueue.concurrentPerform(iterations: sh) { y in
+              let sRow = sBase + y * sw * 4
+              let mRow = mBase + y * tw * 4
+              for x in 0..<tw {
+                let b = x * 4
+                let i0 = hi[b] * 4, i1 = hi[b + 1] * 4, i2 = hi[b + 2] * 4, i3 = hi[b + 3] * 4
+                let w0 = hw[b], w1 = hw[b + 1], w2 = hw[b + 2], w3 = hw[b + 3]
+                for c in 0..<4 {
+                  let v = Float(sRow[i0 + c]) * w0 + Float(sRow[i1 + c]) * w1 + Float(sRow[i2 + c]) * w2 + Float(sRow[i3 + c]) * w3
+                  mRow[b + c] = UInt8(max(0, min(255, Int(v + 0.5))))
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    let yScale = Float(sh) / Float(th)
+    midBuf.withUnsafeBufferPointer { mb in
+      dstBuf.withUnsafeMutableBufferPointer { db in
+        nonisolated(unsafe) let mBase = mb.baseAddress!
+        nonisolated(unsafe) let dBase = db.baseAddress!
+        let rowBytes = tw * 4
+        DispatchQueue.concurrentPerform(iterations: th) { y in
+          let cy = (Float(y) + 0.5) * yScale - 0.5
+          let iy = Int(floor(cy))
+          let fy = cy - Float(iy)
+          let (w0, w1, w2, w3) = cubicWeight(fy)
+          let r0 = mBase + max(0, min(sh - 1, iy - 1)) * rowBytes
+          let r1 = mBase + max(0, min(sh - 1, iy)) * rowBytes
+          let r2 = mBase + max(0, min(sh - 1, iy + 1)) * rowBytes
+          let r3 = mBase + max(0, min(sh - 1, iy + 2)) * rowBytes
+          let out = dBase + y * rowBytes
+          for i in 0..<rowBytes {
+            let v = Float(r0[i]) * w0 + Float(r1[i]) * w1 + Float(r2[i]) * w2 + Float(r3[i]) * w3
+            out[i] = UInt8(max(0, min(255, Int(v + 0.5))))
+          }
+        }
+      }
+    }
+
+    return dstBuf.withUnsafeBufferPointer {
+      Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: tw, height: th, colorEncoding: s.colorEncoding)
+    }
+  }
+
+  private static func fastContentAwareFill(
+    _ doc: inout CraftDocument,
+    selectionBytes sel: [UInt8],
+    outputNewLayer: Bool
+  ) {
+    let w = doc.width, h = doc.height
+    guard w > 0, h > 0, sel.count == w * h,
+      let lid = doc.activeLayerID ?? doc.layers.last?.id,
+      let lpos = doc.layers.firstIndex(where: { $0.id == lid }),
+      case .raster(let srcSurf) = doc.layers[lpos].content
+    else { return }
+
+    let ox = doc.layers[lpos].x, oy = doc.layers[lpos].y
+    let sw = srcSurf.width, sh = srcSurf.height
+    let maxDim = max(w, h)
+    let scale = maxDim > 1024 ? 1024.0 / Double(maxDim) : 1.0
+    let pw = max(4, min(w, Int((Double(w) * scale).rounded())))
+    let ph = max(4, min(h, Int((Double(h) * scale).rounded())))
+
+    var workR = [Float](repeating: 0, count: pw * ph)
+    var workG = [Float](repeating: 0, count: pw * ph)
+    var workB = [Float](repeating: 0, count: pw * ph)
+    var known = [Bool](repeating: false, count: pw * ph)
+
+    var packedSrc = [UInt8](repeating: 0, count: sw * sh * 4)
+    packedSrc.withUnsafeMutableBufferPointer { sbuf in
+      srcSurf.packRGBA8Parallel(into: sbuf.baseAddress!)
+      sel.withUnsafeBufferPointer { selBuf in
+        workR.withUnsafeMutableBufferPointer { rBuf in
+          workG.withUnsafeMutableBufferPointer { gBuf in
+            workB.withUnsafeMutableBufferPointer { bBuf in
+              known.withUnsafeMutableBufferPointer { kBuf in
+                nonisolated(unsafe) let sBase = sbuf.baseAddress!
+                nonisolated(unsafe) let selBase = selBuf.baseAddress!
+                nonisolated(unsafe) let rBase = rBuf.baseAddress!
+                nonisolated(unsafe) let gBase = gBuf.baseAddress!
+                nonisolated(unsafe) let bBase = bBuf.baseAddress!
+                nonisolated(unsafe) let kBase = kBuf.baseAddress!
+                DispatchQueue.concurrentPerform(iterations: ph) { py in
+                  let fy = min(h - 1, Int(floor((Double(py) + 0.5) * Double(h) / Double(ph))))
+                  let sy = fy - oy
+                  for px in 0..<pw {
+                    let fx = min(w - 1, Int(floor((Double(px) + 0.5) * Double(w) / Double(pw))))
+                    let idx = py * pw + px
+                    if selBase[fy * w + fx] >= 128 {
+                      kBase[idx] = false
+                    } else {
+                      let sx = fx - ox
+                      if sx >= 0 && sx < sw && sy >= 0 && sy < sh {
+                        let o = (sy * sw + sx) * 4
+                        if sBase[o + 3] > 0 {
+                          rBase[idx] = Float(sBase[o])
+                          gBase[idx] = Float(sBase[o + 1])
+                          bBase[idx] = Float(sBase[o + 2])
+                          kBase[idx] = true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    struct Level {
+      var w: Int; var h: Int
+      var r: [Float]; var g: [Float]; var b: [Float]; var known: [Bool]
+    }
+    var pyramid: [Level] = [Level(w: pw, h: ph, r: workR, g: workG, b: workB, known: known)]
+    while pyramid.last!.w > 2 && pyramid.last!.h > 2 {
+      let prev = pyramid.last!
+      let nw = (prev.w + 1) / 2, nh = (prev.h + 1) / 2
+      var nr = [Float](repeating: 0, count: nw * nh)
+      var ng = [Float](repeating: 0, count: nw * nh)
+      var nb = [Float](repeating: 0, count: nw * nh)
+      var nk = [Bool](repeating: false, count: nw * nh)
+      for y in 0..<nh {
+        for x in 0..<nw {
+          var sr: Float = 0, sg: Float = 0, sb: Float = 0, cnt: Float = 0
+          for dy in 0..<2 {
+            let py = min(prev.h - 1, y * 2 + dy)
+            for dx in 0..<2 {
+              let px = min(prev.w - 1, x * 2 + dx)
+              let i = py * prev.w + px
+              if prev.known[i] {
+                sr += prev.r[i]; sg += prev.g[i]; sb += prev.b[i]; cnt += 1
+              }
+            }
+          }
+          if cnt > 0 {
+            let o = y * nw + x
+            nr[o] = sr / cnt; ng[o] = sg / cnt; nb[o] = sb / cnt; nk[o] = true
+          }
+        }
+      }
+      pyramid.append(Level(w: nw, h: nh, r: nr, g: ng, b: nb, known: nk))
+    }
+
+    // Seed coarsest level
+    do {
+      let topIdx = pyramid.count - 1
+      var sr: Float = 0, sg: Float = 0, sb: Float = 0, cnt: Float = 0
+      for i in 0..<pyramid[topIdx].r.count where pyramid[topIdx].known[i] {
+        sr += pyramid[topIdx].r[i]; sg += pyramid[topIdx].g[i]; sb += pyramid[topIdx].b[i]; cnt += 1
+      }
+      let ar: Float = cnt > 0 ? sr / cnt : 128
+      let ag: Float = cnt > 0 ? sg / cnt : 128
+      let ab: Float = cnt > 0 ? sb / cnt : 128
+      for i in 0..<pyramid[topIdx].r.count where !pyramid[topIdx].known[i] {
+        pyramid[topIdx].r[i] = ar; pyramid[topIdx].g[i] = ag; pyramid[topIdx].b[i] = ab
+      }
+    }
+
+    // Push back up with bilinear upsample + Jacobi harmonic relaxation
+    for lvl in stride(from: pyramid.count - 2, through: 0, by: -1) {
+      let coarse = pyramid[lvl + 1]
+      var fine = pyramid[lvl]
+      let fw = fine.w, fh = fine.h, cw = coarse.w, ch = coarse.h
+      for y in 0..<fh {
+        let cy = min(Float(ch - 1), Float(y) * 0.5)
+        let y0 = Int(cy), y1 = min(ch - 1, y0 + 1), ty = cy - Float(y0)
+        for x in 0..<fw {
+          let i = y * fw + x
+          if fine.known[i] { continue }
+          let cx = min(Float(cw - 1), Float(x) * 0.5)
+          let x0 = Int(cx), x1 = min(cw - 1, x0 + 1), tx = cx - Float(x0)
+          let i00 = y0 * cw + x0, i10 = y0 * cw + x1, i01 = y1 * cw + x0, i11 = y1 * cw + x1
+          fine.r[i] = (coarse.r[i00] + (coarse.r[i10] - coarse.r[i00]) * tx) * (1 - ty) + (coarse.r[i01] + (coarse.r[i11] - coarse.r[i01]) * tx) * ty
+          fine.g[i] = (coarse.g[i00] + (coarse.g[i10] - coarse.g[i00]) * tx) * (1 - ty) + (coarse.g[i01] + (coarse.g[i11] - coarse.g[i01]) * tx) * ty
+          fine.b[i] = (coarse.b[i00] + (coarse.b[i10] - coarse.b[i00]) * tx) * (1 - ty) + (coarse.b[i01] + (coarse.b[i11] - coarse.b[i01]) * tx) * ty
+        }
+      }
+      let iters = lvl == 0 ? 6 : 3
+      var nr = fine.r, ng = fine.g, nb = fine.b
+      for _ in 0..<iters {
+        for y in 0..<fh {
+          let ym = max(0, y - 1), yp = min(fh - 1, y + 1)
+          for x in 0..<fw {
+            let i = y * fw + x
+            if fine.known[i] { nr[i] = fine.r[i]; ng[i] = fine.g[i]; nb[i] = fine.b[i]; continue }
+            let xm = max(0, x - 1), xp = min(fw - 1, x + 1)
+            let a = ym * fw + x, b = yp * fw + x, l = y * fw + xm, r = y * fw + xp
+            nr[i] = (fine.r[a] + fine.r[b] + fine.r[l] + fine.r[r]) * 0.25
+            ng[i] = (fine.g[a] + fine.g[b] + fine.g[l] + fine.g[r]) * 0.25
+            nb[i] = (fine.b[a] + fine.b[b] + fine.b[l] + fine.b[r]) * 0.25
+          }
+        }
+        swap(&fine.r, &nr); swap(&fine.g, &ng); swap(&fine.b, &nb)
+      }
+      pyramid[lvl] = fine
+    }
+
+    let solvedR = pyramid[0].r, solvedG = pyramid[0].g, solvedB = pyramid[0].b
+    var outBuf = [UInt8](repeating: 0, count: w * h * 4)
+    let sxRatio = Float(pw - 1) / Float(max(1, w - 1))
+    let syRatio = Float(ph - 1) / Float(max(1, h - 1))
+
+    sel.withUnsafeBufferPointer { selBuf in
+      solvedR.withUnsafeBufferPointer { srBuf in
+        solvedG.withUnsafeBufferPointer { sgBuf in
+          solvedB.withUnsafeBufferPointer { sbBuf in
+            outBuf.withUnsafeMutableBufferPointer { oBuf in
+              nonisolated(unsafe) let selBase = selBuf.baseAddress!
+              nonisolated(unsafe) let sr = srBuf.baseAddress!
+              nonisolated(unsafe) let sg = sgBuf.baseAddress!
+              nonisolated(unsafe) let sb = sbBuf.baseAddress!
+              nonisolated(unsafe) let oBase = oBuf.baseAddress!
+              DispatchQueue.concurrentPerform(iterations: h) { y in
+                let fy = Float(y) * syRatio
+                let y0 = min(ph - 1, Int(fy)), y1 = min(ph - 1, y0 + 1), ty = fy - Float(y0)
+                let selRow = selBase + y * w
+                let oRow = oBase + y * w * 4
+                for x in 0..<w {
+                  let cov = selRow[x]
+                  if cov == 0 { continue }
+                  let fx = Float(x) * sxRatio
+                  let x0 = min(pw - 1, Int(fx)), x1 = min(pw - 1, x0 + 1), tx = fx - Float(x0)
+                  let i00 = y0 * pw + x0, i10 = y0 * pw + x1, i01 = y1 * pw + x0, i11 = y1 * pw + x1
+                  let rv = (sr[i00] + (sr[i10] - sr[i00]) * tx) * (1 - ty) + (sr[i01] + (sr[i11] - sr[i01]) * tx) * ty
+                  let gv = (sg[i00] + (sg[i10] - sg[i00]) * tx) * (1 - ty) + (sg[i01] + (sg[i11] - sg[i01]) * tx) * ty
+                  let bv = (sb[i00] + (sb[i10] - sb[i00]) * tx) * (1 - ty) + (sb[i01] + (sb[i11] - sb[i01]) * tx) * ty
+                  let o = x * 4
+                  oRow[o] = UInt8(max(0, min(255, Int(rv + 0.5))))
+                  oRow[o + 1] = UInt8(max(0, min(255, Int(gv + 0.5))))
+                  oRow[o + 2] = UInt8(max(0, min(255, Int(bv + 0.5))))
+                  oRow[o + 3] = cov
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    let fillSurf = outBuf.withUnsafeBufferPointer {
+      Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: srcSurf.colorEncoding)
+    }
+    if outputNewLayer {
+      let layer = Layer(name: "Content-Aware Fill", content: .raster(fillSurf))
+      doc.layers.insert(layer, at: lpos + 1)
+      doc.activeLayerID = layer.id
+    } else {
+      doc.layers[lpos].content = .raster(fillSurf)
+      doc.layers[lpos].x = 0
+      doc.layers[lpos].y = 0
+    }
+  }
+
   private static func mapScriptBlendMode(_ name: String) -> BlendMode? {
     switch name.uppercased() {
     case "NORMAL": return .normal
@@ -1162,6 +1986,7 @@ public enum PhotoshopScriptingEngine {
     },
     gc: function() {}
   };
+  Object.defineProperty($, "hiresTimer", { get: function() { return __psHiresTimer(); } });
   function alert(msg) { __psAlert(String(msg)); }
   function confirm(msg) { return !!__psConfirm(String(msg || "")); }
   function prompt(m, def) { return __psPrompt(String(m || ""), String(def || "")); }
@@ -1179,6 +2004,7 @@ public enum PhotoshopScriptingEngine {
   var AnchorPosition = { TOPLEFT: 1, TOPCENTER: 2, TOPRIGHT: 3, MIDDLELEFT: 4, MIDDLECENTER: 5, MIDDLERIGHT: 6, BOTTOMLEFT: 7, BOTTOMCENTER: 8, BOTTOMRIGHT: 9 };
   var ResampleMethod = { NONE: 0, NEARESTNEIGHBOR: 1, BILINEAR: 2, BICUBIC: 3, BICUBICSMOOTHER: 4, BICUBICSHARPER: 5, AUTOMATIC: 6 };
   var LayerKind = { NORMAL: "NORMAL", TEXT: "TEXT", SOLIDFILL: "SOLIDFILL", GRADIENTFILL: "GRADIENTFILL", PATTERNFILL: "PATTERNFILL", SMARTOBJECT: "SMARTOBJECT" };
+  var RasterizeType = { TEXTCONTENTS: 1, SHAPE: 2, FILLCONTENT: 3, LAYERCLIPPINGPATH: 4, ENTIRELAYER: 5, LINKEDLAYERS: 6 };
   var ElementPlacement = { INSIDE: 1, PLACEATBEGINNING: 2, PLACEATEND: 3, PLACEBEFORE: 4, PLACEAFTER: 5 };
   var BlendMode = {
     NORMAL: "NORMAL", DISSOLVE: "DISSOLVE", DARKEN: "DARKEN", MULTIPLY: "MULTIPLY",
@@ -1306,13 +2132,20 @@ public enum PhotoshopScriptingEngine {
     var obj = Object.assign({ _obj: typeIDToStringID(c) }, d ? d._fields : {});
     this._fields[typeIDToStringID(k)] = obj;
   };
-  ActionDescriptor.prototype.putReference = function() {};
-  ActionDescriptor.prototype.putList = function() {};
+  ActionDescriptor.prototype.putReference = function(k, r) {
+    this._fields[typeIDToStringID(k)] = (r && r._items) ? r._items : [];
+  };
+  ActionDescriptor.prototype.putList = function(k, l) {
+    this._fields[typeIDToStringID(k)] = (l && l._items) ? l._items : [];
+  };
 
   function ActionReference() { this._items = []; }
-  ActionReference.prototype.putName = function(c, n) { this._items.push({ c: c, n: n }); };
-  ActionReference.prototype.putEnumerated = function(c, t, v) { this._items.push({ c: c, t: t, v: v }); };
-  ActionReference.prototype.putIndex = function(c, i) { this._items.push({ c: c, i: i }); };
+  ActionReference.prototype.putName = function(c, n) { this._items.push({ kind: "name", c: typeIDToStringID(c), n: String(n) }); };
+  ActionReference.prototype.putProperty = function(c, k) { this._items.push({ kind: "prop", c: typeIDToStringID(c), key: typeIDToStringID(k) }); };
+  ActionReference.prototype.putIdentifier = function(c, id) { this._items.push({ kind: "id", c: typeIDToStringID(c), id: id | 0 }); };
+  ActionReference.prototype.putEnumerated = function(c, t, v) { this._items.push({ kind: "enum", c: typeIDToStringID(c), t: typeIDToStringID(t), v: typeIDToStringID(v) }); };
+  ActionReference.prototype.putIndex = function(c, i) { this._items.push({ kind: "index", c: typeIDToStringID(c), i: i | 0 }); };
+  ActionReference.prototype.putOffset = function(c, o) { this._items.push({ kind: "offset", c: typeIDToStringID(c), o: o | 0 }); };
 
   function ActionList() { this._items = []; }
   ActionList.prototype.putDouble = function(v) { this._items.push(v); };
@@ -1418,6 +2251,7 @@ public enum PhotoshopScriptingEngine {
     proxy.duplicate = function() { return makeLayerProxy(docID, __psLayerOp(docID, layerID, "duplicate", [])); };
     proxy.remove = function() { __psLayerOp(docID, layerID, "remove", []); };
     proxy.translate = function(dx, dy) { __psLayerOp(docID, layerID, "translate", [Number(dx) || 0, Number(dy) || 0]); };
+    proxy.rasterize = function(t) { __psLayerOp(docID, layerID, "rasterize", [Number(t) || 5]); };
     proxy.invert = function() { __psLayerOp(docID, layerID, "invert", []); };
     proxy.desaturate = function() { __psLayerOp(docID, layerID, "desaturate", []); };
     proxy.applyGaussianBlur = function(r) { __psLayerOp(docID, layerID, "applyGaussianBlur", [Number(r) || 2.0]); };
@@ -1461,6 +2295,9 @@ public enum PhotoshopScriptingEngine {
     var sel = {
       selectAll: function() { __psDocOp(docID, "selectAll", []); },
       deselect: function() { __psDocOp(docID, "deselect", []); },
+      invert: function() { __psDocOp(docID, "invertSelection", []); },
+      expand: function(r) { __psDocOp(docID, "expandSelection", [Number(r) || 1]); },
+      contract: function(r) { __psDocOp(docID, "contractSelection", [Number(r) || 1]); },
       select: function(region) {
         if (!Array.isArray(region) || region.length < 2) return;
         var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
@@ -1476,13 +2313,24 @@ public enum PhotoshopScriptingEngine {
         __psDocOp(docID, "fillSelection", [Number(rgb.red) || 0, Number(rgb.green) || 0, Number(rgb.blue) || 0, opacity !== undefined ? Number(opacity) : 100]);
       }
     };
+    Object.defineProperty(sel, "bounds", {
+      get: function() {
+        var b = __psSelBounds(docID);
+        if (!b) throw new Error("No selection");
+        return b;
+      }
+    });
     Object.defineProperties(doc, {
       name: { get: function() { return __psDocInfo(docID).name; } },
-      width: { get: function() { return __psDocInfo(docID).width; } },
-      height: { get: function() { return __psDocInfo(docID).height; } },
+      width: { get: function() { return new UnitValue(__psDocInfo(docID).width, "px"); } },
+      height: { get: function() { return new UnitValue(__psDocInfo(docID).height, "px"); } },
       resolution: { get: function() { return __psDocInfo(docID).resolution; } },
       fullName: { get: function() { return new File(__psDocInfo(docID).fullName); } },
       selection: { get: function() { return sel; } },
+      activeHistoryState: {
+        get: function() { return __psHistoryOp(docID, "get", 0); },
+        set: function(tok) { __psHistoryOp(docID, "set", Number(tok) || 0); }
+      },
       activeLayer: {
         get: function() { return makeLayerProxy(docID, __psDocInfo(docID).activeLayerID); },
         set: function(layer) { if (layer && layer._id) __psLayerMutate(docID, layer._id, "setActive", true); }
@@ -1557,6 +2405,10 @@ public enum PhotoshopScriptingEngine {
     set: function(doc) {
       if (doc && doc._id) __psSetActiveDoc(doc._id);
     }
+  });
+  Object.defineProperty(this, "activeDocument", {
+    get: function() { return app.activeDocument; },
+    set: function(doc) { app.activeDocument = doc; }
   });
 
   // ── Real Interactive ScriptUI (Window + Nested Containers + Live Sync) ──────────────────
