@@ -77,6 +77,22 @@ public enum ColorManagement {
     let image = try RasterIO.profileConversionImage(surface, space: fromSpace, colorEncoding: inputEncoding)
     var result = try RasterIO.surface(image, depth: target.depth, space: toSpace, colorEncoding: encoding)
     if try surface.isOpaque(), try result.isOpaque() { return result }
+    if target.depth == .u8, encoding == .sRGB, surface.depth == .u8 {
+      let w = result.width, h = result.height, total = w * h
+      var dstBuf = [UInt8](repeating: 0, count: total * 4)
+      var srcBuf = [UInt8](repeating: 0, count: total * 4)
+      dstBuf.withUnsafeMutableBufferPointer { result.packRGBA8Parallel(into: $0.baseAddress!) }
+      srcBuf.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
+      dstBuf.withUnsafeMutableBufferPointer { db in
+        srcBuf.withUnsafeBufferPointer { sb in
+          let dp = db.baseAddress!, sp = sb.baseAddress!
+          for i in 0..<total { dp[i * 4 + 3] = sp[i * 4 + 3] }
+        }
+      }
+      return dstBuf.withUnsafeBufferPointer {
+        Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: .sRGB)
+      }
+    }
     for y in 0..<result.height {
       try Task.checkCancellation()
       for x in 0..<result.width {

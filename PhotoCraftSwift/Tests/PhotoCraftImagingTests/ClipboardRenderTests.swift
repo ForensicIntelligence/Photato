@@ -117,4 +117,46 @@ final class ClipboardRenderTests: XCTestCase {
     XCTAssertEqual(png.bounds.height, 3)
     XCTAssertThrowsError(try ClipboardRenderer.readImage(Data("not an image".utf8)))
   }
+
+  func testFast3MPDisplayP3ToSRGBPasteAndColorConversion() throws {
+    let w = 2000, h = 1500
+    var rgba = [UInt8](repeating: 0, count: w * h * 4)
+    for y in 0..<h {
+      let g = UInt8((y * 255) / h)
+      for x in 0..<w {
+        let o = (y * w + x) * 4
+        rgba[o] = UInt8((x * 255) / w)
+        rgba[o + 1] = g
+        rgba[o + 2] = 90
+        rgba[o + 3] = (x + y) % 7 == 0 ? 180 : 255
+      }
+    }
+    let srcSurface = rgba.withUnsafeBufferPointer {
+      Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: .sRGB)
+    }
+    let p3Profile = try XCTUnwrap(CGColorSpace(name: CGColorSpace.displayP3)?.copyICCData() as Data?)
+    let content = try ClipboardContent.pixels(srcSurface, workingICC: p3Profile)
+    let target = try CraftDocument(width: w, height: h, depth: .u8, name: "TargetSRGB")
+    var settings = ColorSettings()
+    settings.askMismatchPasting = false
+
+    let t0 = Date()
+    let cmd = try ColorPolicyInput.pasteCommand(content, into: target, settings: settings, placement: .centered)
+    var out = target
+    try cmd.apply(to: &out)
+    let elapsed = Date().timeIntervalSince(t0)
+
+    XCTAssertLessThan(elapsed, 0.5, "3 MP Display P3 -> sRGB paste must finish well under 0.5s, took \(elapsed)s")
+    XCTAssertEqual(out.layers.count, 2)
+    guard case .raster(let pasted) = out.layers[1].content else {
+      XCTFail("Expected raster pasted layer"); return
+    }
+    // Verify alpha and P3 -> sRGB converted color values are intact
+    let p0 = pasted.pixel(x: 0, y: 0)
+    XCTAssertEqual(Double(p0.a), 180.0 / 255.0, accuracy: 0.01)
+    let pMid = pasted.pixel(x: 1001, y: 750)
+    XCTAssertEqual(Double(pMid.a), 1.0, accuracy: 0.01)
+    XCTAssertGreaterThan(pMid.r, 0.45)
+    print(String(format: "[PASTE_BENCH] 3MP Display P3 -> sRGB paste: %.1f ms", elapsed * 1000.0))
+  }
 }

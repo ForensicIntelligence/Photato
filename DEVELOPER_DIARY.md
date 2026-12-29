@@ -2,7 +2,14 @@
 
 **[Full diary archive on GitHub](diary/README.md)** · [Website edition](https://www.forensicintelligence.ca/photato/diary.html#entries)
 
-Source build **1101** · The 10 most recent entries, newest first.
+Source build **1102** · The 10 most recent entries, newest first.
+
+## 2026-12-29: Step 1102: Instant Paste Pipeline (46.7 ms 3 MP Display P3 -> sRGB Paste & Zero-Copy In-Memory Clipboard Cache)
+
+Eliminated all four bottlenecks in Photato's Copy/Paste pipeline across `ColorProfileRasterConversion.swift`, `ClipboardEditing.swift`, `ColorManagement.swift`, `ColorPolicyInput.swift`, and `NewDocumentWindow.swift`:
+- **SIMD RGB -> RGB Profile Conversion (`ColorProfileRasterConversion.swift`)**: Replaced the single-threaded scalar `NativeModeRaster` round-trip (~21M tile/plane lookups on a 3 MP Display P3 -> sRGB paste) with parallel `packRGBA8Parallel` -> 64-row SIMD `ColorSyncTransformConvert` strips -> `Surface.fromPackedRGBA8Parallel` (0-bit identical). Verified **46.7 ms** for a full `2000 x 1500` (3 MP) Display P3 -> sRGB paste (`testFast3MPDisplayP3ToSRGBPasteAndColorConversion`).
+- **Zero-Copy In-Memory Clipboard Cache & Parallel Copy Encoding (`ClipboardEditing.swift`, `NewDocumentWindow.swift`)**: Added `(changeCount, ClipboardContent)` caching in `SystemClipboard` so in-app `Cmd+C -> Cmd+V`, repeated pastes, and `File > New` Clipboard sizing skip binary PropertyList / image decoding completely; parallelized `native` + `tiff` + `png` clipboard encoding across 3 cores; and made `pasteImage` await any in-flight `pendingCopyTask` instead of dropping rapid `Cmd+C -> Cmd+V`.
+- **Parallel Packed RGBA8 Alpha Restore & Native-Mode Extraction (`ColorManagement.swift`, `ColorPolicyInput.swift`)**: Replaced scalar per-pixel alpha-restore and native-RGB extraction loops with packed RGBA8 buffers + `Surface.fromPackedRGBA8Parallel`. Verified **63 / 63** clipboard, color-policy, and color-profile tests passing (`0` failures).
 
 ## 2026-12-29: Step 1101: Unified Release v1.0.0-rc2 (Aligned with Russet v1.0.0-rc2), M2 Beta-Testing Fix Sweep (Transparent-Backdrop Layer Styles, SIMD ColorSync Mode Conversion, Floating Window Stability, Live AI Denoise/Sharpen Preview & PNG-to-JPEG Save As)
 

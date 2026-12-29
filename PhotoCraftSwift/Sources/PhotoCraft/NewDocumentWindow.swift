@@ -153,6 +153,16 @@ struct ClipboardDocumentProbe: Equatable, Sendable {
 
   static func detect(from input: ClipboardInput) -> ClipboardDocumentProbe? {
     switch input {
+    case .cached(let content):
+      guard content.bounds.width > 0, content.bounds.height > 0 else { return nil }
+      let ppi = content.document.pixelsPerInch
+      return ClipboardDocumentProbe(
+        width: content.bounds.width,
+        height: content.bounds.height,
+        resolutionPPI: ppi.isFinite && ppi > 0 ? ppi : 72,
+        colorMode: content.document.colorMode,
+        depth: content.document.depth
+      )
     case .native(let data):
       if let content = try? ClipboardContent.decode(data),
          content.bounds.width > 0, content.bounds.height > 0 {

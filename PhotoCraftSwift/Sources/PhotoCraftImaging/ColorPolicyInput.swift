@@ -121,14 +121,34 @@ public enum ColorPolicyInput {
       for i in input.document.layers.indices {
         guard let native = input.document.layers[i].nativeMode else { continue }
         guard native.mode == .rgb else { throw CraftError.invalid("Paste conversion did not produce RGB components.") }
-        var pixels = try Surface(width: native.width, height: native.height, depth: native.depth,
-          colorEncoding: native.depth == .f32 ? .linearRGB : .sRGB)
-        for y in 0..<native.height { try Task.checkCancellation(); for x in 0..<native.width {
-          let index = y * native.width + x
-          let value = Pixel(native.value(component: 0, index: index), native.value(component: 1, index: index),
-            native.value(component: 2, index: index), native.value(component: 3, index: index))
-          if native.depth == .f32 { pixels.setLinearPixel(x: x, y: y, value) } else { pixels.setPixel(x: x, y: y, value) }
-        } }
+        let pixels: Surface
+        if native.depth == .u8 {
+          let w = native.width, h = native.height, total = w * h
+          var rgba = [UInt8](repeating: 0, count: total * 4)
+          rgba.withUnsafeMutableBufferPointer { buf in
+            let p = buf.baseAddress!
+            for idx in 0..<total {
+              let o = idx * 4
+              p[o] = UInt8(min(255, native.rawWord(component: 0, index: idx)))
+              p[o + 1] = UInt8(min(255, native.rawWord(component: 1, index: idx)))
+              p[o + 2] = UInt8(min(255, native.rawWord(component: 2, index: idx)))
+              p[o + 3] = UInt8(min(255, native.rawWord(component: 3, index: idx)))
+            }
+          }
+          pixels = rgba.withUnsafeBufferPointer {
+            Surface.fromPackedRGBA8Parallel($0.baseAddress!, width: w, height: h, colorEncoding: .sRGB)
+          }
+        } else {
+          var built = try Surface(width: native.width, height: native.height, depth: native.depth,
+            colorEncoding: native.depth == .f32 ? .linearRGB : .sRGB)
+          for y in 0..<native.height { try Task.checkCancellation(); for x in 0..<native.width {
+            let index = y * native.width + x
+            let value = Pixel(native.value(component: 0, index: index), native.value(component: 1, index: index),
+              native.value(component: 2, index: index), native.value(component: 3, index: index))
+            if native.depth == .f32 { built.setLinearPixel(x: x, y: y, value) } else { built.setPixel(x: x, y: y, value) }
+          } }
+          pixels = built
+        }
         input.document.layers[i].nativeMode = nil; input.document.layers[i].content = .raster(pixels)
       }
       input.document.modeDescriptor = nil
