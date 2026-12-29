@@ -169,6 +169,11 @@ enum DocumentScreenMode: Int, CaseIterable {
   func beginTitlebarDrag(suppressDockUntilExit: Bool = false) {
     isDraggingTitlebar = true
     self.suppressDockUntilExit = suppressDockUntilExit
+    // Keep detached floating window above the workspace frame during WindowServer drag so it can never slip behind.
+    if workspace.floating, let w = window {
+      w.level = .floating
+      w.orderFront(nil)
+    }
     if dragEndMonitor == nil {
       dragEndMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseUp) { [weak self] event in
         Task { @MainActor [weak self] in
@@ -187,6 +192,9 @@ enum DocumentScreenMode: Int, CaseIterable {
     let wasDragging = isDraggingTitlebar
     isDraggingTitlebar = false
     suppressDockUntilExit = false
+    if workspace.floating, let w = window, w.level != .normal {
+      w.level = .normal
+    }
     let shouldDock = workspace.owner?.applicationFrame?.workspace.dockDropHighlighted == true
     clearDockMonitor()
     if shouldDock, let doc = workspace.activeDocument {
@@ -231,7 +239,38 @@ enum DocumentScreenMode: Int, CaseIterable {
     } else {
       window.contentView = host
     }
-    window.center()
+    if !workspace.floating {
+      let frameKey = "PhotatoMainWorkspaceFrame"
+      let restored = window.setFrameUsingName(frameKey)
+      window.setFrameAutosaveName(frameKey)
+      if !restored {
+        if let visible = NSScreen.main?.visibleFrame {
+          window.setFrame(visible, display: false)
+        } else {
+          window.center()
+        }
+      }
+      if UserDefaults.standard.bool(forKey: "Photato.MainWindowWasFullScreen") {
+        DispatchQueue.main.async { [weak window] in
+          guard let window, window.isVisible, !window.styleMask.contains(.fullScreen) else { return }
+          window.toggleFullScreen(nil)
+        }
+      }
+    } else {
+      window.center()
+    }
+  }
+
+  func windowDidEnterFullScreen(_ notification: Notification) {
+    if !workspace.floating {
+      UserDefaults.standard.set(true, forKey: "Photato.MainWindowWasFullScreen")
+    }
+  }
+
+  func windowDidExitFullScreen(_ notification: Notification) {
+    if !workspace.floating {
+      UserDefaults.standard.set(false, forKey: "Photato.MainWindowWasFullScreen")
+    }
   }
 
   required init?(coder: NSCoder) { nil }
@@ -670,7 +709,11 @@ private struct PhotatoHomeScreenView: View {
       !current.isDraggingTitlebar,
       let activeFloat = current.window, activeFloat.isVisible, !activeFloat.isMiniaturized
     else { return }
-    activeFloat.order(.above, relativeTo: frame.windowNumber)
+    // Order the active floating window to the very front (never `order(.above, relativeTo: frame)`
+    // which inserts it *behind* other floating child windows and causes z-order flicker).
+    if !activeFloat.isKeyWindow {
+      activeFloat.orderFront(nil)
+    }
   }
 
   func setScreenMode(_ mode: DocumentScreenMode) {
@@ -917,13 +960,14 @@ private struct PhotatoHomeScreenView: View {
       return nil
     }
     let content = frameWin.contentRect(forFrameRect: frameWin.frame)
-    let zoneHeight: CGFloat = 86
+    // Tightly match the top tab strip only (no oversized downward overhang into the canvas).
+    let zoneHeight: CGFloat = 32
     let topY = content.maxY - 26
     return NSRect(
-      x: content.minX + 36,
+      x: content.minX + 44,
       y: topY - zoneHeight,
-      width: max(120, content.width - 72),
-      height: zoneHeight + 26
+      width: max(160, content.width - 320),
+      height: zoneHeight + 8
     )
   }
 

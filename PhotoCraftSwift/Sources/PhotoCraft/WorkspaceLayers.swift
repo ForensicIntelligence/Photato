@@ -2,6 +2,7 @@ import AppKit
 import PhotoCraftCore
 import PhotoCraftImaging
 import SwiftUI
+import UniformTypeIdentifiers
 
 extension WorkspaceView {
   var filteredLayers: [Layer] {
@@ -233,8 +234,8 @@ extension WorkspaceView {
       .contentShape(Rectangle())
       .onTapGesture { store.select(layer.id, modifiers: NSEvent.modifierFlags) }
       .draggable(layer.id.uuidString)
-      .dropDestination(for: String.self) { items, _ in
-        guard let raw = items.first, let source = UUID(uuidString: raw), source != layer.id,
+      .onDrop(of: [.utf8PlainText, .text], delegate: LayerMoveDropDelegate { source in
+        guard source != layer.id,
           store.document.layers.contains(where: { $0.id == source }),
           let target = store.document.layers.firstIndex(where: { $0.id == layer.id })
         else { return false }
@@ -250,7 +251,7 @@ extension WorkspaceView {
           store.perform(.relocate(source, layer.parentID, position + 1))
         }
         return true
-      }
+      })
     }.padding(.vertical, 2).background(
       store.selectedLayerIDs.contains(layer.id)
         || (store.selectedLayerIDs.isEmpty && layer.id == store.document.activeLayerID)
@@ -353,10 +354,9 @@ extension WorkspaceView {
         "trash", store.layerFooterDeletionHelp + " (or drag layer here)",
         enabled: store.canDeleteFromLayerFooter
       ) { store.deleteLayersFromFooter(modifiers: NSEvent.modifierFlags) }
-      .dropDestination(for: String.self) { items, _ in
-        guard let raw = items.first, let source = UUID(uuidString: raw) else { return false }
-        return store.deleteDraggedLayer(source)
-      }
+      .onDrop(of: [.utf8PlainText, .text], delegate: LayerMoveDropDelegate { source in
+        store.deleteDraggedLayer(source)
+      })
     }.padding(.horizontal, 9).frame(height: 28).background(StudioTheme.panel).overlay(
       alignment: .top
     ) { Rectangle().fill(StudioTheme.line).frame(height: 1) }
@@ -472,5 +472,37 @@ struct DisabledMaskMark: View {
       cross.addLine(to: CGPoint(x: inset, y: size.height - inset))
       context.stroke(cross, with: .color(.red), lineWidth: 1.5)
     }.allowsHitTesting(false).accessibilityHidden(true)
+  }
+}
+
+/// Move-only drop delegate so dragging a layer onto Trash or another layer shows a plain move
+/// cursor instead of macOS's confusing green '+' copy badge (matching Photoshop's hand cursor).
+@MainActor private struct LayerMoveDropDelegate: DropDelegate {
+  let onDropLayer: @MainActor (UUID) -> Bool
+
+  func dropUpdated(info: DropInfo) -> DropProposal? {
+    DropProposal(operation: .move)
+  }
+
+  func performDrop(info: DropInfo) -> Bool {
+    guard let provider = info.itemProviders(for: [.utf8PlainText, .text]).first else { return false }
+    let onDropLayer = onDropLayer
+    provider.loadItem(forTypeIdentifier: UTType.utf8PlainText.identifier, options: nil) { item, _ in
+      let raw: String?
+      if let data = item as? Data {
+        raw = String(data: data, encoding: .utf8)
+      } else if let str = item as? String {
+        raw = str
+      } else {
+        raw = nil
+      }
+      guard let raw, let uuid = UUID(uuidString: raw.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+        return
+      }
+      Task { @MainActor in
+        _ = onDropLayer(uuid)
+      }
+    }
+    return true
   }
 }

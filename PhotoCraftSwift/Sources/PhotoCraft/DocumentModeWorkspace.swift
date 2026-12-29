@@ -66,10 +66,28 @@ import PhotoCraftImaging
     task = Task { [weak self] in
       do {
         let worker = Task.detached(priority: .userInitiated) { () throws -> (CGImage, CGImage?) in
-          var result = source
-          try DocumentModeInput.command(request, in: source).apply(to: &result)
+          // Preview at <= 640px longest side so Convert Color Mode preview appears nearly instantaneously.
+          var previewSrc = source
+          let maxSide = max(source.width, source.height)
+          if maxSide > 640, source.inkMode == nil, !source.hasArtboards, !source.hasFrames,
+            let comp = try? Renderer.composite(source)
+          {
+            let scale = 640.0 / Double(maxSide)
+            let pw = max(1, Int((Double(source.width) * scale).rounded()))
+            let ph = max(1, Int((Double(source.height) * scale).rounded()))
+            if let small = try? PhotoshopCalibratedEngine.resize(comp, width: pw, height: ph, method: .bilinear),
+              var mini = try? CraftDocument(width: pw, height: ph, depth: source.depth, name: source.name)
+            {
+              mini.workingICC = source.workingICC
+              mini.layers = [Layer(name: "Preview", content: .raster(small))]
+              mini.activeLayerID = mini.layers[0].id
+              previewSrc = mini
+            }
+          }
+          var result = previewSrc
+          try DocumentModeInput.command(request, in: previewSrc).apply(to: &result)
           return (try ColorManagement.conversionPreview(result),
-            needOriginal ? try ColorManagement.conversionPreview(source) : nil)
+            needOriginal ? try ColorManagement.conversionPreview(previewSrc) : nil)
         }
         let images = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
         try Task.checkCancellation()

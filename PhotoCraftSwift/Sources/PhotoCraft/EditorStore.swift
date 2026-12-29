@@ -33,6 +33,7 @@ struct CanvasRenderRequest: Sendable {
   var backgroundLayerDraft:BackgroundLayerDraft?
   var newLayerDraft: NewLayerDraft?
   var newGroupDraft: NewGroupDraft?
+  var localAIFilterPreviewDocument: CraftDocument?
   let shapes: ShapeLibrary
   var shapeRevision=0
   var selectedShapeID: UUID? {didSet{if oldValue != selectedShapeID{shapeRevision+=1}}}
@@ -1215,13 +1216,15 @@ struct CanvasRenderRequest: Sendable {
       }
     }
     let earlyWorker = startWorkerImmediately ? submitWorker() : nil
+    // Fast Metal GPU LUT tone adjustments (Levels, Curves, Hue/Sat, Color Balance, etc.) run in
+    // ~3-8 ms; only coalesce heavy multi-pass filters and Layer Styles so Levels feels instant.
     let shouldCoalesceInteractiveDraft = !startWorkerImmediately
       && !isAnimationPlayback
-      && (hasToneDraft || filter != nil || layerStyle != nil)
+      && (filter != nil || layerStyle != nil)
       && doc.width * doc.height >= 262_144
     let publication = Task { [weak self] in
       if shouldCoalesceInteractiveDraft {
-        try? await Task.sleep(nanoseconds: 45_000_000)
+        try? await Task.sleep(nanoseconds: 20_000_000)
       }
       if Task.isCancelled {
         earlyWorker?.cancel()

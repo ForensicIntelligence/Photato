@@ -311,6 +311,7 @@ extension EditorStore {
     return preview
   }
   private var compositionPreviewDocument: CraftDocument {
+    if let preview = localAIFilterPreviewDocument { return preview }
     if let warp = pathWarp?.pathEdit ?? selectionTransform?.warpPreview,
        warp.source == document { return warp.result }
     if let frame = timelinePreviewVideoFrame, let preview = try? document.videoDocument(at: frame) { return preview }

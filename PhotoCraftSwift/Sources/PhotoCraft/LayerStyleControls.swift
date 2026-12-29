@@ -414,7 +414,9 @@ struct LayerStyleSheet: View {
         Button("Cancel") { store.cancelLayerStyle() }.keyboardShortcut(.cancelAction)
         Button("OK") { store.commitLayerStyle() }.keyboardShortcut(.defaultAction).disabled(validationError != nil)
       }
-    }.padding(20)
+    }
+    .padding(20)
+    .frame(width: draft?.globalLightOnly == true ? 400 : 645)
   }
   @ViewBuilder private func effectControls(_ effect: LayerEffect) -> some View {
     if ![.gradientOverlay, .patternOverlay, .bevelEmboss].contains(effect.kind) && (effect.advanced?.paint?.kind == nil || effect.advanced?.paint?.kind == .color) {

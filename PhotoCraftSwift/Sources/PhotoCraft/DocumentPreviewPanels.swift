@@ -106,7 +106,7 @@ struct DocumentPreviewPanels: NSViewRepresentable {
       pending = Task { [weak self, weak anchor] in
         guard !Task.isCancelled, let self else { return }
         guard let kind, let parent = anchor?.window else { close(); return }
-        guard presented != kind || panel?.parent !== parent || self.store !== store else { return }
+        guard presented != kind || (panel?.parent != nil && panel?.parent !== parent) || self.store !== store else { return }
         closePanel()
         self.store = store
         presented = kind
@@ -127,13 +127,20 @@ struct DocumentPreviewPanels: NSViewRepresentable {
         window.setContentSize(size)
         window.contentMinSize = CGSize(width: min(380, size.width), height: 280)
         window.contentMaxSize = CGSize(width: max(size.width, limit.width), height: max(size.height, limit.height))
+        let isFloatingParent = (parent.windowController as? DocumentWorkspaceController)?.workspace.floating == true
+        let anchorParent = isFloatingParent
+          ? ((parent.windowController as? DocumentWorkspaceController)?.workspace.owner?.applicationFrame?.window ?? parent)
+          : parent
+        window.level = isFloatingParent ? .floating : .normal
         window.isReleasedWhenClosed = false
-        window.hidesOnDeactivate = false
+        window.hidesOnDeactivate = isFloatingParent
         window.tabbingMode = .disallowed
         window.delegate = self
         panel = window
         position(window, near: parent)
-        parent.addChildWindow(window, ordered: .above)
+        if !isFloatingParent {
+          anchorParent.addChildWindow(window, ordered: .above)
+        }
         window.makeKeyAndOrderFront(nil)
       }
     }

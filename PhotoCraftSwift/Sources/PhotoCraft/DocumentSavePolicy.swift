@@ -178,11 +178,17 @@ extension DocumentIO {
     if format == .exr,options.exrTransparency == false,
       (try? pixels.isOpaque()) != true {return "Use Save a Copy to omit transparency."}
     if format == .jpeg {
-      guard document.depth == .u8 else {
-        return "JPEG needs an 8-bit document. Use Save a Copy to convert."
-      }
-      guard (try? pixels.isOpaque()) == true else {
-        return "JPEG cannot retain transparency. Use Save a Copy to choose a matte."
+      if !PhotoshopCalibrationRuntime.isCalibrated {
+        guard document.depth == .u8 else {
+          return "JPEG needs an 8-bit document. Use Save a Copy to convert."
+        }
+        guard (try? pixels.isOpaque()) == true else {
+          return "JPEG cannot retain transparency. Use Save a Copy to choose a matte."
+        }
+      } else {
+        guard document.colorMode == .rgb || document.colorMode == .grayscale else {
+          return "JPEG requires RGB or Grayscale mode."
+        }
       }
     }
     return nil

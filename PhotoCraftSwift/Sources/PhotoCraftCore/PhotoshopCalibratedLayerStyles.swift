@@ -490,6 +490,121 @@ extension PhotoshopCalibratedEngine {
       : min(4096, max(0, Int(floor(t * 4096.0 + 0.5))))
   }
 
+  @inline(__always)
+  private static func lsCompositeOverRGB8(
+    _ canvas: inout [Int],
+    _ canvasA: inout [Int],
+    i: Int,
+    sr: Int,
+    sg: Int,
+    sb: Int,
+    sa: Int,
+    mode: BlendMode
+  ) {
+    if sa <= 0 { return }
+    let base = i * 3
+    let ba = canvasA[i]
+    if ba >= 255 {
+      let br = canvas[base], bg = canvas[base + 1], bb = canvas[base + 2]
+      let bl = mode == .normal
+        ? (sr, sg, sb)
+        : Phase2CompositingEngine.blendIntegerRGB(mode, backdrop: (br, bg, bb), source: (sr, sg, sb), maximum: 255)
+      if sa >= 255 {
+        canvas[base] = bl.0; canvas[base + 1] = bl.1; canvas[base + 2] = bl.2
+      } else {
+        canvas[base] = lsDiv255(br * (255 - sa) + bl.0 * sa)
+        canvas[base + 1] = lsDiv255(bg * (255 - sa) + bl.1 * sa)
+        canvas[base + 2] = lsDiv255(bb * (255 - sa) + bl.2 * sa)
+      }
+      return
+    }
+    if ba <= 0 {
+      canvas[base] = sr; canvas[base + 1] = sg; canvas[base + 2] = sb
+      canvasA[i] = min(255, sa)
+      return
+    }
+    let oa = min(255, sa + ba - lsDiv255(ba * sa))
+    if oa <= 0 { return }
+    let br = canvas[base], bg = canvas[base + 1], bb = canvas[base + 2]
+    let bl = mode == .normal
+      ? (sr, sg, sb)
+      : Phase2CompositingEngine.blendIntegerRGB(mode, backdrop: (br, bg, bb), source: (sr, sg, sb), maximum: 255)
+    let ratio = (ba * 255 + oa / 2) / oa
+    let invRatio = 255 - ratio
+    let c1r = lsDiv255(br * (255 - sa) + bl.0 * sa)
+    let c1g = lsDiv255(bg * (255 - sa) + bl.1 * sa)
+    let c1b = lsDiv255(bb * (255 - sa) + bl.2 * sa)
+    canvas[base] = min(255, max(0, lsDiv255(sr * invRatio + c1r * ratio)))
+    canvas[base + 1] = min(255, max(0, lsDiv255(sg * invRatio + c1g * ratio)))
+    canvas[base + 2] = min(255, max(0, lsDiv255(sb * invRatio + c1b * ratio)))
+    canvasA[i] = oa
+  }
+
+  @inline(__always)
+  private static func lsCompositeOverRGB16(
+    _ canvas: inout [Int],
+    _ canvasA: inout [Int],
+    i: Int,
+    sr: Int,
+    sg: Int,
+    sb: Int,
+    sa: Int,
+    mode: BlendMode
+  ) {
+    if sa <= 0 { return }
+    let base = i * 3
+    let ba = canvasA[i]
+    if ba >= 32768 {
+      let br = canvas[base], bg = canvas[base + 1], bb = canvas[base + 2]
+      let bl = mode == .normal
+        ? (sr, sg, sb)
+        : Phase2CompositingEngine.blendIntegerRGB(mode, backdrop: (br, bg, bb), source: (sr, sg, sb), maximum: 32_768)
+      canvas[base] = lsLerp15(br, bl.0, sa)
+      canvas[base + 1] = lsLerp15(bg, bl.1, sa)
+      canvas[base + 2] = lsLerp15(bb, bl.2, sa)
+      return
+    }
+    if ba <= 0 {
+      canvas[base] = sr; canvas[base + 1] = sg; canvas[base + 2] = sb
+      canvasA[i] = min(32768, sa)
+      return
+    }
+    let oa = min(32768, sa + ba - lsMul15(ba, sa))
+    if oa <= 0 { return }
+    let br = canvas[base], bg = canvas[base + 1], bb = canvas[base + 2]
+    let bl = mode == .normal
+      ? (sr, sg, sb)
+      : Phase2CompositingEngine.blendIntegerRGB(mode, backdrop: (br, bg, bb), source: (sr, sg, sb), maximum: 32_768)
+    let ratio = (ba * 32768 + oa / 2) / oa
+    let c1r = lsLerp15(br, bl.0, sa)
+    let c1g = lsLerp15(bg, bl.1, sa)
+    let c1b = lsLerp15(bb, bl.2, sa)
+    canvas[base] = lsLerp15(sr, c1r, ratio)
+    canvas[base + 1] = lsLerp15(sg, c1g, ratio)
+    canvas[base + 2] = lsLerp15(sb, c1b, ratio)
+    canvasA[i] = oa
+  }
+
+  private static func lsCompositeSolid(
+    _ canvas: inout [Int],
+    canvasA: inout [Int],
+    count: Int,
+    col: (Int, Int, Int),
+    cov: [Int],
+    opByte: Int,
+    mode: BlendMode,
+    clipMask: [Int]?
+  ) {
+    for i in 0..<count {
+      var c = cov[i]
+      if let cm = clipMask { c = lsDiv255(c * cm[i]) }
+      if c == 0 { continue }
+      let a = lsDiv255(c * opByte)
+      if a == 0 { continue }
+      lsCompositeOverRGB8(&canvas, &canvasA, i: i, sr: col.0, sg: col.1, sb: col.2, sa: a, mode: mode)
+    }
+  }
+
   private static func lsCompositeSolid(
     _ canvas: inout [Int],
     count: Int,
@@ -754,11 +869,7 @@ extension PhotoshopCalibratedEngine {
         if c15 == 0 { continue }
         let a15 = lsMul15(c15, op15)
         if a15 == 0 { continue }
-        let base = i * 3
-        let br = canvas[base], bg = canvas[base + 1], bb = canvas[base + 2]
-        canvas[base] = lsLerp15(br, lsBlendChannel15(br, col.0, effect.blendMode), a15)
-        canvas[base + 1] = lsLerp15(bg, lsBlendChannel15(bg, col.1, effect.blendMode), a15)
-        canvas[base + 2] = lsLerp15(bb, lsBlendChannel15(bb, col.2, effect.blendMode), a15)
+        lsCompositeOverRGB16(&canvas, &canvasA, i: i, sr: col.0, sg: col.1, sb: col.2, sa: a15, mode: effect.blendMode)
       }
     }
 
@@ -780,11 +891,7 @@ extension PhotoshopCalibratedEngine {
           let c8 = min(255, Int(floor((Double(span16 - dout16[i]) * 255.0 * 255.0) / denomD + 0.5)))
           let a15 = lsMul15(lsU8To15(c8), op15)
           if a15 == 0 { continue }
-          let base = i * 3
-          let br = canvas[base], bg = canvas[base + 1], bb = canvas[base + 2]
-          canvas[base] = lsLerp15(br, lsBlendChannel15(br, col.0, effect.blendMode), a15)
-          canvas[base + 1] = lsLerp15(bg, lsBlendChannel15(bg, col.1, effect.blendMode), a15)
-          canvas[base + 2] = lsLerp15(bb, lsBlendChannel15(bb, col.2, effect.blendMode), a15)
+          lsCompositeOverRGB16(&canvas, &canvasA, i: i, sr: col.0, sg: col.1, sb: col.2, sa: a15, mode: effect.blendMode)
         }
       } else {
         let srcMask: [Int]
@@ -806,11 +913,7 @@ extension PhotoshopCalibratedEngine {
           let c15 = min(32768, v)
           let a15 = lsMul15(c15, op15)
           if a15 == 0 { continue }
-          let base = i * 3
-          let br = canvas[base], bg = canvas[base + 1], bb = canvas[base + 2]
-          canvas[base] = lsLerp15(br, lsBlendChannel15(br, col.0, effect.blendMode), a15)
-          canvas[base + 1] = lsLerp15(bg, lsBlendChannel15(bg, col.1, effect.blendMode), a15)
-          canvas[base + 2] = lsLerp15(bb, lsBlendChannel15(bb, col.2, effect.blendMode), a15)
+          lsCompositeOverRGB16(&canvas, &canvasA, i: i, sr: col.0, sg: col.1, sb: col.2, sa: a15, mode: effect.blendMode)
         }
       }
     }
@@ -825,16 +928,7 @@ extension PhotoshopCalibratedEngine {
         let a15 = lsMul15(mask15[i], effFill15)
         if a15 == 0 { continue }
         let base = i * 3
-        let blended = layerBlendMode == .normal
-          ? (fg[base], fg[base + 1], fg[base + 2])
-          : Phase2CompositingEngine.blendIntegerRGB(
-              layerBlendMode,
-              backdrop: (target[base], target[base + 1], target[base + 2]),
-              source: (fg[base], fg[base + 1], fg[base + 2]),
-              maximum: 32_768)
-        target[base] = lsLerp15(target[base], blended.0, a15)
-        target[base + 1] = lsLerp15(target[base + 1], blended.1, a15)
-        target[base + 2] = lsLerp15(target[base + 2], blended.2, a15)
+        lsCompositeOverRGB16(&target, &canvasA, i: i, sr: fg[base], sg: fg[base + 1], sb: fg[base + 2], sa: a15, mode: layerBlendMode)
       }
     }
 
@@ -916,16 +1010,7 @@ extension PhotoshopCalibratedEngine {
         let a15 = lsMul15(mask15[i], effOp15)
         if a15 == 0 { continue }
         let base = i * 3
-        let blended = layerBlendMode == .normal
-          ? (target[base], target[base + 1], target[base + 2])
-          : Phase2CompositingEngine.blendIntegerRGB(
-              layerBlendMode,
-              backdrop: (canvas[base], canvas[base + 1], canvas[base + 2]),
-              source: (target[base], target[base + 1], target[base + 2]),
-              maximum: 32_768)
-        canvas[base] = lsLerp15(canvas[base], blended.0, a15)
-        canvas[base + 1] = lsLerp15(canvas[base + 1], blended.1, a15)
-        canvas[base + 2] = lsLerp15(canvas[base + 2], blended.2, a15)
+        lsCompositeOverRGB16(&canvas, &canvasA, i: i, sr: target[base], sg: target[base + 1], sb: target[base + 2], sa: a15, mode: layerBlendMode)
       }
     } else {
       canvas = target
@@ -969,14 +1054,18 @@ extension PhotoshopCalibratedEngine {
           } else {
             col = solidCol
           }
-          let base = i * 3
-          let br = canvas[base], bg = canvas[base + 1], bb = canvas[base + 2]
-          let t1r = lsLerp15(br, lsBlendChannel15(br, col.0, mode), op15)
-          let t1g = lsLerp15(bg, lsBlendChannel15(bg, col.1, mode), op15)
-          let t1b = lsLerp15(bb, lsBlendChannel15(bb, col.2, mode), op15)
-          canvas[base] = lsLerp15(br, t1r, cov15)
-          canvas[base + 1] = lsLerp15(bg, t1g, cov15)
-          canvas[base + 2] = lsLerp15(bb, t1b, cov15)
+          if canvasA[i] >= 32768 {
+            let base = i * 3
+            let br = canvas[base], bg = canvas[base + 1], bb = canvas[base + 2]
+            let t1r = lsLerp15(br, lsBlendChannel15(br, col.0, mode), op15)
+            let t1g = lsLerp15(bg, lsBlendChannel15(bg, col.1, mode), op15)
+            let t1b = lsLerp15(bb, lsBlendChannel15(bb, col.2, mode), op15)
+            canvas[base] = lsLerp15(br, t1r, cov15)
+            canvas[base + 1] = lsLerp15(bg, t1g, cov15)
+            canvas[base + 2] = lsLerp15(bb, t1b, cov15)
+          } else {
+            lsCompositeOverRGB16(&canvas, &canvasA, i: i, sr: col.0, sg: col.1, sb: col.2, sa: lsMul15(cov15, op15), mode: mode)
+          }
         }
       }
     }
@@ -1097,7 +1186,7 @@ extension PhotoshopCalibratedEngine {
         cov[i] = c
       }
       let col = (lsU8(effect.color.r), lsU8(effect.color.g), lsU8(effect.color.b))
-      lsCompositeSolid(&canvas, count: count, col: col, cov: cov, opByte: lsU8(effect.opacity), mode: effect.blendMode, clipMask: nil)
+      lsCompositeSolid(&canvas, canvasA: &canvasA, count: count, col: col, cov: cov, opByte: lsU8(effect.opacity), mode: effect.blendMode, clipMask: nil)
     }
 
     for effect in enabledEffects where effect.kind == .outerGlow {
@@ -1133,7 +1222,7 @@ extension PhotoshopCalibratedEngine {
         for i in 0..<count { cov[i] = min(255, (raw[i] * 255 + halfRDen) / rDen) }
       }
       let col = (lsU8(effect.color.r), lsU8(effect.color.g), lsU8(effect.color.b))
-      lsCompositeSolid(&canvas, count: count, col: col, cov: cov, opByte: lsU8(effect.opacity), mode: effect.blendMode, clipMask: nil)
+      lsCompositeSolid(&canvas, canvasA: &canvasA, count: count, col: col, cov: cov, opByte: lsU8(effect.opacity), mode: effect.blendMode, clipMask: nil)
     }
 
     // 2. Layer fill with `style.fillOpacity` (supporting Blend Interior Effects as Group).
@@ -1146,22 +1235,7 @@ extension PhotoshopCalibratedEngine {
         let a = lsDiv255(mask[i] * effFill)
         if a == 0 { continue }
         let base = i * 3
-        let blended = layerBlendMode == .normal
-          ? (fg[base], fg[base + 1], fg[base + 2])
-          : Phase2CompositingEngine.blendIntegerRGB(
-              layerBlendMode,
-              backdrop: (target[base], target[base + 1], target[base + 2]),
-              source: (fg[base], fg[base + 1], fg[base + 2]),
-              maximum: 255)
-        if a == 255 {
-          target[base] = blended.0
-          target[base + 1] = blended.1
-          target[base + 2] = blended.2
-        } else {
-          target[base] = lsDiv255(target[base] * (255 - a) + blended.0 * a)
-          target[base + 1] = lsDiv255(target[base + 1] * (255 - a) + blended.1 * a)
-          target[base + 2] = lsDiv255(target[base + 2] * (255 - a) + blended.2 * a)
-        }
+        lsCompositeOverRGB8(&target, &canvasA, i: i, sr: fg[base], sg: fg[base + 1], sb: fg[base + 2], sa: a, mode: layerBlendMode)
       }
     }
 
@@ -1282,16 +1356,7 @@ extension PhotoshopCalibratedEngine {
         let a = lsDiv255(mask[i] * effOp)
         if a == 0 { continue }
         let base = i * 3
-        let blended = layerBlendMode == .normal
-          ? (target[base], target[base + 1], target[base + 2])
-          : Phase2CompositingEngine.blendIntegerRGB(
-              layerBlendMode,
-              backdrop: (canvas[base], canvas[base + 1], canvas[base + 2]),
-              source: (target[base], target[base + 1], target[base + 2]),
-              maximum: 255)
-        canvas[base] = lsDiv255(canvas[base] * (255 - a) + blended.0 * a)
-        canvas[base + 1] = lsDiv255(canvas[base + 1] * (255 - a) + blended.1 * a)
-        canvas[base + 2] = lsDiv255(canvas[base + 2] * (255 - a) + blended.2 * a)
+        lsCompositeOverRGB8(&canvas, &canvasA, i: i, sr: target[base], sg: target[base + 1], sb: target[base + 2], sa: a, mode: layerBlendMode)
       }
     } else {
       canvas = target
@@ -1347,14 +1412,18 @@ extension PhotoshopCalibratedEngine {
           } else {
             col = solidCol
           }
-          let base = i * 3
-          let br = canvas[base], bg = canvas[base + 1], bb = canvas[base + 2]
-          let t1r = lsDiv255(br * (255 - opByte) + lsBlendChannel(br, col.0, mode) * opByte)
-          let t1g = lsDiv255(bg * (255 - opByte) + lsBlendChannel(bg, col.1, mode) * opByte)
-          let t1b = lsDiv255(bb * (255 - opByte) + lsBlendChannel(bb, col.2, mode) * opByte)
-          canvas[base] = lsDiv255(br * (255 - cov) + t1r * cov)
-          canvas[base + 1] = lsDiv255(bg * (255 - cov) + t1g * cov)
-          canvas[base + 2] = lsDiv255(bb * (255 - cov) + t1b * cov)
+          if canvasA[i] >= 255 {
+            let base = i * 3
+            let br = canvas[base], bg = canvas[base + 1], bb = canvas[base + 2]
+            let t1r = lsDiv255(br * (255 - opByte) + lsBlendChannel(br, col.0, mode) * opByte)
+            let t1g = lsDiv255(bg * (255 - opByte) + lsBlendChannel(bg, col.1, mode) * opByte)
+            let t1b = lsDiv255(bb * (255 - opByte) + lsBlendChannel(bb, col.2, mode) * opByte)
+            canvas[base] = lsDiv255(br * (255 - cov) + t1r * cov)
+            canvas[base + 1] = lsDiv255(bg * (255 - cov) + t1g * cov)
+            canvas[base + 2] = lsDiv255(bb * (255 - cov) + t1b * cov)
+          } else {
+            lsCompositeOverRGB8(&canvas, &canvasA, i: i, sr: col.0, sg: col.1, sb: col.2, sa: lsDiv255(cov * opByte), mode: mode)
+          }
         }
       }
     }

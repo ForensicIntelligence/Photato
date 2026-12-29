@@ -704,49 +704,148 @@ import UniformTypeIdentifiers
   // MARK: - Filter Actions (Neural Filters, AI Denoise, AI Sharpen)
 
   @objc func aiDenoiseDialog() {
-    guard let store, store.canApplyLocalAIFilter else { return }
+    guard let store, store.canApplyLocalAIFilter,
+      let layerID = store.document.activeLayerID,
+      let layerIdx = store.document.layers.firstIndex(where: { $0.id == layerID }),
+      case .raster(let originalSurface) = store.document.layers[layerIdx].content
+    else { return }
+    let originalDoc = store.document
     let strength = PhotoshopSliderControl(title: "Strength:", value: 50, range: 0...100, decimals: 0, unit: "%", labelWidth: 118)
     let detail = PhotoshopSliderControl(title: "Preserve Detail:", value: 60, range: 0...100, decimals: 0, unit: "%", labelWidth: 118)
     let chroma = PhotoshopSliderControl(title: "Color Noise:", value: 40, range: 0...100, decimals: 0, unit: "%", labelWidth: 118)
-    let stack = NSStackView(views: [strength.view, detail.view, chroma.view])
+    let previewCheck = NSButton(checkboxWithTitle: "Preview on Canvas", target: nil, action: nil)
+    previewCheck.state = .on
+    let stack = NSStackView(views: [strength.view, detail.view, chroma.view, previewCheck])
     stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 12
     [strength.view, detail.view, chroma.view].forEach { $0.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true }
+
+    var previewTask: Task<Void, Never>?
+    let currentSettings: () -> AIDenoiseSettings = {
+      AIDenoiseSettings(
+        strength: strength.doubleValue / 100.0,
+        preserveDetails: detail.doubleValue / 100.0,
+        colorNoiseReduction: chroma.doubleValue / 100.0)
+    }
+    let triggerPreview: () -> Void = {
+      previewTask?.cancel()
+      if previewCheck.state != .on {
+        store.localAIFilterPreviewDocument = nil
+        store.render()
+        return
+      }
+      let settings = currentSettings()
+      previewTask = Task { @MainActor in
+        try? await Task.sleep(nanoseconds: 60_000_000)
+        guard !Task.isCancelled else { return }
+        let filtered = await Task.detached(priority: .userInitiated) {
+          try? LocalAIFilterEngine.applyAIDenoise(originalSurface, settings: settings)
+        }.value
+        guard !Task.isCancelled, let filtered else { return }
+        var previewDoc = originalDoc
+        if let idx = previewDoc.layers.firstIndex(where: { $0.id == layerID }) {
+          previewDoc.layers[idx].content = .raster(filtered)
+        }
+        store.localAIFilterPreviewDocument = previewDoc
+        store.render()
+      }
+    }
+    strength.onChange = { _ in triggerPreview() }
+    detail.onChange = { _ in triggerPreview() }
+    chroma.onChange = { _ in triggerPreview() }
+    let previewRelay = ClosureActionTarget { triggerPreview() }
+    previewCheck.target = previewRelay
+    previewCheck.action = #selector(ClosureActionTarget.invoke)
+    triggerPreview()
+
     let dialog = PhotoshopModalDialog(
       title: "AI Denoise",
       subtitle: "Edge-preserving multi-scale luma and chroma noise reduction.",
       content: stack,
       okTitle: "Apply",
-      minWidth: 360
+      minWidth: 380
     )
-    guard dialog.runModal() == .OK else { return }
-    let settings = AIDenoiseSettings(
-      strength: strength.doubleValue / 100.0,
-      preserveDetails: detail.doubleValue / 100.0,
-      colorNoiseReduction: chroma.doubleValue / 100.0)
-    store.applyAIDenoise(settings)
+    let resp = dialog.runModal()
+    _ = previewRelay
+    previewTask?.cancel()
+    // Clear live preview before either cancelling or committing a single undoable edit.
+    store.localAIFilterPreviewDocument = nil
+    guard resp == .OK else {
+      store.render()
+      return
+    }
+    store.applyAIDenoise(currentSettings())
   }
 
   @objc func aiSharpenDialog() {
-    guard let store, store.canApplyLocalAIFilter else { return }
+    guard let store, store.canApplyLocalAIFilter,
+      let layerID = store.document.activeLayerID,
+      let layerIdx = store.document.layers.firstIndex(where: { $0.id == layerID }),
+      case .raster(let originalSurface) = store.document.layers[layerIdx].content
+    else { return }
+    let originalDoc = store.document
     let amount = PhotoshopSliderControl(title: "Amount:", value: 65, range: 0...200, decimals: 0, unit: "%", labelWidth: 118)
     let radius = PhotoshopSliderControl(title: "Radius:", value: 1.2, range: 0.3...4.0, decimals: 1, unit: "px", labelWidth: 118)
     let suppress = PhotoshopSliderControl(title: "Suppress Noise:", value: 25, range: 0...100, decimals: 0, unit: "%", labelWidth: 118)
-    let stack = NSStackView(views: [amount.view, radius.view, suppress.view])
+    let previewCheck = NSButton(checkboxWithTitle: "Preview on Canvas", target: nil, action: nil)
+    previewCheck.state = .on
+    let stack = NSStackView(views: [amount.view, radius.view, suppress.view, previewCheck])
     stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 12
     [amount.view, radius.view, suppress.view].forEach { $0.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true }
+
+    var previewTask: Task<Void, Never>?
+    let currentSettings: () -> AISharpenSettings = {
+      AISharpenSettings(
+        amount: amount.doubleValue / 100.0,
+        radius: radius.doubleValue,
+        suppressNoise: suppress.doubleValue / 100.0)
+    }
+    let triggerPreview: () -> Void = {
+      previewTask?.cancel()
+      if previewCheck.state != .on {
+        store.localAIFilterPreviewDocument = nil
+        store.render()
+        return
+      }
+      let settings = currentSettings()
+      previewTask = Task { @MainActor in
+        try? await Task.sleep(nanoseconds: 60_000_000)
+        guard !Task.isCancelled else { return }
+        let filtered = await Task.detached(priority: .userInitiated) {
+          try? LocalAIFilterEngine.applyAISharpen(originalSurface, settings: settings)
+        }.value
+        guard !Task.isCancelled, let filtered else { return }
+        var previewDoc = originalDoc
+        if let idx = previewDoc.layers.firstIndex(where: { $0.id == layerID }) {
+          previewDoc.layers[idx].content = .raster(filtered)
+        }
+        store.localAIFilterPreviewDocument = previewDoc
+        store.render()
+      }
+    }
+    amount.onChange = { _ in triggerPreview() }
+    radius.onChange = { _ in triggerPreview() }
+    suppress.onChange = { _ in triggerPreview() }
+    let previewRelay = ClosureActionTarget { triggerPreview() }
+    previewCheck.target = previewRelay
+    previewCheck.action = #selector(ClosureActionTarget.invoke)
+    triggerPreview()
+
     let dialog = PhotoshopModalDialog(
       title: "AI Sharpen",
       subtitle: "Halo-suppressed adaptive deconvolution sharpening.",
       content: stack,
       okTitle: "Apply",
-      minWidth: 360
+      minWidth: 380
     )
-    guard dialog.runModal() == .OK else { return }
-    let settings = AISharpenSettings(
-      amount: amount.doubleValue / 100.0,
-      radius: radius.doubleValue,
-      suppressNoise: suppress.doubleValue / 100.0)
-    store.applyAISharpen(settings)
+    let resp = dialog.runModal()
+    _ = previewRelay
+    previewTask?.cancel()
+    store.localAIFilterPreviewDocument = nil
+    guard resp == .OK else {
+      store.render()
+      return
+    }
+    store.applyAISharpen(currentSettings())
   }
 
   @objc func neuralFiltersDialog() {
@@ -913,7 +1012,7 @@ import UniformTypeIdentifiers
   }
 
   @objc func showWhatsNewDialog() {
-    let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0-rc1"
+    let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0-rc2"
     let version = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1095"
     let alert = NSAlert()
     alert.messageText = "What's New in Photato v\(short) (Build \(version))"
@@ -1088,4 +1187,11 @@ import UniformTypeIdentifiers
       return nil
     }
   }
+}
+
+@MainActor
+private final class ClosureActionTarget: NSObject {
+  private let handler: () -> Void
+  init(_ handler: @escaping () -> Void) { self.handler = handler }
+  @objc func invoke() { handler() }
 }

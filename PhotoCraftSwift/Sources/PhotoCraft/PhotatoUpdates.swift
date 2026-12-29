@@ -8,10 +8,19 @@ struct PhotatoBuildIdentity: Equatable, Sendable {
 
   init?(information: [String: Any]) {
     guard let version = information["CFBundleShortVersionString"] as? String,
-      version.count <= 24,
-      version.split(separator: ".", omittingEmptySubsequences: false).count == 3,
-      version.split(separator: ".", omittingEmptySubsequences: false).allSatisfy({ UInt64($0) != nil }),
-      let number = information["CFBundleVersion"] as? String, let build = UInt64(number), build > 0
+      version.count <= 32,
+      !version.isEmpty
+    else { return nil }
+    let parts = version.split(separator: "-", maxSplits: 1, omittingEmptySubsequences: false)
+    let core = parts[0].split(separator: ".", omittingEmptySubsequences: false)
+    guard core.count == 3, core.allSatisfy({ UInt64($0) != nil }) else { return nil }
+    if parts.count == 2 {
+      let pre = parts[1]
+      guard !pre.isEmpty, pre.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == ".") }) else {
+        return nil
+      }
+    }
+    guard let number = information["CFBundleVersion"] as? String, let build = UInt64(number), build > 0
     else { return nil }
     self.version = version
     self.build = build
