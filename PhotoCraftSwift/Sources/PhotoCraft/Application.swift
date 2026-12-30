@@ -956,23 +956,14 @@ import SwiftUI
     splashDismissTask?.cancel()
     splashDismissTask = Task { @MainActor [weak self] in
       model.advance(to: 1.0, message: "Ready.")
-      let fadeDuration: TimeInterval = 1.5
-      let start = ProcessInfo.processInfo.systemUptime
-      while !Task.isCancelled {
-        guard let self, let window = self.splashWindow else { return }
-        let elapsed = ProcessInfo.processInfo.systemUptime - start
-        if elapsed >= fadeDuration {
-          self.dismissLaunchSplash(animated: false)
-          return
-        }
-        let progress = max(0.0, min(1.0, elapsed / fadeDuration))
-        window.alphaValue = CGFloat(1.0 - progress)
-        try? await Task.sleep(for: .milliseconds(16))
-      }
+      try? await Task.sleep(for: .seconds(3))
+      guard !Task.isCancelled, let self else { return }
+      self.dismissLaunchSplash(animated: false)
     }
   }
 
   func dismissLaunchSplash(animated: Bool) {
+    _ = animated
     splashDismissTask?.cancel()
     splashDismissTask = nil
     if let monitor = splashDismissMonitor {
@@ -981,21 +972,8 @@ import SwiftUI
     }
     guard let window = splashWindow else { return }
     splashWindow = nil
-    if animated {
-      NSAnimationContext.runAnimationGroup({ context in
-        context.duration = 0.30
-        window.animator().alphaValue = 0
-      }, completionHandler: {
-        Task { @MainActor in
-          window.orderOut(nil)
-          window.contentViewController = nil
-        }
-      })
-    } else {
-      window.alphaValue = 0
-      window.orderOut(nil)
-      window.contentViewController = nil
-    }
+    window.orderOut(nil)
+    window.contentViewController = nil
   }
 
   private func closeAboutWindow() {
