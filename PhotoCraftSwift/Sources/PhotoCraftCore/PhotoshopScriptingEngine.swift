@@ -389,6 +389,56 @@ public enum PhotoshopScriptingEngine {
     let hostTypeToChar: @convention(block) (Int32) -> String = { id in typeIDToCharID(id) }
     let hostTypeToString: @convention(block) (Int32) -> String = { id in resolveTypeID(id) }
 
+    // ── Apple Silicon GPU-Resident Single-CommandBuffer Batching State ───────────────────
+    var nextSurfaceKey: UInt64 = 1
+    var layerSurfaceKey: [UUID: UInt64] = [:]
+    func surfaceKey(for lid: UUID) -> UInt64 {
+      if let k = layerSurfaceKey[lid] { return k }
+      let k = nextSurfaceKey
+      nextSurfaceKey &+= 1
+      layerSurfaceKey[lid] = k
+      return k
+    }
+    func bumpSurfaceKey(for lid: UUID) {
+      let k = nextSurfaceKey
+      nextSurfaceKey &+= 1
+      layerSurfaceKey[lid] = k
+    }
+    var pendingGpuBatch: (docIdx: Int, layerID: UUID, sourceKey: UInt64, ops: [MetalComputeEngine.GpuBatchOp])? = nil
+
+    func flushGpuBatch(writeback: Bool) {
+      guard let batch = pendingGpuBatch else { return }
+      pendingGpuBatch = nil
+      guard !batch.ops.isEmpty,
+            workingDocs.indices.contains(batch.docIdx),
+            let pos = workingDocs[batch.docIdx].document.layers.firstIndex(where: { $0.id == batch.layerID }),
+            case .raster(let src) = workingDocs[batch.docIdx].document.layers[pos].content else { return }
+      if let updated = MetalComputeEngine.shared.executeBatch(
+        sourceSurface: src, sourceKey: batch.sourceKey, ops: batch.ops, writeback: writeback) {
+        workingDocs[batch.docIdx].document.layers[pos].content = .raster(updated)
+        bumpSurfaceKey(for: batch.layerID)
+        markModified(batch.docIdx)
+      }
+    }
+
+    func tryEnqueueGpuOp(docIdx: Int, layerID: UUID, op: MetalComputeEngine.GpuBatchOp) -> Bool {
+      guard MetalComputeEngine.shared.supportsBatchOp(op),
+            workingDocs.indices.contains(docIdx),
+            workingDocs[docIdx].document.selection == nil,
+            workingDocs[docIdx].document.selectionMask == nil,
+            let pos = workingDocs[docIdx].document.layers.firstIndex(where: { $0.id == layerID }),
+            case .raster(let src) = workingDocs[docIdx].document.layers[pos].content,
+            src.depth == .u8, src.width > 0, src.height > 0,
+            MetalComputeEngine.shouldUseGPU(pixelCount: src.width * src.height) else { return false }
+      if let cur = pendingGpuBatch, cur.docIdx == docIdx && cur.layerID == layerID {
+        pendingGpuBatch?.ops.append(op)
+      } else {
+        flushGpuBatch(writeback: true)
+        pendingGpuBatch = (docIdx: docIdx, layerID: layerID, sourceKey: surfaceKey(for: layerID), ops: [op])
+      }
+      return true
+    }
+
     // ── Multi-document & layer inspection/mutation ────────────────────────────────────────
     let hostAllDocs: @convention(block) () -> [String: Any] = {
       let ids = workingDocs.map { $0.id.uuidString }
@@ -480,6 +530,7 @@ public enum PhotoshopScriptingEngine {
       }
     }
     let hostSaveDoc: @convention(block) (String, String, String, Int) -> Bool = { idStr, path, fmt, quality in
+      flushGpuBatch(writeback: true)
       guard let idx = docIndex(for: idStr) else { return false }
       let url = URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
       do {
@@ -498,12 +549,14 @@ public enum PhotoshopScriptingEngine {
       }
     }
     let hostCloseDoc: @convention(block) (String) -> Void = { idStr in
+      flushGpuBatch(writeback: true)
       guard let idx = docIndex(for: idStr) else { return }
       workingDocs.remove(at: idx)
       curDocIdx = workingDocs.isEmpty ? -1 : min(curDocIdx, workingDocs.count - 1)
       actionsExecuted += 1
     }
     let hostDuplicateDoc: @convention(block) (String, String) -> String = { idStr, name in
+      flushGpuBatch(writeback: true)
       guard let idx = docIndex(for: idStr) else { return "" }
       var copyDoc = workingDocs[idx].document
       copyDoc.name = name.isEmpty ? "\(copyDoc.name) copy" : name
@@ -514,6 +567,7 @@ public enum PhotoshopScriptingEngine {
       return entry.id.uuidString
     }
     let hostDocOp: @convention(block) (String, String, [Any]) -> Bool = { idStr, op, args in
+      flushGpuBatch(writeback: true)
       guard let idx = docIndex(for: idStr) else { return false }
       switch op {
       case "flatten", "mergeVisibleLayers":
@@ -804,22 +858,34 @@ public enum PhotoshopScriptingEngine {
 
       switch op {
       case "duplicate":
+        if let cur = pendingGpuBatch, cur.docIdx == didx && cur.layerID == lid {
+          flushGpuBatch(writeback: true)
+        }
+        let origKey = surfaceKey(for: lid)
         var copy = workingDocs[didx].document.layers[pos]
         copy.id = UUID()
         copy.background = false
         copy.name = "\(copy.name) copy"
+        layerSurfaceKey[copy.id] = origKey
         workingDocs[didx].document.layers.insert(copy, at: pos + 1)
         workingDocs[didx].document.activeLayerID = copy.id
         markModified(didx)
         return copy.id.uuidString
       case "remove":
+        if let cur = pendingGpuBatch, cur.docIdx == didx && cur.layerID == lid {
+          // Execute all queued GPU kernels to completion, skipping dead CPU tile unpack
+          // since this layer is being immediately deleted.
+          flushGpuBatch(writeback: false)
+        }
         if workingDocs[didx].document.layers.count > 1 {
+          layerSurfaceKey.removeValue(forKey: lid)
           workingDocs[didx].document.layers.remove(at: pos)
           workingDocs[didx].document.activeLayerID = workingDocs[didx].document.layers.last?.id
           markModified(didx)
         }
         return ""
       case "translate":
+        flushGpuBatch(writeback: true)
         let dx = Int((args.first as? Double ?? 0).rounded())
         let dy = Int((args.dropFirst().first as? Double ?? 0).rounded())
         workingDocs[didx].document.layers[pos].x += dx
@@ -827,62 +893,105 @@ public enum PhotoshopScriptingEngine {
         markModified(didx)
         return lid.uuidString
       case "rasterize":
+        flushGpuBatch(writeback: true)
         workingDocs[didx].document.layers[pos].smartObject = nil
+        bumpSurfaceKey(for: lid)
         markModified(didx)
         return lid.uuidString
       case "invert":
+        if tryEnqueueGpuOp(docIdx: didx, layerID: lid, op: .invert) { return lid.uuidString }
+        flushGpuBatch(writeback: true)
         fastInvertLayer(at: pos, in: &workingDocs[didx].document)
+        bumpSurfaceKey(for: lid)
         markModified(didx)
         return lid.uuidString
       case "desaturate":
+        if tryEnqueueGpuOp(docIdx: didx, layerID: lid, op: .desaturate) { return lid.uuidString }
+        flushGpuBatch(writeback: true)
         fastDesaturateLayer(at: pos, in: &workingDocs[didx].document)
+        bumpSurfaceKey(for: lid)
         markModified(didx)
         return lid.uuidString
       case "applyGaussianBlur":
+        let r = max(0.1, args.first as? Double ?? 2.0)
+        if tryEnqueueGpuOp(docIdx: didx, layerID: lid, op: .gaussianBlur(r)) { return lid.uuidString }
+        flushGpuBatch(writeback: true)
         var f = RasterFilter(.gaussianBlur)
-        f.radius = max(0.1, args.first as? Double ?? 2.0)
+        f.radius = r
         try? RasterFilterEngine.apply(f, to: lid, in: &workingDocs[didx].document)
+        bumpSurfaceKey(for: lid)
         markModified(didx)
         return lid.uuidString
       case "applyUnSharpMask":
+        let amt = args.first as? Double ?? 100.0
+        let r = max(0.1, args.dropFirst().first as? Double ?? 1.5)
+        let thr = max(0.0, args.dropFirst(2).first as? Double ?? 0.0)
+        if tryEnqueueGpuOp(docIdx: didx, layerID: lid, op: .unsharpMask(amount: amt, radius: r, threshold: Int(thr.rounded()))) {
+          return lid.uuidString
+        }
+        flushGpuBatch(writeback: true)
         var f = RasterFilter(.unsharpMask)
-        f.amount = args.first as? Double ?? 100.0
-        f.radius = max(0.1, args.dropFirst().first as? Double ?? 1.5)
-        f.threshold = max(0.0, args.dropFirst(2).first as? Double ?? 0.0)
+        f.amount = amt
+        f.radius = r
+        f.threshold = thr
         try? RasterFilterEngine.apply(f, to: lid, in: &workingDocs[didx].document)
+        bumpSurfaceKey(for: lid)
         markModified(didx)
         return lid.uuidString
       case "applyHighPass":
+        let r = max(0.1, args.first as? Double ?? 4.0)
+        if tryEnqueueGpuOp(docIdx: didx, layerID: lid, op: .highPass(r)) { return lid.uuidString }
+        flushGpuBatch(writeback: true)
         var f = RasterFilter(.highPass)
-        f.radius = max(0.1, args.first as? Double ?? 4.0)
+        f.radius = r
         try? RasterFilterEngine.apply(f, to: lid, in: &workingDocs[didx].document)
+        bumpSurfaceKey(for: lid)
         markModified(didx)
         return lid.uuidString
       case "applySharpen":
+        if tryEnqueueGpuOp(docIdx: didx, layerID: lid, op: .sharpen3x3) { return lid.uuidString }
+        flushGpuBatch(writeback: true)
         try? RasterFilterEngine.apply(RasterFilter(.sharpen), to: lid, in: &workingDocs[didx].document)
+        bumpSurfaceKey(for: lid)
         markModified(didx)
         return lid.uuidString
       case "applySharpenMore":
+        if tryEnqueueGpuOp(docIdx: didx, layerID: lid, op: .sharpenMore3x3) { return lid.uuidString }
+        flushGpuBatch(writeback: true)
         try? RasterFilterEngine.apply(RasterFilter(.sharpenMore), to: lid, in: &workingDocs[didx].document)
+        bumpSurfaceKey(for: lid)
         markModified(didx)
         return lid.uuidString
       case "applyMedianNoise":
+        let r = max(1, Int((args.first as? Double ?? 2.0).rounded()))
+        if tryEnqueueGpuOp(docIdx: didx, layerID: lid, op: .median(r)) { return lid.uuidString }
+        flushGpuBatch(writeback: true)
         var f = RasterFilter(.median)
-        f.radius = max(1.0, args.first as? Double ?? 2.0)
+        f.radius = Double(r)
         try? RasterFilterEngine.apply(f, to: lid, in: &workingDocs[didx].document)
+        bumpSurfaceKey(for: lid)
         markModified(didx)
         return lid.uuidString
       case "applyMotionBlur":
+        let ang = args.first as? Double ?? 0.0
+        let dist = max(1.0, args.dropFirst().first as? Double ?? 10.0)
+        if tryEnqueueGpuOp(docIdx: didx, layerID: lid, op: .motionBlur(angle: ang, distance: dist)) {
+          return lid.uuidString
+        }
+        flushGpuBatch(writeback: true)
         var f = RasterFilter(.motionBlur)
-        f.angle = args.first as? Double ?? 0.0
-        f.distance = max(1.0, args.dropFirst().first as? Double ?? 10.0)
+        f.angle = ang
+        f.distance = dist
         try? RasterFilterEngine.apply(f, to: lid, in: &workingDocs[didx].document)
+        bumpSurfaceKey(for: lid)
         markModified(didx)
         return lid.uuidString
       case "adjustBrightnessContrast":
+        flushGpuBatch(writeback: true)
         let br = Float((args.first as? Double ?? 0.0) / 100.0)
         let ct = Float((args.dropFirst().first as? Double ?? 0.0) / 100.0)
         try? PixelCommandEngine.adjust(lid, .brightnessContrast(br, ct), in: &workingDocs[didx].document)
+        bumpSurfaceKey(for: lid)
         markModified(didx)
         return lid.uuidString
       default:
@@ -901,6 +1010,14 @@ public enum PhotoshopScriptingEngine {
       }
       let rawDict = (fieldsJSON.data(using: .utf8).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }) ?? [:]
       let curUID = workingDocs[curDocIdx].id
+
+      // Flush any GPU-resident batch before non-batch Action Manager verbs read or alter layers
+      switch eventID {
+      case "Lvls", "levels", "HStr", "hueSaturation", "BrgC", "brightnessEvent", "brightnessContrast", "Invr", "invert", "Dstt", "desaturate":
+        break
+      default:
+        flushGpuBatch(writeback: true)
+      }
 
       // ── High-Speed Native Photoshop Action Manager Verbs ──────────────────────────────────
       switch eventID {
@@ -935,8 +1052,15 @@ public enum PhotoshopScriptingEngine {
               }
             }
           }
+          let (rC, gC, bC) = PhotoshopCalibratedEngine.levelsLUTsRGB8(adj)
+          if tryEnqueueGpuOp(docIdx: curDocIdx, layerID: lid, op: .lutRGB8(r: rC, g: gC, b: bC, skipZeroAlpha: false)) {
+            actionsExecuted += 1
+            return 1
+          }
+          flushGpuBatch(writeback: true)
           if let updated = try? PhotoshopCalibratedEngine.levels(src, adj) {
             workingDocs[curDocIdx].document.layers[pos].content = .raster(updated)
+            bumpSurfaceKey(for: lid)
             markModified(curDocIdx)
             actionsExecuted += 1
             return 1
@@ -959,8 +1083,17 @@ public enum PhotoshopScriptingEngine {
               adj.master = HueSaturationValues(hue: min(180, max(-180, h)), saturation: min(100, max(-100, s)), lightness: min(100, max(-100, l)))
             }
           }
+          if !colorize,
+             tryEnqueueGpuOp(
+               docIdx: curDocIdx, layerID: lid,
+               op: .hueSatMaster(hue: adj.master.hue, sat: adj.master.saturation, light: adj.master.lightness)) {
+            actionsExecuted += 1
+            return 1
+          }
+          flushGpuBatch(writeback: true)
           if let updated = try? PhotoshopCalibratedEngine.hueSaturation(src, adj) {
             workingDocs[curDocIdx].document.layers[pos].content = .raster(updated)
+            bumpSurfaceKey(for: lid)
             markModified(curDocIdx)
             actionsExecuted += 1
             return 1
@@ -971,6 +1104,15 @@ public enum PhotoshopScriptingEngine {
           let br = Int(((rawDict["Brgh"] as? Double) ?? Double((rawDict["Brgh"] as? Int) ?? 0)).rounded())
           let ct = Int(((rawDict["Cntr"] as? Double) ?? Double((rawDict["Cntr"] as? Int) ?? 0)).rounded())
           let useLegacy = rawDict["useLegacy"] as? Bool ?? false
+          if !useLegacy {
+            let lut8 = PhotoshopCalibratedEngine.brightnessContrastLUTRGB8(
+              brightness: min(150, max(-150, br)), contrast: min(100, max(-100, ct)))
+            if tryEnqueueGpuOp(docIdx: curDocIdx, layerID: lid, op: .lutRGB8(r: lut8, g: lut8, b: lut8, skipZeroAlpha: true)) {
+              actionsExecuted += 1
+              return 1
+            }
+          }
+          flushGpuBatch(writeback: true)
           if let cmd = try? LayerMatting.preparePhotoshopBrightnessContrast(
             workingDocs[curDocIdx].document,
             layerID: lid,
@@ -979,6 +1121,7 @@ public enum PhotoshopScriptingEngine {
             useLegacy: useLegacy
           ), case .preparedAction(let prepared) = cmd {
             workingDocs[curDocIdx].document = prepared.result
+            bumpSurfaceKey(for: lid)
             markModified(curDocIdx)
             actionsExecuted += 1
             return 1
@@ -988,7 +1131,13 @@ public enum PhotoshopScriptingEngine {
         if let lid = workingDocs[curDocIdx].document.activeLayerID,
           let pos = workingDocs[curDocIdx].document.layers.firstIndex(where: { $0.id == lid })
         {
+          if tryEnqueueGpuOp(docIdx: curDocIdx, layerID: lid, op: .invert) {
+            actionsExecuted += 1
+            return 1
+          }
+          flushGpuBatch(writeback: true)
           fastInvertLayer(at: pos, in: &workingDocs[curDocIdx].document)
+          bumpSurfaceKey(for: lid)
           markModified(curDocIdx)
           actionsExecuted += 1
           return 1
@@ -997,12 +1146,19 @@ public enum PhotoshopScriptingEngine {
         if let lid = workingDocs[curDocIdx].document.activeLayerID,
           let pos = workingDocs[curDocIdx].document.layers.firstIndex(where: { $0.id == lid })
         {
+          if tryEnqueueGpuOp(docIdx: curDocIdx, layerID: lid, op: .desaturate) {
+            actionsExecuted += 1
+            return 1
+          }
+          flushGpuBatch(writeback: true)
           fastDesaturateLayer(at: pos, in: &workingDocs[curDocIdx].document)
+          bumpSurfaceKey(for: lid)
           markModified(curDocIdx)
           actionsExecuted += 1
           return 1
         }
       case "newPlacedLayer":
+        flushGpuBatch(writeback: true)
         if let lid = workingDocs[curDocIdx].document.activeLayerID,
           let pos = workingDocs[curDocIdx].document.layers.firstIndex(where: { $0.id == lid })
         {
@@ -1353,6 +1509,7 @@ public enum PhotoshopScriptingEngine {
       evalSource = source
     }
     let result = ctx.evaluateScript(evalSource)
+    flushGpuBatch(writeback: true)
 
     if let err = jsError {
       return PhotoshopScriptReport(

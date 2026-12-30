@@ -905,6 +905,30 @@ public enum PhotoshopCalibratedEngine {
     }
   }
 
+  /// Builds the exact RGB8 256-entry composite LUTs `(r, g, b)` for Photoshop 27.2.0 Levels.
+  package static func levelsLUTsRGB8(_ adjustment: LevelsAdjustment) -> ([UInt8], [UInt8], [UInt8]) {
+    let rL = buildLevelsLUT8(adjustment.red)
+    let gL = buildLevelsLUT8(adjustment.green)
+    let bL = buildLevelsLUT8(adjustment.blue)
+    let mL = buildLevelsLUT8(adjustment.rgb)
+    let rC = (0..<256).map { UInt8(mL[rL[$0]]) }
+    let gC = (0..<256).map { UInt8(mL[gL[$0]]) }
+    let bC = (0..<256).map { UInt8(mL[bL[$0]]) }
+    return (rC, gC, bC)
+  }
+
+  /// Builds the exact RGB8 256-entry LUT for modern (non-legacy) Photoshop 27.2.0 Brightness/Contrast.
+  package static func brightnessContrastLUTRGB8(brightness: Int, contrast: Int) -> [UInt8] {
+    let b = min(150, max(-150, brightness))
+    let c = min(100, max(-100, contrast))
+    return (0..<256).map { w -> UInt8 in
+      let u = LayerMatting.evaluatePhotoshopBrightnessContrast(
+        Double(w) / 255.0, brightness: b, contrast: c, useLegacy: false, linearHDR: false, legacyPivot8: 127)
+      let mapped = Int(floor(u * 255.0 + 0.5))
+      return UInt8(min(255, max(0, mapped)))
+    }
+  }
+
   /// Photoshop 27.2.0 calibrated Levels (`100.000%` exact on `levels_rgb8`, `255/256` on full 0...255 ramp).
   public static func levels(_ surface: Surface, _ adjustment: LevelsAdjustment) throws -> Surface {
     try adjustment.validate()
@@ -2552,6 +2576,154 @@ public enum PhotoshopCalibratedEngine {
 
   /// Photoshop 27.2.0 calibrated Median filter (`(2r + 1) × (2r + 1)` square window, clamp-edge padding).
   /// Verified 100.000% exact (`MAXERR = 0`, 4,096/4,096) on `median_r2_rgb8`.
+  /// Exact 2D Tile-Parallel Perreault-Hebert O(1) Constant-Time Lazy-Bucket Median on a vertical
+  /// row band `[yStart..<yEnd)` of packed RGBA8 buffers (`3 <= r <= 120`).
+  /// Safe for heterogeneous Apple Silicon UMA execution concurrently with GPU bands outside `[yStart..<yEnd)`.
+  package static func medianRGBA8Band(
+    src srcPtr: UnsafePointer<UInt8>,
+    dst dstPtr: UnsafeMutablePointer<UInt8>,
+    width w: Int,
+    height h: Int,
+    radius r: Int,
+    yStart: Int,
+    yEnd: Int
+  ) {
+    guard yStart < yEnd, yEnd <= h, w > 0, r > 0 else { return }
+    let winW = 2 * r + 1
+    let midRank = (winW * winW) / 2
+    let tileW = 128
+    let tileH = 128
+    let bandH = yEnd - yStart
+    let tilesX = (w + tileW - 1) / tileW
+    let tilesY = (bandH + tileH - 1) / tileH
+    let totalTiles = tilesX * tilesY
+    let rowStride = w * 4
+    nonisolated(unsafe) let src = srcPtr
+    nonisolated(unsafe) let dst = dstPtr
+    DispatchQueue.concurrentPerform(iterations: totalTiles) { tid in
+      let txIdx = tid % tilesX
+      let tyIdx = tid / tilesX
+      let x0 = txIdx * tileW
+      let y0 = yStart + tyIdx * tileH
+      let x1 = min(w, x0 + tileW)
+      let y1 = min(yEnd, y0 + tileH)
+      let tw = x1 - x0
+      let colW = tw + 2 * r
+
+      var colCoarse = [SIMD16<UInt8>](repeating: .zero, count: colW)
+      var colFine = [SIMD16<UInt8>](repeating: .zero, count: 16 * colW)
+      var srcXOff = [Int](repeating: 0, count: colW)
+      for cx in 0..<colW {
+        srcXOff[cx] = min(w - 1, max(0, x0 - r + cx)) * 4
+      }
+
+      for y in y0..<y1 {
+        let rOff = y * rowStride
+        for x in x0..<x1 {
+          dst[rOff + x * 4 + 3] = src[rOff + x * 4 + 3]
+        }
+      }
+
+      for ch in 0..<3 {
+        if ch > 0 {
+          for i in 0..<colW { colCoarse[i] = .zero }
+          for i in 0..<(16 * colW) { colFine[i] = .zero }
+        }
+
+        for dy in -r...r {
+          let sy = min(h - 1, max(0, y0 + dy)) * rowStride + ch
+          for cx in 0..<colW {
+            let v = Int(src[sy + srcXOff[cx]])
+            let b = v >> 4
+            colCoarse[cx][b] &+= 1
+            colFine[b * colW + cx][v & 15] &+= 1
+          }
+        }
+
+        var kFine = [SIMD16<UInt16>](repeating: .zero, count: 16)
+        var fineValidX = [Int](repeating: -1, count: 16)
+
+        for y in y0..<y1 {
+          if y > y0 {
+            let outY = min(h - 1, max(0, y - 1 - r))
+            let inY = min(h - 1, max(0, y + r))
+            if outY != inY {
+              let outRow = outY * rowStride + ch
+              let inRow = inY * rowStride + ch
+              for cx in 0..<colW {
+                let xo = srcXOff[cx]
+                let ov = Int(src[outRow + xo])
+                let iv = Int(src[inRow + xo])
+                if ov != iv {
+                  let ob = ov >> 4
+                  let ib = iv >> 4
+                  colCoarse[cx][ob] &-= 1
+                  colFine[ob * colW + cx][ov & 15] &-= 1
+                  colCoarse[cx][ib] &+= 1
+                  colFine[ib * colW + cx][iv & 15] &+= 1
+                }
+              }
+            }
+          }
+
+          var kCoarse: SIMD16<UInt16> = .zero
+          for dx in 0..<winW {
+            kCoarse &+= SIMD16<UInt16>(clamping: colCoarse[dx])
+          }
+          for b in 0..<16 { fineValidX[b] = -1 }
+
+          let outRow = y * rowStride + ch
+          for tx in 0..<tw {
+            if tx > 0 {
+              kCoarse = (kCoarse &- SIMD16<UInt16>(clamping: colCoarse[tx - 1]))
+                &+ SIMD16<UInt16>(clamping: colCoarse[tx - 1 + winW])
+            }
+            var acc = 0
+            var bucket = 0
+            while bucket < 16 {
+              let next = acc + Int(kCoarse[bucket])
+              if next > midRank { break }
+              acc = next
+              bucket += 1
+            }
+            if bucket > 15 { bucket = 15 }
+            let rem = midRank - acc
+
+            let prev = fineValidX[bucket]
+            let bucketBase = bucket * colW
+            if prev < 0 || (tx - prev) >= winW {
+              var sum: SIMD16<UInt16> = .zero
+              let startC = bucketBase + tx
+              let endC = startC + winW
+              for cIdx in startC..<endC {
+                sum &+= SIMD16<UInt16>(clamping: colFine[cIdx])
+              }
+              kFine[bucket] = sum
+            } else if prev < tx {
+              var cur = kFine[bucket]
+              for k in prev..<tx {
+                cur = (cur &- SIMD16<UInt16>(clamping: colFine[bucketBase + k]))
+                  &+ SIMD16<UInt16>(clamping: colFine[bucketBase + k + winW])
+              }
+              kFine[bucket] = cur
+            }
+            fineValidX[bucket] = tx
+
+            let fineVec = kFine[bucket]
+            var acc2 = 0
+            var off = 0
+            while off < 16 {
+              acc2 += Int(fineVec[off])
+              if acc2 > rem { break }
+              off += 1
+            }
+            dst[outRow + (x0 + tx) * 4] = UInt8((bucket << 4) | min(15, off))
+          }
+        }
+      }
+    }
+  }
+
   public static func median(_ surface: Surface, radius: Int) -> Surface {
     let r = max(0, radius)
     guard r > 0 else { return surface }
@@ -2562,146 +2734,20 @@ public enum PhotoshopCalibratedEngine {
     let midRank = winCount / 2
 
     if surface.depth == .u8 {
+      if r <= 40 && MetalComputeEngine.shouldUseGPU(pixelCount: n),
+         let gpu = MetalComputeEngine.shared.executeBatch(
+           sourceSurface: surface, sourceKey: 0, ops: [.median(r)], writeback: true) {
+        return gpu
+      }
       var packed = [UInt8](repeating: 0, count: n * 4)
       packed.withUnsafeMutableBufferPointer { surface.packRGBA8Parallel(into: $0.baseAddress!) }
       var outPacked = [UInt8](repeating: 0, count: n * 4)
       if r >= 3 && r <= 120 && n >= 4096 {
-        // Exact 2D Tile-Parallel Perreault-Hebert O(1) Constant-Time Lazy-Bucket Median using
-        // 128x128 L1D-resident tiles (~38 KB/core), u8 bucket-major column histograms (max 241 <= 255),
-        // and ARM64 NEON widening SIMD16 updates (0-bit identical to naive full-window median).
-        let winW = 2 * r + 1
-        let tileW = 128
-        let tileH = 128
-        let tilesX = (w + tileW - 1) / tileW
-        let tilesY = (h + tileH - 1) / tileH
-        let totalTiles = tilesX * tilesY
         packed.withUnsafeBufferPointer { srcBuf in
           outPacked.withUnsafeMutableBufferPointer { dstBuf in
-            nonisolated(unsafe) let src = srcBuf.baseAddress!
-            nonisolated(unsafe) let dst = dstBuf.baseAddress!
-            let rowStride = w * 4
-            DispatchQueue.concurrentPerform(iterations: totalTiles) { tid in
-              let txIdx = tid % tilesX
-              let tyIdx = tid / tilesX
-              let x0 = txIdx * tileW
-              let y0 = tyIdx * tileH
-              let x1 = min(w, x0 + tileW)
-              let y1 = min(h, y0 + tileH)
-              let tw = x1 - x0
-              let colW = tw + 2 * r
-
-              var colCoarse = [SIMD16<UInt8>](repeating: .zero, count: colW)
-              var colFine = [SIMD16<UInt8>](repeating: .zero, count: 16 * colW)
-              var srcXOff = [Int](repeating: 0, count: colW)
-              for cx in 0..<colW {
-                srcXOff[cx] = min(w - 1, max(0, x0 - r + cx)) * 4
-              }
-
-              for y in y0..<y1 {
-                let rOff = y * rowStride
-                for x in x0..<x1 {
-                  dst[rOff + x * 4 + 3] = src[rOff + x * 4 + 3]
-                }
-              }
-
-              for ch in 0..<3 {
-                if ch > 0 {
-                  for i in 0..<colW { colCoarse[i] = .zero }
-                  for i in 0..<(16 * colW) { colFine[i] = .zero }
-                }
-
-                for dy in -r...r {
-                  let sy = min(h - 1, max(0, y0 + dy)) * rowStride + ch
-                  for cx in 0..<colW {
-                    let v = Int(src[sy + srcXOff[cx]])
-                    let b = v >> 4
-                    colCoarse[cx][b] &+= 1
-                    colFine[b * colW + cx][v & 15] &+= 1
-                  }
-                }
-
-                var kFine = [SIMD16<UInt16>](repeating: .zero, count: 16)
-                var fineValidX = [Int](repeating: -1, count: 16)
-
-                for y in y0..<y1 {
-                  if y > y0 {
-                    let outY = min(h - 1, max(0, y - 1 - r))
-                    let inY = min(h - 1, max(0, y + r))
-                    if outY != inY {
-                      let outRow = outY * rowStride + ch
-                      let inRow = inY * rowStride + ch
-                      for cx in 0..<colW {
-                        let xo = srcXOff[cx]
-                        let ov = Int(src[outRow + xo])
-                        let iv = Int(src[inRow + xo])
-                        if ov != iv {
-                          let ob = ov >> 4
-                          let ib = iv >> 4
-                          colCoarse[cx][ob] &-= 1
-                          colFine[ob * colW + cx][ov & 15] &-= 1
-                          colCoarse[cx][ib] &+= 1
-                          colFine[ib * colW + cx][iv & 15] &+= 1
-                        }
-                      }
-                    }
-                  }
-
-                  var kCoarse: SIMD16<UInt16> = .zero
-                  for dx in 0..<winW {
-                    kCoarse &+= SIMD16<UInt16>(clamping: colCoarse[dx])
-                  }
-                  for b in 0..<16 { fineValidX[b] = -1 }
-
-                  let outRow = y * rowStride + ch
-                  for tx in 0..<tw {
-                    if tx > 0 {
-                      kCoarse = (kCoarse &- SIMD16<UInt16>(clamping: colCoarse[tx - 1]))
-                        &+ SIMD16<UInt16>(clamping: colCoarse[tx - 1 + winW])
-                    }
-                    var acc = 0
-                    var bucket = 0
-                    while bucket < 16 {
-                      let next = acc + Int(kCoarse[bucket])
-                      if next > midRank { break }
-                      acc = next
-                      bucket += 1
-                    }
-                    if bucket > 15 { bucket = 15 }
-                    let rem = midRank - acc
-
-                    let prev = fineValidX[bucket]
-                    let bucketBase = bucket * colW
-                    if prev < 0 || (tx - prev) >= winW {
-                      var sum: SIMD16<UInt16> = .zero
-                      let startC = bucketBase + tx
-                      let endC = startC + winW
-                      for cIdx in startC..<endC {
-                        sum &+= SIMD16<UInt16>(clamping: colFine[cIdx])
-                      }
-                      kFine[bucket] = sum
-                    } else if prev < tx {
-                      var cur = kFine[bucket]
-                      for k in prev..<tx {
-                        cur = (cur &- SIMD16<UInt16>(clamping: colFine[bucketBase + k]))
-                          &+ SIMD16<UInt16>(clamping: colFine[bucketBase + k + winW])
-                      }
-                      kFine[bucket] = cur
-                    }
-                    fineValidX[bucket] = tx
-
-                    let fineVec = kFine[bucket]
-                    var acc2 = 0
-                    var off = 0
-                    while off < 16 {
-                      acc2 += Int(fineVec[off])
-                      if acc2 > rem { break }
-                      off += 1
-                    }
-                    dst[outRow + (x0 + tx) * 4] = UInt8((bucket << 4) | min(15, off))
-                  }
-                }
-              }
-            }
+            medianRGBA8Band(
+              src: srcBuf.baseAddress!, dst: dstBuf.baseAddress!,
+              width: w, height: h, radius: r, yStart: 0, yEnd: h)
           }
         }
         return outPacked.withUnsafeBufferPointer {
